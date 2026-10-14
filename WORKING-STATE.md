@@ -38,14 +38,14 @@ are separate; no milestone is accepted across all four applications.
   includes two corrected test-only findings. Inherited staging is preserved.
   [Receipt](docs/validation/nmt-retained-snapshot-cancellation-20261013.json).
 
-- **Recursive NMT Unpack is the next active implementation:** retain failed
-  cleanup across UI/CLI cancellation and ordinary per-archive errors before
-  forwarding tokens through physical CUT/NDS/SDAT snapshot preparation. Preserve
-  successful outputs, parser-first borrowed APIs and existing CLI exit behavior.
-  Eleven scoped source/test/doc paths are frozen after independent review;
-  a queued-Cancel owner race was corrected before qualification. Full locked
-  portable tests and Windows compilation are next; no native acceptance is
-  claimed. NMT owns the serialized build slot while Shared source work proceeds.
+- **Recursive NMT Unpack is committed:** `ecc70b16`, exact Shared `8e7fe705`.
+  Owned CUT/NDS/SDAT capture now observes cancellation. The pane and CLI command
+  retain failed cleanup for retry and stop new admission; completed outputs and
+  ordinary partial success remain. Full locked portable 921 / Windows 311
+  warnings, zero errors and no introduced diagnostic identities. All 111
+  executed cases pass, including nine new; one explicit SDAT corpus case was
+  not run. Source/index/pin preserved. GUI replacement/cancel/close acceptance
+  remains open. [Receipt](docs/validation/nmt-recursive-unpack-retirement-20261013.json).
 
 - **NMT catalog disposal and live scan captions are committed:** disposal
   `029d7725`, localization `7d5dd3ba`, exact Shared `8e7fe705`. The
@@ -154,7 +154,7 @@ OTV [SF2 streaming](docs/validation/otv-sf2-streaming-20261013.json) and
 The [OTV handoff](../OTWINRe/docs/foundation-workspace-adoption-20261012.md)
 retains its remaining native batch and processing limitations.
 
-The preceding AWE/Shared and NMT/OTV qualification jobs are terminal. The current recursive NMT Unpack qualification owns the build slot; two-factor Shared code is being prepared separately.
+The preceding AWE/Shared and NMT/OTV qualification jobs are terminal. Recursive NMT Unpack is committed; the frozen two-factor Shared code now owns the build slot for Core and Media qualification.
 Closed logs are compressed, except the
 small portable log required by the current Reporter provenance chain. No payload
 copies, GUI, WSL or publication occurred. ImageSharp remains 3.1.12 under the

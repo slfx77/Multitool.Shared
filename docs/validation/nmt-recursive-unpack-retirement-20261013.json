@@ -1,0 +1,194 @@
+{
+  "state": "focused candidate qualification",
+  "baseCommit": "b216617b9fec683c25b2cde12649a238bd163b03",
+  "sharedPin": "8e7fe705633ae390a5d8cc657ba3fdddcb800bf8",
+  "sourceManifest": "source.json",
+  "sourceManifestSha256": "abeb056e7bd8d82d7bdc9ee6ad19de341d843f5c432db045858a08f05adf18e9",
+  "scope": "Recursive Unpack owned CUT/NDS/SDAT capture cancellation and retained cleanup; no pin change.",
+  "nativeAcceptance": "Pending: no GUI launched; source review only.",
+  "limits": [
+    "Inherited checkout changes preserved; no clean-checkout claim.",
+    "Command retry ownership lasts only for the same live command instance, not a new process.",
+    "Borrowed and byte-array parser-first admission and synchronous scanning remain unchanged."
+  ],
+  "diagnosticComparison": {
+    "predecessor": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-retained-snapshot-cancellation-20261013",
+    "identity": "source path, warning code and message, excluding line/column and repeated summary instances",
+    "qualification": "Captured log comparison only; Full warning totals may differ with incremental project reuse."
+  },
+  "phases": {
+    "portable": {
+      "startedUtc": "2026-10-13T23:48:17.7675543+00:00",
+      "exitCode": 0,
+      "name": "portable",
+      "finishedUtc": "2026-10-13T23:53:31.3310927+00:00",
+      "log": "portable.log",
+      "logSha256": "bdd1bc2700770b5127c24da6879aaee423be912da54c91a2dfa181777f97da7c",
+      "command": "portable-command.json",
+      "warnings": "921",
+      "errors": "0",
+      "elapsed": "00:05:07.09",
+      "scopedDiagnostics": [
+        [
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs",
+          "IL2026",
+          "Using member 'System.Text.Json.JsonSerializer.Serialize<TValue>(TValue, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved."
+        ],
+        [
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs",
+          "IL2026",
+          "Using member 'System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver.DefaultJsonTypeInfoResolver()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved."
+        ]
+      ],
+      "absentFromPredecessor": []
+    },
+    "tests": {
+      "startedUtc": "2026-10-13T23:53:33.7588793+00:00",
+      "exitCode": 0,
+      "name": "tests",
+      "finishedUtc": "2026-10-13T23:53:41.6453904+00:00",
+      "log": "tests.log",
+      "logSha256": "3d7e1b5b63c2ed14d277d25cefdfe9fe0635004e98360b72c753fc0c9e95bd67",
+      "command": "tests-command.json"
+    },
+    "windows": {
+      "name": "windows",
+      "startedUtc": "2026-10-13T23:54:00.4532499+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-14T00:00:03.7954004+00:00",
+      "log": "windows.log",
+      "logSha256": "3b1397a4d2036db585eeeef4027547fa1bc710c7db78d44af215ed16edd66829",
+      "command": "windows-command.json",
+      "warnings": "311",
+      "errors": "0",
+      "elapsed": "00:05:59.35",
+      "scopedDiagnostics": [],
+      "absentFromPredecessor": []
+    }
+  },
+  "payloads": {
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": {
+      "sha256": "0e5e83e6fff275ac3c85d9bced98fa7339243844d41cdee1543dac27b0f310ca",
+      "size": 11506688
+    },
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll": {
+      "sha256": "202b962de054b2380e6da985968dbe7834beabcc9eaaa8e72303df837a1f6d61",
+      "size": 32292864
+    },
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll": {
+      "sha256": "59eec141e7800269a4a63271c0c154cfe20e14561bd596e9f9402192e71feb70",
+      "size": 2697216
+    },
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll": {
+      "sha256": "d0992580a021a6c7d5bfa148ed2b9b94c3b7003bd05898987eb3384a05dbacf7",
+      "size": 1556480
+    },
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": {
+      "sha256": "202b962de054b2380e6da985968dbe7834beabcc9eaaa8e72303df837a1f6d61",
+      "size": 32292864
+    },
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": {
+      "sha256": "4d06b104ecffd1392c42ba89773a69430e580903497131a9998495b03cf5ecea",
+      "size": 33739776
+    },
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe": {
+      "sha256": "ca42c5c16008cc511be054a3395f0b0b5a84f992151569eab11cc39889ab5353",
+      "size": 492032
+    },
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll": {
+      "sha256": "d6141dcaec06a698ef2a10948f15cda79f48b8b2d46fa6d3c4baa5df7c219adb",
+      "size": 1100800
+    }
+  },
+  "tests": {
+    "report": "tests.json",
+    "sha256": "f45a83c2ec53d21bc611802a3fc61fb4b711ae3bc236e6930c70ec2e0ffabefb",
+    "summary": {
+      "tests": 112,
+      "passed": 111,
+      "failed": 0,
+      "pending": 1,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791935617992,
+      "stop": 1791935621262
+    },
+    "newCases": 9,
+    "newPassed": 9
+  },
+  "indexDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "indexUnchanged": true,
+  "applicationCommit": "ecc70b161c4e3887b135f9f6e13f74df9c9444c8",
+  "commitEvidence": {
+    "capturedUtc": "2026-10-14T00:01:18.349950+00:00",
+    "commit": "ecc70b161c4e3887b135f9f6e13f74df9c9444c8",
+    "baseCommit": "b216617b9fec683c25b2cde12649a238bd163b03",
+    "paths": [
+      "src/NeversoftMultitool/Core/RecursiveUnpacker.cs",
+      "src/NeversoftMultitool/Core/RecursiveUnpackRetirement.cs",
+      "src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs",
+      "src/NeversoftMultitool/Core/Formats/Nds/NdsRomArchive.cs",
+      "src/NeversoftMultitool/Core/Formats/Nds/SdatArchive.cs",
+      "src/NeversoftMultitool/App/Tabs/UnpackTab.xaml.cs",
+      "src/NeversoftMultitool/CLI/UnpackCommand.cs",
+      "src/NeversoftMultitool/Resources/Explore.en-US.json",
+      "tests/NeversoftMultitool.Tests/Core/RecursiveUnpackerRetirementTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/RecursiveUnpackRetirementProbe.cs",
+      "docs/recursive-unpack-retirement-20261013.md"
+    ],
+    "sharedPin": "8e7fe705633ae390a5d8cc657ba3fdddcb800bf8",
+    "preservedIndexDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "checkoutClean": false,
+    "qualifiedRuntimeAndTestBytesUnchanged": true,
+    "committedSources": {
+      "src/NeversoftMultitool/Core/RecursiveUnpacker.cs": {
+        "blobId": "1026a691726e12cd8553794cb68ba0e3f3514467",
+        "checkoutSha256": "f3292f9eded4d4c532ff4b0653be700c8c847bb45f194a683d34d5f3af44cb05"
+      },
+      "src/NeversoftMultitool/Core/RecursiveUnpackRetirement.cs": {
+        "blobId": "74b307bd71a843372c9b840aca8b12caf0cc6af5",
+        "checkoutSha256": "345fe114ba330c0ecd82a8b9149f442bf55d6551280a131aa769b56f1d7bd9c3"
+      },
+      "src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs": {
+        "blobId": "3c4ff48bbf4661b942c77cbc8e1f450fa031ea4e",
+        "checkoutSha256": "ae80d4668250f9bfe60f9cd67922bc10ccd84126934d3299e97c2cbc4ea3f32f"
+      },
+      "src/NeversoftMultitool/Core/Formats/Nds/NdsRomArchive.cs": {
+        "blobId": "3088067d238abb0ca4cf5d207c2d9eb8f212ad00",
+        "checkoutSha256": "53be780d39d7c9817faadb71c167abeb0785782e431db6ebdddbb14b24bf05dc"
+      },
+      "src/NeversoftMultitool/Core/Formats/Nds/SdatArchive.cs": {
+        "blobId": "362bff31e23980edd9831c02552e51df5e2662ed",
+        "checkoutSha256": "fbfada11c94872958f52890e475b62e40c3fa78cb00623a3abf6f9e8b0f4c06c"
+      },
+      "src/NeversoftMultitool/App/Tabs/UnpackTab.xaml.cs": {
+        "blobId": "6bf8fd787c060e6eaaeff4505339827197100e3e",
+        "checkoutSha256": "0056519c23df27bbde9798787f3b07f011645609113a581f18f378aa3032943a"
+      },
+      "src/NeversoftMultitool/CLI/UnpackCommand.cs": {
+        "blobId": "e0f7bda26a1e717e3006cb9b2d62a8bd5d80bb94",
+        "checkoutSha256": "887e941fa77c61796b59a47c6bf4fa3fb9319f78e8cd9945829a445e4ce9a9c4"
+      },
+      "src/NeversoftMultitool/Resources/Explore.en-US.json": {
+        "blobId": "c0beb4162aae0425a69c7b136c5db8be750acaf6",
+        "checkoutSha256": "a196015f6181d91837eb1bc7c506ec524901330323acf76b0e12d772cbcb67d0"
+      },
+      "tests/NeversoftMultitool.Tests/Core/RecursiveUnpackerRetirementTests.cs": {
+        "blobId": "5cd4ff0efedc0f8c7370b2a9515fb0db1d5a9f13",
+        "checkoutSha256": "29517f1caa849f2300d3629c2848d34fce6082a900e52477f0a2bd2ba8e282f2"
+      },
+      "tests/NeversoftMultitool.Tests/Core/RecursiveUnpackRetirementProbe.cs": {
+        "blobId": "f8d960b1d94145859147f16cf67dab4792e9a07a",
+        "checkoutSha256": "70e304cc9d46b4103b502a900913d962f724a9d8b4d1c83c13c1ea77c297ab8a"
+      },
+      "docs/recursive-unpack-retirement-20261013.md": {
+        "blobId": "50a215eac0cc6cd79453a312865c4a76b474289a",
+        "checkoutSha256": "0570813b5c9218672574ab268e64196f2a35806c40d82b5a1176eaadbd8aed6b"
+      }
+    },
+    "qualification": "qualification.json",
+    "finalDocumentation": "final-doc.json"
+  },
+  "evidenceDirectory": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-recursive-unpack-retirement-20261013"
+}

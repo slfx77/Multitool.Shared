@@ -1,0 +1,156 @@
+{
+  "baseCommit": "f1c5613188434c0905bc0fff3b31506f74721b58",
+  "sharedPin": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "sourceManifestSha256": "33b341c1c76901a9fe1046628d11d4b83ae62e6fdecdf4a28f4ed524052e81ed",
+  "phases": {
+    "portable": {
+      "name": "successor-portable",
+      "finishedUtc": "2026-10-14T02:50:51.8028831+00:00",
+      "startedUtc": "2026-10-14T02:49:43.2630946+00:00",
+      "exitCode": 0,
+      "logSha256": "883a2ffb44b5cac2b62eaaa9733fd56b8d7d1b6d1f0670a0f963a893a369dba5",
+      "warningTotals": [
+        "6"
+      ],
+      "errorTotals": [
+        "0"
+      ],
+      "restoreServiceWarnings": [],
+      "introducedWarningIdentities": [],
+      "scopedWarningIdentities": []
+    },
+    "tests": {
+      "name": "successor-tests",
+      "finishedUtc": "2026-10-14T02:51:10.1528358+00:00",
+      "startedUtc": "2026-10-14T02:50:54.3194157+00:00",
+      "exitCode": 0,
+      "logSha256": "05dfd1cc1deea3b6ff5b29cef9e3fea926a54aa79fa41a91e6a818af0207ab94"
+    },
+    "windows": {
+      "name": "successor-windows",
+      "startedUtc": "2026-10-14T02:52:14.1326640+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-14T02:53:42.9182394+00:00",
+      "logSha256": "3188715036d8a436b1ca93f9f48f6f7925514d92c48988cb5b11a600e011be74",
+      "warningTotals": [
+        "21"
+      ],
+      "errorTotals": [
+        "0"
+      ],
+      "restoreServiceWarnings": [],
+      "introducedWarningIdentities": [],
+      "scopedWarningIdentities": []
+    }
+  },
+  "tests": {
+    "tests": 180,
+    "passed": 180,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791946256761,
+    "stop": 1791946269904
+  },
+  "notRun": [],
+  "newCases": {
+    "total": 8,
+    "passed": 8,
+    "nonPassed": []
+  },
+  "sourceUnchanged": true,
+  "locksUnchanged": true,
+  "indexUnchanged": true,
+  "limits": [
+    "Existing checkout preserved; no clean recursive publish claim.",
+    "Builds use existing restored assets with --no-restore; no fresh locked restore claim.",
+    "No GUI interaction.",
+    "Embedded inputs are captured during scanning; filesystem discovery is not atomic and loose files retain open-time path behavior.",
+    "No private snapshot disposal failure injection was performed; existing ordered ownership is reused.",
+    "No aggregate session payload memory cap: each small module is bounded, their retained sum scales with modules.",
+    "No deterministic in-flight scan-drain race injection in new tests."
+  ],
+  "sourceHashes": {
+    "src/OregonTrailViewer/App/MainWindow.Extraction.cs": "4085d9fbd2a3c4d966c434100ccec3cc3d1df5a7af64e7f047b51f04ea6abcfd",
+    "src/OregonTrailViewer/Core/AssetCatalog.cs": "a1ea0d798ddf1cb249b033f8fadd733d3949523227954ecceafcc46dbb4c2b15",
+    "src/OregonTrailViewer/Core/AssetExtractor.cs": "0e8210299dc3e87967ea3256067f6308965eef8426d9c8b6ff4d78d8a43915f4",
+    "src/OregonTrailViewer/Core/BorrowedResourceContainer.cs": "24a7bef359b3552508fe8e6f3a1536c08ef56312794a4ea209bfe86d9685c14a",
+    "src/OregonTrailViewer/Core/Browsing/ExploreContent.cs": "6b9640f8b5885fb47db2fbbded29ce2bfc5627133b0050307df0ff66ae885a42",
+    "src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs": "96e836c99db101fe46e18f5347da0ceb4d47c644905cdea7a3823c2c3fd2535a",
+    "src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs": "802d9b4e75663613008f2a7be13927007c11500eb6f03ef339e92ca81ef3e0e1",
+    "src/OregonTrailViewer/Core/Converters/BatchConverter.cs": "ecdf2c34730bfeec423bf8f3d89e78cb92a63f9f35794a0ce11b098c70099e71",
+    "src/OregonTrailViewer/Core/Converters/BitmapResourceConverter.cs": "1ca4203e30091c8fadbb86b1e93f307f4350b53d20df06c4365e52f3ac9e1668",
+    "src/OregonTrailViewer/Core/Converters/CursorConverter.cs": "d3a5e134db7ecfeccb77bcb56b7f78e2fd5c48772dd0b79c4bb8de8ce2500053",
+    "src/OregonTrailViewer/Core/Converters/EmbeddedWaveConverter.cs": "7c855478d21b77bad5b4e0413a5570898c35e19fbb966444e6e07fec1a0ac25f",
+    "src/OregonTrailViewer/Core/Converters/IconConverter.cs": "43e1ee4ce063e76b5337780111229f5115f8abb4ca49b9c4f2d789b8baddf99c",
+    "src/OregonTrailViewer/Core/Converters/PalettedImageRenderer.cs": "ef3ee3a4835ccabf53f67297eef7a46c29952753c87e62ab128f42ac1c4cc374",
+    "src/OregonTrailViewer/Core/Converters/RawBitmapConverter.cs": "9d33ba19e6489148273256104487a81beae2fe400c53581f5c6cdaca2e306c7a",
+    "src/OregonTrailViewer/Core/Converters/RawBitmapManifestWriter.cs": "848828c06df32e0b2a1e4caebaf32b3ee68c3c52cdd8eb428199c4adeaa5529d",
+    "src/OregonTrailViewer/Core/Converters/RcDataTextConverter.cs": "478e9735357bddf8d26e3bfce65bb2fbfb7a84942b91511ef2b4dc1bb13d3c85",
+    "src/OregonTrailViewer/Core/Converters/StandardBitmapConverter.cs": "5cf8eab1f6d66b00f6adc9e663482061eabb787437999a587e3522aba52f2879",
+    "src/OregonTrailViewer/Core/Converters/StringTableConverter.cs": "26d5dcb07721e7553082c52b4ad96c30aaefe35eea77ee8436778e50978080f2",
+    "src/OregonTrailViewer/Core/GameFolderScanner.cs": "238e5371d7cc357fdcc0d1ed53ca0e93e24890239a453ce4426af662dfb39a8c",
+    "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs": "4e81b6c1bd7c886a1cd75fe2a2ea4e05aa7acd1659cd09879d3668ebf80c3e15",
+    "src/OregonTrailViewer/Core/Operations/AssetExtractionRequest.cs": "e0e5e66c4933bc3b8616652cd0f5b6345b0ff91f936c89c54e3bc005d22db1c2",
+    "src/OregonTrailViewer/Core/OregonResourceInputs.cs": "9af4175bfa484b01a7e5ee60925800c23d58a23f3b280755d04b6d0c594356e1",
+    "src/OregonTrailViewer/Core/OregonSynchronousInput.cs": "54a2d0b506807724fc2bbaf65724a102b84963edca79d19d59b258799a702442",
+    "src/OregonTrailViewer/Core/Playback/ScanWavePreparation.cs": "30640c02d94bb4ffadc128725001383ead3b64bf7c504d6c25bcc930263e04a7",
+    "src/OregonTrailViewer/Core/Presentation/ScanDocumentPreparation.cs": "c9cbd8208324ebe5fb07053becfcfadbf95dc99bad49cb97b87d298e5438fddf",
+    "src/OregonTrailViewer/Core/ScanNode.cs": "2b79d2e3d8d83d2406bf46136e6fcd3299a1cbc2ccda98150c618c93ca273076",
+    "tests/OregonTrailViewer.Tests/Core/OregonResourceSnapshotFixture.cs": "51376540108e79ba393fd5a39cba64a299a147b3b608cbcdaf30d62effe69eaf",
+    "tests/OregonTrailViewer.Tests/Core/OregonResourceSnapshotTests.cs": "3df2dd6f1fdb5b67d2700a26c24a3ed51be1c3947326553b22b3f48815734166"
+  },
+  "payloads": {
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": {
+      "sha256": "5df99b0700fcc1eb26731b3b0df7a77c3ae31327747d5143cb267a29da95c373",
+      "bytes": 574976
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": {
+      "sha256": "513f844e11899a1278dcf872789704425c2c61a00421f7f70161d491432c5349",
+      "bytes": 306688
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": {
+      "sha256": "f4146c82dada9acc9ba9953ad09ccc091c9ec0452a9829bdfe7e0f23d7a72fb6",
+      "bytes": 676352
+    }
+  },
+  "applicationCommit": "63da126fc82686fed3504d6d65a81f9bccae37e3",
+  "initialAttempt": {
+    "portableWarnings": 9,
+    "errors": 0,
+    "testsPassed": 180,
+    "correctedDiagnostics": [
+      "S2365 collection-copy property",
+      "S3358 nested conditional",
+      "S6966 synchronous cancellation in async retirement"
+    ],
+    "sourceManifestSha256": "3d2e967c729a6f150e11704e8141b8aaeac4d763453fb6b2f8ca08624d64ca9a"
+  },
+  "winuiReview": {
+    "scope": [
+      "src/OregonTrailViewer/App/MainWindow.Extraction.cs",
+      "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs",
+      "src/OregonTrailViewer/Core/Operations/AssetExtractionRequest.cs",
+      "src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs"
+    ],
+    "sourceHashes": {
+      "src/OregonTrailViewer/App/MainWindow.Extraction.cs": "4085d9fbd2a3c4d966c434100ccec3cc3d1df5a7af64e7f047b51f04ea6abcfd",
+      "src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs": "96e836c99db101fe46e18f5347da0ceb4d47c644905cdea7a3823c2c3fd2535a",
+      "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs": "4e81b6c1bd7c886a1cd75fe2a2ea4e05aa7acd1659cd09879d3668ebf80c3e15",
+      "src/OregonTrailViewer/Core/Operations/AssetExtractionRequest.cs": "e0e5e66c4933bc3b8616652cd0f5b6345b0ff91f936c89c54e3bc005d22db1c2"
+    },
+    "skill": "winui-code-review",
+    "introducedFindings": [],
+    "observations": [
+      "Existing lease spans capture, picker and job execution, and failed retirement remains retained.",
+      "Captured naming root and original source reach the registered extraction operation.",
+      "Synchronous stream bridge runs only on Task.Run without the UI synchronization context.",
+      "No control, binding, localization, automation or theme changes."
+    ],
+    "limits": [
+      "Source review only; native interaction is not established."
+    ]
+  }
+}

@@ -6,6 +6,22 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+- **OTV retained embedded resources are committed:** `63da126` / exact `d7080cce`.
+  Scanner/catalog, Data extraction, embedded previews, conversions, thumbnails
+  and sibling palettes reuse original compact captures under BrowserSession
+  leases. Sealed inputs reject new paths; source retirement cancels/drains scans
+  before retryable module cleanup. Full portable 6 / Windows 21 existing warnings,
+  zero errors; all 180 affected tests pass, eight new. Three initial diagnostics
+  have passing successors; final source, locks and inherited staging are intact.
+  No introduced diagnostic identities or scoped WinUI review findings. These use
+  existing restored assets, not fresh locked restore/publish or native acceptance.
+  [Implementation](../OTWINRe/docs/retained-resource-inputs-20261013.md),
+  [receipt](docs/validation/otv-retained-resources-20261013.json).
+  No active Foundation build or source claim. Next source-ownership work: retain
+  loose inputs and bound aggregate small-module payload memory; discovery is not
+  an atomic filesystem snapshot. NMT winding/HAnim still needs engine evidence;
+  keep existing native refusals. BMT source/pin/shutdown/desktop remain peer-owned.
+
 - **OTV selected-resource capture is committed:** `f1c5613` / exact `d7080cce`.
   Opening one resource captures only its resolved bytes through the existing
   immutable payload store and owning cursor. Full metadata validation, PE
@@ -14,8 +30,8 @@ are separate; no milestone is accepted across all four applications.
   errors and no introduced warning identities or changed-file findings; these
   use existing restored assets, not a fresh locked restore. Sparse fixtures
   confirm unrelated 64 MiB PE / 8 MiB NE payloads remain unread. Source, locks and
-  inherited staging are intact. Scan-to-open mutation and native acceptance
-  remain open. [Implementation](../OTWINRe/docs/selected-resource-capture-20261013.md),
+  inherited staging are intact. The later integration above closes scan-to-open
+  mutation for admitted embedded resources; loose files and native acceptance remain open. [Implementation](../OTWINRe/docs/selected-resource-capture-20261013.md),
   [receipt](docs/validation/otv-selected-resource-20261013.json).
   Both current application batches are committed; all Foundation jobs are terminal.
   Next native work remains source-specific NMT effect/skin admission; preserve

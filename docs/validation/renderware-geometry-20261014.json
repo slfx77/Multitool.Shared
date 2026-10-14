@@ -1,0 +1,79 @@
+{
+  "sharedCommit": "cc96c3359b4b115b2a75a3751202bbe7028e33ea",
+  "nmtBase": "347684aef43bf01043a3e159240e7d10d8208f64",
+  "sourceAndLocksUnchanged": true,
+  "inheritedIndexUnchanged": true,
+  "phases": {
+    "shared-build": {
+      "exitCode": 0,
+      "warnings": 693,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T06:43:22.1386562+00:00",
+      "finishedUtc": "2026-10-14T06:50:08.2924002+00:00"
+    },
+    "shared-tests-final": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T15:06:52.7770923+00:00",
+      "finishedUtc": "2026-10-14T15:06:57.1810036+00:00"
+    },
+    "portable": {
+      "exitCode": 0,
+      "warnings": 1456,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T15:07:44.1924469+00:00",
+      "finishedUtc": "2026-10-14T15:18:28.3925053+00:00",
+      "introducedWarningIdentities": []
+    },
+    "tests": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T15:18:30.8538275+00:00",
+      "finishedUtc": "2026-10-14T15:18:36.9045378+00:00"
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 522,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T15:19:07.0005206+00:00",
+      "finishedUtc": "2026-10-14T15:24:56.9801097+00:00",
+      "introducedWarningIdentities": []
+    }
+  },
+  "tests": {
+    "shared-tests-final": {
+      "passed": 41
+    },
+    "tests": {
+      "passed": 182,
+      "pending": 2
+    },
+    "newConsumerCases": 19
+  },
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwDffFile.cs": "19ec846a218d8d8a637445f834c50cf14ecaaabcae9e07ec5d6ba0220c433645",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/RenderWare/RwSharedGeometryCompatibilityTests.cs": "416791a200ae607a341e603a437180c2dc5f5c6a94ecb18f06d16760cba16276"
+  },
+  "initialTestInvocation": {
+    "exitCode": 5,
+    "testsExecuted": 0,
+    "reason": "Invalid middle wildcard; corrected final invocation reused the successful unchanged build."
+  },
+  "limits": [
+    "Working consumers include inherited changes; no clean-checkout, publish or GUI/GPU acceptance.",
+    "Raw-version/channel policy, physical-prefix salvage, morph truncation and unchecked later-target skips remain NMT policy.",
+    "No BMT adapter adoption, expanded native geometry, animation fidelity or whole-corpus claim.",
+    "Borrowed prefix/morph views require stable caller-owned bytes; header values do not retain storage.",
+    "Existing analyzer and dependency-advisory debt remains open; ImageSharp version unchanged."
+  ],
+  "nmtAdoption": "45b9c9310ccf2ac79294b2972c0102c5343d6a31",
+  "evidence": "TestOutput/renderware-geometry-20261014",
+  "includedAdditiveContracts": "6de667a4 layered-material T1/L1; presence is not renderer/export acceptance."
+}

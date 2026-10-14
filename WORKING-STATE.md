@@ -39,21 +39,35 @@ are separate; no milestone is accepted across all four applications.
   All Foundation build jobs are terminal. FRAME source claims released;
   BMT adapter/pin adoption remains peer-owned.
 
-- **Active batch: GEOMETRY prefix and morph extraction.** Three canonical
-  `Media/RenderWare/RenderWareGeometryPrefix{Layout,Reader,View}.cs` files and
-  21 prefix test cases are written but uncompiled. Explicit layout selects
-  surface properties, colors and all UV sets; Shared bounds the prefix and
-  preserves raw values and the morph suffix. The next three morph types and
-  tests are being written, retaining raw presence words and bounded arrays.
-  Primary NMT `RwDffFile.ParseGeometry` now contains the unqualified prefix
-  adapter; its compatibility file contains 11 initial cases. The morph adapter
-  and further malformed-input cases are in progress. Both preserve existing
-  raw-version selection, physical salvage and morph failure/cursor policies.
-  These changes are not in NMT's recorded pin and are not acceptance evidence.
-  Qualify the entire prefix/morph batch once, then deliberately adopt its exact
-  Shared commit. No extra whole-consumer builds between individual helpers.
-  Exact claims are in the canonical mailbox; BMT source/pin, layered materials,
-  camera/walker state, shutdown and desktop remain peer-owned.
+- **GEOMETRY prefix/morph and NMT adoption committed.** Shared
+  `cc96c3359b4b115b2a75a3751202bbe7028e33ea`; NMT
+  `45b9c9310ccf2ac79294b2972c0102c5343d6a31` pins that exact commit. Complete
+  channel prefixes and first morph arrays execute Shared, while NMT retains
+  raw-version/channel selection, physical salvage, truncated-array exceptions,
+  later-target unchecked skips, owned outputs and diagnostic order. All 41
+  Shared and 182 executed consumer cases pass, including 19 new compatibility
+  cases; two opt-in cases remain unrun. Full locked portable/Windows builds:
+  1,456/522 warnings, zero errors, no new warning identities or scoped findings.
+  Shared Full Media: 693/0. Initial invalid filter ran no tests and has a passing
+  corrected successor. Source, locks and inherited staging are preserved.
+  All Foundation geometry jobs are terminal. No new renderer/animation/native
+  admission, GUI/GPU, clean recursive release or broad diagnostic clearance.
+  [Receipt](docs/validation/renderware-geometry-20261014.json).
+  This pin includes peer-owned additive T1/L1 contracts; layer export/rendering
+  acceptance remains separate. BMT adapter/pin adoption remains peer-owned.
+
+- **Active source preparation: PS2 upload mapping extraction.** The owner
+  authorized moving the THUG-derived kernels into Shared with provenance.
+  New `Media/Images/{Ps2GsUploadMapping,Ps2GsPageMappingBuilder,
+  Ps2GsVramMappingBuilder}.cs` and focused tests are being written. An unapplied
+  two-file NMT wrapper patch is prepared; primary builders remain unchanged.
+  Shared owns the three mapping implementations; NMT retains game eligibility,
+  caches, upload-format precedence and payload-copy policy. Imported kernels
+  remain excluded from root 0BSD; unresolved original grant and separate PCSX2
+  influence stay explicit. No PS2 build, commit or consumer adoption yet.
+  Packet: `TestOutput/ps2-upload-mapping-20261014`; exact claim in the mailbox.
+  BMT's independent BoS mapping, map sampling, walker state, layered exports,
+  source/pin and desktop remain peer-owned.
 
 - **Shared RenderWare readers and NMT adoption are committed:** canonical
   `443d8b50`; NMT `29c59b66` pins that exact commit. DFF/BSP/TXD header reading

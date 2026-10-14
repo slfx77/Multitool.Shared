@@ -490,3 +490,10 @@ limits are recorded in `Media/RenderWare/NOTICE.md`; no separately attributed
 implementation was identified in those bodies. This excludes the game's
 material/collision plugins and PS2 GS/THUG-derived implementations, and does not
 rely on or modify NMT's pending root-license edit.
+
+### RenderWare FRAME LIST extraction
+
+`RenderWareFrame*` and its tests adapt the owned NMT/BMT 56-byte frame record
+bodies identified in `Media/RenderWare/NOTICE.md`. The scoped owner-authorized
+license is root 0BSD. Source hashes and donor commits distinguish this extraction
+from either complete application and from imported or separately reviewed code.

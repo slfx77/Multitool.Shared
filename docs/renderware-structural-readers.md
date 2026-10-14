@@ -90,3 +90,20 @@ application policy. The legacy salvage walker does not replace those checks.
 
 This extension uses the peer's staged reader and existing census evidence;
 Foundation has not rerun its 456-world census or completed BMT adoption.
+
+## FRAME LIST records
+
+`RenderWareFrameReader.TryRead` decodes the first 56 bytes of a supplied span
+into a value containing the original basis/translation rows, signed parent and
+unsigned flags. Additional bytes are ignored. `RenderWareFrameListReader.TryRead`
+validates the complete unsigned count against a bounded STRUCT, permits empty
+lists and returns a borrowed `RenderWareFrameListView`. `GetFrame` uses the same
+record decoder; `TrailingBytes` retains any suffix. Both readers allocate nothing.
+Keep the bytes unchanged during validation and view access; returned frame values
+retain no source ownership. Finite-value, hierarchy, extension and version
+admission remain adapter responsibilities.
+
+NMT uses the bounded single-record API so its old physical-buffer prefix salvage,
+count limits, cursor movement, first diagnostic and signed flags remain unchanged.
+BMT may use the complete-list API with an empty-suffix check, followed by its
+existing finite/hierarchy/extension checks. Its adapter adoption is separate.

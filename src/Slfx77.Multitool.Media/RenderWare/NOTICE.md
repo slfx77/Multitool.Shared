@@ -47,3 +47,14 @@ The peer's local census and independent verifier identify WORLD library
 `0x1C020065`, the 64-byte header and material-last atomic triangles. Shared's
 new layout code and tests use the same owner-authorized root 0BSD terms.
 The peer retains its semantic/native admission, BinMesh comparison and adapter.
+
+The FRAME LIST record decoder adapts the owned NMT `RwDffFile.ParseFrameList`
+at `29c59b66` (file SHA-256
+`a5c8f5521d0b1eeaf25b955a0af85cfe8aa06d6b2789dc4ec0a7720e6eecd3ca`),
+introduced in `13a7f7d0`, and BMT `RwClumpReader.Reader.ReadFrames` at `7e156f7d`
+(file SHA-256 `a64859956c7e77d0914213eaa6533855aaa6f3370c742304a5d7ca15db7e9174`),
+introduced in `bd387aa39e413f0c0c936a8d3904274bcc033d47`. Both decode the same
+56-byte matrix/parent/flags record. No separately attributed imported code was
+identified in these narrow bodies. The owner's root 0BSD authorization covers
+this extraction and new borrowed views/tests. Hierarchy, finite-value,
+extension-count and physical-prefix policies stay with their adapters.

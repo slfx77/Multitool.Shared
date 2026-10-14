@@ -6,6 +6,22 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+- **Shared PSP GE layout and NMT adoption are committed:** Shared `95ff7d8b`,
+  NMT `5769cdbb` pins that exact commit. Both PSP model and level adapters now
+  reuse `Media/Images/PspGeTextureLayout`; palette, pitch and bounds policy stay
+  in NMT. Eleven Shared cases and 137 executed consumer cases pass, including
+  real Remix/Project 8 pixel and mip comparisons; three explicit sweeps unrun.
+  Full locked-mode portable/Windows builds pass, 1,456/522 warnings, zero errors.
+  The 331/138 newly observed diagnostic identities are in unchanged Shared files;
+  changed helpers have none. Advisory-service availability and diagnostic debt
+  remain open. Source/locks/inherited staging are preserved. No native acceptance
+  or clean-checkout release claim. [Receipt](docs/validation/psp-ge-layout-20261013.json).
+  All Foundation jobs are terminal; source claims released. Bethesda owns its
+  adapter/pin adoption and layered material T1/L1 work. Q6 was answered in the
+  mailbox: v19+ cumulative optional features with retained construction protocols.
+  Next shared extraction: assess PS2 GS provenance and RenderWare boundaries;
+  retain NMT winding/HAnim refusals until affected engine semantics are established.
+
 - **OTV retained loose inputs and aggregate resource limits are committed:**
   `7783b215` / exact `d7080cce`. Scan metadata, Data extraction, image/media
   preparation, thumbnails and conversion reuse retained handles. Captured PE/NE
@@ -19,8 +35,8 @@ are separate; no milestone is accepted across all four applications.
   Existing assets/no-restore builds; native acceptance, non-atomic discovery,
   Unix in-place writes, other memory costs and release gates remain open.
   Foundation build jobs are terminal. BMT source/pin/shutdown/desktop remain
-  peer-owned. Next: coordinate reusable console texture helpers with Bethesda;
-  retain NMT winding/HAnim refusals until source semantics are established.
+  peer-owned. The PSP helper extraction is recorded above; further console and
+  RenderWare extraction remains separate.
 
 - **OTV retained embedded resources are committed:** `63da126` / exact `d7080cce`.
   Scanner/catalog, Data extraction, embedded previews, conversions, thumbnails

@@ -6,7 +6,23 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **NMT native skinned DFF rest adapter and bounded nested GOB are committed.**
+- **NMT source topology and multi-part rest skins are committed:**
+  `2e460acc` retains exact Shared `8e7fe705`. Bounded BinMesh list/strip
+  mapping preserves source batch order and original oriented corners; multiple
+  atomic occurrences retain every influence when their palettes match exactly.
+  Full locked portable 921 / Windows 311 warnings, zero errors; 194 executed
+  cases pass, including 42 new. One explicit corpus case is unrun. No introduced
+  warning identities or changed-file diagnostics; source, locks and inherited
+  staging are preserved. Initial test-helper UV mismatches have a passing
+  production-normalized successor. The two real THPS3 SKNs still use compatibility:
+  strip winding, game plugins, HAnim flags and parent extents remain unqualified.
+  All jobs are terminal. Next: reuse BSP's existing Neversoft material alpha/FIX
+  decoder from DFF; decoding those fields alone does not qualify the full effect.
+  GUI/GPU, real-model and complete animated conversion acceptance stay open.
+  [Implementation](../NeversoftMultitool/docs/binmesh-native-admission-20261013.md),
+  [receipt](docs/validation/nmt-binmesh-native-admission-20261013.json).
+
+- **Previous NMT checkpoint: native DFF rest adapter and bounded nested GOB.**
   `c75625f2` streams nested GOB admission through retained snapshots;
   `abcc0877` adapts explicitly admitted complete DFF rest skins to Shared.
   Exact Shared `8e7fe705` is unchanged. Final Full locked portable 921 and
@@ -15,9 +31,9 @@ are separate; no milestone is accepted across all four applications.
   explicit corpus cases were not run. Native skin admission is demonstrated
   with authored fixtures; both inspected real SKNs retain compatibility due
   to unqualified plugins. Animation and export paths remain unchanged.
-  All jobs are terminal and inherited staging is preserved. Next native work
-  is bounded BinMesh topology/material admission; MatFX still needs separate
-  qualification before those real fixtures can migrate. GUI acceptance remains
+  All jobs are terminal and inherited staging is preserved. BinMesh and
+  multi-atomic admission are extended in the newer checkpoint above; MatFX needs
+  separate qualification before those real fixtures can migrate. GUI acceptance remains
   open. BMT remains peer-owned.
   [Implementation](../NeversoftMultitool/docs/native-skin-and-nested-gob-20261013.md),
   [receipt](docs/validation/nmt-native-skin-nested-gob-20261013.json).

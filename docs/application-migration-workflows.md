@@ -3807,15 +3807,18 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current common implementation checkpoint (October 13)
 
-Primary `abcc0877` retains exact Shared `8e7fe705`. The current
+Primary `2e460acc` retains exact Shared `8e7fe705`. The current
 [application handoff](../../NeversoftMultitool/docs/foundation-common-workflow-handoff-20261008.md)
 includes retained archive/catalog cleanup, live export captions, recursive Unpack,
-bounded nested GOB admission and an explicitly admitted DFF rest-skin adapter.
-The latest combined qualification passes Full locked portable and Windows builds
-and 210 executed tests, including 33 new cases; seven explicit corpus cases remain
-unrun. No new warning identities or changed-file diagnostics. Real SKNs still
-use compatibility rendering; authored fixtures establish native skin admission,
-not real-game or GUI parity. [Receipt](validation/nmt-native-skin-nested-gob-20261013.json).
+bounded nested GOB, source-ordered BinMesh topology, and multi-atomic DFF rest skins
+with complete matching palettes. The latest affected batch passes Full locked
+portable/Windows builds and 194 executed tests, including 42 new; one explicit
+corpus case is unrun. No introduced warning identities or changed-file diagnostics.
+Real THPS3 SKNs retain compatibility for unmatched winding and unqualified plugins;
+authored fixtures establish admission, not real-game or GUI/GPU parity.
+[Current receipt](validation/nmt-binmesh-native-admission-20261013.json).
+The preceding archive/rest-skin batch's separate 210 passing cases remain recorded
+in its [receipt](validation/nmt-native-skin-nested-gob-20261013.json).
 
 Historical October 12 common checkpoint:
 

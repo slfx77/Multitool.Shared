@@ -478,3 +478,15 @@ first-party license reconciliation remain recorded. The owner-authorized 0BSD
 policy applies to this extraction and newly authored borrowed views/tests, not
 whole donor repositories. NMT's pending root-license edit supplies no evidence.
 PS2 GS/THUG/PCSX2-derived scope is explicitly excluded pending its own disposition.
+
+### Legacy RenderWare WORLD reader extraction
+
+The new Media `RenderWareWorld*`, `RenderWarePackedNormal` and
+`RenderWareTriangle` types adapt the narrow owned NMT `RwBspFile.cs` header,
+traversal and sector bodies at `29c59b66` (SHA-256
+`531782f3c0ad9af06362f9a3168181bbd7368c716924cbb86211531889270143`).
+Their scoped owner-authorized disposition is root 0BSD. Donor history and layout
+limits are recorded in `Media/RenderWare/NOTICE.md`; no separately attributed
+implementation was identified in those bodies. This excludes the game's
+material/collision plugins and PS2 GS/THUG-derived implementations, and does not
+rely on or modify NMT's pending root-license edit.

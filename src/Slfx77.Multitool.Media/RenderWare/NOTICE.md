@@ -26,3 +26,24 @@ adaptations, new borrowed views, validation and tests. NMT's pending root-licens
 edit is not relied on or changed. This disposition does not cover PS2 GS tables,
 THUG/PCSX2-derived implementations, game plugins, textures, or either whole
 application. See [the ownership ledger](../../../docs/owned-source-licensing.md).
+
+The legacy WORLD header, plane traversal and sector layout adapt the narrow
+owned bodies of NMT `src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwBspFile.cs`
+at `29c59b669f05246773683a3fca895cf5c2cfd078`, SHA-256
+`531782f3c0ad9af06362f9a3168181bbd7368c716924cbb86211531889270143`.
+That reader originated in `13a7f7d0`; `6d312915` established the 44-byte sector
+header, `f1bad449` and `ed46bf53` bounded traversal, and `5f28bf10` corrected the
+STRUCT-end origin. No separately attributed implementation was found in these
+narrow bodies. The owner-authorized root 0BSD disposition above covers their
+Shared adaptation and new tests. NMT material/collision plugins remain outside
+this extraction. BMT's CLUMP geometry is a different layout and is not evidence
+for these WORLD fields.
+
+The separate 3.7.0.2 header and material-last triangle option follow the owned
+Bethesda staged `RwWorldReader.cs` from
+`TestOutput/oblivion-psp-world-adapter-20261013/files`, SHA-256 `dc39181e20508907f7002981904c216759a4328a94f3c8af080cc5e61f9f141c`.
+This is an uncommitted peer implementation, not the committed CLUMP reader.
+The peer's local census and independent verifier identify WORLD library
+`0x1C020065`, the 64-byte header and material-last atomic triangles. Shared's
+new layout code and tests use the same owner-authorized root 0BSD terms.
+The peer retains its semantic/native admission, BinMesh comparison and adapter.

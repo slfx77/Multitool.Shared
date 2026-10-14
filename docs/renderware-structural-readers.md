@@ -38,3 +38,55 @@ validation and enumeration take O(b) for b batches; reading all indices takes
 O(i) for i indices. Views use O(1) auxiliary space and do not read each index
 during structural validation. NMT's admitted owned output still takes O(b+i)
 time and storage, with validation before allocation. No new dependency is added.
+
+## Legacy WORLD geometry
+
+`RenderWareWorldHeaderReader.TryReadLegacy` reads the observed 52-byte legacy
+WORLD STRUCT, including raw counts/flags and the otherwise uninterpreted first
+word. This is a caller-selected layout, not a revision detector or a general
+promise for all RenderWare WORLD files.
+
+`RenderWareWorldSectorReader.TryRead` validates one exact 44-byte-header
+non-native atomic STRUCT and returns a borrowed view. The caller selects packed
+normals, colors and UV-set count. Every declared channel, raw normal fourth
+lane, stored bounds tuple, reserved word, triangle and opaque suffix is retained.
+Validation and scalar access are constant-time and allocate nothing. Bytes must
+remain unchanged throughout use. Normalization, coordinate conversion, semantic
+reference checks, count limits and native-platform admission stay in adapters.
+
+`RenderWareWorldTreeReader.VisitAtomicSections` takes a bounded plane payload
+and synchronously supplies absolute atomic payload ranges. Each plane skips its
+opaque leading STRUCT and consumes its first two physical child chunks, with
+unknown IDs still consuming a slot. Traversal is depth-first and iterative;
+malformed nested branches do not discard the parent's remaining sibling. Results
+count visited atomics, ignored children and incomplete branches. Callback errors
+and cancellation propagate. Time is linear in visited chunks plus visitor work,
+with auxiliary storage proportional to nesting depth. No sector bytes are copied.
+
+NMT retains its overdeclared outer-WORLD salvage, admitted counts, normalized
+normals/zero fallback, UV0-only model, owned arrays, materials and collision
+plugins. Its extension discovery still starts at the declared STRUCT end,
+including opaque suffixes. Its existing model does not gain second-UV rendering
+by this extraction. BMT has a separately staged modern WORLD reader; its layout differs from this
+legacy path. This extraction does not itself establish expanded game/native
+coverage.
+
+### Observed 3.7.0.2 WORLD
+
+`RenderWareWorldHeaderReader.TryRead3702` is a separate version-keyed entry
+point requiring the observed WORLD library ID `0x1C020065` and exactly 64 bytes.
+Unknown IDs, including the enclosing PSP pack ID, are refused. The result keeps
+raw root/count/flag words, inverse origin, collision size, and bounds sup/inf;
+there is no legacy surface-properties field at offsets 16-27. It does not assert
+semantic validity of counts, native flags or geometry references.
+
+Select `RenderWareWorldTriangleOrder.MaterialLast` explicitly for this atomic
+layout. The default remains NMT's material-first order. Both use the same bounded
+44-byte sector/header/channel reader, preserving each raw material index and
+base independently. Adapters must add them in a sufficiently wide type before
+checking bounds or narrowing. Bethesda's stricter exact tiling, plane fields,
+material/index ranges, native/plugin refusal and BinMesh correspondence remain
+application policy. The legacy salvage walker does not replace those checks.
+
+This extension uses the peer's staged reader and existing census evidence;
+Foundation has not rerun its 456-world census or completed BMT adoption.

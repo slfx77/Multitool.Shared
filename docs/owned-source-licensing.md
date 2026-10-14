@@ -497,3 +497,12 @@ rely on or modify NMT's pending root-license edit.
 bodies identified in `Media/RenderWare/NOTICE.md`. The scoped owner-authorized
 license is root 0BSD. Source hashes and donor commits distinguish this extraction
 from either complete application and from imported or separately reviewed code.
+
+### RenderWare GEOMETRY prefix and morph extraction
+
+The scoped `RenderWareGeometryPrefix*` and `RenderWareGeometryMorph*` types and
+tests adapt the owned NMT/BMT bodies identified with commit and source hashes in
+[the RenderWare notice](../src/Slfx77.Multitool.Media/RenderWare/NOTICE.md).
+The owner's authorization applies root 0BSD to this extraction. No separately
+attributed imported implementation was found in these narrow bodies. This does
+not resolve PS2 GS/THUG/PCSX2 provenance or relicense either application wholesale.

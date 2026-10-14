@@ -58,3 +58,15 @@ introduced in `bd387aa39e413f0c0c936a8d3904274bcc033d47`. Both decode the same
 identified in these narrow bodies. The owner's root 0BSD authorization covers
 this extraction and new borrowed views/tests. Hierarchy, finite-value,
 extension-count and physical-prefix policies stay with their adapters.
+
+The GEOMETRY prefix and morph readers adapt the narrow owned NMT
+`RwDffFile.ParseGeometry` body at `14a782a1`, file SHA-256
+`a5c8f5521d0b1eeaf25b955a0af85cfe8aa06d6b2789dc4ec0a7720e6eecd3ca`,
+and BMT `Core/Formats/RenderWare/RwGeometry.cs` at `7e156f7d`, file SHA-256
+`5e058c5b54ecccad06a13e47837b27f9a8e479b29fe59709b93bd190fd3ce6ef`.
+NMT's reader originated in `13a7f7d0`; BMT's counterpart, introduced in
+`c690643c`, records NMT's layout provenance. No separately attributed SDK or
+imported implementation was identified in these narrow bodies. Owner-authorized
+root 0BSD terms cover the bounded readers, borrowed views and new tests.
+Raw-version, physical-prefix salvage, presence-word and finite-value policies
+remain adapter responsibilities; game plugins and PS2-derived code are excluded.

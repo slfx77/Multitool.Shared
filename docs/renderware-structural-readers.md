@@ -107,3 +107,36 @@ NMT uses the bounded single-record API so its old physical-buffer prefix salvage
 count limits, cursor movement, first diagnostic and signed flags remain unchanged.
 BMT may use the complete-list API with an empty-suffix check, followed by its
 existing finite/hierarchy/extension checks. Its adapter adoption is separate.
+
+## DFF GEOMETRY prefix and morph targets
+
+`RenderWareGeometryPrefixReader.TryRead` validates the 16-byte raw header and
+all caller-selected pre-morph channels. `RenderWareGeometryPrefixLayout` supplies
+surface-property presence, vertex-color presence and UV-set count. The borrowed
+view preserves surface floats, RGBA words, every UV set and DFF triangle fields;
+`MorphData` returns the uninterpreted suffix. Flags and morph count remain raw.
+Version, native-format admission, count limits and semantic indices stay in the
+application. Zero counts and empty channels are valid; a complete prefix is
+required. This reader does not infer layout from flags or reinterpret winding.
+
+`RenderWareGeometryMorphReader.TryReadHeader` reads one complete 24-byte sphere
+and signed presence-word prefix. `TryRead` additionally validates the selected
+position and normal arrays for an explicit vertex count. Any nonzero presence
+word selects that array. The borrowed view exposes unchanged positions/normals,
+consumed byte length and the remaining suffix. It does not select target count,
+normalize normals, reject nonfinite floats or impose geometry-level flag rules.
+
+Both readers validate extents in constant time and auxiliary space, without
+allocations or overflow-prone count products. Getters are constant-time; copying
+all channels takes linear time and output storage. The caller keeps input bytes
+unchanged through validation and access. Cancellation publishes no view. A
+header value copy retains no source ownership; borrowed views do.
+
+NMT retains raw library-word layout selection, its full upper-16-bit UV count,
+physical-prefix salvage/default array slots and UV0 projection. Its first morph
+retains the original incomplete-array exceptions; subsequent morphs retain
+unchecked channel skips and the original cursor/diagnostic policy. BMT retains
+its exact size, count, native, finite-value and presence-word checks. Its
+standalone helper previously derived channels from geometry flags, so a direct
+replacement without the enclosing strict admission would change behavior.
+Shared structural acceptance alone is not application or rendering admission.

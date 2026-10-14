@@ -6,21 +6,23 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-- **Shared PSP GE layout and NMT adoption are committed:** Shared `95ff7d8b`,
-  NMT `5769cdbb` pins that exact commit. Both PSP model and level adapters now
-  reuse `Media/Images/PspGeTextureLayout`; palette, pitch and bounds policy stay
-  in NMT. Eleven Shared cases and 137 executed consumer cases pass, including
-  real Remix/Project 8 pixel and mip comparisons; three explicit sweeps unrun.
-  Full locked-mode portable/Windows builds pass, 1,456/522 warnings, zero errors.
-  The 331/138 newly observed diagnostic identities are in unchanged Shared files;
-  changed helpers have none. Advisory-service availability and diagnostic debt
-  remain open. Source/locks/inherited staging are preserved. No native acceptance
-  or clean-checkout release claim. [Receipt](docs/validation/psp-ge-layout-20261013.json).
+- **Shared RenderWare readers and NMT adoption are committed:** canonical
+  `443d8b50`; NMT `29c59b66` pins that exact commit. DFF/BSP/TXD header reading
+  and non-native DFF BinMesh structure now delegate to Shared. NMT retains EOF
+  salvage, topology admission, diagnostics and independently owned arrays.
+  All 34 Shared and 101 executed consumer cases pass; 12 explicit corpus cases
+  remain unrun. Full portable/Windows builds pass with zero errors. Eight Shared
+  and three NMT test-only findings were corrected in focused rebuilds; final
+  changed-file findings and new Windows warning identities are zero. Existing
+  warnings/advisory-service failures remain debt. No GUI or clean-release claim.
+  [API](docs/renderware-structural-readers.md),
+  [receipt](docs/validation/renderware-readers-20261013.json).
   All Foundation jobs are terminal; source claims released. Bethesda owns its
-  adapter/pin adoption and layered material T1/L1 work. Q6 was answered in the
-  mailbox: v19+ cumulative optional features with retained construction protocols.
-  Next shared extraction: assess PS2 GS provenance and RenderWare boundaries;
-  retain NMT winding/HAnim refusals until affected engine semantics are established.
+  adapter/pin adoption and layered-material T1/L1 work. Next extraction is
+  version-aware world/clump/geometry layout; preserve winding/HAnim refusals.
+  PS2 GS/THUG mappings need their own provenance disposition. The preceding
+  [PSP helper adoption](docs/validation/psp-ge-layout-20261013.json) remains in
+  this pin, with its real-image evidence unchanged.
 
 - **OTV retained loose inputs and aggregate resource limits are committed:**
   `7783b215` / exact `d7080cce`. Scan metadata, Data extraction, image/media

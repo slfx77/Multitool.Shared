@@ -3805,7 +3805,19 @@ relabel those routes as missing extraction. In particular, Audio's deliberate
 catalog-reload cancellation is a workflow policy, not proof of a source-ownership
 defect; changing it would require preserving visible job status and cancellation.
 
-### Neversoft current common implementation checkpoint (October 12)
+### Neversoft current common implementation checkpoint (October 13)
+
+Primary `abcc0877` retains exact Shared `8e7fe705`. The current
+[application handoff](../../NeversoftMultitool/docs/foundation-common-workflow-handoff-20261008.md)
+includes retained archive/catalog cleanup, live export captions, recursive Unpack,
+bounded nested GOB admission and an explicitly admitted DFF rest-skin adapter.
+The latest combined qualification passes Full locked portable and Windows builds
+and 210 executed tests, including 33 new cases; seven explicit corpus cases remain
+unrun. No new warning identities or changed-file diagnostics. Real SKNs still
+use compatibility rendering; authored fixtures establish native skin admission,
+not real-game or GUI parity. [Receipt](validation/nmt-native-skin-nested-gob-20261013.json).
+
+Historical October 12 common checkpoint:
 
 Primary `631d74ae` records exact clean Shared `2d7a0304`. Seven Explore panes,
 three independent tools and Settings adopt the common foundation; the current

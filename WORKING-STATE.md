@@ -6,6 +6,22 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+- **NMT native skinned DFF rest adapter and bounded nested GOB are committed.**
+  `c75625f2` streams nested GOB admission through retained snapshots;
+  `abcc0877` adapts explicitly admitted complete DFF rest skins to Shared.
+  Exact Shared `8e7fe705` is unchanged. Final Full locked portable 921 and
+  Windows 311 warnings, zero errors; all 210 executed tests pass, including
+  33 new cases. No new warning identities or changed-file diagnostics. Seven
+  explicit corpus cases were not run. Native skin admission is demonstrated
+  with authored fixtures; both inspected real SKNs retain compatibility due
+  to unqualified plugins. Animation and export paths remain unchanged.
+  All jobs are terminal and inherited staging is preserved. Next native work
+  is bounded BinMesh topology/material admission; MatFX still needs separate
+  qualification before those real fixtures can migrate. GUI acceptance remains
+  open. BMT remains peer-owned.
+  [Implementation](../NeversoftMultitool/docs/native-skin-and-nested-gob-20261013.md),
+  [receipt](docs/validation/nmt-native-skin-nested-gob-20261013.json).
+
 - **Two-factor written TRS refinement and AWE adoption are committed:** Shared
   `ba194480`, AWE `aa5b7f53` / exact `ba194480`. Full locked Core 764 / Media
   260 warnings, zero errors; 75 Core + 48 Media cases pass, six new, without

@@ -6,6 +6,10 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+Current consumer checkpoint: NMT `5f222974` / exact Shared `8ba069e7`.
+Both extraction batches are committed; Foundation build/test jobs are terminal.
+The next NMT source batch is not yet claimed.
+
 - **WORLD geometry extraction and NMT adoption committed:** Shared
   `bafe4090fc75224737a9260ec664d225900fbed3`; NMT
   `14a782a1f297f66686667b68ba51d8d3000f608f` pins that exact commit. Shared owns
@@ -56,17 +60,25 @@ are separate; no milestone is accepted across all four applications.
   This pin includes peer-owned additive T1/L1 contracts; layer export/rendering
   acceptance remains separate. BMT adapter/pin adoption remains peer-owned.
 
-- **Active source preparation: PS2 upload mapping extraction.** The owner
-  authorized moving the THUG-derived kernels into Shared with provenance.
-  New `Media/Images/{Ps2GsUploadMapping,Ps2GsPageMappingBuilder,
-  Ps2GsVramMappingBuilder}.cs` and focused tests are being written. An unapplied
-  two-file NMT wrapper patch is prepared; primary builders remain unchanged.
-  Shared owns the three mapping implementations; NMT retains game eligibility,
-  caches, upload-format precedence and payload-copy policy. Imported kernels
-  remain excluded from root 0BSD; unresolved original grant and separate PCSX2
-  influence stay explicit. No PS2 build, commit or consumer adoption yet.
-  Packet: `TestOutput/ps2-upload-mapping-20261014`; exact claim in the mailbox.
-  BMT's independent BoS mapping, map sampling, walker state, layered exports,
+- **PS2 upload mapping and NMT adoption committed.** Shared
+  `8ba069e7327c998505b51c24199d23cb373dc9c3`; NMT
+  `5f22297497a7387648aff7455cd79b4bf586372f` pins that exact commit. Three
+  upload mapping implementations execute Shared; 587 lines of superseded local
+  kernels/tables were removed from NMT. Game eligibility, caches, upload-format
+  precedence and pixel-copy behavior remain application policy. All 20 Shared
+  cases and 118 executed existing consumer cases pass; 16 opt-in cases are
+  unrun. Full locked portable/Windows builds report 1,456/522 warnings, zero
+  errors, no new warning identities and no scoped findings. Shared Full Media:
+  693/0. Source, locks and inherited staging are preserved; all own jobs terminal.
+  Imported kernels retain THUG provenance and exclusion from root 0BSD; original
+  permission terms remain unresolved. Facade/tests use 0BSD. PCSX2 Z/address code
+  and BMT's independent BoS mapping are outside this extraction. No new engine,
+  hardware, native GUI/GPU or clean recursive release acceptance is claimed.
+  [API](docs/ps2-upload-mapping.md),
+  [receipt](docs/validation/ps2-upload-mapping-20261014.json).
+  Claims released. Next: remaining NMT common browser/operation composition from
+  its destination checklist; general GS addressing requires its separate
+  provenance boundary. No new source claim or build yet. BMT maps/walker/layers,
   source/pin and desktop remain peer-owned.
 
 - **Shared RenderWare readers and NMT adoption are committed:** canonical

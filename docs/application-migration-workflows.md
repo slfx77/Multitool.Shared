@@ -3807,18 +3807,21 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current common implementation checkpoint (October 13)
 
-Primary `2e460acc` retains exact Shared `8e7fe705`. The current
+Primary `8f0d1e39` retains exact Shared `8e7fe705`. The current
 [application handoff](../../NeversoftMultitool/docs/foundation-common-workflow-handoff-20261008.md)
 includes retained archive/catalog cleanup, live export captions, recursive Unpack,
-bounded nested GOB, source-ordered BinMesh topology, and multi-atomic DFF rest skins
-with complete matching palettes. The latest affected batch passes Full locked
-portable/Windows builds and 194 executed tests, including 42 new; one explicit
-corpus case is unrun. No introduced warning identities or changed-file diagnostics.
-Real THPS3 SKNs retain compatibility for unmatched winding and unqualified plugins;
-authored fixtures establish admission, not real-game or GUI/GPU parity.
-[Current receipt](validation/nmt-binmesh-native-admission-20261013.json).
-The preceding archive/rest-skin batch's separate 210 passing cases remain recorded
-in its [receipt](validation/nmt-native-skin-nested-gob-20261013.json).
+bounded nested GOB, source-ordered BinMesh topology, multi-atomic DFF rest skins
+with complete matching palettes, and shared BSP/DFF material alpha/FIX decoding.
+DFF retains raw metadata while preserving its existing texture/material alpha
+policy. Latest Full locked portable/Windows builds pass with 921/311 warnings,
+zero errors and no introduced warning identities or changed-file findings.
+All 219 executed cases pass, including 30 new and both real source fixtures;
+thirteen explicit corpus cases are unrun. Those fixtures still retain native
+compatibility for unmatched winding and unqualified plugins; this metadata
+retention does not establish real rendering or GUI/GPU parity.
+[Current receipt](validation/nmt-material-alpha-20261013.json).
+The preceding topology/skin batch's separate 194 passing cases remain recorded
+in its [receipt](validation/nmt-binmesh-native-admission-20261013.json).
 
 Historical October 12 common checkpoint:
 
@@ -4370,7 +4373,7 @@ source survey or claims that a Shared change has reached an unmodified pin.
 | --- | --- | --- |
 | Neversoft | `NativeMediaPreview` in Audio/Video; `ImagePreviewControl` in Texture/Bitmap/Levels; Video/Textures/Bitmaps `BrowserFilterToolbar`, `ThumbnailGallery` and shared thumbnail worker/cache; Audio/STR/VID1/converted-MP4 `NativeMediaSession`, with progressive Audio waveform; common shell/settings/source controls; the local `FileTableBehavior` facade forwards sorting/sizing/copying to Shared | Remaining browser composition, options/progress and player/preparation/retirement ownership; `ModelViewerControl` and animation controls; game decoders and source interpretation remain adapters. Video, Textures, Audio and Bitmaps have snapshot-aware Explore callbacks; VID1 uses Shared with equivalent queue/preroll. Bitmap jobs/preview use Shared scheduling. Scripts now borrows the full DDX/BON/ZIP/CUT filesystem with independent export leases and shared detail scheduling/presentation with exact links and live labels; sortable-header localization remains; root cleanup retries are integrated at dda61723 |
 | Bethesda | Common shell/settings/source controls, presentation lifecycle and shared style aliases; asset/dialogue audio use `NativeMediaPreview` and `NativeMediaSession`; `AssetTreeSelection` uses `AssetCheckSelection<AssetNode>`; native asset previews use `NativeViewport` | Asset gallery/tree/cache/loading, image/frame-video controls; native game rendering/maps and domain tables/toolbars; dialogue identity and LIP inspection remain adapters |
-| Oregon Trail | Primary `026b58a` / exact `d7080cce`: preceding shared shell, workspace, browser/check/gallery/cache, images, native WAVE/MIDI/waveforms, documents and jobs. Hierarchical/keyboard tables share existing controls. Generated SF2 streams through existing Shared ownership; DLS parser and default-bank cache now honor cancellation. Original APIs, parsing and cache policies remain. | Implementation/integration committed; 55 affected cases pass (10 new), Full portable6/0 and actual Windows21/0, no changed-file diagnostics. [Current receipt](validation/otv-dls-cancellation-20261013.json). Native table/playback and earlier acceptance remain pending; [SF2](validation/otv-sf2-streaming-20261013.json), [keyboard](validation/otv-keyboard-copy-20261013.json) and earlier receipts retain source-specific evidence. Next common-workflow handoff/native queue; remaining model allocations, synchronous reads/cache-lock waits, replay seek, lazy payloads and full fidelity/quality/licensing/platform/release gates remain open. [Route handoff](../../OTWINRe/docs/foundation-workspace-adoption-20261012.md). |
+| Oregon Trail | Primary `f1c5613` / exact `d7080cce`: shared shell/workspace, browser/check/table/gallery/cache, images, native WAVE/MIDI/waveforms, document/property presentation and registered extraction/conversion jobs. Generated SF2 uses Shared ownership; DLS/default-bank preparation honors cancellation. | Applicable common implementation/integration is committed. Selected resource capture now avoids copying unrelated payloads while preserving full metadata validation and immutable returned bytes. All 54 affected tests pass, 22 new; Full portable6/Windows21 existing warnings, zero errors and no introduced diagnostics, using existing restored assets. [Latest receipt](validation/otv-selected-resource-20261013.json). Earlier [staging retirement](validation/otv-staging-retirement-20261013.json) retains its separate 35-case evidence. Earlier [DLS](validation/otv-dls-cancellation-20261013.json), [SF2](validation/otv-sf2-streaming-20261013.json), [keyboard](validation/otv-keyboard-copy-20261013.json) and other receipts retain their own source scope. Native acceptance, lazy source ownership, model allocations, cache-lock waits, replay seek and full fidelity/quality/licensing/platform/release remain open. [Route handoff](../../OTWINRe/docs/foundation-workspace-adoption-20261012.md). |
 
 The primary Oregon Trail source is now captured in `7aa4b487` before deliberate
 layout adoption at `3f95b70f`, rather than represented by a pin-only checkpoint.
@@ -4389,7 +4392,7 @@ quality/platform/release work. [Receipt](validation/otv-workspace-adoption-20261
 | Audio and video | WAV/VID native transport accepted; retain bounded source ownership, exact-size/pan behavior and separate STR/conversion-fallback evidence | Asset/dialogue audio accepted; migrate frame-based video and bounded extraction; retain independent recovery jobs | WAVE and MIDI share native controls, clock and retirement; contextual SF2/DLS selection reaches preview and conversion. MCI removed; native interaction remains pending |
 | Added audio waveform | Reuse the same waveform and session clock without delaying audio readiness | Reuse the same waveform for supported audio paths and retain source-bound dialogue ownership | WAVE/MIDI use shared progressive waveforms; MIDI analysis has independent cursors and actual bank/renderer identity. Native presentation remains pending |
 | Models, maps and inspection | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
-| Domain presentation | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Data text/hex and decoded resource documents use Shared controls; native acceptance and remaining property/diagnostic presentation stay open |
+| Domain presentation | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Data text/hex, decoded resource documents, properties and diagnostics use Shared controls through CatalogDocumentPreparation and StructuredDetailsView; native acceptance remains open |
 | Operations and cleanup | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
 
 For every media caller, leaving its pane stops playback, resets position and

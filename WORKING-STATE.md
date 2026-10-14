@@ -6,6 +6,33 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+- **OTV selected-resource capture is committed:** `f1c5613` / exact `d7080cce`.
+  Opening one resource captures only its resolved bytes through the existing
+  immutable payload store and owning cursor. Full metadata validation, PE
+  language identity, NE padding/duplicate behavior and whole-module APIs remain.
+  All 54 focused tests pass, 22 new. Full portable 6 / Windows 21 warnings, zero
+  errors and no introduced warning identities or changed-file findings; these
+  use existing restored assets, not a fresh locked restore. Sparse fixtures
+  confirm unrelated 64 MiB PE / 8 MiB NE payloads remain unread. Source, locks and
+  inherited staging are intact. Scan-to-open mutation and native acceptance
+  remain open. [Implementation](../OTWINRe/docs/selected-resource-capture-20261013.md),
+  [receipt](docs/validation/otv-selected-resource-20261013.json).
+  Both current application batches are committed; all Foundation jobs are terminal.
+  Next native work remains source-specific NMT effect/skin admission; preserve
+  current fallbacks until the affected game semantics are implemented and checked.
+  BMT source/pin/shutdown/desktop remain peer-owned.
+
+- **NMT material payload reuse is committed:** `8f0d1e39` / exact `8e7fe705`.
+  BSP/DFF share bounded material alpha/FIX decoding; DFF retains raw metadata
+  without changing its existing texture/material alpha policy. All 219 executed
+  cases pass, including 30 new and both real fixtures; thirteen existing explicit
+  corpus cases are unrun. Full locked portable 921 / Windows 311 warnings, zero
+  errors; no introduced warning identities or changed-file findings. Source,
+  locks and inherited staging remain intact. Native plugin interpretation,
+  real rendering and complete animated conversion stay open.
+  [Implementation](../NeversoftMultitool/docs/neversoft-material-payload-20261013.md),
+  [receipt](docs/validation/nmt-material-alpha-20261013.json).
+
 - **NMT source topology and multi-part rest skins are committed:**
   `2e460acc` retains exact Shared `8e7fe705`. Bounded BinMesh list/strip
   mapping preserves source batch order and original oriented corners; multiple
@@ -16,8 +43,8 @@ are separate; no milestone is accepted across all four applications.
   staging are preserved. Initial test-helper UV mismatches have a passing
   production-normalized successor. The two real THPS3 SKNs still use compatibility:
   strip winding, game plugins, HAnim flags and parent extents remain unqualified.
-  All jobs are terminal. Next: reuse BSP's existing Neversoft material alpha/FIX
-  decoder from DFF; decoding those fields alone does not qualify the full effect.
+  The material metadata successor above reuses BSP's existing alpha/FIX decoding;
+  decoding those fields alone does not qualify the full effect.
   GUI/GPU, real-model and complete animated conversion acceptance stay open.
   [Implementation](../NeversoftMultitool/docs/binmesh-native-admission-20261013.md),
   [receipt](docs/validation/nmt-binmesh-native-admission-20261013.json).

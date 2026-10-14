@@ -1,0 +1,182 @@
+{
+  "baseCommit": "2e460accc116b6b6256cc593a4ff0159ab7017fb",
+  "sharedPin": "8e7fe705633ae390a5d8cc657ba3fdddcb800bf8",
+  "sourceManifestSha256": "37d904f0feedd6735b8849ee6470ea9a56027626a3e72c9dcb2dcbc542cf617a",
+  "phases": {
+    "portable": {
+      "startedUtc": "2026-10-14T01:56:50.0678503+00:00",
+      "exitCode": 0,
+      "name": "portable",
+      "finishedUtc": "2026-10-14T02:06:09.4277870+00:00",
+      "logSha256": "7381e6ea25a46bbed035fc1c1826a7d099c1d5e61dc7edca7c8a0c0d1a324580",
+      "warningTotals": [
+        "921"
+      ],
+      "errorTotals": [
+        "0"
+      ],
+      "restoreServiceWarnings": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Slfx77.Multitool.Core.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Slfx77.Multitool.Core.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\Slfx77.Multitool.Media.Blender.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\Slfx77.Multitool.Media.Blender.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Slfx77.Multitool.Media.Processing.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Slfx77.Multitool.Media.Processing.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      ],
+      "introducedWarningIdentities": [],
+      "scopedWarningIdentities": []
+    },
+    "tests": {
+      "startedUtc": "2026-10-14T02:06:14.6278531+00:00",
+      "exitCode": 0,
+      "name": "tests",
+      "finishedUtc": "2026-10-14T02:06:27.9171817+00:00",
+      "logSha256": "c827e04576652789647068bf41c17e8dd4c36b7ab4e39dcaa87a5c0b72f8e719"
+    },
+    "windows": {
+      "exitCode": 0,
+      "name": "windows",
+      "finishedUtc": "2026-10-14T02:17:01.5748009+00:00",
+      "startedUtc": "2026-10-14T02:07:13.8462496+00:00",
+      "logSha256": "de4cc72061b68cae5d4a555101d78dc0730bf5536201c249f4134750d34f4090",
+      "warningTotals": [
+        "311"
+      ],
+      "errorTotals": [
+        "0"
+      ],
+      "restoreServiceWarnings": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Slfx77.Multitool.Core.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Slfx77.Multitool.Core.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\Slfx77.Multitool.Media.Blender.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\Slfx77.Multitool.Media.Blender.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Slfx77.Multitool.Media.Processing.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Slfx77.Multitool.Media.Processing.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj]"
+      ],
+      "introducedWarningIdentities": [],
+      "scopedWarningIdentities": []
+    }
+  },
+  "tests": {
+    "tests": 232,
+    "passed": 219,
+    "failed": 0,
+    "pending": 13,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791943583454,
+    "stop": 1791943587325
+  },
+  "notRun": [
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.Parse_KnownFile_HasSectionsAndMaterials(filename: \"Tok.bsp\")",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.RwBspCollisionGeometryWriterTests.PopulateOverlay_AllRuntimeBspCollisionPayloadsHavePinnedCoverage",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.Parse_Burn_HasExpectedGeometry",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.Parse_AllBspAtomicTriangles_HaveExactCollisionAvailability",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.Write_Burn_ProducesValidGlb",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.Parse_KnownFile_HasSectionsAndMaterials(filename: \"Burn.bsp\")",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.Parse_KnownFile_HasSectionsAndMaterials(filename: \"Can.bsp\")",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.Write_Burn_WithTextures_ProducesLargerGlb",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.Parse_Burn_HasMaterialsWithTextureNames",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.Parse_AllBspFiles_ZeroFailures",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.IsBspFile_ValidBspFile_ReturnsTrue",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.Parse_Burn_TriangleIndicesInRange",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwBspFileTests.Parse_Burn_VerticesAreFinite",
+      "status": "pending"
+    }
+  ],
+  "newCases": {
+    "total": 30,
+    "passed": 30,
+    "nonPassed": []
+  },
+  "sourceUnchanged": true,
+  "locksUnchanged": true,
+  "indexUnchanged": true,
+  "limits": [
+    "Existing dirty checkout preserved; no clean recursive publish claim.",
+    "No GUI interaction or GPU capture.",
+    "Raw Neversoft material alpha/FIX retention does not qualify complete DFF blend, depth, lighting or game plugin state.",
+    "DFF texture-alpha policy remains intact; real SKNs still require compatibility for other unqualified source declarations."
+  ],
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwBspFile.cs": "531782f3c0ad9af06362f9a3168181bbd7368c716924cbb86211531889270143",
+    "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwDffDataSections.cs": "d6036dea53d32a43a0070aba02bd4b0f5a3cf500b58375610b14359e6050e40c",
+    "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwMaterial.cs": "9d4ecd38a4fce4806c541298a075a85071ab5210ded1fdb212ad523136f72344",
+    "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwNeversoftMaterialPayload.cs": "f9c435457e1a9557ff9291b47537c234cd5b19c28b5faff36cfc3676aef5311e",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/RwGeometryWriter.cs": "d741fef811dc6911e88760280c424631f9087e5361259764d92e75ac0c5e064f",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/RenderWare/RwNeversoftMaterialTests.cs": "9dcecc607d4770c2a6cca1231b042b824b2b30d96ea3659f1a3ca003c4af3948",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/RenderWare/RwNeversoftMaterialFixture.cs": "3672dd5ad5e70580fb8de218d27e5d1ed3798b2913e8d159e6cf84e58ae133a5"
+  },
+  "payloads": {
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": {
+      "sha256": "49ae53d12501b49018a7662fd2ce3a7602087bf2ab7a428d5a5f52cc19516ebb",
+      "bytes": 11579904
+    },
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": {
+      "sha256": "8b273cda71644403fa33b9c9bc4353c99365e4d91d9d36e0dfdba2a436d098cf",
+      "bytes": 32314880
+    },
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": {
+      "sha256": "192adcb2f30235129d91fca63f2cc2260ec352b80f4af43bb01a59bdb0b1c68b",
+      "bytes": 33762304
+    }
+  },
+  "applicationCommit": "8f0d1e39863c3e2d4bc0684d0890101421b2278b",
+  "review": "Scoped independent parsing, writer-policy and parent-boundary review found no actionable defect.",
+  "realFixtureCases": {
+    "total": 2,
+    "passed": 2,
+    "scope": "Raw material fields, propagation and retained native fallback only."
+  }
+}

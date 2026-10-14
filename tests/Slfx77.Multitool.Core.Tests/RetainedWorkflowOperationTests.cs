@@ -207,7 +207,7 @@ public sealed class RetainedWorkflowOperationTests
         Assert.Equal(Messages.NoAction,
             Assert.Throws<InvalidOperationException>(() => workflow.CaptureInputFailure()).Message);
         Assert.Equal(Messages.Drained,
-            Assert.Throws<InvalidOperationException>(() => secondReceiver!(failure)).Message);
+            Assert.Throws<InvalidOperationException>(() => secondReceiver(failure)).Message);
         await workflow.DisposeAsync();
         Assert.Equal(["child", "source"], history);
         Assert.Empty(reports);
@@ -309,8 +309,9 @@ public sealed class RetainedWorkflowOperationTests
         workflow = new RetainedWorkflowOperation(input.AcquireLease, static _ => null, () => refreshes++,
             reports.Add, () =>
             {
+                Assert.NotNull(workflow);
                 cancelCalls++;
-                reentrantRetirement = workflow!.DisposeAsync().AsTask();
+                reentrantRetirement = RetireAsTask(workflow);
                 Assert.True(workflow.RunAsync(() =>
                 {
                     rejectedCalls++;
@@ -324,11 +325,11 @@ public sealed class RetainedWorkflowOperationTests
             Assert.Equal(0, source.Calls);
         });
         await input.DisposeAsync();
-        var retirement = workflow.DisposeAsync().AsTask();
+        var retirement = RetireAsTask(workflow);
         try
         {
             Assert.Same(retirement, reentrantRetirement);
-            Assert.Same(retirement, workflow.DisposeAsync().AsTask());
+            Assert.Same(retirement, RetireAsTask(workflow));
             Assert.False(retirement.IsCompleted);
             Assert.True(workflow.IsBusy);
             Assert.Equal(0, source.Calls);
@@ -342,7 +343,7 @@ public sealed class RetainedWorkflowOperationTests
 
         await pending.WaitAsync(TestContext.Current.CancellationToken);
         await retirement.WaitAsync(TestContext.Current.CancellationToken);
-        await workflow.DisposeAsync();
+        await RetireAsTask(workflow);
         Assert.Equal(1, source.Calls);
         Assert.Equal(1, cancelCalls);
         Assert.Equal(1, refreshes);
@@ -367,17 +368,17 @@ public sealed class RetainedWorkflowOperationTests
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var pending = workflow.RunAsync(() => release.Task);
         await input.DisposeAsync();
-        var retirement = workflow.DisposeAsync().AsTask();
+        var retirement = RetireAsTask(workflow);
         release.SetException(actionFailure);
         await pending.WaitAsync(TestContext.Current.CancellationToken);
         var failure = await Assert.ThrowsAsync<AggregateException>(() => retirement);
         Assert.Same(actionFailure, Assert.Single(failure.Flatten().InnerExceptions));
         Assert.Equal(1, source.Calls);
         Assert.Empty(reports);
-        var retry = workflow.DisposeAsync().AsTask();
+        var retry = RetireAsTask(workflow);
         Assert.NotSame(retirement, retry);
         await retry.WaitAsync(TestContext.Current.CancellationToken);
-        Assert.Same(retry, workflow.DisposeAsync().AsTask());
+        Assert.Same(retry, RetireAsTask(workflow));
         Assert.Equal(1, source.Calls);
         Assert.Equal(1, refreshes);
         Assert.Equal(1, cancelCalls);
@@ -424,6 +425,15 @@ public sealed class RetainedWorkflowOperationTests
         Assert.Contains(cleanupFailure, causes);
         await workflow.DisposeAsync();
         Assert.Equal(2, source.Calls);
+    }
+
+    /// <summary>Starts or joins one retirement attempt and converts its fresh value task exactly once.</summary>
+    /// <param name="workflow">The workflow whose retirement identity is being observed.</param>
+    /// <returns>The underlying task shared by callers of the same retirement attempt.</returns>
+    private static Task RetireAsTask(RetainedWorkflowOperation workflow)
+    {
+        var retirement = workflow.DisposeAsync();
+        return retirement.AsTask();
     }
 
     /// <summary>Wraps a distinct prerequisite while deliberately comparing equal to every sibling wrapper.</summary>

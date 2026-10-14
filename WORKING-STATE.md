@@ -1,10 +1,39 @@
 # Current implementation work
 
-Updated October 13, 2026. The full M1-M6 program, original requirement IDs and
+Updated October 14, 2026. The full M1-M6 program, original requirement IDs and
 TB1-TB6 remain active. Common implementation, consumer integration and acceptance
 are separate; no milestone is accepted across all four applications.
 
 ## Active work
+
+- **WORLD geometry extraction and NMT adoption committed:** Shared
+  `bafe4090fc75224737a9260ec664d225900fbed3`; NMT
+  `14a782a1f297f66686667b68ba51d8d3000f608f` pins that exact commit. Shared owns
+  legacy 52-byte and explicit observed 3.7.0.2/64-byte headers, complete borrowed
+  sector channels, both explicit triangle orders and iterative plane traversal.
+  NMT retains count limits, normal normalization, UV0 projection, materials,
+  collision handling, prefix salvage and owned outputs. All 82 Shared and 105
+  executed consumer cases pass; 12 opt-in corpus cases remain unrun. Full locked
+  portable/Windows builds pass with 1,456/522 warnings, 0 errors, no new warning
+  identities or changed-file findings. Shared final Full Media: 461/0.
+  Source, locks and inherited staging remain preserved; existing diagnostic and
+  advisory debt remains. All Foundation build jobs are terminal. No GUI/GPU,
+  clean-checkout, publish or expanded game/native admission claim.
+  [API](docs/renderware-structural-readers.md),
+  [receipt](docs/validation/renderware-world-20261014.json).
+  BMT's modern reader is separately staged; actual adoption and strict admission
+  remain peer-owned. Its raw material-window addition issue was relayed.
+
+- **Next active source candidate: shared FRAME LIST decoder.** Five new files:
+  `Media/RenderWare/{RenderWareFrame,RenderWareFrameReader,RenderWareFrameListReader,RenderWareFrameListView}.cs`
+  and `Media.Tests/RenderWareFrameReaderTests.cs`. Written and source-reviewed;
+  not compiled, tested, committed or adopted. The decoder preserves raw matrices,
+  parents, flags and suffixes without imposing either application's hierarchy
+  rules. Next: finish scoped provenance, qualify Shared, preserve NMT's physical
+  prefix salvage in its adapter, then adopt an exact tested pin. Evidence/source
+  hashes: `TestOutput/renderware-world-20261014/frame-candidate.json`.
+  No NMT frame-source edit yet. BMT source/pin, layered materials and desktop
+  remain peer-owned. WORLD source claims are released; FRAME claim stays active.
 
 - **Shared RenderWare readers and NMT adoption are committed:** canonical
   `443d8b50`; NMT `29c59b66` pins that exact commit. DFF/BSP/TXD header reading

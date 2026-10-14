@@ -1,0 +1,153 @@
+{
+  "sharedCommit": "bafe4090fc75224737a9260ec664d225900fbed3",
+  "nmtBase": "29c59b669f05246773683a3fca895cf5c2cfd078",
+  "sourceAndLocksUnchanged": true,
+  "inheritedIndexUnchanged": true,
+  "phases": {
+    "shared-build": {
+      "exitCode": 0,
+      "warnings": 693,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T04:47:51.4631747+00:00",
+      "finishedUtc": "2026-10-14T04:49:40.0183851+00:00"
+    },
+    "shared-tests": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T04:49:42.9806115+00:00",
+      "finishedUtc": "2026-10-14T04:49:47.2522720+00:00"
+    },
+    "shared-build-final": {
+      "exitCode": 0,
+      "warnings": 461,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T04:53:21.4745261+00:00",
+      "finishedUtc": "2026-10-14T04:59:42.2204348+00:00"
+    },
+    "shared-tests-final": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T04:59:45.5565594+00:00",
+      "finishedUtc": "2026-10-14T04:59:50.8908185+00:00"
+    },
+    "portable": {
+      "exitCode": 0,
+      "warnings": 1456,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T05:00:40.2739424+00:00",
+      "finishedUtc": "2026-10-14T05:08:19.4733185+00:00"
+    },
+    "tests": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T05:08:20.5778225+00:00",
+      "finishedUtc": "2026-10-14T05:08:36.2759946+00:00"
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 522,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T05:08:54.2549851+00:00",
+      "finishedUtc": "2026-10-14T05:16:05.7098656+00:00"
+    }
+  },
+  "tests": {
+    "shared-tests-final": {
+      "passed": 82
+    },
+    "tests": {
+      "passed": 105,
+      "pending": 12
+    }
+  },
+  "limits": [
+    "Working consumers include preserved inherited changes; no clean-checkout or publish acceptance.",
+    "No GUI/GPU, BMT adoption, new game fidelity or full clump/geometry extraction.",
+    "BMT modern header follows staged peer source/census; no new census run. Cancellation mid-tree covered; constant-time sector final checkpoint inspected.",
+    "Borrowed input must remain unchanged.",
+    "Existing diagnostics and dependency advisories remain debt; ImageSharp version unchanged."
+  ],
+  "applicationCommit": "14a782a1f297f66686667b68ba51d8d3000f608f",
+  "packet": "TestOutput/renderware-world-20261014",
+  "portableNewWarningIdentities": 0,
+  "windowsNewWarningIdentities": 0,
+  "review": {
+    "legacy": {
+      "review": "Independent source review: no blocking findings; payloadStart computed only after bounded success.",
+      "coverage": "header offsets, complete channel extent, raw values, iterative prefix traversal, NMT retained policies"
+    },
+    "modern": {
+      "review": "Separate staged BMT source; explicit64/library0x1C020065 and triangle order, no automatic revision guess.",
+      "limits": "Peer corpus not rerun; BMT strict validation and adoption remain peer-owned.",
+      "adapterFinding": "Staged BMT material base addition should use long before range check and narrowing; reported with API readiness."
+    },
+    "scope": "No GUI/GPU, broader native admission or whole-release qualification."
+  },
+  "modernSource": {
+    "stagedReader": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\oblivion-psp-world-adapter-20261013\\files\\src\\BethesdaMultitool\\Core\\Formats\\RenderWare\\RwWorldReader.cs",
+    "sha256": "dc39181e20508907f7002981904c216759a4328a94f3c8af080cc5e61f9f141c",
+    "verifiedByFoundation": "source review only; peer census not rerun",
+    "worldLibraryId": "0x1C020065",
+    "wrapperLibraryNotUsed": "0x1802FFFF"
+  },
+  "source": {
+    "baseCommit": "29c59b669f05246773683a3fca895cf5c2cfd078",
+    "basePin": "443d8b5021af47aab4b8da1dc5605579ece521e0",
+    "sharedPin": "bafe4090fc75224737a9260ec664d225900fbed3",
+    "source": {
+      "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwBspFile.cs": "dc2cc063a7e15c3afb03a46b413521aa6939774103e773db3b1195634284de2d",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/RenderWare/RwSharedWorldCompatibilityTests.cs": "643059d799cbf46580a6e85469e410dc6be5c7b1475b867ed5fa954d11919aad"
+    }
+  },
+  "sharedSource": {
+    "baseCommit": "26e2fd392205033f1b7f67ad6cad733714fe09ab",
+    "source": {
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareWorldHeader.cs": "c742f279bf2971bb3f54f011d6f2019bd17f2e58a42b38ba60069e146c689757",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareWorldHeader3702.cs": "83280f0955677c3d638bc367fc444ad95cc9473ef506d5e6eff3185100e421ff",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareWorldHeaderReader.cs": "ddba3fe390b7877823ade97b8e427e66ad9dd6585723a40f25f119e9b6238b59",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareWorldSectorLayout.cs": "3b3d0a4740e5748c8da01ab7dd9fee923379ca74dddfa4ebd26069e6f2a805f7",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareWorldSectorReader.cs": "b7cb90f2315214896c4a33adf6df1fb733e9b1df2502fa8d356c143c3f1c9c08",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareWorldSectorView.cs": "8bb062cc4ca1371647f26a203a25c3120cc51dcb4ad1aeb99f8921fc446ed608",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareWorldTreeBranch.cs": "7a73b5556343daa584f571b1b3bc0ef861dece9a19fe1c2b138b6021d2a24f9a",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareWorldTreeReader.cs": "79b01220867bc6b1f5ef7439bbb096230ada82f96ffaff9324e8c5f01301022d",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareWorldTreeReadResult.cs": "3ec0f0b5dfd0072514de46bdcf48d2f3ce21409dd84b4fd97ff1d1f5d950a31f",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareWorldTriangleOrder.cs": "ad181598ce9ac27e6e3c095717cee297ad15513383281a6a85cb7fb6472ef4ee",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWarePackedNormal.cs": "a303179876956d7d5121e52a22a97dd8e41629cace01ddfa22e4f472cc9459fa",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareTriangle.cs": "41c9faaaca3da78d6d0afe1f8e70482f05dfcce99eaf9fdf49146aac95b42db3",
+      "tests/Slfx77.Multitool.Media.Tests/RenderWareWorldHeader3702Tests.cs": "bfd7e2462564771d9168eb4c291c12ca8bd8e688f72a4aabf9d1a07bce8ad8e8",
+      "tests/Slfx77.Multitool.Media.Tests/RenderWareWorldHeaderReaderTests.cs": "af851decd2c469eb5dab41e35fc335e14b901b85426cd43b1e5261186934d0f9",
+      "tests/Slfx77.Multitool.Media.Tests/RenderWareWorldSectorReaderTests.cs": "4e772cfdae4352b4fc1e073b21626cf7a9422d16e8acc56710d15232a0d39109",
+      "tests/Slfx77.Multitool.Media.Tests/RenderWareWorldTreeReaderTests.cs": "97e3d0a2bd815fb7912ae182fe14aced113faf4bc66c42975877555b5d0a217c"
+    }
+  },
+  "nextCandidate": "Five new RenderWareFrame source/test files are implemented but uncompiled, uncommitted and not adopted.",
+  "storageRetention": {
+    "generatedOwnTerminalFilesOnly": true,
+    "uncompressedBytes": 8995467,
+    "compressedBytes": 2143166,
+    "files": [
+      "shared-build.log",
+      "shared-tests.log",
+      "shared-build-final.log",
+      "shared-tests-final.log",
+      "portable.log",
+      "tests.log",
+      "windows.log",
+      "claim.md",
+      "modern-ack.md",
+      "modern-claim.md",
+      "api-ready.md",
+      "frame-claim.md"
+    ]
+  }
+}

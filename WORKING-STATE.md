@@ -6,6 +6,22 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+- **OTV retained loose inputs and aggregate resource limits are committed:**
+  `7783b215` / exact `d7080cce`. Scan metadata, Data extraction, image/media
+  preparation, thumbnails and conversion reuse retained handles. Captured PE/NE
+  payload arrays share a 16 MiB allowance with existing spill storage. All 229
+  affected cases pass, 13 new. Full portable 6 / Windows 21 existing warnings,
+  zero errors and no introduced warning identities or scoped WinUI findings.
+  Source, locks and inherited staging remain intact. Initial Windows replacement
+  fixture failures and one analyzer finding have a passing successor.
+  [Implementation](../OTWINRe/docs/source-input-limits-20261013.md),
+  [receipt](docs/validation/otv-source-input-limits-20261013.json).
+  Existing assets/no-restore builds; native acceptance, non-atomic discovery,
+  Unix in-place writes, other memory costs and release gates remain open.
+  Foundation build jobs are terminal. BMT source/pin/shutdown/desktop remain
+  peer-owned. Next: coordinate reusable console texture helpers with Bethesda;
+  retain NMT winding/HAnim refusals until source semantics are established.
+
 - **OTV retained embedded resources are committed:** `63da126` / exact `d7080cce`.
   Scanner/catalog, Data extraction, embedded previews, conversions, thumbnails
   and sibling palettes reuse original compact captures under BrowserSession
@@ -17,9 +33,8 @@ are separate; no milestone is accepted across all four applications.
   existing restored assets, not fresh locked restore/publish or native acceptance.
   [Implementation](../OTWINRe/docs/retained-resource-inputs-20261013.md),
   [receipt](docs/validation/otv-retained-resources-20261013.json).
-  No active Foundation build or source claim. Next source-ownership work: retain
-  loose inputs and bound aggregate small-module payload memory; discovery is not
-  an atomic filesystem snapshot. NMT winding/HAnim still needs engine evidence;
+  The successor above closes loose input reopening and aggregate payload-memory
+  gaps; discovery is not an atomic filesystem snapshot. NMT winding/HAnim still needs engine evidence;
   keep existing native refusals. BMT source/pin/shutdown/desktop remain peer-owned.
 
 - **OTV selected-resource capture is committed:** `f1c5613` / exact `d7080cce`.
@@ -31,7 +46,7 @@ are separate; no milestone is accepted across all four applications.
   use existing restored assets, not a fresh locked restore. Sparse fixtures
   confirm unrelated 64 MiB PE / 8 MiB NE payloads remain unread. Source, locks and
   inherited staging are intact. The later integration above closes scan-to-open
-  mutation for admitted embedded resources; loose files and native acceptance remain open. [Implementation](../OTWINRe/docs/selected-resource-capture-20261013.md),
+  mutation for admitted embedded resources; the successor also retains loose handles. Native acceptance remains open. [Implementation](../OTWINRe/docs/selected-resource-capture-20261013.md),
   [receipt](docs/validation/otv-selected-resource-20261013.json).
   Both current application batches are committed; all Foundation jobs are terminal.
   Next native work remains source-specific NMT effect/skin admission; preserve

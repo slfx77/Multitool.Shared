@@ -25,22 +25,33 @@ are separate; no milestone is accepted across all four applications.
   [Receipt](docs/validation/nmt-retained-workflows-20261014.json),
   [API](docs/retained-workflow-operation.md).
 
-- **Current source batch: Models/Levels PNG and GIF sequencing.** A five-file
-  patch is applied in the primary NMT checkout on `ab5c560c`, uncompiled and
-  uncommitted. Active files are `App/Tabs/MeshConverterTabBatchRunner.cs`,
-  `Core/Formats/Mesh/Conversion/MeshRenderBatchOperation.cs` and
-  `MeshRenderItemResult.cs`, `Resources/Explore.en-US.json`, and
-  `MeshRenderBatchOperationTests.cs`. It replaces
-  duplicate loops with existing Shared sequencing, retains partial published
-  outputs and reconciles native status counts. Eleven injected-renderer cases
-  are written but unrun; source review corrected worker/status failure loss.
-  Next: focused portable qualification, then the Windows build and scoped UI
-  review. Frozen source hashes and the reviewed patch are in
-  `TestOutput/nmt-render-batch-20261014/applied-source.json`. Native rendering,
-  naming and outer source ownership stay with their current adapters.
+- **Counted PNG/GIF batches committed.** NMT `47659bab` retains exact Shared
+  `6218a86a`. Checked Models/Levels routes use Shared `SequentialOperation` with
+  portable `MeshRenderBatchOperation` receipts. Published files survive later
+  view failures/cancellation, zero-frame GIF output is reported as skipped,
+  native terminal counts do not depend on queued callbacks, and original
+  worker/status/completion failures remain together. PNG cancellation is
+  checked before preparation and between complete views; a current draw/GIF
+  encode still finishes before cancellation settles.
+  All 32 affected cases pass, including 11 new. Full locked final portable and
+  Windows builds each emit 311 warnings, zero errors, no new warning identities
+  or scoped findings. Incremental emission does not clear existing debt.
+  Initial style/private-parameter findings have corrected successors. The
+  Windows-only helper/token changes were excluded from portable compilation
+  and qualified in the actual Windows build. Scoped WinUI review passed.
+  Source, locks, inherited staging and root README are preserved. Native pixel,
+  GUI and cancellation-latency acceptance remain open.
+  [Receipt](docs/validation/nmt-render-batch-20261014.json).
 
-Current consumer checkpoint: NMT `ab5c560c` / exact Shared `6218a86a`.
-No Foundation heavy job or desktop interaction is active. BMT source/pin,
+- **Next coding batch: single-preview render routes.**
+  `App/Tabs/MeshConverterTabBatchRunner.cs` still has independent
+  `RenderPngSingleAsync`, `RenderPngEntryAsync` and `RenderGifSingleAsync`
+  orchestration. Reuse the qualified sequencing/receipt/terminal-count path
+  while preserving loaded-preview versus rebuilt-entry inputs, captions,
+  filenames, settings and outer source leases. No source claim or patch yet.
+
+Current consumer checkpoint: NMT `47659bab` / exact Shared `6218a86a`.
+All Foundation build jobs are terminal; no desktop interaction. BMT source/pin,
 map sampling, walker state, layered rendering, shutdown and desktop remain
 peer-owned. All six milestones and TB1-TB6 remain active.
 

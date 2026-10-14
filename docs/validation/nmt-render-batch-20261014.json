@@ -1,0 +1,93 @@
+{
+  "sharedCommit": "6218a86aebfe98398ae89f3bc0d8e95a150cd850",
+  "nmtBase": "ab5c560c6e3d1d8583adbc4385fa4b624765cf72",
+  "sourceAndLocksUnchanged": true,
+  "inheritedIndexUnchanged": true,
+  "phases": {
+    "portable-final": {
+      "exitCode": 0,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T17:23:43.0254333+00:00",
+      "finishedUtc": "2026-10-14T17:26:54.0457540+00:00",
+      "introducedWarningIdentities": []
+    },
+    "tests-final": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T17:26:56.2612255+00:00",
+      "finishedUtc": "2026-10-14T17:27:01.2243737+00:00"
+    },
+    "windows-final": {
+      "exitCode": 0,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T17:36:49.7290163+00:00",
+      "finishedUtc": "2026-10-14T17:41:00.6830667+00:00",
+      "introducedWarningIdentities": []
+    }
+  },
+  "tests": {
+    "consumer": {
+      "passed": 32
+    },
+    "newConsumerCases": 11
+  },
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshRenderBatchOperation.cs": "d616b9f0b67dac63a6309f2dd3dbe189ad4ce223fb99acc44f355a6a4e4b4e24",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshRenderItemResult.cs": "721d3e2fd7047e915ac14f2bbf66b6256f0860e8f73be5db23279c6dc3f24328",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs": "14cded8771bdad10ad9b4a5709229bc76441218992a6437000a3888c09613a4e",
+    "src/NeversoftMultitool/Resources/Explore.en-US.json": "74e613f55cba7aa507ad33ccd0f6a8f373255ec7caa269157741ebbca02a3325",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshRenderBatchOperationTests.cs": "05fed65b1f3a32053977bcf94fae7c6d0a688697d694383042feb3a4f9815e32"
+  },
+  "limits": [
+    "Injected renderers exercise actual Shared sequencing/result retention, not native pixels or animation fidelity.",
+    "Checked Models/Levels PNG and GIF routes only; single-preview and single-entry render routes remain separate adoption work.",
+    "Public renderer, CLI, naming and outer source lifetime behavior is unchanged; zero-frame GIF skip is a deliberate GUI reporting repair.",
+    "Working checkout retains inherited changes; native GUI, clean recursive/platform/publish readiness remain open.",
+    "Existing diagnostic/advisory debt remains; incremental emission is not diagnostic clearance."
+  ],
+  "initialQualification": {
+    "portableWarnings": 922,
+    "errors": 0,
+    "testsPassed": 32,
+    "scopedFinding": "S3267 in failure-cause loop; simplified without changing reference identity or order",
+    "successor": "portable-final/tests-final"
+  },
+  "windowsOnlyAddition": {
+    "file": "App/Tabs/MeshConverterTabBatchRunner.cs",
+    "behavior": "PNG cancellation checks before preparation and between complete views; current raster draw remains synchronous",
+    "portableExclusion": "App\\**\\*.cs removed for net10.0; test project does not link this file",
+    "portableManifest": "nmt-final-source.json",
+    "windowsManifest": "nmt-windows-final-source.json"
+  },
+  "initialWindowsQualification": {
+    "warnings": 312,
+    "errors": 0,
+    "scopedFinding": "CA1859 on a private helper receiving only string arrays; changed parameter to string[] without changing values",
+    "successor": "windows-final"
+  },
+  "qualificationStage": "portable-and-Windows",
+  "nmtCommit": "47659babc82c265192df7548915dfb968983c28d",
+  "winuiReview": {
+    "skill": "winui-code-review",
+    "issues": [],
+    "scope": [
+      "App/Tabs/MeshConverterTabBatchRunner.cs render batch integration",
+      "Resources/Explore.en-US.json added partial-output/cancellation captions"
+    ],
+    "notes": [
+      "Worker processing uses existing Task.Run and Shared SequentialOperation; presentation runs after worker drain.",
+      "Native counted status owns worker dispatch and fences late callbacks; terminal counts come from retained results.",
+      "Original source leases and synchronous per-output receipts retain publication and cleanup order.",
+      "New user-facing captions use the existing application catalog; resource JSON parses.",
+      "No new XAML, interactive controls, binding, theme or automation identifiers.",
+      "Cancellation checks occur before PNG preparation and between complete view writes; current draw/GIF encoding are not interrupted.",
+      "Native UI/renderer acceptance and single-preview route adoption remain open."
+    ]
+  }
+}

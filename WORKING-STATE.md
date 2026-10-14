@@ -43,14 +43,29 @@ are separate; no milestone is accepted across all four applications.
   GUI and cancellation-latency acceptance remain open.
   [Receipt](docs/validation/nmt-render-batch-20261014.json).
 
-- **Next coding batch: single-preview render routes.**
-  `App/Tabs/MeshConverterTabBatchRunner.cs` still has independent
-  `RenderPngSingleAsync`, `RenderPngEntryAsync` and `RenderGifSingleAsync`
-  orchestration. Reuse the qualified sequencing/receipt/terminal-count path
-  while preserving loaded-preview versus rebuilt-entry inputs, captions,
-  filenames, settings and outer source leases. No source claim or patch yet.
+- **Single-preview PNG/GIF renders committed.** NMT `68334cca` retains exact
+  Shared `6218a86a`. Loaded-preview and rebuilt-entry renders use existing Shared
+  sequencing, confirmed-output receipts and counted native completion. Original
+  source/settings/captions stay intact; zero-frame GIFs report a skip and an unused
+  PNG output-list allocation is removed. Full locked Windows: 311 existing warnings,
+  zero errors, no introduced/scoped diagnostics. Post-build WinUI review is clear.
+  Existing 32-case portable evidence is reused against unchanged operation/test
+  source; no new portable run. Initial S3241 has a passing successor. Source,
+  locks, inherited staging and root README are preserved. Native GUI/pixel,
+  cancellation-latency, clean recursive/platform/publish acceptance remains open.
+  [Receipt](docs/validation/nmt-single-render-20261014.json).
 
-Current consumer checkpoint: NMT `47659bab` / exact Shared `6218a86a`.
+- **Active coding: retained Audio/Video preparation.** Extend canonical
+  `Core/Concurrency/LatestOnlyJob.cs` with opt-in retained context-bound preparation
+  and narrowly required `LatestRetainedRequest.cs`/`LatestRetainedOwnership.cs`,
+  plus `Core.Tests/LatestOnlyRetainedJobTests.cs`/`LatestRetainedTestOwner.cs`.
+  Preserve ordinary APIs and retain the selection token for playback after
+  preparation. Accepted inputs drain/release even when queued work is superseded;
+  failed ownership remains explicitly retryable. NativeMediaSession remains
+  playback owner. Draft implementation is uncompiled; consumer integration is
+  next in NMT Audio/Video, including the narrow AudioN64 selection predicate.
+
+Current consumer checkpoint: NMT `68334cca` / exact Shared `6218a86a`.
 All Foundation build jobs are terminal; no desktop interaction. BMT source/pin,
 map sampling, walker state, layered rendering, shutdown and desktop remain
 peer-owned. All six milestones and TB1-TB6 remain active.

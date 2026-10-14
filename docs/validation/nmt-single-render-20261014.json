@@ -1,0 +1,60 @@
+{
+  "nmtBase": "47659babc82c265192df7548915dfb968983c28d",
+  "sharedCommit": "6218a86aebfe98398ae89f3bc0d8e95a150cd850",
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs": "3987e8c4aefabd8620ab1e8d9851fc3e63432d674d7619012487845f70fe23bb",
+    "src/NeversoftMultitool/Resources/Explore.en-US.json": "3bba2b77d7759e2d1a43348e10a793677c13e84c15bc8de15e2868d6e317ab5c"
+  },
+  "scopedSourceAndLocksUnchanged": true,
+  "inheritedIndexUnchanged": true,
+  "windows": {
+    "exitCode": 0,
+    "startedUtc": "2026-10-14T18:03:15.3075884+00:00",
+    "name": "windows",
+    "finishedUtc": "2026-10-14T18:07:42.5685789+00:00",
+    "warnings": 311,
+    "errors": 0,
+    "introducedWarningIdentities": [],
+    "scopedDiagnostics": 0
+  },
+  "builtPayload": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+    "sha256": "e44c0fe821b1d586c9f5887bfb34d46c2faafdd9ff1101dda8a62b31cf47ff56"
+  },
+  "portableEvidenceReused": {
+    "receipt": "docs/validation/nmt-render-batch-20261014.json",
+    "nmtCommit": "47659babc82c265192df7548915dfb968983c28d",
+    "passed": 32,
+    "sourceUnchanged": [
+      "MeshRenderBatchOperation.cs",
+      "MeshRenderItemResult.cs",
+      "MeshRenderBatchOperationTests.cs"
+    ],
+    "reason": "Only Windows App orchestration and an embedded GUI caption changed. Relevant Core/test source and the exact Shared pin are unchanged; existing results are reused, not relabeled as a fresh test run."
+  },
+  "catalogValidation": "JSON parses and the zero-frame GIF caption is present. Embedded in the Windows build; portable payload not rebuilt.",
+  "initialWindowsQualification": {
+    "warnings": 312,
+    "errors": 0,
+    "finding": "S3241 on unused private PNG helper return; removed duplicate output-list allocation and return",
+    "successor": "windows-final"
+  },
+  "winuiReview": {
+    "skill": "winui-code-review",
+    "issues": [],
+    "afterWindowsBuild": true,
+    "notes": [
+      "Immediate output receipts remain unchanged.",
+      "Worker rendering uses Task.Run; presentation resumes on captured context after drain.",
+      "Source leases, cancellation, counted completion and original failure identities are retained.",
+      "One new caption uses the existing catalog; no controls, XAML, binding or layout additions."
+    ]
+  },
+  "limits": [
+    "No new native GUI, pixel/animation, cancellation-latency, clean recursive, platform or publish acceptance.",
+    "An active synchronous PNG draw or GIF encode finishes before cancellation settles.",
+    "Source receipt covers named changed paths, not the entire inherited dirty compilation closure.",
+    "Existing diagnostics/advisories remain; incremental warning emission does not clear debt."
+  ],
+  "nmtCommit": "68334cca7dcfc667e16818aa841678469fa348e0"
+}

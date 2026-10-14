@@ -25,13 +25,18 @@ are separate; no milestone is accepted across all four applications.
   [Receipt](docs/validation/nmt-retained-workflows-20261014.json),
   [API](docs/retained-workflow-operation.md).
 
-- **Next coding batch: Models/Levels PNG and GIF sequencing.** An unapplied,
-  unbuilt five-file patch is prepared in
-  `TestOutput/nmt-render-batch-20261014/nmt-render-batch.patch`. It replaces
+- **Current source batch: Models/Levels PNG and GIF sequencing.** A five-file
+  patch is applied in the primary NMT checkout on `ab5c560c`, uncompiled and
+  uncommitted. Active files are `App/Tabs/MeshConverterTabBatchRunner.cs`,
+  `Core/Formats/Mesh/Conversion/MeshRenderBatchOperation.cs` and
+  `MeshRenderItemResult.cs`, `Resources/Explore.en-US.json`, and
+  `MeshRenderBatchOperationTests.cs`. It replaces
   duplicate loops with existing Shared sequencing, retains partial published
   outputs and reconciles native status counts. Eleven injected-renderer cases
   are written but unrun; source review corrected worker/status failure loss.
-  It will be applied after this checkpoint's records commit. Native rendering,
+  Next: focused portable qualification, then the Windows build and scoped UI
+  review. Frozen source hashes and the reviewed patch are in
+  `TestOutput/nmt-render-batch-20261014/applied-source.json`. Native rendering,
   naming and outer source ownership stay with their current adapters.
 
 Current consumer checkpoint: NMT `ab5c560c` / exact Shared `6218a86a`.

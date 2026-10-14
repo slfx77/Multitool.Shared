@@ -466,3 +466,15 @@ existing authorization applies 0BSD to this owned extraction and its new tests.
 NMT's committed root license is MIT; a pending root-license edit is not relied on
 as evidence or committed by this extraction. Neither whole application terms
 nor PS2 GS/THUG/PCSX2-derived implementations are covered by this scoped review.
+
+## RenderWare structural extraction - October 13, 2026
+
+The scoped [RenderWare notice](../src/Slfx77.Multitool.Media/RenderWare/NOTICE.md)
+records exact NMT chunk/BinMesh and BMT version-word donor snapshots and history.
+Inspected introduction/current methods contain owned header/count traversal and
+numeric layout/version arithmetic; no separate SDK or third-party implementation
+was identified in these methods. BMT's historical NMT attribution and its later
+first-party license reconciliation remain recorded. The owner-authorized 0BSD
+policy applies to this extraction and newly authored borrowed views/tests, not
+whole donor repositories. NMT's pending root-license edit supplies no evidence.
+PS2 GS/THUG/PCSX2-derived scope is explicitly excluded pending its own disposition.

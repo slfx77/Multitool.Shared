@@ -1,0 +1,172 @@
+{
+  "nmtBase": "68334cca7dcfc667e16818aa841678469fa348e0",
+  "sharedCommit": "64f53d2899038013e26813211ba0d38ee2b8768c",
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "c7a7cedb4d3a970f3c97829e452d813c65c00770a3fbb7d406c507196c05374e",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabN64.cs": "e6759fc755f3c77372bfaab12cfeb2e8b819722d0dcc31486426fed07d583cce",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs": "172a3122c6fd0bb9e655531445ed487fd34981791de5efd98d8f04efe2b145e2",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/N64AudioGuiSourceContractTests.cs": "3c62f35e83819671b28df9616a4ac46c741ad2eaa678a8dd1122eda3149e9b0f",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/SeqAudioGuiSourceContractTests.cs": "45f4e7a27abe4fa390ffcaccf866fec5e2d19fcbca20e404b5fcf7260c483736",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspRoutingSourceContractTests.cs": "e31ee72ad9dd57bd8e540e0277dc2e31b1edb5618d956292d5106ceb10551240"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+  },
+  "locksUnchanged": true,
+  "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "inheritedIndexUnchanged": true,
+  "sharedQualification": {
+    "source": {
+      "src/Slfx77.Multitool.Core/Concurrency/LatestOnlyJob.cs": "2d9ec094b3105645afbd52d367cde3049a4ab82c8919f1bae4e739fc3a0a7e21",
+      "src/Slfx77.Multitool.Core/Concurrency/LatestRetainedRequest.cs": "7fd05e1173ce5259185fecb6bff47e954e2d9e4507ce3bde568c7885a5f153b3",
+      "src/Slfx77.Multitool.Core/Concurrency/LatestRetainedOwnership.cs": "6b02e08e08a915aaa9c6f98f57ad22a8ebc956e577270a2d2ed610471a9a4bb4",
+      "tests/Slfx77.Multitool.Core.Tests/LatestOnlyRetainedJobTests.cs": "27e7103b4d4b03e0c038bdcfc2765ef9022469fe370d5c1bf373e4b125ede3f8"
+    },
+    "locksUnchanged": true,
+    "phases": {
+      "shared-final-build": {
+        "startedUtc": "2026-10-14T18:30:32.5385170+00:00",
+        "finishedUtc": "2026-10-14T18:31:10.0414759+00:00",
+        "name": "shared-final-build",
+        "exitCode": 0
+      },
+      "shared-final-tests": {
+        "startedUtc": "2026-10-14T18:31:10.6367745+00:00",
+        "finishedUtc": "2026-10-14T18:31:14.3846602+00:00",
+        "name": "shared-final-tests",
+        "exitCode": 0
+      }
+    },
+    "warnings": 197,
+    "errors": 0,
+    "scopedDiagnostics": 0,
+    "tests": {
+      "passed": 47,
+      "new": 20,
+      "legacy": 27
+    },
+    "initialQualification": {
+      "warnings": 765,
+      "errors": 0,
+      "passed": 47,
+      "findings": [
+        "Existing constructor S3236: explicit public parameter name preserved through narrowly justified suppression.",
+        "New RCS1075: retirement task observed with SuppressThrowing while original failure stays available for drain."
+      ],
+      "successor": "shared-final-build/shared-final-tests"
+    },
+    "exceptions": [
+      {
+        "id": "S3236",
+        "source": "Core/Concurrency/LatestOnlyJob.cs constructor",
+        "reason": "Caller-expression inference would expose local limit instead of original public maximumConcurrency. Exact validation behavior retained."
+      }
+    ],
+    "limits": [
+      "Focused portable scheduling/ownership tests, not native playback or GUI acceptance.",
+      "Final output is incremental and does not clear existing diagnostics or advisory debt.",
+      "Optional retained mode extends existing scheduler; ordinary-only behavior tested."
+    ],
+    "sharedCommit": "64f53d2899038013e26813211ba0d38ee2b8768c"
+  },
+  "consumerBuilds": {
+    "windows": {
+      "finishedUtc": "2026-10-14T22:32:55.8424025+00:00",
+      "exitCode": 0,
+      "name": "windows",
+      "startedUtc": "2026-10-14T22:18:38.2571045+00:00",
+      "warnings": 1056,
+      "errors": 0,
+      "scopedDiagnostics": 0
+    },
+    "portable": {
+      "name": "portable",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-14T22:47:08.5043903+00:00",
+      "startedUtc": "2026-10-14T22:33:46.4804585+00:00",
+      "warnings": 921,
+      "errors": 0,
+      "scopedDiagnostics": 0
+    },
+    "portable-tests-final2": {
+      "exitCode": 0,
+      "finishedUtc": "2026-10-14T23:05:47.8399325+00:00",
+      "name": "portable-tests-final2",
+      "startedUtc": "2026-10-14T23:01:34.5752342+00:00",
+      "warnings": 614,
+      "errors": 0,
+      "scopedDiagnostics": 0
+    }
+  },
+  "consumerTests": {
+    "tests": 78,
+    "passed": 78,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792019154174,
+    "stop": 1792019156479
+  },
+  "builtPayloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "sha256": "487138c40ded368a005fa0263b9889be40bdd51658d848d298719d94e17ef95a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+      "sha256": "0f6048511880e11bb09ff922285afefdc29c6d15139fefe312b49dd1826ce493"
+    }
+  ],
+  "testSuccessor": {
+    "initial": {
+      "tests": 78,
+      "passed": 66,
+      "failed": 12,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792018045277,
+      "stop": 1792018052914
+    },
+    "productionUnchangedFromPassingBuilds": true,
+    "intermediate": {
+      "tests": 78,
+      "passed": 77,
+      "failed": 1,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792018837286,
+      "stop": 1792018839532
+    },
+    "intermediateCorrection": "One finalizer-wide assertion matched earlier failed-input retirement. Scoped to the unchanged unpublished-source branch, retaining disposal-before-removal checks.",
+    "baselineComparison": "The failing scan/conversion sections match 68334cca; tests now follow existing registry, retained presenter and extracted scan worker paths. No production fix, test skip or contract removal.",
+    "successorBuild": "portable-tests-final2: Full locked tests-only BuildProjectReferences=false, reusing already qualified dependencies",
+    "newCases": 0
+  },
+  "winuiReview": {
+    "skill": "winui-code-review",
+    "afterWindowsBuild": true,
+    "issues": [],
+    "notes": [
+      "No new controls, XAML, layout, bindings or captions.",
+      "Native playback remains independently leased; Shared owns complete preparation, selected cancellation token and retryable input retirement.",
+      "First drain failure remains observable and obsolete clears cannot retire newer selections."
+    ]
+  },
+  "limits": [
+    "No new native GUI, codec synchronization, cancellation-latency or playback acceptance.",
+    "Focused tests include source contracts and portable ownership cases; source contracts do not execute WinUI adapters.",
+    "No clean recursive, publish, Linux, macOS or broad quality acceptance.",
+    "Source hashes cover named paths, not the entire inherited dirty compilation closure.",
+    "Warnings and advisory-feed failures remain debt; incremental emission is not debt clearance."
+  ],
+  "nmtCommit": "20ea5c2089c209e7827f416279ed99befc56bbb5"
+}

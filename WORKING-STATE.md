@@ -55,18 +55,38 @@ are separate; no milestone is accepted across all four applications.
   cancellation-latency, clean recursive/platform/publish acceptance remains open.
   [Receipt](docs/validation/nmt-single-render-20261014.json).
 
-- **Active coding: retained Audio/Video preparation.** Extend canonical
-  `Core/Concurrency/LatestOnlyJob.cs` with opt-in retained context-bound preparation
-  and narrowly required `LatestRetainedRequest.cs`/`LatestRetainedOwnership.cs`,
-  plus `Core.Tests/LatestOnlyRetainedJobTests.cs`/`LatestRetainedTestOwner.cs`.
-  Preserve ordinary APIs and retain the selection token for playback after
-  preparation. Accepted inputs drain/release even when queued work is superseded;
-  failed ownership remains explicitly retryable. NativeMediaSession remains
-  playback owner. Draft implementation is uncompiled; consumer integration is
-  next in NMT Audio/Video, including the narrow AudioN64 selection predicate.
+- **Retained Audio/Video preparation committed.** NMT `20ea5c20` adopts exact
+  Shared `64f53d28`. Existing `LatestOnlyJob` now owns serialized preparation,
+  selection token lifetime, canceled queued inputs and explicit failed-owner
+  retry; NativeMediaSession keeps independent playback ownership. The three
+  NMT adapters remove predecessor CTS/task bookkeeping, preserve first drain
+  failures and reject obsolete native clears.
+  All 47 Shared cases pass, including 20 new, and all 78 focused consumer cases
+  pass with none skipped. Full locked Windows/portable builds: 1,056/921 emitted
+  warnings, zero errors, no scoped findings. Final tests-only Full successor:
+  614 warnings, zero errors, no scoped findings. Incremental emission does not
+  clear existing debt. Post-build WinUI review is clear. Initial 66/78 and 77/78
+  source-contract runs have passing successors; corrections follow unchanged
+  pre-adoption registry/presenter/scan code rather than weakening behavior.
+  Named source, locks and inherited staging remain preserved. Native playback,
+  GUI, clean recursive/platform/publish acceptance remains open.
+  [Receipt](docs/validation/nmt-retained-preview-20261014.json),
+  [API](docs/retained-preview-preparation.md).
 
-Current consumer checkpoint: NMT `68334cca` / exact Shared `6218a86a`.
-All Foundation build jobs are terminal; no desktop interaction. BMT source/pin,
+- **NMT Hash Reviewer candidate applied, Windows build active.** Active file:
+  `App/Tabs/HashReviewerTab.xaml.cs` in the primary application checkout.
+  The local preview request set/TCS is removed. Existing Shared retained jobs
+  track lookup, publication, image-channel completion and loading cleanup.
+  Game lookup, immediate mesh/empty branches, source/selection authority and
+  both explicit post-clear image drains remain. Accepted failures are observed
+  without post-drain UI mutation. No new Shared API or duplicate controller.
+  This Windows-only path was excluded from the preceding net10 test build.
+  Its own Full locked Windows build is active on `20ea5c20` / exact `64f53d28`;
+  post-build review follows. Source remains uncommitted until qualification.
+
+Current consumer checkpoint: NMT `20ea5c20` / exact Shared `64f53d28`.
+One Foundation Windows build is active for the separate Hash Reviewer candidate.
+No desktop interaction. BMT source/pin,
 map sampling, walker state, layered rendering, shutdown and desktop remain
 peer-owned. All six milestones and TB1-TB6 remain active.
 

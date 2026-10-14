@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Numerics;
+using System.Text.Json.Serialization;
 
 namespace Slfx77.Multitool.Core.Models;
 
@@ -8,6 +9,9 @@ namespace Slfx77.Multitool.Core.Models;
 ///     Absent optional values stay undeclared. Finite signed, HDR, and out-of-range factors remain
 ///     unchanged; this storage contract does not normalize colors, derive roughness, multiply emission,
 ///     infer a lighting model, or establish renderer support. Render state is retained separately by SceneMaterial.
+///     An optional layer stack replaces the texture program with complete surfaces mixed by masked blends; copies
+///     made through <see cref="WithLayers" /> and <see cref="MapBindings" /> keep every member, init-only ones
+///     included.
 /// </remarks>
 public sealed class SceneMaterialSource
 {
@@ -96,6 +100,35 @@ public sealed class SceneMaterialSource
         ClearcoatNormalScale = clearcoatNormalScale;
     }
 
+    /// <summary>Copies every member of an existing source, init-only ones included, with another texture program.</summary>
+    /// <param name="source">The source whose other members are kept.</param>
+    /// <param name="layers">The already owned and bounded replacement texture program.</param>
+    private SceneMaterialSource(SceneMaterialSource source, ReadOnlyCollection<SceneTextureLayer> layers)
+    {
+        BaseColor = source.BaseColor;
+        Unlit = source.Unlit;
+        LightingModel = source.LightingModel;
+        Layers = layers;
+        AmbientColor = source.AmbientColor;
+        SpecularColor = source.SpecularColor;
+        Glossiness = source.Glossiness;
+        EmissiveColor = source.EmissiveColor;
+        EmissiveMultiplier = source.EmissiveMultiplier;
+        IndexOfRefraction = source.IndexOfRefraction;
+        MetallicFactor = source.MetallicFactor;
+        RoughnessFactor = source.RoughnessFactor;
+        SpecularFactor = source.SpecularFactor;
+        NormalScale = source.NormalScale;
+        OcclusionStrength = source.OcclusionStrength;
+        NormalGreen = source.NormalGreen;
+        RequiredPreparation = source.RequiredPreparation;
+        TransmissionFactor = source.TransmissionFactor;
+        ClearcoatFactor = source.ClearcoatFactor;
+        ClearcoatRoughnessFactor = source.ClearcoatRoughnessFactor;
+        ClearcoatNormalScale = source.ClearcoatNormalScale;
+        LayerStack = source.LayerStack;
+    }
+
     /// <summary>The exact source RGBA factor.</summary>
     public Vector4 BaseColor { get; }
 
@@ -169,6 +202,56 @@ public sealed class SceneMaterialSource
 
     /// <summary>The exact clearcoat normal perturbation scale, or null when undeclared.</summary>
     public float? ClearcoatNormalScale { get; }
+
+    /// <summary>
+    ///     An optional stack of complete surfaces mixed by masked blends, replacing the texture program; null for an
+    ///     ordinary source.
+    /// </summary>
+    /// <remarks>
+    ///     Scene validation rejects a source declaring both a texture program and a stack. The summary derives the
+    ///     portable fields from layer 0 and reports every feature of the stack they cannot express under keys that start
+    ///     with "layer-stack/". Omitted from model dumps when null, so documents without stacks dump as before.
+    /// </remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SceneMaterialLayerStack? LayerStack { get; init; }
+
+    /// <summary>Copies every member, init-only ones included, replacing only the texture program.</summary>
+    /// <param name="layers">The replacement ordered layer occurrences; null supplies an empty program.</param>
+    /// <returns>The copy.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The layer count exceeds MaximumLayers.</exception>
+    /// <exception cref="ArgumentException">The layer sequence contains a null occurrence.</exception>
+    public SceneMaterialSource WithLayers(IEnumerable<SceneTextureLayer>? layers)
+    {
+        return new SceneMaterialSource(this, CopyLayers(layers));
+    }
+
+    /// <summary>Copies every member, remapping every binding in the texture program and the layer stack.</summary>
+    /// <param name="map">Maps one present binding; constants and absent bindings are never passed.</param>
+    /// <param name="cancellationToken">Cancels between layers.</param>
+    /// <returns>The copy, with every factor, declaration, generator, vertex factor and sample clamp kept.</returns>
+    /// <exception cref="ArgumentNullException">The map is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A mapped binding is intrinsically invalid.</exception>
+    /// <exception cref="ArgumentException">A mapped binding does not suit a generated layer.</exception>
+    /// <exception cref="OperationCanceledException">The copy is canceled.</exception>
+    /// <remarks>Any exception the map throws propagates unchanged.</remarks>
+    public SceneMaterialSource MapBindings(Func<SceneTextureBinding, SceneTextureBinding> map,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        var layers = new List<SceneTextureLayer>(Layers.Count);
+        for (var index = 0; index < Layers.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var layer = Layers[index];
+            layers.Add(layer.WithBinding(map(layer.Binding)));
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneMaterialSource(this, layers.AsReadOnly())
+        {
+            LayerStack = LayerStack?.MapBindings(map, cancellationToken)
+        };
+    }
 
     /// <summary>Rejects nonfinite declared RGB components without changing their magnitude or sign.</summary>
     /// <param name="value">The optional source RGB factor.</param>

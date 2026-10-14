@@ -74,6 +74,7 @@ internal sealed class ModelCompositionAdmission
                 {
                     token.ThrowIfCancellationRequested();
                     Rows(material.Layers.Count);
+                    if (material.Source?.LayerStack is { } stack) Rows(stack.CountRows());
                     Metadata(material.ExtrasJson);
                 }
             }

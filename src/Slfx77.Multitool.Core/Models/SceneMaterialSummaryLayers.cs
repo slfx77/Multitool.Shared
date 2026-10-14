@@ -42,6 +42,9 @@ internal static class SceneMaterialSummaryLayers
         }
 
         if (selected is null) return (null, factor);
+        // The summary's layer loop reports these layers; no ordinary binding reproduces a generator, factor or clamp.
+        if (selected.CoordinateGenerator is not null || selected.VertexFactor is not null || selected.ClampSample)
+            return (null, factor);
         var projected = factor;
         for (var channel = 0; channel < 4; channel++)
         {

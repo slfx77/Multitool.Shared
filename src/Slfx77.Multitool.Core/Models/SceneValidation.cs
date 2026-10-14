@@ -181,6 +181,7 @@ public static class SceneValidation
         SceneSkinValidation.Validate(document, cancellationToken, requireLegacyInterpretation,
             retainSourcePresentation, allowJointLocalIdentity);
         SceneAnimationValidation.Validate(document, targetCounts, cancellationToken);
+        SceneMaterialLayerStackValidation.ValidateLayerTracks(document, cancellationToken);
         SceneRigidSkinValidation.Validate(document, requireLegacyInterpretation && !retainSourcePresentation,
             cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
@@ -298,15 +299,17 @@ public static class SceneValidation
                 Fail("Magnification cannot use mip-level filtering.");
         }
 
-        foreach (var material in document.Materials)
+        for (var materialIndex = 0; materialIndex < document.Materials.Count; materialIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            var material = document.Materials[materialIndex];
             if (requireLegacyInterpretation && material.RenderState is not null)
                 Fail("Source render state requires explicit lowering before legacy material consumption.");
             if (requireLegacyInterpretation && material.Source is not null)
                 Fail("Source material values and layers require explicit lowering before legacy material consumption.");
             if (material.Source is { } source)
             {
+                SceneMaterialLayerStackValidation.ValidateMaterial(document, materialIndex, source, cancellationToken);
                 var summary =
                     SceneMaterialSummary.Derive(material.Name, source, material.RenderState, material.ExtrasJson);
                 if (!SceneMaterialSummary.Matches(material, summary.Material))
@@ -373,7 +376,7 @@ public static class SceneValidation
     }
 
     /// <summary>Checks one optional texture binding against the document's image and sampler arrays.</summary>
-    private static void RequireBinding(ModelDocument document, SceneTextureBinding? binding, string role)
+    internal static void RequireBinding(ModelDocument document, SceneTextureBinding? binding, string role)
     {
         if (binding is not { } texture) return;
         RequireIndex(texture.ImageIndex, document.Images.Count, role + " image");
@@ -421,6 +424,8 @@ public static class SceneValidation
                 cancellationToken.ThrowIfCancellationRequested();
                 RequireTextureCoordinates(primitive, layer.Binding);
             }
+
+            SceneMaterialLayerStackValidation.ValidatePrimitive(primitive, material, source, cancellationToken);
         }
 
         if (!Enum.IsDefined(primitive.NormalMode)) Fail("Unknown scene normal mode.");
@@ -518,7 +523,7 @@ public static class SceneValidation
     /// <summary>Requires each material slot to address an existing set on every primitive using that material.</summary>
     /// <param name="primitive">The exact vertex and additional coordinate domain.</param>
     /// <param name="binding">An optional already validated material slot.</param>
-    private static void RequireTextureCoordinates(ScenePrimitive primitive, SceneTextureBinding? binding)
+    internal static void RequireTextureCoordinates(ScenePrimitive primitive, SceneTextureBinding? binding)
     {
         if (binding is { } texture &&
             texture.EffectiveTextureCoordinateSet > primitive.AdditionalTextureCoordinates.Count)

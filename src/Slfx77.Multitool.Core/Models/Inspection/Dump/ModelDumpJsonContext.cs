@@ -72,6 +72,12 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpListJsonConverter<SceneGrannyCurve>),
         typeof(ModelDumpListJsonConverter<SceneTransformBasis>),
         typeof(ModelDumpListJsonConverter<SceneTextureLayer>),
+        typeof(ModelDumpListJsonConverter<SceneMaterialLayer>),
+        typeof(ModelDumpListJsonConverter<SceneMaterialLayerInput>),
+        typeof(ModelDumpListJsonConverter<SceneMaterialLayerBlend>),
+        typeof(ModelDumpListJsonConverter<SceneMaterialLayerChannelBlend>),
+        typeof(ModelDumpListJsonConverter<SceneMaterialSourceParameter>),
+        typeof(ModelDumpListJsonConverter<SceneMaterialSummaryIssue>),
         typeof(ModelDumpListJsonConverter<SceneImageMipLevel>),
         typeof(ModelDumpListJsonConverter<SceneTextureMip>),
         typeof(ModelDumpListJsonConverter<SceneImageDisplayTransform>)
@@ -143,6 +149,14 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(SceneGrannySrt))]
 [JsonSerializable(typeof(SceneTransformBasis))]
 [JsonSerializable(typeof(SceneTextureLayer))]
+[JsonSerializable(typeof(SceneTextureCoordinateGenerator))]
+[JsonSerializable(typeof(SceneMaterialLayerStack))]
+[JsonSerializable(typeof(SceneMaterialLayer))]
+[JsonSerializable(typeof(SceneMaterialLayerInput))]
+[JsonSerializable(typeof(SceneMaterialLayerBlend))]
+[JsonSerializable(typeof(SceneMaterialLayerChannelBlend))]
+[JsonSerializable(typeof(SceneMaterialSourceParameter))]
+[JsonSerializable(typeof(SceneMaterialSummaryIssue))]
 [JsonSerializable(typeof(SceneImageMipLevel))]
 [JsonSerializable(typeof(SceneTextureMip))]
 [JsonSerializable(typeof(SceneImageDisplayTransform))]
@@ -184,6 +198,12 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(IReadOnlyList<SceneGrannyCurve>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneTransformBasis>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneTextureLayer>))]
+[JsonSerializable(typeof(IReadOnlyList<SceneMaterialLayer>))]
+[JsonSerializable(typeof(IReadOnlyList<SceneMaterialLayerInput>))]
+[JsonSerializable(typeof(IReadOnlyList<SceneMaterialLayerBlend>))]
+[JsonSerializable(typeof(IReadOnlyList<SceneMaterialLayerChannelBlend>))]
+[JsonSerializable(typeof(IReadOnlyList<SceneMaterialSourceParameter>))]
+[JsonSerializable(typeof(IReadOnlyList<SceneMaterialSummaryIssue>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneImageMipLevel>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneTextureMip>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneImageDisplayTransform>))]

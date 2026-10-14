@@ -104,6 +104,29 @@ composites in scene-linear light converts instead of evaluating the equation on 
 the Blender writer's display-space fit and its reported bounds are described in the
 Media.Blender README.
 
+A material source with a layer stack writes `layerStack` as the last member of `source`, after
+`clearcoatNormalScale`; a source without one omits the member. A texture layer writes
+`coordinateGenerator` and `vertexFactor` after `clampResult` only when they are present, and then
+`clampSample` only when it is true, both in `source.layers` and in the material's own `layers`
+list, which repeats it. A document without stacks, generators, vertex factors or sample clamps
+therefore dumps byte for byte as before and `schemaVersion` stays 1. Inside these members every
+value is written, nulls included:
+`layerStack` holds `layers` (each with `inputs`, `tint`, `normalScale` and `label`), `blends`
+(`layerIndex`, `mask`, `channels`, `rule`, `sourceParameters`), `evaluation`, `opacity`
+(`sourceLayer`, `vertex`, `remap`, `vertexShift`, `rule`, `sourceParameters`) and
+`untypedFeatures` (`feature`, `description`). An input writes `role`, `sample` (`binding`,
+`swizzle`, `value`, `valueSpace`), `normalEncoding`, `sourceSlot` and `mask`; a tint writes
+`color`, `operation` and `vertexColor`; a mask writes `texture`, `vertex`, `detail`, `intensity`,
+`remap`, `vertexShift`, `saturate`, `rule` and `sourceParameters`, each window as `low` and
+`width`; a channel blend writes `channel`, `operation`, `scale` and `clampResult`; a
+vertex selection writes `attributeName`, `firstComponent`, `componentCount`, `scale` and
+`decodeSrgb`; a rule writes `id`, `provenance` and `evidence`; a source parameter writes `name`,
+`value` (a round-trip JSON number) and `provenance`. A generator writes `kind`,
+`vectorAttribute`, `vectorSpace` (`NodeLocalNormal`), `origin`, `vectorScale`, `screenScale`,
+`projectionScale`, `texelSize`, `interpolation`, `staticAverageSample`, `staticAverageRule` and
+`rule`. Enumerations are member names. [Layered materials](layered-materials.md) states the
+semantics.
+
 Diagnostic messages preserve their raw/resource kind, original text or resource
 key, and tagged immutable arguments. Numeric diagnostic arguments retain type and
 value; floating-point arguments also retain IEEE bits, including NaN payloads.

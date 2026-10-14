@@ -32,7 +32,11 @@ internal static class ModelCompositionResources
     /// <param name="source">The structurally validated immutable material.</param>
     /// <param name="map">Maps one present binding; an absent binding stays absent and is never passed.</param>
     /// <param name="cancellationToken">Cancels before construction and between bounded binding and layer copies.</param>
-    /// <returns>A material with all factors, render state, source declarations and extras preserved.</returns>
+    /// <returns>
+    ///     A material with all factors, render state, source declarations and extras preserved; the source's texture
+    ///     program and layer stack are copied by <see cref="SceneMaterialSource.MapBindings" />, which keeps every
+    ///     member, init-only members, coordinate generators, vertex factors and sample clamps included.
+    /// </returns>
     /// <exception cref="ArgumentNullException">The source or the map is null.</exception>
     /// <exception cref="OperationCanceledException">The copy is canceled.</exception>
     /// <remarks>Any exception <paramref name="map" /> throws propagates unchanged.</remarks>
@@ -47,7 +51,7 @@ internal static class ModelCompositionResources
             source.AlphaCutoff, source.DoubleSided, source.Unlit, source.ExtrasJson)
         {
             LightingModel = source.LightingModel,
-            Source = MaterialSource(source.Source, map, cancellationToken),
+            Source = source.Source?.MapBindings(map, cancellationToken),
             RenderState = source.RenderState,
             NormalTexture = Binding(source.NormalTexture, map, cancellationToken),
             NormalScale = source.NormalScale,
@@ -113,43 +117,6 @@ internal static class ModelCompositionResources
             yield return primitive.WithMaterialIndex(primitive.MaterialIndex is { } index
                 ? checked(index + materialOffset)
                 : null);
-        }
-    }
-
-    /// <summary>Retains all source factors while mapping the bounded ordered layer occurrences.</summary>
-    /// <param name="source">Optional exact source material; absence stays absent.</param>
-    /// <param name="map">Maps one layer binding.</param>
-    /// <param name="cancellationToken">Cancels before construction and between layer copies.</param>
-    /// <returns>A remapped source declaration, without summary derivation or factor conversion.</returns>
-    /// <exception cref="OperationCanceledException">The copy is canceled.</exception>
-    private static SceneMaterialSource? MaterialSource(SceneMaterialSource? source,
-        Func<SceneTextureBinding, SceneTextureBinding> map, CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        if (source is null) return null;
-        return new SceneMaterialSource(source.BaseColor, source.Unlit, source.LightingModel,
-            Layers(source.Layers, map, cancellationToken), source.AmbientColor,
-            source.SpecularColor, source.Glossiness, source.EmissiveColor, source.EmissiveMultiplier,
-            source.IndexOfRefraction, source.MetallicFactor, source.RoughnessFactor, source.SpecularFactor,
-            source.NormalScale, source.OcclusionStrength, source.NormalGreen, source.RequiredPreparation,
-            source.TransmissionFactor, source.ClearcoatFactor, source.ClearcoatRoughnessFactor,
-            source.ClearcoatNormalScale);
-    }
-
-    /// <summary>Maps each source layer's binding without changing its combiner or declaration order.</summary>
-    /// <param name="source">The material's already bounded immutable layer list.</param>
-    /// <param name="map">Maps one layer binding.</param>
-    /// <param name="cancellationToken">Cancels before each layer copy.</param>
-    /// <returns>The complete remapped layer sequence, preserving repeated roles and references.</returns>
-    /// <exception cref="OperationCanceledException">The copy is canceled.</exception>
-    private static IEnumerable<SceneTextureLayer> Layers(IReadOnlyList<SceneTextureLayer> source,
-        Func<SceneTextureBinding, SceneTextureBinding> map, CancellationToken cancellationToken)
-    {
-        foreach (var layer in source)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            yield return new SceneTextureLayer(layer.Role, map(layer.Binding),
-                layer.Swizzle, layer.ColorOp, layer.AlphaOp, layer.ResultScale, layer.Constant, layer.ClampResult);
         }
     }
 

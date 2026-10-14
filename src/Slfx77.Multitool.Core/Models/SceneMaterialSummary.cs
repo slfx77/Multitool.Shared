@@ -7,7 +7,10 @@ namespace Slfx77.Multitool.Core.Models;
 ///     This summary is not a writer plan or renderer admission. Source material, render state and
 ///     every layer remain attached, and legacy consumers require an explicit lowering step. Algebraic map
 ///     projection assumes normalized sampled channels; image formats, transfer functions, raster state and
-///     complete lighting fidelity are checked by the consuming writer independently.
+///     complete lighting fidelity are checked by the consuming writer independently. A layer stack projects its
+///     base layer where an ordinary field reproduces it exactly and reports every other feature under a key that
+///     starts with "layer-stack/"; a texture layer whose coordinates are generated per view or whose sample has a
+///     per-vertex factor or a clamp never projects into an ordinary binding.
 /// </remarks>
 public sealed class SceneMaterialSummary
 {
@@ -50,8 +53,13 @@ public sealed class SceneMaterialSummary
         var alpha = SceneMaterialAlphaSummary.Derive(renderState);
         if (!alpha.IsExact) issues.Add(new SceneMaterialSummaryIssue("render-state/alpha", alpha.Reason));
 
-        var (baseMap, baseFactor) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.BaseColor,
-            source.BaseColor, 15, true, issues);
+        var stack = source.LayerStack is { } layered
+            ? SceneMaterialSummaryLayerStack.Project(source, layered, alpha.Mode ?? SceneAlphaMode.Opaque, issues)
+            : null;
+        var (baseMap, baseFactor) = stack is not null
+            ? (stack.BaseTexture, stack.BaseColor)
+            : SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.BaseColor, source.BaseColor, 15, true,
+                issues);
         for (var index = 0; index < source.Layers.Count; index++)
         {
             var role = source.Layers[index].Role;
@@ -66,10 +74,20 @@ public sealed class SceneMaterialSummary
                      SceneTextureLayerRole.EnvironmentMask or SceneTextureLayerRole.LightMap)
                 issues.Add(new SceneMaterialSummaryIssue($"layers/{index}",
                     "This role has no equivalent ordinary material field; the original layer remains available to the writer."));
+            if (source.Layers[index].CoordinateGenerator is not null)
+                issues.Add(new SceneMaterialSummaryIssue($"layers/{index}",
+                    "This layer's coordinates are generated per view; no ordinary binding samples them, and the generator remains available to the writer."));
+            if (source.Layers[index].VertexFactor is not null)
+                issues.Add(new SceneMaterialSummaryIssue($"layers/{index}",
+                    "This layer's sample is multiplied by a per-vertex factor that no ordinary binding expresses."));
+            if (source.Layers[index].ClampSample)
+                issues.Add(new SceneMaterialSummaryIssue($"layers/{index}",
+                    "This layer clamps its sample to [0, 1], which no ordinary binding expresses."));
         }
 
-        var (normalMap, _) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Normal,
-            Vector4.One, 7, false, issues);
+        var (normalMap, _) = stack is not null
+            ? (stack.NormalTexture, Vector4.One)
+            : SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Normal, Vector4.One, 7, false, issues);
         if (normalMap is not null && source.NormalGreen?.Green == SceneNormalGreen.Down)
             issues.Add(new SceneMaterialSummaryIssue("normal-green",
                 "The source's downward green convention requires explicit normal-map interpretation or conversion."));
@@ -78,14 +96,18 @@ public sealed class SceneMaterialSummary
         var (specularColorMap, specularColor) = SceneMaterialSummaryLayers.Project(source,
             SceneTextureLayerRole.SpecularColor,
             new Vector4(source.SpecularColor ?? Vector3.One, 1), 7, true, issues);
-        var (metallicMap, metallic) = SceneMaterialSummaryLayers.Project(source,
-            SceneTextureLayerRole.MetallicRoughness,
-            new Vector4(1, source.RoughnessFactor ?? 1, source.MetallicFactor ?? 0, 1), 6, true, issues);
-        var (occlusionMap, _) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Occlusion,
-            Vector4.One, 1, false, issues);
-        var (transmissionMap, transmission) = SceneMaterialSummaryLayers.Project(source,
-            SceneTextureLayerRole.Transmission,
-            new Vector4(source.TransmissionFactor ?? 0), 1, true, issues);
+        var (metallicMap, metallic) = stack is not null
+            ? (stack.MetallicRoughnessTexture, new Vector4(1, stack.Roughness, stack.Metalness, 1))
+            : SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.MetallicRoughness,
+                new Vector4(1, source.RoughnessFactor ?? 1, source.MetallicFactor ?? 0, 1), 6, true, issues);
+        var (occlusionMap, _) = stack is not null
+            ? (stack.OcclusionTexture, Vector4.One)
+            : SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Occlusion, Vector4.One, 1, false,
+                issues);
+        var (transmissionMap, transmission) = stack is not null
+            ? ((SceneTextureBinding?)null, Vector4.Zero)
+            : SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Transmission,
+                new Vector4(source.TransmissionFactor ?? 0), 1, true, issues);
         var (clearcoatMap, clearcoat) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Clearcoat,
             new Vector4(source.ClearcoatFactor ?? 0), 1, true, issues);
         var (clearcoatRoughnessMap, clearcoatRoughness) = SceneMaterialSummaryLayers.Project(source,
@@ -93,13 +115,16 @@ public sealed class SceneMaterialSummary
             new Vector4(source.ClearcoatRoughnessFactor ?? 0), 2, true, issues);
         var (clearcoatNormalMap, _) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.ClearcoatNormal,
             Vector4.One, 7, false, issues);
-        var (emissiveMap, emissive) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Glow,
-            new Vector4(source.EmissiveColor ?? Vector3.Zero, 1), 7, true, issues);
+        var (emissiveMap, emissive) = stack is not null
+            ? ((SceneTextureBinding?)null, new Vector4(0, 0, 0, 1))
+            : SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Glow,
+                new Vector4(source.EmissiveColor ?? Vector3.Zero, 1), 7, true, issues);
         if (emissiveMap is not null && source.EmissiveColor is null)
             issues.Add(new SceneMaterialSummaryIssue("emissive-color",
                 "The source has a glow layer without a declared emission color; the zero summary is not an inferred engine default."));
-        var emission = Emission(new Vector3(emissive.X, emissive.Y, emissive.Z), source.EmissiveMultiplier ?? 1,
-            issues);
+        // A stack's emission is its own channel; a declared source emission factor is reported, not applied.
+        var multiplier = stack is not null ? 1 : source.EmissiveMultiplier ?? 1;
+        var emission = Emission(new Vector3(emissive.X, emissive.Y, emissive.Z), multiplier, issues);
 
         var lighting = source.LightingModel;
         if (lighting is SceneLightingModel.Phong or SceneLightingModel.BlinnPhong)
@@ -133,7 +158,7 @@ public sealed class SceneMaterialSummary
             RenderState = renderState,
             LightingModel = lighting,
             NormalTexture = normalMap,
-            NormalScale = source.NormalScale ?? 1,
+            NormalScale = stack?.NormalScale ?? source.NormalScale ?? 1,
             SpecularTexture = specularMap,
             SpecularFactor = Unit(specular.W, "specular-factor", issues),
             SpecularColorTexture = specularColorMap,
@@ -151,7 +176,8 @@ public sealed class SceneMaterialSummary
             ClearcoatNormalTexture = clearcoatNormalMap,
             ClearcoatNormalScale = source.ClearcoatNormalScale ?? 1,
             OcclusionTexture = occlusionMap,
-            OcclusionStrength = Unit(source.OcclusionStrength ?? 1, "occlusion-strength", issues),
+            OcclusionStrength = Unit(stack is not null ? 1 : source.OcclusionStrength ?? 1, "occlusion-strength",
+                issues),
             EmissiveTexture = emissiveMap,
             EmissiveFactor = emission.Color,
             EmissiveStrength = emission.Strength,

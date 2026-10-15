@@ -85,10 +85,25 @@ terminal log was reduced from 354,669 to 22,030 bytes by verified compression.
 Native picker, canceled-job presentation, hosted fault and replacement checks
 remain open. All extraction claims are released and build/test jobs are terminal.
 
-**Next implementation:** OTV `Core/Converters/MidiToWavConverter.cs` still owns
-local temporary-file publication. A narrow adapter/test draft is being prepared
-outside the primary checkout to reuse the same qualified Shared staging API.
-No application source or pin is currently being edited; no new build is running.
+OTV MIDI publication is committed: source `402a84b482bf87d55fe5f27039bbde3db3de8cdb`,
+handoff `88f6f324953bbfdd37373598c4a56f0a5aba450f`, unchanged exact Shared `43fcf43e`.
+One converter now delegates temporary output publication to Shared. MIDI parsing
+and PCM-writing bodies are unchanged. All 23 affected cases pass, including
+9 new cases, with no skips. Full Windows/portable/test builds have 20/5/6 warnings,
+zero errors and no introduced scoped findings. No source correction or repeated
+build followed the actual qualification. A premature launcher stopped before any
+build or test; that failed attempt is retained separately. The post-run payload
+check confirms all 10 dependency producer files and 26 deployments match; the
+qualifier's narrower deployment-guard limitation is recorded explicitly.
+[MIDI receipt](docs/validation/otv-midi-publication-20261015.json) binds actual
+outputs and 16 scoped callable reviews. All owned logs are below 64 KiB.
+
+**Active source files:** none while recording these committed checkpoints.
+All extraction/MIDI claims are released and Foundation build/test jobs are
+terminal. The next draft targets NMT nested unwrapped PAK/PAB capture in existing
+`ArchiveFileSystemBase.cs` and `CapturedArchiveFileSystem.cs`, removing whole-container
+arrays through existing captured inputs. It is outside primary with no new claim
+or pin movement. GUI, fidelity, quality and release gates remain open.
 
 The Reporter operand diagnostic now runs and reproduces exactly
 0.0005242160844955159, still above 0.0005, on its existing aa5/ba built payload.
@@ -111,6 +126,7 @@ consumer staging/local notes remain preserved.
 | OTV selected preview | `c9dc454` records `d83bc643`; retained preparation and input-only window cleanup execute Shared. |95portable cases and actual consumer builds pass; real GUI/race/native-failure checks remain open. |
 | OTV Data reader | `ff53320` / handoff `b6be62c` uses actual Shared retained preparation and existing failed-reader retry. | Windows build/review pass;95portable compatibility cases reused on unchanged inputs. Native/race/fault acceptance remains open. |
 | OTV original extraction | `2ed36f0f` / exact `43fcf43e` executes Shared staging and ordered failed-input retirement. | 21 cases pass; final app builds/review pass after reporter-only style successor. Native/hosted fault acceptance remains open. |
+| OTV MIDI publication | `402a84b4` / exact `43fcf43e` uses the same Shared stage; parsers/PCM remain unchanged. | 23 cases pass, 9 new; actual builds/payload review pass with no introduced findings. Native/bank/platform gates remain open. |
 
 All original M1–M6/TB1–TB6 obligations, AWE/Shared fidelity work and other
 application acceptance remain. Historical receipts retain their actual sources;
@@ -165,7 +181,7 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
 | Neversoft | `89292adda487a8b48494b6ee91e28a54c2da1c9e` handoff, source `e06a3ac31914ad71eddfebad92baeca84b61939d` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; common-workflow source is committed. | Native workflow acceptance, remaining source/codec/rendering fidelity and buffers, quality/licensing/platform/release readiness. |
-| Oregon Trail | `b9fbf44090601395451ae38988e07d69f339faab` handoff, source `2ed36f0f6c4b8bd89fecae5dbdfdc7e891d971dd` / exact `43fcf43e16a4e659da802e3398f8077d9366edec`; retained preview/Data/native retry, DLS stream parsing and original extraction staging committed. | MIDI WAV publication remains local; native playback/race/fault acceptance, remaining sample/bank allocations, MIDI boundaries, quality/platform/release readiness. |
+| Oregon Trail | `88f6f324953bbfdd37373598c4a56f0a5aba450f` handoff, source `402a84b482bf87d55fe5f27039bbde3db3de8cdb` / exact `43fcf43e16a4e659da802e3398f8077d9366edec`; retained preview/Data/native retry, DLS streams, original extraction and MIDI publication execute Shared. | Native playback/race/fault acceptance, remaining sample/bank allocations, MIDI boundaries, quality/licensing/platform/release readiness. |
 | Bethesda | Peer reports cycle17/A2building at canonical `1d2b9f18`; earlier committed cycle16 source/pin remains historical evidence. S0c and texture staging packing are merged. | Peer-owned source/pin/native checks; LAB_1/LAB_2B budget limits; S0a1.4x deviation remains owner-unaccepted. Other domain/program gates remain open. |
 
 ## Earlier implementation evidence

@@ -1,0 +1,378 @@
+{
+  "date": "2026-10-15",
+  "status": "Two explicit implementation commits and exact pin adopted; combined source qualification passed",
+  "states": {
+    "implementation": "SFD metadata process ownership delegates to Shared; one captured PKR/PRE backend replaces nested PRE container arrays with existing Shared bounded snapshots.",
+    "consumerIntegration": "Source c3d2fe9591b347d0e75af4b24f9cff2aa9b32853; handoff 9a2cf9ef699ac9a7cc40ad479833e515b697c93c; exact clean Shared e525b355b2671b92986e5509534fdc9013ed5ab8. Actual pinned Processing compiled, seven unchanged qualified dependencies reused.",
+    "acceptance": "All143 affected cases pass,33new,no skips; portable/tests/Windows builds pass with no changed-file findings. Full native/corpus/platform/quality/release gates remain open."
+  },
+  "commits": {
+    "sfdCommit": "0773a777b8fb624cc8de6cb8d64bd9651883f334",
+    "preCommit": "c3d2fe9591b347d0e75af4b24f9cff2aa9b32853",
+    "sourceBase": "47681b23080b263794f1f366571cfd3e7106a1d5",
+    "sharedPin": "e525b355b2671b92986e5509534fdc9013ed5ab8",
+    "sfdPaths": [
+      "src/NeversoftMultitool/Core/Formats/Video/SfdConverter.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConverterProbeTests.cs",
+      "shared/Multitool.Shared"
+    ],
+    "prePaths": [
+      "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs",
+      "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPreCapturedInputTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPreCapturedInputFixture.cs",
+      "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs"
+    ],
+    "combinedBuiltSourceEqualsFinalCommit": true,
+    "firstCommitNotSeparatelyBuilt": true,
+    "inheritedIndexPreserved": true,
+    "rootReadmePreserved": true,
+    "allSourceAndLocksFrozen": true,
+    "consumerHandoffCommit": "9a2cf9ef699ac9a7cc40ad479833e515b697c93c"
+  },
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs": "09585d1bb92ac768e60a161d661c15f7bbbc813a9d00bd4c515273a7372394a6",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": "9a43a1b9d0ff4a8dd2caa676d7ade5049112dd69075a4deee9acc2aac42fe2b7",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPreCapturedInputTests.cs": "9d51863d2cebac0f3872282dc585004e576266f2636e5314da687047553274ae",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPreCapturedInputFixture.cs": "9d7a74d2d44b7e41316f44e0f0799e2189cac28d656ba27a6384f1abf701f1f1",
+    "src/NeversoftMultitool/Core/Formats/Video/SfdConverter.cs": "09ddd98e2c218c19214f22f34a2c7df85e90598bf0b8b6cba6c91d7c2be3c0ba",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConverterProbeTests.cs": "a2d3ef9098bcd3a0c3cff5f2727a82860607228bc7497f485b5c4300b0e4db8d"
+  },
+  "deletedSource": [
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs"
+  ],
+  "unchangedPkrFixtures": {
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputFixture.cs": "6e54a4b3994d23b1cb8edb2dd25545506c8477e429f187fa32ea2081aa97aba7",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs": "0e5fd896d2c4d9c49ddce67eecf74115e2b6de3bc7c18fd66859b1fd340d7ad6"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+  },
+  "qualifiedRestoreAssets": {
+    "src/NeversoftMultitool/obj/project.assets.json": "f5850e60a8c6791757f6f49bc04ae486f27c53d70101fcc11a0b6fffd47eacd5",
+    "tests/NeversoftMultitool.Tests/obj/project.assets.json": "be8cea8284bd19606da08b840687033e57504092dba7ab155808bb3fb5e698e2",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Core/obj/project.assets.json": "3ba9a756640208b7051b35a36d820ea20171ffbd9bd6f71fbfbe1bc6c7d46d1c"
+  },
+  "qualifiedReferenceAssemblies": {
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll": "7773769496a708827cf361e3c13fb9e508451b8af8554f1f84683e39f2f431b2",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll": "97a20288ba740440a2bd263d2847cc2e8453efcaa2459b1c66bd33f69cff489c",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll": "813d78579c8208dd90f8ebd4e0a05f59ef27e9f5ebcbff58c1ed59ee68dd9b5e",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/bin/Release/net10.0/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c",
+    "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll": "095a0b176e59eb26f9045a36a54d32691ebb8e412569286e8c345433fee4bb20"
+  },
+  "qualifiedPayload": {
+    "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+    "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Blender.dll": "7773769496a708827cf361e3c13fb9e508451b8af8554f1f84683e39f2f431b2",
+    "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll": "97a20288ba740440a2bd263d2847cc2e8453efcaa2459b1c66bd33f69cff489c",
+    "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll": "813d78579c8208dd90f8ebd4e0a05f59ef27e9f5ebcbff58c1ed59ee68dd9b5e",
+    "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+    "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c",
+    "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\SharpGLTF.Core.dll": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68",
+    "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll": "095a0b176e59eb26f9045a36a54d32691ebb8e412569286e8c345433fee4bb20",
+    "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "9cce2ae3baa87c9605192dbd246980eda1fc5bacd3f69263038fcaa408da7138",
+    "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "2218b86895306f23b75746b17a6197c14d8f29ca36e123dbedbcbad823da6357",
+    "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "e88994a34902d5e966cd2e906c4b3b03acf71bdfb0d4cecef0e9d8013b6edb15"
+  },
+  "sfd": {
+    "preserved": "Public path/byte probe signatures, original JSON/PSS/PSMF interpretation, ten-second whole-run deadline, early stdin close and ordinary null failures.",
+    "changed": "Literal argv, complete capped binary JSON stdout and single Shared process/input owner; marked retirement remains observable before original source release.",
+    "admissionBoundBytes": 67108864,
+    "quietAnalysisRegression": "Input EOF does not reuse the former two-second cleanup-only grace as a successful-read deadline. Three-second post-EOF analysis passes its30second test deadline.",
+    "internalInfiniteSeamLimit": "Internal infinite override uses the longest supported completion grace: 4294967294ms after trigger (about49.71days). Public probes retain10seconds.",
+    "remaining": "Encoding RunFfmpegAsync and its old input producer remain unchanged; original byte-input and parsed JSON allocations remain."
+  },
+  "nestedPre": {
+    "extensions": [
+      ".pre",
+      ".prx",
+      ".prd",
+      ".prf",
+      ".prg"
+    ],
+    "backend": "CapturedArchiveFileSystem shared with PKR; old PkrArchiveFileSystem.cs removed.",
+    "preserved": "Original content/revision/empty/range/integer gates, catalog order/duplicates, occurrence identity, PKR retirement keys and unchanged17case PKR cohort. Raw/zlib/LZSS member cursors survive child/parent disposal.",
+    "failureOwnership": "Known encoded/decoded parent-snapshot prerequisites are promoted to the recognized ordered-retirement marker before ordinary-null filtering. Original read/close/cancel errors and retry survive.",
+    "limits": "Complete eager capture uses O(container bytes) temporary disk, catalog metadata, existing requested byte-array API and unrelated parent allocations. No universal bounded-memory claim."
+  },
+  "qualification": {
+    "phases": {
+      "portable-app": {
+        "startedUtc": "2026-10-15T16:20:54.5835908+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-15T16:23:44.6144550+00:00",
+        "name": "portable-app",
+        "reportedWarnings": 311,
+        "reportedErrors": 0,
+        "scopedFindings": [],
+        "command": {
+          "workingDirectory": "C:/dev/Multitool/NeversoftMultitool",
+          "arguments": [
+            "-NoProfile",
+            "-Command",
+            "& './tools/scripts/build.ps1' -Project 'src/NeversoftMultitool/NeversoftMultitool.csproj' -Framework 'net10.0' -AnalyzerProfile Full -Isolated -MaxNodes 1 -Property @('RestoreLockedMode=true','BuildProjectReferences=false') -BuildArgs @('--no-restore'); exit $LASTEXITCODE"
+          ],
+          "executable": "pwsh"
+        }
+      },
+      "portable-tests": {
+        "startedUtc": "2026-10-15T16:23:46.0906951+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-15T16:26:00.1238977+00:00",
+        "name": "portable-tests",
+        "reportedWarnings": 617,
+        "reportedErrors": 0,
+        "scopedFindings": [],
+        "command": {
+          "workingDirectory": "C:/dev/Multitool/NeversoftMultitool",
+          "arguments": [
+            "-NoProfile",
+            "-Command",
+            "& './tools/scripts/build.ps1' -Project 'tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj' -Framework 'net10.0' -AnalyzerProfile Full -Isolated -MaxNodes 1 -Property @('RestoreLockedMode=true','BuildProjectReferences=false') -BuildArgs @('--no-restore'); exit $LASTEXITCODE"
+          ],
+          "executable": "pwsh"
+        }
+      },
+      "windows-app": {
+        "startedUtc": "2026-10-15T16:26:39.7089512+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-15T16:31:05.8041828+00:00",
+        "name": "windows-app",
+        "reportedWarnings": 288,
+        "reportedErrors": 0,
+        "scopedFindings": [],
+        "command": {
+          "workingDirectory": "C:/dev/Multitool/NeversoftMultitool",
+          "arguments": [
+            "-NoProfile",
+            "-Command",
+            "& './tools/scripts/build.ps1' -Project 'src/NeversoftMultitool/NeversoftMultitool.csproj' -Framework 'net10.0-windows10.0.19041.0' -AnalyzerProfile Full -Isolated -MaxNodes 1 -Property @('RestoreLockedMode=true','BuildProjectReferences=false') -BuildArgs @('--no-restore'); exit $LASTEXITCODE"
+          ],
+          "executable": "pwsh"
+        }
+      }
+    },
+    "pinnedProcessing": {
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T16:19:06.5310299+00:00",
+      "reportedWarnings": 5,
+      "reportedErrors": 0,
+      "compilerOutputRetention": "Wrapper command retained; warnings observed in tool output as for canonical builds."
+    },
+    "tests": {
+      "tests": 143,
+      "passed": 143,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792081568634,
+      "stop": 1792081595467
+    },
+    "testGroups": {
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.BufferPkrStreamTests": 12,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.PreEntrySnapshotTests": 21,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedPreCapturedInputTests": 30,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedPkrCapturedInputTests": 17,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.PkrEntrySnapshotTests": 16,
+      "NeversoftMultitool.Tests.Core.Formats.Video.SfdConverterTests": 28,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.ArchiveEntryDecoderTests": 8,
+      "NeversoftMultitool.Tests.Core.Formats.Video.SfdConverterProbeTests": 9,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.ArchiveFileSystemTryOpenValidationTests": 2
+    },
+    "newCases": 33,
+    "postBuildReview": {
+      "status": "clear",
+      "reviewKind": "Focused post-build WinUI/Core integration source review",
+      "reviewedUtc": "2026-10-15T16:36:56.8443942+00:00",
+      "skill": "C:/Users/mmc99/.codex/skills/winui-code-review/SKILL.md",
+      "baseCommit": "47681b23080b263794f1f366571cfd3e7106a1d5",
+      "sharedPin": "e525b355b2671b92986e5509534fdc9013ed5ab8",
+      "sourceManifest": "consumer-source.json",
+      "sourceManifestSha256": "d27e5ed7e368e4bd8fb271f92768b97dd79eca35bbeb3f65ec2f0627498fa4c5",
+      "frozenSourcesVerified": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs",
+          "sha256": "09585d1bb92ac768e60a161d661c15f7bbbc813a9d00bd4c515273a7372394a6"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+          "sha256": "9a43a1b9d0ff4a8dd2caa676d7ade5049112dd69075a4deee9acc2aac42fe2b7"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPreCapturedInputTests.cs",
+          "sha256": "9d51863d2cebac0f3872282dc585004e576266f2636e5314da687047553274ae"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPreCapturedInputFixture.cs",
+          "sha256": "9d7a74d2d44b7e41316f44e0f0799e2189cac28d656ba27a6384f1abf701f1f1"
+        },
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Video/SfdConverter.cs",
+          "sha256": "09ddd98e2c218c19214f22f34a2c7df85e90598bf0b8b6cba6c91d7c2be3c0ba"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConverterProbeTests.cs",
+          "sha256": "a2d3ef9098bcd3a0c3cff5f2727a82860607228bc7497f485b5c4300b0e4db8d"
+        }
+      ],
+      "deletedSourcesVerified": [
+        "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs"
+      ],
+      "relatedIntegrationPaths": [
+        "App/Tabs/VideoConverterTab.xaml.cs",
+        "App/Tabs/VideoConverterTabOperations.cs",
+        "App/Tabs/VideoConverterTabPreviewController.cs",
+        "Core/Formats/Video/VideoConversionOperation.cs",
+        "Core/Formats/Archives/ExploreSourceLifetime.cs",
+        "Shared/src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessRunner.cs"
+      ],
+      "checks": [
+        "One captured backend preserves existing PKR markers and PRE detection/rejection/catalog/occurrence semantics; source cursor closes before publication and pending cleanup stays marked.",
+        "Private container/member snapshots remain independent of browser replacement; existing ordered owners and serialized preparation retain source-last retirement without a new scheduler.",
+        "Sfd metadata probing delegates process/pipe/descendant/input drainage to RunOwnedCaptureAsync, uses literal ArgumentList, retains ordinary null-result policy and lets marked cleanup escape.",
+        "GUI metadata runs on existing bounded worker, Windows-first fallback remains unsupported-codec-only, pending process/native/guard retirement stops further probes and remains retained behind the exact source lease.",
+        "Queued metadata publication remains cancellation/generation/file-revision fenced; reset and shutdown drain metadata before browser source retirement.",
+        "No XAML/control/binding/theme/accessibility/localization surface changed; no new UI-thread blocking boundary or raw shell/path interpolation was introduced.",
+        "SFD encoding and other unrelated compatibility paths are unchanged."
+      ],
+      "evidence": {
+        "qualification": "qualification-summary.json",
+        "windows": {
+          "startedUtc": "2026-10-15T11:26:39.7089512-05:00",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-15T11:31:05.8041828-05:00",
+          "name": "windows-app"
+        },
+        "focusedTests": {
+          "tests": 143,
+          "passed": 143,
+          "failed": 0,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1792081568634,
+          "stop": 1792081595467
+        },
+        "newCases": 33,
+        "scopedFindings": {
+          "portable-app": [],
+          "portable-tests": [],
+          "windows-app": []
+        }
+      },
+      "issuesFound": [],
+      "unresolvedFindings": [],
+      "limitations": [
+        "Review is source-based after the recorded successful consumer build; no additional build, test, GUI interaction or desktop capture was performed.",
+        "Does not close GUI interaction, release readiness, existing warning debt or unrelated SFD encode extraction.",
+        "Captured PRE inputs still require O(container bytes) temporary disk and O(catalog entries) metadata; requested ReadEntry arrays remain existing compatibility behavior.",
+        "Complete external probe JSON now has the explicit Shared 64 MiB cap; over-limit probing returns the existing ordinary null result rather than accepting truncated output.",
+        "Shared process ownership retains its documented launch-assignment and non-Windows exited-parent orphan limitations."
+      ],
+      "modifications": "Only this review.json report was written."
+    },
+    "allHeavyJobsTerminal": true,
+    "sourceAndLocksUnchangedThroughBuilds": true,
+    "combinedSourceMatchesFinalCodeCommit": true,
+    "firstIncrementNotSeparatelyBuilt": true,
+    "entireDirtyCompilationClosureCommitted": false,
+    "reuse": "Existing locked restore assets and seven unchanged producer DLLs; no fresh recursive/clean-checkout/publish claim."
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/consumer-source.json",
+      "bytes": 5497,
+      "sha256": "d27e5ed7e368e4bd8fb271f92768b97dd79eca35bbeb3f65ec2f0627498fa4c5"
+    },
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/consumer-commits.json",
+      "bytes": 1167,
+      "sha256": "a1089becb482c1d0a8af24442c9e5274c8926df8e1bcdd8611f5218584a0264d"
+    },
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/qualification-summary.json",
+      "bytes": 1329,
+      "sha256": "1adaf6898231aabf624ccf9682ed9c8016a86461b19252be9d3448503fbd8b5f"
+    },
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/qualified-payload.json",
+      "bytes": 1947,
+      "sha256": "560548b8aaf705ebde8121a37a7c279fd2558283d1ebc6a47b5563bf12b912f3"
+    },
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/review.json",
+      "bytes": 4922,
+      "sha256": "8fe5610b00ac290e904f7a5b988716f1e175d6de8b62c5635ae274322cd62704"
+    },
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/tests.json",
+      "bytes": 138863,
+      "sha256": "88397acb6cb7f25a445e77f0aa00b97296e226aed96dbabcf809041e63df24ee"
+    },
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/log-retention.json",
+      "bytes": 1104,
+      "sha256": "663b3e4a8b814ba9015754884bb4c7403a7a37d8f51fef9ef70d01dcaab10578"
+    }
+  ],
+  "logRetention": [
+    {
+      "original": "portable-app.log",
+      "originalBytes": 244495,
+      "originalSha256": "04302f50e0aec4d9f6740ed8c5974171cf00695706ba1478b08243bd9577ecb7",
+      "compressed": "portable-app.log.gz",
+      "compressedBytes": 10195,
+      "compressedSha256": "c2fa05fa6cae7b70bbe91a98bafed6043660b75a4ccaf3dab4777e58ebd41e16",
+      "roundTripVerified": true
+    },
+    {
+      "original": "portable-tests.log",
+      "originalBytes": 497813,
+      "originalSha256": "a6d065197bc3860978cfa7423cf664397f824f9bb79d552fe66cf448594dba2c",
+      "compressed": "portable-tests.log.gz",
+      "compressedBytes": 15381,
+      "compressedSha256": "fff24c49c8cde8db422d328336befa1fd6864c7d24667a344811277038dffb3f",
+      "roundTripVerified": true
+    },
+    {
+      "original": "windows-app.log",
+      "originalBytes": 213257,
+      "originalSha256": "f8494326a532c3920c5cde34ceaee1c3659a45fed535a32705dba3367f45b989",
+      "compressed": "windows-app.log.gz",
+      "compressedBytes": 8079,
+      "compressedSha256": "c50d9a05cde982cbc2e8b427eefdb5c3ab4308055932e042f5ba16688ef48631",
+      "roundTripVerified": true
+    }
+  ],
+  "complexity": [
+    "../complexity/nmt-nested-pre-20261015.json",
+    "../complexity/owned-process-capture-20261015.json"
+  ],
+  "preservation": {
+    "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "inheritedIndexPreserved": true,
+    "rootReadmeExcludedAndPreserved": true,
+    "allLocksPreserved": true,
+    "consumerSubmoduleSourceEdits": false,
+    "publicPush": false,
+    "gui": false,
+    "wsl": false,
+    "routineBackupOrClone": false
+  },
+  "openAcceptance": [
+    "Actual GUI metadata/replacement/close and nested navigation.",
+    "Wider private corpus and all supported platform fixtures.",
+    "Clean recursive locked restore/build, Windows publish, Linux published-binary and applicable macOS checks.",
+    "Complete inherited-source checkpointing, repository-wide diagnostics/callable reviews/graphs/licensing."
+  ]
+}

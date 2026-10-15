@@ -3809,6 +3809,24 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current common implementation checkpoint (October 15)
 
+Primary `9a2cf9ef` (handoff), source `c3d2fe95`, records exact clean Shared
+`e525b355`. SFD metadata probing uses Shared's complete bounded stdout and single
+process/input owner, preserving its parser, game interpretation, public deadline
+and ordinary failure behavior. Encoding remains separate. Nested PRE-family and
+PKR use one captured backend over existing Shared snapshots; original gates,
+occurrences, PKR markers and raw/zlib/LZSS cursor lifetimes remain. Requested arrays
+and O(container-size) temporary disk remain explicit limits.
+
+All143 affected cases pass,33new,no skips; Full portable/tests/Windows builds
+report311/617/288warnings, zero errors and no changed-file findings. All33 affected
+Shared cases pass,eightnew. Actual pinned Processing was rebuilt, seven unchanged
+qualified dependencies and locked assets reused; this is not a fresh recursive
+restore, native GUI, platform or release pass. Source/pin/staging/README are
+preserved. [Current receipt](validation/nmt-probe-pre-adoption-20261015.json) and
+[active matrix](../WORKING-STATE.md) separate remaining implementation and acceptance.
+
+Earlier October15 native PNG checkpoint (source-bound evidence):
+
 Primary `47681b23` retains exact Shared `a25fe2d7`. Already presented ordinary
 static Models now export through Shared NativeSceneCapture/PngExporter without a
 GLB intermediate; existing world/animation/unsupported/rebuild/checked-batch paths
@@ -3825,7 +3843,7 @@ after browsing retires, retains then releases the exact source, and produces a
 admission, native five-view cancellation, real static DFF and broader fidelity
 remain open. The comparison GLB passes Khronos and is removed. Native lighting/AA
 are not pixel-equivalence claims.
-[Current receipt](validation/nmt-native-png-20261015.json) and
+[Native PNG receipt](validation/nmt-native-png-20261015.json) and
 [active work](../WORKING-STATE.md) identify exact committed files and visual proof.
 Earlier nested PKR (82 cases, 17 new), Bitmap/PVR/common-processing/PSS checkpoints
 remain separate overlapping scopes. Remaining common buffering/integration,

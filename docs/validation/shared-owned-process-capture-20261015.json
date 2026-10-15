@@ -1,0 +1,125 @@
+{
+  "date": "2026-10-15",
+  "status": "Committed scoped implementation; consumer adoption qualified; full program remains active",
+  "states": {
+    "implementation": "Existing MediaProcessRunner has an explicit complete binary stdout entry over the existing StreamingMediaProcess owner. No second process or retirement framework.",
+    "consumerIntegration": "NMT SFD probes adopted in 0773a777b8fb624cc8de6cb8d64bd9651883f334; final combined source c3d2fe9591b347d0e75af4b24f9cff2aa9b32853 at exact e525b355b2671b92986e5509534fdc9013ed5ab8.",
+    "acceptance": "33 affected Shared cases passed, eight new, no skips; actual NMT adoption and affected builds passed. Native GUI, clean recursive/platform/publish and repository-wide quality remain open."
+  },
+  "runtimeCommit": "e525b355b2671b92986e5509534fdc9013ed5ab8",
+  "baseCommit": "8be4350c24ed83585b13aaa317270b5733b5c17c",
+  "source": {
+    "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessRunner.cs": "34d76b884ee8fbc7206aea3ccac848da12613eef0683e0c62f6160aba529a91f",
+    "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedCaptureTests.cs": "b7d8bc454722157e35cd06154269df2da29ae9e4ef69b80835a5e47d5a070cce",
+    "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessFixture.cs": "8ab312b1572ff8176dc2281acca4163f3eb1f879b284d78396b7698d15f6b20a",
+    "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedRunnerTestLease.cs": "56ec3d7150b84333211e41a8116599070c33664f16935ef6938caedc4480315a"
+  },
+  "frozenInputs": {
+    "src/Slfx77.Multitool.Media.Processing/packages.lock.json": "a87bf5fb0fbe52f66776a3a12323c90821bdb2120e12e1dd3d67199f7bba6550",
+    "src/Slfx77.Multitool.Core/packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+    "src/Slfx77.Multitool.Media.Processing/obj/project.assets.json": "7e4e4e336fc77048ce84a5a43402849f44a6cd8d6a3f863e72eb5a5a71061876",
+    "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll": "6f238beadf2efd88e0113c7457a61af4fc687944a8502979d13a52c3750001da",
+    "tests/Slfx77.Multitool.Media.Tests/packages.lock.json": "b911f9a3da002c6aefee8b219da8988daba5a15105aa7f70ef1023e895dda4e4",
+    "tests/Slfx77.Multitool.Media.Tests/obj/project.assets.json": "a247081e00332692d1459a1cc5b0a4918b1b10a848254a30b0b63340ce87f3bb",
+    "src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll": "79b6cc914217792a77e368ce4293a8bf296c68ed3d3e6f11543f60f1df77a875",
+    "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll": "6a839500722c8994270a928526ec40262b073c3ec2be44f9ebc5f436dcc2dacb"
+  },
+  "contract": {
+    "entry": "MediaProcessRunner.RunOwnedCaptureAsync",
+    "maximumStandardOutputBytes": "Explicit inclusive range 1..64 MiB; exceeding the selected bound fails, never returns truncated structured data.",
+    "standardError": "Existing bounded diagnostic retention.",
+    "ownership": "Optional borrowed streamed stdin and transferred input owner drain through existing single process owner. Original primary failure and marked retryable retirement remain.",
+    "success": "Complete stdout plus zero process exit and confirmed retirement.",
+    "deadline": "Caller-supplied cancellation/deadline; existing completion-grace mechanism retained.",
+    "priorEntries": "Existing three public runner entry policies unchanged; only token forwarding and optional completion delegate extraction."
+  },
+  "qualification": {
+    "runtimeBuild": {
+      "finishedUtc": "2026-10-15T16:12:30.6539286+00:00",
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T16:12:14.3701815+00:00",
+      "reportedWarnings": 3,
+      "reportedErrors": 0
+    },
+    "testsBuild": {
+      "finishedUtc": "2026-10-15T16:14:26.4055967+00:00",
+      "startedUtc": "2026-10-15T16:13:45.1470873+00:00",
+      "exitCode": 0,
+      "reportedWarnings": 260,
+      "reportedErrors": 0
+    },
+    "affectedTests": {
+      "tests": 33,
+      "passed": 33,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792081001258,
+      "stop": 1792081031695
+    },
+    "newCases": 8,
+    "sourceFindings": [],
+    "initialTestCommandFailure": {
+      "finishedUtc": "2026-10-15T16:14:28.2629889+00:00",
+      "startedUtc": "2026-10-15T16:14:26.7815247+00:00",
+      "exitCode": 5,
+      "reason": "xunit3 rejected --progress; no cases executed. Corrected test-only successor used --no-progress, with no source change or rebuild."
+    },
+    "correctedTestCommand": {
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T16:16:38.7260384+00:00",
+      "finishedUtc": "2026-10-15T16:17:14.8211106+00:00"
+    },
+    "warningEvidence": "Shared build wrapper routes compiler stdout through Out-Host. Exit/timing and wrapper commands are retained in packet; warning summaries were observed in the execution tool output, not parsed from the small wrapper logs. NMT phase logs independently retain complete compiler output.",
+    "review": "Runtime plus independent new-test review clear; post-build consumer review clear."
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/shared-runtime-source.json",
+      "bytes": 893,
+      "sha256": "21a71f4526f358dc33555b311aa1b2fad03808f38d347e6ffd4ecce87460aea5"
+    },
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/shared-tests-source.json",
+      "bytes": 2113,
+      "sha256": "b0f5b8e238e52a99bb41fb0dbbe2a88aa2f3508ee2721529e6b81bfe96704775"
+    },
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/shared-api-commit.json",
+      "bytes": 805,
+      "sha256": "c965792aadc4fc664edd604e4e1782f80e45833ffaae17e98ab1151185c95059"
+    },
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/shared-tests-v2.json",
+      "bytes": 22038,
+      "sha256": "ea31f9760f334946a16cff63e56f4f8386b5283a9bd5c1a2e1f57572d351e0ba"
+    },
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/shared-tests-v2-step.json",
+      "bytes": 132,
+      "sha256": "71dcc10c07db5f57c2c2206d5157d441de5f05c39f3eeb113bd0e419306a65a0"
+    },
+    {
+      "path": "TestOutput/nmt-process-pre-20261015/shared-tests-step.json",
+      "bytes": 132,
+      "sha256": "3754c55f2ac784ed86821cc72d1892e2168390e03bf9709c6949465ee9218046"
+    }
+  ],
+  "complexity": "../complexity/owned-process-capture-20261015.json",
+  "limitations": [
+    "Existing Windows process launch/job-assignment and non-Windows descendant limitations remain.",
+    "Capture uses O(selected stdout cap) managed storage; producer/decoder/OS costs are separate.",
+    "Validation/initial cancellation occurs before input-owner transfer.",
+    "This is not all SFD encoding, universal streaming, GUI, platform or release acceptance."
+  ],
+  "preservation": {
+    "canonicalRuntimeEditsOnly": true,
+    "consumerPinClean": true,
+    "publicPush": false,
+    "gui": false,
+    "wsl": false,
+    "routineBackupOrClone": false
+  }
+}

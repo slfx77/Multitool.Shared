@@ -487,6 +487,7 @@
   "Map.Coordinates": "{0:0.##}, {1:0.##} {2}",
   "Map.WorldCoordinates": "World: {0:0.##}, {1:0.##}, {2:0.##}",
   "Map.ActualSize": "100%",
+  "Map.FilteringHelp": "Off: enlarged map images keep hard-edged texels. Shrunk images are always smoothed.",
   "Map.Grid": "Cell grid",
   "Map.ShowDisabled": "Initially disabled",
   "Map.Layers.Background": "Background",

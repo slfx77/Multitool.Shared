@@ -33,13 +33,16 @@ namespace Slfx77.Multitool.ControlGallery.Worlds;
 ///     every observation in a new JSON-lines receipt.
 /// </summary>
 /// <remarks>
-///     Route: <c>--world-viewer-probe &lt;receipt.jsonl&gt; [--run-and-close]</c>. Every gesture goes through an automation
-///     peer or a public control/host member; no physical pointer or key input is used, so the window may stay in the
-///     background. Pixels are read back from the map canvas with <see cref="RenderTargetBitmap" />. The 3D view opens a
-///     Direct3D 12 device (hardware or WARP) through the window's own graphics owner. With <c>--run-and-close</c> the
-///     window closes itself after the checks and the process exit code is 0 only when every check passed, the host and
-///     the graphics retired, and the receipt was written completely; without it the window stays open for inspection.
-///     Impose an external process timeout: probes are real windows.
+///     Route: <c>--world-viewer-probe &lt;receipt.jsonl&gt; [--run-and-close] [--shape-list &lt;file&gt;]</c>. Every gesture
+///     goes through an automation peer or a public control/host member; no physical pointer or key input is used, so the
+///     window may stay in the background. Pixels are read back from the map canvas with <see cref="RenderTargetBitmap" />.
+///     The 3D view opens a Direct3D 12 device (hardware or WARP) through the window's own graphics owner. After the
+///     world viewer's own checks come the map raster sampling check (<see cref="WorldViewerProbeSampling" />, offscreen
+///     Direct2D devices of its own) and the shape-list stress pan (<see cref="WorldViewerProbeShapeStress" />), which
+///     draws the list <c>--shape-list</c> names, or a synthetic one. With <c>--run-and-close</c> the window closes itself
+///     after the checks and the process exit code is 0 only when every check passed, the host and the graphics retired,
+///     and the receipt was written completely; without it the window stays open for inspection. Impose an external
+///     process timeout: probes are real windows.
 /// </remarks>
 internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
 {
@@ -70,7 +73,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     };
 
     private readonly bool _runAndClose;
-    private readonly WorldViewerProbeSource _source = new();
+    private readonly WorldViewerProbeSource _source;
     private readonly WorldViewerProbeTrace _trace;
     private bool _completed;
     private int _entryChanges;
@@ -82,9 +85,11 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     /// <summary>Reserves the receipt and mounts the host with the default presenter factory.</summary>
     /// <param name="receiptPath">A new JSON-lines file in an existing directory.</param>
     /// <param name="runAndClose">Whether to close after the checks and report through the exit code.</param>
-    internal WorldViewerProbeWindow(string receiptPath, bool runAndClose)
+    /// <param name="shapeListPath">The stress pan's plain-text shape list, or null for the synthetic list.</param>
+    internal WorldViewerProbeWindow(string receiptPath, bool runAndClose, string? shapeListPath = null)
     {
         _runAndClose = runAndClose;
+        _source = new WorldViewerProbeSource(shapeListPath);
         if (runAndClose) Environment.ExitCode = 1;
         _trace = new WorldViewerProbeTrace(receiptPath);
         _localization = new LocalizationController(new DisplayLanguage(
@@ -107,6 +112,31 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     public ValueTask DisposeAsync()
     {
         return _lifetime.DisposeAsync();
+    }
+
+    /// <summary>Reads the route's options after the receipt path: <c>--run-and-close</c> and <c>--shape-list &lt;file&gt;</c>.</summary>
+    /// <param name="arguments">The command line: the executable, the route, the receipt path, then the options in any order.</param>
+    /// <param name="runAndClose">Whether <c>--run-and-close</c> was given.</param>
+    /// <param name="shapeListPath">The file <c>--shape-list</c> names, or null.</param>
+    /// <returns>False when an option is unknown or repeated, or <c>--shape-list</c> lacks a file.</returns>
+    internal static bool TryParseOptions(string[] arguments, out bool runAndClose,
+        out string? shapeListPath)
+    {
+        runAndClose = false;
+        shapeListPath = null;
+        var index = 3;
+        while (index < arguments.Length)
+        {
+            var option = arguments[index++];
+            if (string.Equals(option, "--run-and-close", StringComparison.Ordinal) && !runAndClose)
+                runAndClose = true;
+            else if (string.Equals(option, "--shape-list", StringComparison.Ordinal) && shapeListPath is null &&
+                     index < arguments.Length && !string.IsNullOrWhiteSpace(arguments[index]))
+                shapeListPath = arguments[index++];
+            else return false;
+        }
+
+        return true;
     }
 
     /// <summary>Runs the checks once mounted, then closes when asked to.</summary>
@@ -145,6 +175,8 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             await CheckGroundCompositionAsync();
             await CheckStartPoseAsync();
             CheckAutomation();
+            await WorldViewerProbeSampling.CheckAsync(_host, _trace);
+            await WorldViewerProbeShapeStress.CheckAsync(_host, _trace, _source.ShapeListNamed);
             stages = true;
         }
         catch (Exception failure)
@@ -175,7 +207,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     {
         var shown = await _host.SetSourceAsync(_source);
         _trace.Check("source-opens-first-entry",
-            shown && _host.Catalog?.Entries.Count == 7 && _host.CurrentEntry?.Id == "town" &&
+            shown && _host.Catalog?.Entries.Count == 9 && _host.CurrentEntry?.Id == "town" &&
             _host.Mode == WorldViewerMode.Map2D && _host.Map.Document is not null && _entryChanges == 1,
             Format($"shown={shown}; entry={_host.CurrentEntry?.Id}; mode={_host.Mode}; changes={_entryChanges}"));
         var tree = Require<TreeView>("World.Catalog.Tree");
@@ -955,7 +987,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
 
     /// <summary>Toggles a toggle button or check box through its automation peer.</summary>
     /// <param name="toggle">The control.</param>
-    private static void Toggle(ToggleButton toggle)
+    internal static void Toggle(ToggleButton toggle)
     {
         if (FrameworkElementAutomationPeer.CreatePeerForElement(toggle)?.GetPattern(PatternInterface.Toggle) is
             not IToggleProvider provider) throw new InvalidOperationException("The control cannot be toggled.");
@@ -974,7 +1006,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     /// <summary>Polls a condition on the UI thread until it holds or the deadline passes.</summary>
     /// <param name="condition">The condition.</param>
     /// <returns>Whether it held in time.</returns>
-    private static async Task<bool> WaitUntilAsync(Func<bool> condition)
+    internal static async Task<bool> WaitUntilAsync(Func<bool> condition)
     {
         var elapsed = Stopwatch.StartNew();
         while (elapsed.Elapsed < Deadline)
@@ -1004,7 +1036,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     /// <param name="root">The subtree.</param>
     /// <param name="automationId">The identity.</param>
     /// <returns>The element, or null.</returns>
-    private static T? Find<T>(DependencyObject root, string automationId) where T : DependencyObject
+    internal static T? Find<T>(DependencyObject root, string automationId) where T : DependencyObject
     {
         if (root is T match && AutomationProperties.GetAutomationId(root) == automationId) return match;
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)

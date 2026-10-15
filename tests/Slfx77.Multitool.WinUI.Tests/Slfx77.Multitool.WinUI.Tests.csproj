@@ -36,5 +36,9 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/ViewportCameraInputPolicy.cs" Link="Rendering/ViewportCameraInputPolicy.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/ViewportPointerBinding.cs" Link="Rendering/ViewportPointerBinding.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/ViewportKeyCommand.cs" Link="Rendering/ViewportKeyCommand.cs" />
+    <!-- Pin the map raster upload plan and its device-pixel placement without Win2D, XAML or a GPU. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapRasterUploadPlan.cs" Link="Maps/MapRasterUploadPlan.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapRasterPlacement.cs" Link="Maps/MapRasterPlacement.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapRasterAlpha.cs" Link="Maps/MapRasterAlpha.cs" />
   </ItemGroup>
 </Project>

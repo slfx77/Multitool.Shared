@@ -15,7 +15,9 @@ namespace Slfx77.Multitool.WinUI.Maps;
 ///     the document, device or mounted canvas. Producers retain immutable decoded pixels for that entire lifetime.
 ///     Within a layer the renderer draws placed rasters, shapes and materialized markers (with their labels), in that
 ///     order; the cell grid follows the background layers, and selection and hover outlines come last. Superseded
-///     layers are skipped, as hit tests skip them.
+///     layers are skipped, as hit tests skip them. Each placed raster lands on whole device pixels
+///     (<see cref="MapRasterPlacement" />), is resampled by the one rule <see cref="MapRasterSampling.Choose" /> at the
+///     device density, and uploads as its <see cref="MapRaster.Alpha" /> declares (<see cref="MapRasterUploadPlan" />).
 /// </remarks>
 internal sealed class NativeMapRenderer : IDisposable
 {
@@ -88,22 +90,26 @@ internal sealed class NativeMapRenderer : IDisposable
     /// <param name="layer">The layer.</param>
     /// <param name="view">The current map transform.</param>
     /// <param name="extent">The visible map area.</param>
-    /// <param name="filtering">Whether raster interpolation is enabled.</param>
+    /// <param name="filtering">Whether enlarged rasters are interpolated linearly instead of keeping hard-edged texels.</param>
     /// <param name="token">Cancellation checked between primitives.</param>
     private void DrawContent(CanvasDevice device, CanvasDrawingSession drawing, MapLayer layer,
         MapViewportState view, MapRectangle extent, bool filtering, CancellationToken token)
     {
+        var devicePixelsPerDip = drawing.Dpi / 96d;
         foreach (var raster in layer.Rasters)
         {
             token.ThrowIfCancellationRequested();
-            if (!TryClip(raster.Bounds, extent, out var clipped)) continue;
+            if (!Overlaps(raster.Bounds, extent) || Place(raster, view, devicePixelsPerDip) is not { } placement)
+                continue;
             var bitmap = GetBitmap(device, raster, token);
-            var source = new Rect((clipped.X - raster.Bounds.X) * raster.Image.Width / raster.Bounds.Width,
-                (clipped.Y - raster.Bounds.Y) * raster.Image.Height / raster.Bounds.Height,
-                clipped.Width * raster.Image.Width / raster.Bounds.Width,
-                clipped.Height * raster.Image.Height / raster.Bounds.Height);
-            drawing.DrawImage(bitmap, ScreenRect(clipped, view), source, 1,
-                filtering ? CanvasImageInterpolation.Linear : CanvasImageInterpolation.NearestNeighbor);
+            var interpolation = MapRasterSampling.Choose(raster.Image.Width / raster.Bounds.Width,
+                raster.Image.Height / raster.Bounds.Height, view.Scale * devicePixelsPerDip, filtering,
+                MapRasterDrawKind.Placed);
+            drawing.DrawImage(bitmap,
+                new Rect(placement.DestinationX, placement.DestinationY, placement.DestinationWidth,
+                    placement.DestinationHeight),
+                new Rect(placement.SourceLeft, placement.SourceTop, placement.SourceWidth, placement.SourceHeight), 1,
+                ToNative(interpolation));
         }
 
         foreach (var shape in layer.Shapes)
@@ -174,7 +180,7 @@ internal sealed class NativeMapRenderer : IDisposable
         return position;
     }
 
-    /// <summary>Creates one cached native bitmap from the shared premultiplied BGRA conversion.</summary>
+    /// <summary>Creates one cached native bitmap through the raster's upload plan.</summary>
     /// <param name="device">The canvas's current device.</param>
     /// <param name="raster">The retained decoded raster.</param>
     /// <param name="token">Cancellation checked before and after native upload.</param>
@@ -187,13 +193,17 @@ internal sealed class NativeMapRenderer : IDisposable
         if (raster.Image.Width > maximumDimension || raster.Image.Height > maximumDimension)
             throw new NotSupportedException(
                 $"The map raster is {raster.Image.Width} by {raster.Image.Height} pixels; this device supports bitmap dimensions up to {maximumDimension}. The adapter must provide bounded tiles.");
-        // Direct2D does not admit straight alpha for RGBA/BGRA CanvasBitmap formats. Use the same
-        // conversion as the native image controls, retaining the producer's straight-alpha pixels.
-        // Only this one image-sized temporary is allocated; document admission bounds it to 256 MiB.
-        var bytes = PixelBuffers.PremultiplyRgba(raster.Image.Pixels.Span, token);
+        // Direct2D does not admit straight alpha for RGBA/BGRA CanvasBitmap formats. A straight raster takes the same
+        // conversion as the native image controls, retaining the producer's straight-alpha pixels; only this one
+        // image-sized temporary is allocated, and document admission bounds it to 256 MiB. A premultiplied or opaque
+        // raster uploads its own bytes, or one copy of them when its pixel memory is not a whole array.
+        var plan = MapRasterUploadPlan.Create(raster.Image.Width, raster.Image.Height, raster.Alpha,
+            raster.Image.Pixels);
+        var bytes = plan.Bytes ?? PixelBuffers.PremultiplyRgba(raster.Image.Pixels.Span, token);
         token.ThrowIfCancellationRequested();
         var bitmap = CanvasBitmap.CreateFromBytes(device, bytes, raster.Image.Width, raster.Image.Height,
-            DirectXPixelFormat.B8G8R8A8UIntNormalized, 96, CanvasAlphaMode.Premultiplied);
+            plan.RedFirst ? DirectXPixelFormat.R8G8B8A8UIntNormalized : DirectXPixelFormat.B8G8R8A8UIntNormalized, 96,
+            CanvasAlphaMode.Premultiplied);
         try
         {
             token.ThrowIfCancellationRequested();
@@ -309,18 +319,41 @@ internal sealed class NativeMapRenderer : IDisposable
     /// <summary>Finds strictly positive raster overlap; touching edges have no pixels and require no upload.</summary>
     /// <param name="left">Raster bounds.</param>
     /// <param name="right">Visible map bounds.</param>
-    /// <param name="clipped">Positive overlap, or the default value when there are no drawable pixels.</param>
     /// <returns>True only for positive overlap on both axes.</returns>
-    private static bool TryClip(MapRectangle left, MapRectangle right, out MapRectangle clipped)
+    private static bool Overlaps(MapRectangle left, MapRectangle right)
     {
-        var x = Math.Max(left.X, right.X);
-        var y = Math.Max(left.Y, right.Y);
-        var farX = Math.Min(left.Right, right.Right);
-        var farY = Math.Min(left.Bottom, right.Bottom);
-        clipped = default;
-        if (farX <= x || farY <= y) return false;
-        clipped = new MapRectangle(x, y, farX - x, farY - y);
-        return true;
+        return Math.Min(left.Right, right.Right) > Math.Max(left.X, right.X) &&
+               Math.Min(left.Bottom, right.Bottom) > Math.Max(left.Y, right.Y);
+    }
+
+    /// <summary>Places a visible raster on whole device pixels and clips it to the viewport.</summary>
+    /// <param name="raster">The raster, which overlaps the visible map area.</param>
+    /// <param name="view">The current map transform.</param>
+    /// <param name="devicePixelsPerDip">The drawing session's device pixels per DIP.</param>
+    /// <returns>The placement, or null when no device pixel of the raster is visible.</returns>
+    private static MapRasterPlacement? Place(MapRaster raster, MapViewportState view, double devicePixelsPerDip)
+    {
+        var near = view.ToScreen(new MapPoint(raster.Bounds.X, raster.Bounds.Y));
+        var far = view.ToScreen(new MapPoint(raster.Bounds.Right, raster.Bounds.Bottom));
+        return MapRasterPlacement.Snap(near.X, near.Y, far.X, far.Y, devicePixelsPerDip, raster.Image.Width,
+            raster.Image.Height)?.Clip(view.ViewportWidth, view.ViewportHeight);
+    }
+
+    /// <summary>Converts a portable interpolation mode to the Win2D mode of the same name.</summary>
+    /// <param name="interpolation">The defined portable mode.</param>
+    /// <returns>The native mode.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The mode is undefined.</exception>
+    private static CanvasImageInterpolation ToNative(MapRasterInterpolation interpolation)
+    {
+        return interpolation switch
+        {
+            MapRasterInterpolation.NearestNeighbor => CanvasImageInterpolation.NearestNeighbor,
+            MapRasterInterpolation.Linear => CanvasImageInterpolation.Linear,
+            MapRasterInterpolation.MultiSampleLinear => CanvasImageInterpolation.MultiSampleLinear,
+            MapRasterInterpolation.Anisotropic => CanvasImageInterpolation.Anisotropic,
+            MapRasterInterpolation.HighQualityCubic => CanvasImageInterpolation.HighQualityCubic,
+            _ => throw new ArgumentOutOfRangeException(nameof(interpolation))
+        };
     }
 
     /// <summary>Maps logical bounds to a native screen rectangle.</summary>
@@ -352,7 +385,10 @@ internal sealed class NativeMapRenderer : IDisposable
         /// <summary>Gets whether the document's grid is drawn.</summary>
         internal bool ShowGrid { get; init; }
 
-        /// <summary>Gets whether raster interpolation is enabled.</summary>
+        /// <summary>
+        ///     Gets whether enlarged rasters are interpolated linearly instead of keeping hard-edged texels; shrunk rasters
+        ///     are smoothed either way (<see cref="MapRasterSampling" />).
+        /// </summary>
         internal bool Filtering { get; init; }
 
         /// <summary>Gets the view options.</summary>

@@ -1253,7 +1253,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         UpdateVisibility();
     }
 
-    /// <summary>Changes native raster interpolation without allocating another decoded image.</summary>
+    /// <summary>
+    ///     Switches enlarged rasters between hard-edged texels and linear interpolation without allocating another
+    ///     decoded image; shrunk rasters are smoothed either way.
+    /// </summary>
     private void FilteringChanged(object sender, RoutedEventArgs args)
     {
         Invalidate();
@@ -1274,7 +1277,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _actualSize.Content = _strings.GetString("Map.ActualSize");
         _layers.Content = _strings.GetString("Map.Layers");
         _filtering.Content = _strings.GetString("Image.Filtering");
-        ToolTipService.SetToolTip(_filtering, _strings.GetString("Image.FilteringHelp"));
+        ToolTipService.SetToolTip(_filtering, _strings.GetString("Map.FilteringHelp"));
         AutomationProperties.SetName(_zoomIn, _strings.GetString("Map.ZoomIn"));
         AutomationProperties.SetName(_zoomOut, _strings.GetString("Map.ZoomOut"));
         if (_canvas is { } canvas) AutomationProperties.SetName(canvas, _strings.GetString("Map.NavigationHelp"));

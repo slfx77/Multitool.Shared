@@ -88,6 +88,14 @@ public sealed partial class App : Application, IAsyncDisposable
                 _headlessRun = RunHeadlessMediaAdmissionAsync(arguments[2], arguments[3], arguments[1]);
                 return;
             }
+            Window? worldViewerProbe = null;
+            if (arguments.Length >= 3 && arguments[1] == "--world-viewer-probe" &&
+                Worlds.WorldViewerProbeWindow.TryParseOptions(arguments, out var worldProbeRunAndClose,
+                    out var worldProbeShapeList))
+            {
+                worldViewerProbe = new Worlds.WorldViewerProbeWindow(arguments[2], worldProbeRunAndClose,
+                    worldProbeShapeList);
+            }
             _window = arguments.Length == 3 && arguments[1] == "--native-dialogue-probe"
                 ? new NativeDialogueProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--layer-selection-probe"
@@ -181,10 +189,7 @@ public sealed partial class App : Application, IAsyncDisposable
                 : arguments.Length is 3 or 4 && arguments[1] == "--gallery-context-probe" &&
                     (arguments.Length == 3 || arguments[3] == "--physical-input")
                 ? new GalleryContextProbeWindow(arguments[2], arguments.Length == 4)
-                : arguments.Length is 3 or 4 && arguments[1] == "--world-viewer-probe" &&
-                    (arguments.Length == 3 || arguments[3] == "--run-and-close")
-                ? new Worlds.WorldViewerProbeWindow(arguments[2], arguments.Length == 4)
-                : new GalleryWindow();
+                : worldViewerProbe ?? new GalleryWindow();
             _window.Activate();
         }
         catch (Exception error)

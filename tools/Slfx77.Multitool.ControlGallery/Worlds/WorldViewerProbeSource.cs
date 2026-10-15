@@ -11,17 +11,21 @@ using Slfx77.Multitool.Core.Worlds;
 
 namespace Slfx77.Multitool.ControlGallery.Worlds;
 
-/// <summary>A synthetic world source for the world viewer probe: four groups, seven entries, maps and scenes.</summary>
+/// <summary>A synthetic world source for the world viewer probe: four groups, nine entries, maps and scenes.</summary>
 /// <remarks>
-///     Groups: worlds (a town offering both views, a plain offering only a map), dungeons (a keep offering both views,
-///     with two map-only levels), broken (an entry whose map load fails) and unlinked (a listing without views). Every
-///     map is a 64 x 64 voxel world of 128 units per voxel (8,192 units square) drawn as a 512-pixel raster, 8 pixels
-///     per voxel, with a one-voxel cell grid, a legend of four categories and 40 markers: one with a rotated footprint,
-///     one disabled, and an overlapping pair 4 units apart. Every scene places nine boxes on nine of those markers with
-///     the same element identities, a flat ground for walking and a start pose over the map center; the keep's scene
-///     also places the layered model (<see cref="WorldViewerProbeContent.LayeredKey" />) on a tenth marker, so its
-///     default-off terrain set and its exclusive group reach the world view. Map coordinates are north-up: world X is
-///     map X and world Y is minus map Y. Identities are above 32 bits. Safe for concurrent loads.
+///     Groups: worlds (a town offering both views, a plain offering only a map, and the two map-only raster sampling
+///     entries), dungeons (a keep offering both views, with two map-only levels), broken (an entry whose map load fails)
+///     and unlinked (a listing without views). Every map but the sampling entries' is a 64 x 64 voxel world of 128 units
+///     per voxel (8,192 units square) drawn as a 512-pixel raster, 8 pixels per voxel, with a one-voxel cell grid, a
+///     legend of four categories and 40 markers: one with a rotated footprint, one disabled, and an overlapping pair 4
+///     units apart. Every scene places nine boxes on nine of those markers with the same element identities, a flat
+///     ground for walking and a start pose over the map center; the keep's scene also places the layered model
+///     (<see cref="WorldViewerProbeContent.LayeredKey" />) on a tenth marker, so its default-off terrain set and its
+///     exclusive group reach the world view. The sampling entries carry no grid, legend or markers:
+///     <see cref="WorldViewerProbeSampling.EntryId" /> is a one-texel checkerboard over the same 8,192 units, declared
+///     opaque, and <see cref="WorldViewerProbeShapeStress.EntryId" /> the stress source's shape list beside a 2,048 x
+///     2,048 checkerboard declared premultiplied. Map coordinates are north-up: world X is map X and world Y is minus map
+///     Y. Identities are above 32 bits. Safe for concurrent loads.
 /// </remarks>
 internal sealed class WorldViewerProbeSource : IWorldDocumentSource
 {
@@ -96,8 +100,24 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
     };
 
     private readonly WorldViewerProbeGround _ground = new();
+    private readonly Lazy<WorldViewerProbeShapeStress.ShapeList> _shapes;
     private int _mapLoads;
     private int _sceneLoads;
+
+    /// <summary>Creates the source.</summary>
+    /// <param name="shapeListPath">The stress entry's plain-text shape list, or null for the synthetic list.</param>
+    /// <remarks>The list is read on the stress entry's first map load; a malformed file fails that load.</remarks>
+    internal WorldViewerProbeSource(string? shapeListPath = null)
+    {
+        _shapes = new Lazy<WorldViewerProbeShapeStress.ShapeList>(() => WorldViewerProbeShapeStress.Load(shapeListPath));
+        ShapeListNamed = shapeListPath is not null;
+    }
+
+    /// <summary>
+    ///     Gets whether the stress entry's shape list is a file named on the command line, whose offscreen frame cost the
+    ///     stress stage gates, rather than the synthetic list, whose cost it only records.
+    /// </summary>
+    internal bool ShapeListNamed { get; }
 
     /// <summary>Gets the content provider shared by every scene.</summary>
     internal WorldViewerProbeContent Content { get; } = new();
@@ -167,7 +187,7 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
         };
     }
 
-    /// <summary>Lists the four groups and seven entries.</summary>
+    /// <summary>Lists the four groups and nine entries.</summary>
     /// <param name="cancellationToken">Checked before building.</param>
     /// <returns>The catalog.</returns>
     public ValueTask<WorldCatalog> LoadCatalogAsync(CancellationToken cancellationToken = default)
@@ -194,7 +214,11 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
             new WorldEntry("fails", "Broken Map", WorldEntryKind.Other, "broken", WorldCapabilities.Map2D,
                 Generation),
             new WorldEntry("nowhere", "Unlinked Place", WorldEntryKind.Other, "unlinked", WorldCapabilities.None,
-                Generation)
+                Generation),
+            new WorldEntry(WorldViewerProbeSampling.EntryId, "Sampling Check", WorldEntryKind.Other, "worlds",
+                WorldCapabilities.Map2D, Generation) { Detail = "SAMPLING" },
+            new WorldEntry(WorldViewerProbeShapeStress.EntryId, "Shape Stress", WorldEntryKind.Other, "worlds",
+                WorldCapabilities.Map2D, Generation) { Detail = "SHAPES" }
         ]));
     }
 
@@ -202,7 +226,7 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
     /// <param name="entry">The entry.</param>
     /// <param name="cancellationToken">Checked before building.</param>
     /// <returns>The map, or null for an entry without one.</returns>
-    /// <exception cref="InvalidDataException">The entry is the broken one.</exception>
+    /// <exception cref="InvalidDataException">The entry is the broken one, or the stress entry's shape list is malformed.</exception>
     public ValueTask<WorldMapPresentation?> LoadMapAsync(WorldEntry entry,
         CancellationToken cancellationToken = default)
     {
@@ -212,6 +236,12 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
         if (string.Equals(entry.Id, "fails", StringComparison.Ordinal))
             throw new InvalidDataException("Synthetic load failure.");
         if (!entry.HasMap2D) return ValueTask.FromResult<WorldMapPresentation?>(null);
+        if (string.Equals(entry.Id, WorldViewerProbeSampling.EntryId, StringComparison.Ordinal))
+            return ValueTask.FromResult<WorldMapPresentation?>(Plain(entry, WorldViewerProbeSampling.Layers(),
+                new MapRectangle(0, 0, WorldSize, WorldSize)));
+        if (string.Equals(entry.Id, WorldViewerProbeShapeStress.EntryId, StringComparison.Ordinal))
+            return ValueTask.FromResult<WorldMapPresentation?>(Plain(entry,
+                WorldViewerProbeShapeStress.Layers(_shapes.Value), _shapes.Value.Bounds));
         var pixels = new byte[512 * 512 * 4];
         for (var offset = 0; offset < pixels.Length; offset += 4)
         {
@@ -243,6 +273,18 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
                 ? string.Create(CultureInfo.InvariantCulture, $"Probe element {id:X}")
                 : null
         });
+    }
+
+    /// <summary>Presents a sampling entry's layers with no grid, legend or markers, under the world map's view options.</summary>
+    /// <param name="entry">The entry.</param>
+    /// <param name="layers">The layers.</param>
+    /// <param name="bounds">The map bounds.</param>
+    /// <returns>The map.</returns>
+    private WorldMapPresentation Plain(WorldEntry entry, MapLayer[] layers, MapRectangle bounds)
+    {
+        var domain = new InspectionDomain(this, Generation, new object(), new object(), new object(), 0);
+        return new WorldMapPresentation(entry, new MapDocument(domain, Frame, bounds, layers))
+            { ViewOptions = MapViewOptions.WorldMap };
     }
 
     /// <summary>

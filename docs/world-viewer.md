@@ -414,6 +414,50 @@ hit square. The grid is one cached path, white at alpha 40, labels "column,row" 
 Consolas 10 above the grid's label scale. Text layouts and grid geometry are cached
 with the renderer, which retires with the document, device or canvas.
 
+Placed rasters follow one sampling rule, `MapRasterSampling.Choose` (Core, pure). The
+shrink factor is the raster's denser axis in pixels per map unit over the device's pixels
+per map unit (the view scale times the drawing session's DPI over 96). Enlarged or 1:1 (a
+factor of at most 1 + 1e-9, because the 100% button's scale can land one step below 1), a
+raster keeps hard-edged texels (NearestNeighbor), or takes Linear with Filtering on; the
+checkbox governs enlargement only (its tooltip, `Map.FilteringHelp`, says so). Shrunk by
+more than that and at most 2.2 (`FarShrinkThreshold`, the World tab's threshold), every
+raster takes `NearShrink` whatever the checkbox. Beyond that a placed raster or a
+single-tile level takes `FarShrink`, the World tab's rule for its one zoomed-out raster,
+and a tile of a level of several tiles, shrunk that far only as a transient stand-in after
+a zoom-out, HighQualityCubic, the World tab's per-cell rule. The two shrink modes are
+measured on Direct2D by the world viewer probe: a one-texel 0/255 checkerboard drawn
+shrunk 1.4x, 1.9x, 3x and 6x at 16 sub-pixel offsets with Linear, MultiSampleLinear,
+Anisotropic and HighQualityCubic, every output pixel compared with the box average of its
+own footprint. `NearShrink` is the first mode, cheapest first, within 24 of 255 at 1.4x and
+1.9x, or the nearest when none is; `FarShrink` is the first of Anisotropic and
+HighQualityCubic within 24 at 3x and 6x. Each mode's added median frame time on an 8,192 x
+8,192 raster panned at 1080p must stay within 8 ms. Measured on an NVIDIA GeForce RTX 4080
+on October 15, 2026 (worst pixel off, of 255):
+
+| Mode | 1.4x | 1.9x | 3x | 6x |
+|---|---|---|---|---|
+| Linear | 104.08 | 127.15 | 113.33 | 127.50 |
+| MultiSampleLinear | 28.92 | 29.85 | 37.67 | 31.50 |
+| Anisotropic | 44.08 | 0.85 | 14.67 | 0.50 |
+| HighQualityCubic | 28.92 | 0.85 | 14.67 | 0.50 |
+
+No mode is within 24 at 1.4x, so `NearShrink` is the nearest, HighQualityCubic, 4.92 over
+the bound there and well within it at 1.9x; `FarShrink` is Anisotropic. Models of the
+filters had predicted MultiSampleLinear for the near range (at most 12 off at 1.4x);
+Direct2D's is not that filter. One bilinear tap, the Linear the checkbox alone used to
+apply, is 104 to 127 off at every factor. Anisotropic adds 0.86 ms at 3x and 2.25 ms at
+6x. Each raster's whole screen rectangle is
+snapped to whole device pixels edge by edge, half up (`MapRasterPlacement`, internal),
+then clipped to the viewport, and the source rectangle follows the snapped rectangle's own
+mapping: an edge moves by at most half a device pixel, rasters that share a map edge share
+a device edge, and a pan moves the picture by whole device pixels, so no resampling
+pattern crawls. `MapRaster.Alpha` declares what the bytes mean, overriding
+`DecodedImage`'s straight-alpha statement: `Straight`, the default, is premultiplied and
+swizzled to B8G8R8A8 on upload as before, while `Premultiplied` and `Opaque` upload as
+premultiplied R8G8B8A8 straight from the producer's array (one copy when the pixel memory
+is not a whole array), with no conversion on the UI thread (`MapRasterUploadPlan`,
+internal).
+
 ### Control members (all additive)
 
 `ViewOptions`, `Document`, `DocumentChanged`, `VisibleLayers`, `SetLayerVisibility`

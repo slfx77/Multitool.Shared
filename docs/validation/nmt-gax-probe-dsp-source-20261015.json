@@ -1,0 +1,203 @@
+{
+  "date": "2026-10-15",
+  "status": "NMT increment committed; affected portable checks and final Windows build pass; native interaction, corpus and release acceptance remain open",
+  "states": {
+    "implementation": "Bounded GAX recognition and DSP source snapshot adoption use existing Shared IO/retirement; game codec implementations stay in NMT.",
+    "consumerIntegration": "Committed actual loose GBA scan and DSP GUI/CLI/preview source dispatch at the exact unchanged Shared pin. Source hashes, locks and inherited staging match the qualified candidate.",
+    "acceptance": "147 affected checks pass, including 29 new; 17 explicit corpus cases unrun. Final Windows compilation and scoped post-build source review pass. Native interaction, corpus, clean recursive/platform/publish and complete migration remain open."
+  },
+  "nmtCommit": "7778d939e63e0c67bf927f11f660a7eaa81c990d",
+  "nmtBase": "9cff4f9d230e1c1151d69dcf9108dfafe83b7c0f",
+  "sharedPin": "81a19e968e4cfad2d42aaa89cb7e30a056f447ff",
+  "sharedPinChanged": false,
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/Audio/Gba/GbaGaxAudio.cs": "104f2b0d25082f35355d08bd786be93b1fbe06f2beb4bbf45cd53ee17946d554",
+    "src/NeversoftMultitool/Core/Formats/Audio/Gba/GbaGaxCatalog.cs": "099b31669c2f4fa1dcf8135662a8583666a0a49b6abecb0aa99c42989514861e",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "911325ac8942b51f5531fd77ecd6ee385e52d8b4320c67010b479cfcbe0936bc",
+    "src/NeversoftMultitool/Core/Formats/Audio/WiiDspAudio.Streaming.cs": "06ed3aada575410acc769539874f030d91729f9e6406adbc498742bd850df1d6",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Gba/GbaGaxCatalogStreamTests.cs": "4c947aa232134faa3a5d7f2f26841955535622241acb3e27d5b480b840536308",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Gba/GbaGaxProbeStream.cs": "b49ebca1476765c28f8346ec8f9a480d383d514f059dacd18de652a544cb3135",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceStreamingTests.cs": "4dcace0d89785c1e0956387289193cb070e8d70545e752ba68fbac20dee8d116",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/CompressedAudioCancellationSourceContractTests.cs": "69cc9eac8bd69c0d394f2782fa89e7553fab4c3bfb35747276a427efbcc36764",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspRoutingSourceContractTests.cs": "2f72d311e9c4d747b058399f646a29bc5128a707afd01ce12d0444914b29e54c"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+  },
+  "inheritedIndexSha256Unchanged": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "sourceScope": "Nine named production/test paths. Only Windows-only scan probe token forwarding and two existing wiring-check files changed after the first portable build/test run; portable production DLL reused unchanged. Unrelated inherited compilation inputs are not frozen.",
+  "qualification": {
+    "portableFullGraph": {
+      "startedUtc": "2026-10-15T08:06:05.5949431+00:00",
+      "name": "portable",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T08:25:15.9431057+00:00",
+      "emittedWarnings": 921,
+      "errors": 0,
+      "log": "TestOutput/nmt-audio-probe-dsp-streaming-20261015/portable.log.gz",
+      "command": "TestOutput/nmt-audio-probe-dsp-streaming-20261015/portable-command.json"
+    },
+    "testsOnlySuccessorBuild": {
+      "startedUtc": "2026-10-15T08:41:18.8912082+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T08:44:41.7802057+00:00",
+      "name": "tests-successor-build",
+      "emittedWarnings": 614,
+      "errors": 0,
+      "log": "TestOutput/nmt-audio-probe-dsp-streaming-20261015/tests-successor-build.log.gz",
+      "command": "TestOutput/nmt-audio-probe-dsp-streaming-20261015/tests-successor-build-command.json"
+    },
+    "initialWindowsApplicationOnly": {
+      "startedUtc": "2026-10-15T08:27:56.3880269+00:00",
+      "finishedUtc": "2026-10-15T08:37:47.2997559+00:00",
+      "name": "windows",
+      "exitCode": 0,
+      "emittedWarnings": 319,
+      "errors": 0,
+      "log": "TestOutput/nmt-audio-probe-dsp-streaming-20261015/windows.log.gz",
+      "command": "TestOutput/nmt-audio-probe-dsp-streaming-20261015/windows-command.json"
+    },
+    "windowsApplicationOnlySuccessor": {
+      "startedUtc": "2026-10-15T08:45:19.6982520+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T08:53:48.6259031+00:00",
+      "name": "windows-successor",
+      "emittedWarnings": 309,
+      "errors": 0,
+      "scopedFindings": [],
+      "log": "TestOutput/nmt-audio-probe-dsp-streaming-20261015/windows-successor.log.gz",
+      "command": "TestOutput/nmt-audio-probe-dsp-streaming-20261015/windows-successor-command.json"
+    },
+    "portableChangedFileFindings": [],
+    "finalWindowsChangedFileFindings": [],
+    "postBuildWinuiReview": "Scoped source review clear; parent reviewed final unchanged source/diff after the Windows terminal result. No XAML change or GUI interaction.",
+    "portableChangedFileScope": "Portable production build precedes Windows-only token forwarding and two wiring-check repairs. Its exact portable DLL remains unchanged; final tests/Windows successors qualify those changes.",
+    "finalTestsChangedFileFindings": []
+  },
+  "tests": {
+    "tests": 164,
+    "passed": 147,
+    "failed": 0,
+    "pending": 17,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792053910786,
+    "stop": 1792053915084
+  },
+  "testGroups": {
+    "CompressedAudioCancellationSourceContractTests": {
+      "passed": 8
+    },
+    "GbaGaxAudioTests": {
+      "passed": 3,
+      "pending": 7
+    },
+    "GbaGaxCatalogStreamTests": {
+      "passed": 22
+    },
+    "GbaGaxCatalogTests": {
+      "pending": 9,
+      "passed": 1
+    },
+    "WiiDspAudioTests": {
+      "passed": 20,
+      "pending": 1
+    },
+    "WiiDspCliConversionTests": {
+      "passed": 3
+    },
+    "WiiDspConversionSafetyTests": {
+      "passed": 48
+    },
+    "WiiDspRoutingSourceContractTests": {
+      "passed": 8
+    },
+    "WiiDspSourceStreamingTests": {
+      "passed": 7
+    },
+    "WiiDspStreamingTests": {
+      "passed": 27
+    }
+  },
+  "newConsumerBehaviorCases": 29,
+  "newBehaviorGroups": {
+    "GbaGaxCatalogStreamTests": {
+      "passed": 22,
+      "coverage": "Same original byte signature gate across short reads, boundary splits, malformed/minimum-length inputs, cancellation, cursor lifetime and bounded recognition."
+    },
+    "WiiDspSourceStreamingTests": {
+      "passed": 7,
+      "coverage": "Seekable/forward capture; independent exact PCM and borrowed source; multi-chunk encoded-copy protection and output preservation; ordinary read normalization, original failed-close identity/markers/retry; cancellation preserving token and prior output."
+    }
+  },
+  "unrunExplicitCases": {
+    "pending": 17,
+    "skipped": 0,
+    "reason": "Not run due to explicit test filtering",
+    "groups": {
+      "GbaGaxAudioTests": 7,
+      "GbaGaxCatalogTests": 9,
+      "WiiDspAudioTests": 1
+    },
+    "note": "These corpus-dependent checks remain unexecuted; 147 passes are not a complete 164-case pass."
+  },
+  "changes": [
+    "GBA GAX recognition scans the existing engine banner with a 4 KiB buffer and overlap, stops when both banner and minimum 192-byte admission are satisfied, and preserves the original byte parser/catalog/rendering rules.",
+    "The native audio scan forwards its existing cancellation token to the loose GBA content gate and existing metadata probes. Recognition borrows its stream and does not infer seek/length support or own the caller source.",
+    "Nonphysical DSP conversion replaces its own whole-encoded ReadBytes array with existing AudioSourceInput.PrepareSnapshot/RetireSnapshot. Complete capture and original cursor close precede codec admission; physical and explicitly prepared-array routes remain.",
+    "DSP copy protection compares encoded bytes with two bounded 16 KiB buffers and restores the decoder cursor. Original strict preflight, sample rate/PCM rules, output counts/skips, archive carrier protections and transactional publication remain.",
+    "Ordinary DSP source access still follows the existing error-result policy. Newly exposed failed cursor/snapshot retirement propagates its original marked exception so existing retained workflow ownership can retry prerequisites before releasing the source lease."
+  ],
+  "resourceBounds": {
+    "gbaRecognition": "O(1) auxiliary memory: 4 KiB buffer with banner overlap; O(bytes scanned) input work, early termination on recognized admission. Enumeration/synthesis still use original complete-ROM storage.",
+    "dspAdapter": "Capture uses Shared 64 KiB pooled workspace and an O(encoded input size) delete-on-close snapshot file; comparison uses 32 KiB stack memory. Existing fixed DSP decoder blocks remain. Extra temporary storage/I/O and hashing are explicit costs.",
+    "fallbacks": "ReadBytes-only assets and internally buffering OpenRead backends keep their existing materialization; this closes the DSP adapter array rather than all source/codec memory.",
+    "measurement": "Buffer bounds follow the implementation and focused tests; no process peak-memory or throughput benchmark is claimed."
+  },
+  "payload": {
+    "portableApplication": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+    "portableApplicationSha256": "70eec7fe941734e0f027bb64803fedb38b474add936716e637f2aed4518926e8",
+    "windowsApplication": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+    "windowsApplicationSha256": "83eeff1c31066d770c3e1c86eae5db29ac78a9761d1ae7d54c3bf3c326542cbf",
+    "windowsStatus": "final Windows application-only successor passed; source unchanged through adoption",
+    "reusedWindowsDependencyPayloads": 21,
+    "dependencyHashes": "TestOutput/nmt-audio-probe-dsp-streaming-20261015/qualified-reference-reuse.json",
+    "coreBuiltAndDeployedSha256": "2dde2214b27f7f87a5c077d91eba7432fcad4f660e9785b245b8472d82e26374"
+  },
+  "history": [
+    "Initial affected run:138 passed/9 failed/17 explicitly pending. All 29 new behavioral cases passed; six pre-existing compressed-audio source checks retained former action/ownership literals and three DSP route checks expected the retired ReadBytes boundary.",
+    "Existing source-wiring helpers were updated to follow actual shared task/source/retirement boundaries and completed DSP snapshot admission; original compatibility/token/source/order requirements remain. No test was removed or skipped to clear a failure.",
+    "Initial Windows application-only build passed with 319 warnings/0 errors but emitted ten scoped token diagnostics: CA2016 and S8949 at five existing Probe calls. Source forwarding now supplies the existing request token; that build is historical and does not qualify the successor source.",
+    "Corrected tests-only successor emitted 614 warnings/0 errors;147 passed/0 failed/17 explicitly pending. Portable production and its passing 921 warning/0 error build remain unchanged; only Windows-only token forwarding and two wiring-check files changed afterward.",
+    "Final Windows application-only successor exits 0 with309 emitted warnings,0errors and no changed-file findings. All21 exact-pin dependency payloads and portable production are unchanged. Deployed Core matches the exact-pin built Core; nine named source paths, four locks and inherited staging remain unchanged through the explicit adoption commit."
+  ],
+  "reuse": [
+    "Maintained coordinator, Full analyzer profile, isolated compiler and one build node. Initial portable build used locked restore.",
+    "Tests-only and Windows application-only successors reuse existing restore assets and 21 previously qualified exact-pin dependency payloads with --no-restore and BuildProjectReferences=false."
+  ],
+  "limits": [
+    "Only nine named files, four locks and inherited staged diff are frozen; unrelated inherited dirty compilation inputs are not covered by these source hashes.",
+    "Existing emitted analyzer/dependency warnings remain debt. No zero-warning or whole-repository diagnostic acceptance is claimed.",
+    "No native GUI interaction, real GBA/Wii corpus rerun, end-to-end archive playback/retirement fault injection, performance benchmark, clean recursive restore, Linux/macOS execution, publish or release qualification is claimed.",
+    "No new Shared source implementation or pin, codec fidelity completion, ImageSharp upgrade, licensing closure or complete NMT/M1-M6/TB1-TB6 acceptance is claimed."
+  ],
+  "next": [
+    "Batch native GBA/DSP discovery, replacement, cancellation and failed-input retirement checks when desktop access is available; keep opt-in corpus sweeps explicit.",
+    "Continue remaining common adoption; reviewed OTV extraction-admission draft remains unapplied. Models preview capture/fallback phase sequencing remains an application adapter; no second framework added."
+  ],
+  "evidencePacket": "TestOutput/nmt-audio-probe-dsp-streaming-20261015",
+  "finalTestReceipt": {
+    "path": "TestOutput/nmt-audio-probe-dsp-streaming-20261015/tests-successor.json",
+    "sha256": "08037bc72cb46ecac4306bf510a1c427f7a4a7f8c15810d78360351c31e3aac9"
+  },
+  "rootReadmeExcluded": true,
+  "compression": {
+    "manifest": "TestOutput/nmt-audio-probe-dsp-streaming-20261015/compression.json",
+    "lossless": true,
+    "savedBytes": 4663260
+  }
+}

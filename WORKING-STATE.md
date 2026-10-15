@@ -6,37 +6,42 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Current committed consumer: Neversoft `9cff4f9d` / exact Shared `81a19e96`.
-Texture batches now execute Shared bounded parallel scheduling, occurrence
-receipts and processed counts through the portable operation registry. Texture
-and Script exports use Shared retained-input ownership and independent retries;
-local source retry lists, parallel counters and the obsolete GUI wrapper are
-removed. Per-format recovery, relative paths, independent jobs and Script's
-trace-only cleanup policy remain application adapters.
+Current committed consumer: Neversoft `7778d939` / exact Shared `81a19e96`.
+Loose GBA audio recognition now uses a cancellable 4 KiB scan instead of a
+full-ROM banner read. Archived DSP conversion reuses Shared bounded snapshots
+and the existing streamed decoder, with complete preflight, encoded-copy
+protection, staged outputs and retryable input retirement. This removes the
+adapter's whole-encoded array; snapshot disk space and internally buffering
+source backends remain explicit costs.
 
-Shared independent retry (`235ed905`) and parallel operations (`81a19e96`) are
-committed. The final affected Shared cohort passes 75/75 cases, including six
-retry and seven parallel cases added in these increments. Neversoft passes all
-62 affected consumer cases, seven new, with none skipped. Full locked portable
-build and final Windows application build pass; final changed-file findings are
-zero, with one narrowly documented S1450 callback-capture exception. Existing
-warnings remain diagnostic debt. Post-build WinUI review is clear, and the
-application's deployed Core matches the built assembly from its exact pin.
-Inherited staging, four application locks and root README are preserved.
-[Adoption receipt](docs/validation/nmt-texture-script-ownership-20261015.json),
-[retry API](docs/retained-workflow-operation.md),
-[parallel API](docs/parallel-operations.md).
+All 147 affected checks pass, including 29 new behavioral cases; 17 opt-in
+corpus checks remain unrun. Full locked portable and final Windows builds pass
+with 921/309 emitted warnings and zero errors. The tests-only successor emits
+614 warnings, zero errors. Final changed-file findings are zero and post-build
+WinUI source review is clear. Existing warnings remain diagnostic debt.
+Initial source-wiring failures and probe-token findings have passing corrected
+successors; unchanged portable production was reused for Windows-only repairs.
+Nine source paths, four locks, exact pin, inherited staging and root README
+are preserved through the adoption commit. Deployed Core matches its exact-pin
+build. [Adoption receipt](docs/validation/nmt-gax-probe-dsp-source-20261015.json).
 
-All Foundation qualification jobs are terminal. No GUI interaction was performed.
-Next: native Texture/Script cancellation, source replacement, cleanup-failure and
-shutdown checks remain queued; the OTV extraction-admission candidate is drafted
-but unapplied and needs review against OTV's existing exact pin. Remaining NMT
-route-specific/native work stays open; this increment does not complete NMT.
+The preceding Texture/Script adoption remains committed at `9cff4f9d` / the
+same pin. Shared owns retained-input retries and bounded parallel scheduling;
+format recovery, independent jobs, relative paths and Script trace-only cleanup
+remain adapters. [Receipt](docs/validation/nmt-texture-script-ownership-20261015.json).
 
-Broader GUI/fidelity, clean-recursive/platform publishes, diagnostic debt,
-quality, licensing and full M1-M6/TB1-TB6 acceptance remain open. Named hashes scope
-the qualification; they do not freeze every inherited dirty compilation input.
-BMT source/pin/maps/walker/layers/shutdown/desktop remain peer-owned.
+All Foundation qualification jobs are terminal; no GUI interaction occurred.
+Native source replacement, cancellation and shutdown remain acceptance gaps.
+The reviewed OTV extraction-admission draft is unapplied. Models/Levels preview
+capture and fallback sequencing remains an application-specific phase adapter;
+wrapping it without removing behavior is not counted as shared extraction.
+Remaining NMT route-specific and native work stays open.
+
+Broader GUI/fidelity, clean-recursive/platform publishes, quality, licensing
+and full M1-M6/TB1-TB6 acceptance remain open. Named hashes do not freeze every
+inherited dirty compilation input. BMT source/pin/maps/walker/layers/shutdown
+and desktop remain peer-owned. Terminal logs and mailbox drafts were losslessly
+compressed; no routine backups, clones or payload copies were created.
 
 ## Recent checkpoints
 

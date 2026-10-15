@@ -124,6 +124,25 @@ and reusable `DrainAsync(cancel)` machinery without input ownership. Its drain
 captures currently pending continuations; the retained owner adds the one-shot
 observation of its latest tracked task and the longer cleanup fence.
 
+For a source-scoped action whose completed result must remain observable at a
+later reset, use `ExclusiveWorkflowOperation.RunTrackedUntilRetiredAsync`.
+It shares tracked admission and the existing pending set; newly admitted tasks
+stay in that set after completion. Ordinary `RunTrackedAsync` still removes
+settled tasks. Joining a busy action returns its exact task without changing
+the policy under which it was admitted. Both forms invoke the action even when
+the caller's cancellation token is already canceled, allowing its existing
+action-local cancellation handler to run.
+
+Retained completions are observed by each reusable drain and by cached permanent
+retirement. Dispose and discard a source-scoped owner after its dependent work
+drains; retaining an owner keeps O(a) task references and diagnostic graphs for
+its `a` retained actions. Bitmap scanning uses one action per source owner.
+Ordinary failure objects remain in the retirement aggregate; sole unhandled
+cancellation keeps its token but can surface as `TaskCanceledException` rather
+than the original exception object. The action still owns its cancellation,
+reporting, resources and source-last cleanup order. This route does not add a
+source owner or change `RetainedWorkflowOperation`'s one-shot observation policy.
+
 Applications supply the seven messages through
 `RetainedWorkflowOperationMessages`. NMT's `MeshExportWorkflow` is a thin adapter
 which preserves its wording and `DdxCompanionTextureCache` failure projection.

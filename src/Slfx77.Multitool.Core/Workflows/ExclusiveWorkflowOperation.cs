@@ -134,7 +134,33 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     /// Unlike <see cref="RunAsync"/>, this route propagates original action and callback failures to its task
     /// instead of calling the live failure reporter. A sole cancellation preserves its original token.
     /// </remarks>
-    public Task RunTrackedAsync(Func<Task> action, Action<Task>? admitted = null)
+    public Task RunTrackedAsync(Func<Task> action, Action<Task>? admitted = null) =>
+        AdmitTrackedAsync(action, admitted, retainCompletion: false);
+
+    /// <summary>Admits an observed action whose completed result remains available to later drainage.</summary>
+    /// <param name="action">The complete action, including its own processing, reporting and input cleanup.</param>
+    /// <param name="admitted">Receives the returned task before callbacks or the action can reenter.</param>
+    /// <returns>The active task, a newly admitted retained task, or completion while draining or retired.</returns>
+    /// <exception cref="ArgumentNullException">The action is null.</exception>
+    /// <remarks>
+    /// Only newly admitted actions retain their completion. Joining an already busy action does not change
+    /// that action's retention policy. Reusable drains observe retained completions again; permanent
+    /// disposal caches their terminal result. Use a short-lived owner when the caller needs a completed
+    /// failure to remain observable at a later source reset. Storage is proportional to the number of
+    /// retained actions for this owner's lifetime, including cached retirement diagnostics. Normal
+    /// failures preserve their original objects; sole cancellation preserves its token, but awaits can
+    /// surface TaskCanceledException rather than the original OperationCanceledException object.
+    /// </remarks>
+    public Task RunTrackedUntilRetiredAsync(Func<Task> action, Action<Task>? admitted = null) =>
+        AdmitTrackedAsync(action, admitted, retainCompletion: true);
+
+    /// <summary>Publishes the same tracked admission with an explicit completed-result lifetime.</summary>
+    /// <param name="action">The complete caller-owned continuation.</param>
+    /// <param name="admitted">Optional exact-task publication before starting or processing.</param>
+    /// <param name="retainCompletion">Keeps newly admitted completion in the existing drain set after it settles.</param>
+    /// <returns>The exact active or newly admitted task, or immediate completion after admission closes.</returns>
+    /// <exception cref="ArgumentNullException">The action is null.</exception>
+    private Task AdmitTrackedAsync(Func<Task> action, Action<Task>? admitted, bool retainCompletion)
     {
         ArgumentNullException.ThrowIfNull(action);
         TaskCompletionSource completion;
@@ -148,7 +174,7 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
             _pending.Add(completion.Task);
         }
 
-        _ = CompleteTrackedAsync(action, admitted, completion);
+        _ = CompleteTrackedAsync(action, admitted, completion, retainCompletion);
         return completion.Task;
     }
 
@@ -157,7 +183,8 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     /// <returns>The current drain attempt; subsequent attempts can admit and drain later actions.</returns>
     /// <remarks>
     /// Active tracked callers retain their original task. Once the active action settles, new admission remains
-    /// closed until this attempt completes. A later attempt does not replay already settled action failures.
+    /// closed until this attempt completes. Ordinary tracked actions are removed after settlement;
+    /// actions admitted through RunTrackedUntilRetiredAsync remain observable on later drain attempts.
     /// </remarks>
     public Task DrainAsync(Action? cancel = null) => DrainAsync(cancel, null, out _);
 
@@ -197,8 +224,10 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
     /// <param name="action">The already admitted action.</param>
     /// <param name="admitted">The exact-task publication callback, invoked before starting or processing.</param>
     /// <param name="completion">The task already visible to reentrant admission and retirement.</param>
+    /// <param name="retainCompletion">Keeps the terminal task available for the owner's later drains.</param>
     /// <returns>Completion after the original result and all applicable callback failures are transferred.</returns>
-    private async Task CompleteTrackedAsync(Func<Task> action, Action<Task>? admitted, TaskCompletionSource completion)
+    private async Task CompleteTrackedAsync(Func<Task> action, Action<Task>? admitted, TaskCompletionSource completion,
+        bool retainCompletion)
     {
         List<Exception> failures = [];
         try
@@ -224,7 +253,7 @@ public sealed class ExclusiveWorkflowOperation : IAsyncDisposable
             lock (_gate)
             {
                 SetTrackedCompletion(completion, failures);
-                _pending.Remove(completion.Task);
+                if (!retainCompletion) _pending.Remove(completion.Task);
                 if (ReferenceEquals(_activeTask, completion.Task)) _activeTask = null;
             }
         }

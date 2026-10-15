@@ -62,17 +62,40 @@ reviews and actual outputs. Existing locked assets and five Release DLL/PDB pair
 were reused unchanged. Samples, converted PCM, generated SF2 disk, MeltySynth
 models and public byte-backed Load remain explicit costs.
 
-**Current work:** source-only design for OTV original extraction, which still
-owns temporary copying/publication and can mask a primary error during cleanup.
-No extraction draft is applied or claimed. Source-close-before-publication,
-File.Move overwrite semantics, retained cleanup ownership and CLI contracts must
-be preserved before replacing it with existing Shared staging.
+Shared staged publication is committed at `43fcf43e16a4e659da802e3398f8077d9366edec`.
+Its explicit Move policy preserves OTV's overwrite behavior through the existing
+staging implementation; existing signatures and defaults remain. All 29 affected
+cases pass, including 8 new cases. Full Core/CoreTests builds have 187/331 warnings,
+zero errors, and no introduced findings. Actual Core DLL/PDB correspondence and
+9 scoped callable reviews are recorded in the
+[API receipt](docs/validation/staged-stream-publication-20261015.json).
 
-Reporter remains above its existing tolerance. A tiny operand diagnostic built,
-but stopped before loading the model because its historical manifest verifies
-advanced canonical source paths. A bounded historical Git-blob verifier is being
-prepared; no new operands, bound, conversion or acceptance have been produced.
-All Foundation heavy jobs are terminal. No active consumer source claim.
+OTV original extraction is committed: source `2ed36f0f6c4b8bd89fecae5dbdfdc7e891d971dd`,
+handoff `b9fbf44090601395451ae38988e07d69f339faab`, exact clean Shared `43fcf43e`.
+Six production and two new test files replace local staging with Shared generated
+publication while retaining EOF copying, Move overwrite and source-last cleanup.
+GUI and CLI execute the same registered operation. All 21 affected cases pass,
+including 5 new cases. Initial recursive Windows/portable/test builds have
+558/6/6 warnings and zero errors. One reporter style finding has a two-app-target
+successor with 20/5 warnings, zero errors and no introduced scoped findings;
+unchanged operation/test bodies retain the original test execution evidence.
+[Extraction receipt](docs/validation/otv-extraction-staging-20261015.json) binds
+43 callable reviews and actual producer/deployed DLL/PDB correspondence. One owned
+terminal log was reduced from 354,669 to 22,030 bytes by verified compression.
+Native picker, canceled-job presentation, hosted fault and replacement checks
+remain open. All extraction claims are released and build/test jobs are terminal.
+
+**Next implementation:** OTV `Core/Converters/MidiToWavConverter.cs` still owns
+local temporary-file publication. A narrow adapter/test draft is being prepared
+outside the primary checkout to reuse the same qualified Shared staging API.
+No application source or pin is currently being edited; no new build is running.
+
+The Reporter operand diagnostic now runs and reproduces exactly
+0.0005242160844955159, still above 0.0005, on its existing aa5/ba built payload.
+Actual first factors are identity, so the proposed joint-quaternion optimization
+is withdrawn. [Fresh reduced evidence](docs/validation/reporter-factor-operands-20261015.json)
+uses explicit historical Git source bindings; it is not a current build or
+acceptance claim. No new export or fidelity source change resulted.
 
 BMT remains peer-owned. Its14:45mailbox reports canonical `f79c0b64` map-shape
 cache and `1d2b9f18` texture staging packing merged; BoS52/54per console is
@@ -87,6 +110,7 @@ consumer staging/local notes remain preserved.
 | NMT model companions | `e06a3ac3` streams known companions with full original v1 identity. |78Windows-applicable passes/1unchanged Linux-only skip,14new pass; source-bound [receipt](docs/validation/nmt-thumbnail-companion-stream-20261015.json). |
 | OTV selected preview | `c9dc454` records `d83bc643`; retained preparation and input-only window cleanup execute Shared. |95portable cases and actual consumer builds pass; real GUI/race/native-failure checks remain open. |
 | OTV Data reader | `ff53320` / handoff `b6be62c` uses actual Shared retained preparation and existing failed-reader retry. | Windows build/review pass;95portable compatibility cases reused on unchanged inputs. Native/race/fault acceptance remains open. |
+| OTV original extraction | `2ed36f0f` / exact `43fcf43e` executes Shared staging and ordered failed-input retirement. | 21 cases pass; final app builds/review pass after reporter-only style successor. Native/hosted fault acceptance remains open. |
 
 All original M1–M6/TB1–TB6 obligations, AWE/Shared fidelity work and other
 application acceptance remain. Historical receipts retain their actual sources;
@@ -141,7 +165,7 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
 | Neversoft | `89292adda487a8b48494b6ee91e28a54c2da1c9e` handoff, source `e06a3ac31914ad71eddfebad92baeca84b61939d` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; common-workflow source is committed. | Native workflow acceptance, remaining source/codec/rendering fidelity and buffers, quality/licensing/platform/release readiness. |
-| Oregon Trail | `b719033f6fcb3315f5693f0ab15194ad96b1949a` handoff, source `f0af9d8abe80dbc1902d059191507884ffe3317c` / exact `3a5056bf9583f2ce8ebd8ba2775c006e94edc102`; retained preview/Data/native retry and DLS stream parsing committed. | Original extraction staging remains local; native playback/race/fault acceptance, remaining sample/bank allocations, MIDI boundaries, quality/platform/release readiness. |
+| Oregon Trail | `b9fbf44090601395451ae38988e07d69f339faab` handoff, source `2ed36f0f6c4b8bd89fecae5dbdfdc7e891d971dd` / exact `43fcf43e16a4e659da802e3398f8077d9366edec`; retained preview/Data/native retry, DLS stream parsing and original extraction staging committed. | MIDI WAV publication remains local; native playback/race/fault acceptance, remaining sample/bank allocations, MIDI boundaries, quality/platform/release readiness. |
 | Bethesda | Peer reports cycle17/A2building at canonical `1d2b9f18`; earlier committed cycle16 source/pin remains historical evidence. S0c and texture staging packing are merged. | Peer-owned source/pin/native checks; LAB_1/LAB_2B budget limits; S0a1.4x deviation remains owner-unaccepted. Other domain/program gates remain open. |
 
 ## Earlier implementation evidence

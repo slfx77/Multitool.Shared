@@ -86,3 +86,24 @@ formatting. This extraction contains no palette, image codec, SDK code or PS2
 mapping tables. The scoped owned-source review applies the root 0BSD license
 under the owner's permissive-licensing authorization. NMT retains a delegating
 compatibility helper; game-specific pitch and pixel interpretation remain there.
+
+
+## Packed sixteen-bit DDS output
+
+`DdsHeaderWriter.cs`, `DdsExporter.cs` and `DdsPacked16Format.cs` adapt the owned
+fixed DDS header fields, exact packed masks and ushort output in NMT
+`src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs` (preserved source SHA-256
+`6db35365c73424f71b67fd12bc8762a27efbcac883afe4a29bf2776556d0e374`).
+The helper entered NMT in `fb4cda0a662cb1d7fbeb26a9fe3f0f8f52469cd3`; the reviewed
+current path last changed in `a8b0a0906441fccca108cd03dc6cda027c5e9615`.
+The introduced/current helpers contain fixed header serialization, mask values
+and .NET buffer/file calls; no separately attributed implementation or decoder
+was identified in this scope. Shared's existing `RgbaDdsMipChain.cs` now delegates
+to the same fixed header serializer while retaining its PNG interpretation,
+admission, RGBA8/DX10 RGBA16 profiles and exact pixel output.
+
+The scoped owner-authorized disposition is root 0BSD under the linked owned-source
+licensing policy. Newly authored bounded little-endian writes and behavioral tests
+use the same license. NMT keeps format/mip interpretation, existing validation and
+output publication. No ImageSharp, PowerVR decoding or other imported source is
+copied or relicensed, and no application-wide license decision is implied.

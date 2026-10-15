@@ -518,3 +518,20 @@ No original license grant was found in the inspected local files; distribution
 terms remain an explicit open item. The pending NMT root-license edit is not
 used as evidence. PCSX2-influenced address/Z code and BMT's independent BoS
 implementation are outside this transfer.
+
+
+### Packed sixteen-bit DDS serialization
+
+The owner-authorized 0BSD scope includes the fixed DDS header/mask and raw ushort
+serialization adapted from NMT's `Core/BinaryIO/DdsWriter.cs`. Its preserved donor
+hash and introduction/current commits are recorded in
+[Images/NOTICE.md](../src/Slfx77.Multitool.Media/Images/NOTICE.md). The introduction
+and current helper were inspected: this narrow scope contains fixed DDS field
+values, exact masks and .NET serialization/buffer calls, with no separately
+attributed imported implementation identified. The shared header also replaces
+the existing owned RGBA header body without copying its PNG decoder dependency.
+
+`DdsHeaderWriter.cs`, `DdsExporter.cs`, `DdsPacked16Format.cs` and their newly
+authored bounded-write tests use root 0BSD. This review excludes PowerVR parsing,
+PNG/ImageSharp source, game texture interpretation and the complete application.
+The pending NMT root-license edit is not used as ownership evidence or changed.

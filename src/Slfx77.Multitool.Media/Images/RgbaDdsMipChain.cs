@@ -385,34 +385,16 @@ internal static class RgbaDdsMipChain
     /// <param name="wide">Whether channels require sixteen-bit DX10 storage.</param>
     private static void WriteHeader(Span<byte> output, int width, int height, int count, bool wide)
     {
-        Write(output, 0, Magic);
-        Write(output, 4, 124);
-        Write(output, 8, count > 1 ? 0x2100fu : 0x100fu);
-        Write(output, 12, (uint)height);
-        Write(output, 16, (uint)width);
-        Write(output, 20, checked((uint)width * (wide ? 8u : 4u)));
-        Write(output, 28, (uint)count);
-        Write(output, 76, 32);
         if (wide)
         {
-            Write(output, 80, 4);
-            Write(output, 84, Dx10);
-            Write(output, 128, 11);
-            Write(output, 132, 3);
-            Write(output, 140, 1);
-            Write(output, 144, 1);
+            DdsHeaderWriter.WriteDx10(output, width, height, checked((uint)width * 8u), (uint)count, 11);
         }
         else
         {
-            Write(output, 80, 0x41);
-            Write(output, 88, 32);
-            Write(output, 92, 0xff);
-            Write(output, 96, 0xff00);
-            Write(output, 100, 0xff0000);
-            Write(output, 104, 0xff000000);
+            DdsHeaderWriter.WriteLegacy(output, width, height, checked((uint)width * 4u), (uint)count,
+                new DdsPixelLayout(DdsImageFormatIds.RgbMasks, 32, "RGBA", "none", 0,
+                    0xff, 0xff00, 0xff0000, 0xff000000));
         }
-
-        Write(output, 108, count > 1 ? 0x401008u : 0x1000u);
     }
 
     /// <summary>Reads one fixed little-endian DDS header field after framing admission.</summary>
@@ -424,12 +406,5 @@ internal static class RgbaDdsMipChain
         return BinaryPrimitives.ReadUInt32LittleEndian(source[offset..]);
     }
 
-    /// <summary>Writes one fixed little-endian DDS header field into newly owned storage.</summary>
-    /// <param name="destination">The owned DDS header.</param>
-    /// <param name="offset">The field byte offset.</param>
-    /// <param name="value">The exact unsigned field value.</param>
-    private static void Write(Span<byte> destination, int offset, uint value)
-    {
-        BinaryPrimitives.WriteUInt32LittleEndian(destination[offset..], value);
-    }
+
 }

@@ -73,19 +73,30 @@ are separate; no milestone is accepted across all four applications.
   [Receipt](docs/validation/nmt-retained-preview-20261014.json),
   [API](docs/retained-preview-preparation.md).
 
-- **NMT Hash Reviewer candidate applied, Windows build active.** Active file:
-  `App/Tabs/HashReviewerTab.xaml.cs` in the primary application checkout.
-  The local preview request set/TCS is removed. Existing Shared retained jobs
-  track lookup, publication, image-channel completion and loading cleanup.
-  Game lookup, immediate mesh/empty branches, source/selection authority and
-  both explicit post-clear image drains remain. Accepted failures are observed
-  without post-drain UI mutation. No new Shared API or duplicate controller.
-  This Windows-only path was excluded from the preceding net10 test build.
-  Its own Full locked Windows build is active on `20ea5c20` / exact `64f53d28`;
-  post-build review follows. Source remains uncommitted until qualification.
+- **Hash, texture and script preview lifetimes committed.** NMT `3827e6ba`
+  retains exact Shared `64f53d28`. Existing retained latest-only jobs replace
+  local preview CTS/predecessor and TCS/task-set registries. Original texture
+  leases, script-reader ownership, current source/selection authority, palette/
+  mip behavior and independent native/channel drains remain.
+  Full locked Windows successor passes: 308 emitted warnings, zero errors,
+  no changed-file diagnostics; exact-pin dependency outputs are reused.
+  All 64 focused texture/mip/palette cases pass, none skipped. Prior 47 scheduler
+  passes are reused against unchanged source/pin, not rerun. Post-build WinUI
+  review clear; source/locks/inherited staging preserved. Earlier Hash-only
+  attempt has no terminal receipt and is interrupted, not passed. Native GUI,
+  held-channel fault injection, clean recursive/platform/publish acceptance and
+  existing diagnostic debt remain open.
+  [Receipt](docs/validation/nmt-preview-lifetimes-20261014.json).
 
-Current consumer checkpoint: NMT `20ea5c20` / exact Shared `64f53d28`.
-One Foundation Windows build is active for the separate Hash Reviewer candidate.
+- **Next: static DFF thumbnails.** Every DFF catalog row is marked potentially
+  animatable; the thumbnail's early gate consequently refuses even strict static
+  DFF before its existing prepared-scene route. Reuse existing strict static
+  admission and prepared scene, retain refusal of skins/clips as idle portraits,
+  and avoid duplicate parsing/smoothing/material array copies. Actual actor idle/
+  head metadata and normalized animation remain separate unfinished work.
+
+Current consumer checkpoint: NMT `3827e6ba` / exact Shared `64f53d28`.
+All Foundation build/test jobs are terminal; static DFF source repair follows.
 No desktop interaction. BMT source/pin,
 map sampling, walker state, layered rendering, shutdown and desktop remain
 peer-owned. All six milestones and TB1-TB6 remain active.

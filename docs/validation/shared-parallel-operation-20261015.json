@@ -1,0 +1,64 @@
+{
+  "date": "2026-10-15",
+  "status": "Shared bounded parallel implementation qualified; consumer adoption pending",
+  "baselineCommit": "235ed905c33416ec08816c2a01596f0f14dbb41a",
+  "sourceSha256": {
+    "src/Slfx77.Multitool.Core/Operations/ParallelOperation.cs": "d6e8505cdb91688eeb86b1a7c85bd20e1de4211788416fe0988e16d5b8802dde",
+    "src/Slfx77.Multitool.Core/Operations/ParallelOperationRequest.cs": "b37e042769708954dc3d1a98796b470630dc4fa08d2f9111aec233631f30f531",
+    "src/Slfx77.Multitool.Core/Operations/ParallelOperationResult.cs": "dd0054895fd3bb44d10e261c6b89ccd283bbf5846caa1c0c86f63cdec5c50917",
+    "tests/Slfx77.Multitool.Core.Tests/ParallelOperationTests.cs": "7cb76695596c4b4dda03c606dbe3fef35489de8dafb22f1ff5f3af6ed312167f",
+    "docs/parallel-operations.md": "22007c1b776e06a8c6c558fa0d78d2a16594b48bc6f90ef3df7964672f99cf4d"
+  },
+  "locks": {
+    "src/Slfx77.Multitool.Core/packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+    "src/Slfx77.Multitool.Media/packages.lock.json": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177",
+    "tests/Slfx77.Multitool.Core.Tests/packages.lock.json": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58"
+  },
+  "builds": {
+    "core-documentation": {
+      "name": "core-documentation",
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T06:59:26.0269770+00:00",
+      "finishedUtc": "2026-10-15T07:01:25.6128451+00:00",
+      "emittedWarnings": 187,
+      "errors": 0,
+      "changedFileFindings": []
+    },
+    "tests-final-build": {
+      "name": "tests-final-build",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T06:58:58.1866286+00:00",
+      "startedUtc": "2026-10-15T06:55:49.0823087+00:00",
+      "emittedWarnings": 331,
+      "errors": 0,
+      "changedFileFindings": []
+    }
+  },
+  "tests": {
+    "tests": 75,
+    "passed": 75,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792047542681,
+    "stop": 1792047542982
+  },
+  "newParallelCases": 7,
+  "evidence": "TestOutput/shared-parallel-operation-20261015",
+  "behavior": [
+    "Actual bounded scheduling reuses IExecutableOperation and original occurrence DTO; no source/job/UI owner.",
+    "Normal returns retained before completed observer; processed count advances after completion observer, before progress.",
+    "Every worker drains before immutable ordered receipt returns, preserving exact awaited ForEach failure/token and confirmed outputs."
+  ],
+  "history": [
+    "Initial Core188 warnings included one malformed XML documentation closing tag; tests331 warnings/0errors,75passes.",
+    "Only the exact XML closing tag changed afterward; finalCore187/0/no scoped findings. Passing runtime tests reused without another test build/run for this comment-only correction."
+  ],
+  "limits": [
+    "Core/tests-only Full builds reused unchanged qualified Media and existing locked assets.",
+    "No independent aggregation of concurrent secondary unhandled errors; original ForEach await semantics remain.",
+    "No consumer/native interaction, performance benchmark, clean recursive/platform/publish, broad diagnostic clearance or overall migration acceptance."
+  ]
+}

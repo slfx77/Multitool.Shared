@@ -9,8 +9,9 @@ namespace Slfx77.Multitool.Core.Workflows;
 /// <remarks>
 /// Invoke admission, retirement and presentation callbacks on the application's serialized context.
 /// Actions retain that context across awaits and move their own blocking processing elsewhere.
-/// A captured failure receiver may be called by workers before its action drains. Failure projection
-/// must return an existing prerequisite without cleanup and must not throw for a nonnull failure.
+/// A captured failure receiver may be called by workers before its action drains. Immediate failure projection
+/// must return an existing prerequisite without cleanup and must not throw for a nonnull failure. Explicit
+/// batch projection runs after the action drains and retains failed projection for ordered retry.
 /// Callbacks may begin retirement, but must not wait for this owner's action or retirement from
 /// inside that action. Existing application owners retain cancellation and output policy.
 /// </remarks>
@@ -18,6 +19,7 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
 {
     private readonly Func<MediaInputLease>? _acquireSourceLease;
     private readonly Func<Exception, IAsyncDisposable?> _projectFailure;
+    private readonly bool _batchProjection;
     private readonly RetainedWorkflowOperationMessages _messages;
     private readonly Action _cancel;
     private readonly Action _refresh;
@@ -47,7 +49,23 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
     public RetainedWorkflowOperation(Func<MediaInputLease> acquireSourceLease,
         Func<Exception, IAsyncDisposable?> projectFailure, Action refresh,
         Action<Exception> reportFailure, Action cancel, RetainedWorkflowOperationMessages messages)
-        : this(projectFailure, refresh, reportFailure, cancel, messages)
+        : this(acquireSourceLease, projectFailure, refresh, reportFailure, cancel, messages, batchProjection: false)
+    {
+    }
+
+    /// <summary>Retains one default source factory with the selected immediate or complete-graph projection policy.</summary>
+    /// <param name="acquireSourceLease">Captures the exact source before the admitted action can yield.</param>
+    /// <param name="projectFailure">Projects an original failure or captured batch without cleanup.</param>
+    /// <param name="refresh">Refreshes presentation while the workflow remains active.</param>
+    /// <param name="reportFailure">Reports original failures for legacy admission.</param>
+    /// <param name="cancel">Requests cancellation without releasing active inputs.</param>
+    /// <param name="messages">The application's retained failure wording.</param>
+    /// <param name="batchProjection">Whether captured originals are projected together after their action drains.</param>
+    /// <exception cref="ArgumentNullException">A required source factory, callback or message bundle is null.</exception>
+    private RetainedWorkflowOperation(Func<MediaInputLease> acquireSourceLease,
+        Func<Exception, IAsyncDisposable?> projectFailure, Action refresh,
+        Action<Exception> reportFailure, Action cancel, RetainedWorkflowOperationMessages messages, bool batchProjection)
+        : this(projectFailure, refresh, reportFailure, cancel, messages, batchProjection)
     {
         ArgumentNullException.ThrowIfNull(acquireSourceLease);
         _acquireSourceLease = acquireSourceLease;
@@ -63,6 +81,20 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
     /// <remarks>Use <see cref="RunTrackedAsync"/> for action-local factories; legacy admission requires the other constructor.</remarks>
     public RetainedWorkflowOperation(Func<Exception, IAsyncDisposable?> projectFailure, Action refresh,
         Action<Exception> reportFailure, Action cancel, RetainedWorkflowOperationMessages messages)
+        : this(projectFailure, refresh, reportFailure, cancel, messages, batchProjection: false)
+    {
+    }
+
+    /// <summary>Creates an owner while preserving immediate projection for existing constructor callers.</summary>
+    /// <param name="projectFailure">Projects a completed original failure or captured batch without cleanup.</param>
+    /// <param name="refresh">Refreshes presentation while the workflow remains active.</param>
+    /// <param name="reportFailure">Reports failures for the legacy admission route.</param>
+    /// <param name="cancel">Requests cancellation without releasing active resources.</param>
+    /// <param name="messages">The application's retained failure wording.</param>
+    /// <param name="batchProjection">Whether original failures are projected together after their action drains.</param>
+    /// <exception cref="ArgumentNullException">A required callback or message bundle is null.</exception>
+    private RetainedWorkflowOperation(Func<Exception, IAsyncDisposable?> projectFailure, Action refresh,
+        Action<Exception> reportFailure, Action cancel, RetainedWorkflowOperationMessages messages, bool batchProjection)
     {
         ArgumentNullException.ThrowIfNull(refresh);
         ArgumentNullException.ThrowIfNull(reportFailure);
@@ -70,12 +102,46 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(projectFailure);
         ArgumentNullException.ThrowIfNull(messages);
         _projectFailure = projectFailure;
+        _batchProjection = batchProjection;
         _messages = messages;
         _reportFailure = reportFailure;
         _cancel = cancel;
         _refresh = refresh;
         _operation = new ExclusiveWorkflowOperation(static () => { }, refresh, reportFailure);
     }
+
+    /// <summary>Collects original failure identities and projects their complete graph once after each tracked action drains.</summary>
+    /// <param name="projectFailure">Projects the sole captured failure or an aggregate of original failures without cleanup.</param>
+    /// <param name="refresh">Refreshes starting and completed presentation while the workflow remains active.</param>
+    /// <param name="reportFailure">The existing live reporter; tracked actions propagate their failures directly.</param>
+    /// <param name="cancel">Requests cancellation from the existing processing owner without releasing active inputs.</param>
+    /// <param name="messages">The application's retained failure wording.</param>
+    /// <returns>An owner requiring an action-local source factory through <see cref="RunTrackedAsync"/>.</returns>
+    /// <exception cref="ArgumentNullException">A required callback or message bundle is null.</exception>
+    /// <remarks>
+    /// Use this route when an original marked failure can later be wrapped in another marked aggregate.
+    /// The projector must deduplicate original resource identities across that complete graph. Projection failure
+    /// retains its frozen graph and source lease for an explicit ordered retry; successful projection is not repeated.
+    /// Existing constructors keep their immediate, per-error projection contract.
+    /// </remarks>
+    public static RetainedWorkflowOperation CreateBatchProjected(Func<Exception, IAsyncDisposable?> projectFailure,
+        Action refresh, Action<Exception> reportFailure, Action cancel, RetainedWorkflowOperationMessages messages) =>
+        new(projectFailure, refresh, reportFailure, cancel, messages, batchProjection: true);
+
+    /// <summary>Projects each complete failure graph while retaining the existing default-source and live-reporting route.</summary>
+    /// <param name="acquireSourceLease">Synchronously captures the exact source before the admitted action can yield.</param>
+    /// <param name="projectFailure">Projects the sole original failure or captured aggregate without cleanup.</param>
+    /// <param name="refresh">Refreshes starting and completed presentation while the workflow remains active.</param>
+    /// <param name="reportFailure">Receives original action failures from <see cref="RunAsync"/> while the workflow remains live.</param>
+    /// <param name="cancel">Requests cancellation without releasing active inputs.</param>
+    /// <param name="messages">The application's retained failure wording.</param>
+    /// <returns>An owner supporting the existing default-source admission and optional action-local tracked admission.</returns>
+    /// <exception cref="ArgumentNullException">A required source factory, callback or message bundle is null.</exception>
+    /// <remarks>Uses the same complete-graph projection and deferred source-last retry as the factoryless overload.</remarks>
+    public static RetainedWorkflowOperation CreateBatchProjected(Func<MediaInputLease> acquireSourceLease,
+        Func<Exception, IAsyncDisposable?> projectFailure, Action refresh, Action<Exception> reportFailure,
+        Action cancel, RetainedWorkflowOperationMessages messages) =>
+        new(acquireSourceLease, projectFailure, refresh, reportFailure, cancel, messages, batchProjection: true);
 
     /// <summary>Gets whether an admitted action still owns processing, source release or live failure reporting.</summary>
     public bool IsBusy => _operation.IsBusy || !_cleanupSettled && _reusableDrain is { IsCompleted: false };
@@ -175,8 +241,9 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
     /// <summary>Captures the current action's input-failure receiver before processing moves to a worker.</summary>
     /// <returns>A stable receiver for this admitted action, never rebound to a later action or source.</returns>
     /// <remarks>
-    /// Invoke the receiver only before its action drains. Prerequisites are retained once by reference
-    /// in first-observed order. The receiver rejects null failures and invocation after its action drains.
+    /// Invoke the receiver only before its action drains. Immediate projection retains prerequisites once by reference
+    /// in first-observed order; batch projection captures original error identities before projecting their complete graph.
+    /// The receiver rejects null failures and invocation after its action drains.
     /// </remarks>
     /// <exception cref="InvalidOperationException">There is no admitted action.</exception>
     public Action<Exception> CaptureInputFailure() => _captureInputFailure
@@ -232,6 +299,7 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
         var failedInputs = new List<IAsyncDisposable>();
         var inputFailures = new List<Exception>();
         var observedInputs = new HashSet<IAsyncDisposable>(ReferenceEqualityComparer.Instance);
+        HashSet<Exception>? observedFailures = _batchProjection ? new(ReferenceEqualityComparer.Instance) : null;
         var captureGate = new object();
         var acceptingFailures = true;
         Action<Exception> captureFailure = error =>
@@ -242,7 +310,12 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
                 {
                     throw new InvalidOperationException(_messages.Drained);
                 }
-                CaptureFailure(error, observedInputs, failedInputs, inputFailures);
+                if (observedFailures is not null)
+                {
+                    ArgumentNullException.ThrowIfNull(error);
+                    if (observedFailures.Add(error)) inputFailures.Add(error);
+                }
+                else CaptureFailure(error, observedInputs, failedInputs, inputFailures);
             }
         };
         _captureInputFailure = captureFailure;
@@ -261,6 +334,23 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
         {
             lock (captureGate) { acceptingFailures = false; }
             _captureInputFailure = null;
+        }
+        if (_batchProjection && inputFailures.Count > 0)
+        {
+            Exception failure = inputFailures.Count == 1 ? inputFailures[0]
+                : new AggregateException(_messages.InputPreparation, inputFailures);
+            var projection = new DeferredInputFailureProjection(_projectFailure, failure);
+            try
+            {
+                if (projection.Prepare()) failedInputs.Add(projection);
+            }
+            catch (Exception projectionFailure)
+            {
+                // Keep the failed projection ahead of the source even when resource discovery itself fails.
+                failedInputs.Add(projection);
+                actionFailure = ReferenceEquals(failure, projectionFailure) ? failure
+                    : new AggregateException(_messages.InputPreparation, failure, projectionFailure);
+            }
         }
         if (failedInputs.Count > 0)
         {

@@ -40,6 +40,23 @@ than attaching them to a replacement action. The supplied projector returns an
 existing cleanup prerequisite, without disposing it, and must not throw for a
 nonnull failure. Owners are deduplicated by reference in first-observed order.
 
+Use `CreateBatchProjected` when a worker's original marked failure can later be
+wrapped in an aggregate carrying additional prerequisites. This explicit route
+captures original exception references until the action drains, then projects
+the sole failure or one aggregate containing the complete captured graph. The
+projector must deduplicate resource identities across that graph, as
+`MediaInputRetirement.GetRetirement` does, preserving aggregate-owned markers
+and declared cleanup stages. Existing constructors keep immediate per-error
+projection. If batch projection itself fails, a deferred prerequisite retains
+the frozen graph ahead of its exact source lease for explicit retry. Successful
+projection is cached even when its discovered cleanup subsequently fails; a
+null projection releases the ordinary source lease without retaining an empty
+failure owner. Batch capture uses expected constant-time identity lookup and
+O(e) storage for `e` distinct reported exceptions, plus the projector's costs.
+Its overload taking `acquireSourceLease` first retains `RunAsync`'s existing
+default-source admission and live original-error reporting; the factoryless
+overload supports action-local factories through `RunTrackedAsync`.
+
 Failed prerequisites are not retried inside the completed action. They retain
 the exact source lease as their final cleanup stage. `DisposeAsync()` stops
 admission, requests cancellation once, drains the complete action, and then

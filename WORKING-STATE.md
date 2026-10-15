@@ -7,7 +7,7 @@ are separate; no milestone is accepted across all four applications.
 ## Active work
 
 Application migration has advanced from NMT's common-workflow checkpoint to
-OTV's applicable controls. NMT source `e06a3ac3`, handoff `89292add`, retains
+OTV's applicable controls. NMT source `36247aac`, handoff `91c4f5ee`, retains
 exact Shared `d83bc643`. No application or complete milestone is accepted.
 
 OTV source `c9dc4548d1f6ef63218893d0d0549fb777b59ff2`, handoff `66f1663`,
@@ -98,12 +98,32 @@ qualifier's narrower deployment-guard limitation is recorded explicitly.
 [MIDI receipt](docs/validation/otv-midi-publication-20261015.json) binds actual
 outputs and 16 scoped callable reviews. All owned logs are below 64 KiB.
 
-**Active source files:** none while recording these committed checkpoints.
-All extraction/MIDI claims are released and Foundation build/test jobs are
-terminal. The next draft targets NMT nested unwrapped PAK/PAB capture in existing
-`ArchiveFileSystemBase.cs` and `CapturedArchiveFileSystem.cs`, removing whole-container
-arrays through existing captured inputs. It is outside primary with no new claim
-or pin movement. GUI, fidelity, quality and release gates remain open.
+NMT nested PAK/PAB is committed: source `36247aac82cf60e7d637f3937ca707780af7f271`,
+handoff `91c4f5ee4b119135804e0db2ed52c8e4becd77a9`, exact clean Shared `d83bc643`.
+Three ArchiveFs production files and two new test files reuse existing bounded
+raw captures and fix compressed catalog/member/reload coordinates. Companion
+precedence, exact occurrences and original failed-cleanup markers remain.
+Wrapper whole arrays, selected member arrays, capture disk and synchronous
+parser/codec loops remain explicit.
+
+All43distinct affected cases pass across source-bound runs,22new. The coherent
+43-case run passed41; a three-call test-only installed-cache-holder correction
+passed its five-case class (three overlapping passes). Initial36/38 and41/43
+failures are retained, not relabeled. Full portable/test/Windows builds have
+311/617/288warnings,zeroerrors; only the test assembly was rebuilt for the final
+fixture correction. No introduced scoped findings remain. Final5,820-input closure,
+33scoped callable reviews and actual16producer files/36deployments pass.
+[Receipt](docs/validation/nmt-nested-pak-staging-20261015.json) binds exact source,
+actual DLL/PDB outputs, source-bound reuse and preserved inherited indexc523,
+README7084,310status records, locks and assets. Seven owned terminal logs were
+reduced from2,410,604 to80,974bytes by verified lossless compression.
+
+**Current source claims:** none held; all Foundation build/test jobs are terminal.
+Native GUI, real-corpus codec/rendering, remaining buffer and wider quality,
+licensing/platform/release gates stay open. Next desktop batch remains coordinated
+with BMT; no Foundation GUI has been launched. For future batches, run affected
+portable cases before the Windows build so test feedback arrives sooner; reuse
+unaffected application builds for fixture-only fixes.
 
 The Reporter operand diagnostic now runs and reproduces exactly
 0.0005242160844955159, still above 0.0005, on its existing aa5/ba built payload.
@@ -123,6 +143,7 @@ consumer staging/local notes remain preserved.
 | --- | --- | --- |
 | NMT common routes | Primary source/handoff above instantiate Shared controls and operation owners. | Scoped builds/checks pass; native, codec/rendering fidelity, remaining buffers, quality/licensing/platform/release remain open. |
 | NMT model companions | `e06a3ac3` streams known companions with full original v1 identity. |78Windows-applicable passes/1unchanged Linux-only skip,14new pass; source-bound [receipt](docs/validation/nmt-thumbnail-companion-stream-20261015.json). |
+| NMT nested PAK/PAB | `36247aac` / exact `d83bc643` streams raw containers and repairs compressed decoded coordinates. |43distinct affected passes across recorded runs,22new; builds/payload review pass. Wrapper whole arrays and native/corpus/release gates remain open. |
 | OTV selected preview | `c9dc454` records `d83bc643`; retained preparation and input-only window cleanup execute Shared. |95portable cases and actual consumer builds pass; real GUI/race/native-failure checks remain open. |
 | OTV Data reader | `ff53320` / handoff `b6be62c` uses actual Shared retained preparation and existing failed-reader retry. | Windows build/review pass;95portable compatibility cases reused on unchanged inputs. Native/race/fault acceptance remains open. |
 | OTV original extraction | `2ed36f0f` / exact `43fcf43e` executes Shared staging and ordered failed-input retirement. | 21 cases pass; final app builds/review pass after reporter-only style successor. Native/hosted fault acceptance remains open. |

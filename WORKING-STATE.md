@@ -6,55 +6,53 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Current committed NMT checkpoint: `dee2c791` / unchanged exact Shared
-`81a19e96`. Audio now has independent checked conversion for parent files and
-banks, alongside Convert All. Existing Shared selection and gallery controls
-retain hidden checks independently of preview focus, search, filters and mode.
-Output names use the complete frozen catalog; preflight protects unchecked
-inputs. Child rows retain audition/expansion, without a new sample-export claim.
+Current committed consumer: NMT `273acb45` / unchanged exact Shared `81a19e96`.
+Ordinary Video posters now execute Shared Windows-first processing with existing
+fallback providers, cache, metadata and retained input ownership. VID1/STR game
+adapters and strict format gates remain. The obsolete FFmpeg-only wrapper is
+removed; loose files avoid copies, archives retain the 512 MiB staging ceiling.
+Custom list checks use Shared visual validation and notify thumbnail state.
 
-PSS batch, preview and portable operation dispatch now capture original encoded
-input with Shared's bounded snapshot before the existing ADS decoder. Original
-cursor closure precedes decoding, preserving failed-input retirement ownership.
-This removes the adapter's whole-container array, including unrelated video;
-ADS/channel/PCM arrays, noncooperative codec loops, original WAV publication and
-O(encoded-size) snapshot disk remain explicit costs.
+All 51 affected portable behavior cases pass. Full portable/final Windows builds
+pass with 921/291 emitted warnings and zero errors. No introduced diagnostic
+identities remain; nine inherited video code-behind findings stay open. One
+field-only S1450 callback-state exception is documented. Scoped source review is
+clear. Six named paths, four locks, exact pin, inherited staging and root README
+are preserved; deployed Core matches the exact-pin build. The new producer's six
+callables/five callbacks have source-hashed complexity reviews. Native pixels,
+codec/fallback/cache, checkbox, cancellation and cleanup acceptance remain open.
+[Adoption receipt](docs/validation/nmt-video-posters-20261015.json).
 
-All106 affected checks pass:85 behavior cases (10new PSS) and21 source-wiring
-guards. One explicit real-conversion case remains unrun. Full locked portable
-and final Windows builds pass with921/308 emitted warnings, zero errors and no
-final changed-file findings. Post-build source review is clear. The two initial
-Windows diagnostics have a passing Windows-only successor; unchanged portable
-production/tests were retained. Twelve named source paths, four locks, exact pin,
-inherited staging and root README are preserved; deployed Core matches its
-exact-pin build. Native checkbox, selection, conversion/replacement/cancellation
-and shutdown interaction remain open.
-[Adoption receipt](docs/validation/nmt-audio-checks-pss-20261015.json).
+Next source work is drafted outside primary: a two-file Windows-first metadata
+probe and Shared-owned cancellation/draining replaces the detached ffprobe-first
+loop; a marked failed guard close stops further preparation. Separately, a
+five-file Shared native-retirement repair preserves failed native cleanup before
+prepared inputs and source leases. Both drafts remain unapplied/unqualified.
+Finish the Shared lifetime contract before adopting the metadata follow-up.
+The repair covers `NativeFileMediaOperation`, `NativeMediaTrackSupport`,
+`WindowsFirstMediaInput`, `WindowsFirstMediaThumbnail` and `NativeMediaSession`;
+native failed-close retry is not accepted yet.
 
-Next implementation: ordinary Video posters still use NMT's FFmpeg-only adapter.
-Adopt the existing Shared Windows-first thumbnail path, retaining VID1/STR game
-adapters, and finish custom-list check routing through the Shared visual guards.
-A bounded draft is in preparation; no source change or adoption is claimed yet.
+Earlier committed checkpoints remain applicable:
 
-Earlier GAX/DSP source work remains committed at `7778d939`; Texture/Script shared
-ownership and bounded scheduling at `9cff4f9d` use the same exact pin.
-[Audio source receipt](docs/validation/nmt-gax-probe-dsp-source-20261015.json),
-[Texture/Script receipt](docs/validation/nmt-texture-script-ownership-20261015.json).
-Oregon Trail `fdf9b255` / unchanged exact Shared `d7080cce` delegates extraction
-admission and full picker/action draining to Shared, preserving original
-extraction/retry bodies and resource-language identity. Its Full locked Windows
-build passes21/0, scoped review clear; native picker/reentry/shutdown and
-cleanup-failure acceptance remain open. No portable code changed or tests rerun.
-[OTV receipt](docs/validation/otv-extraction-admission-20261015.json).
+- Audio `dee2c791`: independent parent-file/bank checks and bounded PSS encoded
+  capture; internal ADS/PCM buffers remain. All 106 affected checks pass; one
+  explicit real-conversion case is unrun. Native interaction remains open.
+  [Receipt](docs/validation/nmt-audio-checks-pss-20261015.json).
+- GAX/DSP `7778d939` and Texture/Script `9cff4f9d` use the same exact pin.
+  [Audio source receipt](docs/validation/nmt-gax-probe-dsp-source-20261015.json),
+  [Texture/Script receipt](docs/validation/nmt-texture-script-ownership-20261015.json).
+- OTV `fdf9b255` / exact `d7080cce` uses Shared extraction admission/draining.
+  Full Windows build passes with 21 warnings and zero errors; native acceptance
+  remains open. [Receipt](docs/validation/otv-extraction-admission-20261015.json).
 
 All Foundation heavy jobs are terminal. No Foundation GUI interaction occurred;
 BMT source/pin/maps/walker/layers/shutdown and desktop remain peer-owned. Models
-preview capture/fallback sequencing remains an application phase adapter, not a
-shared extraction completed by wrapping it. Native acceptance, remaining routes,
-fidelity, clean-recursive/platform publishes, quality, licensing and full
-M1-M6/TB1-TB6 acceptance remain open. Named hashes do not freeze every inherited
-dirty compilation input. Only own terminal logs were losslessly compressed;
-no routine backups, clones or payload copies were created.
+preview capture/fallback remains an application phase adapter. Remaining routes,
+fidelity, native acceptance, clean-recursive/platform publishes, quality,
+licensing and full M1-M6/TB1-TB6 acceptance stay open. Named hashes do not freeze
+every inherited dirty compilation input. Only own terminal logs were losslessly
+compressed; no routine backups, clones or payload copies were created.
 
 ## Recent checkpoints
 

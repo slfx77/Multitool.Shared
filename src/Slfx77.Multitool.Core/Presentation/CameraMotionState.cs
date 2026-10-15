@@ -37,6 +37,14 @@ public sealed record CameraMotionState
     /// <summary>Whether void recovery requires releasing jump before another launch.</summary>
     public bool JumpBlockedUntilRelease { get; internal init; }
 
+    /// <summary>
+    ///     The walk collision provider's own state for this walker, threaded through each walk sample by
+    ///     <see cref="CameraMotion" />; null before the first walk sample with an
+    ///     <see cref="ICameraWalkerCollisionProvider" />, after a walk sample with a provider that does not
+    ///     implement it, and in every newly created or mode-changed state.
+    /// </summary>
+    public CameraWalkerState? Walker { get; internal init; }
+
     /// <summary>Whether the current walk mode has seated its initial eye height.</summary>
     internal bool HeightSettled { get; init; }
 

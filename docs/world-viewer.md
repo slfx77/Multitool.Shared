@@ -125,7 +125,9 @@ Content is placed in the document, streamed by cell, or both:
   `ValidateChunk` checks a loaded chunk against the document's legend and frame.
 - `StartPose` (`CameraPose`), `Collision` (`ICameraCollisionProvider`, which admits walk
   mode through `CanWalk`), and `Content` (`IWorldSceneContentProvider`, resolving model
-  and terrain keys to `ModelDocument` and sprite keys to `DecodedImage`).
+  and terrain keys to `ModelDocument` and sprite keys to `DecodedImage`); a `Collision`
+  that is also an `ICameraWalkerCollisionProvider` receives each walker's own state,
+  facing and step time (`camera-navigation.md`).
 - `MotionOptions` (`CameraMotionOptions` in the document's own units) and `WalkBody`
   (`SceneWalkBody`, October 10, 2026): a game's own eye height, speeds and gravity, and
   the body a view's geometry collision walks with when the document supplies no
@@ -178,9 +180,9 @@ through `Content`. Placed instances map one to one onto `ModelScenePlacement`
 quads; water planes become flat quads at `MapPlaneNormal * Height`. Chunks within the
 load radius are composed and released as the camera moves. `ModelSceneComposer` caps a
 composition at 4,096 placements, so the default renderer composes per chunk rather than
-per world. Walk uses `Collision` through the existing `CameraMotion`, or a document's
-`GroundCollision` composed with the renderer's own geometry collision through
-`CompositeCameraCollisionProvider`.
+per world. Walk uses `Collision` through the existing `CameraMotion`, which threads a
+walker provider's per-walker state, or a document's `GroundCollision` composed with the
+renderer's own geometry collision through `CompositeCameraCollisionProvider`.
 
 ## Performance notes
 

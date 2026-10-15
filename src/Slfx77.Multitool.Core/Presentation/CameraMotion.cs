@@ -7,7 +7,12 @@ namespace Slfx77.Multitool.Core.Presentation;
 ///     No keys, clocks, source ownership or current pose are retained here. Each call has fixed
 ///     internal work and at most three ground/ceiling queries plus one horizontal query; external query
 ///     work must itself observe cancellation. A thrown query, invalid result or cancellation publishes
-///     neither a new camera nor new physics state. See NOTICE.md for retained source terms.
+///     neither a new camera nor new physics state. Walking with an <see cref="ICameraWalkerCollisionProvider" />
+///     asks its walker members instead of the base ground and horizontal queries, each with the walker's state,
+///     the camera's ground-plane facing after the look and the bounded elapsed seconds. The state comes from
+///     <see cref="CameraMotionState.Walker" /> when this provider owns it, else from
+///     <see cref="ICameraWalkerCollisionProvider.CreateWalkerState" />; each answer's state is handed on, and the
+///     sample's last one is published with the camera. See NOTICE.md for retained source terms.
 /// </remarks>
 public static class CameraMotion
 {
@@ -80,7 +85,9 @@ public static class CameraMotion
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">Elapsed time is negative or non-finite.</exception>
     /// <exception cref="NotSupportedException">Walk ground support is absent.</exception>
-    /// <exception cref="InvalidDataException">A collision provider returns invalid heights or displacement.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     A collision provider returns invalid heights or displacement, or a walker state it does not own.
+    /// </exception>
     /// <exception cref="ArithmeticException">Movement exceeds finite coordinate or velocity representation.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
     public static CameraMotionResult Advance(CameraNavigationState camera, CameraMotionState motion,
@@ -100,17 +107,23 @@ public static class CameraMotion
         camera = ApplyLook(camera, input.LookRadians, options);
         var origin = camera.Pose.Position;
         var displacement = Movement(camera, motion, input, elapsed);
+        var walker = motion.Mode == CameraMotionMode.Walk ? collision as ICameraWalkerCollisionProvider : null;
+        var step = walker is null
+            ? default
+            : WalkerStep(walker, motion.Walker, GroundForward(camera, options.WorldUp), elapsed);
         if (motion.Mode == CameraMotionMode.Walk && displacement != Vector3.Zero && collision!.CanResolveHorizontal)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var allowed = collision.ResolveHorizontal(origin, displacement, options.WorldUp, cancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
-            displacement = ValidateHorizontal(allowed, displacement, options.WorldUp);
-        }
+            (displacement, step) = Constrain(collision, walker, origin, displacement, options.WorldUp, step,
+                cancellationToken);
 
         var eye = Translate(origin, displacement);
         if (motion.Mode == CameraMotionMode.Walk)
-            (eye, motion) = Walk(eye, motion, input.Jump, elapsed, collision!, cancellationToken);
+        {
+            var support = Support(collision!, walker, eye, options.WorldUp, step, cancellationToken);
+            (eye, motion) = Walk(eye, motion, (Held: input.Jump, Admitted: support.JumpAdmitted), elapsed,
+                collision!, support.Height, cancellationToken);
+            if (!ReferenceEquals(motion.Walker, support.Walker)) motion = motion with { Walker = support.Walker };
+        }
+
         if (eye != origin)
         {
             var pivot = Translate(camera.Pivot, (double)eye.X - origin.X, (double)eye.Y - origin.Y,
@@ -230,27 +243,106 @@ public static class CameraMotion
         return allowed - up * (float)vertical;
     }
 
+    /// <summary>Starts a walker provider's step for one sample from the walker's current state.</summary>
+    /// <param name="walker">The provider walking this sample.</param>
+    /// <param name="current">The motion's walker state, possibly null or another provider's.</param>
+    /// <param name="facing">The camera's unit ground-plane forward after this sample's look.</param>
+    /// <param name="elapsed">Bounded elapsed seconds, possibly zero.</param>
+    /// <returns>A step with the current state when the provider owns it, else with a fresh state.</returns>
+    /// <exception cref="InvalidDataException">The provider created a state it does not own.</exception>
+    private static CameraWalkerStep WalkerStep(ICameraWalkerCollisionProvider walker, CameraWalkerState? current,
+        Vector3 facing, float elapsed)
+    {
+        var state = current is not null && ReferenceEquals(current.Provider, walker)
+            ? current
+            : Owned(walker.CreateWalkerState(), walker);
+        return new CameraWalkerStep(state, facing, elapsed);
+    }
+
+    /// <summary>Constrains a walk move through a walker provider's walker member, else the base member.</summary>
+    /// <param name="collision">Provider that resolves horizontal moves.</param>
+    /// <param name="walker">The same provider as a walker provider, or null for one without walker state.</param>
+    /// <param name="eye">Finite eye before movement.</param>
+    /// <param name="requested">Requested ground-plane displacement.</param>
+    /// <param name="up">Normalized height axis.</param>
+    /// <param name="step">The walker's step, unused without a walker.</param>
+    /// <param name="cancellationToken">Cancellation checked on both sides of the external query.</param>
+    /// <returns>The admitted displacement and the step carrying the walker's state to the ground query.</returns>
+    private static (Vector3 Displacement, CameraWalkerStep Step) Constrain(ICameraCollisionProvider collision,
+        ICameraWalkerCollisionProvider? walker, Vector3 eye, Vector3 requested, Vector3 up, CameraWalkerStep step,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (walker is null)
+        {
+            var allowed = collision.ResolveHorizontal(eye, requested, up, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            return (ValidateHorizontal(allowed, requested, up), step);
+        }
+
+        var move = walker.ResolveWalkerHorizontal(eye, requested, up, step, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        var state = Owned(move.State, walker);
+        return (ValidateHorizontal(move.Displacement, requested, up),
+            new CameraWalkerStep(state, step.Facing, step.ElapsedSeconds));
+    }
+
+    /// <summary>Samples the walk ground through a walker provider's walker member, else the base member.</summary>
+    /// <param name="collision">Provider with ground support.</param>
+    /// <param name="walker">The same provider as a walker provider, or null for one without walker state.</param>
+    /// <param name="eye">Eye after horizontal movement.</param>
+    /// <param name="up">Normalized height axis.</param>
+    /// <param name="step">The walker's step after the move, unused without a walker.</param>
+    /// <param name="cancellationToken">Cancellation checked on both sides of the external query.</param>
+    /// <returns>
+    ///     The finite signed floor height or null, whether a held jump may launch (always without a walker), and the
+    ///     walker's state after the sample (null without a walker).
+    /// </returns>
+    private static (float? Height, bool JumpAdmitted, CameraWalkerState? Walker) Support(
+        ICameraCollisionProvider collision, ICameraWalkerCollisionProvider? walker, Vector3 eye, Vector3 up,
+        CameraWalkerStep step, CancellationToken cancellationToken)
+    {
+        if (walker is null) return (Height(collision, eye, up, false, cancellationToken), true, null);
+        cancellationToken.ThrowIfCancellationRequested();
+        var answer = walker.SampleWalkerGround(eye, up, step, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return (Finite(answer.Height), answer.JumpAdmitted, Owned(answer.State, walker));
+    }
+
+    /// <summary>Refuses a walker state that the provider walking the sample did not create.</summary>
+    /// <param name="state">The provider's state, null in a default answer.</param>
+    /// <param name="walker">The provider walking the sample.</param>
+    /// <returns>The owned state.</returns>
+    /// <exception cref="InvalidDataException">The state is missing or another provider's.</exception>
+    private static CameraWalkerState Owned(CameraWalkerState? state, ICameraWalkerCollisionProvider walker)
+    {
+        return state is not null && ReferenceEquals(state.Provider, walker)
+            ? state
+            : throw new InvalidDataException("The camera collision provider returned a walker state it does not own.");
+    }
+
     /// <summary>Seats or integrates walking with explicit jump anchors and bounded groundless-fall recovery.</summary>
     /// <param name="eye">Position after horizontal movement.</param>
     /// <param name="motion">Current immutable walk physics.</param>
-    /// <param name="jumpHeld">Held jump input.</param>
+    /// <param name="jump">Held jump input, and whether the provider admits a launch in this sample.</param>
     /// <param name="elapsed">Bounded elapsed seconds, possibly zero for mode entry.</param>
     /// <param name="collision">Provider with ground support.</param>
+    /// <param name="ground">This sample's validated signed floor height, or null for unknown ground.</param>
     /// <param name="cancellationToken">Cancellation for every query and the final caller publication.</param>
     /// <returns>The resulting eye and private next physics state.</returns>
     private static (Vector3 Eye, CameraMotionState Motion) Walk(Vector3 eye, CameraMotionState motion,
-        bool jumpHeld, float elapsed, ICameraCollisionProvider collision, CancellationToken cancellationToken)
+        (bool Held, bool Admitted) jump, float elapsed, ICameraCollisionProvider collision, float? ground,
+        CancellationToken cancellationToken)
     {
         var options = motion.Options;
-        var ground = Height(collision, eye, options.WorldUp, false, cancellationToken);
-        if (!jumpHeld) motion = motion with { JumpBlockedUntilRelease = false };
+        if (!jump.Held) motion = motion with { JumpBlockedUntilRelease = false };
         if (!motion.HeightSettled && ground is { } initialGround)
         {
             eye = AtHeight(eye, options.WorldUp, (double)initialGround + options.EyeHeight);
             motion = Land(motion, eye);
         }
 
-        if (!motion.IsAirborne && jumpHeld && elapsed > 0 && !motion.JumpBlockedUntilRelease)
+        if (!motion.IsAirborne && jump.Held && jump.Admitted && elapsed > 0 && !motion.JumpBlockedUntilRelease)
         {
             var anchor = ground is { } currentGround
                 ? AtHeight(eye, options.WorldUp, (double)currentGround + options.EyeHeight)
@@ -373,6 +465,15 @@ public static class CameraMotion
             ? collision.SampleCeiling(eye, up, cancellationToken)
             : collision.SampleGround(eye, up, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
+        return Finite(value);
+    }
+
+    /// <summary>Refuses a non-finite provider height.</summary>
+    /// <param name="value">A provider's signed height, or null when geometry is absent or unknown.</param>
+    /// <returns>The unchanged height.</returns>
+    /// <exception cref="InvalidDataException">The height is non-finite.</exception>
+    private static float? Finite(float? value)
+    {
         if (value is { } height && !float.IsFinite(height))
             throw new InvalidDataException("The camera collision provider returned a non-finite height.");
         return value;

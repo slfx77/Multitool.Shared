@@ -108,6 +108,20 @@ walls are optional capabilities. The World tab's groundless-fall drop (8,192) an
 settle tolerance (0.05) are absolute there, while these options scale them with
 the unit scale; the two agree at scale one.
 
+A walk provider may also implement `ICameraWalkerCollisionProvider` when its
+answers depend on what the walker did before (a classic engine's held eye target
+or hover timer). `CameraMotion` then asks its walker members instead of the base
+walk members, passing a `CameraWalkerStep`: the walker's own immutable
+`CameraWalkerState`, the camera's ground-plane facing after the sample's look, and
+the bounded elapsed seconds. Each answer returns the next state, and the ground
+answer also says whether a held jump may launch. `CameraMotionState.Walker`
+carries the state to the next sample: it is published with the camera or not at
+all, starts fresh on `Create`, on every mode change and for another provider
+(a walk sample with a provider without the interface clears it), and a provider
+without the interface walks exactly as before. `CompositeCameraCollisionProvider`
+asks only its sources' base members, so a walker provider composed as its ground
+source walks without walker state.
+
 `FrameDeltaFilter` conditions the elapsed time before it reaches the motion: the
 median of the last three measured intervals, then a ceiling (0.1 second by
 default). A lone stalled frame is replaced by the median instead of jumping the

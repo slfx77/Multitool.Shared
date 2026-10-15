@@ -24,14 +24,25 @@ producers and applicable distributed notices match actual consumer payloads.
 Windows output and18scoped callable reviews. Owned terminal logs394,690bytes
 were reduced to62,022bytes with verified lossless compression.
 
-**Current files:** OTV `App/MainWindow.Data.cs` and the narrow Data retry/close
-callback in `App/MainWindow.xaml.cs`. The two-path draft is UNAPPLIED. It removes
-local Data cancellation/predecessor scheduling using the same Shared retained
-owner and connects existing AssetContentView failed-reader cleanup retry. Source
-settles before one Windows build; unchanged portable output is reused. Native
-shutdown lacks a safe retry API; actual native interaction/fault acceptance,
-non-input Data failures, format allocations and platform/release gates remain open.
-All Foundation heavy jobs are terminal; no GUI is active.
+OTV Data source `ff53320f7ab882dff77f809db9ec0fe4cd9c6801`, handoff `b6be62c`,
+retains that same pin. Two existing App partials now reuse Shared retained reader
+scheduling and actual failed-reader cleanup retry. A proposed extra observer was
+rejected before application. Windows20warnings/0errors and focused post-build
+review pass; one dead assignment has a preserved21warning predecessor. Portable
+app/tests and5DLL/PDB dependency pairs remain unchanged, so prior95cases are
+reused. [Data receipt](docs/validation/otv-retained-data-20261015.json) records
+10scoped callable reviews, native and non-input shutdown limits.
+
+**Current files:** canonical WinUI Playback/{NativeMediaSession,
+NativeMediaRetirements,NativeMediaInputRetirement,PreparedMediaInput}.cs; new
+Core.Tests/NativeMediaCleanupRetryTests.cs; one API paragraph in
+`docs/native-media-ownership.md`. Source-reviewed implementation is APPLIED but
+UNQUALIFIED. Explicit input cleanup retry admits only ordinary-native prerequisites
+after native/dependent shutdown succeeds. Other native/decoded/analysis/preparation
+failures remain blocking; playback and initial teardown never replay. Six new
+behavioral cases join14existing helper cases. One locked WinUI/portable-test
+qualification follows frozen source. No consumer adopts this API yet; all pins
+stay fixed. All consumer jobs are terminal, no Foundation GUI is active.
 
 BMT remains peer-owned. Its14:45mailbox reports canonical `f79c0b64` map-shape
 cache and `1d2b9f18` texture staging packing merged; BoS52/54per console is
@@ -45,7 +56,7 @@ consumer staging/local notes remain preserved.
 | NMT common routes | Primary source/handoff above instantiate Shared controls and operation owners. | Scoped builds/checks pass; native, codec/rendering fidelity, remaining buffers, quality/licensing/platform/release remain open. |
 | NMT model companions | `e06a3ac3` streams known companions with full original v1 identity. |78Windows-applicable passes/1unchanged Linux-only skip,14new pass; source-bound [receipt](docs/validation/nmt-thumbnail-companion-stream-20261015.json). |
 | OTV selected preview | `c9dc454` records `d83bc643`; retained preparation and input-only window cleanup execute Shared. |95portable cases and actual consumer builds pass; real GUI/race/native-failure checks remain open. |
-| OTV Data reader | Two-path source-reviewed draft, not applied. | Next: independent focused review, apply, one Windows successor, source checkpoint. |
+| OTV Data reader | `ff53320` / handoff `b6be62c` uses actual Shared retained preparation and existing failed-reader retry. | Windows build/review pass;95portable compatibility cases reused on unchanged inputs. Native/race/fault acceptance remains open. |
 
 All original M1–M6/TB1–TB6 obligations, AWE/Shared fidelity work and other
 application acceptance remain. Historical receipts retain their actual sources;
@@ -100,7 +111,7 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
 | Neversoft | `89292adda487a8b48494b6ee91e28a54c2da1c9e` handoff, source `e06a3ac31914ad71eddfebad92baeca84b61939d` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; common-workflow source is committed. | Native workflow acceptance, remaining source/codec/rendering fidelity and buffers, quality/licensing/platform/release readiness. |
-| Oregon Trail | `66f1663aa5a1db15ffc67f8e309ac4c6fbf22da2` handoff, source `c9dc4548d1f6ef63218893d0d0549fb777b59ff2` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; retained preview/window cleanup committed. | Data reader scheduling/retry next; native cleanup/playback acceptance, DLS/decoded-bank allocations, MIDI boundaries, quality/platform/release readiness. |
+| Oregon Trail | `b6be62ceff884ba949ee194ad1ac81995088df89` handoff, source `ff53320f7ab882dff77f809db9ec0fe4cd9c6801` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; selected-preview and Data retained preparation committed. | Native cleanup API adoption next; native playback/race acceptance, source-format/DLS/bank allocations, MIDI boundaries, quality/platform/release readiness. |
 | Bethesda | Peer reports cycle17/A2building at canonical `1d2b9f18`; earlier committed cycle16 source/pin remains historical evidence. S0c and texture staging packing are merged. | Peer-owned source/pin/native checks; LAB_1/LAB_2B budget limits; S0a1.4x deviation remains owner-unaccepted. Other domain/program gates remain open. |
 
 ## Earlier implementation evidence

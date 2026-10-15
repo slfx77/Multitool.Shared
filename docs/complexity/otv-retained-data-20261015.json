@@ -1,0 +1,273 @@
+{
+  "status": "committed scope; final Windows compilation and focused post-build review pass; native acceptance open",
+  "scope": "Ten changed/new callables only; no helper, ledger, classification traversal or source-framework addition.",
+  "source": {
+    "src/OregonTrailViewer/App/MainWindow.Data.cs": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+    "src/OregonTrailViewer/App/MainWindow.xaml.cs": "9cf25f321b824b1b9bcac72a6a72550bd74a6f0e6293075fec5967ad238002f6"
+  },
+  "callables": [
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+      "callable": "QueueDataContent",
+      "declarationLine": 107,
+      "endLine": 111,
+      "sourceSha256": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+      "declarationSha256": "ad703544bb8e9ab31749f628a27d412e8daddcb381bca19591f56ed85146c434",
+      "bodySha256": "7431ce816eb978cacc771b48ccecacf82dcbdc0246c9e4e91f3bcf2a29966787",
+      "callableSha256": "37d1299b5e342cf4b4f40b5380cb7f9bf8c15a0c63f0aa8395ddbb1653220b40",
+      "normalization": "UTF-8; CRLF to LF; remove leading declaration indentation only; preserve remaining whitespace through final brace/semicolon",
+      "inputVariables": {
+        "J": "already admitted requests"
+      },
+      "timeBound": "O(1) adapter revision and observed admission; no source IO in this wrapper.",
+      "spaceBound": "O(1) local task/reference/closure state per request; O(J) outstanding references are external Shared/controller state.",
+      "externalCosts": "The async binding method runs synchronously through exact source capture and Shared/control registration before its first yield; those costs belong to that callable.",
+      "nestedCallbacks": "Charged to containing callable. Source review only; build/test evidence is recorded separately."
+    },
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+      "callable": "RunDataContentBindingAsync",
+      "declarationLine": 118,
+      "endLine": 186,
+      "sourceSha256": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+      "declarationSha256": "50c6baab09fc9e6d83bf729cd0f880e795fb8ab0412efc5108cc135cc612c82c",
+      "bodySha256": "88db476d25190f53f0c9fe5194cbb651a2317725fc36e152c66f9ff4380d1cfd",
+      "callableSha256": "a5e5ef910bcf535a0bdc0ee4a0b4ff34fa943e104c874b52c9d9c798f438ecc4",
+      "normalization": "UTF-8; CRLF to LF; remove leading declaration indentation only; preserve remaining whitespace through final brace/semicolon",
+      "inputVariables": {
+        "U": "existing unsubmitted owners",
+        "J": "admitted queued/active selections"
+      },
+      "timeBound": "O(1) expected exact preparation lease/root capture, registration and admission; failed pre-admission cleanup can traverse U retained owners.",
+      "spaceBound": "O(1) local lease/root/task state; rejected cleanup may allocate an O(U) reference snapshot. Shared pending references scale with J externally.",
+      "externalCosts": "Exact snapshot lease/root registration precedes Cancel/Clear/control callbacks and the first yield. Existing MediaInputOwner is the sole preparation root and LatestOnly owns accepted release/retry. Rejected roots stay in the existing unsubmitted-owner set. Lazy reader retains a separate source lease; no payload read/copy in this admission wrapper.",
+      "nestedCallbacks": "Charged to containing callable. Source review only; build/test evidence is recorded separately."
+    },
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+      "callable": "BindDataContentAsync",
+      "declarationLine": 196,
+      "endLine": 251,
+      "sourceSha256": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+      "declarationSha256": "0d40cd08ad5266bdab542a205c6619615eb13f624ab0daa4c0943580328a437f",
+      "bodySha256": "2e52912a03ea04397d7377f61c4e8fc0660c99dae14c16e23fd16cc2c24184b7",
+      "callableSha256": "c10e8acc2944906ccbcfc281cd7b2692f813574a28ef096ceb1392a878b22dfc",
+      "normalization": "UTF-8; CRLF to LF; remove leading declaration indentation only; preserve remaining whitespace through final brace/semicolon",
+      "inputVariables": {
+        "U": "unsubmitted input owners",
+        "C": "entries in the already loaded source catalog",
+        "F": "Shared retained failed preparation inputs"
+      },
+      "timeBound": "O(U) local stale-owner snapshot/visits plus O(1) identity/transfer state; external Shared retry visits F, and original CatalogContentPreparation membership validation costs O(C).",
+      "spaceBound": "O(U) local owner snapshot plus O(1) reader/task/reference state; external Shared input retry uses O(F) references.",
+      "externalCosts": "An admitted action removes only its own temporary pre-admission registration before awaiting clearance or retrying old owners. Shared retains that preparation source until action release. Original reader/source factory, native content-page work and all IO/retirement costs remain external.",
+      "nestedCallbacks": "Charged to containing callable. Source review only; build/test evidence is recorded separately."
+    },
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+      "callable": "RetireUnsubmittedOwnersAsync",
+      "declarationLine": 264,
+      "endLine": 271,
+      "sourceSha256": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+      "declarationSha256": "fecb57f595ca2a05b2f17cfc52fe5ef3254aefb314bd7dde59637faf49813a65",
+      "bodySha256": "e4a2c5b2254784330e95fde29fbe298754414272715aa81be1a81a362a4a7413",
+      "callableSha256": "6ad4f590077513b0cc880ea1437d6472d86a58ff3ee4205867015439c6811911",
+      "normalization": "UTF-8; CRLF to LF; remove leading declaration indentation only; preserve remaining whitespace through final brace/semicolon",
+      "inputVariables": {
+        "U": "captured stale or failed-admission owners"
+      },
+      "timeBound": "O(U) snapshot/visits until the first failing external disposal; completed owners are removed and later owners stay retained.",
+      "spaceBound": "O(U) reference snapshot; no payload copy.",
+      "externalCosts": "Each exact owner disposal can perform source/resource/native IO of unbounded latency; this adapter preserves the previous fail-first traversal policy.",
+      "nestedCallbacks": "Charged to containing callable. Source review only; build/test evidence is recorded separately."
+    },
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+      "callable": "HasPendingDataCleanup",
+      "declarationLine": 284,
+      "endLine": 287,
+      "sourceSha256": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+      "declarationSha256": "51c8799a0be7702e21d81f4aa497f400189640a221100e6246657606f14ff8ff",
+      "bodySha256": "814313f0d3276981f218e1e71147ab95441dcac79a6bf53b545a111738cba60a",
+      "callableSha256": "7624eb373c81fb8761484c947ba50260b5ca2145f636999e0d8e33a6adb03546",
+      "normalization": "UTF-8; CRLF to LF; remove leading declaration indentation only; preserve remaining whitespace through final brace/semicolon",
+      "inputVariables": {
+        "U": "retained stale or failed-admission owners"
+      },
+      "timeBound": "O(1) fixed flags including preparation-input pending and HashSet.Count; U is not enumerated.",
+      "spaceBound": "O(1).",
+      "externalCosts": "No IO, callbacks, source opening or disposal.",
+      "nestedCallbacks": "Charged to containing callable. Source review only; build/test evidence is recorded separately."
+    },
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+      "callable": "RetryDataInputCleanupAsync",
+      "declarationLine": 293,
+      "endLine": 317,
+      "sourceSha256": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+      "declarationSha256": "fa28f4f59e149dd80be9f8d28e53007887be0b988fcc82f104bb746651c11790",
+      "bodySha256": "e1009d600af0eb953b9e34cc8fac0bb351f5f0fd7cb0833f7e7195097d1dca91",
+      "callableSha256": "c31dd68f52e26e52f17b34b790c2fdd11e947eced6eccb98e5f38a32e1b8a85f",
+      "normalization": "UTF-8; CRLF to LF; remove leading declaration indentation only; preserve remaining whitespace through final brace/semicolon",
+      "inputVariables": {
+        "U": "unsubmitted owners",
+        "R": "reader owners retained internally by AssetContentView",
+        "F": "Shared retained failed preparation input owners"
+      },
+      "timeBound": "O(U) adapter stale-owner snapshot/visits plus O(1) fixed state/failure coordination. External Shared source-input retry visits F and reader retirement visits R.",
+      "spaceBound": "O(U) local references plus at most three current failures; external Shared/control retry snapshots use O(F+R) references.",
+      "externalCosts": "Retries Shared preparation inputs, existing unsubmitted roots and failed content-view reader retirement after initial drainage; it does not replay preparation, metadata/catalog/layout or initial shutdown. Original source release and UI/property callbacks remain external.",
+      "nestedCallbacks": "Charged to containing callable. Source review only; build/test evidence is recorded separately."
+    },
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+      "callable": "RetireDataReaderAsync",
+      "declarationLine": 321,
+      "endLine": 325,
+      "sourceSha256": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+      "declarationSha256": "2af3541df18de182f28c3bcf15843a46d3c2f1483132a62aefd71dd2eee9e88f",
+      "bodySha256": "dbea63ddfb6e5a0d23940db19cbe27de06bbb15b31cacc591dca6f76863a0db0",
+      "callableSha256": "47bee92bec368bfac6176a5d4c9060ba31ef69d91d7aafe532bd77ae01af1700",
+      "normalization": "UTF-8; CRLF to LF; remove leading declaration indentation only; preserve remaining whitespace through final brace/semicolon",
+      "inputVariables": {
+        "R": "reader owners retained by AssetContentView"
+      },
+      "timeBound": "O(1) local await and success-flag update; R traversal belongs to the existing control.",
+      "spaceBound": "O(1) local task state; external control retirement may retain O(R) references.",
+      "externalCosts": "One fresh ValueTask is consumed exactly once. Shared drains reader work and retries unsuccessful reader retirement; native/property callback and source-close costs remain external.",
+      "nestedCallbacks": "Charged to containing callable. Source review only; build/test evidence is recorded separately."
+    },
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+      "callable": "DisposeDataAsync",
+      "declarationLine": 329,
+      "endLine": 403,
+      "sourceSha256": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+      "declarationSha256": "13ecee2da64b1dcaa7dcf47362b6e7214f57c5caefea008e57fcb842a6db4dfd",
+      "bodySha256": "22885fd53a8d5112c5cbda2214c58e449dd5f9b0676983ff072ffe70d27edca9",
+      "callableSha256": "2fb0b4227050c6a619f7a7ddd49858605e18f48ae40cd2a82f4cf8599028122d",
+      "normalization": "UTF-8; CRLF to LF; remove leading declaration indentation only; preserve remaining whitespace through final brace/semicolon",
+      "inputVariables": {
+        "J": "admitted factory requests",
+        "U": "unsubmitted owners",
+        "R": "content-view retained readers",
+        "F": "Shared retained failed preparation inputs",
+        "E": "extraction work and failed inputs",
+        "C": "catalog/control work"
+      },
+      "timeBound": "O(U) local owner snapshot/visits plus fixed task/subscription/state coordination. Shared J/F/R, extraction E and catalog C work remain external.",
+      "spaceBound": "O(U) local references plus a fixed task/failure set; external request/reader/operation state scales with J,F,R,E,C.",
+      "externalCosts": "Awaited Shared shutdown proves all admitted actions/cancellation callbacks drained even when historical errors are returned. Current Data adds no resource-owning selection-token callbacks. A subsequent successful explicit Shared input retry settles actual preparation ownership; independent reader-control retry and other unmapped teardown blockers remain. Source/native/dispatcher/IO latency is external.",
+      "nestedCallbacks": "Charged to containing callable. Source review only; build/test evidence is recorded separately."
+    },
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+      "callable": "CanCloseAfterShutdown",
+      "declarationLine": 256,
+      "endLine": 258,
+      "sourceSha256": "9cf25f321b824b1b9bcac72a6a72550bd74a6f0e6293075fec5967ad238002f6",
+      "declarationSha256": "7006db6ae8b065229b863bdb20318d23dd441233681185401317634222385012",
+      "bodySha256": "8c78f5e214086e45c75cf7091e1669794cdbebd87963bb265db502f3fda49f87",
+      "callableSha256": "6fc051987b4dc8f0b393b08496b4da01089a5d155024e3dd92f65ad9bf6dad0d",
+      "normalization": "UTF-8; CRLF to LF; remove leading declaration indentation only; preserve remaining whitespace through final brace/semicolon",
+      "inputVariables": {
+        "U": "unsubmitted Data owners",
+        "E": "failed extraction inputs"
+      },
+      "timeBound": "O(1) fixed field/property/count checks; collections are not enumerated.",
+      "spaceBound": "O(1).",
+      "externalCosts": "Reads existing page pending state and new Data pending state; no cleanup, payload or native work.",
+      "nestedCallbacks": "Charged to containing callable. Source review only; build/test evidence is recorded separately."
+    },
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+      "callable": "RetryWindowInputCleanupAsync",
+      "declarationLine": 262,
+      "endLine": 309,
+      "sourceSha256": "9cf25f321b824b1b9bcac72a6a72550bd74a6f0e6293075fec5967ad238002f6",
+      "declarationSha256": "01f927099432b003d5df3dcd585bf073a1e80ddb21473cafaea52bf68a2dda6d",
+      "bodySha256": "37823241c8c6e0b7dafd328de2203bef0bff59d73f4158345d0fa87f0da1411f",
+      "callableSha256": "ef5f989de6390fc20f349629d7803d5c5b0d3bf6027c55d36af2b9b4d3ab99d3",
+      "normalization": "UTF-8; CRLF to LF; remove leading declaration indentation only; preserve remaining whitespace through final brace/semicolon",
+      "inputVariables": {
+        "U": "unsubmitted Data owners",
+        "R": "content-view retired readers",
+        "E": "failed extraction owners",
+        "P": "page preview/batch owner state",
+        "S": "BrowserSession retained root generations"
+      },
+      "timeBound": "O(1) local fixed cleanup-group orchestration; Data U/R, extraction E, page P and session S traversal are callees external to this callable.",
+      "spaceBound": "O(1) local bounded failure list/task references; callees allocate owner snapshots according to U,R,E,P,S.",
+      "externalCosts": "Retries Data inputs, extraction inputs, page inputs, then original BrowserSession roots. Keeps the historical initial Data failure and re-reports it only for still-unmapped teardown debt; never reopens a source or replays UI actions.",
+      "nestedCallbacks": "Charged to containing callable. Source review only; build/test evidence is recorded separately."
+    }
+  ],
+  "limitations": [
+    "These are source bounds, not benchmarks, GUI acceptance or execution receipts.",
+    "No total memory/time bound is claimed for imported parser/reader/native/dispatcher/IO callbacks.",
+    "AssetContentView already provides documented retry of reader retirement; unmapped extraction/cancellation/catalog/metadata/layout failures remain deferred-close debt."
+  ],
+  "proof": "CatalogContentPreparation uses the selection token only for WaitAsync/admission checks; AssetContentReader/AssetContentView retain original snapshot token and independent reader lease. Complete LatestOnly shutdown drains callbacks/action/input attempts. Successful explicit failed-input retry settles its retained input set without rewriting the historical shutdown task.",
+  "sourceManifest": "consumer-source-style.json",
+  "supersedes": "draft/callable-complexity.json remains historical unchanged draft evidence",
+  "styleChange": {
+    "rule": "S1854",
+    "change": "Remove only dead catch-path clearanceStarted=true; no subsequent read used this value.",
+    "changedBodies": 1,
+    "unchangedBodies": 9,
+    "callables": [
+      {
+        "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+        "callable": "QueueDataContent",
+        "bodyUnchanged": true
+      },
+      {
+        "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+        "callable": "RunDataContentBindingAsync",
+        "bodyUnchanged": false
+      },
+      {
+        "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+        "callable": "BindDataContentAsync",
+        "bodyUnchanged": true
+      },
+      {
+        "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+        "callable": "RetireUnsubmittedOwnersAsync",
+        "bodyUnchanged": true
+      },
+      {
+        "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+        "callable": "HasPendingDataCleanup",
+        "bodyUnchanged": true
+      },
+      {
+        "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+        "callable": "RetryDataInputCleanupAsync",
+        "bodyUnchanged": true
+      },
+      {
+        "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+        "callable": "RetireDataReaderAsync",
+        "bodyUnchanged": true
+      },
+      {
+        "path": "src/OregonTrailViewer/App/MainWindow.Data.cs",
+        "callable": "DisposeDataAsync",
+        "bodyUnchanged": true
+      },
+      {
+        "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+        "callable": "CanCloseAfterShutdown",
+        "bodyUnchanged": true
+      },
+      {
+        "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+        "callable": "RetryWindowInputCleanupAsync",
+        "bodyUnchanged": true
+      }
+    ]
+  },
+  "sourceCommit": "ff53320f7ab882dff77f809db9ec0fe4cd9c6801",
+  "evidenceRoot": "C:/dev/Multitool/Multitool.Shared/TestOutput/otv-retained-data-20261015"
+}

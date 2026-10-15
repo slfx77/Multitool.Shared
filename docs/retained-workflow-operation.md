@@ -31,12 +31,12 @@ propagate through that task instead of invoking the legacy live reporter. A sole
 cancellation produces a canceled task with the original token. Independent
 failures retain their original objects in an aggregate. A failed admission
 callback does not acquire a source or run the action. Factoryless owners reject
-legacy `RunAsync` before admission rather than borrowing a mutable source.
+`RunAsync(action)` before admission rather than borrowing a mutable source.
 
 Capture `CaptureInputFailure()` inside the admitted action before moving work to
 a worker. The returned receiver stays associated with that action. It accepts
 concurrent reports until the action drains, then rejects late reports rather
-than attaching them to a replacement action. The supplied projector returns an
+than attaching them to a replacement action. The immediate projector returns an
 existing cleanup prerequisite, without disposing it, and must not throw for a
 nonnull failure. Owners are deduplicated by reference in first-observed order.
 
@@ -55,7 +55,30 @@ failure owner. Batch capture uses expected constant-time identity lookup and
 O(e) storage for `e` distinct reported exceptions, plus the projector's costs.
 Its overload taking `acquireSourceLease` first retains `RunAsync`'s existing
 default-source admission and live original-error reporting; the factoryless
-overload supports action-local factories through `RunTrackedAsync`.
+overload supports action-local factories through legacy or tracked admission.
+
+`RunAsync(acquireSourceLease, action)` supplies an exact per-action source while
+keeping legacy busy rejection, refresh order, and live failure reporting.
+`RetryRetainedInputsAsync` can run while idle, inside an action, during source
+reset or after retirement. This snapshots only prior retained inputs and neither
+cancels nor drains the current action. Public retry reports current cleanup
+errors; explicit drains retain the original-plus-retry diagnostic context. All paths join one published
+input retry pass, so reentrant cleanup cannot dispose the same owner
+concurrently. Await inside an action when subsequent work depends on cleanup;
+pending retry fences new admission regardless of the action's lifetime. A drain
+joining an earlier pass also visits newly retained terminal owners without
+retrying the earlier pass's failed owners twice. Cleanup callbacks may start a
+drain or retry but must not await the pass that is currently invoking them.
+
+A direct exception emitted by this owner's public input retry retains its exact
+reporting object and current cleanup causes, but is not projected back into the
+same owner's replacement action. Its old prerequisites already retain their
+original source. Another workflow's retry failure projects normally. This rule
+recognizes only the direct emitted exception; callers wrapping or mixing it with
+processing failures must capture each processing original before normalization.
+The exact `AggregateException` type is retained. Its private namespaced `Data`
+marker carries only an opaque per-workflow token; it adds no source reference
+or global exception registry.
 
 Failed prerequisites are not retried inside the completed action. They retain
 the exact source lease as their final cleanup stage. `DisposeAsync()` stops

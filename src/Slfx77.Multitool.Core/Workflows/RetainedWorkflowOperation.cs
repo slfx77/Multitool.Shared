@@ -17,6 +17,8 @@ namespace Slfx77.Multitool.Core.Workflows;
 /// </remarks>
 public sealed class RetainedWorkflowOperation : IAsyncDisposable
 {
+    private const string InputRetryFailureIdentityKey =
+        "Slfx77.Multitool.Core.Workflows.RetainedWorkflowOperation.InputRetryFailureIdentity";
     private readonly Func<MediaInputLease>? _acquireSourceLease;
     private readonly Func<Exception, IAsyncDisposable?> _projectFailure;
     private readonly bool _batchProjection;
@@ -26,6 +28,7 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
     private readonly ExclusiveWorkflowOperation _operation;
     private readonly Action<Exception> _reportFailure;
     private readonly List<(IAsyncDisposable Owner, Exception Failure)> _failedInputs = [];
+    private readonly object _inputRetryFailureIdentity = new();
     private Action<Exception>? _captureInputFailure;
     private Task? _actionDrain;
     private bool _actionDrainSettled;
@@ -34,6 +37,8 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
     private Task? _reusableDrain;
     private Task? _trackedAction;
     private Task? _retiringTrackedAction;
+    private Task<(Exception Original, Exception Current)[]>? _inputRetry;
+    private (IAsyncDisposable Owner, Exception Failure)[] _inputRetryInputs = [];
     private bool _retiringActionObserved;
     private bool _cleanupSettled;
     private bool _disposed;
@@ -78,7 +83,8 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
     /// <param name="cancel">Requests cancellation from the existing processing owner without releasing active inputs.</param>
     /// <param name="messages">The application's retained failure wording.</param>
     /// <exception cref="ArgumentNullException">A required callback or message bundle is null.</exception>
-    /// <remarks>Use <see cref="RunTrackedAsync"/> for action-local factories; legacy admission requires the other constructor.</remarks>
+    /// <remarks>Use <see cref="RunAsync(Func{MediaInputLease}, Func{Task})"/> or <see cref="RunTrackedAsync"/>;
+    /// the default-source RunAsync route requires the other constructor.</remarks>
     public RetainedWorkflowOperation(Func<Exception, IAsyncDisposable?> projectFailure, Action refresh,
         Action<Exception> reportFailure, Action cancel, RetainedWorkflowOperationMessages messages)
         : this(projectFailure, refresh, reportFailure, cancel, messages, batchProjection: false)
@@ -110,13 +116,13 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
         _operation = new ExclusiveWorkflowOperation(static () => { }, refresh, reportFailure);
     }
 
-    /// <summary>Collects original failure identities and projects their complete graph once after each tracked action drains.</summary>
+    /// <summary>Collects original failure identities and projects their complete graph once after each admitted action drains.</summary>
     /// <param name="projectFailure">Projects the sole captured failure or an aggregate of original failures without cleanup.</param>
     /// <param name="refresh">Refreshes starting and completed presentation while the workflow remains active.</param>
     /// <param name="reportFailure">The existing live reporter; tracked actions propagate their failures directly.</param>
     /// <param name="cancel">Requests cancellation from the existing processing owner without releasing active inputs.</param>
     /// <param name="messages">The application's retained failure wording.</param>
-    /// <returns>An owner requiring an action-local source factory through <see cref="RunTrackedAsync"/>.</returns>
+    /// <returns>An owner requiring an action-local source factory for legacy or tracked admission.</returns>
     /// <exception cref="ArgumentNullException">A required callback or message bundle is null.</exception>
     /// <remarks>
     /// Use this route when an original marked failure can later be wrapped in another marked aggregate.
@@ -132,7 +138,7 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
     /// <param name="acquireSourceLease">Synchronously captures the exact source before the admitted action can yield.</param>
     /// <param name="projectFailure">Projects the sole original failure or captured aggregate without cleanup.</param>
     /// <param name="refresh">Refreshes starting and completed presentation while the workflow remains active.</param>
-    /// <param name="reportFailure">Receives original action failures from <see cref="RunAsync"/> while the workflow remains live.</param>
+    /// <param name="reportFailure">Receives original action failures from <see cref="RunAsync(Func{Task})"/> while the workflow remains live.</param>
     /// <param name="cancel">Requests cancellation without releasing active inputs.</param>
     /// <param name="messages">The application's retained failure wording.</param>
     /// <returns>An owner supporting the existing default-source admission and optional action-local tracked admission.</returns>
@@ -144,7 +150,8 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
         new(acquireSourceLease, projectFailure, refresh, reportFailure, cancel, messages, batchProjection: true);
 
     /// <summary>Gets whether an admitted action still owns processing, source release or live failure reporting.</summary>
-    public bool IsBusy => _operation.IsBusy || !_cleanupSettled && _reusableDrain is { IsCompleted: false };
+    public bool IsBusy => _operation.IsBusy || _inputRetry is { IsCompleted: false }
+        || !_cleanupSettled && _reusableDrain is { IsCompleted: false };
 
     /// <summary>Tracks the entire action and captures its input lease before its first asynchronous boundary.</summary>
     /// <param name="action">The complete preparation, processing and result-publication continuation.</param>
@@ -156,7 +163,21 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(action);
         var acquireSourceLease = _acquireSourceLease
             ?? throw new InvalidOperationException("This workflow requires an action-local source lease factory.");
-        if (_disposed || _reusableDrain is { IsCompleted: false }) return Task.CompletedTask;
+        return RunAsync(acquireSourceLease, action);
+    }
+
+    /// <summary>Uses one exact action-local source factory with legacy busy rejection and live failure reporting.</summary>
+    /// <param name="acquireSourceLease">Captures the admitted source synchronously before its action can yield.</param>
+    /// <param name="action">The complete preparation, processing and result-publication continuation.</param>
+    /// <returns>Completion after the action and callbacks settle, or immediate completion while admission is closed.</returns>
+    /// <exception cref="ArgumentNullException">The source factory or action is null.</exception>
+    /// <remarks>Preserves legacy refresh order and reporting without retaining a tracked terminal fault for later drains.</remarks>
+    public Task RunAsync(Func<MediaInputLease> acquireSourceLease, Func<Task> action)
+    {
+        ArgumentNullException.ThrowIfNull(acquireSourceLease);
+        ArgumentNullException.ThrowIfNull(action);
+        if (_disposed || _reusableDrain is { IsCompleted: false } || _inputRetry is { IsCompleted: false })
+            return Task.CompletedTask;
         return _operation.RunAsync(() => RunRetainedAsync(action, acquireSourceLease, tracked: false));
     }
 
@@ -174,7 +195,7 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(acquireSourceLease);
         ArgumentNullException.ThrowIfNull(action);
-        if (_disposed || _reusableDrain is { IsCompleted: false })
+        if (_disposed || _reusableDrain is { IsCompleted: false } || _inputRetry is { IsCompleted: false })
             return _operation.ActiveTask ?? Task.CompletedTask;
         return _operation.RunTrackedAsync(() => RunRetainedAsync(action, acquireSourceLease, tracked: true), task =>
         {
@@ -249,6 +270,29 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
     public Action<Exception> CaptureInputFailure() => _captureInputFailure
         ?? throw new InvalidOperationException(_messages.NoAction);
 
+    /// <summary>Retries prior retained inputs without canceling or waiting for an independently admitted action.</summary>
+    /// <returns>Completion after one shared retry pass; failures contain only this attempt's cleanup exceptions.</returns>
+    /// <exception cref="AggregateException">One or more prior input owners still cannot retire.</exception>
+    /// <remarks>May run while idle, inside an action, during source reset or after retirement. It snapshots only
+    /// already retained owners; original source leases remain attached to them. Pending cleanup fences new admission.
+    /// Await inside an action when subsequent work depends on cleanup. Resource callbacks may start another retry
+    /// but must not await the pass currently invoking them.</remarks>
+    public Task RetryRetainedInputsAsync() => ObserveInputRetryAsync(BeginInputRetry());
+
+    /// <summary>Reports only current cleanup failures from an explicit input-only retry.</summary>
+    /// <param name="retry">The shared prepublished pass over prior retained owners.</param>
+    /// <returns>Completion after the current attempt settles, without replaying original processing failures.</returns>
+    private async Task ObserveInputRetryAsync(Task<(Exception Original, Exception Current)[]> retry)
+    {
+        var failures = await retry;
+        if (failures.Length > 0)
+        {
+            var failure = new AggregateException(_messages.Retirement, failures.Select(static failure => failure.Current));
+            failure.Data[InputRetryFailureIdentityKey] = _inputRetryFailureIdentity;
+            throw failure;
+        }
+    }
+
     /// <summary>Stops admission, cancels processing once and drains callbacks before retrying failed input cleanup.</summary>
     /// <returns>The current retirement attempt; a failed attempt can be retried without restarting cancellation.</returns>
     /// <remarks>
@@ -310,6 +354,8 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
                 {
                     throw new InvalidOperationException(_messages.Drained);
                 }
+                if (error is AggregateException && ReferenceEquals(error.Data[InputRetryFailureIdentityKey],
+                        _inputRetryFailureIdentity)) return;
                 if (observedFailures is not null)
                 {
                     ArgumentNullException.ThrowIfNull(error);
@@ -466,7 +512,47 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
     /// <returns>Completion after every retained owner has had one retry and successful owners are removed.</returns>
     private async Task RetryFailedInputsAsync(List<Exception> failures)
     {
-        foreach (var retained in _failedInputs.ToArray())
+        var retained = _failedInputs.ToArray();
+        var visited = _inputRetry is { IsCompleted: false } ? _inputRetryInputs : retained;
+        var retry = BeginInputRetry(retained);
+        var currentFailures = await retry;
+        // An earlier input-only pass can precede a newly retained terminal input. Join that pass once,
+        // then visit only newly captured owners instead of skipping them or retrying old failures twice.
+        if (!ReferenceEquals(visited, retained))
+        {
+            var visitedOwners = new HashSet<IAsyncDisposable>(visited.Select(static input => input.Owner),
+                ReferenceEqualityComparer.Instance);
+            var remaining = retained.Where(input => !visitedOwners.Contains(input.Owner)).ToArray();
+            if (remaining.Length > 0) currentFailures = [.. currentFailures, .. await BeginInputRetry(remaining)];
+        }
+        foreach (var failure in currentFailures)
+            failures.Add(new AggregateException(_messages.InputRetirementRetry, failure.Original, failure.Current));
+    }
+
+    /// <summary>Publishes one input-only retry before resource callbacks can reenter any drain path.</summary>
+    /// <param name="retainedInputs">Optional newly captured owners not visited by a joined earlier pass.</param>
+    /// <returns>The active attempt, or a new pass over the currently retained original owners.</returns>
+    private Task<(Exception Original, Exception Current)[]> BeginInputRetry(
+        (IAsyncDisposable Owner, Exception Failure)[]? retainedInputs = null)
+    {
+        if (_inputRetry is { IsCompleted: false }) return _inputRetry;
+        var completion = new TaskCompletionSource<(Exception Original, Exception Current)[]>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        _inputRetry = completion.Task;
+        _inputRetryInputs = retainedInputs ?? _failedInputs.ToArray();
+        _ = CompleteInputRetryAsync(_inputRetryInputs, completion);
+        return completion.Task;
+    }
+
+    /// <summary>Visits each captured prior owner once and records original and current cleanup failures separately.</summary>
+    /// <param name="retainedInputs">The exact prior owners captured before callback reentry.</param>
+    /// <param name="completion">The retry marker already visible to public, reusable and permanent drains.</param>
+    /// <returns>Completion after all captured owners settle; successful owners are removed and failures remain retained.</returns>
+    private async Task CompleteInputRetryAsync((IAsyncDisposable Owner, Exception Failure)[] retainedInputs,
+        TaskCompletionSource<(Exception Original, Exception Current)[]> completion)
+    {
+        List<(Exception Original, Exception Current)> failures = [];
+        foreach (var retained in retainedInputs)
         {
             try
             {
@@ -475,9 +561,11 @@ public sealed class RetainedWorkflowOperation : IAsyncDisposable
             }
             catch (Exception error)
             {
-                failures.Add(new AggregateException(_messages.InputRetirementRetry, retained.Failure, error));
+                failures.Add((retained.Failure, error));
             }
         }
+        _inputRetryInputs = [];
+        completion.TrySetResult([.. failures]);
     }
 
     /// <summary>Joins an in-flight reusable cleanup attempt without concurrently retrying its prerequisites.</summary>

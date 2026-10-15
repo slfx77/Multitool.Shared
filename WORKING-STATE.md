@@ -6,44 +6,41 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Current Neversoft checkout: `9a2cf9ef` (handoff), source `c3d2fe95`, exact clean
-Shared `e525b355`. All Foundation heavy jobs are terminal; no Foundation GUI work.
-BMT source, pin, maps, walker, layers, shutdown and desktop remain peer-owned.
+Current Neversoft checkpoint: `698a125e` (handoff), source
+`100da11b2d4a42edae52906f318cc7e9ba1d72dd`, exact clean Shared `b19cb787f48776f7569315c90bcd0b8244287ba5`.
+SFD encoding now uses Shared's existing process owner; the local process/pipe/
+kill loop is removed. Live progress is fixed-memory. Pending encoder resources
+retain prepared audio/output and exact sources until retirement. GUI and CLI
+share processing; CLI error normalization now retains unfinished owners and
+retries them before another input. All Foundation qualification jobs are terminal.
+No Foundation GUI interaction; Bethesda owns its source, pin and desktop.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
-| Complete process output | Shared `e525b355`: explicit complete binary stdout cap over the existing process/input owner; no diagnostic truncation used as structured data. | SFD probes adopt it in `0773a777`; JSON/game interpretation and public ten-second deadline remain. | 33 affected Shared cases pass, eight new. Actual pinned Processing builds. SFD encoding remains a separate local process loop. |
-| Nested PRE family | One captured backend now serves PKR and PRE/PRX/PRD/PRF/PRG using Shared bounded snapshots; old PKR backend file removed. | NMT `c3d2fe95`; original gates, occurrences, PKR markers and raw/zlib/LZSS member lifetimes remain. | Combined NMT cohort143/143,33new,no skips; unchanged17case PKR cohort passes. GUI/corpus checks remain open. |
-| Static Models PNG | NMT `47681b23` uses Shared native capture/PNG directly for already presented ordinary static Models; original dimensions, views and source ownership remain. | Committed in the current lineage; no new renderer change in this increment. | Earlier real controller capture proves one worker view and source retirement. Picker, five-view cancellation, real static DFF and broader native acceptance remain open. |
+| SFD encoding | Shared `b19cb787` owns optional binary stdin, sequential stderr/EOF callbacks, child lifetime and source-last retirement. | NMT `100da11b`: literal arguments, fixed progress parser, original output/options, ordered stage retirement and CLI retry. | Shared39/39, six new; NMT85/85 conversion cases,21new, overlapping48 corrected-class cases and14/14 CLI cases,sevennew.99 distinct NMT cases across runs,28new; no single99-case run. |
+| Complete probe output / nested PRE | Earlier complete bounded stdout and one captured PKR/PRE-family backend remain adopted. | Existing `0773a777` / `c3d2fe95` behavior is preserved in this lineage. | Their143-case evidence keeps its recorded source; no repeated corpus or GUI claim. |
+| Static Models PNG | Shared native capture/PNG for already presented ordinary static Models remains adopted. | Existing `47681b23` source/framing and receipts remain. | Earlier controller worker proof; picker, five-view cancellation, real static DFF and wider native acceptance stay open. |
 
-The combined NMT source passes Full portable, test and Windows builds with
-311/617/288 warnings, zero errors and no changed-file findings. Post-build scoped
-WinUI review is clear. Built source matches the final code commit; the two
-independent increments were not separately built. Actual pinned Processing was
-rebuilt (five existing warnings, zero errors); seven unchanged producer DLLs and
-previously locked restore assets were reused. All eight deployed dependencies
-match their qualified producers. This is not a clean recursive build or publish.
+Final Full portable/test/Windows builds pass with311/617/288 existing warnings,
+zero errors and no changed-file findings. The initial ten test-only findings have
+passing corrected successors. Post-build review's CLI cleanup finding is fixed
+and its final successor is clear. Committed source equals the qualified payload;
+eight deployed dependency DLLs match qualified producers. Actual pinned Processing
+was rebuilt; seven unchanged producers and locked assets were reused. This is
+not a clean recursive restore/build, GUI, codec fidelity or publish pass.
 
-SFD metadata retains ordinary null failures, early stdin close and game-specific
-interpretation while preserving marked retirement errors. Complete JSON is capped
-at64MiB and fails explicitly on overflow. The internal infinite test seam uses the
-longest supported post-trigger grace (about49.71days); public probes stay10seconds.
-Nested captures use O(container bytes) temporary disk and catalog metadata;
-requested array APIs and unrelated parent allocations remain explicit limits.
+[Current receipt](docs/validation/nmt-sfd-process-ownership-20261015.json) binds
+source, tests, build/review successors and limits.73 scoped callable reviews and
+89 charged callbacks cover this increment, not repository-wide coverage.
+Locks, inherited staging, root README and peer changes remain preserved.
+Named terminal logs compress losslessly from2,595,783bytes
+to88,713bytes; no payload copies or routine backups.
 
-[Shared API receipt](docs/validation/shared-owned-process-capture-20261015.json),
-[consumer receipt](docs/validation/nmt-probe-pre-adoption-20261015.json) and
-[earlier native PNG proof](docs/validation/nmt-native-png-20261015.json) bind the
-source and limits. Fifty-one scoped callable reviews and37 charged callbacks
-cover this increment, not repository-wide coverage. All original source, locks,
-inherited staging and root README remain preserved. Three terminal compiler logs
-compress losslessly from955,565bytes to33,655bytes; no new payload copies.
-
-Next implementation: remove the remaining SFD encoding process-lifetime duplication
-if its progress/output/error contract fits the existing Shared owning runner.
-Inspect that contract before editing. Native acceptance remains queued behind the
-peer's desktop ownership. The original full program and independent fidelity
-track remain active; no application or milestone is declared complete.
+Next implementation: STR's remaining local encoder ownership. Preserve its
+60-second completion grace after frame delivery, frame-based progress,
+substituted-frame counts, last-line errors and existing direct-output cleanup.
+Native interaction, broader codecs/fidelity, diagnostic debt, licensing,
+platform/release readiness and the full M1-M6/TB1-TB6 program remain open.
 
 ## Earlier checkpoints
 
@@ -93,9 +90,9 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `9a2cf9ef699ac9a7cc40ad479833e515b697c93c` (handoff), source `c3d2fe9591b347d0e75af4b24f9cff2aa9b32853` / exact `e525b355b2671b92986e5509534fdc9013ed5ab8`; shared SFD probing and bounded nested PRE/PKR:143 affected cases,33new pass, portable/tests/Windows311/617/288warnings0errors/no scoped findings. Earlier native PNG proof retains its own source scope. | Native interaction, remaining SFD encoding/common buffering, codec/game rendering, quality/licensing and platform readiness. |
+| Neversoft | `698a125e2431f86ab434c715b8662aeface649ac` (handoff), source `100da11b2d4a42edae52906f318cc7e9ba1d72dd` / exact `b19cb787f48776f7569315c90bcd0b8244287ba5`; SFD encoding/progress/process and CLI failure ownership committed.99 distinct affected consumer cases across runs,28new; final portable/tests/Windows311/617/288warnings,0errors/no scoped findings. | Native interaction, remaining STR ownership/common buffering, codec/game fidelity, quality/licensing and platform readiness. |
 | Oregon Trail | `fdf9b25595ec87e22700c5499e969dd0a424b24e` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; earlier source/browser/media/document/job adoption plus shared extraction admission/drain. | Native cleanup retry/close, remaining DLS/decoded-bank allocations, MIDI boundaries, quality/platform readiness. |
-| Bethesda | `748731f44f85da52ab98425f1b1bd71e91845ea4` records `81a19e968e4cfad2d42aaa89cb7e30a056f447ff`; working pin `5ccfb852`. Peer owns cycle16 qualification/adoption; busy-close runB completed. | Peer-owned source/pin/native checks, remaining shared/domain adoption and program gates. Working pin is not a committed adoption. |
+| Bethesda | `143314d531c32efc4a61ee278c74a22f2939e042` records `5ccfb85258fa583d776e5022d52cf0df5fe64938`; cycle16 committed. Peer reports map sampling merged at `b1f91b18`; map geometry cache and scene texture packing remain its claims. | Peer-owned source/pin/native checks, remaining shared/domain adoption and program gates. Shared map sampling has a recorded unresolved1.4x deviation; no acceptance claim here. |
 
 ## Earlier implementation evidence
 

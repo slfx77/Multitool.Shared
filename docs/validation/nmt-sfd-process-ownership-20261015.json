@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "status": "Committed implementation and focused consumer integration; native/codec/platform/release acceptance remains open.",
+  "evidenceRoot": "TestOutput/nmt-encode-owner-20261015",
+  "scope": "Shared owning stderr-progress conversion and NMT SFD encode/progress/literal argv/stage retirement/CLI integration only.",
+  "identity": {
+    "consumerBase": "9a2cf9ef699ac9a7cc40ad479833e515b697c93c",
+    "sharedApiCommit": "b19cb787f48776f7569315c90bcd0b8244287ba5",
+    "recordedPinBeforeCheckpoint": "e525b355b2671b92986e5509534fdc9013ed5ab8",
+    "qualifiedWorkingPin": "b19cb787f48776f7569315c90bcd0b8244287ba5",
+    "finalConsumerCommit": "100da11b2d4a42edae52906f318cc7e9ba1d72dd",
+    "finalRecordedPin": "b19cb787f48776f7569315c90bcd0b8244287ba5",
+    "sourceManifests": [
+      {
+        "file": "shared-source.json",
+        "sha256": "96f214aa071cb8de2253946840cfca4201b0ea9890bb8c74187fc6d16953eff4"
+      },
+      {
+        "file": "consumer-source.json",
+        "sha256": "416f8d372e4da44d266bdf4d8a218c89e341df1a2f3d1abc53c73da2b0c866f7"
+      },
+      {
+        "file": "consumer-source-v2.json",
+        "sha256": "e882990e652e85aa781314576609092b215c1c54ece2e9b1e0b7e0c5adaef6c2"
+      },
+      {
+        "file": "consumer-source-v3.json",
+        "sha256": "a1b7ee1b5b34a49fbba6473e3642044491d77fa2f4370da223f20a59a721f7b9"
+      }
+    ],
+    "apiReceipt": "shared-api-commit.json; local pin fetch only, no public publication.",
+    "integrity": {
+      "basis": "Root reattested frozen source/locks/restore assets/reference assemblies before explicit-path commit; UTF-8 LF-normalized committed blobs match qualified source.",
+      "preservedApplicationLocks": 4,
+      "preservedPinnedCoreLock": 1,
+      "preservedInheritedIndexSHA256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+      "assetsReferences": "Frozen exact hashes in manifests; qualified references reused with BuildProjectReferences=false. No clean recursive restore claim.",
+      "inheritedIndexPreserved": true,
+      "rootReadmeExcludedAndPreserved": true
+    },
+    "consumerHandoffCommit": "698a125e2431f86ab434c715b8662aeface649ac",
+    "finalSource": {
+      "src/NeversoftMultitool/Core/Formats/Video/SfdConverter.cs": "204082965fd7d2e2c5cec3a10183840edd80fe95d4812e8b97c6b35652790a90",
+      "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs": "cae483b028c150b51745b08e6561eb70247347d017929e3fa0b15b5e67c6a71a",
+      "src/NeversoftMultitool/Core/Formats/Video/SfdConversionProgress.cs": "3d7cdcdf4ab527c611655f1630546955e0aa9c363665a12a7cf98b93f4037d7c",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConverterRunnerTests.cs": "53e15c11a0e674f306c97cd1aab0b58c2461749a7bc448db78c29a54248e8e31",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConverterTests.cs": "478159dc1967baf9689f01831a24cc943fe2523249b31231f74877924bd26e76",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs": "b9280554daf4b915f21b49cfdd41de81b611a38d3f36d61b8f46afccf2107f18",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConversionProgressTests.cs": "437905a62dde3dad57d7a656b8022838361cacd30f563d7319ea2ef9279c4b80",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConversionRetirementTests.cs": "7ce39645e5c41ed3933b11838cd79831aed95a4288514f9c385cfd91e5abf251",
+      "src/NeversoftMultitool/CLI/SfdCommand.cs": "6ff97f05ca8ba03d18aedd4b068dbbc44ca59fd65a8c5a4f8f774c1122f2c12d",
+      "tests/NeversoftMultitool.Tests/CLI/SfdCommandRetirementTests.cs": "139365c7cbca5a558833fde45617ea7e084b17dc281e059541f14759e8204214"
+    },
+    "locks": {
+      "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+      "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+      "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+      "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+    }
+  },
+  "deliveryStates": {
+    "implementation": "Shared owning conversion and NMT encode/progress/stage/CLI integration committed.",
+    "consumerIntegration": "Actual portable app/tests and final Windows build pass; original85/overlapping48/final14 source-bound behavioral runs pass.",
+    "acceptance": "Focused process/source/CLI behavior and committed-source/payload correspondence accepted within this receipt. GUI/codecs/platform publishes and full program readiness remain open."
+  },
+  "behavior": [
+    "Shared StreamingMediaProcess alone owns process/pipes/producer/sequential borrowed stderr chunks/actual-EOF callback/job/input retirement. Conversion stdout stays unredirected.",
+    "Stderr retention remains1MiB plus framing; full progress chunks<=4096chars. Parser keeps16rolling chars/fixed state, first timestamp per line, CR/LF/CRLF/final EOF and original observer/numeric-error boundaries.",
+    "No whole-movie deadline. Stdin completion alone does not start grace; existing stderr/parser completion or parent exit does. Probe retains separate caller deadline and64MiB full stdout cap.",
+    "Literal ArgumentList preserves maps/presets/encode/output settings and spaces/apostrophes in filenames. Ordinary nonzero/error/cancel/timeout compatibility remains; marked cleanup failures propagate original error/token.",
+    "Pending process precedes generated WAV/OMA and partial MP4, then independent prepared input or named directory/cursor, then outer caller source lease. Encoded-route cursor closes before converter; private input stays retained behind pending process.",
+    "Recognizable private MP4 and cancellation checks precede destination replacement. Prior output survives failure/cancel; retained private stages are removed only after upstream retirement.",
+    "CLI batch and verbose probe now share marked-failure retirement. Failed cleanup keeps exact owner/independent diagnostics across exception normalization. Later invocation retries before new input; success alone removes owner."
+  ],
+  "qualification": {
+    "builds": {
+      "columns": [
+        "prefix",
+        "warnings",
+        "errors",
+        "exitCode"
+      ],
+      "rows": [
+        [
+          "shared-runtime",
+          3,
+          0,
+          0
+        ],
+        [
+          "shared-tests-build",
+          260,
+          0,
+          0
+        ],
+        [
+          "portable-app",
+          311,
+          0,
+          0
+        ],
+        [
+          "portable-tests",
+          627,
+          0,
+          0
+        ],
+        [
+          "portable-tests-v2",
+          617,
+          0,
+          0
+        ],
+        [
+          "windows-app",
+          288,
+          0,
+          0
+        ],
+        [
+          "portable-app-v3",
+          311,
+          0,
+          0
+        ],
+        [
+          "portable-tests-v3",
+          617,
+          0,
+          0
+        ],
+        [
+          "pinned-processing",
+          5,
+          0,
+          0
+        ],
+        [
+          "windows-app-v3",
+          288,
+          0,
+          0
+        ]
+      ],
+      "files": "Each prefix references its -command.json, -step.json and .log; exact argv/targets/Full analyzer profile remain there. Initial windows-app is historical, not final CLI payload."
+    },
+    "cohorts": [
+      {
+        "prefix": "shared-tests",
+        "passed": 39,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "newCases": 6
+      },
+      {
+        "prefix": "tests",
+        "passed": 85,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "newCases": 21
+      },
+      {
+        "prefix": "tests-v2",
+        "passed": 48,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "newCases": 0
+      },
+      {
+        "prefix": "tests-v3",
+        "passed": 14,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "newCases": 7
+      }
+    ],
+    "cohortFiles": "Each prefix references its .json CTRF report, -command.json and -step.json. All four terminal steps exit0.",
+    "distinctCounts": {
+      "nmtAffected": 99,
+      "newNmt": 28,
+      "newNmtBreakdown": {
+        "parser": 14,
+        "retirement": 6,
+        "literalArgv": 1,
+        "cli": 7
+      },
+      "sharedAffected": 39,
+      "newShared": 6,
+      "counting": "85initial Core+14distinct CLI=99; NO single99-case run.48style checks overlap85 and are not added. Other37Core cases and production reused unchanged; no Core rerun after CLI/XML successor."
+    },
+    "meaning": "Shared six new real-shell cases cover live progress/backpressure, EOF, optional8MiB bounded stdin, quiet-after-stdin grace, nonzero, original callback failure, live-tree/source-last cleanup/retry and cancellation. NMT CLI cases inject existing controlled conversion/probe failures; no FFmpeg codec-fidelity claim.",
+    "reuseProof": {
+      "artifact": {
+        "file": "complexity-consumer.json",
+        "sha256": "6f0e57d82d6fbcc7c566aab5aafb38554cf17ab5e1e661b639164ed15aff498d"
+      },
+      "prior47DeclarationBodyFullHashesUnchangedInV3": true,
+      "earlierProductionBodiesUnchanged": 20,
+      "v3Delta": "Two CLI paths plus SfdConverter XML-only hash/span update. Existing seven-fact SfdCommandTests hash-bound in v3 manifest.",
+      "initialPayload": "initial-qualified-payload.json is historical pre-CLI correspondence only."
+    },
+    "finalWindows": {
+      "status": "passed; terminal29677 exit0",
+      "prefix": "windows-app-v3",
+      "stepSha256": "5f5a5eb2956c13c3cb9fd64aa20cd2fbcf3e727125980b9a844ae8ff6f5dbcf6",
+      "exitCode": 0,
+      "warnings": 288,
+      "errors": 0,
+      "changedFileFindings": [],
+      "applicationAndDependencyPayload": {
+        "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+        "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Blender.dll": "7773769496a708827cf361e3c13fb9e508451b8af8554f1f84683e39f2f431b2",
+        "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll": "9aa1e2b7a9dffb8b749dac8c52a6c936e94d7650305a467c619e932e99807275",
+        "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll": "813d78579c8208dd90f8ebd4e0a05f59ef27e9f5ebcbff58c1ed59ee68dd9b5e",
+        "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+        "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c",
+        "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68",
+        "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll": "095a0b176e59eb26f9045a36a54d32691ebb8e412569286e8c345433fee4bb20",
+        "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "d451d596f54419a464a44c8bee400a57d021cc7f8ac789830d2b1b6e710b6f8c",
+        "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": "1b70d638928462601c14823b112e42701b1f12265dc05fd18699d1348919cd7d",
+        "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "c7a9377558fc77b210e4353b0e5ed5645bb9cea82bc3700b59d47c662d2e3faf"
+      },
+      "dependencyCorrespondence": "All eight deployed dependencies equal the frozen qualified producer hashes. Processing rebuilt at actual exact pin; seven unchanged qualified producers and locked assets reused."
+    }
+  },
+  "diagnosticsAndReview": {
+    "testStyle": {
+      "report": "initial-test-findings.json",
+      "initialCount": 10,
+      "rules": {
+        "CA1861": 5,
+        "xUnit2031": 1,
+        "S5034": 4
+      },
+      "repair": "Static expected arrays, direct Assert.Single predicate, fresh-ValueTask Task helpers. No skipped/removed/weakened assertions or suppressions. Corrected48pass and cleared scoped findings in pre-cli-qualification.json.",
+      "debt": "627initial test warnings became617; inherited diagnostics remain."
+    },
+    "originalReview": {
+      "report": "post-build-review.json",
+      "status": "action-required",
+      "finding": "ENCODE-CLI-RETIREMENT",
+      "disposition": "Resolved by committed CLI repair; historical action-required report retained unchanged."
+    },
+    "cliSourceReview": {
+      "report": "cli-source-review.json",
+      "status": "clear; post-Windows successor clear"
+    },
+    "complexity": {
+      "consumer": "complexity-consumer.json:60callables/26production/34test-helper/67callbacks",
+      "shared": "complexity-shared.json: scoped runtime/tests",
+      "historical": "complexity-consumer-initial.json and complexity-consumer-v2.json preserved; no repository-wide coverage claim.",
+      "durableReviews": [
+        {
+          "path": "docs/complexity/owned-conversion-progress-20261015.json",
+          "sha256": "f3606860b705a64a9d7f0679395bd04c22f96502bc7e5f7bf9468a6abddc0e3a",
+          "callables": 13,
+          "callbacks": 22
+        },
+        {
+          "path": "docs/complexity/nmt-sfd-encoding-20261015.json",
+          "sha256": "092b418ec5d301cce8225536acf6acdf23879e4e701bc0c1f905c2e6c5a81051",
+          "callables": 60,
+          "callbacks": 67
+        }
+      ],
+      "combinedScopedCallables": 73,
+      "combinedChargedCallbacks": 89
+    },
+    "finalPostBuildReview": {
+      "report": "post-build-review-v3.json",
+      "sha256": "8c492e84a96462526ba233990a94dab5380b49d303532a77a1a8dc0fd8637232",
+      "status": "clear",
+      "findings": [],
+      "resolved": [
+        "ENCODE-CLI-RETIREMENT"
+      ]
+    }
+  },
+  "limitations": [
+    "Fixed progress memory does not eliminate borrowed encoded arrays/existing decoder/OMA/probe buffering. Complete source/ADS/prepared stages need O(encoded) disk. Child/native RSS, pipe/cache, callbacks and cleanup costs remain external.",
+    "Command-local storage is O(pending owners) plus retained resource graphs; key snapshots do not globally serialize concurrent invocations. Existing owner-internal source-last retry is authoritative.",
+    "Real shell-shim processes and injected CLI failures do not establish game-codec fidelity, A/V sync, GUI startup/interaction or native rendering/real-file playback.",
+    "No clean recursive restore/build/publish, Linux/macOS execution, benchmarks, licensing, all planned analyzer tools or suite-wide milestone/release completion claimed.",
+    "Scoped Full build success does not clear inherited compiler/analyzer/package debt or repository-wide callable coverage.",
+    "Remaining STR encoding process loop retains its own post-frame60second clock; it is not migrated by this SFD checkpoint."
+  ],
+  "preservation": {
+    "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "inheritedIndexPreserved": true,
+    "rootReadmeExcludedAndPreserved": true,
+    "allFrozenLocksAssetsSourcePreserved": true,
+    "submoduleRuntimeEdits": false,
+    "gui": false,
+    "wsl": false,
+    "publicPush": false,
+    "routineBackupOrClone": false
+  },
+  "logRetention": {
+    "policy": "Only named terminal owned logs over64KiB; bounded lossless gzip roundtrip verified before exact-path removal. Commands/steps/source/test receipts remain.",
+    "logs": [
+      {
+        "original": "shared-tests-build.log",
+        "archive": "shared-tests-build.log.gz",
+        "originalBytes": 178911,
+        "archiveBytes": 8626,
+        "originalSha256": "4e917c86c9c2501ed4a9742131909cb874f00b6de8c465d44ecb2ae91f335486",
+        "archiveSha256": "422be6a9dd587d22881da0b35160ac9228e503bcd6a96acebbed686a622a4f77",
+        "roundTripVerified": true
+      },
+      {
+        "original": "portable-app.log",
+        "archive": "portable-app.log.gz",
+        "originalBytes": 244495,
+        "archiveBytes": 9803,
+        "originalSha256": "3205e280e7cd39872f45e152d16d2478f102e3797da0ee66f37af823bb9766d3",
+        "archiveSha256": "59d9de2a8a2dbfd10c4cb3bced1f8c20488209ed0c7d1e87512ce4d2506979e9",
+        "roundTripVerified": true
+      },
+      {
+        "original": "portable-tests.log",
+        "archive": "portable-tests.log.gz",
+        "originalBytes": 505742,
+        "archiveBytes": 15262,
+        "originalSha256": "accb8a11b56d4f4982cb6dd213e6c069484cb33323756f9c8ed881b2938d84f7",
+        "archiveSha256": "1f98d1de4615830d7156ef13cbb8e45f77cfa4f8a81ef886014c56bded36ff17",
+        "roundTripVerified": true
+      },
+      {
+        "original": "windows-app.log",
+        "archive": "windows-app.log.gz",
+        "originalBytes": 213257,
+        "archiveBytes": 7660,
+        "originalSha256": "94e0c1fca07ae91a5a07304882e4c8401aef37c5e70e6ac17bee1549fd51ea40",
+        "archiveSha256": "cbbd7e6603764d283788143a2f93d38359fc0db9df370b83894fe88949ef0341",
+        "roundTripVerified": true
+      },
+      {
+        "original": "portable-tests-v2.log",
+        "archive": "portable-tests-v2.log.gz",
+        "originalBytes": 497813,
+        "archiveBytes": 15114,
+        "originalSha256": "48b6aae7d84d0684c7cbf98e6dddbb3a11ae0e7e08474a079ac17039ae04d565",
+        "archiveSha256": "28a312dadba75cd232d126f7ba1f02b6371fb3fc4b2b9c66ee2d2ae2f2ab869c",
+        "roundTripVerified": true
+      },
+      {
+        "original": "portable-app-v3.log",
+        "archive": "portable-app-v3.log.gz",
+        "originalBytes": 244495,
+        "archiveBytes": 9724,
+        "originalSha256": "7392b3b576ac76d0830f0975a908ad7ba7eef6222d7789a57bd629e629108dc9",
+        "archiveSha256": "ada625c64318f5b32540255b822143072f9503640c54244597be97b888518605",
+        "roundTripVerified": true
+      },
+      {
+        "original": "portable-tests-v3.log",
+        "archive": "portable-tests-v3.log.gz",
+        "originalBytes": 497813,
+        "archiveBytes": 14713,
+        "originalSha256": "a1fef36f900ea85f5ec552464967bc966e5a6eadcf6aa032955c80f880f622c0",
+        "archiveSha256": "6e5930124158949039af2f5efe13308099571105b71ae91e12088e18e42202c2",
+        "roundTripVerified": true
+      },
+      {
+        "original": "windows-app-v3.log",
+        "archive": "windows-app-v3.log.gz",
+        "originalBytes": 213257,
+        "archiveBytes": 7811,
+        "originalSha256": "8e1e48263e9ef88a2cce91298393ad4ed2a030124b8b13246fb1c692c98ddf9a",
+        "archiveSha256": "78e831045880f0be4400d5633b8d29e5e3a9efe594ef14339de137e2aeac9318",
+        "roundTripVerified": true
+      }
+    ],
+    "originalBytes": 2595783,
+    "compressedBytes": 88713
+  }
+}

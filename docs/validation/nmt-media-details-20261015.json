@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "component": "NMT live media details and bounded ADX metadata",
+  "sourceCommit": "9f457e114957f13a1dcf90d3bad88613490cebfc",
+  "handoffCommit": "a2527b5286acb1f3bad52fe6f3d1371085be1005",
+  "sharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+  "state": {
+    "implementation": "committed",
+    "consumerIntegration": "actual portable/test/Windows builds pass",
+    "acceptance": "focused ADX34/34; native language/playback interaction and release gates remain open"
+  },
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "31d57be24324741fb9cf4b83f6603387cfe92600d36c454836d0e5c596981201",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs": "f40715771c5c848db589d3a9b060104dfafa5b7611a198dcff8ac07c0910f99d",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabN64.cs": "b33346533b643837f98c8b673da4dbc183b4fd318d2bd6b8a851d4e4039c6d61",
+    "src/NeversoftMultitool/Resources/Explore.en-US.json": "c2869c845d4c28bd6cf203f6ba90c58777f91f131c2377bdb07424521ede0ad4",
+    "src/NeversoftMultitool/Core/Formats/Audio/AdxDecoder.cs": "2bf51f7e07cf1091310d290ee11460cbd79fb1b46693ba62c29a9f858580a96d",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AdxSourceProbeTests.cs": "6b5a228a4f1f5aa2df35786810085bd920bcc76ac720a24354ddd8dd0647f78c"
+  },
+  "builds": [
+    {
+      "finishedUtc": "2026-10-15T19:07:51.7858218+00:00",
+      "exitCode": 0,
+      "name": "portable-app",
+      "startedUtc": "2026-10-15T19:02:51.0101196+00:00",
+      "warnings": 311,
+      "errors": 0
+    },
+    {
+      "finishedUtc": "2026-10-15T19:10:11.1941187+00:00",
+      "exitCode": 0,
+      "name": "portable-tests",
+      "startedUtc": "2026-10-15T19:07:55.3392208+00:00",
+      "warnings": 617,
+      "errors": 0
+    },
+    {
+      "finishedUtc": "2026-10-15T19:12:18.8330442+00:00",
+      "exitCode": 1,
+      "name": "windows-app",
+      "startedUtc": "2026-10-15T19:10:24.4850318+00:00",
+      "warnings": 1,
+      "errors": 395
+    },
+    {
+      "name": "windows-app-v2",
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T19:14:36.7949237+00:00",
+      "finishedUtc": "2026-10-15T19:19:12.9154315+00:00",
+      "warnings": 288,
+      "errors": 0
+    }
+  ],
+  "affectedCases": {
+    "tests": 34,
+    "passed": 34,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792091419358,
+    "stop": 1792091420399
+  },
+  "caseCounts": {
+    "NeversoftMultitool.Tests.Core.Formats.Audio.AdxDecoderTests": 9,
+    "NeversoftMultitool.Tests.Core.Formats.Audio.AdxSourceConversionTests": 11,
+    "NeversoftMultitool.Tests.Core.Formats.Audio.AdxSourceProbeTests": 14
+  },
+  "newCases": 14,
+  "reviewedCallableCount": 32,
+  "postBuildReview": {
+    "status": "clear",
+    "findings": [],
+    "unresolvedFindings": [],
+    "source": {
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "31d57be24324741fb9cf4b83f6603387cfe92600d36c454836d0e5c596981201",
+      "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs": "f40715771c5c848db589d3a9b060104dfafa5b7611a198dcff8ac07c0910f99d",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabN64.cs": "b33346533b643837f98c8b673da4dbc183b4fd318d2bd6b8a851d4e4039c6d61",
+      "src/NeversoftMultitool/Resources/Explore.en-US.json": "c2869c845d4c28bd6cf203f6ba90c58777f91f131c2377bdb07424521ede0ad4",
+      "src/NeversoftMultitool/Core/Formats/Audio/AdxDecoder.cs": "2bf51f7e07cf1091310d290ee11460cbd79fb1b46693ba62c29a9f858580a96d",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AdxSourceProbeTests.cs": "6b5a228a4f1f5aa2df35786810085bd920bcc76ac720a24354ddd8dd0647f78c"
+    },
+    "qualifiedWindowsPayloadSha256": "0a38884a1b6955ce3437226a4538ce8f7a415ba01552631b5eb1f3b637bc4d9f",
+    "review": "Focused WinUI review after successful Windows compilation; source/API review supplemented by the actual pinned consumer build, not native interaction.",
+    "checks": [
+      "Uses existing shared localization controller and ResourceArgument; no added language event/session/source/navigation owner.",
+      "Language render callbacks consume captured scalars/source labels/raw diagnostics only; no decode, source open, playback stop/recreate/seek or job restart.",
+      "Bindings retired through existing SetRaw on filename/info/error clear/replacement; source generation and selected-row guards retained.",
+      "Resource keys/placeholders valid; source filenames, diagnostics, format IDs and cue padding remain invariant data.",
+      "ADX source dispatch retains existing original-source lease, cancellation, nullable metadata and marked cleanup behavior.",
+      "Seekable ADX metadata reads header+captured extent only; full-payload validation is not claimed. Forward-only preparation and byte-only backend allocations remain explicit.",
+      "The import-only successor preserves all32 reviewed callable bodies."
+    ],
+    "acceptanceGaps": [
+      "Actual live-language/playback/clear interaction and localized clipping remain unrun.",
+      "No fresh recursive restore, publish, broad corpus, Linux/macOS or release-readiness claim."
+    ],
+    "initialFailure": "Three unresolved ResourceArgument C# uses caused XAML type-resolution cascade; corrected namespace imports only. Original failure and all passing portable/test results retained."
+  },
+  "qualifiedPayload": {
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Blender.dll": "7773769496a708827cf361e3c13fb9e508451b8af8554f1f84683e39f2f431b2",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll": "32d537c7b477395dc748afc1085828929d7c87093106cce71a86d4bbe47cfc45",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll": "b0a12ccc0e15695cfb00f5422e25b33fc781425ce3ec9ae443d76ffbb2184eab",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll": "10e76fbac1d5e833bea2dd65da95f24e6085dbc66b1388a3ac0bd5640bf933b5",
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "ade3fa6a37b0461cf2fea4422fbe5d699ac095d454f218537fb275ce8ead8ccb",
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": "a879bff1d4e3c66c3d9b258ff437e528a5c545b6b2f70094ee4b0bd8c55ea03e",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "0a38884a1b6955ce3437226a4538ce8f7a415ba01552631b5eb1f3b637bc4d9f"
+  },
+  "preservation": {
+    "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "locksUnchanged": true,
+    "rootReadmeUnchanged": true,
+    "sharedPinAndChildClean": true,
+    "committedSourceMatchesQualification": true
+  },
+  "reuse": "Only WinUI localization namespace imports corrected/cleaned in two GUI files. All callable bodies, portable production, tests and resources unchanged; reuse passing portable/tests output and 34-case run. Initial Windows failure retained.",
+  "remainingLimits": [
+    "Source-hashed costs are local reviews, not measured benchmarks.",
+    "GUI language/session continuity and clipping still require interaction.",
+    "Forward-only ADX metadata can stage the complete encoded input to temporary disk; the array-sized envelope check follows that existing preparation.",
+    "Existing unrelated diagnostics and global callable inventory remain open."
+  ],
+  "logs": [
+    {
+      "original": "portable-app.log",
+      "archive": "portable-app.log.gz",
+      "originalBytes": 244495,
+      "archiveBytes": 10170,
+      "originalSha256": "75430d23a0bbad137b837b34cc785d78231251d9eb0e1e509f0a2a1d0112b84c",
+      "roundTripVerified": true
+    },
+    {
+      "original": "portable-tests.log",
+      "archive": "portable-tests.log.gz",
+      "originalBytes": 497812,
+      "archiveBytes": 14790,
+      "originalSha256": "5f01bcf81fe695144a38aa31c1f3b3abb983ada94c547362d8fcda2842d11f44",
+      "roundTripVerified": true
+    },
+    {
+      "original": "windows-app.log",
+      "archive": "windows-app.log.gz",
+      "originalBytes": 257847,
+      "archiveBytes": 7364,
+      "originalSha256": "e4b01c5b7b2806d9b672aa8ec2f5259ddf49df002d836c22bc4688731077f0e8",
+      "roundTripVerified": true
+    },
+    {
+      "original": "windows-app-v2.log",
+      "archive": "windows-app-v2.log.gz",
+      "originalBytes": 213257,
+      "archiveBytes": 7901,
+      "originalSha256": "63b1d1c18d01e3a07a4fd1aa363c066f0940c57753926888ab3d25ee9f0d6ad1",
+      "roundTripVerified": true
+    }
+  ],
+  "publication": "No GUI, WSL, fresh restore, recursive build, publish, public push or release."
+}

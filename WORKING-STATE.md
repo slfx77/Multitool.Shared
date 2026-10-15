@@ -6,9 +6,30 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Nested SDAT admission is committed: source `08388e37f4fd2ad9daee1f62845e04b77b25da69`, handoff
-`f7147bb17e5cb6285072ae63f342d51e07abf088`, unchanged exact Shared `d83bc64371760b9411c123eb77233412745c1b8c`. All Foundation heavy jobs are terminal;
-all three runtime/test claims are released. No active runtime edits or GUI.
+Latest NMT component is committed: live Audio/Video preview details and bounded
+ADX metadata, source `9f457e11`, handoff `a2527b52`, exact clean
+Shared `d83bc643`. Six source/test/resource claims are released; all jobs
+are terminal and no GUI is active. Existing Shared bindings refresh captured
+presentation data; raw replacements clear bindings without a new language or
+playback owner. Seekable ADX metadata reads an18-byte header and captured extent;
+forward-only preparation and byte-only source allocations remain explicit limits.
+
+All34affected ADX cases pass,14new. Full portable/tests/Windows builds have
+311/617/288existing warnings,zeroerrors,no changed-file findings. The initial
+Windows import failure has a passing import-only successor; all32 reviewed
+callable bodies are unchanged, so portable output/tests were reused. Actual
+committed source and eight deployed pinned producers match; locks/staging/README
+are preserved. Actual live-language/playback/clipping and wider gates remain open.
+[Current receipt](docs/validation/nmt-media-details-20261015.json).
+
+Next implementation candidate: an unapplied model-thumbnail companion-stream
+draft, six source paths/two test paths,14authored but unrun cases. It preserves
+full-companion v1 identity and existing owners; no primary runtime claim or edit
+yet. BMT's source/pin/maps/texture packing and desktop remain peer-owned. No
+Foundation heavy job, GUI, WSL, backup, payload copy or publication is active.
+
+Prior SDAT checkpoint: source `08388e37`, handoff `f7147bb1`, exact clean Shared
+`d83bc643`. Prior STR/SDAT jobs are terminal and their claims released.
 
 The existing captured PKR/PRE backend now handles already-supported SDAT banks;
 parent.ReadEntry no longer creates a whole-bank managed array. Original grammar,
@@ -38,6 +59,7 @@ substitution counts, audio preparation, options and direct-output policy remain.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Live media / ADX metadata | Existing Shared live bindings/source owners reused; seekable probe reads header+extent. | NMT `9f457e11`, exact unchanged `d83bc643`; raw/empty text retires bindings. | ADX34/34,14new; actual portable/test/Windows builds pass. Live language/session continuity and clipping remain native acceptance gaps. |
 | Nested SDAT | Reuses existing captured archive backend and bounded Shared snapshots. | NMT `08388e37` removes managed whole-bank admission without changing the parser or pin. | 89/89checks,8new plus1real-cart; actual portable/test/Windows builds pass. GUI/full decoding/platform readiness remain open. |
 | STR encoding / video CLI | Shared `d83bc643` supplies the existing after-input process owner; one app-owned CLI boundary replaces duplicate handling. | NMT `bc56fac0` removes STR's local process/event/kill loop and retains process→generated files→original stream→source ordering. | Initial78/78checks pass,21new; parser style successor12/12 overlaps that cohort. Final portable/Windows311/288warnings,0errors/no changed-file findings. Initial test build617warnings; unchanged-test incremental successor4package warnings does not clear that debt. |
 | SFD encoding | Existing owning binary stdin, fixed-memory progress and ordered retirement remain adopted. | Source `100da11b` remains in this lineage; its CLI helper now delegates to the shared app boundary. | Earlier99distinct NMT cases across source-bound runs,28new; current14SFDCLI cases are included in the78-case STR cohort. |

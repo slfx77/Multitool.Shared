@@ -411,8 +411,46 @@ color at alpha 200 with a white outline; drawn footprints are one-DIP rotated ou
 (reddish when `ApproximateFootprint`) with a six-DIP center dot; labels are Segoe UI 10
 in dark pills. Outlines follow the footprint, else a circle on footprint layers, else the
 hit square. The grid is one cached path, white at alpha 40, labels "column,row" in
-Consolas 10 above the grid's label scale. Text layouts and grid geometry are cached
-with the renderer, which retires with the document, device or canvas.
+Consolas 10 above the grid's label scale. Text layouts, grid geometry and shape path
+geometry are cached with the renderer, which retires with the document, device or canvas.
+
+Shapes draw in document order through `MapShapeGeometryCache` (internal).
+`MapShapeBatchPlan` (internal, plain values) splits each layer's shape list once into
+contiguous runs in paint order: consecutive stroke-only polylines and polygons of one
+opaque stroke color and one width (compared as the drawn bytes) merge, up to 16,384
+segments a run; consecutive translucent stroke-only ones keep one draw each; filled
+shapes, rectangles, ellipses and any shape over 16,384 segments keep the per-frame path,
+one path built per shape and frame as before; a shape that paints nothing never splits a
+run. Shapes of one style with another style between them never merge, so the paint order
+is unchanged. Each merged run, and each translucent shape, is built once as one Direct2D
+path geometry in DIPs around the center of its points and drawn every frame by the
+per-frame path's own stroke call under a translation there: a frame builds no path (the
+per-frame path's cost was building one per shape, about 5,600 native calls a frame on the
+worst Arena level), stroke widths stay screen-fixed because every scale and DPI gets its
+own geometry, and Direct2D antialiases the stroke exactly as before. A realized stroke
+(`CanvasCachedGeometry`) is not used: it antialiases differently, and the probe measured
+15.6 to 22.9% of the thin-wall pixels more than 16 of 255 away from the per-shape drawing.
+The geometry waits until a layer is drawn twice in a row at one scale, DPI and device (a
+wheel zoom keeps the per-frame path until it stops), the old key's geometry is released
+when a new key settles, and a batch keeps the per-frame path when its outline would reach
+more than 32,768 device pixels from its origin (single precision keeps 1/512 of a pixel
+there; zoomed in that far, culling leaves few shapes), beyond 131,072 segments or 8,192
+geometries per renderer, or under a session transform. Culling is per batch by its
+points' extent, padded as a single shape's is. A merged run strokes its shapes as one
+geometry, so an edge pixel where two of its shapes overlap takes the union of their
+coverage instead of compounding it; translucent strokes keep separate draws, so their
+overlaps blend twice exactly as before. The world viewer probe times the drawing through
+the renderer itself and compares its pixels at 96 and 144 DPI with the earlier per-shape
+drawing: the renderer's first frame at a scale (per-frame path) must equal it exactly, and
+the cached frame must stay within 72 of 255 on every channel with at most 5% of drawn
+pixels more than 16 off, a rule that rejects the same drawing moved one device pixel.
+Measured on an NVIDIA GeForce RTX 4080 at 1920 x 1080 fit on October 15, 2026, the two
+Arena thin-wall lists (40852494.MIF, 1,479 shapes of 5,619 segments; the wilderness window
+1:23 29,35, 1,684 shapes of 6,538 segments) add 1.82 ms and 2.97 ms a frame through the
+cache, against 15.52 ms and 21.83 ms for the per-shape drawing in the same runs and a
+budget of 8 ms; the cached frame matched the per-shape drawing exactly at 96 DPI on both
+lists and at 144 DPI on the wilderness list (40852494.MIF at 144 DPI: at most 13 of 255,
+no pixel more than 16 off), and a live pan at fit ran at 119.5 fps on both.
 
 Placed rasters follow one sampling rule, `MapRasterSampling.Choose` (Core, pure). The
 shrink factor is the raster's denser axis in pixels per map unit over the device's pixels

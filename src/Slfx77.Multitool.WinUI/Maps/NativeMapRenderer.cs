@@ -3,7 +3,6 @@ using Windows.Foundation;
 using Windows.Graphics.DirectX;
 using Windows.UI;
 using Microsoft.Graphics.Canvas;
-using Microsoft.Graphics.Canvas.Geometry;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Media.Images;
 
@@ -11,13 +10,16 @@ namespace Slfx77.Multitool.WinUI.Maps;
 
 /// <summary>Draws admitted portable raster, vector, grid and marker layers through one borrowed Win2D device.</summary>
 /// <remarks>
-///     Map documents bound pixel and geometry counts. Cached GPU images, text layouts and grid geometry expire with
-///     the document, device or mounted canvas. Producers retain immutable decoded pixels for that entire lifetime.
+///     Map documents bound pixel and geometry counts. Cached GPU images, text layouts, grid geometry and cached shape
+///     geometry expire with the document, device or mounted canvas. Producers retain immutable decoded pixels for that
+///     entire lifetime.
 ///     Within a layer the renderer draws placed rasters, shapes and materialized markers (with their labels), in that
 ///     order; the cell grid follows the background layers, and selection and hover outlines come last. Superseded
 ///     layers are skipped, as hit tests skip them. Each placed raster lands on whole device pixels
 ///     (<see cref="MapRasterPlacement" />), is resampled by the one rule <see cref="MapRasterSampling.Choose" /> at the
 ///     device density, and uploads as its <see cref="MapRaster.Alpha" /> declares (<see cref="MapRasterUploadPlan" />).
+///     Shapes draw in paint order through <see cref="MapShapeGeometryCache" />: runs of strokes from path geometry built
+///     once per shape set, scale, density and device (<see cref="MapShapeBatchPlan" />), all else one path a frame.
 /// </remarks>
 internal sealed class NativeMapRenderer : IDisposable
 {
@@ -25,18 +27,18 @@ internal sealed class NativeMapRenderer : IDisposable
     private readonly Dictionary<MapRaster, CanvasBitmap> _images = new(ReferenceEqualityComparer.Instance);
     private readonly List<MapMarkerDrawItem> _markerItems = [];
     private readonly MapMarkerRenderer _markers = new();
-
-    private readonly Dictionary<MapShape, (double MinX, double MinY, double MaxX, double MaxY)> _shapeBounds =
-        new(ReferenceEqualityComparer.Instance);
-
+    private readonly MapShapeGeometryCache _shapes = new();
     private readonly HashSet<string> _superseded = new(StringComparer.Ordinal);
+
+    /// <summary>Gets how the shapes of the last frame were drawn; the world viewer probe reports it.</summary>
+    internal MapShapeGeometryCache.DrawCounts ShapeCounts => _shapes.Counts;
 
     /// <summary>Releases device images, text layouts and geometry before their canvas or source binding retires.</summary>
     public void Dispose()
     {
         foreach (var image in _images.Values) image.Dispose();
         _images.Clear();
-        _shapeBounds.Clear();
+        _shapes.Dispose();
         _markerItems.Clear();
         _markers.Dispose();
         _grid.Dispose();
@@ -55,6 +57,7 @@ internal sealed class NativeMapRenderer : IDisposable
         var topLeft = view.ToMap(new MapPoint(0, 0));
         var bottomRight = view.ToMap(new MapPoint(view.ViewportWidth, view.ViewportHeight));
         var extent = new MapRectangle(topLeft.X, topLeft.Y, bottomRight.X - topLeft.X, bottomRight.Y - topLeft.Y);
+        _shapes.BeginFrame();
         if (frame.Options.Background == MapBackgroundMode.Solid)
             drawing.Clear(MapMarkerRenderer.ToColor(frame.Options.BackgroundColor));
         else DrawCheckerboard(drawing, view.ViewportWidth, view.ViewportHeight);
@@ -84,14 +87,14 @@ internal sealed class NativeMapRenderer : IDisposable
                 frame.Options.HoverStroke, frame.Options.SelectionUnderlayColor, 0, frame.Options.HoverFallbackRadius));
     }
 
-    /// <summary>Draws one visible layer's placed rasters and shapes.</summary>
+    /// <summary>Draws one visible layer's placed rasters, then its shapes through the geometry cache.</summary>
     /// <param name="device">The borrowed device.</param>
     /// <param name="drawing">The active drawing session.</param>
     /// <param name="layer">The layer.</param>
     /// <param name="view">The current map transform.</param>
     /// <param name="extent">The visible map area.</param>
     /// <param name="filtering">Whether enlarged rasters are interpolated linearly instead of keeping hard-edged texels.</param>
-    /// <param name="token">Cancellation checked between primitives.</param>
+    /// <param name="token">Cancellation checked between primitives and during geometry construction.</param>
     private void DrawContent(CanvasDevice device, CanvasDrawingSession drawing, MapLayer layer,
         MapViewportState view, MapRectangle extent, bool filtering, CancellationToken token)
     {
@@ -112,12 +115,7 @@ internal sealed class NativeMapRenderer : IDisposable
                 ToNative(interpolation));
         }
 
-        foreach (var shape in layer.Shapes)
-        {
-            token.ThrowIfCancellationRequested();
-            if (!IsShapeVisible(shape, extent, view.Scale, token)) continue;
-            DrawShape(device, drawing, shape, view, token);
-        }
+        _shapes.Draw(device, drawing, layer.Shapes, view, extent, token);
     }
 
     /// <summary>Outlines the selected marker, or else the selected occurrence's described bounds.</summary>
@@ -217,91 +215,6 @@ internal sealed class NativeMapRenderer : IDisposable
         }
     }
 
-    /// <summary>Draws a bounded vector primitive with coordinates converted relative to the camera.</summary>
-    /// <param name="device">The borrowed geometry device.</param>
-    /// <param name="drawing">The active drawing session.</param>
-    /// <param name="shape">The validated primitive.</param>
-    /// <param name="view">The current map transform.</param>
-    /// <param name="token">Cancellation checked during potentially long path construction.</param>
-    private static void DrawShape(CanvasDevice device, CanvasDrawingSession drawing, MapShape shape,
-        MapViewportState view,
-        CancellationToken token)
-    {
-        var stroke = ToColor(shape.Stroke);
-        var width = shape.StrokeWidth;
-        if (shape.Kind is MapShapeKind.Rectangle or MapShapeKind.Ellipse)
-        {
-            var first = view.ToScreen(shape.Points[0]);
-            var last = view.ToScreen(shape.Points[1]);
-            var rect = new Rect(Math.Min(first.X, last.X), Math.Min(first.Y, last.Y),
-                Math.Abs(last.X - first.X), Math.Abs(last.Y - first.Y));
-            if (shape.Kind == MapShapeKind.Rectangle)
-            {
-                if (shape.Fill is { } fill) drawing.FillRectangle(rect, ToColor(fill));
-                if (width > 0) drawing.DrawRectangle(rect, stroke, width);
-            }
-            else
-            {
-                var center = new Vector2((float)(rect.X + rect.Width / 2), (float)(rect.Y + rect.Height / 2));
-                if (shape.Fill is { } fill)
-                    drawing.FillEllipse(center, (float)rect.Width / 2, (float)rect.Height / 2, ToColor(fill));
-                if (width > 0)
-                    drawing.DrawEllipse(center, (float)rect.Width / 2, (float)rect.Height / 2, stroke, width);
-            }
-
-            return;
-        }
-
-        using var builder = new CanvasPathBuilder(device);
-        var start = view.ToScreen(shape.Points[0]);
-        builder.BeginFigure((float)start.X, (float)start.Y);
-        for (var index = 1; index < shape.Points.Count; index++)
-        {
-            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
-            var point = view.ToScreen(shape.Points[index]);
-            builder.AddLine((float)point.X, (float)point.Y);
-        }
-
-        builder.EndFigure(shape.Kind == MapShapeKind.Polygon ? CanvasFigureLoop.Closed : CanvasFigureLoop.Open);
-        using var geometry = CanvasGeometry.CreatePath(builder);
-        if (shape.Fill is { } polygonFill) drawing.FillGeometry(geometry, ToColor(polygonFill));
-        if (width > 0) drawing.DrawGeometry(geometry, stroke, width);
-    }
-
-    /// <summary>Caches immutable point extents and rejects offscreen shapes before allocating native geometry.</summary>
-    /// <param name="shape">The retained vector primitive.</param>
-    /// <param name="viewport">Visible map coordinates.</param>
-    /// <param name="scale">DIPs per map unit, used only to expand culling for screen-space strokes.</param>
-    /// <param name="token">Cancellation checked while scanning a new shape's bounded points.</param>
-    /// <returns>True when fill or stroke may contribute visible pixels.</returns>
-    /// <remarks>The conservative ten-stroke-width margin includes the default miter reach and one DIP of antialiasing.</remarks>
-    private bool IsShapeVisible(MapShape shape, MapRectangle viewport, double scale, CancellationToken token)
-    {
-        var hasStroke = shape.StrokeWidth > 0 && shape.Stroke.W > 0;
-        if (!hasStroke && shape.Fill is not { W: > 0 }) return false;
-        if (!_shapeBounds.TryGetValue(shape, out var bounds))
-        {
-            var first = shape.Points[0];
-            bounds = (first.X, first.Y, first.X, first.Y);
-            for (var index = 1; index < shape.Points.Count; index++)
-            {
-                if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
-                var point = shape.Points[index];
-                bounds.MinX = Math.Min(bounds.MinX, point.X);
-                bounds.MinY = Math.Min(bounds.MinY, point.Y);
-                bounds.MaxX = Math.Max(bounds.MaxX, point.X);
-                bounds.MaxY = Math.Max(bounds.MaxY, point.Y);
-            }
-
-            token.ThrowIfCancellationRequested();
-            _shapeBounds.Add(shape, bounds);
-        }
-
-        var padding = ((hasStroke ? (double)shape.StrokeWidth * 10 : 0) + 1) / scale;
-        return bounds.MaxX + padding >= viewport.X && bounds.MinX - padding <= viewport.Right &&
-               bounds.MaxY + padding >= viewport.Y && bounds.MinY - padding <= viewport.Bottom;
-    }
-
     /// <summary>Displays transparency independently of exported source pixels using screen-sized squares.</summary>
     /// <param name="drawing">The active drawing session.</param>
     /// <param name="width">Viewport width in DIPs.</param>
@@ -361,13 +274,6 @@ internal sealed class NativeMapRenderer : IDisposable
     {
         var origin = view.ToScreen(new MapPoint(bounds.X, bounds.Y));
         return new Rect(origin.X, origin.Y, bounds.Width * view.Scale, bounds.Height * view.Scale);
-    }
-
-    /// <summary>Converts a validated normalized straight RGBA color to native byte channels.</summary>
-    private static Color ToColor(Vector4 value)
-    {
-        return Color.FromArgb((byte)MathF.Round(value.W * 255),
-            (byte)MathF.Round(value.X * 255), (byte)MathF.Round(value.Y * 255), (byte)MathF.Round(value.Z * 255));
     }
 
     /// <summary>The view state one frame draws: visibility, options and highlights.</summary>

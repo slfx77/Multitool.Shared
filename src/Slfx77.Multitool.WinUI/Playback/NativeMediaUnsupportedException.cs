@@ -45,6 +45,26 @@ public sealed class NativeMediaUnsupportedException : NotSupportedException
         return new NativeMediaUnsupportedException(0, null, message, profileConstraint);
     }
 
+    /// <summary>Records an established output-profile refusal without inventing native status or losing its original failure.</summary>
+    /// <param name="profileConstraint">The exact established profile refusal, separate from missing decoder support.</param>
+    /// <param name="message">The diagnostic for the refused output profile.</param>
+    /// <param name="nativeError">The unchanged contextual MF_E_INVALIDMEDIATYPE negotiation failure, or null for observed metadata.</param>
+    /// <returns>A profile refusal with native error code zero and the original inner exception/HRESULT, or null for an operational/unrelated failure.</returns>
+    /// <exception cref="ArgumentException">The explicit profile constraint is empty or whitespace.</exception>
+    public static NativeMediaUnsupportedException? FromProfileConstraint(string profileConstraint, string message,
+        Exception? nativeError)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(profileConstraint);
+        if (nativeError is not null &&
+            (nativeError is IOException or InvalidDataException or OperationCanceledException or
+                UnauthorizedAccessException or OutOfMemoryException ||
+             nativeError.HResult != unchecked((int)0xC00D36B4)))
+        {
+            return null;
+        }
+        return new NativeMediaUnsupportedException(0, nativeError, message, profileConstraint);
+    }
+
     /// <summary>Classifies unsupported admission while leaving ordinary decode and operational failures unchanged.</summary>
     /// <param name="nativeErrorCode">Numeric MediaPlayerError; SourceNotSupported is 4.</param>
     /// <param name="nativeError">Original extended error and unchanged HRESULT.</param>

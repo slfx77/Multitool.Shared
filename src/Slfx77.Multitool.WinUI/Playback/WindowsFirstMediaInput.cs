@@ -110,8 +110,9 @@ public static class WindowsFirstMediaInput
             native.MediaMetadata = metadata;
             native.EnableFallback(input, sharedOwner, fallback, waveformCache, finalDeclineRecovery);
             native.WithNativeWaveformSource((track, catalog, token) =>
-                    NativeFilePcmSource.OpenAsync(input.PreparedPath, track, catalog, sharedOwner.AcquireLease(),
-                        token),
+                    NativeWaveformDecoderFallback.OpenAsync(input, sharedOwner, fallback, track, catalog,
+                        (lease, nativeToken) => NativeFilePcmSource.OpenAsync(input.PreparedPath, track, catalog,
+                            lease, nativeToken), token),
                 createSourceCache: waveformCache is null ? null : source => waveformCache.CreateNative(input, source));
             retained = null;
             return native;

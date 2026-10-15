@@ -5,9 +5,19 @@ registered application codecs, for audio and video. Native transport and control
 stay shared whichever provider decodes the input. Detect unsupported Windows
 admission from actual errors, retain their HRESULT, and avoid retrying cancellation
 or operational failures as if a codec were missing. `NativeMediaUnsupportedException`
-provides that classification for native file probing. Automatic provider selection
-and streaming FFmpeg playback are still open; FFmpeg poster support alone does not
-complete them. Applications bring codecs through the existing interfaces below.
+provides that classification for native file probing. `WindowsFirstMediaInput`
+uses the registered decoded-provider chain after a clean unsupported admission;
+the optional FFmpeg provider discovers installed tools only when invoked.
+Applications bring codecs through the existing interfaces below.
+
+Waveform analysis opens its own native PCM cursor. If Windows can play the input
+but explicitly cannot supply the requested PCM profile, analysis may use the same
+ordered decoded providers after native cleanup completes. Complete audio catalogs
+must identify the selected occurrence uniquely; the decoded cursor starts at its
+source timeline origin. This never replaces or seeks the active player. I/O,
+cancellation, malformed metadata, ambiguous tracks and failed native retirement
+remain errors. Native analysis keeps its existing cache identity; decoded fallback
+analysis remains uncached until its actual decoder identity can be established.
 
 Adapters implement `IDecodedMediaDecoder` in Core. `Media.Playback.DecodedMediaSession`
 serializes the adapter, bounds retained samples, and rejects results from obsolete

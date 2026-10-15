@@ -23,6 +23,7 @@
     <!-- Exercise the exact optional native scan owner without requiring XAML or a substitute player. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaAnalysisJob.cs" Link="Playback/NativeMediaAnalysisJob.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeWaveformPreparation.cs" Link="Playback/NativeWaveformPreparation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeWaveformDecoderFallback.cs" Link="Playback/NativeWaveformDecoderFallback.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeWaveformSource.cs" Link="Playback/NativeWaveformSource.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaRetirements.cs" Link="Playback/NativeMediaRetirements.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativePlayerReplacementNotification.cs" Link="Playback/NativePlayerReplacementNotification.cs" />

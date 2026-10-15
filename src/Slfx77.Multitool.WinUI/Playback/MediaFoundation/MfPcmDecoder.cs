@@ -139,7 +139,9 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
         }
         catch (COMException error) when (IsUnsupported(error.HResult))
         {
-            throw new NotSupportedException("Media Foundation cannot open this native audio source.", error);
+            throw NativeMediaUnsupportedException.TryCreate(0, error,
+                "Media Foundation cannot open this native audio source.") ??
+                new NotSupportedException("Media Foundation cannot open this native audio source.", error);
         }
 
         token.ThrowIfCancellationRequested();
@@ -184,7 +186,15 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
         }
         catch (COMException error) when (IsUnsupported(error.HResult))
         {
-            throw new NotSupportedException("Windows cannot negotiate float PCM for this selected audio track.", error);
+            if (error.HResult == unchecked((int)0xC00D36B4))
+            {
+                throw NativeMediaUnsupportedException.FromProfileConstraint("native-float-pcm-original-geometry",
+                    "Windows cannot negotiate float PCM at the selected track's original rate and channels.", error) ??
+                    (Exception)error;
+            }
+            throw NativeMediaUnsupportedException.TryCreate(0, error,
+                "Windows cannot negotiate float PCM for this selected audio track.") ??
+                new NotSupportedException("Windows cannot negotiate float PCM for this selected audio track.", error);
         }
         finally
         {
@@ -198,14 +208,25 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
         var actual = MfNative.CurrentReaderType(_reader, (uint)Track.SourceStreamIndex);
         try
         {
-            if (MfNative.GetGuid(actual, MfNative.MajorType) != MfNative.AudioMajor ||
-                MfNative.GetGuid(actual, MfNative.Subtype) != MfNative.FloatSubtype ||
-                MfNative.GetUInt32(actual, MfNative.AudioRate) != rate ||
-                MfNative.GetUInt32(actual, MfNative.AudioChannels) != channels ||
-                MfNative.GetUInt32(actual, MfNative.AudioBitsPerSample) != 32 ||
-                MfNative.GetUInt32(actual, MfNative.AudioBlockAlignment) != channels * sizeof(float))
-                throw new NotSupportedException(
+            var major = MfNative.GetGuid(actual, MfNative.MajorType);
+            var subtype = MfNative.GetGuid(actual, MfNative.Subtype);
+            var actualRate = MfNative.GetUInt32(actual, MfNative.AudioRate);
+            var actualChannels = MfNative.GetUInt32(actual, MfNative.AudioChannels);
+            var bits = MfNative.GetUInt32(actual, MfNative.AudioBitsPerSample);
+            var alignment = MfNative.GetUInt32(actual, MfNative.AudioBlockAlignment);
+            if (major != MfNative.AudioMajor || actualRate == 0 ||
+                actualChannels is 0 or > AudioWaveformEnvelope.MaximumChannels || bits == 0 || alignment == 0 ||
+                (subtype == MfNative.FloatSubtype &&
+                 (bits != 32 || alignment != actualChannels * sizeof(float))))
+            {
+                throw new NotSupportedException("Windows returned invalid native PCM output metadata.");
+            }
+            if (subtype != MfNative.FloatSubtype || actualRate != rate || actualChannels != channels ||
+                bits != 32 || alignment != channels * sizeof(float))
+            {
+                throw NativeMediaUnsupportedException.FromProfileConstraint("native-float-pcm-original-geometry",
                     "Windows did not produce unchanged-rate, unchanged-channel float PCM for this track.");
+            }
         }
         finally
         {

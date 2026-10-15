@@ -1,0 +1,1595 @@
+{
+  "schemaVersion": 1,
+  "title": "NMT STR owning-process and CLI policy adoption: combined scoped callable costs",
+  "status": "Committed scoped consumer review with qualified narrow successor; no repository-wide callable coverage claim.",
+  "scope": {
+    "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "baselineCommit": "698a125e2431f86ab434c715b8662aeface649ac",
+    "recordedSharedPin": "b19cb787f48776f7569315c90bcd0b8244287ba5",
+    "workingSharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+    "sourceManifest": {
+      "path": "consumer-source-successor.json",
+      "sha256": "6c2c1d80f30345dee097544dc18622ed20a87f36c45d6b0f901df6421dccba0e"
+    },
+    "sourceFileCount": 10,
+    "authoredCallableCount": 53,
+    "signatureOnlyDeclarationCount": 1,
+    "generatedAccessorDeclarationRecordsExcludedFromCallableCount": 3,
+    "newCLICallables": 15,
+    "reusedProductionEntries": 14,
+    "reusedTestEntries": 24
+  },
+  "hashDefinition": "Physical source hashes bind exact frozen bytes. Original draft per-callable hashes retain their documented LF-normalization convention and remain under original field names. New CLI records include original declaration indentation, start at declaration, and end at closing brace/semicolon; nested callbacks/local functions are charged to their enclosing review. Generated auto-accessors are preserved separately, not counted as authored executable coverage.",
+  "origins": [
+    {
+      "path": "production-complexity.json",
+      "sha256": "03e3adb2cef08b730c3c8c02b9895c7cb9d235a2a8276c18c0993d2d1faa10d7"
+    },
+    {
+      "path": "test-complexity.json",
+      "sha256": "94204223dfe5b75199a2920afe194339ada4fd08da13757512302078466245f7"
+    },
+    {
+      "path": "production-source-review.json",
+      "sha256": "851446b9accff55d28caa3580480d67227ee277b32b2fee603198b1ab04b235c"
+    },
+    {
+      "path": "consumer-draft/source-review.json",
+      "sha256": "6ba84151a3be2910fb0c7d6e31d11392a7f550e560fab38aa5fb7ede8301f997"
+    },
+    {
+      "path": "costs-consumer.json",
+      "sha256": "8afb0af1468bb157748ddd66ee820e3ab31c528b47c5541784d7b477f28af3bb",
+      "status": "Historical initial frozen53-callable review, preserved unchanged."
+    }
+  ],
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "lfNormalizedSourceSha256": "c9eb275d1d052fd48f8ce4ac897fe3d779dbb06c5a40eb177de8a714f9fc603d",
+      "bytes": 32845,
+      "eol": "CRLF",
+      "bom": false
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConversionFiles.cs",
+      "sourceSHA256": "8f8b870921331c8a3ab59162dfc98b0947728d81a328389ba7e716ae97f739d4",
+      "lfNormalizedSourceSha256": "0641e195e53745d47a0a5f4aa9b00a8eff144842a6e53280a71559f914713e78",
+      "bytes": 2425,
+      "eol": "CRLF",
+      "bom": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterTests.cs",
+      "sourceSHA256": "63b73f5a80b1d033961c2124fc2a1f0bf73b5592f2912c309e0da9ebe177c567",
+      "lfNormalizedSourceSha256": "ddc4e947f733073b2cfca95e593fdb7d2040e42400949b417aea58ffa564dbab",
+      "bytes": 5502,
+      "eol": "CRLF",
+      "bom": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterRunnerTests.cs",
+      "sourceSHA256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418",
+      "lfNormalizedSourceSha256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418",
+      "bytes": 16227,
+      "eol": "LF",
+      "bom": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConversionRetirementTests.cs",
+      "sourceSHA256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe",
+      "lfNormalizedSourceSha256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe",
+      "bytes": 12714,
+      "eol": "LF",
+      "bom": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrEncoderProcessFixture.cs",
+      "sourceSHA256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "lfNormalizedSourceSha256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "bytes": 8289,
+      "eol": "LF",
+      "bom": false
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/SfdCommand.cs",
+      "sourceSHA256": "3030eec41a00969be803ac353cf6baeb6e8b4cc0062809b3b52455ae871c994a",
+      "lfNormalizedSourceSha256": "7047145bd096ef5e21bcf2c7e2fd74bb5a557a0cacbe8e613a8550b57980dba2",
+      "bytes": 11813,
+      "eol": "CRLF",
+      "bom": false
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/StrCommand.cs",
+      "sourceSHA256": "7783f674b7dcf1b674acb99f489fad1327295bc4dbbf19ae0c47d3c55c5d4fcd",
+      "lfNormalizedSourceSha256": "807811d8c763c6a3a3cceb2b19df8bba93b662239139f6b13f4f1f4395376609",
+      "bytes": 11013,
+      "eol": "CRLF",
+      "bom": false
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/VideoCommandRetirement.cs",
+      "sourceSHA256": "b47069efbda5c618726be8d1fb097ec1aca5067e55f6a2d0898a33f8fb5f849d",
+      "lfNormalizedSourceSha256": "e784ac5803ed367b0c4a41cef595ac20472bdc569049b85b9f3a265d10bf13e1",
+      "bytes": 5403,
+      "eol": "CRLF",
+      "bom": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/StrCommandRetirementTests.cs",
+      "sourceSHA256": "b1335ce9b1f2c950fa32cd867605474bf90d6ee4afd919f0e500ef41d6f194b8",
+      "lfNormalizedSourceSha256": "ed77cf73c26e1d9d4b4a40d40a16e7f261fe95a8447ea5cc4e4de94db764364a",
+      "bytes": 11781,
+      "eol": "CRLF",
+      "bom": false
+    }
+  ],
+  "callables": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "declaration": "public static SfdConvertResult ConvertToMp4(",
+      "startLine": 93,
+      "bodyStartLine": 98,
+      "endLine": 108,
+      "declarationLFsha256": "328f3a66cca80b268e5bcdc184ac5d9e7928c117b51e77961258cfaf0bd14538",
+      "bodyLFsha256": "541a5bfca1764e2ad0fd8af5ff416f34ebe7b61ff090c06742f8061e00387890",
+      "callableLFsha256": "31e2e694a378e1d541b99e60204843462b1bb8da4e3ed2ce17b2e89ea738b88f",
+      "inputVariables": "P=path/argument characters; C_core=conversion work",
+      "time": "O(P)+C_core",
+      "auxiliarySpace": "O(P) plus transitive conversion working storage",
+      "externalCostsAndAssumptions": "Encoder discovery, source IO, decoding, process and cleanup costs are delegated. One lookup closure charged here.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "lfNormalizedSourceSha256": "c9eb275d1d052fd48f8ce4ac897fe3d779dbb06c5a40eb177de8a714f9fc603d",
+      "sourceBindingSuccessor": "consumer-source-successor.json"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "declaration": "internal static SfdConvertResult ConvertToMp4WithStem(",
+      "startLine": 115,
+      "bodyStartLine": 121,
+      "endLine": 124,
+      "declarationLFsha256": "e48213bd5100fd3105e2e5ce115f13b1318816224f666bfece2b6f877c0b2418",
+      "bodyLFsha256": "7ec41494b77f619a5236d3e16eac83d61d426839d2abe65ba797fc829024b771",
+      "callableLFsha256": "5c62106aec0c84a7aa08f06098f37da7e849d93183bce6f29911a60b3a28f1b2",
+      "inputVariables": "P=path/argument characters; C_core=conversion work",
+      "time": "O(P)+C_core",
+      "auxiliarySpace": "O(P) plus transitive conversion working storage",
+      "externalCostsAndAssumptions": "Same existing synchronous caller boundary; captured encoder resolver charged here.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "lfNormalizedSourceSha256": "c9eb275d1d052fd48f8ce4ac897fe3d779dbb06c5a40eb177de8a714f9fc603d",
+      "sourceBindingSuccessor": "consumer-source-successor.json"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "declaration": "internal static SfdConvertResult ConvertToMp4Core(",
+      "startLine": 135,
+      "bodyStartLine": 138,
+      "endLine": 224,
+      "declarationLFsha256": "82b5253f21e3caa1f14cf03ecf4873a40cab9ed36652eb7ae48d964f7f403fbd",
+      "bodyLFsha256": "89bb8e4387f3d4e03f017b7dfb7b6c216d5b05693bc6f333dd9176fe34310cff",
+      "callableLFsha256": "fe75872347a6731becdfe83f153725e21975a2d2fdc36c6aa816a7053e74016e",
+      "inputVariables": "S=source sectors; A=audio sectors; F=frames; W,H=frame geometry; G=generated bytes; P=path lengths",
+      "time": "O(S+A+F*W*H)+external costs",
+      "auxiliarySpace": "O(W*H+sector/sample buffers+P), excluding generated scratch/MP4 disk",
+      "externalCostsAndAssumptions": "Source opened exactly once. Audio visits, MDEC external work, pipe backpressure, encoder process, filesystem and arbitrary callbacks/cleanup may dominate. Shared owns process tree and bounded diagnostics. Marked retry retains original resources until explicit disposal.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "lfNormalizedSourceSha256": "c9eb275d1d052fd48f8ce4ac897fe3d779dbb06c5a40eb177de8a714f9fc603d",
+      "sourceBindingSuccessor": "consumer-source-successor.json"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "declaration": "private static void RecordRetainedInputs(",
+      "startLine": 230,
+      "bodyStartLine": 231,
+      "endLine": 241,
+      "declarationLFsha256": "772f15deaadab99168f03e8f92319ad7868a008c83e700b9e023577efdc23801",
+      "bodyLFsha256": "b67c187ee6e26ebcb5b58860b51bca4500bcbc5e728db5ec58a00d55a5121be7",
+      "callableLFsha256": "e9a7eee9b48168278bf54e9645e4b37882693c3f0071ae3027f00fcee1614def",
+      "inputVariables": "P=retained path and exception message characters",
+      "time": "O(P)",
+      "auxiliarySpace": "O(P)",
+      "externalCostsAndAssumptions": "Existing exception.Data stores original owner and strings; no resource release or output rewriting.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "lfNormalizedSourceSha256": "c9eb275d1d052fd48f8ce4ac897fe3d779dbb06c5a40eb177de8a714f9fc603d",
+      "sourceBindingSuccessor": "consumer-source-successor.json"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "declaration": "private static IReadOnlyList<string> BuildFfmpegArgs(",
+      "startLine": 386,
+      "bodyStartLine": 388,
+      "endLine": 400,
+      "declarationLFsha256": "025a9d2658b1b5e70bfa2fab40e6962ba5dbefc5fcf92205f13af671377a034c",
+      "bodyLFsha256": "5c3b0a991b38610963deabb0bfecec206dd6ab5f09cf7c76f9abdef0d7285348",
+      "callableLFsha256": "dfab93188ecc2b7c58650d0f5cc7643f30fad00f0ef35bad109ec9b0459bb4db",
+      "inputVariables": "P=paths and formatted numeric characters",
+      "time": "O(P)",
+      "auxiliarySpace": "O(P)",
+      "externalCostsAndAssumptions": "Fixed count of literal argv tokens; invariant F2 rate; no shell parsing or file IO.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "lfNormalizedSourceSha256": "c9eb275d1d052fd48f8ce4ac897fe3d779dbb06c5a40eb177de8a714f9fc603d",
+      "sourceBindingSuccessor": "consumer-source-successor.json"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "declaration": "private static SfdConvertResult RunFfmpegPipeline(",
+      "startLine": 408,
+      "bodyStartLine": 411,
+      "endLine": 414,
+      "declarationLFsha256": "f90a26ec502352b9c6143febfc5f7ea17cfdaaf16650e08c758b68219cc135fb",
+      "bodyLFsha256": "7e696e9cb21b8226687e37eb3889769eebfa294ec8a789ffca93028ff7e84d82",
+      "callableLFsha256": "8233527f4e14ccb5bbd31a1297208515097bc0a64d9743db1c8fe07f5d4ec441",
+      "inputVariables": "C=owning async pipeline cost",
+      "time": "O(C)",
+      "auxiliarySpace": "O(1) plus async pipeline storage",
+      "externalCostsAndAssumptions": "Existing synchronous conversion boundary waits for Shared complete task; no GUI caller changes.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "lfNormalizedSourceSha256": "c9eb275d1d052fd48f8ce4ac897fe3d779dbb06c5a40eb177de8a714f9fc603d",
+      "sourceBindingSuccessor": "consumer-source-successor.json"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "declaration": "internal static async Task<SfdConvertResult> RunFfmpegPipelineAsync(",
+      "startLine": 427,
+      "bodyStartLine": 430,
+      "endLine": 512,
+      "declarationLFsha256": "53f0c9b3c9ff94bc970ca138c3dd4d3e799bb2330322607dfeff21cc77c39919",
+      "bodyLFsha256": "d04d47e3f250a8cf5260ae2c71a1c5b82c81c68b448cd8410c0ed3c343b5b860",
+      "callableLFsha256": "49bd8723466bda265d2d02497d287917f3c0c5f55fe14975fa3057d1e312dbaa",
+      "inputVariables": "F=frames; W,H=geometry; D=bounded diagnostic characters; P=argv characters",
+      "time": "O(F*W*H+D+P)+external costs",
+      "auxiliarySpace": "O(W*H+D+P), excluding child/native/OS memory",
+      "externalCostsAndAssumptions": "Two producer callbacks charged to this method. Task.Run preserves synchronous PipeFrames worker boundary. Original PipeFrames unchanged. Shared owns process/producer/input retirement and 60s after-input-or-parent-exit grace; no whole-run bound. Original marked error identity is preserved; cleanup retry may outlive failed call.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "lfNormalizedSourceSha256": "c9eb275d1d052fd48f8ce4ac897fe3d779dbb06c5a40eb177de8a714f9fc603d",
+      "sourceBindingSuccessor": "consumer-source-successor.json"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "declaration": "private static string? GetLastDiagnosticLine(",
+      "startLine": 517,
+      "bodyStartLine": 518,
+      "endLine": 550,
+      "declarationLFsha256": "aa0ec011bb4871b6a8c1ef148a00214f07249446bb42c1de1855087a5d2bbbf4",
+      "bodyLFsha256": "bb150c94f72b2af2bdd4fa6d5c433cffade15bca309ca6e42fd0070abf1d4385",
+      "callableLFsha256": "d436e4dab73c96fff4a60ddb6567f066199e0993868df4fbe1ad91253f274d86",
+      "inputVariables": "D=retained bounded stderr characters; L=last record length",
+      "time": "O(D)",
+      "auxiliarySpace": "O(L) returned string; O(1) scanning auxiliary state",
+      "externalCostsAndAssumptions": "Shared head/tail retention bounds D; extreme omitted diagnostics are explicit compatibility limit. CR/LF/CRLF and platform-specific empty-record semantics mirror old AppendLine/Split.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "lfNormalizedSourceSha256": "c9eb275d1d052fd48f8ce4ac897fe3d779dbb06c5a40eb177de8a714f9fc603d",
+      "sourceBindingSuccessor": "consumer-source-successor.json"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "declaration": "internal static void TryDeleteFile(",
+      "startLine": 625,
+      "bodyStartLine": 626,
+      "endLine": 640,
+      "declarationLFsha256": "c769ce4daaf8c6afc08fe1c999fa5b245e76960a9e45e6045ced2900a9c4a1bd",
+      "bodyLFsha256": "75150aab9f6053c6d5138eefc33b49b71bff9c2b6f754ab1a61f64fa04a266db",
+      "callableLFsha256": "a73459db6ad3d5cb6627ff963de28e25dd9fe7a7de303baa7508a0e3da2f8883",
+      "inputVariables": "P=path characters",
+      "time": "O(P)+filesystem deletion",
+      "auxiliarySpace": "O(1) managed auxiliary, filesystem costs external",
+      "externalCostsAndAssumptions": "Body unchanged; visibility/XML only. Preserves best-effort ordinary output cleanup.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "lfNormalizedSourceSha256": "c9eb275d1d052fd48f8ce4ac897fe3d779dbb06c5a40eb177de8a714f9fc603d",
+      "sourceBindingSuccessor": "consumer-source-successor.json"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "declaration": "internal static void TryDeleteDirectory(",
+      "startLine": 644,
+      "bodyStartLine": 645,
+      "endLine": 662,
+      "declarationLFsha256": "c7b29894bf12688a5970878a1252c688a41185bcac6c676ae5629c08053ff8c5",
+      "bodyLFsha256": "1ea659eb63a352eeb359f8cfe58b5091e608aa800a7679a7fdda924d4b2cc9fd",
+      "callableLFsha256": "8e51d9f50ff0fe2f3195c6b03b4e415abef2be6e367905d3d8a330c32b06cd94",
+      "inputVariables": "N=directory entries; P=path characters",
+      "time": "O(N)+filesystem recursion",
+      "auxiliarySpace": "Filesystem implementation traversal depth/storage external",
+      "externalCostsAndAssumptions": "Body unchanged/XML only; existing independently tested cleanup helper retained.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "lfNormalizedSourceSha256": "c9eb275d1d052fd48f8ce4ac897fe3d779dbb06c5a40eb177de8a714f9fc603d",
+      "sourceBindingSuccessor": "consumer-source-successor.json"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConversionFiles.cs",
+      "declaration": "internal void RequireRetirement(",
+      "startLine": 23,
+      "bodyStartLine": 24,
+      "endLine": 27,
+      "declarationLFsha256": "fec48605923927c9d0559a93ef1706a2917d3906245847a81cf9cebb0caff94a",
+      "bodyLFsha256": "8855999ea9ccb64c76c58fb63c08cad0f9bacad834c81def0dd2c8d1dc3e29aa",
+      "callableLFsha256": "e6e9f2d689b05b007849b447bbec0d83bb661aaf93fdcbfb0b711bcea42ac072",
+      "inputVariables": "Fixed two flags",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "externalCostsAndAssumptions": "No IO, allocations or disposal; enables required generated-path cleanup behind process retirement.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "8f8b870921331c8a3ab59162dfc98b0947728d81a328389ba7e716ae97f739d4",
+      "lfNormalizedSourceSha256": "0641e195e53745d47a0a5f4aa9b00a8eff144842a6e53280a71559f914713e78"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConversionFiles.cs",
+      "declaration": "public ValueTask DisposeAsync(",
+      "startLine": 31,
+      "bodyStartLine": 32,
+      "endLine": 56,
+      "declarationLFsha256": "ca5c456a00900305f9fb136d7f6a73d762f407d86588f4a366d2379e6a4873ee",
+      "bodyLFsha256": "346ff42dd0090e22c5f6d5acf464cce11743f6b6f4ed64d18c8eb3783d3b03bb",
+      "callableLFsha256": "a480f4c07de375ba4e3b82a25f7f476356fd4c93722f75faf9a011e049ec4854",
+      "inputVariables": "N=generated scratch entries; P=path lengths",
+      "time": "O(N+P)+filesystem costs",
+      "auxiliarySpace": "O(1) managed adapter state; filesystem recursion storage external",
+      "externalCostsAndAssumptions": "Ordinary best-effort policy retained. Strict process-failure mode throws failed deletion and keeps later source behind MediaInputOwner; repeated deletion of already absent paths is safe. No own lifetime framework or process owner. Successful strict output/scratch retirement is recorded independently; later retries skip already retired paths and cannot delete a replacement created there.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "8f8b870921331c8a3ab59162dfc98b0947728d81a328389ba7e716ae97f739d4",
+      "lfNormalizedSourceSha256": "0641e195e53745d47a0a5f4aa9b00a8eff144842a6e53280a71559f914713e78"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterTests.cs",
+      "declaration": "public void BuildFfmpegArgs_UsesInvariantFrameRate(",
+      "startLine": 13,
+      "bodyStartLine": 14,
+      "endLine": 42,
+      "declarationLFsha256": "96d1b1dee5904ed0bddca7c2ad6de4e74b48eafe6c37d68a980e86566a1bbca1",
+      "bodyLFsha256": "f6d13df6a775aa7348505ff9a548bfbefa0c81d548e7e7b2404d791250a50b11",
+      "callableLFsha256": "afddce553e530b16d184e636b7e305a0a7fb45685675b0885711d9c04789a7fb",
+      "inputVariables": "P=fixed small argument strings",
+      "time": "O(P)",
+      "auxiliarySpace": "O(P)",
+      "externalCostsAndAssumptions": "Existing culture test adapted to literal argv; reflection and culture restore external; no process execution or new test case.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "63b73f5a80b1d033961c2124fc2a1f0bf73b5592f2912c309e0da9ebe177c567",
+      "lfNormalizedSourceSha256": "ddc4e947f733073b2cfca95e593fdb7d2040e42400949b417aea58ffa564dbab"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConversionFiles.cs",
+      "declaration": "primary constructor",
+      "startLine": 7,
+      "endLine": 7,
+      "callableLFsha256": "0185bacd33916407ea48faa984e7e11ccb269b3e4051b846ec4f9dd9c9f9331c",
+      "inputVariables": "One borrowed path reference or scalar flag",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "externalCostsAndAssumptions": "Only stores/returns caller-provided references or flags; no IO, cleanup or ownership copying.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "8f8b870921331c8a3ab59162dfc98b0947728d81a328389ba7e716ae97f739d4",
+      "lfNormalizedSourceSha256": "0641e195e53745d47a0a5f4aa9b00a8eff144842a6e53280a71559f914713e78"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterRunnerTests.cs",
+      "callable": "RealPipelinePreservesPixelsBlackCountsProgressAndLiteralPaths",
+      "declarationLine": 19,
+      "endLine": 55,
+      "declarationSha256": "5aa623b8e52364cacdca410e11d9b7fbfac7a2c4a890294e0fd5c6aa749b1fa9",
+      "bodySha256": "4ba6a271cb662938fc52c674c5922d65862a82037ee57f075dd9527eefd46c22",
+      "callableSha256": "9235ac101ab444f07f527c03c0fea4b1d0327cc8de11a8e121df4a83f8f4eedc",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "F": "fixed frame count, at most32",
+        "P": "RGB bytes per frame, at most128*128*3",
+        "B": "captured RGB bytes",
+        "R": "bounded readiness/teardown checks"
+      },
+      "timeBound": "O(B + F + R) local fixture/oracle checks; MDEC decode, bounded source reads, child stdin, process startup/drain and callbacks are external.",
+      "spaceBound": "O(B + F) tiny captured-byte oracle and progress receipts; source fixtures bounded by32 sectors or30 interleaved sectors.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418",
+      "lfNormalizedSourceSha256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterRunnerTests.cs",
+      "callable": "SuccessfulEarlyPipeCloseDoesNotBecomeAConversionFailure",
+      "declarationLine": 60,
+      "endLine": 88,
+      "declarationSha256": "4a2a253b5d1522ae5d8f0c85844727f029fb7049a6169f96380bf212629c0b88",
+      "bodySha256": "2ce0b8b8c3db5685ef375d484d3da50e0ab998492b10630d87e1327e5cf9451c",
+      "callableSha256": "d6fc50f324afc979e7a5cce4ad1cb433ba000da19accfa6dd96730121865d5bc",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "F": "fixed frame count, at most32",
+        "P": "RGB bytes per frame, at most128*128*3",
+        "B": "captured RGB bytes",
+        "R": "bounded readiness/teardown checks"
+      },
+      "timeBound": "O(B + F + R) local fixture/oracle checks; MDEC decode, bounded source reads, child stdin, process startup/drain and callbacks are external.",
+      "spaceBound": "O(B + F) tiny captured-byte oracle and progress receipts; source fixtures bounded by32 sectors or30 interleaved sectors.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418",
+      "lfNormalizedSourceSha256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterRunnerTests.cs",
+      "callable": "NonzeroExitPreservesOriginalLastLineAndWhitespacePolicy",
+      "declarationLine": 99,
+      "endLine": 143,
+      "declarationSha256": "1d30d621bad4c6a1a2a870c8e01ef07afc583af52374a80bc72989daa5d3c58e",
+      "bodySha256": "3b6c4de31b0506e19ee1a13edcc2d3b05c204f4c49bf194e0730a7fe05e848f8",
+      "callableSha256": "fe2a94f4757f301681a3daa12559eb3578a6cf15aed6bf829d109dbbd3086e25",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "F": "fixed frame count, at most32",
+        "P": "RGB bytes per frame, at most128*128*3",
+        "B": "captured RGB bytes",
+        "R": "bounded readiness/teardown checks"
+      },
+      "timeBound": "O(B + F + R) local fixture/oracle checks; MDEC decode, bounded source reads, child stdin, process startup/drain and callbacks are external.",
+      "spaceBound": "O(B + F) tiny captured-byte oracle and progress receipts; source fixtures bounded by32 sectors or30 interleaved sectors.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418",
+      "lfNormalizedSourceSha256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterRunnerTests.cs",
+      "callable": "CancellationStopsTheActualEncoderAndPreservesCallerOwnedOutput",
+      "declarationLine": 148,
+      "endLine": 176,
+      "declarationSha256": "9dcbcf19d1ce951d18a7588c2bccf6a0d49922da40d4bcb57e10f72fb654dfde",
+      "bodySha256": "e90c962e6af36db7ccc3cb70fcba4f9ad9b641d23503d3b1198c819e9d7fc837",
+      "callableSha256": "b73eefea810b8609894b2cd4b4e5156aaabba1758361f04ba7da779ec2222976",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "F": "fixed frame count, at most32",
+        "P": "RGB bytes per frame, at most128*128*3",
+        "B": "captured RGB bytes",
+        "R": "bounded readiness/teardown checks"
+      },
+      "timeBound": "O(B + F + R) local fixture/oracle checks; MDEC decode, bounded source reads, child stdin, process startup/drain and callbacks are external.",
+      "spaceBound": "O(B + F) tiny captured-byte oracle and progress receipts; source fixtures bounded by32 sectors or30 interleaved sectors.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418",
+      "lfNormalizedSourceSha256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterRunnerTests.cs",
+      "callable": "PostFrameTimeoutBeginsAfterActualFrameDelivery",
+      "declarationLine": 181,
+      "endLine": 216,
+      "declarationSha256": "9a253fa95000d1d3de89562ae16e0769065534bf170f632df1cd1f59652ebbea",
+      "bodySha256": "dc534bc04ef243ed96122d02e7815ffe19185ee6047355457e7f4f9f3632bf1f",
+      "callableSha256": "d23303e24ec8b1899763658b4fc13504606ae99b77c57811f51c886d307de9ba",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "F": "fixed frame count, at most32",
+        "P": "RGB bytes per frame, at most128*128*3",
+        "B": "captured RGB bytes",
+        "R": "bounded readiness/teardown checks"
+      },
+      "timeBound": "O(B + F + R) local fixture/oracle checks; MDEC decode, bounded source reads, child stdin, process startup/drain and callbacks are external.",
+      "spaceBound": "O(B + F) tiny captured-byte oracle and progress receipts; source fixtures bounded by32 sectors or30 interleaved sectors.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418",
+      "lfNormalizedSourceSha256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterRunnerTests.cs",
+      "callable": "OriginalSourceAndProgressErrorsDoNotBecomeBlackFrames",
+      "declarationLine": 224,
+      "endLine": 273,
+      "declarationSha256": "03ccfdea5dae9dda7ceae6fb167af77b8c14335d2edbcdd966e5d43584a15080",
+      "bodySha256": "329b8a755c23b14c2f0ef636d96a58ddc4981243e8fbcf31fba039bbfe10e5b1",
+      "callableSha256": "608a168956ff4a3a5dd0c39b126433e8b43fe791689648fe576d5c9437597e8c",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "F": "fixed frame count, at most32",
+        "P": "RGB bytes per frame, at most128*128*3",
+        "B": "captured RGB bytes",
+        "R": "bounded readiness/teardown checks"
+      },
+      "timeBound": "O(B + F + R) local fixture/oracle checks; MDEC decode, bounded source reads, child stdin, process startup/drain and callbacks are external.",
+      "spaceBound": "O(B + F) tiny captured-byte oracle and progress receipts; source fixtures bounded by32 sectors or30 interleaved sectors.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418",
+      "lfNormalizedSourceSha256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterRunnerTests.cs",
+      "callable": "LargeFrames",
+      "declarationLine": 277,
+      "endLine": 286,
+      "declarationSha256": "abddbaa7a45dacdfd94a5ac6834094697a13766b8007b6bcde98af928017738e",
+      "bodySha256": "e0e841c1743556e8a6f4cbac071b687d5218cae9ab845b9c2ff812fd32523c66",
+      "callableSha256": "6308823781053ff863f744bda57a47411bf6fbb6ce76c5cb86b2d253de78fb09",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "F": "fixed frame count, at most32",
+        "P": "RGB bytes per frame, at most128*128*3",
+        "B": "captured RGB bytes",
+        "R": "bounded readiness/teardown checks"
+      },
+      "timeBound": "O(F * P) existing synthetic compressed-frame construction plus O(F * 2336) concatenation.",
+      "spaceBound": "O(F * 2336 + P) bounded synthetic sectors and one small frame fixture.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418",
+      "lfNormalizedSourceSha256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterRunnerTests.cs",
+      "callable": "ObserveAsync",
+      "declarationLine": 291,
+      "endLine": 304,
+      "declarationSha256": "dedd53cf2cb7a2223dd546cee27f2e5820d173197de276cc628f5d8124135be4",
+      "bodySha256": "e997c516429f744caa07796a7461f267f5f08c4473cb6efd4048dba91b075d66",
+      "callableSha256": "4c1234ad74a01fd9cb82f274094157a99c0c0ecaf9d3e1849ef4ccc4ac5b0916",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "F": "fixed frame count, at most32",
+        "P": "RGB bytes per frame, at most128*128*3",
+        "B": "captured RGB bytes",
+        "R": "bounded readiness/teardown checks"
+      },
+      "timeBound": "O(1) local coordination; original-task wait, token dispatch and ordered owner retry are external.",
+      "spaceBound": "O(1) local task/cancellation handles.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418",
+      "lfNormalizedSourceSha256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterRunnerTests.cs",
+      "callable": "Watchdog",
+      "declarationLine": 308,
+      "endLine": 313,
+      "declarationSha256": "c714479bdb07a42d789ab11134def7aba779ae21ae58856383d63db4c062a3e8",
+      "bodySha256": "72c415bb4724de66f9a7cee24bff4c8549ce23e39fe6b7e4544ca9d9a34007e8",
+      "callableSha256": "e24762f962095b66de9d5096c968eb0f165b5056377773763012021dac25e58f",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "F": "fixed frame count, at most32",
+        "P": "RGB bytes per frame, at most128*128*3",
+        "B": "captured RGB bytes",
+        "R": "bounded readiness/teardown checks"
+      },
+      "timeBound": "O(1) local coordination; original-task wait, token dispatch and ordered owner retry are external.",
+      "spaceBound": "O(1) local task/cancellation handles.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418",
+      "lfNormalizedSourceSha256": "b47728b8e43fb3a98d905c655d0d0e0dd8ca20ebdfa17087d0e37e80beca0418"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConversionRetirementTests.cs",
+      "callable": "PendingEncoderRetainsGeneratedAudioOutputAndActualInput",
+      "declarationLine": 22,
+      "endLine": 120,
+      "declarationSha256": "fba012f995b5d1e3178ac79030e3bf4d947b5d0e4c7934c8eafeb64305524d94",
+      "bodySha256": "587f25ae8a4db2975a0ccf88da3d0eb69600ffaef9df3d383ba2f618ea67b121",
+      "callableSha256": "85d4e1feb5284d5c04bd6253e6563e895c00b89ef93b4f6ba1649cbcdc071479",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "N": "synthetic source bytes (20 fixed sectors)",
+        "A": "literal encoder argument characters",
+        "R": "explicit fixture retry attempts, at most three"
+      },
+      "timeBound": "O(N + A + R) fixture construction/assertions; parser/XA preparation, process owners and filesystem retirement are external.",
+      "spaceBound": "O(N + A) tiny synthetic input and argument expectations; O(1) retry coordination.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe",
+      "lfNormalizedSourceSha256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConversionRetirementTests.cs",
+      "callable": "OrdinaryResultKeepsLiteralOptionsAndExistingDirectOutputPolicy",
+      "declarationLine": 128,
+      "endLine": 176,
+      "declarationSha256": "00caffd7bab8582cbfe5cbbc93e609db9a6997b97546f40b0240c6ae3933c2f8",
+      "bodySha256": "bbda62d80340d5fab26768fbdd1df9448fe43af83a947c5df09e567f72318279",
+      "callableSha256": "176ddbc1dcdaa0b3603386636d8f8cfef46e11848eaff09899e9f871a95a30a3",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "N": "synthetic source bytes (20 fixed sectors)",
+        "A": "literal encoder argument characters",
+        "R": "explicit fixture retry attempts, at most three"
+      },
+      "timeBound": "O(N + A + R) fixture construction/assertions; parser/XA preparation, process owners and filesystem retirement are external.",
+      "spaceBound": "O(N + A) tiny synthetic input and argument expectations; O(1) retry coordination.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe",
+      "lfNormalizedSourceSha256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConversionRetirementTests.cs",
+      "callable": "ScratchRetryPreservesReplacementAtAlreadyRetiredOutputPath",
+      "declarationLine": 181,
+      "endLine": 219,
+      "declarationSha256": "8a81645d1cd50553b6e3bbeceed120629c2af944da1a74d719cb903f497ae121",
+      "bodySha256": "31e8b26bb57c0197a306f5618f88fb6ce305e2d0d80fa32253a573a06fc75dca",
+      "callableSha256": "b63b517827768a4b22d34311648d491178b1fb5c008c1621ac0d48d984acc617",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "R": "one cleanup attempt or at mosttwo teardown attempts"
+      },
+      "timeBound": "O(R) local retry dispatch; existing ordered owner cleanup and task wait are external.",
+      "spaceBound": "O(1) local async coordination.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe",
+      "lfNormalizedSourceSha256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConversionRetirementTests.cs",
+      "callable": "RetireAsync",
+      "declarationLine": 224,
+      "endLine": 224,
+      "declarationSha256": "c7926baa4ee230b69d038011b8a588a7fa7a4294141a51ea9adeb39eb0b212e6",
+      "bodySha256": "114ab342a7e5fde9a6708f45b9f8f25765f5d357d4ca379a03b98483bda18b14",
+      "callableSha256": "797455a744c7a352a7d74da2f4bce03fdd1963d4202f2ac9cb9635f0c532b485",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "R": "one cleanup attempt or at mosttwo teardown attempts"
+      },
+      "timeBound": "O(R) local retry dispatch; existing ordered owner cleanup and task wait are external.",
+      "spaceBound": "O(1) local async coordination.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe",
+      "lfNormalizedSourceSha256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConversionRetirementTests.cs",
+      "callable": "RetireFinallyAsync",
+      "declarationLine": 229,
+      "endLine": 243,
+      "declarationSha256": "eef636b8315c41d9f598656294909c77735ff9a13f00d17e7179fd48abb50b0c",
+      "bodySha256": "0c687b972172a72c867fd7d9ea5e9a8c952ee9ac9793eed85debb4d041f3b44d",
+      "callableSha256": "58e61938e138f854d68ceee6fd44d8b3cf310286046a90bb902e58b9519c9c90",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "R": "one cleanup attempt or at mosttwo teardown attempts"
+      },
+      "timeBound": "O(R) local retry dispatch; existing ordered owner cleanup and task wait are external.",
+      "spaceBound": "O(1) local async coordination.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe",
+      "lfNormalizedSourceSha256": "67d595fceb58f94c6feb80ea7410d361ae6f470a76298a9343801a244a6ea1fe"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrEncoderProcessFixture.cs",
+      "callable": "StrEncoderProcessFixture",
+      "declarationLine": 20,
+      "endLine": 31,
+      "declarationSha256": "76891545b1d79f20877ceb6154a5582deef67acd96948bdc7bf658716e1f0e4e",
+      "bodySha256": "e3063e014ff46ba49d990a02eb1c2c405108494edba4d34c46b51653dca81781",
+      "callableSha256": "a00f5fe915c027ae6e17aa5d28cfc7e74e357a1275522a394e9b7d93162e586a",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "L": "generated paths and trusted script characters",
+        "R": "readiness checks, bounded by20seconds/25milliseconds",
+        "D": "exact fixture-owned flat file count"
+      },
+      "timeBound": "O(L + R) local string/PID/readiness work; process scheduling, filesystem I/O and child teardown are external.",
+      "spaceBound": "O(L) trusted scripts and one retained Process handle; no arbitrary child output capture.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "lfNormalizedSourceSha256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrEncoderProcessFixture.cs",
+      "callable": "internal",
+      "declarationLine": 43,
+      "endLine": 55,
+      "declarationSha256": "df7604412e776e7f1dc146228ec93a89e7f2cf8d348867fb5aa828338fca8b60",
+      "bodySha256": "332db5acb962e2be4a96acacaa03a01ba5187e35b2a672fe4b1fcad0b84a1d6e",
+      "callableSha256": "020ff6c90ea4436a9da7eef2a1d2e1555c02f852c186f21736364f2e1217a1cd",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "L": "generated paths and trusted script characters",
+        "R": "readiness checks, bounded by20seconds/25milliseconds",
+        "D": "exact fixture-owned flat file count"
+      },
+      "timeBound": "O(L + R) local string/PID/readiness work; process scheduling, filesystem I/O and child teardown are external.",
+      "spaceBound": "O(L) trusted scripts and one retained Process handle; no arbitrary child output capture.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "resolvedCallableName": "Command",
+      "sourceSHA256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "lfNormalizedSourceSha256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrEncoderProcessFixture.cs",
+      "callable": "internal",
+      "declarationLine": 60,
+      "endLine": 71,
+      "declarationSha256": "4e22667ba821336d08594e8cc1673a762373304d79ddd5e4e23624fb9d461c1b",
+      "bodySha256": "ca95295352122ea868acbd97996ba164359fa1c7409880cd48939420fd37bd64",
+      "callableSha256": "687b8933130462ef2cca1510ad4ec34141af93f4efa51f7394b46dc96beead3c",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "L": "generated paths and trusted script characters",
+        "R": "readiness checks, bounded by20seconds/25milliseconds",
+        "D": "exact fixture-owned flat file count"
+      },
+      "timeBound": "O(L + R) local string/PID/readiness work; process scheduling, filesystem I/O and child teardown are external.",
+      "spaceBound": "O(L) trusted scripts and one retained Process handle; no arbitrary child output capture.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "resolvedCallableName": "CaptureCommand",
+      "sourceSHA256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "lfNormalizedSourceSha256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrEncoderProcessFixture.cs",
+      "callable": "internal",
+      "declarationLine": 75,
+      "endLine": 90,
+      "declarationSha256": "be6550d4507b140681514974f3bddef3f69d092ad511290792256c0092c6a022",
+      "bodySha256": "c7249c7c7474c57399a257265438191bb22fce1a0854fbe43a32fc371a253934",
+      "callableSha256": "1addd8dc87fa4fb8f6f2ee49ea8ad60f5ac51d44ea692a770d193f2807a1dccc",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "L": "generated paths and trusted script characters",
+        "R": "readiness checks, bounded by20seconds/25milliseconds",
+        "D": "exact fixture-owned flat file count"
+      },
+      "timeBound": "O(L + R) local string/PID/readiness work; process scheduling, filesystem I/O and child teardown are external.",
+      "spaceBound": "O(L) trusted scripts and one retained Process handle; no arbitrary child output capture.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "resolvedCallableName": "LiteralCaptureCommand",
+      "sourceSHA256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "lfNormalizedSourceSha256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrEncoderProcessFixture.cs",
+      "callable": "WaitReadyAsync",
+      "declarationLine": 95,
+      "endLine": 106,
+      "declarationSha256": "d1fc74760c7291454836fec3a6fe4a88bdef95d9645620d356616b3ebda2a21f",
+      "bodySha256": "73fa7a7018e1c88ed738b5178b1cb32f239a5cb429889bb1b0a836f620aa9a42",
+      "callableSha256": "638365c4ea43c20eb42651232a9d3bd9c8e0bac97e3c7304f84298086792eb66",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "L": "generated paths and trusted script characters",
+        "R": "readiness checks, bounded by20seconds/25milliseconds",
+        "D": "exact fixture-owned flat file count"
+      },
+      "timeBound": "O(L + R) local string/PID/readiness work; process scheduling, filesystem I/O and child teardown are external.",
+      "spaceBound": "O(L) trusted scripts and one retained Process handle; no arbitrary child output capture.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "lfNormalizedSourceSha256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrEncoderProcessFixture.cs",
+      "callable": "Release",
+      "declarationLine": 109,
+      "endLine": 109,
+      "declarationSha256": "d263c00412ef7af5899f0a6b7517da413d055f90f4ef8ae3b63c3bd63aeebeb0",
+      "bodySha256": "2977a52bafedfcdcc958047e5f467d3c70a7abc3a09cc5a7a6504c0607c23aef",
+      "callableSha256": "9d8d4af53866b98721832d86cfeeeeb479c741780e8f10cebbcab10d0255a1e5",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "L": "generated paths and trusted script characters",
+        "R": "readiness checks, bounded by20seconds/25milliseconds",
+        "D": "exact fixture-owned flat file count"
+      },
+      "timeBound": "O(L + R) local string/PID/readiness work; process scheduling, filesystem I/O and child teardown are external.",
+      "spaceBound": "O(L) trusted scripts and one retained Process handle; no arbitrary child output capture.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "lfNormalizedSourceSha256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrEncoderProcessFixture.cs",
+      "callable": "AssertExited",
+      "declarationLine": 112,
+      "endLine": 116,
+      "declarationSha256": "650407ef42bbe702ad7d3e4a6e6eb8f17dbb51e2b17139e6e71a70c981d9fb62",
+      "bodySha256": "21de626b50523db712afe583a725cf460ba43238c06dc345eae789ad8f4af41c",
+      "callableSha256": "edd59d30b231e724f1712aa9980705ed3702242e8afe974884f85325bd048b97",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "L": "generated paths and trusted script characters",
+        "R": "readiness checks, bounded by20seconds/25milliseconds",
+        "D": "exact fixture-owned flat file count"
+      },
+      "timeBound": "O(L + R) local string/PID/readiness work; process scheduling, filesystem I/O and child teardown are external.",
+      "spaceBound": "O(L) trusted scripts and one retained Process handle; no arbitrary child output capture.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "lfNormalizedSourceSha256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrEncoderProcessFixture.cs",
+      "callable": "PowerShellQuote",
+      "declarationLine": 121,
+      "endLine": 121,
+      "declarationSha256": "c50d04380c56eff811af46c67f6c3fe3b21c23632d3ce6188578a0690a8ac3c3",
+      "bodySha256": "28cd4d634bfb9a39b45a6b3a77e078849f371116f18d92ee08bee3017d30bf6a",
+      "callableSha256": "952b1d9291acc630ed9f64c3d446b1c4b4f24f6e242173fc9625f7a458578909",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "L": "generated paths and trusted script characters",
+        "R": "readiness checks, bounded by20seconds/25milliseconds",
+        "D": "exact fixture-owned flat file count"
+      },
+      "timeBound": "O(L) literal replacement.",
+      "spaceBound": "O(L) escaped string.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "lfNormalizedSourceSha256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrEncoderProcessFixture.cs",
+      "callable": "ShellQuote",
+      "declarationLine": 126,
+      "endLine": 126,
+      "declarationSha256": "60c6856939cbe6a48a80da372d5bd849b4ca7871729be22cffc89ed3a70fb812",
+      "bodySha256": "1b49ceb6e4fdfa7ede4cec7693059a7e1ebcc34a268b63ef91d2564157c31f62",
+      "callableSha256": "03b454c57185eca740dc4bb58612e958354508f6cf8afb91046b5561fe4f2bb7",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "L": "generated paths and trusted script characters",
+        "R": "readiness checks, bounded by20seconds/25milliseconds",
+        "D": "exact fixture-owned flat file count"
+      },
+      "timeBound": "O(L) literal replacement.",
+      "spaceBound": "O(L) escaped string.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "lfNormalizedSourceSha256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrEncoderProcessFixture.cs",
+      "callable": "Dispose",
+      "declarationLine": 129,
+      "endLine": 151,
+      "declarationSha256": "40ce496cc736b531f9cba25b33c85ec5b1a3fa93fae0bfcf95596c81df18b19c",
+      "bodySha256": "3169befa08dab1dad9e8be88057695bc62dd20990008024039ece1393eecec11",
+      "callableSha256": "a12991cd659043d39f04e70ed487bb4296ef69d164cef6ec7482367c30847baf",
+      "normalization": "UTF-8 text; CRLF normalized to LF; declaration starts at first nonindent character; through final brace/semicolon.",
+      "inputVariables": {
+        "L": "generated paths and trusted script characters",
+        "R": "readiness checks, bounded by20seconds/25milliseconds",
+        "D": "exact fixture-owned flat file count"
+      },
+      "timeBound": "O(1) local coordination; exact process-tree termination/wait and O(D) flat-file deletion are external.",
+      "spaceBound": "O(1) local state beyond existing directory enumerator.",
+      "nestedCallbacks": "All delegates and the local Fail function are charged to this container; none are independent reviews.",
+      "assumptions": "Source-only review. Tiny fixed synthetic fixtures; no private corpus. Test watchdogs bound orchestration but do not replace the production post-input completion policy.",
+      "originDraft": "test-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935",
+      "lfNormalizedSourceSha256": "c3f666cf49384fa622397f527caf76807432b1b70000892f5d19f6463bc13935"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/SfdCommand.cs",
+      "declaration": "internal static Command Create(Func<string, string, CancellationToken, SfdConvertResult>? convertOverride,\n        Func<string, CancellationToken, SfdProbeResult?>? probeOverride)",
+      "startLine": 26,
+      "bodyStartLine": 28,
+      "endLine": 59,
+      "declarationLFsha256": "50d7185214afa5fb7ebab9ce25467b822bd10dedf8300b5930b885034d11dbf0",
+      "bodyLFsha256": "830ba32c4c456c18dcb7fd0cc737e9942dd903bc89761ffb9d742c84b0354efe",
+      "callableLFsha256": "23cf0c6abfb59bbb87050fd4b7b55b9f3b364d7a539cdb6d51c95644e68ec804",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 3
+      },
+      "inputVariables": "K=fixed option declarations; P=retained command owners; C_batch=existing invocation work; R=old-owner retirement cost",
+      "time": "O(K) construction; deferred action O(P+R+C_batch)",
+      "auxiliarySpace": "O(1) creation plus O(P) retained owner references/key snapshot and existing owner graphs",
+      "externalCostsAndAssumptions": "Option/value callbacks and original ExecuteCore invocation are charged here; input parsing occurs after prior cleanup. Disposal, filesystem, converter and reporting costs are external.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "3030eec41a00969be803ac353cf6baeb6e8b4cc0062809b3b52455ae871c994a",
+      "lfNormalizedSourceSha256": "7047145bd096ef5e21bcf2c7e2fd74bb5a557a0cacbe8e613a8550b57980dba2"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/SfdCommand.cs",
+      "declaration": "internal static void ExecuteWithInputRetirement(Action operation)",
+      "startLine": 206,
+      "bodyStartLine": 207,
+      "endLine": 207,
+      "declarationLFsha256": "63650003fa60cfbfc4d856d73039e88d58da0e9768e0671988602e8e8d9dda51",
+      "bodyLFsha256": "b6d9fffb902931f7788fdf9fed589936e54c38b320296943614008e10516b709",
+      "callableLFsha256": "bb21746519e4a6b73dba95b7c5361bd27ea0210234e0619b37cb2d8cc0d71e89",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 0
+      },
+      "inputVariables": "C_batch=original batch; R=ordered retirement",
+      "time": "O(C_batch+R)",
+      "auxiliarySpace": "O(1) adapter plus retained marker graph/cleanup diagnostics",
+      "externalCostsAndAssumptions": "Thin delegation preserves existing key values/signature; synchronous disposal can block. Original batch is never retried.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "3030eec41a00969be803ac353cf6baeb6e8b4cc0062809b3b52455ae871c994a",
+      "lfNormalizedSourceSha256": "7047145bd096ef5e21bcf2c7e2fd74bb5a557a0cacbe8e613a8550b57980dba2"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/StrCommand.cs",
+      "declaration": "public static Command Create()",
+      "startLine": 20,
+      "bodyStartLine": 20,
+      "endLine": 20,
+      "declarationLFsha256": "58d7bd22aac6537fa65724388f18b94654ca215fc6564ae2a4675afaf0f2961a",
+      "bodyLFsha256": "4ad8627086c13b1e986fe8a39853c3f966db7a88bc4827aa84dfe66367aa6ab3",
+      "callableLFsha256": "c865d96c6e6f62b4020b7371efebbffe0f41249366390990c5726e4c5f9f14a5",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 0
+      },
+      "inputVariables": "C_create=internal command construction",
+      "time": "O(C_create)",
+      "auxiliarySpace": "O(1) local plus constructed command",
+      "externalCostsAndAssumptions": "Thin public facade; no source enumeration or conversion at construction.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "7783f674b7dcf1b674acb99f489fad1327295bc4dbbf19ae0c47d3c55c5d4fcd",
+      "lfNormalizedSourceSha256": "807811d8c763c6a3a3cceb2b19df8bba93b662239139f6b13f4f1f4395376609"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/StrCommand.cs",
+      "declaration": "internal static Command Create(Func<string, string, CancellationToken, SfdConvertResult>? convertOverride)",
+      "startLine": 25,
+      "bodyStartLine": 26,
+      "endLine": 56,
+      "declarationLFsha256": "bc892a084a5bd14a9261c58912563478c6290b96db6fdf5b493886da7367203f",
+      "bodyLFsha256": "4c322b8a74b29db47b7d63665d4d3cb2ff5f0e927803bcc7dd44132997caaab6",
+      "callableLFsha256": "414104e2e7bcf04ccd0ed41c8c635b53f0e2d608970761b7eb563eba28cf7aa0",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 3
+      },
+      "inputVariables": "K=fixed options; P=unfinished owners; C_batch=Execute cost; R=old retirement",
+      "time": "O(K) construction; deferred callback O(P+R+C_batch)",
+      "auxiliarySpace": "O(1) construction plus O(P) retained owner references/snapshot and original graphs",
+      "externalCostsAndAssumptions": "Existing option/default strings unchanged. Deferred callbacks include original Execute. No global serialization of independent concurrent invocations is introduced.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "7783f674b7dcf1b674acb99f489fad1327295bc4dbbf19ae0c47d3c55c5d4fcd",
+      "lfNormalizedSourceSha256": "807811d8c763c6a3a3cceb2b19df8bba93b662239139f6b13f4f1f4395376609"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/StrCommand.cs",
+      "declaration": "internal static int Execute(\n        string input,\n        string output,\n        bool verbose,\n        Func<string, string, CancellationToken, SfdConvertResult>? convertOverride = null,\n        CancellationToken cancellationToken = default)",
+      "startLine": 67,
+      "bodyStartLine": 73,
+      "endLine": 224,
+      "declarationLFsha256": "ae778a4ecebde5f502a4cd2595076e57a27becb25d344a229412cd6689c8942c",
+      "bodyLFsha256": "0f10d733766366c6a6a2447e76228fd7a210f726fcc745d971ec8e143d32a44c",
+      "callableLFsha256": "918aba49ac03d2ca6d7895ad1826981a358786d37a7d5743fee085df272dafc5",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 4
+      },
+      "inputVariables": "E=top-level candidates; L=path/message characters; C_i=per-item probe/conversion/reporting; R=marked retirement",
+      "time": "Expected O(E+L+E log E+sum(C_i)+R), including possible duplicate-stem ordering",
+      "auxiliarySpace": "O(E+L) selected paths/plans/groups plus converter/process/transitive storage",
+      "externalCostsAndAssumptions": "Existing IsCandidate local function and registry/request/reporting lambdas charged here. Directory enumeration, 16-byte source preflight, process discovery, conversion, console callbacks and ordered disposal are external; source sorting/duplicate checks preserve original behavior.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "7783f674b7dcf1b674acb99f489fad1327295bc4dbbf19ae0c47d3c55c5d4fcd",
+      "lfNormalizedSourceSha256": "807811d8c763c6a3a3cceb2b19df8bba93b662239139f6b13f4f1f4395376609"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/VideoCommandRetirement.cs",
+      "declaration": "internal VideoCommandRetirement(string pendingRetirementDataKey)",
+      "startLine": 18,
+      "bodyStartLine": 19,
+      "endLine": 22,
+      "declarationLFsha256": "4ec5a7f90396c26aa750dd60e6b7b197324c2be3c48e0f8b86a8c8c387a4c60c",
+      "bodyLFsha256": "597a493f103152a510fef2938a254c00d26d5eca3ba9b7338e45682d033553b8",
+      "callableLFsha256": "62b6f92c7fcaa4c27f923fe9208ec943d29c744d6651a4c23789df972edaaa16",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 0
+      },
+      "inputVariables": "K=configured marker key length",
+      "time": "O(K) validation",
+      "auxiliarySpace": "O(1) stored reference and empty dictionary",
+      "externalCostsAndAssumptions": "No source/process access or ownership copying.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47069efbda5c618726be8d1fb097ec1aca5067e55f6a2d0898a33f8fb5f849d",
+      "lfNormalizedSourceSha256": "e784ac5803ed367b0c4a41cef595ac20472bdc569049b85b9f3a265d10bf13e1"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/VideoCommandRetirement.cs",
+      "declaration": "internal async Task<int> InvokeAsync(Func<int> invoke, CancellationToken cancellationToken)",
+      "startLine": 30,
+      "bodyStartLine": 31,
+      "endLine": 46,
+      "declarationLFsha256": "85f95e5007109bcb72e9f1a07e4df63359480423dbd5b119ff928a803e5ad0be",
+      "bodyLFsha256": "14b1ac01fe5fbe5fd3fe3582b79c931bfe89d03baf15e46a2b465a123e36fb05",
+      "callableLFsha256": "3f93b56dc3accba9f28ae70d9270455d030f7ff649563df5080316be9fea2e87",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 0
+      },
+      "inputVariables": "P=unfinished owners; R=sum retirement costs; C=original callback",
+      "time": "O(P+R+C)",
+      "auxiliarySpace": "O(P) dictionary snapshot plus retained existing resource graphs",
+      "externalCostsAndAssumptions": "Failure lookup/add uses expected O(1) dictionary access. Callback/cleanup can block indefinitely outside local coordination; original error/token rethrown. Completed cleanup alone removes retained owner.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47069efbda5c618726be8d1fb097ec1aca5067e55f6a2d0898a33f8fb5f849d",
+      "lfNormalizedSourceSha256": "e784ac5803ed367b0c4a41cef595ac20472bdc569049b85b9f3a265d10bf13e1"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/VideoCommandRetirement.cs",
+      "declaration": "internal static void Execute(Action operation, string pendingRetirementDataKey, string cleanupFailureDataKey)",
+      "startLine": 54,
+      "bodyStartLine": 55,
+      "endLine": 85,
+      "declarationLFsha256": "11b26014519d72538755efa0a885a05e8488ddd6cc8cc7026f62a48abcaa1c49",
+      "bodyLFsha256": "abeb159308ae9ccb830192f0e2898f146e642d11dea0b44c0c77b2835916a1b3",
+      "callableLFsha256": "74bbb875734add0e1487d312407fe893cad35d5f0ff495cbc15ab8c7e2d108d3",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 0
+      },
+      "inputVariables": "C=original action; R=ordered owner disposal; M=already-retained failure graph",
+      "time": "O(C+R); O(1) adapter/diagnostic linking",
+      "auxiliarySpace": "O(1) new diagnostic/owner references plus retained graph M",
+      "externalCostsAndAssumptions": "At most one explicit cleanup attempt per failure. Exception.Data and disposal external costs not assumed bounded; no resource graph is reconstructed or source reopened.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47069efbda5c618726be8d1fb097ec1aca5067e55f6a2d0898a33f8fb5f849d",
+      "lfNormalizedSourceSha256": "e784ac5803ed367b0c4a41cef595ac20472bdc569049b85b9f3a265d10bf13e1"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/VideoCommandRetirement.cs",
+      "declaration": "private async Task RetryPendingAsync(CancellationToken cancellationToken)",
+      "startLine": 92,
+      "bodyStartLine": 93,
+      "endLine": 101,
+      "declarationLFsha256": "8021f505e44ec6b39b047da13b4b2eef963e8639cd70e80b38b702ff5f122a2a",
+      "bodyLFsha256": "9f0f7a2d5a72033e6c75d5162e32106e88c9d358efbd56ea1d8700808ede3e68",
+      "callableLFsha256": "b9217cf92939206eb5fa0595e2a74e208236590f7a2a501a87c7e8fa79649711",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 0
+      },
+      "inputVariables": "P=unfinished owners; R_i=individual existing owner disposal",
+      "time": "O(P+sum(R_i))",
+      "auxiliarySpace": "O(P) key snapshot plus O(1) loop state",
+      "externalCostsAndAssumptions": "Admission checks before/between attempts; old disposal is not canceled by new token. No imposed order among independent owners; each exact owner preserves its internal source-last order.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b47069efbda5c618726be8d1fb097ec1aca5067e55f6a2d0898a33f8fb5f849d",
+      "lfNormalizedSourceSha256": "e784ac5803ed367b0c4a41cef595ac20472bdc569049b85b9f3a265d10bf13e1"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/StrCommandRetirementTests.cs",
+      "declaration": "public async Task ExecuteRetiresOriginalFailureBeforeAnotherInput(bool cancel)",
+      "startLine": 26,
+      "bodyStartLine": 27,
+      "endLine": 60,
+      "declarationLFsha256": "9a20a48318ab735b637253a9ce1bb8973b6794207ce5b9d1e41ef067b004c165",
+      "bodyLFsha256": "42053ecc3ab54c3a5be40a6e502b7d5f57886f109bc32342c4bfec2d708f3d33",
+      "callableLFsha256": "fc036f4f182f4dc0cc1c64cb82ae49b04c9d3183e1e9098b5da26a5cdca41be1",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 2
+      },
+      "inputVariables": "N=fixed32 input bytes+2 output bytes; E=two eligible inputs; R=one owner attempt",
+      "time": "O(N+E+R) local assertions/fixtures plus actual command work",
+      "auxiliarySpace": "O(N+E) fixed tiny fixture/oracle and callbacks",
+      "externalCostsAndAssumptions": "Theory has two cases. Synchronous cancellation callback must complete before injected own-token failure. Filesystem/console/Shared owner cleanup external; no real STR decode/encoder.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b1335ce9b1f2c950fa32cd867605474bf90d6ee4afd919f0e500ef41d6f194b8",
+      "lfNormalizedSourceSha256": "ed77cf73c26e1d9d4b4a40d40a16e7f261fe95a8447ea5cc4e4de94db764364a"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/StrCommandRetirementTests.cs",
+      "declaration": "public async Task ExecuteWaitsForRetirementBeforeReportingFailure()",
+      "startLine": 65,
+      "bodyStartLine": 66,
+      "endLine": 104,
+      "declarationLFsha256": "a630b942fc797468e58c4f96cf7d99b59ce718a85dbdcd6f2d12a511f17076be",
+      "bodyLFsha256": "9aeb7913795309e4ae221b89d21ff7de04532ae3c53213514904a70cabe2f150",
+      "callableLFsha256": "6214f63edc58cbe1a14e48803001e57dd73cefbf0b0c12c9a6cd93d1cb8c6184",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 3
+      },
+      "inputVariables": "N=fixed fixture bytes; E=two paths; R=one controlled attempt",
+      "time": "O(N+E+R) local work plus held owner/command",
+      "auxiliarySpace": "O(N+E) fixed oracle/task coordination",
+      "externalCostsAndAssumptions": "Actual synchronous Execute runs on one test worker. Readiness/completion waits bounded5seconds; finally releases held drain. Task scheduling, filesystem and command reporting external.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b1335ce9b1f2c950fa32cd867605474bf90d6ee4afd919f0e500ef41d6f194b8",
+      "lfNormalizedSourceSha256": "ed77cf73c26e1d9d4b4a40d40a16e7f261fe95a8447ea5cc4e4de94db764364a"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/StrCommandRetirementTests.cs",
+      "declaration": "public async Task SameCommandRetriesNormalizedFailureBeforeNextInput()",
+      "startLine": 109,
+      "bodyStartLine": 110,
+      "endLine": 190,
+      "declarationLFsha256": "4187646aad8883b1e043e80889a706ee563bfb62a133d8735d1c90a1861adfe4",
+      "bodyLFsha256": "951481ecb7cb7139cea0cc67767b573b2fb0e9182091cb508758ba92ccecbbe9",
+      "callableLFsha256": "5b7091528cd6f310d09ffd068d4f1c027ab32523a088583812c7b2334aecd5f2",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 3
+      },
+      "inputVariables": "N=fixed fixture bytes; E=two inputs; R<=three explicit cleanup attempts in normal+teardown paths",
+      "time": "O(N+E+R) local work plus actual invocation/retry",
+      "auxiliarySpace": "O(N+E) fixed fixture/task/exception receipts",
+      "externalCostsAndAssumptions": "Actual default error normalization then pre-canceled and later successful invocation. Held retry gates bounded5seconds/released finally. Command parsing, Shared ownership, filesystem and console external.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b1335ce9b1f2c950fa32cd867605474bf90d6ee4afd919f0e500ef41d6f194b8",
+      "lfNormalizedSourceSha256": "ed77cf73c26e1d9d4b4a40d40a16e7f261fe95a8447ea5cc4e4de94db764364a"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/StrCommandRetirementTests.cs",
+      "declaration": "private static async Task<(string Input, string Output)> PrepareInputsAsync(AudioConversionTestDirectory directory)",
+      "startLine": 195,
+      "bodyStartLine": 196,
+      "endLine": 205,
+      "declarationLFsha256": "e1bc86e3cb3d22ba1d02a7e8d6f08a173ef8306fc31c9a3be9bf44f00a3d0dde",
+      "bodyLFsha256": "e75f3ef6176000c9e5665ee4c9118d1220d87159dcb5e380249648f69819156c",
+      "callableLFsha256": "e4731a9cb573a9f9ba9ccdb2ac493779e98aaedcf0e0a6b80cf5058751de788f",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 0
+      },
+      "inputVariables": "N=fixed34 synthetic file bytes; L=generated path characters",
+      "time": "O(N+L) plus three file writes",
+      "auxiliarySpace": "O(L) path strings; fixed existing byte arrays reused",
+      "externalCostsAndAssumptions": "Two command-eligible source files and unrelated output sentinel only; filesystem latency/exceptions external.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b1335ce9b1f2c950fa32cd867605474bf90d6ee4afd919f0e500ef41d6f194b8",
+      "lfNormalizedSourceSha256": "ed77cf73c26e1d9d4b4a40d40a16e7f261fe95a8447ea5cc4e4de94db764364a"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/StrCommandRetirementTests.cs",
+      "declaration": "private static async Task AssertOriginalFilesAsync(string input, string output)",
+      "startLine": 211,
+      "bodyStartLine": 212,
+      "endLine": 216,
+      "declarationLFsha256": "322863a89101aededc167f6c50c060fc2f4bb9ea44b23c08affb6fe70ba04f7c",
+      "bodyLFsha256": "5c89db0876adf063ff0dc0048802f4e696524a5b403bbd3fdc5a28a6ddc37644",
+      "callableLFsha256": "d55ffebb612d528d3318234d354dc6140c560aed8a6dbe537b066758140a089b",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 0
+      },
+      "inputVariables": "N=fixed34 expected bytes; L=path characters",
+      "time": "O(N+L) plus three file reads",
+      "auxiliarySpace": "O(N+L) tiny read buffers/paths",
+      "externalCostsAndAssumptions": "Real exact source/output byte preservation assertions; filesystem external; original static expectations reused.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b1335ce9b1f2c950fa32cd867605474bf90d6ee4afd919f0e500ef41d6f194b8",
+      "lfNormalizedSourceSha256": "ed77cf73c26e1d9d4b4a40d40a16e7f261fe95a8447ea5cc4e4de94db764364a"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/StrCommandRetirementTests.cs",
+      "declaration": "private static async Task RetireAsync(IAsyncDisposable owner)",
+      "startLine": 221,
+      "bodyStartLine": 221,
+      "endLine": 221,
+      "declarationLFsha256": "5a859c8a602f1f884bdc297756a9df446e4eda6cce7db40653c892a9c9855cd1",
+      "bodyLFsha256": "114ab342a7e5fde9a6708f45b9f8f25765f5d357d4ca379a03b98483bda18b14",
+      "callableLFsha256": "90cccd6c8ecdfe6ea463b1d39f656676ccdece5d1bf9505a7c1695c87e856c76",
+      "normalization": "LF-normalized UTF8; includes original declaration indentation; declaration/body divided immediately before opening brace or expression arrow; no trailing newline.",
+      "nestedCallbacks": {
+        "lambdasChargedToEnclosingCallable": 0
+      },
+      "inputVariables": "R=one existing ordered owner retry",
+      "time": "O(R)",
+      "auxiliarySpace": "O(1) local async state plus original owner graph",
+      "externalCostsAndAssumptions": "Consumes one fresh disposal ValueTask; no independent retry registry or disposal policy.",
+      "originDraft": "CLI source review plus frozen physical source binding",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal.",
+      "sourceSHA256": "b1335ce9b1f2c950fa32cd867605474bf90d6ee4afd919f0e500ef41d6f194b8",
+      "lfNormalizedSourceSha256": "ed77cf73c26e1d9d4b4a40d40a16e7f261fe95a8447ea5cc4e4de94db764364a"
+    }
+  ],
+  "signatureOnlyDeclarations": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "kind": "delegate signature; no authored executable body",
+      "declaration": "internal delegate SfdConvertResult EncoderRunner(string ffmpeg, IReadOnlyList<string> args,\n        StrStreamReader reader, StrStreamMetadata metadata, string outputPath, IProgress<double>? progress,\n        MediaInputLease? inputOwner, CancellationToken cancellationToken);",
+      "startLine": 30,
+      "endLine": 32,
+      "declarationLFsha256": "54c0076bf4faebf1900dc0d254bf7395b6b4aa5de56cba438376e586401ff8d9",
+      "sourceSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+      "time": "O(1) declaration; invocation cost belongs to ConvertToMp4Core/RunFfmpegPipeline",
+      "auxiliarySpace": "No per-call storage from the declaration itself",
+      "externalCostsAndAssumptions": "Signature makes nonfinal lease transfer explicit; generated delegate machinery excluded from authored callable count."
+    }
+  ],
+  "generatedAccessorDeclarationRecords": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConversionFiles.cs",
+      "declaration": "OutputPath auto getter",
+      "startLine": 10,
+      "endLine": 10,
+      "callableLFsha256": "4c814385c1961b904176c7ee416a3cd5772e7702f5a5f08bb677be8ed3d2cbc8",
+      "inputVariables": "One borrowed path reference or scalar flag",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "externalCostsAndAssumptions": "Only stores/returns caller-provided references or flags; no IO, cleanup or ownership copying.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConversionFiles.cs",
+      "declaration": "ScratchDirectory auto accessors",
+      "startLine": 13,
+      "endLine": 13,
+      "callableLFsha256": "66c3016672ae404368fd7fd554137150e5d7bac76cc441d487aa80a2327eb5cc",
+      "inputVariables": "One borrowed path reference or scalar flag",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "externalCostsAndAssumptions": "Only stores/returns caller-provided references or flags; no IO, cleanup or ownership copying.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConversionFiles.cs",
+      "declaration": "DeleteOutput auto accessors",
+      "startLine": 16,
+      "endLine": 16,
+      "callableLFsha256": "ce99049066c19b1a815be4337b01056aba15b0b3f899674434b6fd541602ec2c",
+      "inputVariables": "One borrowed path reference or scalar flag",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "externalCostsAndAssumptions": "Only stores/returns caller-provided references or flags; no IO, cleanup or ownership copying.",
+      "originDraft": "production-complexity.json",
+      "reviewStatus": "Source-bound scoped review; qualification pending actual parent terminal."
+    }
+  ],
+  "protectedTests": {
+    "status": "Exact six frozen protected hashes verified; unchanged bodies are historical coverage and not re-reviewed/new callable entries.",
+    "files": {
+      "tests/NeversoftMultitool.Tests/CLI/SfdCommandTests.cs": "97889cdf262c8cf9ce50a4433763baa96733a844e94893e71ba39eca7d9513ca",
+      "tests/NeversoftMultitool.Tests/CLI/StrCommandTests.cs": "eb67f843b2264f920dfbacdbd741693ebb3a9336491d18f90f5df2f6fc703219",
+      "tests/NeversoftMultitool.Tests/CLI/SfdCommandRetirementTests.cs": "139365c7cbca5a558833fde45617ea7e084b17dc281e059541f14759e8204214",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterStreamingTests.cs": "28755cbfdfd87779f5f262411b084755865c7a73bdec0299955b3caddf7661be",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrXaStreamingTests.cs": "fa6df7301712ab68a832eb1af918029762f29ea3d19a5cbeed92bd290b7c6ed4",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrRawAudioFallbackTests.cs": "d218fe90a3adbd07b4bc986af016fcdff0d2565d731c66b3b35bc760005ff04b"
+    }
+  },
+  "qualification": {
+    "state": "SUCCESSOR PENDING",
+    "initialFrozenAffectedCases": 78,
+    "initialIntendedNewCases": 21,
+    "successorExpectedCases": 12,
+    "successorNewCases": 0,
+    "scope": "Parent runs original runner class against changed scan; other unaffected tests source-bound to prior frozen candidate. This cost artifact makes no successor pass claim before terminal receipts."
+  },
+  "resolvedFinding": {
+    "issue": "Strict output deletion succeeded before scratch cleanup failed; retry formerly could delete replacement output.",
+    "sourceResolution": "Per-path successful retirement flags in final helper8f8b8709; source review clear.",
+    "regression": "ScratchRetryPreservesReplacementAtAlreadyRetiredOutputPath, fifth retirement case; Windows-specific locked scratch/replacement test awaits parent execution."
+  },
+  "preservedSourceEvidence": {
+    "PipeFramesLFsha256": "aa37406d72548541aa06951a1d4a4e51fede66b75e2f3dd586a8f5e06b0c0fef",
+    "PipeFramesTextMatchesOriginal": true,
+    "PrepareAudioAndWriteXaChannel": "No authored changes."
+  },
+  "compatibilityLimits": [
+    "Default 60s grace starts after producer completion/stdin closure or parent exit; stderr EOF alone is not a trigger; no whole-run deadline.",
+    "Shared bounded stderr head/tail replaces unbounded StringBuilder retention; extreme errors beyond that budget can have a shortened final diagnostic. Ordinary bounded line and whitespace semantics preserved.",
+    "Ordinary direct output policy remains: no MP4 stage recognition/publication, failed output best-effort deleted, successful output preserved.",
+    "Pending retirement now propagates exact marked failure/token with explicit path and diagnostic metadata; this deliberate repair keeps process then generated files then actual source then caller source lease alive for ordered retry.",
+    "Existing Shared Windows launch-to-job-assignment limitation and non-Windows exited-parent orphan limitation remain.",
+    "Source/frame/decoder/callback/OS costs and cancellation latency remain external; PipeFrames itself is unchanged."
+  ],
+  "limitations": [
+    "Only current changed/new ten-path component is covered; no repository-wide callable, analyzer, licensing or acceptance claim.",
+    "Callback bodies are included in parent callable hashes/costs, not separate duplicate entries; generated property accessors and static field initialization are not authored methods. Existing IsCandidate local logic is charged to changed STR Execute.",
+    "Core source/process/file ownership, pending command dictionary graphs and child/native/OS memory are not globally bounded by local RGB/diagnostic buffers. MDEC decode, filesystem recursion, user callbacks, encoder process and cleanup can dominate runtime/cancellation latency.",
+    "All original production/test draft cost and hash fields are preserved. Three test helper tuple-returning declarations originally labeled internal now carry resolvedCallableName without changing their historical hashes.",
+    "The Windows locked-scratch test is platform-specific; unavailable-platform skipping, if any, must remain explicit in actual parent results. Source proof is not native behavior acceptance."
+  ],
+  "sourceSuccessorAttestation": {
+    "onlyChangedSourceFile": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+    "previousPhysicalSHA256": "f46043b4f118ad58c5b1f036d51e9c90b39ca38e210b072b6af7373f6479f4f0",
+    "successorPhysicalSHA256": "c780e570014e57f31219a182e87e2af8648f1b598e2e58293356871daffd0b3e",
+    "otherNineFileHashesUnchanged": true,
+    "explicitUnchangedStrCallableProof": [
+      {
+        "declaration": "public static SfdConvertResult ConvertToMp4(",
+        "bodyLFsha256": "541a5bfca1764e2ad0fd8af5ff416f34ebe7b61ff090c06742f8061e00387890",
+        "callableLFsha256": "31e2e694a378e1d541b99e60204843462b1bb8da4e3ed2ce17b2e89ea738b88f",
+        "previousSpan": [
+          93,
+          108
+        ],
+        "currentSpan": [
+          93,
+          108
+        ]
+      },
+      {
+        "declaration": "internal static SfdConvertResult ConvertToMp4WithStem(",
+        "bodyLFsha256": "7ec41494b77f619a5236d3e16eac83d61d426839d2abe65ba797fc829024b771",
+        "callableLFsha256": "5c62106aec0c84a7aa08f06098f37da7e849d93183bce6f29911a60b3a28f1b2",
+        "previousSpan": [
+          115,
+          124
+        ],
+        "currentSpan": [
+          115,
+          124
+        ]
+      },
+      {
+        "declaration": "internal static SfdConvertResult ConvertToMp4Core(",
+        "bodyLFsha256": "89bb8e4387f3d4e03f017b7dfb7b6c216d5b05693bc6f333dd9176fe34310cff",
+        "callableLFsha256": "fe75872347a6731becdfe83f153725e21975a2d2fdc36c6aa816a7053e74016e",
+        "previousSpan": [
+          135,
+          224
+        ],
+        "currentSpan": [
+          135,
+          224
+        ]
+      },
+      {
+        "declaration": "private static void RecordRetainedInputs(",
+        "bodyLFsha256": "b67c187ee6e26ebcb5b58860b51bca4500bcbc5e728db5ec58a00d55a5121be7",
+        "callableLFsha256": "e9a7eee9b48168278bf54e9645e4b37882693c3f0071ae3027f00fcee1614def",
+        "previousSpan": [
+          230,
+          241
+        ],
+        "currentSpan": [
+          230,
+          241
+        ]
+      },
+      {
+        "declaration": "private static IReadOnlyList<string> BuildFfmpegArgs(",
+        "bodyLFsha256": "5c3b0a991b38610963deabb0bfecec206dd6ab5f09cf7c76f9abdef0d7285348",
+        "callableLFsha256": "dfab93188ecc2b7c58650d0f5cc7643f30fad00f0ef35bad109ec9b0459bb4db",
+        "previousSpan": [
+          386,
+          400
+        ],
+        "currentSpan": [
+          386,
+          400
+        ]
+      },
+      {
+        "declaration": "private static SfdConvertResult RunFfmpegPipeline(",
+        "bodyLFsha256": "7e696e9cb21b8226687e37eb3889769eebfa294ec8a789ffca93028ff7e84d82",
+        "callableLFsha256": "8233527f4e14ccb5bbd31a1297208515097bc0a64d9743db1c8fe07f5d4ec441",
+        "previousSpan": [
+          408,
+          414
+        ],
+        "currentSpan": [
+          408,
+          414
+        ]
+      },
+      {
+        "declaration": "internal static async Task<SfdConvertResult> RunFfmpegPipelineAsync(",
+        "bodyLFsha256": "d04d47e3f250a8cf5260ae2c71a1c5b82c81c68b448cd8410c0ed3c343b5b860",
+        "callableLFsha256": "49bd8723466bda265d2d02497d287917f3c0c5f55fe14975fa3057d1e312dbaa",
+        "previousSpan": [
+          427,
+          512
+        ],
+        "currentSpan": [
+          427,
+          512
+        ]
+      },
+      {
+        "declaration": "internal static void TryDeleteFile(",
+        "bodyLFsha256": "75150aab9f6053c6d5138eefc33b49b71bff9c2b6f754ab1a61f64fa04a266db",
+        "callableLFsha256": "a73459db6ad3d5cb6627ff963de28e25dd9fe7a7de303baa7508a0e3da2f8883",
+        "previousSpan": [
+          622,
+          637
+        ],
+        "currentSpan": [
+          625,
+          640
+        ]
+      },
+      {
+        "declaration": "internal static void TryDeleteDirectory(",
+        "bodyLFsha256": "1ea659eb63a352eeb359f8cfe58b5091e608aa800a7679a7fdda924d4b2cc9fd",
+        "callableLFsha256": "8e51d9f50ff0fe2f3195c6b03b4e415abef2be6e367905d3d8a330c32b06cd94",
+        "previousSpan": [
+          641,
+          659
+        ],
+        "currentSpan": [
+          644,
+          662
+        ]
+      }
+    ],
+    "changedCallableProof": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+        "declaration": "private static string? GetLastDiagnosticLine(",
+        "old": {
+          "startLine": 517,
+          "bodyStartLine": 518,
+          "endLine": 547,
+          "declarationLFsha256": "aa0ec011bb4871b6a8c1ef148a00214f07249446bb42c1de1855087a5d2bbbf4",
+          "bodyLFsha256": "650f6e389f220a16ebf5a9e16106f0dbd5f43b32fc3de8c7b6d4de5374ec7cee",
+          "callableLFsha256": "0ecfea4284b09e4173b66cb76d0ae069d3c3fd492c83d9596631fd40cd45af07"
+        },
+        "successor": {
+          "startLine": 517,
+          "bodyStartLine": 518,
+          "endLine": 550,
+          "declarationLFsha256": "aa0ec011bb4871b6a8c1ef148a00214f07249446bb42c1de1855087a5d2bbbf4",
+          "bodyLFsha256": "bb150c94f72b2af2bdd4fa6d5c433cffade15bca309ca6e42fd0070abf1d4385",
+          "callableLFsha256": "d436e4dab73c96fff4a60ddb6567f066199e0993868df4fbe1ad91253f274d86"
+        },
+        "reason": "S127 correction: equivalent explicit-index while scan; existing O(D) cost and line/blank/final-record policy retained."
+      }
+    ],
+    "unchangedOtherCallableRecords": 52,
+    "basis": "Nine other STR callable declaration/body/full hashes compared exactly under original production normalization (including whitespace before opening brace);43 other records remain in nine byte-identical frozen files (includes unchanged primary-constructor declaration). No new callable or duplicate argv entry.",
+    "semanticSourceCheck": "while increments every nonseparator before continue; for separators it consumes optional CRLF second character then advances one and sets start=index, matching prior post-body for increment. Final record extraction and platform-specific empty handling unchanged."
+  },
+  "rootQualification": {
+    "sourceCommit": "bc56fac08b965da9ca1a9db6bce012621b0d1e33",
+    "handoffCommit": "bbaf2eebcf19787703149443f8fdd3bcf0e7463f",
+    "sharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+    "initialCasesPassed": 78,
+    "newCases": 21,
+    "overlappingStyleSuccessorPassed": 12,
+    "otherCallableBodiesUnchanged": 52,
+    "builds": [
+      {
+        "prefix": "pinned-core",
+        "warnings": 188,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "pinned-processing",
+        "warnings": 5,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "pinned-winui",
+        "warnings": 109,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "portable-app",
+        "warnings": 312,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "portable-tests",
+        "warnings": 617,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "windows-app",
+        "warnings": 289,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "style-portable-app",
+        "warnings": 311,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "style-portable-tests",
+        "warnings": 4,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "style-windows-app",
+        "warnings": 288,
+        "errors": 0,
+        "exitCode": 0
+      }
+    ],
+    "postBuildReviewSha256": "e2a9924a89e7bc26b975f51c5f15774ff9982b9e792a6be26dedfb6dd90fd4ac",
+    "committedSourceEqualsQualifiedSource": true,
+    "limitations": "Focused Windows-host checks only; GUI, real codecs, platform publishes and full quality gates remain open. Incremental test build does not clear existing617-warning debt."
+  }
+}

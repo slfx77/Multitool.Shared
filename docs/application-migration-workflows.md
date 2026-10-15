@@ -3809,28 +3809,31 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current common implementation checkpoint (October 15)
 
-Primary `698a125e` (handoff), source `100da11b`, records exact
-clean Shared `b19cb787`. SFD metadata and encoding use Shared process/input
-ownership, complete bounded probe output and fixed-memory live progress. Original
-maps/presets, publication and numeric progress behavior remain. Pending process,
-audio/output stages and original source retire in order. GUI uses the existing
-retained workflow; CLI now retries marked cleanup before failure reporting and
-retains failed owners across normalized command invocations. Nested PRE/PKR
-captured-input adoption remains in this lineage.
+Primary `bbaf2eebcf19787703149443f8fdd3bcf0e7463f` (handoff), source `bc56fac08b965da9ca1a9db6bce012621b0d1e33`, records exact
+clean Shared `d83bc64371760b9411c123eb77233412745c1b8c`. STR now delegates its encoder to Shared's after-input
+owner, retaining the original60second completion grace and decoding/audio/output
+policy. SFD and STR share one command-local retirement boundary; unfinished
+process/files/source ownership remains reachable across CLI error handling and
+blocks later admission until cleanup succeeds. A successful output deletion is
+not repeated if scratch cleanup later needs retry.
 
-Shared39/39 affected cases pass,sixnew. NMT85conversion cases pass,21new;
-a style-only successor passes48overlapping cases, then finalCLI14pass,sevennew.
-These represent99distinct NMT cases/28new across source-bound runs, not one run.
-Final Full portable/tests/Windows builds311/617/288warnings,zeroerrors/no scoped
-findings. Committed source and eight deployed qualified dependencies correspond;
-post-build review resolves the CLI cleanup gap. Locked assets/unchanged producers
-are reused, not a clean recursive/platform/publish pass. Source/staging/README
-remain preserved. [Current receipt](validation/nmt-sfd-process-ownership-20261015.json)
-and [active matrix](../WORKING-STATE.md) retain limits and acceptance states.
+All78affected cases pass,21new; the equivalent diagnostic-loop style successor
+passes12overlapping cases. The other52 reviewed callable bodies are unchanged.
+Final portable/Windows builds311/288warnings,zeroerrors/no changed-file findings.
+Initial full test compile617warnings; unchanged-test incremental successor4
+package warnings does not clear that debt. Post-build review is clear. All eight
+deployed dependencies match qualified producers; source, locks, inherited staging
+and root README remain preserved. Core/Processing/WinUI were rebuilt at the exact
+pin (188/5/109warnings,0errors); five map findings are unchanged-line debt. Five
+unchanged producers and locked assets were reused, not a fresh recursive restore.
+[Current STR receipt](validation/nmt-str-process-ownership-20261015.json) and
+[active matrix](../WORKING-STATE.md) distinguish delivery from wider acceptance.
 
-Next common extraction is STR's encoder lifetime, preserving its60-second
-post-frame completion clock and direct-output policy. Native GUI, real-codec,
-rendering/animation, broader buffering/quality/licensing and release gates stay open.
+Next is nested SDAT admission through the existing captured backend; a three-file
+draft with eight cases remains unapplied/unrun. Native GUI, real-codec fidelity,
+remaining buffering/adoption, rendering/animation, quality/licensing and platform/
+release gates stay open. Earlier SFD source `100da11b` and its scoped99-case
+receipt remain historical; current SFD CLI compatibility is included above.
 
 Earlier October15 native PNG checkpoint (source-bound evidence):
 

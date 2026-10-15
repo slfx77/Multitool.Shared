@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "component": "Shared explicit eligible native-input cleanup retry",
+  "status": "committed shared implementation; OTV adoption qualifying separately; native acceptance open",
+  "sourceCommit": "3a5056bf9583f2ce8ebd8ba2775c006e94edc102",
+  "qualifiedSource": {
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaSession.cs": "894e40eb71ff3a89788a9163532b6209bfce4e913fd0f0b491bd8e2a202162b7",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaRetirements.cs": "9f147376c3c4cc58aa142fe4aeafc6e8471e8bef12612f286306376b09c58e1b",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaInputRetirement.cs": "fdac25c810aff2ad82785696baf3238e8ce682eac982ae90e6b59f695417c4a6",
+    "src/Slfx77.Multitool.WinUI/Playback/PreparedMediaInput.cs": "205bf11d2e1d55381b9b3318b0eed42538a24c055a131ab3d4d98c84d7a7c52d",
+    "tests/Slfx77.Multitool.Core.Tests/NativeMediaCleanupRetryTests.cs": "5e74176f7f645651a2144085ee365867a97f0a7f23139ab7d7b8572951e3b9b1"
+  },
+  "compilerClosure": {
+    "sha256": "74f3faa7167e8ca04d12e18e421f2953ea300d0a0947a77d9af65d0907cb75e4",
+    "trackedInputs": 2534,
+    "definition": "Sorted tracked compiler/project/resource/lock inputs for Core,Media,Processing,WinUI,patchedSharpGLTF,Core.Tests plus root build/package files and new test; exact physical bytes. Generated/ignored outputs excluded."
+  },
+  "buildsAndRuns": [
+    {
+      "finishedUtc": "2026-10-15T20:25:35.3595497+00:00",
+      "name": "restore-core-tests",
+      "startedUtc": "2026-10-15T20:25:26.2029249+00:00",
+      "launchError": null,
+      "exitCode": 0,
+      "command": {
+        "executable": "pwsh",
+        "arguments": [
+          "-NoProfile",
+          "-Command",
+          "& './tools/scripts/build.ps1' -Action restore -Project 'tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj' -Configuration Release -AnalyzerProfile Full -Isolated -MaxNodes 1 -Property @('RestoreLockedMode=true','Configuration=Release'); exit $LASTEXITCODE"
+        ],
+        "workingDirectory": "C:\\dev\\Multitool\\Multitool.Shared"
+      }
+    },
+    {
+      "finishedUtc": "2026-10-15T20:25:42.4787366+00:00",
+      "name": "restore-winui",
+      "startedUtc": "2026-10-15T20:25:38.3488127+00:00",
+      "launchError": null,
+      "exitCode": 0,
+      "command": {
+        "executable": "pwsh",
+        "arguments": [
+          "-NoProfile",
+          "-Command",
+          "& './tools/scripts/build.ps1' -Action restore -Project 'src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj' -Configuration Release -AnalyzerProfile Full -Isolated -MaxNodes 1 -Property @('RestoreLockedMode=true','Configuration=Release'); exit $LASTEXITCODE"
+        ],
+        "workingDirectory": "C:\\dev\\Multitool\\Multitool.Shared"
+      }
+    },
+    {
+      "finishedUtc": "2026-10-15T20:27:41.8212729+00:00",
+      "name": "windows-recursive",
+      "startedUtc": "2026-10-15T20:25:46.5569094+00:00",
+      "launchError": null,
+      "exitCode": 0,
+      "command": {
+        "executable": "pwsh",
+        "arguments": [
+          "-NoProfile",
+          "-Command",
+          "& './tools/scripts/build.ps1' -Project 'src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj' -Framework 'net10.0-windows10.0.19041.0' -Configuration Release -AnalyzerProfile Full -Isolated -MaxNodes 1 -Property @('RestoreLockedMode=true','BuildProjectReferences=true') -BuildArgs @('--no-restore'); exit $LASTEXITCODE"
+        ],
+        "workingDirectory": "C:\\dev\\Multitool\\Multitool.Shared"
+      },
+      "warnings": 543,
+      "errors": 0
+    },
+    {
+      "finishedUtc": "2026-10-15T20:28:57.3458692+00:00",
+      "name": "core-tests-build",
+      "startedUtc": "2026-10-15T20:27:45.8482173+00:00",
+      "launchError": null,
+      "exitCode": 0,
+      "command": {
+        "executable": "pwsh",
+        "arguments": [
+          "-NoProfile",
+          "-Command",
+          "& './tools/scripts/build.ps1' -Project 'tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj' -Framework 'net10.0' -Configuration Release -AnalyzerProfile Full -Isolated -MaxNodes 1 -Property @('RestoreLockedMode=true','BuildProjectReferences=false') -BuildArgs @('--no-restore'); exit $LASTEXITCODE"
+        ],
+        "workingDirectory": "C:\\dev\\Multitool\\Multitool.Shared"
+      },
+      "warnings": 331,
+      "errors": 0
+    },
+    {
+      "finishedUtc": "2026-10-15T20:29:30.4889929+00:00",
+      "name": "tests-help",
+      "startedUtc": "2026-10-15T20:29:27.4926649+00:00",
+      "launchError": null,
+      "exitCode": 0,
+      "command": {
+        "executable": "dotnet",
+        "arguments": [
+          "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "--help"
+        ],
+        "workingDirectory": "C:\\dev\\Multitool\\Multitool.Shared"
+      }
+    },
+    {
+      "finishedUtc": "2026-10-15T20:29:39.6448774+00:00",
+      "name": "tests",
+      "startedUtc": "2026-10-15T20:29:33.5131873+00:00",
+      "launchError": null,
+      "exitCode": 0,
+      "command": {
+        "executable": "dotnet",
+        "arguments": [
+          "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "--filter-method",
+          "Slfx77.Multitool.Core.Tests.NativeMediaInputRetirementTests.*",
+          "--filter-method",
+          "Slfx77.Multitool.Core.Tests.NativeMediaRetirementsTests.*",
+          "--filter-method",
+          "Slfx77.Multitool.Core.Tests.NativeMediaCleanupRetryTests.*",
+          "--max-threads",
+          "1",
+          "--report-ctrf",
+          "--report-ctrf-filename",
+          "tests.json",
+          "--results-directory",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-media-cleanup-retry-20261015",
+          "--minimum-expected-tests",
+          "20",
+          "--no-progress",
+          "--no-ansi"
+        ],
+        "workingDirectory": "C:\\dev\\Multitool\\Multitool.Shared"
+      }
+    }
+  ],
+  "affectedCases": {
+    "tests": 20,
+    "passed": 20,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792096175995,
+    "stop": 1792096176501
+  },
+  "caseCounts": {
+    "Slfx77.Multitool.Core.Tests.NativeMediaInputRetirementTests": 9,
+    "Slfx77.Multitool.Core.Tests.NativeMediaRetirementsTests": 5,
+    "Slfx77.Multitool.Core.Tests.NativeMediaCleanupRetryTests": 6
+  },
+  "newCases": 6,
+  "reviewedCallableCount": 14,
+  "complexityReview": "docs/complexity/native-media-cleanup-retry-20261015.json",
+  "postBuildReview": {
+    "schemaVersion": 1,
+    "status": "clear",
+    "findings": [],
+    "unresolvedFindings": [],
+    "scope": "Focused post-Windows-build review of four changed native ownership runtime files and six new linked portable helper cases. No duplicate repository inventory or native GUI acceptance.",
+    "skill": "C:/Users/mmc99/.codex/skills/winui-code-review/SKILL.md",
+    "baseCommit": "322763b6ede9c522d3be5e0f04f58ba7415157c0",
+    "source": {
+      "src/Slfx77.Multitool.WinUI/Playback/NativeMediaSession.cs": "894e40eb71ff3a89788a9163532b6209bfce4e913fd0f0b491bd8e2a202162b7",
+      "src/Slfx77.Multitool.WinUI/Playback/NativeMediaRetirements.cs": "9f147376c3c4cc58aa142fe4aeafc6e8471e8bef12612f286306376b09c58e1b",
+      "src/Slfx77.Multitool.WinUI/Playback/NativeMediaInputRetirement.cs": "fdac25c810aff2ad82785696baf3238e8ce682eac982ae90e6b59f695417c4a6",
+      "src/Slfx77.Multitool.WinUI/Playback/PreparedMediaInput.cs": "205bf11d2e1d55381b9b3318b0eed42538a24c055a131ab3d4d98c84d7a7c52d",
+      "tests/Slfx77.Multitool.Core.Tests/NativeMediaCleanupRetryTests.cs": "5e74176f7f645651a2144085ee365867a97f0a7f23139ab7d7b8572951e3b9b1"
+    },
+    "sourceManifest": {
+      "path": "consumer-source.json",
+      "sha256": "b5b66aea31839b93f1f6abdb1570c8f6fcba550bde4b3e8c909dcc7853d61016"
+    },
+    "windowsPayload": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "efc124ab9364c68ddb73f35f65c93f30c0755dfc81186682e4c01c743026b8a5",
+      "bytes": 1135616,
+      "configuration": "Release",
+      "targetFramework": "net10.0-windows10.0.19041.0",
+      "qualifiedBy": "windows-recursive-step.json"
+    },
+    "diagnostics": {
+      "introducedOnAddedRuntimeOrNewTestCode": 0,
+      "inheritedInChangedSessionFilename": [
+        {
+          "diagnostic": "S108",
+          "currentLine": 1037,
+          "baselineLine": 989,
+          "callable": "RebuildDecodedAsync",
+          "callableLFsha256": "c9473899f1322ee29ef11a331d0b6c9f74275c6c8046fc3bee543c2c79e1eb31",
+          "classification": "inherited; exact callable source unchanged from base, diagnostic line outside added lifecycle code"
+        },
+        {
+          "diagnostic": "S108",
+          "currentLine": 1148,
+          "baselineLine": 1100,
+          "callable": "RestoreWhenOpened",
+          "callableLFsha256": "fd10cfc445376e511355663e41719369cce58be2617a49bc2bb253959327526c",
+          "classification": "inherited; exact callable source unchanged from base, diagnostic line outside added lifecycle code"
+        },
+        {
+          "diagnostic": "S6966",
+          "currentLine": 561,
+          "baselineLine": 513,
+          "callable": "ReplaceCoreAsync",
+          "callableLFsha256": "8062d5924bccb19a3cf09627d668dc3a921dc45129bd4daabe2e48eeee016772",
+          "classification": "inherited; exact callable source unchanged from base, diagnostic line outside added lifecycle code"
+        },
+        {
+          "diagnostic": "S108",
+          "currentLine": 1340,
+          "baselineLine": 1292,
+          "callable": "RecoverCodecAsync",
+          "callableLFsha256": "2cc2659fb7a71ed97ccff0fda1b9cec78d4301b7a20f78ef5114e4d5fc9a085b",
+          "classification": "inherited; exact callable source unchanged from base, diagnostic line outside added lifecycle code"
+        },
+        {
+          "diagnostic": "S8949",
+          "currentLine": 1611,
+          "baselineLine": 1554,
+          "callable": "RetireNativePlayerAsync",
+          "callableLFsha256": "dee4620a60db413aa9505d2cc4b25b1bd5390bb4af67d1f82ea60cc4d910dca5",
+          "classification": "inherited; exact callable source unchanged from base, diagnostic line outside added lifecycle code"
+        }
+      ],
+      "note": "The five unique Session findings are classified by unchanged callable source and baseline line mapping, not by filename. Recursive graphs retain existing compiler/package/analyzer debt."
+    },
+    "reviewedBehavior": [
+      "New public retry verifies dispatcher access, requires original shutdown, shares a prepublished active task, and awaits initial shutdown before cleanup-only work. ContinueOnCapturedContext retains native UI affinity; no blocking wait or playback restart introduced.",
+      "Input failure notification is an internal nonthrowing boolean assignment reached only after successful waveform, timeline and native retirement. PreparedMediaInput adds a second guard: native MediaSource already retired, no decoded stream or owned decoded presentation, and previous retirement settled. Failed native/decoder/dependent teardown cannot authorize prerequisite release.",
+      "Existing PreparedMediaInput successful-step index advances remain intact; eligible retry resumes only unfinished retained owners in source-last order. No source recreation, original source re-open, bridge closure, observer detachment or decoder disposal is blindly replayed.",
+      "Retirement collection prepublishes and shares one pass, drains current initial completions, invokes only explicit eligible callbacks, advances the corresponding record to actual retry completion and uses its ordinary all-record drain. Successful siblings can be forgotten while independent unretryable debt still prevents overall success.",
+      "Original default Dispose/Drain task outcomes remain historical. Cached preparation failure and non-retryable native/analysis/decoded failures continue blocking the new explicit retry. Source/error/token identities are not inferred from text or exception markers.",
+      "Tests exercise actual linked release/retirement helpers and MediaInputOwner progress, including source-last release, dependent cancellation, reentry/task identity, failed retry retention and successful sibling removal. Waits are bounded and held gates release in finally.",
+      "No XAML, binding, accessibility IDs, theming, display-localization resources, export paths or consumer source changed in this slice. New exceptions are API diagnostics; existing window-owned localization architecture is unaffected."
+    ],
+    "qualification": {
+      "windowsRecursive": {
+        "exitCode": 0,
+        "warnings": 543,
+        "errors": 0,
+        "projectReferencesBuilt": true
+      },
+      "coreTestsFullCompilation": {
+        "exitCode": 0,
+        "warnings": 331,
+        "errors": 0
+      },
+      "focusedLinkedPortableCases": {
+        "total": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "existing": 14,
+        "new": 6,
+        "receipt": "tests.json"
+      },
+      "nativeGuiExecuted": false,
+      "reviewerRanBuildOrTests": false
+    },
+    "limits": [
+      "Public NativeMediaSession dispatcher/API integration and PreparedMediaInput MediaSource-closed/decoded guard are not instantiated by portable helper tests. Actual native failure injection, repeated deferred-window-close and payload correspondence in a consuming GUI remain unrun.",
+      "Native player/source close, decoded presentation/bridge/session, observer, waveform/timeline and preparation failures remain deliberately unretryable by this API. No general native teardown retry or complete lifecycle acceptance is claimed.",
+      "One-window affinity and callbacks not awaiting their own retry pass remain required documented preconditions.",
+      "No consumer pin adoption, release/publish, platform, licensing or repository-wide quality completion is established. No source/pin/index/build/GUI changes were performed by this reviewer."
+    ],
+    "evidence": {
+      "consumer-source.json": {
+        "sha256": "b5b66aea31839b93f1f6abdb1570c8f6fcba550bde4b3e8c909dcc7853d61016"
+      },
+      "windows-recursive-command.json": {
+        "sha256": "34384d2c595facfc1446040dd4b08b5db687c7a4d21fb169c82fcc8fe41bf7c1"
+      },
+      "windows-recursive-step.json": {
+        "sha256": "7eda52fad74152ecebce45f7f9468806960937d5734a54dc018ce6112e0586a6"
+      },
+      "windows-recursive.log": {
+        "sha256": "8e480ddf5b4a352edb2db8f11ac07abf32e2d749b0bd33339a2984eb6a5c3fa4"
+      },
+      "core-tests-build-command.json": {
+        "sha256": "16a1787b6bf633d94c110c5da9a88fbe177c37a9ad043aef875b615b7986532e"
+      },
+      "core-tests-build-step.json": {
+        "sha256": "6bc6d31f6b90e9f010dee5571e878c144f545ba73ec91b562c363c6d6ebba186"
+      },
+      "core-tests-build.log": {
+        "sha256": "fbcdfc2fab76d76a37e858ad7ed50ad758e0fad0ed9aa9c3e94207e0ec755c47"
+      },
+      "tests-step.json": {
+        "sha256": "f862260db45f84dbdb1957c852584064107334961fc69723bc44a8c20df1cfde"
+      },
+      "tests.json": {
+        "sha256": "7d73b3c5c8ebd6e401ad4097250e6e15aebd9db7750195bada1807426d910610"
+      }
+    }
+  },
+  "runnerOptions": {
+    "maxThreads": 1,
+    "testAssemblySha256": "4b5540cb8e1dcfcd296fa04cbfb57b31a9a592adfedd958e4bb7ed24d9ad9182",
+    "testAssembly": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+    "progress": "--no-progress",
+    "reporter": "--report-ctrf",
+    "arguments": [
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+      "--filter-method",
+      "Slfx77.Multitool.Core.Tests.NativeMediaInputRetirementTests.*",
+      "--filter-method",
+      "Slfx77.Multitool.Core.Tests.NativeMediaRetirementsTests.*",
+      "--filter-method",
+      "Slfx77.Multitool.Core.Tests.NativeMediaCleanupRetryTests.*",
+      "--max-threads",
+      "1",
+      "--report-ctrf",
+      "--report-ctrf-filename",
+      "tests.json",
+      "--results-directory",
+      "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-media-cleanup-retry-20261015",
+      "--minimum-expected-tests",
+      "20",
+      "--no-progress",
+      "--no-ansi"
+    ],
+    "helpSha256": "53b7d890e5a75a1a7f39c156a6c9214e404eaa89bff3f2bfb9d9124fa464f853",
+    "expectedTests": 20,
+    "reporterFilename": "--report-ctrf-filename"
+  },
+  "restoredAssets": {
+    "src/Slfx77.Multitool.Core/obj/project.assets.json": "2c92e0a6057c7c29c63fef947ed8e4530a9e691570241194590dd5c9f839d6f9",
+    "src/Slfx77.Multitool.Media/obj/project.assets.json": "fc9ff77132d98043d6657f2d7aa3507f8813d27b7fe9c2c35a4585fc056d15ca",
+    "src/Slfx77.Multitool.Media.Processing/obj/project.assets.json": "7e4e4e336fc77048ce84a5a43402849f44a6cd8d6a3f863e72eb5a5a71061876",
+    "src/Slfx77.Multitool.WinUI/obj/project.assets.json": "bc1d5b314c21f2d24192f59ee2c1b5f26b6b70487cf726d7018bb91b604284ae",
+    "third_party/SharpGLTF/obj/project.assets.json": "1c026c08d5a3aeb253697668b7a57ac4168a824a1e8642ceb061ad8df3ecbd95",
+    "tests/Slfx77.Multitool.Core.Tests/obj/project.assets.json": "d4142459f8525ed4397f3526de27966644824793c681048ffbca12df7c6677a4"
+  },
+  "remainingLimits": [
+    "Actual NativeMediaSession dispatcher/MediaSource guard/player/file-lock/source replacement and shutdown fault injection remain unrun. Linked portable tests exercise real lower-level helpers and MediaInputOwner, not native player execution.",
+    "Native stop/detach/observer/request-drain/native-source/decoded/analysis/preparation failures remain blocking. Only eligible ordinary-native unfinished input prerequisites retry.",
+    "No complete source/player cleanup recovery, consumer migration or release readiness claim. Other consumers remain on recorded pins until deliberate adoption.",
+    "543Windows/331CoreTests warnings retain existing diagnostic debt; five Session diagnostics are verified unchanged callables, not new exceptions. Restore audit metadata was partly unavailable (NU1900); exact committed locked restore still succeeded.",
+    "Runtime retry pass has O(n^2) retained-record lookup work plus existing drain snapshots; no benchmark or global memory/callable coverage claim."
+  ],
+  "logs": [
+    {
+      "path": "TestOutput/native-media-cleanup-retry-20261015/restore-core-tests.log",
+      "bytes": 3447,
+      "sha256": "8a8321305aa5cc6ad33d435f9d3d61446a85aaf778aa3787aa57e1d154c1ad15"
+    },
+    {
+      "path": "TestOutput/native-media-cleanup-retry-20261015/restore-winui.log",
+      "bytes": 2359,
+      "sha256": "44d869d929ba1efc3ba9dfb869acee356857a66d6f977a2b612bdd7936b96b7a"
+    },
+    {
+      "path": "TestOutput/native-media-cleanup-retry-20261015/windows-recursive.log",
+      "bytes": 313725,
+      "sha256": "8e480ddf5b4a352edb2db8f11ac07abf32e2d749b0bd33339a2984eb6a5c3fa4",
+      "compressedPath": "TestOutput/native-media-cleanup-retry-20261015/windows-recursive.log.gz",
+      "compressedBytes": 20706,
+      "roundTripVerified": true
+    },
+    {
+      "path": "TestOutput/native-media-cleanup-retry-20261015/core-tests-build.log",
+      "bytes": 196355,
+      "sha256": "fbcdfc2fab76d76a37e858ad7ed50ad758e0fad0ed9aa9c3e94207e0ec755c47",
+      "compressedPath": "TestOutput/native-media-cleanup-retry-20261015/core-tests-build.log.gz",
+      "compressedBytes": 12270,
+      "roundTripVerified": true
+    },
+    {
+      "path": "TestOutput/native-media-cleanup-retry-20261015/tests-help.log",
+      "bytes": 13744,
+      "sha256": "53b7d890e5a75a1a7f39c156a6c9214e404eaa89bff3f2bfb9d9124fa464f853"
+    },
+    {
+      "path": "TestOutput/native-media-cleanup-retry-20261015/tests.log",
+      "bytes": 477,
+      "sha256": "cae5967e7d02df7f29dba2ffcb7262305f0c01a49e4fdd1f13bd20c982340374"
+    }
+  ],
+  "programScope": "AllM1-M6/TB1-TB6/fidelity/quality/licensing/platform/release work remains active; no GUI, WSL, payload copies or publication."
+}

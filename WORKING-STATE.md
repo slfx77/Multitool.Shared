@@ -33,16 +33,30 @@ app/tests and5DLL/PDB dependency pairs remain unchanged, so prior95cases are
 reused. [Data receipt](docs/validation/otv-retained-data-20261015.json) records
 10scoped callable reviews, native and non-input shutdown limits.
 
-**Current files:** canonical WinUI Playback/{NativeMediaSession,
-NativeMediaRetirements,NativeMediaInputRetirement,PreparedMediaInput}.cs; new
-Core.Tests/NativeMediaCleanupRetryTests.cs; one API paragraph in
-`docs/native-media-ownership.md`. Source-reviewed implementation is APPLIED but
-UNQUALIFIED. Explicit input cleanup retry admits only ordinary-native prerequisites
-after native/dependent shutdown succeeds. Other native/decoded/analysis/preparation
-failures remain blocking; playback and initial teardown never replay. Six new
-behavioral cases join14existing helper cases. One locked WinUI/portable-test
-qualification follows frozen source. No consumer adopts this API yet; all pins
-stay fixed. All consumer jobs are terminal, no Foundation GUI is active.
+Shared native input cleanup retry is committed at
+`3a5056bf9583f2ce8ebd8ba2775c006e94edc102`. Locked recursive WinUI builds
+and20focused helper/owner cases pass,6new; Windows543/CoreTests331warnings
+remain existing debt. Five Session diagnostics are confirmed unchanged complete
+callables. [API receipt](docs/validation/native-media-cleanup-retry-20261015.json)
+binds14scoped callable reviews. Native player/MediaSource/fault interaction remains
+open; unsupported teardown still blocks. Owned terminal logs530,107bytes were
+reduced to53,003bytes after lossless verification.
+
+**Current files:** primary OTV `App/Pages/BatchConverterPage.xaml.cs` and its
+`shared/Multitool.Shared` gitlink. Source is APPLIED/FROZEN, recordedd83 and
+working exact3a5056bf. Its native retry callback invokes the actual Shared API,
+attempts previously skipped control disposal once and retains partial control
+failures. It preserves initial shutdown history, Data integration and source-last
+ordering. Locked own-pinned restore/recursive Windows/portable/95case qualification
+is RUNNING; no GUI acceptance claim. Source freezes in
+`TestOutput/otv-native-cleanup-retry-20261015/consumer-source.json`. One Foundation
+heavy job; global coordinator retains its existing two slots. Other consumers
+retain recorded pins.
+
+A separate UNAPPLIED DLS stream-input draft will remove complete encoded-bank
+copies through existing retained streams/parser, including the default cache where
+applicable. Sample, converted PCM and MeltySynth model allocations remain explicit.
+No OTV primary files change during the running qualifier.
 
 BMT remains peer-owned. Its14:45mailbox reports canonical `f79c0b64` map-shape
 cache and `1d2b9f18` texture staging packing merged; BoS52/54per console is

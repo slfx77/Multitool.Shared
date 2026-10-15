@@ -1,10 +1,42 @@
 # Current implementation work
 
-Updated October 14, 2026. The full M1-M6 program, original requirement IDs and
+Updated October 15, 2026. The full M1-M6 program, original requirement IDs and
 TB1-TB6 remain active. Common implementation, consumer integration and acceptance
 are separate; no milestone is accepted across all four applications.
 
 ## Active work
+
+Current consumer checkpoint: NMT `661496ed` / exact Shared `64f53d28`.
+Raw bank qualification is terminal. Shared tracked-workflow qualification is next;
+its 28 new cases and API changes are uncompiled, not adopted. No desktop work.
+BMT source/pin/maps/walker/layers/shutdown/desktop remain peer-owned.
+
+- **Shared tracked workflow extension in progress.** Canonical
+  `Core/Workflows/ExclusiveWorkflowOperation.cs` and `RetainedWorkflowOperation.cs`,
+  new matching tracked-workflow tests, and `docs/retained-workflow-operation.md`
+  are claimed. Preserve legacy calls while sharing exact-task admission,
+  fault/cancellation results, reusable draining and source-last cleanup. This
+  supports removal of Audio/Video conversion-controller lifetime duplication.
+  The no-API draft remains unapplied and is not counted as complete extraction.
+  No consumer pin moves or additional Foundation build while raw banks qualify.
+
+## Recent checkpoints
+
+- **Raw VAB/KAT source adoption committed.** NMT `661496ed` retains exact
+  Shared `64f53d28`. Raw VAB metadata/batch/sample and KAT metadata/sample routes
+  use the existing bounded Shared snapshot; original cursors close before decoder
+  or output admission. Existing KAT batch bodies, cues, sample identities, names,
+  encodings and rates remain. Lazy metadata now retains marked cleanup before the
+  original source lease even on cancellation/source replacement. Parent banks
+  have no timeline and return before unnecessary input/output admission.
+  All 124 affected cases pass, 35 new, none skipped. Full locked portable921,
+  final tests-only614 and Windows308 warnings, zero errors/scoped findings.
+  Initial123/124 source-literal failure has a stronger passing successor; earlier
+  tests-style run lost its handle and is recorded interrupted, not passed.
+  Post-build WinUI review clear. Exact pin, locks and inherited staging preserved.
+  Per-sample PCM arrays, cue-byte paths, GUI/native playback, clean-recursive and
+  platform/release acceptance remain open.
+  [Receipt](docs/validation/nmt-raw-bank-sources-20261015.json).
 
 - **Retained workflow and JAR ownership committed.** Shared `00bb2af7` with
   test successor `6218a86a`; NMT `ab5c560c` pins exact `6218a86a`. The Models
@@ -101,22 +133,6 @@ are separate; no milestone is accepted across all four applications.
   Actual native/gallery pixels, replacement and actor-portrait integration remain
   open. Source/locks/inherited staging preserved.
   [Receipt](docs/validation/nmt-static-dff-thumbnails-20261014.json).
-
-- **Next coding target, not yet claimed: raw VAB bank buffering.** Existing
-  stream grammars in `VabExtractor` can reuse `AudioSourceInput.PrepareSnapshot`
-  for raw-bank enumeration, conversion and selected-sample preview. Preserve
-  resolved cue-sheet handling, explicit payloads, physical compatibility, output
-  naming/rates and failure ordering. Remove whole-bank managed arrays; per-VAG
-  waveform/PCM arrays remain separate. Relevant paths: `VabExtractor.cs`,
-  `AudioConversionOperation.cs`, `AudioConverterTabOperations.cs`; existing VAB
-  and operation tests plus meaningful OpenRead-only ownership/failure checks.
-  No code has been changed or new framework proposed for this next slice.
-
-Current consumer checkpoint: NMT `5f03da86` / exact Shared `64f53d28`.
-All Foundation build/test jobs are terminal; raw VAB source work follows.
-No desktop interaction. BMT source/pin,
-map sampling, walker state, layered rendering, shutdown and desktop remain
-peer-owned. All six milestones and TB1-TB6 remain active.
 
 - **WORLD geometry extraction and NMT adoption committed:** Shared
   `bafe4090fc75224737a9260ec664d225900fbed3`; NMT

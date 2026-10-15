@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "title": "Post-input conversion grace: scoped source-hashed callable review",
+  "status": "Source-hashed scoped review; root qualification44/44 pass, five new, no skips; consumer adoption pending.",
+  "basis": {
+    "repository": "Multitool.Shared",
+    "checkout": "C:\\dev\\Multitool\\Multitool.Shared",
+    "baselineCommit": "56437251",
+    "reviewerExecuted": false,
+    "reviewedUtc": "2026-10-15T17:42:54.983158+00:00"
+  },
+  "scope": "Five changed/additive runtime callables and eight new test/helper methods only. Existing diagnostic readers, process/fixture/lease implementations and unrelated NMT source are external references, not newly claimed callable coverage.",
+  "hashDefinition": "Physical SHA256 covers exact file bytes. LF hashes normalize CRLF/CR to LF and encode UTF8. Callable span starts at declaration indentation and ends at closing brace or expression-body semicolon, excluding trailing newline. Declaration hash includes whitespace before the outer body token; body hash starts at { or =>. Nested callbacks are included and charged to their containing callable.",
+  "variables": {
+    "N": "Total stderr characters drained by the existing reader.",
+    "D": "Existing bounded diagnostic retention plus formatted result; each stream uses its established limit.",
+    "A": "Total argv characters marshaled by runtime/OS launch.",
+    "T_trigger": "External wait until selected input completion, parent exit, pipe failure or cancellation.",
+    "T_producer": "Arbitrary caller frame/data production, decoding and borrowed stdin IO.",
+    "T_callbacks": "Total sequential diagnostic/EOF observer work, waits and allocations.",
+    "T_process": "External executable, OS pipes, scheduler waiting and descendants.",
+    "T_retirement": "Existing process/job/reader/producer/input cleanup and failed-cleanup retry; arbitrary external costs.",
+    "T_observations": "Existing optional execution/memory observation, absent from new public entry.",
+    "T_conversionCore": "Private shared completion orchestration and external completion/retirement costs.",
+    "T_fixture": "Existing file/process fixture setup, actual readiness polling, signals and final disposal.",
+    "N_fixture": "Fixed synthetic diagnostic output; actual drain cost remains O(N_fixture)."
+  },
+  "assumptions": [
+    "No new ownership or playback framework, whole-run clock, encoded-payload buffering or corpus scan.",
+    "Callbacks and producer honor cancellation and retain no borrowed buffers; their own resources/latency are external.",
+    "One fixed set of named tasks is coordinated; neither task fan-out nor a loop in CompleteCoreAsync scales with input size.",
+    "The new profile begins grace after input completion/stdin-close finally or parent exit. Diagnostic failure still aborts immediately; stderr EOF alone does not start grace.",
+    "Existing entries/defaults and streaming success validation remain unchanged.",
+    "The tests use actual trusted shell children with readiness/EOF gates and explicit teardown; absent shell or unsupported Windows orphan semantics are explicit fixture/platform skips.",
+    "No GUI, actual STR codec conversion, portability execution or release-readiness evidence is claimed.",
+    "Windows launch-to-assignment and non-Windows exited-parent orphan limitations remain."
+  ],
+  "sources": [
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessRunner.cs",
+      "sourceSHA256": "cb311cd168285589115f264f2809cb2ec506f48d5d6933689d44963dbdf0fdc0",
+      "lfNormalizedSourceSha256": "cb311cd168285589115f264f2809cb2ec506f48d5d6933689d44963dbdf0fdc0",
+      "length": 35709
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/StreamingMediaProcess.cs",
+      "sourceSHA256": "edbb5d4b20b4c255a9d8b78c336f1d108328fc0228a46ad685060eea7bd9eddc",
+      "lfNormalizedSourceSha256": "edbb5d4b20b4c255a9d8b78c336f1d108328fc0228a46ad685060eea7bd9eddc",
+      "length": 44958
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessAfterInputConversionTests.cs",
+      "sourceSHA256": "d8e9dcba0ccbaefbab865306b451df3c55f08ffc319682aae04e4bc137d15b7c",
+      "lfNormalizedSourceSha256": "d8e9dcba0ccbaefbab865306b451df3c55f08ffc319682aae04e4bc137d15b7c",
+      "length": 14400
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "docs/decoded-media-playback.md",
+      "sourceSHA256": "02a68a1e3e0e5d66d9ec1f9975d5709715334beb3b3df48820699e08b6046d44",
+      "lfNormalizedSourceSha256": "02a68a1e3e0e5d66d9ec1f9975d5709715334beb3b3df48820699e08b6046d44",
+      "length": 10373
+    }
+  ],
+  "callableCount": 13,
+  "productionCallableCount": 5,
+  "testAndFixtureCallableCount": 8,
+  "authoredNestedAnonymousFunctionCount": 19,
+  "testCaseCountAuthored": 5,
+  "sourceReview": {
+    "status": "clear",
+    "findings": [],
+    "unresolvedFindings": [],
+    "notes": "Five cases isolate stderr-EOF exclusion, input/parent triggers, original producer failure plus retryable release, and cancellation while producer/EOF callbacks are held. Signals precede timeout assertions; fixed waits occur only after readiness. No executable source or tests were changed/executed by this review."
+  },
+  "callables": [
+    {
+      "source": 0,
+      "name": "RunOwnedConversionAfterInputAsync",
+      "kind": "method_declaration",
+      "line": 113,
+      "endLine": 126,
+      "lfNormalizedDeclarationSha256": "4ac404192153823d75b64c4de5670a6f50db6d89ff829cddf7127977bdf0b836",
+      "lfNormalizedBodySha256": "ad041974d3106d1634d4a7754931b254102c09d47c4030b887505c6043464788",
+      "lfNormalizedCallableSha256": "7134a3e32fc0eb94a77ea5af440cc221443ddf8418caa698f13b460736ab69f9",
+      "nestedCallbacksCharged": 1,
+      "inputVariables": [
+        "N",
+        "D",
+        "T_producer",
+        "T_callbacks",
+        "T_process",
+        "T_retirement",
+        "A"
+      ],
+      "time": "O(1) intrinsic policy/task coordination; O(N) existing stderr drainage plus T_producer + T_callbacks + T_process + T_retirement. Argv marshaling O(A) remains external launch work.",
+      "auxiliarySpace": "O(1) own options/delegate/task references; existing O(D+4096) diagnostics/read scratch; producer, callbacks, child/native resources and argv marshaling external.",
+      "assumptionsAndExternalCosts": "Required producer returns promptly and honors cancellation; actual producer completion includes existing stdin-close finally. Same owner, CompleteOwnedAsync, source-last retry, no independent whole-run clock. First trigger may wait indefinitely until input completion, parent exit, pipe failure or caller cancellation. One lambda delegates completion to the existing owner."
+    },
+    {
+      "source": 1,
+      "name": "CompleteConversionAsync",
+      "kind": "method_declaration",
+      "line": 336,
+      "endLine": 337,
+      "lfNormalizedDeclarationSha256": "f2e389ebd7cec73fc42e50d964e77934e472f15db1f14a1cd23db133674e1ecc",
+      "lfNormalizedBodySha256": "9538fd1e847a81f48932ffc64b8836ffe74f25b3da6b803804d95daacc1bcfb6",
+      "lfNormalizedCallableSha256": "e8ae6929bd4149bcd75dd32a89fa07fdcbc88d89197b71d66d130583a3d62e14",
+      "nestedCallbacksCharged": 0,
+      "inputVariables": [
+        "T_conversionCore"
+      ],
+      "time": "O(1) wrapper plus T_conversionCore delegation; it does not enumerate input, diagnostics or descendants.",
+      "auxiliarySpace": "O(1) call/task references; delegated shared completion state external.",
+      "assumptionsAndExternalCosts": "Returns the private async helper task directly. The existing entry selects false; the additive entry selects true. Does not duplicate an owner, schedule another worker or release any input."
+    },
+    {
+      "source": 1,
+      "name": "CompleteConversionAfterInputAsync",
+      "kind": "method_declaration",
+      "line": 343,
+      "endLine": 344,
+      "lfNormalizedDeclarationSha256": "53d601de81916e0918539d5df2ad218b509c75f8e9010ddf8da8f92f02deda6f",
+      "lfNormalizedBodySha256": "6f9b42c64d84bc73951006726c286f731d6d08297abdee5d24c70b85c898e330",
+      "lfNormalizedCallableSha256": "44eb7dc28ea17c52b842533c930c5a6c7528be3168b89b09352b45d8f0b0f4a0",
+      "nestedCallbacksCharged": 0,
+      "inputVariables": [
+        "T_conversionCore"
+      ],
+      "time": "O(1) wrapper plus T_conversionCore delegation; it does not enumerate input, diagnostics or descendants.",
+      "auxiliarySpace": "O(1) call/task references; delegated shared completion state external.",
+      "assumptionsAndExternalCosts": "Returns the private async helper task directly. The existing entry selects false; the additive entry selects true. Does not duplicate an owner, schedule another worker or release any input."
+    },
+    {
+      "source": 1,
+      "name": "CompleteConversionCoreAsync",
+      "kind": "method_declaration",
+      "line": 350,
+      "endLine": 369,
+      "lfNormalizedDeclarationSha256": "853d99e17680cbb04460916d0aeeafd1b39bd7886b6cd8f143c5a1fbe710d18a",
+      "lfNormalizedBodySha256": "4bc2dcd0637af4a336056dfc046a7b34dab3a353ac479a80a55fbd0fb7939b5f",
+      "lfNormalizedCallableSha256": "f40a4900ae9b1719c722895760ffe889218acecf029d2d68a975c20648a6aa52",
+      "nestedCallbacksCharged": 0,
+      "inputVariables": [
+        "T_trigger",
+        "T_callbacks",
+        "T_producer",
+        "T_process",
+        "T_observations",
+        "T_retirement",
+        "D"
+      ],
+      "time": "O(1) intrinsic lock/task/cancellation/failure coordination plus delegated completion wait. The first call starts one CompleteCoreAsync; later calls await the cached task.",
+      "auxiliarySpace": "O(1) own task/exception references; delegated result/diagnostics and external allocations excluded.",
+      "assumptionsAndExternalCosts": "Lock region is fixed task admission, not diagnostic or input traversal. Caller cancellation or retained callback failure takes its existing precedence. A fixed number of tasks are awaited; elapsed waiting and cleanup can be unbounded externally."
+    },
+    {
+      "source": 1,
+      "name": "CompleteCoreAsync",
+      "kind": "method_declaration",
+      "line": 474,
+      "endLine": 527,
+      "lfNormalizedDeclarationSha256": "dc3e0e727a38c5a7a2558264342345f52b161fcdad4ea69638ef9b45bd34bcd1",
+      "lfNormalizedBodySha256": "562e78cb8b97d0e7c22483c48102e11c55c77c55ffb8cb7e6d6eedd19708b953",
+      "lfNormalizedCallableSha256": "a49135b2fc682726d6e2e50aacdc9ea243fe20048178d3bdb7ea332c5d665a16",
+      "nestedCallbacksCharged": 0,
+      "inputVariables": [
+        "T_trigger",
+        "N",
+        "D",
+        "T_callbacks",
+        "T_producer",
+        "T_process",
+        "T_observations"
+      ],
+      "time": "O(1) intrinsic selection/WhenAny/WhenAll coordination over at most four named tasks, plus T_trigger + T_producer + T_callbacks + T_process + T_observations. Existing diagnostic result materialization is O(D); stderr drain O(N) occurs in its existing external task.",
+      "auxiliarySpace": "O(1) coordination tasks/references plus O(D) diagnostic result strings; runtime task machinery, process/native memory and callback allocations external.",
+      "assumptionsAndExternalCosts": "No input-sized loop in this method. afterInput chooses producer completion or parent exit, excluding stderr EOF alone; old profiles retain their previous trigger sets. After trigger, existing grace bounds the await, not arbitrary OS or callback cleanup latency. Optional execution observation costs remain external and are not enabled by this new public entry."
+    },
+    {
+      "source": 2,
+      "name": "StderrEofDoesNotStartGraceBeforeInputCompletion",
+      "kind": "method_declaration",
+      "line": 14,
+      "endLine": 63,
+      "lfNormalizedDeclarationSha256": "ec584ad8070497bf31c40fc9580bb8af6460d20f9cbfe62eb1a2cd8117cf3835",
+      "lfNormalizedBodySha256": "ab359907096bb77e4ab037cf15aed0c3fe4c2ef1646f7617cea479962395143c",
+      "lfNormalizedCallableSha256": "be62dcbce93c301ad9f9c7054de636e2b7e6f8f903da0434eaead33e1afc9074",
+      "nestedCallbacksCharged": 4,
+      "inputVariables": [
+        "T_fixture",
+        "T_process",
+        "T_producer",
+        "T_callbacks",
+        "T_retirement",
+        "N_fixture",
+        "D"
+      ],
+      "time": "O(1) local task/flag/assertion/callback count for fixed tiny fixture; external fixture readiness/polling, child execution, existing O(N_fixture) diagnostic drainage, producer/callback waits and retirement charged separately.",
+      "auxiliarySpace": "O(1) local gates/flags/lease/task/exception references; existing O(D) retained diagnostics and OS/process/fixture allocations external.",
+      "assumptionsAndExternalCosts": "Waits on actual producer/readiness/stderr-close/EOF signals before the fixed900ms comparison against300ms grace; no cold-start timing inference. Lease callback asserts producer and actual process tree retire before input release. Callback work is fixed TCS/boolean/assertion state. Each finally requests cancellation/unblocks its controlled gate and observes the original task. Test watchdog and finite observation waits do not bound arbitrary native, scheduler or retirement callbacks."
+    },
+    {
+      "source": 2,
+      "name": "InputCompletionStartsGraceForAQuietLiveTree",
+      "kind": "method_declaration",
+      "line": 67,
+      "endLine": 104,
+      "lfNormalizedDeclarationSha256": "d85aa6ebfb5f55478194b8aa2b3c069d4cd2d969e987d09ed92860dd6043abcf",
+      "lfNormalizedBodySha256": "23cb59dc94fa731f6ad050812114af255b4ce697484e5ef4e9bf4ad60e065d73",
+      "lfNormalizedCallableSha256": "62a4008275cfee9c57f8b337ec2803fef8e6ea7430f7f6088fcbf42ed7eb620b",
+      "nestedCallbacksCharged": 3,
+      "inputVariables": [
+        "T_fixture",
+        "T_process",
+        "T_producer",
+        "T_callbacks",
+        "T_retirement",
+        "N_fixture",
+        "D"
+      ],
+      "time": "O(1) local task/flag/assertion/callback count for fixed tiny fixture; external fixture readiness/polling, child execution, existing O(N_fixture) diagnostic drainage, producer/callback waits and retirement charged separately.",
+      "auxiliarySpace": "O(1) local gates/flags/lease/task/exception references; existing O(D) retained diagnostics and OS/process/fixture allocations external.",
+      "assumptionsAndExternalCosts": "Signals producer completion only after the actual two-process fixture is ready/alive. Requires TimeoutException despite quiet open stderr, then actual exit and input-release evidence. One controlled producer gate and fixed assertions. Each finally requests cancellation/unblocks its controlled gate and observes the original task. Test watchdog and finite observation waits do not bound arbitrary native, scheduler or retirement callbacks."
+    },
+    {
+      "source": 2,
+      "name": "ParentExitStartsGraceBeforeProducerOrEofCallbackCompletes",
+      "kind": "method_declaration",
+      "line": 109,
+      "endLine": 157,
+      "lfNormalizedDeclarationSha256": "52a105242d8013887a1ce654fe5d3567dec4ea9e116e1f40e695a31dca705399",
+      "lfNormalizedBodySha256": "2b346c0ee6a5b0f4943ac4c211cb77b20bc39484abcf7d2b0a2204166f2c127f",
+      "lfNormalizedCallableSha256": "233a998fd31889a05f9141b54224fecf7a0b506acf5e922b51700a183f66d507",
+      "nestedCallbacksCharged": 4,
+      "inputVariables": [
+        "T_fixture",
+        "T_process",
+        "T_producer",
+        "T_callbacks",
+        "T_retirement",
+        "N_fixture",
+        "D"
+      ],
+      "time": "O(1) local task/flag/assertion/callback count for fixed tiny fixture; external fixture readiness/polling, child execution, existing O(N_fixture) diagnostic drainage, producer/callback waits and retirement charged separately.",
+      "auxiliarySpace": "O(1) local gates/flags/lease/task/exception references; existing O(D) retained diagnostics and OS/process/fixture allocations external.",
+      "assumptionsAndExternalCosts": "Windows-only exited-parent ownership case; explicit skip elsewhere. Readiness precedes parent release. Producer and actual EOF callback are both held and must drain before lease release; two-second grace avoids cold-start measurement. Each finally requests cancellation/unblocks its controlled gate and observes the original task. Test watchdog and finite observation waits do not bound arbitrary native, scheduler or retirement callbacks."
+    },
+    {
+      "source": 2,
+      "name": "ProducerFailurePreservesCauseAndRetainsFailedInputForRetry",
+      "kind": "method_declaration",
+      "line": 161,
+      "endLine": 215,
+      "lfNormalizedDeclarationSha256": "6d4ca00ffc3d60ba3b84eb4bf5bbaf218b701065164823a974d3b8d87f502975",
+      "lfNormalizedBodySha256": "8dda9ff33b7c263995deaa1667892a466c6c42de4554d24f9f035eb5648722b2",
+      "lfNormalizedCallableSha256": "d64aaf28b4a8f851bc5b5eec1d3653ff44552be91c3d2e5c6c7f64268766ac5d",
+      "nestedCallbacksCharged": 3,
+      "inputVariables": [
+        "T_fixture",
+        "T_process",
+        "T_producer",
+        "T_callbacks",
+        "T_retirement",
+        "N_fixture",
+        "D"
+      ],
+      "time": "O(1) local task/flag/assertion/callback count for fixed tiny fixture; external fixture readiness/polling, child execution, existing O(N_fixture) diagnostic drainage, producer/callback waits and retirement charged separately.",
+      "auxiliarySpace": "O(1) local gates/flags/lease/task/exception references; existing O(D) retained diagnostics and OS/process/fixture allocations external.",
+      "assumptionsAndExternalCosts": "Controlled producer failure after real readiness; asserts exact primary failure and cleanup diagnostic, retry marker, completed release count and idempotence. The existing owner may attempt cleanup concurrently, so attempts is measured before one explicit succeeding retry rather than assuming a scheduling order. Each finally requests cancellation/unblocks its controlled gate and observes the original task. Test watchdog and finite observation waits do not bound arbitrary native, scheduler or retirement callbacks."
+    },
+    {
+      "source": 2,
+      "name": "CancellationDrainsProducerAndEofCallbackBeforeInputRelease",
+      "kind": "method_declaration",
+      "line": 219,
+      "endLine": 269,
+      "lfNormalizedDeclarationSha256": "c387aa70d511389fab5f56fb415506cad0042811fd8722c42ffa54325507f46c",
+      "lfNormalizedBodySha256": "0e5abba37dcdd658be8737837ff7dee18f9018817ac0b9af77870b32288e50a8",
+      "lfNormalizedCallableSha256": "d12480f09c95ac4aa6098d2b2db5d6aab4b496e14d8eb9ed96924aeb57eb9223",
+      "nestedCallbacksCharged": 4,
+      "inputVariables": [
+        "T_fixture",
+        "T_process",
+        "T_producer",
+        "T_callbacks",
+        "T_retirement",
+        "N_fixture",
+        "D"
+      ],
+      "time": "O(1) local task/flag/assertion/callback count for fixed tiny fixture; external fixture readiness/polling, child execution, existing O(N_fixture) diagnostic drainage, producer/callback waits and retirement charged separately.",
+      "auxiliarySpace": "O(1) local gates/flags/lease/task/exception references; existing O(D) retained diagnostics and OS/process/fixture allocations external.",
+      "assumptionsAndExternalCosts": "Actual stderr-close and EOF-entry signals precede caller cancellation. Both cooperative callbacks must finish and original token survive before exact input lease release. Existing tree assertions provide real process evidence. Each finally requests cancellation/unblocks its controlled gate and observes the original task. Test watchdog and finite observation waits do not bound arbitrary native, scheduler or retirement callbacks."
+    },
+    {
+      "source": 2,
+      "name": "Conversion",
+      "kind": "method_declaration",
+      "line": 274,
+      "endLine": 279,
+      "lfNormalizedDeclarationSha256": "f2440418df24316a3e0215dabb07a4a10ad72e2272056258ddf3387ff88d4966",
+      "lfNormalizedBodySha256": "10856bb7e305cc105fd103d7099c90768824ce28d59330513049b8f165f97b7d",
+      "lfNormalizedCallableSha256": "924ce01df345354159fbe2e6c431872973cdc6ff3fb927e0905dfd5244e4e14e",
+      "nestedCallbacksCharged": 0,
+      "inputVariables": [
+        "command"
+      ],
+      "time": "O(1) two property assignments on the existing fixture launch object.",
+      "auxiliarySpace": "O(1); no copied argv, process or input.",
+      "assumptionsAndExternalCosts": "Borrowed trusted fixture command is not shared concurrently and already redirects stderr. Actual child launch/validation is performed later by production code."
+    },
+    {
+      "source": 2,
+      "name": "ObserveCleanupAsync",
+      "kind": "method_declaration",
+      "line": 284,
+      "endLine": 297,
+      "lfNormalizedDeclarationSha256": "5dc223cf69b9f6cb631f669710ac6cc0e41455aef9a4c4880bd5b9f1ed6f6ed5",
+      "lfNormalizedBodySha256": "7f49875091d6a1173a95f3c78dd06ab91d5fa8dc9aee66340a31e1fcd9011696",
+      "lfNormalizedCallableSha256": "896846847d9a3f85a636898da5a48a27c62351950a22b79af554a4c92c671af7",
+      "nestedCallbacksCharged": 0,
+      "inputVariables": [
+        "T_conversion",
+        "T_retirement"
+      ],
+      "time": "O(1) local await/catch/marker lookup plus one bounded observation and at most one external retirement retry.",
+      "auxiliarySpace": "O(1) task/exception/owner references; external cleanup allocations excluded.",
+      "assumptionsAndExternalCosts": "Observes the original task; does not launch a process or retry processing. An eight-second observation timeout is not a hard total bound on DisposeAsync or OS cleanup. Existing fixture disposal remains the final process cleanup backstop."
+    },
+    {
+      "source": 2,
+      "name": "Watchdog",
+      "kind": "method_declaration",
+      "line": 301,
+      "endLine": 306,
+      "lfNormalizedDeclarationSha256": "f5c5a9fd86b855fddd40234c305f84ecb52e14bc97949f64bf84f663593c3781",
+      "lfNormalizedBodySha256": "72c415bb4724de66f9a7cee24bff4c8549ce23e39fe6b7e4544ca9d9a34007e8",
+      "lfNormalizedCallableSha256": "41c7c2869cf9be597d6738e01d86d881df3786cb8609b36de2e62c893a560aaa",
+      "nestedCallbacksCharged": 0,
+      "inputVariables": [
+        "testCancellation"
+      ],
+      "time": "O(1) one linked cancellation source and one timer registration.",
+      "auxiliarySpace": "O(1) timer and cancellation registrations.",
+      "assumptionsAndExternalCosts": "Caller owns/disposes the returned source. Forty-five-second watchdog bounds the test intent, not hard scheduler/OS/process teardown latency; no production whole-run policy is altered."
+    }
+  ],
+  "rootQualification": {
+    "apiCommit": "d83bc64371760b9411c123eb77233412745c1b8c",
+    "runtimeWarnings": 3,
+    "testWarnings": 260,
+    "errors": 0,
+    "changedFileFindings": [],
+    "affectedCasesPassed": 44,
+    "newCasesPassed": 5,
+    "consumerAdoption": false,
+    "receipt": "docs/validation/shared-after-input-conversion-20261015.json"
+  }
+}

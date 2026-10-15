@@ -6,13 +6,23 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+Shared STR prerequisite is committed at `d83bc643`: a required-input conversion
+entry starts grace after stdin production or parent exit, excluding stderr EOF.
+All44 affected Shared cases pass, five new, no skips. Full Processing/tests
+builds report3/260 existing warnings,zeroerrors/no changed-file findings.
+[API receipt](docs/validation/shared-after-input-conversion-20261015.json) and
+13scoped callable reviews retain the exact source and limits. All four API claims
+are released and qualification is terminal. NMT has not adopted this new API;
+its source/pin below remain tested and unchanged. STR application and CLI adapter
+work is next; a reusable CLI extraction is being prepared as an unapplied draft.
+
 Current Neversoft checkpoint: `698a125e` (handoff), source
 `100da11b2d4a42edae52906f318cc7e9ba1d72dd`, exact clean Shared `b19cb787f48776f7569315c90bcd0b8244287ba5`.
 SFD encoding now uses Shared's existing process owner; the local process/pipe/
 kill loop is removed. Live progress is fixed-memory. Pending encoder resources
 retain prepared audio/output and exact sources until retirement. GUI and CLI
 share processing; CLI error normalization now retains unfinished owners and
-retries them before another input. All Foundation qualification jobs are terminal.
+retries them before another input. All SFD qualification jobs are terminal.
 No Foundation GUI interaction; Bethesda owns its source, pin and desktop.
 
 | Component | Implementation | Consumer integration | Acceptance |

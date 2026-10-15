@@ -3809,31 +3809,29 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current common implementation checkpoint (October 15)
 
-Primary `bbaf2eebcf19787703149443f8fdd3bcf0e7463f` (handoff), source `bc56fac08b965da9ca1a9db6bce012621b0d1e33`, records exact
-clean Shared `d83bc64371760b9411c123eb77233412745c1b8c`. STR now delegates its encoder to Shared's after-input
-owner, retaining the original60second completion grace and decoding/audio/output
-policy. SFD and STR share one command-local retirement boundary; unfinished
-process/files/source ownership remains reachable across CLI error handling and
-blocks later admission until cleanup succeeds. A successful output deletion is
-not repeated if scratch cleanup later needs retry.
+Primary `f7147bb17e5cb6285072ae63f342d51e07abf088` (handoff), source `08388e37f4fd2ad9daee1f62845e04b77b25da69`, keeps exact clean
+Shared `d83bc64371760b9411c123eb77233412745c1b8c`. Nested SDAT uses the existing captured PKR/PRE backend;
+the parent whole-container array is removed while the original SDAT grammar,
+full-input admission, FAT order/names/occurrences and member bytes remain.
+Independent cursors preserve source-last retirement and cancellation. Requested
+arrays and O(container/member bytes) temporary disk remain explicit limits.
 
-All78affected cases pass,21new; the equivalent diagnostic-loop style successor
-passes12overlapping cases. The other52 reviewed callable bodies are unchanged.
-Final portable/Windows builds311/288warnings,zeroerrors/no changed-file findings.
-Initial full test compile617warnings; unchanged-test incremental successor4
-package warnings does not clear that debt. Post-build review is clear. All eight
-deployed dependencies match qualified producers; source, locks, inherited staging
-and root README remain preserved. Core/Processing/WinUI were rebuilt at the exact
-pin (188/5/109warnings,0errors); five map findings are unchanged-line debt. Five
-unchanged producers and locked assets were reused, not a fresh recursive restore.
-[Current STR receipt](validation/nmt-str-process-ownership-20261015.json) and
-[active matrix](../WORKING-STATE.md) distinguish delivery from wider acceptance.
+All89affected cases pass,8new and1existing real-cart catalog/header check.
+Full portable/tests/Windows311/617/288warnings,zeroerrors/no scoped findings.
+An initial test-only missing namespace import is fixed; production and its
+passing portable output were reused. Final review is clear, committed source
+matches the qualified payload and all8deployed unchanged producers. Pin/locks/
+staging/README remain preserved. [Current receipt](validation/nmt-nested-sdat-20261015.json)
+and [active matrix](../WORKING-STATE.md) retain separate acceptance states.
+STR source `bc56fac0` and SFD source `100da11b` remain in this lineage and keep
+their own source-bound qualification; no repeat of those cohorts was needed.
 
-Next is nested SDAT admission through the existing captured backend; a three-file
-draft with eight cases remains unapplied/unrun. Native GUI, real-codec fidelity,
-remaining buffering/adoption, rendering/animation, quality/licensing and platform/
-release gates stay open. Earlier SFD source `100da11b` and its scoped99-case
-receipt remain historical; current SFD CLI compatibility is included above.
+Current runtime source/project/pin changes are committed; earlier recovered
+common adoption was checkpointed at `d938af3e`. The312inherited dirty paths are
+research/tools/tests/goldens/docs/root hooks, not missing application runtime
+adoption. Preserve them separately. Next is consolidated route disposition and
+native workflow acceptance when the desktop is available; wider buffering,
+codec/rendering fidelity, quality/licensing and platform/release gates stay open.
 
 Earlier October15 native PNG checkpoint (source-bound evidence):
 

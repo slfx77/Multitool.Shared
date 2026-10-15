@@ -6,10 +6,29 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-NMT STR common-process adoption is committed: source `bc56fac08b965da9ca1a9db6bce012621b0d1e33`, handoff
-`bbaf2eebcf19787703149443f8fdd3bcf0e7463f`, exact clean Shared `d83bc64371760b9411c123eb77233412745c1b8c`. All Foundation heavy jobs are terminal;
-no active runtime edits or GUI interaction. Bethesda retains its source, pin,
-map/texture-packing work and desktop. No public push or release.
+Nested SDAT admission is committed: source `08388e37f4fd2ad9daee1f62845e04b77b25da69`, handoff
+`f7147bb17e5cb6285072ae63f342d51e07abf088`, unchanged exact Shared `d83bc64371760b9411c123eb77233412745c1b8c`. All Foundation heavy jobs are terminal;
+all three runtime/test claims are released. No active runtime edits or GUI.
+
+The existing captured PKR/PRE backend now handles already-supported SDAT banks;
+parent.ReadEntry no longer creates a whole-bank managed array. Original grammar,
+names/FAT order/occurrences, cancellation and retirement remain. Independent
+member cursors survive parent retirement; requested arrays and O(container/member
+bytes) temporary disk remain explicit costs.
+
+All89affected checks pass,8new and1existing real-cart catalog/header check.
+Full portable/tests/Windows311/617/288warnings,0errors/no changed-file findings.
+The initial test-only missing namespace import has a passing successor; no
+production rebuild was repeated. Post-build review is clear, committed source
+matches qualified payload, all8deployed dependencies match unchanged producers.
+No API/pin/lock change, fresh restore, codec/GUI or release acceptance claim.
+Ten changed/new callable reviews cover3runtime/7test/helper methods,13callbacks.
+[Current SDAT receipt](docs/validation/nmt-nested-sdat-20261015.json) and its
+[cost review](docs/complexity/nmt-nested-sdat-20261015.json) retain exact evidence.
+Only owned terminal logs were compressed losslessly:955,563bytes to33,133bytes.
+
+STR source `bc56fac0` remains in this lineage. Bethesda retains its source, pin,
+map/texture packing and desktop. No public push or release.
 
 STR delegates encoder ownership to Shared and preserves the60second grace after
 frame delivery or parent exit. SFD/STR share one CLI cleanup boundary; pending
@@ -19,6 +38,7 @@ substitution counts, audio preparation, options and direct-output policy remain.
 
 | Component | Implementation | Consumer integration | Acceptance |
 | --- | --- | --- | --- |
+| Nested SDAT | Reuses existing captured archive backend and bounded Shared snapshots. | NMT `08388e37` removes managed whole-bank admission without changing the parser or pin. | 89/89checks,8new plus1real-cart; actual portable/test/Windows builds pass. GUI/full decoding/platform readiness remain open. |
 | STR encoding / video CLI | Shared `d83bc643` supplies the existing after-input process owner; one app-owned CLI boundary replaces duplicate handling. | NMT `bc56fac0` removes STR's local process/event/kill loop and retains process→generated files→original stream→source ordering. | Initial78/78checks pass,21new; parser style successor12/12 overlaps that cohort. Final portable/Windows311/288warnings,0errors/no changed-file findings. Initial test build617warnings; unchanged-test incremental successor4package warnings does not clear that debt. |
 | SFD encoding | Existing owning binary stdin, fixed-memory progress and ordered retirement remain adopted. | Source `100da11b` remains in this lineage; its CLI helper now delegates to the shared app boundary. | Earlier99distinct NMT cases across source-bound runs,28new; current14SFDCLI cases are included in the78-case STR cohort. |
 | Probe output / nested PRE | Complete bounded stdout and captured PKR/PRE backend remain adopted. | Existing `0773a777` / `c3d2fe95` behavior preserved. | Their143-case evidence keeps its recorded source; no repeated corpus or GUI claim. |
@@ -34,12 +54,16 @@ debt. Five unchanged producers and locked assets were reused. Source, locks,
 inherited staging, root README and peer changes are preserved. Terminal owned
 logs compress losslessly from1,619,315bytes to66,124bytes.
 
-Next concrete implementation: nested SDAT admission through the existing captured
-archive backend, replacing its managed whole-bank copy. Unapplied draft touches
-`ArchiveFileSystemBase.cs`, `CapturedArchiveFileSystem.cs` and new
-`NestedSdatCapturedInputTests.cs`; eight cases authored, not run. No source/pin
-claim or edit yet. Capture still requires O(container bytes) temporary disk;
-requested member arrays and game decoding remain explicit limits.
+Reconciliation result: earlier NMT production migration is already committed
+(checkpoint `d938af3e`), and current application source/project/pin changes are
+committed. The remaining312inherited paths are tests/goldens, research tooling,
+documentation and root/hook files; the four staged SampleGenerator deletions
+retain their original index hash. Do not sweep these into an application commit.
+
+Next: finish NMT's consolidated route disposition and schedule its remaining
+native workflow checks when the desktop is available. Missing GUI acceptance
+remains separate from already committed common runtime implementation. Preserve
+peer desktop ownership and continue portable work that does not depend on it.
 
 Native interaction, wider codecs/fidelity, remaining buffering/adoption,
 diagnostic debt, licensing and clean recursive/platform/release readiness remain
@@ -93,7 +117,7 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `bbaf2eebcf19787703149443f8fdd3bcf0e7463f` (handoff), source `bc56fac08b965da9ca1a9db6bce012621b0d1e33` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; STR encoder and SFD/STR CLI retirement committed.78affected/21new plus12overlapping parser checks; final portable/Windows311/288warnings,0errors/no scoped findings. | Native interaction, remaining buffering/adoption, codec/game fidelity, quality/licensing and platform readiness. |
+| Neversoft | `f7147bb17e5cb6285072ae63f342d51e07abf088` (handoff), source `08388e37f4fd2ad9daee1f62845e04b77b25da69` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; nested SDAT admission committed after STR source `bc56fac0`.89affected checks/8new/1real-cart pass; Full portable/tests/Windows311/617/288warnings,0errors/no scoped findings. | Native workflow acceptance, remaining common route disposition/buffering, codec/game fidelity, quality/licensing and platform readiness. |
 | Oregon Trail | `fdf9b25595ec87e22700c5499e969dd0a424b24e` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; earlier source/browser/media/document/job adoption plus shared extraction admission/drain. | Native cleanup retry/close, remaining DLS/decoded-bank allocations, MIDI boundaries, quality/platform readiness. |
 | Bethesda | `143314d531c32efc4a61ee278c74a22f2939e042` records `5ccfb85258fa583d776e5022d52cf0df5fe64938`; cycle16 committed. Peer reports map sampling merged at `b1f91b18`; map geometry cache and scene texture packing remain its claims. | Peer-owned source/pin/native checks, remaining shared/domain adoption and program gates. Shared map sampling has a recorded unresolved1.4x deviation; no acceptance claim here. |
 

@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "title": "Nested SDAT bounded capture: scoped callable costs",
+  "status": "Committed scoped changed-callable review; actual consumer qualification passed. Global callable coverage remains open.",
+  "basis": {
+    "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "baselineCommit": "bbaf2eebcf19787703149443f8fdd3bcf0e7463f",
+    "exactSharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+    "sourceManifest": "consumer-source-v2.json",
+    "newCases": 8,
+    "newTestMethods": 5,
+    "newTestHelpers": 2,
+    "changedRuntimeCallables": 3,
+    "historicalReview": "costs.json retained unchanged"
+  },
+  "hashDefinition": "Physical SHA256 covers exact file bytes. LF source/declaration/body/callable hashes normalize CRLF/CR to LF and encode UTF8. Spans begin at the indented declaration and end at its closing brace or expression semicolon, excluding the trailing newline; XML/attributes excluded. Enclosed callbacks and method-group callbacks are charged to their container. A changed callable hash invalidates this record.",
+  "variables": {
+    "N": "Complete encoded nested container bytes; existing original int-size admission remains.",
+    "B": "Existing bounded copy/cache blocks: 64KiB each, constant count.",
+    "E": "Catalog entry count.",
+    "R": "Optional INFO/SYMB record count visited by unchanged parser.",
+    "L": "Total decoded name characters, including repeated pointed strings.",
+    "P": "Retained path/name formatting characters.",
+    "C_catalog": "Unchanged selected grammar cost. SDAT visits descriptors/records/strings and its bounded cache rereads; not assumed linear solely in N when pointers repeat.",
+    "M_catalog": "Unchanged metadata/descriptor/name result storage, O(E+R+L) for SDAT under ordinary dictionary assumptions.",
+    "C_retirement": "Existing upstream/snapshot/source/OS/private-file retirement work and explicit failed-cleanup retry."
+  },
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs",
+      "sourceSHA256": "39257e5835c913f43c0a9145b758e053e570b94252c09ead4c5caa9a5327b24f",
+      "lfNormalizedSourceSha256": "e5caec4bea579b96b506a849d9112eeace77bbc98fdf0f9ca6c653c4e7e0eb84",
+      "bytes": 13232
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "sourceSHA256": "03701d9a1f2ee1e5cacc2afed8a8a8b58bd376239a4d4d05ee5407bf516ad5d7",
+      "lfNormalizedSourceSha256": "e97f0a2388b19cd59122333b5f336fa2c47d98fcec33bcdace3c06408135845e",
+      "bytes": 15563
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedSdatCapturedInputTests.cs",
+      "sourceSHA256": "5b110611bab7ba40364e334d72ab77d7c963d0df0383ea2bbcc579d76c91b3df",
+      "lfNormalizedSourceSha256": "5b110611bab7ba40364e334d72ab77d7c963d0df0383ea2bbcc579d76c91b3df",
+      "bytes": 10985
+    }
+  ],
+  "callables": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs",
+      "declaration": "public IArchiveFileSystem? TryOpenNested(ArchiveEntry entry, CancellationToken cancellationToken)",
+      "startLine": 68,
+      "bodyStartLine": 69,
+      "endLine": 200,
+      "bodyKind": "block",
+      "declarationLFsha256": "18fdb73186b2576c9d3f58ca9772b7851cdb7da65ea7461026f310d8e11bc0ed",
+      "bodyLFsha256": "69ce7f635f4626d25bddd1ffb080ce951ea57875982371e602612920a5d932e3",
+      "callableLFsha256": "329848439a24767167ec08db7628f144b6b6325478ead06e8d3063481e255dc7",
+      "parameters": {
+        "entry": "Exact parent occurrence; Name/FullName and declared size are read through existing contracts.",
+        "cancellationToken": "Original admission token."
+      },
+      "enclosedCallbacksCharged": 2,
+      "time": "SDAT branch: O(N + C_catalog + P) + parent OpenRead/retirement costs. Added dispatch itself O(1). Other already-existing branches retain their prior delegated costs.",
+      "auxiliarySpaceAndTemporaryDisk": "SDAT branch: O(B + M_catalog + P) managed storage; O(N) private temporary disk. Other byte/companion fallback storage is unchanged.",
+      "assumptionsAndExternalCosts": "The two existing reload callbacks are charged to this full-method hash, not newly authored or independently re-reviewed. Metadata, source, temp filesystem and cleanup costs remain external. Marked retirement bypasses null normalization."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declaration": "internal static CapturedArchiveFileSystem OpenNested(",
+      "startLine": 56,
+      "bodyStartLine": 58,
+      "endLine": 107,
+      "bodyKind": "block",
+      "declarationLFsha256": "4dfa52a87f608a98862b0062648b905548cba95fdb0989e1e98f644286098c20",
+      "bodyLFsha256": "a36a119316416bc720b179d9efd68b7f84729cca2002f070d829b1ed567b2ef4",
+      "callableLFsha256": "d48ca41fd97725363cc466aeb54ded645e105d09fbe718c33b873723b6ebb10e",
+      "parameters": {
+        "parent": "Original borrowed filesystem retained by caller.",
+        "entry": "Exact selected occurrence.",
+        "cancellationToken": "Original capture/final-admission token."
+      },
+      "enclosedCallbacksCharged": 0,
+      "time": "O(N + C_catalog + P) plus exact parent OpenRead, source close and private-file IO; metadata cache work is part of C_catalog.",
+      "auxiliarySpaceAndTemporaryDisk": "O(B + M_catalog + P) managed; O(N) temporary disk until child retirement. Later independent member snapshots require their own O(member bytes) disk and are not created during this opener.",
+      "assumptionsAndExternalCosts": "Original input is readable/seekable through existing parent interface and int-sized capture admission. Original cursor closes before parsing/publication. Failed admission uses existing ordered source/snapshot owner; cleanup/callback/native/OS latency has no algorithmic wall-time bound."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declaration": "private static ArchiveAssetType DetectCapturedType(",
+      "startLine": 114,
+      "bodyStartLine": 115,
+      "endLine": 134,
+      "bodyKind": "block",
+      "declarationLFsha256": "054e2cfaf2103fc1fee1d541ab8df9e9bd11154826507911e49733111b016796",
+      "bodyLFsha256": "84a5b8cbedab5570cd540ea6be939905561963a5143ef7ec2b25dc70b157c239",
+      "callableLFsha256": "85b99cd0774fbdce2a8db359f2f6fe17bc553f4a4b9056f1acf46e71dc0661ba",
+      "parameters": {
+        "input": "Borrowed complete captured zero-based stream.",
+        "extension": "Already admitted archive extension."
+      },
+      "enclosedCallbacksCharged": 0,
+      "time": "SDAT/PKR dispatch O(1). Existing PRE signature probe performs its original bounded header IO.",
+      "auxiliarySpaceAndTemporaryDisk": "O(1) added managed storage; no temporary files allocated here.",
+      "assumptionsAndExternalCosts": "No decoder or grammar implementation added. SDAT header/FAT validation remains in the unchanged SdatArchive parser; unchanged PKR/PRE fallbacks are outside new implementation scope."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedSdatCapturedInputTests.cs",
+      "declaration": "public void ExactOccurrenceUsesBoundedCaptureAndPreservesDuplicateCatalog()",
+      "startLine": 21,
+      "bodyStartLine": 22,
+      "endLine": 66,
+      "bodyKind": "block",
+      "declarationLFsha256": "44dcc2ed749f2ab2ff893c314968b7adb13bd5230ea0103453b6363300b8c122",
+      "bodyLFsha256": "7f81a9cf862aa1039a874c9cb16547740235a293af594fa0ba39f4bf5f783c6f",
+      "callableLFsha256": "84d60fe77133852895b13a58d2f4d6fb1ad1130e5deb131404dcc43941a9804f",
+      "parameters": {},
+      "enclosedCallbacksCharged": 3,
+      "time": "O(N + C_catalog + requested-member bytes + E + L) with fixed synthetic N about81KiB/E=2.",
+      "auxiliarySpaceAndTemporaryDisk": "O(N + requested-member bytes + M_catalog) test arrays/result storage and O(N) temporary disk.",
+      "assumptionsAndExternalCosts": "Three lambdas charged: exact parent opener and two catalog projections. Existing independent fixture builder/parser/stream and assertion costs included; no corpus walk or process."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedSdatCapturedInputTests.cs",
+      "declaration": "public async Task CapturedMemberCursorsSurviveArchiveOwnersAndUseTheirOwnTokens()",
+      "startLine": 71,
+      "bodyStartLine": 72,
+      "endLine": 105,
+      "bodyKind": "block",
+      "declarationLFsha256": "c999ba41e44166ba0cfe9a8193ef212d6c82b3b490bb3c71572d7eb540b8d5d8",
+      "bodyLFsha256": "2ef63d8831052ddb48b5d2cd9b2b6c4e720cc5c2dd2fa8884d82e39f97881e6f",
+      "callableLFsha256": "7fd51db4acba22dfd2ef234b011daa147891fe75f0af04399cb22e9ec0c151db",
+      "parameters": {},
+      "enclosedCallbacksCharged": 2,
+      "time": "O(N + C_catalog + 2m) plus canceled read/cleanup, for fixed six-byte member m.",
+      "auxiliarySpaceAndTemporaryDisk": "O(N + M_catalog + m) test-managed storage, O(N+2m) temporary disk at peak.",
+      "assumptionsAndExternalCosts": "Two lambdas charged: parent opener and canceled read assertion. Exact borrowed tokens, cursor retirement and OS/filesystem costs external; no hard latency bound on arbitrary cleanup."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedSdatCapturedInputTests.cs",
+      "declaration": "public void RejectedSdatRetiresCompleteOriginalCursor(string kind)",
+      "startLine": 113,
+      "bodyStartLine": 114,
+      "endLine": 134,
+      "bodyKind": "block",
+      "declarationLFsha256": "0e1e654b128264800eeb952b5d25f8ee215ac766fd0355b6fcca947c2abb6e56",
+      "bodyLFsha256": "bc9380d1c1aefe9c765748b4d792e5cc970efab556099acaed268259a8ecf3fd",
+      "callableLFsha256": "a541a0870256fdccc4e003e0ff61ed95ab1e69c2e7369e5dd4213f4334e0cfa6",
+      "parameters": {
+        "kind": "One of three fixed cases: bad magic, declared extent, empty FAT."
+      },
+      "enclosedCallbacksCharged": 1,
+      "time": "O(N + C_catalog) for a fixed small malformed or empty synthetic archive.",
+      "auxiliarySpaceAndTemporaryDisk": "O(N + B + M_catalog) fixture/capture/metadata storage, O(N) temporary disk.",
+      "assumptionsAndExternalCosts": "Parent-opener lambda charged. Existing parser exception boundary, assertions and source close are external; all encoded bytes still admitted before rejection."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedSdatCapturedInputTests.cs",
+      "declaration": "public async Task CanceledCaptureNeverPublishesAndRetainsFailedCursor(bool failClose)",
+      "startLine": 142,
+      "bodyStartLine": 143,
+      "endLine": 176,
+      "bodyKind": "block",
+      "declarationLFsha256": "69c00b6d56271becb5209d3519b288ebaa2920b767946c31e267a6f88715df1d",
+      "bodyLFsha256": "9c32a48e78abcb0b98e631c450e0891683853a4b12425bd5f0fecb1bce6bd33f",
+      "callableLFsha256": "158d7a9f1a1762add0b6029eaacdfccbc3375f1f8c4c8bd778d184ab55ebc88d",
+      "parameters": {
+        "failClose": "Whether exact source close fails once after capture cancellation."
+      },
+      "enclosedCallbacksCharged": 3,
+      "time": "O(min(N, bytes observed before cancellation) + cleanup) for fixed about81KiB input; callback/owner work external.",
+      "auxiliarySpaceAndTemporaryDisk": "O(N+B) fixture and bounded capture storage; at most O(N) partial temporary disk until explicit retry.",
+      "assumptionsAndExternalCosts": "Two lambdas and the cancellation method-group callback charged. Cancel occurs at a bounded read seam; original token retained. Optional failed close requires exactly the existing marked owner retry; no new source owner/framework."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedSdatCapturedInputTests.cs",
+      "declaration": "public async Task CompletedCaptureRetainsExactOriginalCloseFailureUntilRetry()",
+      "startLine": 181,
+      "bodyStartLine": 182,
+      "endLine": 203,
+      "bodyKind": "block",
+      "declarationLFsha256": "eb689a4179ca415a46c7a4714758887b2515781ae79382b54847c663e20ba234",
+      "bodyLFsha256": "502fdc6bb820847090eb3928bf6edeec015dd7747f3d3fcc992e6f48d8167ffd",
+      "callableLFsha256": "41dea67937b28c6f1efc007d429e13d267d7fc570af7686d4e6b7c28e5e6028a",
+      "parameters": {},
+      "enclosedCallbacksCharged": 2,
+      "time": "O(N + one explicit cleanup retry) for fixed small complete synthetic archive; no metadata publication on failed close.",
+      "auxiliarySpaceAndTemporaryDisk": "O(N+B) fixture/capture memory and O(N) private temporary disk until cleanup.",
+      "assumptionsAndExternalCosts": "Two lambdas charged: exact parent opener and exception assertion. Existing source-close failure object and ordered retirement are reused; no parser/capture rerun."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedSdatCapturedInputTests.cs",
+      "declaration": "private static ArchiveEntry Entry(long size)",
+      "startLine": 208,
+      "bodyStartLine": 208,
+      "endLine": 208,
+      "bodyKind": "expression",
+      "declarationLFsha256": "e1dad78a5a93c9505298bee4321a9728d559d0b301d4c39b8c8e057e49000d58",
+      "bodyLFsha256": "9157ce6bdd153f84dbe1c06d0f72b37dd54a2ffad59d6191a4bc1803a513272c",
+      "callableLFsha256": "de1209301d30f7391209e4d6a747535f36e9d2cdb781ec0522631c7e41aecb13",
+      "parameters": {
+        "size": "Original synthetic container extent."
+      },
+      "enclosedCallbacksCharged": 0,
+      "time": "O(1)",
+      "auxiliarySpaceAndTemporaryDisk": "O(1) descriptor/result storage; fixed interned path strings.",
+      "assumptionsAndExternalCosts": "No IO, scanning or name resolution; exact reference identity is exercised by callers."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedSdatCapturedInputTests.cs",
+      "declaration": "private static async Task RetireFailureAsync(Exception failure)",
+      "startLine": 213,
+      "bodyStartLine": 214,
+      "endLine": 217,
+      "bodyKind": "block",
+      "declarationLFsha256": "60f401b29aaed02d39210ca2c23446e5b43e440ab7503d052876fb888be8f0b8",
+      "bodyLFsha256": "b4d794b4059575dce6571a4eb8fbeebb812235c834370b4012951497d041e755",
+      "callableLFsha256": "3289979052d44ba78fe68cd73bdb68679a3a84caf919121407cdef536d5897ac",
+      "parameters": {
+        "failure": "Original exception with existing Shared process-retirement marker."
+      },
+      "enclosedCallbacksCharged": 0,
+      "time": "O(1) local work + C_retirement",
+      "auxiliarySpaceAndTemporaryDisk": "O(1) async/helper state, excluding resources already retained by owner.",
+      "assumptionsAndExternalCosts": "One fresh ValueTask awaited once. Existing owner/filesystem cleanup/retry work remains external; no new cleanup registry or ownership projection."
+    }
+  ],
+  "scopeLimits": [
+    "Only three changed runtime callable bodies and seven new test/helper bodies are recorded. Existing constructor and helper XML-only edits do not change their bodies.",
+    "Unchanged ReadEntry/OpenRead/ValidateStoredRange/Dispose, capture-owner implementation, SDAT grammar, existing fixture helpers and old tests are references; no global callable review closure is claimed.",
+    "Complete container retention moves from managed array to O(N) delete-on-close temporary disk; requested byte-array members, metadata strings and independent member captures retain their existing costs.",
+    "Tests use fixed small synthetic fixtures. Separate selected existing real-cart test is not new authored coverage here.",
+    "Source hashing and review are not build/test/GUI/publish evidence; root owns qualification and any final acceptance claim."
+  ],
+  "changeAttestation": {
+    "change": "One missing Archives namespace import added to new test file by root after initial test build CS0246. Runtime source and all ten callable bodies unchanged.",
+    "priorCostsSHA256": "ea818c3435b616a6c88ce9cd400cf40007eee663ac296b30e60383d6023f047c",
+    "bodyHashesUnchanged": true,
+    "freshPassClaims": false
+  },
+  "rootQualification": {
+    "sourceCommit": "08388e37f4fd2ad9daee1f62845e04b77b25da69",
+    "handoffCommit": "f7147bb17e5cb6285072ae63f342d51e07abf088",
+    "sharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+    "passed": 89,
+    "newCases": 8,
+    "realCartCases": 1,
+    "builds": [
+      {
+        "prefix": "portable-app",
+        "warnings": 311,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "portable-tests",
+        "warnings": 0,
+        "errors": 1,
+        "exitCode": 1
+      },
+      {
+        "prefix": "portable-tests-v2",
+        "warnings": 617,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "windows-app",
+        "warnings": 288,
+        "errors": 0,
+        "exitCode": 0
+      }
+    ],
+    "testOnlySuccessor": "Namespace import only; all10reviewed callable bodies unchanged, portable production output reused.",
+    "postBuildReviewSha256": "1eafb861c66631585e823d9fab3eb853eeb0ffadd537fd7c68855628298176f7"
+  }
+}

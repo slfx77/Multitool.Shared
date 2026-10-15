@@ -6,49 +6,50 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Application migration now advances from NMT's common-workflow checkpoint toward
-OTV's applicable controls. NMT source `e06a3ac3`, handoff
-`89292add`, keeps exact clean Shared `d83bc643`. No affected
-application or full milestone is declared complete. All eight companion claims
-are released; all Foundation build/test jobs are terminal, with no GUI active.
+Application migration has advanced from NMT's common-workflow checkpoint to
+OTV's applicable controls. NMT source `e06a3ac3`, handoff `89292add`, retains
+exact Shared `d83bc643`. No application or complete milestone is accepted.
 
-Next: finish the UNAPPLIED OTV preview-lifetime draft before claiming primary
-source or moving its pin. Intended files are existing BatchConverterPage.xaml.cs,
-BatchConverterPage.Thumbnails.cs and App/MainWindow.xaml.cs. It replaces manual
-preview scheduling with existing Shared retained latest-only preparation and
-connects cleanup-only final-source-lease retry to existing WindowLifetime hooks.
-Review caught an unrelated encoding mutation (fixed) and the unreachable retry
-of a final delegated lease (draft repair in progress). Native/Data cleanup cases
-without a supported retry remain explicit gaps. OTV remains `fdf9b255` / `d7080cce`;
-its README/docs/hooks are preserved. No OTV runtime, pin or Shared API edit yet.
+OTV source `c9dc4548d1f6ef63218893d0d0549fb777b59ff2`, handoff `66f1663`,
+records exact clean Shared `d83bc64371760b9411c123eb77233412745c1b8c`.
+Three App paths now execute Shared retained selected-preview preparation and
+WindowLifetime cleanup-only retry. Exact resource-language identities and native
+playback's independent lease remain. Locked restores, recursive Windows and
+portable builds pass;95existing affected cases pass, no skips. One runner-options
+failure executed no tests; a tests-only successor passed. One introduced
+empty-catch finding has a Windows-only passing successor. Full recursive558
+warnings remain debt; final incremental20warnings do not clear them. Five Release
+producers and applicable distributed notices match actual consumer payloads.
+[Receipt](docs/validation/otv-retained-preview-20261015.json) binds source,
+Windows output and18scoped callable reviews. Owned terminal logs394,690bytes
+were reduced to62,022bytes with verified lossless compression.
 
-BMT source, pin, maps/cache/texture packing and desktop remain peer-owned. No
-Foundation GUI, WSL, backup, clone, payload copy, public push or release.
+**Current files:** OTV `App/MainWindow.Data.cs` and the narrow Data retry/close
+callback in `App/MainWindow.xaml.cs`. The two-path draft is UNAPPLIED. It removes
+local Data cancellation/predecessor scheduling using the same Shared retained
+owner and connects existing AssetContentView failed-reader cleanup retry. Source
+settles before one Windows build; unchanged portable output is reused. Native
+shutdown lacks a safe retry API; actual native interaction/fault acceptance,
+non-input Data failures, format allocations and platform/release gates remain open.
+All Foundation heavy jobs are terminal; no GUI is active.
+
+BMT remains peer-owned. Its14:45mailbox reports canonical `f79c0b64` map-shape
+cache and `1d2b9f18` texture staging packing merged; BoS52/54per console is
+scoped evidence, with LAB_1/LAB_2B budget limits still open. S0a's1.4x deviation
+is not owner-accepted here. No Foundation GUI, WSL, backup, clone, payload copy,
+public push or release. Canonical unrelated dirty locks/licenses/handoff and all
+consumer staging/local notes remain preserved.
 
 | Component | Implementation / integration | Acceptance |
 | --- | --- | --- |
-| NMT common routes | Shared shell/browser/image/media/operations/native presentation are connected; committed source is reviewable in primary. | Relevant scoped builds/checks pass; native GUI, codec/rendering fidelity, remaining buffers, quality/licensing/platform/release remain open. Next application work can proceed independently. |
-| Model thumbnail companions | `e06a3ac3` reuses exact resolution, DDX snapshots and full v1 identity; known file/archive paths avoid whole-companion arrays. | 78passes/1unchanged Linux-only skip,14new pass; Full portable/tests/Windows311/617/288warnings,0errors. Three order findings repaired, all48callable hashes unchanged. One inherited regex finding remains on untouched code. |
-| Live media / ADX | `9f457e11` adopts shared live display bindings and18-byte seekable metadata probing. | ADX34/34,14new; actual consumer builds pass. Interactive language/session/clipping remain open. |
-| STR / nested SDAT | `bc56fac0` / `08388e37` retain qualified shared process and captured-archive owners. | Their source-bound78-case and89-case evidence remains in receipts; no repeated cohorts or broader fidelity claim. |
-| OTV selected preview | Existing qualified Shared retained owner will replace manual CTS/preparation, preserving resource-language IDs and separate native audio ownership. | Draft only; no pin/build/native acceptance yet. Final-lease retry repair is required before applying. |
+| NMT common routes | Primary source/handoff above instantiate Shared controls and operation owners. | Scoped builds/checks pass; native, codec/rendering fidelity, remaining buffers, quality/licensing/platform/release remain open. |
+| NMT model companions | `e06a3ac3` streams known companions with full original v1 identity. |78Windows-applicable passes/1unchanged Linux-only skip,14new pass; source-bound [receipt](docs/validation/nmt-thumbnail-companion-stream-20261015.json). |
+| OTV selected preview | `c9dc454` records `d83bc643`; retained preparation and input-only window cleanup execute Shared. |95portable cases and actual consumer builds pass; real GUI/race/native-failure checks remain open. |
+| OTV Data reader | Two-path source-reviewed draft, not applied. | Next: independent focused review, apply, one Windows successor, source checkpoint. |
 
-[Current companion receipt](docs/validation/nmt-thumbnail-companion-stream-20261015.json)
-binds committed source, actual payload, all8deployed producers and48scoped
-callable reviews. Pin/locks/inherited staging/README remain; initial ordering
-findings and Linux-skip guard failure retain passing successors. Only named
-terminal logs were compressed after lossless verification:1,699,654→60,024bytes.
-Primary/non-DDX/byte-only fallback arrays, individual backend allocations and
-O(complete companion bytes) temporary disk remain explicit limits.
-
-[Media receipt](docs/validation/nmt-media-details-20261015.json),
-[STR receipt](docs/validation/nmt-str-process-ownership-20261015.json) and
-[SDAT receipt](docs/validation/nmt-nested-sdat-20261015.json) retain earlier exact
-sources. No additional missing generic NMT control/job framework was identified;
-this does not retire the unfinished fidelity/acceptance work. Other inherited
-NMT research/tools/tests/goldens/docs/root changes and four staged deletions are
-preserved separately. AWE's remaining fidelity/native acceptance and all M1–M6 /
-TB1–TB6 obligations, quality/licensing/platform/release gates stay open.
+All original M1–M6/TB1–TB6 obligations, AWE/Shared fidelity work and other
+application acceptance remain. Historical receipts retain their actual sources;
+this current matrix does not refresh them as current acceptance.
 
 ## Earlier checkpoints
 
@@ -98,9 +99,9 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `f7147bb17e5cb6285072ae63f342d51e07abf088` (handoff), source `08388e37f4fd2ad9daee1f62845e04b77b25da69` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; nested SDAT admission committed after STR source `bc56fac0`.89affected checks/8new/1real-cart pass; Full portable/tests/Windows311/617/288warnings,0errors/no scoped findings. | Native workflow acceptance, remaining common route disposition/buffering, codec/game fidelity, quality/licensing and platform readiness. |
-| Oregon Trail | `fdf9b25595ec87e22700c5499e969dd0a424b24e` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; earlier source/browser/media/document/job adoption plus shared extraction admission/drain. | Native cleanup retry/close, remaining DLS/decoded-bank allocations, MIDI boundaries, quality/platform readiness. |
-| Bethesda | `143314d531c32efc4a61ee278c74a22f2939e042` records `5ccfb85258fa583d776e5022d52cf0df5fe64938`; cycle16 committed. Peer reports map sampling merged at `b1f91b18`; map geometry cache and scene texture packing remain its claims. | Peer-owned source/pin/native checks, remaining shared/domain adoption and program gates. Shared map sampling has a recorded unresolved1.4x deviation; no acceptance claim here. |
+| Neversoft | `89292adda487a8b48494b6ee91e28a54c2da1c9e` handoff, source `e06a3ac31914ad71eddfebad92baeca84b61939d` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; common-workflow source is committed. | Native workflow acceptance, remaining source/codec/rendering fidelity and buffers, quality/licensing/platform/release readiness. |
+| Oregon Trail | `66f1663aa5a1db15ffc67f8e309ac4c6fbf22da2` handoff, source `c9dc4548d1f6ef63218893d0d0549fb777b59ff2` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; retained preview/window cleanup committed. | Data reader scheduling/retry next; native cleanup/playback acceptance, DLS/decoded-bank allocations, MIDI boundaries, quality/platform/release readiness. |
+| Bethesda | Peer reports cycle17/A2building at canonical `1d2b9f18`; earlier committed cycle16 source/pin remains historical evidence. S0c and texture staging packing are merged. | Peer-owned source/pin/native checks; LAB_1/LAB_2B budget limits; S0a1.4x deviation remains owner-unaccepted. Other domain/program gates remain open. |
 
 ## Earlier implementation evidence
 

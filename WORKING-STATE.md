@@ -6,54 +6,55 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Oregon Trail `fdf9b255` / unchanged exact Shared `d7080cce` now delegates
-original extraction admission and full picker/action draining to Shared's
-existing workflow owner. Local TCS/admission bookkeeping is removed; exact
-source-before-picker capture, resource-language identity, options, independent
-jobs, partial outputs and failed-input retry bodies are preserved. Full locked
-Windows build passes with 21 existing warnings, zero errors and no changed-file
-findings. Post-build source review is clear. No portable code changed or tests
-rerun; actual picker/reentry/shutdown and cleanup-failure integration remain open.
-[Adoption receipt](docs/validation/otv-extraction-admission-20261015.json).
+Current committed NMT checkpoint: `dee2c791` / unchanged exact Shared
+`81a19e96`. Audio now has independent checked conversion for parent files and
+banks, alongside Convert All. Existing Shared selection and gallery controls
+retain hidden checks independently of preview focus, search, filters and mode.
+Output names use the complete frozen catalog; preflight protects unchecked
+inputs. Child rows retain audition/expansion, without a new sample-export claim.
 
-Current committed consumer: Neversoft `7778d939` / exact Shared `81a19e96`.
-Loose GBA audio recognition now uses a cancellable 4 KiB scan instead of a
-full-ROM banner read. Archived DSP conversion reuses Shared bounded snapshots
-and the existing streamed decoder, with complete preflight, encoded-copy
-protection, staged outputs and retryable input retirement. This removes the
-adapter's whole-encoded array; snapshot disk space and internally buffering
-source backends remain explicit costs.
+PSS batch, preview and portable operation dispatch now capture original encoded
+input with Shared's bounded snapshot before the existing ADS decoder. Original
+cursor closure precedes decoding, preserving failed-input retirement ownership.
+This removes the adapter's whole-container array, including unrelated video;
+ADS/channel/PCM arrays, noncooperative codec loops, original WAV publication and
+O(encoded-size) snapshot disk remain explicit costs.
 
-All 147 affected checks pass, including 29 new behavioral cases; 17 opt-in
-corpus checks remain unrun. Full locked portable and final Windows builds pass
-with 921/309 emitted warnings and zero errors. The tests-only successor emits
-614 warnings, zero errors. Final changed-file findings are zero and post-build
-WinUI source review is clear. Existing warnings remain diagnostic debt.
-Initial source-wiring failures and probe-token findings have passing corrected
-successors; unchanged portable production was reused for Windows-only repairs.
-Nine source paths, four locks, exact pin, inherited staging and root README
-are preserved through the adoption commit. Deployed Core matches its exact-pin
-build. [Adoption receipt](docs/validation/nmt-gax-probe-dsp-source-20261015.json).
+All106 affected checks pass:85 behavior cases (10new PSS) and21 source-wiring
+guards. One explicit real-conversion case remains unrun. Full locked portable
+and final Windows builds pass with921/308 emitted warnings, zero errors and no
+final changed-file findings. Post-build source review is clear. The two initial
+Windows diagnostics have a passing Windows-only successor; unchanged portable
+production/tests were retained. Twelve named source paths, four locks, exact pin,
+inherited staging and root README are preserved; deployed Core matches its
+exact-pin build. Native checkbox, selection, conversion/replacement/cancellation
+and shutdown interaction remain open.
+[Adoption receipt](docs/validation/nmt-audio-checks-pss-20261015.json).
 
-The preceding Texture/Script adoption remains committed at `9cff4f9d` / the
-same pin. Shared owns retained-input retries and bounded parallel scheduling;
-format recovery, independent jobs, relative paths and Script trace-only cleanup
-remain adapters. [Receipt](docs/validation/nmt-texture-script-ownership-20261015.json).
+Next implementation: ordinary Video posters still use NMT's FFmpeg-only adapter.
+Adopt the existing Shared Windows-first thumbnail path, retaining VID1/STR game
+adapters, and finish custom-list check routing through the Shared visual guards.
+A bounded draft is in preparation; no source change or adoption is claimed yet.
 
-All Foundation qualification jobs are terminal; no GUI interaction occurred.
-Native source replacement, cancellation and shutdown remain acceptance gaps.
-Models/Levels preview capture and fallback sequencing remains an
-application-specific phase adapter;
-wrapping it without removing behavior is not counted as shared extraction.
-Next: continue remaining NMT common adoption; queue the affected native checks
-with the peer rather than rerunning unchanged portable processing. Remaining
-NMT route-specific and native work stays open.
+Earlier GAX/DSP source work remains committed at `7778d939`; Texture/Script shared
+ownership and bounded scheduling at `9cff4f9d` use the same exact pin.
+[Audio source receipt](docs/validation/nmt-gax-probe-dsp-source-20261015.json),
+[Texture/Script receipt](docs/validation/nmt-texture-script-ownership-20261015.json).
+Oregon Trail `fdf9b255` / unchanged exact Shared `d7080cce` delegates extraction
+admission and full picker/action draining to Shared, preserving original
+extraction/retry bodies and resource-language identity. Its Full locked Windows
+build passes21/0, scoped review clear; native picker/reentry/shutdown and
+cleanup-failure acceptance remain open. No portable code changed or tests rerun.
+[OTV receipt](docs/validation/otv-extraction-admission-20261015.json).
 
-Broader GUI/fidelity, clean-recursive/platform publishes, quality, licensing
-and full M1-M6/TB1-TB6 acceptance remain open. Named hashes do not freeze every
-inherited dirty compilation input. BMT source/pin/maps/walker/layers/shutdown
-and desktop remain peer-owned. Terminal logs and mailbox drafts were losslessly
-compressed; no routine backups, clones or payload copies were created.
+All Foundation heavy jobs are terminal. No Foundation GUI interaction occurred;
+BMT source/pin/maps/walker/layers/shutdown and desktop remain peer-owned. Models
+preview capture/fallback sequencing remains an application phase adapter, not a
+shared extraction completed by wrapping it. Native acceptance, remaining routes,
+fidelity, clean-recursive/platform publishes, quality, licensing and full
+M1-M6/TB1-TB6 acceptance remain open. Named hashes do not freeze every inherited
+dirty compilation input. Only own terminal logs were losslessly compressed;
+no routine backups, clones or payload copies were created.
 
 ## Recent checkpoints
 

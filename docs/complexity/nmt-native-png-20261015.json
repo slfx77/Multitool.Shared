@@ -1,0 +1,1204 @@
+{
+  "schemaVersion": 1,
+  "title": "NMT native Models PNG capture: scoped callable complexity review",
+  "status": "Reviewed against committed consumer and terminal affected qualification; full repository coverage remains open",
+  "scope": "Only changed/new authored callables in the eight frozen production paths and two affected test paths. Existing MeshRenderBatchOperationTests bodies are excluded; exactly its three additive async tests are reviewed. Generated auto-accessor/record/async state-machine bodies are excluded.",
+  "schemaBasis": [
+    "docs/complexity/nmt-table-extraction-v1.json",
+    "docs/complexity/shared-common-processing-20261015.json"
+  ],
+  "basis": {
+    "repository": "NeversoftMultitool",
+    "checkout": "C:/dev/Multitool/NeversoftMultitool",
+    "sourceManifest": "TestOutput/nmt-native-png-20261015/source-v2.json",
+    "baseCommit": "58ac4a3ac27e27302e1421ff529f0ae81f03bb79",
+    "sharedPin": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+    "qualification": "Affected134cases including21new pass; final tests617/Windows288warnings0errors/no scoped findings. Initial portable317warnings0errors had six braces-only findings fixed; initial test alias failure has passing successor. Real windowless worker/source lifetime proof passes; no GUI/picker/global coverage claim."
+  },
+  "hashDefinition": "Physical hashes cover file bytes. LF hashes use UTF-8 with CRLF/CR normalized to LF. Callable spans include exact declaration indentation through the closing brace/semicolon, without a trailing newline. Declaration/body hashes split at the first outer body brace or expression arrow; a primary record constructor has a declaration but no authored body, so its body hash is null. Authored nested callback bodies are included in the enclosing callable hash and charged to that callable, with their source lines listed. Any changed body invalidates its review; shifted lines alone require a hash-verified remap. Switch-expression arms are expressions, not anonymous functions; they are included in the enclosing body hash without callback entries.",
+  "diffScope": "Candidate source-v2 paths and git diff --ignore-space-at-eol against the recorded base. New files are scoped in full; existing unchanged methods, XML-only trivia and imports are not counted as newly reviewed callables.",
+  "variables": {
+    "S": "Catalog rows scanned to capture the current export selection.",
+    "C": "Checked input references captured from S rows.",
+    "G": "Captured visibility-group overrides.",
+    "N": "Original document nodes.",
+    "M": "Selected scene primitive instances.",
+    "I": "Referenced triangle corners of visible instances traversed by planning.",
+    "D": "Total evaluated vertex storage over instances, including unused vertices; not unique source vertex count.",
+    "V": "Requested named views: one custom view or five object-review presets.",
+    "J": "Captured sequential operation input occurrences.",
+    "O": "Confirmed output path occurrences retained for an item.",
+    "P": "One canvas pixel count, at most 4096*4096 under existing GUI admission.",
+    "L": "Characters in captured names, output paths, visibility keys and joined status text as applicable.",
+    "F": "Distinct original/aggregate failure graph nodes inspected for retirement.",
+    "E": "Edges in the aggregate/preparation failure graph.",
+    "Q": "Visited marked resource/list occurrences, including duplicate resources.",
+    "U": "Unique retained resource identities after reference-identity deduplication, at most Q.",
+    "A": "Maximum Exception.Data lookup cost for the fixed known keys; default dictionaries need not provide constant worst-case lookup.",
+    "T_external": "Named source/lease, validation/pose/presentation, scheduler, status/picker, retained cleanup, native/GPU/shader/texture/readback, filesystem and PNG encoder costs."
+  },
+  "assumptions": [
+    "The existing export action serializes admission and uses the original source snapshot/lease; no concurrent pose/presentation update is permitted during portable measurement.",
+    "Geometry buffers, encoded textures and immutable source documents remain externally owned/lively through capture. Borrowed references and fixed local state are not a bound on retained document size.",
+    "Numeric workspace and per-request target/readback budgets exclude managed headers, validation, source caches, PNG encoder/driver/codec allocations and outstanding external work; no global RAM/commit/GPU-memory ceiling is claimed.",
+    "Native processing, queued UI/status/cancellation callbacks, file I/O, PNG encoding and ordered retirement may block or throw. No wall-time bound follows from asymptotic adapter bounds.",
+    "This artifact records source-derived costs and exact source correspondence only. Portable tests do not establish real native rendering, image parity, GUI acceptance, platform publish readiness or repository-wide callable coverage."
+  ],
+  "externalCosts": [
+    {
+      "name": "Pose/presentation",
+      "cost": "Existing Shared ScenePoseEvaluator/ScenePresentationWorkspace validation, rest sampling and numeric buffer allocation; PlanNativePngViews supplies independent 256 MiB numeric budgets, not total process budgets."
+    },
+    {
+      "name": "Native capture",
+      "cost": "Existing NativeSceneCapture uploads, shaders/materials/textures, raster/resolve/readback and input/session retirement; geometry, resource formats and GPU/driver behavior determine external cost. Requests cap target bytes at 512 MiB and readback at 256 MiB without bounding aggregate resources."
+    },
+    {
+      "name": "PNG/publication",
+      "cost": "Existing PngExporter writes returned pixels and encoded PNGs; output disk is the sum of PNG bytes. An admitted native PNG write completes under CancellationToken.None before receipt publication."
+    },
+    {
+      "name": "Retirement projection",
+      "cost": "Existing Shared ownership/projection visits finalized known markers and aggregates; expected O(F*A+E+Q) projection and O(F+U) auxiliary reference storage, plus resource-specific disposal/retry cost. Hash collisions and arbitrary Exception.Data/callback implementations remain external."
+    }
+  ],
+  "sources": [
+    {
+      "id": 0,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+      "sourceSHA256": "b55dbd9bdbdf645d428e4e7cb662f4f3e368dbcc3cf68470768bfdf8c374a35c",
+      "lfNormalizedSourceSha256": "91fc71bafece56dc611f0e8c3903cd8d9d0c57837f85f87f9dfce44fc8f4c62f",
+      "length": 55316
+    },
+    {
+      "id": 1,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+      "sourceSHA256": "b17c62ed22d4f2ed6521a247f3177138d61045c1b93e995936e1b1bc4782103c",
+      "lfNormalizedSourceSha256": "67bd425c733df9273cc4e7fe35174e142caade9b5f616efe57c6369146030372",
+      "length": 113553
+    },
+    {
+      "id": 2,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs",
+      "sourceSHA256": "b397790b5556b137cd7c7b98361770130bb060bc4ab28f4d16cdac6940e47f4e",
+      "lfNormalizedSourceSha256": "2a6dfd3fa48994230cf6606395736131a5abf8c37d1b362d3d9595002c863685",
+      "length": 56835
+    },
+    {
+      "id": 3,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/MeshNativePngCaptureSource.cs",
+      "sourceSHA256": "c6ff238321c8305c7547ae3309461d17a42eaa0875bcd25945235c3e70c099f2",
+      "lfNormalizedSourceSha256": "c6ff238321c8305c7547ae3309461d17a42eaa0875bcd25945235c3e70c099f2",
+      "length": 6188
+    },
+    {
+      "id": 4,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshGuiRenderPolicy.cs",
+      "sourceSHA256": "0b44cde63e6f01cc436681771c8d925dda789cc1c859f06ea1b28a6c6fc53475",
+      "lfNormalizedSourceSha256": "6f3e96e8e0de90c718449d01cb563de5155aa18daf98b8d1a43b476527390d72",
+      "length": 1521
+    },
+    {
+      "id": 5,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshRenderBatchOperation.cs",
+      "sourceSHA256": "8d213de2890db10b4393af41a97b571b32a0a181971a7f0bcd89f1c4b14296f4",
+      "lfNormalizedSourceSha256": "0f422e23eac45d8a53c29196da341ed512433d9d4e4435446bc761e6cfcc0999",
+      "length": 8535
+    },
+    {
+      "id": 6,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshNativePngCapturePlan.cs",
+      "sourceSHA256": "90f97c394d219d5c65c733f81dc2f55ecb049f31a6176f477be84c8b31950694",
+      "lfNormalizedSourceSha256": "c657f4d7acef2c5c738a77b0dd44bfa2345bbd2c5537e718599dff84b78afccf",
+      "length": 13538
+    },
+    {
+      "id": 7,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshNativePngCapturePlanResult.cs",
+      "sourceSHA256": "82996ab02852f66ae8a60be3c3929a94898da41dda0b9e49956572f38d435abb",
+      "lfNormalizedSourceSha256": "feb840e869495dbee697a6c0efb27d85f63a9158299cbebc5b828e8019922ec0",
+      "length": 663
+    },
+    {
+      "id": 8,
+      "repository": "NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshRenderBatchOperationTests.cs",
+      "sourceSHA256": "8fec3ddddc22ddd813f99dc42979bf5b3946859d12351664127087a3abe9c52e",
+      "lfNormalizedSourceSha256": "a917650a3629f02d19a3749544405c6aea531d7ac927ac61f4384bdefc18f39b",
+      "length": 23914
+    },
+    {
+      "id": 9,
+      "repository": "NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshNativePngCapturePlanTests.cs",
+      "sourceSHA256": "4ea0c0b95d92aa1755573e4f452362fb22c0f29f4f4ab7afdd216fbb0112f675",
+      "lfNormalizedSourceSha256": "4ea0c0b95d92aa1755573e4f452362fb22c0f29f4f4ab7afdd216fbb0112f675",
+      "length": 16989
+    }
+  ],
+  "callableCount": 46,
+  "productionCallableCount": 26,
+  "testCallableCount": 20,
+  "authoredNestedAnonymousFunctionCount": 22,
+  "generatedExcluded": [
+    "Auto-property accessors/backing fields (including the new captured-source Document/State/Name and result Width/Height/Camera properties).",
+    "Generated record equality/hash/clone/deconstruction and async state-machine methods.",
+    "Implicit test-class constructors."
+  ],
+  "callables": [
+    {
+      "source": 0,
+      "name": "TryAcquireNativePngSource",
+      "kind": "method_declaration",
+      "line": 146,
+      "endLine": 184,
+      "lfNormalizedDeclarationSha256": "eca8ab581ffd2a047f3b3ebbc351462d3f1d1d0a67438c4390e38a42f167090d",
+      "lfNormalizedBodySha256": "461f2ecef0637e9846c2ab049a9cedec558ce2341690c7067d9bb6feb529e28d",
+      "lfNormalizedCallableSha256": "16141d6f4c8b122ec7c2955ed11622ab8bc4e5cc0632a0f8c76d1351d1de620e",
+      "inputSizeVariables": [
+        "L"
+      ],
+      "time": "O(L) argument scan plus T_capture_state + T_source_lease; all local capability/identity guards are O(1).",
+      "auxiliarySpace": "O(1) local references/owner objects; borrows the full immutable document and existing acknowledged state.",
+      "assumptionsAndExternalCosts": "Serialized presentation-context call before a picker/yield. No source acquisition on refusal. Counts and identity checks do not traverse geometry; source and native snapshot costs are external.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 1,
+      "name": "RenderPngAsync",
+      "kind": "method_declaration",
+      "line": 2398,
+      "endLine": 2559,
+      "lfNormalizedDeclarationSha256": "a7801dfd0ca60802dc795e6a910c9657c7e41a540f927eda1978332a37407bf1",
+      "lfNormalizedBodySha256": "5a9d2d682f6c0dd1205e88e21a4f1c8935f081f3b3627694a87ad9256fe4e780",
+      "lfNormalizedCallableSha256": "0aebf7d1cdfc250ca5c61bc265125d9c0734ffc48efed4ebb7715ab67edbd432",
+      "inputSizeVariables": [
+        "S",
+        "G",
+        "C",
+        "L",
+        "V",
+        "O",
+        "F"
+      ],
+      "time": "O(S + G + L) selection/settings preparation plus selected batch/native/compatibility workflow and T_retirement(F).",
+      "auxiliarySpace": "O(C + G) captured selection/visibility references plus external preview/renderer/export storage.",
+      "assumptionsAndExternalCosts": "Scanning _items and visibility capture are retained costs. Compatibility GLB generation and checked multi-input rendering remain external existing paths. Picker/status callbacks and source acquisition can throw; no timeout or desktop acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 2401,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 1,
+      "name": "RenderNativePngAsync",
+      "kind": "method_declaration",
+      "line": 2570,
+      "endLine": 2611,
+      "lfNormalizedDeclarationSha256": "aaa301989a3428facf682c8249fc36a8a20b7d2ae2f3d96bdaa887d33f986d03",
+      "lfNormalizedBodySha256": "56b8d3db5617328dbdbcdd4d867e442cd6fc8eec174751162324f2839981bc8d",
+      "lfNormalizedCallableSha256": "b411592df060f26192ea00fde3d04b9a082c16e47d8f1c13e251ed4a373fd010",
+      "inputSizeVariables": [
+        "L",
+        "V",
+        "O",
+        "F"
+      ],
+      "time": "O(L) destination-name/path work plus T_picker + T_render + T_retirement(F).",
+      "auxiliarySpace": "O(1) local holders before external rendering; keeps the original source/document live across the picker.",
+      "assumptionsAndExternalCosts": "Transfers source only to the consuming batch runner; canceled/closed picker retires its pending root. Source lease retention is liveness, not a deep copy or a global memory ceiling.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 2,
+      "name": "RenderPngNativeAsync",
+      "kind": "method_declaration",
+      "line": 358,
+      "endLine": 388,
+      "lfNormalizedDeclarationSha256": "ee66674a7b9eec85c180e61060ca648330c6ee2a005fae652fc17369601360ec",
+      "lfNormalizedBodySha256": "ac0e88893cc39af669e0f436816caa73255b08a118119e49b97c455f9f3bc1b5",
+      "lfNormalizedCallableSha256": "62606bc3f5ceefe7f738eef297d654e9ed252b66501730be6ced8817a4d3578d",
+      "inputSizeVariables": [
+        "V",
+        "O",
+        "F"
+      ],
+      "time": "O(1) local admission/reconciliation plus T_render_single + T_retirement(F) if the worker never enters.",
+      "auxiliarySpace": "O(1) delegates and references excluding the operation, output receipts and native/source state.",
+      "assumptionsAndExternalCosts": "Two callbacks are charged here: renderer-entry bookkeeping is O(1) plus the awaited owned render; success callback pays existing result/path status work. The consumed root is retired even if scheduling/admission fails.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 365,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        },
+        {
+          "line": 373,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 2,
+      "name": "RenderSingleAsync(Action<CancellationToken,Action<string>>)",
+      "kind": "method_declaration",
+      "line": 702,
+      "endLine": 710,
+      "lfNormalizedDeclarationSha256": "68451fc1cb714d1fd5f119f5191b7038e5c4bcfe8b8d7190fe5a259aa6945303",
+      "lfNormalizedBodySha256": "d8311bed810236f0a3e56aad3888441f2ebfdf016bdb006a9b765c2e1bb96d3e",
+      "lfNormalizedCallableSha256": "617ff39f00d20a7cef66854222e354d96264a3f4a126f8720ec9b99faa6f89c6",
+      "inputSizeVariables": [
+        "O"
+      ],
+      "time": "O(1) adapter work plus the asynchronous RenderSingleAsync overload.",
+      "auxiliarySpace": "O(1) delegate and captured references excluding downstream work.",
+      "assumptionsAndExternalCosts": "The one nested adapter calls the existing renderer and returns a completed task; it adds no extra worker or codec pipeline.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 706,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 2,
+      "name": "RenderSingleAsync(Func<CancellationToken,Action<string>,Task>)",
+      "kind": "method_declaration",
+      "line": 720,
+      "endLine": 805,
+      "lfNormalizedDeclarationSha256": "35b89a6d687d3b1608a94d54e24a71e12928e0741ec4fd9f37316b25a4ba5e42",
+      "lfNormalizedBodySha256": "657c43e559c2864056d7db5a68e139e50f308076c01803a19476c43c1b298f80",
+      "lfNormalizedCallableSha256": "00ccf5d3e1ecd80a39d340d147c4784b775902176915453acb07fe9f806ced5d",
+      "inputSizeVariables": [
+        "O",
+        "L",
+        "F"
+      ],
+      "time": "O(O + L) result/status reconciliation plus T_render + T_retirement(F) + T_status.",
+      "auxiliarySpace": "O(O) receipt references and O(L) joined status text, excluding renderer and retained resource graphs.",
+      "assumptionsAndExternalCosts": "One input is sequenced; callbacks delegate rendering, report completion, and dispatch that same batch on the existing worker. Input failure is captured before status normalization; original/terminal reporting errors remain distinct. UI/status/cancellation callbacks and awaiting native retirement have external latency.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 734,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        },
+        {
+          "line": 737,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        },
+        {
+          "line": 741,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 2,
+      "name": "RenderNativeToPngsOwnedAsync",
+      "kind": "method_declaration",
+      "line": 891,
+      "endLine": 947,
+      "lfNormalizedDeclarationSha256": "42fad813fed74cd3f0cd14a425e8db20486f7a72e38b9bd8302b01857a064c75",
+      "lfNormalizedBodySha256": "e476cf7d301e0a12ac3543dd156184c82e9f525a0d22ff42b5fb2a7df5c7c98b",
+      "lfNormalizedCallableSha256": "2b4a86801caf15892e4d3d746f23ea97c30d010fe0bf67375e9ce250849ee0df",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "V",
+        "P",
+        "L",
+        "O",
+        "F"
+      ],
+      "time": "T_plan + sum over V of (T_capture + T_png(P) + O(L)) + T_retirement(F).",
+      "auxiliarySpace": "O(V + P + L) local plans/transparent-image pixels/path text plus external capture, source, shader/texture and PNG encoder storage.",
+      "assumptionsAndExternalCosts": "V is one or five. A null plan emits the original square transparent image. Confirmed outputs publish only after PNG completion; PNG writes use CancellationToken.None after admission, so cancellation waits for that write. Native target/readback limits are per-request checks, not process/GPU/driver memory bounds. Output disk is the sum of encoded PNG bytes.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 2,
+      "name": "PlanNativePngViews",
+      "kind": "method_declaration",
+      "line": 957,
+      "endLine": 976,
+      "lfNormalizedDeclarationSha256": "e31e92e59533ab46daa42711fb681054adc978fbaf6cf78886c8a8e943bef345",
+      "lfNormalizedBodySha256": "0f90215a0610b611ae8d6d83b255e36c0444fc08cb9a8563d59759e7f38a112c",
+      "lfNormalizedCallableSha256": "6a552c3ec68e86e223beead95508eeae286ba30dae4d98bf6c4ae4d59cf5cfb9",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "V",
+        "D"
+      ],
+      "time": "T_pose_validation + T_pose_rest + T_presentation + O(V * (M + I)).",
+      "auxiliarySpace": "O(V) returned small plans plus O(N + D) owned pose/presentation numeric buffers and external validation storage.",
+      "assumptionsAndExternalCosts": "D is total posed vertex storage across instances, not unique source vertices. Separate 256 MiB workspace budgets cover documented numeric payloads only; source arrays, object headers, validation, codecs and GPU resources are excluded. No pose buffer escapes the method.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 2,
+      "name": "RetireNativePngInputsAsync",
+      "kind": "method_declaration",
+      "line": 982,
+      "endLine": 998,
+      "lfNormalizedDeclarationSha256": "141bd2a375e6e721ff2fda7be8c6c9139cd9e5f59c46362c9a0d935aa93ebfdb",
+      "lfNormalizedBodySha256": "1e0016772479b077caead0c6138f371d500eac0d00380420c31807ad11e375ec",
+      "lfNormalizedCallableSha256": "d75b71a86043682becf7f02a1570f047a5300f0d6f1bebbb9900e5d42c0a7088",
+      "inputSizeVariables": [
+        "F",
+        "E",
+        "Q",
+        "U",
+        "A"
+      ],
+      "time": "T_retirement + expected O(F*A + E + Q) failure-marker projection on failed cleanup; worst-case hash collision behavior is external.",
+      "auxiliarySpace": "O(F + U) projection/owner references plus retained external resources; constant local aggregate scaffolding.",
+      "assumptionsAndExternalCosts": "Visits native capture before the source through existing MediaInputOwner. Marker projection caches one finalized graph and preserves original/cleanup causes. A failed native owner may block source retirement until explicit retry; cleanup/callback latency is not bounded here.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 3,
+      "name": "MeshNativePngCaptureSource",
+      "kind": "constructor_declaration",
+      "line": 33,
+      "endLine": 54,
+      "lfNormalizedDeclarationSha256": "a2c5b313a123ffd1303e68678b56ec017143b07d65480bc51954c32a79dc3903",
+      "lfNormalizedBodySha256": "01797854f7e4dca5c6c728bad398f114c04ca067be1f6f0e1d5922798fdf22da",
+      "lfNormalizedCallableSha256": "0c15f2402c2556a5d6bfcfec6a1d0fb8e49b0e52804a1b77c3c68144def1b059",
+      "inputSizeVariables": [
+        "L"
+      ],
+      "time": "O(L) name validation plus T_source_lease; other state guards are O(1).",
+      "auxiliarySpace": "O(1) new owner/references, retaining the existing document and lease without geometry/texture clones.",
+      "assumptionsAndExternalCosts": "Captures one exact original source only after immutable state/scene admission. Decoder/native allocations do not occur in this adapter constructor.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 3,
+      "name": "SceneIndex.get",
+      "kind": "explicit_getter",
+      "line": 63,
+      "endLine": 63,
+      "lfNormalizedDeclarationSha256": "59b84c0023c4be9be4ea4f7e50155839e0fe713f60d83ad2f5054b7013425a78",
+      "lfNormalizedBodySha256": "142e7733d37924dee8133d76e46d93fabbc2950aaa9a757917bce11e6c5215ac",
+      "lfNormalizedCallableSha256": "da205591b991327a9c2e529d19f02349a138e8b9838e1dc14ef719e797965983",
+      "inputSizeVariables": [],
+      "time": "O(1).",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Explicit expression getter reads the immutable captured state; no new source, scene or GPU allocation.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 3,
+      "name": "AcquireAsync",
+      "kind": "method_declaration",
+      "line": 76,
+      "endLine": 97,
+      "lfNormalizedDeclarationSha256": "4d8d15e6a4586ce2e2a8e7cc82f0d7193983a7cd706c78be50a7e3f8b88ec36b",
+      "lfNormalizedBodySha256": "4417b8c8f44fda013eb5c5b0f3872f56188828b1ad388e89f8e775126905cdda",
+      "lfNormalizedCallableSha256": "06023c037b2357972bffdef88db3fbdd5ad499f67e22711dc5b7f8acaeb19c4f",
+      "inputSizeVariables": [
+        "F"
+      ],
+      "time": "O(1) admission/input construction plus T_lease and exceptional T_retirement(F).",
+      "auxiliarySpace": "O(1) local lease/input/exception references, excluding the already retained document and external native work.",
+      "assumptionsAndExternalCosts": "Each capture receives a fresh nonfinal lease on the same root; it never reacquires a replaced browsing source. Failed input construction retires that lease or marks its original failure before aggregation. Caller drains native inputs before root release.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 3,
+      "name": "DisposeAsync",
+      "kind": "method_declaration",
+      "line": 103,
+      "endLine": 103,
+      "lfNormalizedDeclarationSha256": "624cab757a9e91ff831c800ff8ec854d70dfbc848de9b4e30559d8c1588337ed",
+      "lfNormalizedBodySha256": "71300861a153b8a674a45161f8ed19de22b3d8900947acfff367e379a785893b",
+      "lfNormalizedCallableSha256": "5c1578d48f2a919461b2b493d3543b42b180950c9876fbf87766395372a2614a",
+      "inputSizeVariables": [
+        "F"
+      ],
+      "time": "T_retirement(F) for the existing ordered root owner; local dispatch is O(1).",
+      "auxiliarySpace": "O(1) local forwarding state plus retained external resources until successful release.",
+      "assumptionsAndExternalCosts": "The same owner makes failed final cleanup retryable. Native capture must retire first; the method does not independently drain native GPU work.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 4,
+      "name": "ResolvePngViews",
+      "kind": "method_declaration",
+      "line": 12,
+      "endLine": 14,
+      "lfNormalizedDeclarationSha256": "b5f3a5ad2d505b552571b13d047eced55d898cf5d3d510efb015455d5571276e",
+      "lfNormalizedBodySha256": "c0477a0642f3b518613ff40f8edeee8a2321aa5bfe628ac9a892e75be71c9b85",
+      "lfNormalizedCallableSha256": "b79cba772cd25c12bed6a565653486391d407971158e35c8c1f908f85c087985",
+      "inputSizeVariables": [
+        "V"
+      ],
+      "time": "O(1), with V fixed at one or five.",
+      "auxiliarySpace": "O(1): reuses the five-view list or allocates one named-value record and collection.",
+      "assumptionsAndExternalCosts": "Presets are borrowed and unchanged; a single custom view carries an empty suffix name and the captured angles. No geometry, output path, source or renderer is accessed.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 5,
+      "name": "MeshRenderBatchOperation(Action<int,CancellationToken,Action<string>>)",
+      "kind": "constructor_declaration",
+      "line": 19,
+      "endLine": 23,
+      "lfNormalizedDeclarationSha256": "d31c325b13913ce2bf867561643a3fce14f4115385c4183e104c66180f467b3a",
+      "lfNormalizedBodySha256": "9265619237dc049c9efd5c01a5c74a7e99db1a67aa7ef3e2e396e54563e1bc57",
+      "lfNormalizedCallableSha256": "38c3a2694bf5b4a0ce0a13845797c8b5ff4a92f0dd28b28543e5d3971ac45cc0",
+      "inputSizeVariables": [
+        "J"
+      ],
+      "time": "O(J) through the validating adapter and common constructor.",
+      "auxiliarySpace": "O(J) result-reference slots plus O(1) adapter closure/read-only wrapper.",
+      "assumptionsAndExternalCosts": "The legacy Action constructor retains argument error precedence and adds no scheduling. The common constructor cost is charged once, not an independent render.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 5,
+      "name": "MeshRenderBatchOperation(Func<int,CancellationToken,Action<string>,Task>)",
+      "kind": "constructor_declaration",
+      "line": 29,
+      "endLine": 38,
+      "lfNormalizedDeclarationSha256": "8dfb5dc9d13a06f5f2b9ad69fd93ed5e6974543cd7f69a894a7933bd2786b163",
+      "lfNormalizedBodySha256": "2652d4db01027fb4e0fe6989efae16563e2b714fbec82f9d83fc9383fcf57d39",
+      "lfNormalizedCallableSha256": "c49cc70dffb9476f9412adda505d18235189d3820fb1ac592056f02fc3ff3f1d",
+      "inputSizeVariables": [
+        "J"
+      ],
+      "time": "O(J) zero-initialization of immutable result slots; guards are O(1).",
+      "auxiliarySpace": "O(J) result-reference array and O(1) wrapper/captured callbacks.",
+      "assumptionsAndExternalCosts": "Does not execute a renderer or copy input/output payloads. Allocation failures are external runtime costs; J is the caller-captured occurrence count.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 5,
+      "name": "CreateAsync",
+      "kind": "method_declaration",
+      "line": 45,
+      "endLine": 47,
+      "lfNormalizedDeclarationSha256": "906556680f28e68240958f5d19e4de21a1436150bea6afd6cc6782f807213543",
+      "lfNormalizedBodySha256": "51b19346dccc7b901e3b1ba56592238e8a738746e664b7b48449dc3d2ecf0ccc",
+      "lfNormalizedCallableSha256": "d0706d88ccc244ae2b72e11fc3ba7a9e12ab369bf874110d437d1ee9ca286959",
+      "inputSizeVariables": [
+        "J"
+      ],
+      "time": "O(J) via the common constructor.",
+      "auxiliarySpace": "O(J) result slots plus O(1) wrapper.",
+      "assumptionsAndExternalCosts": "Named factory selects the actual awaited-render path without changing the legacy constructor overload or creating another operation registry.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 5,
+      "name": "AdaptRenderer",
+      "kind": "method_declaration",
+      "line": 53,
+      "endLine": 63,
+      "lfNormalizedDeclarationSha256": "aadfb6ba0ebc7b2fc89644b4ee0bd32fa5d4fb8b095c0cbc02888fa536a8c109",
+      "lfNormalizedBodySha256": "43ef0e7cf4c6502ba42a9fc21aac5ffa83c0de83bf4594de15098dfd913d3ed5",
+      "lfNormalizedCallableSha256": "1872abc82e3c085ee9ef5e9598a420cfd17de06a4f94ffbb504ef65f91b63a58",
+      "inputSizeVariables": [
+        "O"
+      ],
+      "time": "O(1) validation/closure creation; callback cost is T_existing_render(O).",
+      "auxiliarySpace": "O(1) closure and borrowed renderer references excluding external rendering.",
+      "assumptionsAndExternalCosts": "One callback invokes the exact synchronous action and returns Task.CompletedTask only after it returns; exceptions remain original.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 58,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 5,
+      "name": "ExecuteAsync",
+      "kind": "method_declaration",
+      "line": 74,
+      "endLine": 80,
+      "lfNormalizedDeclarationSha256": "7afe19250ed9e808f60659cd815d95a0f9fde7fb4a2f37c85dd0c994cee4154b",
+      "lfNormalizedBodySha256": "344bc1c05fbc2f358ef9b6a7be80cc2471bf607ba0d94a916a16e7e126c78ef8",
+      "lfNormalizedCallableSha256": "435eade069ef86e5d37ce2b9dff045c74231477a06b4631462e512d35bf1ec78",
+      "inputSizeVariables": [
+        "O",
+        "F"
+      ],
+      "time": "O(1) synchronous precondition checks plus the synchronously entered portion of T_ExecuteAdmittedAsync.",
+      "auxiliarySpace": "O(1) dispatch state plus the admitted operation's receipt/retirement state.",
+      "assumptionsAndExternalCosts": "Canceled tokens and invalid occurrence indices are rejected before starting work. An immediately completed renderer may run fully before the returned task is observed; dispatch is not a constant-time scheduling boundary.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 5,
+      "name": "ExecuteAdmittedAsync",
+      "kind": "method_declaration",
+      "line": 88,
+      "endLine": 114,
+      "lfNormalizedDeclarationSha256": "6dc1ddb885f28489d5fc654ce2c503b34f496980a9be61a6330375584a2219b7",
+      "lfNormalizedBodySha256": "198a3b70b05db0612a3374e042deafa6a7f13d57ac2adc028f29e65d6e02a4e1",
+      "lfNormalizedCallableSha256": "de7ef521f4b5772e550768f6e12de79c928148f67d9c536a2dff449027235ad4",
+      "inputSizeVariables": [
+        "O",
+        "L",
+        "F"
+      ],
+      "time": "O(O) immutable receipt snapshot creation plus T_render + T_failure_observer(F).",
+      "auxiliarySpace": "O(O) path references/list snapshots plus retained original exceptions; path strings and render payloads are external.",
+      "assumptionsAndExternalCosts": "The exact renderer Task is awaited. Confirmed paths are recorded before failure callbacks; same-job cancellation rethrows the original cause and retains partial outputs, while ordinary failures remain per-item results. Caller sequences each occurrence once and renderer does not retain publication callback.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 6,
+      "name": "Create",
+      "kind": "method_declaration",
+      "line": 28,
+      "endLine": 117,
+      "lfNormalizedDeclarationSha256": "6503d9586dfca1f4eff896a0a2d06571e361d1569d6028d4095b6451ede3adab",
+      "lfNormalizedBodySha256": "b957b7aede582b7ca5dcc436df8c4b9c27e270b277627d73bf550e442e166c59",
+      "lfNormalizedCallableSha256": "e68a74cf7e82e21edc141a80b305d8209da6a444730d8da53e70d1d6b5af423e",
+      "inputSizeVariables": [
+        "M",
+        "I"
+      ],
+      "time": "O(M + I) across at most three indexed traversals plus constant camera arithmetic.",
+      "auxiliarySpace": "O(1) owned bounds/camera/plan objects excluding borrowed pose/presentation buffers.",
+      "assumptionsAndExternalCosts": "Uses only visible referenced corners after existing world correction; no vertex-sized scratch, AABB-corner or bounding-sphere expansion. Caller serializes sampling/presentation/capture planning; cancellation checks occur per instance and every 4096 indices. Frame matrices can reject extreme but finite arithmetic; no GPU work occurs.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 6,
+      "name": "ShortEdge",
+      "kind": "method_declaration",
+      "line": 125,
+      "endLine": 133,
+      "lfNormalizedDeclarationSha256": "1649a438a5558fd80a10f1d1a8311b68b64ced308838f8bdebd00397f640f87f",
+      "lfNormalizedBodySha256": "1577b72767bb4ee3700187647d68b136ce34d9f5f95411d934770f0b1a879619",
+      "lfNormalizedCallableSha256": "c8e84a776531a4aeb9e5f5a9c5eef2033562da826a261da7be1e5f1ac0191788",
+      "inputSizeVariables": [],
+      "time": "O(1).",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Retains original Float32 multiply/divide/truncation and one-pixel floor; nonfinite dimension arithmetic fails explicitly before a canvas plan escapes.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 6,
+      "name": "Measure",
+      "kind": "method_declaration",
+      "line": 144,
+      "endLine": 182,
+      "lfNormalizedDeclarationSha256": "fcf97ce27cf93ccae69961245294b8730b9b67366892d05884657c76878cdc37",
+      "lfNormalizedBodySha256": "1b73a3ee33ef4c6c42345e8e2463c988de0cdbdbe6b1aad05fb79e5170207703",
+      "lfNormalizedCallableSha256": "9f98e4559af61ef9b0cafef4851a7559080a4c1fcc4637c4cdaf13d2b8be51c2",
+      "inputSizeVariables": [
+        "M",
+        "I"
+      ],
+      "time": "O(M + I), including all indices of admitted visible instances.",
+      "auxiliarySpace": "O(1) bounds/position temporaries excluding already owned pose buffers.",
+      "assumptionsAndExternalCosts": "Three passes are charged by Create, not multiplied again here. Hidden instances are skipped; presented/world transforms and validation getters are external constant local calls per admitted corner. Periodic cancellation is cooperative.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 6,
+      "name": "Unproject",
+      "kind": "method_declaration",
+      "line": 193,
+      "endLine": 214,
+      "lfNormalizedDeclarationSha256": "dcaf525f2cc83c010dfc374750b976235ad414d3b0625badb25cffde3ded7c32",
+      "lfNormalizedBodySha256": "322ee7f2ca3019ad47110b06ee3321f11f3fa8c1fa73c986d921d1c3d02a27f5",
+      "lfNormalizedCallableSha256": "ef127ba68c8c748e07b8e3d7551d34404089bdd548bcd9221b8361d239330df8",
+      "inputSizeVariables": [],
+      "time": "O(1) fixed 3x3 inverse arithmetic.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Solves the rounded basis in double, then validates finite Float32 eye coordinates. This does not provide floating-origin precision, guarantee representability of all inputs or change a source transform.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 6,
+      "name": "RequireFinite",
+      "kind": "method_declaration",
+      "line": 219,
+      "endLine": 225,
+      "lfNormalizedDeclarationSha256": "2ddae57e78d4a63557345d21c5124f7aeaeb36f7d423c4a14ace12262312f307",
+      "lfNormalizedBodySha256": "7fd0e437d3df85dbc8fce57ce61cd860be2edbaa39eaabcc30cb1f4fcda437f2",
+      "lfNormalizedCallableSha256": "c4936e9308d016114e40dac54b73b63398cff54923b9e0f00f31f199d462cff3",
+      "inputSizeVariables": [],
+      "time": "O(1).",
+      "auxiliarySpace": "O(1), apart from exceptional diagnostic allocation.",
+      "assumptionsAndExternalCosts": "Checks three scalar components and preserves explicit arithmetic failure rather than creating a partial/degenerate capture.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 7,
+      "name": "MeshNativePngCapturePlanResult",
+      "kind": "primary_record_constructor",
+      "line": 9,
+      "endLine": 9,
+      "lfNormalizedDeclarationSha256": "8601dac3a3c5a94652b3cd3645954964ee50ac199e8176457aa7eb6816542280",
+      "lfNormalizedBodySha256": null,
+      "lfNormalizedCallableSha256": "8601dac3a3c5a94652b3cd3645954964ee50ac199e8176457aa7eb6816542280",
+      "inputSizeVariables": [],
+      "time": "O(1) primary-constructor value/reference storage.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Only the authored primary parameter/declaration contract is reviewed. Record equality, clone/deconstruct and auto-property accessors are compiler-generated and excluded.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 8,
+      "name": "AsyncRendererMustFinishBeforeResultAndCompletionPublication",
+      "kind": "method_declaration",
+      "line": 318,
+      "endLine": 356,
+      "lfNormalizedDeclarationSha256": "e14b05b06628270833a9965b75817a7f7c42ddde2382a965ca984948a141dc69",
+      "lfNormalizedBodySha256": "0f0e1e61b198a89c7d172717f28f48e1d306eb26072230c5f5c9660637c14cc5",
+      "lfNormalizedCallableSha256": "8d0e9cc15c53082c83564b1d69f169c64f04216cba3a2d80aaa40442849cf44b",
+      "inputSizeVariables": [
+        "J",
+        "O",
+        "F"
+      ],
+      "time": "O(J + O) receipt/observer work plus T_shared_sequence + awaited gate/cancellation callbacks.",
+      "auxiliarySpace": "O(J + O) result/observer lists and O(1) gates, excluding the operation under test.",
+      "assumptionsAndExternalCosts": "J<=2 and O<=2. Start gates time out after ten seconds and all release gates run in finally. Shared operation/observer latency is external; these deterministic portable tests perform no native capture or file write.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 324,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 8,
+      "name": "AsyncFailureRetainsPartialWritesAndContinuesWithOriginalCause",
+      "kind": "method_declaration",
+      "line": 361,
+      "endLine": 404,
+      "lfNormalizedDeclarationSha256": "44ead97abc018cc74a0470359ad5ccb29688b89ca0686f59fa16a3f2aa6bcb94",
+      "lfNormalizedBodySha256": "e9b83b1bee57acad41ce079eeea9bb0dc567f940d5930f4f50da4e007471263c",
+      "lfNormalizedCallableSha256": "9049b796f7568dd538bf7982eb17214034bafebe5731ebc38fc2df7050c4ca89",
+      "inputSizeVariables": [
+        "J",
+        "O",
+        "F"
+      ],
+      "time": "O(J + O) receipt/observer work plus T_shared_sequence + awaited gate/cancellation callbacks.",
+      "auxiliarySpace": "O(J + O) result/observer lists and O(1) gates, excluding the operation under test.",
+      "assumptionsAndExternalCosts": "J<=2 and O<=2. Start gates time out after ten seconds and all release gates run in finally. Shared operation/observer latency is external; these deterministic portable tests perform no native capture or file write.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 369,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 8,
+      "name": "AsyncCancellationRetainsConfirmedReceiptBeforeFailureObserver",
+      "kind": "method_declaration",
+      "line": 409,
+      "endLine": 456,
+      "lfNormalizedDeclarationSha256": "11e2d2d3f549b9e256f24d5c09847b89d45bab9be5d926221153e9fecbb6d847",
+      "lfNormalizedBodySha256": "291fd07fafecb7f070c14e7758b8a956bcb2231aa6085fa5949b25fe72ef003e",
+      "lfNormalizedCallableSha256": "588e8458e7504d4a5986969d6aa8930df1e4903e197b5cc17855899094cfae6d",
+      "inputSizeVariables": [
+        "J",
+        "O",
+        "F"
+      ],
+      "time": "O(J + O) receipt/observer work plus T_shared_sequence + awaited gate/cancellation callbacks.",
+      "auxiliarySpace": "O(J + O) result/observer lists and O(1) gates, excluding the operation under test.",
+      "assumptionsAndExternalCosts": "J<=2 and O<=2. Start gates time out after ten seconds and all release gates run in finally. Shared operation/observer latency is external; these deterministic portable tests perform no native capture or file write.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 419,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        },
+        {
+          "line": 428,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        },
+        {
+          "line": 447,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "IndexedTransformedGeometryFramesWithoutUnusedOrHiddenOutliers",
+      "kind": "method_declaration",
+      "line": 27,
+      "endLine": 60,
+      "lfNormalizedDeclarationSha256": "23d73bcd5ec7651de7353942f3742e16830ef274d781ba3d23261477e536ee5d",
+      "lfNormalizedBodySha256": "c41c979ac05f902dfcbe951865603f86fcd959751277c0c9bae9f6993d5434aa",
+      "lfNormalizedCallableSha256": "1e8f8283ec3a67b190752f230e0f28584ff87363ab1df164a298049a7ad04e22",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "O(N + D + I) fixture construction/assertion work plus external Shared validation, rest sampling, presentation and O(M + I) planner traversal.",
+      "auxiliarySpace": "O(N + D + I) tiny fixture/copy state plus external evaluator/presentation buffers; no GPU or pixel allocation.",
+      "assumptionsAndExternalCosts": "Source-only independent geometric/validation expectation; all fixtures have at most three nodes and four source vertices. No native PNG/material fidelity, global-memory, latency or GUI acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "DiagonalTriangleUsesItsActualProjectedAspect",
+      "kind": "method_declaration",
+      "line": 64,
+      "endLine": 75,
+      "lfNormalizedDeclarationSha256": "32f9692168b19e44d7cec939dd89d4b350ee72897f4b9aaa6d2ac13dbd638dd8",
+      "lfNormalizedBodySha256": "90fe8840aa5fba6cc38dcc1db7f42fbdd60f2b3f09f09465a2253dc70eb281ab",
+      "lfNormalizedCallableSha256": "560a4596825145cd89801021d4be8cf349d642a3b54513640d96a1580f074490",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "O(N + D + I) fixture construction/assertion work plus external Shared validation, rest sampling, presentation and O(M + I) planner traversal.",
+      "auxiliarySpace": "O(N + D + I) tiny fixture/copy state plus external evaluator/presentation buffers; no GPU or pixel allocation.",
+      "assumptionsAndExternalCosts": "Source-only independent geometric/validation expectation; all fixtures have at most three nodes and four source vertices. No native PNG/material fidelity, global-memory, latency or GUI acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "AxialAndPoleCameraBasesRemainFinite",
+      "kind": "method_declaration",
+      "line": 86,
+      "endLine": 114,
+      "lfNormalizedDeclarationSha256": "14e2951487b5ac37664d857a3fdec00a4e059efef8714df056986cf184bbd0d1",
+      "lfNormalizedBodySha256": "65f5e66d22cda482a39b710529c734da7742756441575da383173c9c0b559875",
+      "lfNormalizedCallableSha256": "6c18bcc740aed9f28c520307d1daafb06be8cf69b21f25ed138c96a97c86721b",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "O(N + D + I) fixture construction/assertion work plus external Shared validation, rest sampling, presentation and O(M + I) planner traversal.",
+      "auxiliarySpace": "O(N + D + I) tiny fixture/copy state plus external evaluator/presentation buffers; no GPU or pixel allocation.",
+      "assumptionsAndExternalCosts": "Source-only independent geometric/validation expectation; all fixtures have at most three nodes and four source vertices. No native PNG/material fidelity, global-memory, latency or GUI acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "LongEdgeUsesLegacyTruncationAndMinimumPixel",
+      "kind": "method_declaration",
+      "line": 125,
+      "endLine": 135,
+      "lfNormalizedDeclarationSha256": "3728181b800b2819dbb5deee24f30a45b658db45cd9790111a9e7d7ea1d4b685",
+      "lfNormalizedBodySha256": "3d0a539c2d0ce5b92266fec136e7dfc6a601e32499521d829aa751ed9ea9b28f",
+      "lfNormalizedCallableSha256": "e40cb5b793cbfc7268a1afe7b4fa89281860ed238d4ca3606960b8b817baafcc",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "O(N + D + I) fixture construction/assertion work plus external Shared validation, rest sampling, presentation and O(M + I) planner traversal.",
+      "auxiliarySpace": "O(N + D + I) tiny fixture/copy state plus external evaluator/presentation buffers; no GPU or pixel allocation.",
+      "assumptionsAndExternalCosts": "Source-only independent geometric/validation expectation; all fixtures have at most three nodes and four source vertices. No native PNG/material fidelity, global-memory, latency or GUI acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "ViewPolicyPreservesPresetNamesOrderAndCapturedSingleAngles",
+      "kind": "method_declaration",
+      "line": 139,
+      "endLine": 146,
+      "lfNormalizedDeclarationSha256": "7e4be03e2edb6dbc136b5e70b40ae59f058c603bdf9fe1a52cd4afb3ef1ce83b",
+      "lfNormalizedBodySha256": "41278010ce8643c85d312021da388c8ba312cda2c5c7ba30178bcf0d81df13c3",
+      "lfNormalizedCallableSha256": "b5e5ff0eb37cd0d91c4a528f2cd621b234aaeaf57a30a2c41ff14b576ba478c3",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "O(N + D + I) fixture construction/assertion work plus external Shared validation, rest sampling, presentation and O(M + I) planner traversal.",
+      "auxiliarySpace": "O(N + D + I) tiny fixture/copy state plus external evaluator/presentation buffers; no GPU or pixel allocation.",
+      "assumptionsAndExternalCosts": "Source-only independent geometric/validation expectation; all fixtures have at most three nodes and four source vertices. No native PNG/material fidelity, global-memory, latency or GUI acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "UnframeableGeometryReturnsNullInsteadOfInventingACamera",
+      "kind": "method_declaration",
+      "line": 154,
+      "endLine": 168,
+      "lfNormalizedDeclarationSha256": "92a3049c8ed783a35a6198f55dab5becde0545730e68b3fc741f03df3b74689f",
+      "lfNormalizedBodySha256": "2fe465e8da71b421876bbd4d791e8f9d52fed35b4b01f99ff026b94808ebc606",
+      "lfNormalizedCallableSha256": "36afd95017f0cb89e6f2bdd63c6057ef0f606ee500c122f4c2697538e08105aa",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "O(N + D + I) fixture construction/assertion work plus external Shared validation, rest sampling, presentation and O(M + I) planner traversal.",
+      "auxiliarySpace": "O(N + D + I) tiny fixture/copy state plus external evaluator/presentation buffers; no GPU or pixel allocation.",
+      "assumptionsAndExternalCosts": "Source-only independent geometric/validation expectation; all fixtures have at most three nodes and four source vertices. No native PNG/material fidelity, global-memory, latency or GUI acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "CanceledPlanningPreservesPublishedPoseAndPresentation",
+      "kind": "method_declaration",
+      "line": 172,
+      "endLine": 184,
+      "lfNormalizedDeclarationSha256": "ad494105b86ce7bb2651d0191a6a0c27730eb19dbbb711d6515fe2b41d2db639",
+      "lfNormalizedBodySha256": "ee995da3783533fec3ff53df8e3ffaeafc47e62c6004f7b783640640472d8814",
+      "lfNormalizedCallableSha256": "94902ea17a34b8a8c23a0d77a8d88a09bc749fa0b1ad4e63a598aa8dabdf6c5c",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "O(N + D + I) fixture construction/assertion work plus external Shared validation, rest sampling, presentation and O(M + I) planner traversal.",
+      "auxiliarySpace": "O(N + D + I) tiny fixture/copy state plus external evaluator/presentation buffers; no GPU or pixel allocation.",
+      "assumptionsAndExternalCosts": "Source-only independent geometric/validation expectation; all fixtures have at most three nodes and four source vertices. No native PNG/material fidelity, global-memory, latency or GUI acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 178,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "UnrepresentableProjectedExtentFailsExplicitly",
+      "kind": "method_declaration",
+      "line": 188,
+      "endLine": 195,
+      "lfNormalizedDeclarationSha256": "22cff19612dbafded536e2ad64fb5a5334e75b3008b8eaba69831fdbaa00ffca",
+      "lfNormalizedBodySha256": "ca338db6633727f8a68ee8616bb0ef89984456eab8237ff3819801d808f01af2",
+      "lfNormalizedCallableSha256": "a2e6c30941414b92eff2b9a089f8699b4473cc23fa1ab63c4d5e75d9e340df8a",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "O(N + D + I) fixture construction/assertion work plus external Shared validation, rest sampling, presentation and O(M + I) planner traversal.",
+      "auxiliarySpace": "O(N + D + I) tiny fixture/copy state plus external evaluator/presentation buffers; no GPU or pixel allocation.",
+      "assumptionsAndExternalCosts": "Source-only independent geometric/validation expectation; all fixtures have at most three nodes and four source vertices. No native PNG/material fidelity, global-memory, latency or GUI acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 193,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "InvalidCaptureSettingsCannotProduceANativeFrame",
+      "kind": "method_declaration",
+      "line": 199,
+      "endLine": 208,
+      "lfNormalizedDeclarationSha256": "da4a51730723cefbfbda55c0961cf57e260a0c1f8587e2b206ce2bfa6ddaed51",
+      "lfNormalizedBodySha256": "3015c59680c0c840a7e8574de6f3d2e63c21d90990527cf29d70f2440e497839",
+      "lfNormalizedCallableSha256": "ffe4680424b970ecabb99501f1c00daf6dd4751517860931d03fb41bfede0471",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "O(N + D + I) fixture construction/assertion work plus external Shared validation, rest sampling, presentation and O(M + I) planner traversal.",
+      "auxiliarySpace": "O(N + D + I) tiny fixture/copy state plus external evaluator/presentation buffers; no GPU or pixel allocation.",
+      "assumptionsAndExternalCosts": "Source-only independent geometric/validation expectation; all fixtures have at most three nodes and four source vertices. No native PNG/material fidelity, global-memory, latency or GUI acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 204,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        },
+        {
+          "line": 205,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        },
+        {
+          "line": 206,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        },
+        {
+          "line": 207,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "PlanningRejectsStalePresentation",
+      "kind": "method_declaration",
+      "line": 212,
+      "endLine": 224,
+      "lfNormalizedDeclarationSha256": "f94b1d117cd6729052902120d6be195c28fc42c52d4e91c15635e6a6d01786ca",
+      "lfNormalizedBodySha256": "85f0c662d817a84fdd8434c20c90baca22421597a4548b68033bf3d16080aed5",
+      "lfNormalizedCallableSha256": "c099094b006bea96dd6b31f370105aa78e12f40434507fcce75a301d6b343553",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "O(N + D + I) fixture construction/assertion work plus external Shared validation, rest sampling, presentation and O(M + I) planner traversal.",
+      "auxiliarySpace": "O(N + D + I) tiny fixture/copy state plus external evaluator/presentation buffers; no GPU or pixel allocation.",
+      "assumptionsAndExternalCosts": "Source-only independent geometric/validation expectation; all fixtures have at most three nodes and four source vertices. No native PNG/material fidelity, global-memory, latency or GUI acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 222,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "PlanningRejectsCameraDependentPresentation",
+      "kind": "method_declaration",
+      "line": 228,
+      "endLine": 241,
+      "lfNormalizedDeclarationSha256": "3afcf1114e7071ff8428651544cddeadb03a32be15687b1e249be217dd7d604e",
+      "lfNormalizedBodySha256": "bde524bf28cc7453b78cc4a903b215ed9e9cb117eb83fa539fb101d6acf9ff14",
+      "lfNormalizedCallableSha256": "5a20c3afb0c7d78d5da286558b1a8f4756d94cd7e80f93807a89708e2fbfde0a",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "O(N + D + I) fixture construction/assertion work plus external Shared validation, rest sampling, presentation and O(M + I) planner traversal.",
+      "auxiliarySpace": "O(N + D + I) tiny fixture/copy state plus external evaluator/presentation buffers; no GPU or pixel allocation.",
+      "assumptionsAndExternalCosts": "Source-only independent geometric/validation expectation; all fixtures have at most three nodes and four source vertices. No native PNG/material fidelity, global-memory, latency or GUI acceptance is established.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 239,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "Triangle",
+      "kind": "method_declaration",
+      "line": 248,
+      "endLine": 251,
+      "lfNormalizedDeclarationSha256": "1a04f99f66f508cf882b1b4280c8167ee8ce3feafbdab36387b1d38c0ff9384e",
+      "lfNormalizedBodySha256": "56307137e218107dca5b2d4ef0a9afc9ce4cffc70d31b7f7b6fd8890b035c2f2",
+      "lfNormalizedCallableSha256": "f10aefae825c98580315f0809ccc24569c279d215955c4424ac08305374ad235",
+      "inputSizeVariables": [
+        "D",
+        "I"
+      ],
+      "time": "O(D + I) immutable fixture copying; D=3 and I=3 here.",
+      "auxiliarySpace": "O(D + I).",
+      "assumptionsAndExternalCosts": "Builds hand-authored coordinates and fixed triangle indices; it does not use an exporter or the framing calculation as an oracle.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "Vertices",
+      "kind": "method_declaration",
+      "line": 256,
+      "endLine": 257,
+      "lfNormalizedDeclarationSha256": "fc4bedf2c77600719fae03e9d70ecf3b9030956c3980e4427359fa37fdfef9c8",
+      "lfNormalizedBodySha256": "78f0ef8c922b11adbb35794ad16a37c643b50fbd15163a5ebd2c8ad79c5b777d",
+      "lfNormalizedCallableSha256": "7332f03d9cd49f7a23113e16b75fabd896514bd7fca2f8ffe32e217e3b5531c8",
+      "inputSizeVariables": [
+        "D"
+      ],
+      "time": "O(D).",
+      "auxiliarySpace": "O(D) output vertices and enumeration state.",
+      "assumptionsAndExternalCosts": "The one LINQ callback adds inert shading attributes in O(1) per supplied position and preserves their exact order/value.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 257,
+          "cost": "Included in enclosing callable time, auxiliary space and named external costs; callback body is part of enclosing callable hash."
+        }
+      ],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "Rest",
+      "kind": "method_declaration",
+      "line": 263,
+      "endLine": 271,
+      "lfNormalizedDeclarationSha256": "792d9cf28a20169c85ab13ce19fc7b7fef244741385bd6282675ef8cb5ff757b",
+      "lfNormalizedBodySha256": "a2139c18b70a2f50c8e9d230a856cd8de9feefd05fccae87b51f2866ecd3aaea",
+      "lfNormalizedCallableSha256": "c0a1ebd92a7333a54b80840c7462a60a2e0cab302bb66dab5c8510487c9b6cd1",
+      "inputSizeVariables": [
+        "N",
+        "M",
+        "I",
+        "D"
+      ],
+      "time": "T_shared_validation + T_shared_pose_rest + T_shared_presentation_update.",
+      "auxiliarySpace": "O(N + D) documented pose/presentation numeric buffers plus external source/validation allocations.",
+      "assumptionsAndExternalCosts": "Uses the existing actual Shared evaluator and exact pose/presentation pair; no alternate test evaluator or renderer is introduced.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "AssertProjected",
+      "kind": "method_declaration",
+      "line": 277,
+      "endLine": 282,
+      "lfNormalizedDeclarationSha256": "10473b961b9f9bfb1e88ae682d8de515e162596c7fcfff85ddaf4aaefb0499d0",
+      "lfNormalizedBodySha256": "73168f9e40f678e672ab9fb102c6897b15f9f90ac11a0e9af6c1c394f7021db9",
+      "lfNormalizedCallableSha256": "7ac396c00b6e80a28ec335bd6006837bb21c9e12845e716604f72b8866251507",
+      "inputSizeVariables": [],
+      "time": "O(1).",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Applies only the returned camera matrix via Project and compares independent expected XY/depth bounds; no framing algorithm is duplicated.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "Project",
+      "kind": "method_declaration",
+      "line": 288,
+      "endLine": 292,
+      "lfNormalizedDeclarationSha256": "e5549ab33de4c223ca8285f8d6fa4d6cf526613ae93a94f3e9c174d782a50345",
+      "lfNormalizedBodySha256": "b4b961eec65a1497feddf7fd8ce48905728417f7ff592c3740f608f241274223",
+      "lfNormalizedCallableSha256": "31c4ca345559b3868f3c8837dc208625c84b699954dfb7d6485e9b6d3d9a2a0b",
+      "inputSizeVariables": [],
+      "time": "O(1) fixed matrix/vector arithmetic.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Projects one hand-authored world point with the returned row-vector matrix; does not compute dimensions, eye or basis.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    },
+    {
+      "source": 9,
+      "name": "AssertVector",
+      "kind": "method_declaration",
+      "line": 297,
+      "endLine": 298,
+      "lfNormalizedDeclarationSha256": "7aa8fe9abb5f6ad472755ccdbed27181b0baa358917ee1c1f0b2ee52b7614c9c",
+      "lfNormalizedBodySha256": "18d9854c6d73d55a5b428297df3dd37f2c8e45901270c7aa84dcdc979c63319f",
+      "lfNormalizedCallableSha256": "4503aab61279235f01f2310a075048867759aec12df7af0261436fbaa351be96",
+      "inputSizeVariables": [],
+      "time": "O(1).",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Compares a signed unit axis or independently derived diagonal with a fixed Float32 tolerance.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Adjacent useful summary and applicable parameters/returns/ownership remarks reviewed; generated accessor bodies excluded.",
+      "reviewStatus": "scoped-source-reviewed; compilation, analyzers, native and GUI evidence remain parent receipts"
+    }
+  ],
+  "limitations": [
+    "No unchanged callable inventory was repeated; this is not full-file or repository-wide review coverage.",
+    "The three existing-file async additions preserve all original batch tests; initial unrelated/older diagnostics are not cleared here.",
+    "No native capture/PNG fault injection, source-replacement GUI interaction or real-game material/image comparison was executed by this review."
+  ],
+  "unmappedAuthoredCallablesWithinDeclaredScope": [],
+  "createdUtc": "2026-10-15T10:49:52.2513459-05:00",
+  "sourceManifestSha256": "711e62e905dab58e9943bf6044ac9e7194adf76273993c211cdae82926209806",
+  "consumerCommit": "47681b23080b263794f1f366571cfd3e7106a1d5",
+  "qualificationReceipt": "docs/validation/nmt-native-png-20261015.json"
+}

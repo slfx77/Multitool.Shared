@@ -3809,19 +3809,28 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current common implementation checkpoint (October 15)
 
-Primary `58ac4a3a` retains exact Shared `a25fe2d7`. Existing nested PKR opening
-now uses Shared bounded snapshots and existing stream parsers/decoders, preserving
-exact occurrences, catalog order, cancellation and retryable source cleanup.
-All 82 affected cases pass, including 17 new, with no skips; Full portable/test/
-Windows builds report 311/617/288 warnings, zero errors and no changed-file findings.
-Eight unchanged qualified dependencies and locked assets were reused; this is not
-a fresh clean recursive or native acceptance result. Requested-entry arrays,
-catalog memory and O(container bytes) temporary disk remain explicit.
-[Current receipt](validation/nmt-nested-pkr-20261015.json) and
-[active work](../WORKING-STATE.md) retain exact source and the next native PNG
-capture task. Earlier Bitmap/PVR/common-processing/PSS checkpoints are separate,
-overlapping scopes. Native/fidelity, other format buffers, quality/licensing and
-platform/release gates remain open; no application or milestone is declared complete.
+Primary `47681b23` retains exact Shared `a25fe2d7`. Already presented ordinary
+static Models now export through Shared NativeSceneCapture/PngExporter without a
+GLB intermediate; existing world/animation/unsupported/rebuild/checked-batch paths
+remain. Pre-picker exact source, native-before-source retirement, original camera
+crop/view order and partial-output receipts are preserved. All 134 affected cases
+pass (21 new, no skips); final Full tests / Windows builds report 617 / 288
+warnings, zero errors and no changed-file findings. Original portable brace and
+test-alias findings have narrow successors. Qualified unchanged references and
+behavior-equivalent portable producer reuse remain explicit.
+
+The actual Windows worker renders the retained 1,478-triangle archive controller
+after browsing retires, retains then releases the exact source, and produces a
+453 by 512 native PNG with matching CPU framing. No GUI was opened; picker
+admission, native five-view cancellation, real static DFF and broader fidelity
+remain open. The comparison GLB passes Khronos and is removed. Native lighting/AA
+are not pixel-equivalence claims.
+[Current receipt](validation/nmt-native-png-20261015.json) and
+[active work](../WORKING-STATE.md) identify exact committed files and visual proof.
+Earlier nested PKR (82 cases, 17 new), Bitmap/PVR/common-processing/PSS checkpoints
+remain separate overlapping scopes. Remaining common buffering/integration,
+quality/licensing, clean recursive/platform/publish and full M1-M6/TB1-TB6 gates
+stay open; no application or milestone is declared complete.
 
 Historical October 13 checkpoint:
 

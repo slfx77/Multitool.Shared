@@ -1,0 +1,403 @@
+{
+  "date": "2026-10-15",
+  "status": "Committed native static Models PNG checkpoint; full program remains active",
+  "states": {
+    "implementation": "Already presented ordinary static Models export PNG directly with existing Shared NativeSceneCapture/PngExporter, no GLB intermediate. Source/scene/settings captured before destination selection; existing render operation awaits completion and retains per-output receipts.",
+    "consumerIntegration": "Primary NMT 47681b23080b263794f1f366571cfd3e7106a1d5, exact Shared a25fe2d7b376c5acd10383848690e9cbe118a9a8 unchanged; actual Windows DLL exercised by windowless production-worker proof.",
+    "acceptance": "134/134 affected portable cases,21new,no skips. Final tests/Windows Full builds have zero changed-file findings. Real1478triangle archive model produces native453x512PNG and matching CPU framing after browsing retirement; exact original source released after worker. GUI/picker/multi-view cancellation and wider corpus/platform/release gates remain open."
+  },
+  "consumerCommit": "47681b23080b263794f1f366571cfd3e7106a1d5",
+  "consumerBase": "58ac4a3ac27e27302e1421ff529f0ae81f03bb79",
+  "sharedPin": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs": "b55dbd9bdbdf645d428e4e7cb662f4f3e368dbcc3cf68470768bfdf8c374a35c",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs": "b17c62ed22d4f2ed6521a247f3177138d61045c1b93e995936e1b1bc4782103c",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs": "b397790b5556b137cd7c7b98361770130bb060bc4ab28f4d16cdac6940e47f4e",
+    "src/NeversoftMultitool/App/Tabs/MeshNativePngCaptureSource.cs": "c6ff238321c8305c7547ae3309461d17a42eaa0875bcd25945235c3e70c099f2",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshGuiRenderPolicy.cs": "0b44cde63e6f01cc436681771c8d925dda789cc1c859f06ea1b28a6c6fc53475",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshRenderBatchOperation.cs": "8d213de2890db10b4393af41a97b571b32a0a181971a7f0bcd89f1c4b14296f4",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshNativePngCapturePlan.cs": "90f97c394d219d5c65c733f81dc2f55ecb049f31a6176f477be84c8b31950694",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshNativePngCapturePlanResult.cs": "82996ab02852f66ae8a60be3c3929a94898da41dda0b9e49956572f38d435abb",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshRenderBatchOperationTests.cs": "8fec3ddddc22ddd813f99dc42979bf5b3946859d12351664127087a3abe9c52e",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshNativePngCapturePlanTests.cs": "4ea0c0b95d92aa1755573e4f452362fb22c0f29f4f4ab7afdd216fbb0112f675"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+  },
+  "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "rootReadmeExcluded": true,
+  "qualification": {
+    "status": "Affected tests/Windows compile and actual-consumer windowless native capture passed; source commit pending",
+    "phases": {
+      "portable-app": {
+        "finishedUtc": "2026-10-15T15:43:32.4126984+00:00",
+        "startedUtc": "2026-10-15T15:40:04.5824193+00:00",
+        "exitCode": 0,
+        "name": "portable-app",
+        "reportedWarnings": 317,
+        "reportedErrors": 0,
+        "scopedFindings": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshNativePngCapturePlan.cs(142,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshNativePngCapturePlan.cs(148,17): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshNativePngCapturePlan.cs(36,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshNativePngCapturePlan.cs(37,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshNativePngCapturePlan.cs(59,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshNativePngCapturePlan.cs(62,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+        ]
+      },
+      "portable-tests": {
+        "finishedUtc": "2026-10-15T15:43:50.2287001+00:00",
+        "startedUtc": "2026-10-15T15:43:34.2387628+00:00",
+        "exitCode": 1,
+        "name": "portable-tests",
+        "reportedWarnings": 0,
+        "reportedErrors": 2,
+        "scopedFindings": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\MeshNativePngCapturePlanTests.cs(247,20): error CS0104: 'ModelDocument' is an ambiguous reference between 'NeversoftMultitool.Core.Formats.Mesh.Conversion.ModelDocument' and 'Slfx77.Multitool.Core.Models.ModelDocument' [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\MeshNativePngCapturePlanTests.cs(262,92): error CS0104: 'ModelDocument' is an ambiguous reference between 'NeversoftMultitool.Core.Formats.Mesh.Conversion.ModelDocument' and 'Slfx77.Multitool.Core.Models.ModelDocument' [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+        ]
+      },
+      "portable-tests-v2": {
+        "startedUtc": "2026-10-15T15:47:42.9306885+00:00",
+        "name": "portable-tests-v2",
+        "finishedUtc": "2026-10-15T15:50:01.9580616+00:00",
+        "exitCode": 0,
+        "reportedWarnings": 617,
+        "reportedErrors": 0,
+        "scopedFindings": []
+      },
+      "tests-v2": {
+        "startedUtc": "2026-10-15T15:50:06.3252534+00:00",
+        "name": "tests-v2",
+        "finishedUtc": "2026-10-15T15:50:17.1778469+00:00",
+        "exitCode": 0,
+        "reportedWarnings": null,
+        "reportedErrors": null,
+        "scopedFindings": []
+      },
+      "windows-app": {
+        "startedUtc": "2026-10-15T15:50:18.5400271+00:00",
+        "name": "windows-app",
+        "finishedUtc": "2026-10-15T15:55:13.2993022+00:00",
+        "exitCode": 0,
+        "reportedWarnings": 288,
+        "reportedErrors": 0,
+        "scopedFindings": []
+      }
+    },
+    "tests": {
+      "tests": 134,
+      "passed": 134,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792079412007,
+      "stop": 1792079414022
+    },
+    "groups": {
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.StaticDffNativePreviewTests": 76,
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmNativePreviewAdapterTests": 24,
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshNativePngCapturePlanTests": 18,
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshRenderBatchOperationTests": 14,
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmPngAlphaTests": 2
+    },
+    "payloadHashes": {
+      "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "c04538bc41043b4c22cbbb1f0f09138c153e387bdd752d81207f8df1b72cdb90",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "c99766cfb8c42c420623342400cb40c87b9702116bf8f27e6810cd1729874951",
+      "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": "7c87c8bea3d0de4d72d32d069baf4fd8715ec611744fea11ed0906b91655bbdb"
+    },
+    "sourceManifest": "source-v2.json",
+    "portableBehaviorEquivalentReuse": {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "c04538bc41043b4c22cbbb1f0f09138c153e387bdd752d81207f8df1b72cdb90",
+      "reason": "Only six planner braces changed portable production; original expressions/declarations/control order verified unchanged. New tests compile against that behavior-equivalent producer. Windows compiles final production source."
+    },
+    "nativeAndGuiAcceptance": "Not yet run; independent review pending",
+    "deployedReferenceCorrespondence": {
+      "Slfx77.Multitool.Media.dll": {
+        "sha256": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll"
+      },
+      "Slfx77.Multitool.Media.Blender.dll": {
+        "sha256": "7773769496a708827cf361e3c13fb9e508451b8af8554f1f84683e39f2f431b2",
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll"
+      },
+      "Slfx77.Multitool.Media.Processing.dll": {
+        "sha256": "18e818632724984cdb145f24d8b4e2ceeb6f89a50acb2fd3e94f309fe83a5ab8",
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll"
+      },
+      "Slfx77.Multitool.WinUI.dll": {
+        "sha256": "813d78579c8208dd90f8ebd4e0a05f59ef27e9f5ebcbff58c1ed59ee68dd9b5e",
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll"
+      },
+      "Slfx77.Multitool.WinUI.Direct3D12.dll": {
+        "sha256": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll"
+      },
+      "Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": {
+        "sha256": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c",
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/bin/Release/net10.0/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll"
+      },
+      "SharpGLTF.Core.dll": {
+        "sha256": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68",
+        "producer": "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll"
+      },
+      "Slfx77.Multitool.Core.dll": {
+        "sha256": "095a0b176e59eb26f9045a36a54d32691ebb8e412569286e8c345433fee4bb20",
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll"
+      }
+    },
+    "windowlessVisualProof": {
+      "startedUtc": "2026-10-15T15:55:48.5034836+00:00",
+      "scope": "Actual native PNG worker and retained archive preparation; no GUI acknowledgment, picker or interaction acceptance.",
+      "options": {
+        "longEdge": 512,
+        "azimuth": -45,
+        "elevation": 20,
+        "objectReview": false
+      },
+      "fixture": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-mesh-archive-lifetime-20261008\\nested-controller.zip",
+        "bytes": 334094,
+        "sha256": "d655773a324ba46fa52e147528c3ea5ffc3220dfbd798526e9b1881d59f162ea"
+      },
+      "guiStarted": false,
+      "payloadCopied": false,
+      "payloads": [
+        {
+          "name": "NeversoftMultitool.dll",
+          "sha256": "c99766cfb8c42c420623342400cb40c87b9702116bf8f27e6810cd1729874951"
+        },
+        {
+          "name": "Slfx77.Multitool.Core.dll",
+          "sha256": "095a0b176e59eb26f9045a36a54d32691ebb8e412569286e8c345433fee4bb20"
+        },
+        {
+          "name": "Slfx77.Multitool.Media.dll",
+          "sha256": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317"
+        },
+        {
+          "name": "Slfx77.Multitool.WinUI.dll",
+          "sha256": "813d78579c8208dd90f8ebd4e0a05f59ef27e9f5ebcbff58c1ed59ee68dd9b5e"
+        },
+        {
+          "name": "Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1"
+        },
+        {
+          "name": "Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c"
+        }
+      ],
+      "selectedOccurrence": {
+        "filePath": "nested-controller.zip::models/first.pre::xbcontrl.DDM",
+        "relativePath": "first.pre::xbcontrl.DDM",
+        "format": "DDM",
+        "placedCompanion": false
+      },
+      "triangles": 1478,
+      "temporaryComparisonGlbBytes": 493940,
+      "lighting": "Explicit harness specification: direction normalize(-0.5,1,1), intensity1, ambient(0.4). Not an acknowledged GUI state or CPU-lighting equivalence claim.",
+      "sourceHoldBeforeCapture": {
+        "browsingCanceled": true,
+        "originalArchiveStillRetained": true
+      },
+      "nativeWorkerSettled": true,
+      "originalArchiveReleasedAfterWorker": true,
+      "khronosValidation": {
+        "executable": "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\vendor\\gltf-validator\\gltf_validator.exe",
+        "sha256": "4388a152ff90b68c6430ae03862e05e257a9d50a500ed7d0eb1cd420dc75ff96",
+        "exitCode": 0,
+        "errors": 0,
+        "warnings": 0,
+        "report": "comparison-validation.json"
+      },
+      "nativeImage": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-png-20261015\\visual-probe\\results\\native-controller.png",
+        "bytes": 139488,
+        "sha256": "5fffa6b1d085741f69cf9ad91fa84554ba2f96033a03265828a603018cb03b5d",
+        "width": 453,
+        "height": 512,
+        "visiblePixels": 146820,
+        "transparentPixels": 85116
+      },
+      "cpuImage": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-png-20261015\\visual-probe\\results\\cpu-controller.png",
+        "bytes": 137372,
+        "sha256": "a74898564db6b62d57b837a843775959fb2ede2087c649d30589f48369c37d65",
+        "width": 453,
+        "height": 512,
+        "visiblePixels": 146787,
+        "transparentPixels": 85149
+      },
+      "publications": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-png-20261015\\visual-probe\\results\\native-controller.png"
+      ],
+      "cleanupFailures": [],
+      "elapsedSeconds": 5.6067017,
+      "finishedUtc": "2026-10-15T15:55:54.1503531+00:00",
+      "passed": true
+    },
+    "guiAcceptance": "Deferred: no Window/applicationbootstrap/picker/GUI acknowledgment. Native worker one-controller view only; real staticDFF, multi-view cancellation, picker/replacement and broader rendering acceptance remain open."
+  },
+  "review": {
+    "createdUtc": "2026-10-15T15:57:43.323375+00:00",
+    "status": "clear-scoped-post-build-source-review",
+    "skill": "C:/Users/mmc99/.codex/skills/winui-code-review/SKILL.md",
+    "sourceManifest": "source-v2.json",
+    "sourceManifestSha256": "711e62e905dab58e9943bf6044ac9e7194adf76273993c211cdae82926209806",
+    "sourceVerified": true,
+    "reviewedFiles": [
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+        "sha256": "b55dbd9bdbdf645d428e4e7cb662f4f3e368dbcc3cf68470768bfdf8c374a35c"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+        "sha256": "b17c62ed22d4f2ed6521a247f3177138d61045c1b93e995936e1b1bc4782103c"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs",
+        "sha256": "b397790b5556b137cd7c7b98361770130bb060bc4ab28f4d16cdac6940e47f4e"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshNativePngCaptureSource.cs",
+        "sha256": "c6ff238321c8305c7547ae3309461d17a42eaa0875bcd25945235c3e70c099f2"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshGuiRenderPolicy.cs",
+        "sha256": "0b44cde63e6f01cc436681771c8d925dda789cc1c859f06ea1b28a6c6fc53475"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshRenderBatchOperation.cs",
+        "sha256": "8d213de2890db10b4393af41a97b571b32a0a181971a7f0bcd89f1c4b14296f4"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshNativePngCapturePlan.cs",
+        "sha256": "90f97c394d219d5c65c733f81dc2f55ecb049f31a6176f477be84c8b31950694"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshNativePngCapturePlanResult.cs",
+        "sha256": "82996ab02852f66ae8a60be3c3929a94898da41dda0b9e49956572f38d435abb"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshRenderBatchOperationTests.cs",
+        "sha256": "8fec3ddddc22ddd813f99dc42979bf5b3946859d12351664127087a3abe9c52e"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshNativePngCapturePlanTests.cs",
+        "sha256": "4ea0c0b95d92aa1755573e4f452362fb22c0f29f4f4ab7afdd216fbb0112f675"
+      }
+    ],
+    "buildEvidence": {
+      "receipt": "qualification.json",
+      "windowsApp": {
+        "exitCode": 0,
+        "warnings": 288,
+        "errors": 0,
+        "scopedFindings": [],
+        "payloadSha256": "c99766cfb8c42c420623342400cb40c87b9702116bf8f27e6810cd1729874951"
+      },
+      "focusedCohort": {
+        "passed": 134,
+        "failed": 0,
+        "newPlanCases": 18,
+        "newAsyncOperationCases": 3
+      },
+      "portableApplicationReuse": {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "sha256": "c04538bc41043b4c22cbbb1f0f09138c153e387bdd752d81207f8df1b72cdb90",
+        "reason": "Only six planner braces changed portable production; original expressions/declarations/control order verified unchanged. New tests compile against that behavior-equivalent producer. Windows compiles final production source."
+      }
+    },
+    "checks": [
+      {
+        "area": "Threading and picker access",
+        "result": "clear",
+        "evidence": "The event and picker coordination retain the presentation context. Immutable scene/name/state and exact source lease are captured before the first picker await. Pose planning and native processing run inside the existing Task.Run execution; Shared owns native render-thread dispatch. No new synchronous UI waits, control mutation from native workers or additional scheduler."
+      },
+      {
+        "area": "Source admission and retirement",
+        "result": "clear",
+        "evidence": "Exact selected occurrence, published native document/request/scene, current source and static/rest state are checked. Worlds, rebuild routes, clips and fallback retain the existing path. Original encoded images/geometry are owned by the retained document; no expiring viewport pixel banks escape. Fresh per-view inputs lease an open private root. Picker dismissal and unstarted workers retire the retained source; entered work retires native capture before source. Cleanup marks the final retained owner before failure observation, using a private projection-cache key."
+      },
+      {
+        "area": "Async overloads and partial receipts",
+        "result": "clear",
+        "evidence": "The native delegate is explicitly Func<CancellationToken,Action<string>,Task>, avoiding async-void overload selection. MeshRenderBatchOperation awaits native work, stores confirmed partial paths before invoking its failure observer, and retains exact ordinary/cancellation failures. The legacy Action constructor and synchronous precondition ordering remain. Native file receipts follow complete staged PNG publication before another view or terminal cleanup."
+      },
+      {
+        "area": "Portable camera, dimensions and policy",
+        "result": "clear",
+        "evidence": "The final planner includes only the six qualified brace corrections. It uses indexed transformed visible geometry, pole-safe legacy camera axes, tight aspect-derived long-edge dimensions and containing native clip depth. Production now publishes presentation.Update before planning. The established five-view order/suffixes, transparent-square degenerate fallback and save-picker stem rules remain. Captured lighting is reused with transparent black background and filled surfaces."
+      },
+      {
+        "area": "Security and output ownership",
+        "result": "clear",
+        "evidence": "No process launch, scripts, credentials, network access or new arbitrary deletion is added. Outputs follow explicit native pickers and existing filename/stem policy. Shared PNG publication owns its temporary file and preserves an earlier destination on publication failure. No GLB scratch payload is required on the admitted route."
+      },
+      {
+        "area": "Localization, presentation and accessibility",
+        "result": "clear-scoped",
+        "evidence": "Existing Shared live resource keys and operation status authority are reused. The PNG picker filter caption is unchanged from the existing path; technical exception diagnostics retain existing reporting policy. No XAML, binding, controls, collection replacement, theme resources or navigation layout is changed. Related NumberBox ranges, semantic buttons and localized existing captions were read; runtime keyboard/DPI/picker acceptance is not inferred from source review."
+      },
+      {
+        "area": "Tests and API scope",
+        "result": "clear",
+        "evidence": "All ten source-v2 paths were read in the bounded reviews and hash-verified after the Windows build. The new tests exercise independent transformed/indexed geometry and camera expectations plus actual awaited operation/partial/cancellation boundaries. They add no GPU simulator, source-string mirror, feature flag or replacement rendering framework."
+      }
+    ],
+    "windowlessEvidence": {
+      "receipt": "visual-probe/results/receipt.json",
+      "receiptSha256": "5632a4f650aaf4a3ddb68e5e7cf2e4c436e0138afa223be4aaec21b9416fd2a8",
+      "consumerPayloadSha256": "c99766cfb8c42c420623342400cb40c87b9702116bf8f27e6810cd1729874951",
+      "scope": "Actual native PNG worker and retained archive preparation; no GUI acknowledgment, picker or interaction acceptance.",
+      "fixtureOccurrence": "nested-controller.zip::models/first.pre::xbcontrl.DDM",
+      "triangles": 1478,
+      "nativeDimensions": [
+        453,
+        512
+      ],
+      "cpuDimensions": [
+        453,
+        512
+      ],
+      "sourceRetainedAfterBrowsingCancellation": true,
+      "sourceReleasedAfterWorker": true,
+      "cleanupFailures": [],
+      "note": "Referenced completed actual-consumer windowless proof; this review did not repeat its rendering or establish an acknowledged GUI state."
+    },
+    "issuesFound": [],
+    "unresolvedFindings": [],
+    "remainingAcceptance": [
+      "Actual GUI picker interaction, displayed-state acknowledgment, keyboard access and cancellation/source replacement during the real picker remain unexecuted in this review.",
+      "Four-sample native MSAA and native lighting differ deliberately from CPU two-times supersampling/hemisphere shading; the windowless receipt is one retained model, not all-game visual parity or completion of native migration."
+    ],
+    "sourceEdits": false,
+    "buildsOrTestsRunByReviewer": false,
+    "guiInteractionPerformed": false
+  },
+  "compatibility": [
+    "Same selected long-edge dimensions from visible indexed geometry, Float32 CPU angle arithmetic, explicit pole-safe camera basis, view suffix/order, transparent-square degenerate output, output stems and destination pickers.",
+    "Worlds, animations, unsupported native content, rebuilds and checked batches retain existing CPU/GLB paths. No game/schema/material admission is relaxed.",
+    "Fresh per-view native input leases retain the exact pre-picker source, independent of later browsing cancellation; retirement is native capture before original source, with failed-owner markers available before observation.",
+    "Existing synchronous operation callbacks, partial outputs, failure observers, cancellation and status/resource captions remain; named async factory avoids accidental async-void overload admission."
+  ],
+  "limits": [
+    "Native4xMSAA and captured native lighting differ from original CPU2xSSAA/fixed lighting; one-view comparison does not certify all materials, backends or games.",
+    "Native proof calls the actual worker and production archive/scene adapters, but supplies an explicit static capture state; it does not acknowledge an actual GUI presentation or exercise picker admission.",
+    "No real qualified staticDFF fixture; native five-view cancellation/picker-close/replacement and broader scene fidelity remain open.",
+    "Shared exact-pin dependency outputs and locked assets reused, not a fresh clean recursive restore/publish or full diagnostic-debt clearance.",
+    "Portable producer reused after six behavior-equivalent braces; tests alias corrected before compile. Final Windows compiles all final production source. Initial failed test compilation and original six style findings remain in evidence.",
+    "Pose/presentation256MiB each, native target512MiB/readback256MiB ceilings, existing renderer texture/geometry/driver budgets and admitted source geometry/image payloads remain; no universal process-memory bound."
+  ],
+  "evidenceDirectory": "TestOutput/nmt-native-png-20261015",
+  "complexityReview": "docs/complexity/nmt-native-png-20261015.json",
+  "publicPush": false
+}

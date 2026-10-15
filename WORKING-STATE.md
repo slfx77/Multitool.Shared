@@ -6,7 +6,7 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Current committed consumer: NMT `58ac4a3a` / exact Shared `a25fe2d7`.
+Current committed consumer: NMT `47681b23` / exact Shared `a25fe2d7`.
 The earlier PSS/workflow checkpoint `1e3f6c62` commits fourteen source/test paths;
 `2fdf03c1` removes duplicate coordinator, DDS and GS16 bodies through Shared.
 PVR `968a057a` removes encoded copies in selected-mip preview and portable exports;
@@ -123,13 +123,34 @@ reused; deployed hashes correspond. Source, locks, inherited staging and root
 README remain preserved. O(container bytes) temporary disk, catalog metadata,
 requested-entry arrays and parent backend allocations remain explicit limits.
 
-No Foundation source edit or heavy job remains active. BMT source/pin/maps/walker/
-layers/shutdown/large-level budget and desktop remain peer-owned; no Foundation GUI.
-Next implementation: native PNG capture for already admitted ordinary Models,
-using the existing Shared capture API and operation/publication ownership. Preserve
-projected long-edge dimensions, camera/view order, exact source leases and partial
-success; retain CPU/GLB fallbacks for unsupported/world/animated paths. Native AA
-and lighting differences require visual acceptance, not a byte-parity claim.
+Native static Models PNG capture is committed in NMT `47681b23` (ten source/test
+paths), with exact Shared `a25fe2d7` unchanged. An admitted displayed static model
+now uses Shared's existing native capture and PNG exporter directly. Pre-picker
+source ownership, projected long-edge framing, transparent output, view order,
+asynchronous completion and partial-output receipts remain explicit. World,
+animated, unsupported, rebuild and checked-batch routes keep their existing paths.
+[Receipt](docs/validation/nmt-native-png-20261015.json).
+
+All 134 affected cases pass, including 21 new, with no skips. Final Full tests /
+Windows builds report 617 / 288 warnings, zero errors and no changed-file
+findings. Initial portable 317 / 0 had six brace findings; those and a test type
+ambiguity are corrected, with original logs preserved. Behavior-equivalent
+portable code and eight qualified exact-pin references were reused.
+
+An actual-consumer windowless capture of the retained archive's 1,478-triangle
+controller passes after browsing retires: its source stays retained until the
+worker finishes, then releases without cleanup errors. Native and CPU outputs
+both measure 453 by 512; native PNG is 139,488 bytes. The temporary 493,940-byte
+comparison GLB passes Khronos with zero errors/warnings and is removed.
+[Native image](TestOutput/nmt-native-png-20261015/visual-probe/results/native-controller.png) /
+[CPU comparison](TestOutput/nmt-native-png-20261015/visual-probe/results/cpu-controller.png).
+Native lighting/AA differ; this is one real worker view, not GUI/picker or broad
+rendering acceptance. Five-view cancellation and real static DFF remain open.
+Post-build WinUI review is clear; 46 scoped callables plus 22 callbacks have current
+complexity hashes. Source, locks, staging and root README remain preserved.
+
+All Foundation heavy jobs are terminal; no GUI was opened. BMT source/pin/maps/
+walker/layers/shutdown/large-level budget and desktop remain peer-owned.
 Remaining common buffering/integration, native/fidelity, broader diagnostics,
 licensing, clean recursive/platform/publish and full M1-M6/TB1-TB6 gates stay open.
 

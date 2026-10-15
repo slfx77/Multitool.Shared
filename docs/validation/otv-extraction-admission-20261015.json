@@ -1,0 +1,84 @@
+{
+  "date": "2026-10-15",
+  "status": "Single Windows extraction admission adoption committed; locked Windows build and scoped source review pass; native interaction acceptance open",
+  "states": {
+    "implementation": "Existing pinned Shared ExclusiveWorkflowOperation owns admission, busy transitions, action/final-callback drainage and retained diagnostics; no new Shared implementation or interface.",
+    "consumerIntegration": "OTV original extraction uses that owner instead of a local TCS/action marker. One application file committed with the exact unchanged Shared pin.",
+    "acceptance": "Full locked Windows build passes with21 emitted warnings,0errors and no changed-file findings. Post-build scoped source review clear. Actual picker/reentry/replacement/shutdown and failed-input integration remain untested."
+  },
+  "otvCommit": "fdf9b25595ec87e22700c5499e969dd0a424b24e",
+  "otvBase": "7783b21558477e398b0acffff8605419e1c92bde",
+  "sharedPin": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "sharedPinChanged": false,
+  "source": {
+    "src/OregonTrailViewer/App/MainWindow.Extraction.cs": "c1a0c6b4086ca2918303edf7ec85408f80aaa35ba9411d8aa4d68d28895c057f"
+  },
+  "draftNormalizedLfSha256": "09474da3ea4fbd3432f8486402c3c5c679980b9a80b052c4c91c21ffef98ca3b",
+  "lineEndingNote": "git apply preserves checkout CRLF; normalized content matches reviewed LF draft exactly.",
+  "locks": {
+    "src/OregonTrailViewer/packages.lock.json": "977a395cd9eb34510659c0ad6ac8ae68a01b13ce3cae3ffa60fc7db3131b9566",
+    "tests/OregonTrailViewer.Tests/packages.lock.json": "bf15ef22a3ac77ba06c02f40a2f3240fbeb4554b0aabe5e51c9e02ecda829ca3",
+    "tools/otnedump/packages.lock.json": "16f2f995e252174e6f82c88d65211798460fd8127361971b098f268b4f0de3db"
+  },
+  "inheritedIndexSha256Unchanged": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "rootReadmeWorkingSha256Unchanged": "731ea8156cc6081cd20f7c73ad6861652b03dcb1db97ba8b67a3d913621d7fb4",
+  "qualification": {
+    "startedUtc": "2026-10-15T08:58:42.0398940+00:00",
+    "finishedUtc": "2026-10-15T09:00:04.2287596+00:00",
+    "name": "windows",
+    "exitCode": 0,
+    "emittedWarnings": 21,
+    "errors": 0
+  },
+  "finalChangedFileFindings": [],
+  "payload": {
+    "application": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\OregonTrailViewer.dll",
+    "applicationSha256": "9ff9d0e0b5e3670c38c36ac75affc9c79d845305725c322b41a6f4bc983ebcc0",
+    "exactPinDependencies": {
+      "Slfx77.Multitool.Core": "e5029ac8dc6ee9bb490b4304519db2fb78eaa2bafbb7139b43fc87dafc070e3b",
+      "Slfx77.Multitool.Media": "fb035e0c8c8f3a74218c9e1ab4716bb82635133a5a21b771b76f7dd70979f78b",
+      "Slfx77.Multitool.WinUI": "45dbe22fd682dff42f540cec2c75960144c99c8e24aca68162ccc4cc7afcee35"
+    }
+  },
+  "winuiReview": {
+    "findings": [],
+    "scope": "Post-build WinUI source review of single changed extraction admission file against the reviewed candidate and pinned owner. No XAML/binding/style change.",
+    "checked": [
+      "Original source capture before picker, exact resource identities and options unchanged.",
+      "Admission and busy callbacks remain on awaited native event context; no new worker/clock/session owner.",
+      "Retirement closes admission before presenter cancellation, drains entire picker/action and final callbacks, then attempts existing failed-input retries.",
+      "Original failures and reporter/callback failures preserve documented live-versus-shutdown policy; no dropped cleanup error."
+    ],
+    "limits": "No GUI/picker interaction; accessibility/themes/pixels and real shutdown/replacement acceptance remain open."
+  },
+  "preserved": [
+    "Original source acquisition before picker and exact captured catalog occurrences/resource-language identities.",
+    "ExtractOriginalAsync and RetireExtractionInputsAsync bodies; independent output options/jobs, partial success and failed-input retry ordering.",
+    "Portable CLI/operations, categories, conversion selection, SF2/DLS, previews, source-generation policy, README and unrelated inherited/untracked files."
+  ],
+  "deliberateFailurePathImprovements": [
+    "Starting-refresh failure is contained instead of stranding a manually published incomplete task.",
+    "Final refresh participates in drainage. After retirement starts, late action/callback/reporter failures join shutdown diagnostics rather than escaping the live async-void click path. Already reported ordinary errors are not replayed."
+  ],
+  "tests": {
+    "freshTestsRun": false,
+    "reason": "Only Windows orchestration changed; existing pinned owner and OTV processing/selection behavior tests remain unchanged. No new implementation-mirroring source-text tests added.",
+    "historicalContext": "otv-source-input-limits-20261013.json records229 affected passes at the preceding consumer/pin; this is historical evidence, not a fresh result for this UI adoption."
+  },
+  "history": [
+    "Reviewed LF draft applied cleanly; Git preserved checkout CRLF. The expected LF byte hash consequently differed before qualification. Normalized full source exactly matches the reviewed draft, and the actual CRLF hash was frozen before the sole build. No source correction or repeated build was needed."
+  ],
+  "limits": [
+    "One-file hashes do not freeze every inherited compilation input; existing dirty/untracked files are preserved.",
+    "Existing21 dependency warnings remain; no broad diagnostic, licensing, ImageSharp upgrade or fidelity closure.",
+    "No GUI launch/input, current native picker/shutdown/replacement acceptance, clean recursive checkout, Linux/macOS tests, publish or complete application/M1-M6/TB1-TB6 acceptance.",
+    "No Shared pin movement, BMT source/desktop change, WSL, backup, clone, payload copy, push or release."
+  ],
+  "next": [
+    "Batch pending-picker close, repeat activation, final callback failure, source replacement and failed-input retry checks when coordinated native GUI access is available.",
+    "Continue remaining NMT common adoption independently of advanced fidelity and deferred GUI acceptance."
+  ],
+  "evidencePacket": "TestOutput/otv-extraction-admission-20261015",
+  "command": "TestOutput/otv-extraction-admission-20261015/windows-command.json",
+  "log": "TestOutput/otv-extraction-admission-20261015/windows.log.gz"
+}

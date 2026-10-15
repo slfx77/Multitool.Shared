@@ -6,6 +6,16 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+Oregon Trail `fdf9b255` / unchanged exact Shared `d7080cce` now delegates
+original extraction admission and full picker/action draining to Shared's
+existing workflow owner. Local TCS/admission bookkeeping is removed; exact
+source-before-picker capture, resource-language identity, options, independent
+jobs, partial outputs and failed-input retry bodies are preserved. Full locked
+Windows build passes with 21 existing warnings, zero errors and no changed-file
+findings. Post-build source review is clear. No portable code changed or tests
+rerun; actual picker/reentry/shutdown and cleanup-failure integration remain open.
+[Adoption receipt](docs/validation/otv-extraction-admission-20261015.json).
+
 Current committed consumer: Neversoft `7778d939` / exact Shared `81a19e96`.
 Loose GBA audio recognition now uses a cancellable 4 KiB scan instead of a
 full-ROM banner read. Archived DSP conversion reuses Shared bounded snapshots
@@ -32,10 +42,12 @@ remain adapters. [Receipt](docs/validation/nmt-texture-script-ownership-20261015
 
 All Foundation qualification jobs are terminal; no GUI interaction occurred.
 Native source replacement, cancellation and shutdown remain acceptance gaps.
-The reviewed OTV extraction-admission draft is unapplied. Models/Levels preview
-capture and fallback sequencing remains an application-specific phase adapter;
+Models/Levels preview capture and fallback sequencing remains an
+application-specific phase adapter;
 wrapping it without removing behavior is not counted as shared extraction.
-Remaining NMT route-specific and native work stays open.
+Next: continue remaining NMT common adoption; queue the affected native checks
+with the peer rather than rerunning unchanged portable processing. Remaining
+NMT route-specific and native work stays open.
 
 Broader GUI/fidelity, clean-recursive/platform publishes, quality, licensing
 and full M1-M6/TB1-TB6 acceptance remain open. Named hashes do not freeze every

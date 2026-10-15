@@ -15,6 +15,22 @@ seek generations. `PreparedMediaInput.FromDecoded` connects that session to the
 existing `NativeMediaSession` and `MediaPlayerElement` through one shared
 `DecodedMediaStreamSource`. Ordinary file inputs remain supported by `FromFile`.
 
+## Complete metadata-process output
+
+`MediaProcessRunner.RunOwnedCaptureAsync` uses the same owning streaming process
+for complete binary stdout and optional borrowed stdin. It accepts an explicit
+inclusive limit up to 64 MiB and refuses overflow; it never substitutes retained
+diagnostic prefixes/suffixes for complete JSON or other structured output. Stderr
+still uses bounded diagnostic retention. Results require zero exit and successful
+process/input retirement. Marked retirement failures must stay observable before
+callers release their source prerequisites.
+
+Callers pass literal argument tokens and provide any overall probe deadline
+through cancellation. The runner adds no whole-run timer. An input producer may
+explicitly accept early pipe closure when its format permits a successful probe
+without reading every input byte. This is process ownership and metadata capture;
+it does not select playback codecs or transcode media.
+
 ## Adapter responsibilities
 
 - Describe each actual audio/video track with a stable occurrence identity, codec,

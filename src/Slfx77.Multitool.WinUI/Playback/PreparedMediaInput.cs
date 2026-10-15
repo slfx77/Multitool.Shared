@@ -133,6 +133,33 @@ public sealed class PreparedMediaInput : IAsyncDisposable
         return new ValueTask(completion.Task);
     }
 
+    /// <summary>Retries unfinished native-file prerequisites without repeating native-source or decoded teardown.</summary>
+    /// <returns>The current input retirement, or a new attempt over only unfinished retained owners.</returns>
+    /// <remarks>
+    ///     Called only after the session has drained native playback and independent analysis. Failed native-source
+    ///     closure and every decoded input remain blocked on their original retirement; neither is retried here.
+    ///     Successful prerequisite steps retain their existing progress through <see cref="DisposeAsync" />.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Input retirement has not started.</exception>
+    internal ValueTask RetryRetainedOwnersAsync()
+    {
+        lock (_retirementGate)
+        {
+            if (_retirement is null)
+            {
+                throw new InvalidOperationException("Prepared input retirement has not started.");
+            }
+
+            if (!_retirement.IsCompleted || !_sourceRetired || DecodedStream is not null ||
+                _decodedPresentation is not null)
+            {
+                return new ValueTask(_retirement);
+            }
+        }
+
+        return DisposeAsync();
+    }
+
     /// <summary>Registers an independently owned, source-leased scan before adoption without opening it on the playback path.</summary>
     /// <param name="openSource">Returns a fresh session at its original timeline origin; never the playback session.</param>
     /// <returns>This prepared input, retaining its existing decoder and native bridge.</returns>

@@ -40,6 +40,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private DispatcherQueueTimer? _representTimer;
     private NativeDecodedSeekCoordinator? _seekCommands;
     private Task? _shutdown;
+    private Task _preparationRetirement = Task.CompletedTask;
+    private Task? _inputCleanupRetry;
     private CancellationToken _sourceLifetime;
     private CancellationTokenRegistration _sourceRetirement;
     private NativeTimelinePreparation? _timeline;
@@ -117,6 +119,52 @@ public sealed class NativeMediaSession : IAsyncDisposable
         DisposeRepresentTimer();
         _shutdown = ShutdownAsync();
         return new ValueTask(_shutdown);
+    }
+
+    /// <summary>Retries only explicitly retained input prerequisites after the original shutdown has settled.</summary>
+    /// <returns>A shared active attempt that succeeds only after every current shutdown prerequisite is safely retired.</returns>
+    /// <remarks>
+    ///     Call on the preview dispatcher after <see cref="DisposeAsync" /> has started. The original shutdown task
+    ///     and its failure stay unchanged. This does not replay playback, stop, detachment, native closure, request
+    ///     draining, or failed decoded/analysis teardown. Such failures remain blocking. Only unfinished native-file
+    ///     owners whose native source already closed can retry. Cleanup callbacks must not await their own retry pass.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Shutdown has not started or the caller is on another dispatcher.</exception>
+    public Task RetryInputCleanupAsync()
+    {
+        VerifyAccess();
+        if (_shutdown is not { } shutdown)
+        {
+            throw new InvalidOperationException("Native media shutdown has not started.");
+        }
+
+        if (_inputCleanupRetry is { IsCompleted: false })
+        {
+            return _inputCleanupRetry;
+        }
+
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _inputCleanupRetry = completion.Task;
+        _ = RetryInputCleanupCoreAsync(shutdown, completion);
+        return completion.Task;
+    }
+
+    /// <summary>Observes original teardown once before retrying only registered input cleanup and retained preparation debt.</summary>
+    /// <param name="shutdown">The exact original teardown task; observing it does not restart native work.</param>
+    /// <param name="completion">The explicit retry attempt published before resource callbacks can reenter.</param>
+    private async Task RetryInputCleanupCoreAsync(Task shutdown, TaskCompletionSource completion)
+    {
+        try
+        {
+            await shutdown.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext |
+                                            ConfigureAwaitOptions.SuppressThrowing);
+            await Task.WhenAll(_preparationRetirement, _retired.RetryInputCleanupAsync());
+            completion.TrySetResult();
+        }
+        catch (Exception error)
+        {
+            completion.TrySetException(error);
+        }
     }
 
     /// <summary>Selects supported occurrences through the existing native player or owning decoded session.</summary>
@@ -1500,10 +1548,19 @@ public sealed class NativeMediaSession : IAsyncDisposable
 
         var nativeRetirement =
             _nativeRetirement = RetireNativePlayerAsync(player, input?.DecodedStream, _nativeRetirement, observerFailure);
-        var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure, timeline, nativeRetirement);
+        var inputRetirementFailed = false;
+        var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure, timeline, nativeRetirement,
+            () => inputRetirementFailed = true);
         if (presentation is not null && input?.DecodedStream is not null) presentation.TrackRetirement(cleanup);
         if (decoded is not null) cleanup = ReleaseDecodedAsync(cleanup, decoded);
-        _retired.Add(cleanup, (player, input, waveform, timeline, commands, tracks, catalog, recovery, decoded));
+        Func<Task>? retryInputCleanup = null;
+        if (input is not null && input.DecodedStream is null && decoded is null)
+        {
+            retryInputCleanup = () => inputRetirementFailed ? input.RetryRetainedOwnersAsync().AsTask() : cleanup;
+        }
+
+        _retired.Add(cleanup, (player, input, waveform, timeline, commands, tracks, catalog, recovery, decoded),
+            retryInputCleanup);
         return cleanup;
     }
 
@@ -1683,9 +1740,9 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>Drains pending preparation and existing player/input releases without skipping either on failure.</summary>
     private async Task ShutdownAsync()
     {
-        var preparation = _preparation.DisposeAsync().AsTask();
+        _preparationRetirement = _preparation.DisposeAsync().AsTask();
         var retirement = DrainRetirementsAsync();
-        await Task.WhenAll(preparation, retirement);
+        await Task.WhenAll(_preparationRetirement, retirement);
     }
 
     /// <summary>Preserves both failures when independent retirement steps fail.</summary>

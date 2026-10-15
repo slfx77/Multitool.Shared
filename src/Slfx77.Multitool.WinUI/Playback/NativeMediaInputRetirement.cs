@@ -21,9 +21,13 @@ internal static class NativeMediaInputRetirement
     ///     Optional generation failure does not fail waveform disposal. An actual failed retirement blocks
     ///     input release; NativeMediaRetirements retains every owner and reports the failure on later shutdown.
     /// </remarks>
+    /// <param name="inputRetirementFailed">
+    ///     Optional nonthrowing internal notification that the final input disposal failed after every dependent
+    ///     retirement succeeded. It records eligibility only; it must not start another disposal attempt.
+    /// </param>
     internal static async Task ReleaseAsync(IAsyncDisposable? input, IAsyncDisposable? waveform,
         Exception? nativeFailure,
-        IAsyncDisposable? timeline = null, Task? nativeRetirement = null)
+        IAsyncDisposable? timeline = null, Task? nativeRetirement = null, Action? inputRetirementFailed = null)
     {
         var failure = nativeFailure;
         if (waveform is not null)
@@ -71,6 +75,7 @@ internal static class NativeMediaInputRetirement
             catch (Exception error)
             {
                 failure = error;
+                inputRetirementFailed?.Invoke();
             }
         }
 

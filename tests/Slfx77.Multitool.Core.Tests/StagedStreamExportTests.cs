@@ -7,6 +7,9 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks bounded staged copying, exact publication, callback boundaries and borrowed source lifetime.</summary>
 public sealed class StagedStreamExportTests
 {
+    private static readonly byte[] PublicationBytes = [2, 4, 6, 8, 10];
+    private static readonly byte[] ExistingPublicationBytes = [91, 92, 93];
+
     /// <summary>A generated payload larger than the copy buffer preserves every byte, hash and cumulative progress.</summary>
     /// <returns>Completion after bounded output verification and independent file hashing.</returns>
     [Fact]
@@ -174,5 +177,192 @@ public sealed class StagedStreamExportTests
             Path.Combine(folder.Output, "invalid.bin"), 1, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Empty(Directory.GetFiles(folder.Output));
         Assert.Equal(0, source.Disposals);
+    }
+
+    /// <summary>An undefined publication value is rejected before the producer runs or an output directory is created.</summary>
+    /// <returns>Completion after argument rejection and absence of filesystem side effects are checked.</returns>
+    [Fact]
+    public async Task UndefinedGeneratedPublicationPolicyHasNoSideEffects()
+    {
+        using var folder = new OriginalExportTestDirectory();
+        var produced = false;
+        var failure = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            StagedStreamExport.WriteGeneratedAsync(Path.Combine(folder.Output, "invalid.bin"), (_, _) =>
+            {
+                produced = true;
+                return Task.CompletedTask;
+            }, (StagedStreamPublicationPolicy)int.MaxValue,
+                cancellationToken: TestContext.Current.CancellationToken));
+
+        Assert.Equal("publicationPolicy", failure.ParamName);
+        Assert.False(produced);
+        Assert.False(Directory.Exists(folder.Output));
+    }
+
+    /// <summary>Move preserves overwrite refusal and installs only complete bytes after the producer's owned source closes.</summary>
+    /// <param name="overwrite">Whether the caller permits replacing the existing destination.</param>
+    /// <returns>Completion after exact output, one input disposal and temporary cleanup are observed.</returns>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ExplicitMovePolicyPreservesOverwriteAndProducerRetirement(bool overwrite)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var folder = new OriginalExportTestDirectory();
+        Directory.CreateDirectory(folder.Output);
+        var destination = Path.Combine(folder.Output, "existing.bin");
+        await File.WriteAllBytesAsync(destination, ExistingPublicationBytes, token);
+        OriginalExportTestStream? ownedSource = null;
+        var validated = false;
+        var execution = StagedStreamExport.WriteGeneratedAsync(destination, async (output, currentToken) =>
+        {
+            ownedSource = new OriginalExportTestStream(PublicationBytes, maximumRead: 2);
+            await using var retiredSource = ownedSource;
+            await retiredSource.CopyToAsync(output, 81920, currentToken);
+        }, StagedStreamPublicationPolicy.Move, overwrite, validateBeforePublish: () =>
+        {
+            validated = true;
+            Assert.NotNull(ownedSource);
+            Assert.Equal(1, ownedSource.Disposals);
+            var temporary = Assert.Single(Directory.GetFiles(folder.Output, "*.tmp"));
+            using var closedOutput = File.Open(temporary, FileMode.Open, FileAccess.Read, FileShare.None);
+            Assert.Equal(PublicationBytes.Length, closedOutput.Length);
+            using var previousOutput = File.OpenRead(destination);
+            Assert.Equal(ExistingPublicationBytes.Length, previousOutput.Length);
+        }, cancellationToken: token);
+
+        if (overwrite)
+        {
+            var result = await execution;
+            Assert.Equal(PublicationBytes.Length, result.BytesWritten);
+            Assert.Null(result.Sha256);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<IOException>(() => execution);
+        }
+        Assert.True(validated);
+        Assert.NotNull(ownedSource);
+        Assert.Equal(1, ownedSource.Disposals);
+        Assert.Equal(overwrite ? PublicationBytes : ExistingPublicationBytes,
+            await File.ReadAllBytesAsync(destination, token));
+        Assert.Equal(destination, Assert.Single(Directory.GetFiles(folder.Output)));
+    }
+
+    /// <summary>Cancellation during generated output preserves the original destination and caller token under Move.</summary>
+    /// <returns>Completion after the canceled stage is removed without publication.</returns>
+    [Fact]
+    public async Task ExplicitMoveCancellationPreservesDestinationAndToken()
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var folder = new OriginalExportTestDirectory();
+        Directory.CreateDirectory(folder.Output);
+        var destination = Path.Combine(folder.Output, "existing.bin");
+        await File.WriteAllBytesAsync(destination, ExistingPublicationBytes, token);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            StagedStreamExport.WriteGeneratedAsync(destination, async (output, currentToken) =>
+            {
+                await output.WriteAsync(PublicationBytes, currentToken);
+                await cancellation.CancelAsync();
+            }, StagedStreamPublicationPolicy.Move, overwrite: true, cancellationToken: cancellation.Token));
+
+        Assert.Equal(cancellation.Token, failure.CancellationToken);
+        Assert.Equal(ExistingPublicationBytes, await File.ReadAllBytesAsync(destination, token));
+        Assert.Equal(destination, Assert.Single(Directory.GetFiles(folder.Output)));
+    }
+
+    /// <summary>A real Windows deletion denial retains the original validation error and independent temporary cleanup error.</summary>
+    /// <returns>Completion after both exact causes are observed and the fixture's temporary lock is released.</returns>
+    [Fact]
+    public async Task ExplicitMoveRetainsPrimaryAndTemporaryDeletionFailures()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows delete sharing is required to deny temporary deletion.");
+        var token = TestContext.Current.CancellationToken;
+        using var folder = new OriginalExportTestDirectory();
+        Directory.CreateDirectory(folder.Output);
+        var destination = Path.Combine(folder.Output, "existing.bin");
+        await File.WriteAllBytesAsync(destination, ExistingPublicationBytes, token);
+        var original = new InvalidOperationException("Original publication validation failed.");
+        FileStream? heldTemporary = null;
+        try
+        {
+            var failure = await Assert.ThrowsAsync<AggregateException>(() =>
+                StagedStreamExport.WriteGeneratedAsync(destination,
+                    async (output, currentToken) => await output.WriteAsync(PublicationBytes, currentToken),
+                    StagedStreamPublicationPolicy.Move, overwrite: true, validateBeforePublish: () =>
+                    {
+                        var temporary = Assert.Single(Directory.GetFiles(folder.Output, "*.tmp"));
+                        heldTemporary = File.Open(temporary, FileMode.Open, FileAccess.Read, FileShare.Read);
+                        throw original;
+                    }, cancellationToken: token));
+
+            Assert.Collection(failure.InnerExceptions,
+                primary => Assert.Same(original, primary),
+                cleanup => Assert.IsType<IOException>(cleanup));
+            Assert.Equal(ExistingPublicationBytes, await File.ReadAllBytesAsync(destination, token));
+            Assert.Single(Directory.GetFiles(folder.Output, "*.tmp"));
+        }
+        finally
+        {
+            if (heldTemporary is not null)
+            {
+                await heldTemporary.DisposeAsync();
+            }
+        }
+    }
+
+    /// <summary>Windows creation metadata matches the requested native move or replacement, including the original default overload.</summary>
+    /// <param name="publicationPolicy">Null selects the original overload; other values select the explicit policy.</param>
+    /// <returns>Completion after installed identity metadata and exact bytes are checked.</returns>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(StagedStreamPublicationPolicy.PreserveDestinationMetadata)]
+    [InlineData(StagedStreamPublicationPolicy.Move)]
+    public async Task GeneratedPublicationPolicyKeepsItsDocumentedFileMetadata(StagedStreamPublicationPolicy? publicationPolicy)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows creation metadata is required for the native publication oracle.");
+        var token = TestContext.Current.CancellationToken;
+        using var folder = new OriginalExportTestDirectory();
+        Directory.CreateDirectory(folder.Output);
+        var destination = Path.Combine(folder.Output, "existing.bin");
+        await File.WriteAllBytesAsync(destination, ExistingPublicationBytes, token);
+        var originalCreation = new DateTime(2010, 2, 3, 4, 5, 6, DateTimeKind.Utc);
+        var temporaryCreation = new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc);
+        File.SetCreationTimeUtc(destination, originalCreation);
+        var expectedDestination = Path.Combine(folder.Root, "native-existing.bin");
+        var expectedTemporary = Path.Combine(folder.Root, "native-temporary.bin");
+        await File.WriteAllBytesAsync(expectedDestination, ExistingPublicationBytes, token);
+        await File.WriteAllBytesAsync(expectedTemporary, PublicationBytes, token);
+        File.SetCreationTimeUtc(expectedDestination, originalCreation);
+        File.SetCreationTimeUtc(expectedTemporary, temporaryCreation);
+        if (publicationPolicy == StagedStreamPublicationPolicy.Move)
+        {
+            File.Move(expectedTemporary, expectedDestination, overwrite: true);
+        }
+        else
+        {
+            File.Replace(expectedTemporary, expectedDestination, null);
+        }
+        var expectedCreation = File.GetCreationTimeUtc(expectedDestination);
+        Func<Stream, CancellationToken, Task> write = async (output, currentToken) =>
+            await output.WriteAsync(PublicationBytes, currentToken);
+        Action validate = () =>
+        {
+            var temporary = Assert.Single(Directory.GetFiles(folder.Output, "*.tmp"));
+            File.SetCreationTimeUtc(temporary, temporaryCreation);
+        };
+
+        var result = publicationPolicy is { } explicitPolicy
+            ? await StagedStreamExport.WriteGeneratedAsync(destination, write, explicitPolicy, overwrite: true,
+                validateBeforePublish: validate, cancellationToken: token)
+            : await StagedStreamExport.WriteGeneratedAsync(destination, write, overwrite: true,
+                validateBeforePublish: validate, cancellationToken: token);
+
+        Assert.Equal(expectedCreation, File.GetCreationTimeUtc(destination));
+        Assert.Equal(PublicationBytes.Length, result.BytesWritten);
+        Assert.Equal(PublicationBytes, await File.ReadAllBytesAsync(destination, token));
+        Assert.Equal(destination, Assert.Single(Directory.GetFiles(folder.Output)));
     }
 }

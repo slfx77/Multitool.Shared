@@ -71,6 +71,18 @@ stream retirement are separate external costs. AWT's current cabinet adapter
 still materializes an entry, with its existing 256 MiB source bound; this
 extraction does not make that decoder streaming.
 
+`StagedStreamExport.WriteGeneratedAsync` also accepts an explicit
+`StagedStreamPublicationPolicy`: existing overloads retain
+`PreserveDestinationMetadata` (`File.Replace` for an overwritten existing
+file), while `Move` always uses `File.Move` with the caller's overwrite value.
+An undefined policy is rejected before filesystem or producer work. Both use
+the same temporary, flush, validation, cancellation and failure-retention
+implementation. A producer requiring its owned source to close before
+publication must finish that cleanup before its callback returns; Shared
+continues to borrow the producer's input policy. Callback failure prevents
+publication, and an independent temporary-deletion failure preserves both
+causes. This explicit policy adds no application route or acceptance claim.
+
 ## Validation scope
 
 The new Core tests exercise typed registry dispatch, original bytes/hash,

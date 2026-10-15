@@ -105,13 +105,45 @@ public static class StagedStreamExport
         Func<Stream, CancellationToken, Task> write, bool overwrite = false,
         Action? validateBeforePublish = null, CancellationToken cancellationToken = default)
     {
+        return await WriteGeneratedAsync(destination, write, StagedStreamPublicationPolicy.PreserveDestinationMetadata,
+            overwrite, validateBeforePublish, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Generates staged content with an explicit destination-installation policy.</summary>
+    /// <param name="destination">The caller's planned final file; its parent is created after argument validation.</param>
+    /// <param name="write">Produces complete content into the borrowed output and finishes all work before returning.</param>
+    /// <param name="publicationPolicy">Preserves existing destination metadata or installs the temporary with ordinary move semantics.</param>
+    /// <param name="overwrite">Whether the caller permits replacing an existing destination.</param>
+    /// <param name="validateBeforePublish">Optional final validation after temporary output has flushed and closed.</param>
+    /// <param name="cancellationToken">Cancels generation, flushing and the last prepublication boundary.</param>
+    /// <returns>The installed byte count and a null digest, with no postpublication cancellation check.</returns>
+    /// <exception cref="ArgumentException">The destination is empty.</exception>
+    /// <exception cref="ArgumentNullException">The generation callback is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The publication policy is undefined; no filesystem or producer work has started.</exception>
+    /// <exception cref="IOException">Generation, publication or temporary cleanup fails.</exception>
+    /// <exception cref="OperationCanceledException">The caller canceled before publication.</exception>
+    /// <exception cref="AggregateException">Generation or publication and temporary deletion both fail.</exception>
+    /// <remarks>
+    /// The existing overload retains its metadata-preserving default. Move always uses File.Move with the caller's
+    /// overwrite value. A producer that owns an input must close it before returning when source-close-before-publication
+    /// is required; this exporter never acquires or releases that source. Callback failures remain authoritative and
+    /// an independent temporary-deletion failure is retained alongside them by the same staging implementation.
+    /// </remarks>
+    public static Task<StagedStreamExportResult> WriteGeneratedAsync(string destination,
+        Func<Stream, CancellationToken, Task> write, StagedStreamPublicationPolicy publicationPolicy,
+        bool overwrite = false, Action? validateBeforePublish = null, CancellationToken cancellationToken = default)
+    {
         ArgumentException.ThrowIfNullOrEmpty(destination);
         ArgumentNullException.ThrowIfNull(write);
-        return await StageAsync(destination, overwrite, false, null, async (output, _, token) =>
+        if (!Enum.IsDefined(publicationPolicy))
+        {
+            throw new ArgumentOutOfRangeException(nameof(publicationPolicy));
+        }
+        return StageAsync(destination, overwrite, publicationPolicy, false, null, async (output, _, token) =>
         {
             await write(output, token).ConfigureAwait(false);
             return output.Length;
-        }, validateBeforePublish, cancellationToken).ConfigureAwait(false);
+        }, validateBeforePublish, cancellationToken);
     }
 
     /// <summary>Validates digest syntax before an owning caller creates temporary storage.</summary>
@@ -146,7 +178,8 @@ public static class StagedStreamExport
         ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
         if (!borrowedSource.CanRead)
             throw new ArgumentException("The source must be readable.", nameof(borrowedSource));
-        return await StageAsync(destination, overwrite, computeSha256, expectedSha256,
+        return await StageAsync(destination, overwrite, StagedStreamPublicationPolicy.PreserveDestinationMetadata,
+            computeSha256, expectedSha256,
             (output, hash, token) => CopyAsync(borrowedSource, output, expectedLength, hash, progress, token),
             validateBeforePublish, cancellationToken).ConfigureAwait(false);
     }
@@ -154,6 +187,7 @@ public static class StagedStreamExport
     /// <summary>Creates, flushes and publishes one owned temporary file, removing it on any prepublication failure.</summary>
     /// <param name="destination">The validated destination path, resolved before creating its parent directory.</param>
     /// <param name="overwrite">Whether complete content may replace an existing file.</param>
+    /// <param name="publicationPolicy">The validated per-operation installation semantics; existing callers preserve destination metadata.</param>
     /// <param name="computeSha256">Whether to provide the producer a digest accumulator and return its final value.</param>
     /// <param name="expectedSha256">Optional syntax-validated digest checked after closing the temporary file.</param>
     /// <param name="write">Produces the payload without closing the borrowed stream and returns its completed length.</param>
@@ -165,7 +199,7 @@ public static class StagedStreamExport
     ///     combined with an existing failure so neither is lost. Publication is the final cancellation boundary.
     /// </remarks>
     private static async Task<StagedStreamExportResult> StageAsync(string destination, bool overwrite,
-        bool computeSha256, string? expectedSha256,
+        StagedStreamPublicationPolicy publicationPolicy, bool computeSha256, string? expectedSha256,
         Func<Stream, IncrementalHash?, CancellationToken, Task<long>> write,
         Action? validateBeforePublish, CancellationToken cancellationToken)
     {
@@ -197,9 +231,15 @@ public static class StagedStreamExport
                 throw new InvalidDataException("The source SHA-256 digest does not match its expected hash.");
             validateBeforePublish?.Invoke();
             cancellationToken.ThrowIfCancellationRequested();
-            // Replacement preserves existing destination metadata and permits readers that share delete access.
-            if (overwrite && File.Exists(target)) File.Replace(temporary, target, null);
-            else File.Move(temporary, target, overwrite);
+            if (publicationPolicy == StagedStreamPublicationPolicy.PreserveDestinationMetadata && overwrite && File.Exists(target))
+            {
+                // Existing callers keep replacement metadata and compatible delete-sharing behavior.
+                File.Replace(temporary, target, null);
+            }
+            else
+            {
+                File.Move(temporary, target, overwrite);
+            }
             ownsTemporary = false;
         }
         catch (Exception error)

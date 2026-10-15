@@ -1,0 +1,133 @@
+{
+  "sourceCommit": "47e147cb6f355a936b1b444434367a6fa99e084d",
+  "sharedBaseline": "d79f9e389d7fdf7d300b0ea5dc96d05821120282",
+  "changedSource": {
+    "src/Slfx77.Multitool.WinUI/Playback/NativeFileMediaOperation.cs": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackSupport.cs": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+    "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs": "664693674a8bfd296b0e791f327a64d11d6b0bc40b9087c40ca32868acfcede7",
+    "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaThumbnail.cs": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaSession.cs": "99a78233344821aa515031f2df8c35aaec2c5af5e39e14edf08a65cd78b65ed1",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeFileMediaProbe.cs": "b3aba00612418c6a4367fa931ab5feaaf68d196a7e1298d81663646e2f018f23",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeFileVideoPoster.cs": "a6211eb82c2ecae14e7b068ef32f557337dcffc4fbd8d3f2a1f9f11f79be0007",
+    "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+    "tools/Slfx77.Multitool.ControlGallery/MediaTrackSelectionProbeWindow.cs": "af2082491c024e0f172e59cf28881de842cfa42887694f92d42bbfa179d7a5a9"
+  },
+  "implementation": [
+    "Retains failed native observer/player/source/surface/device cleanup in existing staged owners, remembering successful steps.",
+    "Preserves original decoding/cancellation/timeout failures and partial constructor ownership; independent cleanup diagnostics do not reference the primary itself.",
+    "Blocks unsupported-codec fallback and poster/artwork result normalization while failed native cleanup owns input.",
+    "Both native track-observer consumers preserve failed cleanup before native player and input release; interactive failure retirement pauses old playback and retains/report failures without an automatic retry loop.",
+    "Two maintained direct-probe callers retain original exceptions/owners, reject marked expected declines and retry only at explicit window shutdown.",
+    "Public borrowed-path probe/poster contracts describe marked native ownership."
+  ],
+  "qualification": {
+    "windows": {
+      "exitCode": 1,
+      "name": "windows",
+      "startedUtc": "2026-10-15T10:38:59.5614538+00:00",
+      "finishedUtc": "2026-10-15T10:42:09.2131410+00:00",
+      "emittedWarnings": 672,
+      "errors": 3
+    },
+    "windows-successor": {
+      "startedUtc": "2026-10-15T10:44:07.5374510+00:00",
+      "finishedUtc": "2026-10-15T10:45:17.5763938+00:00",
+      "exitCode": 0,
+      "name": "windows-successor",
+      "emittedWarnings": 289,
+      "errors": 0
+    },
+    "tests-build": {
+      "startedUtc": "2026-10-15T10:45:18.2309169+00:00",
+      "finishedUtc": "2026-10-15T10:46:01.7960208+00:00",
+      "exitCode": 0,
+      "name": "tests-build",
+      "emittedWarnings": 331,
+      "errors": 0
+    },
+    "tests": {
+      "startedUtc": "2026-10-15T10:46:02.8820808+00:00",
+      "finishedUtc": "2026-10-15T10:46:04.6775625+00:00",
+      "exitCode": 5,
+      "name": "tests"
+    },
+    "tests-compatible": {
+      "finishedUtc": "2026-10-15T10:46:54.5905739+00:00",
+      "exitCode": 0,
+      "name": "tests-compatible",
+      "startedUtc": "2026-10-15T10:46:48.7789259+00:00"
+    }
+  },
+  "tests": {
+    "tests": 35,
+    "passed": 35,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792061210879,
+    "stop": 1792061211440
+  },
+  "newTests": 0,
+  "testScope": "35 existing staged disposal, input ownership and native-session plain retirement cases. These do not execute new WinRT-specific failure branches.",
+  "scopedDiagnostics": {
+    "count": 29,
+    "allSourceLinesUnchanged": true,
+    "rules": [
+      "S108",
+      "S1121",
+      "S1244",
+      "S1854",
+      "S6966",
+      "S8949",
+      "S8969"
+    ],
+    "newChangedLineFindings": 0,
+    "limit": "Full existing diagnostic debt remains; no fresh baseline was built solely to reclassify unchanged-line findings."
+  },
+  "history": [
+    "First full graph compiled all eight dependencies including new WinUI runtime but failed Gallery due to introduced owner local collision, with two cascading XAML errors.",
+    "Only the new gallery local was renamed nativeOwner. Gallery-only Full successor reuses all eight exact dependency DLLs and locked restore assets.",
+    "First test invocation used MTP2 flags on Shared MTP1 and executed no tests. Corrected report flags run the first actual cohort successfully without rebuilding or changing source."
+  ],
+  "qualifiedDependencies": {
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll": "60edcca81eab1af01b8b6f1811050f1a2c961e38d76bfcbd1a7db6f4b632d918",
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll": "bde0a8529c69f0eb9d64c19af9bc92160c5160219ca6e4cc720f872874af0649",
+    "C:\\dev\\Multitool\\Multitool.Shared\\third_party\\SharpGLTF\\bin\\Release\\net10.0\\SharpGLTF.Core.dll": "c34fdc55b566dafc40505d8a4b7c8191398dbeb8fd001385b44c1664771cd716",
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll": "7fed1ad79ba497e39cacd9a0191fbfc8a107021b492ae94dd1f68739ce4ea626",
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll": "272f16128129d792b5b55f750fc394696a3b5fa5addfd4c20f3f9753de7309e6",
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "f634267094757f66396a6274776691868b4be22810997c19e984d27b8bbd5749",
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll": "ac7446b59265b03a1055c992a1f5ceb4c104319a021185247b901dcd40f39966",
+    "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.NativeRendering.Sample.dll": "ff5b3f6654c777e7482231b4974f11fdb0dc3369a2d82ad592943eb6aed6f167"
+  },
+  "artifacts": {
+    "builtWinUI": "272f16128129d792b5b55f750fc394696a3b5fa5addfd4c20f3f9753de7309e6",
+    "deployedWinUI": "272f16128129d792b5b55f750fc394696a3b5fa5addfd4c20f3f9753de7309e6",
+    "builtCore": "60edcca81eab1af01b8b6f1811050f1a2c961e38d76bfcbd1a7db6f4b632d918",
+    "deployedCore": "60edcca81eab1af01b8b6f1811050f1a2c961e38d76bfcbd1a7db6f4b632d918",
+    "testCore": "60edcca81eab1af01b8b6f1811050f1a2c961e38d76bfcbd1a7db6f4b632d918",
+    "tests": "2f1c95a0c841517a84e0e854b95fa724da2b512cbd9d01fe897f92c089104c0a",
+    "gallery": "c847f9002261336ecea76657bb52411be42ca73df1a5633ff4fbd4c778002c07"
+  },
+  "inheritedIndexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "allTrackedLocksPreserved": true,
+  "rootReadmeUntouched": true,
+  "consumerAdoption": false,
+  "consumerPinsMoved": false,
+  "scopedComplexity": {
+    "callables": 36,
+    "nestedCallbacks": 52,
+    "record": "docs/complexity/shared-native-media-retirement-20261015.json"
+  },
+  "limits": [
+    "Native callback/held-frame failure injection, actual Close/retry safety, Win2D affinity, GUI source replacement and shutdown remain open. Native synchronous teardown duration remains unbounded.",
+    "NativeMediaSession retains its existing failed-retirement report-without-automatic-retry policy; no new interactive recovery is claimed.",
+    "No consumer/native/GUI/codec/corpus/platform/publish or clean-recursive release acceptance. Named hashes do not freeze every inherited dirty compilation input.",
+    "Existing analyzer debt, AnyCPU library Win2D warnings, unavailable NuGet audit service and ImageSharp3.1.12 advisories remain explicit; no dependency changed.",
+    "BMT source/pin/maps/walker/layers/shutdown/large-level budget and desktop remain peer-owned."
+  ],
+  "next": "Adopt this exact Shared implementation with the separately drafted NMT Windows-first metadata scan; one affected consumer Windows build, then native acceptance when desktop is available.",
+  "evidencePacket": "TestOutput/shared-native-media-retirement-20261015",
+  "ownTerminalLogBytesSaved": 741529
+}

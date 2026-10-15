@@ -23,15 +23,22 @@ callables/five callbacks have source-hashed complexity reviews. Native pixels,
 codec/fallback/cache, checkbox, cancellation and cleanup acceptance remain open.
 [Adoption receipt](docs/validation/nmt-video-posters-20261015.json).
 
-Next source work is drafted outside primary: a two-file Windows-first metadata
-probe and Shared-owned cancellation/draining replaces the detached ffprobe-first
-loop; a marked failed guard close stops further preparation. Separately, a
-five-file Shared native-retirement repair preserves failed native cleanup before
-prepared inputs and source leases. Both drafts remain unapplied/unqualified.
-Finish the Shared lifetime contract before adopting the metadata follow-up.
-The repair covers `NativeFileMediaOperation`, `NativeMediaTrackSupport`,
-`WindowsFirstMediaInput`, `WindowsFirstMediaThumbnail` and `NativeMediaSession`;
-native failed-close retry is not accepted yet.
+Shared native cleanup is committed separately as `47e147cb`; no consumer pin
+has adopted it yet. Five runtime paths reuse existing staged/input owners to
+retain failed native cleanup before input, preserve original failures, and block
+unsafe fallback or poster-result normalization. Two public XML contracts and two
+maintained gallery callers preserve the same ownership. Full Windows successor
+passes (289 warnings, zero errors), as do all 35 affected plain-owner cases.
+Twenty-nine scoped warnings lie on unchanged lines; broader debt remains open.
+Scoped source review is clear; 36 callables/52 nested callbacks have source-hashed
+reviews. Native callback/Close/retry/affinity and consumer acceptance remain open.
+[Shared repair receipt](docs/validation/shared-native-media-retirement-20261015.json).
+
+Next is the settled, unapplied two-file NMT metadata follow-up: Windows-first
+probing and Shared-owned scheduling/draining replace the detached ffprobe-first
+loop. It recognizes the new native-retirement marker, retains read guards/source
+and stops after pending native or guard cleanup. Adopt the exact Shared commit
+and qualify the actual Windows consumer; unchanged portable work is not repeated.
 
 Earlier committed checkpoints remain applicable:
 

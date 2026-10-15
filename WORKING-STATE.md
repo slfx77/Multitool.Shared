@@ -6,17 +6,19 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Current committed consumer: NMT `6ba23e58` / exact Shared `7edfc41c`.
+Current committed consumer: NMT `49f0a16f` / exact Shared `a25fe2d7`.
 The earlier PSS/workflow checkpoint `1e3f6c62` commits fourteen source/test paths;
 `2fdf03c1` removes duplicate coordinator, DDS and GS16 bodies through Shared.
 PVR `968a057a` removes encoded copies in selected-mip preview and portable exports;
 `6ba23e58` closes selected-parent discovery and keeps cancellation retryable.
-Both retain original input cleanup ownership.
+Both retain original input cleanup ownership. The current Bitmap scan adoption
+uses the new Shared retained-completion route and removes its saved scan-task field.
 Inherited source, staging, locks and root README remain preserved.
 [PSS/workflow](docs/validation/nmt-pss-workflow-20261015.json),
 [common adoption](docs/validation/nmt-common-processing-adoption-20261015.json),
 [PVR input](docs/validation/nmt-pvr-streaming-20261015.json),
-[selected-parent discovery](docs/validation/nmt-pvr-selected-discovery-20261015.json).
+[selected-parent discovery](docs/validation/nmt-pvr-selected-discovery-20261015.json),
+[Bitmap scan](docs/validation/nmt-bitmap-scan-retained-adoption-20261015.json).
 
 PSS audio now uses a generated ADS snapshot, bounded channel windows and streamed
 PCM output. It retains first-stream selection, interleave/predictor/end/padding,
@@ -82,16 +84,40 @@ no suppression. Portable code/tests did not change, so the earlier 71 cases are
 prerequisite evidence, not a new native pass. Seven callable reviews bind this
 checkpoint; the preceding 43 reviews retain their historical source.
 
-No source edit or Foundation heavy job is active. Last changed source paths are
-the two App files above. Native selection/cancel/reselect/source replacement and
-failed-cleanup acceptance, general listing/thumbnail/backend buffering and decoded
-level allocations remain open. BMT source/pin/desktop remain peer-owned.
+Shared API `a25fe2d7` is committed: the existing ExclusiveWorkflowOperation has
+an explicit retained-completion route. All 64 affected workflow cases pass, eight
+new, no skips. Full Core187/test331warnings, zero errors and no scoped findings.
+Ordinary callers keep their current result lifetime; the new route retains
+completed results for later source reset. Thirteen scoped callable reviews and
+[the API receipt](docs/validation/exclusive-workflow-retained-completion-20261015.json)
+retain exact source and qualification limits.
 
-Next code component: Bitmap scan admission/lifetime through the existing Shared
-workflow owner. Preserve completed callback failures at reset and source-last
-retirement; the earlier direct scheduler replacement was rejected for losing
-those faults. A bounded opt-in retained-completion proposal is prepared, not
-implemented or qualified. Do not replace the scan with the rejected weaker path.
+NMT `49f0a16f` commits only `App/Tabs/BitmapConverterTab.xaml.cs` under
+`src/NeversoftMultitool` and exact Shared `a25fe2d7`. Its actual pinned Core and
+Windows app build with 188/288 warnings, zero errors and no scoped findings;
+deployed Core matches the pinned build. Seven unchanged dependency DLLs and
+previous locked assets were reused. No portable implementation/test source
+changed; 64 Shared cases are prerequisite evidence, not a new GUI pass.
+
+One Shared scan owner is published before the scan action, remains visible to
+reentrant reset through the combined scan/preview/thumbnail drain, and is cleared
+only afterward. Completed original non-cancellation failures remain inside the
+retirement aggregate; sole unhandled cancellation keeps its token but may surface
+TaskCanceledException, as documented. ScanAsync and ResetExploreAsync stay
+byte-identical. The earlier weaker replacement remains withdrawn. Post-build
+WinUI review is clear for these two methods; native replacement/cancel/close and
+completed-error interaction checks remain open.
+
+No Foundation source edit or heavy job is active. Last changed source: canonical
+`Core/Workflows/ExclusiveWorkflowOperation.cs`, its new Core test file/API paragraph,
+and NMT `App/Tabs/BitmapConverterTab.xaml.cs`. Named source, locks, inherited staging
+and root README are preserved. BMT source/pin/desktop remain peer-owned; no GUI.
+
+Next: reconcile the remaining NMT common-workflow checklist against these
+committed increments, close actual remaining common integration gaps, and finish
+its application handoff with native and rendering-fidelity gates kept separate.
+General listing/thumbnail/backend buffering, broader diagnostics/licensing,
+platform/publish checks and the full M1-M6/TB1-TB6 program remain open.
 
 Earlier committed checkpoints remain applicable:
 
@@ -108,14 +134,13 @@ Earlier committed checkpoints remain applicable:
 
 All Foundation qualification jobs are terminal; no Foundation GUI interaction.
 BMT source/pin/maps/walker/layers/shutdown and desktop remain peer-owned.
-Models preview capture/fallback remains an application phase adapter. Bitmap scan
-ownership is still open: a direct scheduler replacement was rejected because it
-changed which completed callback failures reached source reset.
+Models preview capture/fallback remains an application phase adapter. Bitmap scan ownership now uses the qualified Shared retained-completion route;
+the earlier direct replacement stays withdrawn because it lost completed faults.
 
 Shared now owns coordinator admission, GS16 address arithmetic and common DDS
 serialization. NMT adoption now passes its own70case/Windows gates. PVR source preview/export and selected-parent discovery are committed with scoped
-build/test evidence; native interaction remains open. Bitmap scan ownership stays open rather than weakening completed callback
-fault reporting. Remaining routes, native/fidelity, clean recursive/platform
+build/test evidence; native interaction remains open. Bitmap scan ownership is now adopted with completed-fault reporting retained;
+native interaction still requires acceptance. Remaining routes, native/fidelity, clean recursive/platform
 publishes, quality, licensing and full M1-M6/TB1-TB6 acceptance stay open. Named
 hashes do not freeze every inherited dirty input.
 
@@ -167,7 +192,7 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `6ba23e585fe72bc81094bfb0fc39604b82e1ecf8` / `7edfc41c33b9e375cb78991fe5b44e146783720c`; bounded PVR selected-parent/mip/export inputs, PSS/workflows and actual coordinator/GS16/DDS adoption. PVR71/common70/PSS135 cohorts pass separately, with overlap; affected final Windows builds pass. | Native interaction, remaining buffering/codec/game rendering, Bitmap scan ownership, quality/licensing and platform readiness. |
+| Neversoft | `49f0a16f87b557225659b05207565bc9c917751b` / `a25fe2d7b376c5acd10383848690e9cbe118a9a8`; Bitmap scan now uses Shared retained completion; actual pinned-Core188/Windows288 builds pass. Shared64workflow cases (8new) qualify the API; prior PVR71/common70/PSS135 cohorts remain separate, overlapping historical scopes. | Native interaction, remaining common integration/buffering/codec/game rendering, quality/licensing and platform readiness. |
 | Oregon Trail | `fdf9b25595ec87e22700c5499e969dd0a424b24e` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; earlier source/browser/media/document/job adoption plus shared extraction admission/drain. | Native cleanup retry/close, remaining DLS/decoded-bank allocations, MIDI boundaries, quality/platform readiness. |
 | Bethesda | `748731f44f85da52ab98425f1b1bd71e91845ea4` records `81a19e968e4cfad2d42aaa89cb7e30a056f447ff`; working pin `5ccfb852`. Peer owns cycle16 qualification/adoption; busy-close runB completed. | Peer-owned source/pin/native checks, remaining shared/domain adoption and program gates. Working pin is not a committed adoption. |
 

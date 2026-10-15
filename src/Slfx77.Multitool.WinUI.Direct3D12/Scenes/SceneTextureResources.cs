@@ -19,6 +19,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     staging to the device, which releases it only after a definite abort or proven GPU retirement. Texture and
 ///     descriptor
 ///     disposal still requires the containing session's retirement proof. This owner creates no queue or submission.
+///     Every texture's copy footprint is packed into shared staging pages (<see cref="SceneUploadPacking" />), each
+///     starting on the 512-byte texture placement alignment; the budget charges each default texture's adapter-reported
+///     allocation and each page once. All copies reading a page are recorded in the one initial recording that the
+///     staging transfer covers, so a page retires only after every copy that reads it.
 /// </remarks>
 /// <param name="device">Borrowed shared device whose lifetime encloses all resources.</param>
 /// <param name="pixels">Privately prepared typed texture pixels and exact selected pose/image identity.</param>
@@ -67,11 +71,14 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     private SubmissionOutcome? _uploadOutcome;
     private bool _uploadsTransferred;
 
-    /// <summary>Gets the admitted peak adapter-aligned default-texture and upload allocation bytes, including white fallback.</summary>
+    /// <summary>
+    ///     Gets the admitted peak adapter-aligned default-texture and packed staging-page allocation bytes, including white
+    ///     fallback.
+    /// </summary>
     /// <remarks>Descriptor/driver overhead, CPU pixels, managed plans and other scene resources are separate budgets.</remarks>
     internal ulong AllocationBytes { get; private set; }
 
-    /// <summary>Gets conservative aligned staging bytes still owned by this graph or its device submission.</summary>
+    /// <summary>Gets conservative aligned staging-page bytes still owned by this graph or its device submission.</summary>
     /// <remarks>
     ///     A partial allocation or failed release may retain the whole admitted staging count. Zero means the
     ///     staging owner has no pending releases; successful presentation alone never clears this count.
@@ -167,8 +174,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         {
             new(Preflight(-1, [new SceneTextureLevel(new DecodedImage(1, 1, new byte[] { 255, 255, 255, 255 }))]), null)
         };
-        var total = plans[0].Primary.AllocationBytes;
-        var uploadTotal = plans[0].Primary.UploadAllocationBytes;
+        // Footprints in creation order (white, then each image's primary and optional data resource), which is also the
+        // order of _textures: resource ordinal i reads packed staging range i.
+        var footprints = new List<int>(textureCount) { plans[0].Primary.UploadBytes };
+        var textureTotal = plans[0].Primary.AllocationBytes;
         var resourceCount = 1;
         foreach (var imageIndex in pixels.Images.Keys)
         {
@@ -183,31 +192,38 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 ? Preflight(imageIndex, dataLevels)
                 : null;
             plans.Add(new SceneTexturePlan(primary, data));
-            total = checked(total + primary.AllocationBytes + (data?.AllocationBytes ?? 0));
-            uploadTotal = checked(uploadTotal + primary.UploadAllocationBytes + (data?.UploadAllocationBytes ?? 0));
+            footprints.Add(primary.UploadBytes);
+            if (data is { } dataAllocation) footprints.Add(dataAllocation.UploadBytes);
+            textureTotal = checked(textureTotal + primary.AllocationBytes + (data?.AllocationBytes ?? 0));
             resourceCount = checked(resourceCount + (data.HasValue ? 2 : 1));
         }
 
+        var uploadLayout = SceneUploadPacking.PackTextureFootprints(footprints, cancellationToken);
+        var uploadTotal = SceneUploadPacking.SumPageCharges(uploadLayout.PageLengths,
+            length => SceneUploadBuffer.GetAllocationSize(device, length));
+        var total = checked(textureTotal + uploadTotal);
         if (total > maximumAllocationBytes)
             throw new ArgumentOutOfRangeException(nameof(maximumAllocationBytes),
                 "The complete texture/upload graph exceeds its aligned resource budget.");
         cancellationToken.ThrowIfCancellationRequested();
         AllocationBytes = total;
         _uploadAllocationBytes = uploadTotal;
-        _textureAllocationBytes = total - uploadTotal;
+        _textureAllocationBytes = textureTotal;
         InitializeHeaps(textureDescriptorCount, samplerCount, cancellationToken);
+        var pages = CreateUploadPages(uploadLayout.PageLengths, cancellationToken);
         _textures = new SceneTextureResource[resourceCount];
         var resourceIndex = 0;
         for (var index = 0; index < plans.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var plan = plans[index];
-            var primaryTexture = CreateTexture(plan.Primary, cancellationToken);
+            var primaryTexture = CreateTexture(plan.Primary, pages, uploadLayout.Ranges[resourceIndex],
+                cancellationToken);
             _textures[resourceIndex++] = primaryTexture;
             var dataTexture = primaryTexture;
             if (plan.Data is { } data)
             {
-                dataTexture = CreateTexture(data, cancellationToken);
+                dataTexture = CreateTexture(data, pages, uploadLayout.Ranges[resourceIndex], cancellationToken);
                 _textures[resourceIndex++] = dataTexture;
             }
 
@@ -496,20 +512,62 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         samplers.Add(source.SamplerIndex);
     }
 
-    /// <summary>Registers a texture and its retained staging before allocating or copying any native bytes.</summary>
-    /// <param name="allocation">The fully admitted source levels and native placements.</param>
+    /// <summary>Registers every staging page in the staging bundle before creating and mapping it.</summary>
+    /// <param name="pageLengths">The admitted page lengths of the packed footprint layout.</param>
+    /// <param name="cancellationToken">Cancellation checked before each native page allocation.</param>
+    /// <returns>The initialized pages in layout order, owned by the staging bundle and borrowed by their textures.</returns>
+    private SceneUploadBuffer[] CreateUploadPages(IReadOnlyList<int> pageLengths, CancellationToken cancellationToken)
+    {
+        var pages = new SceneUploadBuffer[pageLengths.Count];
+        for (var page = 0; page < pages.Length; page++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var upload = new SceneUploadBuffer(device);
+            _uploads.Add(upload, "texture staging page");
+            pages[page] = upload;
+            upload.Initialize(pageLengths[page]);
+        }
+
+        return pages;
+    }
+
+    /// <summary>Registers a texture before allocating it, then copies its rows into its range of a shared staging page.</summary>
+    /// <param name="allocation">The fully admitted source levels and native placements, offsets relative to the texture.</param>
+    /// <param name="pages">The initialized staging pages, owned by the staging bundle.</param>
+    /// <param name="range">This texture's packed footprint range.</param>
     /// <param name="cancellationToken">Cancellation checked while copying each level and row.</param>
     /// <returns>An initialized resource retained by this owner even if a later operation fails.</returns>
-    private SceneTextureResource CreateTexture(SceneTextureAllocation allocation, CancellationToken cancellationToken)
+    /// <exception cref="InvalidOperationException">The range differs from the admitted footprint or its alignment.</exception>
+    private SceneTextureResource CreateTexture(SceneTextureAllocation allocation, SceneUploadBuffer[] pages,
+        SceneUploadPacking.PackedRange range, CancellationToken cancellationToken)
     {
-        var upload = new SceneUploadBuffer(device);
-        _uploads.Add(upload, "texture staging");
-        var texture = new SceneTextureResource(device, allocation, upload);
+        if (range.Length != allocation.UploadBytes || range.Offset % SceneUploadPacking.TextureFootprintAlignment != 0)
+            throw new InvalidOperationException("A texture's staging range differs from its admitted footprint.");
+        var placed = PlaceInPage(allocation, range.Offset);
+        var page = pages[range.Page];
+        var texture = new SceneTextureResource(device, placed, page);
         _resources.Add(texture, "scene default texture");
         texture.Initialize();
-        upload.Initialize(allocation.UploadBytes);
-        WriteRows(allocation, upload, cancellationToken);
+        WriteRows(placed, page, cancellationToken);
         return texture;
+    }
+
+    /// <summary>Moves every subresource footprint of one texture to its packed range in a shared staging page.</summary>
+    /// <param name="allocation">Admitted footprints whose offsets start at zero for this texture.</param>
+    /// <param name="pageOffset">The range's offset in its page, a multiple of the 512-byte texture placement alignment.</param>
+    /// <returns>The same allocation with every footprint offset moved by the range offset; row pitches are unchanged.</returns>
+    private static SceneTextureAllocation PlaceInPage(SceneTextureAllocation allocation, int pageOffset)
+    {
+        var mips = new SceneTextureMipAllocation[allocation.Mips.Count];
+        for (var mip = 0; mip < mips.Length; mip++)
+        {
+            var source = allocation.Mips[mip];
+            var footprint = source.Footprint;
+            footprint.Offset = checked(footprint.Offset + (ulong)pageOffset);
+            mips[mip] = source with { Footprint = footprint };
+        }
+
+        return allocation with { Mips = mips };
     }
 
     /// <summary>Creates exact color/data views, sharing level zero where their lower filtering interpretations permit it.</summary>
@@ -549,13 +607,16 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         }, descriptor);
     }
 
-    /// <summary>Queries every mip footprint and both aligned allocations before creating any resource.</summary>
+    /// <summary>Queries every mip footprint and the default resource's aligned allocation before creating any resource.</summary>
     /// <param name="imageIndex">The original image identity or private fallback sentinel.</param>
     /// <param name="levels">
     ///     Privately prepared complete levels with one common storage format, including their original
     ///     dimensions.
     /// </param>
-    /// <returns>Checked source levels, all padded row placements and total allocation cost.</returns>
+    /// <returns>
+    ///     Checked source levels, all padded row placements relative to the texture, the footprint length and the
+    ///     default resource's allocation cost.
+    /// </returns>
     /// <exception cref="InvalidOperationException">Native dimensions, placements or allocation information are incompatible.</exception>
     /// <exception cref="OverflowException">A native or mapped byte domain is exceeded.</exception>
     private SceneTextureAllocation Preflight(int imageIndex, IReadOnlyList<SceneTextureLevel> levels)
@@ -599,10 +660,9 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         var allocation = device.Device.GetResourceAllocationInfo(0, description).SizeInBytes;
         if (allocation == 0 || allocation == ulong.MaxValue)
             throw new InvalidOperationException("The adapter rejected the scene texture allocation.");
-        var uploadAllocation = SceneUploadBuffer.GetAllocationSize(device, uploadBytes);
-        allocation = checked(allocation + uploadAllocation);
-        return new SceneTextureAllocation(imageIndex, levels, description, mips, uploadBytes, uploadAllocation,
-            allocation);
+        // Staging lives in shared pages that Initialize charges once per page, so a texture owns no staging allocation of
+        // its own: its upload charge is zero and its allocation is the default resource alone.
+        return new SceneTextureAllocation(imageIndex, levels, description, mips, uploadBytes, 0, allocation);
     }
 
     /// <summary>Releases staging from failed preparation or an unrecorded graph while preserving device-owned submissions.</summary>

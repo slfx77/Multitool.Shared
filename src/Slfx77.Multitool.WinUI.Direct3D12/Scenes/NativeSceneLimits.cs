@@ -3,7 +3,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>Independent GPU and camera-dependent normal payload allowances for a shared native scene.</summary>
 /// <remarks>
 ///     Geometry includes both upload banks and exact source index resources. Textures include
-///     retained staging; depth covers the current physical surface. Inspection includes its own targets,
+///     the shared upload pages their staging is packed into until the copies retire; depth covers the current
+///     physical surface. Inspection includes its own targets,
 ///     readback, descriptors and copied pixel results. These limits exclude other CPU samples, other
 ///     descriptors, swap-chain buffers, pipeline/driver storage and managed object headers.
 /// </remarks>
@@ -11,7 +12,7 @@ public sealed class NativeSceneLimits
 {
     /// <summary>Retains explicit independent native allocation limits.</summary>
     /// <param name="geometryBytes">Maximum aligned geometry and index bytes; zero permits no geometry allocation.</param>
-    /// <param name="textureBytes">Maximum aligned texture and retained staging bytes.</param>
+    /// <param name="textureBytes">Maximum aligned texture and retained staging-page bytes.</param>
     /// <param name="depthBytes">Maximum aligned current depth-buffer bytes.</param>
     /// <param name="inspectionBytes">
     ///     Combined picking target, readback, descriptor and result allowance; zero disables

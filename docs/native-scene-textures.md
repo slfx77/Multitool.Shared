@@ -8,10 +8,18 @@ private default sampler. Negative source indices cannot access that fallback.
 
 The caller retains this owner before `Initialize(maximumAllocationBytes, token)`. Initialization is
 one-shot, including failure. Before creating any native object, it checks shader-visible descriptor
-counts, asks the device for each texture's actual copyable footprint, and sums adapter-aligned default
-and upload resource allocations including white. The cap is 1,000,000 texture descriptors and 2,048
-sampler descriptors, both including the private fallback. Exceeding a cap or byte budget rejects the
-graph rather than discarding source resources.
+counts, asks the device for each texture's actual copyable footprint and default allocation, and packs
+the footprints into shared upload pages (`SceneUploadPacking`, October 15, 2026) in resource order:
+each footprint starts on a 512-byte boundary (`D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT`, which every
+copy-source subresource offset needs; the buffers' 256-byte range alignment is not enough) and keeps
+the adapter's 256-byte row pitches, a page closes when the next footprint would end past 64 MiB, and a
+longer footprint gets a page of its own. It then sums the adapter-aligned allocation of every default
+texture and of every page, including white. Before the packing each texture had its own upload
+buffer, charged a whole 64 KiB granule: a single-level 64 x 64 RGBA8 texture was charged 128 KiB for
+32 KiB of default and staging bytes, and is now charged 80 KiB (its committed default texture still
+takes one granule). The cap is 1,000,000 texture descriptors and 2,048 sampler descriptors, both
+including the private fallback. Exceeding a cap or byte budget rejects the graph rather than
+discarding source resources.
 
 `AllocationBytes` reports the admitted peak sum of native committed-resource allocation sizes. Descriptor
 and driver overhead, CPU-decoded pixels, managed plans/dictionaries and other scene resources are

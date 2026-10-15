@@ -1,14 +1,17 @@
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>
-///     Packs byte ranges into upload pages for <c>SceneGeometryBuffers</c>: in order, every range starting on
-///     <see cref="RangeAlignment" />, a page holding at most <see cref="PageBytes" /> unless one range alone is larger.
+///     Packs byte ranges into upload pages for <c>SceneGeometryBuffers</c> and <c>SceneTextureResources</c>: in order,
+///     every range starting on one alignment, a page holding at most <see cref="PageBytes" /> unless one range alone is
+///     larger.
 /// </summary>
 /// <remarks>
 ///     Pure arithmetic with no native type, so the portable test project links it directly. A committed upload buffer is
 ///     charged in the adapter's placement granule (64 KiB), so one buffer per range charged a scene of thousands of small
 ///     placements one granule each (a world of 6,251 placements was charged 993 MiB for 64 MiB of vertices and indices);
-///     packed, it is charged about its bytes.
+///     packed, it is charged about its bytes. Texture staging packs the same way, every texture's complete copy footprint
+///     starting on <see cref="TextureFootprintAlignment" />; before, each texture had an upload buffer of its own, so a
+///     64 x 64 RGBA8 texture (16 KiB of staging) was charged a whole 64 KiB granule.
 /// </remarks>
 internal static class SceneUploadPacking
 {
@@ -17,6 +20,14 @@ internal static class SceneUploadPacking
 
     /// <summary>The boundary every packed range starts on within its page (the constant-buffer placement alignment).</summary>
     internal const int RangeAlignment = 256;
+
+    /// <summary>
+    ///     The boundary every packed texture footprint starts on within its page (D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT,
+    ///     512). A copy source's subresource offset must be a multiple of it; the adapter's offsets within one texture's
+    ///     footprint already are, so a footprint starting on it keeps every one of them aligned. The 256-byte
+    ///     <see cref="RangeAlignment" /> is not enough.
+    /// </summary>
+    internal const int TextureFootprintAlignment = 512;
 
     /// <summary>
     ///     Packs byte ranges, in order, into upload pages: every range starts on <paramref name="alignment" />, a page
@@ -62,6 +73,43 @@ internal static class SceneUploadPacking
         }
 
         return new PackedLayout(ranges, pages.ToArray());
+    }
+
+    /// <summary>
+    ///     Packs complete texture copy footprints, in resource order, into upload pages of <see cref="PageBytes" />, every
+    ///     footprint starting on <see cref="TextureFootprintAlignment" />.
+    /// </summary>
+    /// <param name="footprintLengths">
+    ///     Each texture's total copyable footprint bytes (the adapter's padded rows of every subresource), in the order the
+    ///     textures are created.
+    /// </param>
+    /// <param name="cancellationToken">Checked every 1,024 footprints.</param>
+    /// <returns>Every footprint's page and offset, and each page's length.</returns>
+    /// <exception cref="ArgumentNullException">The lengths are null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A length is not positive.</exception>
+    /// <exception cref="OperationCanceledException">Packing was canceled.</exception>
+    internal static PackedLayout PackTextureFootprints(IReadOnlyList<int> footprintLengths,
+        CancellationToken cancellationToken)
+    {
+        return Pack(footprintLengths, PageBytes, TextureFootprintAlignment, cancellationToken);
+    }
+
+    /// <summary>Sums one allocation charge per page, never one per range, with checked arithmetic.</summary>
+    /// <param name="pageLengths">Every page's length, as a packing returned it.</param>
+    /// <param name="pageAllocationBytes">
+    ///     The bytes one page of the given length actually allocates (for a committed upload buffer, the adapter-reported
+    ///     size in its 64 KiB placement granule).
+    /// </param>
+    /// <returns>The total charge of every page.</returns>
+    /// <exception cref="ArgumentNullException">The lengths or the charge function are null.</exception>
+    /// <exception cref="OverflowException">The total exceeds UInt64.</exception>
+    internal static ulong SumPageCharges(IReadOnlyList<int> pageLengths, Func<int, ulong> pageAllocationBytes)
+    {
+        ArgumentNullException.ThrowIfNull(pageLengths);
+        ArgumentNullException.ThrowIfNull(pageAllocationBytes);
+        ulong total = 0;
+        foreach (var length in pageLengths) total = checked(total + pageAllocationBytes(length));
+        return total;
     }
 
     /// <summary>One packed range: its page, its byte offset in the page and its length.</summary>

@@ -711,9 +711,17 @@ public sealed class NativeMediaSession : IAsyncDisposable
             Player = player;
             _input = input;
             var partialCleanupFailure = activationFailure.Data["NativeMediaTrackCatalog.CleanupFailure"] as Exception;
+            if (WindowsFirstMediaInput.HasPendingRetirement(activationFailure))
+            {
+                partialCleanupFailure = Combine(partialCleanupFailure,
+                    activationFailure.Data[WindowsFirstMediaInput.CleanupFailureDataKey] as Exception ?? activationFailure);
+            }
             retirement = RetireCurrentAsync(false, partialCleanupFailure);
-            // A failed constructor never assigned _trackCatalog. Its exception retains that partial owner.
-            if (partialCleanupFailure is not null) _retired.Add(retirement, activationFailure);
+            // A failed observer constructor never assigned its field. Its exception retains that partial owner.
+            if (partialCleanupFailure is not null)
+            {
+                _retired.Add(retirement, activationFailure);
+            }
             return activationFailure;
         }
     }
@@ -1384,7 +1392,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     ///     True keeps the owned decoded presentation for the next bridge; false disposes it once
     ///     the current bridge's input release has completed, so the decoder is never released under a draining bridge.
     /// </param>
-    /// <param name="initialFailure">An earlier partial native cleanup failure that must prevent input release.</param>
+    /// <param name="initialFailure">An earlier partial observer cleanup failure that must prevent native and input release.</param>
     private Task RetireCurrentAsync(bool retainDecoded, Exception? initialFailure = null)
     {
         var player = Player;
@@ -1411,14 +1419,15 @@ public sealed class NativeMediaSession : IAsyncDisposable
         _nativeTracksReady = false;
         _nativeFallbackSelection = null;
         _recoveryState = null;
-        var failure = initialFailure;
+        Exception? failure = null;
+        var observerFailure = initialFailure;
         try
         {
             tracks?.Dispose();
         }
         catch (Exception error)
         {
-            failure = Combine(failure, error);
+            observerFailure = Combine(observerFailure, error);
         }
 
         try
@@ -1427,7 +1436,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
         catch (Exception error)
         {
-            failure = Combine(failure, error);
+            observerFailure = Combine(observerFailure, error);
         }
 
         try
@@ -1490,7 +1499,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
 
         var nativeRetirement =
-            _nativeRetirement = RetireNativePlayerAsync(player, input?.DecodedStream, _nativeRetirement);
+            _nativeRetirement = RetireNativePlayerAsync(player, input?.DecodedStream, _nativeRetirement, observerFailure);
         var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure, timeline, nativeRetirement);
         if (presentation is not null && input?.DecodedStream is not null) presentation.TrackRetirement(cleanup);
         if (decoded is not null) cleanup = ReleaseDecodedAsync(cleanup, decoded);
@@ -1502,15 +1511,44 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <param name="player">The logically retired native player, or null after a preparation-only cancellation.</param>
     /// <param name="bridge">The borrowed decoded bridge whose source and buffers remain owned until native closure.</param>
     /// <param name="previous">Native retirement already started by a superseded replacement or clear operation.</param>
+    /// <param name="observerFailure">Failed observer removal that keeps the borrowed native player and source retained.</param>
     /// <remarks>
-    ///     A failed drain leaves native/source owners retained by the retirement record. The dispatcher resumes
-    ///     after draining to detach only this player; a concurrently adopted replacement is never detached here.
+    ///     A failed drain or observer removal leaves native/source owners retained by the retirement record.
+    ///     The dispatcher resumes after draining to detach only this player; a concurrently adopted replacement
+    ///     is never detached here. Existing failed-retirement reporting does not blindly retry native closure.
     /// </remarks>
-    private async Task RetireNativePlayerAsync(MediaPlayer? player, DecodedMediaStreamSource? bridge, Task previous)
+    private async Task RetireNativePlayerAsync(MediaPlayer? player, DecodedMediaStreamSource? bridge, Task previous,
+        Exception? observerFailure)
     {
-        var quiescence = bridge?.QuiesceAsync() ?? Task.CompletedTask;
-        await Task.WhenAll(previous, quiescence);
-        if (player is null) return;
+        if (observerFailure is not null && player is not null)
+        {
+            try
+            {
+                // A retained failed owner must not keep playing after logical source retirement.
+                player.Pause();
+            }
+            catch (Exception failure)
+            {
+                observerFailure = new AggregateException(observerFailure, failure);
+            }
+        }
+        try
+        {
+            var quiescence = bridge?.QuiesceAsync() ?? Task.CompletedTask;
+            await Task.WhenAll(previous, quiescence);
+        }
+        catch (Exception failure) when (observerFailure is not null)
+        {
+            throw new AggregateException(observerFailure, failure);
+        }
+        if (observerFailure is not null)
+        {
+            ExceptionDispatchInfo.Throw(observerFailure);
+        }
+        if (player is null)
+        {
+            return;
+        }
         _preview.DetachPlayer(player);
         // MediaPlayer is agile. Keep the dispatcher available while native topology shutdown finishes.
         await Task.Run(() => ReleasePlayer(player, bridge is not null));

@@ -4,13 +4,14 @@ using Windows.Media.Core;
 using Windows.Media.Playback;
 using Microsoft.Graphics.Canvas;
 using Microsoft.UI;
+using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Video;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Owns one offscreen native decoder and serializes event handling, frame copies and retirement.</summary>
-internal sealed class NativeFileMediaOperation : IDisposable
+internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
 {
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(20);
     private readonly CancellationToken _cancellationToken;
@@ -20,6 +21,8 @@ internal sealed class NativeFileMediaOperation : IDisposable
         new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private readonly object _gate = new();
+    private readonly object _retirementGate = new();
+    private RetiredResourceDisposal? _retirement;
     private bool _captureReady;
     private CanvasDevice? _device;
     private bool _disposed;
@@ -46,41 +49,68 @@ internal sealed class NativeFileMediaOperation : IDisposable
 
     /// <summary>Drains the active event/copy gate, rejects late callbacks and closes every native source and graphics owner.</summary>
     /// <remarks>
-    ///     Native disposal occurs outside the gate so a native close waiting for a late callback cannot deadlock it.
-    ///     Synchronous decoder/GPU calls must finish before their resources are released; the deadline cancels managed waits.
+    ///     Native disposal occurs outside the callback gate so a native close waiting for a late callback cannot
+    ///     deadlock it. A failed stage retains its later prerequisites, and another call retries only unfinished
+    ///     releases. Synchronous decoder/GPU calls must finish before release; the deadline cancels managed waits.
     /// </remarks>
     public void Dispose()
     {
+        lock (_retirementGate)
+        {
+            SealCallbacks();
+            _retirement ??= CreateRetirement();
+            try { _retirement.Dispose(); }
+            catch (AggregateException failure) when (failure.InnerExceptions.Count == 1)
+            {
+                ExceptionDispatchInfo.Throw(failure.InnerExceptions[0]);
+            }
+            _item = null;
+            _trackSupport = null;
+            _source = null;
+            _player = null;
+            _surface = null;
+            _device = null;
+        }
+    }
+
+    /// <summary>Retries the same synchronous native close steps through existing ordered media ownership.</summary>
+    /// <returns>Completion only after every still-owned native prerequisite has retired.</returns>
+    ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Drains the callback/copy gate and rejects late native work without releasing any prerequisite.</summary>
+    private void SealCallbacks()
+    {
         lock (_gate)
         {
-            if (_disposed) return;
             _disposed = true;
             _captureReady = false;
         }
+    }
 
-        Exception? failure = null;
-        if (_trackSupport is { } trackSupport) Release(trackSupport.Dispose, ref failure);
+    /// <summary>Records retryable teardown progress with observers before player and native sources before graphics devices.</summary>
+    /// <returns>The existing staged owner; failed stages retain their later prerequisites.</returns>
+    private RetiredResourceDisposal CreateRetirement()
+    {
+        var retired = new RetiredResourceDisposal();
+        retired.Add(_trackSupport, "Native media track observers");
         if (_player is { } player)
         {
-            Release(() => player.MediaOpened -= OnOpened, ref failure);
-            Release(() => player.MediaFailed -= OnFailed, ref failure);
-            Release(() => player.MediaEnded -= OnEnded, ref failure);
-            Release(() => player.VideoFrameAvailable -= OnFrame, ref failure);
-            Release(() => player.PlaybackSession.SeekCompleted -= OnSeekCompleted, ref failure);
-            Release(() => player.Source = null, ref failure);
-            Release(player.Dispose, ref failure);
+            retired.Add(() => player.MediaOpened -= OnOpened, "Native media opened handler");
+            retired.Add(() => player.MediaFailed -= OnFailed, "Native media failed handler");
+            retired.Add(() => player.MediaEnded -= OnEnded, "Native media ended handler");
+            retired.Add(() => player.VideoFrameAvailable -= OnFrame, "Native media frame handler");
+            retired.Add(() => player.PlaybackSession.SeekCompleted -= OnSeekCompleted, "Native media seek handler");
+            retired.Add(() => player.Source = null, "Native media source detachment", 1);
+            retired.Add(player, "Native media player", 2);
         }
-
-        if (_source is { } source) Release(source.Dispose, ref failure);
-        if (_surface is { } surface) Release(surface.Dispose, ref failure);
-        if (_device is { } device) Release(device.Dispose, ref failure);
-        _item = null;
-        _trackSupport = null;
-        _source = null;
-        _player = null;
-        _surface = null;
-        _device = null;
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        retired.Add(_source, "Native media source", 3);
+        retired.Add(_surface, "Native media frame surface", 3);
+        retired.Add(_device, "Native media graphics device", 4);
+        return retired;
     }
 
     /// <summary>Runs one bounded native operation and releases all source owners before publishing its result.</summary>
@@ -88,31 +118,64 @@ internal sealed class NativeFileMediaOperation : IDisposable
     /// <param name="cellPixels">Null for metadata only, otherwise the already validated poster dimension bound.</param>
     /// <param name="cancellationToken">The original caller cancellation token.</param>
     /// <returns>Only managed metadata and owned pixels; all native resources have been disposed.</returns>
+    /// <remarks>
+    ///     An admission, capture, timeout or original-token cancellation error remains primary when cleanup also
+    ///     fails. The existing Windows-first retirement key retains native work until an explicit retry succeeds;
+    ///     the caller must retain input prerequisites after that marked owner.
+    /// </remarks>
     internal static async Task<NativeFileMediaResult> ReadAsync(string path, int? cellPixels,
         CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         if (!Path.IsPathFullyQualified(path) || !Uri.TryCreate(path, UriKind.Absolute, out var uri) || !uri.IsFile)
+        {
             throw new ArgumentException("Native media probing requires an absolute local file path.", nameof(path));
+        }
         cancellationToken.ThrowIfCancellationRequested();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(Deadline);
-        using var operation = new NativeFileMediaOperation(cellPixels, deadline.Token);
+        var operation = new NativeFileMediaOperation(cellPixels, deadline.Token);
+        NativeFileMediaResult? result = null;
+        Exception? failure = null;
         try
         {
             operation.Open(uri);
-            var result = await operation._completion.Task.WaitAsync(deadline.Token).ConfigureAwait(false);
+            result = await operation._completion.Task.WaitAsync(deadline.Token).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
-            return result;
         }
-        catch (OperationCanceledException error) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException error)
         {
-            throw new TimeoutException("The Windows media probe or poster did not complete within 20 seconds.", error);
+            failure = cancellationToken.IsCancellationRequested
+                ? new OperationCanceledException(cancellationToken)
+                : new TimeoutException("The Windows media probe or poster did not complete within 20 seconds.", error);
+            if (error.Data[WindowsFirstMediaInput.RetirementDataKey] is IAsyncDisposable previous)
+            {
+                WindowsFirstMediaInput.RetainAfterFailure(previous, failure,
+                    error.Data[WindowsFirstMediaInput.CleanupFailureDataKey] as Exception);
+            }
         }
-        catch (OperationCanceledException)
+        catch (Exception error) { failure = error; }
+
+        operation.SealCallbacks();
+        if (failure is not null && WindowsFirstMediaInput.HasPendingRetirement(failure))
         {
-            throw new OperationCanceledException(cancellationToken);
+            // A partial observer constructor already failed cleanup; its owner must precede this operation.
+            WindowsFirstMediaInput.RetainAfterFailure(MediaInputLease.Own(operation), failure);
         }
+        else
+        {
+            try { operation.Dispose(); }
+            catch (Exception cleanup)
+            {
+                failure ??= cleanup;
+                WindowsFirstMediaInput.RetainAfterFailure(MediaInputLease.Own(operation), failure, cleanup);
+            }
+        }
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Throw(failure);
+        }
+        return result ?? throw new InvalidOperationException("The native operation returned no result.");
     }
 
     /// <summary>Installs handlers before opening a muted source, without creating any XAML or system transport surface.</summary>
@@ -306,18 +369,5 @@ internal sealed class NativeFileMediaOperation : IDisposable
     {
         _captureReady = false;
         _completion.TrySetException(error);
-    }
-
-    /// <summary>Attempts every independent release while preserving the first cleanup failure and its original stack.</summary>
-    private static void Release(Action release, ref Exception? failure)
-    {
-        try
-        {
-            release();
-        }
-        catch (Exception error)
-        {
-            failure ??= error;
-        }
     }
 }

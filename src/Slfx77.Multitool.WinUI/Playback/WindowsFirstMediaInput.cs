@@ -41,6 +41,7 @@ public static class WindowsFirstMediaInput
     ///     Successful Windows admission never searches for or launches FFmpeg. Missing input, access failures,
     ///     cancellation, native timeouts and ordinary decode errors do not trigger provider fallthrough. The native probe
     ///     includes selected-track support; it does not claim all future packets in a damaged source will decode.
+    ///     Failed native cleanup also blocks fallthrough and retains its owner before prepared input prerequisites.
     /// </remarks>
     public static Task<PreparedMediaInput> CreateAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
         DecodedMediaProviderChain fallback, CancellationToken cancellationToken = default)
@@ -96,7 +97,7 @@ public static class WindowsFirstMediaInput
                 metadata = await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken)
                     .ConfigureAwait(false);
             }
-            catch (NativeMediaUnsupportedException)
+            catch (NativeMediaUnsupportedException failure) when (!HasPendingRetirement(failure))
             {
                 retained = null;
                 return await PrepareDecodedAsync(input, sharedOwner, fallback, waveformCache, cancellationToken)
@@ -223,20 +224,66 @@ public static class WindowsFirstMediaInput
         }
     }
 
+    /// <summary>Reports whether an original failure still owns decoder work whose cleanup must precede its input.</summary>
+    /// <param name="failure">The original admission, capture or cancellation failure.</param>
+    /// <returns>Whether the existing retirement key carries an unfinished prerequisite owner.</returns>
+    internal static bool HasPendingRetirement(Exception failure)
+    {
+        return failure.Data[RetirementDataKey] is IAsyncDisposable;
+    }
+
+    /// <summary>Retains earlier failed decoder cleanup before the current input without retrying either during propagation.</summary>
+    /// <param name="retained">Ownership transferred after every already marked dependent.</param>
+    /// <param name="failure">The original failure, preserved as the thrown exception.</param>
+    /// <param name="cleanup">An additional cleanup failure, if cleanup was actually attempted.</param>
+    /// <remarks>
+    ///     The existing ordered owner remembers successful cleanup, so a later explicit retry cannot release prepared
+    ///     bytes or a source lease while an earlier native close remains unfinished. Reusing the exact marked owner
+    ///     does not add a second reference or an automatic retry.
+    /// </remarks>
+    internal static void RetainAfterFailure(IAsyncDisposable retained, Exception failure, Exception? cleanup = null)
+    {
+        var previous = failure.Data[RetirementDataKey] as IAsyncDisposable;
+        failure.Data[RetirementDataKey] = previous is not null && !ReferenceEquals(previous, retained)
+            ? new MediaInputOwner(previous, retained)
+            : retained;
+        if (cleanup is null || ReferenceEquals(failure, cleanup))
+        {
+            return;
+        }
+        if (failure.Data[CleanupFailureDataKey] is not Exception previousCleanup)
+        {
+            failure.Data[CleanupFailureDataKey] = cleanup;
+            return;
+        }
+        if (ReferenceEquals(previousCleanup, cleanup) ||
+            previousCleanup is AggregateException aggregate &&
+            aggregate.InnerExceptions.Any(error => ReferenceEquals(error, cleanup)))
+        {
+            return;
+        }
+        failure.Data[CleanupFailureDataKey] = new AggregateException(previousCleanup, cleanup);
+    }
+
     /// <summary>Attempts prerequisite-safe cleanup without replacing an opening, configuration or cancellation error.</summary>
     /// <param name="retained">The current owner of all still-borrowed input prerequisites.</param>
     /// <param name="failure">The original exception receiving any failed cleanup owner and error.</param>
-    /// <returns>Completion after cleanup was attempted and any unfinished ownership was made explicit.</returns>
+    /// <returns>Completion after cleanup was attempted, or retained behind an already failed decoder cleanup.</returns>
+    /// <remarks>An upstream retirement marker forbids immediate input cleanup and automatic retries while propagating.</remarks>
     internal static async Task RetireAfterFailureAsync(IAsyncDisposable retained, Exception failure)
     {
+        if (HasPendingRetirement(failure))
+        {
+            RetainAfterFailure(retained, failure);
+            return;
+        }
         try
         {
             await retained.DisposeAsync().ConfigureAwait(false);
         }
         catch (Exception retirement)
         {
-            failure.Data[CleanupFailureDataKey] = retirement;
-            failure.Data[RetirementDataKey] = retained;
+            RetainAfterFailure(retained, failure, retirement);
         }
     }
 }

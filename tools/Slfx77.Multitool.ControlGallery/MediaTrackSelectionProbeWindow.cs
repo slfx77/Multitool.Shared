@@ -31,6 +31,8 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     private readonly JsonArray _nativeTracks = [];
     private readonly JsonArray _nativePlaybackObservations = [];
     private readonly List<string> _failures = [];
+    private readonly List<Exception> _reportedFailures = [];
+    private IAsyncDisposable? _nativeProbeRetirement;
     private readonly ConsoleTraceListener _diagnostics = new(useErrorStream: true);
     private readonly TaskCompletionSource _timelineEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _timelineRelease = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -133,7 +135,20 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         RecordProgress("Profile fixture: beginning real native metadata admission");
         NativeMediaUnsupportedException? refusal = null;
         try { _ = await NativeFileMediaProbe.ReadAsync(path, _shutdown.Token); }
-        catch (NativeMediaUnsupportedException error) { refusal = error; }
+        catch (NativeMediaUnsupportedException error)
+            when (error.Data[WindowsFirstMediaInput.RetirementDataKey] is not IAsyncDisposable)
+        {
+            refusal = error;
+        }
+        catch (Exception failure)
+        {
+            if (failure.Data[WindowsFirstMediaInput.RetirementDataKey] is IAsyncDisposable nativeOwner)
+            {
+                _nativeProbeRetirement = _nativeProbeRetirement is null || ReferenceEquals(_nativeProbeRetirement, nativeOwner)
+                    ? nativeOwner : new MediaInputOwner(_nativeProbeRetirement, nativeOwner);
+            }
+            throw;
+        }
         RecordProgress("Profile fixture: real native metadata admission returned");
         Check("profile-native-explicit-constraint", refusal is
             { NativeErrorCode: 0, ExtendedErrorCode: null, IsMissingCodec: false, InnerException: null } &&
@@ -775,6 +790,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="error">The original failure and its stack.</param>
     private void ReportFailure(Exception error)
     {
+        _reportedFailures.Add(error);
         RecordProgress("Failure: " + error);
         _failures.Add(error.ToString());
         _state.Text = error.Message;
@@ -797,7 +813,25 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             await diagnostic.DisposeAsync();
             _nativePcmDiagnosticOwner = null;
         }
-        await _media.DisposeAsync();
+        Exception? retirementFailure = null;
+        try { await _media.DisposeAsync(); }
+        catch (Exception failure) { retirementFailure = failure; }
+        try
+        {
+            if (_nativeProbeRetirement is { } nativeProbe)
+            {
+                await nativeProbe.DisposeAsync();
+                _nativeProbeRetirement = null;
+            }
+        }
+        catch (Exception failure)
+        {
+            retirementFailure = retirementFailure is null ? failure : new AggregateException(retirementFailure, failure);
+        }
+        if (retirementFailure is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(retirementFailure);
+        }
         if (_profileOwner is { Disposals: not 1 } ||
             _profileProvider?.Decoders.Any(decoder => decoder is not { DisposeCalls: 1, LateCalls: 0 }) == true)
             ReportFailure(new InvalidOperationException("Profile fallback owners did not retire exactly once during native shutdown."));
@@ -806,6 +840,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         _media.FailureReported -= OnMediaFailure;
         _preview.Dispose();
         _decodedLifetime?.Dispose();
+        _reportedFailures.Clear();
         _shutdown.Dispose();
         _released = true;
     }

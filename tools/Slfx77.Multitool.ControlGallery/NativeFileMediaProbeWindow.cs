@@ -29,6 +29,8 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private readonly CancellationTokenSource _shutdown = new(TimeSpan.FromSeconds(90));
     private readonly JsonArray _checks = [];
     private readonly List<string> _failures = [];
+    private readonly List<Exception> _reportedFailures = [];
+    private IAsyncDisposable? _nativeProbeRetirement;
     private Task? _run;
     private bool _completed;
     private bool _released;
@@ -87,7 +89,7 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
             await CheckPosterAsync("short.mp4", "ten-percent", 0.4);
             await CheckPosterAsync("capped.mp4", "one-second-cap", 1);
             var audioPath = Fixture("tone.wav");
-            var audioPoster = await NativeFileVideoPoster.ReadAsync(audioPath, 64, _shutdown.Token);
+            var audioPoster = await ObserveNativeProbeAsync(() => NativeFileVideoPoster.ReadAsync(audioPath, 64, _shutdown.Token));
             Check("audio-has-no-video-poster", audioPoster is null);
             CheckReleased(audioPath, "audio-poster-releases-input");
             await CheckFailureAsync("malformed.mp4");
@@ -117,7 +119,7 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private async Task CheckMetadataAsync(string file, double seconds, int audioTracks, int videoTracks)
     {
         var path = Fixture(file);
-        var metadata = await NativeFileMediaProbe.ReadAsync(path, _shutdown.Token);
+        var metadata = await ObserveNativeProbeAsync(() => NativeFileMediaProbe.ReadAsync(path, _shutdown.Token));
         Check(file + "-tracks-and-duration", metadata.Duration is { } duration &&
             Math.Abs(duration.TotalSeconds - seconds) <= 0.1 && metadata.AudioTrackCount == audioTracks &&
             metadata.VideoTrackCount == videoTracks,
@@ -138,7 +140,7 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private async Task CheckPosterAsync(string file, string label, double expectedSeconds)
     {
         var path = Fixture(file);
-        var image = await NativeFileVideoPoster.ReadAsync(path, 64, _shutdown.Token);
+        var image = await ObserveNativeProbeAsync(() => NativeFileVideoPoster.ReadAsync(path, 64, _shutdown.Token));
         Check(label + "-poster-exists", image is not null);
         Check(label + "-bounded-pixels", image!.Width is > 0 and <= 64 && image.Height is > 0 and <= 64 &&
             image.Pixels.Length == image.Width * image.Height * 4 && Math.Abs(image.Width / (double)image.Height - 16.0 / 9) < 0.1,
@@ -157,9 +159,9 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private async Task CheckFailureAsync(string file)
     {
         var path = Fixture(file);
-        await ExpectInputFailureAsync(file + "-metadata-failure", async () => { _ = await NativeFileMediaProbe.ReadAsync(path, _shutdown.Token); });
+        await ExpectInputFailureAsync(file + "-metadata-failure", async () => { _ = await ObserveNativeProbeAsync(() => NativeFileMediaProbe.ReadAsync(path, _shutdown.Token)); });
         CheckReleased(path, file + "-metadata-failure-releases-input");
-        await ExpectInputFailureAsync(file + "-poster-failure", async () => { _ = await NativeFileVideoPoster.ReadAsync(path, 64, _shutdown.Token); });
+        await ExpectInputFailureAsync(file + "-poster-failure", async () => { _ = await ObserveNativeProbeAsync(() => NativeFileVideoPoster.ReadAsync(path, 64, _shutdown.Token)); });
         CheckReleased(path, file + "-poster-failure-releases-input");
     }
 
@@ -171,10 +173,10 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
         canceled.Cancel();
         var path = Fixture("short.mp4");
         await ExpectCancellationAsync("metadata-pre-cancellation",
-            async () => { _ = await NativeFileMediaProbe.ReadAsync(path, canceled.Token); }, canceled.Token);
+            async () => { _ = await ObserveNativeProbeAsync(() => NativeFileMediaProbe.ReadAsync(path, canceled.Token)); }, canceled.Token);
         CheckReleased(path, "metadata-cancellation-releases-input");
         await ExpectCancellationAsync("poster-pre-cancellation",
-            async () => { _ = await NativeFileVideoPoster.ReadAsync(path, 64, canceled.Token); }, canceled.Token);
+            async () => { _ = await ObserveNativeProbeAsync(() => NativeFileVideoPoster.ReadAsync(path, 64, canceled.Token)); }, canceled.Token);
         CheckReleased(path, "poster-cancellation-releases-input");
     }
 
@@ -237,7 +239,8 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private async Task ExpectInputFailureAsync(string label, Func<Task> operation)
     {
         try { await operation(); }
-        catch (Exception error) when (error is InvalidDataException or NotSupportedException or COMException)
+        catch (Exception error) when ((error is InvalidDataException or NotSupportedException or COMException) &&
+                                      error.Data[WindowsFirstMediaInput.RetirementDataKey] is not IAsyncDisposable)
         {
             Check(label, true, new JsonObject { ["exception"] = error.GetType().FullName, ["hresult"] = error.HResult,
                 ["message"] = error.Message });
@@ -254,7 +257,12 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private async Task ExpectCancellationAsync(string label, Func<Task> operation, CancellationToken token)
     {
         try { await operation(); }
-        catch (OperationCanceledException error) { Check(label, error.CancellationToken == token); return; }
+        catch (OperationCanceledException error)
+            when (error.Data[WindowsFirstMediaInput.RetirementDataKey] is not IAsyncDisposable)
+        {
+            Check(label, error.CancellationToken == token);
+            return;
+        }
         Check(label, false);
     }
 
@@ -284,7 +292,30 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
 
     /// <summary>Retains an unexpected runtime or cleanup error for final evidence.</summary>
     /// <param name="error">The actual failure.</param>
-    private void ReportFailure(Exception error) => _failures.Add(error.ToString());
+    private void ReportFailure(Exception error)
+    {
+        _reportedFailures.Add(error);
+        _failures.Add(error.ToString());
+    }
+
+    /// <summary>Retains a direct offscreen probe's original failure and exact retry owner without immediately retrying it.</summary>
+    /// <typeparam name="T">The original metadata or poster result.</typeparam>
+    /// <param name="operation">One direct public native probe over an unchanged borrowed fixture.</param>
+    /// <returns>The unchanged successful probe result.</returns>
+    private async Task<T> ObserveNativeProbeAsync<T>(Func<Task<T>> operation)
+    {
+        try { return await operation(); }
+        catch (Exception failure)
+        {
+            if (failure.Data[WindowsFirstMediaInput.RetirementDataKey] is IAsyncDisposable owner)
+            {
+                _nativeProbeRetirement = _nativeProbeRetirement is null || ReferenceEquals(_nativeProbeRetirement, owner)
+                    ? owner : new MediaInputOwner(_nativeProbeRetirement, owner);
+            }
+            throw;
+        }
+    }
+
 
     /// <summary>Cancels observations and awaits every started operation before allowing normal window retirement.</summary>
     /// <returns>Completion only after all native calls have returned.</returns>
@@ -293,6 +324,12 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
         _root.Loaded -= OnLoaded;
         _shutdown.Cancel();
         if (_run is not null) await _run;
+        if (_nativeProbeRetirement is { } nativeProbe)
+        {
+            await nativeProbe.DisposeAsync();
+            _nativeProbeRetirement = null;
+        }
+        _reportedFailures.Clear();
         _shutdown.Dispose();
         _released = true;
     }

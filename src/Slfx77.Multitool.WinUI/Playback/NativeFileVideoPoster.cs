@@ -19,7 +19,7 @@ public static class NativeFileVideoPoster
     public static string CacheIdentity { get; } = RecipeId + "|windows=" + Environment.OSVersion.Version;
 
     /// <summary>Returns an owned poster after draining capture work and disposing the player, source and graphics resources.</summary>
-    /// <param name="borrowedImmutablePath">An absolute local file path kept unchanged and alive until this task completes.</param>
+    /// <param name="borrowedImmutablePath">An absolute local file path kept unchanged until completion and any marked native retirement succeeds.</param>
     /// <param name="cellPixels">The positive width and height bound, at most <see cref="VideoPoster.MaximumDimension" />.</param>
     /// <param name="cancellationToken">Cancels opening, seeking and pixel copying before publication.</param>
     /// <returns>
@@ -35,6 +35,10 @@ public static class NativeFileVideoPoster
     ///     unseekable source uses its first available frame. The default native video track and natural dimensions determine
     ///     presentation; output is fitted without enlargement. Native decoder allocations are outside the RGBA output bound.
     ///     No XAML surface, audible playback, file mutation or whole-video transcoding is used.
+    ///     When an exception carries an IAsyncDisposable under WindowsFirstMediaInput.RetirementDataKey,
+    ///     retain it before any borrowed file guard, prepared input or source lease. Explicitly await its
+    ///     successful disposal before releasing those prerequisites or starting another decoder. The original
+    ///     exception remains primary; CleanupFailureDataKey carries independent cleanup diagnostics.
     /// </remarks>
     public static async Task<DecodedImage?> ReadAsync(string borrowedImmutablePath, int cellPixels,
         CancellationToken cancellationToken = default)

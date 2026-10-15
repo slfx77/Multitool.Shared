@@ -2,6 +2,8 @@ using System.Runtime.ExceptionServices;
 using Windows.Foundation.Collections;
 using Windows.Media.Core;
 using Windows.Media.Playback;
+using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
@@ -11,20 +13,26 @@ namespace Slfx77.Multitool.WinUI.Playback;
 ///     to a player and activate after MediaOpened. Callbacks may arrive on native threads; the owner must reject
 ///     callbacks from retired sources and dispose this observer before disposing the player's source.
 /// </remarks>
-public sealed class NativeMediaTrackSupport : IDisposable
+public sealed class NativeMediaTrackSupport : IDisposable, IAsyncDisposable
 {
     private readonly Dictionary<AudioTrack, Exception?> _audio = [];
     private readonly object _gate = new();
+    private readonly object _retirementGate = new();
     private readonly MediaPlaybackItem _item;
     private readonly Action<Exception> _reportFailure;
     private readonly Dictionary<VideoTrack, Exception?> _video = [];
     private bool _active;
     private bool _disposed;
+    private RetiredResourceDisposal? _retirement;
 
     /// <summary>Installs collection, selection and per-track failure handlers without opening or playing the borrowed source.</summary>
     /// <param name="item">A borrowed playback item retained by the caller until this observer is disposed.</param>
     /// <param name="reportFailure">Receives established failures outside the observer's lock; it must not throw.</param>
     /// <exception cref="InvalidDataException">The existing audio/video track count exceeds the bounded profile.</exception>
+    /// <remarks>
+    ///     Failed construction preserves the original exception. If removing partial subscriptions also fails,
+    ///     its Windows-first retirement marker must remain ahead of the borrowed item and source owners.
+    /// </remarks>
     public NativeMediaTrackSupport(MediaPlaybackItem item, Action<Exception> reportFailure)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -39,37 +47,66 @@ public sealed class NativeMediaTrackSupport : IDisposable
             _item.VideoTracks.SelectedIndexChanged += OnSelectionChanged;
             lock (_gate) RefreshTracks();
         }
-        catch
+        catch (Exception failure)
         {
-            Dispose();
+            try { Dispose(); }
+            catch (Exception cleanup)
+            {
+                WindowsFirstMediaInput.RetainAfterFailure(MediaInputLease.Own(this), failure, cleanup);
+            }
             throw;
         }
     }
 
-    /// <summary>Rejects late callbacks and removes every subscription without disposing the borrowed playback item.</summary>
+    /// <summary>Rejects late callbacks and retries unfinished removals without disposing the borrowed playback item.</summary>
+    /// <remarks>Successful removals are not repeated. Native removal occurs outside the callback gate.</remarks>
     public void Dispose()
     {
-        AudioTrack[] audio;
-        VideoTrack[] video;
-        lock (_gate)
+        lock (_retirementGate)
         {
-            if (_disposed) return;
-            _disposed = true;
-            _active = false;
-            audio = [.. _audio.Keys];
-            video = [.. _video.Keys];
-            _audio.Clear();
-            _video.Clear();
+            lock (_gate)
+            {
+                _disposed = true;
+                _active = false;
+                _retirement ??= CreateRetirement();
+                _audio.Clear();
+                _video.Clear();
+            }
+            try { _retirement.Dispose(); }
+            catch (AggregateException failure) when (failure.InnerExceptions.Count == 1)
+            {
+                ExceptionDispatchInfo.Throw(failure.InnerExceptions[0]);
+            }
         }
+    }
 
-        Exception? failure = null;
-        Release(() => _item.AudioTracksChanged -= OnTracksChanged, ref failure);
-        Release(() => _item.VideoTracksChanged -= OnTracksChanged, ref failure);
-        Release(() => _item.AudioTracks.SelectedIndexChanged -= OnSelectionChanged, ref failure);
-        Release(() => _item.VideoTracks.SelectedIndexChanged -= OnSelectionChanged, ref failure);
-        foreach (var track in audio) Release(() => track.OpenFailed -= OnAudioOpenFailed, ref failure);
-        foreach (var track in video) Release(() => track.OpenFailed -= OnVideoOpenFailed, ref failure);
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+    /// <summary>Retires the same partially constructed observer through existing ordered media ownership.</summary>
+    /// <returns>Completion after every still-owned subscription has been removed.</returns>
+    ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Captures all known subscriptions before clearing their tracked dictionaries.</summary>
+    /// <returns>A retryable owner retaining each native handler until its removal succeeds.</returns>
+    /// <remarks>Called under the callback gate; allocation failure leaves the original dictionaries owned.</remarks>
+    private RetiredResourceDisposal CreateRetirement()
+    {
+        var retired = new RetiredResourceDisposal();
+        retired.Add(() => _item.AudioTracksChanged -= OnTracksChanged, "Native audio collection observer");
+        retired.Add(() => _item.VideoTracksChanged -= OnTracksChanged, "Native video collection observer");
+        retired.Add(() => _item.AudioTracks.SelectedIndexChanged -= OnSelectionChanged, "Native audio selection observer");
+        retired.Add(() => _item.VideoTracks.SelectedIndexChanged -= OnSelectionChanged, "Native video selection observer");
+        foreach (var track in _audio.Keys)
+        {
+            retired.Add(() => track.OpenFailed -= OnAudioOpenFailed, "Native audio opening observer");
+        }
+        foreach (var track in _video.Keys)
+        {
+            retired.Add(() => track.OpenFailed -= OnVideoOpenFailed, "Native video opening observer");
+        }
+        return retired;
     }
 
     /// <summary>Checks native opening results immediately and enables observation of later selection or track failures.</summary>
@@ -228,18 +265,4 @@ public sealed class NativeMediaTrackSupport : IDisposable
         if (failure is not null) _reportFailure(failure);
     }
 
-    /// <summary>Attempts each independent handler removal while retaining the first cleanup failure.</summary>
-    /// <param name="release">One unsubscription action.</param>
-    /// <param name="failure">The retained first error.</param>
-    private static void Release(Action release, ref Exception? failure)
-    {
-        try
-        {
-            release();
-        }
-        catch (Exception error)
-        {
-            failure ??= error;
-        }
-    }
 }

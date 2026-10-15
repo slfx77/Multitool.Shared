@@ -27,7 +27,8 @@ public static class WindowsFirstMediaThumbnail
     /// <remarks>
     ///     Access errors, malformed native input and timeouts do not select another provider. A late native
     ///     unsupported-codec error during capture does. Cleanup failures retain the retryable owner using the existing
-    ///     WindowsFirstMediaInput retirement keys. Poster failures retain admitted metadata for browse diagnostics.
+    ///     WindowsFirstMediaInput retirement keys. Only cleanup-safe poster failures retain admitted metadata as a
+    ///     successful browse result; failed decoder retirement blocks fallback and result normalization.
     /// </remarks>
     public static async Task<MediaThumbnailResult> ReadAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
         DecodedMediaProviderChain fallback, int cellPixels, ApplicationThumbnailCache? cache = null,
@@ -52,7 +53,7 @@ public static class WindowsFirstMediaThumbnail
             {
                 result = await ReadNativeAsync(input, cellPixels, cache, cancellationToken).ConfigureAwait(false);
             }
-            catch (NativeMediaUnsupportedException)
+            catch (NativeMediaUnsupportedException failure) when (!WindowsFirstMediaInput.HasPendingRetirement(failure))
             {
                 var owner = retained;
                 retained = null;
@@ -128,7 +129,8 @@ public static class WindowsFirstMediaThumbnail
                     if (identity is not null)
                         policy = DecodedVideoPosterCachePolicy.Create(identity, description, video);
                 }
-                catch (Exception failure) when (failure is ArgumentException or IOException or InvalidDataException
+                catch (Exception failure) when (!WindowsFirstMediaInput.HasPendingRetirement(failure) &&
+                                               failure is ArgumentException or IOException or InvalidDataException
                                                     or NotSupportedException or
                                                     TimeoutException or COMException)
                 {
@@ -168,8 +170,9 @@ public static class WindowsFirstMediaThumbnail
                 .ConfigureAwait(false);
             return new MediaThumbnailResult(metadata, artwork, DecodedDescription: description);
         }
-        catch (Exception failure) when (IsPosterFailure(failure) ||
-                                        failure is IOException or UnauthorizedAccessException)
+        catch (Exception failure) when (!WindowsFirstMediaInput.HasPendingRetirement(failure) &&
+                                       (IsPosterFailure(failure) ||
+                                        failure is IOException or UnauthorizedAccessException))
         {
             cancellationToken.ThrowIfCancellationRequested();
             return new MediaThumbnailResult(metadata, null, failure, description);
@@ -192,11 +195,12 @@ public static class WindowsFirstMediaThumbnail
     }
 
     /// <summary>
-    ///     Classifies ordinary capture failures while allowing cancellation and unexpected programming errors to
-    ///     propagate.
+    ///     Classifies ordinary capture failures while preserving cancellation, unexpected errors and failed cleanup
+    ///     ownership as thrown failures.
     /// </summary>
     private static bool IsPosterFailure(Exception failure)
     {
-        return failure is InvalidDataException or NotSupportedException or TimeoutException or COMException;
+        return !WindowsFirstMediaInput.HasPendingRetirement(failure) &&
+               failure is InvalidDataException or NotSupportedException or TimeoutException or COMException;
     }
 }

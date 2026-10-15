@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "scope": "Seven current-source declarations: five selected-parent-discovery callables plus two legacy expansion call-only corrections; not repository/fullfile coverage",
+  "sourceManifest": "TestOutput/nmt-pvr-selected-discovery-draft-20261015/source-analyzer-successor.json",
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs": "59daff7cb2526b58820f28099453447e24b899c7919e9dff84708ab9c0e93812",
+    "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs": "6e426c259c2d021efb0531c1481b3af74b66d78b391b6026ac9d35963cab3c58"
+  },
+  "reviews": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs",
+      "declaration": "public static List<PsxTextureEntry> EnumerateSelectedChildren(PsxFileEntry parent, CancellationToken token)",
+      "line": 206,
+      "endLine": 213,
+      "sourceSha256": "59daff7cb2526b58820f28099453447e24b899c7919e9dff84708ab9c0e93812",
+      "lfNormalizedCallableSha256": "29c9e05e0963d313a1099413f27dcf9eed3f2524e9decdb5788be3163942471a",
+      "inputSizeVariables": [
+        "N: encoded remaining extent",
+        "P: base decoded pixels",
+        "L: filename length"
+      ],
+      "localTimeSpace": "O(1) dispatch; delegated one-row construction O(L) time/space. No encoded byte array allocated by this adapter.",
+      "externalCosts": "Existing source decoder reads seekable range or captures forward-only N bytes using64KiB workspace and O(N) temporary disk; decoder allocates O(P) words/RGBA. Other formats retain original EnumerateChildren costs. Cursor, filesystem and cleanup latency is external.",
+      "assumptions": "Only selected PVR branch receives existing admitted source lease/token; original row construction and failure graph retained.",
+      "changeScope": "Rename only from the new selected-only overload; removes analyzer pressure to route legacy callers into selected ownership.",
+      "review": "Source-hashed reviewed at consumer 6ba23e585fe72bc81094bfb0fc39604b82e1ecf8; final Windows passes. Native/repository coverage open."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs",
+      "declaration": "private static List<PsxTextureEntry> BuildPvrEntries(byte[]",
+      "line": 540,
+      "endLine": 541,
+      "sourceSha256": "59daff7cb2526b58820f28099453447e24b899c7919e9dff84708ab9c0e93812",
+      "lfNormalizedCallableSha256": "3dbbd22625b366fe2f533350215a5589389cc27aa02f65be53aeebbe931c0f16",
+      "inputSizeVariables": [
+        "N: borrowed encoded bytes",
+        "P: base pixels",
+        "L: filename length"
+      ],
+      "localTimeSpace": "O(1) adapter plus delegated O(L) row construction; no encoded copy in this adapter.",
+      "externalCosts": "Existing byte decoder borrows its MemoryStream, performs format-dependent input reads and O(P) pixel allocation/decoding; source.ReadBytes at legacy callers remains outside this method.",
+      "assumptions": "Legacy counting/expansion path retains original bytes, null/error policy and original row builder.",
+      "changeScope": "Rebound unchanged successor adapter.",
+      "review": "Source-hashed reviewed at consumer 6ba23e585fe72bc81094bfb0fc39604b82e1ecf8; final Windows passes. Native/repository coverage open."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs",
+      "declaration": "private static List<PsxTextureEntry> BuildPvrEntries((byte[]",
+      "line": 547,
+      "endLine": 564,
+      "sourceSha256": "59daff7cb2526b58820f28099453447e24b899c7919e9dff84708ab9c0e93812",
+      "lfNormalizedCallableSha256": "b1ff0558d36053e982f2f28c921f3c7c6b21afbaf6ab8f1ee4c7c2fe34e87eb2",
+      "inputSizeVariables": [
+        "L: filename length"
+      ],
+      "localTimeSpace": "Null case O(1); available case O(L) filename scan/allocation plus one fixed-size child and list. Input RGBA reference is neither copied nor retained by the row.",
+      "externalCosts": "Path.GetFileNameWithoutExtension scans the supplied filename; row property initialization has no IO. Downstream property subscribers remain outside construction.",
+      "assumptions": "Same parent reference, ordinal zero, NameHash0, literal PVR palette label and original base dimensions.",
+      "changeScope": "Rebound unchanged tuple-based row construction.",
+      "review": "Source-hashed reviewed at consumer 6ba23e585fe72bc81094bfb0fc39604b82e1ecf8; final Windows passes. Native/repository coverage open."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "declaration": "private static void EnsureChildren(",
+      "line": 851,
+      "endLine": 879,
+      "sourceSha256": "6e426c259c2d021efb0531c1481b3af74b66d78b391b6026ac9d35963cab3c58",
+      "lfNormalizedCallableSha256": "03cb720454b7e83354b919aa310920abcf79548c2a33124c1ed93b8340c1fec2",
+      "inputSizeVariables": [
+        "N/P: selected decoder input/pixels",
+        "K: discovered child count",
+        "F/R: marked failure graph/resources"
+      ],
+      "localTimeSpace": "Cached case O(1). Uncached dispatch/capture bookkeeping O(1), plus delegated child generation and optional existing capture callback. Storage is delegated K child rows and decoder buffers.",
+      "externalCosts": "Selected PVR decoder costs described above; legacy format enumeration retains its previous parsing/encoded-array costs. CaptureFailure stores original graph, while later PvrPreviewInput projection/retirement incurs O(F+R) and arbitrary resource cleanup latency.",
+      "assumptions": "Only PVR plus nonnull admitted observer chooses selected route. Requested OCE is captured/rethrown without caching; ordinary/foreign discovery errors retain empty children.",
+      "changeScope": "New selected helper name only; observer and token ordering unchanged.",
+      "review": "Source-hashed reviewed at consumer 6ba23e585fe72bc81094bfb0fc39604b82e1ecf8; final Windows passes. Native/repository coverage open."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "declaration": "private async Task LoadTexturePreviewAsync(",
+      "line": 1450,
+      "endLine": 1566,
+      "sourceSha256": "6e426c259c2d021efb0531c1481b3af74b66d78b391b6026ac9d35963cab3c58",
+      "lfNormalizedCallableSha256": "0928761cf846e3a3c176a737f2ec4fccf108074904ecb1f932c9c376315c54a3",
+      "inputSizeVariables": [
+        "A: source parent rows",
+        "M: authored mip options",
+        "K: discovered children",
+        "P: decoded preview pixels",
+        "L: displayed label lengths"
+      ],
+      "localTimeSpace": "Fixed control-stage/await count. Current guards contain parent-list Contains, so O(A) guard work; mip option projection O(M), labels O(L), plus ExpandEntry costs if children were newly discovered. New callback argument introduces no extra list or scheduler.",
+      "externalCosts": "Two existing off-UI Task.Run stages perform child discovery and selected decoding; PVR remains base decode then authored-mip decode. Shared viewer source/palette/mip setters, bitmap/GPU work, localization updates and awaited ChannelUpdate retain their existing costs/latency. Existing decoded arrays O(P) and M option descriptors remain.",
+      "assumptions": "Existing source lease and serial preview owner are already admitted. UI continuations retain exact source/focus/revision/token guards; marked errors captured before display or cancellation normalization.",
+      "changeScope": "Rebound current source; only selected EnsureChildren call uses renamed helper indirectly. Nested worker and mip callbacks charged here.",
+      "review": "Source-hashed reviewed at consumer 6ba23e585fe72bc81094bfb0fc39604b82e1ecf8; final Windows passes. Native/repository coverage open."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "declaration": "private void ExpandEntry(PsxFileEntry parent)",
+      "line": 801,
+      "endLine": 825,
+      "sourceSha256": "6e426c259c2d021efb0531c1481b3af74b66d78b391b6026ac9d35963cab3c58",
+      "lfNormalizedCallableSha256": "38abc3154175ebb05fe757319048b6e7cf677b0a0b81327fe0d4e09d08d638d1",
+      "inputSizeVariables": [
+        "V: current visible table rows",
+        "K: children of this parent",
+        "A: source parent rows"
+      ],
+      "localTimeSpace": "IndexOf O(V). Single-child case updates one property; multi-child case K ObservableCollection inserts can shift O(K*(V+K)) backing-list entries, with O(K) added row references. Cached children avoid decode.",
+      "externalCosts": "Uncached EnsureChildren uses prior legacy parse/copy costs. Collection/property observers and UI layout are external. Browser.Refresh iterates A parent adapters through Shared filtering and queues focus restoration; active predicate/search costs scale with that existing parent metadata.",
+      "assumptions": "Existing source/pane lifetime drains expansion. Explicit None preserves legacy uncancellable in-file discovery; no selected failure observer is supplied.",
+      "changeScope": "Call-only correction from implicit default token to explicit CancellationToken.None; branch and row insertion behavior unchanged.",
+      "review": "Source-hashed reviewed at consumer 6ba23e585fe72bc81094bfb0fc39604b82e1ecf8; final Windows passes. Native/repository coverage open."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "declaration": "private async Task ExpandAllAsync(ExploreSourceLifetime source, CancellationToken token)",
+      "line": 897,
+      "endLine": 936,
+      "sourceSha256": "6e426c259c2d021efb0531c1481b3af74b66d78b391b6026ac9d35963cab3c58",
+      "lfNormalizedCallableSha256": "fb69ecfd4f14938012cc8d85eabfbd83e7525553b2d16e097daf1f7f307418a5",
+      "inputSizeVariables": [
+        "A: source parent rows",
+        "C: total visible children",
+        "V: prior visible rows",
+        "N_i/P_i: each uncached input/pixels"
+      ],
+      "localTimeSpace": "O(A) parent snapshot/filter plus A sequential discovery calls, then O(V+A+C) amortized list clear/repopulation excluding observer costs. Snapshot O(A), visible-row references O(A+C); existing child caches O(C).",
+      "externalCosts": "Worker calls existing legacy decoders for each uncached parent; sum of their encoded/read/decode costs remains. ObservableCollection notifications/layout and one Browser.Refresh over A parents are external; Task.Run scheduling/IO have no finite wall-time bound.",
+      "assumptions": "Cancellation checked before each parent and at worker admission; explicitly passing None inside EnsureChildren preserves prior noninterruptible per-file body. Existing current-source/token check precedes UI rebuilding; source reset awaits _expandTask.",
+      "changeScope": "Only EnsureChildren argument made explicit; no new scheduler, source owner or row policy. Nested parent filter/worker callbacks charged here.",
+      "review": "Source-hashed reviewed at consumer 6ba23e585fe72bc81094bfb0fc39604b82e1ecf8; final Windows passes. Native/repository coverage open."
+    }
+  ],
+  "callableCount": 7,
+  "previousCheckpoint": "docs/complexity/nmt-pvr-streaming-20261015.json binds historical968a057a; affected declarations superseded here. Portable decoder/test sources unchanged.",
+  "nativeAcceptance": "Open: selected parent, cancellation/reselection, source replacement and failed cleanup interaction; no GUI undertaken.",
+  "hashDefinition": "SHA256 of UTF8 LF-normalized declaration indentation through closing brace/expression semicolon, excluding attributes/XML; physical source SHA separately bound. Nested callbacks charged to containing callable.",
+  "validationState": "Initial Windows build passed292warnings/0errors before narrow analyzer correction. Root final Windows-only98101 is pending; this record is source review, not a passing build receipt.",
+  "consumerCommit": "6ba23e585fe72bc81094bfb0fc39604b82e1ecf8",
+  "qualification": "Final Full Windows successor passes; no scoped findings. Portable processing/tests unchanged and prior71cases reused; native interaction remains open."
+}

@@ -54,9 +54,19 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///         and, naming the model and image, a source image whose selected payload is not PNG (a DDS or TGA would need a
 ///         decode this lowering does not do), one with display transforms, and premultiplied or auxiliary alpha.
 ///         Everything else (vertex order, triangles, positions, colors, texture coordinates, skins, material values,
-///         sampler values, nodes, scenes, layer sets) is shared or copied unchanged, and the lowered document is the
-///         source itself when nothing applies. This is interim, like <see cref="WorldSceneLayerLowering" />: the consumer's own renderer
+///         sampler values, nodes apart from their roles, scenes, layer sets) is shared or copied unchanged, and the lowered
+///         document is the source itself when nothing applies. This is interim, like <see cref="WorldSceneLayerLowering" />: the consumer's own renderer
 ///         replaces the shared default presenter later.
+///     </para>
+///     <para>
+///         Per node, a source role other than <see cref="SceneNodeRole.Transform" /> is restated as Transform, because the
+///         pose admission refuses any other role ("requires explicit source-role or billboard lowering") even when the
+///         node's layer set is hidden: a Brotherhood of Steel level keeps its placements as <see cref="SceneNodeRole.Marker" />
+///         nodes for the GLB and Blender writers. It follows the GLB writer's draw rule (a node's own mesh is drawn under no
+///         role, Transform or Joint): a <see cref="SceneNodeRole.Joint" /> keeps its geometry; a helper, marker, collision
+///         or no-draw node loses its own mesh with its skin, morph weights and rigid binding, and keeps its authored
+///         transform form, visibility, children (whose drawing stays the layer sets' decision), presentation and billboard.
+///         An undefined role is left to the admission, which names it.
 ///     </para>
 /// </remarks>
 public sealed class WorldSceneSourceLowering
@@ -85,6 +95,7 @@ public sealed class WorldSceneSourceLowering
         ExtrasCharacterCount = counts.Extras;
         LoweredImageCount = counts.Images;
         MergedSamplerCount = counts.Samplers;
+        LoweredRoleNodeCount = counts.Roles;
     }
 
     /// <summary>Gets the source document.</summary>
@@ -129,6 +140,9 @@ public sealed class WorldSceneSourceLowering
     /// <summary>Gets the number of samplers merged into an earlier sampler of equal value (and so not carried).</summary>
     public int MergedSamplerCount { get; }
 
+    /// <summary>Gets the number of nodes whose source role was restated as <see cref="SceneNodeRole.Transform" />.</summary>
+    public int LoweredRoleNodeCount { get; }
+
     /// <summary>Gets whether <see cref="Document" /> is a lowered copy.</summary>
     public bool IsLowered => !ReferenceEquals(Source, Document);
 
@@ -170,11 +184,12 @@ public sealed class WorldSceneSourceLowering
 
         var images = LowerImages(document, label, counts, cancellationToken);
         var samplers = MergeSamplers(document, counts, cancellationToken);
+        var nodes = LowerRoles(document, counts, cancellationToken);
         counts.Extras = document.ExtrasJson?.Length ?? 0;
-        if (meshes is null && images is null && samplers is null && document.ExtrasJson is null)
+        if (meshes is null && images is null && samplers is null && nodes is null && document.ExtrasJson is null)
             return new WorldSceneSourceLowering(document, document, modelKey, counts);
         cancellationToken.ThrowIfCancellationRequested();
-        var result = new ModelDocument(document.SourceFormat, document.Name, document.Scenes, document.Nodes,
+        var result = new ModelDocument(document.SourceFormat, document.Name, document.Scenes, nodes ?? document.Nodes,
                 meshes ?? document.Meshes, samplers?.Materials ?? document.Materials, images ?? document.Images,
                 samplers?.Samplers ?? document.Samplers, document.Animations,
                 document.DefaultSceneIndex, document.SourceIdentity, null, document.Skins, document.Diagnostics,
@@ -393,6 +408,74 @@ public sealed class WorldSceneSourceLowering
     /// <param name="Samplers">The distinct samplers, in the order of their first occurrence.</param>
     private sealed record MergedSamplers(SceneMaterial[] Materials, SceneSampler[] Samplers);
 
+    /// <summary>Restates every node role other than Transform (see the type remarks), or returns null when none is declared.</summary>
+    /// <param name="document">The model.</param>
+    /// <param name="counts">The running counts.</param>
+    /// <param name="cancellationToken">Checked every 1,024 nodes.</param>
+    /// <returns>The lowered node list, or null when no node declares such a role.</returns>
+    private static SceneNode[]? LowerRoles(ModelDocument document, Tally counts, CancellationToken cancellationToken)
+    {
+        SceneNode[]? nodes = null;
+        for (var index = 0; index < document.Nodes.Count; index++)
+        {
+            if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var node = document.Nodes[index];
+            if (node.Role is not { } role || role == SceneNodeRole.Transform || !Enum.IsDefined(role)) continue;
+            nodes ??= [.. document.Nodes];
+            nodes[index] = Ordinary(node, role == SceneNodeRole.Joint);
+            counts.Roles++;
+        }
+
+        return nodes;
+    }
+
+    /// <summary>
+    ///     A copy of a node declaring <see cref="SceneNodeRole.Transform" /> in its own authored transform form (a Granny 2
+    ///     frame, a linear slot or TRS components keep their constructor), with or without its geometry: the mesh, skin and
+    ///     morph weights, and the rigid binding, which needs the mesh.
+    /// </summary>
+    /// <param name="source">The node.</param>
+    /// <param name="keepGeometry">Whether the node keeps its own mesh.</param>
+    /// <returns>The copy.</returns>
+    private static SceneNode Ordinary(SceneNode source, bool keepGeometry)
+    {
+        var mesh = keepGeometry ? source.MeshIndex : null;
+        var skin = keepGeometry ? source.SkinIndex : null;
+        var morphWeights = keepGeometry ? source.MorphWeights : null;
+        var rigid = keepGeometry ? source.RigidSkinBinding : null;
+        if (source.Granny2Transform is { } granny2)
+            return new SceneNode(source.Name, granny2, source.Children, mesh, source.ExtrasJson, skin,
+                source.Presentation, morphWeights, source.CameraIndex)
+            {
+                Visible = source.Visible, Role = SceneNodeRole.Transform, Billboard = source.Billboard,
+                RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition,
+                RigidSkinBinding = rigid
+            };
+        if (source.LocalLinearTrs is { } linear)
+            return new SceneNode(source.Name, linear, source.Children, mesh, source.ExtrasJson, skin,
+                source.Presentation, morphWeights, source.CameraIndex)
+            {
+                Visible = source.Visible, Role = SceneNodeRole.Transform, Billboard = source.Billboard,
+                RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition,
+                RigidSkinBinding = rigid
+            };
+        if (source.LocalTrs is { } trs)
+            return new SceneNode(source.Name, trs, source.Children, mesh, source.ExtrasJson, skin,
+                source.Presentation, morphWeights, source.CameraIndex)
+            {
+                Visible = source.Visible, Role = SceneNodeRole.Transform, Billboard = source.Billboard,
+                RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition,
+                RigidSkinBinding = rigid
+            };
+        return new SceneNode(source.Name, source.LocalTransform, source.Children, mesh, source.ExtrasJson, skin,
+            source.Presentation, morphWeights, source.CameraIndex)
+        {
+            Visible = source.Visible, Role = SceneNodeRole.Transform, Billboard = source.Billboard,
+            RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition,
+            RigidSkinBinding = rigid
+        };
+    }
+
     /// <summary>Where a primitive is: its model's key or name, its mesh and its index in the mesh.</summary>
     /// <param name="Model">The model key, or the document name.</param>
     /// <param name="Mesh">The mesh index.</param>
@@ -434,5 +517,8 @@ public sealed class WorldSceneSourceLowering
 
         /// <summary>Gets or sets the samplers merged into an earlier sampler of equal value.</summary>
         public int Samplers { get; set; }
+
+        /// <summary>Gets or sets the nodes whose source role was restated as Transform.</summary>
+        public int Roles { get; set; }
     }
 }

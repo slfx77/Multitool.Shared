@@ -613,6 +613,17 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   is drawn is unchanged, and distinct values stay in their first order. Afterwards every one of
   those worlds charges 24 sampler descriptors, the city about 550 (one sampler per model). The
   renderer's exact-identity rule is unchanged: it holds for the lowered document.
+- Source node roles are lowered in the same pass (follow-up, October 14, 2026), because the pose
+  admission refuses any role other than Transform ("Node N requires explicit source-role or
+  billboard lowering before legacy interpretation") even when the node's layer set is hidden.
+  Found by BMT's evidence run: every Brotherhood of Steel level failed in the world view, PS2 and
+  Xbox alike, because its scene reader keeps the level's placements as `Marker` nodes for the GLB
+  and Blender writers. Each such node is restated as Transform by the GLB writer's draw rule: a
+  `Joint` keeps its own mesh; a helper, marker, collision or no-draw node loses its own mesh with
+  its skin, morph weights and rigid binding, and keeps its transform form, visibility, children,
+  presentation and billboard (`LoweredRoleNodeCount`). An undefined role is left for the
+  admission to name. The world view draws what a GLB export draws: the writer draws none of those
+  meshes either.
 - The last refusal after these lowerings was the geometry budget (measured October 9, 2026):
   the Daggerfall city and Redguard ISLAND exceeded `SceneGeometryBuffers`' allocation budget
   ("The complete scene buffer graph exceeds its native allocation budget"), because every pose

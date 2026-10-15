@@ -252,6 +252,70 @@ public sealed class WorldSceneSourceLoweringTests
             .ModelKey);
     }
 
+    /// <summary>
+    ///     Every role other than Transform is restated as Transform by the GLB writer's draw rule: a joint keeps its mesh;
+    ///     a marker, helper, collision or no-draw node loses its own mesh and keeps its transform form, visibility,
+    ///     children; nodes without a role, the meshes and the rest of the document are shared.
+    /// </summary>
+    [Fact]
+    public void LowersSourceRolesByTheWritersDrawRule()
+    {
+        var source = WithRoles();
+        var lowering = WorldSceneSourceLowering.Lower(source, "level", TestContext.Current.CancellationToken);
+
+        Assert.True(lowering.IsLowered);
+        Assert.Equal(5, lowering.LoweredRoleNodeCount);
+        Assert.Equal(0, lowering.LoweredPrimitiveCount);
+        var nodes = lowering.Document.Nodes;
+        Assert.Equal(source.Nodes.Count, nodes.Count);
+        Assert.Same(source.Nodes[0], nodes[0]);
+        Assert.Same(source.Nodes[6], nodes[6]);
+        Assert.Same(source.Meshes[0], Assert.Single(lowering.Document.Meshes));
+        Assert.All(nodes.Skip(1).Take(5), static node => Assert.Equal(SceneNodeRole.Transform, node.Role));
+
+        Assert.Equal(0, nodes[1].MeshIndex);
+        Assert.Equal("joint", nodes[1].Name);
+        var marker = nodes[2];
+        Assert.Null(marker.MeshIndex);
+        Assert.Equal(source.Nodes[2].LocalTrs, marker.LocalTrs);
+        Assert.Equal(source.Nodes[2].LocalTransform, marker.LocalTransform);
+        Assert.Null(nodes[3].MeshIndex);
+        Assert.Equal(6, Assert.Single(nodes[3].Children));
+        Assert.False(nodes[4].Visible);
+        Assert.Null(nodes[4].MeshIndex);
+        Assert.Null(nodes[5].MeshIndex);
+        Assert.Equal(source.Nodes[5].LocalTransform, nodes[5].LocalTransform);
+    }
+
+    /// <summary>
+    ///     The pose admission refuses a source marker node and admits the lowered document. Controls: the same document
+    ///     with the marker declared Transform is admitted as it stands and returned unchanged, and an undefined role is
+    ///     not lowered, so the admission still names it.
+    /// </summary>
+    [Fact]
+    public void LoweredRolesPassThePoseAdmissionTheSourceFails()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = WithRoles();
+        Assert.Equal("Node 1 requires explicit source-role or billboard lowering before legacy interpretation.",
+            Assert.Throws<InvalidDataException>(() =>
+                ScenePoseEvaluator.CreateInSourceCoordinates(source, true, token)).Message);
+        Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(
+            WorldSceneSourceLowering.Lower(source, cancellationToken: token).Document, true, token));
+
+        var plain = WithRoles(SceneNodeRole.Transform);
+        var unchanged = WorldSceneSourceLowering.Lower(plain, cancellationToken: token);
+        Assert.False(unchanged.IsLowered);
+        Assert.Equal(0, unchanged.LoweredRoleNodeCount);
+        Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(plain, true, token));
+
+        var undefined = WithRoles((SceneNodeRole)99);
+        var kept = WorldSceneSourceLowering.Lower(undefined, cancellationToken: token);
+        Assert.False(kept.IsLowered);
+        Assert.Equal("Node 2 has an undefined source role.", Assert.Throws<InvalidDataException>(() =>
+            ScenePoseEvaluator.CreateInSourceCoordinates(kept.Document, true, token)).Message);
+    }
+
     /// <summary>A null document and cancellation are rejected.</summary>
     [Fact]
     public void ArgumentsAndCancellationAreChecked()
@@ -581,6 +645,33 @@ public sealed class WorldSceneSourceLoweringTests
                 new SceneMesh("plain", [Plain()])
             ], [new SceneMaterial("flat", Vector4.One)], sourceIdentity: "fixture:block", extrasJson: Extras,
             units: SceneUnits.Unknown);
+    }
+
+    /// <summary>
+    ///     A level-shaped document whose nodes declare roles: the root (no role) over a joint, a marker in TRS form, a
+    ///     collision node with a child, a hidden helper and a no-draw node, each but the marker
+    ///     with the plain mesh, and the collision node's child (no role).
+    /// </summary>
+    /// <param name="markerRole">The marker node's role; every other role is lowered only when this one is Marker.</param>
+    /// <returns>The document.</returns>
+    private static ModelDocument WithRoles(SceneNodeRole markerRole = SceneNodeRole.Marker)
+    {
+        var lowered = markerRole == SceneNodeRole.Marker;
+        SceneNodeRole Other(SceneNodeRole role) => lowered ? role : SceneNodeRole.Transform;
+        var markerTrs = new SceneTrs(new Vector3(4, 0, -2), Quaternion.CreateFromYawPitchRoll(0.5f, 0, 0), Vector3.One);
+        return new ModelDocument("fixture", "level", [new SceneDefinition("main", [0])],
+            [
+                new SceneNode("root", Matrix4x4.Identity, [1, 2, 3, 4, 5]),
+                new SceneNode("joint", Matrix4x4.Identity, meshIndex: 0) { Role = Other(SceneNodeRole.Joint) },
+                new SceneNode("marker", markerTrs) { Role = markerRole },
+                new SceneNode("collision", Matrix4x4.Identity, [6], meshIndex: 0) { Role = Other(SceneNodeRole.Collision) },
+                new SceneNode("helper", Matrix4x4.Identity, meshIndex: 0)
+                    { Role = Other(SceneNodeRole.Helper), Visible = false },
+                new SceneNode("nodraw", Matrix4x4.CreateTranslation(0, 2, 0), meshIndex: 0)
+                    { Role = Other(SceneNodeRole.NoDraw) },
+                new SceneNode("child", Matrix4x4.CreateTranslation(1, 0, 0), meshIndex: 0)
+            ],
+            [new SceneMesh("plain", [Plain()])], [new SceneMaterial("flat", Vector4.One)]);
     }
 
     /// <summary>A one-node, one-mesh document over a primitive.</summary>

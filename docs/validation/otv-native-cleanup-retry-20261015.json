@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "component": "OTV native media cleanup-only retry adoption",
+  "status": "committed consumer integration; native acceptance open",
+  "repository": "C:/dev/Multitool/OTWINRe",
+  "baseCommit": "b6be62ceff884ba949ee194ad1ac81995088df89",
+  "sourceCommit": "59d458a4c98ea185353021c12746e0458bf7e17f",
+  "handoffCommit": "a5b1763f6550fa67857fb81ce222e36fbad17ac9",
+  "recordedSharedPin": "3a5056bf9583f2ce8ebd8ba2775c006e94edc102",
+  "previousSharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+  "qualifiedSource": {
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "9b34026e0a029674539204f7d7074d3c8f5c13647a554c1639827ddc24c1916e"
+  },
+  "behavior": [
+    "The existing NativeMediaSession owns native teardown. OTV retries only its qualified cleanup-only input path after failed initial shutdown.",
+    "One page flag prevents repeating either successful or partially failed NativeMediaPreview.Dispose. Initial and delayed control failure remain current close blockers; session-only input debt can retry.",
+    "The exact historical page disposal task/error remains unchanged. Existing Data/extraction/page/BrowserSession source-last retry order and current-source guards stay unchanged."
+  ],
+  "builds": [
+    {
+      "startedUtc": "2026-10-15T20:34:10.7551588+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T20:34:18.6981455+00:00",
+      "name": "restore-tests",
+      "receipt": {
+        "path": "restore-tests-step.json",
+        "sha256": "5f00db705a061af650d5e2f4caa1046665b70d64d148e2973e0e9ad8581276b0"
+      },
+      "command": {
+        "path": "restore-tests-command.json",
+        "sha256": "e6635e7df928641c25191124e458ae6a874b4193b9001fd5d0b91380c3ed5746"
+      },
+      "log": {
+        "path": "restore-tests.log",
+        "sha256": "c24cfc44915e2e5d4f6227041c4c9bf899d4d5998ae7af69c72d6b030a54c130",
+        "bytes": 3877
+      }
+    },
+    {
+      "startedUtc": "2026-10-15T20:34:20.0053895+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T20:34:24.8748601+00:00",
+      "name": "restore-app",
+      "receipt": {
+        "path": "restore-app-step.json",
+        "sha256": "2125a81b5443a36cbdd76f5a3281fe519dff84f1b3f7e9b51b294e06a7f9b637"
+      },
+      "command": {
+        "path": "restore-app-command.json",
+        "sha256": "d3d531f95ef578f7ee22de95e16ac43b43063e9275ee05de6202d58c9fd8e06e"
+      },
+      "log": {
+        "path": "restore-app.log",
+        "sha256": "425f24d5fe48053dbdab7cb98dc771f6bc62fa5fbef97fbe361bf342f6cbd823",
+        "bytes": 3723
+      }
+    },
+    {
+      "startedUtc": "2026-10-15T20:34:26.2132482+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T20:37:25.4777357+00:00",
+      "name": "windows-recursive",
+      "receipt": {
+        "path": "windows-recursive-step.json",
+        "sha256": "18d12290a57e5534f7aa662512d74ccd27e1d0d94030f969e8d50fe7dd527030"
+      },
+      "command": {
+        "path": "windows-recursive-command.json",
+        "sha256": "b9fea348ccd52c2e5302ca6357e7b1cae255a7f456983e993c58c1af8893f9fc"
+      },
+      "log": {
+        "originalPath": "windows-recursive.log",
+        "path": "windows-recursive.log.gz",
+        "compression": "gzip",
+        "uncompressedBytes": 354053,
+        "bytes": 21998,
+        "contentSha256": "950501e9048f2663cb083d1c24461a4f4448d884e7bd9afb21ac9a84555574f8",
+        "sha256": "ef7ed0c0e463d2b8466c6fdcb127ac11f4f78dd66826e43307a10a50b4ce61ae",
+        "verifiedLossless": true
+      },
+      "warnings": 557,
+      "errors": 0
+    },
+    {
+      "startedUtc": "2026-10-15T20:37:27.1034172+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T20:37:38.4693535+00:00",
+      "name": "portable-app",
+      "receipt": {
+        "path": "portable-app-step.json",
+        "sha256": "5d9f4934650803820fe075866833ad8c045506a5f16bbb81003bf0376b8e55f8"
+      },
+      "command": {
+        "path": "portable-app-command.json",
+        "sha256": "8cad823c641e1be6e3415ef96e6dec7e8b582a8b1aff36a47dc036c1858bf81f"
+      },
+      "log": {
+        "path": "portable-app.log",
+        "sha256": "2796d2bf956db4a8fb513dc6a4fb882bdb30963adc9f322332a4c785f0017665",
+        "bytes": 3154
+      },
+      "warnings": 5,
+      "errors": 0
+    },
+    {
+      "startedUtc": "2026-10-15T20:37:39.3541229+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T20:37:56.2364012+00:00",
+      "name": "portable-tests",
+      "receipt": {
+        "path": "portable-tests-step.json",
+        "sha256": "518c5093909eada8e3bb84fab1bd6d83610e1ca2556ea8ae7682457c657767e3"
+      },
+      "command": {
+        "path": "portable-tests-command.json",
+        "sha256": "34f02c8b04688d70403ed34fe0bf352cdfabfe7763f26dbac4a73f31ee9673d4"
+      },
+      "log": {
+        "path": "portable-tests.log",
+        "sha256": "ef0fbc31096480671d641a35748d9be7c585043518a84901743b3b5c4ef38adc",
+        "bytes": 3998
+      },
+      "warnings": 6,
+      "errors": 0
+    },
+    {
+      "startedUtc": "2026-10-15T20:37:57.7959912+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T20:38:09.0838768+00:00",
+      "name": "tests",
+      "receipt": {
+        "path": "tests-step.json",
+        "sha256": "a5f022a5ae60ce849c3276479636c5cf7fac646f74aed31b30d96ba41adcf6dd"
+      },
+      "command": {
+        "path": "tests-command.json",
+        "sha256": "5cb7142197a8a43a1dee749da4322291bae62046d03ab47d99b0477698e0dc18"
+      },
+      "log": {
+        "path": "tests.log",
+        "sha256": "aa8ccc49f792cc85fd1aeb8ebcca7d7f527cdc00d87e3a68adad4f04b1dc2b18",
+        "bytes": 458
+      }
+    }
+  ],
+  "portableCompatibilityTests": {
+    "classes": 12,
+    "total": 95,
+    "passed": 95,
+    "failed": 0,
+    "skipped": 0,
+    "new": 0,
+    "receipt": "tests.json",
+    "sha256": "b4dcb786bb8ea4fc7e7513a0dfa75b9c9e0c67520839b0eb1f5db7334edf7982"
+  },
+  "postBuildReview": {
+    "status": "clear",
+    "findings": [],
+    "unresolvedFindings": [],
+    "receipt": "post-build-review.json",
+    "sha256": "8b748ec3d4c124707286109e91175df5fd8bab69749acad78caa4172f26fd983",
+    "skill": "C:/Users/mmc99/.codex/skills/winui-code-review/SKILL.md",
+    "introducedPageFindings": 0
+  },
+  "windowsPayload": {
+    "path": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\OregonTrailViewer.dll",
+    "sha256": "cf55590e6de298951ff73e10ca7977212bcb44694fb651082d2c2005d5ff65cb",
+    "bytes": 692736,
+    "configuration": "Release",
+    "targetFramework": "net10.0-windows10.0.19041.0",
+    "runtime": "win-x64",
+    "qualifiedBy": "windows-recursive-step.json"
+  },
+  "dependencyCorrespondence": {
+    "status": "clear",
+    "producers": 5,
+    "pairs": [
+      {
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "deployed": "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+        "sha256": "8fa680c120063cdd6e19126eae93cba31007676759a4d1c7e647218456a8347e"
+      },
+      {
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+        "deployed": "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.pdb",
+        "sha256": "e04eb5d7730597b0a2b0b944723afdaa503e6ea042c2e0cbc1edeef2ffd58e8c"
+      },
+      {
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "deployed": "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "885c52bd22adcbc7142ad60d98ade05de25045c36d88d836a2669261c362c4b2"
+      },
+      {
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.pdb",
+        "deployed": "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.pdb",
+        "sha256": "3136737e971ba77087cd69861ee26f48873a0a98ef470c66fb52fdebf5dd64e4"
+      },
+      {
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "deployed": "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+        "sha256": "240652e2b9d3c81d7685a02451c2e71da85eb0000ed607b8194ab8a4e7c3d067"
+      },
+      {
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb",
+        "deployed": "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.pdb",
+        "sha256": "698dda7591ac3e6b9f742a63934e8fee89994f95a0da0a078d2babd3e3aefb3e"
+      },
+      {
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll",
+        "deployed": "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+        "sha256": "0a8030925dfb93c9d665892ba7c37359130ac2ea9fbababf9ee3caa3468c39f4"
+      },
+      {
+        "producer": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.pdb",
+        "deployed": "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.pdb",
+        "sha256": "189d597bccdda4c7e5cd0fd815ae2b535c32b97c8da19881a6fc60317df1aaaf"
+      },
+      {
+        "producer": "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll",
+        "deployed": "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll",
+        "sha256": "a382b8dbb8261b29c65dc915e2b6818d73cc59600d7a9424128afd8916ef6c83"
+      },
+      {
+        "producer": "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.pdb",
+        "deployed": "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.pdb",
+        "sha256": "55dca83f0cb302711dc7642f7e11da7555c1826fdab1b4303b1e6ec63444f13d"
+      }
+    ],
+    "receipt": "payload-correspondence.json",
+    "sha256": "21d165fa6dd255e1596a7ba365d98b217a82b1284578348cb364b9ada66aa6c0"
+  },
+  "preservation": {
+    "sourceMatchesQualifiedPayload": true,
+    "locks": {
+      "src/OregonTrailViewer/packages.lock.json": "977a395cd9eb34510659c0ad6ac8ae68a01b13ce3cae3ffa60fc7db3131b9566",
+      "tests/OregonTrailViewer.Tests/packages.lock.json": "bf15ef22a3ac77ba06c02f40a2f3240fbeb4554b0aabe5e51c9e02ecda829ca3",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+    },
+    "rootReadmeSha256": "731ea8156cc6081cd20f7c73ad6861652b03dcb1db97ba8b67a3d913621d7fb4",
+    "inheritedIndexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preservedUntracked": {
+      "CLAUDE.md": "811f20502ae5094e57c8ac20af1c480de5f0c8be8236cc7c736dbc6893121a83",
+      "LICENSE": "be49396d6aa01e9a75b67c2b994c937ce2821dda6395f36da1fd53725c593a87",
+      "docs/compact-navigation.md": "de7035fc10758cb77989754ed81e4a5a856c0415716998773aee5faa31151e92",
+      "docs/modernization.md": "59f131d85fe0971b1e1e823901afc8ae5ec94893dba9f03e06f61ab5b0ca0b81",
+      "tools/scripts/test-explore-smoke.ps1": "721af373a788ac3c0c944680bbe05060caafde7c9238fd453fdabd14b9074b24"
+    },
+    "unchangedDataAndProjects": {
+      "src/OregonTrailViewer/App/MainWindow.Data.cs": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+      "src/OregonTrailViewer/App/MainWindow.xaml.cs": "9cf25f321b824b1b9bcac72a6a72550bd74a6f0e6293075fec5967ad238002f6",
+      "src/OregonTrailViewer/App/Pages/BatchConverterPage.Thumbnails.cs": "c66108bbd6c153f496057b3e5e45037bed4948d0dd21bece5e9662c9dd1938b2",
+      "src/OregonTrailViewer/OregonTrailViewer.csproj": "6481d470422464f94d66748bc22bab49c47bc6dc5c4a1d1f95f4ef1bc3b6e5ea",
+      "tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj": "13734883f4be20119e8753bc86bbc32e7c07ac015a2b1c50fd6b1677ce5e8c83"
+    }
+  },
+  "evidenceRoot": "TestOutput/otv-native-cleanup-retry-20261015",
+  "sourceManifest": {
+    "path": "consumer-source.json",
+    "sha256": "a5ddaac1ac05ef202bdfcc3e08878f4b68c86dcaebc4a78c35c02a7968f96bd5"
+  },
+  "qualificationReceipt": {
+    "path": "qualification.json",
+    "sha256": "2c781a463c0b83ac06b59461e0da5c74f6eb4413a5df3e7d8f98e622e74a9098"
+  },
+  "logStorage": {
+    "receipt": "compressed-logs.json",
+    "sha256": "725c24b29932c343cd6a7ded459470ae48bdce97ecc90fac2dd2e7f217a9082b",
+    "logs": [
+      {
+        "originalPath": "windows-recursive.log",
+        "path": "windows-recursive.log.gz",
+        "compression": "gzip",
+        "uncompressedBytes": 354053,
+        "bytes": 21998,
+        "contentSha256": "950501e9048f2663cb083d1c24461a4f4448d884e7bd9afb21ac9a84555574f8",
+        "sha256": "ef7ed0c0e463d2b8466c6fdcb127ac11f4f78dd66826e43307a10a50b4ce61ae",
+        "verifiedLossless": true
+      }
+    ]
+  },
+  "reviewedCallableCount": 2,
+  "complexityReview": "docs/complexity/otv-native-cleanup-retry-20261015.json",
+  "remainingLimits": [
+    "Actual native MediaSource/input-close failure, simultaneous/reentrant page retries, partial native-control disposal and deferred close require Windows/native failure injection; no GUI run was performed.",
+    "The Shared helper20-case receipt is separate source-bound evidence; the95unchanged portable consumer cases do not prove native fault interaction or make native/analysis/decoded/preparation failures repairable.",
+    "Inherited recursive557warnings, portable5warnings and test6warnings remain diagnostic/dependency debt. No repository-wide quality, platform publish, licensing or application/release completion claim."
+  ]
+}

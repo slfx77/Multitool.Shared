@@ -6,39 +6,54 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Current committed consumer: NMT `273acb45` / unchanged exact Shared `81a19e96`.
-Ordinary Video posters now execute Shared Windows-first processing with existing
-fallback providers, cache, metadata and retained input ownership. VID1/STR game
-adapters and strict format gates remain. The obsolete FFmpeg-only wrapper is
-removed; loose files avoid copies, archives retain the 512 MiB staging ceiling.
-Custom list checks use Shared visual validation and notify thumbnail state.
+Current committed consumer: NMT `1e3f6c62` / exact Shared `9aa7967d`.
+Fourteen source/test paths and the deliberate pin adoption are committed in the
+primary checkout. Inherited source, staging, locks and root README are preserved.
+[Current adoption receipt](docs/validation/nmt-pss-workflow-20261015.json).
 
-All 51 affected portable behavior cases pass. Full portable/final Windows builds
-pass with 921/291 emitted warnings and zero errors. No introduced diagnostic
-identities remain; nine inherited video code-behind findings stay open. One
-field-only S1450 callback-state exception is documented. Scoped source review is
-clear. Six named paths, four locks, exact pin, inherited staging and root README
-are preserved; deployed Core matches the exact-pin build. The new producer's six
-callables/five callbacks have source-hashed complexity reviews. Native pixels,
-codec/fallback/cache, checkbox, cancellation and cleanup acceptance remain open.
-[Adoption receipt](docs/validation/nmt-video-posters-20261015.json).
+PSS audio now uses a generated ADS snapshot, bounded channel windows and streamed
+PCM output. It retains first-stream selection, interleave/predictor/end/padding,
+output-limit and partial-output rules. Duration and real Audio/Video callers
+preserve cancellation and retryable cleanup before original source retirement.
+The earlier encoded PSS snapshot remains where required; no whole-file allocation
+claim is made for unrelated source backends.
 
-Shared native cleanup is committed separately as `47e147cb`; no consumer pin
-has adopted it yet. Five runtime paths reuse existing staged/input owners to
-retain failed native cleanup before input, preserve original failures, and block
-unsafe fallback or poster-result normalization. Two public XML contracts and two
-maintained gallery callers preserve the same ownership. Full Windows successor
-passes (289 warnings, zero errors), as do all 35 affected plain-owner cases.
-Twenty-nine scoped warnings lie on unchanged lines; broader debt remains open.
-Scoped source review is clear; 36 callables/52 nested callbacks have source-hashed
-reviews. Native callback/Close/retry/affinity and consumer acceptance remain open.
-[Shared repair receipt](docs/validation/shared-native-media-retirement-20261015.json).
+Video metadata now uses Shared Windows-first probing, latest-only scheduling and
+retained workflow ownership; strict game probes remain. Only explicit unsupported
+codecs admit fallback. Hash Reviewer's independent pickers and recursive Unpack
+use existing shared admission/busy/drain instead of local task registries.
+Source, checks, parsing, ranking, inputs, destinations and CLI conventions remain.
 
-Next is the settled, unapplied two-file NMT metadata follow-up: Windows-first
-probing and Shared-owned scheduling/draining replace the detached ffprobe-first
-loop. It recognizes the new native-retirement marker, retains read guards/source
-and stops after pending native or guard cleanup. Adopt the exact Shared commit
-and qualify the actual Windows consumer; unchanged portable work is not repeated.
+Full locked portable and Windows builds pass with 926/502 emitted warnings and
+zero errors. All 135 affected cases pass, including all fourteen new PSS cases.
+A test-only analyzer successor passes with 617 warnings and zero scoped findings;
+production source and 48 assembly paths are reused unchanged. Six production
+findings are on unchanged code. Post-build WinUI review is clear for this scope.
+First missing-import and test-command failures remain recorded; no failed result
+is relabeled as a pass. Native callbacks, failed cleanup/retry, installed codec
+behavior, actual GUI interaction, corpus parity and release readiness remain open.
+
+The Shared native-retirement runtime `47e147cb` / records `9aa7967d` is now adopted
+by this NMT checkpoint. Its 35 plain-owner cases and Full Windows gallery receipt
+remain their original evidence. Consumer compilation does not close native
+Close/callback/Win2D-affinity failure acceptance.
+
+Canonical Shared common processing is committed: coordinator `7f52c15f`,
+Media `7edfc41c`. Full Core graph763warnings/0errors and Media test-only260/0;
+all7coordinator and56DDS cases pass, including10newDDS cases. No changed C#
+diagnostic; five existing ImageSharp advisories remain at the owner-selected pin.
+The *.NOTICE.md copy repair delivers the existing upload-mapping provenance
+byte-identically. Imported permissions remain unresolved.
+[Shared receipt](docs/validation/shared-common-processing-20261015.json).
+
+NMT's next candidate applies four adapters and deletes the superseded coordinator
+test copy, with exact working Shared `7edfc41c`; recorded pin remains `9aa7967d`
+until its own qualification/commit. The five moved cases and two new admission
+cases already pass in Shared and will not be counted twice. NMT retains DDS
+validation/mip/publication rules and GS block/depth/pixel policy. Actual existing
+DDS/Pvr/GS/ImgV2/worldzone checks and a Windows build are the next acceptance step.
+Source is frozen in `TestOutput/nmt-common-processing-adoption-20261015/source.json`.
+No passing consumer, GS hardware or native parity claim. No Foundation GUI/BMT edits.
 
 Earlier committed checkpoints remain applicable:
 
@@ -53,13 +68,18 @@ Earlier committed checkpoints remain applicable:
   Full Windows build passes with 21 warnings and zero errors; native acceptance
   remains open. [Receipt](docs/validation/otv-extraction-admission-20261015.json).
 
-All Foundation heavy jobs are terminal. No Foundation GUI interaction occurred;
-BMT source/pin/maps/walker/layers/shutdown and desktop remain peer-owned. Models
-preview capture/fallback remains an application phase adapter. Remaining routes,
-fidelity, native acceptance, clean-recursive/platform publishes, quality,
-licensing and full M1-M6/TB1-TB6 acceptance stay open. Named hashes do not freeze
-every inherited dirty compilation input. Only own terminal logs were losslessly
-compressed; no routine backups, clones or payload copies were created.
+One Foundation qualification chain is active; no Foundation GUI interaction.
+BMT source/pin/maps/walker/layers/shutdown and desktop remain peer-owned.
+Models preview capture/fallback remains an application phase adapter. Bitmap scan
+ownership is still open: a direct scheduler replacement was rejected because it
+changed which completed callback failures reached source reset.
+
+Shared now owns coordinator admission, GS16 address arithmetic and common DDS
+serialization. NMT adoption remains a separate candidate until its own checks
+pass. Bitmap scan ownership stays open rather than weakening completed callback
+fault reporting. Remaining routes, native/fidelity, clean recursive/platform
+publishes, quality, licensing and full M1-M6/TB1-TB6 acceptance stay open. Named
+hashes do not freeze every inherited dirty input.
 
 ## Recent checkpoints
 
@@ -528,14 +548,14 @@ compressed; no routine backups, clones or payload copies were created.
 
 ## Consumer checkpoints
 
-These are local source/pin observations, not fresh acceptance of each consumer.
+October 15 local source/pin observations; these do not refresh each consumer's acceptance.
 
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `ecc70b161c4e3887b135f9f6e13f74df9c9444c8` / `8e7fe705633ae390a5d8cc657ba3fdddcb800bf8`; recursive and retained CUT/NDS/SDAT capture cancellation, retryable cleanup, live scan/export captions and earlier shared adoption. Inherited staging and research are preserved. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
-| Oregon Trail | Runtime `1c26f06a154fe1548b3611729a70a09b6ff1c6cc` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; source/check/browser/media/document/job adoption, streamed bank preparation and ordered conversion staging retirement. | Native acceptance, including cleanup retry/close; whole DLS/decoded-bank allocations, synchronous boundaries, replay seek, lazy original paths and quality/platform readiness. |
-| Bethesda | Last peer-published checkpoint `7e156f7d` / `206d7629`, October13 16:30; cycles 11-13, picker and earlier Foundation adoption committed. | Peer-owned cycle14 and shutdown work, richer shared/domain adoption, native checks and program gates. This is the mailbox checkpoint, not a new survey of its working tree. |
+| Neversoft | `1e3f6c6202fab8823b57dcccf1fe24d3b76be114` / `9aa7967d6bdfca8c3a4c322b4a3eb13bce424c8e`; bounded PSS audio, Windows-first metadata, shared Hash/Unpack ownership and earlier adoption. Full portable/Windows builds and135affectedcases pass. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Oregon Trail | `fdf9b25595ec87e22700c5499e969dd0a424b24e` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; earlier source/browser/media/document/job adoption plus shared extraction admission/drain. | Native cleanup retry/close, remaining DLS/decoded-bank allocations, MIDI boundaries, quality/platform readiness. |
+| Bethesda | `748731f44f85da52ab98425f1b1bd71e91845ea4` records `81a19e968e4cfad2d42aaa89cb7e30a056f447ff`; working pin `5ccfb852`. Peer owns cycle16 qualification/adoption; busy-close runB completed. | Peer-owned source/pin/native checks, remaining shared/domain adoption and program gates. Working pin is not a committed adoption. |
 
 ## Earlier implementation evidence
 

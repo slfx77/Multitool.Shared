@@ -1,0 +1,170 @@
+{
+  "date": "2026-10-15",
+  "status": "Committed implementation/integration checkpoint; native and program acceptance open",
+  "states": {
+    "implementation": "Selected ADS audio and PCM output stream through bounded windows; Windows-first media metadata, Hash input pickers and Unpack reuse existing shared workflow ownership.",
+    "consumerIntegration": "Exactly14source/test files and exactShared9aa7967d committed in canonical NMT checkout; inherited changes/staging preserved.",
+    "acceptance": "Full locked portable/Windows builds and135affectedtests pass(all14newPSS). Native lifecycle/GUI, corpus parity and release gates remain open."
+  },
+  "consumerCommit": "1e3f6c6202fab8823b57dcccf1fe24d3b76be114",
+  "consumerBase": "273acb45f5bbf11e0e396266b5427a69e089ed7e",
+  "sharedPin": "9aa7967d6bdfca8c3a4c322b4a3eb13bce424c8e",
+  "previousSharedPin": "81a19e968e4cfad2d42aaa89cb7e30a056f447ff",
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs": "2b87656eb45d4d1ae31b8a7f34a230e37a3996cf707ed0faa636c3070ac87f63",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTabOperations.cs": "08b771d269e545e6b8baa14c0e13b8717b5f23c14d8a93a72958af60b1faffe4",
+    "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml": "1ec0f22f0818428a6ff7c705f1fe9f8e9aa9ca6997cb40ea62de3e40a0d4c47b",
+    "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml.cs": "35dc064f1fb87cc6a9b1edb5220cfc0b029c48fdafd52387151a738fb7b0d779",
+    "src/NeversoftMultitool/App/Tabs/UnpackTab.xaml.cs": "0d1a43771460d0ce77304709bef89920b4f82019fa986d28dfa5808b793d84a5",
+    "src/NeversoftMultitool/Core/Formats/Audio/PssAudioExtractor.cs": "29e9677b88e6d7218f6e3b7d930e3e1e489273ebeb141220e48031791f9b9976",
+    "src/NeversoftMultitool/Core/Formats/Audio/PssAdsBodyReader.cs": "62e90f860b8e4d12b9568ce1948269c6d0aea3b1c8a881e4b343c290504a7b7f",
+    "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "7387a9126ec6c77fe07b8dfab8f467d17a4e50791d6f1c923d46d182cbbdb69d",
+    "src/NeversoftMultitool/Core/Formats/Video/SfdConverter.cs": "2e7adeadc76103f1f323fee2e44c7d1b9d234bb7c04e620682ed33a75ebe494d",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "72eb5e2f4173a28f247dd83a3b8ebb257e3bf90923d993199cf67f526c332cb7",
+    "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs": "a5b636c3ab17660786c5d0c2834ebaab9b6cc5f0ab8ae2dfd18f4fb8b98453e7",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs": "bcf48ec456d9bcde5e875d224388f5595b0916f76cc07af5eb085692593d583c",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssStreamingTests.cs": "b9d239dfc555dd103812d9b2bc43e8ec3efaf31f558aebca260540beb9d84825",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssStreamingTestData.cs": "f4a2cf6707d8fd6d12dcbc883fb466ade6770f41b6440194ca3b5cd99dbfc987"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+  },
+  "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "rootReadmeExcluded": true,
+  "qualification": {
+    "portable-successor": {
+      "startedUtc": "2026-10-15T12:37:49.8672271+00:00",
+      "exitCode": 0,
+      "name": "portable-successor",
+      "finishedUtc": "2026-10-15T12:43:07.3430650+00:00",
+      "emittedWarnings": 926,
+      "errors": 0
+    },
+    "windows": {
+      "startedUtc": "2026-10-15T12:44:07.5646734+00:00",
+      "exitCode": 0,
+      "name": "windows",
+      "finishedUtc": "2026-10-15T12:50:13.8639942+00:00",
+      "emittedWarnings": 502,
+      "errors": 0
+    },
+    "test-build-corrected": {
+      "name": "test-build-corrected",
+      "finishedUtc": "2026-10-15T12:57:03.0602818+00:00",
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T12:54:34.4520068+00:00",
+      "emittedWarnings": 617,
+      "errors": 0
+    },
+    "tests": {
+      "tests": 135,
+      "passed": 135,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792069037773,
+      "stop": 1792069076025
+    },
+    "testGroups": {
+      "AudioConversionOperationTests": {
+        "passed": 28
+      },
+      "PssAudioExtractorTests": {
+        "passed": 11
+      },
+      "SfdConverterRunnerTests": {
+        "passed": 10
+      },
+      "SfdCommandTests": {
+        "passed": 7
+      },
+      "SfdConverterTests": {
+        "passed": 28
+      },
+      "PssStreamingTests": {
+        "passed": 14
+      },
+      "PssSourceInputTests": {
+        "passed": 10
+      },
+      "AudioDurationProbeTests": {
+        "passed": 14
+      },
+      "SfdConverterProbeTests": {
+        "passed": 6
+      },
+      "VideoConversionOperationTests": {
+        "passed": 6
+      },
+      "SfdConverterMultiAudioTests": {
+        "passed": 1
+      }
+    },
+    "newPssPassed": 14,
+    "scopedDiagnostics": {
+      "production": "Six findings on unchanged Video code lines, mapped to parent273acb45. No introduced diagnostic on changed source.",
+      "testOnlySuccessor": "CA1512/S3928 corrected without production changes; final test build has zero scoped findings.",
+      "detailsSha256": "bd4ec7141dfdf6bc8e20cf68889e2cacecc3cd8b1d6f515891b186097d0a51c9",
+      "details": "TestOutput/nmt-pss-streaming-draft-20261015/diagnostics-scope.json"
+    },
+    "postBuildWinUiReview": "No actionable introduced defect in seven changed UI files; inspected source retention, marked cleanup, dispatcher guards, admission/busy, stable browse IDs and existing localization wiring. Native interaction remains open.",
+    "attempts": [
+      "First portable attempt845warnings/3CS0246 failed before tests or Windows; one missing archive namespace import fixed.",
+      "Portable successor926/0 and initial135passes qualify final production together with Windows502/0.",
+      "Initial test-only command forwarding failed in argument parsing before compilation. Corrected test-only617/0 and135passes reuse unchanged production dependencies."
+    ]
+  },
+  "changes": [
+    "PSS selected ADS data uses an independently owned delete-on-close Shared snapshot; bounded per-channel reads and streamed WAV output replace whole ADS/channel/PCM arrays. The original first private-stream selection and existing SPU decoder remain.",
+    "PCM interleave and odd-byte pairing, incomplete-frame validation before overwrite, ADPCM predictor/end/padding, layout/output limits and direct partial-file policy remain explicit. PSS duration no longer requests a whole GUI payload.",
+    "PSS cancellation and original cleanup markers propagate through duration, video conversion, audio preview and legacy video preview. Retirement orders generated ADS before prepared PSS and original source, with retry instead of re-conversion.",
+    "Windows native metadata precedes optional FFmpeg/application fallback for ordinary eligible files. Only unsupported codecs admit fallback; pending native cleanup stops later probes. Existing STR/VID probes stay game-owned.",
+    "Existing LatestOnlyJob/RetainedWorkflowOperation own metadata preparation. Token, exact source, file size/time and originally/still empty field checks guard queued updates. Source drain replaces a detached loop.",
+    "Existing ExclusiveWorkflowOperation now owns both independent Hash pickers and complete Unpack actions. Shared busy state/drain replace local task registries; parsing/ranking, extraction algorithms, destinations and CLI remain unchanged."
+  ],
+  "boundsAndPolicies": {
+    "memory": "At most8channels\u00d764KiB windows, packet buffer\u226465535bytes and64KiBoutput buffer. Original source/backend allocations remain external.",
+    "disk": "O(selectedADSbytes) temporary disk with existing int.MaxValue logical admission; originalPSSsnapshot O(PSSbytes) retained where existing preparation requires it.",
+    "work": "Conservative O(PSSbytes+channels\u00d7ADSbytes+PCMsamples); PCM count preflight O(channels). Synchronous file operations may block externally.",
+    "metadata": "One active probe; at most O(entrycount)queued guarded UI updates. Installed decoder/driver allocations and FFmpeg subprocess behavior are external.",
+    "publication": "Existing direct overwrite/partial-file behavior retained. No new transactional-output claim."
+  },
+  "payload": {
+    "status": "Qualified frozen production payload; portable assemblies retained by final test-only successor",
+    "sourceManifest": "source-test-successor.json",
+    "hashes": {
+      "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "d484c90f8deae76554bc04e3c74a21f4f83d6e478a271865108631673997514b",
+      "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Core.dll": "6db5c9f35a46984740b30768560e292e44c7afa4ad821619449deaaaf9919ccc",
+      "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.dll": "4bab7a52bc69b3b308f017a879c3b678cf2fa9d2462f06ab29a4a0683e23557a",
+      "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll": "89ac302c2c62de625cda615887714e56fa4b3f83966b4a84fc53ac56d062c68a",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "02f96c241074213ee3f19f75bba90ed1a37d861a57e64174c9cc8ca1d210d78c",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll": "6db5c9f35a46984740b30768560e292e44c7afa4ad821619449deaaaf9919ccc",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll": "4bab7a52bc69b3b308f017a879c3b678cf2fa9d2462f06ab29a4a0683e23557a",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll": "89ac302c2c62de625cda615887714e56fa4b3f83966b4a84fc53ac56d062c68a",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll": "7ade3c5fd8c353ffe34a02c43403ce240bb9fe4ef920f89183582d004fc92f36",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll": "461710d8efef3bb3ca18c3414f23bf905e5f56c8c1d4ed258e2425141cd23787",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "eddbeddd9e252995df7a3019ccc511a89ba76dd150a302beb9cf2186ba469332"
+    },
+    "sharedDeployedCorrespondence": "All available named Core/Media/Processing/WinUI/native/shader copies match built exact9aa references"
+  },
+  "complexity": "docs/complexity/nmt-pss-streaming-20261015.json; historical method-body/XML/import/EOL attestations retained, two changed test methods have successor reviews; repository-wide coverage remains open",
+  "limits": [
+    "No GUI launched, native installed-codec/fallback/failure/retry exercise, source-replacement interaction or corpus conversion performed in this checkpoint. Synthetic135passes do not establish game fidelity.",
+    "Only named source/locks/pins/deployed payloads were frozen. The inherited dirty application closure is not a clean recursive checkout or complete source archive.",
+    "Six inherited scoped warnings and broader analyzer/complexity/graph/duplication/licensing debt remain. No Linux/macOS/publish/public-release or full NMT/M1-M6/TB1-TB6 acceptance claim."
+  ],
+  "evidencePacket": "TestOutput/nmt-pss-streaming-draft-20261015",
+  "testReceipt": {
+    "path": "TestOutput/nmt-pss-streaming-draft-20261015/tests-successor.json",
+    "sha256": "9df674a38b48cd3a9802f1a3de92384fcb9de872125c6e2c5123b90ef01d272d"
+  },
+  "next": [
+    "Qualify the separate canonical Shared coordinator/GS16/DDS extraction, then deliberately adopt its exact commit in NMT.",
+    "Retain native media/GUI/corpus acceptance and Bitmap scan extraction as open work."
+  ]
+}

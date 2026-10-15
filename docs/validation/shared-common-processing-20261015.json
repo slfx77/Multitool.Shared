@@ -1,0 +1,139 @@
+{
+  "date": "2026-10-15",
+  "status": "Committed Shared implementation; actual NMT adoption qualifying separately",
+  "states": {
+    "implementation": "Actual operation admission, GS16 address calculation and DDS serialization implementations are shared; no parallel framework or mandatory dependency added.",
+    "consumerIntegration": "NMT4productionadapters/testmove and exact7edpin applied but not yet consumer-qualified. Other consumers retain existing pins.",
+    "acceptance": "Seven coordinator and56DDS cases pass, including two failed-admission and10packed16 cases. Actual GS fixture/consumer/Windows and native acceptance remain separate."
+  },
+  "base": "5ccfb85258fa583d776e5022d52cf0df5fe64938",
+  "commits": {
+    "coordinator": "7f52c15ff6667ff6f205281790fd8e05d4db2c20",
+    "media": "7edfc41c33b9e375cb78991fe5b44e146783720c"
+  },
+  "source": {
+    "docs/owned-source-licensing.md": "a47bda7eabd4af5b969cad052676254a02244c0ebde052e821f4bcaf8b63c4c1",
+    "src/Slfx77.Multitool.Core/Concurrency/NOTICE.md": "e0b730bc695a688d23cff73339dec9cefcbd9135ad6e842ea0e9cd1590820802",
+    "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+    "src/Slfx77.Multitool.Media/Images/DdsExporter.cs": "5eb9261296421bd14f4a7068bf649956d384aeacefdaafd51a44149fefdcb20d",
+    "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+    "src/Slfx77.Multitool.Media/Images/DdsPacked16Format.cs": "c9de16bd798ab54674b3839744daa1be70a7303d08e8d2be9217836a6d9dc316",
+    "src/Slfx77.Multitool.Media/Images/NOTICE.Ps2Gs16Addressing.md": "a7cb54b1586659c209abc82ca1516b182a836e448d07a8ac63dd3a08f79707a9",
+    "src/Slfx77.Multitool.Media/Images/NOTICE.md": "08ad074c1dad92588155927a8991e78193a81043abf7d3d7389eda342e5e1ab4",
+    "src/Slfx77.Multitool.Media/Images/Ps2Gs16Addressing.cs": "ec38ad711a927288a12ce5f10f09b89e98261188496d4a5631abdb94e0ba1e6c",
+    "src/Slfx77.Multitool.Media/Images/RgbaDdsMipChain.cs": "c75258155e7514aa302c8a0db8adbe6222bdf217d6e13e0731627b2c552158e5",
+    "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+    "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+    "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+    "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj": "da96fa2f0baf2226ded054a7e81322a5e4e04dd509d5d97fadfc369ba1f374cf"
+  },
+  "locks": {
+    "tests/Slfx77.Multitool.DevTools.Tests/packages.lock.json": "4e5da3380db93c7a6d8363779b6043d7586d036bdb7d54eea7f88f9c09770d28",
+    "tests/Slfx77.Multitool.WinUI.Tests/packages.lock.json": "c9b49520aef07c34406e3208624c0953d6abefadb2077c067d255b6c3baa17cc",
+    "tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c",
+    "src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/packages.lock.json": "8a7a046fd8208ada32d2b9d186b1452f091765ab5180cd4f92324a9fa4262272",
+    "tools/benchmarks/Selection/packages.lock.json": "a87bf5fb0fbe52f66776a3a12323c90821bdb2120e12e1dd3d67199f7bba6550",
+    "tools/validation/thumbnail-cache-worker/packages.lock.json": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd",
+    "tools/Slfx77.Multitool.ControlGallery/packages.lock.json": "ed6cb3ad465aebc0371f2e1add520099e3cead1c07a5dc782d793796f86a09ff",
+    "tests/Slfx77.Multitool.Media.Blender.Tests/packages.lock.json": "121451e2148623716270213e69561506f4aa2a3e45626c31b7f9fc6fd014a6e6",
+    "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/packages.lock.json": "547558885f2d02720def72886b5a41c3ac443b057f422d492f05c368f17b19cc",
+    "third_party/SharpGLTF/packages.lock.json": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb",
+    "tools/validation/package-consumer/packages.lock.json": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab",
+    "tools/validation/neutral-scene-consumer/packages.lock.json": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb",
+    "tests/Slfx77.Multitool.Media.Tests/packages.lock.json": "b911f9a3da002c6aefee8b219da8988daba5a15105aa7f70ef1023e895dda4e4",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2",
+    "tests/Slfx77.Multitool.Core.Tests/packages.lock.json": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58",
+    "src/Slfx77.Multitool.DevTools/packages.lock.json": "a3a7e052c43e05f451b61d51cb85977767546225ec66fc4906b1ce4c960a28b4",
+    "src/Slfx77.Multitool.Media.Blender/packages.lock.json": "2bf79dd1f5d5ced8ac4d6fb2412bb7bf37a25adc7564b5325085d645c63ed329",
+    "src/Slfx77.Multitool.Core/packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+    "src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+    "src/Slfx77.Multitool.Media/packages.lock.json": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177",
+    "src/Slfx77.Multitool.Media.Processing/packages.lock.json": "a87bf5fb0fbe52f66776a3a12323c90821bdb2120e12e1dd3d67199f7bba6550"
+  },
+  "inheritedIndexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "rootReadmeExcluded": true,
+  "qualification": {
+    "portable": {
+      "startedUtc": "2026-10-15T12:58:39.7905519+00:00",
+      "name": "portable",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T13:00:44.9152828+00:00",
+      "emittedWarnings": 763,
+      "errors": 0
+    },
+    "media-build": {
+      "startedUtc": "2026-10-15T13:00:55.7345109+00:00",
+      "name": "media-build",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T13:01:36.7469944+00:00",
+      "emittedWarnings": 260,
+      "errors": 0
+    },
+    "core-tests": {
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792069251496,
+      "stop": 1792069251810
+    },
+    "media-tests": {
+      "tests": 56,
+      "passed": 56,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792069301543,
+      "stop": 1792069302548
+    },
+    "newDdsPassed": 10,
+    "changedCSharpDiagnostics": [],
+    "retainedPackageAdvisories": "Five existing ImageSharp3.1.12 advisories; version/dependency unchanged under owner instruction"
+  },
+  "changes": [
+    "OperationCoordinator and five unchanged behavior cases move from owned NMT code into Core. Begin now retires only its own unreturned replacement lease if a predecessor cancellation callback throws, preserving any newer reentrant successor and the original exception.",
+    "Common fixed DDS header serialization now serves existing RGBA8/RGBA16 mip-chain output and new packed16 profiles. Bounded borrowed LE slices avoid a full per-level pixel byte array; explicit BE conversion remains bounded.",
+    "The THUG-derived PSMCT16 page/block/column address calculation and two column arrays are reusable. The application supplies block order and retains storage bounds,16/16S choice, depth XOR, alpha and game interpretation.",
+    "Existing notice-copy glob now includes *.NOTICE.md, fixing actual delivery of Ps2GsUploadMapping.NOTICE.md. Imported permission terms remain unresolved; no new license grant is implied."
+  ],
+  "policies": {
+    "coordinator": "Shared owns admission/generation/cancellation intent. Callers still own worker drainage and Complete; operation lease remains intentionally coupled nested type. Namespace/assembly/disposed-object identity changes are explicit.",
+    "dds": "Borrowed streams are neither flushed nor disposed. Existing normalized header words pass unchanged cases; NMT retains validation, unknown-format fallback, raw mip declaration and direct/partial-output publication. Different write chunking can change partial-file length on I/O failure.",
+    "memory": "Packed16 LE writes borrow at most64KiB slices; fixed header\u2264148bytes. Big-endian fallback buffer\u226464KiB. No measured performance claim; native output/backend allocations excluded.",
+    "gs16": "Exact original unchecked arithmetic and lookup tables. Imported provenance retained outside owned0BSD; address compatibility is not independent hardware validation."
+  },
+  "noticeDelivery": {
+    "source": "src\\Slfx77.Multitool.Media\\Images\\Ps2GsUploadMapping.NOTICE.md",
+    "copiedOutput": "src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\notices\\Slfx77.Multitool.Media\\Images\\Ps2GsUploadMapping.NOTICE.md",
+    "sha256": "0fea70349e1fd102fc6f8737bb2ab2b1b032fc320ba889fe2a3b839de5f28743"
+  },
+  "qualifiedReferences": {
+    "third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll": "308BBED737DA7EEAB6F2F7309AA7B8156489E150DC40A40B1DA8E677318468F5",
+    "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll": "6A839500722C8994270A928526EC40262B073C3EC2BE44F9EBC5F436DCC2DACB",
+    "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll": "5C8A55934636E106D13F819D91A9FAF30ED1FF8C3143FF94582115191AEB92B2",
+    "src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll": "51D5166305705E9A56CE130383229FC09FF9D578FCF249020C0239F8CF64CCF2"
+  },
+  "complexity": "docs/complexity/shared-common-processing-20261015.json; source-hashed existing reviews rebound to current source, no repository-wide coverage claim",
+  "limits": [
+    "No application GUI, offscreen/native parity, actual GS/ImgV2 fixture run, consumer adoption/publish or complete platform acceptance executed by this Shared-only chain.",
+    "BE output path unvalidated on a BE runtime; tests establish LE byte behavior and intended fallback code only.",
+    "Existing package advisories, imported THUG permission terms, broader analyzer/complexity/graphs/duplication/licensing and M1-M6/TB1-TB6 remain open. Named source/locks do not freeze all inherited dirty compilation input."
+  ],
+  "evidencePacket": "TestOutput/operation-coordinator-extraction-draft-20261015",
+  "testReceipts": {
+    "core-tests": {
+      "path": "TestOutput/operation-coordinator-extraction-draft-20261015/core-tests.json",
+      "sha256": "8199a4d69f28cac48e071c9e1f0c2d969732f02da3e23428f7f09a5fe5b80dec"
+    },
+    "media-tests": {
+      "path": "TestOutput/operation-coordinator-extraction-draft-20261015/media-tests.json",
+      "sha256": "e3d8c2b2a35c265f5edad5b71d608c7e0fa1ce13f066a7d1b41ce6be34cc4609"
+    }
+  },
+  "next": "Qualify actual NMT adapter bytes and exact7edpin using existing DDS/Pvr/GS/ImgV2/worldzone compatibility cases and Windows build."
+}

@@ -153,3 +153,12 @@ Original callback failures remain primary, and failed cleanup keeps the existing
 `StreamingMediaProcess.Retirement` owner for explicit retry before dependent
 stages or original source leases are released. Existing playback and runner
 profiles retain their prior behavior.
+
+`RunOwnedConversionAfterInputAsync` uses that same owner for encoders whose
+completion allowance begins after frame delivery: a required stdin producer
+finishes and its pipe closes, or the parent exits. Stderr EOF alone does not
+start this profile's grace; producer and diagnostic failures still abort
+immediately. STR can retain its existing sixty-second post-frame allowance
+without timing out an actively producing decoder. This profile retains the same
+bounded diagnostics, sequential callbacks and retryable input retirement; it
+does not change the completion clock of the other entries.

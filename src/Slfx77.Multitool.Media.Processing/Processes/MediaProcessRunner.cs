@@ -87,6 +87,44 @@ public static class MediaProcessRunner
         return await CompleteOwnedAsync(owner, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Runs a streamed conversion whose completion grace starts after stdin closes or the parent exits.</summary>
+    /// <param name="startInfo">Hidden literal-argument launch with stderr and stdin redirected and stdout unredirected.</param>
+    /// <param name="produceStandardInput">Required cancellable producer borrowing binary stdin; return a task promptly and retain neither the pipe nor buffers after completion.</param>
+    /// <param name="consumeStandardError">Optional sequential consumer of chunks borrowed until its ValueTask completes.</param>
+    /// <param name="completeStandardError">Optional callback after actual stderr EOF and all preceding chunks.</param>
+    /// <param name="inputOwner">Transferred input retained until the process, producer and callbacks retire.</param>
+    /// <param name="completionGrace">Grace after producer completion and stdin closure, or parent exit; null selects thirty seconds.</param>
+    /// <param name="diagnosticName">Nonblank diagnostic context without changing executable arguments.</param>
+    /// <param name="cancellationToken">Original cancellation token, also initiating ordered retirement.</param>
+    /// <returns>Original exit status and bounded stderr after successful retirement, including nonzero conversion results.</returns>
+    /// <exception cref="ArgumentNullException">The input producer is null.</exception>
+    /// <exception cref="ArgumentException">Launch settings or diagnostic context violate the conversion profile.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Completion grace is outside its supported range.</exception>
+    /// <exception cref="OperationCanceledException">The caller cancels; its original token is preserved.</exception>
+    /// <exception cref="TimeoutException">Completion exceeds the grace after its input or exit trigger.</exception>
+    /// <exception cref="IOException">Retirement fails; exception data retains the owner for explicit retry.</exception>
+    /// <remarks>
+    ///     Stderr EOF alone never starts this profile's grace. Producer or diagnostic callback failures abort
+    ///     immediately through the existing owner. Diagnostic delivery, bounded retention, backpressure and
+    ///     source-last retry semantics match RunOwnedConversionAsync; synchronous producers supply their existing
+    ///     worker boundary. This is not a whole-run deadline. Windows descendant ownership retains the existing
+    ///     launch-to-assignment limitation; non-Windows exited-parent orphans remain unsupported.
+    /// </remarks>
+    public static async Task<MediaProcessResult> RunOwnedConversionAfterInputAsync(ProcessStartInfo startInfo,
+        Func<Stream, CancellationToken, Task> produceStandardInput,
+        Func<ReadOnlyMemory<char>, CancellationToken, ValueTask>? consumeStandardError = null,
+        Func<CancellationToken, ValueTask>? completeStandardError = null, IAsyncDisposable? inputOwner = null,
+        TimeSpan? completionGrace = null, string diagnosticName = "Media", CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(produceStandardInput);
+        var options = new StreamingMediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName);
+        var owner = await StreamingMediaProcess.StartConversionAsync(startInfo, produceStandardInput, options,
+            inputOwner, consumeStandardError, completeStandardError, cancellationToken).ConfigureAwait(false);
+        return await CompleteOwnedAsync(owner, () => owner.CompleteConversionAfterInputAsync(cancellationToken),
+            cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Runs a streamed-input conversion while retaining bounded stdout and stderr diagnostics and input retirement.</summary>
     /// <param name="startInfo">Hidden executable with literal ArgumentList entries and stdin, stdout and stderr redirected.</param>
     /// <param name="produceStandardInput">

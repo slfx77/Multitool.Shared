@@ -333,13 +333,27 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
     /// <param name="cancellationToken">The caller token whose identity is preserved during retirement.</param>
     /// <returns>Original exit status and bounded diagnostic text, including nonzero conversion results.</returns>
     /// <remarks>The caller still must retire this owner before publishing output or releasing prerequisites.</remarks>
-    internal async Task<MediaProcessResult> CompleteConversionAsync(CancellationToken cancellationToken)
+    internal Task<MediaProcessResult> CompleteConversionAsync(CancellationToken cancellationToken)
+        => CompleteConversionCoreAsync(false, cancellationToken);
+
+    /// <summary>Completes conversion with grace triggered by producer completion or parent exit, excluding stderr EOF alone.</summary>
+    /// <param name="cancellationToken">The original caller token preserved through failure and retirement.</param>
+    /// <returns>Original exit status after the process, producer and diagnostic callbacks complete.</returns>
+    /// <remarks>The owning runner must retire this owner before publishing output or releasing prerequisites.</remarks>
+    internal Task<MediaProcessResult> CompleteConversionAfterInputAsync(CancellationToken cancellationToken)
+        => CompleteConversionCoreAsync(true, cancellationToken);
+
+    /// <summary>Publishes one conversion completion task using the caller-selected existing-owner trigger.</summary>
+    /// <param name="afterInput">True starts grace after producer completion or exit; false retains diagnostic EOF or exit.</param>
+    /// <param name="cancellationToken">The caller token whose original identity takes precedence over internal cancellation.</param>
+    /// <returns>The shared completion result without releasing input ownership.</returns>
+    private async Task<MediaProcessResult> CompleteConversionCoreAsync(bool afterInput, CancellationToken cancellationToken)
     {
         Task<MediaProcessResult> completion;
         lock (_gate)
         {
             ThrowIfUnavailable();
-            completion = _completion ??= CompleteCoreAsync(false);
+            completion = _completion ??= CompleteCoreAsync(false, afterInput);
         }
 
         try
@@ -455,16 +469,27 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
 
     /// <summary>Completes the admitted output profile while observing pipe faults independently of a live process.</summary>
     /// <param name="requireSuccess">Streaming requires zero exit; conversion retains the original result.</param>
+    /// <param name="afterInput">Conversion grace starts after producer completion or parent exit instead of diagnostic EOF.</param>
     /// <returns>Exit status after all owned output has completed.</returns>
-    private async Task<MediaProcessResult> CompleteCoreAsync(bool requireSuccess = true)
+    private async Task<MediaProcessResult> CompleteCoreAsync(bool requireSuccess = true, bool afterInput = false)
     {
         if (!requireSuccess)
         {
-            // Quiet conversion has no overall timer; grace begins at parent exit or diagnostic EOF.
-            var first = await (_capturesOutputDiagnostics
-                    ? Task.WhenAny(_exit.Task, StandardErrorCompletion, _outputCompletion, _pipeFailure.Task)
-                    : Task.WhenAny(_exit.Task, StandardErrorCompletion, _pipeFailure.Task))
-                .WaitAsync(_ioToken).ConfigureAwait(false);
+            // Each conversion profile waits for its explicit trigger before starting completion grace.
+            Task<Task> trigger;
+            if (afterInput)
+            {
+                trigger = Task.WhenAny(_exit.Task, StandardInputCompletion, _pipeFailure.Task);
+            }
+            else if (_capturesOutputDiagnostics)
+            {
+                trigger = Task.WhenAny(_exit.Task, StandardErrorCompletion, _outputCompletion, _pipeFailure.Task);
+            }
+            else
+            {
+                trigger = Task.WhenAny(_exit.Task, StandardErrorCompletion, _pipeFailure.Task);
+            }
+            var first = await trigger.WaitAsync(_ioToken).ConfigureAwait(false);
             await first.ConfigureAwait(false);
         }
         var all = Task.WhenAll(_exit.Task, StandardErrorCompletion, _outputCompletion, StandardInputCompletion);

@@ -3809,6 +3809,26 @@ defect; changing it would require preserving visible job status and cancellation
 
 ### Neversoft current common implementation checkpoint (October 15)
 
+NMT common-workflow implementation handoff is committed at `89292adda487a8b48494b6ee91e28a54c2da1c9e`,
+source `e06a3ac31914ad71eddfebad92baeca84b61939d`, exact clean Shared `d83bc64371760b9411c123eb77233412745c1b8c`. The primary
+checkout contains adopted common controls, scheduling, native transport and
+operation owners. The final model-companion component preserves full v1 cache
+identity while streaming known companions.78affected Windows-applicable cases
+pass,one unchanged Linux-only case is skipped,all14new cases pass. Full
+portable/tests/Windows311/617/288warnings,0errors; introduced ordering findings
+are repaired,one existing regex warning stays on untouched code. All48reviewed
+callable bodies are unchanged by ordering fixes.
+
+This permits independent OTV common adoption while BMT stays peer-owned. NMT's
+native interaction, richer codec/renderer/material/animation behavior, remaining
+reader buffers, quality, licensing, platform/publish and release gates remain
+unfinished. OTV's next selected-preview draft is unapplied and must connect its
+final-source-lease cleanup retry before integration. The active record remains
+[WORKING-STATE.md](../WORKING-STATE.md); this is not a replacement program.
+[Current companion receipt](validation/nmt-thumbnail-companion-stream-20261015.json).
+
+Earlier nested-SDAT checkpoint (source-bound evidence):
+
 Primary `f7147bb17e5cb6285072ae63f342d51e07abf088` (handoff), source `08388e37f4fd2ad9daee1f62845e04b77b25da69`, keeps exact clean
 Shared `d83bc64371760b9411c123eb77233412745c1b8c`. Nested SDAT uses the existing captured PKR/PRE backend;
 the parent whole-container array is removed while the original SDAT grammar,

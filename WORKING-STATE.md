@@ -6,90 +6,49 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Latest NMT component is committed: live Audio/Video preview details and bounded
-ADX metadata, source `9f457e11`, handoff `a2527b52`, exact clean
-Shared `d83bc643`. Six source/test/resource claims are released; all jobs
-are terminal and no GUI is active. Existing Shared bindings refresh captured
-presentation data; raw replacements clear bindings without a new language or
-playback owner. Seekable ADX metadata reads an18-byte header and captured extent;
-forward-only preparation and byte-only source allocations remain explicit limits.
+Application migration now advances from NMT's common-workflow checkpoint toward
+OTV's applicable controls. NMT source `e06a3ac3`, handoff
+`89292add`, keeps exact clean Shared `d83bc643`. No affected
+application or full milestone is declared complete. All eight companion claims
+are released; all Foundation build/test jobs are terminal, with no GUI active.
 
-All34affected ADX cases pass,14new. Full portable/tests/Windows builds have
-311/617/288existing warnings,zeroerrors,no changed-file findings. The initial
-Windows import failure has a passing import-only successor; all32 reviewed
-callable bodies are unchanged, so portable output/tests were reused. Actual
-committed source and eight deployed pinned producers match; locks/staging/README
-are preserved. Actual live-language/playback/clipping and wider gates remain open.
-[Current receipt](docs/validation/nmt-media-details-20261015.json).
+Next: finish the UNAPPLIED OTV preview-lifetime draft before claiming primary
+source or moving its pin. Intended files are existing BatchConverterPage.xaml.cs,
+BatchConverterPage.Thumbnails.cs and App/MainWindow.xaml.cs. It replaces manual
+preview scheduling with existing Shared retained latest-only preparation and
+connects cleanup-only final-source-lease retry to existing WindowLifetime hooks.
+Review caught an unrelated encoding mutation (fixed) and the unreachable retry
+of a final delegated lease (draft repair in progress). Native/Data cleanup cases
+without a supported retry remain explicit gaps. OTV remains `fdf9b255` / `d7080cce`;
+its README/docs/hooks are preserved. No OTV runtime, pin or Shared API edit yet.
 
-Next implementation candidate: an unapplied model-thumbnail companion-stream
-draft, six source paths/two test paths,14authored but unrun cases. It preserves
-full-companion v1 identity and existing owners; no primary runtime claim or edit
-yet. BMT's source/pin/maps/texture packing and desktop remain peer-owned. No
-Foundation heavy job, GUI, WSL, backup, payload copy or publication is active.
+BMT source, pin, maps/cache/texture packing and desktop remain peer-owned. No
+Foundation GUI, WSL, backup, clone, payload copy, public push or release.
 
-Prior SDAT checkpoint: source `08388e37`, handoff `f7147bb1`, exact clean Shared
-`d83bc643`. Prior STR/SDAT jobs are terminal and their claims released.
+| Component | Implementation / integration | Acceptance |
+| --- | --- | --- |
+| NMT common routes | Shared shell/browser/image/media/operations/native presentation are connected; committed source is reviewable in primary. | Relevant scoped builds/checks pass; native GUI, codec/rendering fidelity, remaining buffers, quality/licensing/platform/release remain open. Next application work can proceed independently. |
+| Model thumbnail companions | `e06a3ac3` reuses exact resolution, DDX snapshots and full v1 identity; known file/archive paths avoid whole-companion arrays. | 78passes/1unchanged Linux-only skip,14new pass; Full portable/tests/Windows311/617/288warnings,0errors. Three order findings repaired, all48callable hashes unchanged. One inherited regex finding remains on untouched code. |
+| Live media / ADX | `9f457e11` adopts shared live display bindings and18-byte seekable metadata probing. | ADX34/34,14new; actual consumer builds pass. Interactive language/session/clipping remain open. |
+| STR / nested SDAT | `bc56fac0` / `08388e37` retain qualified shared process and captured-archive owners. | Their source-bound78-case and89-case evidence remains in receipts; no repeated cohorts or broader fidelity claim. |
+| OTV selected preview | Existing qualified Shared retained owner will replace manual CTS/preparation, preserving resource-language IDs and separate native audio ownership. | Draft only; no pin/build/native acceptance yet. Final-lease retry repair is required before applying. |
 
-The existing captured PKR/PRE backend now handles already-supported SDAT banks;
-parent.ReadEntry no longer creates a whole-bank managed array. Original grammar,
-names/FAT order/occurrences, cancellation and retirement remain. Independent
-member cursors survive parent retirement; requested arrays and O(container/member
-bytes) temporary disk remain explicit costs.
+[Current companion receipt](docs/validation/nmt-thumbnail-companion-stream-20261015.json)
+binds committed source, actual payload, all8deployed producers and48scoped
+callable reviews. Pin/locks/inherited staging/README remain; initial ordering
+findings and Linux-skip guard failure retain passing successors. Only named
+terminal logs were compressed after lossless verification:1,699,654→60,024bytes.
+Primary/non-DDX/byte-only fallback arrays, individual backend allocations and
+O(complete companion bytes) temporary disk remain explicit limits.
 
-All89affected checks pass,8new and1existing real-cart catalog/header check.
-Full portable/tests/Windows311/617/288warnings,0errors/no changed-file findings.
-The initial test-only missing namespace import has a passing successor; no
-production rebuild was repeated. Post-build review is clear, committed source
-matches qualified payload, all8deployed dependencies match unchanged producers.
-No API/pin/lock change, fresh restore, codec/GUI or release acceptance claim.
-Ten changed/new callable reviews cover3runtime/7test/helper methods,13callbacks.
-[Current SDAT receipt](docs/validation/nmt-nested-sdat-20261015.json) and its
-[cost review](docs/complexity/nmt-nested-sdat-20261015.json) retain exact evidence.
-Only owned terminal logs were compressed losslessly:955,563bytes to33,133bytes.
-
-STR source `bc56fac0` remains in this lineage. Bethesda retains its source, pin,
-map/texture packing and desktop. No public push or release.
-
-STR delegates encoder ownership to Shared and preserves the60second grace after
-frame delivery or parent exit. SFD/STR share one CLI cleanup boundary; pending
-resources retire before original sources or another input admission. A strict
-cleanup retry preserves replacement outputs. The original frame decoder,
-substitution counts, audio preparation, options and direct-output policy remain.
-
-| Component | Implementation | Consumer integration | Acceptance |
-| --- | --- | --- | --- |
-| Live media / ADX metadata | Existing Shared live bindings/source owners reused; seekable probe reads header+extent. | NMT `9f457e11`, exact unchanged `d83bc643`; raw/empty text retires bindings. | ADX34/34,14new; actual portable/test/Windows builds pass. Live language/session continuity and clipping remain native acceptance gaps. |
-| Nested SDAT | Reuses existing captured archive backend and bounded Shared snapshots. | NMT `08388e37` removes managed whole-bank admission without changing the parser or pin. | 89/89checks,8new plus1real-cart; actual portable/test/Windows builds pass. GUI/full decoding/platform readiness remain open. |
-| STR encoding / video CLI | Shared `d83bc643` supplies the existing after-input process owner; one app-owned CLI boundary replaces duplicate handling. | NMT `bc56fac0` removes STR's local process/event/kill loop and retains process→generated files→original stream→source ordering. | Initial78/78checks pass,21new; parser style successor12/12 overlaps that cohort. Final portable/Windows311/288warnings,0errors/no changed-file findings. Initial test build617warnings; unchanged-test incremental successor4package warnings does not clear that debt. |
-| SFD encoding | Existing owning binary stdin, fixed-memory progress and ordered retirement remain adopted. | Source `100da11b` remains in this lineage; its CLI helper now delegates to the shared app boundary. | Earlier99distinct NMT cases across source-bound runs,28new; current14SFDCLI cases are included in the78-case STR cohort. |
-| Probe output / nested PRE | Complete bounded stdout and captured PKR/PRE backend remain adopted. | Existing `0773a777` / `c3d2fe95` behavior preserved. | Their143-case evidence keeps its recorded source; no repeated corpus or GUI claim. |
-| Static Models PNG | Shared native capture/PNG remains adopted. | Existing `47681b23` framing/source behavior preserved. | Earlier controller worker proof; picker, five-view cancellation, real static DFF and wider native acceptance stay open. |
-
-[Current STR receipt](docs/validation/nmt-str-process-ownership-20261015.json)
-binds committed source, all eight deployed dependency hashes, builds and review.
-The only style successor changes one parser body; the other52 reviewed callable
-bodies remain unchanged.53scoped callable reviews are recorded; no global
-coverage or diagnostic-cleanliness claim. Exact-pin Core/Processing/WinUI were
-rebuilt (188/5/109warnings,0errors); five map findings are inherited unchanged-line
-debt. Five unchanged producers and locked assets were reused. Source, locks,
-inherited staging, root README and peer changes are preserved. Terminal owned
-logs compress losslessly from1,619,315bytes to66,124bytes.
-
-Reconciliation result: earlier NMT production migration is already committed
-(checkpoint `d938af3e`), and current application source/project/pin changes are
-committed. The remaining312inherited paths are tests/goldens, research tooling,
-documentation and root/hook files; the four staged SampleGenerator deletions
-retain their original index hash. Do not sweep these into an application commit.
-
-Next: finish NMT's consolidated route disposition and schedule its remaining
-native workflow checks when the desktop is available. Missing GUI acceptance
-remains separate from already committed common runtime implementation. Preserve
-peer desktop ownership and continue portable work that does not depend on it.
-
-Native interaction, wider codecs/fidelity, remaining buffering/adoption,
-diagnostic debt, licensing and clean recursive/platform/release readiness remain
-open. This checkpoint does not complete an application or the M1-M6/TB1-TB6 program.
+[Media receipt](docs/validation/nmt-media-details-20261015.json),
+[STR receipt](docs/validation/nmt-str-process-ownership-20261015.json) and
+[SDAT receipt](docs/validation/nmt-nested-sdat-20261015.json) retain earlier exact
+sources. No additional missing generic NMT control/job framework was identified;
+this does not retire the unfinished fidelity/acceptance work. Other inherited
+NMT research/tools/tests/goldens/docs/root changes and four staged deletions are
+preserved separately. AWE's remaining fidelity/native acceptance and all M1–M6 /
+TB1–TB6 obligations, quality/licensing/platform/release gates stay open.
 
 ## Earlier checkpoints
 

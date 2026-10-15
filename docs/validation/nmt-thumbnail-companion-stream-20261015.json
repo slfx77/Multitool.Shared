@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "component": "NMT bounded model-thumbnail companions",
+  "sourceCommit": "e06a3ac31914ad71eddfebad92baeca84b61939d",
+  "handoffCommit": "89292adda487a8b48494b6ee91e28a54c2da1c9e",
+  "sharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+  "state": {
+    "implementation": "committed",
+    "consumerIntegration": "actual portable/test/Windows builds pass",
+    "acceptance": "78pass/1unchanged Linux-only skip,14new pass; native/source-replacement/corpus/release remain open"
+  },
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/AssetSource.cs": "82cbb6883484544a17b4071f587b5b96518bc6fb3b219e200690d7e563540ee8",
+    "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs": "d5e19d7966c5dbf5ef002fb05418c7d315b52a381f207056deed1e47810c7c90",
+    "src/NeversoftMultitool/Core/Formats/ArchiveAssetSource.cs": "cb39a807ed03a6f1beac16f509b24ebfb8044f08c9e0db076fc81d6e80020356",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs": "979a65741c30ad5106fe5b9a9fb6f9b8a4e8c0023f7f686e349aeff60a53ab79",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs": "f04b7666ff3bd6fce0fef8923130e70bd6b5a9369ce7a23e7f15a5e2ace4d43d",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs": "3f89e73889911f6445dd02ab446c7e860df753916e7f1cc6ecda8cb56edad0ab",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs": "e0d87a56b459c04e9947bf775e8071d7abbbc70296822f489a14986486e9ac9a",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs": "34231af1b1d531b32565182c957ab0b6034bf142bd77ff8b851daf94693dad65"
+  },
+  "builds": [
+    {
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T19:24:31.2355393+00:00",
+      "name": "portable-app",
+      "finishedUtc": "2026-10-15T19:27:00.5254301+00:00",
+      "warnings": 314,
+      "errors": 0
+    },
+    {
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T19:27:01.5086478+00:00",
+      "name": "portable-tests",
+      "finishedUtc": "2026-10-15T19:28:59.2026131+00:00",
+      "warnings": 617,
+      "errors": 0
+    },
+    {
+      "startedUtc": "2026-10-15T19:30:59.4535124+00:00",
+      "exitCode": 0,
+      "name": "portable-app-v2",
+      "finishedUtc": "2026-10-15T19:33:27.0292377+00:00",
+      "warnings": 311,
+      "errors": 0
+    },
+    {
+      "startedUtc": "2026-10-15T19:33:28.1348722+00:00",
+      "exitCode": 0,
+      "name": "portable-tests-v2",
+      "finishedUtc": "2026-10-15T19:35:29.7216518+00:00",
+      "warnings": 617,
+      "errors": 0
+    },
+    {
+      "startedUtc": "2026-10-15T19:35:45.0319787+00:00",
+      "exitCode": 0,
+      "name": "windows-app-v2",
+      "finishedUtc": "2026-10-15T19:40:01.8005324+00:00",
+      "warnings": 288,
+      "errors": 0
+    }
+  ],
+  "initialRun": {
+    "tests": {
+      "tests": 79,
+      "passed": 78,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 1,
+      "other": 0,
+      "suites": 1,
+      "start": 1792092547541,
+      "stop": 1792092550510
+    },
+    "qualifierOutcome": "Stopped before Windows because the existing Linux-only skip was not yet explicitly qualified; no tests changed."
+  },
+  "finalTests": {
+    "tests": 79,
+    "passed": 78,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 1,
+    "other": 0,
+    "suites": 1,
+    "start": 1792092937988,
+    "stop": 1792092940552
+  },
+  "caseCounts": {
+    "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshThumbnailIdentitySourceTests": 10,
+    "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdxLooseCompanionTests": 6,
+    "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdxOrdinaryCompanionTests": 8,
+    "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdxPlacedCompanionTests": 16,
+    "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmThumbnailCompositionTests": 3,
+    "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DffThumbnailCompanionTests": 10,
+    "NeversoftMultitool.Tests.Core.Formats.ArchiveAssetSourceTests": 6,
+    "NeversoftMultitool.Tests.Core.Formats.FileSystemAssetSourceContainmentTests": 2,
+    "NeversoftMultitool.Tests.Core.CompanionSearchTests": 4,
+    "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshThumbnailCompanionStreamTests": 14
+  },
+  "knownPlatformGap": {
+    "type": "NeversoftMultitool.Tests.Core.CompanionSearchTests",
+    "method": "GetCommonRoot_CaseDistinctLinuxDirectories_IsOrderIndependent",
+    "message": "Case-distinct directory semantics are Linux-specific"
+  },
+  "newCases": 14,
+  "reviewedCallableCount": 48,
+  "review": {
+    "status": "clear",
+    "findings": [],
+    "unresolvedFindings": [],
+    "source": {
+      "src/NeversoftMultitool/Core/Formats/AssetSource.cs": "82cbb6883484544a17b4071f587b5b96518bc6fb3b219e200690d7e563540ee8",
+      "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs": "d5e19d7966c5dbf5ef002fb05418c7d315b52a381f207056deed1e47810c7c90",
+      "src/NeversoftMultitool/Core/Formats/ArchiveAssetSource.cs": "cb39a807ed03a6f1beac16f509b24ebfb8044f08c9e0db076fc81d6e80020356",
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs": "979a65741c30ad5106fe5b9a9fb6f9b8a4e8c0023f7f686e349aeff60a53ab79",
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs": "f04b7666ff3bd6fce0fef8923130e70bd6b5a9369ce7a23e7f15a5e2ace4d43d",
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs": "3f89e73889911f6445dd02ab446c7e860df753916e7f1cc6ecda8cb56edad0ab",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs": "e0d87a56b459c04e9947bf775e8071d7abbbc70296822f489a14986486e9ac9a",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs": "34231af1b1d531b32565182c957ab0b6034bf142bd77ff8b851daf94693dad65"
+    },
+    "qualifiedWindowsPayloadSha256": "9bf30c811e42c8dd1f9bc7e05332788a0fb637e1b5834d411c613b4fb324519b",
+    "review": "Focused source/call-site/ownership review after actual pinned Windows consumer build; no XAML/control redesign or native GUI acceptance claim.",
+    "checks": [
+      "Original physical/archive exact-name resolution and occurrence precedence reused; known bounds precede backend decode/complete capture.",
+      "Existing DDX full snapshot/owners retained; no parallel source/companion/cache owner.",
+      "v1 header/raw-byte transcript identical for complete input, including unused slots/gaps/tails; real physical/archive key equality and pixel cases pass.",
+      "Read/cancel/partial/failed-close state prevents identity publication; original stream retry after hash disposal remains ahead of source retirement.",
+      "Complete captures remain O(full companion bytes) disk with bounded working memory. Primary/non-DDX/byte-only fallback arrays and individual backend allocations are explicit.",
+      "All48 callable hashes unchanged by three ordering-only moves."
+    ],
+    "inheritedFindings": [
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshCompanionResolver.cs(886,28): warning S6444: Pass a timeout to limit the execution time. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+        "unchangedLine": "            var baseStem = Regex.Replace(",
+        "baselineMatchingLineNumbers": [
+          890
+        ],
+        "scope": "Existing regex call lies outside changed WithDdxCompanion implementation; remains global diagnostic debt."
+      }
+    ],
+    "acceptanceGaps": [
+      "Existing Linux-only case is unrun here; no WSL startup.",
+      "Real BrowserSession/GUI source replacement and wider game/model/corpus acceptance remain open.",
+      "No fresh recursive restore, Windows publish, Linux/macOS or release readiness claim."
+    ]
+  },
+  "qualifiedPayload": {
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Blender.dll": "7773769496a708827cf361e3c13fb9e508451b8af8554f1f84683e39f2f431b2",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll": "32d537c7b477395dc748afc1085828929d7c87093106cce71a86d4bbe47cfc45",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll": "b0a12ccc0e15695cfb00f5422e25b33fc781425ce3ec9ae443d76ffbb2184eab",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll": "10e76fbac1d5e833bea2dd65da95f24e6085dbc66b1388a3ac0bd5640bf933b5",
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "8739c9f312c68281818ecc7a88b48189afaac729d02591e5897fa3da89b53243",
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": "579c7aa65169b0637d6a8b5f4a98fe0a25cc76286e10ab1dfcdd1c377e86eba0",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "9bf30c811e42c8dd1f9bc7e05332788a0fb637e1b5834d411c613b4fb324519b"
+  },
+  "preservation": {
+    "locks": true,
+    "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readme": true,
+    "pinAndCleanChild": true,
+    "committedSourceMatchesQualification": true
+  },
+  "successor": "Only three new companion opener/helper blocks reordered to keep TryReadCompanion overloads adjacent; all48 callable hashes unchanged. Initial78pass/1Linux-onlyskip retained; test unchanged. Successor explicitly recognizes only that one Windows platform gap.",
+  "limits": [
+    "Primary model input is still an array read by the existing game parser. Existing non-DDX companion requests and ordered texture search/nearest-preceding fallbacks remain byte-backed.",
+    "Custom AssetSource subclasses that only implement TryReadCompanion retain their earlier complete array allocation before the default size check. This draft claims pre-allocation guards only for physical/archive stream implementations with known extents.",
+    "Some archive backend OpenRead implementations can still allocate individual encoded/decoded members; descriptor preflight prevents known oversized members but does not replace those codecs.",
+    "The bounded capture requires O(full companion bytes) private temporary disk, with existing catalog, requested encoded texture arrays, decoded pixels and GPU/native allocations unchanged.",
+    "New cursor contract requires an exact complete Length at zero. Existing physical/archive/default-memory implementations satisfy it; a future unknown-length override requires a separately specified identity/admission strategy.",
+    "Real BrowserSession/GUI replacement and Linux-only case remain unrun; synthetic physical/archive/DDX behavior does not establish every game/corpus or platform."
+  ],
+  "logs": [
+    {
+      "original": "portable-app.log",
+      "archive": "portable-app.log.gz",
+      "originalBytes": 246277,
+      "archiveBytes": 10910,
+      "originalSha256": "44817c29dd21ed7e6d343a2b3049e24e67b7dd12e7c6e138277deac1a4d85380",
+      "roundTripVerified": true
+    },
+    {
+      "original": "portable-tests.log",
+      "archive": "portable-tests.log.gz",
+      "originalBytes": 497813,
+      "archiveBytes": 15489,
+      "originalSha256": "a1eceae98a8f85cf381e75ee9c161a916c171f4eb250c952da85b42ea648631d",
+      "roundTripVerified": true
+    },
+    {
+      "original": "portable-app-v2.log",
+      "archive": "portable-app-v2.log.gz",
+      "originalBytes": 244495,
+      "archiveBytes": 10491,
+      "originalSha256": "752d2e0d454b7f1e55ef63589496091d6fd0f825365e697351281da1bc2c9874",
+      "roundTripVerified": true
+    },
+    {
+      "original": "portable-tests-v2.log",
+      "archive": "portable-tests-v2.log.gz",
+      "originalBytes": 497813,
+      "archiveBytes": 14982,
+      "originalSha256": "969cd9e615a953467353a55898c753039bf9c5dc41a0b2d7288e40477d5bfd98",
+      "roundTripVerified": true
+    },
+    {
+      "original": "windows-app-v2.log",
+      "archive": "windows-app-v2.log.gz",
+      "originalBytes": 213256,
+      "archiveBytes": 8152,
+      "originalSha256": "0330868d2b3a136bc80f29361c63c8fd5e7538235ad9617492626a6c45da1877",
+      "roundTripVerified": true
+    }
+  ],
+  "scope": "Common workflow handoff permits independent next-application work; NMT and full M1\u2013M6/TB1\u2013TB6 remain unfinished.",
+  "publication": "No GUI/WSL/backup/clone/payloadcopy/publication."
+}

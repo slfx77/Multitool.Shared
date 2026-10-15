@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "component": "OTV borrowed DLS stream input and production caller adoption",
+  "status": "committed implementation and consumer integration; scoped portable acceptance passed; native/real-bank acceptance remains open",
+  "repository": "C:/dev/Multitool/OTWINRe",
+  "baseCommit": "a5b1763f6550fa67857fb81ce222e36fbad17ac9",
+  "sourceCommit": "f0af9d8abe80dbc1902d059191507884ffe3317c",
+  "recordedSharedPin": "3a5056bf9583f2ce8ebd8ba2775c006e94edc102",
+  "workingSharedPin": "3a5056bf9583f2ce8ebd8ba2775c006e94edc102",
+  "qualifiedSource": {
+    "src/OregonTrailViewer/Core/Dls/RiffChunk.cs": "fbc83afadb259e3f5b67dc53d67c54eaf2aa8a2a0f9df540b571fdfdeebd4473",
+    "src/OregonTrailViewer/Core/Dls/DownloadableSounds.cs": "92d8ad098935e471443c89a4cc98fc4da48f348c489643e28e8cf4e5eca9f7ca",
+    "src/OregonTrailViewer/Core/Playback/MidiSoundBank.cs": "3e4815561a94089466af94c67e49f16f0a4d636b901ed6b42c8a247d4188b677",
+    "src/OregonTrailViewer/Core/SoundFontCache.cs": "5328352f643c90b8b30aafe8e7f6c73583c02c9fdbfd8b16b6c63095afc8d18a",
+    "tests/OregonTrailViewer.Tests/Core/DlsInputStreamTests.cs": "073a4322bac7d1686bf5ecc1a3c1c79f151e9a37943285d11be4ee58b1525dd8"
+  },
+  "states": {
+    "implementation": "Committed stream parser skips unused payloads, indexes LIST/header ranges lazily and reads required leaves with at most64KiB requests. Existing byte/path entry points remain.",
+    "consumerIntegration": "MidiSoundBank parses the retained source snapshot without a whole encoded DLS copy. Default SoundFont cache uses one read-shared stream closed before staged output. Actual portable and Windows consumers compile.",
+    "acceptance": "33 focused portable cases passed,8new. Actual native playback/GUI/race/fault scenarios and broader real-bank fidelity remain unrun in this slice."
+  },
+  "behavior": [
+    "Parse(Stream,token) borrows the current-position remaining range, restores the original source position after reads and leaves the input open; original I/O failures and requested tokens propagate.",
+    "Required sample bytes and metadata are owned before Parse returns, so models survive borrowed-source closure and original-buffer mutation. Ignored whole-bank/LIST payload copies are avoided.",
+    "Original header/model equations, first matching chunks, ordering, resource/bank selection, signed-size malformed policy, short tails and final missing padding remain. GUI/CLI options/defaults and output contracts are unchanged."
+  ],
+  "buildPolicy": {
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "restoreLockedMode": true,
+    "buildProjectReferences": false,
+    "noRestore": true,
+    "restoreRun": false,
+    "recursiveBuildRun": false,
+    "dependencyBasis": {
+      "path": "docs/validation/otv-native-cleanup-retry-20261015.json",
+      "sha256": "bfc55eb9c57a8a20fdf98d3a27b7f757a873c35c71bed7a2806bbbd196dc6e09"
+    },
+    "detail": "Reuse is bound to the preceding own-pinned recursive qualification and unchanged locked assets plus producer/deployment correspondence. This slice does not repeat those builds/restores.",
+    "sourceAndInventoryManifest": {
+      "path": "TestOutput/otv-dls-input-stream-20261015/consumer-source.json",
+      "sha256": "ec16eb7a0fbf02a1c65703f19d9d8ff586164d24af603fa6f551806e992ce528"
+    },
+    "qualification": {
+      "path": "TestOutput/otv-dls-input-stream-20261015/qualification.json",
+      "sha256": "fb7fa7ea61c372c611eb44da55aa25a1e6d52b337a39591f56d051ee747aed4b"
+    }
+  },
+  "builds": [
+    {
+      "name": "portable-app",
+      "exitCode": 0,
+      "warnings": 5,
+      "errors": 0,
+      "step": {
+        "path": "TestOutput/otv-dls-input-stream-20261015/portable-app-step.json",
+        "sha256": "3eb4d713a3e457c14ed922ad8e398215aeb3f9138d9ab62c8959caafd1e6617a"
+      },
+      "command": {
+        "path": "TestOutput/otv-dls-input-stream-20261015/portable-app-command.json",
+        "sha256": "de07fa629bebdbbe329a638c171499d75ac8e233a14e542d08740d4c3d918a39"
+      },
+      "log": {
+        "path": "TestOutput/otv-dls-input-stream-20261015/portable-app.log",
+        "sha256": "789940941cbc80aa1fbe29c0fe52ed803125e814b1112045690a268b0cce958e"
+      }
+    },
+    {
+      "name": "portable-tests",
+      "exitCode": 0,
+      "warnings": 6,
+      "errors": 0,
+      "step": {
+        "path": "TestOutput/otv-dls-input-stream-20261015/portable-tests-step.json",
+        "sha256": "111f931326ac02bbdde65d9c7ea0abcb1b8e4ce748c42aa65658053cd2d1020c"
+      },
+      "command": {
+        "path": "TestOutput/otv-dls-input-stream-20261015/portable-tests-command.json",
+        "sha256": "50d0d2558d8c4bac612e13cf7d93a3a16a6097173e70be5c15983bb3ba4e4147"
+      },
+      "log": {
+        "path": "TestOutput/otv-dls-input-stream-20261015/portable-tests.log",
+        "sha256": "b01ec68fae7648f86e56e9bdfb32f9f9bf06dfe9f3694156b643d1c56ee7f5fe"
+      }
+    },
+    {
+      "name": "windows-app",
+      "exitCode": 0,
+      "warnings": 20,
+      "errors": 0,
+      "step": {
+        "path": "TestOutput/otv-dls-input-stream-20261015/windows-app-step.json",
+        "sha256": "3f541138588af37c73123d82e387b00a228c588062cb85470cd6e5eb9f593ad0"
+      },
+      "command": {
+        "path": "TestOutput/otv-dls-input-stream-20261015/windows-app-command.json",
+        "sha256": "de4ba4764b45224a37d7a0754c3992d0ba8915111b2bc661136788f6fc102a29"
+      },
+      "log": {
+        "path": "TestOutput/otv-dls-input-stream-20261015/windows-app.log",
+        "sha256": "1123d567c032045f50def40f690c79e6224f367e3859de567354654cc74d5e35"
+      }
+    }
+  ],
+  "tests": {
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0,
+    "pending": 0,
+    "newCases": 8,
+    "unchangedAffectedCases": 25,
+    "caseGroups": {
+      "OregonTrailViewer.Tests.Core.DlsInputStreamTests": 8,
+      "OregonTrailViewer.Tests.Core.DlsCancellationTests": 6,
+      "OregonTrailViewer.Tests.Core.MidiSoundBankStreamingTests": 5,
+      "OregonTrailViewer.Tests.Core.SoundFontCacheStreamingTests": 4,
+      "OregonTrailViewer.Tests.Core.MidiBatchBankTests": 10
+    },
+    "result": {
+      "path": "TestOutput/otv-dls-input-stream-20261015/tests.json",
+      "sha256": "c8cd7154075b1ab818037f9dac122b134fb788de7a2e496ac8ba7226a8cd4714"
+    },
+    "step": {
+      "path": "TestOutput/otv-dls-input-stream-20261015/tests-step.json",
+      "sha256": "aef4c91ed79b44970978614d69cf637fecf6aae860dd7335682fc533f9c7a915"
+    },
+    "newCoverage": "Fragmented remaining range, model/SF2 parity after source closure+mutation, sparse32MiB ignored JUNK plus192KiB required leaf with64KiB requests/read budget, pre/read cancellation token, exact I/O identity+retry, first-occurrence/short-tail compatibility and malformed error parity.",
+    "qualificationRuns": 1,
+    "reruns": 0
+  },
+  "payloads": [
+    {
+      "kind": "portableApplication",
+      "path": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll",
+      "sha256": "318d46d3aa330704b022d9b6610909465d8c4b92fa15b34faabde845a3070e85",
+      "length": 312320
+    },
+    {
+      "kind": "portableTests",
+      "path": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll",
+      "sha256": "3ce18d3d8b0499a9a76b4ce840af1d6885e2e40ed22b1d23e1acdc559552c29e",
+      "length": 604672
+    },
+    {
+      "kind": "windowsApplication",
+      "path": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll",
+      "sha256": "e2f385aada6b09796c25b68532185c9de619824ecf6f0e78e44ae553cb035751",
+      "length": 694272
+    }
+  ],
+  "postBuildReview": {
+    "path": "TestOutput/otv-dls-input-stream-20261015/post-build-review.json",
+    "sha256": "1056fdb7bb717e324f6fbbe50be7a8d8de6ddbf6981b0c99b5c88afcc2fa726a"
+  },
+  "diagnostics": {
+    "introducedScopedFindings": [],
+    "unresolvedScopedFindings": [],
+    "scope": "Actual logs contain no diagnostics attached to the four changed production files or new test file; no broad filename waiver.",
+    "existing": "Portable5 warnings are locked ImageSharp3.1.12 NU1902/NU1903 advisories. Tests add the existing xUnit1051 at unchanged ScanThumbnailProducerTests.cs:66,42. Windows20 warnings repeat existing dependency advisories; dependency analyzer debt is not cleared.",
+    "warningIdentityEvidence": {
+      "path": "TestOutput/otv-dls-input-stream-20261015/post-build-review.json",
+      "sha256": "1056fdb7bb717e324f6fbbe50be7a8d8de6ddbf6981b0c99b5c88afcc2fa726a"
+    }
+  },
+  "complexity": "docs/complexity/otv-dls-input-stream-20261015.json",
+  "limits": [
+    "Required DLS sample arrays, PCM conversion, SF2 representations and the parsed synthesizer bank still allocate whole representations;64KiB read requests are not a global memory bound.",
+    "Legacy public DownloadableSounds.Load still reads a complete file; the byte parser still borrows complete encoded memory. Default-cache synchronous lock waiting and separate bank/metadata publication remain.",
+    "Focused fixtures establish route parity with the existing parser/writer, not an independent oracle for every DLS revision or real bank. No new real-bank corpus qualification, GUI/native playback, source-replacement race or native fault injection was run.",
+    "No fresh recursive restore/build, published-binary Linux/macOS checks, licensing, whole-repository diagnostics or release readiness is established."
+  ],
+  "storage": {
+    "ownedTerminalLogsOver64KiB": 0,
+    "compressionPerformed": false,
+    "detail": "All four terminal packet logs are below64KiB; no evidence files were replaced or removed."
+  }
+}

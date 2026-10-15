@@ -51,16 +51,28 @@ and five producer DLL/PDB pairs match the actual payload.
 native-fault/GUI gaps. Only its354,053byte terminal log was reduced to21,998bytes
 by verified lossless compression. All preceding qualification jobs are terminal.
 
-**Current files:** primary OTV `Core/Dls/{RiffChunk,DownloadableSounds}.cs`,
-`Core/Playback/MidiSoundBank.cs`, `Core/SoundFontCache.cs`, and new
-`tests/OregonTrailViewer.Tests/Core/DlsInputStreamTests.cs`. The reviewed five-path
-candidate is APPLIED/FROZEN, exact pin3a unchanged. Stream-backed RIFF descriptors
-skip ignored payloads and materialize required leaves before releasing the input.
-Both actual callers remove complete encoded-bank arrays. Required samples,
-convertedPCM, generatedSF2 disk and MeltySynth allocations remain explicit.
-Eight new behavioral cases are authored but unrun. Next: one coherent affected
-portable/test/Windows chain, reusing verified exact-pin dependencies. Source:
-`TestOutput/otv-dls-input-stream-20261015/draft/source.json`.
+OTV DLS input parsing is committed: source `f0af9d8a`, handoff `b719033f`,
+exact clean Shared `3a5056bf`. Both production callers parse borrowed streams;
+ignored RIFF payloads are skipped and required leaves are independently owned.
+All 33 affected cases pass, including 8 new cases. Portable application/test
+builds have 5/6 warnings; Windows has 20 warnings, all with zero errors and no
+introduced findings. No source correction or repeated build was needed.
+[Receipt](docs/validation/otv-dls-input-stream-20261015.json) binds 26 callable
+reviews and actual outputs. Existing locked assets and five Release DLL/PDB pairs
+were reused unchanged. Samples, converted PCM, generated SF2 disk, MeltySynth
+models and public byte-backed Load remain explicit costs.
+
+**Current work:** source-only design for OTV original extraction, which still
+owns temporary copying/publication and can mask a primary error during cleanup.
+No extraction draft is applied or claimed. Source-close-before-publication,
+File.Move overwrite semantics, retained cleanup ownership and CLI contracts must
+be preserved before replacing it with existing Shared staging.
+
+Reporter remains above its existing tolerance. A tiny operand diagnostic built,
+but stopped before loading the model because its historical manifest verifies
+advanced canonical source paths. A bounded historical Git-blob verifier is being
+prepared; no new operands, bound, conversion or acceptance have been produced.
+All Foundation heavy jobs are terminal. No active consumer source claim.
 
 BMT remains peer-owned. Its14:45mailbox reports canonical `f79c0b64` map-shape
 cache and `1d2b9f18` texture staging packing merged; BoS52/54per console is
@@ -129,7 +141,7 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
 | Neversoft | `89292adda487a8b48494b6ee91e28a54c2da1c9e` handoff, source `e06a3ac31914ad71eddfebad92baeca84b61939d` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; common-workflow source is committed. | Native workflow acceptance, remaining source/codec/rendering fidelity and buffers, quality/licensing/platform/release readiness. |
-| Oregon Trail | `a5b1763f6550fa67857fb81ce222e36fbad17ac9` handoff, source `59d458a4c98ea185353021c12746e0458bf7e17f` / exact `3a5056bf9583f2ce8ebd8ba2775c006e94edc102`; selected-preview, Data and native input retry committed. | DLS stream-input candidate applied/unqualified; native playback/race/fault acceptance, remaining sample/bank allocations, MIDI boundaries, quality/platform/release readiness. |
+| Oregon Trail | `b719033f6fcb3315f5693f0ab15194ad96b1949a` handoff, source `f0af9d8abe80dbc1902d059191507884ffe3317c` / exact `3a5056bf9583f2ce8ebd8ba2775c006e94edc102`; retained preview/Data/native retry and DLS stream parsing committed. | Original extraction staging remains local; native playback/race/fault acceptance, remaining sample/bank allocations, MIDI boundaries, quality/platform/release readiness. |
 | Bethesda | Peer reports cycle17/A2building at canonical `1d2b9f18`; earlier committed cycle16 source/pin remains historical evidence. S0c and texture staging packing are merged. | Peer-owned source/pin/native checks; LAB_1/LAB_2B budget limits; S0a1.4x deviation remains owner-unaccepted. Other domain/program gates remain open. |
 
 ## Earlier implementation evidence

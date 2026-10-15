@@ -6,14 +6,53 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Current consumer checkpoint: NMT `661496ed` / exact Shared `64f53d28`.
-Shared tracked workflows and optional-input lease are qualified and being committed.
-Next is combined Audio/Video controller adoption with exact pin and affected checks;
-both implementation patches and source-contract drafts are prepared, not adopted.
+Current committed consumer: NMT `b3edc74b` / exact Shared `c9cb01fb`.
+Canonical Shared tracked admission, optional-input leases and complete-graph
+failure projection are committed; 62/62 affected Shared behavior cases pass.
+
+Audio, Video and Bitmap conversion owners now delegate admission and ordered
+source/input retirement to Shared. The 13-path NMT adoption includes its exact
+pin and two new portable observer cases. Final Full portable build: 1,455 emitted
+warnings, zero errors; all 224 affected consumer cases pass, none skipped. Final
+Full Windows application build: 308 emitted warnings, zero errors and no changed-
+file findings. Post-build WinUI review is clear; deployed Core matches the exact-
+pin built assembly. Existing locks, staging and root README are preserved.
+[Receipt](docs/validation/nmt-conversion-ownership-20261015.json).
+
+Next code: Texture and Script export source ownership, then Texture's remaining
+bounded parallel orchestration/accounting. Both ownership drafts are unapplied.
+The Script candidate is explicitly unqualified: chaining a failed previous owner
+would retain newer sources longer than its current independent cleanup policy.
+Extend the existing Shared owner with legacy action-local source admission and
+retry of prior inputs without waiting on its own active action; preserve trace-
+only source-cleanup reporting and original pre-worker retry timing before adoption.
+
+Broader native GUI/fidelity, clean-recursive/platform publishes, diagnostic debt,
+quality, licensing and full M1-M6/TB1-TB6 acceptance remain open. Named hashes scope
+the qualification; they do not freeze every inherited dirty compilation input.
 No Foundation heavy job or desktop interaction. BMT source/pin/maps/walker/layers/
 shutdown/desktop remain peer-owned.
 
 ## Recent checkpoints
+
+- **Conversion ownership committed.** NMT `b3edc74b` pins exact Shared `c9cb01fb`.
+  Audio/Video share tracked admission, stable status identities, reusable drains
+  and source-last retry. Bitmap preserves its outer reporting/preflight boundary
+  while Shared retains its exact input. Original failures are buffered before
+  row/token normalization and projected together after action drain, avoiding
+  duplicate raw resources through presentation aggregates. Failed projection
+  retains the frozen graph before its source and is explicitly retryable.
+  All 62 Shared/224 consumer checks pass, four/two new respectively in this
+  correction/adoption; Full final Core187/test331/portable1455/Windows308 emitted
+  warnings, zero errors and no final changed-file findings. Video and Bitmap now
+  deliberately retain source through terminal reconciliation. Initial ownership
+  defect, missing-import XAML cascade and four brace findings have corrected
+  successors recorded in the receipt; portable results were not rerun for the
+  Windows-only import/style repairs. Post-build WinUI review and deployed Core
+  correspondence pass. Inherited staging/locks/README remain. Native acceptance,
+  clean recursive/platform builds and broader quality remain open.
+  [Receipt](docs/validation/nmt-conversion-ownership-20261015.json).
+
 
 - **Shared tracked workflows and owned lease qualified.** Existing workflow owners
   now share exact-task admission, original fault/token propagation, action-local

@@ -1,0 +1,65 @@
+{
+  "status": "implemented-and-consumer-built; native GUI acceptance open",
+  "baseApplicationCommit": "88f6f324953bbfdd37373598c4a56f0a5aba450f",
+  "previousRecordedSharedPin": "43fcf43e16a4e659da802e3398f8077d9366edec",
+  "qualifiedSharedPin": "b8f7a5a0f072ff29696b7bb492ec488582b8c850",
+  "source": {
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "658ce91b7aa028229665f3203938aa0755e99c4cf24247768ba4bc7852d3dbb6",
+    "src/OregonTrailViewer/Core/Playback/OregonAudioDecoderProviders.cs": "d11b9ed4597610109bfb6deb6d087e46c1019b74fa77754d63d5187f52698391",
+    "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs": "502375db52fffc4f06dee2c650387739fc9664e80cdd2dd5fabdc50e1bedbf12",
+    "tests/OregonTrailViewer.Tests/Core/OregonCodecTestProvider.cs": "38d704abc046732694dec80208e47e50d5e643b00b6249edffc23281fb169628"
+  },
+  "behavior": [
+    "Ordinary WAVE uses Windows-first admission, then lazy optional FFmpeg through existing Shared playback.",
+    "Default MIDI uses Windows first, then optional FFmpeg and application MIDI on explicit decline only.",
+    "Explicit SF2/DLS inputs retain application-only decoding and cannot be bypassed by a file codec.",
+    "Shared b8f7a5a0 also supplies independent waveform decoder fallback without replacing the native player."
+  ],
+  "tests": {
+    "passed": 24,
+    "new": 10,
+    "failed": 0,
+    "skipped": 0,
+    "report": "TestOutput/otv-media-codec-composition-20261015/successor/tests.json",
+    "initialFailure": "New test file omitted using Xunit;24compile errors before tests/native build. Added import only, preserving bodies/assertions and reusing successful portable app.",
+    "guardedFreezeAttempt": "An early freeze stopped at exact-pin guard while local fetch/checkout was still pending; no manifest/build/test was written/launched by that attempt."
+  },
+  "builds": {
+    "portableApplication": {
+      "warnings": 437,
+      "errors": 0,
+      "recursive": true
+    },
+    "portableTests": {
+      "warnings": 6,
+      "errors": 0
+    },
+    "windowsApplication": {
+      "warnings": 125,
+      "errors": 0,
+      "recursive": true
+    },
+    "noIntroducedScopedDiagnostics": true
+  },
+  "checks": {
+    "closureInputs": 2683,
+    "locksAssetsReadmeIndexAndNotesPreserved": true,
+    "dependencyProducerFiles": 10,
+    "matchingDeployments": 26,
+    "actualPayload": "TestOutput/otv-media-codec-composition-20261015/successor/actual-payload.json",
+    "actualPayloadSha256": "e230390fafa3742b05b690aa175488e0fd1b8e298d1f4e96ccc6fee468372f26",
+    "postBuildReview": "TestOutput/otv-media-codec-composition-20261015/successor/post-build-review.json",
+    "postBuildReviewSha256": "012c051d9dc4e4f9390d1b87a77894911bb192ae89b0132bc5963c174e1502cb",
+    "scopedCallables": 15,
+    "separateStateDeclarations": 5,
+    "terminalLogCompression": "TestOutput/otv-media-codec-composition-20261015/successor/evidence-compression.json"
+  },
+  "limits": [
+    "Controlled providers exercise actual Shared chain/PCM/owners; installed FFmpeg, Windows codec decline and native waveform GUI have not been exercised.",
+    "Real-bank, source-replacement, seek and shutdown interaction remain open.",
+    "No whole application, milestone, platform publish, quality or licensing/release acceptance claimed.",
+    "No restore, dependency version change, WSL, GUI, backup, clone, payload copy or public publication."
+  ],
+  "committedApplicationSource": "6bacdccc8685ddbf554cd9046eba0891188c3403",
+  "handoffCommit": "59b33263917d790deb8e124567e7b34728347782"
+}

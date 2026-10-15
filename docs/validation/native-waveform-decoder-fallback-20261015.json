@@ -51,7 +51,10 @@
     "narrowExceptions": [
       "CA2201 only around exact native HRESULT and operational exception fixtures; these categories/identities are behavior under test."
     ],
-    "noIntroducedRuntimeDiagnostics": "Unchanged complete-callable proof at TestOutput/media-waveform-helper-20261015/warning-source-proof.json"
+    "noIntroducedRuntimeDiagnostics": "Unchanged complete-callable proof at TestOutput/media-waveform-helper-20261015/warning-source-proof.json",
+    "postBuildReview": "TestOutput/media-waveform-helper-20261015/post-build-review.json",
+    "postBuildReviewSha256": "7a796930e2e2c6d65f051208e50bc60c45bdce96210a0d989022bf6a8eccb6d8",
+    "terminalLogCompression": "TestOutput/media-waveform-evidence-compression-20261015.json"
   },
   "limits": [
     "Native COM codec/PCM negotiation and installed optional-codec execution not exercised.",

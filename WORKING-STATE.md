@@ -6,152 +6,44 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Application migration has advanced from NMT's common-workflow checkpoint to
-OTV's applicable controls. NMT source `36247aac`, handoff `91c4f5ee`, retains
-exact Shared `d83bc643`. No application or complete milestone is accepted.
-
-OTV source `c9dc4548d1f6ef63218893d0d0549fb777b59ff2`, handoff `66f1663`,
-records exact clean Shared `d83bc64371760b9411c123eb77233412745c1b8c`.
-Three App paths now execute Shared retained selected-preview preparation and
-WindowLifetime cleanup-only retry. Exact resource-language identities and native
-playback's independent lease remain. Locked restores, recursive Windows and
-portable builds pass;95existing affected cases pass, no skips. One runner-options
-failure executed no tests; a tests-only successor passed. One introduced
-empty-catch finding has a Windows-only passing successor. Full recursive558
-warnings remain debt; final incremental20warnings do not clear them. Five Release
-producers and applicable distributed notices match actual consumer payloads.
-[Receipt](docs/validation/otv-retained-preview-20261015.json) binds source,
-Windows output and18scoped callable reviews. Owned terminal logs394,690bytes
-were reduced to62,022bytes with verified lossless compression.
-
-OTV Data source `ff53320f7ab882dff77f809db9ec0fe4cd9c6801`, handoff `b6be62c`,
-retains that same pin. Two existing App partials now reuse Shared retained reader
-scheduling and actual failed-reader cleanup retry. A proposed extra observer was
-rejected before application. Windows20warnings/0errors and focused post-build
-review pass; one dead assignment has a preserved21warning predecessor. Portable
-app/tests and5DLL/PDB dependency pairs remain unchanged, so prior95cases are
-reused. [Data receipt](docs/validation/otv-retained-data-20261015.json) records
-10scoped callable reviews, native and non-input shutdown limits.
-
-Shared native input cleanup retry is committed at
-`3a5056bf9583f2ce8ebd8ba2775c006e94edc102`. Locked recursive WinUI builds
-and20focused helper/owner cases pass,6new; Windows543/CoreTests331warnings
-remain existing debt. Five Session diagnostics are confirmed unchanged complete
-callables. [API receipt](docs/validation/native-media-cleanup-retry-20261015.json)
-binds14scoped callable reviews. Native player/MediaSource/fault interaction remains
-open; unsupported teardown still blocks. Owned terminal logs530,107bytes were
-reduced to53,003bytes after lossless verification.
-
-OTV native cleanup adoption is committed: source `59d458a4`, handoff
-`a5b1763f`, exact clean Shared `3a5056bf`. Actual native retry and at-most-once
-control cleanup now execute from the consumer. Locked restores, Windows557/0,
-portable5/0 and tests6/0 pass;95affected cases pass/no skips. Two callable reviews
-and five producer DLL/PDB pairs match the actual payload.
-[Consumer receipt](docs/validation/otv-native-cleanup-retry-20261015.json) retains
-native-fault/GUI gaps. Only its354,053byte terminal log was reduced to21,998bytes
-by verified lossless compression. All preceding qualification jobs are terminal.
-
-OTV DLS input parsing is committed: source `f0af9d8a`, handoff `b719033f`,
-exact clean Shared `3a5056bf`. Both production callers parse borrowed streams;
-ignored RIFF payloads are skipped and required leaves are independently owned.
-All 33 affected cases pass, including 8 new cases. Portable application/test
-builds have 5/6 warnings; Windows has 20 warnings, all with zero errors and no
-introduced findings. No source correction or repeated build was needed.
-[Receipt](docs/validation/otv-dls-input-stream-20261015.json) binds 26 callable
-reviews and actual outputs. Existing locked assets and five Release DLL/PDB pairs
-were reused unchanged. Samples, converted PCM, generated SF2 disk, MeltySynth
-models and public byte-backed Load remain explicit costs.
-
-Shared staged publication is committed at `43fcf43e16a4e659da802e3398f8077d9366edec`.
-Its explicit Move policy preserves OTV's overwrite behavior through the existing
-staging implementation; existing signatures and defaults remain. All 29 affected
-cases pass, including 8 new cases. Full Core/CoreTests builds have 187/331 warnings,
-zero errors, and no introduced findings. Actual Core DLL/PDB correspondence and
-9 scoped callable reviews are recorded in the
-[API receipt](docs/validation/staged-stream-publication-20261015.json).
-
-OTV original extraction is committed: source `2ed36f0f6c4b8bd89fecae5dbdfdc7e891d971dd`,
-handoff `b9fbf44090601395451ae38988e07d69f339faab`, exact clean Shared `43fcf43e`.
-Six production and two new test files replace local staging with Shared generated
-publication while retaining EOF copying, Move overwrite and source-last cleanup.
-GUI and CLI execute the same registered operation. All 21 affected cases pass,
-including 5 new cases. Initial recursive Windows/portable/test builds have
-558/6/6 warnings and zero errors. One reporter style finding has a two-app-target
-successor with 20/5 warnings, zero errors and no introduced scoped findings;
-unchanged operation/test bodies retain the original test execution evidence.
-[Extraction receipt](docs/validation/otv-extraction-staging-20261015.json) binds
-43 callable reviews and actual producer/deployed DLL/PDB correspondence. One owned
-terminal log was reduced from 354,669 to 22,030 bytes by verified compression.
-Native picker, canceled-job presentation, hosted fault and replacement checks
-remain open. All extraction claims are released and build/test jobs are terminal.
-
-OTV MIDI publication is committed: source `402a84b482bf87d55fe5f27039bbde3db3de8cdb`,
-handoff `88f6f324953bbfdd37373598c4a56f0a5aba450f`, unchanged exact Shared `43fcf43e`.
-One converter now delegates temporary output publication to Shared. MIDI parsing
-and PCM-writing bodies are unchanged. All 23 affected cases pass, including
-9 new cases, with no skips. Full Windows/portable/test builds have 20/5/6 warnings,
-zero errors and no introduced scoped findings. No source correction or repeated
-build followed the actual qualification. A premature launcher stopped before any
-build or test; that failed attempt is retained separately. The post-run payload
-check confirms all 10 dependency producer files and 26 deployments match; the
-qualifier's narrower deployment-guard limitation is recorded explicitly.
-[MIDI receipt](docs/validation/otv-midi-publication-20261015.json) binds actual
-outputs and 16 scoped callable reviews. All owned logs are below 64 KiB.
-
-NMT nested PAK/PAB is committed: source `36247aac82cf60e7d637f3937ca707780af7f271`,
-handoff `91c4f5ee4b119135804e0db2ed52c8e4becd77a9`, exact clean Shared `d83bc643`.
-Three ArchiveFs production files and two new test files reuse existing bounded
-raw captures and fix compressed catalog/member/reload coordinates. Companion
-precedence, exact occurrences and original failed-cleanup markers remain.
-Wrapper whole arrays, selected member arrays, capture disk and synchronous
-parser/codec loops remain explicit.
-
-All43distinct affected cases pass across source-bound runs,22new. The coherent
-43-case run passed41; a three-call test-only installed-cache-holder correction
-passed its five-case class (three overlapping passes). Initial36/38 and41/43
-failures are retained, not relabeled. Full portable/test/Windows builds have
-311/617/288warnings,zeroerrors; only the test assembly was rebuilt for the final
-fixture correction. No introduced scoped findings remain. Final5,820-input closure,
-33scoped callable reviews and actual16producer files/36deployments pass.
-[Receipt](docs/validation/nmt-nested-pak-staging-20261015.json) binds exact source,
-actual DLL/PDB outputs, source-bound reuse and preserved inherited indexc523,
-README7084,310status records, locks and assets. Seven owned terminal logs were
-reduced from2,410,604 to80,974bytes by verified lossless compression.
-
-**Current source claims:** none held; all Foundation build/test jobs are terminal.
-Native GUI, real-corpus codec/rendering, remaining buffer and wider quality,
-licensing/platform/release gates stay open. Next desktop batch remains coordinated
-with BMT; no Foundation GUI has been launched. For future batches, run affected
-portable cases before the Windows build so test feedback arrives sooner; reuse
-unaffected application builds for fixture-only fixes.
-
-The Reporter operand diagnostic now runs and reproduces exactly
-0.0005242160844955159, still above 0.0005, on its existing aa5/ba built payload.
-Actual first factors are identity, so the proposed joint-quaternion optimization
-is withdrawn. [Fresh reduced evidence](docs/validation/reporter-factor-operands-20261015.json)
-uses explicit historical Git source bindings; it is not a current build or
-acceptance claim. No new export or fidelity source change resulted.
-
-BMT remains peer-owned. Its14:45mailbox reports canonical `f79c0b64` map-shape
-cache and `1d2b9f18` texture staging packing merged; BoS52/54per console is
-scoped evidence, with LAB_1/LAB_2B budget limits still open. S0a's1.4x deviation
-is not owner-accepted here. No Foundation GUI, WSL, backup, clone, payload copy,
-public push or release. Canonical unrelated dirty locks/licenses/handoff and all
-consumer staging/local notes remain preserved.
-
-| Component | Implementation / integration | Acceptance |
+| Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
-| NMT common routes | Primary source/handoff above instantiate Shared controls and operation owners. | Scoped builds/checks pass; native, codec/rendering fidelity, remaining buffers, quality/licensing/platform/release remain open. |
-| NMT model companions | `e06a3ac3` streams known companions with full original v1 identity. |78Windows-applicable passes/1unchanged Linux-only skip,14new pass; source-bound [receipt](docs/validation/nmt-thumbnail-companion-stream-20261015.json). |
-| NMT nested PAK/PAB | `36247aac` / exact `d83bc643` streams raw containers and repairs compressed decoded coordinates. |43distinct affected passes across recorded runs,22new; builds/payload review pass. Wrapper whole arrays and native/corpus/release gates remain open. |
-| OTV selected preview | `c9dc454` records `d83bc643`; retained preparation and input-only window cleanup execute Shared. |95portable cases and actual consumer builds pass; real GUI/race/native-failure checks remain open. |
-| OTV Data reader | `ff53320` / handoff `b6be62c` uses actual Shared retained preparation and existing failed-reader retry. | Windows build/review pass;95portable compatibility cases reused on unchanged inputs. Native/race/fault acceptance remains open. |
-| OTV original extraction | `2ed36f0f` / exact `43fcf43e` executes Shared staging and ordered failed-input retirement. | 21 cases pass; final app builds/review pass after reporter-only style successor. Native/hosted fault acceptance remains open. |
-| OTV MIDI publication | `402a84b4` / exact `43fcf43e` uses the same Shared stage; parsers/PCM remain unchanged. | 23 cases pass, 9 new; actual builds/payload review pass with no introduced findings. Native/bank/platform gates remain open. |
+| Shared waveform fallback | Committed `b8f7a5a0`; independent PCM analysis can use existing codec providers after clean unsupported Windows admission. Active native playback stays unchanged. | 95 distinct cases pass, 13 new; final test-only cleanup repeats 13. Native WinUI111warnings/0errors, final CoreTests331/0; no introduced scoped findings. Native COM/installed-codec/GUI checks remain open. [Receipt](docs/validation/native-waveform-decoder-fallback-20261015.json). |
+| OTV codec registration | Committed source `6bacdccc`, handoff `59b33263`, exact clean Shared `b8f7a5a0`; Windows-first, optional FFmpeg/default MIDI and explicit SF2/DLS policy execute Shared. |24cases pass,10new; portable app437/test6/Windows125warnings,0errors/no introduced scoped findings.10producer files match26deployments. Native GUI/installed-codec/real-bank/race/platform/release gates remain open. [Receipt](docs/validation/otv-media-codec-composition-20261015.json). |
+| Structured properties | Ten reviewed paths applied in canonical Core/WinUI Documents and new `DocumentPropertyTreeTests.cs`; stock TreeView, bounded immutable descendants and source/path/current-row expansion gates. Original flat list/workflow stays. | UNBUILT. Run27focused Core cases and Windows compilation after OTV finishes. NMT adapter/test and one catalog key remain draft-only; then qualify/adopt15script cases. Native keyboard/UIA/theme/focus acceptance remains open. |
+| NMT nested PAK/PAB | Committed source `36247aac`, handoff `91c4f5ee`, exact Shared `d83bc643`; raw captures and compressed coordinate repair. |43distinct affected passes,22new; builds/payload checks pass. Wrapper arrays, native/corpus/fidelity/quality/licensing/platform/release gaps remain. [Receipt](docs/validation/nmt-nested-pak-staging-20261015.json). |
 
-All original M1–M6/TB1–TB6 obligations, AWE/Shared fidelity work and other
-application acceptance remain. Historical receipts retain their actual sources;
-this current matrix does not refresh them as current acceptance.
+**Active source claims:** only the ten canonical structured-property paths listed
+in [the mailbox](INTER-SESSION.md). OTV source/pin claims are released; all current
+Foundation heavy jobs are terminal.
+No Foundation GUI input; the next desktop batch awaits coordination with Bethesda.
+
+The Reporter reduced bound remains0.0005242160844955159 against0.0005 on its
+recorded aa5/ba payload. First factors are identity; the joint-quaternion proposal
+is withdrawn. No export/tolerance change or acceptance resulted.
+[Reduced evidence](docs/validation/reporter-factor-operands-20261015.json).
+
+BMT remains peer-owned. Its14:45mailbox reports merged map-shape cache and texture
+staging packing, with LAB_1/LAB_2B limits and the owner-unaccepted S0a1.4x deviation
+still open. No Foundation WSL, backups, clones, payload copies, public push or
+release. Unrelated dirty files, consumer staging, README and local notes remain
+preserved. Completed waveform logs848,376bytes are stored losslessly in52,717bytes;
+`TestOutput/media-waveform-evidence-compression-20261015.json` maps original hashes.
+
+Previous component receipts retain their exact source, failures and acceptance
+limits. They are historical evidence, not current application completion:
+
+- [otv-retained-preview-20261015](docs/validation/otv-retained-preview-20261015.json).
+- [otv-retained-data-20261015](docs/validation/otv-retained-data-20261015.json).
+- [native-media-cleanup-retry-20261015](docs/validation/native-media-cleanup-retry-20261015.json).
+- [otv-native-cleanup-retry-20261015](docs/validation/otv-native-cleanup-retry-20261015.json).
+- [otv-dls-input-stream-20261015](docs/validation/otv-dls-input-stream-20261015.json).
+- [staged-stream-publication-20261015](docs/validation/staged-stream-publication-20261015.json).
+- [otv-extraction-staging-20261015](docs/validation/otv-extraction-staging-20261015.json).
+- [otv-midi-publication-20261015](docs/validation/otv-midi-publication-20261015.json).
+- [nmt-nested-pak-staging-20261015](docs/validation/nmt-nested-pak-staging-20261015.json).
+- [reporter-factor-operands-20261015](docs/validation/reporter-factor-operands-20261015.json).
+- [nmt-thumbnail-companion-stream-20261015](docs/validation/nmt-thumbnail-companion-stream-20261015.json).
 
 ## Earlier checkpoints
 
@@ -201,8 +93,8 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `89292adda487a8b48494b6ee91e28a54c2da1c9e` handoff, source `e06a3ac31914ad71eddfebad92baeca84b61939d` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; common-workflow source is committed. | Native workflow acceptance, remaining source/codec/rendering fidelity and buffers, quality/licensing/platform/release readiness. |
-| Oregon Trail | `88f6f324953bbfdd37373598c4a56f0a5aba450f` handoff, source `402a84b482bf87d55fe5f27039bbde3db3de8cdb` / exact `43fcf43e16a4e659da802e3398f8077d9366edec`; retained preview/Data/native retry, DLS streams, original extraction and MIDI publication execute Shared. | Native playback/race/fault acceptance, remaining sample/bank allocations, MIDI boundaries, quality/licensing/platform/release readiness. |
+| Neversoft | `91c4f5ee4b119135804e0db2ed52c8e4becd77a9` handoff, source `36247aac82cf60e7d637f3937ca707780af7f271` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; common routes, companions and nested PAK repair committed. | Native workflow acceptance, source/codec/rendering fidelity and buffers, quality/licensing/platform/release readiness. |
+| Oregon Trail | `59b33263917d790deb8e124567e7b34728347782` handoff, source `6bacdccc8685ddbf554cd9046eba0891188c3403` / exact `b8f7a5a0f072ff29696b7bb492ec488582b8c850`; shared browsing, inspection, retained lifetimes, DLS streams, staged exports and optional audio codecs committed. | Native playback/race/fault acceptance, installed codecs, real banks, quality/licensing/platform/release readiness. |
 | Bethesda | Peer reports cycle17/A2building at canonical `1d2b9f18`; earlier committed cycle16 source/pin remains historical evidence. S0c and texture staging packing are merged. | Peer-owned source/pin/native checks; LAB_1/LAB_2B budget limits; S0a1.4x deviation remains owner-unaccepted. Other domain/program gates remain open. |
 
 ## Earlier implementation evidence

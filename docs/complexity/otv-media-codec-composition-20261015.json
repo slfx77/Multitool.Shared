@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 1,
+  "status": "Post-build source-bound successor; added Xunit import only, all 15 callable declaration/body/full hashes and five state declaration hashes verified unchanged.",
+  "source": [
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "baselineSha256": "9b34026e0a029674539204f7d7074d3c8f5c13647a554c1639827ddc24c1916e",
+      "candidateSha256": "658ce91b7aa028229665f3203938aa0755e99c4cf24247768ba4bc7852d3dbb6",
+      "bytes": 55576
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Playback/OregonAudioDecoderProviders.cs",
+      "baselineSha256": null,
+      "candidateSha256": "d11b9ed4597610109bfb6deb6d087e46c1019b74fa77754d63d5187f52698391",
+      "bytes": 2433
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs",
+      "baselineSha256": null,
+      "candidateSha256": "502375db52fffc4f06dee2c650387739fc9664e80cdd2dd5fabdc50e1bedbf12",
+      "bytes": 11564
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonCodecTestProvider.cs",
+      "baselineSha256": null,
+      "candidateSha256": "38d704abc046732694dec80208e47e50d5e643b00b6249edffc23281fb169628",
+      "bytes": 1870
+    }
+  ],
+  "hashDefinition": "UTF8 after CRLF normalization to LF. Declaration/body/callable spans begin at indentation and end at closing brace/expression semicolon, excluding trailing newline/XML/attributes. Anonymous callbacks are charged to containing callable.",
+  "inputVariables": {
+    "K": "Provider count<=2; invariant provider-ID lengths are fixed in production.",
+    "P": "Path/display-name character count.",
+    "F": "Fixed two PCM frames in behavioral fixtures.",
+    "External": "Existing native probe/decoded preparation, codec IO/cancellation/source-retirement costs remain outside composition and can fail or block according to existing contracts."
+  },
+  "callables": [
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "declaration": "private async Task<PreparedMediaInput> PrepareAudioInputAsync(",
+      "startLine": 963,
+      "bodyStartLine": 965,
+      "endLine": 1007,
+      "declarationLFsha256": "19192de92ac7fe89e8be1725ed26990ee7cec1a79789a4140a8b8e225b8475a7",
+      "bodyLFsha256": "1eb99819ceb84060525229db43ba77b5549433b52378578fee29ab7875676e14",
+      "callableLFsha256": "a4c37393bbd83a47aefa184c7a75f98dc9d054cbdd7e478467d11af6c40710db",
+      "enclosedCallbackLinesChargedHere": [],
+      "time": "Existing preparation/native admission/retirement cost is unchanged; new composition snapshots at most two providers.",
+      "auxiliarySpace": "No added input copy, player or owner. O(1) provider objects/array plus existing audio preparation/caching resources.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Playback/OregonAudioDecoderProviders.cs",
+      "declaration": "internal static DecodedMediaProviderChain ForWave(",
+      "startLine": 18,
+      "bodyStartLine": 18,
+      "endLine": 19,
+      "declarationLFsha256": "976a3dded95fba82787943662edb5d5d12a61405c7738009d8f20136ed1856af",
+      "bodyLFsha256": "c5b74aef0a4b86bc6f4ada4e2ce7ff36c8b84771535db041d019b1b61f651543",
+      "callableLFsha256": "cedb92c5a55d5da70f1bd731c230e3517a1625a6aa19593bc142a02e09a1cb58",
+      "enclosedCallbackLinesChargedHere": [],
+      "time": "O(1) with one provider; constructor validates fixed-size provider IDs. No discovery/probe/process/input work.",
+      "auxiliarySpace": "O(1) provider, array and identity-validation storage; existing source ownership untouched.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Playback/OregonAudioDecoderProviders.cs",
+      "declaration": "internal static DecodedMediaProviderChain ForMidi(",
+      "startLine": 27,
+      "bodyStartLine": 29,
+      "endLine": 37,
+      "declarationLFsha256": "16e66342550a55c9d3988312432480413aadbef3c4541b379fa36c32beb05f13",
+      "bodyLFsha256": "cb00ceb3c1441283f41f760680b1b4e3ab9bb6a10885b449cab1fe27bdc59a06",
+      "callableLFsha256": "6bcbfe384f1f35b97fb569712a5f69a51e4be23b4b590fe13ad89c27c8b7ac51",
+      "enclosedCallbackLinesChargedHere": [],
+      "time": "O(1) with at most two providers; optional lazy provider not constructed for explicit bank; app provider construction loads no bank.",
+      "auxiliarySpace": "O(1) provider objects/arrays and retained immutable options. Bank/source/PCM preparation is deferred to existing provider.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonCodecTestProvider.cs",
+      "declaration": "public ValueTask<IDecodedMediaDecoder?> TryOpenAsync(",
+      "startLine": 29,
+      "bodyStartLine": 31,
+      "endLine": 36,
+      "declarationLFsha256": "b3b18276069b3362ba0652d7d605def620302415b7ce0c54dd3f61bf2686d7c3",
+      "bodyLFsha256": "d6b1f37fe0b42fdccd27655241a3c320611db0c44e7dbcfd8305424a0d5ffa35",
+      "callableLFsha256": "a86cca46f352591c98f70aa9da7f5163e13ef27f236a9d23645b67cb84459dc8",
+      "enclosedCallbackLinesChargedHere": [],
+      "time": "O(1) recorded fields plus the supplied provider callback cost; no independent waits/loops.",
+      "auxiliarySpace": "O(1) recorded references; callback-returned resources keep actual Shared ownership.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonCodecTestProvider.cs",
+      "declaration": "public string Id =>",
+      "startLine": 14,
+      "bodyStartLine": 14,
+      "endLine": 14,
+      "declarationLFsha256": "43486fc79d706b24a8a8bc318eac11b7b9a37f523b599ee294d5bff2620e8354",
+      "bodyLFsha256": "0d80f6bdc02c2a771ee89160c21e4d750a03916c10341d264f3ffcccee1f1133",
+      "callableLFsha256": "aba2ecb804c5285efc6d9b941cb2308ef07a1486c14e9a9da832f8479ad446be",
+      "enclosedCallbackLinesChargedHere": [],
+      "time": "O(1) returns retained invariant identity.",
+      "auxiliarySpace": "O(1); no allocation.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs",
+      "declaration": "public async Task WaveFallbackRetainsOriginalInputUntilDecodedAudioCloses(",
+      "startLine": 22,
+      "bodyStartLine": 23,
+      "endLine": 41,
+      "declarationLFsha256": "e2384e15413628aa8a95dfa2694a8423e56948393ccc73477ca7531307dc6294",
+      "bodyLFsha256": "d7022422df3e0e09659cf3dc9ad7fff8aa3353983973f00f47d49458a15969a3",
+      "callableLFsha256": "d052696c410b6aed8c0e3ab08f90d39e31aa682651e673c6f976a7d452615203",
+      "enclosedCallbackLinesChargedHere": [
+        27
+      ],
+      "time": "Fixed small case: O(1) local state, fixed two-frame decoder/chain/cleanup work; existing cancellation/task/retirement callbacks are external.",
+      "auxiliarySpace": "O(1) fixed arrays/providers and existing constant64KiB PCM working buffer when decoder is admitted; no files or processes.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs",
+      "declaration": "public async Task DefaultMidiTriesOptionalFfmpegBeforeApplicationCodec(",
+      "startLine": 46,
+      "bodyStartLine": 47,
+      "endLine": 70,
+      "declarationLFsha256": "9f3e1a7caccec7d2fc84071a6352861e860b0f83119f87b26554bd5af86057fd",
+      "bodyLFsha256": "4f070474923cc24972b052257469fdf87317adef06d8a35eeb32915bb7bf6054",
+      "callableLFsha256": "66c08c19e68d2a109b73d099ee81e2056f7db5f138b92593a9f39f4b1ad19081",
+      "enclosedCallbackLinesChargedHere": [
+        50,
+        55
+      ],
+      "time": "Fixed small case: O(1) local state, fixed two-frame decoder/chain/cleanup work; existing cancellation/task/retirement callbacks are external.",
+      "auxiliarySpace": "O(1) fixed arrays/providers and existing constant64KiB PCM working buffer when decoder is admitted; no files or processes.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs",
+      "declaration": "public async Task DefaultMidiStopsAfterOptionalCodecAccepts(",
+      "startLine": 75,
+      "bodyStartLine": 76,
+      "endLine": 87,
+      "declarationLFsha256": "a8757eeb6edec6f4e6a827f1f28fc153af13e22472912921df886c2e47f663e5",
+      "bodyLFsha256": "2cc43a129656fc08c1e91e9189a2bb0b48a14fb35f54ff62215338856fbbc942",
+      "callableLFsha256": "0331814198f6b954b78336be89249fc68b700a79b62a4663fbf5ad3905be522b",
+      "enclosedCallbackLinesChargedHere": [
+        77,
+        78
+      ],
+      "time": "Fixed small case: O(1) local state, fixed two-frame decoder/chain/cleanup work; existing cancellation/task/retirement callbacks are external.",
+      "auxiliarySpace": "O(1) fixed arrays/providers and existing constant64KiB PCM working buffer when decoder is admitted; no files or processes.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs",
+      "declaration": "public async Task ExplicitBankCannotBeBypassedByOptionalFfmpeg(",
+      "startLine": 95,
+      "bodyStartLine": 96,
+      "endLine": 112,
+      "declarationLFsha256": "21e9675269dfad4c34dd32d4f629d76234ac557f61ff74ed3454543b112063a1",
+      "bodyLFsha256": "fc2f0763cd8fe3034c289b2be1ffb318857b584bb1f480a2dae641b4ae8657e9",
+      "callableLFsha256": "04988ce1b2c8697e249c26577c6c61065be5a276a5cca5066a496875c894c6af",
+      "enclosedCallbackLinesChargedHere": [
+        99,
+        100
+      ],
+      "time": "Fixed small case: O(1) local state, fixed two-frame decoder/chain/cleanup work; existing cancellation/task/retirement callbacks are external.",
+      "auxiliarySpace": "O(1) fixed arrays/providers and existing constant64KiB PCM working buffer when decoder is admitted; no files or processes.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs",
+      "declaration": "public async Task ProviderFailureDoesNotTryApplicationCodec(",
+      "startLine": 121,
+      "bodyStartLine": 122,
+      "endLine": 142,
+      "declarationLFsha256": "ba03b98aa5c2c291bd3948508275c7723265f5a4d190353feb8c85d44108ef7c",
+      "bodyLFsha256": "eaa9e1b66fe1a9ad898888faa30e1df070c00462589bb972d1a83094db300719",
+      "callableLFsha256": "b0905d05b9461183200f39c3a31ce45ebd04523206ffc0a20a9b6adcba85a369",
+      "enclosedCallbackLinesChargedHere": [
+        125,
+        126,
+        127,
+        129,
+        130,
+        134
+      ],
+      "time": "Fixed small case: O(1) local state, fixed two-frame decoder/chain/cleanup work; existing cancellation/task/retirement callbacks are external.",
+      "auxiliarySpace": "O(1) fixed arrays/providers and existing constant64KiB PCM working buffer when decoder is admitted; no files or processes.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs",
+      "declaration": "public async Task CancellationBeforeFallbackOpensNoProvider(",
+      "startLine": 147,
+      "bodyStartLine": 148,
+      "endLine": 163,
+      "declarationLFsha256": "5fe83bac9cc8887ccf1f9a76989e330099f5a97b9411a57b5dd0282bf473cfca",
+      "bodyLFsha256": "4d503ae4bce0e5c54326077c2564c21d60548f037db50be59d6b33892618d196",
+      "callableLFsha256": "e2aafda88a12dc98a800fad604e81bb5db3beb409e4427f0d9daf6aad3916bdd",
+      "enclosedCallbackLinesChargedHere": [
+        151,
+        155
+      ],
+      "time": "Fixed small case: O(1) local state, fixed two-frame decoder/chain/cleanup work; existing cancellation/task/retirement callbacks are external.",
+      "auxiliarySpace": "O(1) fixed arrays/providers and existing constant64KiB PCM working buffer when decoder is admitted; no files or processes.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs",
+      "declaration": "public async Task OriginalProviderFailureKeepsRetryableInputCleanup(",
+      "startLine": 168,
+      "bodyStartLine": 169,
+      "endLine": 199,
+      "declarationLFsha256": "019a9a85b128c2d67d1187df47c18121b81b735751e84d3647afe1f004d27046",
+      "bodyLFsha256": "24922609256fb3f33eb15c96ef4ef8e3fc66696ff80ab050fa36c5e55851491f",
+      "callableLFsha256": "f30d62a4c4c455fcb0ffadc667b0bc42cd46876904ce7a3043f5329726d42ed5",
+      "enclosedCallbackLinesChargedHere": [
+        172,
+        173,
+        178
+      ],
+      "time": "Fixed small case: O(1) local state, fixed two-frame decoder/chain/cleanup work; existing cancellation/task/retirement callbacks are external.",
+      "auxiliarySpace": "O(1) fixed arrays/providers and existing constant64KiB PCM working buffer when decoder is admitted; no files or processes.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs",
+      "declaration": "private static MediaDecoderInput CreateInput(",
+      "startLine": 204,
+      "bodyStartLine": 204,
+      "endLine": 204,
+      "declarationLFsha256": "3f5201c5eaf743309735aaab674c30644abebaf2ecf8c2a70a6b7ddb54aeb40f",
+      "bodyLFsha256": "7df40431e2354da97093f53caccc5958a903ce697767865b90619ea0d9a8d9f3",
+      "callableLFsha256": "ee3c45d51341fa3f003860ee3c1713ce05ef95a3a323fb6ffa55d76a3b6bc6d4",
+      "enclosedCallbackLinesChargedHere": [],
+      "time": "O(path/name characters); temp-path/path-normalization APIs only, no file opening.",
+      "auxiliarySpace": "O(path/name characters) descriptor strings.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs",
+      "declaration": "private static PcmDecodedMediaDecoder CreateDecoder(",
+      "startLine": 208,
+      "bodyStartLine": 208,
+      "endLine": 210,
+      "declarationLFsha256": "0abf6f92b0582b1c872a76d43df6d7681b5b6793b5a6bcd7de28300b9df10837",
+      "bodyLFsha256": "30c230734b7dd3c65c7ca0816adcd91fd249de9a14f06aed8ab084c08cfa88ff",
+      "callableLFsha256": "417d5fd6bb351c466c84e15055a3bde3140f6473fc83ad9ca70dcce27e48d812",
+      "enclosedCallbackLinesChargedHere": [],
+      "time": "O(1) fixed two-frame metadata/source construction; allocates existing bounded PCM working buffer.",
+      "auxiliarySpace": "Constant64KiB PCM buffer plus fixed descriptors; owns borrowed fixed fixture bytes through MemoryStream.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonAudioDecoderProvidersTests.cs",
+      "declaration": "private static async Task AssertSamplesAsync(",
+      "startLine": 216,
+      "bodyStartLine": 217,
+      "endLine": 222,
+      "declarationLFsha256": "deb188bed5029853ac2c6b5d34c777f085df335e851c78e0f548536cfd8ca1a7",
+      "bodyLFsha256": "fcae98ce33517bab79b658f2395f817123d5fb8fc821ec5d6dd615bb8cdf02e6",
+      "callableLFsha256": "9a699be26193a1be7f1952a9c31847c0195329d76b72331420c8602de43167cf",
+      "enclosedCallbackLinesChargedHere": [],
+      "time": "O(1) fixed two-frame read/compare plus existing serialized decoder read.",
+      "auxiliarySpace": "Two float samples and returned value metadata; fixed fixture storage.",
+      "externalCostsAndLimits": "Actual Shared decoder chain, PCM reader, input-owner disposal and cancellation callbacks reused unchanged. Controlled test providers do not execute installed FFmpeg or native playback. No GUI/platform acceptance claim."
+    }
+  ],
+  "initializersAndAutomaticState": [
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "line": 35,
+      "sourceLFsha256": "be0b3f15362e4c2a748959f36fd2e9aedc664567ff6dcb693cf8b8d818f85a12",
+      "cost": "O(1) initialization through ForWave; no search, input IO or ownership transfer."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonCodecTestProvider.cs",
+      "line": 17,
+      "sourceLFsha256": "7f64d1e133826718e6f45eebf9b20b032a92ae9223d55d228536b24a001df8fe",
+      "cost": "Automatic accessors: O(1) field read/write, no callbacks."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonCodecTestProvider.cs",
+      "line": 20,
+      "sourceLFsha256": "a0f38e111b5824f1d25c50cecefe2bcdc7cd84a9d0aeeb378a6b38c0aff92d4a",
+      "cost": "Automatic accessors: O(1) borrowed reference read/write, no ownership transfer."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonCodecTestProvider.cs",
+      "line": 23,
+      "sourceLFsha256": "6617d9a9e3cf028926ca794e56f0cfa76b2d48ab238220d98b0231908a6d06e3",
+      "cost": "Automatic accessors: O(1) token value read/write, no callback/registration."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/OregonCodecTestProvider.cs",
+      "line": 10,
+      "sourceLFsha256": "2075d917925093c055914198e2d91b555ef706aa320685cf5f51456ce6ff52da",
+      "cost": "Primary constructor retains two supplied references and initializes constant zero/null state; O(1) time/space. No authored constructor body, input lease, resource disposal or provider invocation."
+    }
+  ],
+  "scopeLimits": [
+    "No whole-file/global callable census; unchanged native playback/parser/caching/cleanup bodies are not re-reviewed.",
+    "Tests inject provider outcomes but execute the actual owning Shared chain and actual bounded PCM decoder.",
+    "Native unsupported codecs, installed FFmpeg, real MIDI banks and waveform/source-replacement integration remain separate acceptance."
+  ],
+  "spanCorrection": {
+    "priorRecordSha256": "c696d6094ecb10f9263714569281bd76c814388cbbae4ea78d6a6d198ba8ffbd",
+    "testFileLineShift": 1,
+    "shiftedCallables": 10,
+    "unchangedCallableHashSets": 15,
+    "unchangedStateDeclarations": 5,
+    "addedImportOnly": true
+  }
+}

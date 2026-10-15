@@ -1,0 +1,143 @@
+{
+  "date": "2026-10-15",
+  "status": "Shared implementation and NMT adoption committed; affected portable checks and Windows build pass; native interaction acceptance remains open",
+  "nmtCommit": "9cff4f9d230e1c1151d69dcf9108dfafe83b7c0f",
+  "nmtBase": "b3edc74b5653f7a326335ed82c580e9aab9c236a",
+  "sharedPin": "81a19e968e4cfad2d42aaa89cb7e30a056f447ff",
+  "sharedImplementationCommits": {
+    "independentRetainedInputRetry": "235ed905c33416ec08816c2a01596f0f14dbb41a",
+    "boundedParallelOperations": "81a19e968e4cfad2d42aaa89cb7e30a056f447ff"
+  },
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs": "1779b0547d8dd5b94aa3d24dd387391753ba9a0364d3971e917a93d07ca04aea",
+    "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs": "da9df4e6f94daa7f1f98ae8de7941cbc7f12dd391e29508eb8d396142237d27a",
+    "src/NeversoftMultitool/Core/Formats/Texture/TextureExtractionOperations.cs": "4377be07c2e7dbf6e0a8d442d06b66aefcdc8c2f554a5847e27415d0d2756934",
+    "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs": "8a9ba3e984bc664312c9a78b3fbfb349b4f88676ad83baf28ff22e5e4b754c28",
+    "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs": "685537b40f2de0f3edce2ccc5a8bc1c9d17d82fedebb9f4eebcf6efd07b31e23",
+    "src/NeversoftMultitool/Core/Formats/Texture/TextureBatchExtractionOperation.cs": "abaf3ff58c8193dd9126e843c38ecf985b6fb28632c7ab139bf7435ed48813d7",
+    "src/NeversoftMultitool/Core/Formats/Texture/TextureExtractionAttempt.cs": "66b1b992cb989972f3ac0e1e6d3357b39814fe8b5f620e9d53114fb719fe2a03",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Texture/TextureBatchExtractionOperationTests.cs": "08edba7e48aa46f82e4a5940f262d8031ea055953bb0929fd6377ced4e4dde8d",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Texture/TextureBatchExtractionTestSource.cs": "718659b876aa1e4b91f3ca9f89c9da88074a2f12d20a5f2beaff7aed55a06aa6"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+  },
+  "qualification": {
+    "portableFullGraph": {
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T07:02:47.8761953+00:00",
+      "name": "portable",
+      "finishedUtc": "2026-10-15T07:19:50.9909617+00:00",
+      "emittedWarnings": 1457,
+      "errors": 0
+    },
+    "testsOnlySuccessorBuild": {
+      "name": "tests-successor-build",
+      "startedUtc": "2026-10-15T07:21:49.8116978+00:00",
+      "finishedUtc": "2026-10-15T07:26:43.5138348+00:00",
+      "exitCode": 0,
+      "emittedWarnings": 614,
+      "errors": 0
+    },
+    "windowsFullGraph": {
+      "name": "windows",
+      "startedUtc": "2026-10-15T07:26:49.5490586+00:00",
+      "finishedUtc": "2026-10-15T07:36:50.6897793+00:00",
+      "exitCode": 0,
+      "emittedWarnings": 525,
+      "errors": 0
+    },
+    "windowsApplicationOnlySuccessor": {
+      "finishedUtc": "2026-10-15T07:46:32.8683243+00:00",
+      "exitCode": 0,
+      "name": "windows-final",
+      "startedUtc": "2026-10-15T07:39:05.6871201+00:00",
+      "emittedWarnings": 308,
+      "errors": 0
+    },
+    "finalChangedFileFindings": [],
+    "analyzerException": {
+      "rule": "S1450",
+      "scope": "ScriptDecompilerTabExporter._reportedInputFailure, field-only pragma",
+      "reason": "The persistent retained-input owner captures the writer callback at construction; later asynchronous actions read the same per-instance slot, serialized by the existing exclusive operation. A local variable cannot retain this ownership relationship."
+    }
+  },
+  "tests": {
+    "tests": 62,
+    "passed": 62,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792049207344,
+    "stop": 1792049208763
+  },
+  "testGroups": {
+    "ScriptExportOperationTests": 16,
+    "ScriptStagedExportTests": 11,
+    "TextureExtractionOperationTests": 24,
+    "TextureBatchExtractionOperationTests": 7,
+    "CapabilitiesCommandTests": 4
+  },
+  "newConsumerBehaviorCases": 7,
+  "sharedQualification": {
+    "priorInputRetry": {
+      "passed": 68,
+      "newCases": 6,
+      "receipt": "shared-prior-input-retry-20261015.json"
+    },
+    "parallelAndRetainedCohort": {
+      "passed": 75,
+      "newParallelCases": 7,
+      "receipt": "shared-parallel-operation-20261015.json"
+    },
+    "note": "The 75-case cohort includes the preceding 68 cases; these are not disjoint test totals."
+  },
+  "changes": [
+    "The actual texture.extract.batch.parallel registry handler delegates bounded scheduling, ordered occurrence receipts, processed counts and worker draining to Shared ParallelOperation. The GUI removes its local parallel loop, slots, counters and obsolete wrapper.",
+    "The portable adapter preserves per-format extraction, paths, options and per-item recovery. Original worker cancellation is rethrown; ordinary item failures retain original exception metadata and successful output receipts.",
+    "Script and Texture export source retention and prior-input retry delegate to Shared RetainedWorkflowOperation. Existing outer admission, setup order, independent jobs, terminal reconciliation and Script trace-only cleanup policy remain.",
+    "The additive capability is reported alongside the existing registry capabilities; the expected addition count changes from 33 to 34 without weakening metadata assertions."
+  ],
+  "payload": {
+    "application": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+    "applicationSha256": "cdbb4de59ebcf06541418878a511082a4b52dac180a3cd45f41199d160e8fbdc",
+    "coreBuiltAndDeployedSha256": "2dde2214b27f7f87a5c077d91eba7432fcad4f660e9785b245b8472d82e26374",
+    "reusedWindowsDependencyPayloads": 21,
+    "dependencyHashes": "TestOutput/nmt-texture-script-ownership-20261015/windows-qualified-dependencies.json"
+  },
+  "winuiReview": "Final post-build scoped review clear for the three changed GUI orchestration files; no XAML, binding, style or visual change introduced. Field-only S1450 exception reviewed.",
+  "inheritedIndexSha256Unchanged": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "rootReadmeExcluded": true,
+  "history": [
+    "Initial affected consumer run:61/62 passed, including all seven new adapter cases; existing capability count assertion still expected 33 instead of the additive 34.",
+    "Only that count and two new test brace findings changed before tests-only successor:62/62 pass, none skipped, no scoped findings. Portable production was unchanged and not rebuilt.",
+    "First full Windows graph passed with three new scoped findings: two single-line if statements and the callback-captured field S1450 false positive. Braces and the narrow field-only exception form the final application-only successor.",
+    "Final Windows-only edits did not change portable production/tests. Their passing 62-case result was reused; 21 previously built exact-pin Windows dependency DLLs remained byte-identical.",
+    "Named source and locks were frozen for qualification and verified unchanged after the adoption commit. The pre-commit source manifest retains old baseline workingPin/newFilesAbsent fields; they are baseline metadata, not the adopted state. adopted.json and this receipt identify the final pin/source."
+  ],
+  "reuse": [
+    "Full analyzer profile, maintained coordinator, isolated compiler and one build node. Initial portable restore used locked mode.",
+    "Tests-only and final Windows-only successors reused verified existing restore assets with --no-restore and BuildProjectReferences=false after completed dependency graph builds.",
+    "Shared parallel cohort reused its 75-case pass after a sole XML closing-tag correction; final Core compilation verifies the documentation change."
+  ],
+  "limits": [
+    "Named hashes do not freeze every inherited dirty input in the compilation closure. Existing application staging, unrelated modifications, four locks and root README were preserved.",
+    "Emitted warning counts include existing dependency/analyzer debt; zero final scoped findings does not clear repository-wide diagnostics. Cached NU1900 feed warnings and existing Win2D AnyCPU warning remain.",
+    "No native GUI interaction, held-resource fault injection, playback/rendered-pixel/fidelity, performance benchmark, clean recursive restore, platform tests, publish or release qualification is claimed.",
+    "No codec, format fidelity, ImageSharp upgrade, licensing closure or complete NMT/M1-M6/TB1-TB6 acceptance is claimed. No desktop interaction, WSL, backup, public push or release occurred."
+  ],
+  "next": [
+    "Batch native Texture/Script source replacement, cancellation, cleanup failure and shutdown interaction checks when desktop access is available.",
+    "Review the unapplied OTV extraction-admission draft against its existing pin without treating draft preparation as migration acceptance; continue remaining NMT route-specific adoption and native checks."
+  ],
+  "evidencePacket": "TestOutput/nmt-texture-script-ownership-20261015",
+  "finalTestReceipt": {
+    "path": "TestOutput/nmt-texture-script-ownership-20261015/tests-successor.json",
+    "sha256": "3b6ba78c2421fe2c6b8932bd97174ed19d4b5714abeb583f24c8c9e8d7e8c132"
+  }
+}

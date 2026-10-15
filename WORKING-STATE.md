@@ -6,32 +6,37 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Current committed consumer: NMT `b3edc74b` / exact Shared `c9cb01fb`.
-Canonical Shared tracked admission, optional-input leases and complete-graph
-failure projection are committed; 62/62 affected Shared behavior cases pass.
+Current committed consumer: Neversoft `9cff4f9d` / exact Shared `81a19e96`.
+Texture batches now execute Shared bounded parallel scheduling, occurrence
+receipts and processed counts through the portable operation registry. Texture
+and Script exports use Shared retained-input ownership and independent retries;
+local source retry lists, parallel counters and the obsolete GUI wrapper are
+removed. Per-format recovery, relative paths, independent jobs and Script's
+trace-only cleanup policy remain application adapters.
 
-Audio, Video and Bitmap conversion owners now delegate admission and ordered
-source/input retirement to Shared. The 13-path NMT adoption includes its exact
-pin and two new portable observer cases. Final Full portable build: 1,455 emitted
-warnings, zero errors; all 224 affected consumer cases pass, none skipped. Final
-Full Windows application build: 308 emitted warnings, zero errors and no changed-
-file findings. Post-build WinUI review is clear; deployed Core matches the exact-
-pin built assembly. Existing locks, staging and root README are preserved.
-[Receipt](docs/validation/nmt-conversion-ownership-20261015.json).
+Shared independent retry (`235ed905`) and parallel operations (`81a19e96`) are
+committed. The final affected Shared cohort passes 75/75 cases, including six
+retry and seven parallel cases added in these increments. Neversoft passes all
+62 affected consumer cases, seven new, with none skipped. Full locked portable
+build and final Windows application build pass; final changed-file findings are
+zero, with one narrowly documented S1450 callback-capture exception. Existing
+warnings remain diagnostic debt. Post-build WinUI review is clear, and the
+application's deployed Core matches the built assembly from its exact pin.
+Inherited staging, four application locks and root README are preserved.
+[Adoption receipt](docs/validation/nmt-texture-script-ownership-20261015.json),
+[retry API](docs/retained-workflow-operation.md),
+[parallel API](docs/parallel-operations.md).
 
-Next code: Texture and Script export source ownership, then Texture's remaining
-bounded parallel orchestration/accounting. Both ownership drafts are unapplied.
-The Script candidate is explicitly unqualified: chaining a failed previous owner
-would retain newer sources longer than its current independent cleanup policy.
-Extend the existing Shared owner with legacy action-local source admission and
-retry of prior inputs without waiting on its own active action; preserve trace-
-only source-cleanup reporting and original pre-worker retry timing before adoption.
+All Foundation qualification jobs are terminal. No GUI interaction was performed.
+Next: native Texture/Script cancellation, source replacement, cleanup-failure and
+shutdown checks remain queued; the OTV extraction-admission candidate is drafted
+but unapplied and needs review against OTV's existing exact pin. Remaining NMT
+route-specific/native work stays open; this increment does not complete NMT.
 
-Broader native GUI/fidelity, clean-recursive/platform publishes, diagnostic debt,
+Broader GUI/fidelity, clean-recursive/platform publishes, diagnostic debt,
 quality, licensing and full M1-M6/TB1-TB6 acceptance remain open. Named hashes scope
 the qualification; they do not freeze every inherited dirty compilation input.
-No Foundation heavy job or desktop interaction. BMT source/pin/maps/walker/layers/
-shutdown/desktop remain peer-owned.
+BMT source/pin/maps/walker/layers/shutdown/desktop remain peer-owned.
 
 ## Recent checkpoints
 

@@ -3805,7 +3805,25 @@ relabel those routes as missing extraction. In particular, Audio's deliberate
 catalog-reload cancellation is a workflow policy, not proof of a source-ownership
 defect; changing it would require preserving visible job status and cancellation.
 
-### Neversoft current common implementation checkpoint (October 13)
+<a id="neversoft-current-common-implementation-checkpoint-october-13"></a>
+
+### Neversoft current common implementation checkpoint (October 15)
+
+Primary `58ac4a3a` retains exact Shared `a25fe2d7`. Existing nested PKR opening
+now uses Shared bounded snapshots and existing stream parsers/decoders, preserving
+exact occurrences, catalog order, cancellation and retryable source cleanup.
+All 82 affected cases pass, including 17 new, with no skips; Full portable/test/
+Windows builds report 311/617/288 warnings, zero errors and no changed-file findings.
+Eight unchanged qualified dependencies and locked assets were reused; this is not
+a fresh clean recursive or native acceptance result. Requested-entry arrays,
+catalog memory and O(container bytes) temporary disk remain explicit.
+[Current receipt](validation/nmt-nested-pkr-20261015.json) and
+[active work](../WORKING-STATE.md) retain exact source and the next native PNG
+capture task. Earlier Bitmap/PVR/common-processing/PSS checkpoints are separate,
+overlapping scopes. Native/fidelity, other format buffers, quality/licensing and
+platform/release gates remain open; no application or milestone is declared complete.
+
+Historical October 13 checkpoint:
 
 Primary `8f0d1e39` retains exact Shared `8e7fe705`. The current
 [application handoff](../../NeversoftMultitool/docs/foundation-common-workflow-handoff-20261008.md)

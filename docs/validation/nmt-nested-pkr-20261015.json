@@ -1,0 +1,146 @@
+{
+  "date": "2026-10-15",
+  "status": "Committed bounded nested PKR checkpoint; full program remains active",
+  "states": {
+    "implementation": "Existing nested PKR admission uses Shared bounded complete snapshots and existing stream parser/member decoders instead of a complete container array and weak reloads.",
+    "consumerIntegration": "Primary NMT 58ac4a3ac27e27302e1421ff529f0ae81f03bb79, five exact source/test paths; Shared exact a25fe2d7 unchanged. Existing IArchiveFileSystem consumers dispatch this route without GUI/CLI changes.",
+    "acceptance": "82/82affectedcases including17new pass; Full portable/test/Windows builds pass with no scoped findings. No native/corpus/clean-recursive/platform/publish acceptance claim."
+  },
+  "consumerCommit": "58ac4a3ac27e27302e1421ff529f0ae81f03bb79",
+  "consumerBase": "49f0a16f87b557225659b05207565bc9c917751b",
+  "sharedPin": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs": "7636e54a72ac63b0ac41feb13eaa1337fb3b40e0a376506dd26796b07003a7b1",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs": "038cd1f7cb0c19d72e359d50999aaf047ed92cb3ba7968506f1af7486b73caec",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputFixture.cs": "6e54a4b3994d23b1cb8edb2dd25545506c8477e429f187fa32ea2081aa97aba7",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs": "0e5fd896d2c4d9c49ddce67eecf74115e2b6de3bc7c18fd66859b1fd340d7ad6"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+  },
+  "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "rootReadmeExcluded": true,
+  "qualification": {
+    "status": "Affected qualification passed; implementation checkpoint not yet committed",
+    "sourceManifest": "source.json",
+    "phases": {
+      "portable-app": {
+        "exitCode": 0,
+        "name": "portable-app",
+        "finishedUtc": "2026-10-15T15:08:11.3971261+00:00",
+        "startedUtc": "2026-10-15T15:04:28.1582658+00:00",
+        "warningLogLines": 622,
+        "reportedWarnings": 311,
+        "errors": 0,
+        "scopedFindings": []
+      },
+      "portable-tests": {
+        "exitCode": 0,
+        "name": "portable-tests",
+        "finishedUtc": "2026-10-15T15:10:22.9285886+00:00",
+        "startedUtc": "2026-10-15T15:08:12.7542774+00:00",
+        "warningLogLines": 1234,
+        "reportedWarnings": 617,
+        "errors": 0,
+        "scopedFindings": []
+      },
+      "tests": {
+        "exitCode": 0,
+        "name": "tests",
+        "finishedUtc": "2026-10-15T15:10:35.8807705+00:00",
+        "startedUtc": "2026-10-15T15:10:26.0757152+00:00",
+        "warningLogLines": 0,
+        "reportedWarnings": 0,
+        "errors": 0,
+        "scopedFindings": []
+      },
+      "windows-app": {
+        "exitCode": 0,
+        "name": "windows-app",
+        "finishedUtc": "2026-10-15T15:15:47.8356980+00:00",
+        "startedUtc": "2026-10-15T15:10:37.2210716+00:00",
+        "warningLogLines": 576,
+        "reportedWarnings": 288,
+        "errors": 0,
+        "scopedFindings": []
+      }
+    },
+    "tests": {
+      "tests": 82,
+      "passed": 82,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792077031531,
+      "stop": 1792077032739
+    },
+    "groups": {
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.BufferPkrStreamTests": 12,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedJarCapturedInputTests": 17,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedGobCapturedInputTests": 10,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedPkrCapturedInputTests": 17,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.PkrEntrySnapshotTests": 16,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.ArchiveEntryDecoderTests": 8,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.ArchiveFileSystemTryOpenValidationTests": 2
+    },
+    "newCases": 17,
+    "payloadHashes": {
+      "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "c9b97a64bc34de06ee72c8557376346a385824b43ba9088cca8bee95e2a81530",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "198aaad005b6695261e93b2c868d3c277d7e922324445966f39857460515d02d",
+      "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": "94f48db8c3ede55f570038f9fd98bf12a7ca00633eec0983207bfdf56588f8b6"
+    },
+    "sourceLocksStagingPreserved": true,
+    "sharedPin": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+    "qualificationBoundary": "Unchanged exact-a25 shared references and existing locked assets; new changed NMT portable/test/Windows assemblies will build. No fresh recursive restore claim.",
+    "nativeAcceptance": "Open; no GUI/corpus/platform/publish run"
+  },
+  "sourceReview": {
+    "status": "Scoped source review clear, reattested after portable/test/Windows qualification with unchanged hashes",
+    "production": [
+      "ArchiveFileSystemBase.cs",
+      "PkrArchiveFileSystem.cs"
+    ],
+    "tests": [
+      "NestedPkrCapturedInputTests.cs",
+      "NestedPkrCapturedInputFixture.cs",
+      "NestedPkrCapturedInputStream.cs"
+    ],
+    "findings": [],
+    "boundaries": [
+      "Original PKR detector/grammar/catalog/order and exact array decoder preserved",
+      "Full capture and original cursor retirement before metadata/publication",
+      "Failed source/read/close prerequisites retained before source lease via existing owners",
+      "Independent member snapshots/cancellation tokens survive child retirement",
+      "No new Shared runtime/API/dependency/pin or GUI change"
+    ],
+    "withdrawnTarget": "DDX excluded by CanNest; initial recommendation corrected before any edits, no support broadened",
+    "remainingLimits": [
+      "Parent backend may still allocate internally",
+      "O(container bytes) temporary disk and O(entries + names) catalog",
+      "Explicit public requested ReadEntry retains stored/decoded arrays",
+      "Native/corpus/clean recursive/platform/release acceptance open"
+    ],
+    "qualification": "82/82including17new, no skips; Full portable311/tests617/Windows288 warnings, zero errors/scoped findings"
+  },
+  "limits": [
+    "Parent backend may still allocate internally",
+    "O(container bytes) temporary disk and O(entries + names) catalog",
+    "Explicit public requested ReadEntry retains stored/decoded arrays",
+    "Native/corpus/clean recursive/platform/release acceptance open"
+  ],
+  "compatibility": [
+    "Same detector, nesting depth, full-input-before-parse admission, size limits, PKR catalog/order/duplicates and malformed/empty null policy",
+    "Original source cursor closes before child publication; marked read/close failures retain exact original errors and retry owners",
+    "Public ReadEntry keeps existing array decoder, no new extraction CRC rule",
+    "Independent raw/zlib member cursors retain their own snapshots and tokens after child/parent retirement"
+  ],
+  "withdrawnTarget": "DDX initial recommendation corrected before edits: existing detector excludes nested DDX. No DDX behavior added.",
+  "evidenceDirectory": "TestOutput/nmt-nested-pkr-20261015"
+}

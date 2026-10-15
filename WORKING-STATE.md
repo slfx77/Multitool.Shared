@@ -6,7 +6,7 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Current committed consumer: NMT `49f0a16f` / exact Shared `a25fe2d7`.
+Current committed consumer: NMT `58ac4a3a` / exact Shared `a25fe2d7`.
 The earlier PSS/workflow checkpoint `1e3f6c62` commits fourteen source/test paths;
 `2fdf03c1` removes duplicate coordinator, DDS and GS16 bodies through Shared.
 PVR `968a057a` removes encoded copies in selected-mip preview and portable exports;
@@ -108,16 +108,30 @@ byte-identical. The earlier weaker replacement remains withdrawn. Post-build
 WinUI review is clear for these two methods; native replacement/cancel/close and
 completed-error interaction checks remain open.
 
-No Foundation source edit or heavy job is active. Last changed source: canonical
-`Core/Workflows/ExclusiveWorkflowOperation.cs`, its new Core test file/API paragraph,
-and NMT `App/Tabs/BitmapConverterTab.xaml.cs`. Named source, locks, inherited staging
-and root README are preserved. BMT source/pin/desktop remain peer-owned; no GUI.
+Nested PKR `58ac4a3a` commits five source/test paths: the existing archive
+base dispatcher, new `Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs`, and three
+`NestedPkrCapturedInput*` test/fixture files. Complete child capture and raw/zlib
+member streams now use Shared bounded snapshots; the original cursor retires
+before publication. Names, order, duplicate occurrences, full admission, range
+limits and byte-array decoder remain. The initial DDX target was withdrawn before
+edits because DDX is not nestable. [Receipt](docs/validation/nmt-nested-pkr-20261015.json).
 
-Next: reconcile the remaining NMT common-workflow checklist against these
-committed increments, close actual remaining common integration gaps, and finish
-its application handoff with native and rendering-fidelity gates kept separate.
-General listing/thumbnail/backend buffering, broader diagnostics/licensing,
-platform/publish checks and the full M1-M6/TB1-TB6 program remain open.
+All 82 affected cases pass, including 17 new, with no skips. Full portable/test/
+Windows builds report 311/617/288 warnings, zero errors and no findings in changed
+files. Eight previously qualified exact-pin dependencies and locked assets were
+reused; deployed hashes correspond. Source, locks, inherited staging and root
+README remain preserved. O(container bytes) temporary disk, catalog metadata,
+requested-entry arrays and parent backend allocations remain explicit limits.
+
+No Foundation source edit or heavy job remains active. BMT source/pin/maps/walker/
+layers/shutdown/large-level budget and desktop remain peer-owned; no Foundation GUI.
+Next implementation: native PNG capture for already admitted ordinary Models,
+using the existing Shared capture API and operation/publication ownership. Preserve
+projected long-edge dimensions, camera/view order, exact source leases and partial
+success; retain CPU/GLB fallbacks for unsupported/world/animated paths. Native AA
+and lighting differences require visual acceptance, not a byte-parity claim.
+Remaining common buffering/integration, native/fidelity, broader diagnostics,
+licensing, clean recursive/platform/publish and full M1-M6/TB1-TB6 gates stay open.
 
 Earlier committed checkpoints remain applicable:
 
@@ -132,7 +146,7 @@ Earlier committed checkpoints remain applicable:
   Full Windows build passes with 21 warnings and zero errors; native acceptance
   remains open. [Receipt](docs/validation/otv-extraction-admission-20261015.json).
 
-All Foundation qualification jobs are terminal; no Foundation GUI interaction.
+Earlier checkpoint qualification jobs are terminal; no Foundation GUI interaction.
 BMT source/pin/maps/walker/layers/shutdown and desktop remain peer-owned.
 Models preview capture/fallback remains an application phase adapter. Bitmap scan ownership now uses the qualified Shared retained-completion route;
 the earlier direct replacement stays withdrawn because it lost completed faults.
@@ -192,7 +206,7 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `49f0a16f87b557225659b05207565bc9c917751b` / `a25fe2d7b376c5acd10383848690e9cbe118a9a8`; Bitmap scan now uses Shared retained completion; actual pinned-Core188/Windows288 builds pass. Shared64workflow cases (8new) qualify the API; prior PVR71/common70/PSS135 cohorts remain separate, overlapping historical scopes. | Native interaction, remaining common integration/buffering/codec/game rendering, quality/licensing and platform readiness. |
+| Neversoft | `58ac4a3ac27e27302e1421ff529f0ae81f03bb79` / `a25fe2d7b376c5acd10383848690e9cbe118a9a8`; nested PKR uses bounded Shared snapshots,82/82cases including17new; Full portable311/tests617/Windows288 warnings0errors/no scoped findings. Earlier Bitmap/PVR/common/PSS cohorts remain separate, overlapping historical scopes. | Native interaction, remaining common integration/buffering/codec/game rendering, quality/licensing and platform readiness. |
 | Oregon Trail | `fdf9b25595ec87e22700c5499e969dd0a424b24e` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; earlier source/browser/media/document/job adoption plus shared extraction admission/drain. | Native cleanup retry/close, remaining DLS/decoded-bank allocations, MIDI boundaries, quality/platform readiness. |
 | Bethesda | `748731f44f85da52ab98425f1b1bd71e91845ea4` records `81a19e968e4cfad2d42aaa89cb7e30a056f447ff`; working pin `5ccfb852`. Peer owns cycle16 qualification/adoption; busy-close runB completed. | Peer-owned source/pin/native checks, remaining shared/domain adoption and program gates. Working pin is not a committed adoption. |
 

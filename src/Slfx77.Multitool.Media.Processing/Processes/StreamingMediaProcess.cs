@@ -178,6 +178,24 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         return StartCoreAsync(startInfo, null, options, inputOwner, null, null, false, false, cancellationToken);
     }
 
+    /// <summary>Starts a stderr-reporting conversion with optional binary input through the existing lifecycle owner.</summary>
+    /// <param name="startInfo">Hidden literal-argument launch with stderr redirected, stdout unredirected and optional matching stdin.</param>
+    /// <param name="produceStandardInput">Optional cancellable producer borrowing stdin until completion.</param>
+    /// <param name="options">Existing completion grace and diagnostic context, without a whole-run deadline.</param>
+    /// <param name="inputOwner">Transferred input retained behind every process and callback prerequisite.</param>
+    /// <param name="consumeStandardError">Optional sequential consumer of chunks borrowed until its ValueTask completes.</param>
+    /// <param name="completeStandardError">Optional callback after actual stderr EOF and preceding chunks.</param>
+    /// <param name="cancellationToken">Original caller cancellation, also initiating ordered retirement.</param>
+    /// <returns>The existing owner, completed with nonzero-exit result policy and retired by the common owning runner.</returns>
+    internal static Task<StreamingMediaProcess> StartConversionAsync(ProcessStartInfo startInfo,
+        Func<Stream, CancellationToken, Task>? produceStandardInput, StreamingMediaProcessOptions options,
+        IAsyncDisposable? inputOwner, Func<ReadOnlyMemory<char>, CancellationToken, ValueTask>? consumeStandardError,
+        Func<CancellationToken, ValueTask>? completeStandardError, CancellationToken cancellationToken)
+    {
+        return StartCoreAsync(startInfo, produceStandardInput, options, inputOwner, consumeStandardError,
+            completeStandardError, false, false, cancellationToken);
+    }
+
     /// <summary>Starts an owning streamed-input conversion whose stdout and stderr are bounded text diagnostics.</summary>
     /// <param name="startInfo">Hidden launch with literal arguments and stdin, stdout and stderr redirected.</param>
     /// <param name="produceStandardInput">The cancellable input producer which returns a task promptly.</param>
@@ -245,8 +263,11 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
             }
             else
             {
-                profile = $"{options.DiagnosticName} owning conversions require ArgumentList, UseShellExecute=false, " +
-                          "CreateNoWindow=true, redirected stderr, and no redirected stdin or stdout.";
+                profile = produceStandardInput is null
+                    ? $"{options.DiagnosticName} owning conversions require ArgumentList, UseShellExecute=false, " +
+                      "CreateNoWindow=true, redirected stderr, and no redirected stdin or stdout."
+                    : $"{options.DiagnosticName} owning conversions require ArgumentList, UseShellExecute=false, " +
+                      "CreateNoWindow=true, redirected stderr/stdin, and no redirected stdout.";
             }
             throw new ArgumentException(profile, nameof(startInfo));
         }

@@ -50,6 +50,43 @@ public static class MediaProcessRunner
         return await CompleteOwnedAsync(owner, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Runs a stderr-reporting conversion with optional binary input and sequential borrowed progress callbacks.</summary>
+    /// <param name="startInfo">Hidden executable using literal ArgumentList entries, redirected stderr, no redirected stdout, and stdin redirected exactly when a producer is supplied.</param>
+    /// <param name="produceStandardInput">Optional producer borrowing binary stdin until its task completes. Return promptly, honor cancellation and retain neither the pipe nor input buffers; the owner closes stdin.</param>
+    /// <param name="consumeStandardError">Optional sequential consumer of borrowed diagnostic chunks, valid only until its ValueTask completes. Awaited callbacks apply bounded pipe backpressure and must honor cancellation.</param>
+    /// <param name="completeStandardError">Optional callback after actual stderr EOF and all preceding chunks; failures and cancellation never synthesize EOF.</param>
+    /// <param name="inputOwner">Input lifetime transferred after launch-policy validation and the initial cancellation check; it remains retained until process and callbacks retire.</param>
+    /// <param name="completionGrace">Grace after stderr EOF/parser completion or parent exit; null selects thirty seconds. Finishing stdin alone does not start the grace.</param>
+    /// <param name="diagnosticName">Stable nonblank context for process and retirement failures.</param>
+    /// <param name="cancellationToken">Original conversion cancellation, also initiating ordered retirement.</param>
+    /// <returns>The original exit code and bounded stderr after producer, callbacks, process and transferred input retire; stdout is not captured.</returns>
+    /// <exception cref="ArgumentException">Launch settings or diagnostic context violate the owning conversion profile.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Completion grace is outside its supported range.</exception>
+    /// <exception cref="OperationCanceledException">The caller cancels; the original token is retained.</exception>
+    /// <exception cref="TimeoutException">Process or callbacks do not finish within the completion grace.</exception>
+    /// <exception cref="IOException">Retirement fails; the exact owner remains marked for explicit retry.</exception>
+    /// <remarks>
+    ///     Nonzero exits remain results. No whole-run deadline runs while a conversion remains quietly active.
+    ///     Diagnostic retention uses the existing bounded prefix/suffix budget independently of callback delivery;
+    ///     callbacks must not retain borrowed memory or queue unbounded work. Callback errors remain the original
+    ///     primary failure even when retirement also fails. The existing StreamingMediaProcess.Retirement marker
+    ///     retains unresolved input ownership; callers keep dependent stages until that owner retires.
+    ///     Windows owns assigned descendants; the launch-to-assignment interval and non-Windows exited-parent
+    ///     orphans remain unsupported. Synchronous producers must supply their existing worker boundary.
+    /// </remarks>
+    public static async Task<MediaProcessResult> RunOwnedConversionAsync(ProcessStartInfo startInfo,
+        Func<Stream, CancellationToken, Task>? produceStandardInput = null,
+        Func<ReadOnlyMemory<char>, CancellationToken, ValueTask>? consumeStandardError = null,
+        Func<CancellationToken, ValueTask>? completeStandardError = null, IAsyncDisposable? inputOwner = null,
+        TimeSpan? completionGrace = null, string diagnosticName = "Media", CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var options = new StreamingMediaProcessOptions(completionGrace: completionGrace, diagnosticName: diagnosticName);
+        var owner = await StreamingMediaProcess.StartConversionAsync(startInfo, produceStandardInput, options,
+            inputOwner, consumeStandardError, completeStandardError, cancellationToken).ConfigureAwait(false);
+        return await CompleteOwnedAsync(owner, cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Runs a streamed-input conversion while retaining bounded stdout and stderr diagnostics and input retirement.</summary>
     /// <param name="startInfo">Hidden executable with literal ArgumentList entries and stdin, stdout and stderr redirected.</param>
     /// <param name="produceStandardInput">

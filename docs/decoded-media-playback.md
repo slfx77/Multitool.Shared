@@ -133,3 +133,23 @@ Windows API references: [MediaStreamSource](https://learn.microsoft.com/en-us/uw
 [sample Processed](https://learn.microsoft.com/en-us/uwp/api/windows.media.core.mediastreamsample.processed),
 [source Closed](https://learn.microsoft.com/en-us/uwp/api/windows.media.core.mediastreamsource.closed),
 and [native seek completion](https://learn.microsoft.com/en-us/uwp/api/windows.media.playback.mediaplaybacksession.seekcompleted).
+
+
+## Owned conversion progress
+
+`MediaProcessRunner.RunOwnedConversionAsync` reuses the existing process owner
+for conversions that write progress to stderr and may consume binary stdin.
+Stdout stays unredirected. Sequential chunk callbacks borrow their memory only
+until their `ValueTask` completes; awaited callbacks apply pipe backpressure,
+while retained diagnostics keep the existing bounded prefix/suffix budget. An
+optional final callback runs after actual stderr EOF and all preceding chunks.
+Callbacks must honor cancellation and avoid retaining chunks or unbounded queues.
+
+Nonzero exits remain results. The default thirty-second completion grace begins
+after stderr EOF/parser completion or parent exit; finishing stdin alone does not
+time out quiet conversion work. There is no whole-run deadline. The complete call drains the
+producer, progress callbacks and owned process before releasing its input.
+Original callback failures remain primary, and failed cleanup keeps the existing
+`StreamingMediaProcess.Retirement` owner for explicit retry before dependent
+stages or original source leases are released. Existing playback and runner
+profiles retain their prior behavior.

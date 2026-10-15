@@ -1,0 +1,129 @@
+{
+  "date": "2026-10-15",
+  "status": "Committed actual consumer adoption; broader acceptance remains open",
+  "states": {
+    "implementation": "NMT local coordinator body, packed16 DDS serialization and GS16 address arithmetic/tables removed or reduced to thin policy adapters. Five original coordinator cases moved to Shared; no duplicate test copy.",
+    "consumerIntegration": "Actual primary-checkout source at2fdf03c1 consumes exactShared7edfc41c through submodule project references; source/locks/index/worldzone/payload correspondence checked.",
+    "acceptance": "Full portable/Windows builds and all70consumer cases pass, including actual bounded GS/ImgV2 fixtures and unchanged worldzone behavior. No skips. Native/GUI, clean recursive/platform/publish and program gates remain open."
+  },
+  "consumerCommit": "2fdf03c175f81f4cc6d17ee3d949f7398c6a1485",
+  "consumerBase": "1e3f6c6202fab8823b57dcccf1fe24d3b76be114",
+  "sharedPin": "7edfc41c33b9e375cb78991fe5b44e146783720c",
+  "previousSharedPin": "9aa7967d6bdfca8c3a4c322b4a3eb13bce424c8e",
+  "source": {
+    "src/NeversoftMultitool/Core/OperationCoordinator.cs": "bcefc18c739d079a2159a26c8a8ffcc7aa5565e32f9847ea86b35b10dc1531c6",
+    "tests/NeversoftMultitool.Tests/Core/OperationCoordinatorTests.cs": null,
+    "src/NeversoftMultitool/Core/Formats/Texture/Ps2/Ps2GsVram.PixelFormats.cs": "ff7bb64888cf9e767f37ede274e1d521e89a97de65f50cca89b65cbff8406904",
+    "src/NeversoftMultitool/Core/Formats/Texture/Ps2/Ps2GsVramTables.cs": "3d5d70efc713f42905f98031325e02cd9864e8557ef49263dc166dad8a7100c9",
+    "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+  },
+  "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "rootReadmeExcluded": true,
+  "qualification": {
+    "portable": {
+      "name": "portable",
+      "startedUtc": "2026-10-15T13:09:06.2437972+00:00",
+      "finishedUtc": "2026-10-15T13:15:39.1830056+00:00",
+      "exitCode": 0,
+      "emittedWarnings": 1458,
+      "errors": 0
+    },
+    "windows": {
+      "name": "windows",
+      "startedUtc": "2026-10-15T13:16:03.5537882+00:00",
+      "finishedUtc": "2026-10-15T13:23:03.1128793+00:00",
+      "exitCode": 0,
+      "emittedWarnings": 502,
+      "errors": 0
+    },
+    "tests": {
+      "tests": 70,
+      "passed": 70,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792070152379,
+      "stop": 1792070158431
+    },
+    "groups": {
+      "Ps2ImgV2GsSwizzleTests": 13,
+      "Ps2GsVramTests": 25,
+      "DdsWriterTests": 10,
+      "PvrPreviewMipTests": 11,
+      "PvrMipChainTests": 3,
+      "Ps2SceneCommandTests": 1,
+      "PvrCommandTests": 5,
+      "PvrTextureDecoderVqTests": 2
+    },
+    "scopedFindings": [],
+    "sourceReview": "Actual four adapters reviewed; format/mip/output/depth/cancellation policies preserved. No UI markup or control behavior changed in this batch.",
+    "sharedEvidenceReused": "7coordinator/56DDS cases remain exact Shared prerequisite evidence, not rerun/count as NMT cases."
+  },
+  "worldzoneUnchanged": {
+    "path": "tests/NeversoftMultitool.Tests/CLI/Ps2SceneCommandTests.cs",
+    "sha256": "693f9fed9afae75c0e5702d35eaf08b18344603066a0d9acfe56c05c5b148f90",
+    "method": "NeversoftMultitool.Tests.CLI.Ps2SceneCommandTests.ExecuteWorldzone_RecognizedPakWithNoExportableMesh_ReturnsFailureWithoutOutput"
+  },
+  "payload": {
+    "sourceManifest": "source.json",
+    "hashes": {
+      "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "fcb8d37237d3db3d61707c3604ff250559775100e26d386e2e47ae3700a6a361",
+      "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Core.dll": "d3e5ed2c028e6a7821a0dc7fe96c443bc5b125fa0d5f18d031441f3ebc975a0c",
+      "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+      "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll": "18e818632724984cdb145f24d8b4e2ceeb6f89a50acb2fd3e94f309fe83a5ab8",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "0733c1d2eeecf8477d44f26f0e4c41de7e06880932da6764c6700a911e6b3e89",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll": "d3e5ed2c028e6a7821a0dc7fe96c443bc5b125fa0d5f18d031441f3ebc975a0c",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll": "18e818632724984cdb145f24d8b4e2ceeb6f89a50acb2fd3e94f309fe83a5ab8",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll": "813d78579c8208dd90f8ebd4e0a05f59ef27e9f5ebcbff58c1ed59ee68dd9b5e",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c"
+    },
+    "matchingNoticeCopies": [
+      {
+        "output": "src/NeversoftMultitool/bin/Release/net10.0/notices/Slfx77.Multitool.Media/Images/Ps2GsUploadMapping.NOTICE.md",
+        "sha256": "288fc38a06a604bc523f2d58fcec93370e30351fe7ee55d883a8242660252e4b"
+      },
+      {
+        "output": "src/NeversoftMultitool/bin/Release/net10.0/notices/Slfx77.Multitool.Media/Images/NOTICE.Ps2Gs16Addressing.md",
+        "sha256": "a7cb54b1586659c209abc82ca1516b182a836e448d07a8ac63dd3a08f79707a9"
+      },
+      {
+        "output": "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/notices/Slfx77.Multitool.Media/Images/Ps2GsUploadMapping.NOTICE.md",
+        "sha256": "288fc38a06a604bc523f2d58fcec93370e30351fe7ee55d883a8242660252e4b"
+      },
+      {
+        "output": "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/notices/Slfx77.Multitool.Media/Images/NOTICE.Ps2Gs16Addressing.md",
+        "sha256": "a7cb54b1586659c209abc82ca1516b182a836e448d07a8ac63dd3a08f79707a9"
+      }
+    ],
+    "diagnostics": []
+  },
+  "changes": [
+    "Global alias delegates all existing operation admission to Shared. Namespace/assembly/disposed-object identity changes were explicit at extraction; callers retain drain/Complete ownership. Failed unreturned replacement admission now retires safely while preserving reentrant successors.",
+    "NMT supplies existing16/16S block order to shared GS16 calculation; retains storage bounds, depth XOR, pixel/alpha and other GS formats. Two local column tables are removed.",
+    "DdsWriter retains path/dimension/length validation, unknown-format ARGB1555 fallback, raw PVR mip header convention, direct overwrite and partial-output policy. Shared writes the header and bounded borrowed LE pixels; full per-level byte copy removed.",
+    "Five original coordinator tests are deleted only from the consumer after their unchanged bodies plus two new failure tests pass in Shared. Existing consumer tests are unchanged."
+  ],
+  "compatibility": "70/70existingconsumercases pass: DdsWriter10, PvrMip3, PvrPreview11, PvrVq2, PvrCommand5, Ps2GsVram25, selectedImgV2 13, worldzone1. This is source/format parity for those fixtures, not independent hardware or all game rendering.",
+  "complexity": "docs/complexity/nmt-common-processing-adoption-20261015.json binds five prior reviewed adapter callables. Shared coordinator/kernel/writer reviews remain separate.",
+  "limits": [
+    "No GUI launch or control interaction, native fault injection, full rendering/hardware comparison, clean recursive checkout, Linux/macOS execution, publish/publicrelease or completed NMT/M1-M6/TB1-TB6 acceptance.",
+    "The inherited dirty compilation closure is not wholly source-frozen; named adapters/locks/index/pin/tests/payload checks delimit this checkpoint.",
+    "1458portable/502Windows warnings include inherited broad debt; zero scoped adapter findings does not clear package advisories or analyzer, complexity, graphs, duplication and licensing obligations. Imported GS terms remain unresolved."
+  ],
+  "evidencePacket": "TestOutput/nmt-common-processing-adoption-20261015",
+  "testReceipt": {
+    "path": "TestOutput/nmt-common-processing-adoption-20261015/tests.json",
+    "sha256": "68a8af23918989aed14589b321365531162ad4d865c6130182bfedde34ec81f1"
+  },
+  "next": "Finish/review the separate PVR bounded-input draft, then qualify it as its own source batch; retain remaining native/fidelity/release gates."
+}

@@ -6,10 +6,13 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
-Current committed consumer: NMT `1e3f6c62` / exact Shared `9aa7967d`.
-Fourteen source/test paths and the deliberate pin adoption are committed in the
-primary checkout. Inherited source, staging, locks and root README are preserved.
-[Current adoption receipt](docs/validation/nmt-pss-workflow-20261015.json).
+Current committed consumer: NMT `2fdf03c1` / exact Shared `7edfc41c`.
+The earlier PSS/workflow checkpoint `1e3f6c62` commits fourteen source/test paths
+and its exact pin. The latest checkpoint removes duplicate coordinator, DDS and
+GS16 implementation through four adapters, one moved-test deletion and exact
+Shared adoption. Inherited source, staging, locks and root README are preserved.
+[PSS/workflow receipt](docs/validation/nmt-pss-workflow-20261015.json),
+[current adoption](docs/validation/nmt-common-processing-adoption-20261015.json).
 
 PSS audio now uses a generated ADS snapshot, bounded channel windows and streamed
 PCM output. It retains first-stream selection, interleave/predictor/end/padding,
@@ -46,14 +49,20 @@ The *.NOTICE.md copy repair delivers the existing upload-mapping provenance
 byte-identically. Imported permissions remain unresolved.
 [Shared receipt](docs/validation/shared-common-processing-20261015.json).
 
-NMT's next candidate applies four adapters and deletes the superseded coordinator
-test copy, with exact working Shared `7edfc41c`; recorded pin remains `9aa7967d`
-until its own qualification/commit. The five moved cases and two new admission
-cases already pass in Shared and will not be counted twice. NMT retains DDS
-validation/mip/publication rules and GS block/depth/pixel policy. Actual existing
-DDS/Pvr/GS/ImgV2/worldzone checks and a Windows build are the next acceptance step.
-Source is frozen in `TestOutput/nmt-common-processing-adoption-20261015/source.json`.
-No passing consumer, GS hardware or native parity claim. No Foundation GUI/BMT edits.
+NMT `2fdf03c1` now consumes the actual common implementations at exact7edfc41c.
+All70existingconsumerchecks pass, including all13selectedImgV2 cases and the
+unchanged worldzone regression; none skip. Full portable1458/Windows502warnings,
+zeroerrors and no scoped adapter findings. Eleven application/dependency hashes
+and four provenance-copy hashes correspond to the built exact-pin payload.
+The five moved coordinator cases are not counted twice. Other GS formats, block
+selection/depth/alpha, DDS validation/mips/direct-output rules remain adapters.
+Native/hardware/full-platform acceptance remains open.
+
+Next code is the separate unapplied PVR stream-input draft: direct borrowed reads
+or bounded forward-only snapshots replace whole encoded arrays in selected
+previews/exports. It includes narrow retained cleanup/cancellation propagation;
+listing/thumbnail/backend buffering remains explicitly open. No build or passing
+result is claimed for that draft. All Foundation heavy jobs are terminal.
 
 Earlier committed checkpoints remain applicable:
 
@@ -68,15 +77,15 @@ Earlier committed checkpoints remain applicable:
   Full Windows build passes with 21 warnings and zero errors; native acceptance
   remains open. [Receipt](docs/validation/otv-extraction-admission-20261015.json).
 
-One Foundation qualification chain is active; no Foundation GUI interaction.
+All Foundation qualification chains are terminal; no Foundation GUI interaction.
 BMT source/pin/maps/walker/layers/shutdown and desktop remain peer-owned.
 Models preview capture/fallback remains an application phase adapter. Bitmap scan
 ownership is still open: a direct scheduler replacement was rejected because it
 changed which completed callback failures reached source reset.
 
 Shared now owns coordinator admission, GS16 address arithmetic and common DDS
-serialization. NMT adoption remains a separate candidate until its own checks
-pass. Bitmap scan ownership stays open rather than weakening completed callback
+serialization. NMT adoption now passes its own70case/Windows gates. PVR remains a separate
+unapplied candidate. Bitmap scan ownership stays open rather than weakening completed callback
 fault reporting. Remaining routes, native/fidelity, clean recursive/platform
 publishes, quality, licensing and full M1-M6/TB1-TB6 acceptance stay open. Named
 hashes do not freeze every inherited dirty input.
@@ -553,7 +562,7 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `1e3f6c6202fab8823b57dcccf1fe24d3b76be114` / `9aa7967d6bdfca8c3a4c322b4a3eb13bce424c8e`; bounded PSS audio, Windows-first metadata, shared Hash/Unpack ownership and earlier adoption. Full portable/Windows builds and135affectedcases pass. | Native interaction, remaining codec/buffering and game rendering semantics; licensing, quality and platform readiness. |
+| Neversoft | `2fdf03c175f81f4cc6d17ee3d949f7398c6a1485` / `7edfc41c33b9e375cb78991fe5b44e146783720c`; PSS/workflow adoption plus common coordinator/GS16/DDS implementation. Both builds and70existingtexture/CLI cases pass; prior135PSS/workflow passes retained. | Native interaction, remaining buffering/codec and game-rendering semantics; licensing, quality and platform readiness. |
 | Oregon Trail | `fdf9b25595ec87e22700c5499e969dd0a424b24e` / `d7080cceff754bc0c04a9a83447a235b52aa6022`; earlier source/browser/media/document/job adoption plus shared extraction admission/drain. | Native cleanup retry/close, remaining DLS/decoded-bank allocations, MIDI boundaries, quality/platform readiness. |
 | Bethesda | `748731f44f85da52ab98425f1b1bd71e91845ea4` records `81a19e968e4cfad2d42aaa89cb7e30a056f447ff`; working pin `5ccfb852`. Peer owns cycle16 qualification/adoption; busy-close runB completed. | Peer-owned source/pin/native checks, remaining shared/domain adoption and program gates. Working pin is not a committed adoption. |
 

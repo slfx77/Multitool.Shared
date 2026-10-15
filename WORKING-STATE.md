@@ -7,20 +7,28 @@ are separate; no milestone is accepted across all four applications.
 ## Active work
 
 Current consumer checkpoint: NMT `661496ed` / exact Shared `64f53d28`.
-Raw bank qualification is terminal. Shared tracked-workflow qualification is next;
-its 28 new cases and API changes are uncompiled, not adopted. No desktop work.
-BMT source/pin/maps/walker/layers/shutdown/desktop remain peer-owned.
-
-- **Shared tracked workflow extension in progress.** Canonical
-  `Core/Workflows/ExclusiveWorkflowOperation.cs` and `RetainedWorkflowOperation.cs`,
-  new matching tracked-workflow tests, and `docs/retained-workflow-operation.md`
-  are claimed. Preserve legacy calls while sharing exact-task admission,
-  fault/cancellation results, reusable draining and source-last cleanup. This
-  supports removal of Audio/Video conversion-controller lifetime duplication.
-  The no-API draft remains unapplied and is not counted as complete extraction.
-  No consumer pin moves or additional Foundation build while raw banks qualify.
+Shared tracked workflows and optional-input lease are qualified and being committed.
+Next is combined Audio/Video controller adoption with exact pin and affected checks;
+both implementation patches and source-contract drafts are prepared, not adopted.
+No Foundation heavy job or desktop interaction. BMT source/pin/maps/walker/layers/
+shutdown/desktop remain peer-owned.
 
 ## Recent checkpoints
+
+- **Shared tracked workflows and owned lease qualified.** Existing workflow owners
+  now share exact-task admission, original fault/token propagation, action-local
+  source capture, reusable cancellation/draining, one-shot completed-fault
+  observation, source-last retries and final idle refresh. The narrow owned-lease
+  factory wraps an original optional input without new source/session ownership.
+  All58affected cases pass,31new, none skipped. Full initial locked build769warnings,
+  finalCore187/test331warnings, zero errors and no final changed-file findings.
+  Legacy workflow/reference-count tests remain unchanged and pass. Initial runner
+  mismatch and new test-only analyzer/timing findings have passing successors.
+  Final Core+tests reuse unchanged qualified Media and locked restore assets;
+  this is not clean-recursive or consumer/native acceptance. Existing legacy
+  test findings and broader diagnostic debt remain open.
+  [API](docs/retained-workflow-operation.md),
+  [receipt](docs/validation/shared-tracked-workflows-20261015.json).
 
 - **Raw VAB/KAT source adoption committed.** NMT `661496ed` retains exact
   Shared `64f53d28`. Raw VAB metadata/batch/sample and KAT metadata/sample routes

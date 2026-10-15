@@ -73,6 +73,20 @@ public sealed class MediaInputOwner : IAsyncDisposable
         }
     }
 
+    /// <summary>Creates a closed private root whose sole lease exclusively owns an existing resource.</summary>
+    /// <param name="input">The transferred original prerequisite, or null for an independent borrowed input.</param>
+    /// <returns>The sole final-reference lease, with no exposed root and no construction-time resource release.</returns>
+    internal static MediaInputLease CreateOwnedLease(IAsyncDisposable? input)
+    {
+        var owner = new MediaInputOwner(input is null ? [] : [input]);
+        lock (owner._gate)
+        {
+            owner._rootReleased = true;
+            owner._leaseCount = 1;
+            return new MediaInputLease(owner);
+        }
+    }
+
     /// <summary>Relinquishes one lease exactly once and assigns actual retirement to the final reference.</summary>
     /// <param name="lease">The lease belonging to this owner; its release flags are accessed only under this gate.</param>
     /// <returns>Immediate completion for a nonfinal reference, or the final lease's current/retried retirement attempt.</returns>

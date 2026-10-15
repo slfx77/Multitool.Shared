@@ -5,11 +5,33 @@ and `MediaInputOwner`. It owns admission, the original source lease, complete
 action draining, and explicit retry of failed prerequisite cleanup. Applications
 retain cancellation, processing, output policy, and presentation callbacks.
 
+The existing `RunAsync` route keeps its reporting contract: busy calls return
+immediate completion, live action failures reach the supplied reporter, and
+`DisposeAsync` permanently closes admission. Existing consumers can continue
+using this route without adopting tracked completion.
+
 Call admission and retirement from the application's serialized context. A
 successful admission acquires its source lease synchronously before the action
 can yield. Busy or retired owners reject another action without acquiring a
 lease. The action includes preparation, processing, and result publication;
 blocking work remains the application's responsibility to move to a worker.
+
+For a pane whose caller observes the actual action result, construct the owner
+with the overload that omits a default source factory and call
+`RunTrackedAsync(acquireSourceLease, action, admitted)`. Supply the exact captured
+source factory per action. The `admitted` callback receives the returned task
+before source acquisition, refresh callbacks, processing or native row changes
+can reenter admission. It can bind the caller's task identity and immutable status
+scope. Source acquisition then runs synchronously before the starting refresh
+and the action. Legacy starting refresh order remains unchanged.
+
+Tracked busy calls return the same admitted task without invoking a replacement
+factory, callback or action. Tracked action, callback and source-release failures
+propagate through that task instead of invoking the legacy live reporter. A sole
+cancellation produces a canceled task with the original token. Independent
+failures retain their original objects in an aggregate. A failed admission
+callback does not acquire a source or run the action. Factoryless owners reject
+legacy `RunAsync` before admission rather than borrowing a mutable source.
 
 Capture `CaptureInputFailure()` inside the admitted action before moving work to
 a worker. The returned receiver stays associated with that action. It accepts
@@ -27,6 +49,41 @@ attempt. A cancellation-dispatch failure remains a cause on subsequent attempts.
 Callbacks may start retirement; awaiting this owner's drain from within its own
 action would deadlock and is outside the contract.
 
+`CancelAndDrainAsync` provides a reusable boundary for cancel, source reset or
+explicit cleanup. It publishes a temporary admission fence before cancellation
+can reenter and keeps the fence through worker, terminal callbacks and retained
+input cleanup. Concurrent callers share the same attempt. While an action is
+active, tracked calls still return its exact task; after it settles, new admission
+is rejected until cleanup finishes. Admission then reopens unless permanent
+retirement has begun.
+
+After ordered cleanup, the final refresh observes idle state while the published
+drain still fences admission. Refresh failure remains part of that attempt's
+terminal result; completing the task early would lose this failure. A retained
+owner distinguishes an action already captured by the inner drain from a separate
+completed action. Independent cancellation-callback and action failures remain
+separate even when their cancellation tokens happen to match.
+
+The last tracked task is observed by the first explicit drain even when it
+faulted or canceled before that drain began. This observation is cleared only
+for the exact captured task. Later drains retry still-owned cleanup without
+replaying that historical action failure or rerunning its processing. Cancellation
+is requested once per reusable attempt; its failure remains visible in that
+attempt, and the next explicit attempt can request cancellation again. A sole
+reusable failure propagates directly, including the original cancellation token;
+independent drain and cleanup failures are aggregated.
+
+Permanent retirement begun during a reusable attempt closes admission immediately
+and joins that same complete cleanup attempt. It does not retry a prerequisite
+concurrently or perform a second automatic cleanup attempt. A later explicit
+`DisposeAsync` can retry a failed prerequisite. Permanent retirement keeps its
+existing aggregate-failure contract and cancellation-dispatch retention policy.
+
+The underlying `ExclusiveWorkflowOperation` supplies the same tracked admission
+and reusable `DrainAsync(cancel)` machinery without input ownership. Its drain
+captures currently pending continuations; the retained owner adds the one-shot
+observation of its latest tracked task and the longer cleanup fence.
+
 Applications supply the seven messages through
 `RetainedWorkflowOperationMessages`. NMT's `MeshExportWorkflow` is a thin adapter
 which preserves its wording and `DdxCompanionTextureCache` failure projection.
@@ -42,8 +99,10 @@ projection. These authored Shared types and their tests are covered by root
 
 Admission and dispatch have constant overhead apart from the supplied callbacks.
 With `r` distinct failed prerequisites, capture uses expected constant-time set
-lookup and O(r) auxiliary storage. Retirement visits retained owners in O(r)
-time plus their external cleanup and action-drain costs. Failed cleanup retains
+lookup and O(r) auxiliary storage. With `p` pending continuations, retirement uses
+O(p + r) storage and visits them in O(p + r) time plus external cleanup and drain
+costs. Deduplicating overlapping joined drain failures can take O(e squared) time
+for `e` original aggregate causes; it traverses known aggregates only. Failed cleanup retains
 its original owners until a successful explicit retry. This is a scoped callable
 description; repository-wide source-hashed reviews remain separate.
 

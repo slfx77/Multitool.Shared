@@ -16,6 +16,15 @@ public sealed class MediaInputLease : IAsyncDisposable
         _owner = owner;
     }
 
+    /// <summary>Takes exclusive ownership of one existing prerequisite through a sole independently disposable lease.</summary>
+    /// <param name="input">The original resource whose ownership transfers on success; null denotes an explicitly borrowed input.</param>
+    /// <returns>A final-reference lease whose disposal awaits ordered cleanup and can retry a failed release.</returns>
+    /// <remarks>
+    /// This method does not open, copy or resolve a source and does not invoke cleanup during construction.
+    /// The caller must not separately dispose a transferred input. A null input creates an independent empty owner.
+    /// </remarks>
+    public static MediaInputLease Own(IAsyncDisposable? input = null) => MediaInputOwner.CreateOwnedLease(input);
+
     /// <summary>Whether this reference has been relinquished; only the owning MediaInputOwner's gate accesses this flag.</summary>
     internal bool ReferenceReleased { get; set; }
 

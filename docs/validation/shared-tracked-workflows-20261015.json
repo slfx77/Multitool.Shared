@@ -1,0 +1,112 @@
+{
+  "sharedBase": "80d9e5bc11cd5dc74e4fda7ce9e759509379a22c",
+  "changedSource": {
+    "src/Slfx77.Multitool.Core/Workflows/ExclusiveWorkflowOperation.cs": "14690165883c647f3f2c06413da164df971d6b3dbead4703d35c834092e975e2",
+    "src/Slfx77.Multitool.Core/Workflows/RetainedWorkflowOperation.cs": "677563ef4e1857acb6a5c95a383b4654f63e7879d4fc3840aaecc29ee0f55dc8",
+    "src/Slfx77.Multitool.Core/Media/MediaInputLease.cs": "211c4234ee8f23eecffc20e7758cd635393b246fc48d6c4089828b7cc2aebd12",
+    "src/Slfx77.Multitool.Core/Media/MediaInputOwner.cs": "124882d43f367b776621dd28cee08b9e81f277dd9fa1a1a35ea5895c3739c51d",
+    "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowOperationTrackedTests.cs": "1052a09359d83f1dec05183e7498911a1b4de1bf3350feeee50cd214da663a53",
+    "tests/Slfx77.Multitool.Core.Tests/RetainedWorkflowOperationTrackedTests.cs": "4323ac2a7b99d22210d0c2d7757861789c8c58f8ace0b1afb12d76a0ee11c0ad",
+    "tests/Slfx77.Multitool.Core.Tests/MediaInputLeaseOwnershipTests.cs": "bbd402a62870fdc7b06c13519949ecca89ffeaed26bdd3f25ccfde1a37ab5d69",
+    "docs/retained-workflow-operation.md": "9b52e11c34d07e7607593f67336925172421822effd3447521c99b77d4a7a57e"
+  },
+  "qualifiedSourceAndLegacyTests": {
+    "src/Slfx77.Multitool.Core/Workflows/ExclusiveWorkflowOperation.cs": "14690165883c647f3f2c06413da164df971d6b3dbead4703d35c834092e975e2",
+    "src/Slfx77.Multitool.Core/Workflows/RetainedWorkflowOperation.cs": "677563ef4e1857acb6a5c95a383b4654f63e7879d4fc3840aaecc29ee0f55dc8",
+    "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowOperationTrackedTests.cs": "1052a09359d83f1dec05183e7498911a1b4de1bf3350feeee50cd214da663a53",
+    "tests/Slfx77.Multitool.Core.Tests/RetainedWorkflowOperationTrackedTests.cs": "4323ac2a7b99d22210d0c2d7757861789c8c58f8ace0b1afb12d76a0ee11c0ad",
+    "tests/Slfx77.Multitool.Core.Tests/Workflows/ExclusiveWorkflowOperationTests.cs": "8dfc9e4b07fe8033d3462e353f92e936223f557c6b0d839cb949c9bf9b9d800a",
+    "tests/Slfx77.Multitool.Core.Tests/RetainedWorkflowOperationTests.cs": "d5e98f3c39874f61f9f29f09e750f12dc3d58c282663cc8572d397e8968cf52e",
+    "docs/retained-workflow-operation.md": "9b52e11c34d07e7607593f67336925172421822effd3447521c99b77d4a7a57e",
+    "src/Slfx77.Multitool.Core/Media/MediaInputLease.cs": "211c4234ee8f23eecffc20e7758cd635393b246fc48d6c4089828b7cc2aebd12",
+    "src/Slfx77.Multitool.Core/Media/MediaInputOwner.cs": "124882d43f367b776621dd28cee08b9e81f277dd9fa1a1a35ea5895c3739c51d",
+    "tests/Slfx77.Multitool.Core.Tests/MediaInputLeaseOwnershipTests.cs": "bbd402a62870fdc7b06c13519949ecca89ffeaed26bdd3f25ccfde1a37ab5d69",
+    "tests/Slfx77.Multitool.Core.Tests/MediaInputOwnerLeaseTests.cs": "edc5ebf59ebec74661e761a85c75b64af4b174d7ed3ab0a9f78df8231b2603fc",
+    "tests/Slfx77.Multitool.Core.Tests/MediaInputLeaseTestResource.cs": "e63e83da840af880ef30090b66879a55f5e0b105cef76679e5c7e43ab5650504"
+  },
+  "locks": {
+    "src/Slfx77.Multitool.Core/packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+    "src/Slfx77.Multitool.Media/packages.lock.json": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177",
+    "tests/Slfx77.Multitool.Core.Tests/packages.lock.json": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58"
+  },
+  "qualification": {
+    "build": {
+      "name": "build",
+      "finishedUtc": "2026-10-15T05:36:03.5975194+00:00",
+      "startedUtc": "2026-10-15T05:30:08.9786800+00:00",
+      "exitCode": 0,
+      "warnings": 769,
+      "errors": 0,
+      "changedFileDiagnosticLines": 12
+    },
+    "core-final": {
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T05:40:46.3675893+00:00",
+      "name": "core-final",
+      "finishedUtc": "2026-10-15T05:41:10.0661558+00:00",
+      "warnings": 187,
+      "errors": 0,
+      "changedFileDiagnosticLines": 0
+    },
+    "tests-qualified-build": {
+      "name": "tests-qualified-build",
+      "startedUtc": "2026-10-15T05:44:01.3867981+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T05:44:34.6713523+00:00",
+      "warnings": 331,
+      "errors": 0,
+      "changedFileDiagnosticLines": 0
+    }
+  },
+  "tests": {
+    "tests": 58,
+    "passed": 58,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792043076624,
+    "stop": 1792043076939
+  },
+  "newCases": 31,
+  "newTrackedCases": 28,
+  "newOwnedLeaseCases": 3,
+  "legacyCases": 27,
+  "classCounts": {
+    "Slfx77.Multitool.Core.Tests.RetainedWorkflowOperationTrackedTests": 15,
+    "Slfx77.Multitool.Core.Tests.MediaInputLeaseOwnershipTests": 3,
+    "Slfx77.Multitool.Core.Tests.Workflows.ExclusiveWorkflowOperationTests": 9,
+    "Slfx77.Multitool.Core.Tests.MediaInputOwnerLeaseTests": 9,
+    "Slfx77.Multitool.Core.Tests.ExclusiveWorkflowOperationTrackedTests": 13,
+    "Slfx77.Multitool.Core.Tests.RetainedWorkflowOperationTests": 9
+  },
+  "behavior": [
+    "Tracked admission exposes exact task before reentry and retains per-action source before refresh; original faults/tokens propagate.",
+    "Legacy workflow and reference-count tests remain unchanged and pass.",
+    "Reusable drain fences admission through source-last retries and final idle refresh; permanent disposal joins the same attempt.",
+    "Completed faults are observed once without replay; exact-task capture preserves independent same-token cancellation causes.",
+    "MediaInputLease.Own transfers one existing optional input through the existing owner as a sole final-reference lease. No new source, exposed root or construction-time cleanup."
+  ],
+  "history": [
+    "Initial unsupported runner flags executed no tests. Corrected MTP1 invocation passed46/46.",
+    "Six new test-only S6966/S5034 findings corrected, then three new helper CA1859 suggestions corrected.",
+    "Owned lease successor57/58: new test assumed synchronous cleanup start; explicit entered signal fixes timing while retaining exact identity/count assertions. Final58/58."
+  ],
+  "reusedMedia": {
+    "sourceQualifiedBuild": "build-step.json",
+    "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+    "sha256": "1c8f0c677f5a6d4d6bc8384f6d6dc7d8ae979d134c927a39c746b72f1f8dd06e"
+  },
+  "initialLockedRestore": true,
+  "finalCoreAndTestsNoRestore": true,
+  "testsBuildProjectReferences": false,
+  "builtCoreSha256": "491f559c1f506fb9511588a4ab06e71189109ae089aa6ffee3854e3642fa8284",
+  "builtTestsSha256": "b9d2179ea8fb8dbb5475f685a127a74c668ad19f7cadf23787b25cca67166db1",
+  "limits": [
+    "No consumer/native/GUI/platform/publish or clean-recursive acceptance.",
+    "Existing initial769/Core187/test331 warnings and ImageSharp advisories remain debt. Three existing findings in unchanged legacy tests are not new changed-file findings.",
+    "Named hashes do not freeze the entire inherited dirty compilation closure."
+  ],
+  "evidencePacket": "TestOutput/shared-tracked-workflows-20261015"
+}

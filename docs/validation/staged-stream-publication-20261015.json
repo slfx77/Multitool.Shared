@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "component": "Shared staged stream publication policy",
+  "status": "committed and qualified Shared API; no consumer adoption claim",
+  "repository": "C:/dev/Multitool/Multitool.Shared",
+  "sourceCommit": "43fcf43e16a4e659da802e3398f8077d9366edec",
+  "previousCommit": "446c50f74bd707bb7ef5165104d74141b5cf17f4",
+  "platform": "Windows x64, .NET10",
+  "source": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs",
+      "sha256": "e1e0599591101824db832d0a8f3e8416086c107f3fc5a2c49b31a4b7c83c60c4"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/StagedStreamPublicationPolicy.cs",
+      "sha256": "0f3d1218945c9a5182d1c0e214983fef04a3c458282b6bf00afa5609f9d0c6b3"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "sha256": "d32cdfc4b743f8f0c6f1858dc4cc40a62332bdaa35d4dd5e7b486dcba95d3f0c"
+    },
+    {
+      "path": "docs/original-asset-export-v1.md",
+      "sha256": "f5c5b91dad02e2569b4853f73c35549657888b66b973767d20b057ae9f3c5384"
+    }
+  ],
+  "behavior": [
+    "Explicit per-operation Move publication extends the existing StageAsync pipeline. Existing signatures/defaults preserve destination metadata.",
+    "Undefined policies are rejected before producer/filesystem effects. Publication follows production, flush, output close, validation and cancellation checks.",
+    "Input ownership remains caller policy; original producer failures and independent temporary-deletion errors remain observable. No new owner or retry framework."
+  ],
+  "evidenceRoot": "TestOutput/otv-extraction-staging-20261015",
+  "sourceCommitReceipt": {
+    "path": "shared-source-commit.json",
+    "sha256": "318c7c0e912a9d4cfcf2fbaca85883a78876a32d483534e2b5e7659e44b858fd",
+    "bytes": 442
+  },
+  "sourceManifest": {
+    "path": "consumer-source.json",
+    "sha256": "aef6d53d754e8fdd28a08f17cc6756312ab444b3d55e9fa26e71236b782165f6",
+    "bytes": 1115
+  },
+  "qualification": {
+    "path": "qualification.json",
+    "sha256": "a3ee9e73224d21c5309b84108e9193794fc14d1914db2d25be4fca68823c95f3",
+    "bytes": 387
+  },
+  "postBuildReview": {
+    "path": "shared-post-build-review.json",
+    "sha256": "4cd150431c802d4726452f339e6c100bf49b64c2b1348e408f71be2350ecdd29",
+    "bytes": 8486
+  },
+  "builds": [
+    {
+      "name": "core-build",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "buildProjectReferences": false,
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T16:17:34.335575-05:00",
+      "finishedUtc": "2026-10-15T16:18:09.0479593-05:00",
+      "warnings": 187,
+      "errors": 0,
+      "receipt": {
+        "path": "core-build-step.json",
+        "sha256": "f066bae3b7732f94b4d29c140b9ab086b5aa8577e1e89c307b5c01fa9df1c3a3",
+        "bytes": 181
+      },
+      "command": {
+        "path": "core-build-command.json",
+        "sha256": "89c609bb8c451806d517b79c328de38c7f37de2f40d92e7668c5d1faf3b830a9",
+        "bytes": 462
+      },
+      "log": {
+        "originalPath": "core-build.log",
+        "path": "core-build.log.gz",
+        "compression": "gzip",
+        "uncompressedBytes": 109668,
+        "bytes": 7380,
+        "contentSha256": "09a4a4b978a048d7435031373315e2621c3ee68f80837fa9e694af6d010e1039",
+        "sha256": "e6e4688fd92c8fe3b8d2f3f7bdae9b75b7fdb8d3944e54be8e080335bfa974ce",
+        "verifiedLossless": true
+      }
+    },
+    {
+      "name": "core-tests-build",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "buildProjectReferences": false,
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T16:18:11.672215-05:00",
+      "finishedUtc": "2026-10-15T16:19:18.4393134-05:00",
+      "warnings": 331,
+      "errors": 0,
+      "receipt": {
+        "path": "core-tests-build-step.json",
+        "sha256": "ad6fa6c7e39d677b454a6aa595713f64dcbee47bb1a0491c4c3bdd33c468cf79",
+        "bytes": 187
+      },
+      "command": {
+        "path": "core-tests-build-command.json",
+        "sha256": "ab6f086536845feb197ab7d98df813926aea5bcad600ff21e3e851e00931e250",
+        "bytes": 476
+      },
+      "log": {
+        "originalPath": "core-tests-build.log",
+        "path": "core-tests-build.log.gz",
+        "compression": "gzip",
+        "uncompressedBytes": 196358,
+        "bytes": 12478,
+        "contentSha256": "686093ef4724002660f10077c4ef2876c8be423cf9328363c881acf0e1165e98",
+        "sha256": "64fd10c6a1bea71cf3b035df9faf19eb6f0a7082490c1a8aa7d8b7826b16ce2f",
+        "verifiedLossless": true
+      }
+    }
+  ],
+  "tests": {
+    "receipt": {
+      "path": "tests-step.json",
+      "sha256": "8f1e5c3e99993d291f984eabdca368fbb4fd21fde72501ecdf134004816984d9",
+      "bytes": 176
+    },
+    "command": {
+      "path": "tests-command.json",
+      "sha256": "233fe505b8ca244a4d9bf5010e18619041dcbdb1f6a5fd81ab196c40aeecc280",
+      "bytes": 741
+    },
+    "report": {
+      "path": "tests.json",
+      "sha256": "9cac870c8d128697c90b24c12adf590aad3c61d042c55de5136b4ca76f318dd9",
+      "bytes": 17774
+    },
+    "total": 29,
+    "passed": 29,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 8,
+    "classes": [
+      {
+        "type": "Slfx77.Multitool.Core.Tests.StagedStreamExportTests",
+        "passed": 18,
+        "total": 18
+      },
+      {
+        "type": "Slfx77.Multitool.Core.Tests.StagedStreamExportVerifiedTests",
+        "passed": 11,
+        "total": 11
+      }
+    ],
+    "runner": "Actual built Microsoft.Testing.Platform flags recorded in runner-options.json"
+  },
+  "diagnostics": {
+    "introducedScoped": [],
+    "inheritedScopedCount": 10,
+    "inheritedScope": "Existing test statements shifted3lines; exact baseline mappings retained in post-build review.",
+    "repositoryWarningDebtCleared": false
+  },
+  "payload": [
+    {
+      "producer": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "deployed": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "e3880eb5173e57423651ed43ff5d620054d5b0e6136c8d477e188cfca4c8043e",
+      "bytes": 2931200,
+      "lastWriteUtc": "2026-10-15T21:18:08.5593599Z"
+    },
+    {
+      "producer": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.pdb",
+      "deployed": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.pdb",
+      "sha256": "16ddf0c9b75f8ab40eb451aafdbf241677784081225e8462878631746b52fce8",
+      "bytes": 1190988,
+      "lastWriteUtc": "2026-10-15T21:18:08.0118217Z"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "310f52da1e94cd9267610806fb2932463b9853c7aa66041ebdcdf818118c6993",
+      "bytes": 5557248,
+      "lastWriteUtc": "2026-10-15T21:19:17.2596939Z"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.pdb",
+      "sha256": "35bc8c2df654ab939ebab7fc1d2fa2610bf4d941cb4ab084cd82ee82d5012594",
+      "bytes": 1131312,
+      "lastWriteUtc": "2026-10-15T21:19:15.5371551Z"
+    }
+  ],
+  "dependencyReuse": {
+    "restoreRun": false,
+    "reason": "Project/package/lock inputs unchanged; locked restored assets frozen at each qualifier boundary and rechecked for this record.",
+    "assetReceipt": {
+      "path": "restored-assets.json",
+      "sha256": "b4d048e3a532fe49912e2b87bce8de3fee36e1913638e822e70673a020668299",
+      "bytes": 642
+    },
+    "assetHashes": {
+      "src/Slfx77.Multitool.Core/obj/project.assets.json": "2c92e0a6057c7c29c63fef947ed8e4530a9e691570241194590dd5c9f839d6f9",
+      "tests/Slfx77.Multitool.Core.Tests/obj/project.assets.json": "d4142459f8525ed4397f3526de27966644824793c681048ffbca12df7c6677a4",
+      "src/Slfx77.Multitool.Media/obj/project.assets.json": "fc9ff77132d98043d6657f2d7aa3507f8813d27b7fe9c2c35a4585fc056d15ca",
+      "src/Slfx77.Multitool.Media.Processing/obj/project.assets.json": "7e4e4e336fc77048ce84a5a43402849f44a6cd8d6a3f863e72eb5a5a71061876",
+      "third_party/SharpGLTF/obj/project.assets.json": "1c026c08d5a3aeb253697668b7a57ac4168a824a1e8642ceb061ad8df3ecbd95"
+    },
+    "locks": [
+      {
+        "path": "src/Slfx77.Multitool.Core/packages.lock.json",
+        "sha256": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/packages.lock.json",
+        "sha256": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/packages.lock.json",
+        "sha256": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Processing/packages.lock.json",
+        "sha256": "a87bf5fb0fbe52f66776a3a12323c90821bdb2120e12e1dd3d67199f7bba6550"
+      },
+      {
+        "path": "third_party/SharpGLTF/packages.lock.json",
+        "sha256": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+      }
+    ],
+    "sourceClosure": "2535 compiler/project/resource/lock inputs frozen; closureDigest4cadbd93b5185a78d6211f3c378297971c6a74dca45f82211b2740502da87385",
+    "reused": "Existing immutable Media, Media.Processing and patched SharpGLTF Release producers; affected builds use BuildProjectReferences=false."
+  },
+  "compression": {
+    "index": {
+      "path": "compressed-log-index.json",
+      "sha256": "8e4d7891133436f41d46762cabdc3825d636eeed6b9cee28d199082d200ab9ab",
+      "bytes": 2040
+    },
+    "originalReceiptsUnchanged": true,
+    "logicalOriginalToGzip": [
+      {
+        "originalPath": "core-build.log",
+        "path": "core-build.log.gz",
+        "compression": "gzip",
+        "uncompressedBytes": 109668,
+        "bytes": 7380,
+        "contentSha256": "09a4a4b978a048d7435031373315e2621c3ee68f80837fa9e694af6d010e1039",
+        "sha256": "e6e4688fd92c8fe3b8d2f3f7bdae9b75b7fdb8d3944e54be8e080335bfa974ce",
+        "verifiedLossless": true
+      },
+      {
+        "originalPath": "core-tests-build.log",
+        "path": "core-tests-build.log.gz",
+        "compression": "gzip",
+        "uncompressedBytes": 196358,
+        "bytes": 12478,
+        "contentSha256": "686093ef4724002660f10077c4ef2876c8be423cf9328363c881acf0e1165e98",
+        "sha256": "64fd10c6a1bea71cf3b035df9faf19eb6f0a7082490c1a8aa7d8b7826b16ce2f",
+        "verifiedLossless": true
+      }
+    ]
+  },
+  "limits": [
+    "No app pin/adoption, GUI interaction, consumer acceptance or release readiness established.",
+    "No Linux/macOS execution; actual Windows metadata/delete-sharing tests ran without skips.",
+    "Full warning debt remains187/331; no new scoped diagnostics."
+  ],
+  "findings": [],
+  "unresolvedFindings": []
+}

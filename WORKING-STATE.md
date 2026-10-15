@@ -88,15 +88,32 @@ are separate; no milestone is accepted across all four applications.
   existing diagnostic debt remain open.
   [Receipt](docs/validation/nmt-preview-lifetimes-20261014.json).
 
-- **Next: static DFF thumbnails.** Every DFF catalog row is marked potentially
-  animatable; the thumbnail's early gate consequently refuses even strict static
-  DFF before its existing prepared-scene route. Reuse existing strict static
-  admission and prepared scene, retain refusal of skins/clips as idle portraits,
-  and avoid duplicate parsing/smoothing/material array copies. Actual actor idle/
-  head metadata and normalized animation remain separate unfinished work.
+- **Static DFF thumbnail route repaired and committed.** NMT `5f03da86`
+  retains exact Shared `64f53d28`. The early potential-animation flag no longer
+  blocks every DFF before its existing strict static adapter. Only source
+  skeleton/clip-free and Shared skin/clip-free prepared scenes reach capture;
+  no rest-skin-as-idle admission or second geometry/material copy. Original
+  companion identity, cache recipe, source leases and native cleanup remain.
+  Full locked application-only Windows: 308 emitted warnings, zero errors,
+  no changed-file diagnostics. All 135 existing static/skinned/companion/topology
+  cases pass, none skipped. Post-build WinUI review clear. Exact-pin dependency
+  and portable test outputs are reused, not clean recursive qualification.
+  Actual native/gallery pixels, replacement and actor-portrait integration remain
+  open. Source/locks/inherited staging preserved.
+  [Receipt](docs/validation/nmt-static-dff-thumbnails-20261014.json).
 
-Current consumer checkpoint: NMT `3827e6ba` / exact Shared `64f53d28`.
-All Foundation build/test jobs are terminal; static DFF source repair follows.
+- **Next coding target, not yet claimed: raw VAB bank buffering.** Existing
+  stream grammars in `VabExtractor` can reuse `AudioSourceInput.PrepareSnapshot`
+  for raw-bank enumeration, conversion and selected-sample preview. Preserve
+  resolved cue-sheet handling, explicit payloads, physical compatibility, output
+  naming/rates and failure ordering. Remove whole-bank managed arrays; per-VAG
+  waveform/PCM arrays remain separate. Relevant paths: `VabExtractor.cs`,
+  `AudioConversionOperation.cs`, `AudioConverterTabOperations.cs`; existing VAB
+  and operation tests plus meaningful OpenRead-only ownership/failure checks.
+  No code has been changed or new framework proposed for this next slice.
+
+Current consumer checkpoint: NMT `5f03da86` / exact Shared `64f53d28`.
+All Foundation build/test jobs are terminal; raw VAB source work follows.
 No desktop interaction. BMT source/pin,
 map sampling, walker state, layered rendering, shutdown and desktop remain
 peer-owned. All six milestones and TB1-TB6 remain active.

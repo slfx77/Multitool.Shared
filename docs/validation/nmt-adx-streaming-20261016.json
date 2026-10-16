@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T18:26:19.519806+00:00",
+  "component": "NMT bounded ADX conversion and focused test profile",
+  "programScope": "M1-M6, original requirements and TB1-TB6 remain active. This is scoped implementation/integration evidence, not release or whole-app acceptance.",
+  "applicationSource": "3b5b0dfb0db5b1efb15a5fc25759334a4926b3df",
+  "applicationHandoff": "5a6401158daf72f5706b4a39f9a1e8d32d1e2f04",
+  "exactUnchangedShared": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+  "packet": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-streaming-20261016",
+  "implementation": [
+    "One bounded block-group PCM writer replaces full per-channel lists and complete interleaved PCM. All1..255 admitted channels, signed big-endian scale+1, high-first nibbles, coefficients, clamping, histories and final clipping remain.",
+    "Actual GUI/CLI physical and prepared ADX routes pass cancellation and known original paths into existing Shared transactional WAV publication. Unprepared nonphysical sources retain complete disk snapshot and original-source retirement before codec admission.",
+    "Decoder arrays total at most260355 bytes, excluding caller/source/output buffers. Reads<=255 bytes and output chunks<=65536 bytes. Existing input/PCM caps remain; prepared arrays and default OpenRead->ReadBytes retain their allocation boundaries.",
+    "New matching internal AdxHeader preserves the original private metadata shape. Public conversion overloads and nested AdxProbeResult remain compatible.",
+    "Canonical DevTools admits an exact3-class/4-helper/13-initial-source ADX profile against the actual normal producer, Full analyzers and locked references. Existing compiler, membership, source-hash, output and cleanup guards remain. No runtime or consumer pin change."
+  ],
+  "deliberateRepairs": [
+    "All ADX outputs now preserve existing destinations on failure/cancellation and reject known source-path aliases.",
+    "If a source passes length preflight but ends during decoding, conversion fails closed instead of publishing fewer frames. Final input-close failure after successful publication does not roll back output."
+  ],
+  "tests": {
+    "tests": 63,
+    "passed": 63,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792174772147,
+    "stop": 1792174775694
+  },
+  "newApplicationCases": 29,
+  "plannerTests": {
+    "passed": 49,
+    "newCases": 2
+  },
+  "builds": [
+    {
+      "startedUtc": "2026-10-16T18:14:34.9122442+00:00",
+      "finishedUtc": "2026-10-16T18:17:27.6547464+00:00",
+      "phase": "portable",
+      "exitCode": 0,
+      "warnings": 313,
+      "errors": 0,
+      "log": "portable-build-v2.log.gz"
+    },
+    {
+      "exitCode": 0,
+      "startedUtc": "2026-10-16T18:19:19.0733619+00:00",
+      "phase": "focused",
+      "finishedUtc": "2026-10-16T18:19:29.4660198+00:00",
+      "warnings": 6,
+      "errors": 0,
+      "log": "focused-build-v4.log.gz"
+    },
+    {
+      "exitCode": 0,
+      "startedUtc": "2026-10-16T18:19:36.4728893+00:00",
+      "phase": "windows",
+      "finishedUtc": "2026-10-16T18:24:03.5381699+00:00",
+      "warnings": 290,
+      "errors": 0,
+      "log": "windows-build-v4.log.gz"
+    }
+  ],
+  "scopedDiagnostics": "Zero touched-file findings in final portable/focused/Windows builds. Existing313/6/290 warnings remain broader debt.",
+  "realFileComparison": {
+    "input": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2 (2000-10-11, DC - Final)\\AMB_HANGAR.ADX",
+    "inputBytes": 5938614,
+    "inputSha256": "26ed3b6826c3c1b798ee26ee1daefc3c9194727117a76d26ed2d40779a83db72",
+    "outputBytes": 21114924,
+    "outputSha256": "ed8ffc44db7e6d636aab2f58d73352e6e4e6f842ac20b464e7c852a58d889225",
+    "legacyProducer": {
+      "samplesWritten": 1,
+      "adxSourcePdbSha256": "2bf51f7e07cf1091310d290ee11460cbd79fb1b46693ba62c29a9f858580a96d",
+      "inputBytes": 5938614,
+      "wave": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-streaming-20261016\\real-baseline\\AMB_HANGAR.wav",
+      "recordedUtc": "2026-10-16T17:59:30.5730958+00:00",
+      "phase": "baseline",
+      "waveSha256": "ed8ffc44db7e6d636aab2f58d73352e6e4e6f842ac20b464e7c852a58d889225",
+      "waveBytes": 21114924,
+      "producerDllSha256": "9a0a28dc5395afb2ac29145933ef2416fb3b9ee74f01f819d1eba8acbfaf19f1",
+      "input": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2 (2000-10-11, DC - Final)\\AMB_HANGAR.ADX",
+      "inputSha256": "26ed3b6826c3c1b798ee26ee1daefc3c9194727117a76d26ed2d40779a83db72",
+      "success": true
+    },
+    "candidateProducer": {
+      "input": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2 (2000-10-11, DC - Final)\\AMB_HANGAR.ADX",
+      "inputSha256": "26ed3b6826c3c1b798ee26ee1daefc3c9194727117a76d26ed2d40779a83db72",
+      "waveBytes": 21114924,
+      "phase": "candidate",
+      "producerDllSha256": "2ce3545845b0d564e2a2688ca7e4593a2ac2e67213951854989189f595223113",
+      "success": true,
+      "samplesWritten": 1,
+      "wave": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-streaming-20261016\\real-candidate\\AMB_HANGAR.wav",
+      "inputBytes": 5938614,
+      "waveSha256": "ed8ffc44db7e6d636aab2f58d73352e6e4e6f842ac20b464e7c852a58d889225",
+      "recordedUtc": "2026-10-16T18:24:08.6488360+00:00",
+      "adxSourcePdbSha256": "6f3489cbc2fc57437d1dac619ae3d0cad2d07cf7b549f466117f291da50eaf03"
+    },
+    "criterion": "Same source produces byte-identical WAV from old/new actual portable decoders. Independent literal PCM goldens also pass. This is not engine/audible/native-playback evidence."
+  },
+  "qualifiedSources": {
+    "src/NeversoftMultitool/Core/Formats/Audio/AdxDecoder.cs": "6f3489cbc2fc57437d1dac619ae3d0cad2d07cf7b549f466117f291da50eaf03",
+    "src/NeversoftMultitool/Core/Formats/Audio/AdxHeader.cs": "b71631a980d9285b52f2935246eba25d73cbe8d1529acc9eb3d5eb39ede59caa",
+    "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "2c8328540040fe054037a2e6b31378934a177ea422d3543ec7b7cd81f7a077a4",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AdxDecoderTests.cs": "8a68130d013271fee28641bd157cad4067308585f6a2bcb78425f4974f94054f",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AdxSourceConversionTests.cs": "b4d4e1f6c1287ae6a5d346d83e1402b1e255fc653cebd5eab8b9d912e49cd483"
+  },
+  "qualifiedToolSources": {
+    "tools/scripts/focused_test_build.py": "21156eb858fa47efbdbad75989359b575ab2f33788d30db1328b24bc75a1868c",
+    "tools/tests/test_focused_test_build.py": "7a5e4090f8c8a6ddfd3386a7b90815881789548ea5a8e5aa6f5c2b8c4dc081e5",
+    "docs/focused-test-builds.md": "8d7cf6421f41643fd59256c5aa9ba658637ad7612c68c432d14bf86bc3558606"
+  },
+  "finalToolSources": {
+    "tools/scripts/focused_test_build.py": "21156eb858fa47efbdbad75989359b575ab2f33788d30db1328b24bc75a1868c",
+    "tools/tests/test_focused_test_build.py": "7a5e4090f8c8a6ddfd3386a7b90815881789548ea5a8e5aa6f5c2b8c4dc081e5",
+    "docs/focused-test-builds.md": "f0422a22efe6a78dedf44307b201676b3a2b083cea229fe4883341c441ee6927"
+  },
+  "focusedInput": {
+    "planSha256": "dfe8a43cb8d686f9df42f91c03c773e5de475df0305ece103da2f7c0195aaeb0",
+    "importSha256": "f34725acfeaf532c06cbd0f445b722362e5515b3b2d0cc42dd818701b3e702aa",
+    "profileClasses": [
+      "NeversoftMultitool.Tests.Core.Formats.Audio.AdxDecoderTests",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.AdxSourceConversionTests",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.AdxSourceProbeTests"
+    ],
+    "defaultTestSourceCount": 1337,
+    "selectedInitialSourceCount": 13,
+    "fullSuite": false
+  },
+  "sourceAndDeployment": {
+    "deployments": [
+      {
+        "deployed": "C:/dev/Multitool/NeversoftMultitool/TestOutput/focused-test-compilation/bin/Release/net10.0/NeversoftMultitool.dll",
+        "sha256": "2ce3545845b0d564e2a2688ca7e4593a2ac2e67213951854989189f595223113",
+        "producer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll"
+      },
+      {
+        "deployed": "C:/dev/Multitool/NeversoftMultitool/TestOutput/focused-test-compilation/bin/Release/net10.0/NeversoftMultitool.pdb",
+        "sha256": "c5baebc8eb78f8b7e0a098c44e804198d716797a99c8f8a7faf951839a3ff700",
+        "producer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb"
+      }
+    ],
+    "sourceBindings": {
+      "actual-native": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AdxDecoder.cs": {
+          "sha256": "6f3489cbc2fc57437d1dac619ae3d0cad2d07cf7b549f466117f291da50eaf03",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AdxDecoder.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AdxHeader.cs": {
+          "sha256": "b71631a980d9285b52f2935246eba25d73cbe8d1529acc9eb3d5eb39ede59caa",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AdxHeader.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs": {
+          "sha256": "2c8328540040fe054037a2e6b31378934a177ea422d3543ec7b7cd81f7a077a4",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs"
+        }
+      },
+      "actual-portable": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AdxDecoder.cs": {
+          "sha256": "6f3489cbc2fc57437d1dac619ae3d0cad2d07cf7b549f466117f291da50eaf03",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AdxDecoder.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AdxHeader.cs": {
+          "sha256": "b71631a980d9285b52f2935246eba25d73cbe8d1529acc9eb3d5eb39ede59caa",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AdxHeader.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs": {
+          "sha256": "2c8328540040fe054037a2e6b31378934a177ea422d3543ec7b7cd81f7a077a4",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs"
+        }
+      },
+      "actual-tests": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioConversionTestDirectory.cs": {
+          "sha256": "ac1ddc458657381991c567e52be465c7e2a26b51c556fa4bdfd15bca68082121",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioConversionTestDirectory.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AdxSourceProbeTests.cs": {
+          "sha256": "6b5a228a4f1f5aa2df35786810085bd920bcc76ac720a24354ddd8dd0647f78c",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AdxSourceProbeTests.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioRetirementTestStream.cs": {
+          "sha256": "1b2dab867de8587868db661976d971b5b827a968760ddf39bd03ed53dc65c172",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioRetirementTestStream.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\BinkProbeTestStream.cs": {
+          "sha256": "b88884f9b9f80937092facf46d19ae49d6865a56317947a01398dbcde5f1f98c",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\BinkProbeTestStream.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\WavePassThroughTestSource.cs": {
+          "sha256": "17e5d9a44768884712a09e00bae52286a5739d78c99c6be4bd7a34d1e835d802",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\WavePassThroughTestSource.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AdxDecoderTests.cs": {
+          "sha256": "8a68130d013271fee28641bd157cad4067308585f6a2bcb78425f4974f94054f",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AdxDecoderTests.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AdxSourceConversionTests.cs": {
+          "sha256": "b4d4e1f6c1287ae6a5d346d83e1402b1e255fc653cebd5eab8b9d912e49cd483",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AdxSourceConversionTests.cs"
+        }
+      }
+    }
+  },
+  "committedSourceCorrespondence": [
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/AdxDecoder.cs",
+      "actualSourceSha256": "6f3489cbc2fc57437d1dac619ae3d0cad2d07cf7b549f466117f291da50eaf03",
+      "committedBlobSha256": "487969b3d77d27cd9b2ddad1b07b3ed544d701620d4398289a03571552410438",
+      "normalizedLfSha256": "487969b3d77d27cd9b2ddad1b07b3ed544d701620d4398289a03571552410438",
+      "normalizedTextMatches": true
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/AdxHeader.cs",
+      "actualSourceSha256": "b71631a980d9285b52f2935246eba25d73cbe8d1529acc9eb3d5eb39ede59caa",
+      "committedBlobSha256": "b71631a980d9285b52f2935246eba25d73cbe8d1529acc9eb3d5eb39ede59caa",
+      "normalizedLfSha256": "b71631a980d9285b52f2935246eba25d73cbe8d1529acc9eb3d5eb39ede59caa",
+      "normalizedTextMatches": true
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "actualSourceSha256": "2c8328540040fe054037a2e6b31378934a177ea422d3543ec7b7cd81f7a077a4",
+      "committedBlobSha256": "75cc55889dd582e9b25913a79a21221956a2ac0bedfd0e9b48db755d12cb14a8",
+      "normalizedLfSha256": "75cc55889dd582e9b25913a79a21221956a2ac0bedfd0e9b48db755d12cb14a8",
+      "normalizedTextMatches": true
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AdxDecoderTests.cs",
+      "actualSourceSha256": "8a68130d013271fee28641bd157cad4067308585f6a2bcb78425f4974f94054f",
+      "committedBlobSha256": "b46e39c86884c0ea70ae28e58c5e8c9e235b8aac40634810320f68fc96e1090e",
+      "normalizedLfSha256": "b46e39c86884c0ea70ae28e58c5e8c9e235b8aac40634810320f68fc96e1090e",
+      "normalizedTextMatches": true
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AdxSourceConversionTests.cs",
+      "actualSourceSha256": "b4d4e1f6c1287ae6a5d346d83e1402b1e255fc653cebd5eab8b9d912e49cd483",
+      "committedBlobSha256": "104eb5c72ade4cec02f05fafd8d14e53d977984e843fc6c736c532c3f1326ab4",
+      "normalizedLfSha256": "104eb5c72ade4cec02f05fafd8d14e53d977984e843fc6c736c532c3f1326ab4",
+      "normalizedTextMatches": true
+    }
+  ],
+  "preservation": {
+    "inheritedStatusEntries": 310,
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedFiles": {
+      ".gitmodules": "858ecb14050244464dc992106b541e9f08fe52a8e74aefba0a47c735e4d9af6a",
+      "Directory.Build.props": "1eb80d0d20a8531e84cf5a582e2ee8a12155f24441ce063640f7b14d96851471",
+      "Directory.Packages.props": "e848d0d6dc16d30de11141eb072ae18c6878a7b9bec67167086c5062e008c1ad",
+      "README.md": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+      "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+      "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+      "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+      "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+    },
+    "globalJsonAbsent": true
+  },
+  "priorAttempts": {
+    "portableV1": "315 warnings / 0 errors. Whole-file review caught S4136 and CA1068 on existing declaration lines; both repaired before final qualification. Added-line-only detection is insufficient for declaration diagnostics.",
+    "focusedV1": "Actual build failed because unchanged AdxSourceProbeTests also requires existing AudioRetirementTestStream. Maintained helper cleaned its failed workspace; no tests ran. Added the dependency explicitly, retained all compiler/output guards, updated initial membership12->13, reran49 planner checks.",
+    "baselineHarness": "First reference attempt failed reflection PSObject-to-string binding before conversion/output. Corrected direct typed invocation; successful reference PDB matches prechange source.",
+    "preparedScriptPath": "Initial qualification script write used consumer-relative rather than canonical evidence path and failed before creating script or launching a build. Corrected absolute path.",
+    "runtimeV2": "Declaration ordering and private parameter ordering only; no decoder/ownership behavior changed after v1.",
+    "portableV2": "Normal application Release/Full build passed:313 warnings,0 errors, zero touched-file findings. Runtime source is final; do not repeat this build for the following test-only edit.",
+    "focusedV2": "Actual focused compile passed in8.51s with7 warnings,0 errors; one new S3928 in the new test expected-exception construction stopped the gate before tests. Repair only that test, then rerun focused compilation. No ADX tests have run yet.",
+    "focusedV3": "Fresh-source verification correctly refused the stale plan before compilation. Regenerated exact plan after the test-only edit and removed the old marked workspace using maintained -Clean. No SDK/tests ran in this attempt."
+  },
+  "callableReview": {
+    "scope": "Grouped changed-scope review; source changes invalidate these entries. Not repository-wide M6 coverage.",
+    "entries": [
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Audio/AdxDecoder.cs",
+        "sourceSha256": "6f3489cbc2fc57437d1dac619ae3d0cad2d07cf7b549f466117f291da50eaf03",
+        "callables": "Probe; DescribeProbe; ReadHeader; CalculateCoefficients; ReadBigEndianUInt16/32; ValidatePcm16Output",
+        "inputVariables": [
+          "N encoded bytes",
+          "F declared PCM frames",
+          "C channels1..255",
+          "B channel-block groups"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)",
+        "assumptionsAndExternalCosts": "Fixed18-byte metadata and scalar arithmetic; external stream I/O latency excluded. Existing encoded/PCM caps remain.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Audio/AdxDecoder.cs",
+        "sourceSha256": "6f3489cbc2fc57437d1dac619ae3d0cad2d07cf7b549f466117f291da50eaf03",
+        "callables": "ProbeSource, including AudioSourceInput callback",
+        "inputVariables": [
+          "N encoded bytes",
+          "F declared PCM frames",
+          "C channels1..255",
+          "B channel-block groups"
+        ],
+        "time": "Seekable O(1); forward-only O(N)",
+        "auxiliarySpace": "Seekable O(1); forward-only bounded memory plus O(N) temporary disk",
+        "assumptionsAndExternalCosts": "Original source/retirement costs propagate. Default OpenRead->ReadBytes can retain O(N) allocation outside this new PCM writer.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Audio/AdxDecoder.cs",
+        "sourceSha256": "6f3489cbc2fc57437d1dac619ae3d0cad2d07cf7b549f466117f291da50eaf03",
+        "callables": "ConvertToWav overloads; ConvertPhysicalToWav; ConvertSourceToWav; ConvertPreparedToWav; ConvertStreamToWav, including transactional writer callback",
+        "inputVariables": [
+          "N encoded bytes",
+          "F declared PCM frames",
+          "C channels1..255",
+          "B channel-block groups"
+        ],
+        "time": "O(N+B*C*BlockSize+F*C) when complete source preparation is required; physical/prepared excludes snapshot O(N)",
+        "auxiliarySpace": "Bounded decoder arrays; O(N) existing encoded snapshot disk where applicable; O(F*C) staged output disk",
+        "assumptionsAndExternalCosts": "Public prepared bytes remain caller-owned. Source snapshot capture/close precedes decoding. Physical uses original file route. Transaction, source/output I/O, cancellation and cleanup are external costs. No output rollback promise after successful publication and subsequent input-close failure.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Audio/AdxDecoder.cs",
+        "sourceSha256": "6f3489cbc2fc57437d1dac619ae3d0cad2d07cf7b549f466117f291da50eaf03",
+        "callables": "WritePcm16; WriteSample; ReadBlock; DecodeNibble",
+        "inputVariables": [
+          "N encoded bytes",
+          "F declared PCM frames",
+          "C channels1..255",
+          "B channel-block groups"
+        ],
+        "time": "Writer O(B*C*BlockSize+F*C); helper per sample O(1), block read O(BlockSize)",
+        "auxiliarySpace": "At most260355 bytes of decoder array payloads, independent F; no caller/source/output object overhead included",
+        "assumptionsAndExternalCosts": "BlockSize<=255; maximum PCM blockgroup258060 bytes, encoded255 and histories2040. Read<=255 and write<=65536 bytes each. Final discarded samples still advance histories. No change to signed scale/high-nibble/prediction kernel.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Audio/AdxHeader.cs",
+        "sourceSha256": "b71631a980d9285b52f2935246eba25d73cbe8d1529acc9eb3d5eb39ede59caa",
+        "callables": "Fixed init properties; implicit construction",
+        "inputVariables": [
+          "N encoded bytes",
+          "F declared PCM frames",
+          "C channels1..255",
+          "B channel-block groups"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)",
+        "assumptionsAndExternalCosts": "Matching internal type preserves the original metadata fields; generated accessors/constructor have no authored bodies. Public nested AdxProbeResult kept for API compatibility.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+        "sourceSha256": "2c8328540040fe054037a2e6b31378934a177ea422d3543ec7b7cd81f7a077a4",
+        "callables": "ConvertPhysical; ConvertPayload (ADX dispatch arms only)",
+        "inputVariables": [
+          "N encoded bytes",
+          "F declared PCM frames",
+          "C channels1..255",
+          "B channel-block groups"
+        ],
+        "time": "ADX delegated O(N+B*C*BlockSize+F*C); other arms unchanged",
+        "auxiliarySpace": "Delegated bounded ADX writer; prepared encoded array remains O(N)",
+        "assumptionsAndExternalCosts": "Only ADX arms change token and known-source propagation. Format dispatch, operation owners and other codecs remain unchanged; broader method review is not completed here.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AdxDecoderTests.cs",
+        "sourceSha256": "8a68130d013271fee28641bd157cad4067308585f6a2bcb78425f4974f94054f",
+        "callables": "All decoder test methods and payload/assertion helpers; CancelAfterFirstWriteStream constructor, overrides and explicit accessors",
+        "inputVariables": [
+          "N encoded bytes",
+          "F declared PCM frames",
+          "C channels1..255",
+          "B channel-block groups"
+        ],
+        "time": "O(N+F*C) for small authored fixtures; sparse admitted huge timeline stops on first bounded output; scalar test members O(1)",
+        "auxiliarySpace": "Fixtures O(N+F*C); sparse cursor and cancellation sink O(1) physical data",
+        "assumptionsAndExternalCosts": "Independent literal PCM goldens; no copied decoder kernel. Virtual oversized extent rejects before payload. No corpus in63-case profile. Test-directory/file I/O external.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AdxSourceConversionTests.cs",
+        "sourceSha256": "b4d4e1f6c1287ae6a5d346d83e1402b1e255fc653cebd5eab8b9d912e49cd483",
+        "callables": "All source conversion test methods, CreateNonzeroAdx, AssertNonzeroAdxWave, CreateAdx and callback lambdas",
+        "inputVariables": [
+          "N encoded bytes",
+          "F declared PCM frames",
+          "C channels1..255",
+          "B channel-block groups"
+        ],
+        "time": "O(N+F*C) on bounded fixtures",
+        "auxiliarySpace": "O(N+F*C) fixture/oracle/output buffers",
+        "assumptionsAndExternalCosts": "Existing registered operations, helpers and source cursors; deterministic cancel/failure injection. Snapshot-final-dispose OS fault injection remains unverified; no simulated proof claimed.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "tools/scripts/focused_test_build.py",
+        "sourceSha256": "21156eb858fa47efbdbad75989359b575ab2f33788d30db1328b24bc75a1868c",
+        "callables": "validate_profile; validate_initial_profile_count; constant profile lookup",
+        "timeAndSpace": "O(H+S) time/space for supplied helpers/sources with a fixed five-profile whitelist. Normal prepare still scans the existing1337-source input manifest and retains its existing cost; no inferred dependency closure.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "tools/tests/test_focused_test_build.py",
+        "sourceSha256": "7a5e4090f8c8a6ddfd3386a7b90815881789548ea5a8e5aa6f5c2b8c4dc081e5",
+        "callables": "Two new ADX profile tests and extended profile count test, including comprehensions",
+        "timeAndSpace": "Fixed bounded profile matrix, O(1) relative to repository input size; list/set work proportional to small supplied profile members. No SDK or runtime producer implementation.",
+        "status": "scoped-reviewed"
+      }
+    ]
+  },
+  "postBuildReview": {
+    "runtime": "Independent scoped review against b23a6a55 found no actionable introduced correctness/lifetime defect. All channels, source order, histories, clipping, token propagation, transactional publication and retirement checked.",
+    "focusedTool": "Independent scoped diff review found no weakened guards. Exact3 classes/4 helpers/13 initial sources/63cases; existing membership/output/analyzer/compiler guards unchanged.",
+    "testCorrection": "S3928 fixed by exact complete message string instead of constructing an exception with an out-of-scope parameter. No assertion weakened or suppression.",
+    "status": "scoped-reviewed; actual acceptance gates recorded separately"
+  },
+  "cleanup": {
+    "focused": {
+      "workspace": "C:/dev/Multitool/NeversoftMultitool/TestOutput/focused-test-compilation",
+      "filesRemoved": 171,
+      "bytesRemoved": 72752082.0,
+      "removedBy": "Maintained Invoke-FocusedTestBuild.ps1 -Clean after source correspondence"
+    },
+    "comparisonWaves": [
+      {
+        "file": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-streaming-20261016\\real-baseline\\AMB_HANGAR.wav",
+        "bytesRemoved": 21114924,
+        "sha256": "ed8ffc44db7e6d636aab2f58d73352e6e4e6f842ac20b464e7c852a58d889225"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-adx-streaming-20261016\\real-candidate\\AMB_HANGAR.wav",
+        "bytesRemoved": 21114924,
+        "sha256": "ed8ffc44db7e6d636aab2f58d73352e6e4e6f842ac20b464e7c852a58d889225"
+      }
+    ],
+    "terminalLogs": [
+      {
+        "file": "adx-tests-v4.log.gz",
+        "rawBytes": 383,
+        "gzipBytes": 261,
+        "rawSha256": "a892e1bb97986c853ec79d239dfd515021118b31905d9bfa900cf4b225fff16c"
+      },
+      {
+        "file": "focused-build-v1.log.gz",
+        "rawBytes": 5570,
+        "gzipBytes": 1164,
+        "rawSha256": "e1c57f07a0ee5656c0af8a12714da097c03a12845a80611374515c0b27a664d6"
+      },
+      {
+        "file": "focused-build-v2.log.gz",
+        "rawBytes": 6471,
+        "gzipBytes": 1170,
+        "rawSha256": "1bddc4a6b458864c9fcfbc7a27e7e8800d061ee8c8e4a0ed22ae7162dc9a4527"
+      },
+      {
+        "file": "focused-build-v3.log.gz",
+        "rawBytes": 435,
+        "gzipBytes": 246,
+        "rawSha256": "3f212f57a44542b03b2f1f4b43379ae5917db0bd2275a4f6220421931631531b"
+      },
+      {
+        "file": "focused-build-v4.log.gz",
+        "rawBytes": 5875,
+        "gzipBytes": 1097,
+        "rawSha256": "a406dae6a3f3c434907f90baf97195bfc6271252db35f8343b4731f17060f9c0"
+      },
+      {
+        "file": "portable-build-v1.log.gz",
+        "rawBytes": 248628,
+        "gzipBytes": 10543,
+        "rawSha256": "2d9a8c93cf0e6fb046e1749a5ba4768b089a6186dbd3a43a8e9234e25f69716a"
+      },
+      {
+        "file": "portable-build-v2.log.gz",
+        "rawBytes": 247012,
+        "gzipBytes": 10763,
+        "rawSha256": "8a9a9d0ca6ee9835611d3f28570dab550322fa23217693de82c258b1d3cd385c"
+      },
+      {
+        "file": "windows-build-v4.log.gz",
+        "rawBytes": 215007,
+        "gzipBytes": 8100,
+        "rawSha256": "57c9ee4bc4e2733c2d764752ce05610919240226a930b88d5430dea859c86025"
+      }
+    ]
+  },
+  "openAcceptance": [
+    "OS-level snapshot-final-dispose fault injection remains unverified; existing ownership/operation-result boundary is preserved.",
+    "Native GUI, installed codecs, published CLI/platform checks and final Windows publish remain open.",
+    "Full test-suite, advanced fidelity/domain work, repository-wide callable/analyzer/graph/license coverage and release readiness are not established by this selected profile."
+  ],
+  "nextImplementation": "Models/Levels live export localization using existing Shared bindings; preserve tags/selection/source/camera/CLI/output conventions.",
+  "restrictions": "GUI stopped. No WSL, backups/clones/payload copies, dependency or consumer-pin changes, public pushes/packages/releases."
+}

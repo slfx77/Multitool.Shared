@@ -145,3 +145,33 @@ captured-source compatibility four, nested capture four, decoded snapshots
 thirteen and nested wrapped coordinates four. Run each exact class separately
 with its own minimum. This admission keeps the previous profiles and all output,
 membership and analyzer guards unchanged; it is not compiler or runtime evidence.
+
+## ADX conversion and source profile
+
+The ADX profile selects `AdxDecoderTests`, `AdxSourceConversionTests` and
+`AdxSourceProbeTests` together, with the four existing directory/source/stream
+helpers below. Its expected minimum is 63 ordinary cases and its initial compiler
+membership contains thirteen files. The October 16 consumer qualification
+compiled this exact profile in 6.22 seconds after the normal portable producer
+build; all 63 cases passed with no skips. Six existing subset/dependency warnings
+remain, with no selected-test findings. This does not qualify the full test
+project. Build the changed portable application normally before this test build.
+
+```powershell
+python tools/scripts/focused_test_build.py prepare --source Core/Formats/Audio/AdxDecoderTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.Audio.AdxDecoderTests --source Core/Formats/Audio/AdxSourceConversionTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.Audio.AdxSourceConversionTests --source Core/Formats/Audio/AdxSourceProbeTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.Audio.AdxSourceProbeTests --helper Core/Formats/Audio/AudioConversionTestDirectory.cs --helper Core/Formats/Audio/AudioRetirementTestStream.cs --helper Core/Formats/Audio/BinkProbeTestStream.cs --helper Core/Formats/Audio/WavePassThroughTestSource.cs
+pwsh -NoProfile -File tools/scripts/Invoke-FocusedTestBuild.ps1 -Build
+```
+
+Use exact filters for the three classes and their expected minima of 26, 23 and
+14 cases. All other membership, SDK, Full-analyzer, locked-reference and output
+isolation guards remain. The helper compiles the real project against the newly
+built application; it does not copy source implementations or qualify a fake
+codec. Dispose of the one marked workspace with the maintained `-Clean` command
+after its test run and source-correspondence check.
+
+The normal portable and Windows application builds passed with Full analysis.
+The initial missing-helper compile, corrected test-only diagnostic and stale-plan
+refusal are retained as prior attempts rather than acceptance evidence. Thirteen
+source/PDB bindings and two deployments matched; the 171-file, 72,752,082-byte
+focused workspace was then removed using the maintained cleanup command. See
+the [ADX adoption receipt](validation/nmt-adx-streaming-20261016.json).

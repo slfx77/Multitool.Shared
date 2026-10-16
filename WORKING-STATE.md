@@ -10,6 +10,7 @@ are separate; no milestone is accepted across all four applications.
 | --- | --- | --- |
 | Native rejected-input cleanup | Canonical runtime `9ab17410`; AWE `1512cd7` commits that exact clean pin. Existing input factory/presenter retain rejected source cleanup, with later explicit retry after real view drain. | 55 affected passes/seven new; Full canonical native653/portable-tests52/actual Windows consumer788warnings, zero errors/no added-line findings. Eight source/PDB bindings/two deployments match. Actual native shutdown/retry GUI remains open. [Receipt](docs/validation/native-rejected-input-cleanup-20261016.json). |
 | NMT bounded NDS conversion | Source `e5a7ccaa`, handoff `b23a6a55`, unchanged exact clean Shared `5ee33b3c`; actual GUI/CLI operation streams SWAV/STRM/HWAS through existing owners and shared codec kernels. | 137 ordinary passes / 70 new, plus three real-cart passes: 335 SWAV effects and 30 STRM tracks match every legacy PCM sample. Final Full portable/test graph 926 and Windows app-only 290 warnings, zero errors / no introduced findings. Nineteen source/PDB bindings and two deployments match. Native/platform/release acceptance remains open. [Receipt](docs/validation/nmt-nitro-streaming-20261016.json). |
+| NMT bounded ADX conversion | Source `3b5b0dfb`, handoff `5a640115`, unchanged exact clean Shared `5ee33b3c`; actual GUI/CLI routes share bounded block-group PCM and transactional output. | 63 focused passes/29 new; Full portable 313/focused 6/Windows 290 warnings, zero errors/no touched-file findings. One real Dreamcast WAV is byte-identical at 21,114,924 bytes; 13 source/PDB bindings and 2 deployments match. Native/platform/release acceptance remains open. [Receipt](docs/validation/nmt-adx-streaming-20261016.json). |
 | AWE parity and inspection source cleanup | Primary AWE `95557df` retains exact clean Shared `f7cf9323`; parity startup, Levels story/export and model inspection use existing retained cleanup with original sources last. | 36 affected passes / three new; Full tests graph15, initial Windows47 and final app-only40 warnings, zero errors; introduced finally-throw findings repaired. Nine source/PDB bindings and two deployments match. Native lifecycle interaction and Shared presenter pre-adoption cleanup remain open. [Receipt](docs/validation/awe-parity-inspection-source-20261016.json). |
 | AWE model thumbnails and export ownership | Shared `f7cf9323`, primary AWE `b2f0b3a7` at that exact clean pin; failed construction/capture/export cleanup remains owned, with explicit retry and source-last release. | 85 affected passes / six new; Full Shared763/56, combined portable/test549, normal-reference Windows255 and final application-only40 warnings, zero errors; no final added-line findings. Fifteen source/PDB bindings/four deployments match. Native interaction and other parity/capture paths remain open. [Receipt](docs/validation/awe-model-thumbnail-export-ownership-20261016.json). |
 | NMT Windows-first PSMF admission | Source `34f5addd`, handoff `0bda1fd1`, unchanged exact Shared `5ee33b3c`; strict original inventory enters the actual Windows-first route and late conversion recovery. | All173affected passes,45new; Full portable/test/Windows313/617/290warnings,0errors/no changed-file findings.14source/PDBbindings/18deployments match. Native codecs/GUI and custom ATRAC timing remain open. [Receipt](docs/validation/nmt-psmf-native-admission-20261016.json). |
@@ -38,31 +39,25 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 | NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
-**Current checkpoints:** Primary NMT source `e5a7ccaa`, handoff `b23a6a55`,
-retains unchanged exact clean Shared `5ee33b3c`. Unprepared SWAV/STRM/HWAS
-conversion uses existing input, transactional output and Shared WAV owners.
-The positive Nitro whole-payload fallback is removed; public legacy and prepared
-APIs retain their boundaries. Shared math/header kernels preserve PCM8/16/ADPCM,
-channel blocks, resets, clipping/zero fill, metadata loops, permissive headers,
-size/error/result rules and one-byte-short final STRM input. Zero-frame late-start
-errors retain their exact message through one narrow diagnostic exception.
+**Current checkpoints:** Primary NMT source `3b5b0dfb`, handoff `5a640115`,
+retains unchanged exact clean Shared `5ee33b3c`. ADX now uses one bounded
+block-group writer through the actual GUI/CLI operation and existing source,
+transactional output and Shared WAV owners. Decoder array payloads are at most
+260,355 bytes independent of track length. Existing encoded/PCM caps, codec
+arithmetic, all admitted channels, public APIs/results and capture/retirement
+precedence remain. Prepared/default source allocations retain their boundaries.
 
-All 137 ordinary affected cases pass, including 70 new cases, plus all three
-existing affected real-cart checks. All 335 SWAV effects / 8,447,968 samples and
-30 STRM tracks / 79,347,626 samples match the legacy PCM; nested enumeration
-also passes. Three existing HWAS corpus cases remain unrun in this increment.
-SWAV working arrays total 52 KiB; STRM uses 28 KiB mono or 56 KiB stereo.
-Source/output buffers are separate; default OpenRead/ReadBytes retains its old
-custom-source allocation, and forward-only inputs use bounded-memory snapshots.
-
-Final Full portable/test graph: 926 warnings; Windows app-only: 290 warnings;
-zero errors and no introduced scoped findings. Nineteen source/PDB bindings and
-two deployments match. Initial style diagnostics and report-accounting issues
-are recorded with qualified successors; no passing test was repeated solely for
-recording. Interrupted Windows v1 is not acceptance evidence. Original 310 status
-entries, staging / four deletions, README, tracked locks and absent global.json
-are preserved. [Current receipt](docs/validation/nmt-nitro-streaming-20261016.json).
-The earlier HWAS, PSMF timing and admission receipts retain their own boundaries.
+All 63 affected cases pass, 29 new. Full portable/focused/Windows builds have
+313/6/290 warnings, zero errors/no touched-file findings. The focused compile took
+6.22 seconds and selected 13 initial files from 1,337 original source files; its 13-file input is not full-suite
+acceptance. One real Dreamcast ADX produces the identical 21,114,924-byte WAV.
+Thirteen source/PDB bindings and two deployments match. Original 310 status entries,
+staging/four deletions, README/locks and exact pin remain. Temporary focused
+output and both comparison WAVs were removed. ADX transactional preservation/
+alias refusal and post-preflight truncation rejection are deliberate repairs;
+final input retirement after publication retains its existing limits.
+[Current receipt](docs/validation/nmt-adx-streaming-20261016.json). Earlier Nitro,
+HWAS and PSMF receipts retain their recorded source/coverage boundaries.
 
 Primary AWE source `1512cd7` commits exact clean Shared `9ab17410`.
 The presenter delegates source acquisition to the existing NativeSceneInput.
@@ -84,7 +79,7 @@ checkpoints retain their own36/85cases and receipts, not recounted here.
 The primary AWE tree is clean. Native source/test and AWE pin claims are released;
 all native qualification jobs are terminal. No other consumer pin changed.
 
-**Next work:** Bounded ADX output is identified but not yet claimed. Existing DecodeFrames retains full per-channel lists and InterleaveChannels retains complete PCM. Reuse its exact high-first nibble, signed scale, coefficient/history/channel rules with existing source/output owners. All eleven Nitro component claims are released after this checkpoint; all qualification jobs are terminal. GUI remains stopped. Full M1-M6/TB1-TB6 and deferred native/platform/fidelity/quality/licensing/release acceptance remain active.
+**Next work:** Models/Levels export presentation still has hard-coded projection/direction choices, conversion counts, overwrite dialog and picker strings. Adopt existing Shared live-localization bindings and the application catalog; preserve selected tags, retained controls/source/camera/jobs and existing Core/CLI/output labels. ADX runtime/test and focused-profile claims are released after the recorded checkpoint; all qualification jobs are terminal. GUI remains stopped. Full M1-M6/TB1-TB6 and deferred native/platform/fidelity/domain/quality/licensing/release acceptance remain active.
 
 Foundation GUI remains stopped after the owner's Escape. Full M1-M6/TB1-TB6,
 fidelity, quality, licensing, platform and release acceptance remain active. BMT

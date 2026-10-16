@@ -227,6 +227,31 @@ class QualifiedProfileTests(unittest.TestCase):
             with self.subTest(sources=selected, classes=names), self.assertRaises(ValueError):
                 focused_compile.validate_profile(selected, names, helpers)
 
+    def test_adx_profile_accepts_only_its_ordered_pairs_and_complete_helpers(self) -> None:
+        """Keep the ADX cohort explicit without inferring a source dependency closure."""
+        focused_compile.validate_profile(list(focused_compile.ADX_PROFILE_SOURCES),
+                                        list(focused_compile.ADX_PROFILE_CLASSES),
+                                        list(reversed(focused_compile.ADX_PROFILE_HELPERS)))
+
+    def test_adx_profile_rejects_missing_extra_duplicate_and_crossed_members(self) -> None:
+        """Reject partial cohorts and helper substitutions before any build can start."""
+        sources = list(focused_compile.ADX_PROFILE_SOURCES)
+        classes = list(focused_compile.ADX_PROFILE_CLASSES)
+        helpers = list(focused_compile.ADX_PROFILE_HELPERS)
+        invalid_pairs = [(sources[:index] + sources[index + 1:], classes[:index] + classes[index + 1:])
+                         for index in range(len(sources))]
+        invalid_pairs.extend(((list(reversed(sources)), list(reversed(classes))),
+                              (sources, list(reversed(classes)))))
+        for selected, names in invalid_pairs:
+            with self.subTest(sources=selected, classes=names), self.assertRaises(ValueError):
+                focused_compile.validate_profile(selected, names, helpers)
+        invalid_helpers = [helpers[:index] + helpers[index + 1:] for index in range(len(helpers))]
+        invalid_helpers.extend((helpers + ["Core/Extra.cs"], helpers + [helpers[0]],
+                                [*helpers[:-1], focused_compile.MOBILE_PROFILE_HELPERS[0]]))
+        for selected_helpers in invalid_helpers:
+            with self.subTest(helpers=selected_helpers), self.assertRaises(ValueError):
+                focused_compile.validate_profile(sources, classes, selected_helpers)
+
     def test_mobile_profile_rejects_duplicate_helpers_before_membership(self) -> None:
         helpers = list(focused_compile.MOBILE_PROFILE_HELPERS)
         with self.assertRaises(ValueError):
@@ -239,7 +264,9 @@ class QualifiedProfileTests(unittest.TestCase):
                     (list(focused_compile.PAK_DEFLATE_PROFILE_SOURCES),
                      list(focused_compile.PAK_DEFLATE_PROFILE_HELPERS), 21, 12),
                     (list(focused_compile.PHYSICAL_PAK_DEFLATE_PROFILE_SOURCES),
-                     list(focused_compile.PHYSICAL_PAK_DEFLATE_PROFILE_HELPERS), 46, 18))
+                     list(focused_compile.PHYSICAL_PAK_DEFLATE_PROFILE_HELPERS), 46, 18),
+                    (list(focused_compile.ADX_PROFILE_SOURCES),
+                     list(focused_compile.ADX_PROFILE_HELPERS), 63, 13))
         for sources, helpers, cases, initial_count in profiles:
             with self.subTest(sources=sources):
                 self.assertEqual(cases, focused_compile.PROFILE_EXPECTED_CASES[tuple(sources)])

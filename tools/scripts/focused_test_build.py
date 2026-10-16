@@ -66,11 +66,28 @@ PHYSICAL_PAK_DEFLATE_PROFILE_HELPERS = (
     "Core/Formats/Archives/RetainedZipRetirementStream.cs",
     "Core/Formats/Audio/AudioConversionTestDirectory.cs",
 )
+ADX_PROFILE_SOURCES = (
+    "Core/Formats/Audio/AdxDecoderTests.cs",
+    "Core/Formats/Audio/AdxSourceConversionTests.cs",
+    "Core/Formats/Audio/AdxSourceProbeTests.cs",
+)
+ADX_PROFILE_CLASSES = (
+    "NeversoftMultitool.Tests.Core.Formats.Audio.AdxDecoderTests",
+    "NeversoftMultitool.Tests.Core.Formats.Audio.AdxSourceConversionTests",
+    "NeversoftMultitool.Tests.Core.Formats.Audio.AdxSourceProbeTests",
+)
+ADX_PROFILE_HELPERS = (
+    "Core/Formats/Audio/AudioConversionTestDirectory.cs",
+    "Core/Formats/Audio/AudioRetirementTestStream.cs",
+    "Core/Formats/Audio/BinkProbeTestStream.cs",
+    "Core/Formats/Audio/WavePassThroughTestSource.cs",
+)
 PROFILE_EXPECTED_CASES = {
     (PROFILE_SOURCE,): 15,
     (MOBILE_PROFILE_SOURCE,): 25,
     PAK_DEFLATE_PROFILE_SOURCES: 21,
     PHYSICAL_PAK_DEFLATE_PROFILE_SOURCES: 46,
+    ADX_PROFILE_SOURCES: 63,
 }
 EARLY_TARGET = "_MultitoolValidateFocusedEvaluationV2"
 CORE_TARGET = "_MultitoolValidateFocusedCompileV2"
@@ -235,7 +252,7 @@ def validate_core_compile(plan: dict, actual: list[str], effective: dict[str, st
 
 
 def validate_profile(sources: list[str], classes: list[str], helpers: list[str]) -> None:
-    """Admit only the four inspected profiles and their explicit helper sets.
+    """Admit only the five inspected profiles and their explicit helper sets.
 
     Membership validation still rejects duplicate helpers and unsupported source
     shapes. A supported profile is not a successful compilation or test result.
@@ -251,8 +268,11 @@ def validate_profile(sources: list[str], classes: list[str], helpers: list[str])
                             and classes == list(PHYSICAL_PAK_DEFLATE_PROFILE_CLASSES)
                             and len(helpers) == len(PHYSICAL_PAK_DEFLATE_PROFILE_HELPERS)
                             and set(helpers) == set(PHYSICAL_PAK_DEFLATE_PROFILE_HELPERS))
-    if not (script or mobile or pak_deflate or physical_pak_deflate):
-        raise ValueError("Use an inspected script, nested-mobile, nested PAK-Deflate or physical PAK-Deflate profile with its exact sources, classes and helpers.")
+    adx = (sources == list(ADX_PROFILE_SOURCES) and classes == list(ADX_PROFILE_CLASSES)
+           and len(helpers) == len(ADX_PROFILE_HELPERS)
+           and set(helpers) == set(ADX_PROFILE_HELPERS))
+    if not (script or mobile or pak_deflate or physical_pak_deflate or adx):
+        raise ValueError("Use an inspected script, nested-mobile, nested PAK-Deflate, physical PAK-Deflate or ADX profile with its exact sources, classes and helpers.")
 
 
 def validate_initial_profile_count(sources: list[str], helpers: list[str], actual_count: int) -> None:

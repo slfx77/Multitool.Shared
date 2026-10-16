@@ -12,27 +12,22 @@ are separate; no milestone is accepted across all four applications.
 | OTV codec registration | Committed source `6bacdccc`, handoff `59b33263`, exact clean Shared `b8f7a5a0`; Windows-first, optional FFmpeg/default MIDI and explicit SF2/DLS policy execute Shared. |24cases pass,10new; portable app437/test6/Windows125warnings,0errors/no introduced scoped findings.10producer files match26deployments. Native GUI/installed-codec/real-bank/race/platform/release gates remain open. [Receipt](docs/validation/otv-media-codec-composition-20261015.json). |
 | Structured properties | Shared `692e6ace` and NMT source `f77048e6` / handoff `13d2d5ec` committed; exact clean Shared692e6ace. Actual TRG arguments/tuples use the native shared tree; complete flat fallback stays. | Shared27distinct cases (10new), NMT15cases (3new) pass. NMT portable845/test617/Windows502warnings, zeroerrors/no scoped findings. Native keyboard/UIA/theme/focus and broader acceptance remain open. [Consumer receipt](docs/validation/nmt-structured-property-tree-20261015.json). |
 | NMT nested PAK/PAB | Committed source `36247aac`, handoff `91c4f5ee`, exact Shared `d83bc643`; raw captures and compressed coordinate repair. |43distinct affected passes,22new; builds/payload checks pass. Wrapper arrays, native/corpus/fidelity/quality/licensing/platform/release gaps remain. [Receipt](docs/validation/nmt-nested-pak-staging-20261015.json). |
-| Focused test builds | Committed `2305a61b`; opt-in tooling uses the actual NMT project and normal pinned producers. | Qualified script profile: 13.54-second Full build, 15 tests pass; maintained 32 helper, nine boundary and four early-target checks pass. Other profiles/full-suite/platform/quality coverage remain open. [Receipt](docs/validation/focused-test-build-20261016.json). |
+| Focused test builds | Committed `2305a61b`, exact mobile profile addition `2a0bd56d`; actual NMT project and normal pinned producers. | Script profile: 13.54-second Full build / 15 passes; mobile: 6.86 seconds / 25 passes. Maintained 37 helper cases pass; original nine boundary and four early-target cases retain their scope. Broader profiles/full-suite/platform/quality remain open. [Tool receipt](docs/validation/focused-test-build-20261016.json). |
+| NMT nested mobile | Source `ba97dd2d`, handoff `d1db13e4`, unchanged exact Shared `692e6ace`; bounded captures for existing J2ME/Zodiac/DTRZ containers. | All 25 new cases pass. Portable311/native288 warnings, zero errors; actual PDB/source correspondence passes. Focused payload removed; native/corpus and broader acceptance remain open. [Receipt](docs/validation/nmt-nested-mobile-capture-20261016.json). |
 
-**Active work:** the focused-build source claim is released. All Foundation
-heavy jobs are terminal. NMT's inherited staging, deletions, README and locked
-assets remain. Next is the actual NMT native inspector batch using its existing
-qualified Windows payload; no application source or pin change is claimed.
+**Active work:** the nested mobile implementation, actual consumer tests and
+portable/Windows builds are committed. All Foundation heavy jobs are terminal;
+the five NMT source/test paths and three Shared tooling paths are released.
+Current source is in the primary checkout, with inherited staging/deletions,
+README, locks and consumer pin preserved. Next: reconcile the remaining NMT
+implementation changes into reviewable checkpoints, then close concrete route
+gaps; do not repeat passing component checks without a relevant change.
 
-**Focused test build:** the explicit NMT script profile now compiles with Full
-analysis in 13.54 seconds, versus the earlier full test-project build's 14m22.88s.
-All 15 selected tests pass; the binary carries exact focused-scope metadata. This
-is one observed comparison, not full-suite acceptance or a general benchmark.
-The profile selects seven initial sources from 1,313. All 1,057 normal artifact
-entries remain unchanged; the 171 temporary files (72,303,239 bytes) were removed.
-The maintained implementation is committed in the canonical tool paths.
-
-Thirty-two helper tests, nine junction-boundary cases and four real-project
-early-guard cases pass. The initial SDK expression failures, one runtime
-loader failure and omitted SDK analyzer identities retain separate evidence in
-`TestOutput/focused-test-compilation-candidate-20261015`. The corrected run keeps
-all analyzers enabled. The post-build 512 MiB/2048-file acceptance check does not
-enforce peak writes. Normal build defaults and application checkpoints are unchanged.
+No further Foundation GUI input until the owner explicitly reopens access.
+The earlier inspector interaction remains unverified after physical Escape.
+The source-bound receipt records the portable log-capture limitation, the initial
+preflight refusal and the test-only correction. All broader quality, fidelity,
+licensing, platform/publish and application acceptance remains open.
 
 The Reporter reduced bound remains0.0005242160844955159 against0.0005 on its
 recorded aa5/ba payload. First factors are identity; the joint-quaternion proposal
@@ -41,8 +36,8 @@ is withdrawn. No export/tolerance change or acceptance resulted.
 
 BMT remains peer-owned at reported source `b3936f3f`, exact pin `1d2b9f18`.
 The October 16,00:40 mailbox releases the desktop and cancels the03:07–10:00
-reservation. Foundation claims00:45–01:15 for a brief NMT native batch, followed
-by a release notice. The peer will announce its separate S0b probe before use.
+reservation. Foundation released its00:45–01:15 slot immediately after the owner stopped
+Computer Use with Escape. The peer will announce its separate S0b probe before use.
 S0b/S3.7a is still drafted/reviewing in the peer worktree; no canonical map change
 is reported. LAB_1/LAB_2B limits and the owner-unaccepted
 S0a1.4x deviation remain open. No Foundation WSL, backups, clones, payload copies,

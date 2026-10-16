@@ -49,13 +49,14 @@ ordinary conversion results remain. Cleanup retains original errors and exact
 retryable input ownership, ordered after dependent decoders. No timing policy,
 new complete-payload buffer, Shared runtime or provider registration is added.
 
-All72affected cases pass,16new, including real shaba exact OMA bytes and actual
-Windows cleanup denial/retry. Three explicit corpus cases remain unrun. Final
-Full portable/tests/Windows313/617/290warnings,zeroerrors/no touched findings.
-Five source/PDBbindings/two test deployments match; committed text corresponds
-with Git normalization recorded. Eight initial test-only async-I/O warnings were
-fixed before execution, with no production portable repeat. Original310status
-entries/index,README/locks,exact clean pin and absent global.json remain.
+All 72 affected cases pass, including 16 new cases, real shaba exact OMA bytes,
+and actual Windows cleanup denial/retry. Three explicit corpus cases remain
+unrun. Final Full portable/tests/Windows builds have 313/617/290 warnings,
+zero errors and no touched-file findings. Five source/PDB bindings and two test
+deployments match; committed text corresponds with Git normalization recorded.
+Eight initial test-only async-I/O warnings were fixed before execution, with no
+production portable repeat. Original 310 status entries and staging, README,
+locks, exact clean pin and absent global.json remain.
 [Current receipt](docs/validation/nmt-psmf-prepared-input-20261016.json).
 
 Primary AWE source `1512cd7` commits exact clean Shared `9ab17410`.
@@ -82,7 +83,7 @@ all native qualification jobs are terminal. No other consumer pin changed.
 then compose/register actual custom playback through existing Shared owners and
 clock. Pinned primary sources and unchanged shaba coordinates establish the
 private-pointer/AU association; retain observed PTS anchors instead of imposing
-an exact rational-floor or4180-tick rule. Header-relative presentation, decoder
+an exact rational-floor or 4,180-tick rule. Header-relative presentation, decoder
 initialization and player policy remain separate. No RIFF delay or trim is
 inferred. Native PSP hardware parity remains broader acceptance, not a blocker
 for this source-grounded integration. Preparation path claims are released;

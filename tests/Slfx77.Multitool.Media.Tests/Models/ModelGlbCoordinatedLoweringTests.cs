@@ -16,12 +16,13 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>
 ///     Checks, through the public writer registry and an actual GLB file, the three lowerings that need the writer's
 ///     coordinated call sites: unread tangents omitted, non-opacity vertex alpha written as one, and missing images
-///     omitted instead of refusing the model.
+///     omitted instead of refusing the model, a packed scalar companion's missing normal image included.
 /// </summary>
 /// <remarks>
 ///     Each test fails without its call-site change. Without the admission edits the writer refuses the model; without
 ///     the lowering edit the tangent model throws while writing and the grass model is written with its wind weight as
-///     COLOR_0 alpha, which the assertions reject; without the draw-selection edit the missing images refuse the model.
+///     COLOR_0 alpha, which the assertions reject; without the draw-selection edit the missing images refuse the model
+///     and the orphaned companion image is planned although nothing samples it.
 /// </remarks>
 public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
 {
@@ -154,6 +155,79 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
         Assert.DoesNotContain(partialResult.Fidelity.Rows, row => row.FeatureId == "material/bindings/base-color");
     }
 
+    /// <summary>
+    ///     A material whose normal map would carry a scalar companion's red channel in its alpha, with the normal image
+    ///     missing, is written with its base color only: the existing companion image is neither planned nor embedded,
+    ///     its binding is Dropped as carrier-unresolved and its image as unsampled. Control: with the normal image
+    ///     resolved, draw selection plans all three images, so the plan assertion cannot pass on a material that never
+    ///     packs.
+    /// </summary>
+    [Fact]
+    public async Task PackedCompanionWithoutItsNormalImageIsWrittenWithDroppedRows()
+    {
+        var images = new[] { new SceneImage("heart", Png()), Unresolved("heart_n"), new SceneImage("heart_s", Png()) };
+        var (plan, result, graph) =
+            await WriteAsync(Document(PackedMaterial(), TrianglePrimitive(), images), "orphaned-companion");
+
+        Assert.Equal([0], plan.Draw.UsedImageIndices);
+        Assert.Single(graph.LogicalImages);
+        Assert.Single(graph.LogicalTextures);
+        Assert.NotNull(Assert.Single(graph.LogicalMaterials).FindChannel("BaseColor")?.Texture);
+        Assert.Equal("material.unresolved-image-omitted",
+            Row(result.Fidelity.Rows, Material0, "material/bindings/normal").ReasonCode);
+        var companion = Row(result.Fidelity.Rows, Material0, "material/bindings/specular");
+        Assert.Equal(ModelFidelityOutcome.Dropped, companion.Outcome);
+        Assert.Equal("material.companion-carrier-unresolved", companion.ReasonCode);
+        Assert.Contains(Missing, companion.Description, StringComparison.Ordinal);
+        Assert.Equal("draw.image-unresolved",
+            Row(result.Fidelity.Rows, new SceneElementRef(SceneElementKind.Image, 1), "draw/image").ReasonCode);
+        var unsampled = Row(result.Fidelity.Rows, new SceneElementRef(SceneElementKind.Image, 2), "draw/image");
+        Assert.Equal(ModelFidelityOutcome.Dropped, unsampled.Outcome);
+        Assert.Equal("draw.image-unsampled", unsampled.ReasonCode);
+
+        var resolved = new[]
+        {
+            new SceneImage("heart", Png()), new SceneImage("heart_n", Png()), new SceneImage("heart_s", Png())
+        };
+        var control = await PlanAsync(Document(PackedMaterial(), TrianglePrimitive(), resolved));
+        Assert.Equal([0, 1, 2], control.Draw.UsedImageIndices);
+    }
+
+    /// <summary>
+    ///     An orphaned scalar binding is omitted without suppressing the same image used by a retained base-color
+    ///     binding. The written GLB keeps that image verbatim, and the fidelity row describes only the omitted use.
+    /// </summary>
+    [Fact]
+    public async Task OrphanedCompanionImageUsedByBaseColorIsRetained()
+    {
+        var companionPng = Png();
+        var images = new[]
+        {
+            new SceneImage("unused", Png()), Unresolved("heart_n"), new SceneImage("heart_s", companionPng)
+        };
+        var (plan, result, graph) =
+            await WriteAsync(Document(PackedMaterial(2), TrianglePrimitive(), images), "shared-orphaned-companion");
+
+        Assert.Equal([2], plan.Draw.UsedImageIndices);
+        var image = Assert.Single(graph.LogicalImages);
+        Assert.Equal(companionPng, image.Content.Content.ToArray());
+        Assert.Single(graph.LogicalTextures);
+        var material = Assert.Single(graph.LogicalMaterials);
+        var color = material.FindChannel("BaseColor")!.Value;
+        Assert.NotNull(color.Texture);
+        Assert.Same(image, color.Texture!.PrimaryImage);
+        Assert.Null(material.FindChannel("SpecularFactor")?.Texture);
+        var companion = Row(result.Fidelity.Rows, Material0, "material/bindings/specular");
+        Assert.Equal(ModelFidelityOutcome.Dropped, companion.Outcome);
+        Assert.Equal("material.companion-carrier-unresolved", companion.ReasonCode);
+        Assert.DoesNotContain("the companion image is not embedded", companion.Description, StringComparison.Ordinal);
+        Assert.Contains("Other retained bindings may still embed the companion image", companion.Description,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain(result.Fidelity.Rows, row => row.FeatureId == "material/bindings/base-color");
+        Assert.DoesNotContain(result.Fidelity.Rows, row =>
+            row.Target == new SceneElementRef(SceneElementKind.Image, 2) && row.Outcome == ModelFidelityOutcome.Dropped);
+    }
+
     /// <summary>Plans the source through the public writer registry without asserting support.</summary>
     /// <param name="source">The source document.</param>
     /// <returns>The writer's plan, supported or not.</returns>
@@ -217,6 +291,32 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
                 multiply, Vector4.One, Vector4.One)
         ];
         return SceneMaterial.FromSource("heart",
+            new SceneMaterialSource(Vector4.One, false, SceneLightingModel.MetallicRoughness, layers));
+    }
+
+    /// <summary>
+    ///     Creates a lit source material with a selectable base-color image and a normal map on image 1 that packs
+    ///     the red channel of a scalar specular companion on image 2.
+    /// </summary>
+    /// <param name="baseImageIndex">The base-color image, optionally shared with the scalar companion.</param>
+    /// <returns>A source-form material whose specular layer selects red as its alpha.</returns>
+    private static SceneMaterial PackedMaterial(int baseImageIndex = 0)
+    {
+        var multiply =
+            new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+                SceneBlendTerm.Zero);
+        var red = new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Red, SceneTextureChannel.Red,
+            SceneTextureChannel.Red);
+        SceneTextureLayer[] layers =
+        [
+            new(SceneTextureLayerRole.BaseColor, new SceneTextureBinding(baseImageIndex, 0), SceneTextureSwizzle.Identity,
+                multiply, multiply, Vector4.One, Vector4.One),
+            new(SceneTextureLayerRole.Normal, new SceneTextureBinding(1, 0), SceneTextureSwizzle.Identity, multiply,
+                multiply, Vector4.One, Vector4.One),
+            new(SceneTextureLayerRole.Specular, new SceneTextureBinding(2, 0), red, multiply, multiply, Vector4.One,
+                Vector4.One)
+        ];
+        return SceneMaterial.FromSource("packed",
             new SceneMaterialSource(Vector4.One, false, SceneLightingModel.MetallicRoughness, layers));
     }
 

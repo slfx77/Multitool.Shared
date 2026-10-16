@@ -15,7 +15,10 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <remarks>
 ///     The gate-2 missing-companion samples reference Fallout 3 textures the game does not ship (for example
 ///     fxharoldheart01's HaroldsHeart.dds and HaroldsHeart_n.dds). Draw selection plans none of those images, so the
-///     whole model converts; <c>ModelGlbCoordinatedLoweringTests</c> writes such a model through the writer.
+///     whole model converts; <c>ModelGlbCoordinatedLoweringTests</c> writes such a model through the writer. A packed
+///     scalar companion follows the same rule (Bethesda owner ruling D-2, 2026-10-14: write with a Dropped row instead
+///     of refusing): a missing companion leaves the normal map unpacked, and a missing normal map leaves the existing
+///     companion without a carrier, so its binding is omitted too.
 /// </remarks>
 public sealed class ModelGltfUnresolvedImageTests
 {
@@ -81,30 +84,73 @@ public sealed class ModelGltfUnresolvedImageTests
     }
 
     /// <summary>
-    ///     A scalar specular companion that normal preparation packs into the normal image's alpha keeps refusing when its
-    ///     own image is missing, because omitting only one of the pair would misroute existing data.
+    ///     A scalar specular companion whose own image is missing is omitted with Dropped binding and layer rows, and the
+    ///     normal map is written alone, without packing. Control: with the companion resolved the same material packs it
+    ///     (the normal-map plan carries image 2 and the layer is routed), so the omission assertions cannot pass on a
+    ///     material that never packed; the former refusal fails the support assertion.
     /// </summary>
     [Fact]
-    public void PackedCompanionWithAMissingImageStillRefuses()
+    public void PackedCompanionWithAMissingImageIsDroppedAndTheNormalMapStays()
     {
-        var multiply = Multiply();
-        var redSpecular = new SceneTextureLayer(SceneTextureLayerRole.Specular, new SceneTextureBinding(2, 0),
-            new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Red, SceneTextureChannel.Red,
-                SceneTextureChannel.Red), multiply, multiply, Vector4.One, Vector4.One);
-        var material = SceneMaterial.FromSource("packed", new SceneMaterialSource(Vector4.One, false,
-            SceneLightingModel.MetallicRoughness,
-            [new SceneTextureLayer(SceneTextureLayerRole.Normal, new SceneTextureBinding(1, 0),
-                SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One), redSpecular]));
-        var document = new ModelDocument("fixture", "packed companion", [new SceneDefinition("scene", [])], [], [],
-            [material], [Resolved("heart"), Resolved("heart_n"), Unresolved("heart_s")],
-            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
+        var token = TestContext.Current.CancellationToken;
+        var document = PackedDocument(false, true);
+
+        var plan = ModelGltfMaterials.Plan(document, 0, token);
+        var packed = ModelGltfMaterials.Plan(PackedDocument(false, false), 0, token);
+
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations.Select(row => row.Description)));
+        Assert.Equal(new SceneTextureBinding(1, 0), plan.PortableMaterial.NormalTexture);
+        Assert.Null(plan.PortableMaterial.SpecularTexture);
+        Assert.Null(Assert.IsType<ModelGltfNormalMapPlan>(plan.NormalMapPlan).Specular);
+        var binding = Row(plan.Fidelity, "material/bindings/specular");
+        Assert.Equal(ModelFidelityOutcome.Dropped, binding.Outcome);
+        Assert.Equal("material.unresolved-image-omitted", binding.ReasonCode);
+        Assert.Contains("samples image 2 'heart_s' (unresolved content: " + Missing + ")", binding.Description,
+            StringComparison.Ordinal);
+        var layer = Row(plan.Fidelity, "material/source/layers/1");
+        Assert.Equal(ModelFidelityOutcome.Dropped, layer.Outcome);
+        Assert.Equal("material.unresolved-layer-omitted", layer.ReasonCode);
+        Assert.DoesNotContain(plan.Fidelity, row => row.FeatureId == "normal-map/specular-alpha");
+        Assert.DoesNotContain(plan.Fidelity, row => row.FeatureId == "material/bindings/normal");
+        Assert.True(ModelGltfMaterials.ReadsTangents(document, 0));
+
+        Assert.Equal(new SceneTextureBinding(2, 0),
+            Assert.IsType<ModelGltfNormalMapPlan>(packed.NormalMapPlan).Specular);
+        Assert.Equal("material.scalar-channel-routed", Row(packed.Fidelity, "material/source/layers/1").ReasonCode);
+        Assert.DoesNotContain(packed.Fidelity, row => row.FeatureId == "material/bindings/specular");
+    }
+
+    /// <summary>
+    ///     A scalar specular companion whose normal image is missing has no carrier: glTF's specular texture reads alpha
+    ///     and only normal preparation routes the declared red channel there. The normal binding is Dropped as unresolved
+    ///     and the existing companion's binding as carrier-unresolved, naming both images; neither is kept. Control: the
+    ///     near miss of binding the companion directly would keep a specular texture on image 2, which the null assertion
+    ///     rejects, and the former refusal fails the support assertion.
+    /// </summary>
+    [Fact]
+    public void PackedCompanionWithAMissingNormalImageIsDroppedWithItsCarrier()
+    {
+        var document = PackedDocument(true, false);
 
         var plan = ModelGltfMaterials.Plan(document, 0, TestContext.Current.CancellationToken);
 
-        Assert.False(plan.IsSupported);
-        Assert.Equal("material.unresolved-companion-unavailable",
-            Assert.Single(plan.Limitations, row => row.FeatureId == "material/normal-companion").ReasonCode);
-        Assert.DoesNotContain(plan.Fidelity, row => row.ReasonCode == "material.unresolved-image-omitted");
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations.Select(row => row.Description)));
+        Assert.Null(plan.PortableMaterial.NormalTexture);
+        Assert.Null(plan.PortableMaterial.SpecularTexture);
+        Assert.Null(plan.NormalMapPlan);
+        Assert.Equal("material.unresolved-image-omitted", Row(plan.Fidelity, "material/bindings/normal").ReasonCode);
+        var companion = Row(plan.Fidelity, "material/bindings/specular");
+        Assert.Equal(ModelFidelityOutcome.Dropped, companion.Outcome);
+        Assert.Equal("material.companion-carrier-unresolved", companion.ReasonCode);
+        Assert.Contains("samples image 2 'heart_s' (original SHA-256 ", companion.Description, StringComparison.Ordinal);
+        Assert.Contains("normal image 1 'heart_n' (unresolved content: " + Missing + ")", companion.Description,
+            StringComparison.Ordinal);
+        Assert.Equal("material.unresolved-layer-omitted", Row(plan.Fidelity, "material/source/layers/0").ReasonCode);
+        var layer = Row(plan.Fidelity, "material/source/layers/1");
+        Assert.Equal(ModelFidelityOutcome.Dropped, layer.Outcome);
+        Assert.Equal("material.companion-layer-omitted", layer.ReasonCode);
+        Assert.Contains("samples image 2 'heart_s' ", layer.Description, StringComparison.Ordinal);
+        Assert.False(ModelGltfMaterials.ReadsTangents(document, 0));
     }
 
     /// <summary>
@@ -130,6 +176,29 @@ public sealed class ModelGltfUnresolvedImageTests
         Assert.DoesNotContain("unresolved", ModelGltfImages.Plan(derived, 0, token).Description,
             StringComparison.Ordinal);
         Assert.Equal("'heart' (unresolved content: " + Missing + ")", ModelGltfImages.Identity(missing));
+    }
+
+    /// <summary>
+    ///     Creates a lit source material whose normal map (layer 0, image 1) packs the red channel of a separate scalar
+    ///     specular companion (layer 1, image 2), the shape of a red-channel specular map beside a two-channel normal map.
+    /// </summary>
+    /// <param name="missingNormal">Whether the normal image's content is missing.</param>
+    /// <param name="missingCompanion">Whether the companion image's content is missing.</param>
+    /// <returns>A document with the material and three images; image 0 is not sampled.</returns>
+    private static ModelDocument PackedDocument(bool missingNormal, bool missingCompanion)
+    {
+        var multiply = Multiply();
+        var redSpecular = new SceneTextureLayer(SceneTextureLayerRole.Specular, new SceneTextureBinding(2, 0),
+            new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Red, SceneTextureChannel.Red,
+                SceneTextureChannel.Red), multiply, multiply, Vector4.One, Vector4.One);
+        var material = SceneMaterial.FromSource("packed", new SceneMaterialSource(Vector4.One, false,
+            SceneLightingModel.MetallicRoughness,
+            [new SceneTextureLayer(SceneTextureLayerRole.Normal, new SceneTextureBinding(1, 0),
+                SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One), redSpecular]));
+        return new ModelDocument("fixture", "packed companion", [new SceneDefinition("scene", [])], [], [],
+            [material], [Resolved("heart"), missingNormal ? Unresolved("heart_n") : Resolved("heart_n"),
+                missingCompanion ? Unresolved("heart_s") : Resolved("heart_s")],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
     }
 
     /// <summary>Creates a lit source material with a base color, a normal map and its alpha specular on two images.</summary>

@@ -277,9 +277,10 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             if (material.NormalMapPlan is not { RequiresPixelChanges: true } normal) continue;
-            // Draw selection plans no image whose content is unresolved. Material planning omits ordinary bindings to
-            // such images and refuses the one pair it keeps, a packed scalar companion, so an unplanned image here only
-            // restates that refusal.
+            // Draw selection plans no image whose content is unresolved. Material planning omits every binding to such
+            // an image, and a packed scalar companion keeps its packing only while both of its images exist, so the two
+            // unresolved-image limitations below (normal and companion) restate that invariant and are not expected to
+            // fire; the two pixel-precision limitations still apply.
             if (!images.TryGetValue(normal.Normal.ImageIndex, out var normalImage))
                 limitations.Add("The normal-map conversion requires a normal image whose content is unresolved.");
             else if (!normalImage.CanPreparePixels)

@@ -95,7 +95,15 @@ internal static class ModelGltfDrawSelection
             Include(document, source.ClearcoatRoughnessTexture, usedImages);
             Include(document, source.ClearcoatNormalTexture, usedImages);
             var companion = ModelGltfNormalCompanion.Derive(source, out var packedLayer, out _, cancellationToken);
-            if (packedLayer is not null) Include(document, companion!.Material.SpecularTexture, usedImages);
+            if (packedLayer is not null && companion!.Material.NormalTexture is { } packedNormal)
+            {
+                // The packed companion reaches the output only through its normal image's alpha. Material admission
+                // omits the companion binding when that normal image is unresolved, so the companion image is planned
+                // only beside a normal image that exists.
+                RequireIndex(packedNormal.ImageIndex, usedImages.Length, "sampled image");
+                if (!ModelGltfImages.IsUnresolved(document.Images[packedNormal.ImageIndex]))
+                    Include(document, companion.Material.SpecularTexture, usedImages);
+            }
         }
 
         var meshMap = Map(usedMeshes, cancellationToken, out var meshIndices);
@@ -241,8 +249,7 @@ internal static class ModelGltfDrawSelection
     /// <param name="images">The source image membership domain.</param>
     /// <remarks>
     ///     An image whose content is unresolved (<see cref="ModelGltfImages.IsUnresolved" />) is never marked: material
-    ///     admission omits every ordinary binding to it with a Dropped row, or refuses the material, so nothing would
-    ///     sample its planned output.
+    ///     admission omits every ordinary binding to it with a Dropped row, so nothing would sample its planned output.
     /// </remarks>
     private static void Include(ModelDocument document, SceneTextureBinding? binding, bool[] images)
     {

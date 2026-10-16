@@ -1,36 +1,41 @@
 # AWE common implementation handoff
 
-Current incremental adoption: October16 source `95557df` retains unchanged exact
-clean Shared `f7cf9323`. Models/Levels parity startup, story metadata and selected
-level export now use the existing retained-cleanup collection. Their operation,
-selection, cancellation, options and final presentation bodies remain unchanged.
+Current incremental adoption: October16 source `1512cd7` commits exact clean
+Shared `9ab17410`. The actual native presenter delegates source acquisition to
+existing NativeSceneInput. Failed observation/input construction retains its
+exact raw/observed lease and independent causes through existing RetainedAsyncDisposal.
+Successful source/preparation/native ownership remains unchanged.
 
-Actual source inspection captures failed reader/cache handles before constructing
-metadata and retains the original source last. Setup and presentation failures
-remain observable alongside cleanup failures. Explicit cleanup retry never runs
-inspection again. Late cleanup marks only the current selection Failed.
+First presenter disposal drains controls/view but does not retry fresh rejected
+input failures. Pending cleanup prevents successful retirement. A later explicit
+disposal retries only after actual view shutdown settles; synchronous invocation
+failure is not drain proof. Retry does not reconstruct inputs or replay scenes.
+The new blocker can clear after successful cleanup; permanent control failures
+keep their original behavior.
 
-All36affected tests pass, three new actual ASE inspection cases. Full tests graph
-15/Windows47 warnings, zero errors. Initial finally-throw findings were repaired
-through the existing outer failure callback; final app-only Full Windows40warnings,
-zeroerrors has no added-line findings. Nine source/PDB bindings and two deployment
-files match. Tests ran once; only Windows rebuilt for the GUI-only reporting fix.
-[Current receipt](validation/awe-parity-inspection-source-20261016.json).
+All55affected portable cases pass, seven new actual-factory/preparation cases.
+Full canonical native653/tests52 and actual consumer Windows788warnings, zero
+errors/no added-line findings. Eight source/PDB bindings and two deployments
+match. Four inherited touched-file findings remain debt. Tests ran once.
+[Current receipt](validation/native-rejected-input-cleanup-20261016.json).
 
-The preceding thumbnail/export ownership checkpoint `b2f0b3a7` at the same pin
-retains its own85passes/six new cases and
+Earlier parity/inspection `95557df` at Sharedf7cf9323 retains its own36passes/
+three new cases and [receipt](validation/awe-parity-inspection-source-20261016.json).
+Thumbnail/export `b2f0b3a7` at that pin retains85passes/six new cases and its
 [receipt](validation/awe-model-thumbnail-export-ownership-20261016.json).
-The earlier [auxiliary lease qualification](validation/shared-awe-auxiliary-cleanup-20261016.json)
-also retains its own exact source and scope; none are recounted as current tests.
+These historical tests are not recounted as current qualification.
 
-**Still open:** Shared NativeScenePresenter rejected pre-adoption cleanup is the
-next identified gap, not implemented or claimed here. Actual native thumbnail,
-parity/story/export/inspection source-change, close and cleanup retry interaction;
-richer fidelity, quality, licensing, platform and release acceptance remain open.
-The full M1-M6/TB1-TB6 program remains active. Foundation GUI interaction stays
-stopped after the owner's Escape. BMT has no active ownership while out of usage;
-its unmerged S0b/D1 drafts remain preserved. All six AWE claims are released after
-this checkpoint, the primary application is clean, and Foundation jobs are terminal.
+**Still open:** Actual native source-replacement/close/rejected-input retry GUI
+interaction, richer rendering/conversion/dialogue fidelity, quality, licensing,
+platform and release acceptance. Portable cases exercise the actual input factory
+and preparation; they do not automate the presenter or renderer. Foundation GUI
+remains stopped after owner Escape. BMT is out of usage without active ownership;
+its S0b/D1 drafts remain preserved. The full M1-M6/TB1-TB6 program stays active.
+
+Native source/test and AWE pin claims are released, the primary AWE tree is clean,
+and native qualification jobs are terminal. NMT bounded HWAS conversion is now
+being implemented separately in five claimed source/test files at its unchanged
+0bda1fd1/5ee33b3c checkpoint; it has no new qualification result yet.
 
 The [October 13 checkpoint](../../AweMultitool/docs/shared-adoption-20261013.md)
 records AWE `09fe818` / Shared `8ca4cda8` and its own 140 affected cases; the

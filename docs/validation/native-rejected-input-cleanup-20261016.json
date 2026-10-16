@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T16:41:45.954041+00:00",
+  "component": "Shared native rejected-input source retention and AWE adoption",
+  "programScope": "All six milestones, original requirements and TB1-TB6 remain active. This receipt records scoped implementation and consumer integration.",
+  "sharedRuntime": "9ab174108958c8d8df2e62892100dc0f110777af",
+  "aweSource": "1512cd7b6bf6868f7fc54c0511bbfc2446fe4869",
+  "aweBranch": "migration/foundation-pin",
+  "packet": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-presenter-acquisition-20261016",
+  "implementation": [
+    "NativeSceneInput owns the single internal source-acquisition implementation; NativeScenePresenter delegates instead of keeping a separate copy.",
+    "Rejected observation/input construction retains failed raw/observed leases in existing RetainedAsyncDisposal and preserves original construction plus independent cleanup failures. Successful input ownership is unchanged.",
+    "First presenter disposal drains existing controls/view and reports pending acquisition cleanup; it does not retry a fresh failure. Later explicit disposal retries failed acquisitions only after actual view shutdown settles. Synchronous shutdown-invocation failure supplies no drain proof.",
+    "Acquisition retry failures are attempt-local, independent of permanent control failures. Retry never reopens sources, rebuilds scenes or repeats observation construction.",
+    "AWE adopts the exact committed Shared source through its existing submodule; no new dependency, renderer policy, public framework or application runtime source change."
+  ],
+  "tests": {
+    "tests": 55,
+    "passed": 55,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792168435396,
+    "stop": 1792168435792
+  },
+  "cohorts": {
+    "Slfx77.Multitool.WinUI.Direct3D12.Tests.NativeSceneInputRetryTests": 8,
+    "Slfx77.Multitool.WinUI.Direct3D12.Tests.NativeSceneInputTests": 28,
+    "Slfx77.Multitool.WinUI.Direct3D12.Tests.NativeSceneInputRetirementTests": 19
+  },
+  "newCases": 7,
+  "testCoverage": [
+    "Actual source factory success/claimant release after source replacement.",
+    "Independent direct arrays and cancellation before lease acquisition.",
+    "Trace/input validation rejection retaining repeated source cleanup failures and original causes; successful cleanup preserves the unwrapped original exception.",
+    "Actual OwnedPreparation obsolete-factory suppression and drain while failed source cleanup remains retained for explicit retry."
+  ],
+  "testBoundary": "55 actual portable cases executed once. NativeScenePresenter itself requires Windows UI and is compiled in the library and actual consumer; no fake renderer or direct GUI-disposal test is claimed.",
+  "builds": [
+    {
+      "startedUtc": "2026-10-16T16:31:01.8296619+00:00",
+      "phase": "canonical-native",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T16:33:18.7240865+00:00",
+      "warnings": 653,
+      "errors": 0,
+      "log": "native-build-v1.log.gz"
+    },
+    {
+      "startedUtc": "2026-10-16T16:33:35.8420120+00:00",
+      "phase": "canonical-portable-tests",
+      "finishedUtc": "2026-10-16T16:33:52.5520248+00:00",
+      "exitCode": 0,
+      "warnings": 52,
+      "errors": 0,
+      "log": "portable-build-v1.log.gz"
+    },
+    {
+      "phase": "actual-awe-windows",
+      "startedUtc": "2026-10-16T16:35:44.6205226+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T16:39:54.1887430+00:00",
+      "warnings": 788,
+      "errors": 0,
+      "log": "awe-build-v1.log.gz"
+    }
+  ],
+  "diagnostics": {
+    "canonicalAddedLineFindings": [],
+    "actualConsumerAddedLineFindings": [],
+    "inheritedActualRuntimeFileWarnings": [
+      "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(1024,58): warning S8949: Pass the 'this._adoptedCancellation' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+      "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(493,9): warning S108: Either remove or fill this block of code. [C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+      "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(768,27): warning S8949: Pass the 'this._adoptedCancellation' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+      "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs(809,17): warning S8949: Pass the 'this._adoptedCancellation' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]"
+    ],
+    "debt": "Full/incremental graph counts differ with compiled producers. Existing dependency/analyzer debt is not cleared."
+  },
+  "sourceEvidence": {
+    "manifest": "source-v1.json",
+    "protectedManifest": "protected-current-graph.json",
+    "aweManifest": "awe-baseline-v1.json",
+    "sourcePdbBindings": 8,
+    "deploymentFiles": 2,
+    "correspondence": "source-correspondence.json",
+    "callableReview": "callable-review.json"
+  },
+  "preserved": [
+    "Canonical Shared inherited six dirty paths, original index and locks.",
+    "AWE application source and tracked locks/dependency files.",
+    "Other application pins and paused BMT S0b/D1 drafts."
+  ],
+  "acceptanceOpen": [
+    "Actual native source replacement/close/rejected-input failure/explicit retry interaction, including shutdown invocation failure; Foundation GUI remains stopped after owner Escape.",
+    "Complete geometry/material/animation/picking/capture/dialogue fidelity.",
+    "Repository-wide reviews, analyzer/duplicate debt, graphs, licensing, locked recursive platform publishes and release readiness."
+  ],
+  "parallelWork": "NMT bounded HWAS conversion is separately claimed and in progress in five primary source/test files; no HWAS completion/build/test claim in this receipt.",
+  "logs": [
+    {
+      "file": "native-build-v1.log.gz",
+      "rawBytes": 385507,
+      "gzipBytes": 24949,
+      "rawSha256": "eaf1a49993a916beb87907ca869a96c69c9a23a58b4f278547c5c39311797622"
+    },
+    {
+      "file": "portable-build-v1.log.gz",
+      "rawBytes": 35757,
+      "gzipBytes": 2017,
+      "rawSha256": "04cab98a4eb51d920108cdba0f34d2b5885c97a4bfbbdd79b688c09df9e49c1b"
+    },
+    {
+      "file": "native-input-tests-v1.log.gz",
+      "rawBytes": 519,
+      "gzipBytes": 333,
+      "rawSha256": "d5c02fbc49473daf80c2b0dd2e3b490060c1f2750cbc63e34473d00606704443"
+    },
+    {
+      "file": "awe-build-v1.log.gz",
+      "rawBytes": 527035,
+      "gzipBytes": 29495,
+      "rawSha256": "ef32843e961581ff0b6b24aa963801bb2a3210da977b1165fac37749e9e5d5cc"
+    }
+  ]
+}

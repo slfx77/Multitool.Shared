@@ -173,6 +173,69 @@ class QualifiedProfileTests(unittest.TestCase):
                                             [focused_compile.MOBILE_PROFILE_CLASS],
                                             list(focused_compile.MOBILE_PROFILE_HELPERS) + ["Core/Extra.cs"])
 
+    def test_pak_deflate_profile_accepts_only_its_ordered_test_pairs(self) -> None:
+        focused_compile.validate_profile(list(focused_compile.PAK_DEFLATE_PROFILE_SOURCES),
+                                        list(focused_compile.PAK_DEFLATE_PROFILE_CLASSES),
+                                        list(reversed(focused_compile.PAK_DEFLATE_PROFILE_HELPERS)))
+
+    def test_pak_deflate_profile_rejects_missing_extra_and_duplicate_helpers(self) -> None:
+        required = list(focused_compile.PAK_DEFLATE_PROFILE_HELPERS)
+        invalid = ([p for p in required if p != omitted] for omitted in required)
+        for helpers in [*invalid, required + ["Core/Extra.cs"], required + [required[0]]]:
+            with self.subTest(helpers=helpers), self.assertRaises(ValueError):
+                focused_compile.validate_profile(list(focused_compile.PAK_DEFLATE_PROFILE_SOURCES),
+                                                list(focused_compile.PAK_DEFLATE_PROFILE_CLASSES), helpers)
+
+    def test_pak_deflate_profile_rejects_partial_reordered_and_crossed_pairs(self) -> None:
+        sources = list(focused_compile.PAK_DEFLATE_PROFILE_SOURCES)
+        classes = list(focused_compile.PAK_DEFLATE_PROFILE_CLASSES)
+        helpers = list(focused_compile.PAK_DEFLATE_PROFILE_HELPERS)
+        invalid = ((sources[:-1], classes[:-1]),
+                   (list(reversed(sources)), list(reversed(classes))),
+                   (sources, list(reversed(classes))),
+                   (sources + [focused_compile.PROFILE_SOURCE], classes + [focused_compile.PROFILE_CLASS]))
+        for selected, names in invalid:
+            with self.subTest(sources=selected, classes=names), self.assertRaises(ValueError):
+                focused_compile.validate_profile(selected, names, helpers)
+
+    def test_mobile_profile_rejects_duplicate_helpers_before_membership(self) -> None:
+        helpers = list(focused_compile.MOBILE_PROFILE_HELPERS)
+        with self.assertRaises(ValueError):
+            focused_compile.validate_profile([focused_compile.MOBILE_PROFILE_SOURCE],
+                                            [focused_compile.MOBILE_PROFILE_CLASS], helpers + [helpers[0]])
+
+    def test_each_profile_retains_its_exact_case_minimum_and_initial_count(self) -> None:
+        profiles = (([focused_compile.PROFILE_SOURCE], [], 15, 7),
+                    ([focused_compile.MOBILE_PROFILE_SOURCE], list(focused_compile.MOBILE_PROFILE_HELPERS), 25, 10),
+                    (list(focused_compile.PAK_DEFLATE_PROFILE_SOURCES),
+                     list(focused_compile.PAK_DEFLATE_PROFILE_HELPERS), 21, 12))
+        for sources, helpers, cases, initial_count in profiles:
+            with self.subTest(sources=sources):
+                self.assertEqual(cases, focused_compile.PROFILE_EXPECTED_CASES[tuple(sources)])
+                focused_compile.validate_initial_profile_count(sources, helpers, initial_count)
+                for changed_count in (initial_count - 1, initial_count + 1):
+                    with self.subTest(count=changed_count), self.assertRaises(ValueError):
+                        focused_compile.validate_initial_profile_count(sources, helpers, changed_count)
+
+    def test_pak_deflate_explicit_membership_retains_only_selected_and_fixed_support(self) -> None:
+        bodies = inventory()
+        sources = list(focused_compile.PAK_DEFLATE_PROFILE_SOURCES)
+        classes = list(focused_compile.PAK_DEFLATE_PROFILE_CLASSES)
+        helpers = list(focused_compile.PAK_DEFLATE_PROFILE_HELPERS)
+        for relative, name in zip(sources, classes):
+            namespace, _, short_name = name.rpartition(".")
+            bodies[relative] = f"namespace {namespace}; class {short_name} {{ [Fact] void Selected() {{}} }}"
+        for relative in helpers:
+            bodies[relative] = f"namespace Synthetic.Support; class {Path(relative).stem} {{}}"
+        result = focused_compile.validate_membership(bodies, sources, classes, helpers)
+        self.assertEqual(sources, result["testSources"])
+        self.assertEqual(classes, result["classes"])
+        self.assertEqual(sorted(helpers + ["GlobalUsings.cs", "Helpers/TestPaths.cs"]), result["supportSources"])
+        self.assertEqual(8, len(result["initialSources"]))
+        self.assertNotIn(SELECTED, result["initialSources"])
+        self.assertNotIn("Core/UnrelatedTests.cs", result["initialSources"])
+        focused_compile.validate_initial_profile_count(sources, helpers, len(result["initialSources"]) + 4)
+
     def test_unreviewed_or_crossed_class_source_pairs_are_rejected(self) -> None:
         for source, class_name in ((focused_compile.PROFILE_SOURCE, focused_compile.MOBILE_PROFILE_CLASS),
                                    (focused_compile.MOBILE_PROFILE_SOURCE, focused_compile.PROFILE_CLASS),

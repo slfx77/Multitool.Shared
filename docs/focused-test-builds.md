@@ -4,6 +4,10 @@ This Windows-only opt-in helper admits explicit profiles in the current
 NeversoftMultitool test project. The qualified `ScriptDocumentAdapterTests` profile
 has seven initial compiler sources and 15 test cases. The nested-mobile profile
 has ten initial sources and 25 passing cases against its newly built portable application.
+The third inspected profile selects the PAK Deflate integration, snapshot and
+wrapped-coordinate classes together: twelve initial sources and an expected
+minimum of 21 cases. This third profile is a source-only candidate until its
+actual compilation and test results are recorded; admission does not qualify it.
 Both use SDK **10.0.401**, `net10.0`, Release, and the **Full** analyzer profile. The helper uses
 the actual project, assembly identity, locked assets, generated SDK/xUnit/MTP
 support, and the application's own pinned build coordinator. Existing restored
@@ -77,7 +81,9 @@ pwsh -NoProfile -File tools/tests/test_focused_msbuild_guards.ps1
 pwsh -NoProfile -File tools/tests/test_focused_msbuild_guards.ps1 -Run
 ```
 
-The Python suite includes the original 32 cases plus five profile-admission cases.
+The Python suite includes the original 32 cases, five mobile-profile cases and
+six additional PAK-profile/cardinality cases. These checks validate the planner,
+not C# compilation or any test payload.
 The boundary harness has nine actual Windows
 junction/path cases; it creates and removes only its marked synthetic fixtures.
 The MSBuild harness defaults to observation; `-Run` exercises four real early-target
@@ -96,3 +102,29 @@ python tools/scripts/focused_test_build.py prepare --source Core/Formats/Archive
 
 Use the selected profile's exact class in the separate test command. Admission
 and compilation never constitute a successful test run.
+
+The PAK-Deflate cohort requires all three source/class pairs in the
+following order and exactly the listed helpers. Helper order may vary; test
+sources, classes, or additional helpers cannot be inferred or substituted:
+
+```powershell
+python tools/scripts/focused_test_build.py prepare --source Core/Formats/ArchiveFs/NestedPakDeflateCaptureTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedPakDeflateCaptureTests --source Core/Formats/ArchiveFs/PakDeflateSnapshotTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.ArchiveFs.PakDeflateSnapshotTests --source Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedPakWrappedCoordinateTests --helper Core/Formats/Archives/PakRetainedArchiveFixture.cs --helper Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs --helper Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs
+```
+
+Its 21 expected cases are four capture cases, thirteen snapshot cases and four
+existing wrapped-coordinate cases, counted from the selected attributes. Run
+each exact class separately with those minimum counts, or use a separately
+verified combined filter. This is not execution evidence. The script and mobile
+profiles retain their own minima of 15 and 25; the twelve-file cohort cardinality
+does not change their seven- and ten-file compiler inputs.
+
+The October 16 consumer run compiles this exact cohort with Full analysis in
+6.93 seconds; all 21 cases pass with no skips against the actual portable NMT
+producer. The final six warnings are the two existing subset-linked unused types
+and four cached NU1900 notices; no findings remain in the selected test files.
+The earlier invalid empty-stream fixture and test-formatting corrections remain
+separate evidence. The application was not rebuilt for those test-only fixes.
+The 171 temporary output files (72,408,377 bytes) were removed. See the
+[source-bound receipt](validation/nmt-nested-deflate-capture-20261016.json)
+for the application source, payloads and remaining native/corpus/platform gates.
+This qualifies the selected cohort, not the full test project or another SDK.

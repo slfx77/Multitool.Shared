@@ -33,6 +33,26 @@ MOBILE_PROFILE_HELPERS = (
     "Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs",
     "Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs",
 )
+PAK_DEFLATE_PROFILE_SOURCES = (
+    "Core/Formats/ArchiveFs/NestedPakDeflateCaptureTests.cs",
+    "Core/Formats/ArchiveFs/PakDeflateSnapshotTests.cs",
+    "Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs",
+)
+PAK_DEFLATE_PROFILE_CLASSES = (
+    "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedPakDeflateCaptureTests",
+    "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.PakDeflateSnapshotTests",
+    "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedPakWrappedCoordinateTests",
+)
+PAK_DEFLATE_PROFILE_HELPERS = (
+    "Core/Formats/Archives/PakRetainedArchiveFixture.cs",
+    "Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs",
+    "Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs",
+)
+PROFILE_EXPECTED_CASES = {
+    (PROFILE_SOURCE,): 15,
+    (MOBILE_PROFILE_SOURCE,): 25,
+    PAK_DEFLATE_PROFILE_SOURCES: 21,
+}
 EARLY_TARGET = "_MultitoolValidateFocusedEvaluationV2"
 CORE_TARGET = "_MultitoolValidateFocusedCompileV2"
 DIRECTORY_PROPERTIES = frozenset(("OutputPath", "OutDir", "IntermediateOutputPath", "TargetDir", "MSBuildProjectExtensionsPath"))
@@ -196,16 +216,31 @@ def validate_core_compile(plan: dict, actual: list[str], effective: dict[str, st
 
 
 def validate_profile(sources: list[str], classes: list[str], helpers: list[str]) -> None:
-    """Admit only the two inspected class/source pairs and their explicit helper sets.
+    """Admit only the three inspected profiles and their explicit helper sets.
 
     Membership validation still rejects duplicate helpers and unsupported source
     shapes. A supported profile is not a successful compilation or test result.
     """
     script = sources == [PROFILE_SOURCE] and classes == [PROFILE_CLASS] and not helpers
     mobile = (sources == [MOBILE_PROFILE_SOURCE] and classes == [MOBILE_PROFILE_CLASS]
+              and len(helpers) == len(MOBILE_PROFILE_HELPERS)
               and set(helpers) == set(MOBILE_PROFILE_HELPERS))
-    if not (script or mobile):
-        raise ValueError("Use an inspected script or nested-mobile profile with its exact source, class and helpers.")
+    pak_deflate = (sources == list(PAK_DEFLATE_PROFILE_SOURCES) and classes == list(PAK_DEFLATE_PROFILE_CLASSES)
+                   and len(helpers) == len(PAK_DEFLATE_PROFILE_HELPERS)
+                   and set(helpers) == set(PAK_DEFLATE_PROFILE_HELPERS))
+    if not (script or mobile or pak_deflate):
+        raise ValueError("Use an inspected script, nested-mobile or PAK-Deflate profile with its exact sources, classes and helpers.")
+
+
+def validate_initial_profile_count(sources: list[str], helpers: list[str], actual_count: int) -> None:
+    """Require selected tests, explicit helpers, two retained globals and four linked sources.
+
+    These fixed support counts describe the inspected NMT project. They do not
+    infer dependencies or authorize additional source/class combinations.
+    """
+    expected = 6 + len(sources) + len(helpers)
+    if actual_count != expected:
+        raise ValueError(f"The inspected initial compiler profile requires exactly {expected} files.")
 
 
 def prepare_plan(root: Path, sources: list[str], classes: list[str], helpers: list[str]) -> dict:
@@ -279,9 +314,7 @@ def prepare_plan(root: Path, sources: list[str], classes: list[str], helpers: li
         if path.suffix in (".props", ".targets") and "BeforeMicrosoftNETSdkTargets" in path.read_text(encoding="utf-8-sig"):
             raise ValueError("An existing early SDK hook must not be overwritten by the focused candidate.")
     initial = [root / TEST_DIRECTORY / p for p in membership["initialSources"]] + [root / p for p in linked]
-    expected_initial_count = 7 + len(helpers)
-    if len(initial) != expected_initial_count:
-        raise ValueError(f"The inspected initial compiler profile requires exactly {expected_initial_count} files.")
+    validate_initial_profile_count(sources, helpers, len(initial))
     return {"schemaVersion": 2, **membership, "root": str(root), "project": PROJECT,
             "assemblyName": ASSEMBLY, "configuration": "Release", "analyzerProfile": "Full",
             "framework": "net10.0", "linkedSources": linked, "workspace": str(root / WORKSPACE),
@@ -290,7 +323,7 @@ def prepare_plan(root: Path, sources: list[str], classes: list[str], helpers: li
             "allowedPackageAnalyzerPaths": analyzer_paths,
             "inputSha256": {str(p.resolve()): sha(p) for p in originals + initial + known_imports + reporters},
             "defaultTestSourceCount": len(inventory), "selectedInitialSourceCount": len(initial),
-            "expectedCases": 15, "sdkVersion": "10.0.401",
+            "expectedCases": PROFILE_EXPECTED_CASES[tuple(sources)], "sdkVersion": "10.0.401",
             "dependencyCompleteness": "explicit source list only; compiler must reject unresolved references",
             "status": "source-only-uncompiled-unaccepted"}
 

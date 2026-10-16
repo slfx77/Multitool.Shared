@@ -48,10 +48,29 @@ PAK_DEFLATE_PROFILE_HELPERS = (
     "Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs",
     "Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs",
 )
+PHYSICAL_PAK_DEFLATE_PROFILE_SOURCES = (
+    "Core/Formats/Archives/PakSnapshotPreparationTests.cs",
+    "Core/Formats/ArchiveFs/PhysicalPakDeflateSnapshotTests.cs",
+    "Core/Formats/ArchiveFs/PakWrappedCapturedSourceTests.cs",
+    *PAK_DEFLATE_PROFILE_SOURCES,
+)
+PHYSICAL_PAK_DEFLATE_PROFILE_CLASSES = (
+    "NeversoftMultitool.Tests.Core.Formats.Archives.PakSnapshotPreparationTests",
+    "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.PhysicalPakDeflateSnapshotTests",
+    "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.PakWrappedCapturedSourceTests",
+    *PAK_DEFLATE_PROFILE_CLASSES,
+)
+PHYSICAL_PAK_DEFLATE_PROFILE_HELPERS = (
+    *PAK_DEFLATE_PROFILE_HELPERS,
+    "Core/Formats/Archives/SingleInputArchiveReadProbe.cs",
+    "Core/Formats/Archives/RetainedZipRetirementStream.cs",
+    "Core/Formats/Audio/AudioConversionTestDirectory.cs",
+)
 PROFILE_EXPECTED_CASES = {
     (PROFILE_SOURCE,): 15,
     (MOBILE_PROFILE_SOURCE,): 25,
     PAK_DEFLATE_PROFILE_SOURCES: 21,
+    PHYSICAL_PAK_DEFLATE_PROFILE_SOURCES: 46,
 }
 EARLY_TARGET = "_MultitoolValidateFocusedEvaluationV2"
 CORE_TARGET = "_MultitoolValidateFocusedCompileV2"
@@ -216,7 +235,7 @@ def validate_core_compile(plan: dict, actual: list[str], effective: dict[str, st
 
 
 def validate_profile(sources: list[str], classes: list[str], helpers: list[str]) -> None:
-    """Admit only the three inspected profiles and their explicit helper sets.
+    """Admit only the four inspected profiles and their explicit helper sets.
 
     Membership validation still rejects duplicate helpers and unsupported source
     shapes. A supported profile is not a successful compilation or test result.
@@ -228,8 +247,12 @@ def validate_profile(sources: list[str], classes: list[str], helpers: list[str])
     pak_deflate = (sources == list(PAK_DEFLATE_PROFILE_SOURCES) and classes == list(PAK_DEFLATE_PROFILE_CLASSES)
                    and len(helpers) == len(PAK_DEFLATE_PROFILE_HELPERS)
                    and set(helpers) == set(PAK_DEFLATE_PROFILE_HELPERS))
-    if not (script or mobile or pak_deflate):
-        raise ValueError("Use an inspected script, nested-mobile or PAK-Deflate profile with its exact sources, classes and helpers.")
+    physical_pak_deflate = (sources == list(PHYSICAL_PAK_DEFLATE_PROFILE_SOURCES)
+                            and classes == list(PHYSICAL_PAK_DEFLATE_PROFILE_CLASSES)
+                            and len(helpers) == len(PHYSICAL_PAK_DEFLATE_PROFILE_HELPERS)
+                            and set(helpers) == set(PHYSICAL_PAK_DEFLATE_PROFILE_HELPERS))
+    if not (script or mobile or pak_deflate or physical_pak_deflate):
+        raise ValueError("Use an inspected script, nested-mobile, nested PAK-Deflate or physical PAK-Deflate profile with its exact sources, classes and helpers.")
 
 
 def validate_initial_profile_count(sources: list[str], helpers: list[str], actual_count: int) -> None:

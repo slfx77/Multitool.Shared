@@ -4,11 +4,13 @@ This Windows-only opt-in helper admits explicit profiles in the current
 NeversoftMultitool test project. The qualified `ScriptDocumentAdapterTests` profile
 has seven initial compiler sources and 15 test cases. The nested-mobile profile
 has ten initial sources and 25 passing cases against its newly built portable application.
-The third inspected profile selects the PAK Deflate integration, snapshot and
-wrapped-coordinate classes together: twelve initial sources and an expected
-minimum of 21 cases. This third profile is a source-only candidate until its
+The third profile selects the nested PAK Deflate integration, snapshot and
+wrapped-coordinate classes together: twelve initial sources and 21 passing cases.
+The fourth inspected profile adds physical PAK preparation, physical snapshots
+and captured-source compatibility: eighteen initial sources and an expected
+minimum of 46 cases. This fourth profile is a source-only candidate until its
 actual compilation and test results are recorded; admission does not qualify it.
-Both use SDK **10.0.401**, `net10.0`, Release, and the **Full** analyzer profile. The helper uses
+All profiles use SDK **10.0.401**, `net10.0`, Release, and the **Full** analyzer profile. The helper uses
 the actual project, assembly identity, locked assets, generated SDK/xUnit/MTP
 support, and the application's own pinned build coordinator. Existing restored
 assets and normal reference builds must already be available; the helper uses
@@ -81,8 +83,9 @@ pwsh -NoProfile -File tools/tests/test_focused_msbuild_guards.ps1
 pwsh -NoProfile -File tools/tests/test_focused_msbuild_guards.ps1 -Run
 ```
 
-The Python suite includes the original 32 cases, five mobile-profile cases and
-six additional PAK-profile/cardinality cases. These checks validate the planner,
+The Python suite includes the original 32 cases, five mobile-profile cases,
+six nested PAK-profile/cardinality cases and four physical PAK-profile cases.
+These checks validate the planner,
 not C# compilation or any test payload.
 The boundary harness has nine actual Windows
 junction/path cases; it creates and removes only its marked synthetic fixtures.
@@ -128,3 +131,17 @@ The 171 temporary output files (72,408,377 bytes) were removed. See the
 [source-bound receipt](validation/nmt-nested-deflate-capture-20261016.json)
 for the application source, payloads and remaining native/corpus/platform gates.
 This qualifies the selected cohort, not the full test project or another SDK.
+
+The physical PAK-Deflate cohort retains all three nested classes and adds three
+physical preparation/compatibility classes. It requires the six source/class
+pairs in this exact order and the six explicit helpers below:
+
+```powershell
+python tools/scripts/focused_test_build.py prepare --source Core/Formats/Archives/PakSnapshotPreparationTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.Archives.PakSnapshotPreparationTests --source Core/Formats/ArchiveFs/PhysicalPakDeflateSnapshotTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.ArchiveFs.PhysicalPakDeflateSnapshotTests --source Core/Formats/ArchiveFs/PakWrappedCapturedSourceTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.ArchiveFs.PakWrappedCapturedSourceTests --source Core/Formats/ArchiveFs/NestedPakDeflateCaptureTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedPakDeflateCaptureTests --source Core/Formats/ArchiveFs/PakDeflateSnapshotTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.ArchiveFs.PakDeflateSnapshotTests --source Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedPakWrappedCoordinateTests --helper Core/Formats/Archives/PakRetainedArchiveFixture.cs --helper Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs --helper Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs --helper Core/Formats/Archives/SingleInputArchiveReadProbe.cs --helper Core/Formats/Archives/RetainedZipRetirementStream.cs --helper Core/Formats/Audio/AudioConversionTestDirectory.cs
+```
+
+Its 46 expected cases comprise preparation 15, physical snapshots six,
+captured-source compatibility four, nested capture four, decoded snapshots
+thirteen and nested wrapped coordinates four. Run each exact class separately
+with its own minimum. This admission keeps the previous profiles and all output,
+membership and analyzer guards unchanged; it is not compiler or runtime evidence.

@@ -33,9 +33,10 @@ remains stopped after owner Escape. BMT is out of usage without active ownership
 its S0b/D1 drafts remain preserved. The full M1-M6/TB1-TB6 program stays active.
 
 Native source/test and AWE pin claims are released, the primary AWE tree is clean,
-and native qualification jobs are terminal. NMT bounded HWAS conversion is now
-being implemented separately in five claimed source/test files at its unchanged
-0bda1fd1/5ee33b3c checkpoint; it has no new qualification result yet.
+and native qualification jobs are terminal. NMT bounded HWAS conversion is
+committed at af6cad49/handoffe697ba18 with unchanged Shared5ee33b3c;62affected
+cases pass,29new, and three explicit corpus cases remain unrun. Its separate
+receipt does not qualify additional AWE behavior. Bounded Nitro remains next.
 
 The [October 13 checkpoint](../../AweMultitool/docs/shared-adoption-20261013.md)
 records AWE `09fe818` / Shared `8ca4cda8` and its own 140 affected cases; the

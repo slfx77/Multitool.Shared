@@ -9,7 +9,7 @@ are separate; no milestone is accepted across all four applications.
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
 | Native rejected-input cleanup | Canonical runtime `9ab17410`; AWE `1512cd7` commits that exact clean pin. Existing input factory/presenter retain rejected source cleanup, with later explicit retry after real view drain. | 55 affected passes/seven new; Full canonical native653/portable-tests52/actual Windows consumer788warnings, zero errors/no added-line findings. Eight source/PDB bindings/two deployments match. Actual native shutdown/retry GUI remains open. [Receipt](docs/validation/native-rejected-input-cleanup-20261016.json). |
-| NMT bounded HWAS conversion | Five previously clean runtime/test paths claimed in canonical mailbox; agent editing HwasStream, NdsAudioDecoder, AudioConversionOperation and two existing test files. NMT `0bda1fd1` / exact `5ee33b3c` unchanged; inherited310entries/staging/locks preserved. | Implementation in progress; not built/tested. Finish shared-kernel bounded conversion, preserve existing dispatch/results, then focused tests and actual builds. |
+| NMT bounded HWAS conversion | Source `af6cad49`, handoff `e697ba18`, unchanged exact clean Shared `5ee33b3c`; actual GUI/CLI operation streams unprepared HWAS using one codec kernel and36KiB working-array payloads. | 62 affected passes/29new; three explicit corpus cases unrun (CTRF pending). Final Full portable/tests graph926/Windows app-only290warnings, zeroerrors/no added-line findings. Eight source/PDB bindings/two deployments match; inherited310entries/staging/locks preserved. Nitro/default source buffering and broader acceptance remain open. [Receipt](docs/validation/nmt-hwas-streaming-20261016.json). |
 | AWE parity and inspection source cleanup | Primary AWE `95557df` retains exact clean Shared `f7cf9323`; parity startup, Levels story/export and model inspection use existing retained cleanup with original sources last. | 36 affected passes / three new; Full tests graph15, initial Windows47 and final app-only40 warnings, zero errors; introduced finally-throw findings repaired. Nine source/PDB bindings and two deployments match. Native lifecycle interaction and Shared presenter pre-adoption cleanup remain open. [Receipt](docs/validation/awe-parity-inspection-source-20261016.json). |
 | AWE model thumbnails and export ownership | Shared `f7cf9323`, primary AWE `b2f0b3a7` at that exact clean pin; failed construction/capture/export cleanup remains owned, with explicit retry and source-last release. | 85 affected passes / six new; Full Shared763/56, combined portable/test549, normal-reference Windows255 and final application-only40 warnings, zero errors; no final added-line findings. Fifteen source/PDB bindings/four deployments match. Native interaction and other parity/capture paths remain open. [Receipt](docs/validation/awe-model-thumbnail-export-ownership-20261016.json). |
 | NMT Windows-first PSMF admission | Source `34f5addd`, handoff `0bda1fd1`, unchanged exact Shared `5ee33b3c`; strict original inventory enters the actual Windows-first route and late conversion recovery. | All173affected passes,45new; Full portable/test/Windows313/617/290warnings,0errors/no changed-file findings.14source/PDBbindings/18deployments match. Native codecs/GUI and custom ATRAC timing remain open. [Receipt](docs/validation/nmt-psmf-native-admission-20261016.json). |
@@ -38,17 +38,24 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 | NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
-**Current checkpoints:** Primary NMT source `34f5addd04cd8c90e0650625208ed698062c19db`,
-handoff `0bda1fd1ce7f9cdccd5d49d23ad607486774358a`, retains unchanged exact clean Shared
-`5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`. Original revision0012 PSMF track inventory now
-drives actual Windows-first admission and late converted recovery; unsupported
-layouts retain the complete converter. All173affected cases pass,45new; three
-optional corpus cases were not run. Full portable/test/Windows builds313/617/290
-warnings,0errors/no changed-file findings;14source/PDBbindings/18deployments match.
-Inherited310statusentries, staged index/four deletions, README and locks remain exact.
-Native installed-codec/GUI acceptance and custom ATRAC priming/clock/seek remain open.
-The raw timing reader checkpoint below remains historical evidence, not a complete
-custom-decoded playback integration. No new pin, dependency, player or GUI action.
+**Current checkpoints:** Primary NMT source `af6cad49`, handoff `e697ba18`,
+retains unchanged exact clean Shared `5ee33b3c`. Unprepared HWAS conversion now
+uses existing source/transactional/WAV owners, fixed windows and one byte/nibble
+kernel shared with the array API. Codec/reset/padding/channel rules, prepared
+precedence, public legacy APIs, result fields and PCM size limits remain.
+Only unprepared HWAS gains transactional publication and source-alias protection.
+
+All62ordinary affected cases pass,29new; three explicit real-cart corpus cases
+were not run (console skipped; CTRF pending). Final Full portable/tests graph926
+and Windows app-only290warnings, zeroerrors/no added-line findings. Eight source/
+PDB bindings and two deployments match. The initial invalid-parameter diagnostics
+are repaired; the receipt records the report-classification correction. Original
+310statusentries, staged index/four deletions, README, locks and absent global.json
+are preserved. [Current receipt](docs/validation/nmt-hwas-streaming-20261016.json).
+
+The previous PSMF source34f5addd/handoff0bda1fd1 at that pin retains its173cases
+and its own source/runtime boundaries. Native Windows-codec and custom ATRAC
+priming/clock/seek acceptance remain open. They are not this HWAS increment.
 
 Primary AWE source `1512cd7` commits exact clean Shared `9ab17410`.
 The presenter delegates source acquisition to the existing NativeSceneInput.
@@ -70,13 +77,14 @@ checkpoints retain their own36/85cases and receipts, not recounted here.
 The primary AWE tree is clean. Native source/test and AWE pin claims are released;
 all native qualification jobs are terminal. No other consumer pin changed.
 
-**Active work:** NMT bounded HWAS conversion. The agent owns the five clean
-source/test paths recorded in the canonical mailbox, on unchanged NMT0bda1fd1 /
-Shared5ee33b3c. It replaces complete encoded/PCM allocations with bounded reads
-and one decoder kernel, preserving dispatch, prepared-data precedence and output
-behavior. Implementation is in progress, not yet built or tested. Inherited310
-status entries/staging/README/locks remain protected. Qualify this coherent change
-next; custom ATRAC presentation-window/priming/seek work remains separate.
+**Next work:** Complete bounded SWAV/STRM conversion after this HWAS checkpoint,
+reusing existing Nitro codec/header rules and fixed per-channel frame windows.
+Do not allocate one complete authored block or narrow accepted large blocks.
+Preserve PCM8/16/ADPCM, stereo/interleaving, short-block zero fill/tolerance,
+declared frames, metadata loops and prepared-byte compatibility. This next slice
+is identified, not yet implemented/claimed. All HWAS source/test and metadata
+claims are released; qualification jobs are terminal. General native/corpus,
+custom ATRAC, quality/licensing/platform/release acceptance remains open.
 
 Foundation GUI remains stopped after the owner's Escape. Full M1-M6/TB1-TB6,
 fidelity, quality, licensing, platform and release acceptance remain active. BMT

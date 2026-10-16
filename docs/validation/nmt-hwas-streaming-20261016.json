@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T17:10:16.947913+00:00",
+  "component": "NMT bounded HWAS conversion",
+  "programScope": "Existing M1-M6, original requirement identifiers and TB1-TB6 remain active; scoped implementation and consumer integration only.",
+  "source": "af6cad497c590948685f779edafd2e9139db6791",
+  "applicationHandoff": "e697ba18826db0c88546ef8e30f69d8d794a00af",
+  "exactUnchangedShared": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+  "packet": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-hwas-streaming-20261016",
+  "implementation": [
+    "Actual shared GUI/CLI audio operation routes unprepared HWAS to existing source retention and Shared transactional/WAV helpers.",
+    "Legacy array and streamed conversion use one exact byte/nibble kernel; reset boundaries, nibble order, arithmetic/clamps, channels and stored-padding exclusion remain.",
+    "Decoder array payloads total36KiB independent of soundtrack duration or block stride; source/output buffers and object headers are separate. Forward-only originals use existing bounded-memory disk snapshot.",
+    "Prepared payload precedence and content dispatch STRM then SWAV then HWAS stay. Positive Nitro formats retain their whole-array compatibility branch; legacy default AssetSource.OpenRead/ReadBytes can still materialize input.",
+    "Original PCM output-size cap/error and result fields remain. A virtual-extent test rejects oversize after reading only512headerbytes.",
+    "Source failures and marked cleanup retain original identity/ownership through existing AudioSourceInput; cleanup retry does not convert again."
+  ],
+  "deliberateCompatibilityRepair": "Only unprepared HWAS publication becomes transactional, preserving existing output on cancellation/failure and refusing source aliases. Prepared/Nitro compatibility retain prior publication policy. Public legacy file/array APIs remain.",
+  "finalTests": {
+    "tests": 65,
+    "passed": 62,
+    "failed": 0,
+    "pending": 3,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792170202087,
+    "stop": 1792170202866
+  },
+  "cohorts": {
+    "NeversoftMultitool.Tests.Core.Formats.Nds.HwasStreamTests": {
+      "passed": 11,
+      "pending": 3
+    },
+    "NeversoftMultitool.Tests.Core.Formats.Audio.AudioConversionOperationTests": {
+      "passed": 51
+    }
+  },
+  "distinctOrdinaryPasses": 62,
+  "newCases": 29,
+  "explicitCorpusNotRun": [
+    "NeversoftMultitool.Tests.Core.Formats.Nds.HwasStreamTests.RealCart_EveryStreamsHeaderIdentitiesHold(build: \"Tony Hawk's Downhill Jam (2006-10-24, DS - Final)\", rom: \"Tony Hawk's Downhill Jam (USA).nds\", gobPath: \"vvobj/generated/gob/main.gob\", expectedFiles: 22, expectedBytes: 31076086)",
+    "NeversoftMultitool.Tests.Core.Formats.Nds.HwasStreamTests.RealCart_EveryStreamsHeaderIdentitiesHold(build: \"Tony Hawk's Proving Ground (2007-10-15, DS - Final\"\u00b7\u00b7\u00b7, rom: \"Tony Hawk's Proving Ground (USA).nds\", gobPath: \"gob/mainUS.gob\", expectedFiles: 13, expectedBytes: 26015965)",
+    "NeversoftMultitool.Tests.Core.Formats.Nds.HwasStreamTests.RealCart_BlockBoundariesAreSmootherThanOrdinaryAudio"
+  ],
+  "builds": [
+    {
+      "startedUtc": "2026-10-16T16:44:42.8450701+00:00",
+      "finishedUtc": "2026-10-16T16:48:52.6851115+00:00",
+      "exitCode": 0,
+      "phase": "portable",
+      "warnings": 928,
+      "errors": 0,
+      "log": "portable-build-v1.log.gz"
+    },
+    {
+      "startedUtc": "2026-10-16T16:48:52.8859472+00:00",
+      "finishedUtc": "2026-10-16T16:52:44.5112409+00:00",
+      "exitCode": 0,
+      "phase": "windows",
+      "warnings": 295,
+      "errors": 0,
+      "log": "windows-build-v1.log.gz"
+    },
+    {
+      "startedUtc": "2026-10-16T16:55:42.3179099+00:00",
+      "phase": "portable",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T16:59:41.8158941+00:00",
+      "warnings": 926,
+      "errors": 0,
+      "log": "portable-build-v2.log.gz"
+    },
+    {
+      "startedUtc": "2026-10-16T16:59:42.0125033+00:00",
+      "phase": "windows",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T17:03:16.9547505+00:00",
+      "warnings": 290,
+      "errors": 0,
+      "log": "windows-build-v2.log.gz"
+    }
+  ],
+  "diagnostics": {
+    "initial": "CA2208/S3928 for invalid samples parameter repaired using documented sample-count validator.",
+    "finalAddedLineFindings": [],
+    "debt": "Existing warnings remain; graph counts are incremental/normal-reference vs application-only, not repository-wide zero-warning evidence."
+  },
+  "recordingCorrection": "Console calls three explicit corpus cases skipped; CTRF reports them pending, not skipped. Initial receipt assertion corrected without rerunning tests or changing their outcomes.",
+  "sourceEvidence": {
+    "finalManifest": "source-v2.json",
+    "initialManifest": "source-v1.json",
+    "baseline": "baseline-v1.json",
+    "sourcePdbBindings": 8,
+    "deploymentFiles": 2,
+    "correspondence": "source-correspondence.json",
+    "callableReview": "callable-review.json"
+  },
+  "preserved": {
+    "inheritedStatusEntries": 310,
+    "stagedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "fourStagedDeletions": true,
+    "READMEAndLockHashes": true,
+    "globalJsonRemainsAbsent": true,
+    "otherConsumerPinsAndBmtDraftsUntouched": true
+  },
+  "acceptanceOpen": [
+    "Three explicit real-cart corpus cases were not run. No fresh real-game/GUI or published-CLI acceptance is claimed.",
+    "Remaining SWAV/STRM and other format buffering, complete caller/platform/native race coverage.",
+    "Custom ATRAC priming/timing/seek and richer scene/dialogue fidelity.",
+    "Repository-wide diagnostics/callable/duplication/graphs/licensing and locked recursive platform builds/publishes/release gates."
+  ],
+  "nextImplementation": "Stream SWAV/STRM using existing Nitro Step kernel and fixed per-channel frame windows; preserve accepted large blocks, header/layout tolerance, declared frames and loop metadata without adding sampler loops. Not yet implemented/claimed here.",
+  "logs": [
+    {
+      "file": "portable-build-v1.log.gz",
+      "rawBytes": 743838,
+      "gzipBytes": 25250,
+      "rawSha256": "d70f1ec2dc468501b3f980887a90fa202a179e321becb85849b04023cd919656"
+    },
+    {
+      "file": "windows-build-v1.log.gz",
+      "rawBytes": 223230,
+      "gzipBytes": 9978,
+      "rawSha256": "c2883b1bf5f3d8c590866e2fed4f329d954d866ad753c535b1d5570a1e6b2747"
+    },
+    {
+      "file": "hwas-tests-v1.log.gz",
+      "rawBytes": 1239,
+      "gzipBytes": 549,
+      "rawSha256": "efabb4d1ade3fbf07f5d884a45244246ff481a8b64c571e4c93b557906528bba"
+    },
+    {
+      "file": "portable-build-v2.log.gz",
+      "rawBytes": 742061,
+      "gzipBytes": 25013,
+      "rawSha256": "c9df7d0617202bac4440d19aaa4867bf83573013cc8d745e99e001fad2443c78"
+    },
+    {
+      "file": "windows-build-v2.log.gz",
+      "rawBytes": 215007,
+      "gzipBytes": 8335,
+      "rawSha256": "e8838287d7926c5fc0b3eef0ea2ba70908696fc3d9bbc2778f004af46cbf5d3b"
+    },
+    {
+      "file": "hwas-tests-v2.log.gz",
+      "rawBytes": 1239,
+      "gzipBytes": 548,
+      "rawSha256": "ecea11bfcdf4c799a7821e5e877d4e576aec82f8a056b8fa68dd69e46007374e"
+    }
+  ]
+}

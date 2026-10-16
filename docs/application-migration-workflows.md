@@ -3,6 +3,15 @@
 The [active-work record](../WORKING-STATE.md) holds current commits, pins and next
 actions. The following receipts describe earlier source-bound increments.
 
+October 16 OTV successor: source `e6de70a8` deliberately adopts exact Shared
+`5ee33b3c`. Prepared MIDI uses bounded encoded reads and buffered parsing; native
+list rows reuse the existing live thumbnail metadata. All 56 affected cases pass,
+six new; final portable application/test/Windows builds pass with 5/5/20 warnings,
+zero errors and no changed-file findings. Four source/PDB bindings and 16 deployed
+files match. Native interaction, platform publishes and broader acceptance remain
+open. This follows existing common adoption; it does not create a second playback,
+browsing or localization owner. See the [current receipt](validation/otv-midi-list-metadata-20261016.json).
+
 Earlier October 13 successor: AWE `60da120` adopts exact `af51f8d6`; affected
 Full portable/Windows builds and eight conversion tests pass. The actual original
 Reporter reduced window remains declined at 0.0005443616238551727 against 0.0005.

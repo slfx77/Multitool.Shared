@@ -1,0 +1,85 @@
+# Focused NMT test builds
+
+This Windows-only opt-in helper supports only `ScriptDocumentAdapterTests` in the current
+NeversoftMultitool test project: seven initial compiler sources and 15 test cases,
+on Windows with SDK **10.0.401**, `net10.0`, Release, and the **Full** analyzer profile. It uses
+the actual project, assembly identity, locked assets, generated SDK/xUnit/MTP
+support, and the application's own pinned build coordinator. Existing restored
+assets and normal reference builds must already be available; the helper uses
+`--no-restore` and `BuildProjectReferences=false`.
+
+Run these commands from canonical `Multitool.Shared` in PowerShell. The default
+application root is its sibling `NeversoftMultitool`; `prepare --root <path>` can
+select another checkout of that same supported project/profile.
+
+```powershell
+python tools/scripts/focused_test_build.py prepare --source Core/Formats/Script/ScriptDocumentAdapterTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.Script.ScriptDocumentAdapterTests
+pwsh -NoProfile -File tools/scripts/Invoke-FocusedTestBuild.ps1
+pwsh -NoProfile -File tools/scripts/Invoke-FocusedTestBuild.ps1 -Build
+```
+
+`prepare` writes `TestOutput/focused-test-build/focused-plan.json` and
+`focused-import.targets` in canonical Shared. The wrapper's default verifies those
+inputs and prints the build plan without acquiring locks, invoking the SDK, or
+creating build output. `-Build` acquires the normal coordinator admission and
+**compiles only**. Run the exact class separately, then dispose of its output:
+
+```powershell
+dotnet ../NeversoftMultitool/TestOutput/focused-test-compilation/bin/Release/net10.0/NeversoftMultitool.Tests.dll --filter-method 'NeversoftMultitool.Tests.Core.Formats.Script.ScriptDocumentAdapterTests.*' --max-threads 1 --minimum-expected-tests 15
+pwsh -NoProfile -File tools/scripts/Invoke-FocusedTestBuild.ps1 -Clean
+```
+
+For an explicit `--root`, use that root for the assembly path. The focused
+assembly carries `Multitool.TestCompilation=focused` and the selected class in
+`Multitool.FocusedClasses`; it cannot qualify the full suite or replace normal
+application/test builds. New classes, SDKs, generators, fixtures, or project shapes
+need separate qualification. Missing dependencies fail compilation rather than
+being inferred or copied into a new test project. Normal build defaults are
+unchanged.
+
+The qualified October 15 prototype compiled this scope in **13.54 seconds**, versus
+the **14m22.88s** full test-compilation baseline. All **15 selected cases** passed;
+actual assembly labels were checked. The six observed warning expectations remain
+explicit: **two CA1812 warnings from subset-linked sources and four cached NU1900
+warnings**. No warnings are suppressed. All **1,057 normal artifact entries** were
+unchanged, and cleanup removed **171 temporary files / 72,303,239 bytes**. Original
+executed prototypes and receipts remain under
+`TestOutput/focused-test-compilation-candidate-20261015`. The relocated tool passes
+its 32 helper, nine boundary, and four real-project early-guard checks. Its generated
+compiler import is byte-for-byte identical to the successful prototype; a second
+compiler trial was not needed for the path-only relocation.
+
+## Boundaries and checks
+
+The only disposable build directory is the selected NMT checkout's
+`TestOutput/focused-test-compilation`. Preparation refuses an existing workspace;
+an explicit build also refuses to reuse one. Cleanup requires its exact path and
+marker and rejects reparse points in the checkout, `TestOutput`, workspace, or
+workspace contents. This is a point-in-time guard, not an atomic guarantee against
+concurrent path changes. Never prepare a new plan while failed output still needs
+investigation.
+
+An initial target validates final effective paths and source membership before
+build writes; another guard checks the actual compiler sources, generated support,
+and analyzer identities before Csc. A build failure attempts the same guarded
+cleanup and rethrows. The early-target harness retains failure evidence. The post-build limit is
+**512 MiB / 2,048 files**; it checks final output and does not cap peak writes.
+`-Build` and `-Clean` cannot be combined. An inherited SDK hook is rejected.
+
+The maintained source checks are separate explicit operations:
+
+```powershell
+python -m unittest discover -s tools/tests -p test_focused_test_build.py
+pwsh -NoProfile -File tools/tests/test_focused_workspace_boundary.ps1
+pwsh -NoProfile -File tools/tests/test_focused_msbuild_guards.ps1
+pwsh -NoProfile -File tools/tests/test_focused_msbuild_guards.ps1 -Run
+```
+
+The Python suite has 32 cases. The boundary harness has nine actual Windows
+junction/path cases; it creates and removes only its marked synthetic fixtures.
+The MSBuild harness defaults to observation; `-Run` exercises four real early-target
+cases under admission without requesting restore, generation, compilation, an
+application build, or tests. Relocated source checks passed on October 16. New
+boundary and guard evidence stays under canonical Shared's
+`TestOutput/focused-test-build`. These results do not establish Linux or macOS
+validation, or acceptance of any additional focused profile.

@@ -1,0 +1,186 @@
+{
+  "component": "Shared passive asynchronous cleanup and AWE independent preview leases",
+  "recordedUtc": "2026-10-16T14:32:40.445649+00:00",
+  "shared": {
+    "runtime": "b1fa7b28aeee50b172d158ee54d4d25e493dbd85",
+    "baseline": "62ed3c7c0e7221a03a9a5e1206b5ae01b1a37674",
+    "sourceHashes": {
+      "src/Slfx77.Multitool.Core/Concurrency/LatestOnlyJob.cs": "4b447ec9dc576adaa6449ec881a16e1b357d5da2ea2be07a1409e355220cb417",
+      "src/Slfx77.Multitool.Core/Concurrency/LatestRetainedRequest.cs": "965bd94d1c411beb003ad7d159c9027688ec1b6f13b0ca2628a32b1c3af6db03",
+      "src/Slfx77.Multitool.Core/Lifetime/RetainedAsyncDisposal.cs": "0e5608e069c5671ffca4100914482a081a7b28d6d84876d22eacbb4ec9ea49d0",
+      "src/Slfx77.Multitool.Core/Lifetime/RetainedAsyncDisposalAttempt.cs": "35ac25472bf17ed99d699787f64a278ae4e9c539e2565f0385138cb8a22150c9",
+      "src/Slfx77.Multitool.Core/Lifetime/RetainedAsyncDisposalLease.cs": "04b7646be21ef04de663a63429453fef04a2ee9a1ab73d95a6dd011d52946c92",
+      "tests/Slfx77.Multitool.Core.Tests/Lifetime/RetainedAsyncDisposalTests.cs": "de5e714fbe81ee4e5d9a9cc05881bc07a770595ee4ecb888ef62fd4f4bb93a80",
+      "tests/Slfx77.Multitool.Core.Tests/Lifetime/RetainedAsyncDisposalTestResource.cs": "995d3c4f652d4d062e616374c890df2b4bd080c154b30c736fd24ac9cf9fb2b7"
+    },
+    "deletedPreviousType": [
+      "src/Slfx77.Multitool.Core/Concurrency/LatestRetainedOwnership.cs"
+    ],
+    "extraction": "The scheduler and passive collection reuse the same exact disposal-attempt algorithm, extracted from LatestRetainedOwnership. Scheduler edits change only helper namespace/type references."
+  },
+  "application": {
+    "source": "f295f1b63fea58814d4ebb80b54460376ea31cac",
+    "baseline": "a6500ac47de80e10e083fd290bd3a9938f326404",
+    "previousShared": "026da4fe15a17ee37266e0863e4eaa29d5c413b8",
+    "recordedAndWorkingShared": "b1fa7b28aeee50b172d158ee54d4d25e493dbd85",
+    "sourceHashes": {
+      "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs": "bc2b1a840b3ca186806ec46e57485ef583bceb55700777d66442d2a8b4c65db1",
+      "src/AweMultitool/App/Tabs/LevelsTab.xaml.cs": "3993d736bebbc6d3c7df703caa90270e3cae5095173bdc31ce2ee70e05ae6c53"
+    },
+    "primaryClean": true
+  },
+  "implementation": [
+    "RetainedAsyncDisposal registers unique optional inputs without executing user code. HasPending includes active, releasing and failed inputs; actual disposal runs only through the caller-owned handle after users drain.",
+    "RunOwnedAsync registers before executing the existing caller-context continuation once, then attempts cleanup once. It preserves exact single failures/cancellation and aggregates independent operation plus cleanup failures. There is no scheduler, new action registry, cancellation owner, worker or automatic retry.",
+    "Explicit RetryFailedAsync snapshots failed inputs only, joins an active collection retry, visits independent inputs even when one fails, never releases an active input and removes only a successful matching owner/attempt.",
+    "Actual Models and Levels native-failure and browser-resume methods use the shared implementation. Fresh exact leases remain acquired before waiting for initial adoption, existing source/document/request/camera/status guards and nullable standalone Models sources remain. Independent TrackPreview drainage is unchanged.",
+    "Both existing source-retirement hooks independently visit preparation, auxiliary cleanup and catalog groups. Pending auxiliary ownership affects retirement status. Initial shutdown is unchanged and never invokes this explicit retry or replays renderer teardown/operations."
+  ],
+  "qualification": {
+    "sharedTests": {
+      "passed": 70,
+      "new": 15,
+      "classes": {
+        "LatestOnlyJobTests": 14,
+        "RetainedAsyncDisposalTests": 15,
+        "LatestOnlyOwnedRetainedJobTests": 8,
+        "LatestOnlyRetainedJobTests": 20,
+        "LatestOnlyJobDrainTests": 5,
+        "LatestOnlyJobLifetimeTests": 8
+      }
+    },
+    "consumerTests": {
+      "passed": 3,
+      "newCases": 0,
+      "failed": 0,
+      "skipped": 0,
+      "class": "UntracedNativeSourceLeaseTests",
+      "scope": "Existing portable BrowserLease disposal/retry adapter checks; not private WinUI-pane interaction."
+    },
+    "builds": {
+      "shared-build-v1": {
+        "warnings": 770,
+        "errors": 0
+      },
+      "shared-build-v2": {
+        "warnings": 331,
+        "errors": 0
+      },
+      "awe-portable-app-v1": {
+        "warnings": 544,
+        "errors": 0
+      },
+      "awe-portable-tests-v1": {
+        "warnings": 15,
+        "errors": 0
+      },
+      "awe-windows-app-v1": {
+        "warnings": 254,
+        "errors": 0
+      }
+    },
+    "settings": "Full/isolated Release through maintained default-memory/per-checkout/two-slot coordinator, one node, existing locked/no-restore inputs. Initial Shared build normal references; final test-only successor reuses qualified producers. AWE portable/test/Windows builds all use normal references and retained net10/Windows26100; Shared WinUI19041 remains.",
+    "diagnostics": {
+      "initialTestOnlyFindings": 7,
+      "finalIntroducedChangedFileFindings": 0,
+      "repairs": "Three CancelAsync awaits, consume each ValueTask once, remove nested fixture ternary and observe expected finally task outcomes without empty catch. Production remained unchanged.",
+      "repositoryDebtCleared": false
+    },
+    "runnerHistory": {
+      "initialLaunchesWithoutExecutedTests": 2,
+      "corrections": "Shared MTP runner uses report-ctrf/no-progress and five explicit class filters; Neversoft flags and middle wildcards were rejected. Both original terminal logs remain.",
+      "distinctExecutedAffectedRun": "70 Shared cases once after test-only repair; three separate existing AWE cases once."
+    },
+    "sourcePdbBindings": {
+      "shared": 12,
+      "consumer": 8
+    },
+    "matchingDeployedFiles": {
+      "sharedTestCopies": 2,
+      "consumerCopies": 12
+    },
+    "review": "Independent runtime and AWE integration reviews found no actionable ownership, lock-order, ordering, reentrancy or exception regression. Fixture assertions were unchanged by diagnostic repair.",
+    "artifacts": {
+      "shared": "TestOutput/shared-awe-auxiliary-cleanup-20261016/shared-source-correspondence.json",
+      "consumer": "TestOutput/shared-awe-auxiliary-cleanup-20261016/awe-source-correspondence.json"
+    }
+  },
+  "scopedCallableReviews": {
+    "sourceHashBinding": "The above source hashes bind this scoped review; later edits invalidate affected reviews.",
+    "sharedNewOrExtractedAuthoredParents": 13,
+    "sharedTypeSubstitutionOnlyParents": [
+      "LatestOnlyJob.RetryRetainedInputCleanupAsync",
+      "LatestOnlyJob.RetryRetainedInputsAsync",
+      "LatestRetainedRequest constructor; Ownership auto-property is compiler-generated."
+    ],
+    "consumerAuthoredParents": 8,
+    "consumerMethods": [
+      "Models/Levels FolderSourceRetired getters",
+      "Models/Levels RetireFolderSourceAsync",
+      "Models ReportNativeFailureAsync/ResumePreparedBrowserAsync",
+      "Levels HandleNativeFailureAsync/ResumeBrowserPreparedAsync"
+    ],
+    "bounds": [
+      "N registered inputs, F failed inputs. HasPending O(1); Own expected amortized O(1) bookkeeping, O(N) worst dictionary resize/collision work. Retained ownership costs O(N) space across inputs.",
+      "RetryFailedAsync scans N entries and visits F snapshots: expected O(N+F) bookkeeping, O(F) temporary storage; worst hash-collision removal O(F*N). Lock waits and callbacks/disposal are external costs. Newly failed inputs wait for another explicit retry.",
+      "Release/attempt/lease/RunOwned plumbing adds O(1) expected bookkeeping around external operation and disposal costs. Single/dual exception storage is O(1); retry aggregation is O(F). Original source bytes are not copied.",
+      "The extracted attempt has exactly its previous O(1) own work and state around external disposal. Scheduler retained cleanup still scans I inputs and retries F failures with O(I+F) expected bookkeeping/O(F) snapshot space.",
+      "Eight consumer parents and four existing-body continuations add constant local state/control work; retry stores at most three independent group outcomes, plus existing scheduler/catalog and shared cleanup costs. Existing parsing, browser loading, rendering, callback and I/O costs remain delegated.",
+      "Thirteen authored test parents and five helper parents (Signal, ObserveAsync, resource primary constructor, Calls getter and DisposeAsync) use bounded TaskCompletionSource/resources and constant helper bookkeeping. Actual BrowserSession cost is its bounded synthetic source; awaited scheduling/callback latency is external. Lambdas are reviewed with their owning methods; generated constructors/auto-properties/async machinery are accounted separately."
+    ],
+    "allAuthoredMethodsDocumentedInNewFiles": true,
+    "benchmarkClaim": false,
+    "repositoryWideCoverageComplete": false
+  },
+  "protectedInputs": {
+    "shared": {
+      "Directory.Build.props": "28c2c5abd3bf09e421e42b3f69d5e884b9438ff9a685f9094238ddb6a75baffa",
+      "Directory.Packages.props": "27db663942fa03bf3b98d23c1785e86122d3864c80e352db7ad0456a19e6affd",
+      "global.json": "b54f95ccc7a0a2199f7f2ce71cef88c853e633b5f6d0c492095cd16bbf4d8506",
+      "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj": "ad30d6fc0e5dc9798f720ae51a8f8b82fa44b714478f2a0d4472f79a2e3d9f19",
+      "src/Slfx77.Multitool.Core/packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+      "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj": "b91eb4c2ce1350623380104772bc3ac23f398ae04f693055257e3fa7fbd83c21",
+      "tests/Slfx77.Multitool.Core.Tests/packages.lock.json": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58",
+      "src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2",
+      "src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+      "tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+    },
+    "application": {
+      "README.md": "e9e62ce57d9ff52bcfdd41ae4629c5206fa79338b12701f710161ceeed937485",
+      "Directory.Build.props": "7d515de8d746c722daef1da2be0532358fa4be28c92b9f7673135e45ef68379b",
+      "Directory.Packages.props": "34a1473a87910ae5dd2d44664bab7807946338574b93e9bb0437afb455332540",
+      "global.json": "c48726ffb10a31e50395529e134bd0ab4d82d14febbda7863ab49d00a9fddcb4",
+      "src/AweMultitool/AweMultitool.csproj": "b17457977e058e930e6a1dcd0c2ec689a91dd1a8da951ce832faa608e66c69f4",
+      "tests/AweMultitool.Tests/AweMultitool.Tests.csproj": "f95181d7da932a9dd1445ca29f6137f5d2f802063dfdebdabb58f4e42055689a",
+      "src/AweMultitool/packages.lock.json": "65e31a6b0c5c486c46f9909c2d6097a3a67acdb2636d036eabdf5c981912322f",
+      "tests/AweMultitool.Tests/packages.lock.json": "cf070845f855088aebe4c7f06a2c8b0ca2576ac8513993efc2706cee4c9aab35",
+      "src/AweMultitool/App/MainWindow.xaml.cs": "4e3aa604993f6987eb8978ed792f55977d20c79f9598ab45001301507889b2b4",
+      "src/AweMultitool/Core/Browsing/ObservedNativeSourceLease.cs": "10bb27e179376943c6ea487f2aeffebc4df17404ac1550ddd2d4f90a6449c22d"
+    }
+  },
+  "preservation": {
+    "aweInitialAndFinalPrimaryClean": true,
+    "sharedInheritedIndexUnchanged": true,
+    "peerPathsPinsAndMailboxBytesUntouched": true,
+    "noNewDependencyOrPublicOperation": true,
+    "noGuiOrWsl": true
+  },
+  "storage": {
+    "terminalLogFiles": 9,
+    "originalBytes": 1215799,
+    "storedBytes": 78206,
+    "losslessRoundTripVerified": true,
+    "routineBackupClonesPayloadCopies": 0
+  },
+  "acceptance": {
+    "sharedImplementation": "Committed and qualified by affected tests plus source/deployed-payload correspondence.",
+    "consumerIntegration": "Actual two-pane source committed at exact clean Shared runtime pin; normal-reference Windows/portable consumer builds pass.",
+    "nativeInteraction": "Pending: real source replacement, queued callback, final-release/close/retry interactions. Foundation desktop remains stopped after owner Escape.",
+    "remainingAuxiliaryRoutes": [
+      "Models StartModelThumbnailsAsync/RetireModelThumbnails retain outstanding startup/failure-retry work.",
+      "ModelThumbnailSource.AcquireAsync needs failed capture-lease cleanup retention.",
+      "Models ExportAllAsync and pre-transfer independent export leases, plus parity/capture paths, remain open."
+    ],
+    "program": "Full M1\u2013M6/TB1\u2013TB6, common implementation across all applications, native/fidelity/domain features, global quality/licensing/platform/publish/release remain active."
+  }
+}

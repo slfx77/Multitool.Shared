@@ -1,25 +1,26 @@
 # AWE common implementation handoff
 
-Current incremental adoption: October 16 source `a6500ac4` / exact clean Shared
-`026da4fe` integrates preparation source ownership and explicit cleanup retry in
-Models and Levels. Both use the existing retained scheduler. Queued work checks
-current authority before touching either viewer, and failed input cleanup remains
-reachable without rerunning conversion or cached native teardown.
+Current incremental adoption: October16 source `f295f1b6` / exact clean
+Shared `b1fa7b28` integrates four independent native-failure/browser-resume
+source leases in Models and Levels. Shared's passive cleanup owner reuses the
+scheduler's extracted release attempt, registers before the existing continuation,
+keeps failed cleanup reachable and combines independent operation/cleanup failures.
+Existing task tracking, source/request guards, nullable standalone Models inputs
+and initial shutdown remain unchanged. Explicit source retry visits preparation,
+auxiliary cleanup and catalog independently; it never replays native teardown.
 
-All 24 affected portable preparation/lease cases pass. Full portable/test/Windows
-builds report 544/15/254 warnings, zero errors and no changed-pane findings;
-eleven source/PDB bindings and ten deployments match. The
-[ownership receipt](validation/awe-owned-preparation-20261016.json) records the
-actual source and separate acceptance limits. Earlier
-[Models](validation/awe-model-retained-preview-20261016.json),
-[Levels](validation/awe-level-retained-preview-20261016.json) and
-[Shared API](validation/shared-owned-retained-20261016.json) receipts retain
-their own qualification scopes.
+Shared's70affected cases pass,15new; three existing AWE lease checks pass. Full
+consumer portable/test/Windows builds544/15/254warnings, zero errors and no
+changed-file findings. Twelve Shared/eight consumer source/PDB bindings and
+two/twelve deployed files match. [Current receipt](validation/shared-awe-auxiliary-cleanup-20261016.json).
+The primary application is clean; earlier [preparation ownership](validation/awe-owned-preparation-20261016.json)
+retains its own24-case scope and original source rather than being recounted.
 
-Auxiliary browser/native-failure, thumbnail, parity/capture and separate export
-leases retain existing ownership behavior and corresponding cleanup obligations.
-Native interaction/races, fidelity, quality, licensing, platform and release
-acceptance remain open. The full M1-M6/TB1-TB6 program remains active.
+**Still open:** Models thumbnail startup/retirement, failed capture-lease release,
+independent export and parity/capture leases; native source-change/close/retry
+interaction; richer fidelity, quality, licensing, platform and release acceptance.
+The full M1–M6/TB1–TB6 program remains active. Foundation GUI interaction stays
+stopped after the owner's Escape; no GUI evidence is claimed by these checks.
 
 The [October 13 checkpoint](../../AweMultitool/docs/shared-adoption-20261013.md)
 records AWE `09fe818` / Shared `8ca4cda8` and its own 140 affected cases; the

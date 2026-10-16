@@ -13,7 +13,7 @@ are separate; no milestone is accepted across all four applications.
 | AWE Models retained preparation | Source `610e448b`, unchanged exact clean Shared `5fe04772`; existing retained scheduler owns queued preparation and cancellation. | 21 actual portable preparation cases pass from source-matched output; final Full Windows40warnings/0errors/no introduced scoped findings. Seven total source/PDB bindings/eight deployments match; no native interaction claim. [Receipt](docs/validation/awe-model-retained-preview-20261016.json). |
 | Shared owned retained admission | Runtime `026da4fe`; existing scheduler owns valid inputs even on closed admission and exposes retained-input status. Existing rejection contract is preserved. | 28 affected passes, eight new; final test-only Full331warnings/0errors/no introduced scoped findings. Two source/PDB bindings/two deployments match. AWE preparation adoption is recorded separately below. [Receipt](docs/validation/shared-owned-retained-20261016.json). |
 | AWE preparation cleanup ownership | Source `a6500ac4`, exact clean Shared `026da4fe`; both panes transfer preparation leases into Shared and expose failed cleanup through the existing window retry hook. | All 24 affected portable cases pass; Full portable/test/Windows builds: 544/15/254 warnings, zero errors and no changed-pane findings. Eleven source/PDB bindings and ten deployments match. Native interaction and auxiliary cleanup remain open. [Receipt](docs/validation/awe-owned-preparation-20261016.json). |
-| AWE auxiliary source cleanup | OPEN: native-failure/browser-resume, thumbnails, parity/capture and separate export leases retain their existing ownership paths. | Preparation ownership is integrated; it does not establish complete source-lifetime acceptance. Preserve independent observer ordering and existing cancellation semantics when addressing the remaining paths. |
+| AWE auxiliary source cleanup | Shared runtime `b1fa7b28` and AWE `f295f1b6` at that exact clean pin integrate four independent native-failure/browser-resume leases and cleanup-only retry. | Shared70affected passes/15new plus3existing consumer lease checks; consumer Full544/15/254warnings,0errors/no scopedfindings.12Shared+8consumer source/PDBbindings and2+12deployments match. Thumbnails/export/parity and native interaction remain OPEN. [Receipt](docs/validation/shared-awe-auxiliary-cleanup-20261016.json). |
 | AWE Levels retained preparation | Source `af3978f3`, exact clean Shared `5fe04772`; selection uses existing retained LatestOnlyJob, preserving original source/camera/fallback/error lifetimes. | Ten affected portable cases pass; three changed-class cases repeat, no new tests. Final Full portable/test/Windows builds: 10/15/40 warnings, zero errors and no introduced scoped findings. Six source/PDB bindings/four deployments match. Native races/interaction remain open. [Receipt](docs/validation/awe-level-retained-preview-20261016.json). |
 | OTV shared PNG adoption | Source `2b898b2`, exact clean Shared `5fe04772`; all12image writes across7converters now execute Shared while keeping original Image objects and adapters. | 52 affected passes, no new consumer cases; includes2NEicon/cursor smoke checks. Full portable/test/Windows437/6/125warnings, zeroerrors/no introduced scoped findings;15source/PDBbindings/16deployedfiles match. [Receipt](docs/validation/otv-shared-png-20261016.json), [handoff](docs/otv-common-implementation-handoff-20261016.md). |
 | Shared complete-image PNG | Runtime `5fe04772`; borrowed complete images reach the existing default PNG encoder without pixel normalization/copy or owner transfer. | 59 affected passes, 16 new; Full MediaTests700warnings/zeroerrors/no introduced scoped findings. Three source/PDB bindings and actual Media test deployment match. OTV adoption is committed in the separate consumer receipt. [Receipt](docs/validation/shared-png-borrowed-image-20261016.json). |
@@ -46,21 +46,25 @@ Native installed-codec/GUI acceptance and custom ATRAC priming/clock/seek remain
 The raw timing reader checkpoint below remains historical evidence, not a complete
 custom-decoded playback integration. No new pin, dependency, player or GUI action.
 
-Primary AWE source `a6500ac47de80e10e083fd290bd3a9938f326404` remains at exact
-clean Shared `026da4fe15a17ee37266e0863e4eaa29d5c413b8`. Levels and Models
-preparation ownership/explicit cleanup retry is integrated. Its separate receipt
-retains 24 passing portable cases, Full builds and the outstanding native checks.
-The Shared ownership API's 28 cases/eight new are a separate qualification scope.
+Primary AWE source `f295f1b63fea58814d4ebb80b54460376ea31cac` records exact
+clean Shared `b1fa7b28aeee50b172d158ee54d4d25e493dbd85`. Levels and Models retain preparation
+ownership and now retain four independent native-failure/browser-resume lease
+cleanup failures for explicit retry. Existing source/task/request/shutdown
+semantics remain; operation and cleanup failures stay independent. The current
+receipt records70Shared cases/15new and3existing consumer checks, with normal
+Full consumer builds544/15/254warnings/zeroerrors. Earlier preparation24cases
+and owned-admission28cases remain separate historical qualification scopes.
 
-**Next work:** PSMF direct playback still needs original presentation/track
-inventory, proven packet/AU-to-decoded-sample mapping and priming, then actual
-provider/seek/native integration. The new raw reader facts are a prerequisite,
-not a completed playback feature. AWE auxiliary source cleanup also remains open
-for independent browser/native-failure, thumbnail, parity/capture and export
-owners. Neither follow-up is claimed or edited. All timing-reader and earlier
-two-pane source/pin claims are released; no Foundation heavy job is live.
-GUI remains stopped after the owner's Escape request. Full M1-M6/TB1-TB6 and
-native/fidelity/quality/licensing/platform/release acceptance remain active.
+**Next work:** AWE Models thumbnail startup/retirement, failed capture-lease
+cleanup and independent export/parity/capture ownership remain open. The four
+browser-resume/native-failure scopes are integrated, not the entire auxiliary
+lifetime program. NMT's strict original PSMF inventory now drives Windows-first
+admission; custom-decoded presentation-window, packet/AU/sample mapping, priming
+and seek/native synchronization still need qualification. No follow-up is yet
+claimed or edited. Current runtime/pane/pin claims are released after this checkpoint;
+all Foundation heavy jobs are terminal. GUI remains stopped after the owner's
+Escape. Full M1–M6/TB1–TB6 and native/fidelity/quality/licensing/platform/release
+acceptance remain active.
 
 Previous OTV source `2b898b2` / exact Shared `5fe04772` keeps its separate
 [common handoff](docs/otv-common-implementation-handoff-20261016.md) and PNG,

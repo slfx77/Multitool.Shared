@@ -31,8 +31,42 @@ public sealed class FfmpegDecoderProvider : IMediaDecoderProvider
     public string Id => "ffmpeg";
 
     /// <inheritdoc />
-    public async ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input,
+    public ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input,
         CancellationToken cancellationToken = default)
+    {
+        return TryOpenCoreAsync(input, null, cancellationToken);
+    }
+
+    /// <summary>Opens only the explicitly requested component for composition with an application-supplied codec.</summary>
+    /// <param name="input">The borrowed immutable prepared source, retained until the returned decoder retires.</param>
+    /// <param name="mediaKind">The audio or video component this decoder must deliver.</param>
+    /// <param name="cancellationToken">Cancels the single probe, component admission and process preparation.</param>
+    /// <returns>An owning component decoder, or null when that kind or its required decoder is unavailable.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The requested component kind is not audio or video.</exception>
+    /// <remarks>
+    ///     This is an explicit component factory, not complete-source admission. The caller must supply any other
+    ///     required source tracks through its owning composition and normal admission checks. Absolute stream indices,
+    ///     native identities and source timestamps are retained; unsupported occurrences of the requested kind remain
+    ///     described. Ordinary provider admission continues to inspect both media kinds.
+    /// </remarks>
+    public ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input, DecodedMediaKind mediaKind,
+        CancellationToken cancellationToken = default)
+    {
+        if (mediaKind is not (DecodedMediaKind.Audio or DecodedMediaKind.Video))
+        {
+            throw new ArgumentOutOfRangeException(nameof(mediaKind));
+        }
+
+        return TryOpenCoreAsync(input, mediaKind, cancellationToken);
+    }
+
+    /// <summary>Probes once and narrows only an explicitly requested component before existing decoder admission.</summary>
+    /// <param name="input">The unchanged borrowed prepared input and original source identity.</param>
+    /// <param name="mediaKind">An explicit component, or null for unchanged complete-source admission.</param>
+    /// <param name="cancellationToken">Cancels dependency discovery, probing and admitted decoder work.</param>
+    /// <returns>The existing owning decoder, or null for absent dependencies, media or decoder support.</returns>
+    private async ValueTask<IDecodedMediaDecoder?> TryOpenCoreAsync(MediaDecoderInput input,
+        DecodedMediaKind? mediaKind, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
         cancellationToken.ThrowIfCancellationRequested();
@@ -43,6 +77,17 @@ public sealed class FfmpegDecoderProvider : IMediaDecoderProvider
         var probe = await FfmpegMediaProbe.TryReadAsync(available.Item2, input.PreparedPath, cancellationToken)
             .ConfigureAwait(false);
         if (probe is null) return null;
+        if (mediaKind is not null)
+        {
+            var componentTracks = probe.Tracks.Where(track => track.Kind == mediaKind).ToArray();
+            if (componentTracks.Length == 0) return null;
+            // A complete container span can include an omitted soundtrack or video tail. Exact retained-track
+            // endpoints may still establish this component's duration; the container fallback cannot do so.
+            var duration = probe.Tracks.Any(track => track.Kind is not null && track.Kind != mediaKind)
+                ? null : probe.Duration;
+            probe = new FfmpegMediaProbeResult(componentTracks, probe.StartTime, duration, probe.FormatName);
+        }
+
         return await FfmpegMediaDecoder.TryOpenAsync(available.Item1, input.PreparedPath, probe, cancellationToken)
             .ConfigureAwait(false);
     }

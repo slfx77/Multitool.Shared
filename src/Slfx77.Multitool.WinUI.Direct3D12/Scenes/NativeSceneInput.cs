@@ -1,3 +1,5 @@
+using Slfx77.Multitool.Core.Browsing;
+using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
@@ -30,6 +32,39 @@ public sealed class NativeSceneInput : IAsyncDisposable
     public NativeSceneInput(ModelDocument document, int sceneIndex, IAsyncDisposable? sourceOwner = null)
         : this(document, sceneIndex, sourceOwner, false)
     {
+    }
+
+    /// <summary>Acquires the exact browser source only inside an invoked scene-preparation factory.</summary>
+    /// <param name="document">The admitted immutable document; rejected inputs leave no untracked source lease.</param>
+    /// <param name="sceneIndex">The exact original scene ordinal.</param>
+    /// <param name="snapshot">The borrowed browser snapshot, or null for independently prepared arrays.</param>
+    /// <param name="failedAcquisitionCleanup">The presenter's existing collection retaining rejected-input cleanup for explicit retry.</param>
+    /// <param name="trace">Optional ownership observations; observation failures preserve their original cause.</param>
+    /// <param name="token">Cancellation checked before acquiring a source lease.</param>
+    /// <returns>An input owning its observed lease after successful validation; direct arrays acquire no lease.</returns>
+    /// <exception cref="AggregateException">Input construction and its first source-cleanup attempt both failed.</exception>
+    /// <remarks>Only failed acquisition cleanup enters the collection. Successful inputs retain their ordinary
+    /// preparation/native ownership chain. The caller drains preparation before explicitly retrying the collection.</remarks>
+    internal static async Task<NativeSceneInput> AcquireAsync(ModelDocument document, int sceneIndex,
+        BrowserSnapshot? snapshot, RetainedAsyncDisposal failedAcquisitionCleanup,
+        Action<string, object>? trace, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(failedAcquisitionCleanup);
+        if (snapshot is null) return new NativeSceneInput(document, sceneIndex);
+        var lease = snapshot.AcquireLease();
+        ObservedBrowserLease? observed = null;
+        try
+        {
+            observed = new ObservedBrowserLease(lease, trace);
+            return new NativeSceneInput(document, sceneIndex, observed);
+        }
+        catch (Exception failure)
+        {
+            await failedAcquisitionCleanup.RunOwnedAsync(() => Task.FromException(failure),
+                (IAsyncDisposable?)observed ?? lease);
+            throw;
+        }
     }
 
     /// <summary>Retains exact source coordinates for a native scene whose cameras and queries use the same domain.</summary>

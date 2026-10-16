@@ -1,5 +1,9 @@
 using System.Numerics;
+using Slfx77.Multitool.Core.Assets;
+using Slfx77.Multitool.Core.Browsing;
+using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Playback;
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
@@ -24,6 +28,271 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class NativeSceneInputTests
 {
+    /// <summary>The actual factory retains its exact source until the successful input's claimant releases it.</summary>
+    [Fact]
+    public async Task AcquisitionTransfersObservedLeaseThroughSourceReplacementAndClaimantRelease()
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using var session = new BrowserSession();
+        var source = new AcquisitionSource("original");
+        var next = new AcquisitionSource("replacement");
+        await session.ReplaceAsync(source, token);
+        var snapshot = session.Current!;
+        var cleanup = new RetainedAsyncDisposal();
+        var events = new List<string>();
+        var document = Document(2);
+
+        var input = await NativeSceneInput.AcquireAsync(document, 1, snapshot, cleanup,
+            (name, _) => events.Add(name), token);
+
+        Assert.Same(document, input.Document);
+        Assert.Equal(1, input.SceneIndex);
+        Assert.False(input.UsesSourceCoordinates);
+        Assert.IsType<ObservedBrowserLease>(input.RetainedSourceOwner);
+        Assert.Equal(["native-source-acquired"], events);
+        Assert.False(cleanup.HasPending);
+        await session.ReplaceAsync(next, token);
+        Assert.True(snapshot.CancellationToken.IsCancellationRequested);
+        Assert.Equal(0, source.Releases);
+        input.Claim();
+        await input.DisposeAsync();
+        Assert.Equal(0, source.Releases);
+
+        await input.ReleaseAsync();
+        await input.ReleaseAsync();
+        await cleanup.RetryFailedAsync();
+
+        Assert.Equal(1, source.Releases);
+        Assert.Equal(1, source.SuccessfulReleases);
+        Assert.Equal(0, next.Releases);
+        Assert.Equal(["native-source-acquired", "native-source-released"], events);
+        Assert.Null(input.RetainedSourceOwner);
+        Assert.False(cleanup.HasPending);
+    }
+
+    /// <summary>Direct owned arrays acquire no lease from an unrelated open browser source.</summary>
+    [Fact]
+    public async Task AcquisitionWithoutSnapshotKeepsDirectArraysIndependentOfBrowserSource()
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using var session = new BrowserSession();
+        var source = new AcquisitionSource("unrelated");
+        await session.ReplaceAsync(source, token);
+        var cleanup = new RetainedAsyncDisposal();
+        var events = new List<string>();
+        var document = Document();
+
+        await using var input = await NativeSceneInput.AcquireAsync(document, 0, null, cleanup,
+            (name, _) => events.Add(name), token);
+        await session.DisposeAsync();
+
+        Assert.Same(document, input.Document);
+        Assert.Equal(0, input.SceneIndex);
+        Assert.Null(input.RetainedSourceOwner);
+        Assert.Equal(1, source.Releases);
+        Assert.Empty(events);
+        Assert.False(cleanup.HasPending);
+    }
+
+    /// <summary>Cancellation wins before even an already retired snapshot can reject lease acquisition.</summary>
+    [Fact]
+    public async Task AcquisitionChecksCancellationBeforeAcquiringAnySourceLease()
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using var session = new BrowserSession();
+        var source = new AcquisitionSource("retired");
+        await session.ReplaceAsync(source, token);
+        var snapshot = session.Current!;
+        await session.DisposeAsync();
+        using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
+        await canceled.CancelAsync();
+        var cleanup = new RetainedAsyncDisposal();
+        var events = new List<string>();
+
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => NativeSceneInput.AcquireAsync(
+            Document(), 0, snapshot, cleanup, (name, _) => events.Add(name), canceled.Token));
+
+        Assert.Equal(canceled.Token, failure.CancellationToken);
+        Assert.Equal(1, source.Releases);
+        Assert.Empty(events);
+        Assert.False(cleanup.HasPending);
+    }
+
+    /// <summary>Failed pre-adoption acquisition retains its real source lease and both independent original causes.</summary>
+    /// <param name="traceFails">Whether observation construction throws instead of rejecting the scene index.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RejectedAcquisitionRetainsSourceCleanupWithoutRepeatingAcquisition(bool traceFails)
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using var session = new BrowserSession();
+        var cleanupFailure = new IOException("The original acquisition source could not retire.");
+        var source = new AcquisitionSource("original", attempt => attempt <= 2
+            ? ValueTask.FromException(cleanupFailure) : ValueTask.CompletedTask);
+        var next = new AcquisitionSource("replacement");
+        await session.ReplaceAsync(source, token);
+        var snapshot = session.Current!;
+        var cleanup = new RetainedAsyncDisposal();
+        var traceFailure = new InvalidOperationException("Acquisition observation failed.");
+        var events = new List<string>();
+        Task? replacement = null;
+
+        var failure = await Assert.ThrowsAsync<AggregateException>(() => NativeSceneInput.AcquireAsync(
+            Document(), traceFails ? 0 : 1, snapshot, cleanup, (name, _) =>
+            {
+                events.Add(name);
+                if (name != "native-source-acquired") return;
+                // No cancellation callbacks are registered, so retiring the root while this lease is held completes immediately.
+                replacement = session.ReplaceAsync(next, token).AsTask();
+                Assert.True(replacement.IsCompletedSuccessfully);
+                if (traceFails) throw traceFailure;
+            }, token));
+
+        Assert.NotNull(replacement);
+        await replacement;
+        Assert.Equal(2, failure.InnerExceptions.Count);
+        if (traceFails) Assert.Same(traceFailure, failure.InnerExceptions[0]);
+        else Assert.Equal("sceneIndex", Assert.IsType<ArgumentOutOfRangeException>(failure.InnerExceptions[0]).ParamName);
+        Assert.Same(cleanupFailure, failure.InnerExceptions[1]);
+        Assert.Equal(1, source.Releases);
+        Assert.Equal(0, source.SuccessfulReleases);
+        Assert.Equal(0, next.Releases);
+        Assert.Same(next, session.Current!.Source);
+        Assert.True(snapshot.CancellationToken.IsCancellationRequested);
+        Assert.True(cleanup.HasPending);
+        Assert.Equal(["native-source-acquired"], events);
+
+        Assert.Same(cleanupFailure, await Assert.ThrowsAsync<IOException>(() => cleanup.RetryFailedAsync()));
+        Assert.Equal(2, source.Releases);
+        Assert.True(cleanup.HasPending);
+        Assert.Equal(["native-source-acquired"], events);
+        await cleanup.RetryFailedAsync();
+        await cleanup.RetryFailedAsync();
+
+        Assert.Equal(3, source.Releases);
+        Assert.Equal(1, source.SuccessfulReleases);
+        Assert.Equal(0, next.Releases);
+        Assert.False(cleanup.HasPending);
+        string[] expectedEvents = traceFails ? ["native-source-acquired"] :
+            ["native-source-acquired", "native-source-released"];
+        Assert.Equal(expectedEvents, events);
+        Assert.Same(cleanupFailure, failure.InnerExceptions[1]);
+    }
+
+    /// <summary>Successful rejection cleanup releases the source and preserves the original trace exception without wrapping it.</summary>
+    [Fact]
+    public async Task RejectedAcquisitionWithSuccessfulCleanupPreservesItsOriginalCause()
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using var session = new BrowserSession();
+        var source = new AcquisitionSource("original");
+        var next = new AcquisitionSource("replacement");
+        await session.ReplaceAsync(source, token);
+        var cleanup = new RetainedAsyncDisposal();
+        var traceFailure = new InvalidOperationException("Acquisition observation failed.");
+        var observations = 0;
+        Task? replacement = null;
+
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => NativeSceneInput.AcquireAsync(
+            Document(), 0, session.Current!, cleanup, (name, _) =>
+            {
+                Assert.Equal("native-source-acquired", name);
+                observations++;
+                replacement = session.ReplaceAsync(next, token).AsTask();
+                Assert.True(replacement.IsCompletedSuccessfully);
+                throw traceFailure;
+            }, token));
+
+        Assert.Same(traceFailure, failure);
+        Assert.NotNull(replacement);
+        await replacement;
+        Assert.Equal(1, observations);
+        Assert.Equal(1, source.Releases);
+        Assert.Equal(1, source.SuccessfulReleases);
+        Assert.Equal(0, next.Releases);
+        Assert.False(cleanup.HasPending);
+        await cleanup.RetryFailedAsync();
+        Assert.Equal(1, source.Releases);
+        Assert.Equal(1, observations);
+    }
+
+    /// <summary>Obsolete preparation suppresses its factory failure only after draining actual failed acquisition cleanup.</summary>
+    [Fact]
+    public async Task ObsoletePreparationDrainsFailedAcquisitionAndLeavesSourceForExplicitCleanupRetry()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var deadline = TimeSpan.FromSeconds(10);
+        await using var session = new BrowserSession();
+        var cleanupEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finishCleanup = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var cleanupFailure = new IOException("The obsolete acquisition source could not retire.");
+        var source = new AcquisitionSource("original", async attempt =>
+        {
+            if (attempt != 1) return;
+            cleanupEntered.TrySetResult();
+            await finishCleanup.Task;
+            throw cleanupFailure;
+        });
+        var next = new AcquisitionSource("replacement");
+        await session.ReplaceAsync(source, token);
+        var snapshot = session.Current!;
+        var cleanup = new RetainedAsyncDisposal();
+        await using var preparation = new OwnedPreparation<NativeSceneInput>();
+        var events = new List<string>();
+        Task<NativeSceneInput>? acquisition = null;
+        Task? replacement = null;
+        var adopted = false;
+        var pending = preparation.RunAsync(workToken =>
+        {
+            acquisition = NativeSceneInput.AcquireAsync(Document(), 1, snapshot, cleanup, (name, _) =>
+            {
+                events.Add(name);
+                if (name != "native-source-acquired") return;
+                replacement = session.ReplaceAsync(next, token).AsTask();
+                Assert.True(replacement.IsCompletedSuccessfully);
+            }, workToken);
+            return acquisition;
+        }, _ => adopted = true, token);
+        Task? shutdown = null;
+        try
+        {
+            await cleanupEntered.Task.WaitAsync(deadline, token);
+            preparation.Cancel();
+            shutdown = preparation.DisposeAsync().AsTask();
+            Assert.False(shutdown.IsCompleted);
+            Assert.False(pending.IsCompleted);
+            Assert.True(cleanup.HasPending);
+            Assert.Equal(1, source.Releases);
+            Assert.Equal(0, source.SuccessfulReleases);
+        }
+        finally { finishCleanup.TrySetResult(); }
+
+        Assert.NotNull(shutdown);
+        await shutdown.WaitAsync(deadline, token);
+        Assert.False(await pending);
+        Assert.False(adopted);
+        Assert.NotNull(replacement);
+        await replacement;
+        Assert.NotNull(acquisition);
+        var failure = await Assert.ThrowsAsync<AggregateException>(() => acquisition);
+        Assert.Equal(2, failure.InnerExceptions.Count);
+        Assert.Equal("sceneIndex", Assert.IsType<ArgumentOutOfRangeException>(failure.InnerExceptions[0]).ParamName);
+        Assert.Same(cleanupFailure, failure.InnerExceptions[1]);
+        Assert.True(cleanup.HasPending);
+        Assert.Equal(1, source.Releases);
+        Assert.Equal(["native-source-acquired"], events);
+
+        await cleanup.RetryFailedAsync();
+        await cleanup.RetryFailedAsync();
+
+        Assert.Equal(2, source.Releases);
+        Assert.Equal(1, source.SuccessfulReleases);
+        Assert.Equal(0, next.Releases);
+        Assert.False(cleanup.HasPending);
+        Assert.Equal(["native-source-acquired", "native-source-released"], events);
+    }
+
     /// <summary>Separately admitted ordering reaches coherent samples and presentation without rewriting source data.</summary>
     [Theory]
     [InlineData(false)]
@@ -322,6 +591,42 @@ public sealed class NativeSceneInputTests
         Assert.Collection(aggregate.InnerExceptions,
             first => Assert.Same(preparation, first),
             second => Assert.Same(cleanup, second));
+    }
+
+    /// <summary>Exercises the real browser source lifecycle while rejecting unrelated enumeration and reads.</summary>
+    private sealed class AcquisitionSource(string id, Func<int, ValueTask>? release = null) : IAssetSource
+    {
+        private int _releases;
+        private int _successfulReleases;
+
+        /// <summary>Counts every actual source cleanup attempt, including failed attempts.</summary>
+        internal int Releases => Volatile.Read(ref _releases);
+
+        /// <summary>Counts completed source retirement independently of attempted cleanup.</summary>
+        internal int SuccessfulReleases => Volatile.Read(ref _successfulReleases);
+
+        /// <inheritdoc />
+        public string Id => id;
+        /// <inheritdoc />
+        public string DisplayName => id;
+        /// <inheritdoc />
+        public StringComparer PathComparer => StringComparer.Ordinal;
+
+        /// <inheritdoc />
+        public IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <inheritdoc />
+        public ValueTask<Stream> OpenReadAsync(AssetReference reference,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        /// <inheritdoc />
+        public async ValueTask DisposeAsync()
+        {
+            var attempt = Interlocked.Increment(ref _releases);
+            if (release is not null) await release(attempt);
+            Interlocked.Increment(ref _successfulReleases);
+        }
     }
 
     /// <summary>A source owner that counts its releases and can be made to fail.</summary>

@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
@@ -22,6 +23,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private readonly List<Exception> _controlRetirementFailures = [];
     private readonly TextBlock _details;
     private readonly NativeSceneDiagnosticControls? _diagnosticControls;
+    private readonly RetainedAsyncDisposal _failedAcquisitionCleanup = new();
     private readonly NativeSceneCameraInput _input;
     private readonly NativeSceneInspectionControls? _inspectionControls;
     private readonly NativeSceneMapCoordinator? _mapCoordinator;
@@ -154,15 +156,17 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <returns>The shared active or successful retirement, or an explicit retry through the retained native view.</returns>
     /// <remarks>
     ///     Controls and actual scene workers retire once. Settled worker failures remain on their original task;
-    ///     unrelated control failures remain blockers on every attempt. Only the native view retries its own retained
-    ///     cleanup through its existing request and source owners.
+    ///     unrelated control failures remain blockers on every attempt. The native view retries its retained cleanup
+    ///     through existing request owners. Rejected acquisition cleanup is retried only on a later explicit call,
+    ///     after the view has drained its preparation factories.
     /// </remarks>
     public ValueTask DisposeAsync()
     {
         if (_disposal is not null && !_disposal.IsFaulted && !_disposal.IsCanceled) return new ValueTask(_disposal);
+        var retryAcquisitionCleanup = _controlRetirementStarted;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _disposal = completion.Task;
-        _ = DisposeObservedAsync(completion);
+        _ = DisposeObservedAsync(completion, retryAcquisitionCleanup);
         return new ValueTask(completion.Task);
     }
 
@@ -642,27 +646,10 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="snapshot">The borrowed current source, or null for prepared independent arrays.</param>
     /// <param name="token">Cancellation checked before acquiring the source.</param>
     /// <returns>An owned input whose lease retires after preparation and native dependents finish.</returns>
-    private async Task<NativeSceneInput> AcquireAsync(ModelDocument document, int sceneIndex, BrowserSnapshot? snapshot,
+    private Task<NativeSceneInput> AcquireAsync(ModelDocument document, int sceneIndex, BrowserSnapshot? snapshot,
         CancellationToken token)
     {
-        token.ThrowIfCancellationRequested();
-        // Direct files have already been decoded into owned scene/image arrays. Their selection
-        // cancellation remains authoritative; no unrelated Explore source is acquired.
-        if (snapshot is null) return new NativeSceneInput(document, sceneIndex);
-        var lease = snapshot.AcquireLease();
-        ObservedBrowserLease? observed = null;
-        try
-        {
-            observed = new ObservedBrowserLease(lease, _trace);
-            return new NativeSceneInput(document, sceneIndex, observed);
-        }
-        catch
-        {
-            // Even trace construction or input validation failure must release the newly acquired source.
-            if (observed is null) await lease.DisposeAsync();
-            else await observed.DisposeAsync();
-            throw;
-        }
+        return NativeSceneInput.AcquireAsync(document, sceneIndex, snapshot, _failedAcquisitionCleanup, _trace, token);
     }
 
     /// <summary>Awaits normal WinUI measurement without forcing native layout during renderer transitions.</summary>
@@ -978,16 +965,21 @@ public sealed class NativeScenePresenter : IAsyncDisposable
 
     /// <summary>Observes one view-retirement attempt after the actual control and scene-worker drain.</summary>
     /// <param name="completion">The already published shared retirement task.</param>
-    private async Task DisposeObservedAsync(TaskCompletionSource completion)
+    /// <param name="retryAcquisitionCleanup">Whether a previous disposal failed and this explicit call may retry rejected inputs.</param>
+    private async Task DisposeObservedAsync(TaskCompletionSource completion, bool retryAcquisitionCleanup)
     {
         try
         {
             List<Exception> failures = [];
             if (!_controlRetirementStarted) await RetireControlsAsync(failures);
 
+            var viewDrained = false;
             try
             {
-                await _view.DisposeAsync();
+                // Obtaining the task distinguishes actual controller shutdown from an invocation failure.
+                var shutdown = _view.DisposeAsync();
+                try { await shutdown; }
+                finally { viewDrained = true; }
                 if (!_nativeDisposalRecorded)
                 {
                     _nativeDisposalRecorded = true;
@@ -999,6 +991,17 @@ public sealed class NativeScenePresenter : IAsyncDisposable
                 failures.Add(exception);
             }
 
+            if (retryAcquisitionCleanup && viewDrained)
+            {
+                try { await _failedAcquisitionCleanup.RetryFailedAsync(); }
+                catch (Exception exception) { failures.Add(exception); }
+            }
+            if (_failedAcquisitionCleanup.HasPending)
+            {
+                // This is an attempt-local blocker, not a permanent control failure. Initial shutdown
+                // never retries a fresh acquisition failure; a later explicit disposal may release it.
+                failures.Add(new InvalidOperationException("Rejected native scene inputs still retain source cleanup."));
+            }
             failures.AddRange(_controlRetirementFailures);
             if (failures.Count != 0) throw new AggregateException("Native scene retirement failed.", failures);
             completion.TrySetResult();

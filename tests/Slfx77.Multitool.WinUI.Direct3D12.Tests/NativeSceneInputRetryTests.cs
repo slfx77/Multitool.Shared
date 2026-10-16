@@ -267,7 +267,7 @@ public sealed class NativeSceneInputRetryTests
 
     /// <summary>Creates the smallest accepted scene without a renderer, shader or borrowed source payload.</summary>
     /// <returns>A single-scene triangle used only to admit the source-owning handle.</returns>
-    private static ModelDocument Document()
+    internal static ModelDocument Document()
     {
         return new ModelDocument("test", "retry", [new SceneDefinition("scene", [0])],
             [new SceneNode("root", Matrix4x4.Identity, meshIndex: 0)],

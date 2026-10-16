@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -9,12 +10,15 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     is asynchronous. Native owners support partial-disposal retry; arbitrary source disposal runs once.
 /// </remarks>
 /// <param name="source">The prepared input retained until all native readers have been released.</param>
+/// <param name="retrySourceCleanup">Whether the source wrapper's entire cleanup delegates to the guarded
+/// NativeSceneInput claimant release. Other source wrappers must retain the default one-shot behavior.</param>
 [SuppressMessage("Design", "CA1001",
     Justification =
         "ReleaseNative requires render-thread retirement proof before ReleaseSourceAsync; a generic Dispose cannot safely perform these two stages.")]
-internal sealed class NativeSceneCaptureResources(IAsyncDisposable source)
+internal sealed class NativeSceneCaptureResources(IAsyncDisposable source, bool retrySourceCleanup = false)
 {
     private readonly RetiredResourceDisposal _native = new();
+    private readonly bool _retrySourceCleanup = retrySourceCleanup;
     private bool _retired;
     private IAsyncDisposable? _source = source ?? throw new ArgumentNullException(nameof(source));
     private Task? _sourceRelease;
@@ -50,14 +54,22 @@ internal sealed class NativeSceneCaptureResources(IAsyncDisposable source)
         _native.Dispose();
     }
 
-    /// <summary>Releases the source once, only after all native readers have been released successfully.</summary>
-    /// <returns>The original source-release completion, including its failure on subsequent calls.</returns>
+    /// <summary>Releases the source after native retirement and explicitly retries only an authorized claimant wrapper's known ordered input.</summary>
+    /// <returns>The shared active or successful release, a guarded retry, or the original nonretryable failure.</returns>
     /// <exception cref="InvalidOperationException">Native cleanup has not completed.</exception>
+    /// <remarks>Arbitrary source callbacks remain one-shot. An authorized wrapper's failed ordered owner can be retried
+    /// only through its claimant release API, while preserving the established native-retirement proof.</remarks>
     internal Task ReleaseSourceAsync()
     {
         if (!_retired || _native.HasPending)
             throw new InvalidOperationException("Capture source release requires complete native retirement.");
-        return _sourceRelease ??= ReleaseSourceCoreAsync();
+        if (_sourceRelease is null || _retrySourceCleanup && _sourceRelease.IsFaulted &&
+            _sourceRelease.Exception?.InnerException is NativeSceneCleanupException
+                { SourceOwner: MediaInputOwner or MediaInputLease })
+        {
+            _sourceRelease = ReleaseSourceCoreAsync();
+        }
+        return _sourceRelease;
     }
 
     /// <summary>Retains the exact source until its asynchronous disposal succeeds.</summary>

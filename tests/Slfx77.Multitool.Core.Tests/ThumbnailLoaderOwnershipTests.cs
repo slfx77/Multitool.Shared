@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Microsoft.UI.Dispatching;
+using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.WinUI.Images;
 using Xunit;
 
@@ -289,6 +290,84 @@ public sealed class ThumbnailLoaderOwnershipTests
         Assert.Equal(failDecoder ? ["decoder", "decoder", "input"] : ["decoder", "input", "input"], releases);
         Assert.Equal(failDecoder ? 2 : 1, decoder.Calls);
         Assert.Equal(failDecoder ? 1 : 2, input.Calls);
+    }
+
+    /// <summary>A detached loader's failed decoder cleanup remains retryable without retiring an independently live loader.</summary>
+    /// <returns>Completion after failed-only retry preserves source ordering and the live loader's later independent release.</returns>
+    [Fact]
+    public async Task RetainedCleanupRetriesDetachedLoaderWithoutReleasingLiveLoader()
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var dispatcher = new DispatcherQueue();
+        var retained = new RetainedAsyncDisposal();
+        var releases = new List<string>();
+        var decoderAttempts = 0;
+        var failure = new IOException("Detached thumbnail decoder cleanup failed.");
+        var decoder = new ThumbnailOwnershipTestResource(() =>
+        {
+            releases.Add("decoder");
+            return ++decoderAttempts == 1 ? ValueTask.FromException(failure) : ValueTask.CompletedTask;
+        });
+        var input = new ThumbnailOwnershipTestResource(() =>
+        {
+            releases.Add("input");
+            return ValueTask.CompletedTask;
+        });
+        var detached = new ThumbnailLoader<int>(dispatcher, 64, 1, decoderOwner: decoder, inputOwner: input);
+        detached.BeginSession((_, _, _) => null, token);
+        var liveDecoder = new ThumbnailOwnershipTestResource();
+        var liveInput = new ThumbnailOwnershipTestResource();
+        var live = new ThumbnailLoader<int>(dispatcher, 64, 1, decoderOwner: liveDecoder, inputOwner: liveInput);
+        var liveHandle = retained.Own(live)!;
+        var liveDecodes = 0;
+        live.BeginSession((_, _, _) =>
+        {
+            Interlocked.Increment(ref liveDecodes);
+            return null;
+        }, token);
+        var actions = 0;
+        var original = retained.RunOwnedAsync(() =>
+        {
+            actions++;
+            return Task.CompletedTask;
+        }, detached);
+        try
+        {
+            Assert.Same(failure, await Record.ExceptionAsync(() => original.WaitAsync(WaitLimit, token)));
+            Assert.Equal(["decoder"], releases);
+            Assert.Equal(1, decoder.Calls);
+            Assert.Equal(0, input.Calls);
+            Assert.True(retained.HasPending);
+
+            await retained.RetryFailedAsync().WaitAsync(WaitLimit, token);
+
+            Assert.Equal(["decoder", "decoder", "input"], releases);
+            Assert.Equal(2, decoder.Calls);
+            Assert.Equal(1, input.Calls);
+            Assert.Equal(0, liveDecoder.Calls);
+            Assert.Equal(0, liveInput.Calls);
+            Assert.Equal(1, actions);
+            Assert.True(retained.HasPending);
+            Assert.True(original.IsFaulted);
+            Assert.Same(failure, await Record.ExceptionAsync(() => original));
+            await retained.RetryFailedAsync().WaitAsync(WaitLimit, token);
+            Assert.Equal(2, decoder.Calls);
+            Assert.Equal(1, input.Calls);
+            live.Request(Item());
+            await dispatcher.DispatchNextAsync(token);
+            Assert.Equal(1, liveDecodes);
+            Assert.Equal(0, liveDecoder.Calls);
+            Assert.Equal(0, liveInput.Calls);
+        }
+        finally
+        {
+            try { await retained.RetryFailedAsync().WaitAsync(WaitLimit, CancellationToken.None); }
+            finally { await liveHandle.DisposeAsync(); }
+        }
+        Assert.False(retained.HasPending);
+        Assert.Equal(1, liveDecoder.Calls);
+        Assert.Equal(1, liveInput.Calls);
+        Assert.Equal(1, actions);
     }
 
     /// <summary>Consumes one newly returned value task while preserving the underlying attempt identity for assertions.</summary>

@@ -43,8 +43,9 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     /// <returns>Completion after native retirement and render-thread shutdown.</returns>
     /// <remarks>
     ///     Failed native cleanup retains the worker and resources for a later disposal attempt.
-    ///     Concurrent calls wait for the entire cleanup, including thread shutdown. Source cleanup failures
-    ///     remain observable without invoking an arbitrary source owner a second time.
+    ///     Concurrent calls wait for the entire cleanup, including thread shutdown. Explicit later disposal
+    ///     retries a known ordered media input through its claimant; arbitrary source callbacks remain one-shot.
+    ///     Failed preparation diagnostics remain retained until their source cleanup succeeds.
     /// </remarks>
     public async ValueTask DisposeAsync()
     {
@@ -60,7 +61,23 @@ public sealed class NativeSceneCapture : IAsyncDisposable
                 _device = null;
                 return true;
             }).ConfigureAwait(false);
-            if (_failedPreparation is not null) throw _failedPreparation;
+            if (_failedPreparation is { } failedPreparation)
+            {
+                if (failedPreparation.SourceOwner is not (MediaInputOwner or MediaInputLease))
+                {
+                    throw failedPreparation;
+                }
+                try
+                {
+                    await failedPreparation.FailedInput.ReleaseAsync().ConfigureAwait(false);
+                }
+                catch (Exception cleanupFailure)
+                {
+                    throw new AggregateException("Offscreen preparation source cleanup remains incomplete.",
+                        failedPreparation, cleanupFailure);
+                }
+                _failedPreparation = null;
+            }
             _work.CompleteAdding();
             await Task.Run(_thread.Join).ConfigureAwait(false);
             _work.Dispose();
@@ -108,7 +125,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
                 throw;
             }
 
-            var resources = new NativeSceneCaptureResources(prepared);
+            var resources = new NativeSceneCaptureResources(prepared, retrySourceCleanup: true);
             _pending = resources;
             Exception? failure = null;
             DecodedImage? image = null;

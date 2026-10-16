@@ -1,3 +1,4 @@
+using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
 
@@ -135,5 +136,78 @@ public sealed class NativeSceneCaptureResourcesTests
         Assert.Same(release, retry);
         Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() => retry));
         Assert.Equal(1, source.AsyncReleaseCount);
+    }
+
+    /// <summary>An authorized claimant wrapper retries only its known unfinished media prerequisite after the original native proof.</summary>
+    /// <param name="useFinalLease">Whether the claimed input owns the ordered root or its final lease.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ClaimedInputRetriesKnownSourceWithoutRepeatingNativeRetirement(bool useFinalLease)
+    {
+        var history = new List<string>();
+        var failure = new IOException("The ordered capture prerequisite did not retire.");
+        var prerequisite = new NativeSceneInputRetryOwner("prepared", history,
+            attempt => attempt == 1 ? ValueTask.FromException(failure) : ValueTask.CompletedTask);
+        var source = new NativeSceneInputRetryOwner("source", history);
+        var owner = new MediaInputOwner(prerequisite, source);
+        IAsyncDisposable inputOwner = useFinalLease ? owner.AcquireLease() : owner;
+        if (useFinalLease)
+        {
+            await owner.DisposeAsync();
+        }
+        var input = new NativeSceneInput(NativeSceneInputRetryTests.Document(), 0, inputOwner);
+        input.Claim();
+        var claimant = new NativeSceneCaptureResourceProbe(releaseAsync: input.ReleaseAsync);
+        var resources = new NativeSceneCaptureResources(claimant, retrySourceCleanup: true);
+        var reader = resources.Own(new NativeSceneCaptureResourceProbe(() => history.Add("reader")), 0);
+        resources.ReleaseNative(() => history.Add("proof"));
+
+        var first = resources.ReleaseSourceAsync();
+        var original = await Assert.ThrowsAsync<NativeSceneCleanupException>(() => first);
+
+        Assert.Same(failure, original.CleanupFailure);
+        Assert.Equal(["proof", "reader", "prepared"], history);
+        Assert.Equal(0, source.Calls);
+        Assert.Same(inputOwner, input.RetainedSourceOwner);
+        var retry = resources.ReleaseSourceAsync();
+        Assert.NotSame(first, retry);
+        await retry;
+
+        resources.ReleaseNative(() => throw new InvalidOperationException("The completed proof must not repeat."));
+        Assert.Same(retry, resources.ReleaseSourceAsync());
+        Assert.Equal(["proof", "reader", "prepared", "prepared", "source"], history);
+        Assert.Equal(1, reader.ReleaseCount);
+        Assert.Equal(2, prerequisite.Calls);
+        Assert.Equal(1, source.Calls);
+        Assert.Null(input.RetainedSourceOwner);
+        Assert.Same(original, await Assert.ThrowsAsync<NativeSceneCleanupException>(() => first));
+    }
+
+    /// <summary>A claimant wrapper cannot grant retry authority to an arbitrary underlying owner or replace its failed task.</summary>
+    /// <param name="retrySourceCleanup">Whether the wrapper explicitly requests the guarded claimant route.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ClaimantWrapperWithArbitrarySourceRetainsItsOriginalFailure(bool retrySourceCleanup)
+    {
+        var failure = new IOException("The arbitrary source may not be invoked twice.");
+        var source = new NativeSceneCaptureResourceProbe(releaseAsync: () => ValueTask.FromException(failure));
+        var input = new NativeSceneInput(NativeSceneInputRetryTests.Document(), 0, source);
+        input.Claim();
+        var claimant = new NativeSceneCaptureResourceProbe(releaseAsync: input.ReleaseAsync);
+        var resources = new NativeSceneCaptureResources(claimant, retrySourceCleanup);
+        resources.ReleaseNative(() => throw new InvalidOperationException("No GPU readers were created."));
+
+        var first = resources.ReleaseSourceAsync();
+        var original = await Assert.ThrowsAsync<NativeSceneCleanupException>(() => first);
+        var repeated = resources.ReleaseSourceAsync();
+
+        Assert.Same(first, repeated);
+        Assert.Same(original, await Assert.ThrowsAsync<NativeSceneCleanupException>(() => repeated));
+        Assert.Same(failure, original.CleanupFailure);
+        Assert.Equal(1, claimant.AsyncReleaseCount);
+        Assert.Equal(1, source.AsyncReleaseCount);
+        Assert.Same(source, input.RetainedSourceOwner);
     }
 }

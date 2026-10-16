@@ -151,6 +151,51 @@ public static class PngExporter
         return Encode(new DecodedImage(width, height, rgbaPixels.AsMemory(0, checked(width * height * 4))));
     }
 
+    /// <summary>Writes a borrowed complete image using its existing default PNG encoding policy.</summary>
+    /// <param name="image">The caller-owned image, including its native pixels, decoded metadata and frames.</param>
+    /// <param name="destination">The caller-owned writable destination, which remains open after success or failure.</param>
+    /// <param name="cancellationToken">Cancellation checked before and after synchronous encoding.</param>
+    /// <exception cref="ArgumentNullException">The image or destination is null.</exception>
+    /// <exception cref="IOException">The destination cannot accept encoded bytes; its original failure propagates.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is observed before encoding or after it returns.</exception>
+    /// <remarks>
+    ///     The caller keeps the complete image stable until return. No image clone, pixel normalization or complete
+    ///     encoded-output buffer is introduced. PNG's existing metadata, frame and transparent-color policy is unchanged.
+    ///     ImageSharp still retains encoder workspace, and its synchronous internals are not interrupted by this token.
+    ///     Failure or cancellation after encoding starts may leave partial or completed bytes in the borrowed stream.
+    /// </remarks>
+    public static void WriteImage(Image image, Stream destination, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentNullException.ThrowIfNull(destination);
+        cancellationToken.ThrowIfCancellationRequested();
+        image.SaveAsPng(destination);
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Writes a borrowed complete image directly to the caller's existing PNG output path.</summary>
+    /// <param name="image">The caller-owned image, including its native pixels, decoded metadata and frames.</param>
+    /// <param name="path">The planned PNG path, whose parent directory is supplied by the caller.</param>
+    /// <param name="cancellationToken">Cancellation checked before and after synchronous file encoding.</param>
+    /// <exception cref="ArgumentNullException">The image or path is null.</exception>
+    /// <exception cref="IOException">Opening or writing the destination fails.</exception>
+    /// <exception cref="UnauthorizedAccessException">The destination cannot be opened for writing.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is observed before encoding or after it returns.</exception>
+    /// <remarks>
+    ///     Retains the direct-file encoder's overwrite and parent-directory behavior. This overload does not introduce
+    ///     staging or publication ownership; an enclosing batch may already own its output stage. It borrows the image
+    ///     without cloning pixels or dropping decoded metadata or frames. Synchronous encoder workspace and cancellation
+    ///     limits are the same as the stream overload. A failed or canceled call may leave partial or completed output.
+    /// </remarks>
+    public static void WriteImage(Image image, string path, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentNullException.ThrowIfNull(path);
+        cancellationToken.ThrowIfCancellationRequested();
+        image.SaveAsPng(path);
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
     /// <summary>Streams encoded PNG chunks without taking ownership of the destination or input pixels.</summary>
     /// <param name="image">Borrowed normalized pixels that must remain stable until completion.</param>
     /// <param name="destination">A writable caller-owned stream; failures may leave a partial stream payload.</param>

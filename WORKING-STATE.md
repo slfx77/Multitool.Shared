@@ -45,9 +45,13 @@ BMT remains peer-owned at reported source `b3936f3f`, exact pin `1d2b9f18`.
 The October 16,00:40 mailbox releases the desktop and cancels the03:07–10:00
 reservation. Foundation released its00:45–01:15 slot immediately after the owner stopped
 Computer Use with Escape. The peer will announce its separate S0b probe before use.
-S0b/S3.7a is still drafted/reviewing in the peer worktree; no canonical map change
-is reported. LAB_1/LAB_2B limits and the owner-unaccepted
-S0a1.4x deviation remain open. No Foundation WSL, backups, clones, payload copies,
+The October16,01:55 peer addendum reports S0b Full build/new map tests passing
+(Core maps134, WinUI tile28), with12own-line warnings and a probe counter reset
+being repaired before merge. Its three added sampling/probe/README paths do not
+overlap Foundation work. The peer reports owner acceptance of the1.4x
+HighQualityCubic deviation (28.92/255 versus24); the earlier unaccepted status is
+superseded, not a fresh Foundation measurement. LAB_1/LAB_2B limits remain open.
+No Foundation WSL, backups, clones, payload copies,
 public push or release. Unrelated dirty files, consumer staging, README and local
 notes remain preserved.
 

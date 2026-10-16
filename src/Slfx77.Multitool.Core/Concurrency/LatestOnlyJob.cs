@@ -1,5 +1,7 @@
 using System.Runtime.ExceptionServices;
 
+using Slfx77.Multitool.Core.Lifetime;
+
 namespace Slfx77.Multitool.Core.Concurrency;
 
 /// <summary>Coordinates worker or context-bound preparation and publishes only the newest uncanceled result.</summary>
@@ -14,7 +16,7 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     private readonly Lock _gate = new();
     private readonly HashSet<Task> _pending = [];
     private readonly Dictionary<CancellationTokenSource, LatestRetainedRequest> _retained = [];
-    private readonly Dictionary<IAsyncDisposable, LatestRetainedOwnership> _retainedInputs = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<IAsyncDisposable, RetainedAsyncDisposalAttempt> _retainedInputs = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Task> _retainedCancellations = [];
     private readonly SemaphoreSlim? _slots;
     private CancellationTokenSource? _current;
@@ -226,7 +228,7 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
         lock (_gate)
         {
             if (_inputRetry is { IsCompleted: false }) return _inputRetry;
-            KeyValuePair<IAsyncDisposable, LatestRetainedOwnership>[] failed =
+            KeyValuePair<IAsyncDisposable, RetainedAsyncDisposalAttempt>[] failed =
                 [.. _retainedInputs.Where(input => input.Value.HasFailed)];
             var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _inputRetry = completion.Task;
@@ -508,7 +510,7 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     /// <param name="failed">Failed inputs captured before user disposal code can reenter.</param>
     /// <param name="completion">The prepublished retry marker shared by concurrent callers.</param>
     /// <returns>Completion after every captured input has received one caller-context release attempt.</returns>
-    private async Task RetryRetainedInputsAsync(KeyValuePair<IAsyncDisposable, LatestRetainedOwnership>[] failed,
+    private async Task RetryRetainedInputsAsync(KeyValuePair<IAsyncDisposable, RetainedAsyncDisposalAttempt>[] failed,
         TaskCompletionSource completion)
     {
         List<Exception> failures = [];

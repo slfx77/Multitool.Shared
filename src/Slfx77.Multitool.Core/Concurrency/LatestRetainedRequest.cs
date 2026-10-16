@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.Lifetime;
+
 namespace Slfx77.Multitool.Core.Concurrency;
 
 /// <summary>Separates a selection's cancellation lifetime from its accepted preparation and input release.</summary>
@@ -16,14 +18,14 @@ internal sealed class LatestRetainedRequest
     /// <param name="inputOwner">An optional preparation input; ownership transfers only when admission is published.</param>
     internal LatestRetainedRequest(IAsyncDisposable? inputOwner)
     {
-        if (inputOwner is not null) Ownership = new LatestRetainedOwnership(inputOwner);
+        if (inputOwner is not null) Ownership = new RetainedAsyncDisposalAttempt(inputOwner);
     }
 
     /// <summary>Gets the selection token source, retained after preparation until retirement drains.</summary>
     internal CancellationTokenSource Source { get; } = new();
 
     /// <summary>Gets the optional preparation input, whose lifetime ends independently of the selection token.</summary>
-    internal LatestRetainedOwnership? Ownership { get; }
+    internal RetainedAsyncDisposalAttempt? Ownership { get; }
 
     /// <summary>Gets a successful completion marker encompassing preparation, its input cleanup and slot release.</summary>
     internal Task Preparation => _preparation.Task;

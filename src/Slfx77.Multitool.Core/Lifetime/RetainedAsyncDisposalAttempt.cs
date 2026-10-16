@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: 0BSD
 
-namespace Slfx77.Multitool.Core.Concurrency;
+namespace Slfx77.Multitool.Core.Lifetime;
 
-/// <summary>Keeps one admitted preparation input reachable until its asynchronous release succeeds.</summary>
-internal sealed class LatestRetainedOwnership
+/// <summary>Keeps one explicitly owned resource reachable until its asynchronous release succeeds.</summary>
+internal sealed class RetainedAsyncDisposalAttempt
 {
     private readonly Lock _gate = new();
     private IAsyncDisposable? _owner;
     private Task? _attempt;
     private bool _failed;
 
-    /// <summary>Records an input whose ownership has transferred with an admitted preparation.</summary>
-    /// <param name="owner">The input released after preparation, independently of any playback lease.</param>
-    internal LatestRetainedOwnership(IAsyncDisposable owner)
+    /// <summary>Records a resource transferred to an existing scheduler or passive lifetime owner.</summary>
+    /// <param name="owner">The exact resource retained through every failed or canceled release attempt.</param>
+    internal RetainedAsyncDisposalAttempt(IAsyncDisposable owner)
     {
         _owner = owner;
     }
@@ -28,7 +28,7 @@ internal sealed class LatestRetainedOwnership
 
     /// <summary>Starts one release attempt on the caller's context, or shares its already-running attempt.</summary>
     /// <returns>Completion of input release; the original disposal exception is preserved on failure.</returns>
-    /// <remarks>Only initial preparation cleanup and the scheduler's explicit retry entry point invoke this method.</remarks>
+    /// <remarks>The owning caller invokes initial cleanup or explicit retry; concurrent calls share the active attempt.</remarks>
     internal Task ReleaseAsync()
     {
         IAsyncDisposable owner;

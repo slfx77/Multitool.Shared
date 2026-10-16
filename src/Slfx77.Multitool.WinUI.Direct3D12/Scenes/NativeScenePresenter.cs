@@ -761,7 +761,11 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     {
         if (_disposed) return;
         if (!active) _renderControls?.CancelCapture();
-        if (_mapCoordinator is null) _view.SetPresentationActive(active);
+        if (_mapCoordinator is null)
+        {
+            _cameraControls.SetPresentationActive(active);
+            _view.SetPresentationActive(active);
+        }
         else _mapCoordinator.SetPresentationActive(active);
         _trace?.Invoke("presentation-active", new { active, cameraBound = _input.IsBound, _view.Snapshot.IsPlaying });
     }

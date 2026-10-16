@@ -106,7 +106,11 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
         _preview.ViewMode.Visibility = Visibility.Collapsed;
         _preview.MapModeItem.IsEnabled = true;
         SetModeSelection(0);
-        if (!_disposed) _preview.SetMapMode(false, _hasAnimation);
+        if (!_disposed)
+        {
+            _preview.CameraControls.SetPresentationActive(_active);
+            _preview.SetMapMode(false, _hasAnimation);
+        }
         _hasAnimation = false;
     }
 
@@ -115,6 +119,7 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
     internal void SetPresentationActive(bool active)
     {
         _active = active;
+        _preview.CameraControls.SetPresentationActive(active && !_mapVisible);
         _preview.Map.SetPresentationActive(active && _mapVisible);
         _preview.View.SetPresentationActive(active && !_mapVisible);
     }
@@ -151,6 +156,7 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
             _preview.Map.SetPresentationActive(false);
             SetModeSelection(0);
             _preview.SetMapMode(false, _hasAnimation);
+            _preview.CameraControls.SetPresentationActive(_active);
             _preview.View.SetPresentationActive(_active);
             _window.ReportFailure(nameof(NativeSceneMapCoordinator), failure);
         }
@@ -175,6 +181,7 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
             throw new InvalidOperationException("The map rejected its current scene focus.");
         _pendingSceneFocus = null;
         _mapVisible = true;
+        _preview.CameraControls.SetPresentationActive(false);
         _preview.View.SetPresentationActive(false);
         _preview.SetMapMode(true, _hasAnimation);
         _preview.Map.SetPresentationActive(_active);
@@ -194,6 +201,7 @@ internal sealed class NativeSceneMapCoordinator : IDisposable
         _mapVisible = false;
         _preview.Map.SetPresentationActive(false);
         _preview.SetMapMode(false, _hasAnimation);
+        _preview.CameraControls.SetPresentationActive(_active);
         _preview.View.SetPresentationActive(_active);
         RestoreSceneFocus();
     }

@@ -519,7 +519,9 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <inheritdoc />
     public void SetPresentationActive(bool active)
     {
-        if (!_disposed) _view.SetPresentationActive(active);
+        if (_disposed) return;
+        _cameraControls.SetPresentationActive(active);
+        _view.SetPresentationActive(active);
     }
 
     /// <inheritdoc />

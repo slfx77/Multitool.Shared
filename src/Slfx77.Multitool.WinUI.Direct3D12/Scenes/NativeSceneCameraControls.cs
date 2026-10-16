@@ -35,6 +35,7 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
     private NativeSceneCameraInput? _input;
     private long _inputBinding;
     private LocalizationController? _localization;
+    private bool _presentationActive = true;
     private CancellationToken _sourceCancellation;
     private IStringCatalog _strings = SharedStrings.Create();
     private bool _updating;
@@ -145,6 +146,19 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         ClearBindingCore();
     }
 
+    /// <summary>Dismisses transient controls and gates commands while retaining the borrowed camera and source.</summary>
+    /// <param name="active">Whether the owning pane currently presents this camera's 3D preview.</param>
+    /// <remarks>Source validity remains independent of visibility. Navigation closes both native popups before
+    /// their callbacks can issue commands; returning refreshes the existing selection without rebinding input.
+    /// Language changes continue to update retained controls while inactive.</remarks>
+    public void SetPresentationActive(bool active)
+    {
+        VerifyAlive();
+        _presentationActive = active;
+        if (!active) DismissTransientControls();
+        RefreshState();
+    }
+
     /// <summary>Revokes the old input before native popup or selection callbacks can run.</summary>
     /// <returns>The generation that began this clear operation.</returns>
     private long ClearBindingCore()
@@ -156,9 +170,16 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         _inputBinding = 0;
         _sourceCancellation = default;
         _error = null;
-        _viewMenu.Hide();
+        DismissTransientControls();
         if (generation == _generation) RefreshState();
         return generation;
+    }
+
+    /// <summary>Closes the mode selector and view menu after their command authority has been revoked.</summary>
+    private void DismissTransientControls()
+    {
+        _mode.IsDropDownOpen = false;
+        _viewMenu.Hide();
     }
 
     /// <summary>Updates retained captions using the containing window's language without issuing camera commands.</summary>
@@ -185,6 +206,7 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
     private void RefreshState()
     {
         var current = IsCurrent();
+        var interactive = current && _presentationActive;
         var input = _input;
         var generation = _generation;
         var wasUpdating = _updating;
@@ -213,14 +235,20 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
             _perspective.IsChecked = current && lens == true;
             _orthographic.IsChecked = current && lens == false;
             _freeCamera.IsChecked = free;
-            _authored.IsEnabled = current && _authoredRows.Count != 0;
-            foreach (var row in _authoredRows) row.IsChecked = authoredNode == (int)row.Tag;
-            _perspective.IsEnabled = free;
-            _orthographic.IsEnabled = free;
-            foreach (var row in _namedViews) row.IsEnabled = free;
-            _mode.IsEnabled = free;
-            _views.IsEnabled = current;
-            _frame.IsEnabled = free;
+            _authored.IsEnabled = interactive && _authoredRows.Count != 0;
+            foreach (var row in _authoredRows)
+            {
+                row.IsChecked = authoredNode == (int)row.Tag;
+                row.IsEnabled = interactive;
+            }
+            _freeCamera.IsEnabled = interactive;
+            var freeCommands = free && interactive;
+            _perspective.IsEnabled = freeCommands;
+            _orthographic.IsEnabled = freeCommands;
+            foreach (var row in _namedViews) row.IsEnabled = freeCommands;
+            _mode.IsEnabled = freeCommands;
+            _views.IsEnabled = interactive;
+            _frame.IsEnabled = freeCommands;
             var error = _error ?? input?.Failure?.Message;
             _status.Text = error is null ? "" : _strings.Format("SceneCamera.Error", error);
             _status.Visibility = _status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -235,7 +263,7 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
     /// <param name="command">Command delegated to the registered input owner.</param>
     private void RunCommand(Action<NativeSceneCameraInput> command)
     {
-        if (_disposed || _updating) return;
+        if (_disposed || _updating || !_presentationActive) return;
         if (!IsCurrent())
         {
             ClearBinding();

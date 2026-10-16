@@ -8,6 +8,7 @@ are separate; no milestone is accepted across all four applications.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| NMT owned PSMF audio | Source `1d9117a2`, handoff `96b46492`, unchanged exact clean Shared `5ee33b3c`; actual conversion reuses throwing bounded OMA preparation and retryable ownership. | 72 affected passes, 16 new; three explicit corpus cases unrun. Full portable/tests/Windows 313/617/290 warnings, zero errors/no touched findings. Five source/PDB bindings and two test deployments match. Direct player/clock/seek integration and broader acceptance remain open. [Receipt](docs/validation/nmt-psmf-prepared-input-20261016.json). |
 | Native rejected-input cleanup | Canonical runtime `9ab17410`; AWE `1512cd7` commits that exact clean pin. Existing input factory/presenter retain rejected source cleanup, with later explicit retry after real view drain. | 55 affected passes/seven new; Full canonical native653/portable-tests52/actual Windows consumer788warnings, zero errors/no added-line findings. Eight source/PDB bindings/two deployments match. Actual native shutdown/retry GUI remains open. [Receipt](docs/validation/native-rejected-input-cleanup-20261016.json). |
 | NMT bounded NDS conversion | Source `e5a7ccaa`, handoff `b23a6a55`, unchanged exact clean Shared `5ee33b3c`; actual GUI/CLI operation streams SWAV/STRM/HWAS through existing owners and shared codec kernels. | 137 ordinary passes / 70 new, plus three real-cart passes: 335 SWAV effects and 30 STRM tracks match every legacy PCM sample. Final Full portable/test graph 926 and Windows app-only 290 warnings, zero errors / no introduced findings. Nineteen source/PDB bindings and two deployments match. Native/platform/release acceptance remains open. [Receipt](docs/validation/nmt-nitro-streaming-20261016.json). |
 | NMT bounded ADX conversion | Source `3b5b0dfb`, handoff `5a640115`, unchanged exact clean Shared `5ee33b3c`; actual GUI/CLI routes share bounded block-group PCM and transactional output. | 63 focused passes/29 new; Full portable 313/focused 6/Windows 290 warnings, zero errors/no touched-file findings. One real Dreamcast WAV is byte-identical at 21,114,924 bytes; 13 source/PDB bindings and 2 deployments match. Native/platform/release acceptance remains open. [Receipt](docs/validation/nmt-adx-streaming-20261016.json). |
@@ -40,24 +41,22 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 | NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
-**Current checkpoints:** Primary NMT source `d8ad1924`, handoff `57d653ba`,
-retains unchanged exact clean Shared `5ee33b3c`. Models/Levels now bind retained
-projection/direction choices, checked/hidden conversion captions and overwrite
-dialog text through the existing Shared window owner. Picker labels resolve the
-current catalog when opened. Tags, selections, cameras/sources/jobs, filters,
-file stems and Core/CLI/output labels retain their existing behavior.
+**Current checkpoints:** Primary NMT source `1d9117a2`, handoff `96b46492`,
+retains unchanged exact clean Shared `5ee33b3c`. Actual physical, prepared-byte
+and source-stream PSMF conversion now uses an owning compressed OMA preparation.
+The same bounded parser exposes raw failures for playback; legacy bool/error and
+ordinary conversion results remain. Cleanup retains original errors and exact
+retryable input ownership, ordered after dependent decoders. No timing policy,
+new complete-payload buffer, Shared runtime or provider registration is added.
 
-All 124 actual catalog assertions pass across 26 added keys, fallback, pseudo,
-legacy count/direction labels, raw filenames and unchanged process cultures.
-Normal Full portable/Windows builds pass with 313/290 existing warnings, zero
-errors and no touched-file findings. Both pane PDBs and both built embedded
-catalogs match frozen sources. Post-build WinUI review finds no actionable
-introduced issue. Native caption/selection/dialog/keyboard/layout checks remain
-OPEN while GUI access is stopped. These checks are not GUI or release evidence.
-Original 310 status entries/staging/four deletions, README/locks, Core policies
-and exact pin remain. No Shared runtime/dependency or other consumer change.
-[Current receipt](docs/validation/nmt-export-localization-20261016.json).
-Earlier ADX/Nitro/HWAS/PSMF receipts retain their recorded coverage and sources.
+All72affected cases pass,16new, including real shaba exact OMA bytes and actual
+Windows cleanup denial/retry. Three explicit corpus cases remain unrun. Final
+Full portable/tests/Windows313/617/290warnings,zeroerrors/no touched findings.
+Five source/PDBbindings/two test deployments match; committed text corresponds
+with Git normalization recorded. Eight initial test-only async-I/O warnings were
+fixed before execution, with no production portable repeat. Original310status
+entries/index,README/locks,exact clean pin and absent global.json remain.
+[Current receipt](docs/validation/nmt-psmf-prepared-input-20261016.json).
 
 Primary AWE source `1512cd7` commits exact clean Shared `9ab17410`.
 The presenter delegates source acquisition to the existing NativeSceneInput.
@@ -79,7 +78,16 @@ checkpoints retain their own36/85cases and receipts, not recounted here.
 The primary AWE tree is clean. Native source/test and AWE pin claims are released;
 all native qualification jobs are terminal. No other consumer pin changed.
 
-**Next work:** Direct custom PSMF playback is the next substantial NMT media integration. Existing raw packet timestamps/AU boundaries and Windows admission do not prove ATRAC decoded sample origin, priming or seek mapping. Qualify those facts, then compose through existing Shared decoder/session/clock/source ownership and register the actual provider/preview route; preserve Windows-first admission, malformed/unsupported distinctions, fallback conversion and retirement. This follow-up is identified, not claimed. All three export-localization claims are released after this checkpoint; qualification jobs are terminal. GUI remains stopped. Full M1-M6/TB1-TB6/native/platform/fidelity/domain/quality/licensing/release remains active.
+**Next work:** Implement the owning PSMF PCM timeline adapter and replay seeks,
+then compose/register actual custom playback through existing Shared owners and
+clock. Pinned primary sources and unchanged shaba coordinates establish the
+private-pointer/AU association; retain observed PTS anchors instead of imposing
+an exact rational-floor or4180-tick rule. Header-relative presentation, decoder
+initialization and player policy remain separate. No RIFF delay or trim is
+inferred. Native PSP hardware parity remains broader acceptance, not a blocker
+for this source-grounded integration. Preparation path claims are released;
+qualification jobs are terminal. GUI remains stopped. Full M1-M6/TB1-TB6,
+fidelity/domain/quality/licensing/platform/release work remains active.
 
 Foundation GUI remains stopped after the owner's Escape. Full M1-M6/TB1-TB6,
 fidelity, quality, licensing, platform and release acceptance remain active. BMT

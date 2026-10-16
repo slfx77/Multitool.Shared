@@ -316,5 +316,12 @@
       "docs/validation/structured-property-tree-20261015.json",
       "docs/complexity/structured-property-tree-20261015.json"
     ]
+  },
+  "implementationCommit": "692e6ace083050b91669a2fe545e95e06aa1a151",
+  "terminalLogStorage": {
+    "index": "TestOutput/structured-property-tree-20261015/shared-evidence-compression.json",
+    "scope": "Three terminal Shared build logs are losslessly gzip-compressed; logical original hashes remain valid. NMT live evidence is untouched.",
+    "originalBytes": 708683,
+    "storedBytes": 45186
   }
 }

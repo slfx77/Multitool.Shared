@@ -10,15 +10,23 @@ are separate; no milestone is accepted across all four applications.
 | --- | --- | --- |
 | Shared waveform fallback | Committed `b8f7a5a0`; independent PCM analysis can use existing codec providers after clean unsupported Windows admission. Active native playback stays unchanged. | 95 distinct cases pass, 13 new; final test-only cleanup repeats 13. Native WinUI111warnings/0errors, final CoreTests331/0; no introduced scoped findings. Native COM/installed-codec/GUI checks remain open. [Receipt](docs/validation/native-waveform-decoder-fallback-20261015.json). |
 | OTV codec registration | Committed source `6bacdccc`, handoff `59b33263`, exact clean Shared `b8f7a5a0`; Windows-first, optional FFmpeg/default MIDI and explicit SF2/DLS policy execute Shared. |24cases pass,10new; portable app437/test6/Windows125warnings,0errors/no introduced scoped findings.10producer files match26deployments. Native GUI/installed-codec/real-bank/race/platform/release gates remain open. [Receipt](docs/validation/otv-media-codec-composition-20261015.json). |
-| Structured properties | Shared source `692e6ace` committed; stock TreeView, bounded immutable descendants and source/path/current-row expansion gates. Original flat list/workflow stays. | 27 distinct cases pass, 10 new; final test331/native111 warnings, zero errors/no scoped findings. NMT TRG adapter/test/catalog and exact pin adoption are next. Native keyboard/UIA/theme/focus acceptance remains open. |
+| Structured properties | Shared `692e6ace` and NMT source `f77048e6` / handoff `13d2d5ec` committed; exact clean Shared692e6ace. Actual TRG arguments/tuples use the native shared tree; complete flat fallback stays. | Shared27distinct cases (10new), NMT15cases (3new) pass. NMT portable845/test617/Windows502warnings, zeroerrors/no scoped findings. Native keyboard/UIA/theme/focus and broader acceptance remain open. [Consumer receipt](docs/validation/nmt-structured-property-tree-20261015.json). |
 | NMT nested PAK/PAB | Committed source `36247aac`, handoff `91c4f5ee`, exact Shared `d83bc643`; raw captures and compressed coordinate repair. |43distinct affected passes,22new; builds/payload checks pass. Wrapper arrays, native/corpus/fidelity/quality/licensing/platform/release gaps remain. [Receipt](docs/validation/nmt-nested-pak-staging-20261015.json). |
 
-**Active source claims:** the three NMT script adapter/test/catalog paths and its
-exact Shared pin listed in [the mailbox](INTER-SESSION.md). Shared property-tree
-claims and compilation freeze are released. All Foundation heavy jobs are terminal;
-The three NMT paths and exact clean692e6ace working pin are applied; the own-pinned
-portable/15-case/Windows qualification is being prepared.
-No Foundation GUI input; the next desktop batch awaits coordination with Bethesda.
+**Active source claims:** none for this completed component. Shared property-tree
+source and NMT adapter/test/catalog/gitlink claims are released; all Foundation
+heavy jobs are terminal. The NMT checkpoint preserves its inherited staging,
+deletions, README and locked assets. No Foundation GUI input; the next desktop
+batch still awaits coordination with Bethesda.
+
+**Next code candidate:** explicit focused test compilation is drafted outside
+primary source at `TestOutput/focused-test-compilation-candidate-20261015`.
+This run measured portable app9m52.57s, test compilation14m22.88s and actual15-case
+execution13.776s. The draft preserves normal full-test artifacts and labels subset
+outputs; it is unexecuted/unaccepted, with its generated-item and cleanup boundaries
+still requiring qualification. One fixed disposable output uses a post-build
+512MiB/2048-file acceptance check; this does not enforce a peak disk-write limit.
+No current component result depends on that prototype.
 
 The Reporter reduced bound remains0.0005242160844955159 against0.0005 on its
 recorded aa5/ba payload. First factors are identity; the joint-quaternion proposal
@@ -95,7 +103,7 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `91c4f5ee4b119135804e0db2ed52c8e4becd77a9` handoff, source `36247aac82cf60e7d637f3937ca707780af7f271` / exact `d83bc64371760b9411c123eb77233412745c1b8c`; common routes, companions and nested PAK repair committed. | Native workflow acceptance, source/codec/rendering fidelity and buffers, quality/licensing/platform/release readiness. |
+| Neversoft | `13d2d5ec82c52246c5d056a1c2eeb350bb8da893` handoff, source `f77048e669d977fd414d97cd18e93ebcca1656b4` / exact `692e6ace083050b91669a2fe545e95e06aa1a151`; common routes, nested PAK repair and native TRG property-tree adoption committed. | Native workflow acceptance, source/codec/rendering fidelity and buffers, quality/licensing/platform/release readiness. |
 | Oregon Trail | `59b33263917d790deb8e124567e7b34728347782` handoff, source `6bacdccc8685ddbf554cd9046eba0891188c3403` / exact `b8f7a5a0f072ff29696b7bb492ec488582b8c850`; shared browsing, inspection, retained lifetimes, DLS streams, staged exports and optional audio codecs committed. | Native playback/race/fault acceptance, installed codecs, real banks, quality/licensing/platform/release readiness. |
 | Bethesda | Peer reports cycle17/A2building at canonical `1d2b9f18`; earlier committed cycle16 source/pin remains historical evidence. S0c and texture staging packing are merged. | Peer-owned source/pin/native checks; LAB_1/LAB_2B budget limits; S0a1.4x deviation remains owner-unaccepted. Other domain/program gates remain open. |
 

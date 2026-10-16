@@ -127,6 +127,40 @@ public sealed class FfmpegMediaDecoderTests
         }
     }
 
+    /// <summary>A non-sample-aligned seek reports the first retained PCM boundary and can replay that reported position without advancing again.</summary>
+    [Fact(Explicit = true)]
+    public async Task NonAlignedAudioSeekReportsItsActualBoundaryAndIsIdempotent()
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        var path = Path.Combine(Path.GetTempPath(), "multitool-ffmpeg-seek-" + Guid.NewGuid().ToString("N") + ".wav");
+        await File.WriteAllBytesAsync(path, Wave(), deadline.Token);
+        try
+        {
+            await using var decoder = await OpenAsync(path, deadline.Token);
+            var selected = decoder.Selection;
+            var position = await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromTicks(1), selected),
+                deadline.Token);
+            Assert.Equal(TimeSpan.FromTicks(226), position.Position);
+            Assert.Equal(selected, position.Selection);
+            var samples = new float[2];
+            var first = await decoder.ReadAudioAsync(samples, deadline.Token);
+            Assert.Equal(new DecodedAudioReadResult(1, 1, position.Position), first);
+            Assert.Equal(new[] { 0.25f, -0.5f }, samples);
+
+            var repeated = await decoder.SeekAsync(new DecodedMediaSeekRequest(position.Position, selected),
+                deadline.Token);
+            Assert.Equal(position, repeated);
+            var replayed = await decoder.ReadAudioAsync(samples, deadline.Token);
+            Assert.Equal(first, replayed);
+            Assert.Equal(new[] { 0.25f, -0.5f }, samples);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     /// <summary>Requires explicit tools so absent dependencies are reported rather than counted as passing decoding checks.</summary>
     private static async Task<IDecodedMediaDecoder> OpenAsync(string path, CancellationToken cancellationToken)
     {

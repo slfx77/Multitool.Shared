@@ -7,6 +7,149 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks real alternate-track admission and coordinated replay using a small independently authored source.</summary>
 public sealed class FfmpegMediaDecoderSelectionTests
 {
+    /// <summary>The actual independently decoded FFmpeg components align through Shared composition on audio's retained sample boundary.</summary>
+    [Fact(Explicit = true)]
+    public async Task ActualFfmpegComponentsUseTheAudioAnchorForCombinedSeek()
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        var path = await CreateFileAsync(null, deadline.Token);
+        IDecodedMediaDecoder? video = null;
+        IDecodedMediaDecoder? audio = null;
+        try
+        {
+            var provider = Provider();
+            var input = new MediaDecoderInput(path, Path.GetFileName(path));
+            video = await provider.TryOpenAsync(input, DecodedMediaKind.Video, deadline.Token)
+                    ?? throw new InvalidOperationException("The actual video component was not admitted.");
+            audio = await provider.TryOpenAsync(input, DecodedMediaKind.Audio, deadline.Token)
+                    ?? throw new InvalidOperationException("The actual audio component was not admitted.");
+            var combined = new CombinedDecodedMediaDecoder(video, audio);
+            video = null;
+            audio = null;
+            await using (combined)
+            {
+                var selected = new DecodedMediaTrackSelection("stream:0", "stream:1");
+
+                var actual = await combined.SeekAsync(new DecodedMediaSeekRequest(
+                    TimeSpan.FromTicks(22499999), selected), deadline.Token);
+
+                Assert.Equal(TimeSpan.FromTicks(22500000), actual.Position);
+                Assert.Equal(selected, actual.Selection);
+                AssertFrame(Assert.IsType<VideoFrame>(await combined.ReadVideoAsync(deadline.Token)),
+                    4, 2250, 0, 255, 0);
+                var samples = new float[1];
+                var read = await combined.ReadAudioAsync(samples, deadline.Token);
+                Assert.Equal(new DecodedAudioReadResult(1000, 1, actual.Position), read);
+                Assert.Equal(0.25f, samples[0]);
+            }
+        }
+        finally
+        {
+            try
+            {
+                if (audio is not null) await audio.DisposeAsync();
+            }
+            finally
+            {
+                try
+                {
+                    if (video is not null) await video.DisposeAsync();
+                }
+                finally
+                {
+                    File.Delete(path);
+                }
+            }
+        }
+    }
+
+    /// <summary>Ceiling PCM alignment reports its actual boundary and advances video past any frame ending at that new anchor.</summary>
+    /// <param name="requestedTicks">The original source-clock request between complete PCM frames.</param>
+    /// <param name="actualTicks">The first retained complete sample boundary on the original source clock.</param>
+    /// <param name="audioFrame">The independently expected source PCM frame index.</param>
+    [Theory(Explicit = true)]
+    [InlineData(22499999L, 22500000L, 1000L)]
+    [InlineData(23000001L, 23001250L, 1401L)]
+    public async Task NonAlignedAudioAnchorPreservesItsCoveringVideo(long requestedTicks, long actualTicks,
+        long audioFrame)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        var path = await CreateFileAsync(null, deadline.Token);
+        try
+        {
+            await using var decoder = await OpenRequiredAsync(path, deadline.Token);
+            var selected = new DecodedMediaTrackSelection("stream:0", "stream:1");
+
+            var actual = await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromTicks(requestedTicks), selected),
+                deadline.Token);
+
+            Assert.Equal(TimeSpan.FromTicks(actualTicks), actual.Position);
+            Assert.Equal(selected, actual.Selection);
+            Assert.Equal(selected, decoder.Selection);
+            AssertFrame(Assert.IsType<VideoFrame>(await decoder.ReadVideoAsync(deadline.Token)), 4, 2250, 0, 255, 0);
+            var samples = new float[1];
+            var read = await decoder.ReadAudioAsync(samples, deadline.Token);
+            Assert.Equal(new DecodedAudioReadResult(audioFrame, 1, actual.Position), read);
+            Assert.Equal(0.25f, samples[0]);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    /// <summary>Leading audio gaps and exact or trailing audio EOF retain the common requested video clock.</summary>
+    /// <param name="milliseconds">The original common source position.</param>
+    /// <param name="leadingGap">Whether the selected audio starts later rather than ending earlier.</param>
+    [Theory(Explicit = true)]
+    [InlineData(2300, true)]
+    [InlineData(2500, false)]
+    [InlineData(2600, false)]
+    public async Task AudioGapsAndEofDoNotMoveTheCommonVideoClock(int milliseconds, bool leadingGap)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        var path = await CreateFileAsync(null, deadline.Token);
+        try
+        {
+            await using var decoder = await OpenRequiredAsync(path, deadline.Token);
+            var selected = new DecodedMediaTrackSelection("stream:2", leadingGap ? "stream:3" : "stream:1");
+            var requested = TimeSpan.FromMilliseconds(milliseconds);
+
+            var actual = await decoder.SeekAsync(new DecodedMediaSeekRequest(requested, selected), deadline.Token);
+
+            Assert.Equal(requested, actual.Position);
+            Assert.Equal(selected, actual.Selection);
+            var frame = Assert.IsType<VideoFrame>(await decoder.ReadVideoAsync(deadline.Token));
+            if (leadingGap)
+            {
+                AssertFrame(frame, 6, 2250, 0, 0, 255);
+            }
+            else
+            {
+                AssertFrame(frame, 6, 2500, 255, 255, 0);
+            }
+            var samples = new float[16];
+            var audio = await decoder.ReadAudioAsync(samples, deadline.Token);
+            if (leadingGap)
+            {
+                Assert.Equal(new DecodedAudioReadResult(0, 8, TimeSpan.FromMilliseconds(2500)), audio);
+                Assert.Equal(new[] { -0.5f, 0.5f }, samples[..2]);
+            }
+            else
+            {
+                Assert.Equal(3000, audio.StartFrame);
+                Assert.Equal(0, audio.FrameCount);
+            }
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     /// <summary>
     ///     Verifies every occurrence, then switches sizes and PCM layouts without rebasing source timestamps or
     ///     shortening final frames.

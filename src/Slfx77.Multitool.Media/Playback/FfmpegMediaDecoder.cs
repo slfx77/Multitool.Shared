@@ -130,8 +130,7 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
             await CloseTracksAsync().ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             await OpenTracksAsync(request.Selection, cancellationToken).ConfigureAwait(false);
-            while (_pendingVideo is { } video && video.Metadata.GetEndTime() <= request.Position)
-                _pendingVideo = await _video!.ReadAsync(cancellationToken).ConfigureAwait(false);
+            var actualPosition = request.Position;
             if (_audio is not null)
             {
                 var format = AudioFormat(request.Selection);
@@ -148,6 +147,10 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
                     {
                         _audioOffset = (int)skip;
                         _audioFrames = checked(_audioFrames + skip);
+                        // Keep deliberate source gaps, but report the actual complete PCM frame inside audio.
+                        actualPosition = delta > TimeSpan.Zero
+                            ? AudioTimestamp(audio, _audioOffset, format.SampleRate)
+                            : request.Position;
                         break;
                     }
 
@@ -156,10 +159,14 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
                 }
             }
 
+            // PCM rounding can cross a video boundary, so select the covering frame after establishing the clock.
+            while (_pendingVideo is { } video && video.Metadata.GetEndTime() <= actualPosition)
+                _pendingVideo = await _video!.ReadAsync(cancellationToken).ConfigureAwait(false);
+
             cancellationToken.ThrowIfCancellationRequested();
             Selection = request.Selection;
             _ready = true;
-            return new DecodedMediaPosition(request.Position, Selection);
+            return new DecodedMediaPosition(actualPosition, Selection);
         }
         catch (Exception failure)
         {

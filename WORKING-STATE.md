@@ -14,21 +14,32 @@ are separate; no milestone is accepted across all four applications.
 | NMT nested PAK/PAB | Committed source `36247aac`, handoff `91c4f5ee`, exact Shared `d83bc643`; raw captures and compressed coordinate repair. |43distinct affected passes,22new; builds/payload checks pass. Wrapper arrays, native/corpus/fidelity/quality/licensing/platform/release gaps remain. [Receipt](docs/validation/nmt-nested-pak-staging-20261015.json). |
 | Focused test builds | Committed `2305a61b`, exact mobile profile addition `2a0bd56d`; actual NMT project and normal pinned producers. | Script profile: 13.54-second Full build / 15 passes; mobile: 6.86 seconds / 25 passes. Maintained 37 helper cases pass; original nine boundary and four early-target cases retain their scope. Broader profiles/full-suite/platform/quality remain open. [Tool receipt](docs/validation/focused-test-build-20261016.json). |
 | NMT nested mobile | Source `ba97dd2d`, handoff `d1db13e4`, unchanged exact Shared `692e6ace`; bounded captures for existing J2ME/Zodiac/DTRZ containers. | All 25 new cases pass. Portable311/native288 warnings, zero errors; actual PDB/source correspondence passes. Focused payload removed; native/corpus and broader acceptance remain open. [Receipt](docs/validation/nmt-nested-mobile-capture-20261016.json). |
-| NMT nested Deflate PAK/PAB | Source `1c3274d0`, handoff `ca5c0ce6`, unchanged exact Shared `692e6ace`; original and decoded containers use bounded snapshots. | All21cases pass,17new. Full portable311/native288 warnings,0errors/no changed-file findings; PDB/source/producer checks pass.171temporary files/72,408,377bytes removed. Physical wrapped PAK/LZSS and wider acceptance remain open. [Receipt](docs/validation/nmt-nested-deflate-capture-20261016.json). |
+| NMT nested Deflate PAK/PAB | Source `1c3274d0`, handoff `ca5c0ce6`, unchanged exact Shared `692e6ace`; original and decoded containers use bounded snapshots. | All21cases pass,17new. Full portable311/native288 warnings,0errors/no changed-file findings; PDB/source/producer checks pass.171temporary files/72,408,377bytes removed. Physical Deflate is covered below; LZSS and wider acceptance remain open. [Receipt](docs/validation/nmt-nested-deflate-capture-20261016.json). |
+| NMT physical Deflate PAK/PAB | Source `a8c571aa`, handoff `2751171b`, unchanged exact Shared `692e6ace`; bounded decoded preparation and retained original handles. |46distinct cases pass,21new; portable311/native288warnings,0errors/no scoped findings.171temporary files/72,597,997bytes removed. LZSS and wider acceptance remain open. [Receipt](docs/validation/nmt-physical-deflate-capture-20261016.json). |
 
-**Active work:** the nested Deflate PAK/PAB implementation is committed in
-primary NMT. All Foundation builds/tests are terminal; source and tool claims
-are released. The exact third focused profile is committed as `46568b28`:
-43Python helper checks pass, final12-source Full compilation takes6.93seconds,
-and21current C# cases pass. Initial fixture/formatting failures stay in the receipt.
-No application rebuild was repeated for test-only corrections.
+**Active work:** physical Deflate PAK/PAB source is committed in primary NMT at
+`a8c571aa`; handoff `2751171b`, unchanged exact Shared `692e6ace`. All46affected
+cases pass (21new); final15preparation cases repeat after test-only fixes.
+Full portable311/native288warnings,0errors/no changed-runtime-file findings.
+Final focused8.73seconds/6existingwarnings,0errors/no selected-file findings.
+The missing import, stale-plan guard, report-option admission errors and three
+corrected test-reader failures remain in the receipt. Application builds were
+not repeated for test-only fixes. All builds and tests are terminal.
 
-Next implementation: remove the remaining decoded-container arrays from the
-physical wrapped PAK preparation path, reusing the qualified snapshot behavior.
-LZSS remains a separately tracked array fallback. No source files are claimed for
-that next component yet; canonical runtime and all consumer pins are unchanged.
-Inherited NMT tests/research/tools/docs, staging/four deletions and README remain
-outside these qualified source commits. All wider gates stay open.
+The same bounded snapshot helper now serves physical preparation and nested
+archives. Raw-file/LZSS behavior remains. Actual runtime/test PDB/source and
+producer checks pass; the final171temporary files/72,597,997bytes are removed.
+The fourth exact focused profile is committed as `f6f1fae6`;47Python helper
+checks pass. Source/tool claims are released. The scoped38callable reviews do
+not establish complete repository quality coverage.
+[Receipt](docs/validation/nmt-physical-deflate-capture-20261016.json).
+
+Next scoped candidate: native camera-control transient retirement when a
+retained pane deactivates. Source-level scoping found both presenters forward
+activity to their viewport while camera flyouts/menus lack an activity hook.
+Actual popup persistence remains unverified; no source is claimed for this next
+component yet. Inherited NMT source/staging/four deletions and README remain
+outside qualified source commits. Consumer pins and all wider gates remain.
 
 No further Foundation GUI input until the owner explicitly reopens access.
 The earlier inspector interaction remains unverified after physical Escape.

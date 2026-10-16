@@ -10,6 +10,7 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
+    <Grid>
     <ListView x:Name="Rows" SelectionMode="None" IsItemClickEnabled="False"
               Padding="12,8,12,12" HorizontalContentAlignment="Stretch"
               ScrollViewer.HorizontalScrollMode="Disabled"
@@ -30,4 +31,27 @@
             </DataTemplate>
         </ListView.ItemTemplate>
     </ListView>
+    <!-- Stock TreeView owns hierarchical keyboard behavior, disclosure and ExpandCollapse automation. -->
+    <TreeView x:Name="PropertyRows" Visibility="Collapsed" SelectionMode="None"
+              CanDragItems="False" CanReorderItems="False" AllowDrop="False"
+              Padding="12,8,12,12" HorizontalContentAlignment="Stretch"
+              GotFocus="PropertyRowsGotFocus"
+              AutomationProperties.AutomationId="StructuredDetails.Tree">
+        <TreeView.ItemContainerStyle>
+            <Style TargetType="TreeViewItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Padding" Value="0" />
+            </Style>
+        </TreeView.ItemContainerStyle>
+        <TreeView.ItemTemplate>
+            <DataTemplate x:DataType="documents:StructuredDetailRow">
+                <TreeViewItem ItemsSource="{x:Bind Children, Mode=OneWay}"
+                              IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}">
+                    <documents:StructuredDetailsRowView />
+                </TreeViewItem>
+            </DataTemplate>
+        </TreeView.ItemTemplate>
+    </TreeView>
+    </Grid>
 </UserControl>

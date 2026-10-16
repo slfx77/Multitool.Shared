@@ -1,5 +1,9 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
 using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Inspection;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Documents;
 
@@ -9,7 +13,8 @@ namespace Slfx77.Multitool.WinUI.Documents;
 ///     The native row and visual role remain stable. A workflow's ordinal may move as surrounding metadata
 ///     changes; this does not make source documents mutable or change reference identities.
 /// </remarks>
-internal sealed class StructuredDetailRow
+[GeneratedWinRTExposedType]
+public sealed partial class StructuredDetailRow : INotifyPropertyChanged
 {
     /// <summary>Creates a row without resolving game objects or acquiring a source owner.</summary>
     /// <param name="owner">The retained shared control.</param>
@@ -19,10 +24,13 @@ internal sealed class StructuredDetailRow
     /// <param name="index">The stable row ordinal within this document.</param>
     /// <param name="value">Optional property value, separate from its label.</param>
     /// <param name="target">Optional source-bound reference.</param>
+    /// <param name="propertyPath">Optional group-qualified property occurrence path.</param>
+    /// <param name="parentPath">Optional immediate parent property path.</param>
     /// <param name="sharedText">Whether the text key belongs to the shared catalog.</param>
     internal StructuredDetailRow(StructuredDetailsView owner, StructuredDocument? document,
         StructuredDetailRowKind kind, DocumentText text, int index, DocumentText? value = null,
-        InspectionTarget? target = null, bool sharedText = false)
+        InspectionTarget? target = null, bool sharedText = false,
+        string? propertyPath = null, string? parentPath = null)
     {
         Owner = owner;
         Document = document;
@@ -32,7 +40,70 @@ internal sealed class StructuredDetailRow
         Value = value;
         Target = target;
         SharedText = sharedText;
+        PropertyPath = propertyPath;
+        ParentPath = parentPath;
     }
+
+    private ObservableCollection<StructuredDetailRow>? _children;
+    private ReadOnlyObservableCollection<StructuredDetailRow>? _readOnlyChildren;
+    private bool _expanded;
+
+    /// <summary>Gets native data-bound child rows; only the owning inspector mutates this presentation collection.</summary>
+    public IReadOnlyList<StructuredDetailRow> Children => _readOnlyChildren is null ? Array.Empty<StructuredDetailRow>() : _readOnlyChildren;
+
+    /// <summary>Gets the owning UI thread's mutable collection behind the native read-only binding.</summary>
+    internal ObservableCollection<StructuredDetailRow> MutableChildren
+    {
+        get
+        {
+            if (_children is null)
+            {
+                _children = [];
+                _readOnlyChildren = new ReadOnlyObservableCollection<StructuredDetailRow>(_children);
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Children)));
+            }
+            return _children;
+        }
+    }
+
+    /// <summary>Gets or sets stock TreeView expansion after the owning document/source admission checks.</summary>
+    public bool IsExpanded
+    {
+        get => _expanded;
+        set
+        {
+            if (_expanded == value || !Owner.ChangePropertyExpansion(this, value))
+            {
+                return;
+            }
+            _expanded = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsExpanded)));
+        }
+    }
+
+    /// <summary>Notifies the stock TreeView when current binding expansion changes.</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Updates expansion from already admitted controller state without dispatching another native gesture.</summary>
+    /// <param name="expanded">The retained state for this exact ordinal path.</param>
+    internal void RestoreExpansion(bool expanded)
+    {
+        if (_expanded == expanded)
+        {
+            return;
+        }
+        _expanded = expanded;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsExpanded)));
+    }
+
+    /// <summary>Gets the invariant property occurrence path, or null for an existing nonproperty row.</summary>
+    internal string? PropertyPath { get; }
+
+    /// <summary>Gets the immediate property parent's path, or null for a root or a nonproperty row.</summary>
+    internal string? ParentPath { get; }
+
+    /// <summary>Gets the retained tree key; labels and translated strings never determine identity.</summary>
+    internal string TreeKey => PropertyPath ?? (Kind == StructuredDetailRowKind.Workflow ? "workflow" : string.Create(CultureInfo.InvariantCulture, $"row.{Kind}.{Index}"));
 
     internal StructuredDetailsView Owner { get; }
     internal StructuredDocument? Document { get; private set; }
@@ -50,8 +121,8 @@ internal sealed class StructuredDetailRow
     {
         ArgumentNullException.ThrowIfNull(replacement);
         if (!ReferenceEquals(Owner, replacement.Owner) ||
-            (Index != replacement.Index && Kind != StructuredDetailRowKind.Workflow) || Kind != replacement.Kind ||
-            !Equals(Target, replacement.Target))
+            (Index != replacement.Index && Kind != StructuredDetailRowKind.Workflow && PropertyPath is null) || Kind != replacement.Kind ||
+            !Equals(Target, replacement.Target) || PropertyPath != replacement.PropertyPath || ParentPath != replacement.ParentPath)
             throw new ArgumentException("Retained detail rows require unchanged presentation topology.",
                 nameof(replacement));
         Document = replacement.Document;

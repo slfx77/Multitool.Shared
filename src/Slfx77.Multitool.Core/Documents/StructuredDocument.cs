@@ -10,7 +10,7 @@ namespace Slfx77.Multitool.Core.Documents;
 public sealed class StructuredDocument
 {
     /// <summary>
-    ///     Maximum aggregate rows across facts, references, properties, section headers, section properties and section
+    ///     Maximum aggregate rows across facts, references, properties, section headers, all descendant properties and section
     ///     lines.
     /// </summary>
     public const int MaximumRows = 65_536;
@@ -109,8 +109,13 @@ public sealed class StructuredDocument
             if (rows == MaximumRows)
                 throw new ArgumentOutOfRangeException(parameter, "The document exceeds the row limit.");
             if (row is null) throw new ArgumentException("Document collections cannot contain null rows.", parameter);
+            var required = row is DocumentProperty property ? property.RowCount : 1;
+            if (required > MaximumRows - rows)
+            {
+                throw new ArgumentOutOfRangeException(parameter, "The document exceeds the row limit.");
+            }
             copy.Add(row);
-            rows++;
+            rows += required;
         }
 
         return copy.AsReadOnly();
@@ -132,7 +137,7 @@ public sealed class StructuredDocument
                 throw new ArgumentOutOfRangeException(nameof(sections), "The document exceeds the row limit.");
             if (section is null)
                 throw new ArgumentException("Document collections cannot contain null sections.", nameof(sections));
-            var required = section.Properties.Count + section.Lines.Count + 1;
+            var required = section.RowCount;
             if (required > MaximumRows - rows)
                 throw new ArgumentOutOfRangeException(nameof(sections), "The document exceeds the row limit.");
             copy.Add(section);

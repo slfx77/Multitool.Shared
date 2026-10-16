@@ -67,17 +67,46 @@ public sealed partial class StructuredDetailsRowView : UserControl
         Margin = new Thickness(0, row.Kind is StructuredDetailRowKind.Section or StructuredDetailRowKind.Note ? 10 : 0,
             0, 2);
         var role = row.Kind.ToString();
-        var id = "StructuredDetails." + role + (row.Kind is StructuredDetailRowKind.Property or
-            StructuredDetailRowKind.Reference or StructuredDetailRowKind.Section or StructuredDetailRowKind.Line
-            ? "." + row.Index
-            : "");
+        string id;
+        if (row.Owner.UsesPropertyTree && row.PropertyPath is { } path)
+        {
+            id = "StructuredDetails.Property." + path;
+        }
+        else
+        {
+            var indexed = row.Kind is StructuredDetailRowKind.Property or StructuredDetailRowKind.Reference or
+                StructuredDetailRowKind.Section or StructuredDetailRowKind.Line;
+            id = "StructuredDetails." + role + (indexed ? "." + row.Index : "");
+        }
         AutomationProperties.SetAutomationId(this, id + ".Row");
         AutomationProperties.SetName(this, text);
+        if (row.Owner.UsesPropertyTree)
+        {
+            RefreshTreeAutomation(id, text);
+        }
         AutomationProperties.SetAutomationId(_text, navigable || workflow ? "" : id);
         AutomationProperties.SetAutomationId(_link, navigable ? id : "");
         AutomationProperties.SetName(_link, text);
         AutomationProperties.SetAutomationId(_workflow, workflow ? id : "");
         if (workflow) row.Owner.MountWorkflow(this, row.Document);
+    }
+
+    /// <summary>Names the stock hierarchy item that owns native ExpandCollapse automation, retaining its platform peer.</summary>
+    /// <param name="id">The invariant current row or property ordinal-path identity.</param>
+    /// <param name="text">The current resolved display text and source value.</param>
+    private void RefreshTreeAutomation(string id, string text)
+    {
+        DependencyObject? ancestor = this;
+        while (ancestor is not null)
+        {
+            if (ancestor is TreeViewItem item)
+            {
+                AutomationProperties.SetAutomationId(item, id + ".Item");
+                AutomationProperties.SetName(item, text);
+                return;
+            }
+            ancestor = VisualTreeHelper.GetParent(ancestor);
+        }
     }
 
     /// <summary>Releases the caller's content before a replacement native row attaches it.</summary>

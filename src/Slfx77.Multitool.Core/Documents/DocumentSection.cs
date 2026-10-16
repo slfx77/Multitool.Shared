@@ -18,14 +18,20 @@ public sealed class DocumentSection
         ArgumentNullException.ThrowIfNull(title);
         ArgumentNullException.ThrowIfNull(properties);
         var copy = new List<DocumentProperty>();
+        var propertyRows = 0;
         foreach (var property in properties)
         {
-            if (copy.Count == StructuredDocument.MaximumRows - 1)
+            if (propertyRows == StructuredDocument.MaximumRows - 1)
                 throw new ArgumentOutOfRangeException(nameof(properties),
                     "The section exceeds the document row limit.");
             if (property is null)
                 throw new ArgumentException("Document sections cannot contain null properties.", nameof(properties));
+            if (property.RowCount > StructuredDocument.MaximumRows - 1 - propertyRows)
+            {
+                throw new ArgumentOutOfRangeException(nameof(properties), "The section exceeds the document row limit.");
+            }
             copy.Add(property);
+            propertyRows += property.RowCount;
         }
 
         var lineCopy = new List<DocumentText>();
@@ -33,7 +39,7 @@ public sealed class DocumentSection
         {
             foreach (var line in lines)
             {
-                if (copy.Count + lineCopy.Count == StructuredDocument.MaximumRows - 1)
+                if (propertyRows + lineCopy.Count == StructuredDocument.MaximumRows - 1)
                     throw new ArgumentOutOfRangeException(nameof(lines), "The section exceeds the document row limit.");
                 if (line is null)
                     throw new ArgumentException("Document sections cannot contain null lines.", nameof(lines));
@@ -44,7 +50,11 @@ public sealed class DocumentSection
         Title = title;
         Properties = copy.AsReadOnly();
         Lines = lineCopy.AsReadOnly();
+        RowCount = 1 + propertyRows + lineCopy.Count;
     }
+
+    /// <summary>Gets the cached header, descendant-property and text-line count.</summary>
+    internal int RowCount { get; }
 
     /// <summary>Gets the immutable title expression, resolved against the current display catalog.</summary>
     public DocumentText Title { get; }

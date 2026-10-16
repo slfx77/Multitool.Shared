@@ -8,6 +8,7 @@ are separate; no milestone is accepted across all four applications.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| Shared complete-image PNG | Runtime `5fe04772`; borrowed complete images reach the existing default PNG encoder without pixel normalization/copy or owner transfer. | 59 affected passes, 16 new; Full MediaTests700warnings/zeroerrors/no introduced scoped findings. Three source/PDB bindings and actual Media test deployment match. OTV adoption remains separately in progress. [Receipt](docs/validation/shared-png-borrowed-image-20261016.json). |
 | OTV retained CLI commands | Source `f4728479`, unchanged exact Shared `5ee33b3c`; all source-bearing commands reuse source-owned captures through operations, output and ordered cleanup. | 61 affected passes, 11 new; portable app/tests/Windows 5/6/20 warnings, zero errors/no changed-file findings. Eight source/PDB bindings and actual application test deployment match. CLI compatibility/native/platform/release limits remain recorded. [Receipt](docs/validation/otv-cli-retained-source-20261016.json). |
 | OTV MIDI and list metadata | Source `e6de70a8`, exact clean Shared `5ee33b3c`; prepared MIDI no longer gets a complete encoded copy, and native rows reuse shared thumbnail metadata. | 56 affected passes, six new; final portable app/tests/Windows 5/5/20 warnings, zero errors/no changed-file findings. Four source/PDB bindings and 16 deployed files match. Native interaction and wider acceptance remain open. [Receipt](docs/validation/otv-midi-list-metadata-20261016.json). |
 | Shared waveform fallback | Committed `b8f7a5a0`; independent PCM analysis can use existing codec providers after clean unsupported Windows admission. Active native playback stays unchanged. | 95 distinct cases pass, 13 new; final test-only cleanup repeats 13. Native WinUI 111warnings/0errors, final CoreTests331/0; no introduced scoped findings. Native COM/installed-codec/GUI checks remain open. [Receipt](docs/validation/native-waveform-decoder-fallback-20261015.json). |
@@ -42,12 +43,13 @@ and metadata increment retains its own 56-case evidence; those cases were not
 repeated for this separate source/CLI change. README, untracked files and locks
 remain unchanged. Terminal logs were compressed from 32,225 to 5,816 bytes.
 
-**Active files:** canonical Shared `Images/Png/PngExporter.cs` and new
-`PngBorrowedImageExporterTests.cs` / `PngBorrowedImageFailureStream.cs` are claimed
-for one borrowed complete-image PNG entry point. The existing normalized image
-model cannot carry all decoded metadata/frames; this bridge must retain them and
-native pixels without cloning or a full RGBA copy. OTV's seven direct image writers
-have not moved and its exact pin remains unchanged until Shared qualifies.
+**Active files:** canonical Shared PNG runtime is committed at `5fe04772`; its
+three source/test claims are released. OTV's seven converter files now delegate
+12 direct PNG encodes to it; those application edits and the working exact
+`5fe04772` pin are uncommitted. Recorded OTV source remains `f4728479` with gitlink
+`5ee33b3c` until its own normal-reference portable/Windows and affected operation
+checks pass. No complete RGBA copy, frame flattening or metadata replacement is
+introduced. Consumer qualification is active; native GUI remains stopped.
 
 **Next application work:** adopt that encoder in OTV's existing converters and
 finish its common-route handoff. Data, Assets and Settings already have their

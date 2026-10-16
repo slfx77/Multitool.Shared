@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-16",
+  "sourceCommit": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+  "status": {
+    "implementation": "committed",
+    "consumerIntegration": "OTV adoption under separate qualification, not yet committed",
+    "acceptance": "59affected cases passed; no GUI or application-wide completion"
+  },
+  "changes": [
+    "Two synchronous complete-image stream/path entry points in the existing Shared PngExporter; default ImageSharp PNG policy unchanged.",
+    "Borrow complete Image with its native pixels, metadata and frames without cloning, RGBA normalization or owner disposal.",
+    "Caller stream stays open; direct path keeps legacy file semantics and does not introduce another publication owner."
+  ],
+  "validation": {
+    "fullMediaTestsBuild": {
+      "warnings": 700,
+      "errors": 0
+    },
+    "affectedSummary": {
+      "tests": 59,
+      "passed": 59,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792151414653,
+      "stop": 1792151415500
+    },
+    "newCases": 16,
+    "distinctCases": 59,
+    "sourceBindings": 3,
+    "matchingDeployedFiles": 2,
+    "introducedScopedFindings": 0,
+    "existingWarning": "S6966 in unchanged native normalization Image.Load moves from line427 to472 due to45-line API insertion; synchronous decode is the existing complete-frame policy.",
+    "review": "Independent three-path semantic review clear; one coherent build and test run, no fixture/source repair after execution.",
+    "coverage": [
+      "Declared PNG16 low bits and header, source storage stability",
+      "Decoded DPI/ICC/EXIF/gamma and metadata object/content retention",
+      "Complete frames and unchanged default cross-format policy",
+      "Hidden RGB policy matches old default encoder and input remains unchanged",
+      "Direct file overwrite/parent policy, closed file handle and borrowed image",
+      "Pre/post-write cancellation with original token, exact I/O failure even when also canceled",
+      "Read-only output, missing args and borrowed ownership"
+    ]
+  },
+  "sourceFiles": {
+    "src/Slfx77.Multitool.Media/Images/Png/PngExporter.cs": "8393940d7950e9c825b051264a6c0634fea70ccff0b6ba9ac500b2cac6ae9ba6",
+    "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+    "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageFailureStream.cs": "22a80146676bbdf7db06653a09a692dda1c7e6221cfcd16a7da18a3c9d543941",
+    "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj": "da96fa2f0baf2226ded054a7e81322a5e4e04dd509d5d97fadfc369ba1f374cf",
+    "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj": "85b9dd64a7ea1da62ff8bed0fadd3b888a2e56a37898130d707cbacf12534a05",
+    "src/Slfx77.Multitool.Media/packages.lock.json": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177",
+    "tests/Slfx77.Multitool.Media.Tests/packages.lock.json": "b911f9a3da002c6aefee8b219da8988daba5a15105aa7f70ef1023e895dda4e4",
+    "Directory.Packages.props": "27db663942fa03bf3b98d23c1785e86122d3864c80e352db7ad0456a19e6affd",
+    "Directory.Build.props": "28c2c5abd3bf09e421e42b3f69d5e884b9438ff9a685f9094238ddb6a75baffa"
+  },
+  "sourceCorrespondence": {
+    "deployments": [
+      {
+        "sha256": "1d68aef0d7f9a76cfc5bfa20715126328f4635681026ae5a7f04130f98ad1190",
+        "producer": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "deployed": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll"
+      },
+      {
+        "sha256": "36ef35439808cdfa70e50467a1c643cc5f15407c27da88b127c9d914a6fdd5ed",
+        "producer": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb",
+        "deployed": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.pdb"
+      }
+    ],
+    "sourceBindings": {
+      "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.pdb": {
+        "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageFailureStream.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\PngBorrowedImageFailureStream.cs",
+          "sha256": "22a80146676bbdf7db06653a09a692dda1c7e6221cfcd16a7da18a3c9d543941"
+        },
+        "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\PngBorrowedImageExporterTests.cs",
+          "sha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac"
+        }
+      },
+      "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb": {
+        "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Media/Images/Png/PngExporter.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\Png\\PngExporter.cs",
+          "sha256": "8393940d7950e9c825b051264a6c0634fea70ccff0b6ba9ac500b2cac6ae9ba6"
+        }
+      }
+    }
+  },
+  "callableReviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/Png/PngExporter.cs",
+      "callable": "WriteImage(Image,Stream,CancellationToken)",
+      "sourceUnitSha256": "8393940d7950e9c825b051264a6c0634fea70ccff0b6ba9ac500b2cac6ae9ba6",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/Png/PngExporter.cs",
+      "callable": "WriteImage(Image,string,CancellationToken)",
+      "sourceUnitSha256": "8393940d7950e9c825b051264a6c0634fea70ccff0b6ba9ac500b2cac6ae9ba6",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "PngBorrowedImageExporterTests",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "StreamRetainsSixteenBitSamplesWithoutOwningImageOrDestination",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "DecodedResolutionProfilesAndGammaRetainLegacyPngPolicy",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "CompleteFramesRetainLegacyEncodingAndSourceTiming",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "TransparentRgbRetainsDefaultPolicyAndBorrowedPixels",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "DirectPathMatchesLegacyAndClosesItsFile",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "DirectPathRetainsParentAndDirectoryFailurePolicy",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "PreCanceledStreamRetainsExistingBytesAndCallerOwnership",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "PreCanceledPathDoesNotOpenDestination",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "CancellationAfterOutputBeginsRetainsBorrowedOwners",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "DestinationFailureRetainsOriginalExceptionAndBorrowedOwners",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "MissingArgumentsLeaveCallerResourcesUsable",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "ReadOnlyDestinationRetainsLegacyFailurePolicy",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "LegacyPng",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "AssertResolution",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "CreateIccProfile",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PngBorrowedImageExporterTests.cs",
+      "callable": "Dispose",
+      "sourceUnitSha256": "433b60925404cf4d1f1f5e5a3a7ea7baf44ecfbcdd30ed83a44107d1063b3aac",
+      "reviewedUnit": "complete file; any change invalidates this scoped review",
+      "inputVariables": "W,H pixels; F complete frames; M metadata bytes; P encoded PNG bytes",
+      "time": "External default PNG encoder O(W*H*F+M) pixel visits plus compression/I/O; tests use fixed small authored images",
+      "auxiliarySpace": "Wrapper O(1) references; no complete image clone/RGBA/output copy. External ImageSharp IDAT workspace may retain complete compressed payload. Tests deliberately retain small legacy/readback buffers.",
+      "status": "reviewed; full repository callable coverage remains open"
+    }
+  ],
+  "evidenceDirectory": "TestOutput/shared-png-borrowed-image-20261016",
+  "terminalLogCompression": {
+    "files": [
+      {
+        "original": "build-v1.log",
+        "sha256": "c91a00d4f43540bc4f94041efcd1fd01de01ed1a49ec8ec4951b058fd7f0a714",
+        "originalBytes": 434198,
+        "compressed": "build-v1.log.gz",
+        "compressedBytes": 23440
+      },
+      {
+        "original": "tests-v1.log",
+        "sha256": "13101742037efeef945e70c2dec0a4c7661ed9f2bf4707a338b6457bbcfaf781",
+        "originalBytes": 481,
+        "compressed": "tests-v1.log.gz",
+        "compressedBytes": 318
+      }
+    ],
+    "originalBytes": 434679,
+    "compressedBytes": 23758
+  },
+  "limits": [
+    "Default encoder policy parity is not a claim that all cross-format metadata, color or animation conversions are lossless. Native16 test explicitly declares PNG16 metadata; no new default precision rule is imposed.",
+    "Synchronous encoder cancellation is checked at entry/return; its internals are not interrupted. A failing/canceled call may leave partial or completed bytes.",
+    "ImageSharp3.1.12 retains compressed IDAT workspace; total encoder memory is not bounded by row width. No benchmark claim.",
+    "No Core model, package/lock/dependency upgrade, consumer pin mutation in this runtime commit, GUI or public release.",
+    "Broader quality/licensing/platform/fidelity and M1-M6/TB1-TB6 acceptance remain open."
+  ]
+}

@@ -3,6 +3,16 @@
 The [active-work record](../WORKING-STATE.md) holds current commits, pins and next
 actions. The following receipts describe earlier source-bound increments.
 
+October 16 PNG successor: OTV `2b898b2` adopts exact Shared `5fe04772`; all twelve
+image writes delegate the existing Shared PNG exporter while keeping complete
+native images, metadata/frames and original interpretation. All 52 affected cases
+pass, including existing NE icon/cursor smoke checks; Full portable/test/Windows
+builds pass with437/6/125warnings and zeroerrors/no introducedscopedfindings.
+The [OTV common handoff](otv-common-implementation-handoff-20261016.md) separates
+actual Data/Assets/Settings adoption from native, localization/quality and release
+gates. See [consumer evidence](validation/otv-shared-png-20261016.json) and
+[Shared API evidence](validation/shared-png-borrowed-image-20261016.json).
+
 October 16 CLI successor: OTV `f4728479` retains exact Shared `5ee33b3c` and uses
 source-owned captures through commands, serialization and source-last cleanup.
 All 61 affected cases pass, 11 new; Full portable/test/Windows builds pass with

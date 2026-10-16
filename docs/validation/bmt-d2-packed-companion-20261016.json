@@ -1,0 +1,193 @@
+{
+  "recordedUtc": "2026-10-16T19:44:10.819727+00:00",
+  "status": "bounded Shared D2 qualified; consumer adoption pending",
+  "base": "35a03e4b2a8647b9a5eae58682a68e011046a1a6",
+  "sourceCommit": "b59338b3aeba6fe87f5633ef9e6c03834594bb17",
+  "analyzerProfile": "Full",
+  "build": {
+    "finishedUtc": "2026-10-16T19:39:24.0074725Z",
+    "exitCode": 0,
+    "analyzerProfile": "Full",
+    "platform": "x64",
+    "startedUtc": "2026-10-16T19:34:07.1637686Z",
+    "worktree": "C:/dev/Multitool-worktrees/shared-codex-d2-20261016",
+    "project": "Slfx77.Multitool.Media.Tests",
+    "base": "35a03e4b2a8647b9a5eae58682a68e011046a1a6"
+  },
+  "verification": {
+    "buildExitCode": 0,
+    "warningCount": 710,
+    "blockingDiagnostics": [],
+    "addedLineDiagnostics": [],
+    "otherScopedDiagnostics": [
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(475,17): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(476,17): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(478,17): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(479,17): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(480,17): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(483,23): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(485,27): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(487,31): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(512,30): warning S1244: Do not check floating point inequality with exact values, use a range instead. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(549,31): warning S3267: Loop should be simplified by calling Select(track => track.Times) [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(555,31): warning S3267: Loop should be simplified by calling Select(track => track.Weight) [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(584,31): warning S3267: Loop should be simplified by calling Select(track => track.Curve) [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfDrawSelection.cs(182,69): warning S6618: Use \"string.Create\" instead of \"FormattableString\". [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfDrawSelection.cs(198,9): warning S3973: Use curly braces or indentation to denote the code conditionally executed by this 'foreach' [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfDrawSelection.cs(287,23): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfDrawSelection.cs(293,23): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs(127,63): warning S6618: Use \"string.Create\" instead of \"FormattableString\". [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs(157,103): warning S1244: Do not check floating point inequality with exact values, use a range instead. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs(562,60): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs(771,58): warning S1244: Do not check floating point inequality with exact values, use a range instead. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+      "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs(772,106): warning S1244: Do not check floating point inequality with exact values, use a range instead. [C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]"
+    ],
+    "bindings": {
+      "Slfx77.Multitool.Media": {
+        "documents": [
+          {
+            "path": "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs",
+            "sourceSha256": "53972c35e54a1b7fe556b62749564b4774f1b2a2246c6813d0dcbef9974bea86"
+          },
+          {
+            "path": "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfDrawSelection.cs",
+            "sourceSha256": "30b5b9956160ab663b426e85e844c64e48b85133080b31adc137e68fe8976c75"
+          },
+          {
+            "path": "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs",
+            "sourceSha256": "ef03601d177d18038ddc95b85e3097da9847f0a9ab7048999048d6ba894c2229"
+          }
+        ],
+        "dllSha256": "7a40d33a282ee6a5f94a6afea5593ec08847adc00316df65501490ad6fe8cbfc",
+        "pdbSha256": "a93cffe58fd36ecc1382c7fb529547a79a7938632802a953b9f390b6f5a1555f",
+        "pdbIdentityMatched": true
+      },
+      "Slfx77.Multitool.Media.Tests": {
+        "documents": [
+          {
+            "path": "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\tests\\Slfx77.Multitool.Media.Tests\\Models\\ModelGlbCoordinatedLoweringTests.cs",
+            "sourceSha256": "c0500933e26a02442975aec504970ac5c6e121f47fee0a78103d9c0328d07a99"
+          },
+          {
+            "path": "C:\\dev\\Multitool-worktrees\\shared-codex-d2-20261016\\tests\\Slfx77.Multitool.Media.Tests\\Models\\ModelGltfUnresolvedImageTests.cs",
+            "sourceSha256": "c14dffb2df6b9b5600c174667c797687e69c00d86f0242bb1735d257e645be2d"
+          }
+        ],
+        "dllSha256": "7277a95cfa1f5183fa6df201e772d1c2fe06071bf684af2fbeddaeb2dbba04ff",
+        "pdbSha256": "defafca4bbb2787431400f84e2db123418d5358887c5852a8fab3357e896f71c",
+        "pdbIdentityMatched": true
+      }
+    },
+    "sourceHashes": {
+      "src/Slfx77.Multitool.Media/Models/ModelGltfMaterials.cs": "ef03601d177d18038ddc95b85e3097da9847f0a9ab7048999048d6ba894c2229",
+      "src/Slfx77.Multitool.Media/Models/ModelGltfDrawSelection.cs": "30b5b9956160ab663b426e85e844c64e48b85133080b31adc137e68fe8976c75",
+      "src/Slfx77.Multitool.Media/Models/ModelGltfAdmission.cs": "53972c35e54a1b7fe556b62749564b4774f1b2a2246c6813d0dcbef9974bea86",
+      "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfUnresolvedImageTests.cs": "c14dffb2df6b9b5600c174667c797687e69c00d86f0242bb1735d257e645be2d",
+      "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbCoordinatedLoweringTests.cs": "c0500933e26a02442975aec504970ac5c6e121f47fee0a78103d9c0328d07a99"
+    },
+    "testDeploymentMatched": true,
+    "logSha256": "90c6487f86af8ec1f157a1d411f4ff3579139a04a4b64cbbbb28563314f2ce2a",
+    "accepted": true
+  },
+  "tests": {
+    "unresolved": {
+      "filterClass": "Slfx77.Multitool.Media.Tests.Models.ModelGltfUnresolvedImageTests",
+      "counts": {
+        "failed": 0,
+        "skipped": 0,
+        "succeeded": 5,
+        "total": 5
+      },
+      "processExitCode": 0,
+      "admission": {
+        "physicalGiB": 3.891620635986328,
+        "commitHeadroomGiB": 36.56855010986328
+      },
+      "watchdog": null,
+      "finishedUtc": "2026-10-16T19:41:28.9032823Z",
+      "receiptSha256": "9a37995f633ae9b0ebf29cbfab14f6f4ef9ab340938211c1f8b339ba6dfac791"
+    },
+    "coordinated": {
+      "filterClass": "Slfx77.Multitool.Media.Tests.Models.ModelGlbCoordinatedLoweringTests",
+      "counts": {
+        "total": 5,
+        "failed": 0,
+        "succeeded": 5,
+        "skipped": 0
+      },
+      "processExitCode": 0,
+      "admission": {
+        "commitHeadroomGiB": 36.59833908081055,
+        "physicalGiB": 3.9607276916503906
+      },
+      "watchdog": null,
+      "finishedUtc": "2026-10-16T19:41:34.1585159Z",
+      "receiptSha256": "cc24fb7cd0498d5dc83c51c0d0b9568d2091d26a36ff20561052b7c773da8333"
+    },
+    "normal-companion": {
+      "filterClass": "Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCompanionTests",
+      "counts": {
+        "failed": 0,
+        "succeeded": 10,
+        "skipped": 0,
+        "total": 10
+      },
+      "processExitCode": 0,
+      "admission": {
+        "physicalGiB": 3.9157981872558594,
+        "commitHeadroomGiB": 36.46639633178711
+      },
+      "watchdog": null,
+      "finishedUtc": "2026-10-16T19:41:43.1256130Z",
+      "receiptSha256": "071b0358a21a1f62c3ab26de05e3cac4617bcde3feecaf2b4d4b067d690ead00"
+    },
+    "materials-corrected": {
+      "filterClass": "Slfx77.Multitool.Media.Tests.ModelGltfMaterialTests",
+      "counts": {
+        "skipped": 0,
+        "total": 24,
+        "failed": 0,
+        "succeeded": 24
+      },
+      "processExitCode": 0,
+      "admission": {
+        "commitHeadroomGiB": 35.61027526855469,
+        "physicalGiB": 3.055419921875
+      },
+      "watchdog": null,
+      "finishedUtc": "2026-10-16T19:43:03.5271154Z",
+      "receiptSha256": "abfdcc93031897f9ba5ea1fc720310b791ef4b1ed934a3e495e06cb53d6bb163"
+    }
+  },
+  "totals": {
+    "executed": 44,
+    "succeeded": 44,
+    "skipped": 0,
+    "failed": 0
+  },
+  "initialRejectedAttempt": {
+    "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\codex-d2-integration-20261016\\materials",
+    "matched": 0,
+    "processExitCode": 8,
+    "cause": "Incorrect fully-qualified filter namespace; corrected invocation executes24 cases."
+  },
+  "evidenceRoot": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\codex-d2-integration-20261016",
+  "review": "C:/dev/Multitool/BethesdaMultitool/TestOutput/codex-d2-independent-review-20261016/REVIEW.md",
+  "canonicalBeforeIntegration": {
+    "head": "35a03e4b2a8647b9a5eae58682a68e011046a1a6",
+    "dirtyHashes": {
+      "INTER-SESSION.md": "24e18d84074b5e9db4207960b9207c3ea40526d3367a4c32ca9816dd7e518351",
+      "docs/bethesda-session-handoff.md": "b8b1bbd948346bc12fedcf48495324e7b6d77e562be5044e1aa840c263fa5099",
+      "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt": null,
+      "src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2",
+      "src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+      "tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+    }
+  },
+  "limits": [
+    "BMT application, pin adoption and consumer validation remain separate.",
+    "Existing scalar companion derived-image preservation after losing its normal carrier remains owed.",
+    "No native rendering, saved Blender, visual, full-suite or platform acceptance.",
+    "Original D2 package and original S0b/D1 worktrees unchanged; no other consumer pin moved."
+  ]
+}

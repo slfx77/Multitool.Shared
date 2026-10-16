@@ -1,20 +1,25 @@
 # AWE common implementation handoff
 
-Current incremental adoption: October16 source `610e448b` / unchanged exact Shared
-`5fe04772` integrates Models and Levels selection preparation with the existing
-Shared retained scheduler. Models'21affected portable preparation cases pass;
-final Full Windows build40warnings/0errors/no introduced scoped findings.
-[Models receipt](validation/awe-model-retained-preview-20261016.json) and
-[Levels receipt](validation/awe-level-retained-preview-20261016.json) retain
-separate scopes and evidence. Native interaction remains unverified.
+Current incremental adoption: October 16 source `a6500ac4` / exact clean Shared
+`026da4fe` integrates preparation source ownership and explicit cleanup retry in
+Models and Levels. Both use the existing retained scheduler. Queued work checks
+current authority before touching either viewer, and failed input cleanup remains
+reachable without rerunning conversion or cached native teardown.
 
-Canonical Shared `026da4fe` separately qualifies owning retained admission and
-retained-input status:28affected cases pass, eight new. AWE has not adopted it.
-Next is preparation-source cleanup retention/retry in Levels and Models; their
-outer lease can currently lose its failed final-release handle. Auxiliary native
-failure/browser observers also retain separate source-lifetime obligations.
-This checkpoint does not complete native/fidelity, quality, platform or release
-acceptance, and retains the full M1-M6/TB1-TB6 program.
+All 24 affected portable preparation/lease cases pass. Full portable/test/Windows
+builds report 544/15/254 warnings, zero errors and no changed-pane findings;
+eleven source/PDB bindings and ten deployments match. The
+[ownership receipt](validation/awe-owned-preparation-20261016.json) records the
+actual source and separate acceptance limits. Earlier
+[Models](validation/awe-model-retained-preview-20261016.json),
+[Levels](validation/awe-level-retained-preview-20261016.json) and
+[Shared API](validation/shared-owned-retained-20261016.json) receipts retain
+their own qualification scopes.
+
+Auxiliary browser/native-failure, thumbnail, parity/capture and separate export
+leases retain existing ownership behavior and corresponding cleanup obligations.
+Native interaction/races, fidelity, quality, licensing, platform and release
+acceptance remain open. The full M1-M6/TB1-TB6 program remains active.
 
 The [October 13 checkpoint](../../AweMultitool/docs/shared-adoption-20261013.md)
 records AWE `09fe818` / Shared `8ca4cda8` and its own 140 affected cases; the

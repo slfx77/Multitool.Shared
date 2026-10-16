@@ -122,34 +122,96 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     public Task RunRetainedOnContextAsync(Func<CancellationToken, Task> action, IAsyncDisposable? inputOwner = null,
         CancellationToken sourceLifetime = default)
     {
+        return AdmitRetainedOnContextAsync(action, inputOwner, ownsRejectedInput: false, sourceLifetime);
+    }
+
+    /// <summary>Owns a unique preparation input even when closed admission prevents the action from starting.</summary>
+    /// <param name="action">Preparation invoked on the caller's context only after successful admission.</param>
+    /// <param name="inputOwner">Optional input transferred after argument and duplicate-ownership validation.</param>
+    /// <param name="sourceLifetime">The admitted selection's source lifetime; rejected inputs never attach it.</param>
+    /// <returns>The original preparation outcome, or the closed-admission failure after its input cleanup attempt.</returns>
+    /// <exception cref="ArgumentNullException">The action is null; input ownership has not transferred.</exception>
+    /// <exception cref="ArgumentException">This exact input is already owned; its existing ownership is unchanged.</exception>
+    /// <exception cref="ObjectDisposedException">Admission is closed; the transferred input has received one cleanup attempt.</exception>
+    /// <exception cref="AggregateException">Closed admission and its independent input cleanup both fail.</exception>
+    /// <remarks>
+    /// Uses the existing retained preparation and retry machinery. Rejected input cleanup starts on the caller's
+    /// context, never acquires a worker slot or changes the current selection, and remains owned after failure.
+    /// A fresh <see cref="CancelAndDrainAsync"/> includes already-started rejected cleanup; a previously published
+    /// shutdown task retains its historical result. Retry only through <see cref="RetryRetainedInputCleanupAsync"/>.
+    /// </remarks>
+    public Task RunOwnedRetainedOnContextAsync(Func<CancellationToken, Task> action,
+        IAsyncDisposable? inputOwner = null, CancellationToken sourceLifetime = default)
+    {
+        return AdmitRetainedOnContextAsync(action, inputOwner, ownsRejectedInput: true, sourceLifetime);
+    }
+
+    /// <summary>Gets whether queued preparation, active cleanup or a failed cleanup still owns any admitted input.</summary>
+    /// <remarks>This observation does not cancel, drain or retry work and does not imply scheduler shutdown.</remarks>
+    public bool HasRetainedInputs
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _retainedInputs.Count != 0;
+            }
+        }
+    }
+
+    /// <summary>Publishes one retained request using the selected closed-admission ownership contract.</summary>
+    /// <param name="action">The validated caller-context preparation.</param>
+    /// <param name="inputOwner">The optional unique input shared by preparation and explicit cleanup retry.</param>
+    /// <param name="ownsRejectedInput">Whether closed admission transfers this otherwise valid input into cleanup.</param>
+    /// <param name="sourceLifetime">The source token attached only to admitted selections.</param>
+    /// <returns>The existing retained action and input cleanup completion.</returns>
+    private Task AdmitRetainedOnContextAsync(Func<CancellationToken, Task> action, IAsyncDisposable? inputOwner,
+        bool ownsRejectedInput, CancellationToken sourceLifetime)
+    {
         ArgumentNullException.ThrowIfNull(action);
         LatestRetainedRequest request;
         Task predecessorCancellation = Task.CompletedTask;
         Exception? admissionFailure = null;
+        bool rejected;
         lock (_gate)
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed && (!ownsRejectedInput || inputOwner is null), this);
             if (inputOwner is not null && _retainedInputs.ContainsKey(inputOwner))
+            {
                 throw new ArgumentException("The input is still owned by an earlier retained request.", nameof(inputOwner));
+            }
+            rejected = _disposed;
             request = new LatestRetainedRequest(inputOwner);
-            var previous = _current;
-            _current = request.Source;
             _retained.Add(request.Source, request);
             _pending.Add(request.Preparation);
             if (inputOwner is not null && request.Ownership is { } ownership) _retainedInputs.Add(inputOwner, ownership);
-            // Both the request and its input already belong to a reentrant clear or shutdown.
-            try
+            if (rejected)
             {
-                request.AttachSource(sourceLifetime);
-                predecessorCancellation = CaptureRetainedCancellationBarrier(CancelPrevious(previous));
+                admissionFailure = new ObjectDisposedException(nameof(LatestOnlyJob));
             }
-            catch (Exception exception)
+            else
             {
-                admissionFailure = exception;
+                var previous = _current;
+                _current = request.Source;
+                // Both the request and its input already belong to a reentrant clear or shutdown.
+                try
+                {
+                    request.AttachSource(sourceLifetime);
+                    predecessorCancellation = CaptureRetainedCancellationBarrier(CancelPrevious(previous));
+                }
+                catch (Exception exception)
+                {
+                    admissionFailure = exception;
+                }
             }
         }
 
-        return RunRetainedCoreAsync(action, request, inputOwner, predecessorCancellation, admissionFailure);
+        var preparation = RunRetainedCoreAsync(action, request, inputOwner, predecessorCancellation, admissionFailure);
+        if (rejected)
+        {
+            _ = ForgetSuccessfulRetirementAsync(request, request.RetireAsync());
+        }
+        return preparation;
     }
 
     /// <summary>Explicitly retries retained inputs whose earlier cleanup failed, without replaying preparation.</summary>

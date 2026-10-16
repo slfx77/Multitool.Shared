@@ -1,26 +1,40 @@
 # AWE common implementation handoff
 
-Current incremental adoption: October16 source `f295f1b6` / exact clean
-Shared `b1fa7b28` integrates four independent native-failure/browser-resume
-source leases in Models and Levels. Shared's passive cleanup owner reuses the
-scheduler's extracted release attempt, registers before the existing continuation,
-keeps failed cleanup reachable and combines independent operation/cleanup failures.
-Existing task tracking, source/request guards, nullable standalone Models inputs
-and initial shutdown remain unchanged. Explicit source retry visits preparation,
-auxiliary cleanup and catalog independently; it never replays native teardown.
+Current incremental adoption: October16 source `b2f0b3a7` / exact clean
+Shared `f7cf9323` completes the model thumbnail/export ownership slice.
+All/checked legacy batches transfer their original source into the actual job;
+focused/checked conversion captures it before preparation/adapter construction.
+Successful outputs, partial failures, defaults and independent cancellation remain.
+Existing normalized result capture is unchanged rather than broadened for legacy
+items that never invoke it.
 
-Shared's70affected cases pass,15new; three existing AWE lease checks pass. Full
-consumer portable/test/Windows builds544/15/254warnings, zero errors and no
-changed-file findings. Twelve Shared/eight consumer source/PDB bindings and
-two/twelve deployed files match. [Current receipt](validation/shared-awe-auxiliary-cleanup-20261016.json).
-The primary application is clean; earlier [preparation ownership](validation/awe-owned-preparation-20261016.json)
-retains its own24-case scope and original source rather than being recounted.
+Thumbnail startup retains failed construction cleanup in producer-before-source
+order. Detached loaders remain reachable for explicit retry. Later generations
+unblock only after successful cleanup of the unchanged retirement chain; original
+failed tasks remain failed. Capture leases use the existing ordered media owner,
+and failed acquisition closes new admission while preserving its exact input.
+Shared's native capture retries only explicitly authorized claimant wrappers with
+known ordered owners, after the same native-retirement proof. Arbitrary sources
+retain one-shot cleanup. No renderer appearance, recipe or conversion fidelity
+rule changes.
 
-**Still open:** Models thumbnail startup/retirement, failed capture-lease release,
-independent export and parity/capture leases; native source-change/close/retry
-interaction; richer fidelity, quality, licensing, platform and release acceptance.
-The full M1–M6/TB1–TB6 program remains active. Foundation GUI interaction stays
-stopped after the owner's Escape; no GUI evidence is claimed by these checks.
+All85affected checks pass, six new: Shared32+36 and consumer17. Full Shared
+builds763/56 warnings; combined consumer portable/test549, normal-reference
+Windows255 and final application-only40, all zero errors. One introduced assignment
+finding was resolved before the final build, with no final added-line findings.
+Fifteen source/PDB bindings and four deployments match. The interrupted earlier
+Windows attempt remains incomplete evidence; only its unfinished stage resumed.
+[Current receipt](validation/awe-model-thumbnail-export-ownership-20261016.json).
+Earlier [auxiliary lease qualification](validation/shared-awe-auxiliary-cleanup-20261016.json)
+retains its own source and scope; counts are not accumulated into this increment.
+
+**Still open:** Other independent parity/capture owners; actual native thumbnail,
+source-change/close/retry interaction; richer fidelity, quality, licensing,
+platform and release acceptance. Capture failed-preparation integration is compiled
+in the actual Windows consumer; portable tests cover its resource/claimant boundary,
+not a renderer or GPU. The full M1–M6/TB1–TB6 program remains active. Foundation GUI
+interaction stays stopped after the owner's Escape. The owner released Bethesda's
+task ownership while it is out of usage; its unmerged S0b/D1 work is preserved.
 
 The [October 13 checkpoint](../../AweMultitool/docs/shared-adoption-20261013.md)
 records AWE `09fe818` / Shared `8ca4cda8` and its own 140 affected cases; the

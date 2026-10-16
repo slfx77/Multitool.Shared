@@ -11,62 +11,46 @@ are separate; no milestone is accepted across all four applications.
 | Shared waveform fallback | Committed `b8f7a5a0`; independent PCM analysis can use existing codec providers after clean unsupported Windows admission. Active native playback stays unchanged. | 95 distinct cases pass, 13 new; final test-only cleanup repeats 13. Native WinUI 111warnings/0errors, final CoreTests331/0; no introduced scoped findings. Native COM/installed-codec/GUI checks remain open. [Receipt](docs/validation/native-waveform-decoder-fallback-20261015.json). |
 | OTV codec registration | Committed source `6bacdccc`, handoff `59b33263`, exact clean Shared `b8f7a5a0`; Windows-first, optional FFmpeg/default MIDI and explicit SF2/DLS policy execute Shared. |24cases pass,10new; portable app437/test6/Windows125warnings,0errors/no introduced scoped findings.10producer files match26deployments. Native GUI/installed-codec/real-bank/race/platform/release gates remain open. [Receipt](docs/validation/otv-media-codec-composition-20261015.json). |
 | Structured properties | Shared `692e6ace` and NMT source `f77048e6` / handoff `13d2d5ec` committed; exact clean Shared692e6ace. Actual TRG arguments/tuples use the native shared tree; complete flat fallback stays. | Shared27distinct cases (10new), NMT15cases (3new) pass. NMT portable845/test617/Windows502warnings, zeroerrors/no scoped findings. Native keyboard/UIA/theme/focus and broader acceptance remain open. [Consumer receipt](docs/validation/nmt-structured-property-tree-20261015.json). |
-| NMT nested PAK/PAB | Committed source `36247aac`, handoff `91c4f5ee`, exact Shared `d83bc643`; raw captures and compressed coordinate repair. |43distinct affected passes,22new; builds/payload checks pass. Wrapper arrays, native/corpus/fidelity/quality/licensing/platform/release gaps remain. [Receipt](docs/validation/nmt-nested-pak-staging-20261015.json). |
+| NMT nested PAK/PAB | Committed source `36247aac`, handoff `91c4f5ee`, exact Shared `d83bc643`; raw captures and compressed coordinate repair. |43distinct affected passes,22new; builds/payload checks pass. Legacy compatibility arrays and native/corpus/fidelity/quality/licensing/platform/release gaps remain. [Receipt](docs/validation/nmt-nested-pak-staging-20261015.json). |
 | Focused test builds | Committed `2305a61b`, exact mobile profile addition `2a0bd56d`; actual NMT project and normal pinned producers. | Script profile: 13.54-second Full build / 15 passes; mobile: 6.86 seconds / 25 passes. Maintained 37 helper cases pass; original nine boundary and four early-target cases retain their scope. Broader profiles/full-suite/platform/quality remain open. [Tool receipt](docs/validation/focused-test-build-20261016.json). |
 | NMT nested mobile | Source `ba97dd2d`, handoff `d1db13e4`, unchanged exact Shared `692e6ace`; bounded captures for existing J2ME/Zodiac/DTRZ containers. | All 25 new cases pass. Portable311/native288 warnings, zero errors; actual PDB/source correspondence passes. Focused payload removed; native/corpus and broader acceptance remain open. [Receipt](docs/validation/nmt-nested-mobile-capture-20261016.json). |
-| NMT nested Deflate PAK/PAB | Source `1c3274d0`, handoff `ca5c0ce6`, unchanged exact Shared `692e6ace`; original and decoded containers use bounded snapshots. | All21cases pass,17new. Full portable 311/native288 warnings,0errors/no changed-file findings; PDB/source/producer checks pass.171temporary files/72,408,377bytes removed. Physical Deflate is covered below; LZSS and wider acceptance remain open. [Receipt](docs/validation/nmt-nested-deflate-capture-20261016.json). |
-| NMT physical Deflate PAK/PAB | Source `a8c571aa`, handoff `2751171b`, unchanged exact Shared `692e6ace`; bounded decoded preparation and retained original handles. |46distinct cases pass,21new; portable 311/native288warnings,0errors/no scoped findings.171temporary files/72,597,997bytes removed. LZSS and wider acceptance remain open. [Receipt](docs/validation/nmt-physical-deflate-capture-20261016.json). |
+| NMT nested Deflate PAK/PAB | Source `1c3274d0`, handoff `ca5c0ce6`, unchanged exact Shared `692e6ace`; original and decoded containers use bounded snapshots. | All21cases pass,17new. Full portable 311/native288 warnings,0errors/no changed-file findings; PDB/source/producer checks pass.171temporary files/72,408,377bytes removed. Physical Deflate is covered below; LZSS is integrated below; wider acceptance remains open. [Receipt](docs/validation/nmt-nested-deflate-capture-20261016.json). |
+| NMT physical Deflate PAK/PAB | Source `a8c571aa`, handoff `2751171b`, unchanged exact Shared `692e6ace`; bounded decoded preparation and retained original handles. |46distinct cases pass,21new; portable 311/native288warnings,0errors/no scoped findings.171temporary files/72,597,997bytes removed. LZSS is integrated below; wider acceptance remains open. [Receipt](docs/validation/nmt-physical-deflate-capture-20261016.json). |
 | Native camera-control activity | Shared `a8aced2f`, NMT `c740a110` at that exact pin; retained controls follow effective3Dactivity. | Full native and actual Windows consumer builds pass;4source hashes in each checkout and2deployment copies match. Native popup/rapid navigation/language acceptance remains open. [Receipt](docs/validation/native-camera-controls-activity-20261016.json). |
-| NMT PSS playback | Source `9173d65f`, exact clean Shared `62b23058`; actual registry/preview route composes MPEG video and qualified private PCM under Shared. Engine framing correction and co-start are implemented; other profiles retain conversion. | 151 distinct NMT passes (53 new); final changed 29 repeat. Portable/Windows/tests 311/288/617 warnings, zero errors/no touched-file findings; 23 executable source bindings and nine deployed producers match. Native GUI, full-length timing, PSMF and other profiles remain open. The separate root-retirement repair qualifies its affected checks; consumer adoption and broader media acceptance remain open. [Receipt](docs/validation/nmt-pss-native-playback-20261016.json). |
+| NMT PSS playback | Source `9173d65f`, exact clean Shared `62b23058`; actual registry/preview route composes MPEG video and qualified private PCM under Shared. Engine framing correction and co-start are implemented; other profiles retain conversion. | 151 distinct NMT passes (53 new); final changed 29 repeat. Portable/Windows/tests 311/288/617 warnings, zero errors/no touched-file findings; 23 executable source bindings and nine deployed producers match. Native GUI, full-length timing, PSMF and other profiles remain open. The separate root-retirement repair qualifies its affected checks; NMT adopts the repair at `91b59360`; broader media acceptance remains open. [Receipt](docs/validation/nmt-pss-native-playback-20261016.json). |
 | NMT bounded PSMF extraction | Source `b83a155f`, unchanged exact Shared `62b23058`; production probe/OMA conversion uses fixed per-track framing and a bounded PES buffer. | 73 affected passes, 20 new including exact real-file OMA; three opt-in corpus cases not run. Final portable 311/Windows 288 warnings,0 errors; 8 source/PDB bindings. Direct PSMF playback and full acceptance remain open. [Receipt](docs/validation/psmf-bounded-extraction-process-retirement-20261016.json). |
-| Shared process retirement | Canonical runtime `32fe5bfb` requires actual root-process handle signal before releasing input; no consumer pin advanced. | 36 affected passes; final Full 472 warnings/0 errors/no introduced scoped findings. Complete descendant tracking is open; a disposal-snapshot candidate was withdrawn after observed conhost history. [Receipt](docs/validation/psmf-bounded-extraction-process-retirement-20261016.json). |
+| Shared process retirement | Canonical runtime `32fe5bfb` requires actual root-process handle signal before releasing input; NMT adopts it through exact `5ee33b3c` at source `91b59360`. | 36 affected passes; final Full 472 warnings/0 errors/no introduced scoped findings. Complete descendant tracking is open; a disposal-snapshot candidate was withdrawn after observed conhost history. [Receipt](docs/validation/psmf-bounded-extraction-process-retirement-20261016.json). |
+| NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 
-**Current checkpoint:** Primary NMT source `b83a155f` retains exact clean Shared
-`62b23058`. Bounded PSMF probing and OMA conversion are integrated in the existing
-callers; the real shaba soundtrack remains 81,856 bytes with the frozen original
-hash. All 73 affected checks pass, 20 new; three opt-in corpus checks were not run.
-Final portable/Windows builds pass with 311/288 warnings and zero errors. The
-incremental test deployment reports 4 warnings; initial full test analysis 617
-remains debt. Three PDB groups match eight source bindings.
+**Current checkpoint:** Primary NMT source `91b593602978ffef1f16e3cb995b9514e598368f`
+records exact clean Shared `5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`.
+Physical and nested recognized LZSS PAK/PAB sources use bounded private files;
+strict decoding, permissive headerless tails, companions, decoded coordinates,
+original identity and retryable ownership are retained. All 160 affected checks
+pass, including 41 new cases; four explicit corpus cases were not run. Final
+Full portable/Windows/test builds report 313/290/617 warnings and zero errors;
+there are no introduced findings in the changed files. Five PDB groups match
+22 source bindings, and nine deployed Shared assemblies match their producers.
+The four original staged deletions, README and unrelated dirty source are preserved.
 
-Canonical Shared runtime `32fe5bfb` separately waits for the exact decoder root's
-native process signal before input release. All 36 affected checks pass; final
-Full build 472 warnings/0 errors, no introduced scoped findings. This is not yet
-adopted by applications. The unqualified descendant snapshot candidate is
-withdrawn and preserved as a small experiment: console initialization creates
-real conhost members that may exit before cleanup can capture them. Complete
-child-handle tracking remains open; baseline descendant checks were preserved,
-and two root callbacks now additionally require the actual root signal.
+NMT now adopts Shared's actual root-process wait and actual PCM seek anchor.
+Complete descendant lifetime tracking remains open; the withdrawn snapshot
+candidate and its observed conhost limitation remain in the earlier receipt.
+Bounded PSMF conversion remains committed with its original exact OMA evidence;
+private PSMF raw-AU timing, priming and presentation mapping remain unqualified.
 
-**Shared seek checkpoint:** Canonical runtime `5ee33b3c` reports the actual PCM
-sample boundary and advances video to that anchor. All43affected cases pass,
-7new, including real independently decoded components under Shared composition.
-Full build700warnings/0errors, no introduced scoped findings; three source/PDB
-bindings and the actual Media test deployment match. Native interaction and
-consumer acceptance remain open. [Receipt](docs/validation/actual-ffmpeg-seek-position-20261016.json).
+**Next coding step:** replace the extra whole-member routing array for ambiguous
+archived `.skin`/`.mdl` Models with the existing bounded probe policy. Preserve
+complete-layout NGC/PSP admission and the independent worldzone route. Some
+archive cursors still require whole-member capture; a bounded probe does not by
+itself establish prefix-only archive I/O. This next slice is queued, not implemented.
+All LZSS source and test claims are released after the committed checkpoint.
 
-**In progress:** NMT is deliberately checked out at exact Shared5ee33b3c; its
-coherent consumer build waits for the bounded LZSS PAK/PAB implementation. The
-active source paths are `Core/BinaryIO/{LzssDecoder,LzssDecodeState}.cs`,
-`Core/Formats/Archives/{PakLzssSnapshot,PakArchivePreparation}.cs` and
-`Core/Formats/ArchiveFs/{FileArchiveFileSystem,CapturedArchiveFileSystem}.cs`.
-Existing parser/history, Shared snapshots and captured-source ownership are
-reused. Private PSMF priming remains an independent fidelity gap.
-
-**Next action:** qualify the complete LZSS physical/nested/companion routes on
-NMT's deliberate exact Shared5ee33b3c adoption. Continue PSMF private audio
-timing/preparation and its production provider independently. Original audio AU0 PTS 85820
-precedes video/header 90000; OMA loses those timestamps. PSS co-start cannot be
-reused, and presentation-window/priming and actual-seek behavior need integration.
-The earlier PSS framing correction remains: FF-A0-00-00, existing A0+3 extraction.
-
-The [current receipt](docs/validation/psmf-bounded-extraction-process-retirement-20261016.json)
-retains failed candidates, the corrected test-runner minimum, exact sources,
-builds and acceptance gaps. Terminal logs were losslessly reduced from 2,521,814
-to 111,528 bytes. No private payload copies, new backup generations, WSL, GUI or
-public operation occurred. Existing NMT staging/README and unrelated dirty source
-remain preserved. BMT source, maps and pin remain peer-owned. Wider M1-M6/TB1-TB6
-fidelity, quality, licensing, platform and release obligations stay active.
+[Current LZSS receipt](docs/validation/nmt-lzss-capture-20261016.json) records the
+initial backend-test failures and cancellation/style repairs. The separate
+[Shared seek receipt](docs/validation/actual-ffmpeg-seek-position-20261016.json)
+retains its 43 passing cases and original source. Terminal LZSS logs are
+losslessly compressed; no private corpus payload was copied.
 
 No further Foundation GUI input until the owner explicitly reopens access.
 The earlier inspector interaction remains unverified after physical Escape.
@@ -79,19 +63,14 @@ recorded aa5/ba payload. First factors are identity; the joint-quaternion propos
 is withdrawn. No export/tolerance change or acceptance resulted.
 [Reduced evidence](docs/validation/reporter-factor-operands-20261015.json).
 
-BMT remains peer-owned at reported source `b3936f3f`, exact pin `1d2b9f18`.
-The October 16,00:40 mailbox releases the desktop and cancels the03:07–10:00
-reservation. Foundation released its00:45–01:15 slot immediately after the owner stopped
-Computer Use with Escape. The peer will announce its separate S0b probe before use.
-The October16,01:55 peer addendum reports S0b Full build/new map tests passing
-(Core maps134, WinUI tile28), with12own-line warnings and a probe counter reset
-being repaired before merge. Its three added sampling/probe/README paths do not
-overlap Foundation work. The peer reports owner acceptance of the1.4x
-HighQualityCubic deviation (28.92/255 versus24); the earlier unaccepted status is
-superseded, not a fresh Foundation measurement. LAB_1/LAB_2B limits remain open.
-No Foundation WSL, backups, clones, payload copies,
-public push or release. Unrelated dirty files, consumer staging, README and local
-notes remain preserved.
+BMT remains peer-owned at reported source `643caa04`, exact pin `1d2b9f18`.
+Its October 16, 05:45 mailbox claims display mipmapping slice D1, stacked on
+unmerged S0b map tile streaming at `74ad49ba`. Neither claim overlaps this NMT
+work. The peer reports owner acceptance of the S0a 1.4x HighQualityCubic
+sampling deviation; this is not a fresh Foundation measurement. Its map and
+scene limits, source, pins and desktop decisions remain with that session.
+The mailbox watcher is running (PID 34180); Foundation's own publications are
+acknowledged through peer routing. Foundation GUI remains stopped after Escape.
 
 Previous component receipts retain their exact source, failures and acceptance
 limits. They are historical evidence, not current application completion:
@@ -156,9 +135,9 @@ Source/pin observations through October16 for NMT; other rows retain their recor
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | Source `9173d65f86cff46823ff91e6ccca975ecc93aed6` / exact `62b230588b0c64514b7e8f5cd20f03dcfd47ca37`; qualified PSS private-PCM processing joins existing common routes, structured properties, bounded archives and native camera lifecycle. | Native workflow/media acceptance, unresolved Shared file-release checks, PSMF and broader PSS profiles, rendering fidelity, remaining buffers, quality/licensing/platform/release readiness. |
+| Neversoft | Source `91b593602978ffef1f16e3cb995b9514e598368f` / exact `5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`; bounded LZSS/PSMF processing and Shared root wait/seek repair join the existing common workflows. | Native workflow/media acceptance, complete child retirement, direct PSMF and broader PSS profiles, rendering fidelity, remaining buffers, quality/licensing/platform/release readiness. |
 | Oregon Trail | `59b33263917d790deb8e124567e7b34728347782` handoff, source `6bacdccc8685ddbf554cd9046eba0891188c3403` / exact `b8f7a5a0f072ff29696b7bb492ec488582b8c850`; shared browsing, inspection, retained lifetimes, DLS streams, staged exports and optional audio codecs committed. | Native playback/race/fault acceptance, installed codecs, real banks, quality/licensing/platform/release readiness. |
-| Bethesda | Peer reports source `b3936f3f`, exact `1d2b9f18`, cycles17/18 committed; S0b map tile streaming is claimed and unmerged. | Peer-owned source/pin/native checks and October16 desktop reservation; LAB_1/LAB_2B limits; S0a1.4x deviation and other domain/program gates remain open. |
+| Bethesda | Peer reports source `643caa04`, exact `1d2b9f18`; S0b tile streaming and D1 display mipmapping are claimed and unmerged. | Peer-owned source/pin/native checks, LAB_1/LAB_2B limits and remaining domain/program gates; owner-accepted S0a sampling deviation stays documented. |
 
 ## Earlier implementation evidence
 

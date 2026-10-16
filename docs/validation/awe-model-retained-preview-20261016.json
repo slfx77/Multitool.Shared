@@ -1,0 +1,164 @@
+{
+  "component": "AWE Models retained preview scheduling",
+  "recordedUtc": "2026-10-16T12:57:49.145172+00:00",
+  "application": {
+    "source": "610e448b0c40b185d4111cb96f51f78eb9e118f5",
+    "baseline": "af3978f33d2b8544861106b6d1630df0c9ddb429",
+    "recordedAndWorkingShared": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+    "treeClean": true
+  },
+  "sourceHashes": {
+    "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs": "e331a0bcd0e7c4d744c834c49de9798d874f7f4169e39a5c6838b480ebaf06e5"
+  },
+  "protectedInputsUnchanged": {
+    "README.md": "e9e62ce57d9ff52bcfdd41ae4629c5206fa79338b12701f710161ceeed937485",
+    "Directory.Build.props": "7d515de8d746c722daef1da2be0532358fa4be28c92b9f7673135e45ef68379b",
+    "Directory.Packages.props": "34a1473a87910ae5dd2d44664bab7807946338574b93e9bb0437afb455332540",
+    "global.json": "c48726ffb10a31e50395529e134bd0ab4d82d14febbda7863ab49d00a9fddcb4",
+    "src/AweMultitool/AweMultitool.csproj": "b17457977e058e930e6a1dcd0c2ec689a91dd1a8da951ce832faa608e66c69f4",
+    "tests/AweMultitool.Tests/AweMultitool.Tests.csproj": "f95181d7da932a9dd1445ca29f6137f5d2f802063dfdebdabb58f4e42055689a",
+    "src/AweMultitool/packages.lock.json": "65e31a6b0c5c486c46f9909c2d6097a3a67acdb2636d036eabdf5c981912322f",
+    "tests/AweMultitool.Tests/packages.lock.json": "cf070845f855088aebe4c7f06a2c8b0ca2576ac8513993efc2706cee4c9aab35",
+    "src/AweMultitool/App/Tabs/LevelsTab.xaml.cs": "afaebd3b9a9ea41b87dd7d44dfa19641775077677138bac1e0d4744b38183850"
+  },
+  "implementation": [
+    "Existing LatestOnlyJob(1) replaces the local preparation CTS; atomic revisions and retained tokens guard publication. Independent catalog/reset/thumbnail/presentation task tracking remains.",
+    "Queued preparation captures standalone/Explore source, companions, OMT ordinal, animation/collision, camera/capture/export options. Source lease remains outside scheduler pending owning-input adoption.",
+    "Both native document failure paths independently retain the optional source, wait initial completion and recheck exact document/source/request/revision/token before reporting once. Browser resume remains independently tracked.",
+    "Preparation and clear are always drained, including skipped/rejected admission. Original fault leaves and independent cancellation survive; duplicate observation of the same clear cancellation reuses its exact cause. Shutdown drains preparation before source/native retirement."
+  ],
+  "qualification": {
+    "portableTests": {
+      "distinctPassed": 21,
+      "newCases": 0,
+      "failed": 0,
+      "skipped": 0,
+      "classes": {
+        "ModelPreviewPreparationTests": 11,
+        "NativeGlbPreparationTests": 10
+      },
+      "scope": "Source-matched existing af3978f/exact5fe portable payload; only App source changed. Portable application/tests were not rebuilt."
+    },
+    "windows": {
+      "framework": "net10.0-windows10.0.26100.0",
+      "analysis": "Full/isolated; BuildProjectReferences=false; six qualified pinned producer files unchanged",
+      "initialWarnings": 42,
+      "finalWarnings": 40,
+      "errors": 0,
+      "introducedScopedDiagnostics": 0
+    },
+    "review": "Independent scoped review; final clear-cancellation repair resolves duplicate cause without token-based deduplication. CA1068/S3267 fixes applied before final build.",
+    "portableSourceAndDeployment": {
+      "deployments": [
+        {
+          "deployed": "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.dll",
+          "producer": "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0/AweMultitool.dll",
+          "sha256": "480491b5e6aadf74344950b9646508be8dd2b701ca8f673d041dc8edb2875693"
+        },
+        {
+          "deployed": "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.pdb",
+          "producer": "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0/AweMultitool.pdb",
+          "sha256": "716f80ecef16412a44352b925e27ab9fa76cfb0785627aa2ba2b6d26fa55d820"
+        }
+      ],
+      "reuse": "Previously qualified af3978f/exact5fe portable app/tests; only App/ModelsTab.cs changes and is excluded from net10.0.",
+      "bindings": {
+        "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.pdb": {
+          "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/Core/Formats/Mesh/ModelPreviewPreparationTests.cs": {
+            "sha256": "578d087397ddb831deea8852246b7e284de6eda538322f51f000a0535808e466",
+            "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Mesh\\ModelPreviewPreparationTests.cs"
+          },
+          "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/Core/Formats/Mesh/NativeGlbPreparationTests.cs": {
+            "sha256": "f3f162b1c4ec3bf32b0d9ced159bad97a9640e2b31f6307e2baa63c376457949",
+            "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Mesh\\NativeGlbPreparationTests.cs"
+          }
+        },
+        "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0/AweMultitool.pdb": {
+          "C:/dev/Multitool/AweMultitool/src/AweMultitool/Core/Formats/Mesh/Conversion/ModelPreviewBuilder.cs": {
+            "sha256": "797abca3ca6a6fdbfdaec95cfe96f957cb646a5f87f94d276d01784036d689f5",
+            "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\Core\\Formats\\Mesh\\Conversion\\ModelPreviewBuilder.cs"
+          },
+          "C:/dev/Multitool/AweMultitool/src/AweMultitool/Core/Formats/Mesh/Conversion/NativeModelPreviewAdmission.cs": {
+            "sha256": "85b2c226e168ec8576012a1eafce57e7abb53690b925d7b0656293ba46b3bdf4",
+            "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\Core\\Formats\\Mesh\\Conversion\\NativeModelPreviewAdmission.cs"
+          },
+          "C:/dev/Multitool/AweMultitool/src/AweMultitool/Core/Formats/Mesh/Conversion/ModelPreviewPreparation.cs": {
+            "sha256": "20e98e85236fff51737cc278dc77b48811f8a7c9a74b831bae295990aa3248ff",
+            "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\Core\\Formats\\Mesh\\Conversion\\ModelPreviewPreparation.cs"
+          }
+        }
+      }
+    },
+    "nativeSourceAndDeployment": {
+      "deployments": [
+        {
+          "deployed": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "producer": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "0170de6ab8a155cba68147d6d5e3d039ad6effb9f0482bb4b47a5837ecf2ac19"
+        },
+        {
+          "deployed": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.Core.pdb",
+          "producer": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.pdb",
+          "sha256": "688da98e0e0a147eb2fa47b5ffaceba8459553d8b421cc0c0a271d2d0f8086a4"
+        },
+        {
+          "deployed": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "producer": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "961eeea6b2d583925c86d0d7d9f4fd2258a5ccf1c418e1fa2ee8b5a9734c69f1"
+        },
+        {
+          "deployed": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.WinUI.pdb",
+          "producer": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.pdb",
+          "sha256": "f30aad48743267a908ab9a15a60143bbb06cc921cad78752f25ae6b5fdbcf40d"
+        },
+        {
+          "deployed": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "producer": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "35df0f7acc4a7c0b04a31ec169f5d42e241b7b468ab30cb36d2dc09f22719828"
+        },
+        {
+          "deployed": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.pdb",
+          "producer": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.pdb",
+          "sha256": "da8a669e168d88176820eaf0169bb1a174fd5f9ffb6cc9c46e3a348a5998ef98"
+        }
+      ],
+      "sourceBindings": {
+        "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/AweMultitool.pdb": {
+          "C:/dev/Multitool/AweMultitool/src/AweMultitool/App/Tabs/ModelsTab.xaml.cs": {
+            "sha256": "e331a0bcd0e7c4d744c834c49de9798d874f7f4169e39a5c6838b480ebaf06e5",
+            "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.xaml.cs"
+          }
+        },
+        "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/Slfx77.Multitool.Core.pdb": {
+          "C:/dev/Multitool/AweMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/Concurrency/LatestOnlyJob.cs": {
+            "sha256": "2d9ec094b3105645afbd52d367cde3049a4ab82c8919f1bae4e739fc3a0a7e21",
+            "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\LatestOnlyJob.cs"
+          }
+        }
+      }
+    }
+  },
+  "callableReview": {
+    "sourceSha256": "e331a0bcd0e7c4d744c834c49de9798d874f7f4169e39a5c6838b480ebaf06e5",
+    "callbacksReviewedWithParents": true,
+    "bounds": [
+      "Status/revision/activation/native-failure guards use O(1) local orchestration plus delegated context, backend, report and cleanup costs.",
+      "Selection preparation/drain uses O(L+F) local time/space for captured path text L and failure leaves F; O(J) outstanding per-request state/leases. Decoder/render/GLB bytes remain external work and retained memory.",
+      "Catalog reset and choice rebuilding retain existing O(N)/O(options) costs; shutdown O(P+F) bookkeeping plus existing scheduler/source/native retirement."
+    ],
+    "benchmarkClaim": false,
+    "completeRepositoryCoverage": false
+  },
+  "openAcceptance": [
+    "Final preparation-lease cleanup ownership/retry in Levels and Models; new Shared owning admission is separately qualified and not yet consumed.",
+    "Private native adoption/races/source replacement, GUI interaction and full fidelity remain unverified in this increment.",
+    "Complete M1-M6/TB1-TB6, quality/licensing/platform/release gates remain open."
+  ],
+  "evidenceDirectory": "TestOutput/awe-model-retained-20261016",
+  "storage": {
+    "logs": 3,
+    "originalBytes": 45856,
+    "storedBytes": 2232,
+    "roundTripVerified": true
+  }
+}

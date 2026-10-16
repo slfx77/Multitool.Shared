@@ -8,6 +8,9 @@ are separate; no milestone is accepted across all four applications.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| AWE Models retained preparation | Source `610e448b`, unchanged exact clean Shared `5fe04772`; existing retained scheduler owns queued preparation and cancellation. | 21 actual portable preparation cases pass from source-matched output; final Full Windows40warnings/0errors/no introduced scoped findings. Seven total source/PDB bindings/eight deployments match; no native interaction claim. [Receipt](docs/validation/awe-model-retained-preview-20261016.json). |
+| Shared owned retained admission | Runtime `026da4fe`; existing scheduler owns valid inputs even on closed admission and exposes retained-input status. Existing rejection contract is preserved. | 28 affected passes, eight new; final test-only Full331warnings/0errors/no introduced scoped findings. Two source/PDB bindings/two deployments match. Consumer adoption is next. [Receipt](docs/validation/shared-owned-retained-20261016.json). |
+| AWE final preparation-lease cleanup | OPEN: Levels and Models still release their outer preparation lease outside Shared input ownership. | A failed final lease can lose its retry handle. Integrate qualified owning admission, retained-input status and reachable cleanup-only retry before source-lifetime acceptance. This gap is not closed by scheduler adoption or portable preparation tests. |
 | AWE Levels retained preparation | Source `af3978f3`, exact clean Shared `5fe04772`; selection uses existing retained LatestOnlyJob, preserving original source/camera/fallback/error lifetimes. | Ten affected portable cases pass; three changed-class cases repeat, no new tests. Final Full portable/test/Windows builds: 10/15/40 warnings, zero errors and no introduced scoped findings. Six source/PDB bindings/four deployments match. Native races/interaction remain open. [Receipt](docs/validation/awe-level-retained-preview-20261016.json). |
 | OTV shared PNG adoption | Source `2b898b2`, exact clean Shared `5fe04772`; all12image writes across7converters now execute Shared while keeping original Image objects and adapters. | 52 affected passes, no new consumer cases; includes2NEicon/cursor smoke checks. Full portable/test/Windows437/6/125warnings, zeroerrors/no introduced scoped findings;15source/PDBbindings/16deployedfiles match. [Receipt](docs/validation/otv-shared-png-20261016.json), [handoff](docs/otv-common-implementation-handoff-20261016.md). |
 | Shared complete-image PNG | Runtime `5fe04772`; borrowed complete images reach the existing default PNG encoder without pixel normalization/copy or owner transfer. | 59 affected passes, 16 new; Full MediaTests700warnings/zeroerrors/no introduced scoped findings. Three source/PDB bindings and actual Media test deployment match. OTV adoption is committed in the separate consumer receipt. [Receipt](docs/validation/shared-png-borrowed-image-20261016.json). |
@@ -28,27 +31,30 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 | NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
-**Current checkpoint:** Primary AWE source `af3978f33d2b8544861106b6d1630df0c9ddb429`
-records exact clean Shared `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef`.
-Levels selection preparation now executes the existing Shared retained scheduler.
-Source leases, camera/layers, native admission, browser fallback/resume, separate
-catalog/story/clear/diagnostic tasks and late renderer-failure ordering remain.
-Explicit diagnostic startup retains its failure/cancellation outcome.
+**Current checkpoint:** Primary AWE source `610e448b0c40b185d4111cb96f51f78eb9e118f5`
+records unchanged exact clean Shared `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef`.
+Both Levels and Models use the existing retained scheduler; the Models increment
+preserves standalone sources, companions/OMT ordinals, options/camera/capture,
+independent task tracking and late renderer-failure ordering. All21affected
+portable preparation cases pass from existing source-matched output; final Full
+Windows build40warnings/0errors/no introduced scoped findings. Seven source/PDB
+bindings and eight deployments match. No native interaction acceptance is claimed.
 
-All ten affected portable preparation/lease cases pass; three final changed-class
-cases repeat after an analyzer-only test correction. No new cases were added.
-The stale failed-cleanup task-identity assertion was repaired to match the retry
-contract already present in AWE's previous pin. Initial failure and runner-error
-receipts remain. Final Full portable/test/Windows builds report 10/15/40 warnings,
-zero errors and no introduced scoped findings. Six source/PDB bindings and four
-deployments match; fourteen scoped parent callable reviews include their callbacks.
-No GUI acceptance, render, benchmark or application-complete claim is made.
+Canonical Shared runtime `026da4fe15a17ee37266e0863e4eaa29d5c413b8` adds owning
+retained admission and retained-input status to the existing scheduler. All28
+focused cases pass, eight new; one final test-only correction repeats one case.
+Final Full test build331warnings/0errors/no introduced scoped findings; two
+source/PDB bindings and two deployments match. AWE has not adopted this API yet.
 
-**Next active code:** AWE Models selected-preview lifetime to the same existing
-retained scheduler. Preserve standalone nullable sources, companions/OMT ordinals,
-Granny animation/camera/capture options and independently tracked late failures.
-This next component is not claimed or edited. Levels three-path and pin claims
-are released; no Foundation heavy job is live.
+**Next active code:** Transfer AWE preparation source leases into the qualified
+Shared ownership/retry path, connecting retained status and cleanup-only retry.
+Current outer lease cleanup can lose a failed final-release handle; it remains an
+explicit open gap. Reentrant clear/admission must retain both outcomes without
+canceling a newer request. Auxiliary browser/native observers require their own
+source-lifetime review. No new source or pin claim has been made for this follow-up.
+All Models and Shared API claims are released; no Foundation heavy job is live.
+GUI remains stopped after the owner's Escape request. Full M1-M6/TB1-TB6 and
+native/fidelity/quality/licensing/platform/release acceptance remain active.
 
 Previous OTV source `2b898b2` / exact Shared `5fe04772` keeps its separate
 [common handoff](docs/otv-common-implementation-handoff-20261016.md) and PNG,

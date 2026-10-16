@@ -1,13 +1,20 @@
 # AWE common implementation handoff
 
-Current incremental adoption: October 16 source `af3978f3` / exact Shared
-`5fe04772` integrates Levels selection preparation with the existing Shared
-retained scheduler. Ten affected portable preparation/lease cases pass;
-Windows and portable builds pass with no introduced scoped findings. The
-[receipt](validation/awe-level-retained-preview-20261016.json) records the stale
-test-contract correction, native acceptance limits and exact built source.
-Models' analogous lifetime extraction is next, not yet implemented. This does
-not complete AWE's native/fidelity, quality, platform or release acceptance.
+Current incremental adoption: October16 source `610e448b` / unchanged exact Shared
+`5fe04772` integrates Models and Levels selection preparation with the existing
+Shared retained scheduler. Models'21affected portable preparation cases pass;
+final Full Windows build40warnings/0errors/no introduced scoped findings.
+[Models receipt](validation/awe-model-retained-preview-20261016.json) and
+[Levels receipt](validation/awe-level-retained-preview-20261016.json) retain
+separate scopes and evidence. Native interaction remains unverified.
+
+Canonical Shared `026da4fe` separately qualifies owning retained admission and
+retained-input status:28affected cases pass, eight new. AWE has not adopted it.
+Next is preparation-source cleanup retention/retry in Levels and Models; their
+outer lease can currently lose its failed final-release handle. Auxiliary native
+failure/browser observers also retain separate source-lifetime obligations.
+This checkpoint does not complete native/fidelity, quality, platform or release
+acceptance, and retains the full M1-M6/TB1-TB6 program.
 
 The [October 13 checkpoint](../../AweMultitool/docs/shared-adoption-20261013.md)
 records AWE `09fe818` / Shared `8ca4cda8` and its own 140 affected cases; the

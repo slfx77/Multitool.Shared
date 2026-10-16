@@ -19,26 +19,32 @@ heavy jobs are terminal. The NMT checkpoint preserves its inherited staging,
 deletions, README and locked assets. No Foundation GUI input; the next desktop
 batch still awaits coordination with Bethesda.
 
-**Next code candidate:** explicit focused test compilation is drafted outside
-primary source at `TestOutput/focused-test-compilation-candidate-20261015`.
-This run measured portable app9m52.57s, test compilation14m22.88s and actual15-case
-execution13.776s. The draft preserves normal full-test artifacts and labels subset
-outputs; it is unexecuted/unaccepted, with its generated-item and cleanup boundaries
-still requiring qualification. One fixed disposable output uses a post-build
-512MiB/2048-file acceptance check; this does not enforce a peak disk-write limit.
-No current component result depends on that prototype.
+**Next code candidate:** explicit focused test compilation is being qualified at
+`TestOutput/focused-test-compilation-candidate-20261015`. Fifteen pure helper tests
+and nine synthetic junction-boundary cases pass; actual read-only planning selects
+seven initial compiler inputs from1,313test sources. No SDK evaluation, compiler or
+application test has run for this tool. Source review found inherited `OutDir` can
+escape focused output and missing planned inputs are not rejected. A coherent V2
+repair is in progress; no production adoption or measured speedup is claimed.
+
+The baseline run measured portable app9m52.57s, test compilation14m22.88s and
+actual15-case execution13.776s. The draft preserves full-test artifacts by design,
+uses explicit subset labels and one disposable workspace, and requires actual
+qualification. Its post-build512MiB/2048-file acceptance check does not enforce peak
+disk writes. Current application results do not depend on the prototype.
 
 The Reporter reduced bound remains0.0005242160844955159 against0.0005 on its
 recorded aa5/ba payload. First factors are identity; the joint-quaternion proposal
 is withdrawn. No export/tolerance change or acceptance resulted.
 [Reduced evidence](docs/validation/reporter-factor-operands-20261015.json).
 
-BMT remains peer-owned. Its14:45mailbox reports merged map-shape cache and texture
-staging packing, with LAB_1/LAB_2B limits and the owner-unaccepted S0a1.4x deviation
-still open. No Foundation WSL, backups, clones, payload copies, public push or
-release. Unrelated dirty files, consumer staging, README and local notes remain
-preserved. Completed waveform logs848,376bytes are stored losslessly in52,717bytes;
-`TestOutput/media-waveform-evidence-compression-20261015.json` maps original hashes.
+BMT remains peer-owned. Its22:20 mailbox reports source `b3936f3f`, exact pin
+`1d2b9f18`, and the new S0b/S3.7a tile-streaming claim; none of those paths overlaps
+Foundation work. The peer reserves October16,03:07–10:00 for GUI evidence and
+will publish when the desktop is free. LAB_1/LAB_2B limits and the owner-unaccepted
+S0a1.4x deviation remain open. No Foundation WSL, backups, clones, payload copies,
+public push or release. Unrelated dirty files, consumer staging, README and local
+notes remain preserved.
 
 Previous component receipts retain their exact source, failures and acceptance
 limits. They are historical evidence, not current application completion:
@@ -105,7 +111,7 @@ October 15 local source/pin observations; these do not refresh each consumer's a
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
 | Neversoft | `13d2d5ec82c52246c5d056a1c2eeb350bb8da893` handoff, source `f77048e669d977fd414d97cd18e93ebcca1656b4` / exact `692e6ace083050b91669a2fe545e95e06aa1a151`; common routes, nested PAK repair and native TRG property-tree adoption committed. | Native workflow acceptance, source/codec/rendering fidelity and buffers, quality/licensing/platform/release readiness. |
 | Oregon Trail | `59b33263917d790deb8e124567e7b34728347782` handoff, source `6bacdccc8685ddbf554cd9046eba0891188c3403` / exact `b8f7a5a0f072ff29696b7bb492ec488582b8c850`; shared browsing, inspection, retained lifetimes, DLS streams, staged exports and optional audio codecs committed. | Native playback/race/fault acceptance, installed codecs, real banks, quality/licensing/platform/release readiness. |
-| Bethesda | Peer reports cycle17/A2building at canonical `1d2b9f18`; earlier committed cycle16 source/pin remains historical evidence. S0c and texture staging packing are merged. | Peer-owned source/pin/native checks; LAB_1/LAB_2B budget limits; S0a1.4x deviation remains owner-unaccepted. Other domain/program gates remain open. |
+| Bethesda | Peer reports source `b3936f3f`, exact `1d2b9f18`, cycles17/18 committed; S0b map tile streaming is claimed and unmerged. | Peer-owned source/pin/native checks and October16 desktop reservation; LAB_1/LAB_2B limits; S0a1.4x deviation and other domain/program gates remain open. |
 
 ## Earlier implementation evidence
 

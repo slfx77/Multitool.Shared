@@ -1,5 +1,15 @@
 # Application migration workflows
 
+October 16 NMT successor: PNG source `217dd813`, handoff `94c683f1`, unchanged
+exact clean Shared `9ab17410`. All31direct encodes in21Core/CLI files now borrow
+complete images through Shared. All45affected cases pass; Full portable/tests/
+Windows313/625/290warnings, zero errors/no introduced finding;64source/PDB
+bindings and24deployments match. [Source-bound receipt](validation/nmt-shared-png-20261016.json).
+The thirteen-minute cartridge cohort is not a routine repeat gate for unrelated
+changes. Current seven-file PAK/Disc/NextGen registration candidate remains
+unbuilt/unrun; separate Xbox CLI reader-policy adaptation and single-layer GBC
+buffer removal remain explicit work. No broader/native/release acceptance claim.
+
 The [active-work record](../WORKING-STATE.md) holds current commits, pins and next
 actions. The following receipts describe earlier source-bound increments.
 
@@ -3834,7 +3844,23 @@ defect; changing it would require preserving visible job status and cancellation
 
 <a id="neversoft-current-common-implementation-checkpoint-october-13"></a>
 
-### Neversoft current common implementation checkpoint (October 15)
+### Neversoft current common implementation checkpoint (October 16)
+
+Committed source `d127011e`, handoff `e81b2503`, exact clean Shared `9ab17410`
+contain the runtime/project/pin adoption. All four preparation callers with owned
+inputs use existing Shared owning admission; native/input cleanup also uses the
+shared owners. The latest Windows build has290warnings/0errors/no introduced
+finding; six exact existing touched-file findings remain debt. Earlier source-bound
+portable/ownership results are not new counts. The current PNG exporter candidate
+and all pending interaction/fidelity/quality/platform work are in [WORKING-STATE](../WORKING-STATE.md).
+
+The310inherited entries contain no runtime/project/pin changes at that checkpoint;
+they are unrelated tests/goldens/research/docs/hooks/release/licensing. Preserve
+separately. Recent Foundation next-step wording treating them as missing runtime
+was incorrect; the earlier boundary below already distinguished them. [Correction](validation/nmt-runtime-checkpoint-reconciliation-20261016.json).
+
+Earlier October15 source-bound qualification:
+
 
 NMT common-workflow implementation handoff is committed at `89292adda487a8b48494b6ee91e28a54c2da1c9e`,
 source `e06a3ac31914ad71eddfebad92baeca84b61939d`, exact clean Shared `d83bc64371760b9411c123eb77233412745c1b8c`. The primary

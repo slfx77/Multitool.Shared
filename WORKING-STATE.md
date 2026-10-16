@@ -8,6 +8,8 @@ are separate; no milestone is accepted across all four applications.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| NMT PNG consolidation | Source `217dd813`, unchanged exact clean Shared `9ab17410`; all31remaining direct encodes delegate the complete borrowed image and original destination to Shared. | Full portable/test/Windows313/625/290warnings, zero errors/no introduced findings;64source/PDB bindings and24deployments match. All45selected cases pass, no skips/failures;13m47s including the3,392-frame export. [Receipt](docs/validation/nmt-shared-png-20261016.json). |
+| NMT conditional operation registrations | Uncommitted candidate in four production/resource files and three existing test files; existing typed handlers now register PAK, Disc and NextGen textures. | Unbuilt/unrun;13new regression cases drafted. Invariant dependency fields stay truthful and unchanged. Separate Xbox CLI fallback remains a follow-up. No build overlaps the PNG test run. |
 | NMT media preparation ownership | Source `d127011e`, handoff `e81b2503`, unchanged exact clean Shared `9ab17410`; audio preview, video metadata and video preview use Shared owning admission, preserving video pre-admission and independent staging/native cleanup. | Full Windows application290warnings/0errors/no introduced findings. Six existing touched-file diagnostics match the prior build exactly and remain debt. Three source/PDB bindings and32unchanged payloads match; no portable code/test rerun. Native GUI/retry and broader acceptance remain open. [Receipt](docs/validation/nmt-media-owned-admission-20261016.json). |
 | NMT preview input cleanup | Source `e079879e`, handoff `91def7e5`, exact clean Shared `9ab17410`. Existing native presenter/capture use qualified Shared cleanup; Models/Levels delegate failed root retention to Shared and visit independent admitted roots. Textures uses owning retained admission without a duplicate rejected-input list. | 48 affected passes, three new; Full portable/tests/Windows 847/625/504 warnings, zero errors/no changed-file findings. Ten source/PDB bindings and eighteen deployments match. Actual native failure/replacement/close/retry and broader acceptance remain open. [Receipt](docs/validation/nmt-preview-owned-cleanup-20261016.json). |
 | NMT direct PSMF playback | Source `6bbb5b27`, handoff `ffc501e9`, unchanged exact clean Shared `5ee33b3c`; actual registry composes source-timed ATRAC and H.264 through Shared with bounded replay and retryable ownership. | 201 affected passes, 84 new; four explicit corpus cases unrun. Full portable/tests/Windows 313/625/290 warnings, zero errors/no touched findings. Fourteen source/PDB bindings and two test deployments match; real movie picture/audio/replay pass. Native player/hardware and broader acceptance remain open. [Receipt](docs/validation/nmt-psmf-playback-20261016.json). |
@@ -40,7 +42,15 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 | NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
-**Current NMT checkpoint:** Source `d127011e`, handoff `e81b2503`, unchanged
+**Current NMT checkpoint:** PNG source `217dd813`, handoff `94c683f1`, exact clean
+Shared `9ab17410`. Its frozen payload passes all three Full builds, all45selected
+cases and64source/PDB bindings/24deployments. The original310entries/index and
+26protected paths remain. Six terminal/incomplete logs are compressed losslessly
+from1,233,684 to45,662bytes; this13m47scohort will not be routine reassurance.
+The separate seven-file conditional-operation candidate is visible in the primary
+checkout but remains unbuilt/unrun and excluded from the PNG receipt.
+
+**Previous media ownership checkpoint:** Source `d127011e`, handoff `e81b2503`, unchanged
 exact clean Shared `9ab17410`. All four preparation callers with owned inputs
 now delegate admitted/rejected cleanup to Shared. Video retains its pre-admission
 cleanup; independent staging/native-failure roots and original player/clock,
@@ -59,8 +69,9 @@ terminal log is losslessly compressed:215,007 ->8,260bytes. [Receipt](docs/valid
 Earlier preview cleanup `e079879e` retains48cases/3new and its ten/eighteen
 bindings/deployments; PSMF `6bbb5b27` retains201cases/84new and four unrun corpus
 cases. These are historical results for their exact source, not new counts.
-All own jobs terminal; three media adapter claims are committed/released. Native
-GUI/failure injection and complete inherited application checkpoint remain open.
+The media qualification jobs are terminal and their claims committed/released.
+Native GUI/failure injection remains open. The inherited310entries are not
+uncommitted application runtime; see the checkpoint correction below.
 
 Primary AWE source `1512cd7` commits exact clean Shared `9ab17410`.
 The presenter delegates source acquisition to the existing NativeSceneInput.
@@ -82,12 +93,35 @@ checkpoints retain their own36/85cases and receipts, not recounted here.
 The primary AWE tree is clean. Native source/test and AWE pin claims are released;
 all native qualification jobs are terminal. No other consumer pin changed.
 
-**Next work:** Reconcile the inherited NMT implementation into a complete
-reviewable application checkpoint and close concrete remaining common-route gaps
-from its existing checklist. Preserve private inputs, README and original staging.
-Hash/Scripts retained calls without owned inputs keep their current API.
-Native GUI/failure injection, PSMF native-player acceptance and full
-M1-M6/TB1-TB6/domain/fidelity/quality/licensing/platform/release remain open.
+**Checkpoint correction:** At committed NMT `e81b2503`, runtime source, project
+configuration and exact Shared `9ab17410` pin had no uncommitted changes. The310
+inherited entries are tests/goldens/research/documentation/hooks/release/licensing;
+they are preserved separately. The previous next-step wording incorrectly made
+them a missing runtime checkpoint. Existing workflow documentation already made
+this distinction. Clean test/release qualification remains open; no unrelated
+changes are being committed. [Source-bound correction](docs/validation/nmt-runtime-checkpoint-reconciliation-20261016.json).
+
+**Current work:** The seven-file NMT conditional-operation candidate registers
+PAK, Disc and NextGen textures through existing executable typed guards, with
+13 new synthetic cases (51 total in the three affected classes). Required
+dependencies describe invariant conditions only; source-specific companions and
+keys remain reader-owned. Root has reviewed the candidate; qualification is next.
+Exact paths are in the current mailbox claim and
+`TestOutput/nmt-conditional-operations-20261016/baseline.json`.
+
+PNG consolidation is committed and qualified at `217dd813` / handoff `94c683f1`.
+See its [receipt](docs/validation/nmt-shared-png-20261016.json); the remaining
+Xbox wrapper calls already reach Shared. GBC single-layer direct-to-stage encoding
+is the next bounded-buffer change. Whole-batch exporters retain their original
+prepare-before-publication behavior.
+
+The separate Xbox texture CLI remains a real operation-adapter gap: preserve
+its exact filename/fallback rules, preplanned stems, parser diagnostics, zero-
+decodable policy and thrown I/O/writer failures through an explicit reader-family
+route in the existing operation system. Do not force it through generic GUI
+reader/batch policy. No Shared condition framework or feature flag is needed.
+Native GUI/failure injection, PSMF playback and all M1-M6/TB1-TB6/domain/fidelity/
+quality/licensing/platform/release obligations remain open.
 
 Foundation GUI remains stopped after the owner's Escape. Full M1-M6/TB1-TB6,
 fidelity, quality, licensing, platform and release acceptance remain active. Bethesda

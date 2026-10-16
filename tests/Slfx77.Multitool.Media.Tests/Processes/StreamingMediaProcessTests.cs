@@ -118,7 +118,7 @@ public sealed class StreamingMediaProcessTests
     {
         using var fixture = new MediaProcessFixture();
         using var cancellation = Watchdog();
-        var lease = new StreamingMediaProcessTestLease(fixture.AssertExited);
+        var lease = new StreamingMediaProcessTestLease(fixture.AssertRootSignaledWithoutWaiting);
         await using var owner = await StreamingMediaProcess.StartAsync(fixture.Tree(),
             new StreamingMediaProcessOptions(TimeSpan.FromMilliseconds(100)), lease,
             cancellationToken: cancellation.Token);
@@ -144,7 +144,7 @@ public sealed class StreamingMediaProcessTests
         using var fixture = new MediaProcessFixture();
         using var lifetime = Watchdog();
         using var readCancellation = new CancellationTokenSource();
-        var lease = new StreamingMediaProcessTestLease(fixture.AssertExited);
+        var lease = new StreamingMediaProcessTestLease(fixture.AssertRootSignaledWithoutWaiting);
         await using var owner =
             await StreamingMediaProcess.StartAsync(fixture.Tree(), inputOwner: lease,
                 cancellationToken: lifetime.Token);

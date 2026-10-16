@@ -251,6 +251,14 @@ internal sealed class MediaProcessFixture : IDisposable
             "Input was released before a fixture-owned process exited."));
     }
 
+    /// <summary>Additionally requires the exact root handle to signal before input release, preserving existing descendant checks.</summary>
+    internal void AssertRootSignaledWithoutWaiting()
+    {
+        AssertExitedWithoutWaiting();
+        Assert.True(_owned[0].WaitForExit(0),
+            "Input was released before the fixture-owned root process handle signaled.");
+    }
+
     /// <summary>Confirms a child retains stdout after its parent exits, without claiming the runner can find that orphan.</summary>
     internal void AssertOnlyChildAlive()
     {

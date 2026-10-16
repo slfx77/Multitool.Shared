@@ -49,6 +49,8 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
     private Task _executionCompletion = Task.CompletedTask;
     private Task? _executionStop;
     private Task<int>? _pendingRead;
+    /// <summary>Retains a native process-handle wait until completion, including across cleanup retries.</summary>
+    private Task<bool>? _processSignalWait;
     private bool _processRetired;
     private int _reading;
     private CancellationTokenRegistration _registration;
@@ -691,19 +693,25 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         }
         if (_started)
         {
+            Exception? terminationFailure = null;
             try
             {
                 if (!_process.HasExited) _process.Kill(true);
-                else _exit.TrySetResult();
-                await _exit.Task.WaitAsync(CleanupGrace, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception failure) when (failure is InvalidOperationException or Win32Exception
+                                                or NotSupportedException)
+            {
+                terminationFailure = failure;
+            }
+            try
+            {
+                await WaitForProcessSignalAsync().ConfigureAwait(false);
+                _exit.TrySetResult();
             }
             catch (Exception failure) when (failure is InvalidOperationException or Win32Exception or TimeoutException
                                                 or NotSupportedException)
             {
-                if (!_process.HasExited)
-                {
-                    cleanupFailure ??= failure;
-                }
+                cleanupFailure ??= terminationFailure ?? failure;
             }
         }
 
@@ -746,6 +754,30 @@ public sealed class StreamingMediaProcess : IAsyncDisposable
         _processRetired = true;
         if (_inputOwner != null) await _inputOwner.DisposeAsync().ConfigureAwait(false);
         _inputRetired = true;
+    }
+
+    /// <summary>Requires the actual process handle to signal before its handle or prepared input can retire.</summary>
+    /// <returns>Completion after the bounded native process wait succeeds.</returns>
+    /// <exception cref="TimeoutException">The native wait or its bounded asynchronous observation did not finish.</exception>
+    /// <exception cref="InvalidOperationException">The started process no longer has a usable associated handle.</exception>
+    /// <exception cref="Win32Exception">Windows rejects the process-handle wait.</exception>
+    /// <remarks>
+    ///     HasExited and Exited may observe an exit code before the native process handle signals.
+    ///     WaitForExit(int) waits on that handle even when HasExited is cached. Its worker is never canceled;
+    ///     a timed-out observer retains the worker, process and input until an explicit cleanup retry succeeds.
+    /// </remarks>
+    private async Task WaitForProcessSignalAsync()
+    {
+        if (_processSignalWait is { IsCompleted: true }) _processSignalWait = null;
+        _processSignalWait ??= Task.Run(
+            () => _process.WaitForExit(checked((int)CleanupGrace.TotalMilliseconds)), CancellationToken.None);
+        var pending = _processSignalWait;
+        ObserveInBackground(pending);
+        var signaled = await pending.WaitAsync(CleanupGrace, CancellationToken.None).ConfigureAwait(false);
+        if (!signaled)
+        {
+            throw new TimeoutException("The owned process handle did not signal within the bounded cleanup wait.");
+        }
     }
 
     /// <summary>Preserves the primary processing failure if bounded process cleanup also fails.</summary>

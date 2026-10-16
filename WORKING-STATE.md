@@ -8,6 +8,7 @@ are separate; no milestone is accepted across all four applications.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| NMT media preparation ownership | Source `d127011e`, handoff `e81b2503`, unchanged exact clean Shared `9ab17410`; audio preview, video metadata and video preview use Shared owning admission, preserving video pre-admission and independent staging/native cleanup. | Full Windows application290warnings/0errors/no introduced findings. Six existing touched-file diagnostics match the prior build exactly and remain debt. Three source/PDB bindings and32unchanged payloads match; no portable code/test rerun. Native GUI/retry and broader acceptance remain open. [Receipt](docs/validation/nmt-media-owned-admission-20261016.json). |
 | NMT preview input cleanup | Source `e079879e`, handoff `91def7e5`, exact clean Shared `9ab17410`. Existing native presenter/capture use qualified Shared cleanup; Models/Levels delegate failed root retention to Shared and visit independent admitted roots. Textures uses owning retained admission without a duplicate rejected-input list. | 48 affected passes, three new; Full portable/tests/Windows 847/625/504 warnings, zero errors/no changed-file findings. Ten source/PDB bindings and eighteen deployments match. Actual native failure/replacement/close/retry and broader acceptance remain open. [Receipt](docs/validation/nmt-preview-owned-cleanup-20261016.json). |
 | NMT direct PSMF playback | Source `6bbb5b27`, handoff `ffc501e9`, unchanged exact clean Shared `5ee33b3c`; actual registry composes source-timed ATRAC and H.264 through Shared with bounded replay and retryable ownership. | 201 affected passes, 84 new; four explicit corpus cases unrun. Full portable/tests/Windows 313/625/290 warnings, zero errors/no touched findings. Fourteen source/PDB bindings and two test deployments match; real movie picture/audio/replay pass. Native player/hardware and broader acceptance remain open. [Receipt](docs/validation/nmt-psmf-playback-20261016.json). |
 | Native rejected-input cleanup | Canonical runtime `9ab17410`; AWE `1512cd7` commits that exact clean pin. Existing input factory/presenter retain rejected source cleanup, with later explicit retry after real view drain. | 55 affected passes/seven new; Full canonical native653/portable-tests52/actual Windows consumer788warnings, zero errors/no added-line findings. Eight source/PDB bindings/two deployments match. Actual native shutdown/retry GUI remains open. [Receipt](docs/validation/native-rejected-input-cleanup-20261016.json). |
@@ -39,25 +40,27 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 | NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
-**Current NMT checkpoint:** Source `e079879e`, handoff `91def7e5`, exact clean
-Shared `9ab17410`. Existing native model, thumbnail and PNG paths consume Shared's
-qualified rejected-input cleanup. Models/Levels preserve native/worker barriers
-while retaining failed source cleanup in Shared and visiting every independent
-admitted root. Textures delegates owning rejection admission to Shared; fresh
-shutdown drainage includes late rejected inputs before channels and explicit retry.
+**Current NMT checkpoint:** Source `d127011e`, handoff `e81b2503`, unchanged
+exact clean Shared `9ab17410`. All four preparation callers with owned inputs
+now delegate admitted/rejected cleanup to Shared. Video retains its pre-admission
+cleanup; independent staging/native-failure roots and original player/clock,
+source/generation/autoplay/status authority remain. Later shutdown freshly drains
+late rejected inputs before existing explicit retry; pending checks stay current.
 
-All48affected cases pass, three new. Full portable/tests/Windows builds report
-847/625/504warnings, zeroerrors/no changed-file findings. Ten source/PDB bindings
-and eighteen deployments match the reviewed source. Original310status entries,
-index/four deletions,26protected README/lock paths and absent global.json remain.
-Four terminal logs were compressed losslessly:1,490,320 ->62,924bytes. No GUI,
-WSL, routine backup/clone/payload copy or public operation occurred. [Receipt](docs/validation/nmt-preview-owned-cleanup-20261016.json).
+The Full Windows app build passes290warnings/0errors with no introduced finding.
+Strict runner53041 stopped1 after successful build0 for touched-file review;
+all six findings exactly match prior diagnostics on unchanged lines/code/column/
+message. They remain debt, without suppression or repeating the passing build.
+Three Windows source/PDB bindings match;32qualified portable/test/Shared payloads
+are hash-unchanged. No portable sources changed or tests were rerun. Original310
+status entries/index/four deletions and26protected README/lock paths remain. The
+terminal log is losslessly compressed:215,007 ->8,260bytes. [Receipt](docs/validation/nmt-media-owned-admission-20261016.json).
 
-The earlier PSMF source `6bbb5b27` keeps its separate201cases/84new and four
-unrun corpus cases; no audio/video tests or native-player acceptance are recounted
-by this ownership increment. All qualification jobs are terminal; three source/test
-paths and the exact pin are committed. The inherited310source changes still need
-a complete application checkpoint and broader acceptance.
+Earlier preview cleanup `e079879e` retains48cases/3new and its ten/eighteen
+bindings/deployments; PSMF `6bbb5b27` retains201cases/84new and four unrun corpus
+cases. These are historical results for their exact source, not new counts.
+All own jobs terminal; three media adapter claims are committed/released. Native
+GUI/failure injection and complete inherited application checkpoint remain open.
 
 Primary AWE source `1512cd7` commits exact clean Shared `9ab17410`.
 The presenter delegates source acquisition to the existing NativeSceneInput.
@@ -79,10 +82,10 @@ checkpoints retain their own36/85cases and receipts, not recounted here.
 The primary AWE tree is clean. Native source/test and AWE pin claims are released;
 all native qualification jobs are terminal. No other consumer pin changed.
 
-**Next work:** Adopt Shared owning admission for NMT video background metadata,
-then audio/video previews, preserving their independently retained staging/native
-failure inputs. Hash/Scripts calls without owned preparation inputs do not need
-an owning rename. This next scope is identified, not yet claimed or edited.
+**Next work:** Reconcile the inherited NMT implementation into a complete
+reviewable application checkpoint and close concrete remaining common-route gaps
+from its existing checklist. Preserve private inputs, README and original staging.
+Hash/Scripts retained calls without owned inputs keep their current API.
 Native GUI/failure injection, PSMF native-player acceptance and full
 M1-M6/TB1-TB6/domain/fidelity/quality/licensing/platform/release remain open.
 

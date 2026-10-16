@@ -14,19 +14,26 @@ are separate; no milestone is accepted across all four applications.
 | NMT nested PAK/PAB | Committed source `36247aac`, handoff `91c4f5ee`, exact Shared `d83bc643`; raw captures and compressed coordinate repair. |43distinct affected passes,22new; builds/payload checks pass. Wrapper arrays, native/corpus/fidelity/quality/licensing/platform/release gaps remain. [Receipt](docs/validation/nmt-nested-pak-staging-20261015.json). |
 | Focused test builds | Committed `2305a61b`, exact mobile profile addition `2a0bd56d`; actual NMT project and normal pinned producers. | Script profile: 13.54-second Full build / 15 passes; mobile: 6.86 seconds / 25 passes. Maintained 37 helper cases pass; original nine boundary and four early-target cases retain their scope. Broader profiles/full-suite/platform/quality remain open. [Tool receipt](docs/validation/focused-test-build-20261016.json). |
 | NMT nested mobile | Source `ba97dd2d`, handoff `d1db13e4`, unchanged exact Shared `692e6ace`; bounded captures for existing J2ME/Zodiac/DTRZ containers. | All 25 new cases pass. Portable311/native288 warnings, zero errors; actual PDB/source correspondence passes. Focused payload removed; native/corpus and broader acceptance remain open. [Receipt](docs/validation/nmt-nested-mobile-capture-20261016.json). |
+| NMT nested Deflate PAK/PAB | Source `1c3274d0`, handoff `ca5c0ce6`, unchanged exact Shared `692e6ace`; original and decoded containers use bounded snapshots. | All21cases pass,17new. Full portable311/native288 warnings,0errors/no changed-file findings; PDB/source/producer checks pass.171temporary files/72,408,377bytes removed. Physical wrapped PAK/LZSS and wider acceptance remain open. [Receipt](docs/validation/nmt-nested-deflate-capture-20261016.json). |
 
-**Active work:** the nested mobile implementation, actual consumer tests and
-portable/Windows builds are committed. All Foundation heavy jobs are terminal;
-the five NMT source/test paths and three Shared tooling paths are released.
-Current source is in the primary checkout, with inherited staging/deletions,
-README, locks and consumer pin preserved. Next: reconcile the remaining NMT
-implementation changes into reviewable checkpoints, then close concrete route
-gaps; do not repeat passing component checks without a relevant change.
+**Active work:** the nested Deflate PAK/PAB implementation is committed in
+primary NMT. All Foundation builds/tests are terminal; source and tool claims
+are released. The exact third focused profile is committed as `46568b28`:
+43Python helper checks pass, final12-source Full compilation takes6.93seconds,
+and21current C# cases pass. Initial fixture/formatting failures stay in the receipt.
+No application rebuild was repeated for test-only corrections.
+
+Next implementation: remove the remaining decoded-container arrays from the
+physical wrapped PAK preparation path, reusing the qualified snapshot behavior.
+LZSS remains a separately tracked array fallback. No source files are claimed for
+that next component yet; canonical runtime and all consumer pins are unchanged.
+Inherited NMT tests/research/tools/docs, staging/four deletions and README remain
+outside these qualified source commits. All wider gates stay open.
 
 No further Foundation GUI input until the owner explicitly reopens access.
 The earlier inspector interaction remains unverified after physical Escape.
-The source-bound receipt records the portable log-capture limitation, the initial
-preflight refusal and the test-only correction. All broader quality, fidelity,
+The earlier mobile receipt retains its portable log-capture limitation. The
+Deflate receipt retains its separate fixture/formatting corrections. All broader quality, fidelity,
 licensing, platform/publish and application acceptance remains open.
 
 The Reporter reduced bound remains0.0005242160844955159 against0.0005 on its

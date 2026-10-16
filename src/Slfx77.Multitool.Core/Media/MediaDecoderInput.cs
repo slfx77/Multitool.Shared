@@ -13,8 +13,10 @@ public sealed class MediaDecoderInput
     /// <param name="preparedPath">The absolute path of an immutable prepared file retained by the caller.</param>
     /// <param name="originalFileName">The original basename, including any extension, without directory separators.</param>
     /// <param name="assetReference">The existing source/occurrence identity, when available.</param>
+    /// <param name="requirements">Optional adapter-established selected-track requirements; omitted inputs keep existing admission.</param>
     /// <exception cref="ArgumentException">A path is not absolute or the original name is blank or contains path syntax.</exception>
-    public MediaDecoderInput(string preparedPath, string originalFileName, AssetReference? assetReference = null)
+    public MediaDecoderInput(string preparedPath, string originalFileName, AssetReference? assetReference = null,
+        MediaDecoderRequirements? requirements = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(preparedPath);
         if (!Path.IsPathFullyQualified(preparedPath))
@@ -27,6 +29,7 @@ public sealed class MediaDecoderInput
         PreparedPath = Path.GetFullPath(preparedPath);
         OriginalFileName = originalFileName;
         AssetReference = assetReference;
+        Requirements = requirements ?? MediaDecoderRequirements.None;
     }
 
     /// <summary>The absolute caller-retained immutable file path.</summary>
@@ -37,4 +40,7 @@ public sealed class MediaDecoderInput
 
     /// <summary>The exact source/occurrence identity when supplied; no new identity is synthesized.</summary>
     public AssetReference? AssetReference { get; }
+
+    /// <summary>Immutable source requirements that incomplete native or decoded admissions must satisfy.</summary>
+    public MediaDecoderRequirements Requirements { get; }
 }

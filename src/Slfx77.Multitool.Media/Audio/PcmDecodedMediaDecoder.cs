@@ -1,5 +1,6 @@
 using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Media.Playback;
 
 namespace Slfx77.Multitool.Media.Audio;
 
@@ -24,10 +25,22 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
     /// <param name="retainedOwners">Prerequisites released in order only after successful PCM disposal.</param>
     public PcmDecodedMediaDecoder(IAudioSource source, string trackId, string codec,
         TimeSpan timelineOrigin = default, params IAsyncDisposable[] retainedOwners)
+        : this(source, CreateTrack(source, trackId, codec), timelineOrigin, retainedOwners)
+    {
+    }
+
+    /// <summary>Owns one PCM cursor while retaining the original source occurrence's complete track metadata.</summary>
+    /// <param name="source">The source at frame zero, or a seekable source with an explicit current frame.</param>
+    /// <param name="track">The supported audio occurrence whose normalized format exactly matches the PCM source.</param>
+    /// <param name="timelineOrigin">The established source time corresponding to audio frame zero.</param>
+    /// <param name="retainedOwners">Prerequisites released in order only after successful PCM disposal.</param>
+    /// <exception cref="ArgumentException">The occurrence is not supported audio or its format contradicts the source.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The PCM source's sample count, format or cursor is invalid.</exception>
+    public PcmDecodedMediaDecoder(IAudioSource source, DecodedMediaTrack track,
+        TimeSpan timelineOrigin = default, params IAsyncDisposable[] retainedOwners)
     {
         ArgumentNullException.ThrowIfNull(source);
-        ArgumentException.ThrowIfNullOrWhiteSpace(trackId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(codec);
+        ArgumentNullException.ThrowIfNull(track);
         ArgumentNullException.ThrowIfNull(retainedOwners);
         foreach (var owner in retainedOwners) ArgumentNullException.ThrowIfNull(owner);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(source.SampleRate);
@@ -38,15 +51,17 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
         _nextFrame = seekable?.FramePosition ?? 0;
         ArgumentOutOfRangeException.ThrowIfNegative(_nextFrame);
         if (source.FrameCount is { } frames) ArgumentOutOfRangeException.ThrowIfGreaterThan(_nextFrame, frames);
-        Selection = new DecodedMediaTrackSelection(null, trackId);
-        Description = new DecodedMediaDescription(
-            [
-                new DecodedMediaTrack(trackId, DecodedMediaKind.Audio, codec, true,
-                    NativeIndex: 0, Audio: new DecodedAudioFormat(source.SampleRate, source.Channels))
-            ],
+        if (track.Kind != DecodedMediaKind.Audio || !track.IsSupported || track.Video is not null ||
+            track.Audio is not { } format || format.SampleRate != source.SampleRate ||
+            format.Channels != source.Channels)
+            throw new ArgumentException("The supported audio occurrence must match the actual PCM format.",
+                nameof(track));
+        Selection = new DecodedMediaTrackSelection(null, track.Id);
+        Description = DecodedMediaDescriptionValidation.Copy(new DecodedMediaDescription([track],
             timelineOrigin,
             source.FrameCount is { } length ? MediaSampleTime.FromFrames(length, source.SampleRate) : null,
-            seekable?.SeekKind ?? DecodedMediaSeekKind.None);
+            seekable?.SeekKind ?? DecodedMediaSeekKind.None), new DecodedMediaSessionLimits());
+        DecodedMediaDescriptionValidation.Selection(Description, Selection);
         _retainedOwners = [.. retainedOwners];
         _source = source;
     }
@@ -153,6 +168,20 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
     public ValueTask DisposeAsync()
     {
         return new ValueTask(_retirement ??= RetireAsync());
+    }
+
+    /// <summary>Creates the existing single-track metadata for callers without an original occurrence descriptor.</summary>
+    /// <param name="source">The still caller-owned source supplying the actual normalized PCM format.</param>
+    /// <param name="trackId">The established stable audio occurrence identity.</param>
+    /// <param name="codec">The actual implemented sample or codec identity.</param>
+    /// <returns>The compatible index-zero track, validated by the metadata-preserving constructor.</returns>
+    private static DecodedMediaTrack CreateTrack(IAudioSource source, string trackId, string codec)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentException.ThrowIfNullOrWhiteSpace(trackId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(codec);
+        return new DecodedMediaTrack(trackId, DecodedMediaKind.Audio, codec, true,
+            NativeIndex: 0, Audio: new DecodedAudioFormat(source.SampleRate, source.Channels));
     }
 
     /// <summary>Releases prerequisites only after the source proves its decoder work has retired.</summary>

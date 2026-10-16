@@ -7,6 +7,85 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Verifies normalized PCM session timestamps, seek results and dependent source ownership.</summary>
 public sealed class PcmDecodedMediaDecoderTests
 {
+    /// <summary>Original occurrence metadata survives PCM adaptation, with owned copies of mutable source catalogs.</summary>
+    [Fact]
+    public async Task OriginalAudioOccurrenceMetadataAndTimingArePreserved()
+    {
+        using var stream = new PcmWaveTestStream(new byte[] { 0, 255, 128, 64 });
+        var source = new PcmStreamAudioSource(stream, 22050, 2, PcmSampleEncoding.Unsigned8, 4, leaveOpen: true);
+        var coverage = new List<string> { "ADS revision 1 / PS2" };
+        var labels = new List<string> { "left", "right" };
+        var track = new DecodedMediaTrack("private-stream:A0", DecodedMediaKind.Audio, "ps2-adpcm", true,
+            NativeIndex: 3, NativeId: "A0", Label: "Original voice track", Language: "ja-JP", Revision: "ADS1",
+            Platform: "PS2", VerifiedCoverage: coverage, Audio: new DecodedAudioFormat(22050, 2, labels));
+        var origin = TimeSpan.FromMilliseconds(3938);
+        await using var decoder = new PcmDecodedMediaDecoder(source, track, origin);
+        coverage[0] = "changed source metadata";
+        labels[0] = "changed source label";
+        var actual = Assert.Single(decoder.Description.Tracks);
+        Assert.Equal(track.Id, actual.Id);
+        Assert.Equal(track.Codec, actual.Codec);
+        Assert.Equal(track.NativeIndex, actual.NativeIndex);
+        Assert.Equal(track.NativeId, actual.NativeId);
+        Assert.Equal(track.Label, actual.Label);
+        Assert.Equal(track.Language, actual.Language);
+        Assert.Equal(track.Revision, actual.Revision);
+        Assert.Equal(track.Platform, actual.Platform);
+        Assert.Equal("ADS revision 1 / PS2", Assert.Single(actual.VerifiedCoverage!));
+        Assert.Equal(new[] { "left", "right" }, actual.Audio!.ChannelLabels);
+        Assert.Equal(new DecodedMediaTrackSelection(null, track.Id), decoder.Selection);
+        Assert.Equal(origin, decoder.Description.TimelineOrigin);
+        var samples = new float[4];
+        Assert.Equal(new DecodedAudioReadResult(0, 2, origin),
+            await decoder.ReadAudioAsync(samples, TestContext.Current.CancellationToken));
+        Assert.Equal(new[] { -1f, 127 / 128f, 0f, -0.5f }, samples);
+    }
+
+    /// <summary>Invalid source metadata cannot transfer ownership, consume samples or release the caller's lease.</summary>
+    /// <param name="invalidMetadata">One invalid kind, support, format, occurrence or channel-label shape.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    public async Task InvalidOccurrenceMetadataLeavesSourceAndOwnersWithCaller(int invalidMetadata)
+    {
+        var events = new List<string>();
+        using var stream = new PcmDecodedDrainTestStream(new byte[] { 128 }, events);
+        await using var source = new PcmStreamAudioSource(stream, 8000, 1, PcmSampleEncoding.Unsigned8, 1);
+        var owner = new PcmDecodedTestOwner("caller-lease", events);
+        var track = new DecodedMediaTrack("private:A0", DecodedMediaKind.Audio, "pcm.u8", true,
+            Audio: new DecodedAudioFormat(8000, 1));
+        track = invalidMetadata switch
+        {
+            0 => track with { Kind = DecodedMediaKind.Video },
+            1 => track with { IsSupported = false, UnsupportedReason = "Unsupported source revision." },
+            2 => track with { Audio = null },
+            3 => track with { Audio = new DecodedAudioFormat(48000, 1) },
+            4 => track with { Audio = new DecodedAudioFormat(8000, 2) },
+            5 => track with { Audio = new DecodedAudioFormat(8000, 1, new[] { "left", "right" }) },
+            6 => track with { Id = " " },
+            7 => track with { Codec = " " },
+            8 => track with { Video = new DecodedVideoFormat(1, 1, 1, 1) },
+            _ => throw new ArgumentOutOfRangeException(nameof(invalidMetadata))
+        };
+        Assert.Throws<ArgumentException>(() => new PcmDecodedMediaDecoder(source, track, default, owner));
+        Assert.Equal(0, stream.DisposeAttempts);
+        Assert.Equal(0, owner.DisposeCalls);
+        Assert.Equal(0, source.FramePosition);
+        Assert.Empty(events);
+        var samples = new float[1];
+        Assert.Equal(1, await source.ReadAsync(samples, TestContext.Current.CancellationToken));
+        Assert.Equal(0f, samples[0]);
+        await source.DisposeAsync();
+        await owner.DisposeAsync();
+    }
+
     /// <summary>Uneven stereo reads derive timestamps from absolute frame indexes instead of rounded chunk durations.</summary>
     [Fact]
     public async Task UnevenChunksRetainExactFrameTimelineAndChannelOrder()

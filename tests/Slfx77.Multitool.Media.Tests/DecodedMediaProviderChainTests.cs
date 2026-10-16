@@ -53,6 +53,197 @@ public sealed class DecodedMediaProviderChainTests
         Assert.Equal(1, lifetime.Attempts);
     }
 
+    /// <summary>A partial decoder retires before fallback while the original prepared input remains retained.</summary>
+    /// <param name="rejection">The missing or incorrect required soundtrack declaration.</param>
+    [Theory]
+    [InlineData("missing-audio")]
+    [InlineData("unsupported-audio")]
+    [InlineData("unselected-audio")]
+    [InlineData("wrong-native-id")]
+    [InlineData("wrong-codec")]
+    [InlineData("native-id-case")]
+    [InlineData("codec-case")]
+    [InlineData("wrong-selection")]
+    public async Task UnqualifiedDecoderRetiresBeforeNextProviderWithoutReleasingInput(string rejection)
+    {
+        var rejected = ProgramStreamDecoder();
+        var tracks = rejected.Description.Tracks.ToList();
+        var audio = tracks[1];
+        switch (rejection)
+        {
+            case "missing-audio": tracks.RemoveAt(1); break;
+            case "unsupported-audio": tracks[1] = audio with { IsSupported = false, UnsupportedReason = "unsupported" }; break;
+            case "unselected-audio": rejected.Selection = rejected.Selection with { AudioTrackId = null }; break;
+            case "wrong-native-id": tracks[1] = audio with { NativeId = "bd:81" }; break;
+            case "wrong-codec": tracks[1] = audio with { Codec = "pcm" }; break;
+            case "native-id-case": tracks[1] = audio with { NativeId = "BD:80" }; break;
+            case "codec-case": tracks[1] = audio with { Codec = "PS2-ADPCM" }; break;
+            case "wrong-selection": rejected.Selection = rejected.Selection with { AudioTrackId = "video" }; break;
+            default: throw new ArgumentOutOfRangeException(nameof(rejection));
+        }
+
+        rejected.Description = rejected.Description with { Tracks = tracks };
+        var accepted = ProgramStreamDecoder();
+        var input = Input(PrivateProgramStream());
+        var calls = new List<string>();
+        var lifetime = new DecodedMediaProviderTestLifetime(_ =>
+        {
+            Assert.Equal(1, rejected.Disposals);
+            Assert.Equal(1, accepted.Disposals);
+        });
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("platform-fallback", (actual, _) =>
+            {
+                Assert.Same(input, actual);
+                calls.Add("partial");
+                return ValueTask.FromResult<IDecodedMediaDecoder?>(rejected);
+            }),
+            new DecodedMediaProviderTestProvider("private-audio", (actual, _) =>
+            {
+                Assert.Same(input, actual);
+                Assert.Equal(1, rejected.Disposals);
+                Assert.Equal(0, lifetime.Attempts);
+                calls.Add("complete");
+                return ValueTask.FromResult<IDecodedMediaDecoder?>(accepted);
+            })
+        ]);
+        var owned = await chain.OpenAsync(input, lifetime, TestContext.Current.CancellationToken);
+        Assert.Equal(["partial", "complete"], calls);
+        Assert.Same(accepted.Description, owned.Description);
+        Assert.Equal(0, lifetime.Attempts);
+        await owned.DisposeAsync();
+        await owned.DisposeAsync();
+        Assert.Equal(1, rejected.Disposals);
+        Assert.Equal(1, accepted.Disposals);
+        Assert.Equal(1, lifetime.Attempts);
+    }
+
+    /// <summary>Rejecting every partial decoder produces ordinary final decline only after all decoder lifetimes finish.</summary>
+    [Fact]
+    public async Task UnqualifiedDecoderWithNoLaterProviderDeclinesAndRetiresInputOnce()
+    {
+        var decoder = new DecodedMediaTestDecoder();
+        var lifetime = new DecodedMediaProviderTestLifetime(_ => Assert.Equal(1, decoder.Disposals));
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("partial", (_, _) =>
+                ValueTask.FromResult<IDecodedMediaDecoder?>(decoder))
+        ]);
+        var failure = await Assert.ThrowsAsync<MediaDecoderProvidersDeclinedException>(() =>
+            chain.OpenAsync(Input(PrivateProgramStream()), lifetime, TestContext.Current.CancellationToken).AsTask());
+        Assert.True(failure.IsFinalChainDecline);
+        Assert.Equal(1, decoder.Disposals);
+        Assert.Equal(1, lifetime.Attempts);
+        Assert.False(failure.Data.Contains(DecodedMediaProviderChain.RetirementDataKey));
+    }
+
+    /// <summary>Failure draining a rejected decoder blocks fallback and retains input until a later explicit retry.</summary>
+    [Fact]
+    public async Task FailedUnqualifiedDecoderRetirementDoesNotRetryOrFallThrough()
+    {
+        var cleanup = new IOException("rejected decoder still owns its samples");
+        var decoder = new DecodedMediaProviderTestDecoder(attempt =>
+        {
+            if (attempt == 1) throw cleanup;
+        });
+        var lifetime = new DecodedMediaProviderTestLifetime(_ => Assert.Equal(2, decoder.Attempts));
+        var laterCalls = 0;
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("partial", (_, _) =>
+                ValueTask.FromResult<IDecodedMediaDecoder?>(decoder)),
+            new DecodedMediaProviderTestProvider("unused", (_, _) =>
+            {
+                laterCalls++;
+                return ValueTask.FromResult<IDecodedMediaDecoder?>(ProgramStreamDecoder());
+            })
+        ]);
+        var failure = await Assert.ThrowsAsync<IOException>(() =>
+            chain.OpenAsync(Input(PrivateProgramStream()), lifetime, TestContext.Current.CancellationToken).AsTask());
+        Assert.Same(cleanup, failure);
+        Assert.Equal(1, decoder.Attempts);
+        Assert.Equal(0, lifetime.Attempts);
+        Assert.Equal(0, laterCalls);
+        var retained = Assert.IsType<OwnedMediaDecoder>(failure.Data[DecodedMediaProviderChain.RetirementDataKey]);
+        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+            retained.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask());
+        await retained.DisposeAsync();
+        await retained.DisposeAsync();
+        Assert.Equal(2, decoder.Attempts);
+        Assert.Equal(1, lifetime.Attempts);
+        Assert.Equal(0, laterCalls);
+    }
+
+    /// <summary>Cancellation raised while a rejected decoder drains stops admission without disposing it twice.</summary>
+    /// <param name="hasLaterProvider">Whether another provider remains after the rejected decoder.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CancellationDuringUnqualifiedDecoderRetirementStopsFallback(bool hasLaterProvider)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var decoder = new DecodedMediaProviderTestDecoder(_ => cancellation.Cancel());
+        var lifetime = new DecodedMediaProviderTestLifetime(_ => Assert.Equal(1, decoder.Attempts));
+        var providers = new List<IMediaDecoderProvider>
+        {
+            new DecodedMediaProviderTestProvider("partial", (_, _) =>
+                ValueTask.FromResult<IDecodedMediaDecoder?>(decoder))
+        };
+        if (hasLaterProvider)
+            providers.Add(new DecodedMediaProviderTestProvider("unused", (_, _) =>
+                throw new InvalidOperationException("Canceled admission continued.")));
+        var chain = new DecodedMediaProviderChain(providers);
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            chain.OpenAsync(Input(PrivateProgramStream()), lifetime, cancellation.Token).AsTask());
+        Assert.Equal(cancellation.Token, failure.CancellationToken);
+        Assert.Equal(1, decoder.Attempts);
+        Assert.Equal(1, lifetime.Attempts);
+        Assert.False(failure.Data.Contains(DecodedMediaProviderChain.RetirementDataKey));
+    }
+
+    /// <summary>Final input-release retry never repeats a partial decoder drain that already completed.</summary>
+    [Fact]
+    public async Task FinalDeclineAfterRejectionRetainsOnlyFailedInputCleanup()
+    {
+        var decoder = new DecodedMediaTestDecoder();
+        var cleanup = new IOException("prepared input remains retained");
+        var lifetime = new DecodedMediaProviderTestLifetime(attempt =>
+        {
+            Assert.Equal(1, decoder.Disposals);
+            if (attempt == 1) throw cleanup;
+        });
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("partial", (_, _) =>
+                ValueTask.FromResult<IDecodedMediaDecoder?>(decoder))
+        ]);
+        var failure = await Assert.ThrowsAsync<MediaDecoderProvidersDeclinedException>(() =>
+            chain.OpenAsync(Input(PrivateProgramStream()), lifetime, TestContext.Current.CancellationToken).AsTask());
+        Assert.True(failure.IsFinalChainDecline);
+        Assert.Equal(1, decoder.Disposals);
+        Assert.Equal(1, lifetime.Attempts);
+        Assert.Same(cleanup, failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
+        var retirement = Assert.IsAssignableFrom<IAsyncDisposable>(
+            failure.Data[DecodedMediaProviderChain.RetirementDataKey]);
+        Assert.Same(lifetime, retirement);
+        await retirement.DisposeAsync();
+        Assert.Equal(1, decoder.Disposals);
+        Assert.Equal(2, lifetime.Attempts);
+    }
+
+    /// <summary>Legacy admission without requirements does not start validating metadata that providers previously owned.</summary>
+    [Fact]
+    public async Task NoRequirementsPreserveExistingNonNullDecoderAdmission()
+    {
+        var decoder = new DecodedMediaTestDecoder { Description = null!, Selection = null! };
+        var lifetime = new DecodedMediaProviderTestLifetime(_ => Assert.Equal(1, decoder.Disposals));
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("legacy", (_, _) =>
+                ValueTask.FromResult<IDecodedMediaDecoder?>(decoder))
+        ]);
+        var owned = await chain.OpenAsync(Input(), lifetime, TestContext.Current.CancellationToken);
+        await owned.DisposeAsync();
+        Assert.Equal(1, decoder.Disposals);
+        Assert.Equal(1, lifetime.Attempts);
+    }
+
     /// <summary>Malformed input and I/O errors preserve their exact identity without trying an unrelated codec.</summary>
     /// <param name="malformed">Whether to report recognized malformed media instead of an I/O failure.</param>
     [Theory]
@@ -403,9 +594,36 @@ public sealed class DecodedMediaProviderChainTests
     }
 
     /// <summary>Creates portable prepared-file context without opening a file in these ownership-only tests.</summary>
+    /// <param name="requirements">Optional adapter-established selected-track requirements.</param>
     /// <returns>An immutable input description.</returns>
-    private static MediaDecoderInput Input()
+    private static MediaDecoderInput Input(MediaDecoderRequirements? requirements = null)
     {
-        return new MediaDecoderInput(Path.Combine(Path.GetTempPath(), "prepared-media.bin"), "movie.vid");
+        return new MediaDecoderInput(Path.Combine(Path.GetTempPath(), "prepared-media.bin"), "movie.vid",
+            requirements: requirements);
+    }
+
+    /// <summary>Requires a supported selected picture and exact private soundtrack in the same decoded session.</summary>
+    /// <returns>The audiovisual admission requirements.</returns>
+    private static MediaDecoderRequirements PrivateProgramStream()
+    {
+        return new MediaDecoderRequirements([
+            new MediaTrackRequirement(DecodedMediaKind.Video, "e0", "mpeg2video"),
+            new MediaTrackRequirement(DecodedMediaKind.Audio, "bd:80", "ps2-adpcm")
+        ]);
+    }
+
+    /// <summary>Adapts the existing decoder fixture to a complete private-audio program stream without new test ownership types.</summary>
+    /// <returns>A decoder whose selected native identities satisfy the required audio and video pair.</returns>
+    private static DecodedMediaTestDecoder ProgramStreamDecoder()
+    {
+        var decoder = new DecodedMediaTestDecoder();
+        decoder.Description = decoder.Description with
+        {
+            Tracks = [
+                decoder.Description.Tracks[0] with { NativeId = "e0", Codec = "mpeg2video" },
+                decoder.Description.Tracks[1] with { NativeId = "bd:80", Codec = "ps2-adpcm" }
+            ]
+        };
+        return decoder;
     }
 }

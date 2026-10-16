@@ -5,7 +5,8 @@ namespace Slfx77.Multitool.Media.Playback;
 /// <summary>Tries ordered decoded-media providers after the platform-native admission path has declined an input.</summary>
 /// <remarks>
 ///     Register an available FFmpeg provider first, followed by application codecs. The chain neither discovers
-///     nor downloads dependencies. Only a provider's explicit null result permits fallthrough.
+///     nor downloads dependencies. A provider may explicitly decline with null. A decoder missing required
+///     selected tracks also permits fallthrough after its complete successful retirement.
 /// </remarks>
 public sealed class DecodedMediaProviderChain
 {
@@ -33,12 +34,12 @@ public sealed class DecodedMediaProviderChain
         }
     }
 
-    /// <summary>Transfers input ownership on entry and returns the first admitted decoder with ordered input retirement.</summary>
+    /// <summary>Transfers input ownership on entry and returns the first decoder meeting selected-track requirements.</summary>
     /// <param name="input">Immutable prepared-file context borrowed by each provider.</param>
     /// <param name="inputOwner">The exclusive input lifetime, also released after cancellation, failure or universal decline.</param>
     /// <param name="cancellationToken">Caller opening/priming cancellation, checked before and after each provider.</param>
     /// <returns>An owning decoder suitable for the existing shared decoded-media session.</returns>
-    /// <exception cref="MediaDecoderProvidersDeclinedException">Every registered provider returns null, or a provider rethrows a nested marker with revoked eligibility.</exception>
+    /// <exception cref="MediaDecoderProvidersDeclinedException">No registered provider admits all required selected tracks, or a provider rethrows a nested marker with revoked eligibility.</exception>
     /// <exception cref="NotSupportedException">An invoked provider reports its own rejection; its original exception is preserved.</exception>
     /// <exception cref="OperationCanceledException">Opening is canceled; the original caller token is retained.</exception>
     /// <remarks>
@@ -51,6 +52,7 @@ public sealed class DecodedMediaProviderChain
     {
         ArgumentNullException.ThrowIfNull(inputOwner);
         IDecodedMediaDecoder? decoder = null;
+        IAsyncDisposable? rejectedRetirement = null;
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -69,7 +71,22 @@ public sealed class DecodedMediaProviderChain
                     throw;
                 }
                 cancellationToken.ThrowIfCancellationRequested();
-                if (decoder != null) return new OwnedMediaDecoder(decoder, inputOwner);
+                if (decoder is null) continue;
+                if (input.Requirements.Tracks.Count == 0 ||
+                    input.Requirements.IsSatisfiedBy(decoder.Description, decoder.Selection))
+                    return new OwnedMediaDecoder(decoder, inputOwner);
+                try
+                {
+                    await decoder.DisposeAsync().ConfigureAwait(false);
+                }
+                catch
+                {
+                    // This cleanup has already failed. Retain its decoder ahead of the input for explicit retry.
+                    rejectedRetirement = OwnedMediaDecoder.RetainForRetirement(decoder, inputOwner);
+                    throw;
+                }
+                decoder = null;
+                cancellationToken.ThrowIfCancellationRequested();
             }
 
             throw new MediaDecoderProvidersDeclinedException(input.OriginalFileName);
@@ -83,6 +100,12 @@ public sealed class DecodedMediaProviderChain
             if (!ReferenceEquals(primary, failure))
                 foreach (var key in failure.Data.Keys)
                     primary.Data[key] = failure.Data[key];
+            if (rejectedRetirement is not null)
+            {
+                primary.Data[RetirementDataKey] = rejectedRetirement;
+                if (!ReferenceEquals(primary, failure)) throw primary;
+                throw;
+            }
             decoder ??= failure.Data[IMediaDecoderProvider.PartialDecoderDataKey] as IDecodedMediaDecoder;
             var retirement = decoder is null ? inputOwner : new OwnedMediaDecoder(decoder, inputOwner);
             try

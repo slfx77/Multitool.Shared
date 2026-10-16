@@ -96,6 +96,9 @@ public static class WindowsFirstMediaInput
             {
                 metadata = await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken)
                     .ConfigureAwait(false);
+                if (!input.Requirements.IsSatisfiedBy(metadata))
+                    throw NativeMediaUnsupportedException.FromProfileConstraint("required-track-admission",
+                        "Windows did not establish the required selected media tracks.");
             }
             catch (NativeMediaUnsupportedException failure) when (!HasPendingRetirement(failure))
             {

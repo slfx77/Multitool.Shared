@@ -17,7 +17,22 @@ public sealed class MediaDecoderInputTests
         Assert.Equal(path, input.PreparedPath);
         Assert.Equal("same.vid", input.OriginalFileName);
         Assert.Same(reference, input.AssetReference);
+        Assert.Same(MediaDecoderRequirements.None, input.Requirements);
         Assert.False(File.Exists(path));
+    }
+
+    /// <summary>Prepared source context carries exact required track identities without reopening the input.</summary>
+    [Fact]
+    public void InputRetainsRequiredTrackSnapshot()
+    {
+        var requirements = new MediaDecoderRequirements([
+            new MediaTrackRequirement(DecodedMediaKind.Audio, "bd:80", "ps2-adpcm")
+        ]);
+        var input = new MediaDecoderInput(Path.Combine(Path.GetTempPath(), "prepared.bin"), "original.pss",
+            requirements: requirements);
+        Assert.Same(requirements, input.Requirements);
+        Assert.Null(input.AssetReference);
+        Assert.False(File.Exists(input.PreparedPath));
     }
 
     /// <summary>Provider names cannot accidentally become relative paths or archive extraction destinations.</summary>

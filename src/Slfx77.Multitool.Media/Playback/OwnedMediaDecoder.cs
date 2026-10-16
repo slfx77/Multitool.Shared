@@ -17,6 +17,7 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     private readonly IAsyncDisposable _inputOwner;
     private bool _decoderRetired;
     private bool _inputRetired;
+    private bool _retirementStarted;
     private Task? _retirement;
 
     /// <summary>Takes ownership of an admitted decoder and the prepared input it borrows.</summary>
@@ -29,6 +30,15 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
         ArgumentNullException.ThrowIfNull(inputOwner);
         _decoder = decoder;
         _inputOwner = inputOwner;
+    }
+
+    /// <summary>Retains owners after an already failed decoder drain, permitting only explicit retirement retries.</summary>
+    /// <param name="decoder">The decoder whose earlier disposal did not complete.</param>
+    /// <param name="inputOwner">The input that must remain retained until decoder disposal succeeds.</param>
+    /// <returns>An owning retirement handle that rejects further decoding without retrying disposal here.</returns>
+    internal static OwnedMediaDecoder RetainForRetirement(IDecodedMediaDecoder decoder, IAsyncDisposable inputOwner)
+    {
+        return new OwnedMediaDecoder(decoder, inputOwner) { _retirementStarted = true };
     }
 
     /// <inheritdoc />
@@ -80,6 +90,7 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     {
         lock (_gate)
         {
+            _retirementStarted = true;
             if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled)
                 _retirement = RetireAsync();
             return new ValueTask(_retirement);
@@ -117,6 +128,6 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     /// <summary>Rejects new decoding once retirement starts, including between failed cleanup attempts.</summary>
     private void ThrowIfRetiring()
     {
-        lock (_gate) ObjectDisposedException.ThrowIf(_retirement != null, this);
+        lock (_gate) ObjectDisposedException.ThrowIf(_retirementStarted, this);
     }
 }

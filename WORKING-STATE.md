@@ -16,30 +16,34 @@ are separate; no milestone is accepted across all four applications.
 | NMT nested mobile | Source `ba97dd2d`, handoff `d1db13e4`, unchanged exact Shared `692e6ace`; bounded captures for existing J2ME/Zodiac/DTRZ containers. | All 25 new cases pass. Portable311/native288 warnings, zero errors; actual PDB/source correspondence passes. Focused payload removed; native/corpus and broader acceptance remain open. [Receipt](docs/validation/nmt-nested-mobile-capture-20261016.json). |
 | NMT nested Deflate PAK/PAB | Source `1c3274d0`, handoff `ca5c0ce6`, unchanged exact Shared `692e6ace`; original and decoded containers use bounded snapshots. | All21cases pass,17new. Full portable311/native288 warnings,0errors/no changed-file findings; PDB/source/producer checks pass.171temporary files/72,408,377bytes removed. Physical Deflate is covered below; LZSS and wider acceptance remain open. [Receipt](docs/validation/nmt-nested-deflate-capture-20261016.json). |
 | NMT physical Deflate PAK/PAB | Source `a8c571aa`, handoff `2751171b`, unchanged exact Shared `692e6ace`; bounded decoded preparation and retained original handles. |46distinct cases pass,21new; portable311/native288warnings,0errors/no scoped findings.171temporary files/72,597,997bytes removed. LZSS and wider acceptance remain open. [Receipt](docs/validation/nmt-physical-deflate-capture-20261016.json). |
+| Native camera-control activity | Shared `a8aced2f`, NMT `c740a110` at that exact pin; retained controls follow effective3Dactivity. | Full native and actual Windows consumer builds pass;4source hashes in each checkout and2deployment copies match. Native popup/rapid navigation/language acceptance remains open. [Receipt](docs/validation/native-camera-controls-activity-20261016.json). |
 
-**Active work:** physical Deflate PAK/PAB source is committed in primary NMT at
-`a8c571aa`; handoff `2751171b`, unchanged exact Shared `692e6ace`. All46affected
-cases pass (21new); final15preparation cases repeat after test-only fixes.
-Full portable311/native288warnings,0errors/no changed-runtime-file findings.
-Final focused8.73seconds/6existingwarnings,0errors/no selected-file findings.
-The missing import, stale-plan guard, report-option admission errors and three
-corrected test-reader failures remain in the receipt. Application builds were
-not repeated for test-only fixes. All builds and tests are terminal.
+**Active work:** Shared native camera-control activity is committed at `a8aced2f`
+and adopted by primary NMT `c740a110` through that exact clean submodule pin.
+Both presenters and the existing map coordinator gate commands and dismiss native
+mode/view popups when3Dis hidden; source, pose, mode, authored camera and language
+state remain attached. Actual popup/native interaction remains unverified.
 
-The same bounded snapshot helper now serves physical preparation and nested
-archives. Raw-file/LZSS behavior remains. Actual runtime/test PDB/source and
-producer checks pass; the final171temporary files/72,597,997bytes are removed.
-The fourth exact focused profile is committed as `f6f1fae6`;47Python helper
-checks pass. Source/tool claims are released. The scoped38callable reviews do
-not establish complete repository quality coverage.
-[Receipt](docs/validation/nmt-physical-deflate-capture-20261016.json).
+Full canonical native build112warnings/0errors in19.37seconds; Full isolated NMT
+Windows build with normal references1,036warnings/0errors in7:08.54. The aggregate
+includes the rebuilt graph and is not comparable to app-only counts. Six findings
+in touched Shared files are unchanged-line debt; no added-line findings.
+After-build WinUI review found no actionable defect. Runtime PDBs match4sources
+in both checkouts; deployed native/SharpGLTF DLLs match Release producers.
+All builds are terminal. No transient payload copies or GUI launches. Existing
+portable evidence is reused because the pin changes exactly4nativefiles and no
+portable/project/package/lock inputs. [Receipt](docs/validation/native-camera-controls-activity-20261016.json).
+Source and consumer claims are released;12scoped callable rows do not clear
+broader quality coverage. Inherited source/staging/four deletions and README remain.
 
-Next scoped candidate: native camera-control transient retirement when a
-retained pane deactivates. Source-level scoping found both presenters forward
-activity to their viewport while camera flyouts/menus lack an activity hook.
-Actual popup persistence remains unverified; no source is claimed for this next
-component yet. Inherited NMT source/staging/four deletions and README remain
-outside qualified source commits. Consumer pins and all wider gates remain.
+Next substantive media component: remove PSS/PSMF's whole-video MP4 preparation
+without losing private audio. STR/VID1 already use Shared BYOC. First investigate
+truthful private ADS track admission and composition of existing video/PCM sources
+under the existing decoded-media clock/owner, reusing bounded ADS/WAV preparation.
+PES timing, actual seek positions and unsupported revisions need qualification;
+PSMF private ATRAC remains separate. No source is claimed for that next component
+yet; the current conversion fallback stays. Other consumers and peer S0b paths
+remain untouched. All wider acceptance/quality/fidelity/platform/release gates stay open.
 
 No further Foundation GUI input until the owner explicitly reopens access.
 The earlier inspector interaction remains unverified after physical Escape.
@@ -124,12 +128,12 @@ acceptance limits; the active section and consumer table carry current state.
 
 ## Consumer checkpoints
 
-October 15 local source/pin observations; these do not refresh each consumer's acceptance.
+Source/pin observations through October16 for NMT; other rows retain their recorded dates. These do not refresh consumer acceptance.
 
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `13d2d5ec82c52246c5d056a1c2eeb350bb8da893` handoff, source `f77048e669d977fd414d97cd18e93ebcca1656b4` / exact `692e6ace083050b91669a2fe545e95e06aa1a151`; common routes, nested PAK repair and native TRG property-tree adoption committed. | Native workflow acceptance, source/codec/rendering fidelity and buffers, quality/licensing/platform/release readiness. |
+| Neversoft | `c740a110a415d4ed6cba0b0440bef4c365c799fa` / exact `a8aced2f1daaeadb87a89e6f631c9843e041a5d9`; common routes, structured properties, bounded nested/physical Deflate and native camera-control lifecycle adopted. | Native workflow acceptance, PSS/PSMF private-media composition, rendering fidelity and remaining buffers, quality/licensing/platform/release readiness. |
 | Oregon Trail | `59b33263917d790deb8e124567e7b34728347782` handoff, source `6bacdccc8685ddbf554cd9046eba0891188c3403` / exact `b8f7a5a0f072ff29696b7bb492ec488582b8c850`; shared browsing, inspection, retained lifetimes, DLS streams, staged exports and optional audio codecs committed. | Native playback/race/fault acceptance, installed codecs, real banks, quality/licensing/platform/release readiness. |
 | Bethesda | Peer reports source `b3936f3f`, exact `1d2b9f18`, cycles17/18 committed; S0b map tile streaming is claimed and unmerged. | Peer-owned source/pin/native checks and October16 desktop reservation; LAB_1/LAB_2B limits; S0a1.4x deviation and other domain/program gates remain open. |
 

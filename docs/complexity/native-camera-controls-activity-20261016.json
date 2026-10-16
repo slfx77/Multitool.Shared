@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "component": "Native camera control presentation activity",
+  "reviewedUtc": "2026-10-16T07:41:42.991680+00:00",
+  "sourceCommit": "a8aced2f1daaeadb87a89e6f631c9843e041a5d9",
+  "scope": "Four changed Shared runtime files and twelve named new/changed callables only. No repository-wide review, consumer parity or executed native interaction claim.",
+  "sourceHashPolicy": "Physical SHA-256 plus unique declaration line identifies each reviewed callable. Any edit to its source invalidates its rows until refreshed.",
+  "sources": {
+    "controls": {
+      "relativePath": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraControls.cs",
+      "physicalSourceSha256": "1e05201ad97e4f3aeb3ed4fdc9e648ebdbe5dea64101c43f93a830f9fff48873"
+    },
+    "scenePresenter": {
+      "relativePath": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+      "physicalSourceSha256": "7397dfb3d70b16175e8c4a1cd522e18259677c3bdcbbb3a9f6ab8abb5aad3474"
+    },
+    "mapCoordinator": {
+      "relativePath": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMapCoordinator.cs",
+      "physicalSourceSha256": "5d8f284239d074880cdbc41a86dfac5c423c71a7b3fb10c6cd08f2405e7427d6"
+    },
+    "worldPresenter": {
+      "relativePath": "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs",
+      "physicalSourceSha256": "9ee9a0ccf9d0a3169d1a0f4f4f5480b79f0227578c04bca2d0c4fd3cbce75016"
+    }
+  },
+  "skillReview": {
+    "skill": "C:\\Users\\mmc99\\.codex\\skills\\winui-code-review\\SKILL.md",
+    "outcome": "No actionable new source-level issue found after successful native Full build. Existing shared localization/catalog retained; no replacement resource framework. No new visual layout, user-facing strings or automation identities.",
+    "lifecycle": "Command gate precedes popup dismissal. Source validity and retained mode/authored/lens checks remain independent of presentation activity. Both popups close on source clear. Coordinator routes 2D/3D activity and avoids reactivation during disposal; presenter retires it before camera controls.",
+    "reentrancyLimit": "Camera control final RefreshState observes latest activity after popup dismissal. Arbitrary reentrant presenter activation is not proven: an outer presenter call can still forward its original activity after a hypothetical nested popup-close activation. No production close observer currently introduces that path; actual rapid native invocation remains deferred."
+  },
+  "build": {
+    "receipt": "native-build-v2.json",
+    "log": "native-build-v2.log",
+    "exitCode": 0,
+    "elapsedSeconds": 19.37,
+    "warnings": 112,
+    "errors": 0,
+    "sourceCorrespondence": "native-source-correspondence.json",
+    "firstAttempt": "v1 rejected property quoting before compilation; not counted as executed compiler evidence"
+  },
+  "scopedDiagnostics": {
+    "uniqueCount": 6,
+    "onAddedLines": 0,
+    "records": [
+      {
+        "source": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+        "line": 489,
+        "id": "S108",
+        "onAddedLine": false
+      },
+      {
+        "source": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+        "line": 781,
+        "id": "S8949",
+        "onAddedLine": false
+      },
+      {
+        "source": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+        "line": 822,
+        "id": "S8949",
+        "onAddedLine": false
+      },
+      {
+        "source": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+        "line": 1021,
+        "id": "S8949",
+        "onAddedLine": false
+      },
+      {
+        "source": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMapCoordinator.cs",
+        "line": 180,
+        "id": "S8969",
+        "onAddedLine": false
+      },
+      {
+        "source": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMapCoordinator.cs",
+        "line": 192,
+        "id": "S8969",
+        "onAddedLine": false
+      }
+    ],
+    "policy": "Unchanged-line diagnostics remain open. This does not clear existing debt or claim warnings were absent before the change."
+  },
+  "variables": {
+    "A": "Number of authored-camera menu rows",
+    "V": "Number of named-view rows; current enum is finite",
+    "E": "Localized status/error output characters"
+  },
+  "complexityAssumptions": "Owning UI thread, stable input getters, no unbounded reentrant callback chain. Mode list has at most three items. ClearAuthoredRows performs A individual native-vector removes: conservatively O(A^2) if removal searches/shifts linearly. UI/framework/GPU/I/O/decoder/trace costs are separate external costs, not constant-time claims. Existing callbacks/lambdas are charged to their containing callable.",
+  "ownership": "No new source owner, lease, payload buffer, cache, clock or disk allocation. Borrowed input/source remain with existing owners. Stated auxiliary space excludes external subsystem output and callbacks.",
+  "callableCount": 12,
+  "reviews": [
+    {
+      "sourceKey": "controls",
+      "callable": "SetPresentationActive",
+      "declarationLine": 154,
+      "timeBound": "O(A+V+E)",
+      "auxiliarySpaceBound": "O(E)",
+      "externalCosts": "Native popup dismissal and property-change callbacks."
+    },
+    {
+      "sourceKey": "controls",
+      "callable": "DismissTransientControls",
+      "declarationLine": 179,
+      "timeBound": "O(1) explicit managed steps",
+      "auxiliarySpaceBound": "O(1)",
+      "externalCosts": "ComboBox dismissal, MenuFlyout.Hide and all framework callbacks."
+    },
+    {
+      "sourceKey": "controls",
+      "callable": "ClearBindingCore",
+      "declarationLine": 164,
+      "timeBound": "O(A^2+V+E) conservative Items-vector removal model",
+      "auxiliarySpaceBound": "O(E); no payload copy",
+      "externalCosts": "Unsubscription, removal of native menu rows, popup dismissal and property callbacks."
+    },
+    {
+      "sourceKey": "controls",
+      "callable": "RefreshState",
+      "declarationLine": 206,
+      "timeBound": "O(A+V+E)",
+      "auxiliarySpaceBound": "O(E)",
+      "externalCosts": "Native property access/change callbacks and input-state getters."
+    },
+    {
+      "sourceKey": "controls",
+      "callable": "RunCommand",
+      "declarationLine": 264,
+      "timeBound": "O(A^2+V+E) stale-clear worst case; O(A+V+E) current path",
+      "auxiliarySpaceBound": "O(E)",
+      "externalCosts": "Delegated input command cost, exception formatting/stack creation and native callbacks; reentrant calls accounted separately."
+    },
+    {
+      "sourceKey": "scenePresenter",
+      "callable": "SetPresentationActive",
+      "declarationLine": 760,
+      "timeBound": "O(A+V+E) camera-control contribution plus O(1) dispatch",
+      "auxiliarySpaceBound": "O(E)",
+      "externalCosts": "Capture cancellation, native view departure/reset, optional map coordinator and trace callback/serialization."
+    },
+    {
+      "sourceKey": "worldPresenter",
+      "callable": "SetPresentationActive",
+      "declarationLine": 520,
+      "timeBound": "O(A+V+E) camera-control contribution plus O(1) dispatch",
+      "auxiliarySpaceBound": "O(E)",
+      "externalCosts": "Native view departure/reset and framework callbacks."
+    },
+    {
+      "sourceKey": "mapCoordinator",
+      "callable": "ClearBinding",
+      "declarationLine": 95,
+      "timeBound": "O(A+V+E) camera-control contribution plus O(1) dispatch",
+      "auxiliarySpaceBound": "O(E)",
+      "externalCosts": "Map.Clear retirement, view-mode selection, layout changes and native callbacks; only resets camera activity when not disposed."
+    },
+    {
+      "sourceKey": "mapCoordinator",
+      "callable": "SetPresentationActive",
+      "declarationLine": 119,
+      "timeBound": "O(A+V+E) camera-control contribution plus O(1) dispatch",
+      "auxiliarySpaceBound": "O(E)",
+      "externalCosts": "Map/view activation, scene stop/reset and framework callbacks."
+    },
+    {
+      "sourceKey": "mapCoordinator",
+      "callable": "ModeChanged",
+      "declarationLine": 130,
+      "timeBound": "O(A+V+E) local/recovery contribution plus one selected transition",
+      "auxiliarySpaceBound": "O(E)",
+      "externalCosts": "ShowMap/ShowScene costs, map retirement, diagnostic callback, localization factory and UI callbacks."
+    },
+    {
+      "sourceKey": "mapCoordinator",
+      "callable": "ShowMap",
+      "declarationLine": 166,
+      "timeBound": "O(A+V+E) local camera-control contribution plus O(1) dispatch",
+      "auxiliarySpaceBound": "O(E) local state; map output owned by existing map producer",
+      "externalCosts": "CreatePlanMap geometry traversal/copies, focus construction, map adoption, scene Stop, trace serialization and UI callbacks are not newly bounded here."
+    },
+    {
+      "sourceKey": "mapCoordinator",
+      "callable": "ShowScene",
+      "declarationLine": 197,
+      "timeBound": "O(A+V+E) local camera-control contribution plus O(1) dispatch",
+      "auxiliarySpaceBound": "O(E) plus existing focus value",
+      "externalCosts": "Map focus capture, scene activation and RestoreSceneFocus/input/inspection costs are not newly bounded here."
+    }
+  ],
+  "deferredNativeAcceptance": [
+    "Dismiss mode dropdown, Views menu and authored submenu on actual pane departure.",
+    "Return with unchanged camera, mode, authored identity and source binding.",
+    "Replace source while inactive; no old row invocation or stale adoption.",
+    "Exercise 3D-to-2D, pane departure/return in 2D, 2D-to-3D and source clear.",
+    "Change language while inactive and verify retained state/unopened menu captions.",
+    "Rapid deactivate/reactivate around actual native invocation and popup close; no synthetic event proof."
+  ],
+  "consumerState": "NMT exact-pin adoption/build owned by root and pending at report creation. No GUI interaction performed."
+}

@@ -19,6 +19,8 @@
     <PackageReference Include="Microsoft.Graphics.Win2D" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Sizers" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
+    <!-- The development gallery's world viewer probe reads the map's internal tile streaming diagnostics. -->
+    <InternalsVisibleTo Include="Slfx77.Multitool.ControlGallery" />
   </ItemGroup>
   <ItemGroup>
     <None Update="**/LICENSE.*;**/NOTICE.md" Pack="true" PackagePath="notices/WinUI/%(RecursiveDir)%(Filename)%(Extension)"

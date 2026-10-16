@@ -42,5 +42,11 @@
     <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapRasterAlpha.cs" Link="Maps/MapRasterAlpha.cs" />
     <!-- Pin the map shape batch plan (runs in paint order, the alpha rule, the limits) without Win2D, XAML or a GPU. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapShapeBatchPlan.cs" Link="Maps/MapShapeBatchPlan.cs" />
+    <!-- Pin the tile cache, request table, upload budget and status text without Win2D, XAML, a dispatcher or a GPU. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileCache.cs" Link="Maps/MapTileCache.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileRequestTable.cs" Link="Maps/MapTileRequestTable.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileUploadBudget.cs" Link="Maps/MapTileUploadBudget.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileStatusText.cs" Link="Maps/MapTileStatusText.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapTileKey.cs" Link="Maps/MapTileKey.cs" />
   </ItemGroup>
 </Project>

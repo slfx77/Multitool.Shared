@@ -38,9 +38,11 @@ namespace Slfx77.Multitool.ControlGallery.Worlds;
 ///     window may stay in the background. Pixels are read back from the map canvas with <see cref="RenderTargetBitmap" />.
 ///     The 3D view opens a Direct3D 12 device (hardware or WARP) through the window's own graphics owner. After the
 ///     world viewer's own checks come the map raster sampling check (<see cref="WorldViewerProbeSampling" />, offscreen
-///     Direct2D devices of its own) and the shape-list stress pan (<see cref="WorldViewerProbeShapeStress" />), which
-///     draws the list <c>--shape-list</c> names, or a synthetic one. With <c>--run-and-close</c> the window closes itself
-///     after the checks and the process exit code is 0 only when every check passed, the host and the graphics retired,
+///     Direct2D devices of its own), the shape-list stress pan (<see cref="WorldViewerProbeShapeStress" />), which
+///     draws the list <c>--shape-list</c> names, or a synthetic one, and the tile streaming checks
+///     (<see cref="WorldViewerProbeTiles" />), which read the map's internal streaming diagnostics. With
+///     <c>--run-and-close</c> the window closes itself after the checks and the process exit code is 0 only when every
+///     check passed, the host and the graphics retired,
 ///     and the receipt was written completely; without it the window stays open for inspection. Impose an external
 ///     process timeout: probes are real windows.
 /// </remarks>
@@ -177,6 +179,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             CheckAutomation();
             await WorldViewerProbeSampling.CheckAsync(_host, _trace);
             await WorldViewerProbeShapeStress.CheckAsync(_host, _trace, _source.ShapeListNamed);
+            await WorldViewerProbeTiles.CheckAsync(_host, _trace);
             stages = true;
         }
         catch (Exception failure)
@@ -207,7 +210,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     {
         var shown = await _host.SetSourceAsync(_source);
         _trace.Check("source-opens-first-entry",
-            shown && _host.Catalog?.Entries.Count == 9 && _host.CurrentEntry?.Id == "town" &&
+            shown && _host.Catalog?.Entries.Count == 10 && _host.CurrentEntry?.Id == "town" &&
             _host.Mode == WorldViewerMode.Map2D && _host.Map.Document is not null && _entryChanges == 1,
             Format($"shown={shown}; entry={_host.CurrentEntry?.Id}; mode={_host.Mode}; changes={_entryChanges}"));
         var tree = Require<TreeView>("World.Catalog.Tree");

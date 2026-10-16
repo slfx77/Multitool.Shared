@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using Microsoft.Graphics.Canvas.UI;
 using Microsoft.Graphics.Canvas.UI.Xaml;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -28,11 +29,22 @@ namespace Slfx77.Multitool.WinUI.Maps;
 ///         drive visibility, selection and the view through the public members below. <see cref="ViewOptions" />
 ///         defaults to <see cref="MapViewOptions.Default" />, which keeps the original behavior for existing hosts.
 ///     </para>
+///     <para>
+///         Layers with a <see cref="MapLayer.TileSource" /> stream through one <see cref="MapTileStreamer" /> the
+///         control owns. A new document, <see cref="Clear" />, an unmount, a new device and a draw error reset it, as they
+///         reset the renderer; a DPI change replaces the renderer but keeps the streamer, whose tiles stay valid on the
+///         same device and whose failed tiles are not retried. <see cref="SetPresentationActive" /> with false cancels its
+///         loads, drops its queued tiles, stops its upload timer and releases every tile but the pins. A tile that fails to
+///         load never sets the control's error.
+///         A tile source that also implements <see cref="IMapTileSourceStatus" /> puts "label: building" or
+///         "label: failed: reason" at the start of the status line while its layer is visible and not ready.
+///     </para>
 /// </remarks>
 [GeneratedWinRTExposedType]
 public sealed partial class MapPreviewControl : UserControl, IDisposable
 {
     private readonly Button _actualSize = new() { MinWidth = 0 };
+    private readonly DispatcherQueue _dispatcher;
     private readonly StackPanel _exclusiveChoices = new() { Spacing = 4, Visibility = Visibility.Collapsed };
     private readonly CheckBox _filtering = new() { MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _fit = new() { MinWidth = 0 };
@@ -59,6 +71,10 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private readonly InspectionSelection _selection = new(32, 64);
     private readonly TextBlock _status = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly Grid _surface = new();
+    private readonly List<MapTileStatusText.Layer> _tileStatusEntries = [];
+    private readonly List<(MapLayer Layer, IMapTileSourceStatus Status)> _tileStatusLayers = [];
+    private readonly HashSet<IMapTileSourceStatus> _tileStatusSources = new(ReferenceEqualityComparer.Instance);
+    private readonly MapTileStreamer _tiles;
     private readonly TextBlock _zoom = new() { VerticalAlignment = VerticalAlignment.Center, MinWidth = 44 };
     private readonly Button _zoomIn = new() { Content = "+", MinWidth = 32 };
     private readonly Button _zoomOut = new() { Content = "−", MinWidth = 32 };
@@ -104,6 +120,8 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Creates shared native controls; the device surface is mounted only while loaded.</summary>
     public MapPreviewControl()
     {
+        _dispatcher = DispatcherQueue;
+        _tiles = new MapTileStreamer(_dispatcher, MapTileStreamingOptions.Default, InvalidateTiles);
         Resources.MergedDictionaries.Add(new ResourceDictionary
             { Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml") });
         _inspection = new MapInspectionPanel(Back, ClearSelection);
@@ -229,6 +247,21 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>Gets the selected occurrence while the source is current; null otherwise.</summary>
     public InspectionTarget? SelectedTarget => IsCurrent ? _selection.SelectedTarget : null;
 
+    /// <summary>Gets or sets the tile streaming limits; setting them restarts streaming. The world viewer probe uses it.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A limit is out of range.</exception>
+    internal MapTileStreamingOptions TileStreaming
+    {
+        get => _tiles.Options;
+        set
+        {
+            _tiles.Options = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>Gets a snapshot of the tile streaming counters and state; the world viewer probe reads it.</summary>
+    internal MapTileStreamDiagnostics TileDiagnostics => _tiles.Diagnostics;
+
     /// <summary>Checks admission without treating a queued cancellation callback as a live source.</summary>
     private bool IsCurrent => !_disposed && _document is not null && !_sourceCancellation.IsCancellationRequested;
 
@@ -244,6 +277,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         ViewChanged = null;
         Clear();
         Unmount();
+        _tiles.Dispose();
         _inspection.Dispose();
         _layerChoices.UserSelectionChanged -= LayerChanged;
         _layerChoices.Dispose();
@@ -304,6 +338,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         var generation = ++_generation;
         _sourceCancellation = sourceCancellation;
         _document = document;
+        AttachTileStatus(document);
         _provider = provider;
         _describe = describe;
         _markers = null;
@@ -349,6 +384,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _input?.Reset();
         _layerFlyout.Hide();
         ResetRenderer();
+        DetachTileStatus();
         _document = null;
         _provider = null;
         _describe = null;
@@ -394,10 +430,24 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     }
 
     /// <summary>Deactivates input and drawing on navigation without losing map position or sidebar selection.</summary>
+    /// <remarks>
+    ///     Deactivation also stops tile streaming: pending and running loads are canceled, queued tiles are dropped, the
+    ///     upload timer stops and every tile but the pins is released, so nothing arrives while the map is hidden.
+    ///     Reactivation streams again from the next frame.
+    /// </remarks>
     public void SetPresentationActive(bool active)
     {
         if (_disposed || _active == active) return;
         _active = active;
+        if (active)
+        {
+            _tiles.Activate();
+        }
+        else
+        {
+            _tiles.Deactivate();
+        }
+
         _input?.Reset();
         _layerFlyout.Hide();
         InvalidateInspection();
@@ -622,10 +672,17 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         canvas.RemoveFromVisualTree();
     }
 
-    /// <summary>Expires bitmap resources whenever Win2D replaces its device.</summary>
+    /// <summary>
+    ///     Replaces the renderer whenever Win2D creates resources, and starts tile streaming over unless only the DPI
+    ///     changed: a DPI change keeps the device, so cached tiles stay valid and failed tiles are not retried.
+    /// </summary>
     private void CreateResources(CanvasControl sender, CanvasCreateResourcesEventArgs args)
     {
-        ResetRenderer();
+        ReplaceRenderer();
+        if (args.Reason != CanvasCreateResourcesReason.DpiChanged)
+        {
+            _tiles.Reset();
+        }
     }
 
     /// <summary>Draws only current active bindings; renderer failures become visible diagnostics instead of stale pixels.</summary>
@@ -643,7 +700,8 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
                 SelectionBounds = _details?.Bounds,
                 HoverItem = _hover is { Kind: InspectionHitKind.MapMarker } hover
                     ? ResolveMarkerItem(hover.Target)
-                    : null
+                    : null,
+                Tiles = _tiles
             };
             _renderer.Draw(sender.Device, args.DrawingSession, _document!, ViewState, frame, _sourceCancellation);
         }
@@ -661,8 +719,15 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         }
     }
 
-    /// <summary>Releases all images owned by the previous document, device or canvas.</summary>
+    /// <summary>Releases all images and streamed tiles owned by the previous document, device or canvas.</summary>
     private void ResetRenderer()
+    {
+        ReplaceRenderer();
+        _tiles.Reset();
+    }
+
+    /// <summary>Disposes the renderer's cached images, text layouts and geometry for a fresh renderer; streamed tiles stay.</summary>
+    private void ReplaceRenderer()
     {
         _renderer.Dispose();
         _renderer = new NativeMapRenderer();
@@ -673,6 +738,87 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     {
         if (!_disposed && _active) _canvas?.Invalidate();
         UpdateStatus();
+    }
+
+    /// <summary>Requests one native draw after uploaded tiles changed what the map shows.</summary>
+    private void InvalidateTiles()
+    {
+        if (!_disposed && _active) _canvas?.Invalidate();
+    }
+
+    /// <summary>Follows the build status of every tiled layer whose source reports one.</summary>
+    /// <param name="document">The installed document.</param>
+    private void AttachTileStatus(MapDocument document)
+    {
+        DetachTileStatus();
+        foreach (var layer in document.Layers)
+        {
+            if (layer.TileSource is not IMapTileSourceStatus status)
+            {
+                continue;
+            }
+
+            _tileStatusLayers.Add((layer, status));
+            if (_tileStatusSources.Add(status))
+            {
+                status.StatusChanged += TileStatusChanged;
+            }
+        }
+    }
+
+    /// <summary>Stops following the tiled layers' build status.</summary>
+    private void DetachTileStatus()
+    {
+        foreach (var status in _tileStatusSources)
+        {
+            status.StatusChanged -= TileStatusChanged;
+        }
+
+        _tileStatusSources.Clear();
+        _tileStatusLayers.Clear();
+    }
+
+    /// <summary>Marshals a tile source's status change to the UI thread, then redraws and refreshes the status line.</summary>
+    /// <param name="sender">The tile source, on any thread.</param>
+    /// <param name="args">Unused.</param>
+    private void TileStatusChanged(object? sender, EventArgs args)
+    {
+        _ = _dispatcher.TryEnqueue(() =>
+        {
+            if (!_disposed && sender is IMapTileSourceStatus status && _tileStatusSources.Contains(status))
+            {
+                Invalidate();
+            }
+        });
+    }
+
+    /// <summary>Composes the status-line prefix of the visible tiled layers that are building or failed.</summary>
+    /// <returns>The prefix, or null when every visible tiled layer is ready or none reports a status.</returns>
+    private string? TileStatusPrefix()
+    {
+        if (_tileStatusLayers.Count == 0 || _document is not { } document)
+        {
+            return null;
+        }
+
+        _tileStatusEntries.Clear();
+        foreach (var (layer, status) in _tileStatusLayers)
+        {
+            var drawn = _visibleLayers.Contains(layer.Id) && !document.Layers.Any(other =>
+                _visibleLayers.Contains(other.Id) && other.SupersedesLayerIds.Contains(layer.Id, StringComparer.Ordinal));
+            var state = status.State switch
+            {
+                MapTileSourceState.Building => MapTileStatusText.LayerStatus.Building,
+                MapTileSourceState.Failed => MapTileStatusText.LayerStatus.Failed,
+                _ => MapTileStatusText.LayerStatus.Ready
+            };
+            _tileStatusEntries.Add(new MapTileStatusText.Layer(
+                layer.LabelResourceKey is { } key ? _strings.GetString(key) : layer.Label, drawn, state,
+                status.Message));
+        }
+
+        return MapTileStatusText.Prefix(_tileStatusEntries, _strings.GetString("Map.TileLayerBuilding"),
+            _strings.GetString("Map.TileLayerFailed"), _strings.Culture);
     }
 
     /// <summary>Fits the initial document or preserves the manual camera center when the available area changes.</summary>
@@ -1289,27 +1435,32 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         UpdateStatus();
     }
 
-    /// <summary>Shows explicit coordinate units and scale using the display culture, after any hover text.</summary>
+    /// <summary>
+    ///     Shows explicit coordinate units and scale using the display culture, after any hover text, and after any tiled
+    ///     layer's build status.
+    /// </summary>
     private void UpdateStatus()
     {
         _zoom.Text = ViewState is { } view ? (view.Scale * 100).ToString("0.#", _strings.Culture) + "%" : "";
+        var tileStatus = TileStatusPrefix();
         if (_inspectionError is { } error)
         {
-            _status.Text = _strings.Format("Map.InspectionFailed", error);
+            _status.Text = MapTileStatusText.Compose(tileStatus, _strings.Format("Map.InspectionFailed", error));
             return;
         }
 
         if (_document is null || ViewState is null)
         {
-            _status.Text = "";
+            _status.Text = MapTileStatusText.Compose(tileStatus, "");
             return;
         }
 
         var point = _cursor is { } cursor ? ViewState.ToMap(cursor) : ViewState.Center;
-        _status.Text = _strings.Format("Map.Coordinates", point.X, point.Y, _document.Coordinates.Units);
+        var text = _strings.Format("Map.Coordinates", point.X, point.Y, _document.Coordinates.Units);
         if (_document.Coordinates.TryToWorld(point, out var world))
-            _status.Text += "  ·  " + _strings.Format("Map.WorldCoordinates", world.X, world.Y, world.Z);
-        if (_hoverText is { } hover) _status.Text = hover + "  ·  " + _status.Text;
+            text += "  ·  " + _strings.Format("Map.WorldCoordinates", world.X, world.Y, world.Z);
+        if (_hoverText is { } hover) text = hover + "  ·  " + text;
+        _status.Text = MapTileStatusText.Compose(tileStatus, text);
         ToolTipService.SetToolTip(_status, _status.Text);
     }
 

@@ -527,8 +527,136 @@ checkboxes such as "Map markers", "Initially disabled") bind to one map and foll
   placed objects and "Diameter 5" for actors; those are the World tab's radii, so S3.8
   should use `Diameter` 8 and 10 (hit radii are unaffected).
 - Glyph and icon art (S3.9), right and middle click inspection with `PanButtons.Any`,
-  unnormalized diagonal keyboard panning and the R-key text-entry guard (S3.6), tile
-  streaming (S3.7) and view rasters (S3.11) are later slices.
+  unnormalized diagonal keyboard panning and the R-key text-entry guard (S3.6), the rest of
+  tile streaming (S3.7b: directional preload, zoom settle, cache shrink hold, layer opacity,
+  tile outsets and pooled tile buffers; S3.7a is below) and view rasters (S3.11) are later
+  slices.
+
+## S3.7a tile streaming core
+
+October 15, 2026, under Bethesda's claim S0b (the world-viewer plan's S3.7a, cut down as the
+textured 2D maps design proposes), on canonical `3b77b9f8` with S0a and S0c merged, revised
+after review on October 16. `MapLayer.TileSource` was a contract nothing drew;
+`MapPreviewControl` now streams it. A layer without a tile source draws exactly as before.
+
+Measured: <to fill: build, tests, probe>
+
+### Planning (`Core/Maps/MapTileStreamPlanner`, `MapTileCachePolicy`)
+
+Each frame, for each visible tiled layer that no visible layer supersedes, the level is the
+source's own `SelectLevel` at the device density, the view scale times the drawing session's
+DPI over 96. The visible tiles are those whose interior overlaps the viewport's (a tile that
+only touches an edge is not visible), plus a one-tile margin ring, both clamped to the level's
+range. The pinned tile is requested first, then the visible tiles, then the ring, each nearest
+the view center first, ties by row and then column. The pinned level is the finest level of
+one tile whose tile holds at most 1 MiB; it is loaded first and never evicted, the stand-in of
+last resort (the 4 pixels a voxel level of a 128 x 128 Arena level).
+
+Each visible tiled layer caches GPU bitmaps of one source generation, least recently used
+first out, under a byte cap of its own: a byte cap per visible tiled layer, not one cap for
+the map. No designed consumer draws two tiled layers at once (alternative backgrounds form an
+exclusive group, and a layer that is not drawn keeps only its pin), and one cap shared by two
+4K layers would let each evict the tiles the other needs every frame; two tiled layers drawn
+at once can therefore hold up to twice 256 MiB. The cap is one and a half times what the
+viewport could need at 2x shrink (visible tiles plus the margin at the worst alignment), at
+least 32 MiB and at most 256 MiB. It depends on the viewport's device pixels and the source's
+tile sizes, never on the zoom: 132 MiB at 1920 x 1080 (54 visible tiles of 512 pixels, 88
+with the margin), 256 MiB at 3840 x 2160 (324 clamped). A zoom-out therefore keeps the
+previous level's on-screen tiles as stand-ins (54 + 20 = 74 MiB at 1080p), which a cap sized
+for the new level alone (63 MiB) would evict; the plan's earlier max(256 tiles, 3 x visible)
+clamped to 384 MiB would have allowed 264 MiB at 1080p. A generation change discards every
+tile of the old one, the pin included.
+
+When the visible tiles and the margin exceed the budget (the cap less the pinned bytes) the
+margin is dropped; when the visible tiles alone do, the next coarser level is drawn
+(`MapTileCachePolicy.ChooseLevel`). Both decisions count the tiles an area of the viewport's
+size overlaps at the worst alignment (`MapTileCachePolicy.GetMaximumTileCount`: per axis
+ceil(extent in tiles) + 1, plus two for the margin's ring, at most the level's tiles on that
+axis), never the viewport's own range, which gains or loses a row or a column as the view
+pans across tile edges. At 5120 x 2880 and 1.99x shrink that range holds 240, 252, 260 or 273
+tiles of 1 MiB around a 255 MiB budget, so deciding from it would switch levels back and
+forth while panning; counted at the worst alignment it is 273 wherever the view lies, and
+the next coarser level is drawn throughout. The tiles requested remain the viewport's own.
+
+### Drawing
+
+A layer's tiles are drawn before its placed rasters, at each tile's own bounds from its level
+(the raster's bounds are not consulted), snapped to whole device pixels by the rule placed
+rasters follow and sampled by `MapRasterSampling.Choose` with the kind `Tile`, or
+`SingleTile` for a level of one tile. A visible tile that is not cached draws its stand-in:
+the nearest level by density rank whose cached tiles cover the tile's visible part, searched
+in the direction of the last level change first (finer after a zoom-out, coarser after a
+zoom-in and before any change), clipped to the missing tile's snapped rectangle so it never
+paints over a neighbor. A tile the source returned as null is cached as empty and draws
+nothing. Seams: destinations are snapped, so neighbors meet; a tile drawn with a smoothing
+mode does not blend across its edge, so a pattern continuing across a tile edge can show a
+seam about one device pixel wide until S3.7b's tile outset.
+
+### Loading and uploads (`WinUI/Maps/MapTileStreamer`, internal)
+
+At most max(1, processors - 2) loads run at once on thread-pool workers, counted across the
+whole streamer: a canceled load (a hidden layer's, or one a reset retired) holds its worker
+until it ends, so a reset never starts a full set of new loads beside the canceled ones.
+Requests are deduplicated, and a load whose tile leaves the planned set is canceled. A worker
+premultiplies a `Straight` tile itself (`PixelBuffers.PremultiplyRgba` into a new array,
+uploaded as B8G8R8A8); `Premultiplied` and `Opaque` tiles keep S0a's direct upload. The UI
+thread never converts a tile. A load that throws, other than through its own cancellation,
+leaves its tile empty or on its stand-in, is counted, and is not retried until the source's
+generation changes; an `ObjectDisposedException`, or a cancellation the request did not ask
+for, is a failure. A failure never reaches the control's error state. Loaded tiles queue on
+the UI thread, where a 33 ms `DispatcherQueue` timer uploads at most 48 tiles or 24 MiB a tick
+(at least one tile, so a larger tile uploads alone) and asks for one redraw; the timer starts
+with the first queued tile and stops whenever the queue empties. The CPU tile is released
+after its upload. An upload that fails because the device was lost is not a failure: it calls
+`CanvasDevice.RaiseDeviceLost`, Win2D's pattern for resources created outside the control's
+events, so the control replaces its device and the streamer is reset.
+
+A layer not drawn in a frame, hidden or superseded, cancels its loads, drops its queued tiles
+and keeps only its pin. `SetPresentationActive(false)`, which the world viewer host calls for
+its 3D view and when its pane is hidden, does the same for every layer and stops the timer:
+about 1 MiB a tiled layer stays on the GPU and nothing arrives afterwards. Reactivation
+streams again from the next frame. `SetDocument`, `Clear`, an unmount, a new device and a
+draw error reset the streamer, pins included, as they reset the renderer. A DPI change
+replaces the renderer but keeps the streamer: the device is the same, so its cached tiles
+stay valid and its failed tiles are not retried.
+
+### Build status (`Core/Maps/IMapTileSourceStatus`, `MapTileSourceState`)
+
+A tile source may also implement `IMapTileSourceStatus`: `State` (`Ready`, `Building`,
+`Failed`), `Message` and `StatusChanged`, raised on any thread with the source itself as the
+sender (the `EventHandler` convention: the control finds the source by the sender and ignores
+an event from any other sender) and marshaled by the control, which then redraws. While a
+visible tiled layer is not ready, the status line starts with "label: building" or "label:
+failed: reason" (keys `Map.TileLayerBuilding` and `Map.TileLayerFailed`, composed by
+`MapTileStatusText`), one part per layer in document order, so an empty layer always says why.
+
+### Internal surface and tests
+
+`MapTileStreamingOptions` (workers, margin, upload budget, cache bounds) and
+`MapTileStreamDiagnostics` (loads, loads in flight across the streamer, which a reset does
+not zero, cancels, failures, ticks and the largest tick, conversions on workers and on the UI
+thread, cached, pinned and cap bytes, stand-in draws by level distance, the timer, generation
+2 collections since the reset) are internal; the control exposes them as `TileStreaming` and
+`TileDiagnostics`, and the ControlGallery reads them through one `InternalsVisibleTo` item,
+the grant the Direct3D12 project already gives it.
+`MapTileCache`, `MapTileRequestTable`, `MapTileUploadBudget` and `MapTileStatusText` take plain
+values or are generic over their key and handle, so WinUI.Tests links them with
+`Core/Maps/MapTileKey.cs`.
+
+The world viewer probe's "Tile Streaming" entry streams a synthetic source (six levels over
+8,192 units, a deterministic pattern per tile, 5 ms per tile, every 5th tile `Straight`, every
+17th tile faulting except on the finest level, a build status starting at `Building`) and
+checks the building and failed status text, the pin, a scripted zoom-out whose stand-ins come
+from the finer level and not the pin, faulted tiles counted without an error, generation 2
+collections during a 10 s pan (pooled tile buffers move up from S3.7b above one a second),
+ticks within 48 tiles or 24 MiB, the cache within its cap, conversions on workers only and the
+timer running only while tiles are queued (over the whole entry: the probe restarts the
+streamer before its zoom-out step and combines the counters read just before the restart with
+the final ones: the larger of each peak and the sum of each count), and that a deactivated map keeps only its pins and streams again when
+reactivated.
+
+Deferred to S3.7b: directional preload, zoom settle, cache shrink hold, layer `Opacity` and
+`TileOutset`, and a pooled tile-buffer contract (each tile is a fresh large-object array).
 
 ## S3 host and S4.1 presenter (slices S3.4, S4.1 and S3.5)
 

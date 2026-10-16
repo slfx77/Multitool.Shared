@@ -10,12 +10,14 @@ are separate; no milestone is accepted across all four applications.
 | --- | --- | --- |
 | Shared waveform fallback | Committed `b8f7a5a0`; independent PCM analysis can use existing codec providers after clean unsupported Windows admission. Active native playback stays unchanged. | 95 distinct cases pass, 13 new; final test-only cleanup repeats 13. Native WinUI111warnings/0errors, final CoreTests331/0; no introduced scoped findings. Native COM/installed-codec/GUI checks remain open. [Receipt](docs/validation/native-waveform-decoder-fallback-20261015.json). |
 | OTV codec registration | Committed source `6bacdccc`, handoff `59b33263`, exact clean Shared `b8f7a5a0`; Windows-first, optional FFmpeg/default MIDI and explicit SF2/DLS policy execute Shared. |24cases pass,10new; portable app437/test6/Windows125warnings,0errors/no introduced scoped findings.10producer files match26deployments. Native GUI/installed-codec/real-bank/race/platform/release gates remain open. [Receipt](docs/validation/otv-media-codec-composition-20261015.json). |
-| Structured properties | Ten reviewed paths applied in canonical Core/WinUI Documents and new `DocumentPropertyTreeTests.cs`; stock TreeView, bounded immutable descendants and source/path/current-row expansion gates. Original flat list/workflow stays. | UNBUILT. Run27focused Core cases and Windows compilation after OTV finishes. NMT adapter/test and one catalog key remain draft-only; then qualify/adopt15script cases. Native keyboard/UIA/theme/focus acceptance remains open. |
+| Structured properties | Shared source `692e6ace` committed; stock TreeView, bounded immutable descendants and source/path/current-row expansion gates. Original flat list/workflow stays. | 27 distinct cases pass, 10 new; final test331/native111 warnings, zero errors/no scoped findings. NMT TRG adapter/test/catalog and exact pin adoption are next. Native keyboard/UIA/theme/focus acceptance remains open. |
 | NMT nested PAK/PAB | Committed source `36247aac`, handoff `91c4f5ee`, exact Shared `d83bc643`; raw captures and compressed coordinate repair. |43distinct affected passes,22new; builds/payload checks pass. Wrapper arrays, native/corpus/fidelity/quality/licensing/platform/release gaps remain. [Receipt](docs/validation/nmt-nested-pak-staging-20261015.json). |
 
-**Active source claims:** only the ten canonical structured-property paths listed
-in [the mailbox](INTER-SESSION.md). OTV source/pin claims are released; all current
-Foundation heavy jobs are terminal.
+**Active source claims:** the three NMT script adapter/test/catalog paths and its
+exact Shared pin listed in [the mailbox](INTER-SESSION.md). Shared property-tree
+claims and compilation freeze are released. All Foundation heavy jobs are terminal;
+The three NMT paths and exact clean692e6ace working pin are applied; the own-pinned
+portable/15-case/Windows qualification is being prepared.
 No Foundation GUI input; the next desktop batch awaits coordination with Bethesda.
 
 The Reporter reduced bound remains0.0005242160844955159 against0.0005 on its

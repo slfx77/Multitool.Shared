@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T10:09:59.179443+00:00",
+  "component": "Bounded NMT PSMF extraction and Shared root process retirement",
+  "milestones": [
+    "M3",
+    "M6-scoped-only"
+  ],
+  "sharedRuntimeCommit": "32fe5bfbe3a4503c84463f04d4b3d3613f310650",
+  "applicationSourceCommit": "b83a155fad72d937fb59d404ffcef727f1536a65",
+  "exactConsumerSharedPin": "62b230588b0c64514b7e8f5cd20f03dcfd47ca37",
+  "implementation": {
+    "psmf": "committed in primary application checkout; existing GUI/CLI conversion paths execute the bounded extractor",
+    "rootProcessWait": "committed in canonical Shared; not yet adopted by consumers",
+    "descendantCandidate": "withdrawn and unqualified; complete native descendant tracking remains open"
+  },
+  "acceptance": {
+    "psmf": "73 affected checks pass, including20new; three explicitly opt-in corpus cases not run",
+    "shared": "36 affected process/job/actual-FFmpeg checks pass with original descendant assertion strength plus added exact-root signal assertions",
+    "gui": "not run; Foundation access remains stopped after owner Escape",
+    "release": "not accepted; wider M1-M6/TB1-TB6 obligations remain"
+  },
+  "behavior": {
+    "psmfMemory": "One pooled PES buffer of at most65535 requested bytes plus fixed framing state per original private channel; no complete elementary-stream/frame-body arrays. Output revalidates the immutable prepared input in a second pass and writes stripped frame bodies directly.",
+    "ownership": "Borrowed source cursors stay open; production paths retain original physical input or prepared snapshot. Output validation finishes before destination creation. Existing malformed/silent/ambiguous policy and cleanup remain.",
+    "compatibilityRepair": "Duration multiplies frame count in double rather than signed-int arithmetic, preserving positive durations after1048576frames.",
+    "rootWait": "After existing job teardown, require bounded Process.WaitForExit(int) native handle signal before releasing Process or input. Retain unfinished worker/owner for retry. Cleanup grace remains2seconds.",
+    "descendants": "No stronger descendant guarantee is claimed: baseline HasExited checks are preserved, while root callbacks add WaitForExit(0). The withdrawn disposal-snapshot prototype cannot capture historical console-host processes."
+  },
+  "realFixture": {
+    "SourcePath": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Underground 2 Remix (2005-2-15, PSP - Final)\\PSP_GAME\\USRDIR\\Movies\\shaba.pmf",
+    "SourceLength": 352256,
+    "SourceSha256": "a1eddbb35db73b364d6d02d5201bebab83243253590e9a06d2afdb049c278f68",
+    "ProducerAssembly": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+    "ProducerSha256": "9e25a8bc275c48e9d70f91dfce94942e2802e7343626e9538e7140efbd03c946",
+    "Runtime": ".NET 10.0.12",
+    "OmaLength": 81856,
+    "OmaSha256": "25e5c011f972eb8f483331b7bf23449a7b363222992446982e968b4de1f153cf",
+    "Metadata": {
+      "HasAudio": true,
+      "PrivateStreamId": 0,
+      "PacketCount": 42,
+      "FrameCount": 146,
+      "FrameSize": 568,
+      "SampleRate": 44100,
+      "Channels": 2,
+      "DurationSeconds": 6.780226757369615
+    },
+    "State": "Temporary OMA deleted after typed decoder disposal and bounded ffprobe completion."
+  },
+  "psmfPlaybackClock": {
+    "firstOriginalAudioAuPts90k": 85820,
+    "firstVideoAndHeaderPts90k": 90000,
+    "encodedAudioFrames": 299008,
+    "state": "direct PSMF playback remains open; OMA drops original AU timing, PSS co-start is inapplicable, and priming/presentation-window/actual-seek behavior needs integration",
+    "evidence": "TestOutput/nmt-psmf-clock-20261016/clock-findings.json"
+  },
+  "builds": {
+    "nmt-build-v1.log": {
+      "warningCounts": [
+        312,
+        292,
+        617
+      ],
+      "errorCounts": [
+        0,
+        0,
+        0
+      ],
+      "elapsed": [
+        "00:02:13.21",
+        "00:03:37.84",
+        "00:01:44.06"
+      ]
+    },
+    "nmt-build-v2.log": {
+      "warningCounts": [
+        311,
+        288,
+        4
+      ],
+      "errorCounts": [
+        0,
+        0,
+        0
+      ],
+      "elapsed": [
+        "00:02:11.25",
+        "00:03:14.00",
+        "00:00:02.79"
+      ]
+    },
+    "shared-media-build-v1.log": {
+      "warningCounts": [
+        700
+      ],
+      "errorCounts": [
+        0
+      ],
+      "elapsed": [
+        "00:01:15.50"
+      ]
+    },
+    "shared-media-build-v2.log": {
+      "warningCounts": [
+        473
+      ],
+      "errorCounts": [
+        0
+      ],
+      "elapsed": [
+        "00:00:47.49"
+      ]
+    },
+    "shared-media-build-v3.log": {
+      "warningCounts": [
+        472
+      ],
+      "errorCounts": [
+        0
+      ],
+      "elapsed": [
+        "00:00:40.79"
+      ]
+    }
+  },
+  "buildLimits": "Full isolated Release, locked existing assets, no restore. NMT initial portable/Windows normal references; final repeats after token-order warning repair reuse actual pinned producers. Final test build is an incremental deployment (4 warnings); initial full test analysis617warnings remains debt. No introduced final touched-file findings.",
+  "tests": {
+    "distinctFinalPassed": 109,
+    "newCompletedCases": 20,
+    "nmtFinalReport": "TestOutput/psmf-and-process-signal-20261016/nmt-psmf-tests-v3.json",
+    "sharedFinalReport": "TestOutput/psmf-and-process-signal-20261016/shared-final-tests-v3.json",
+    "nmtExplicitNotRun": 3,
+    "attempts": [
+      "Shared v1 process14/17 pass; stronger child-signal assertions fail3. Separate real FFmpeg11/11 pass.",
+      "Shared disposal-snapshot v2:15/38 pass,23fail lifetime coverage. Its2newtests are withdrawn and not counted as completed coverage.",
+      "Final Sharedv3:36/36 pass, with original descendant semantics unchanged and two root callbacks strengthened.",
+      "NMT v1 and v2:73pass/3notrun; v2 runner exit9 was an incorrect minimum76 including opt-in cases. Corrected executed minimum73 in v3 exits0 without source or expectation changes."
+    ]
+  },
+  "withdrawnExperiment": {
+    "candidate": "TestOutput/psmf-and-process-signal-20261016/withdrawn-descendant-candidate.json",
+    "evidence": [
+      "TestOutput/psmf-and-process-signal-20261016/process-signal-runtime-evidence.md",
+      "TestOutput/psmf-and-process-signal-20261016/job-live-accounting-probe.json",
+      "TestOutput/psmf-and-process-signal-20261016/job-stdout-and-natural-exit-probe.json"
+    ],
+    "conclusion": "Changed live probe records powershell plus conhost after stdout initialization, then empty current list with lifetime count2 after natural exit. Lifetime equality is valid accounting; disposal-time capture is insufficient. No count normalization, retry delay, fixture weakening relative to committed baseline, or consumer adoption."
+  },
+  "sourceCorrespondence": {
+    "sources": [
+      {
+        "repository": "Multitool.Shared",
+        "path": "src/Slfx77.Multitool.Media.Processing/Processes/StreamingMediaProcess.cs",
+        "physicalSha256": "ba1ef4951dec2122b6a2502d4d9c7de0c36aca51d7cef1d2e12a0853d43f45e9",
+        "committedBlobSha256": "ba1ef4951dec2122b6a2502d4d9c7de0c36aca51d7cef1d2e12a0853d43f45e9",
+        "normalizedSourceMatchesCommit": true
+      },
+      {
+        "repository": "Multitool.Shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessFixture.cs",
+        "physicalSha256": "7cef81a125bac759f1ed81251e711658cf2439e77a5c71bc10aa02eb03340ab5",
+        "committedBlobSha256": "7cef81a125bac759f1ed81251e711658cf2439e77a5c71bc10aa02eb03340ab5",
+        "normalizedSourceMatchesCommit": true
+      },
+      {
+        "repository": "Multitool.Shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/StreamingMediaProcessTests.cs",
+        "physicalSha256": "b10ced5c5deb1f54129a7a4519c4683f2cea915ede13aa13d07179e407165756",
+        "committedBlobSha256": "b10ced5c5deb1f54129a7a4519c4683f2cea915ede13aa13d07179e407165756",
+        "normalizedSourceMatchesCommit": true
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioExtractor.cs",
+        "physicalSha256": "5c6fb37a597de05793e385e78aaa44dd063bb4d2c0b69843c5796f7332cbd082",
+        "committedBlobSha256": "26ae9586e5ad1ad8f5862618e7145e50fc7d51df293fb6f467b329ce02bce092",
+        "normalizedSourceMatchesCommit": true
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioFrameAccumulator.cs",
+        "physicalSha256": "61be2fd861f5bca4b6ecf02eb0c7fcf7768b9590ae10acae9e0535806061cac0",
+        "committedBlobSha256": "6226982315d0de745a5d25a7585e8d2d7e8bc93ab04ef8dcf00da89c4cec7423",
+        "normalizedSourceMatchesCommit": true
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioStream.cs",
+        "physicalSha256": "be08691830c8f3198ef784a36d2f7a030e1c972a746140690e70223c76f3a0ea",
+        "committedBlobSha256": "34aa8ab9e2dc32021f02ba047803c6207393c402819bf005e2960f1be427b9f7",
+        "normalizedSourceMatchesCommit": true
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfStreamingTests.cs",
+        "physicalSha256": "a1a3ea3c1b292aea931066852c76235c8ccedd5532cb610247dd2f28f1e8614e",
+        "committedBlobSha256": "a1a3ea3c1b292aea931066852c76235c8ccedd5532cb610247dd2f28f1e8614e",
+        "normalizedSourceMatchesCommit": true
+      },
+      {
+        "repository": "NeversoftMultitool",
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfGeneratedInput.cs",
+        "physicalSha256": "444ef14c3a2fec272cbc2019de0c9604bda15e9ae412c0fa72dd34eee7b5f19a",
+        "committedBlobSha256": "444ef14c3a2fec272cbc2019de0c9604bda15e9ae412c0fa72dd34eee7b5f19a",
+        "normalizedSourceMatchesCommit": true
+      }
+    ],
+    "nmtPdbGroups": 3,
+    "nmtExecutableBindings": 8,
+    "sharedPdbGroups": 2,
+    "sharedExecutableBindings": 3,
+    "actualTestProcessingDeploymentMatchesProducer": true,
+    "evidence": [
+      "TestOutput/psmf-and-process-signal-20261016/nmt-source-correspondence.json",
+      "TestOutput/psmf-and-process-signal-20261016/shared-source-correspondence.json"
+    ]
+  },
+  "complexity": {
+    "psmf": "For P declared packets and A private payload bytes across K<=256 channel identities, validation O(P+A) time/O(65535+K) auxiliary space; OMA writing performs two such walks and streams B output bytes. External read/seek/write latency is additional.",
+    "processWait": "O(1) auxiliary state and one bounded native wait worker per concurrent owner; native scheduling/OS exit and existing callback/job costs remain external.",
+    "reviewState": "Algorithm bounds reviewed for this change; complete source-hashed per-callable program review remains outstanding."
+  },
+  "preservation": {
+    "existingFourStagedNmtDeletions": "preserved",
+    "nmtReadmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "peerBmtAndMaps": "untouched",
+    "consumerPins": "unchanged",
+    "guiWslBackupsClonesCorpusCopiesPublicOperations": false
+  },
+  "logs": [
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/nmt-build-v1.log.gz",
+      "logicalBytes": 965153,
+      "logicalSha256": "772d318fd0ec566793699121f1d7250fe876e1b3a1f7c3f5368a71fdb947eff4",
+      "storedBytes": 33504,
+      "storedSha256": "eec0d7c04e89407b0c49527692c1324de5fae1422df089f648a142b9d7c3a450"
+    },
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/nmt-build-v2.log.gz",
+      "logicalBytes": 460675,
+      "logicalSha256": "d1ce3376d9bf624baaf32c864af3af5d6797afd687f69e555823399c88871ff8",
+      "storedBytes": 17618,
+      "storedSha256": "ef9666e877a7de25a743ccb0b337d79e95c6fa61843a3135b807ba82c27e64e5"
+    },
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/nmt-psmf-tests-v1.log.gz",
+      "logicalBytes": 958,
+      "logicalSha256": "77e2be4eb90da8aa51dde10fc179165395cb1bd5508b79a087e3905738498f5e",
+      "storedBytes": 450,
+      "storedSha256": "d1a1e966810c4b7b0547e882561cc95bd1d2adc225e11ed0fec6cc1e6c464d34"
+    },
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/nmt-psmf-tests-v2.log.gz",
+      "logicalBytes": 958,
+      "logicalSha256": "1e6ade7802a147c391b57b30faec9740490eab26900eb563e5eb755f5a0fd501",
+      "storedBytes": 449,
+      "storedSha256": "97bbf0253179ef8603263a7a6ca2584224e1f6c72f813a5a60e3ba1994a0fe0b"
+    },
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/nmt-psmf-tests-v3.log.gz",
+      "logicalBytes": 958,
+      "logicalSha256": "11bab244f3f8aa0c942cef15f80289a85ab1c52eb3ab3306b680581b06aa9806",
+      "storedBytes": 450,
+      "storedSha256": "aebefbfad67fe58ae7031048bc7eda10bc64d067eb7aa2cac9100fbceda043dd"
+    },
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/shared-final-tests-v3.log.gz",
+      "logicalBytes": 1636,
+      "logicalSha256": "5f0eff1f0405e95ac6ec08010b5de66058af8372c1113a77ca0bc199e6df16d8",
+      "storedBytes": 629,
+      "storedSha256": "1039044d347a1ab67a351209768deaf74a8e9450903cf88ccefc5b634770247f"
+    },
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/shared-media-build-v1.log.gz",
+      "logicalBytes": 434198,
+      "logicalSha256": "7b6aa7eeb4a6c2bad21627427916e4f0c377edc4a51183d8ff923fd0cab90d3b",
+      "storedBytes": 23427,
+      "storedSha256": "60a31b40775f4748053a71f89b34c467ffd835850701f16e211467afbf1a1e78"
+    },
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/shared-media-build-v2.log.gz",
+      "logicalBytes": 302439,
+      "logicalSha256": "88d07c513e5c8cb2e50fda5df8df9a0ff6aa3919b6f80f63677ef2384d25d6cb",
+      "storedBytes": 15378,
+      "storedSha256": "a151a0cac79ffac152b0c58237e980148964787390cd650292228dc156aacf4f"
+    },
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/shared-media-build-v3.log.gz",
+      "logicalBytes": 301829,
+      "logicalSha256": "b7aaeceae88783c238365c0db4b24371e3aeea5689f77a3ea5282289a632a4f3",
+      "storedBytes": 15421,
+      "storedSha256": "3f028ea3f77e424f2de50d9c02dace2e39565439e20a067c10ccea8d37673e5c"
+    },
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/shared-media-tests-v1.log.gz",
+      "logicalBytes": 681,
+      "logicalSha256": "9fe694277eed4b190ab7eb2589a6c019b2b9fbf2bc702270cb081d9c53dbeef9",
+      "storedBytes": 401,
+      "storedSha256": "0c8ca675962934a93786326f06c1653c5de6112720bba3561a91bb6104b807ce"
+    },
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/shared-process-and-media-tests-v2.log.gz",
+      "logicalBytes": 47324,
+      "logicalSha256": "21a982ef4026c65ff167469512e39e1311ccb577b1008ce2c4fbc4328022dc8a",
+      "storedBytes": 2888,
+      "storedSha256": "32178e1cdb2b091b720d2772fbb0d8c47ed56284010a3305e98a2081819b0338"
+    },
+    {
+      "path": "TestOutput/psmf-and-process-signal-20261016/shared-process-tests-v1.log.gz",
+      "logicalBytes": 5005,
+      "logicalSha256": "3aa977f0ccd1d505c7528bfa1e12aef4d1143fe6ab588550cdbfe9bfe4da4282",
+      "storedBytes": 913,
+      "storedSha256": "06852cf835a8ad512980e470f5f27cc9ff60f1822051542e4582a8626d47469e"
+    }
+  ],
+  "openGaps": [
+    "Direct PSMF playback, original AU timeline/preroll/priming and actual seek integration.",
+    "Complete native child-process retirement requires lifecycle-time tracking; disposal snapshots cannot prove historical members.",
+    "Root process-wait consumer adoption and native GUI/source replacement/full media timing.",
+    "Opt-in corpus, Linux/macOS/publish, complete fidelity/analyzer/complexity/licensing and all other program acceptance."
+  ]
+}

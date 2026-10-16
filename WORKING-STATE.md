@@ -17,40 +17,41 @@ are separate; no milestone is accepted across all four applications.
 | NMT nested Deflate PAK/PAB | Source `1c3274d0`, handoff `ca5c0ce6`, unchanged exact Shared `692e6ace`; original and decoded containers use bounded snapshots. | All21cases pass,17new. Full portable 311/native288 warnings,0errors/no changed-file findings; PDB/source/producer checks pass.171temporary files/72,408,377bytes removed. Physical Deflate is covered below; LZSS and wider acceptance remain open. [Receipt](docs/validation/nmt-nested-deflate-capture-20261016.json). |
 | NMT physical Deflate PAK/PAB | Source `a8c571aa`, handoff `2751171b`, unchanged exact Shared `692e6ace`; bounded decoded preparation and retained original handles. |46distinct cases pass,21new; portable 311/native288warnings,0errors/no scoped findings.171temporary files/72,597,997bytes removed. LZSS and wider acceptance remain open. [Receipt](docs/validation/nmt-physical-deflate-capture-20261016.json). |
 | Native camera-control activity | Shared `a8aced2f`, NMT `c740a110` at that exact pin; retained controls follow effective3Dactivity. | Full native and actual Windows consumer builds pass;4source hashes in each checkout and2deployment copies match. Native popup/rapid navigation/language acceptance remains open. [Receipt](docs/validation/native-camera-controls-activity-20261016.json). |
-| NMT PSS playback | Source `9173d65f`, exact clean Shared `62b23058`; actual registry/preview route composes MPEG video and qualified private PCM under Shared. Engine framing correction and co-start are implemented; other profiles retain conversion. | 151 distinct NMT passes (53 new); final changed 29 repeat. Portable/Windows/tests 311/288/617 warnings, zero errors/no touched-file findings; 23 executable source bindings and nine deployed producers match. Native GUI, full-length timing, PSMF and other profiles remain open. Shared immediate-file-release tests still fail intermittently, with no established cause; broader media acceptance is open. [Receipt](docs/validation/nmt-pss-native-playback-20261016.json). |
+| NMT PSS playback | Source `9173d65f`, exact clean Shared `62b23058`; actual registry/preview route composes MPEG video and qualified private PCM under Shared. Engine framing correction and co-start are implemented; other profiles retain conversion. | 151 distinct NMT passes (53 new); final changed 29 repeat. Portable/Windows/tests 311/288/617 warnings, zero errors/no touched-file findings; 23 executable source bindings and nine deployed producers match. Native GUI, full-length timing, PSMF and other profiles remain open. The separate root-retirement repair qualifies its affected checks; consumer adoption and broader media acceptance remain open. [Receipt](docs/validation/nmt-pss-native-playback-20261016.json). |
+| NMT bounded PSMF extraction | Source `b83a155f`, unchanged exact Shared `62b23058`; production probe/OMA conversion uses fixed per-track framing and a bounded PES buffer. | 73 affected passes, 20 new including exact real-file OMA; three opt-in corpus cases not run. Final portable 311/Windows 288 warnings,0 errors; 8 source/PDB bindings. Direct PSMF playback and full acceptance remain open. [Receipt](docs/validation/psmf-bounded-extraction-process-retirement-20261016.json). |
+| Shared process retirement | Canonical runtime `32fe5bfb` requires actual root-process handle signal before releasing input; no consumer pin advanced. | 36 affected passes; final Full 472 warnings/0 errors/no introduced scoped findings. Complete descendant tracking is open; a disposal-snapshot candidate was withdrawn after observed conhost history. [Receipt](docs/validation/psmf-bounded-extraction-process-retirement-20261016.json). |
 
-**Active work:** PSS playback preparation is committed in canonical Shared
-`272745037e225096bd734fba24b935c6a66fa885` and primary NMT
-`d08726b6f55b1fb21d92c36c5443436d7c7a5477`. Shared extends the existing input,
-provider chain and decoded session contracts; it adds no playback clock or UI.
-NMT's strict bounded inspector distinguishes absent, supported, unsupported,
-other and malformed audio while preserving legacy probe/conversion behavior.
-Its clean Shared pin remains `a8aced2f`; the production PSS provider and preview
-route do not yet consume the new components. Other consumers stay pinned.
+**Current checkpoint:** Primary NMT source `b83a155f` retains exact clean Shared
+`62b23058`. Bounded PSMF probing and OMA conversion are integrated in the existing
+callers; the real shaba soundtrack remains 81,856 bytes with the frozen original
+hash. All 73 affected checks pass, 20 new; three opt-in corpus checks were not run.
+Final portable/Windows builds pass with 311/288 warnings and zero errors. The
+incremental test deployment reports 4 warnings; initial full test analysis 617
+remains debt. Three PDB groups match eight source bindings.
 
-There are 134 Shared and 98 NMT distinct affected passes, 119 new cases in total.
-Full Release builds pass: Shared Core tests 764 warnings, final Media tests 211,
-WinUI 111; NMT portable 311, Windows 288 and final tests 617; all zero errors.
-Final scoped added-line findings are clear; broader diagnostic debt remains.
-Eight runtime/test PDB groups match 20 executable source bindings. Source hashes
-also retain the two metadata-only NMT types. Scoped callable time/space reviews
-are still owed; hashes and passing tests do not complete M6.
+Canonical Shared runtime `32fe5bfb` separately waits for the exact decoder root's
+native process signal before input release. All 36 affected checks pass; final
+Full build 472 warnings/0 errors, no introduced scoped findings. This is not yet
+adopted by applications. The unqualified descendant snapshot candidate is
+withdrawn and preserved as a small experiment: console initialization creates
+real conhost members that may exit before cleanup can capture them. Complete
+child-handle tracking remains open; baseline descendant checks were preserved,
+and two root callbacks now additionally require the actual root signal.
 
-The real THAW PSS confirms private ADS stereo 48 kHz audio and video PTS 3938.
-It has one 0x00 byte before SShd after the existing three-byte private prefix,
-so the inspector correctly leaves audio origin unknown. The initial test's
-3938 audio-origin expectation was wrong and was corrected without relaxing
-runtime admission. Generic FFmpeg detects video but no audio. First packet
-PTS equality does not establish sample-zero timing or continuous synchronization.
+**Next action:** finish PSMF private audio timing/preparation and the production
+provider through existing Shared composition, then deliberately adopt the new
+Shared runtime with that coherent consumer change. Original audio AU0 PTS 85820
+precedes video/header 90000; OMA loses those timestamps. PSS co-start cannot be
+reused, and presentation-window/priming and actual-seek behavior need integration.
+The earlier PSS framing correction remains: FF-A0-00-00, existing A0+3 extraction.
 
-**Next action:** qualify PSS private framing and audio timing, then implement
-and register its application codec using the Shared composition and existing
-native playback owner. Retain the full-MP4 fallback until eligible direct
-playback passes. PSMF private ATRAC remains a separate unfinished slice.
-No GUI route, independent decoder timer, feature flag or consumer pin changed.
-No peer S0b overlap or disposable payload copies. Initial compiler, harness,
-fixture-warning and real-test failures remain in the bounded evidence packet.
-[Current receipt](docs/validation/pss-shared-playback-preparation-20261016.json).
+The [current receipt](docs/validation/psmf-bounded-extraction-process-retirement-20261016.json)
+retains failed candidates, the corrected test-runner minimum, exact sources,
+builds and acceptance gaps. Terminal logs were losslessly reduced from 2,521,814
+to 111,528 bytes. No private payload copies, new backup generations, WSL, GUI or
+public operation occurred. Existing NMT staging/README and unrelated dirty source
+remain preserved. BMT source, maps and pin remain peer-owned. Wider M1-M6/TB1-TB6
+fidelity, quality, licensing, platform and release obligations stay active.
 
 No further Foundation GUI input until the owner explicitly reopens access.
 The earlier inspector interaction remains unverified after physical Escape.

@@ -21,17 +21,20 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded PSMF extraction | Source `b83a155f`, unchanged exact Shared `62b23058`; production probe/OMA conversion uses fixed per-track framing and a bounded PES buffer. | 73 affected passes, 20 new including exact real-file OMA; three opt-in corpus cases not run. Final portable 311/Windows 288 warnings,0 errors; 8 source/PDB bindings. Direct PSMF playback and full acceptance remain open. [Receipt](docs/validation/psmf-bounded-extraction-process-retirement-20261016.json). |
 | Shared process retirement | Canonical runtime `32fe5bfb` requires actual root-process handle signal before releasing input; NMT adopts it through exact `5ee33b3c` at source `91b59360`. | 36 affected passes; final Full 472 warnings/0 errors/no introduced scoped findings. Complete descendant tracking is open; a disposal-snapshot candidate was withdrawn after observed conhost history. [Receipt](docs/validation/psmf-bounded-extraction-process-retirement-20261016.json). |
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
+| NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
-**Current checkpoint:** Primary NMT source `91b593602978ffef1f16e3cb995b9514e598368f`
-records exact clean Shared `5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`.
-Physical and nested recognized LZSS PAK/PAB sources use bounded private files;
-strict decoding, permissive headerless tails, companions, decoded coordinates,
-original identity and retryable ownership are retained. All 160 affected checks
-pass, including 41 new cases; four explicit corpus cases were not run. Final
-Full portable/Windows/test builds report 313/290/617 warnings and zero errors;
-there are no introduced findings in the changed files. Five PDB groups match
-22 source bindings, and nine deployed Shared assemblies match their producers.
-The four original staged deletions, README and unrelated dirty source are preserved.
+**Current checkpoint:** Primary NMT source `6720d6be79ad682c2d2ff14baf6e499c58cebfa6`
+retains exact clean Shared `5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`.
+Ambiguous archived Models now share one complete primary read between routing
+and immediate parsing, retaining the original source in their rows. Large THAW
+skin/model prefixes no longer become PAK skins merely because their extent is
+larger than the probe. All 152 affected routing checks pass, six new; five
+opt-in corpus checks were not run. Full portable/Windows/tests report
+313/290/617 warnings and zero errors, with no changed-file findings. Four
+source/PDB bindings and the actual portable test deployment match. The original
+four staged deletions, README and unrelated dirty files remain preserved.
+The previous LZSS checkpoint and its 160 passing cases remain source-bound
+in their own receipt; they were not repeated for unrelated mesh changes.
 
 NMT now adopts Shared's actual root-process wait and actual PCM seek anchor.
 Complete descendant lifetime tracking remains open; the withdrawn snapshot
@@ -39,18 +42,31 @@ candidate and its observed conhost limitation remain in the earlier receipt.
 Bounded PSMF conversion remains committed with its original exact OMA evidence;
 private PSMF raw-AU timing, priming and presentation mapping remain unqualified.
 
-**Next coding step:** replace the extra whole-member routing array for ambiguous
-archived `.skin`/`.mdl` Models with the existing bounded probe policy. Preserve
-complete-layout NGC/PSP admission and the independent worldzone route. Some
-archive cursors still require whole-member capture; a bounded probe does not by
-itself establish prefix-only archive I/O. This next slice is queued, not implemented.
-All LZSS source and test claims are released after the committed checkpoint.
+**Next application work:** continue OTV's applicable common workflows. Its
+primary source is `59b33263917d790deb8e124567e7b34728347782`, with matching clean
+recorded/working Shared `b8f7a5a0`; no OTV code or pin has moved yet. Read its
+current adapters, then deliberately adopt qualified Shared media repairs and
+close concrete remaining processing/control gaps. Keep unsupported destinations absent.
 
-[Current LZSS receipt](docs/validation/nmt-lzss-capture-20261016.json) records the
-initial backend-test failures and cancellation/style repairs. The separate
+The existing NMT handoff already permits independent adoption after its connected
+common owners. It reconciles ten panes (seven Explore, Archive, Unpack and Hash
+Reviewer; Settings separate). Hash Reviewer's Shared scheduling and controls are
+implemented; its pending work is native acceptance. The CLI review covered eight
+representative commands, not every command or nested option. Remaining NMT
+adapter buffering, domain strings, custom codec timing, rendering, native checks
+and release gates stay active alongside the next application.
+
+The proposed generic archive prefix API was withdrawn before any runtime edit:
+embedded payload and VIF searches can extend beyond its budgets. Its two unbuilt
+test proposals are retained outside compilation. The delivered scan reuse keeps
+complete archive classification and avoids its second primary read/allocation.
+This is a source-path improvement; GUI allocation and timing are not measured.
+All Models source/test claims are released after the committed checkpoint.
+
+[Models receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json),
+[LZSS receipt](docs/validation/nmt-lzss-capture-20261016.json) and
 [Shared seek receipt](docs/validation/actual-ffmpeg-seek-position-20261016.json)
-retains its 43 passing cases and original source. Terminal LZSS logs are
-losslessly compressed; no private corpus payload was copied.
+retain their exact scopes and corrections. Terminal logs are losslessly compressed.
 
 No further Foundation GUI input until the owner explicitly reopens access.
 The earlier inspector interaction remains unverified after physical Escape.
@@ -135,7 +151,7 @@ Source/pin observations through October16 for NMT; other rows retain their recor
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | Source `91b593602978ffef1f16e3cb995b9514e598368f` / exact `5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`; bounded LZSS/PSMF processing and Shared root wait/seek repair join the existing common workflows. | Native workflow/media acceptance, complete child retirement, direct PSMF and broader PSS profiles, rendering fidelity, remaining buffers, quality/licensing/platform/release readiness. |
+| Neversoft | Source `6720d6be79ad682c2d2ff14baf6e499c58cebfa6` / exact `5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`; bounded LZSS/PSMF processing and Shared root wait/seek repair join the existing common workflows. | Native workflow/media acceptance, complete child retirement, direct PSMF and broader PSS profiles, rendering fidelity, remaining buffers, quality/licensing/platform/release readiness. |
 | Oregon Trail | `59b33263917d790deb8e124567e7b34728347782` handoff, source `6bacdccc8685ddbf554cd9046eba0891188c3403` / exact `b8f7a5a0f072ff29696b7bb492ec488582b8c850`; shared browsing, inspection, retained lifetimes, DLS streams, staged exports and optional audio codecs committed. | Native playback/race/fault acceptance, installed codecs, real banks, quality/licensing/platform/release readiness. |
 | Bethesda | Peer reports source `643caa04`, exact `1d2b9f18`; S0b tile streaming and D1 display mipmapping are claimed and unmerged. | Peer-owned source/pin/native checks, LAB_1/LAB_2B limits and remaining domain/program gates; owner-accepted S0a sampling deviation stays documented. |
 

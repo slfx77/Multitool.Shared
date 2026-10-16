@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-16",
+  "component": "NMT Models scan payload reuse and THAW prefix extent",
+  "consumerSource": "6720d6be79ad682c2d2ff14baf6e499c58cebfa6",
+  "exactUnchangedSharedPin": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+  "sourceSha256": {
+    "src/NeversoftMultitool/Core/Formats/Mesh/Detection/MeshContentProbe.cs": "850961d6ec67db20b5da400e5abd93ff2f03eff5e73379d409f573d63d53d1b0",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileScanner.cs": "53e57404decfb0334c95975674b8638dfcf5ba1e4928b4ae4096767175855a25",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Detection/MeshProbeExtentTests.cs": "ba61a43031dfc8a3e3eea6c6f0fe392b0187bb7c9202a42250c1f4f1effe9d69"
+  },
+  "implementation": [
+    "Ambiguous archived skin/model classification and immediate PS2/Xbox metadata parsing share the one complete primary payload. Returned entries keep the original source; later previews/exports retain their existing independent reads.",
+    "The existing full-size-aware THAW skin exclusion gates both PAK skin/model predicates, preventing a valid large THAW prefix with ordinary VIF data from becoming PAK skin. Complete byte-array admission and readers remain unchanged."
+  ],
+  "correction": {
+    "withdrawnProposal": "Physical prefix policy was not adopted for archives: late PSP/THAW payloads and PAK-model VIF starts make universal full-byte parity unsafe.",
+    "unbuiltCandidates": "TestOutput/nmt-mesh-scan-reuse-20261016/withdrawn-prefix-proposal.json",
+    "claimLimit": "The removed primary read/allocation is established by the scanner call path and read-only predicate review. No end-to-end GUI allocation or timing benchmark was performed."
+  },
+  "tests": {
+    "tests": 157,
+    "passed": 152,
+    "failed": 0,
+    "pending": 5,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792149043796,
+    "stop": 1792149044963
+  },
+  "newCases": 6,
+  "explicitCorpusCasesNotRun": 5,
+  "builds": {
+    "configuration": "Release",
+    "analyzers": "Full",
+    "lockedMode": true,
+    "isolated": true,
+    "unchangedPreviouslyBuiltProjectReferences": true,
+    "portableWarnings": 313,
+    "windowsWarnings": 290,
+    "testWarnings": 617,
+    "errors": 0,
+    "introducedScopedDiagnostics": 0
+  },
+  "sourceCorrespondence": {
+    "sourceBindings": {
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb": {
+        "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Detection/MeshContentProbe.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Detection\\MeshContentProbe.cs",
+          "sha256": "850961d6ec67db20b5da400e5abd93ff2f03eff5e73379d409f573d63d53d1b0"
+        }
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb": {
+        "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/MeshConverterTabFileScanner.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTabFileScanner.cs",
+          "sha256": "53e57404decfb0334c95975674b8638dfcf5ba1e4928b4ae4096767175855a25"
+        },
+        "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Detection/MeshContentProbe.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Detection\\MeshContentProbe.cs",
+          "sha256": "850961d6ec67db20b5da400e5abd93ff2f03eff5e73379d409f573d63d53d1b0"
+        }
+      },
+      "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.pdb": {
+        "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Detection/MeshProbeExtentTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Detection\\MeshProbeExtentTests.cs",
+          "sha256": "ba61a43031dfc8a3e3eea6c6f0fe392b0187bb7c9202a42250c1f4f1effe9d69"
+        }
+      }
+    },
+    "deployment": {
+      "sha256": "380710d801d747525a0a760977f7a4de6f19744be005d8abd1e0a34a786afde3",
+      "deployed": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll"
+    }
+  },
+  "postBuildWinuiReview": {
+    "scope": "Changed scanner only; existing background Parallel.ForEach, original source ownership, local-only payload lifetime and cancellation boundaries. No XAML, controls, localization strings or bindings changed.",
+    "findings": 0
+  },
+  "remaining": [
+    "Native archive Models interaction, source replacement and visual/geometry fidelity remain open.",
+    "Five opt-in corpus checks were not run; clean recursive builds/publishes and wider CLI/platform/quality/licensing/release checks remain open.",
+    "NMT custom codec timing, richer rendering and remaining adapter buffering are separate implementation/fidelity work, not declared complete."
+  ],
+  "continuation": {
+    "document": "NeversoftMultitool/docs/foundation-common-workflow-handoff-20261008.md:2463",
+    "boundary": "Ten panes: seven Explore plus Archive, Unpack and Hash Reviewer; Settings separate. Eight representative CLI files were reviewed, not every command or option. Existing common owners permit independent OTV work.",
+    "otvObservedSource": "59b33263917d790deb8e124567e7b34728347782",
+    "otvObservedRecordedAndWorkingSharedPin": "b8f7a5a0f072ff29696b7bb492ec488582b8c850",
+    "otvCodeAndPinChanged": false
+  },
+  "preservation": {
+    "originalFourStagedDeletions": true,
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "peerSourceAndPinsUntouched": true,
+    "noGuiWslBackupsClonesPrivatePayloadCopiesOrPublication": true
+  },
+  "logs": {
+    "nmt-build-v1.log": {
+      "bytes": 958985,
+      "compressedBytes": 33137,
+      "sha256": "48e23770dd35e334adf49836179692556f6f4c85384ddc41beda6e621e8c0e7a",
+      "path": "TestOutput/nmt-mesh-scan-reuse-20261016/nmt-build-v1.log.gz"
+    },
+    "nmt-tests-v1.log": {
+      "bytes": 1781,
+      "compressedBytes": 639,
+      "sha256": "cb6050f56d48da64b8697014dbb5e9a6581d28e4976c99f3755c28cbe87b3ab6",
+      "path": "TestOutput/nmt-mesh-scan-reuse-20261016/nmt-tests-v1.log.gz"
+    }
+  }
+}

@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T18:46:41.029861+00:00",
+  "component": "NMT Models/Levels live export localization",
+  "programScope": "M1-M6, original requirements and TB1-TB6 remain active; this is implementation/integration evidence, with native acceptance deferred.",
+  "applicationSource": "d8ad1924a9bb2d0fc19466c152355d45f169a9aa",
+  "applicationHandoff": "a3d7b8f044d7dde9080d5ef35461ebf59dd4a0fc",
+  "exactUnchangedShared": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+  "packet": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-localization-20261016",
+  "implementation": [
+    "Existing injected LocalizationController.BindChoice binds retained projection/direction item captions and accessible names; language changes do not clear/refill/reselect. Original projection-triggered direction default/refill remains.",
+    "Existing Shared immediate/deferred binding owns the checked/hidden conversion caption, including constructor-before-owner registration. Current checked selection and enablement remain.",
+    "Admitted window catalog supplies save-picker file descriptions at opening. Existing filters, stems, paths and output formats remain.",
+    "Existing ContentDialog receives live title/content/action/cancel bindings through the admitted window controller. Captured filename is a raw argument; default Close/result and existing dialog lifetime remain. Stable automation ID is Models.CompanionOverwriteDialog.",
+    "Twenty-six application resource keys were added without changing existing catalog entries, Core projection/view/count policies, CLI or serialized output. No new localization owner/framework or Shared runtime/dependency/pin change."
+  ],
+  "builds": [
+    {
+      "startedUtc": "2026-10-16T18:34:54.6771250+00:00",
+      "finishedUtc": "2026-10-16T18:37:58.5915394+00:00",
+      "exitCode": 0,
+      "phase": "portable",
+      "warnings": 313,
+      "errors": 0,
+      "log": "portable-build-v1.log.gz"
+    },
+    {
+      "startedUtc": "2026-10-16T18:37:59.9871376+00:00",
+      "finishedUtc": "2026-10-16T18:42:19.2006757+00:00",
+      "exitCode": 0,
+      "phase": "windows",
+      "warnings": 290,
+      "errors": 0,
+      "log": "windows-build-v1.log.gz"
+    }
+  ],
+  "catalogChecks": {
+    "source": "Actual rebuilt portable NeversoftMultitool assembly and its embedded resource",
+    "normalAndFallback": "en-US/de-DE",
+    "addedKeys": 26,
+    "assertions": 124,
+    "pseudo": true,
+    "scope": "Catalog compatibility/formatting only; native controls, live closed selectors, dialog and source/selection retention remain GUI acceptance.",
+    "producerDllSha256": "e29594eb6fdfb686c26680449044f7f20661804b63dbdf64077c16eaf5d4c861",
+    "projectionDocuments": [
+      {
+        "elevation": 90.0,
+        "azimuth": 0.0,
+        "key": "Levels.Render.Direction_n",
+        "suffix": "_n",
+        "projection": "Orthographic"
+      },
+      {
+        "elevation": 90.0,
+        "azimuth": 90.0,
+        "key": "Levels.Render.Direction_e",
+        "suffix": "_e",
+        "projection": "Orthographic"
+      },
+      {
+        "elevation": 90.0,
+        "azimuth": 180.0,
+        "key": "Levels.Render.Direction_s",
+        "suffix": "_s",
+        "projection": "Orthographic"
+      },
+      {
+        "elevation": 90.0,
+        "azimuth": 270.0,
+        "key": "Levels.Render.Direction_w",
+        "suffix": "_w",
+        "projection": "Orthographic"
+      },
+      {
+        "elevation": 30.0,
+        "azimuth": 45.0,
+        "key": "Levels.Render.Direction_ne",
+        "suffix": "_ne",
+        "projection": "Isometric"
+      },
+      {
+        "elevation": 30.0,
+        "azimuth": 135.0,
+        "key": "Levels.Render.Direction_nw",
+        "suffix": "_nw",
+        "projection": "Isometric"
+      },
+      {
+        "elevation": 30.0,
+        "azimuth": 225.0,
+        "key": "Levels.Render.Direction_sw",
+        "suffix": "_sw",
+        "projection": "Isometric"
+      },
+      {
+        "elevation": 30.0,
+        "azimuth": 315.0,
+        "key": "Levels.Render.Direction_se",
+        "suffix": "_se",
+        "projection": "Isometric"
+      },
+      {
+        "elevation": 25.65891,
+        "azimuth": 30.0,
+        "key": "Levels.Render.Direction_tri_ne",
+        "suffix": "_tri_ne",
+        "projection": "Trimetric"
+      },
+      {
+        "elevation": 25.65891,
+        "azimuth": 120.0,
+        "key": "Levels.Render.Direction_tri_nw",
+        "suffix": "_tri_nw",
+        "projection": "Trimetric"
+      },
+      {
+        "elevation": 25.65891,
+        "azimuth": 210.0,
+        "key": "Levels.Render.Direction_tri_sw",
+        "suffix": "_tri_sw",
+        "projection": "Trimetric"
+      },
+      {
+        "elevation": 25.65891,
+        "azimuth": 300.0,
+        "key": "Levels.Render.Direction_tri_se",
+        "suffix": "_tri_se",
+        "projection": "Trimetric"
+      }
+    ]
+  },
+  "sourceCorrespondence": {
+    "windowsSourceBindings": {
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTab.xaml.cs": {
+        "sha256": "db1b0637e26c994d4bf0b01e894281ba394a64bb0e9c8b1d3c3814fecf46f346",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTab.xaml.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs": {
+        "sha256": "6f5398b46359760fe5b7c921530c0f04bd4c9b2011885174a2d35c5c9452cc45",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs"
+      }
+    },
+    "embeddedResources": [
+      {
+        "bytes": 47428,
+        "producer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "sha256": "49cce50459ead50b045348474cc769d3be4d6facc9ea709fb5f74f9086820a6c",
+        "resource": "NeversoftMultitool.Explore.en-US.json"
+      },
+      {
+        "bytes": 47428,
+        "producer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "sha256": "49cce50459ead50b045348474cc769d3be4d6facc9ea709fb5f74f9086820a6c",
+        "resource": "NeversoftMultitool.Explore.en-US.json"
+      }
+    ]
+  },
+  "committedSourceCorrespondence": [
+    {
+      "file": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+      "actualSourceSha256": "6f5398b46359760fe5b7c921530c0f04bd4c9b2011885174a2d35c5c9452cc45",
+      "committedBlobSha256": "d1864fb97b4755d7e66a684587909cdf1d93ddc9121d777b2d8d0b90b8b7286a",
+      "normalizedLfSha256": "d1864fb97b4755d7e66a684587909cdf1d93ddc9121d777b2d8d0b90b8b7286a",
+      "normalizedTextMatches": true
+    },
+    {
+      "file": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+      "actualSourceSha256": "db1b0637e26c994d4bf0b01e894281ba394a64bb0e9c8b1d3c3814fecf46f346",
+      "committedBlobSha256": "8bdefc8165df4d2f7f6bee87cfc9fd9f9d19b3a8e1eea859026439e10cd6dc35",
+      "normalizedLfSha256": "8bdefc8165df4d2f7f6bee87cfc9fd9f9d19b3a8e1eea859026439e10cd6dc35",
+      "normalizedTextMatches": true
+    },
+    {
+      "file": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+      "actualSourceSha256": "49cce50459ead50b045348474cc769d3be4d6facc9ea709fb5f74f9086820a6c",
+      "committedBlobSha256": "6b6f981af099a6e2c2ec7581f2007cefc0f4fdeaaf26e277f80a98a31d378da5",
+      "normalizedLfSha256": "6b6f981af099a6e2c2ec7581f2007cefc0f4fdeaaf26e277f80a98a31d378da5",
+      "normalizedTextMatches": true
+    }
+  ],
+  "qualifiedSources": {
+    "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs": "6f5398b46359760fe5b7c921530c0f04bd4c9b2011885174a2d35c5c9452cc45",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs": "db1b0637e26c994d4bf0b01e894281ba394a64bb0e9c8b1d3c3814fecf46f346",
+    "src/NeversoftMultitool/Resources/Explore.en-US.json": "49cce50459ead50b045348474cc769d3be4d6facc9ea709fb5f74f9086820a6c"
+  },
+  "protectedSemantics": {
+    "src/NeversoftMultitool/Core/Rendering/LevelExportProjections.cs": "a35cb84658f3f80ef40e91dc719782a4a8ff2a74d8b0abc4baad33220710272c",
+    "src/NeversoftMultitool/Core/Rendering/LevelExportProjection.cs": "cc148899058a983a6cb433d0992b749a406bbdeeb72fb94930aac61e9c24b1a9",
+    "src/NeversoftMultitool/Core/Rendering/LevelExportView.cs": "631a80a7f5026366d234eaeb607619a5b3b62aa1783a7135f33ed95de6befb50",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshGuiFileFilterPolicy.cs": "2474df7a630204334b41262efd984c0d14da1760a22d3dcdc1e0252eb3f7eb9f",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshGuiFileFilterPolicyTests.cs": "b56394082c0bb5dc68e4356537100f0c953bb342e54957f43869fa7c883e42f0"
+  },
+  "preservation": {
+    "inheritedStatusEntries": 310,
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedFiles": {
+      ".gitmodules": "858ecb14050244464dc992106b541e9f08fe52a8e74aefba0a47c735e4d9af6a",
+      "Directory.Build.props": "1eb80d0d20a8531e84cf5a582e2ee8a12155f24441ce063640f7b14d96851471",
+      "Directory.Packages.props": "e848d0d6dc16d30de11141eb072ae18c6878a7b9bec67167086c5062e008c1ad",
+      "README.md": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+      "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+      "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+      "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+      "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+    },
+    "globalJsonAbsent": true
+  },
+  "postBuildReview": {
+    "status": "No actionable introduced findings in the three claimed diffs after successful actual Windows build.",
+    "review": "Existing Shared JSON/controller direction retained. Constructor-safe pending binding, retained typed tags/choices, raw filename substitution, admitted dialog/controller and weak target lifetime, default Close/result, automation identity and no new source/camera/job work reviewed.",
+    "deferredNative": [
+      "Closed/open selector captions and selected identities",
+      "Hidden checked-count caption refresh",
+      "Picker labels at opening",
+      "Open dialog language/pseudo refresh and raw filename",
+      "Keyboard, resizing, DPI and long strings"
+    ]
+  },
+  "callableReview": {
+    "scope": "Only five touched GUI methods and existing callbacks. Not complete repository-wide callable coverage.",
+    "entries": [
+      {
+        "file": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+        "sourceSha256": "6f5398b46359760fe5b7c921530c0f04bd4c9b2011885174a2d35c5c9452cc45",
+        "callables": "InitializeBrowserAsync",
+        "time": "O(P+D) binding work for3projections/4directions plus existing browser initialization",
+        "auxiliarySpace": "O(P+D) existing shared display registrations; no new source/view",
+        "assumptionsAndExternalCosts": "Original async browser preference initialization and Shared global language refresh costs are external; no language handler/reselection/source work added.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+        "sourceSha256": "6f5398b46359760fe5b7c921530c0f04bd4c9b2011885174a2d35c5c9452cc45",
+        "callables": "RefillDirections",
+        "time": "O(D), D=4, plus existing output-caption update",
+        "auxiliarySpace": "O(D) existing-choice registrations",
+        "assumptionsAndExternalCosts": "Still refills only on original projection action. Shared weak target lifetime/formatters remain externally owned; no source/camera action added.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+        "sourceSha256": "db1b0637e26c994d4bf0b01e894281ba394a64bb0e9c8b1d3c3814fecf46f346",
+        "callables": "UpdateUiState, including existing Count lambdas",
+        "time": "O(N*M), Nrows/Mexisting filter-comparison work; new key selection/binding O(1)",
+        "auxiliarySpace": "New captured count/key state O(1); existing shared binding storage external",
+        "assumptionsAndExternalCosts": "Original scans/filtering/button/render enablement unchanged. Language refresh resolves copied values, not row/source traversal.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+        "sourceSha256": "db1b0637e26c994d4bf0b01e894281ba394a64bb0e9c8b1d3c3814fecf46f346",
+        "callables": "PickConvertDestinationAsync",
+        "time": "O(L) path/label work plus user and picker waits",
+        "auxiliarySpace": "O(L) retained path/label strings",
+        "assumptionsAndExternalCosts": "Same admitted source/status scope, native filters/stems and I/O paths. Current catalog is borrowed at picker opening; native picker text is not claimed to live-update while open.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+        "sourceSha256": "db1b0637e26c994d4bf0b01e894281ba394a64bb0e9c8b1d3c3814fecf46f346",
+        "callables": "ConfirmCompanionOverwriteAsync",
+        "time": "O(L) filename/render work plus unbounded user wait",
+        "auxiliarySpace": "O(L) filename/caption strings plus4shared target bindings",
+        "assumptionsAndExternalCosts": "The existing native dialog and externally owned controller retain lifetime. Raw filename has no source/record object; bindings use target-weak existing controller registry. No new event subscription or source work.",
+        "status": "scoped-reviewed"
+      }
+    ]
+  },
+  "priorAttempts": {
+    "catalogWrite": "Initial unbuilt resource suffix omitted commas between new entries. Repaired only the authored suffix, parsed successfully and verified all existing keys/values against the clean committed baseline before build."
+  },
+  "terminalLogs": [
+    {
+      "file": "portable-build-v1.log.gz",
+      "rawBytes": 247012,
+      "gzipBytes": 10605,
+      "rawSha256": "3b37e536c7bd33fef7a9b8aeda553bbb1ea4c83472a1d2be19aaf725870ff866"
+    },
+    {
+      "file": "windows-build-v1.log.gz",
+      "rawBytes": 215007,
+      "gzipBytes": 8121,
+      "rawSha256": "7756a62d87de62b6f13c4bb2c4d1e4acf4b9d068e9683c29a75fcebdb2530ea7"
+    }
+  ],
+  "openAcceptance": [
+    "Actual native closed/open dropdown captions and selected identity retention under language/pseudo changes.",
+    "Native checked-count caption, picker labels at opening, open overwrite dialog and raw filename refresh.",
+    "Keyboard, DPI, resizing and long-string layout. Foundation GUI access remains stopped.",
+    "Clean committed whole-consumer recursive restore/publish, platform/CLI published checks and release readiness. Existing unrelated310working/staged changes remain preserved.",
+    "Full six-milestone consumer/fidelity/domain/quality/licensing program; these catalog assertions do not qualify a GUI interaction or full test suite."
+  ],
+  "nextImplementation": "Direct custom PSMF playback under existing Shared codec chain/native session, after qualified ATRAC sample origin/priming/timing/seek mapping. Raw packet/AU records alone are insufficient; no new provider is claimed by this increment.",
+  "restrictions": "No GUI launch/input, WSL, routine backups/clones/payload copies, public push/package/release or other-consumer changes."
+}

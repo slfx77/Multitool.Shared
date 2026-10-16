@@ -38,9 +38,24 @@ real conhost members that may exit before cleanup can capture them. Complete
 child-handle tracking remains open; baseline descendant checks were preserved,
 and two root callbacks now additionally require the actual root signal.
 
-**Next action:** finish PSMF private audio timing/preparation and the production
-provider through existing Shared composition, then deliberately adopt the new
-Shared runtime with that coherent consumer change. Original audio AU0 PTS 85820
+**Shared seek checkpoint:** Canonical runtime `5ee33b3c` reports the actual PCM
+sample boundary and advances video to that anchor. All43affected cases pass,
+7new, including real independently decoded components under Shared composition.
+Full build700warnings/0errors, no introduced scoped findings; three source/PDB
+bindings and the actual Media test deployment match. Native interaction and
+consumer acceptance remain open. [Receipt](docs/validation/actual-ffmpeg-seek-position-20261016.json).
+
+**In progress:** NMT is deliberately checked out at exact Shared5ee33b3c; its
+coherent consumer build waits for the bounded LZSS PAK/PAB implementation. The
+active source paths are `Core/BinaryIO/{LzssDecoder,LzssDecodeState}.cs`,
+`Core/Formats/Archives/{PakLzssSnapshot,PakArchivePreparation}.cs` and
+`Core/Formats/ArchiveFs/{FileArchiveFileSystem,CapturedArchiveFileSystem}.cs`.
+Existing parser/history, Shared snapshots and captured-source ownership are
+reused. Private PSMF priming remains an independent fidelity gap.
+
+**Next action:** qualify the complete LZSS physical/nested/companion routes on
+NMT's deliberate exact Shared5ee33b3c adoption. Continue PSMF private audio
+timing/preparation and its production provider independently. Original audio AU0 PTS 85820
 precedes video/header 90000; OMA loses those timestamps. PSS co-start cannot be
 reused, and presentation-window/priming and actual-seek behavior need integration.
 The earlier PSS framing correction remains: FF-A0-00-00, existing A0+3 extraction.

@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T22:57:59.594999+00:00",
+  "component": "NMT shared retained preview input cleanup and native cleanup adoption",
+  "programScope": "All six milestones, original requirements and TB1-TB6 remain active. Scoped implementation/integration only.",
+  "sourceCommit": "e079879ec8a000946724f6f092bcf71736b9996e",
+  "applicationBranch": "migration/foundation-pin",
+  "previousSharedPin": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+  "sharedPin": "9ab174108958c8d8df2e62892100dc0f110777af",
+  "packet": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-preview-owned-cleanup-20261016",
+  "implementation": [
+    "Existing native presenter, model thumbnails and PNG capture deliberately adopt qualified Shared rejected/acquired input retention through the exact submodule pin; no replacement viewer or dependency change.",
+    "Models/Levels retain failed drained source roots in existing Shared RetainedAsyncDisposal. Registration precedes active-set removal; disposal follows removal. A single actual native/worker drain barrier admits all independent source groups; sibling input cleanup failures no longer skip other groups. Earlier failed roots are snapshotted for explicit retry before first attempts on current roots.",
+    "Textures uses existing Shared owning retained admission, removing the separate rejected-input list/finally and unreachable rejection publication. Source/revision checks, format-specific PvrPreviewInput, ordered prerequisite/source release, image/mip/channel behavior and existing control lifecycle remain. Later shutdown freshly drains late rejected cleanup, then channels, then explicit retry; actual pending ownership blocks false success."
+  ],
+  "builds": {
+    "portable": {
+      "phase": "portable",
+      "startedUtc": "2026-10-16T22:38:38.3268689+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T22:43:16.8202909+00:00",
+      "warnings": 847,
+      "uniqueDiagnosticLines": 847,
+      "touched": [],
+      "errors": [
+        "0 Error(s)"
+      ]
+    },
+    "tests": {
+      "phase": "tests",
+      "startedUtc": "2026-10-16T22:43:17.8134800+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T22:46:26.7119573+00:00",
+      "warnings": 625,
+      "uniqueDiagnosticLines": 266,
+      "touched": [],
+      "errors": [
+        "0 Error(s)"
+      ]
+    },
+    "windows": {
+      "phase": "windows",
+      "startedUtc": "2026-10-16T22:46:42.5535004+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T22:56:29.1622295+00:00",
+      "warnings": 504,
+      "uniqueDiagnosticLines": 496,
+      "touched": [],
+      "errors": [
+        "0 Error(s)"
+      ]
+    }
+  },
+  "tests": {
+    "tests": 48,
+    "passed": 48,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792190795468,
+    "stop": 1792190801227
+  },
+  "newTests": 3,
+  "testCohorts": {
+    "PvrStreamingTests": 18,
+    "ExploreSourceLifetimeTests": 12,
+    "MeshNativePngCapturePlanTests": 18
+  },
+  "sourcePdbBindings": 10,
+  "actualDeploymentFiles": 18,
+  "sourceCorrespondence": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-preview-owned-cleanup-20261016\\source-correspondence.json",
+  "review": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-preview-owned-cleanup-20261016\\scoped-review.json",
+  "preservation": {
+    "originalStatusEntries": 310,
+    "statusRecordsMatch": true,
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedReadmeLockPaths": 26,
+    "globalJsonRemainsAbsent": true,
+    "foundationChangedOtherConsumerOrPeerProductionOrPins": false
+  },
+  "storage": {
+    "terminalLogs": [
+      {
+        "file": "portable-build.log.gz",
+        "originalBytes": 612821,
+        "compressedBytes": 29365,
+        "originalSha256": "582b2f2a8965560363d8223c1ccae994bc52285513a97bc1e92ca2bd1e8aa94e",
+        "compressedSha256": "df2fa27bbcfac606c6be4650b98be48d3c2fb395eb2a509703521f66536751a8"
+      },
+      {
+        "file": "preview-tests.log.gz",
+        "originalBytes": 387,
+        "compressedBytes": 255,
+        "originalSha256": "5634557304cb175617989d2673811135747c00441f9aac07cc921f1351fd8cd6",
+        "compressedSha256": "60c1e100ae1aa0b64a9a1b775c3498cd5faefbafb488540fa3fe002c9068d185"
+      },
+      {
+        "file": "tests-build.log.gz",
+        "originalBytes": 504821,
+        "compressedBytes": 15356,
+        "originalSha256": "93a1512ad8e3bea128102c708a2d30fff3fa5d00230c1dfc283af0e12642b9ef",
+        "compressedSha256": "65b219b65eca751f739035828e5dcffbc0f1511635fae1de217ea5a82adee9e2"
+      },
+      {
+        "file": "windows-build.log.gz",
+        "originalBytes": 372291,
+        "compressedBytes": 17948,
+        "originalSha256": "47f03f2c5ce34709991d465770d3188e5d23789e318678d54f7fa9c49da3030e",
+        "compressedSha256": "d1c14d62f2ad726896d71d7c6539b6aac29d5c85838d53052190de1a408d98bb"
+      }
+    ],
+    "originalLogBytes": 1490320,
+    "compressedLogBytes": 62924,
+    "routineBackupClonePayloadCopyOrWsl": false
+  },
+  "qualificationNotes": [
+    "All affected builds/tests passed on the first qualification sequence; zero touched-file diagnostics. Warning totals are reported and do not clear repository-wide debt.",
+    "Initial read-only lock traversal was stopped by verified child identity and replaced with26explicit existing protected paths; no source/pin/publication had occurred in that attempt. Texture candidate original clean hash was separately preserved.",
+    "The local consumer initially lacked9ab17410 objects; an exact local Git fetch from canonical Shared enabled deliberate checkout. No remote hosting or push operation.",
+    "No GUI/window/input was launched."
+  ],
+  "openAcceptance": [
+    "Actual native shutdown/source replacement/failure injection/explicit retry, keyboard/DPI/theme/localization and broader GUI interactions.",
+    "Full NMT dirty-source checkpoint, whole suite, clean recursive locked restore/build/publish and Linux/macOS published-binary validation.",
+    "Remaining audio/video preparation ownership, other consumer adoption and common-code removal.",
+    "Geometry/material/animation/dialogue/domain fidelity, all other M1-M6/TB1-TB6 work, repository-wide callable reviews/graphs/analyzers/licensing and release readiness."
+  ],
+  "handoffCommit": "91def7e522e71a6919fbcd83ba8a12460ef1541d"
+}

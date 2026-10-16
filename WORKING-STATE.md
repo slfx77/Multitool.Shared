@@ -8,6 +8,7 @@ are separate; no milestone is accepted across all four applications.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| OTV retained CLI commands | Source `f4728479`, unchanged exact Shared `5ee33b3c`; all source-bearing commands reuse source-owned captures through operations, output and ordered cleanup. | 61 affected passes, 11 new; portable app/tests/Windows 5/6/20 warnings, zero errors/no changed-file findings. Eight source/PDB bindings and actual application test deployment match. CLI compatibility/native/platform/release limits remain recorded. [Receipt](docs/validation/otv-cli-retained-source-20261016.json). |
 | OTV MIDI and list metadata | Source `e6de70a8`, exact clean Shared `5ee33b3c`; prepared MIDI no longer gets a complete encoded copy, and native rows reuse shared thumbnail metadata. | 56 affected passes, six new; final portable app/tests/Windows 5/5/20 warnings, zero errors/no changed-file findings. Four source/PDB bindings and 16 deployed files match. Native interaction and wider acceptance remain open. [Receipt](docs/validation/otv-midi-list-metadata-20261016.json). |
 | Shared waveform fallback | Committed `b8f7a5a0`; independent PCM analysis can use existing codec providers after clean unsupported Windows admission. Active native playback stays unchanged. | 95 distinct cases pass, 13 new; final test-only cleanup repeats 13. Native WinUI 111warnings/0errors, final CoreTests331/0; no introduced scoped findings. Native COM/installed-codec/GUI checks remain open. [Receipt](docs/validation/native-waveform-decoder-fallback-20261015.json). |
 | OTV codec registration | Committed source `6bacdccc`, handoff `59b33263`, exact clean Shared `b8f7a5a0`; Windows-first, optional FFmpeg/default MIDI and explicit SF2/DLS policy execute Shared. |24cases pass,10new; portable app437/test6/Windows125warnings,0errors/no introduced scoped findings.10producer files match26deployments. Native GUI/installed-codec/real-bank/race/platform/release gates remain open. [Receipt](docs/validation/otv-media-codec-composition-20261015.json). |
@@ -24,35 +25,42 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 | NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
-**Current checkpoint:** Primary OTV source `e6de70a8cf24be749cc716b1ce17b3992392057d`
-records exact clean Shared `5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`.
-Prepared MIDI now hashes its complete admitted file through bounded reads and
-parses a buffered borrowed cursor on the same retained handle. The 16 MiB limit,
-ignored-tail identity, bank admission order and independent PCM cursors remain.
-Native tree rows, checkboxes and keyboard containers reuse existing observable
-thumbnail metadata, including language and duration updates and stale-row cleanup.
+**Current checkpoint:** Primary OTV source `f47284797938968a3173d29245c435a68c354a77`
+retains exact clean Shared `5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`.
+CLI scan, inspect, extract and convert now retain the same source-owned resource
+captures/loose handles used by the GUI through operations and result serialization.
+Output-subtree exclusion, captured naming root, exact resource-language identity,
+public APIs, fields and exit policies remain. Marked input prerequisites retire
+before the source; independent cleanup failure preserves primary markers and a
+composed retry owner. Pre-cancellation still precedes source existence checks.
 
-All 56 affected cases pass, six new. The first normal-reference portable and
-Windows builds qualify the newly adopted Shared producers. Final application/test
-builds reuse those unchanged producers: 5/5/20 warnings, zero errors and no
-changed-file findings. Four source/PDB bindings and 16 actual deployments match.
-The same 56 cases repeat after the small buffered-parser correction; they are
-not 112 distinct cases. Source review found no introduced WinUI issue.
-Native hover, Narrator, recycling, language and source-replacement checks remain open.
+All 61 affected cases pass, 11 new. Full portable app/tests/Windows builds report
+5/6/20 warnings and zero errors, with no changed-file findings. Eight source/PDB
+bindings and actual portable application DLL/PDB test deployment match. Unchanged
+Shared producers retain the preceding own-pinned qualification. The earlier MIDI
+and metadata increment retains its own 56-case evidence; those cases were not
+repeated for this separate source/CLI change. README, untracked files and locks
+remain unchanged. Terminal logs were compressed from 32,225 to 5,816 bytes.
 
-OTV deliberately adopts Shared's actual PCM seek anchoring and root-process
-retirement. Dependency versions, projects and locks are unchanged; ImageSharp stays
-3.1.12. Parsed bank/event allocations remain full, and prepared-file immutability
-is still required. No allocation/timing benchmark is claimed. The inherited README
-and all untracked source/notes remain untouched. Terminal logs were losslessly
-compressed from 404,317 to 32,346 bytes; no payload copies were created.
+**Active files:** canonical Shared `Images/Png/PngExporter.cs` and new
+`PngBorrowedImageExporterTests.cs` / `PngBorrowedImageFailureStream.cs` are claimed
+for one borrowed complete-image PNG entry point. The existing normalized image
+model cannot carry all decoded metadata/frames; this bridge must retain them and
+native pixels without cloning or a full RGBA copy. OTV's seven direct image writers
+have not moved and its exact pin remains unchanged until Shared qualifies.
 
-**Next application work:** finish OTV's common-route reconciliation and handoff
-against its actual adapters and executable operations, closing a concrete gap if
-one remains. Keep resource-language identity, category export checks, portable
-CLI and explicit sound banks. Do not add unsupported destinations or redo existing
-shared owners. Native acceptance waits for the owner's explicit Foundation desktop
-reopening; platform/publish, quality, licensing and richer fidelity remain open.
+**Next application work:** adopt that encoder in OTV's existing converters and
+finish its common-route handoff. Data, Assets and Settings already have their
+applicable Shared owners; unsupported maps/3D/actors/video/recovery destinations
+stay absent. Keep palette/mask/DIB/resource interpretation and MIDI rules in OTV.
+Broader localization/quality, native GUI, platform/publish and fidelity requirements
+remain open; no application-wide completion is claimed.
+
+AWE's remaining selected-level preview lifetime extraction is separately identified:
+its local selection CTS/tracking can reuse Shared's retained LatestOnlyJob after
+deliberate adoption. Its catalog/story/clear/diagnostic work must retain the correct
+independent lifetimes. This does not reopen completed common controls or require
+another animation conversion investigation before unrelated work advances.
 
 NMT remains at committed source `6720d6be`, exact Shared `5ee33b3c`; its Models,
 LZSS, PSS and PSMF receipts retain their own source scopes. Complete child tracking,

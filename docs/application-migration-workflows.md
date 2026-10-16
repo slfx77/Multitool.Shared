@@ -3,6 +3,14 @@
 The [active-work record](../WORKING-STATE.md) holds current commits, pins and next
 actions. The following receipts describe earlier source-bound increments.
 
+October 16 CLI successor: OTV `f4728479` retains exact Shared `5ee33b3c` and uses
+source-owned captures through commands, serialization and source-last cleanup.
+All 61 affected cases pass, 11 new; Full portable/test/Windows builds pass with
+5/6/20 warnings, zero errors and no changed-file findings. [Source-bound receipt](validation/otv-cli-retained-source-20261016.json).
+Current Data/Assets/Settings owners are integrated. Remaining direct PNG encoding
+is a common extraction; resource interpretation and MIDI rules remain adapters.
+Native acceptance, broader localization, quality/licensing and release gates remain open.
+
 October 16 OTV successor: source `e6de70a8` deliberately adopts exact Shared
 `5ee33b3c`. Prepared MIDI uses bounded encoded reads and buffered parsing; native
 list rows reuse the existing live thumbnail metadata. All 56 affected cases pass,

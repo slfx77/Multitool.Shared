@@ -1,0 +1,424 @@
+{
+  "component": "AWE selected-level retained preview scheduling",
+  "recordedUtc": "2026-10-16T12:23:51.062503+00:00",
+  "application": {
+    "root": "C:\\dev\\Multitool\\AweMultitool",
+    "source": "af3978f33d2b8544861106b6d1630df0c9ddb429",
+    "baseline": "aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b",
+    "recordedAndWorkingShared": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+    "previousShared": "ba1944809b0c989d2366c680bd1f48ac44eca81c",
+    "treeClean": true
+  },
+  "implementation": [
+    "Existing Shared LatestOnlyJob(1) owns selection cancellation and bounded admission; no new Shared API or runtime changes.",
+    "Outer preparation lease spans queue, action and drain; native presentation and deferred observers retain independent source leases.",
+    "Atomic revisions guard stale publication; camera/layer options captured before queuing; browser resume remains independently tracked.",
+    "Catalog/story/clear/diagnostic registry and initial-completion wait remain separate; shutdown drains selected preparation before source/native retirement.",
+    "Explicit diagnostic startup preserves original exceptions and rejects canceled or unstarted selection."
+  ],
+  "compatibilityRepair": {
+    "runtimeAdapterChanged": false,
+    "description": "Existing AWE test incorrectly expected the same task after failed cleanup. Shared cleanup retries have been intentional since October8 and were already present in the old application pin. Initial in-flight sharing, successful idempotence, exact failures and single reference release remain tested; failed cleanup now requires a distinct explicit attempt.",
+    "initialFailurePreserved": "tests-v1.json"
+  },
+  "sourceHashes": {
+    "src/AweMultitool/App/Tabs/LevelsTab.xaml.cs": "afaebd3b9a9ea41b87dd7d44dfa19641775077677138bac1e0d4744b38183850",
+    "src/AweMultitool/Core/Browsing/ObservedNativeSourceLease.cs": "10bb27e179376943c6ea487f2aeffebc4df17404ac1550ddd2d4f90a6449c22d",
+    "tests/AweMultitool.Tests/Core/Browsing/UntracedNativeSourceLeaseTests.cs": "bc23c8f9e3bd905d9d56b039544f95545a304eaa1355020a1ee2c0e71bd09008"
+  },
+  "protectedInputsUnchanged": {
+    "README.md": "e9e62ce57d9ff52bcfdd41ae4629c5206fa79338b12701f710161ceeed937485",
+    "Directory.Build.props": "7d515de8d746c722daef1da2be0532358fa4be28c92b9f7673135e45ef68379b",
+    "Directory.Packages.props": "34a1473a87910ae5dd2d44664bab7807946338574b93e9bb0437afb455332540",
+    "global.json": "c48726ffb10a31e50395529e134bd0ab4d82d14febbda7863ab49d00a9fddcb4",
+    "src/AweMultitool/AweMultitool.csproj": "b17457977e058e930e6a1dcd0c2ec689a91dd1a8da951ce832faa608e66c69f4",
+    "tests/AweMultitool.Tests/AweMultitool.Tests.csproj": "f95181d7da932a9dd1445ca29f6137f5d2f802063dfdebdabb58f4e42055689a",
+    "tools/oracle/Granny2Oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tests/AweMultitool.Tests/packages.lock.json": "cf070845f855088aebe4c7f06a2c8b0ca2576ac8513993efc2706cee4c9aab35",
+    "src/AweMultitool/packages.lock.json": "65e31a6b0c5c486c46f9909c2d6097a3a67acdb2636d036eabdf5c981912322f"
+  },
+  "builds": {
+    "portableInitial": {
+      "log": "portable-app-v1.log.gz",
+      "warnings": 544,
+      "errors": 0
+    },
+    "portableFinal": {
+      "log": "portable-app-v2.log.gz",
+      "warnings": 10,
+      "errors": 0
+    },
+    "testsInitialBuild": {
+      "log": "portable-tests-v1.log.gz",
+      "warnings": 15,
+      "errors": 0
+    },
+    "testsCorrectedContract": {
+      "log": "portable-tests-v2.log.gz",
+      "warnings": 16,
+      "errors": 0
+    },
+    "testsFinalBuild": {
+      "log": "portable-tests-v4.log.gz",
+      "warnings": 15,
+      "errors": 0
+    },
+    "windowsInitial": {
+      "log": "windows-app-v1.log.gz",
+      "warnings": 258,
+      "errors": 0
+    },
+    "windowsFinal": {
+      "log": "windows-app-v2.log.gz",
+      "warnings": 40,
+      "errors": 0
+    }
+  },
+  "tests": {
+    "affectedDistinct": 10,
+    "new": 0,
+    "fullCorrectedContract": {
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792153127115,
+      "stop": 1792153127629
+    },
+    "finalChangedClassRepeat": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792153259836,
+      "stop": 1792153259994
+    },
+    "classes": {
+      "LevelPreviewPreparationTests": 6,
+      "ObservedNativeSourceLeaseTests": 1,
+      "UntracedNativeSourceLeaseTests": 3
+    },
+    "scope": "Actual portable preparation/source ownership only; Levels private WinUI adoption is compiled and statically reviewed, not invoked by portable tests.",
+    "sharedRetainedTests": "Existing separate 20-case qualification referenced, not rerun or counted in AWE cohort."
+  },
+  "corrections": [
+    "Four S8949 status-call findings fixed by mandatory explicit source tokens; preparation uses its shared retained token.",
+    "One S5034 test finding fixed by binding the ValueTask and converting it once; three affected cases rerun.",
+    "Temporary tests-v3 runner flattened a single PowerShell phase to characters and failed before compilation on project o; preserved p-v3 log/receipt, repaired runner tests-v4."
+  ],
+  "sourceAndPayload": {
+    "sourceBindings": {
+      "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/AweMultitool.pdb": {
+        "C:/dev/Multitool/AweMultitool/src/AweMultitool/Core/Browsing/ObservedNativeSourceLease.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\Core\\Browsing\\ObservedNativeSourceLease.cs",
+          "sha256": "10bb27e179376943c6ea487f2aeffebc4df17404ac1550ddd2d4f90a6449c22d"
+        },
+        "C:/dev/Multitool/AweMultitool/src/AweMultitool/App/Tabs/LevelsTab.xaml.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\LevelsTab.xaml.cs",
+          "sha256": "afaebd3b9a9ea41b87dd7d44dfa19641775077677138bac1e0d4744b38183850"
+        }
+      },
+      "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0/AweMultitool.pdb": {
+        "C:/dev/Multitool/AweMultitool/src/AweMultitool/Core/Browsing/ObservedNativeSourceLease.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\Core\\Browsing\\ObservedNativeSourceLease.cs",
+          "sha256": "10bb27e179376943c6ea487f2aeffebc4df17404ac1550ddd2d4f90a6449c22d"
+        }
+      },
+      "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.pdb": {
+        "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/Core/Browsing/UntracedNativeSourceLeaseTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Browsing\\UntracedNativeSourceLeaseTests.cs",
+          "sha256": "bc23c8f9e3bd905d9d56b039544f95545a304eaa1355020a1ee2c0e71bd09008"
+        }
+      },
+      "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.pdb": {
+        "C:/dev/Multitool/AweMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/Concurrency/LatestOnlyJob.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\LatestOnlyJob.cs",
+          "sha256": "2d9ec094b3105645afbd52d367cde3049a4ab82c8919f1bae4e739fc3a0a7e21"
+        }
+      },
+      "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/Slfx77.Multitool.Core.pdb": {
+        "C:/dev/Multitool/AweMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/Concurrency/LatestOnlyJob.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\LatestOnlyJob.cs",
+          "sha256": "2d9ec094b3105645afbd52d367cde3049a4ab82c8919f1bae4e739fc3a0a7e21"
+        }
+      }
+    },
+    "deployments": [
+      {
+        "deployed": "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.dll",
+        "producer": "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0/AweMultitool.dll",
+        "sha256": "480491b5e6aadf74344950b9646508be8dd2b701ca8f673d041dc8edb2875693"
+      },
+      {
+        "deployed": "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/Slfx77.Multitool.Core.dll",
+        "producer": "C:/dev/Multitool/AweMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "0170de6ab8a155cba68147d6d5e3d039ad6effb9f0482bb4b47a5837ecf2ac19"
+      },
+      {
+        "deployed": "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.pdb",
+        "producer": "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0/AweMultitool.pdb",
+        "sha256": "716f80ecef16412a44352b925e27ab9fa76cfb0785627aa2ba2b6d26fa55d820"
+      },
+      {
+        "deployed": "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/Slfx77.Multitool.Core.pdb",
+        "producer": "C:/dev/Multitool/AweMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+        "sha256": "688da98e0e0a147eb2fa47b5ffaceba8459553d8b421cc0c0a271d2d0f8086a4"
+      }
+    ]
+  },
+  "review": {
+    "independentScopedReview": "No actionable findings after final token/ValueTask corrections.",
+    "introducedScopedDiagnostics": 0,
+    "callables": {
+      "levelsFileSha256": "afaebd3b9a9ea41b87dd7d44dfa19641775077677138bac1e0d4744b38183850",
+      "scope": "Changed parent callables and named nested callbacks only, not repository-wide coverage. UTF-8 physical method spans; no runtime benchmark.",
+      "callables": [
+        {
+          "name": "CapturePreviewStatus",
+          "signatureAndBodySha256": "29eed74b0aa561c4434d620a463f68cf381be154a89548b7aa34322b701cd7e4",
+          "inputs": "none",
+          "time": "O(1)",
+          "auxiliarySpace": "O(1)",
+          "assumptionsAndExternalCosts": "Status predicate retains fixed source/row/revision/token guards.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "name": "CancelPreview",
+          "signatureAndBodySha256": "361d0a287448c18fd81c68b6fb5e4de057ea551bb578bde13d38abb1e1ff8239",
+          "inputs": "J requests, C cancellation callbacks",
+          "time": "O(1) local + shared cancellation costs",
+          "auxiliarySpace": "O(1) local",
+          "assumptionsAndExternalCosts": "Revocation precedes callback dispatch; completion is drained separately.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "name": "DisposeCoreAsync",
+          "signatureAndBodySha256": "c992930f83d7bc85e454624b537daba1952e268b0b87e495b56a4c5c5fc5bbc0",
+          "inputs": "P pending tasks, J shared requests, F failures",
+          "time": "O(P+J+F) + external retirement",
+          "auxiliarySpace": "O(P+J+F)",
+          "assumptionsAndExternalCosts": "Controls, decoder cancellation, source/native retirement have external costs; UI context retained.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "name": "Layers_Changed",
+          "signatureAndBodySha256": "b6661011a7888ada478d3d8c34a5ebcd1a0ce5fa4ba89b88d047aa0f281255cf",
+          "inputs": "formatted diagnostic length L",
+          "time": "O(1) orchestration + preview and O(L) reporting",
+          "auxiliarySpace": "O(1) orchestration + reporting",
+          "assumptionsAndExternalCosts": "Delegates actual scene work; does not recopy geometry.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "name": "LevelList_SelectionChanged",
+          "signatureAndBodySha256": "06159ffb766398a56782bfd161b557da8d96779335c2e45ca76dd26074bb0e7a",
+          "inputs": "K story choices, formatted length L",
+          "time": "O(K+L) + source discovery and preview",
+          "auxiliarySpace": "O(K+L) + prepared scene",
+          "assumptionsAndExternalCosts": "Existing refill callback shares original source/request authority.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "name": "Story_Changed",
+          "signatureAndBodySha256": "dfa0d515a7929f189394ea24ac1f74e6eadee591ef3054efe132d5c4d7156147",
+          "inputs": "formatted diagnostic length L",
+          "time": "O(1) orchestration + preview and O(L) reporting",
+          "auxiliarySpace": "O(1) orchestration + reporting",
+          "assumptionsAndExternalCosts": "Story controls and options remain application-owned.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "name": "ShowSelectedCoreAsync",
+          "signatureAndBodySha256": "8ca7bd9284a02cdb17a5c0bef4a77398fcca100a7d5d44b2494e5dc24e4064d1",
+          "inputs": "J outstanding requests, scene/texture/animation size N, optional GLB B",
+          "time": "O(1) orchestration + external composition/render/GLB",
+          "auxiliarySpace": "O(1) per request, O(J) outstanding state + scene/B payload",
+          "assumptionsAndExternalCosts": "Retained async callback, geometry Task.Run and native-failure closure reviewed with parent; actual preparation has one concurrency slot. Source lease spans queue/drain; presentation owns independent input.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "name": "IsCurrent",
+          "signatureAndBodySha256": "dfa1cb2e37a2c459ca1e4955d9cd9d6bb36c9e9e7e8153a17d3049222fa7efd3",
+          "inputs": "none",
+          "time": "O(1)",
+          "auxiliarySpace": "O(1)",
+          "assumptionsAndExternalCosts": "Snapshot-current lookup assumed constant time; exact row/revision/source/token required.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "name": "OnNativePresentationFailed",
+          "signatureAndBodySha256": "7e342194b5074812aa1c11ff808539959fa6e017c7eca0f3bd2938f2faa1d47c",
+          "inputs": "pending registry size P",
+          "time": "O(1) expected dispatch + handler",
+          "auxiliarySpace": "O(1) additional task state",
+          "assumptionsAndExternalCosts": "Tracked-handler callback remains outside selection slot.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "name": "HandleNativeFailureAsync",
+          "signatureAndBodySha256": "4e7f55f73a8f78c64a6570067e5c83d1c6830d2b21eb4e8dacc95ec576c5b7c5",
+          "inputs": "formatted diagnostic length L",
+          "time": "O(1) guards + O(L) reporting + external wait/lease release",
+          "auxiliarySpace": "O(1) guards + reporting",
+          "assumptionsAndExternalCosts": "Independent source lease precedes initial-completion wait; no redecoding.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "name": "ShowBrowserPreparedAsync",
+          "signatureAndBodySha256": "7ee9af094c8da6ff7704db35ff5de63e33b39f3877591859f6d77989046013f6",
+          "inputs": "lazy GLB B",
+          "time": "O(1) orchestration + GLB/browser external costs",
+          "auxiliarySpace": "O(1) orchestration + retained B bytes",
+          "assumptionsAndExternalCosts": "Resume closure and lazy worker delegate; inactive fallback is deferred, not another selection admission.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "name": "ResumeBrowserPreparedAsync",
+          "signatureAndBodySha256": "aa38c0b07e78a2464143ca3057d6afe81c15b180e16e8152d6a239ac625013e1",
+          "inputs": "GLB B",
+          "time": "O(1) guards + browser preparation",
+          "auxiliarySpace": "O(1) + retained B",
+          "assumptionsAndExternalCosts": "Reacquires exact snapshot lease; no new cancellation owner.",
+          "review": "static reviewed; native runtime acceptance open"
+        },
+        {
+          "file": "src/AweMultitool/Core/Browsing/ObservedNativeSourceLease.cs",
+          "name": "DisposeAsync",
+          "fileSha256": "10bb27e179376943c6ea487f2aeffebc4df17404ac1550ddd2d4f90a6449c22d",
+          "inputs": "shared retirement costs",
+          "time": "O(1) adapter + external retirement",
+          "auxiliarySpace": "O(1) adapter",
+          "assumptionsAndExternalCosts": "Runtime body unchanged; documentation corrected for explicit retry.",
+          "review": "static reviewed"
+        },
+        {
+          "file": "tests/AweMultitool.Tests/Core/Browsing/UntracedNativeSourceLeaseTests.cs",
+          "name": "ReplacementRetainsSourceAndSharesUntracedRelease",
+          "fileSha256": "bc23c8f9e3bd905d9d56b039544f95545a304eaa1355020a1ee2c0e71bd09008",
+          "inputs": "fixed two sources and fixed calls",
+          "time": "O(1) + awaited completion/timeouts",
+          "auxiliarySpace": "O(1)",
+          "assumptionsAndExternalCosts": "Original failure instances and inflight/successful task identity retained; failure requires explicit second attempt. Assertion callbacks reviewed; synthetic ownership only.",
+          "review": "static reviewed"
+        }
+      ]
+    },
+    "repositoryWideQualityCleared": false
+  },
+  "acceptanceOpen": [
+    "Native rapid selection/source replacement and late renderer failure/closing races.",
+    "Story/layer camera continuity, hidden browser fallback/resume and interactive inspection.",
+    "No GUI launch/input, render or benchmark in this increment; Foundation remains stopped after owner Escape.",
+    "Full M1-M6/TB1-TB6, other application routes, fidelity, localization, platform publishes, quality and licensing."
+  ],
+  "evidencePacket": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-level-retained-20261016",
+  "storage": {
+    "terminalLogs": [
+      {
+        "file": "p-v3.log.gz",
+        "originalSha256": "d1972c3bb0b9acf707f014b1baab54b6f9eae9a0bd2fd992ff7a02dd1ac3f2ed",
+        "originalBytes": 455,
+        "compressedBytes": 320
+      },
+      {
+        "file": "portable-app-v1.log.gz",
+        "originalSha256": "9eb46a9ebfba20ea09fdfd0533bc2251c23924f5dc67e2f4fbc0929ba3b6b9d8",
+        "originalBytes": 359427,
+        "compressedBytes": 19260
+      },
+      {
+        "file": "portable-app-v2.log.gz",
+        "originalSha256": "2484df6e353cc881ff31b2d95e32f6ff38276fe294eded91b660643d33a62818",
+        "originalBytes": 6433,
+        "compressedBytes": 761
+      },
+      {
+        "file": "portable-tests-v1.log.gz",
+        "originalSha256": "25f02e97ba0df9cddc912733c326d7d66d39f399e02b40742fde6040ddc291e0",
+        "originalBytes": 7956,
+        "compressedBytes": 704
+      },
+      {
+        "file": "portable-tests-v2.log.gz",
+        "originalSha256": "4bdcd6f08b0247252bfaa24ac46e77d061ce6b86a6bf848a818df8fdfdfeb311",
+        "originalBytes": 8490,
+        "compressedBytes": 799
+      },
+      {
+        "file": "portable-tests-v4.log.gz",
+        "originalSha256": "337c384841ae4c9f9647526816718a1c7182f514b535234bb0327652fb39d934",
+        "originalBytes": 7956,
+        "compressedBytes": 704
+      },
+      {
+        "file": "restore-app-v1.log.gz",
+        "originalSha256": "07f1d24923878211f8104e1f23e978f510cb4c1f96cac67ee7d523b18d64fb8b",
+        "originalBytes": 6534,
+        "compressedBytes": 626
+      },
+      {
+        "file": "restore-tests-v1.log.gz",
+        "originalSha256": "0109099aa1ef44611a8c5b3d8aa9d525b17b3f7499b1fea444d37a590a0edc6d",
+        "originalBytes": 8325,
+        "compressedBytes": 669
+      },
+      {
+        "file": "tests-help-v1.log.gz",
+        "originalSha256": "ecc7bad2ffb70ab7414a0fe6f9ea484e5bd700baf2ee3170405c7cff27602ecd",
+        "originalBytes": 17536,
+        "compressedBytes": 4362
+      },
+      {
+        "file": "tests-help-v2.log.gz",
+        "originalSha256": "ecc7bad2ffb70ab7414a0fe6f9ea484e5bd700baf2ee3170405c7cff27602ecd",
+        "originalBytes": 17536,
+        "compressedBytes": 4362
+      },
+      {
+        "file": "tests-help-v4.log.gz",
+        "originalSha256": "ecc7bad2ffb70ab7414a0fe6f9ea484e5bd700baf2ee3170405c7cff27602ecd",
+        "originalBytes": 17536,
+        "compressedBytes": 4362
+      },
+      {
+        "file": "tests-v1.log.gz",
+        "originalSha256": "7d3170af9e0488ae3e598ef7f0a07ba6b3c80b2577cd2ba321c04a01dd197202",
+        "originalBytes": 1514,
+        "compressedBytes": 514
+      },
+      {
+        "file": "tests-v2.log.gz",
+        "originalSha256": "940369e0b018d2de327cb3297df466c3efc217cbb4d40aaf697e5a90813af5fe",
+        "originalBytes": 424,
+        "compressedBytes": 292
+      },
+      {
+        "file": "tests-v4.log.gz",
+        "originalSha256": "dbb68714366f3e82de95601b451f71e41dd7a534d6674e121d8b07e8b9fd767f",
+        "originalBytes": 352,
+        "compressedBytes": 253
+      },
+      {
+        "file": "windows-app-v1.log.gz",
+        "originalSha256": "44e6a56e83559dbc2e8b953334e5d2e397cf7dc8e4db9f409e6df6d7416014ab",
+        "originalBytes": 176947,
+        "compressedBytes": 10662
+      },
+      {
+        "file": "windows-app-v2.log.gz",
+        "originalSha256": "641a63fa7638e8d689c9f2bb22f3e6b8751ef493ce4e920cc7943b3fb88a934c",
+        "originalBytes": 21937,
+        "compressedBytes": 870
+      }
+    ],
+    "beforeBytes": 659358,
+    "afterBytes": 49520
+  },
+  "next": "Migrate the analogous Models selection lifetime using existing Shared jobs, retaining standalone paths, companions, animation options, source ownership and independent late-failure reporting; not yet claimed."
+}

@@ -1,9 +1,18 @@
 # AWE common implementation handoff
 
-Current adoption: [October 13 checkpoint](../../AweMultitool/docs/shared-adoption-20261013.md)
-records AWE `09fe818` / Shared `8ca4cda8`, locked portable/Windows builds and
-140 passing affected tests. The October 7 source and evidence below remain a
-historical checkpoint; deferred GUI and fidelity gates are still open.
+Current incremental adoption: October 16 source `af3978f3` / exact Shared
+`5fe04772` integrates Levels selection preparation with the existing Shared
+retained scheduler. Ten affected portable preparation/lease cases pass;
+Windows and portable builds pass with no introduced scoped findings. The
+[receipt](validation/awe-level-retained-preview-20261016.json) records the stale
+test-contract correction, native acceptance limits and exact built source.
+Models' analogous lifetime extraction is next, not yet implemented. This does
+not complete AWE's native/fidelity, quality, platform or release acceptance.
+
+The [October 13 checkpoint](../../AweMultitool/docs/shared-adoption-20261013.md)
+records AWE `09fe818` / Shared `8ca4cda8` and its own 140 affected cases; the
+October 7 source and evidence below are historical. They are not recounted as
+current tests for this increment.
 
 October 7, 2026. This is a checkpoint within the existing six-milestone program,
 not a replacement plan or a declaration that AWE is fully migrated. The current

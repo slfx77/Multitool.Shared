@@ -8,6 +8,7 @@ are separate; no milestone is accepted across all four applications.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| NMT Windows-first PSMF admission | Source `34f5addd`, handoff `0bda1fd1`, unchanged exact Shared `5ee33b3c`; strict original inventory enters the actual Windows-first route and late conversion recovery. | All173affected passes,45new; Full portable/test/Windows313/617/290warnings,0errors/no changed-file findings.14source/PDBbindings/18deployments match. Native codecs/GUI and custom ATRAC timing remain open. [Receipt](docs/validation/nmt-psmf-native-admission-20261016.json). |
 | NMT original PSMF timing | Source `b84b37ac`, handoff `055be12e`, unchanged exact Shared `5ee33b3c`; the existing bounded reader emits raw packet facts and independent complete AU boundaries. | 128 distinct affected passes, 31 new; three explicit corpus cases not run. Final Full portable/test/Windows: 313/617/290 warnings, zero errors/no changed-file findings. Seventeen source/PDB bindings/eighteen deployments match. Direct playback remains unfinished. [Receipt](docs/validation/nmt-psmf-timing-20261016.json). |
 | AWE Models retained preparation | Source `610e448b`, unchanged exact clean Shared `5fe04772`; existing retained scheduler owns queued preparation and cancellation. | 21 actual portable preparation cases pass from source-matched output; final Full Windows40warnings/0errors/no introduced scoped findings. Seven total source/PDB bindings/eight deployments match; no native interaction claim. [Receipt](docs/validation/awe-model-retained-preview-20261016.json). |
 | Shared owned retained admission | Runtime `026da4fe`; existing scheduler owns valid inputs even on closed admission and exposes retained-input status. Existing rejection contract is preserved. | 28 affected passes, eight new; final test-only Full331warnings/0errors/no introduced scoped findings. Two source/PDB bindings/two deployments match. AWE preparation adoption is recorded separately below. [Receipt](docs/validation/shared-owned-retained-20261016.json). |
@@ -33,17 +34,17 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 | NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
-**Current checkpoints:** Primary NMT source `b84b37ac42ef72e9cced838faabe16a6c7f65b57`,
-handoff `055be12ecc26ea6526d07de27205f8e4587e22dd`, retains exact clean Shared
-`5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`. Its existing bounded PSMF reader now
-preserves raw packet PTS/DTS, private bytes and source/elementary coordinates,
-plus independent complete AU boundaries. It does not infer timestamp-to-frame
-assignment, private-header meaning, priming or presentation/seek policy. Legacy
-Probe/OMA behavior remains; PSS shares the original timestamp field validator.
-All 128 affected cases pass, 31 new; three explicit corpus cases were not run.
-Final Full portable/test/Windows builds: 313/617/290 warnings, zero errors and no
-changed-file findings. Seventeen source/PDB bindings/eighteen scoped deployments
-match. Inherited 310 status entries, staged deletions, README and locks remain.
+**Current checkpoints:** Primary NMT source `34f5addd04cd8c90e0650625208ed698062c19db`,
+handoff `0bda1fd1ce7f9cdccd5d49d23ad607486774358a`, retains unchanged exact clean Shared
+`5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`. Original revision0012 PSMF track inventory now
+drives actual Windows-first admission and late converted recovery; unsupported
+layouts retain the complete converter. All173affected cases pass,45new; three
+optional corpus cases were not run. Full portable/test/Windows builds313/617/290
+warnings,0errors/no changed-file findings;14source/PDBbindings/18deployments match.
+Inherited310statusentries, staged index/four deletions, README and locks remain exact.
+Native installed-codec/GUI acceptance and custom ATRAC priming/clock/seek remain open.
+The raw timing reader checkpoint below remains historical evidence, not a complete
+custom-decoded playback integration. No new pin, dependency, player or GUI action.
 
 Primary AWE source `a6500ac47de80e10e083fd290bd3a9938f326404` remains at exact
 clean Shared `026da4fe15a17ee37266e0863e4eaa29d5c413b8`. Levels and Models

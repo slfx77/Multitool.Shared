@@ -1,0 +1,129 @@
+{
+  "component": "NMT strict original PSMF inventory and Windows-first playback admission",
+  "recordedUtc": "2026-10-16T14:06:37.793746+00:00",
+  "application": {
+    "source": "34f5addd04cd8c90e0650625208ed698062c19db",
+    "handoff": "0bda1fd1ce7f9cdccd5d49d23ad607486774358a",
+    "baseline": "055be12ecc26ea6526d07de27205f8e4587e22dd",
+    "exactUnchangedShared": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429"
+  },
+  "implementation": [
+    "The existing bounded TryRead collects revision0012 header declarations and all actual packet identities; no second demux, complete video scan or payload/index list. Video PES inspection reads at most259bytes then seeks the remainder.",
+    "Eligible original layouts have one nonempty declared/observed AVC occurrence and zero/one complete declared/observed ATRAC private00..0F stream. Declared channels match frames; only frequencycode2 plus44100Hz is qualified. Other versions/codecs/missing/extra/duplicate streams decline. BF remains control data.",
+    "Kind-only requirements enter the actual Windows-first preview route; every present original kind is required without prescribing an application clock. Initial clean universal decline retains the existing complete conversion.",
+    "Late native recovery re-inspects retained original PSMF rather than incomplete FFmpeg source metadata; existing sole enabled native occurrences, exact source/generation and retirement guards remain. Actual converted H264/AAC inventory and native counts must agree.",
+    "Malformed framing is distinct from unsupported layouts. I/O and caller cancellation propagate; borrowed sources remain open. Legacy Probe/OMA acceptance and output are unchanged. No Shared runtime/API/pin, dependencies, player or clock added."
+  ],
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioExtractor.cs": "7ed290a1532fc877142770fc27140eb0e0490f36122b24f8e1b18b98bfa34492",
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfPlaybackInventory.cs": "7558c79b463f9ed64f930b5e021e277a3ee7026b52d11fbee83035120f815fa5",
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfPlaybackInspection.cs": "fcbf3d8216ce0984624db46a16366d5569c8aa5143bdc1f7e275f4d3e9e0cabb",
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfPlaybackState.cs": "f789d8ac07bb331e2c562280ebe291dafe0efe41490cf6d52796a6d8b67d8d8c",
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfPlaybackPolicy.cs": "e1bd99269b00e96e9aa855a124ea98aa0ac2bfee18357f5441c144167d7f0e6a",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs": "464f81dc8bfef5f99ef3dc620834a525c7c2c9ff5881a34cf86a8e755fa94295",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfPlaybackInspectionTests.cs": "73c04693e1cfd963e67e9342b270f7ba232fc696f0442425100cbf6188ca4b03",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfPlaybackPolicyTests.cs": "4bb1558a6ef701ebb75046dab4f95b679fc87044887220a2796d7d6b4aac407f",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfPlaybackTestData.cs": "ae7c53c1c95aea03dda61b445c8beb23217e3b22fd79436c9fe0a631f412e18f"
+  },
+  "protectedInputsUnchanged": {
+    "README.md": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "Directory.Build.props": "1eb80d0d20a8531e84cf5a582e2ee8a12155f24441ce063640f7b14d96851471",
+    "Directory.Packages.props": "e848d0d6dc16d30de11141eb072ae18c6878a7b9bec67167086c5062e008c1ad",
+    "global.json": null,
+    "src/NeversoftMultitool/NeversoftMultitool.csproj": "f90c158a9f23f2b724d8c18782187868694d92ac461f0fd005da0a9edc16488f",
+    "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj": "f36be5cd589df4221721cc20b89872ffbfa35a31eaa8ffd8b0e9878e41a68fd7",
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1"
+  },
+  "qualification": {
+    "tests": {
+      "distinctPassed": 173,
+      "newCases": 45,
+      "failed": 0,
+      "explicitCorpusNotRun": 3,
+      "classes": {
+        "PsmfAudioExtractorTests": 36,
+        "PssPlaybackInspectionTests": 41,
+        "PsmfStreamingTests": 20,
+        "PsmfPlaybackInspectionTests": 24,
+        "PsmfTimingTests": 31,
+        "PsmfPlaybackPolicyTests": 21
+      },
+      "nativeInteractionPerformed": false
+    },
+    "builds": {
+      "portable-app": {
+        "warnings": 313,
+        "errors": 0
+      },
+      "portable-tests": {
+        "warnings": 617,
+        "errors": 0
+      },
+      "windows-app": {
+        "warnings": 290,
+        "errors": 0
+      }
+    },
+    "settings": {
+      "configuration": "Release",
+      "analyzers": "Full",
+      "isolatedCompilation": true,
+      "projectReferences": false,
+      "qualifiedPinnedProducersReused": true,
+      "restorePerformed": false,
+      "existingLockedInputsPreserved": true,
+      "frameworks": [
+        "net10.0",
+        "net10.0-windows10.0.19041.0"
+      ],
+      "coordinator": "Maintained per-checkout/two-slot admission, default4GiB current commit headroom/1GiB physical, one node."
+    },
+    "introducedChangedFileDiagnostics": 0,
+    "globalDiagnosticDebtCleared": false,
+    "sourcePdbBindings": 14,
+    "scopedMatchingDeployments": 18,
+    "sourceCorrespondenceArtifact": "TestOutput\\nmt-psmf-native-admission-20261016\\source-correspondence.json",
+    "review": "Independent production/integration review found no blocking defect. Independent fixtures exposed missing declared channel/rate validation, repaired before the sole build/test sequence."
+  },
+  "callableReviews": {
+    "sourceHashBinding": "sourceHashes above; changes invalidate these scoped reviews.",
+    "authoredChangedProductionParents": 17,
+    "newTestAndFixtureParents": 19,
+    "bounds": [
+      "Extractor InspectForPlayback and TryRead: O(B+P+D+C) time and O(65535+C) auxiliary space; B private payload bytes, P packets, D directory rows<=65535, C private identities<=256. Original stream and observer costs are external.",
+      "Inventory ReadDirectory: O(D), fixed16-byte row plus bounded byte-keyed sets; ObserveDeclaration/ObservePrivate bounded hash work, averageO(1)/worstO(C); ObservePacket/HasValidTimestamps constant own work and <=259 borrowed bytes. Complete O(C); mark methods constant.",
+      "Policy GetRequirements O(1); MatchesNativeInventory/MatchesConvertedInventory O(T) time/O(1) auxiliary for reported track count T. Constructed requirements retain at mosttwo items.",
+      "Controller GetSharedContainerRequirements delegates the bounded scan; IsPsmfInput retains existing bounded detector/I/O costs; PrepareLateConvertedPreviewAsync includes source scan plus existing external probe/conversion/native admission costs, independent of full-video buffering by this change. Its Task.Run callback has the same scan bound.",
+      "Twelve test parents and seven fixture helpers use bounded independently authored arrays/lists; Container is O(N+D) time/O(N) output for authored source bytes N. Inspect delegates production bounds; assertion/predicate/callback costs follow their bounded inputs. DTO record/enum synthesized members are accounted separately from authored callables."
+    ],
+    "repositoryWideCoverageComplete": false
+  },
+  "preservation": {
+    "inheritedStatusEntries": 310,
+    "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "inheritedIndexAndStatusByteExact": true,
+    "intentionalStagedDeletions": 4,
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "sharedPinCleanAndUnchanged": true,
+    "peerPathsAndMailboxSectionUntouched": true
+  },
+  "storage": {
+    "terminalLogs": 4,
+    "originalBytes": 959938,
+    "storedBytes": 34025,
+    "losslessRoundTripVerified": true,
+    "newPayloadCopies": 0
+  },
+  "formatFactSources": [
+    "https://github.com/hrydgard/ppsspp/blob/52174f743c0b7655f19cfe24e19185f0f35409a5/Core/HLE/scePsmf.cpp",
+    "https://github.com/hrydgard/ppsspp/blob/52174f743c0b7655f19cfe24e19185f0f35409a5/Core/HW/MpegDemux.cpp"
+  ],
+  "provenance": "Format facts only; no imported implementation body. New authored types use0BSD; broader ownership/distribution audit remains open.",
+  "openAcceptance": [
+    "Actual installed Windows codec admission, initial decline and live late-recovery GUI behavior. Foundation GUI remains stopped after owner Escape.",
+    "Custom-decoded PSMF ATRAC priming, presentation window, packet/AU/decoded-sample mapping, seek and A/V synchronization. No PSS co-start policy or RIFF factDelay is inferred.",
+    "Other revisions/frequency codes/multitrack layouts retain conversion and are not declared qualified. Three optional corpus cases were not run.",
+    "Full M1\u2013M6/TB1\u2013TB6 implementation/integration/acceptance, richer fidelity, AWE auxiliary cleanup, analyzer debt, graphs/callable coverage, licensing, platform publishes and release readiness remain active."
+  ]
+}

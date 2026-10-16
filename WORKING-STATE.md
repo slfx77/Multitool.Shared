@@ -8,6 +8,7 @@ are separate; no milestone is accepted across all four applications.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| NMT original PSMF timing | Source `b84b37ac`, handoff `055be12e`, unchanged exact Shared `5ee33b3c`; the existing bounded reader emits raw packet facts and independent complete AU boundaries. | 128 distinct affected passes, 31 new; three explicit corpus cases not run. Final Full portable/test/Windows: 313/617/290 warnings, zero errors/no changed-file findings. Seventeen source/PDB bindings/eighteen deployments match. Direct playback remains unfinished. [Receipt](docs/validation/nmt-psmf-timing-20261016.json). |
 | AWE Models retained preparation | Source `610e448b`, unchanged exact clean Shared `5fe04772`; existing retained scheduler owns queued preparation and cancellation. | 21 actual portable preparation cases pass from source-matched output; final Full Windows40warnings/0errors/no introduced scoped findings. Seven total source/PDB bindings/eight deployments match; no native interaction claim. [Receipt](docs/validation/awe-model-retained-preview-20261016.json). |
 | Shared owned retained admission | Runtime `026da4fe`; existing scheduler owns valid inputs even on closed admission and exposes retained-input status. Existing rejection contract is preserved. | 28 affected passes, eight new; final test-only Full331warnings/0errors/no introduced scoped findings. Two source/PDB bindings/two deployments match. AWE preparation adoption is recorded separately below. [Receipt](docs/validation/shared-owned-retained-20261016.json). |
 | AWE preparation cleanup ownership | Source `a6500ac4`, exact clean Shared `026da4fe`; both panes transfer preparation leases into Shared and expose failed cleanup through the existing window retry hook. | All 24 affected portable cases pass; Full portable/test/Windows builds: 544/15/254 warnings, zero errors and no changed-pane findings. Eleven source/PDB bindings and ten deployments match. Native interaction and auxiliary cleanup remain open. [Receipt](docs/validation/awe-owned-preparation-20261016.json). |
@@ -32,30 +33,31 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 | NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
-**Current checkpoint:** Primary AWE source `a6500ac47de80e10e083fd290bd3a9938f326404`
-records exact clean Shared `026da4fe15a17ee37266e0863e4eaa29d5c413b8`.
-Levels and Models transfer preparation leases directly into the existing owning
-retained scheduler. Current-request checks precede queued backend/UI work.
-Models revokes exports and deferred authority immediately; actual clear runs
-under preparation ownership. Failed cleanup stays reachable through existing
-window status and explicit cleanup retry, preserving independent fault and
-cancellation outcomes. Initial shutdown does not retry it implicitly or replay
-conversion/native teardown.
+**Current checkpoints:** Primary NMT source `b84b37ac42ef72e9cced838faabe16a6c7f65b57`,
+handoff `055be12ecc26ea6526d07de27205f8e4587e22dd`, retains exact clean Shared
+`5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`. Its existing bounded PSMF reader now
+preserves raw packet PTS/DTS, private bytes and source/elementary coordinates,
+plus independent complete AU boundaries. It does not infer timestamp-to-frame
+assignment, private-header meaning, priming or presentation/seek policy. Legacy
+Probe/OMA behavior remains; PSS shares the original timestamp field validator.
+All 128 affected cases pass, 31 new; three explicit corpus cases were not run.
+Final Full portable/test/Windows builds: 313/617/290 warnings, zero errors and no
+changed-file findings. Seventeen source/PDB bindings/eighteen scoped deployments
+match. Inherited 310 status entries, staged deletions, README and locks remain.
 
-All 24 affected portable cases pass with no skips. One sequential Full/isolated
-portable app, test and normal-reference Windows build reports 544/15/254 warnings,
-zero errors and no changed-pane findings. Eleven source/PDB bindings and ten
-deployments match; fifteen scoped parent-callable reviews include callbacks.
-The earlier Shared API qualification remains separate: 28 affected cases, eight
-new. These counts do not establish private-pane/native interaction acceptance.
+Primary AWE source `a6500ac47de80e10e083fd290bd3a9938f326404` remains at exact
+clean Shared `026da4fe15a17ee37266e0863e4eaa29d5c413b8`. Levels and Models
+preparation ownership/explicit cleanup retry is integrated. Its separate receipt
+retains 24 passing portable cases, Full builds and the outstanding native checks.
+The Shared ownership API's 28 cases/eight new are a separate qualification scope.
 
-**Next work:** Remaining auxiliary source cleanup is open, including independent
-native-failure/browser-resume, thumbnails, parity/capture and separate export
-owners. Do not call the whole source lifetime accepted after this preparation
-repair. NMT direct PSMF playback is also an existing unimplemented consumer path;
-its next bounded adapter work must preserve original audio-unit timing rather
-than borrowing PSS co-start assumptions. Neither follow-up is claimed or edited.
-All two-pane source and pin claims are released; no Foundation heavy job is live.
+**Next work:** PSMF direct playback still needs original presentation/track
+inventory, proven packet/AU-to-decoded-sample mapping and priming, then actual
+provider/seek/native integration. The new raw reader facts are a prerequisite,
+not a completed playback feature. AWE auxiliary source cleanup also remains open
+for independent browser/native-failure, thumbnail, parity/capture and export
+owners. Neither follow-up is claimed or edited. All timing-reader and earlier
+two-pane source/pin claims are released; no Foundation heavy job is live.
 GUI remains stopped after the owner's Escape request. Full M1-M6/TB1-TB6 and
 native/fidelity/quality/licensing/platform/release acceptance remain active.
 
@@ -65,7 +67,7 @@ CLI and MIDI receipts. Those results do not establish current AWE acceptance.
 README, locks and inherited files remain preserved; terminal logs are losslessly
 compressed. No routine backup, clone, payload copy, WSL or publication occurred.
 
-NMT remains at committed source `6720d6be`, exact Shared `5ee33b3c`; its Models,
+NMT timing source `b84b37ac` / handoff `055be12e` retains exact Shared `5ee33b3c`; its Models,
 LZSS, PSS and PSMF receipts retain their own source scopes. Complete child tracking,
 private PSMF presentation mapping and wider native/fidelity gates remain open.
 
@@ -172,7 +174,7 @@ Source/pin observations through October16 for NMT; other rows retain their recor
 | Consumer | Implementation checkpoint and exact Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b` / `ba1944809b0c989d2366c680bd1f48ac44eca81c`; nine destinations have applicable common adoption; two-factor refinement is qualified but Reporter still declines. | Deferred native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | Source `6720d6be79ad682c2d2ff14baf6e499c58cebfa6` / exact `5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`; bounded LZSS/PSMF processing and Shared root wait/seek repair join the existing common workflows. | Native workflow/media acceptance, complete child retirement, direct PSMF and broader PSS profiles, rendering fidelity, remaining buffers, quality/licensing/platform/release readiness. |
+| Neversoft | Source `b84b37ac42ef72e9cced838faabe16a6c7f65b57`, handoff `055be12e` / exact `5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429`; bounded LZSS/PSMF processing and raw timing and Shared root wait/seek repair join the existing common workflows. | Native workflow/media acceptance, complete child retirement, direct PSMF and broader PSS profiles, rendering fidelity, remaining buffers, quality/licensing/platform/release readiness. |
 | Oregon Trail | `59b33263917d790deb8e124567e7b34728347782` handoff, source `6bacdccc8685ddbf554cd9046eba0891188c3403` / exact `b8f7a5a0f072ff29696b7bb492ec488582b8c850`; shared browsing, inspection, retained lifetimes, DLS streams, staged exports and optional audio codecs committed. | Native playback/race/fault acceptance, installed codecs, real banks, quality/licensing/platform/release readiness. |
 | Bethesda | Peer reports source `643caa04`, exact `1d2b9f18`; S0b tile streaming and D1 display mipmapping are claimed and unmerged. | Peer-owned source/pin/native checks, LAB_1/LAB_2B limits and remaining domain/program gates; owner-accepted S0a sampling deviation stays documented. |
 

@@ -4,7 +4,7 @@
   "component": "NMT Models/Levels live export localization",
   "programScope": "M1-M6, original requirements and TB1-TB6 remain active; this is implementation/integration evidence, with native acceptance deferred.",
   "applicationSource": "d8ad1924a9bb2d0fc19466c152355d45f169a9aa",
-  "applicationHandoff": "a3d7b8f044d7dde9080d5ef35461ebf59dd4a0fc",
+  "applicationHandoff": "57d653ba9e3fce6c0db5e38dcf3402ea1078c0b6",
   "exactUnchangedShared": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
   "packet": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-export-localization-20261016",
   "implementation": [
@@ -291,5 +291,10 @@
     "Full six-milestone consumer/fidelity/domain/quality/licensing program; these catalog assertions do not qualify a GUI interaction or full test suite."
   ],
   "nextImplementation": "Direct custom PSMF playback under existing Shared codec chain/native session, after qualified ATRAC sample origin/priming/timing/seek mapping. Raw packet/AU records alone are insufficient; no new provider is claimed by this increment.",
-  "restrictions": "No GUI launch/input, WSL, routine backups/clones/payload copies, public push/package/release or other-consumer changes."
+  "restrictions": "No GUI launch/input, WSL, routine backups/clones/payload copies, public push/package/release or other-consumer changes.",
+  "handoffWordingCorrection": {
+    "previous": "a3d7b8f044d7dde9080d5ef35461ebf59dd4a0fc",
+    "current": "57d653ba9e3fce6c0db5e38dcf3402ea1078c0b6",
+    "note": "Clarified that two pane source documents match one Windows application PDB; two embedded resources were verified separately. No source or build change."
+  }
 }

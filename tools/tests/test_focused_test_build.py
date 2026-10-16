@@ -147,6 +147,40 @@ def required_core_inventory(plan: dict) -> list[str]:
     )
 
 
+class QualifiedProfileTests(unittest.TestCase):
+    """Keep profile admission explicit while exercising compiler guards separately."""
+
+    def test_existing_script_profile_requires_no_helpers(self) -> None:
+        focused_compile.validate_profile([focused_compile.PROFILE_SOURCE], [focused_compile.PROFILE_CLASS], [])
+        with self.assertRaises(ValueError):
+            focused_compile.validate_profile([focused_compile.PROFILE_SOURCE], [focused_compile.PROFILE_CLASS], ["Core/Extra.cs"])
+
+    def test_mobile_profile_accepts_only_its_explicit_helpers_in_any_order(self) -> None:
+        focused_compile.validate_profile([focused_compile.MOBILE_PROFILE_SOURCE],
+                                        [focused_compile.MOBILE_PROFILE_CLASS],
+                                        list(reversed(focused_compile.MOBILE_PROFILE_HELPERS)))
+
+    def test_mobile_profile_rejects_each_missing_helper(self) -> None:
+        for missing in focused_compile.MOBILE_PROFILE_HELPERS:
+            with self.subTest(missing=missing), self.assertRaises(ValueError):
+                focused_compile.validate_profile([focused_compile.MOBILE_PROFILE_SOURCE],
+                                                [focused_compile.MOBILE_PROFILE_CLASS],
+                                                [p for p in focused_compile.MOBILE_PROFILE_HELPERS if p != missing])
+
+    def test_mobile_profile_rejects_extra_helpers(self) -> None:
+        with self.assertRaises(ValueError):
+            focused_compile.validate_profile([focused_compile.MOBILE_PROFILE_SOURCE],
+                                            [focused_compile.MOBILE_PROFILE_CLASS],
+                                            list(focused_compile.MOBILE_PROFILE_HELPERS) + ["Core/Extra.cs"])
+
+    def test_unreviewed_or_crossed_class_source_pairs_are_rejected(self) -> None:
+        for source, class_name in ((focused_compile.PROFILE_SOURCE, focused_compile.MOBILE_PROFILE_CLASS),
+                                   (focused_compile.MOBILE_PROFILE_SOURCE, focused_compile.PROFILE_CLASS),
+                                   (SELECTED, SELECTED_CLASS)):
+            with self.subTest(source=source, class_name=class_name), self.assertRaises(ValueError):
+                focused_compile.validate_profile([source], [class_name], [])
+
+
 class ExactMembershipTests(unittest.TestCase):
     def test_selected_source_retains_globals_without_unrelated_bodies(self) -> None:
         result = focused_compile.validate_membership(inventory(), [SELECTED], [SELECTED_CLASS], [])

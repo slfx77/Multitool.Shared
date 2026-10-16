@@ -1,8 +1,10 @@
 # Focused NMT test builds
 
-This Windows-only opt-in helper supports only `ScriptDocumentAdapterTests` in the current
-NeversoftMultitool test project: seven initial compiler sources and 15 test cases,
-on Windows with SDK **10.0.401**, `net10.0`, Release, and the **Full** analyzer profile. It uses
+This Windows-only opt-in helper admits explicit profiles in the current
+NeversoftMultitool test project. The qualified `ScriptDocumentAdapterTests` profile
+has seven initial compiler sources and 15 test cases. The nested-mobile profile
+has ten initial sources and 25 passing cases against its newly built portable application.
+Both use SDK **10.0.401**, `net10.0`, Release, and the **Full** analyzer profile. The helper uses
 the actual project, assembly identity, locked assets, generated SDK/xUnit/MTP
 support, and the application's own pinned build coordinator. Existing restored
 assets and normal reference builds must already be available; the helper uses
@@ -75,7 +77,8 @@ pwsh -NoProfile -File tools/tests/test_focused_msbuild_guards.ps1
 pwsh -NoProfile -File tools/tests/test_focused_msbuild_guards.ps1 -Run
 ```
 
-The Python suite has 32 cases. The boundary harness has nine actual Windows
+The Python suite includes the original 32 cases plus five profile-admission cases.
+The boundary harness has nine actual Windows
 junction/path cases; it creates and removes only its marked synthetic fixtures.
 The MSBuild harness defaults to observation; `-Run` exercises four real early-target
 cases under admission without requesting restore, generation, compilation, an
@@ -83,3 +86,13 @@ application build, or tests. Relocated source checks passed on October 16. New
 boundary and guard evidence stays under canonical Shared's
 `TestOutput/focused-test-build`. These results do not establish Linux or macOS
 validation, or acceptance of any additional focused profile.
+
+The nested-mobile profile uses the same project, SDK and output guards. Its
+explicit helper list prevents silently broadening the compiled test assembly:
+
+```powershell
+python tools/scripts/focused_test_build.py prepare --source Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs --class-name NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedMobileCapturedInputTests --helper Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs --helper Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs --helper Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs
+```
+
+Use the selected profile's exact class in the separate test command. Admission
+and compilation never constitute a successful test run.

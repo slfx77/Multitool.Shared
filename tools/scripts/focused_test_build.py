@@ -26,6 +26,13 @@ WORKSPACE = "TestOutput/focused-test-compilation"
 SDK_ROOT = Path("C:/Program Files/dotnet/sdk/10.0.401")
 PROFILE_SOURCE = "Core/Formats/Script/ScriptDocumentAdapterTests.cs"
 PROFILE_CLASS = "NeversoftMultitool.Tests.Core.Formats.Script.ScriptDocumentAdapterTests"
+MOBILE_PROFILE_SOURCE = "Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs"
+MOBILE_PROFILE_CLASS = "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedMobileCapturedInputTests"
+MOBILE_PROFILE_HELPERS = (
+    "Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs",
+    "Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs",
+    "Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs",
+)
 EARLY_TARGET = "_MultitoolValidateFocusedEvaluationV2"
 CORE_TARGET = "_MultitoolValidateFocusedCompileV2"
 DIRECTORY_PROPERTIES = frozenset(("OutputPath", "OutDir", "IntermediateOutputPath", "TargetDir", "MSBuildProjectExtensionsPath"))
@@ -169,7 +176,7 @@ def validate_effective_paths(plan: dict, actual: dict[str, str]) -> None:
 
 
 def validate_initial_compile(plan: dict, actual: list[str]) -> None:
-    """Require all seven planned initial items; reject missing items even with no extras."""
+    """Require every planned initial item; reject missing items even with no extras."""
     expected = {_normalized_observed_path(plan, value) for value in plan["initialAbsoluteSources"]}
     observed = {_normalized_observed_path(plan, value) for value in actual}
     missing, extra = expected - observed, observed - expected
@@ -188,11 +195,23 @@ def validate_core_compile(plan: dict, actual: list[str], effective: dict[str, st
         raise ValueError(f"Core compiler membership differs; missing={sorted(expected-observed)}, extra={sorted(observed-expected)}")
 
 
+def validate_profile(sources: list[str], classes: list[str], helpers: list[str]) -> None:
+    """Admit only the two inspected class/source pairs and their explicit helper sets.
+
+    Membership validation still rejects duplicate helpers and unsupported source
+    shapes. A supported profile is not a successful compilation or test result.
+    """
+    script = sources == [PROFILE_SOURCE] and classes == [PROFILE_CLASS] and not helpers
+    mobile = (sources == [MOBILE_PROFILE_SOURCE] and classes == [MOBILE_PROFILE_CLASS]
+              and set(helpers) == set(MOBILE_PROFILE_HELPERS))
+    if not (script or mobile):
+        raise ValueError("Use an inspected script or nested-mobile profile with its exact source, class and helpers.")
+
+
 def prepare_plan(root: Path, sources: list[str], classes: list[str], helpers: list[str]) -> dict:
     """Read the real fixed NMT project and its existing Full assets without SDK evaluation."""
     root = root.resolve()
-    if sources != [PROFILE_SOURCE] or classes != [PROFILE_CLASS] or helpers:
-        raise ValueError("Only the inspected seven-initial-source / fifteen-adapter-case profile is supported.")
+    validate_profile(sources, classes, helpers)
     project_path = root / PROJECT
     project = ET.fromstring(project_path.read_bytes())
     if project.attrib.get("Sdk") != "Microsoft.NET.Sdk":
@@ -260,8 +279,9 @@ def prepare_plan(root: Path, sources: list[str], classes: list[str], helpers: li
         if path.suffix in (".props", ".targets") and "BeforeMicrosoftNETSdkTargets" in path.read_text(encoding="utf-8-sig"):
             raise ValueError("An existing early SDK hook must not be overwritten by the focused candidate.")
     initial = [root / TEST_DIRECTORY / p for p in membership["initialSources"]] + [root / p for p in linked]
-    if len(initial) != 7:
-        raise ValueError("The inspected initial compiler profile must contain exactly seven files.")
+    expected_initial_count = 7 + len(helpers)
+    if len(initial) != expected_initial_count:
+        raise ValueError(f"The inspected initial compiler profile requires exactly {expected_initial_count} files.")
     return {"schemaVersion": 2, **membership, "root": str(root), "project": PROJECT,
             "assemblyName": ASSEMBLY, "configuration": "Release", "analyzerProfile": "Full",
             "framework": "net10.0", "linkedSources": linked, "workspace": str(root / WORKSPACE),

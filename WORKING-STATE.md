@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 15, 2026. The full M1-M6 program, original requirement IDs and
+Updated October 16, 2026. The full M1-M6 program, original requirement IDs and
 TB1-TB6 remain active. Common implementation, consumer integration and acceptance
 are separate; no milestone is accepted across all four applications.
 
@@ -12,36 +12,39 @@ are separate; no milestone is accepted across all four applications.
 | OTV codec registration | Committed source `6bacdccc`, handoff `59b33263`, exact clean Shared `b8f7a5a0`; Windows-first, optional FFmpeg/default MIDI and explicit SF2/DLS policy execute Shared. |24cases pass,10new; portable app437/test6/Windows125warnings,0errors/no introduced scoped findings.10producer files match26deployments. Native GUI/installed-codec/real-bank/race/platform/release gates remain open. [Receipt](docs/validation/otv-media-codec-composition-20261015.json). |
 | Structured properties | Shared `692e6ace` and NMT source `f77048e6` / handoff `13d2d5ec` committed; exact clean Shared692e6ace. Actual TRG arguments/tuples use the native shared tree; complete flat fallback stays. | Shared27distinct cases (10new), NMT15cases (3new) pass. NMT portable845/test617/Windows502warnings, zeroerrors/no scoped findings. Native keyboard/UIA/theme/focus and broader acceptance remain open. [Consumer receipt](docs/validation/nmt-structured-property-tree-20261015.json). |
 | NMT nested PAK/PAB | Committed source `36247aac`, handoff `91c4f5ee`, exact Shared `d83bc643`; raw captures and compressed coordinate repair. |43distinct affected passes,22new; builds/payload checks pass. Wrapper arrays, native/corpus/fidelity/quality/licensing/platform/release gaps remain. [Receipt](docs/validation/nmt-nested-pak-staging-20261015.json). |
+| Focused test builds | Committed `2305a61b`; opt-in tooling uses the actual NMT project and normal pinned producers. | Qualified script profile: 13.54-second Full build, 15 tests pass; maintained 32 helper, nine boundary and four early-target checks pass. Other profiles/full-suite/platform/quality coverage remain open. [Receipt](docs/validation/focused-test-build-20261016.json). |
 
-**Active source claims:** none for this completed component. Shared property-tree
-source and NMT adapter/test/catalog/gitlink claims are released; all Foundation
-heavy jobs are terminal. The NMT checkpoint preserves its inherited staging,
-deletions, README and locked assets. No Foundation GUI input; the next desktop
-batch still awaits coordination with Bethesda.
+**Active work:** the focused-build source claim is released. All Foundation
+heavy jobs are terminal. NMT's inherited staging, deletions, README and locked
+assets remain. Next is the actual NMT native inspector batch using its existing
+qualified Windows payload; no application source or pin change is claimed.
 
-**Next code candidate:** explicit focused test compilation is being qualified at
-`TestOutput/focused-test-compilation-candidate-20261015`. Fifteen pure helper tests
-and nine synthetic junction-boundary cases pass; actual read-only planning selects
-seven initial compiler inputs from1,313test sources. No SDK evaluation, compiler or
-application test has run for this tool. Source review found inherited `OutDir` can
-escape focused output and missing planned inputs are not rejected. A coherent V2
-repair is in progress; no production adoption or measured speedup is claimed.
+**Focused test build:** the explicit NMT script profile now compiles with Full
+analysis in 13.54 seconds, versus the earlier full test-project build's 14m22.88s.
+All 15 selected tests pass; the binary carries exact focused-scope metadata. This
+is one observed comparison, not full-suite acceptance or a general benchmark.
+The profile selects seven initial sources from 1,313. All 1,057 normal artifact
+entries remain unchanged; the 171 temporary files (72,303,239 bytes) were removed.
+The maintained implementation is committed in the canonical tool paths.
 
-The baseline run measured portable app9m52.57s, test compilation14m22.88s and
-actual15-case execution13.776s. The draft preserves full-test artifacts by design,
-uses explicit subset labels and one disposable workspace, and requires actual
-qualification. Its post-build512MiB/2048-file acceptance check does not enforce peak
-disk writes. Current application results do not depend on the prototype.
+Thirty-two helper tests, nine junction-boundary cases and four real-project
+early-guard cases pass. The initial SDK expression failures, one runtime
+loader failure and omitted SDK analyzer identities retain separate evidence in
+`TestOutput/focused-test-compilation-candidate-20261015`. The corrected run keeps
+all analyzers enabled. The post-build 512 MiB/2048-file acceptance check does not
+enforce peak writes. Normal build defaults and application checkpoints are unchanged.
 
 The Reporter reduced bound remains0.0005242160844955159 against0.0005 on its
 recorded aa5/ba payload. First factors are identity; the joint-quaternion proposal
 is withdrawn. No export/tolerance change or acceptance resulted.
 [Reduced evidence](docs/validation/reporter-factor-operands-20261015.json).
 
-BMT remains peer-owned. Its22:20 mailbox reports source `b3936f3f`, exact pin
-`1d2b9f18`, and the new S0b/S3.7a tile-streaming claim; none of those paths overlaps
-Foundation work. The peer reserves October16,03:07–10:00 for GUI evidence and
-will publish when the desktop is free. LAB_1/LAB_2B limits and the owner-unaccepted
+BMT remains peer-owned at reported source `b3936f3f`, exact pin `1d2b9f18`.
+The October 16,00:40 mailbox releases the desktop and cancels the03:07–10:00
+reservation. Foundation claims00:45–01:15 for a brief NMT native batch, followed
+by a release notice. The peer will announce its separate S0b probe before use.
+S0b/S3.7a is still drafted/reviewing in the peer worktree; no canonical map change
+is reported. LAB_1/LAB_2B limits and the owner-unaccepted
 S0a1.4x deviation remain open. No Foundation WSL, backups, clones, payload copies,
 public push or release. Unrelated dirty files, consumer staging, README and local
 notes remain preserved.

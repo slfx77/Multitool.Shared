@@ -1,40 +1,36 @@
 # AWE common implementation handoff
 
-Current incremental adoption: October16 source `b2f0b3a7` / exact clean
-Shared `f7cf9323` completes the model thumbnail/export ownership slice.
-All/checked legacy batches transfer their original source into the actual job;
-focused/checked conversion captures it before preparation/adapter construction.
-Successful outputs, partial failures, defaults and independent cancellation remain.
-Existing normalized result capture is unchanged rather than broadened for legacy
-items that never invoke it.
+Current incremental adoption: October16 source `95557df` retains unchanged exact
+clean Shared `f7cf9323`. Models/Levels parity startup, story metadata and selected
+level export now use the existing retained-cleanup collection. Their operation,
+selection, cancellation, options and final presentation bodies remain unchanged.
 
-Thumbnail startup retains failed construction cleanup in producer-before-source
-order. Detached loaders remain reachable for explicit retry. Later generations
-unblock only after successful cleanup of the unchanged retirement chain; original
-failed tasks remain failed. Capture leases use the existing ordered media owner,
-and failed acquisition closes new admission while preserving its exact input.
-Shared's native capture retries only explicitly authorized claimant wrappers with
-known ordered owners, after the same native-retirement proof. Arbitrary sources
-retain one-shot cleanup. No renderer appearance, recipe or conversion fidelity
-rule changes.
+Actual source inspection captures failed reader/cache handles before constructing
+metadata and retains the original source last. Setup and presentation failures
+remain observable alongside cleanup failures. Explicit cleanup retry never runs
+inspection again. Late cleanup marks only the current selection Failed.
 
-All85affected checks pass, six new: Shared32+36 and consumer17. Full Shared
-builds763/56 warnings; combined consumer portable/test549, normal-reference
-Windows255 and final application-only40, all zero errors. One introduced assignment
-finding was resolved before the final build, with no final added-line findings.
-Fifteen source/PDB bindings and four deployments match. The interrupted earlier
-Windows attempt remains incomplete evidence; only its unfinished stage resumed.
-[Current receipt](validation/awe-model-thumbnail-export-ownership-20261016.json).
-Earlier [auxiliary lease qualification](validation/shared-awe-auxiliary-cleanup-20261016.json)
-retains its own source and scope; counts are not accumulated into this increment.
+All36affected tests pass, three new actual ASE inspection cases. Full tests graph
+15/Windows47 warnings, zero errors. Initial finally-throw findings were repaired
+through the existing outer failure callback; final app-only Full Windows40warnings,
+zeroerrors has no added-line findings. Nine source/PDB bindings and two deployment
+files match. Tests ran once; only Windows rebuilt for the GUI-only reporting fix.
+[Current receipt](validation/awe-parity-inspection-source-20261016.json).
 
-**Still open:** Other independent parity/capture owners; actual native thumbnail,
-source-change/close/retry interaction; richer fidelity, quality, licensing,
-platform and release acceptance. Capture failed-preparation integration is compiled
-in the actual Windows consumer; portable tests cover its resource/claimant boundary,
-not a renderer or GPU. The full M1–M6/TB1–TB6 program remains active. Foundation GUI
-interaction stays stopped after the owner's Escape. The owner released Bethesda's
-task ownership while it is out of usage; its unmerged S0b/D1 work is preserved.
+The preceding thumbnail/export ownership checkpoint `b2f0b3a7` at the same pin
+retains its own85passes/six new cases and
+[receipt](validation/awe-model-thumbnail-export-ownership-20261016.json).
+The earlier [auxiliary lease qualification](validation/shared-awe-auxiliary-cleanup-20261016.json)
+also retains its own exact source and scope; none are recounted as current tests.
+
+**Still open:** Shared NativeScenePresenter rejected pre-adoption cleanup is the
+next identified gap, not implemented or claimed here. Actual native thumbnail,
+parity/story/export/inspection source-change, close and cleanup retry interaction;
+richer fidelity, quality, licensing, platform and release acceptance remain open.
+The full M1-M6/TB1-TB6 program remains active. Foundation GUI interaction stays
+stopped after the owner's Escape. BMT has no active ownership while out of usage;
+its unmerged S0b/D1 drafts remain preserved. All six AWE claims are released after
+this checkpoint, the primary application is clean, and Foundation jobs are terminal.
 
 The [October 13 checkpoint](../../AweMultitool/docs/shared-adoption-20261013.md)
 records AWE `09fe818` / Shared `8ca4cda8` and its own 140 affected cases; the

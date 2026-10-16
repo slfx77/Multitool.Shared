@@ -8,6 +8,7 @@ are separate; no milestone is accepted across all four applications.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| AWE parity and inspection source cleanup | Primary AWE `95557df` retains exact clean Shared `f7cf9323`; parity startup, Levels story/export and model inspection use existing retained cleanup with original sources last. | 36 affected passes / three new; Full tests graph15, initial Windows47 and final app-only40 warnings, zero errors; introduced finally-throw findings repaired. Nine source/PDB bindings and two deployments match. Native lifecycle interaction and Shared presenter pre-adoption cleanup remain open. [Receipt](docs/validation/awe-parity-inspection-source-20261016.json). |
 | AWE model thumbnails and export ownership | Shared `f7cf9323`, primary AWE `b2f0b3a7` at that exact clean pin; failed construction/capture/export cleanup remains owned, with explicit retry and source-last release. | 85 affected passes / six new; Full Shared763/56, combined portable/test549, normal-reference Windows255 and final application-only40 warnings, zero errors; no final added-line findings. Fifteen source/PDB bindings/four deployments match. Native interaction and other parity/capture paths remain open. [Receipt](docs/validation/awe-model-thumbnail-export-ownership-20261016.json). |
 | NMT Windows-first PSMF admission | Source `34f5addd`, handoff `0bda1fd1`, unchanged exact Shared `5ee33b3c`; strict original inventory enters the actual Windows-first route and late conversion recovery. | All173affected passes,45new; Full portable/test/Windows313/617/290warnings,0errors/no changed-file findings.14source/PDBbindings/18deployments match. Native codecs/GUI and custom ATRAC timing remain open. [Receipt](docs/validation/nmt-psmf-native-admission-20261016.json). |
 | NMT original PSMF timing | Source `b84b37ac`, handoff `055be12e`, unchanged exact Shared `5ee33b3c`; the existing bounded reader emits raw packet facts and independent complete AU boundaries. | 128 distinct affected passes, 31 new; three explicit corpus cases not run. Final Full portable/test/Windows: 313/617/290 warnings, zero errors/no changed-file findings. Seventeen source/PDB bindings/eighteen deployments match. Direct playback remains unfinished. [Receipt](docs/validation/nmt-psmf-timing-20261016.json). |
@@ -47,32 +48,34 @@ Native installed-codec/GUI acceptance and custom ATRAC priming/clock/seek remain
 The raw timing reader checkpoint below remains historical evidence, not a complete
 custom-decoded playback integration. No new pin, dependency, player or GUI action.
 
-Primary AWE source `b2f0b3a7f9a4ee683cf97c5674b12f17581ed528` records exact clean Shared
-`f7cf9323659067e8782ab9fa55faae29867d0935`. All/checked legacy batches and focused/checked source conversion now
-retain original ownership through preparation and final export cleanup. Model
-thumbnail construction, detached-loader retirement and capture source cleanup use
-existing ordered/passive owners; explicit retry never replays conversion or capture.
-A successful exact-generation retry can unblock later thumbnails while earlier
-failed tasks retain their diagnostics. Arbitrary native source callbacks remain
-one-shot; only guarded claimant wrappers opt into source-release retry.
+Primary AWE source `95557df` records unchanged exact clean Shared `f7cf9323`.
+Models/Levels parity startup, story metadata and selected-level exports retain
+original inputs through the existing cleanup collection. Actual model inspection
+captures failed reader/cache handles before metadata presentation and keeps the
+original source alive until its dependents retire. Cleanup failures remain
+reachable for explicit retry without replay; only current-selection status changes.
 
-All85affected checks pass, six new (Shared32+36, AWE17). Shared Full builds763/56
-warnings, combined consumer portable/test549, normal-reference Windows255; the
-introduced assignment finding is resolved in the final application-only Full
-Windows40-warning build. All have zero errors. Fifteen source/PDB bindings and
-four deployed files match. The earlier Windows attempt ended without a final
-result; its incomplete log is retained and only that unfinished stage was resumed.
+All36affected cases pass, three new. Full tests graph15/Windows47 warnings, zero
+errors; introduced finally-throw findings were repaired through the existing
+failure callback. Final app-only Full Windows40warnings/zeroerrors has no
+added-line findings. Nine source/PDB bindings and two deployed files match. Tests
+ran once; the GUI-only reporting repair required only the final Windows build.
+[Current receipt](docs/validation/awe-parity-inspection-source-20261016.json).
 
-**Next work:** Other independent AWE parity/capture ownership paths remain open.
-Actual native thumbnail/source replacement/close/retry interaction is deferred;
-these portable ownership checks and builds do not prove it. NMT custom PSMF
-presentation-window, packet/AU/sample mapping, priming and seek synchronization
-remain separate. No new follow-up is claimed here. Current cleanup claims are
-released after this checkpoint; Foundation jobs are terminal. The owner reports
-Bethesda is out of usage with no active task ownership; preserve its unmerged
-S0b/D1 work and coordinate again when it returns. Foundation GUI remains stopped
-after the owner's Escape. Full M1–M6/TB1–TB6, fidelity, quality, licensing,
-platform and release acceptance remain active.
+The earlier thumbnail/export checkpoint `b2f0b3a7` at the same exact pin retains
+its own85passes and receipt; those are not recounted as this increment's tests.
+All six current source claims are released; Foundation jobs are terminal and the
+primary AWE tree is clean. No Shared runtime/pin or other consumer changed.
+
+**Next work:** Fix Shared NativeScenePresenter rejected pre-adoption cleanup,
+using the existing retention service and real view drain before explicit retry.
+This separate gap is identified but not yet edited or claimed. Actual native
+source replacement, close/retry interaction and wider acceptance remain open.
+NMT custom PSMF presentation-window, packet/AU/sample mapping, priming and seek
+synchronization remain separate. Foundation GUI remains stopped after the owner's
+Escape. The full M1-M6/TB1-TB6, fidelity, quality, licensing, platform and release
+program remains active. BMT has no active task ownership while out of usage;
+preserve its unmerged S0b/D1 drafts and coordinate again when it returns.
 
 Previous OTV source `2b898b2` / exact Shared `5fe04772` keeps its separate
 [common handoff](docs/otv-common-implementation-handoff-20261016.md) and PNG,
@@ -115,12 +118,12 @@ recorded aa5/ba payload. First factors are identity; the joint-quaternion propos
 is withdrawn. No export/tolerance change or acceptance resulted.
 [Reduced evidence](docs/validation/reporter-factor-operands-20261015.json).
 
-BMT remains peer-owned at reported source `643caa04`, exact pin `1d2b9f18`.
-Its October 16, 05:45 mailbox claims display mipmapping slice D1, stacked on
-unmerged S0b map tile streaming at `74ad49ba`. Neither claim overlaps this NMT
-work. The peer reports owner acceptance of the S0a 1.4x HighQualityCubic
-sampling deviation; this is not a fresh Foundation measurement. Its map and
-scene limits, source, pins and desktop decisions remain with that session.
+Historical BMT checkpoint: reported source `643caa04`, exact pin `1d2b9f18`.
+Its October16,05:45 mailbox recorded display mipmapping D1 stacked on unmerged
+S0b map tile streaming at `74ad49ba`. The owner now reports BMT is out of usage
+with no active task ownership; those drafts, source and pins remain preserved.
+The prior S0a 1.4x HighQualityCubic acceptance report is historical, not a fresh
+Foundation measurement.
 The mailbox watcher is running (PID 34180); Foundation's own publications are
 acknowledged through peer routing. Foundation GUI remains stopped after Escape.
 

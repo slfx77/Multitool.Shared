@@ -1,5 +1,7 @@
 # Application migration workflows
 
+Shared `2cb9d09b` closes the source-admission prerequisite for programmable scene draws: auxiliary source geometry survives rest/animated pose and normal sampling, and bounded byte copies preserve tuple padding. Twelve focused cases pass with no new scoped diagnostics. Extra-stream GPU staging and shader routing through playback, capture and inspection are still next; no application pin or renderer-admission claim changes. [Receipt](validation/shared-source-geometry-sampling-20261017.json).
+
 Shared `b2d44340` supplies Bethesda's requested regional-producer extension: caller-defined tile dimensions, map placement/density, declared alpha and empty-region retirement. The original NMT API is preserved; 17 affected cases and Full Core/tests builds pass with no new diagnostics. Application pins remain unchanged. Bethesda owns Arena adoption, lazy preparation, original-input retention and native acceptance. [Receipt](validation/shared-regional-map-levels-20261017.json).
 
 October 17 current checkpoint: NMT source `9a7380a8`, handoff `71ec02de`,

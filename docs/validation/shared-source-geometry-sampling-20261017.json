@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T06:10:23.611557+00:00",
+  "status": "Portable Shared component qualified and committed; native and consumer integration remain open",
+  "sourceBaselineCommit": "63bdb56a8dc07e63085a2d164a2e8282d68fb599",
+  "sourceCommit": "2cb9d09bcade1cca4faa7cdee28f0ad79403858d",
+  "implementation": "Bounded exact-byte copying and explicit pose/sample factories retain validated auxiliary source geometry. Ordinary admission, skin/morph evaluation and paired publication remain guarded. No feature flags or new owner, viewport, compiler or clock.",
+  "compiledSourceSha256": {
+    "src/Slfx77.Multitool.Core/Models/SceneAttributeStream.cs": "ffd305cbc558c0fdd31258e1a0e40eb1a647e8dff637712f0f36cfa252985d7a",
+    "src/Slfx77.Multitool.Core/Models/SceneValidation.cs": "fcab7366a21425b4b2557ef288fd2aa08b0ad8ec2d699bd6b15e6d18ca696f23",
+    "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs": "532d8f72c3a7d3bc99dac72f59b9f9169066bde677ddfb87dc80863065d1f1e9",
+    "src/Slfx77.Multitool.Media/Models/SceneSampleEvaluator.cs": "d8f9315fb56d2cd39c18ca0c458bb3a106fa6cd2dab8d17cb143f06493faec0a",
+    "tests/Slfx77.Multitool.Core.Tests/SceneAttributeStreamTests.cs": "9d18e727d5fdedb1f5ff3cb71193f100524a8ca11bbe114e3f585d628c5e309c",
+    "tests/Slfx77.Multitool.Core.Tests/SceneSourceGeometryPoseTests.cs": "1269e440d7f851a3991a13b4e306a808a6583cd18a2147722653bad11b976528",
+    "tests/Slfx77.Multitool.Media.Tests/SceneSourceGeometrySampleTests.cs": "07ffd52faeeea696368eb7b7dea151f0c92b90a244cbab1c96201bc2b0eb3bdd"
+  },
+  "committedSourceProof": {
+    "evidence": "commit.json",
+    "exactChangedFiles": 7,
+    "allCompiledToGitNormalizedBytesMatch": true
+  },
+  "builds": {
+    "policy": "Release/Full/Isolated/MaxNodes=1/locked --no-restore. Core/Media normal-reference builds reused from attempt2 after exact source/producer and diagnostic checks; test projects rebuilt with references=false. Existing warning debt remains.",
+    "core": {
+      "warnings": 187,
+      "errors": 0,
+      "introducedScopedFindings": 0,
+      "evidence": "attempt2/core-diagnostics.json"
+    },
+    "media": {
+      "warnings": 250,
+      "errors": 0,
+      "introducedScopedFindings": 0,
+      "evidence": "attempt2/media-diagnostics.json"
+    },
+    "coreTests": {
+      "warnings": 331,
+      "errors": 0,
+      "introducedScopedFindings": 0,
+      "evidence": "core-tests-diagnostics.json"
+    },
+    "mediaTests": {
+      "warnings": 268,
+      "errors": 0,
+      "introducedScopedFindings": 0,
+      "evidence": "media-tests-diagnostics.json"
+    }
+  },
+  "tests": {
+    "expected": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "core": {
+      "cases": 8,
+      "durationMilliseconds": 326
+    },
+    "media": {
+      "cases": 4,
+      "durationMilliseconds": 468
+    },
+    "exactSelectors": 10,
+    "coverage": "Exact-copy, pose and paired-sample cases cover retained tuples/topology, independent geometry, strict/malformed admission, skin/morph behavior, cancellation/budgets and failure-safe publication.",
+    "evidence": "test-filters.json, core-tests.json, media-tests.json and qualification.json"
+  },
+  "historicalAttempts": [
+    {
+      "evidence": "attempt1/qualification.json and core-diagnostics.json",
+      "coreWarnings": 188,
+      "errors": 0,
+      "refusal": "Introduced S3236 in the new range check. Repaired with overflow-safe long comparison and explicit ArgumentOutOfRangeException(nameof(destination)); public parameter and exception contract unchanged.",
+      "testsExecuted": 0
+    },
+    {
+      "evidence": "attempt2/qualification.json and core-tests-diagnostics.json",
+      "coreWarnings": 187,
+      "mediaWarnings": 250,
+      "coreTestWarnings": 333,
+      "errors": 0,
+      "refusal": "Two new CA1861 findings in fixture assertion arrays. Private static readonly arrays retain the same expected integers; production source/builds unchanged.",
+      "testsExecuted": 0
+    }
+  ],
+  "prebuildFixtureCorrection": "Five distinct positive skin joint slots under one root were corrected before any build; independent weighted-position expectation preserved without relaxing production guards.",
+  "correspondence": {
+    "pdbBindings": 8,
+    "deploymentPairs": 16,
+    "evidence": "source-correspondence.json; seven changed sources plus existing ScenePoseTestScenes helper; four producer DLL/PDB pairs checked in both test outputs.",
+    "repair": "First binder lacked the resumed producer manifest. Exact attempt2 manifest restored after hash checks; only binder reran. Follow-up metadata assertion expected the thrown phase in phases[]; corrected by appending the actual successful record. Original refusal retained in source-bind-attempt1; no builds/passing tests replayed."
+  },
+  "preservation": {
+    "inheritedStatusEntries": 6,
+    "protectedPaths": 35,
+    "coordinationMutablePaths": [
+      "INTER-SESSION.md",
+      "docs/bethesda-session-handoff.md"
+    ],
+    "originalStagingGuarded": true,
+    "recordedFinalGuardErrors": [],
+    "evidence": "baseline.json, recorded guards and commit.json; no post-commit source recheck claimed"
+  },
+  "consumerIntegration": {
+    "applicationPinsMoved": false,
+    "applicationAdoptionQualified": false
+  },
+  "openGaps": [
+    "Auxiliary-stream GPU staging and per-draw shader routes remain subsequent work.",
+    "Metadata retention does not establish shader/material support, topology lowering, rendering fidelity or native playback/capture/inspection parity.",
+    "GUI interaction, application adoption, platform publishes and complete release readiness remain open."
+  ],
+  "logRetention": {
+    "evidence": "log-retention.json",
+    "logs": 10,
+    "rawBytes": 944054,
+    "gzipBytes": 58136,
+    "bytesSaved": 885918,
+    "allOriginalReceiptHashesAndFullReadbacksMatched": true
+  },
+  "finishedUtc": "2026-10-17T06:06:34.824083+00:00"
+}

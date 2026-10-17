@@ -1,0 +1,281 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T22:08:01.507672+00:00",
+  "scope": "General complete-interval Float32 store-radius and dependency-preserving projected-remainder tightening; one bounded current-production Reporter window query.",
+  "sourceParent": "2ab113f25b83d3e1cd4b89859bef7b58c5753504",
+  "sourceFreeze": {
+    "path": "TestOutput/animation-bound-tightening-20261017/source-r4.json",
+    "bytes": 3059,
+    "sha256": "1986a01e6afcfe5278d13121c1aef170cda3ffa83b26099b9950016b175c90f2"
+  },
+  "sources": {
+    "src/Slfx77.Multitool.Core/Models/Export/Float32RoundingBound.cs": "b929450ddd44cf810431686327acf2223c092a8a5f423eb234ee7ae31c79a3e6",
+    "src/Slfx77.Multitool.Core/Models/Export/SceneScalarTaylorNode.cs": "943295577407d65dff4e8adc6984e8f8d675aeb6c7449fce2e0a1301a5d627db",
+    "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmetic.cs": "31732c5372693d14775f7707fcb6762e2ab70f5550608bb74fa92bb8e3c8b440",
+    "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs": "76286b15ac84fc3530703ac0456952e945b2ecc8642fff79e8827747a8b3c4b5",
+    "src/Slfx77.Multitool.Core/Models/Export/SceneTrsWeightedInterpolationImages.cs": "9fd2551fe92cd8d51127bdbc2c57addb19b543c75414c91c92113ffe56473c63",
+    "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs": "4773ffe5b593a92496ade96d783cfa0c3adfe7afec186ed23fc85f450d64c011",
+    "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyWeightedRotation.cs": "d39afb4f5f777b2d240c11fe39a7d4d52678f05f5af5ee34f9860b76c82d40f9",
+    "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+    "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs": "1215e45dcaf4b57c369a53749ec04e6d1b8256610571872513cbf80865470365",
+    "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny1SrtCertificateStoreTests.cs": "80bb1fe5dd4ac82935948ef5f453ece5dcd412fe4b44d98450300a21d6bb1983",
+    "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyNativeStoreTests.cs": "7a33d85a34d3a8c94897af554001dde168dc1a4b5142cc1996022d5cb5589235"
+  },
+  "states": {
+    "implementation": "implemented and affected portable checks passed",
+    "consumerIntegration": "no application pin/source change; current in-place AWE reader used only in mixed diagnostic query",
+    "acceptance": "Reporter window still declines; full animated conversion/native/visual/platform/release and full program remain open"
+  },
+  "changes": [
+    "Add exact MaximumError for nearest-even binary32 conversion over a complete finite real interval, preserving existing MaximumRoundoff body.",
+    "Use full-domain error radius at existing scalar/native/dot/weighted-rotation store boundaries while retaining incoming error and FTZ/fused alternatives.",
+    "Intersect the completed centered native defect with a distributively grouped projected remainder, retaining original coefficients/translation and every E*dC term; optional failure retains the old candidate.",
+    "Replace nine stale test gain assertions with an exact HEAD2ab113f2 comparator and independent attained-error oracles; retain runtime enclosure, derivative and admission checks. Add one actual-gain partial-binade case."
+  ],
+  "preserved": [
+    "Original source/native arithmetic schedules and Float32 admission",
+    "Source ownership, clock rules and publication cancellation",
+    "Reference Value/First/Second and complete incoming errors",
+    "Current conversion tolerances/work limits; no new covariance, truncation or feature flags",
+    "Existing coarse MaximumRoundoff implementation and consumer pins"
+  ],
+  "tests": {
+    "distinctAffectedCases": 150,
+    "newExpandedCases": 42,
+    "Core": {
+      "summary": {
+        "tests": 106,
+        "passed": 106,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792274773811,
+        "stop": 1792274774126
+      },
+      "classes": {
+        "Slfx77.Multitool.Core.Tests.Float32RoundingBoundTests": 7,
+        "Slfx77.Multitool.Core.Tests.SceneScalarTaylorStoreImageTests": 13,
+        "Slfx77.Multitool.Core.Tests.SceneHierarchyNativeStoreTests": 4,
+        "Slfx77.Multitool.Core.Tests.SceneHierarchyStoredProductRoundingTests": 15,
+        "Slfx77.Multitool.Core.Tests.Models.Export.SceneTrsPointEvidenceTests": 18,
+        "Slfx77.Multitool.Core.Tests.SceneGranny1SrtCertificateStoreTests": 10,
+        "Slfx77.Multitool.Core.Tests.Float32MaximumErrorTests": 34,
+        "Slfx77.Multitool.Core.Tests.SceneScalarTaylorNodeTests": 5
+      }
+    },
+    "Media": {
+      "summary": {
+        "tests": 44,
+        "passed": 44,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792274487593,
+        "stop": 1792274491889
+      },
+      "classes": {
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfWeightedInterpolationImageTests": 6,
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyWeightedRotationTests": 13,
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfWrittenPointEvidenceTests": 3,
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfWrittenLocalDestinationTests": 10,
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfGranny2WindowEvidenceTests": 12
+      }
+    },
+    "initialFailure": {
+      "receipt": {
+        "path": "TestOutput/animation-bound-tightening-20261017/core-tests-execution.json",
+        "bytes": 454,
+        "sha256": "9a8a39a7253886ad456c787d4063734fd652101e3d6f1ddfa2afa7f0215fb26d"
+      },
+      "results": {
+        "path": "TestOutput/animation-bound-tightening-20261017/core-tests.json",
+        "bytes": 71415,
+        "sha256": "818dba8ae31acbc10d6035153b7f6a0d1710e00ec52eee4901d488721e12ad8a"
+      },
+      "total": 105,
+      "passed": 96,
+      "failed": 9,
+      "diagnosis": "Exact baseline source algebra already includes the same contractions. Strict gains against current generic StoreFloat32 were impossible in saturated fixtures. No baseline workload execution was performed; final corrections add literal attained-error bounds and frozen historical comparator, not only non-strict replacement assertions."
+    },
+    "finalExecutions": {
+      "core-build-r4": {
+        "path": "TestOutput/animation-bound-tightening-20261017/core-build-r4-execution.json",
+        "bytes": 454,
+        "sha256": "b7ee19f56e92f4f124b97647dece37efceb44357a3a1b004f5a307f3e1c1e4e7"
+      },
+      "media-build": {
+        "path": "TestOutput/animation-bound-tightening-20261017/media-build-execution.json",
+        "bytes": 455,
+        "sha256": "62c8896356dcf888a05b6b4044848640189c8824ff5f6073ea4aabb036f361cd"
+      },
+      "core-tests-r4": {
+        "path": "TestOutput/animation-bound-tightening-20261017/core-tests-r4-execution.json",
+        "bytes": 496,
+        "sha256": "b685007d23e3718fc5ec68f64a93faaa846aac1060bc1aaa470f1cb1c7806a2b"
+      },
+      "media-tests": {
+        "path": "TestOutput/animation-bound-tightening-20261017/media-tests-execution.json",
+        "bytes": 455,
+        "sha256": "ae261e11714101cc184e290baf6bfec54f1aa7348cf73f8983493af2afe57724"
+      }
+    }
+  },
+  "builds": {
+    "profile": "Release/Full analyzers; isolated compiler; one MSBuild node; normal project references; no-restore/locked dependencies; maintained coordinator, 1 GiB physical and 4 GiB commit headroom; no override",
+    "Core": {
+      "warnings": 331,
+      "errors": 0
+    },
+    "Media": {
+      "warnings": 268,
+      "errors": 0
+    },
+    "changedSourceFindings": 0,
+    "diagnosticHistory": "Initial S1244 exact-cell equality is justified narrowly. Named mirrored arguments did not clear S2234 in R2/R3; distinct negative bound locals clear it in R4 without changing test values/assertions. All earlier logs/failures retained. Warning totals are graph executions, not repository-wide debt clearance."
+  },
+  "sourceCorrespondence": {
+    "bindings": {
+      "path": "TestOutput/animation-bound-tightening-20261017/payload-binding.json",
+      "bytes": 7342,
+      "sha256": "e722233423731fae1b25f5ee07b48d6c3ec00cbab91cc7ce1b9a9809cf1e70e8"
+    },
+    "sourceDocuments": 11,
+    "producerPairs": 3,
+    "matchingDeployedFiles": 8,
+    "readerDocuments": 17,
+    "processingSupportDocuments": 3,
+    "reader": {
+      "path": "TestOutput/animation-bound-tightening-20261017/reader-source-qualification.json",
+      "bytes": 8311,
+      "sha256": "006a5c37d2e939f52acb39ec15b16d768f6980875024dd4e99475bf3b22b3c90"
+    },
+    "processing": {
+      "path": "TestOutput/animation-bound-tightening-20261017/processing-source-qualification.json",
+      "bytes": 2569,
+      "sha256": "009a3cf7c7fec23ee1cef2a8bffd596547b329a0c468f6adb321315e5a20b4fe"
+    },
+    "scope": "Actual PE/PDB checksums and source documents only. Reader conditional Oodle/material/texture helpers are not a complete transitive census; no Processing decoder operation is claimed executed."
+  },
+  "reporter": {
+    "queryCompleted": true,
+    "processExitCode": 0,
+    "verdict": "declined",
+    "threshold": 0.0005,
+    "positionBound": 0.0005241229090158776,
+    "normalDegrees": 0.001702938170151736,
+    "rawNormalLengthChange": 0.00021293592602755765,
+    "windowBits": [
+      "00000000",
+      "345A740F"
+    ],
+    "storedRepairTimes": 116,
+    "repairBatches": [
+      64,
+      52
+    ],
+    "limitingPosition": {
+      "node": 42,
+      "primitive": 0,
+      "vertex": 137
+    },
+    "sourceWork": 436094,
+    "reconstructionSourceWork": 125794,
+    "carriedHistoricalSourceWork": 307711,
+    "elapsedSeconds": 3.373513,
+    "peakWorkingSetBytes": 102961152,
+    "qualification": {
+      "path": "TestOutput/animation-bound-tightening-20261017/qualified-runtime.json",
+      "bytes": 7026,
+      "sha256": "4ea06dae28adc6167710bc246fcfeab4f848a563dfa3ad74a62b04ec85858da5"
+    },
+    "hostManifest": {
+      "path": "TestOutput/reporter-certificate-current-20261017/manifest.json",
+      "bytes": 6171,
+      "sha256": "3d821d7fb90dfc7f58957d4ef55d9aeea082a48d85c03ad6479934908b60dd3c"
+    },
+    "request": {
+      "path": "TestOutput/reporter-certificate-current-20261017/qualified-1/request.json",
+      "bytes": 5137,
+      "sha256": "75ad22e642e3830222ef5323a5db92dbbb5f94ff6ad0ca3e80d97de0e66d7d44"
+    },
+    "result": {
+      "path": "TestOutput/reporter-certificate-current-20261017/qualified-1/run/probe.json",
+      "bytes": 12238,
+      "sha256": "eb27398414fd7ff13e9f17e1ab5872d540058f615427f7b0fb2ae223bbce402c"
+    },
+    "runSummary": {
+      "path": "TestOutput/reporter-certificate-current-20261017/qualified-1/run-summary.json",
+      "bytes": 1534,
+      "sha256": "b7e20703d75908a59d51689d4382c3e3839264e9acbbfb9fc02b3a67010154ab"
+    },
+    "loadedBindings": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2973184,
+        "sha256": "2f6bd9a62236151b4b75c18b45c03310482ea6e9339852fef77b59f68c05c0c3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "bytes": 1619456,
+        "sha256": "b7d29b574430b0cd1d200f228975a424668dd5d6e596a249941cb9d25b69ec17"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+        "bytes": 2351104,
+        "sha256": "562af16ae512eec791ff036835ab59bf0dde57c02a6fb00efce59586383a2fc1"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 133120,
+        "sha256": "8cf524d2ad1ecd628f005cc9cf16486ad96803a48851ea84f013b60160721d03"
+      }
+    ],
+    "historicalReaderEquivalent": false,
+    "isolatedCausalAttribution": false,
+    "fullConversionExecuted": false,
+    "newPointDiagnosticExecuted": false,
+    "runtimeAccepted": false,
+    "note": "Current canonical Core/Media and current AWE reader/Processing are explicitly mixed in place. Reader hashes differ from historical. Current bound remains above unchanged tolerance; no improved full-clip/output/visual claim. Do not rerun full conversions or additional probes without a concrete mechanism addressing this observed failure."
+  },
+  "quality": {
+    "scopedCallableRows": 40,
+    "sourceFiles": 11,
+    "complexityReview": "docs/complexity/animation-bound-tightening-20261017.json",
+    "scope": "Scoped source/math/XML/complexity review only, not whole-file/repository analyzer, duplication, callable, licensing or quality completion.",
+    "complexitySha256": "58ac4cb9d2852fbd603c6308984c764ca0e6811ff836905440bada3d25792eb6"
+  },
+  "preservation": {
+    "canonicalSharedOnly": true,
+    "consumerSourceOrPinsChanged": false,
+    "inheritedIndexAndThreeLockHashesMatched": true,
+    "peerMailboxSuffixPreserved": true,
+    "BmtSourcePinDesktopTouched": false,
+    "guiUsed": false,
+    "wslStarted": false,
+    "publicOperation": false,
+    "routineBackupsOrPayloadCopies": false
+  },
+  "remaining": [
+    "Reporter complete-window and full-clip certification",
+    "Actual consumer pin adoption and build/integration gates",
+    "Native/GUI/visual saved-file acceptance",
+    "All remaining M1-M6/TB1-TB6 program and platform/quality/licensing/release work"
+  ],
+  "sourceCommit": "40489b0ad3ca1162d5d6bab17761cfaa60b3dbad",
+  "storage": {
+    "cleanupManifest": {
+      "path": "TestOutput/animation-bound-tightening-20261017/cleanup.json",
+      "sha256": "563c8bccb8cf9e722430eb7b5547c6424fe295c944cca2977b141c172566072b"
+    },
+    "rawLogBytes": 1348798,
+    "losslessGzipBytes": 85939,
+    "allFullReadbacksMatched": true,
+    "generatedDiagnosticFilesRetired": 26,
+    "generatedBytesRetired": 526545,
+    "noApplicationPayloadCopies": true
+  }
+}

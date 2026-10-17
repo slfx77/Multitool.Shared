@@ -58,7 +58,9 @@ public readonly ref struct NativeSceneDrawContext
     public ID3D12GraphicsCommandList Commands => _frame.CommandList;
     /// <summary>Gets the coherent normal outcome; unlit, undefined and surface-derived normals are not authored vectors.</summary>
     /// <remarks>Applications must implement the declared fallback or reject that profile. An unlit material can have
-    /// zero prepared normals even when its original source carried normal components.</remarks>
+    /// zero prepared normals even when its original source carried normal components. A route can request
+    /// NativeSceneNormalPolicy.Source for its exact primitive without rewriting that material; undefined and
+    /// unsupported outcomes still require an explicit application policy.</remarks>
     public SceneNormalStatus NormalStatus { get { VerifyActive(); return _state.NormalStatus; } }
     /// <summary>Gets the unchanged published pose for synchronous source interpretation.</summary>
     public ScenePoseWorkspace Pose { get { VerifyActive(); return _pose; } }

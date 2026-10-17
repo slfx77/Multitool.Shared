@@ -31,7 +31,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private readonly SceneTexturePixels _pixels;
     private readonly uint _preferredSampleCount;
     private readonly ScenePresentationWorkspace? _presentation;
-    private readonly ScenePresentationNormals? _presentationNormals;
+    private readonly bool _hasCameraAffectedNormals;
+    private ScenePresentationNormals? _presentationNormals;
     private readonly RetiredResourceDisposal _resources = new();
     private readonly SceneSampleWorkspace? _samples;
     private readonly int _thread = Environment.CurrentManagedThreadId;
@@ -119,9 +120,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 if (presentation.RequiresCamera && parameters.Camera is null)
                     throw new NotSupportedException("View-dependent scene geometry requires an explicit camera frame.");
                 _presentation = presentation;
-                if (presentation.HasCameraAffectedSkins)
-                    _presentationNormals = new ScenePresentationNormals(pose, normals.MinimumReciprocalCondition,
-                        budget.PresentedNormalBytes);
+                _hasCameraAffectedNormals = presentation.HasCameraAffectedSkins;
             }
         }
 
@@ -310,6 +309,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, _hasTransmission);
         CaptureSample();
         VerifySamples();
+        (int MeshIndex, int PrimitiveIndex)[] sourceNormals = [];
         if (_drawRouteFactory is not null)
         {
             var route = _drawRouteFactory() ??
@@ -322,9 +322,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 throw new ArgumentException("A draw route must retain this exact source document.");
             var declarations = route.Primitives ??
                 throw new ArgumentException("A draw route must declare its source primitives.");
-            _attributeBuffers = new SceneAttributeBuffers(device, _pose, declarations.ToArray());
+            var snapshot = declarations.ToArray();
+            _attributeBuffers = new SceneAttributeBuffers(device, _pose, snapshot);
             _resources.Add(_attributeBuffers, "application scene source attributes");
+            sourceNormals = snapshot.Where(static primitive => primitive.NormalPolicy == NativeSceneNormalPolicy.Source)
+                .Select(static primitive => (primitive.MeshIndex, primitive.PrimitiveIndex)).ToArray();
         }
+        if (_hasCameraAffectedNormals || sourceNormals.Length != 0)
+            _presentationNormals = new ScenePresentationNormals(_pose, _normals.MinimumReciprocalCondition,
+                _budget.PresentedNormalBytes, sourceNormals);
         var attributeBytes = _attributeBuffers?.AllocationBytes ?? 0;
         var selectionBytes = checked(attributeBytes +
             SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.AllocationByteLength));
@@ -426,7 +432,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         cancellationToken.ThrowIfCancellationRequested();
         if (!_initialized || _device is null || _orderDirty || !_geometry!.HasPose ||
             _geometry.PoseVersion != _sampleRevision ||
-            (_presentationNormals is not null && _uploadedPresentationVersion != _presentation!.Version))
+            (_hasCameraAffectedNormals && _uploadedPresentationVersion != _presentation!.Version))
             throw new InvalidOperationException("Inspection requires an unchanged staged native frame.");
         if (faces is < InspectionTriangleFaces.Both or > InspectionTriangleFaces.Back)
             throw new ArgumentOutOfRangeException(nameof(faces));
@@ -568,14 +574,16 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 _skyProjection = _parameters.Camera is { } camera
                     ? SceneSkyProjection.Create(camera)
                     : _parameters.ViewProjection;
-                if (_presentationNormals is not null)
-                    _renderNormals = _presentationNormals.Evaluate(_pose, _presentation, cancellationToken);
             }
 
+            if (_presentationNormals is not null && (poseChanged ||
+                    (_hasCameraAffectedNormals && _uploadedPresentationVersion != _presentation!.Version)))
+                _renderNormals = _presentationNormals.Evaluate(_pose,
+                    _hasCameraAffectedNormals ? _presentation : null, cancellationToken);
             if (_presentationNormals is null) _renderNormals = _normals;
             // Camera-only joint facing changes vertices as well as draw matrices. Restage both
             // positions and directions together even when the absolute animation pose is unchanged.
-            if (poseChanged || (_presentationNormals is not null &&
+            if (poseChanged || (_hasCameraAffectedNormals &&
                                 _uploadedPresentationVersion != _presentation!.Version))
             {
                 SceneMaterialDrawState.Validate(_pose, cancellationToken);

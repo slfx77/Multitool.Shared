@@ -15,7 +15,8 @@ namespace Slfx77.Multitool.NativeRendering.Sample;
 /// <summary>Consumes an exact padded source color stream inside Shared's existing scene renderer.</summary>
 /// <remarks>
 /// This deliberately narrow example handles its opaque source-color first primitive, optionally with a base
-/// texture and Lambert lighting. Its second primitive
+/// texture and Lambert lighting. An explicit source-normal factory consumes normals even for an unlit material.
+/// Its second primitive
 /// remains a stock draw, exposing missing host state restoration. Shared owns posed geometry, source staging,
 /// submission and retirement; this resource-free factory result owns only its subsequently initialized pipelines.
 /// It does not displace positions or claim support for arbitrary application materials or source encodings.
@@ -95,6 +96,7 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
     ];
 
     private readonly bool _baseColorLevelZero;
+    private readonly bool _sourceNormals;
     private ShaderPipelineResources? _pipelines;
     private bool _initializationAttempted;
     private bool _initialized;
@@ -116,10 +118,26 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
     /// not a game display-space shading implementation; real adapters must supply their own output conversion.</remarks>
     public static SourceAttributeSceneRoute CreateBaseColorComponentRoute(ModelDocument document) => new(document, true);
 
+    /// <summary>Consumes the first primitive's source normals without changing its retained unlit material.</summary>
+    /// <param name="document">The exact two-primitive document admitted by the ordinary sample constructor.</param>
+    /// <returns>A resource-free route requesting defined source normals for its Lambert lighting equation.</returns>
+    /// <remarks>The second primitive remains on Shared's stock material path. This selects normal consumption,
+    /// not a different source material or a game-specific lighting model.</remarks>
+    public static SourceAttributeSceneRoute CreateSourceNormalRoute(ModelDocument document) => new(document, false, true);
+
     /// <summary>Retains one explicit sample interpretation without changing the source document or acquiring resources.</summary>
     /// <param name="document">The borrowed immutable sample document.</param>
     /// <param name="baseColorLevelZero">Whether the sample borrows raw base-color components.</param>
     private SourceAttributeSceneRoute(ModelDocument document, bool baseColorLevelZero)
+        : this(document, baseColorLevelZero, false)
+    {
+    }
+
+    /// <summary>Retains explicit source color, texture-view and normal consumption without rewriting the document.</summary>
+    /// <param name="document">The borrowed immutable sample document.</param>
+    /// <param name="baseColorLevelZero">Whether the shader borrows raw base-color components.</param>
+    /// <param name="sourceNormals">Whether the first primitive consumes normals independently of material Unlit.</param>
+    private SourceAttributeSceneRoute(ModelDocument document, bool baseColorLevelZero, bool sourceNormals)
     {
         ArgumentNullException.ThrowIfNull(document);
         if (document.Meshes.Count != 1 || document.Meshes[0].Primitives.Count != 2)
@@ -145,10 +163,12 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
         ValidateMaterial(document, materialIndex);
         Document = document;
         _baseColorLevelZero = baseColorLevelZero;
+        _sourceNormals = sourceNormals;
         Primitives = Array.AsReadOnly(new[]
         {
             new NativeScenePrimitiveDrawRoute(0, 0,
-                new[] { new NativeSceneVertexAttributeBinding(0, 1) })
+                new[] { new NativeSceneVertexAttributeBinding(0, 1) },
+                sourceNormals ? NativeSceneNormalPolicy.Source : NativeSceneNormalPolicy.Material)
         });
     }
 
@@ -356,7 +376,8 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
             || context.DepthFormat != Format.D32_Float || context.SampleCount != (inspection ? 1 : _sampleCount))
             throw new ArgumentException("The host target does not match the prepared example pipelines.", nameof(context));
         var material = Document.Materials[context.Primitive.MaterialIndex!.Value];
-        if (!material.Unlit && context.NormalStatus != SceneNormalStatus.Defined)
+        var lit = _sourceNormals || !material.Unlit;
+        if (lit && context.NormalStatus != SceneNormalStatus.Defined)
         {
             throw new NotSupportedException("The lit example requires defined posed vertex normals; derived or undefined normals are unsupported.");
         }
@@ -383,7 +404,7 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
         commands.SetGraphicsRoot32BitConstant(0, checked((uint)context.InstanceIndex + 1), 24);
         commands.SetGraphicsRoot32BitConstant(0, (uint)context.InspectionFaces, 25);
         commands.SetGraphicsRoot32BitConstant(0, material.Texture is null ? 0u : 1u, 26);
-        commands.SetGraphicsRoot32BitConstant(0, material.Unlit ? 0u : 1u, 27);
+        commands.SetGraphicsRoot32BitConstant(0, lit ? 1u : 0u, 27);
         for (uint index = 28; index < ConstantDwordCount; index++)
             commands.SetGraphicsRoot32BitConstant(0, 0, index);
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);

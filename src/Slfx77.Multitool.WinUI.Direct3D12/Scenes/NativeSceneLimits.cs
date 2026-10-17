@@ -1,6 +1,6 @@
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Independent GPU and camera-dependent normal payload allowances for a shared native scene.</summary>
+/// <summary>Independent GPU and renderer-owned normal payload allowances for a shared native scene.</summary>
 /// <remarks>
 ///     Geometry includes both upload banks and exact source index resources. Textures include
 ///     the shared upload pages their staging is packed into until the copies retire; depth covers the current
@@ -19,8 +19,8 @@ public sealed class NativeSceneLimits
     ///     allocation.
     /// </param>
     /// <param name="presentedNormalBytes">
-    ///     Total numeric CPU allowance for two camera-dependent normal workspaces; unused
-    ///     without facing joints.
+    ///     Total numeric CPU allowance for two normal workspaces shared by camera-affected joints and
+    ///     application source-normal requests; unused when neither is present.
     /// </param>
     /// <param name="transmissionBytes">
     ///     Combined aligned opaque samples and resolved mip-chain allowance, unused without
@@ -57,7 +57,7 @@ public sealed class NativeSceneLimits
     /// <summary>Gets the independent bounded raster-inspection allowance.</summary>
     public ulong InspectionBytes { get; }
 
-    /// <summary>Gets the total numeric CPU allowance for the renderer-owned camera-dependent normal buffers.</summary>
+    /// <summary>Gets the total numeric CPU allowance for renderer-owned presented or application-requested normals.</summary>
     public long PresentedNormalBytes { get; }
 
     /// <summary>Gets the combined aligned opaque-sample and roughness-mip allowance; zero disables transmission allocation.</summary>

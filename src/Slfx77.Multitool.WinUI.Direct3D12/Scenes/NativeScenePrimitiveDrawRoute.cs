@@ -15,10 +15,28 @@ public sealed class NativeScenePrimitiveDrawRoute
     /// <remarks>The same source attribute may intentionally feed several distinct input slots.</remarks>
     public NativeScenePrimitiveDrawRoute(int meshIndex, int primitiveIndex,
         IReadOnlyList<NativeSceneVertexAttributeBinding> attributes)
+        : this(meshIndex, primitiveIndex, attributes, NativeSceneNormalPolicy.Material)
+    {
+    }
+
+    /// <summary>Snapshots source bindings and an explicit normal-consumption policy for one primitive.</summary>
+    /// <param name="meshIndex">Nonnegative mesh ordinal in the retained document.</param>
+    /// <param name="primitiveIndex">Nonnegative primitive ordinal within that mesh.</param>
+    /// <param name="attributes">Zero through 31 non-null bindings with distinct additional input slots.</param>
+    /// <param name="normalPolicy">Whether source normals are evaluated independently of material Unlit.</param>
+    /// <exception cref="ArgumentNullException">The binding list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An identity, binding count or normal policy is invalid.</exception>
+    /// <exception cref="ArgumentException">A binding is null or an input slot occurs more than once.</exception>
+    /// <remarks>Source evaluation preserves the ordinary normal arithmetic and diagnostics; it does not imply
+    /// that authored directions exist or establish a game's lighting equation.</remarks>
+    public NativeScenePrimitiveDrawRoute(int meshIndex, int primitiveIndex,
+        IReadOnlyList<NativeSceneVertexAttributeBinding> attributes, NativeSceneNormalPolicy normalPolicy)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(meshIndex);
         ArgumentOutOfRangeException.ThrowIfNegative(primitiveIndex);
         ArgumentNullException.ThrowIfNull(attributes);
+        if (normalPolicy is not (NativeSceneNormalPolicy.Material or NativeSceneNormalPolicy.Source))
+            throw new ArgumentOutOfRangeException(nameof(normalPolicy));
         if (attributes.Count > NativeSceneVertexAttributeBinding.MaximumInputSlot)
             throw new ArgumentOutOfRangeException(nameof(attributes), "A primitive cannot exceed the additional input-slot count.");
         var snapshot = new NativeSceneVertexAttributeBinding[attributes.Count];
@@ -35,6 +53,7 @@ public sealed class NativeScenePrimitiveDrawRoute
         MeshIndex = meshIndex;
         PrimitiveIndex = primitiveIndex;
         Attributes = Array.AsReadOnly(snapshot);
+        NormalPolicy = normalPolicy;
     }
 
     /// <summary>Gets the exact source mesh ordinal, independent of display names.</summary>
@@ -45,4 +64,7 @@ public sealed class NativeScenePrimitiveDrawRoute
 
     /// <summary>Gets the immutable binding snapshot retaining each supplied binding by identity.</summary>
     public IReadOnlyList<NativeSceneVertexAttributeBinding> Attributes { get; }
+
+    /// <summary>Gets the normal-consumption policy retained without modifying source material declarations.</summary>
+    public NativeSceneNormalPolicy NormalPolicy { get; }
 }

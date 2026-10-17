@@ -60,6 +60,27 @@ can have zero prepared normals even when the source contained normals. Undefined
 or surface-derived outcomes require an implemented fallback or explicit refusal.
 Exposing the field does not change material admission or enable game lighting.
 
+An application that consumes those directions can declare
+`NativeSceneNormalPolicy.Source` in the four-argument
+`NativeScenePrimitiveDrawRoute` constructor. The original three-argument
+constructor keeps `Material` policy. Requests identify exact mesh/primitive
+ordinals, so another primitive sharing the same unlit material keeps its ordinary
+normal policy. Materials, source vectors and pose positions remain unchanged.
+
+The renderer evaluates requested normals through the existing normal evaluator,
+including absolute morphs, complete skin palettes and camera-affected joints.
+It shares the existing two-workspace `PresentedNormalBytes` allowance with
+camera-dependent normal preparation. Requests do not manufacture missing
+directions, suppress singular-map diagnostics or replace flat-surface policy.
+Inspect `NormalStatus` in both color and inspection callbacks before use.
+This supplies shader inputs; the application still implements and validates its
+own lighting equation.
+
+Portable consumers can use `SceneNormalEvaluator.CreateForSourcePrimitives`
+with a snapshotted list of original mesh/primitive ordinals. Default construction
+and an empty selection preserve material-driven evaluation. Invalid or duplicate
+identities fail during preparation; subsequent caller-list changes have no effect.
+
 ## Prepared material resources
 
 After setting its own root signature, a route can call

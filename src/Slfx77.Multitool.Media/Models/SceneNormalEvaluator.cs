@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Slfx77.Multitool.Core.Models;
@@ -24,6 +25,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// </remarks>
 public sealed class SceneNormalEvaluator
 {
+    private readonly FrozenSet<(int MeshIndex, int PrimitiveIndex)>? _sourcePrimitives;
+
     /// <summary>
     ///     The explicit default reciprocal infinity-condition threshold, 2^-40; this is a viewer policy, not Core
     ///     validity.
@@ -54,6 +57,80 @@ public sealed class SceneNormalEvaluator
         cancellationToken.ThrowIfCancellationRequested();
         Document = document;
         MinimumReciprocalCondition = minimumReciprocalCondition;
+    }
+
+    /// <summary>Snapshots exact source primitives whose authored normals are needed independently of material lighting.</summary>
+    /// <param name="document">The exact immutable document retained by pose and normal workspaces.</param>
+    /// <param name="sourcePrimitives">Distinct original mesh/primitive ordinals; no source material or geometry is changed.</param>
+    /// <param name="minimumReciprocalCondition">The unchanged finite ordinary-map threshold in [0, 1).</param>
+    /// <param name="cancellationToken">Cancellation checked before, during and after selector preparation.</param>
+    /// <returns>An evaluator owning an immutable identity snapshot, independent of subsequent caller-list changes.</returns>
+    /// <exception cref="ArgumentNullException">The document or selector list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A selector ordinal or condition threshold is invalid.</exception>
+    /// <exception cref="ArgumentException">Selectors repeat or exceed the document's total primitive count.</exception>
+    /// <exception cref="OperationCanceledException">Selector preparation was canceled.</exception>
+    /// <remarks>
+    /// Only selected primitives bypass material Unlit suppression. Other primitives sharing the same material keep
+    /// their ordinary policy. This does not select a lighting equation, normalize source directions differently,
+    /// relax flat/singular/source-skin/tangent diagnostics, or acquire mutable source or pose ownership. Selector
+    /// preparation costs O(document meshes + selectors) expected time and O(selectors) auxiliary storage.
+    /// </remarks>
+    public static SceneNormalEvaluator CreateForSourcePrimitives(ModelDocument document,
+        IReadOnlyList<(int MeshIndex, int PrimitiveIndex)> sourcePrimitives,
+        double minimumReciprocalCondition = DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(sourcePrimitives);
+        return new SceneNormalEvaluator(document, sourcePrimitives, minimumReciprocalCondition, cancellationToken);
+    }
+
+    /// <summary>Validates a bounded exact selector domain before retaining its private immutable identity set.</summary>
+    /// <param name="document">The immutable source validated by the unchanged ordinary constructor.</param>
+    /// <param name="sourcePrimitives">Caller-owned ordinals borrowed only while this snapshot is constructed.</param>
+    /// <param name="minimumReciprocalCondition">The ordinary normal-map condition threshold.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout bounded snapshot preparation.</param>
+    private SceneNormalEvaluator(ModelDocument document,
+        IReadOnlyList<(int MeshIndex, int PrimitiveIndex)> sourcePrimitives,
+        double minimumReciprocalCondition, CancellationToken cancellationToken)
+        : this(document, minimumReciprocalCondition, cancellationToken)
+    {
+        var count = sourcePrimitives.Count;
+        if (count < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(sourcePrimitives), "The source selector count cannot be negative.");
+        }
+        long primitiveCount = 0;
+        foreach (var mesh in document.Meshes)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            primitiveCount += mesh.Primitives.Count;
+        }
+        if (count > primitiveCount)
+        {
+            throw new ArgumentException("Source selectors exceed the document's primitive count.", nameof(sourcePrimitives));
+        }
+
+        var selected = new HashSet<(int MeshIndex, int PrimitiveIndex)>();
+        for (var index = 0; index < count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var identity = sourcePrimitives[index];
+            if ((uint)identity.MeshIndex >= (uint)document.Meshes.Count ||
+                (uint)identity.PrimitiveIndex >= (uint)document.Meshes[identity.MeshIndex].Primitives.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(sourcePrimitives),
+                    "Source selectors require existing nonnegative mesh and primitive ordinals.");
+            }
+            if (!selected.Add(identity))
+            {
+                throw new ArgumentException("Source selectors must not repeat a mesh/primitive identity.", nameof(sourcePrimitives));
+            }
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        _sourcePrimitives = selected.ToFrozenSet();
+        cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>The exact immutable document shared with pose, with original indices and authored values.</summary>
@@ -325,7 +402,8 @@ public sealed class SceneNormalEvaluator
         Array.Clear(output);
         Array.Clear(tangents);
         Array.Clear(bitangents);
-        var unlit = primitive.MaterialIndex is { } material && Document.Materials[material].Unlit;
+        var unlit = primitive.MaterialIndex is { } material && Document.Materials[material].Unlit &&
+                    (_sourcePrimitives is null || !_sourcePrimitives.Contains((instance.MeshIndex, instance.PrimitiveIndex)));
         var flat = primitive.NormalMode == SceneNormalMode.Flat;
         var status = flat ? SceneNormalStatus.SurfaceDerived :
             unlit ? SceneNormalStatus.Unlit : SceneNormalStatus.Defined;

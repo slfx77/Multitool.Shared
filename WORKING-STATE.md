@@ -10,6 +10,7 @@ are separate; no milestone is accepted across all four applications.
 | --- | --- | --- |
 | Shared native map streaming integration | Canonical `d14adee7` preserves both Bethesda commits and all 40 candidate files. NMT adopts it through `7bd758a7`; Bethesda adoption remains deliberate. | Historical merged-source Full builds and 12 focused checks retain their recorded scope. NMT now builds the affected Windows consumer; fresh native interaction remains open. [Integration receipt](docs/validation/shared-s0b-integration-20261017.json). |
 | Shared regional tile production | Committed `7bd758a7`; reusable requested-region decoding, buffer transfer, cancellation and retirement extend the existing map contracts. | 7/7 tests; Full Core/tests 187/331 warnings, zero errors/no new scoped findings. Three PDB bindings/four deployments match. [Receipt](docs/validation/shared-regional-map-tiles-20261017.json). |
+| NMT THPS2 GBA regional art | Source `9a7380a8`, handoff `71ec02de`, unchanged exact clean Shared `7bd758a7`; art uses the same producer without a full RGBA preview allocation. | All 14 cases pass, including original Hangar. Full portable/tests/Windows 313/625/290 warnings, zero errors/no new findings; ten source bindings/18 deployments match. Other GBA families/layers and native interaction retain their separate limits. [Receipt](docs/validation/nmt-gba-map-regions-20261017.json). |
 | NMT bounded GBC map production | Source `e4d11748`, handoff `2f22b712`, exact clean Shared `7bd758a7`; THPS1/2/3 art uses Shared tiles with source leases. | All 28 cases pass, including three real-game saved-golden comparisons. Final portable/Windows 313/504 warnings; unchanged tests Full625 then incremental4, zero errors/new findings. 26 PDB bindings/18 deployments match. Native interaction remains open. [Receipt](docs/validation/nmt-gbc-map-tiles-20261017.json). |
 | NMT native GBA morph preview | Primary source `c377c660`, handoff `629f4ad6`, exact clean Shared `10a768a0`: complete THPS2 clips feed the existing native scene/player directly, with original-document compatibility fallback. | 9/9 cases pass (eight synthetic, one real Spider-Man/Kickflip). Full portable/test/Windows: 313/625/290 warnings, zero errors/new findings; nine PDB bindings and 24 deployments match. Three actual native poses pass fixed-camera offscreen capture; GUI transport and independent fidelity remain open. [Receipt](docs/validation/nmt-gba-native-animation-20261017.json). |
 | NMT encoded-bank operations | Primary source `a8befda4`, handoff `5b43a695`, exact clean Shared `10a768a0`: FSB3/THAW whole and selected conversion execute registered operations, retaining actual helper paths and original DAT identity. | 16/16 cases pass: ten synthetic, two real selected samples and four capability cases. Full portable/test/Windows: 313/625/290 warnings, zero errors/no introduced findings. Twenty PDB bindings, two catalogs and 24 deployments match. Native interaction and independent decoder fidelity remain open. [Receipt](docs/validation/nmt-fsb-xma-operations-20261017.json). |
@@ -59,31 +60,32 @@ canonical changes are preserved. Application adoption and merged native payload
 checks remain separate; no GUI slot was used. The earlier private native result
 (147 passed, three explicit interaction skips) is retained at its actual source.
 
-**Current NMT checkpoint:** Regional GBC map source `e4d11748`, handoff `2f22b712`,
-exact recorded/clean Shared `7bd758a7`. THPS1/2/3 authored art now renders requested
-cells into Shared's pooled 256x256 tiles, retaining banks, signed addressing,
-flips, palettes and original per-layer pixel bounds. Source replacement drains
-producers before their root lease. Full-image exports and THPS3 diagnostics retain
-fallback. All 28 affected checks pass; three compare actual games to saved goldens.
-The Shared producer separately passes seven ownership/cancellation cases.
+**Current NMT checkpoint:** THPS2 GBA regional source `9a7380a8`, handoff
+`71ec02de`, unchanged recorded/clean Shared `7bd758a7`. Art now renders requested
+regions through the same Shared producer as GBC, preserving painter order,
+zero-index behavior, opaque backdrop and transparent padding. Only bounded
+palette/metatile/map metadata is cached. Full-image methods stay unchanged;
+THPS3/later GBA games, collision and overlays retain their existing paths.
 
-Portable and Windows builds pass with 313/504 warnings, zero errors/new findings.
-Unchanged test sources compiled with Full analyzers at 625 warnings; the final
-incremental deployment refresh reported four dependency warnings. This does not
-clear diagnostic debt. All 26 source bindings and 18 deployment pairs match.
-Original 310 status records/staging and 26 protected paths remain. Actual native
-pan/zoom, layer/source replacement and release readiness remain open.
+All 14 affected checks pass: 13 synthetic and one original Hangar comparison,
+including the real Shared tile bridge. Final Full portable/tests/Windows builds
+pass with 313/625/290 warnings, zero errors/no new findings. Ten source bindings
+and 18 deployment pairs match; original 310 status records/staging and 26 protected
+files remain. Earlier validation-style and fixture-I/O findings were repaired
+before final qualification. GBC's separately qualified 28 cases were not repeated.
+Actual native map interaction, independent engine fidelity and release readiness
+remain open; the original one-MiB LZ77 calls still do not cancel internally.
 
-The previous native GBA morph checkpoint retains its nine tests and three actual
+The prior native GBA morph checkpoint retains its nine cases and three actual
 windowless poses. [Visual gallery](TestOutput/nmt-gba-native-animation-20261017/visual-probe/results/index.html).
 Its assumed 60 Hz/linear timing and independent engine-fidelity limits remain.
 
-Next implementation: THPS2 GBA regional art through the same Shared producer.
-Three production paths and one 14-case test candidate are prepared but unapplied
-under `TestOutput/nmt-gba-map-regions-20261017`. THPS3/later GBA games, collision
-and overlays retain full-image fallback. No new Shared API or pin is needed.
-GUI/listening, platform, complete fidelity/domain/quality/licensing/release
-acceptance remains open. The full M1-M6/TB1-TB6 program stays active.
+Next bounded investigation: static PSX native admission. Opaque/unlit declarations
+alone do not prove parity: raw GPU packet colors, display-domain Gouraud/modulation,
+visibility groups, animation and unsupported materials must be represented before
+adoption. No PSX source patch is applied or qualified. Inspect only the two known
+small PC fixtures through the existing parser before choosing that component.
+The full M1-M6/TB1-TB6/fidelity/domain/quality/platform/release program stays active.
 
 The earlier PNG and operation/staging receipts retain their exact source-bound
 45- and 52-case evidence. Their expensive cartridge cohort was not repeated.

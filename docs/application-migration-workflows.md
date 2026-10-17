@@ -1,31 +1,30 @@
 # Application migration workflows
 
-October 17 current checkpoint: NMT source `e4d11748`, handoff `2f22b712`,
-exact recorded/clean Shared `7bd758a7`. THPS1/2/3 GBC art now uses direct regional
-rendering through Shared's pooled native map tiles; exports retain full images.
-All 28 affected cases pass, including three saved-golden game comparisons.
-Portable/Windows builds pass with 313/504 warnings, no errors/new findings;
-unchanged tests compiled Full625 then refreshed incrementally at four warnings.
-All 26 source bindings and 18 deployments match. Native map interaction stays
-open. [Receipt](validation/nmt-gbc-map-tiles-20261017.json).
+October 17 current checkpoint: NMT source `9a7380a8`, handoff `71ec02de`,
+exact recorded/clean Shared `7bd758a7`. THPS2 GBA art uses requested regions through
+the same pooled native map producer as GBC. All 14 cases pass, including original
+Hangar. Full portable/tests/Windows builds: 313/625/290 warnings, zero errors/no new
+findings; ten source bindings and 18 deployments match. Original 310 status records,
+staging and 26 protected files remain. Other GBA families/layers, native interaction
+and independent engine fidelity remain open.
+[Receipt](validation/nmt-gba-map-regions-20261017.json).
 
-Shared regional producer `7bd758a7` separately passes seven ownership, packing,
-cancellation and retirement cases. [Receipt](validation/shared-regional-map-tiles-20261017.json).
-The next implementation is THPS2 GBA regional art using the same producer. Its
-three production paths and 14-case test candidate are prepared but unapplied;
-THPS3/later GBA games, collision and overlay layers retain full-image fallback.
-The prior native GBA morph checkpoint retains nine cases and three actual native
-poses at its recorded source; assumed timing and interactive acceptance stay open.
-Earlier FSB3/THAW (16 cases), XA (16), VAB/KAT (18), SMAF/MIDI (17) and bounded GAX (38) retain
-their separately recorded sources. Native listening and broader
-fidelity/platform/release gates remain open.
+GBC source `e4d11748`, handoff `2f22b712`, retains its 28-case evidence, including
+three saved-golden game comparisons. Those checks were not repeated for GBA.
+[Receipt](validation/nmt-gbc-map-tiles-20261017.json). Shared `7bd758a7` separately
+qualifies seven producer ownership/cancellation cases.
+[Receipt](validation/shared-regional-map-tiles-20261017.json).
 
-Canonical Shared source `d14adee7` integrates the 40-file native map streaming/
-pooling work. Fresh Full builds pass with 763/268/35/509 warnings, zero errors/new
-changed-line findings; all 12 focused checks, 44 PDB bindings, 16 deployments and
-the Core catalog match. Application adoption and merged native checks remain open;
-private managed/native evidence stays separate.
-[Integration receipt](validation/shared-s0b-integration-20261017.json).
+Next: inspect the two known small static PSX PC fixtures through the actual parser
+before native admission. Packet/display-domain colors, visibility, animation and
+unsupported material behavior must retain fallback until represented. No PSX
+source patch is applied. Earlier GBA morph captures, encoded-bank, XA, VAB/KAT,
+SMAF/MIDI and GAX receipts retain their separately recorded source and limits.
+
+The `d14adee7` 40-file native map integration is adopted by NMT through
+`7bd758a7`; deliberate Bethesda adoption and fresh native interaction remain open.
+Historical 12-case merged-source and private managed/native evidence stay at their
+recorded sources. [Integration receipt](validation/shared-s0b-integration-20261017.json).
 
 Previous October 17 checkpoint: NMT source `d785ebcb` retains exact clean Shared
 `9ab17410`. Its Xbox texture CLI now executes the registered family adapter with

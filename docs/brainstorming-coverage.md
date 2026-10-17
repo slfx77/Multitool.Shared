@@ -1,5 +1,7 @@
 # Brainstorming traceability
 
+**Native shader implementation checkpoint (October17):** `068a5d88` extends the existing scene host with its unchanged152-byte posed vertex layout, coherent normal status and borrowed prepared material tables. Nine portable and six synthetic native cases pass, including independently calculated Lambert lighting and following stock-state continuity. [Receipt](validation/shared-scene-material-bindings-20261017.json). This advances M4 shared implementation; application shader adoption, game parity and the remaining M1–M6/TB1–TB6 requirements stay open.
+
 The [shared-foundation ledger](shared-foundation.md) distinguishes code actually
 shared from application implementations retained during earlier navigation work.
 Pinned submodule source builds replace the earlier mandatory package-adoption

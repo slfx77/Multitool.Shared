@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "scope": "Only the changed MeshBrowserThumbnailProducer.ProduceAsync, AcquireAsync and capture-acquisition lambda; no whole-file, whole-callable-set or repository coverage claim.",
+  "sourceRepository": "C:/dev/Multitool/NeversoftMultitool",
+  "sourceBaseCommit": "11397c9bb5cc2a18ee2282c6702b490c9786b71b",
+  "sourceState": "Precommit working-tree source identified by the raw file SHA256 on each reviewed row.",
+  "retainedSharedPin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+  "reviewMethod": "Bounded manual source review with raw source SHA256 verification only. No build, test, benchmark, parser execution or native capture was performed for this receipt. Bounds are not measured performance.",
+  "dependencyTerms": {
+    "C_prepare/S_prepare": "Existing PreparePreview parsing, observed companion reads, model ownership and exact native-adapter validation/copying, plus placed-DDM composition when applicable; not recensused.",
+    "C_identity/S_identity": "Existing same-read transcript finalization, reference/path handling and cache-key hashing; costs depend on consumed source bytes and identity/transcript sizes.",
+    "C_capture/S_capture": "Existing Shared cache lookup/decode or native preparation, route construction/validation, shader compilation, GPU capture/readback, image encoding and cache publication. Cache hits still follow PreparePreview and identity finalization in this caller.",
+    "C_retire/S_retire": "Existing source-owner/native retirement and disposal dependencies, including waits and failure retention. Wall-clock waits have no bound established here. Local pending-list scans and shifts are accounted for separately below."
+  },
+  "excluded": [
+    "Other authored callables and generated async/closure implementation details are not independently reviewed rows.",
+    "Dependency implementation census, runtime measurements, rendering fidelity, fresh test/native acceptance and GUI or corpus coverage."
+  ],
+  "reviewedCallables": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs",
+      "callable": "ProduceAsync",
+      "startLine": 92,
+      "endLine": 226,
+      "fileSha256": "c701f1c756c1c9a369fdab11ca5c7442fc5c1687a95e5c7681ecd9ff76d109b9",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "B total primary and companion source bytes consumed during preparation",
+        "D prepared model/domain size, including geometry and retained metadata",
+        "L reference/path, identity and observation-transcript sizes",
+        "p square image extent, admitted in 1..1024; pixel count p*p",
+        "q pending source roots retained by this producer at cleanup",
+        "d diagnostic entries materialized for returned ThumbnailContent"
+      ],
+      "time": "O(1) admission/recipe dispatch plus C_prepare(B,D,L) + C_identity(B,L) + C_capture(D,p) + C_retire, with O(q) pending-list search/removal on ordinary completion or preparation failure. A native-failure drain can add O(q*q) list scans/shifts across q removals plus the sum of retirement dependency costs. Returned diagnostic enumeration/materialization costs remain external and may depend on d. Early refusal or cancellation may stop a prefix.",
+      "auxiliarySpace": "O(1) local references, linked cancellation, request and acquisition closure plus one pending-root insertion; O(q) preexisting retained-root list is not newly copied. Add S_prepare + S_identity + S_capture + S_retire and returned image/diagnostic ownership. Prepared scene/source graphs are retained through capture, not duplicated by forwarding the factory.",
+      "assumptions": "Existing immutable source-lifetime and serialized gate contracts hold. PSX candidates must be nonlevel/noncharacter and still pass the unchanged exact static, rigid, opaque, untextured, source-unlit v6 adapter. No compatibility encoding is requested. Recipe selection is constant-sized and the PSX app-shader recipe is distinct; existing framing and DDM/DFF recipes remain unchanged. List growth is amortized; list search/removal is linear in q.",
+      "externalCosts": "Source reads, parser/adapter work, optional placed composition, hash/identity work, source leases and diagnostic materialization are dependencies. Shared GetAsync can return a decoded cache entry without invoking acquisition, or prepare/render/read back/store on a miss. Pixel and native allocations obey existing request budgets but their implementation costs are not inferred here. GPU/compiler/driver time and retirement/lock/scheduler waits remain external; forwarding a delegate does not establish a constant total thumbnail cost."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs",
+      "callable": "AcquireAsync",
+      "startLine": 295,
+      "endLine": 316,
+      "fileSha256": "c701f1c756c1c9a369fdab11ca5c7442fc5c1687a95e5c7681ecd9ff76d109b9",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One prepared scene reference, selected default scene index and source-owner reference",
+        "One coordinate-policy Boolean and optional application draw-route delegate"
+      ],
+      "time": "O(1) local branching, reference assignment and input creation plus source child-lease acquisition and input-constructor dependency costs; constructor failure adds child-lease disposal cost. Cancellation is checked before lease acquisition.",
+      "auxiliarySpace": "O(1) local/input/child-lease ownership plus external acquisition or failed-disposal storage; no geometry, material or delegate-closure copy.",
+      "assumptions": "The prepared document remains immutable; retained b26448c2 public constructor/source-coordinate overloads preserve the exact scene and delegate. Releasing an unclaimed child cannot finally retire the source while the outer root is retained.",
+      "externalCosts": "Both coordinate policies preserve the supplied factory without invoking it. NativeSceneInput construction validates its scene reference/index; full preparation, route construction, structural validation and GPU work happen outside this method. Source-owner synchronization and failure disposal remain dependency costs."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs",
+      "callable": "ProduceAsync capture-acquisition lambda",
+      "startLine": 168,
+      "endLine": 169,
+      "fileSha256": "c701f1c756c1c9a369fdab11ca5c7442fc5c1687a95e5c7681ecd9ff76d109b9",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "Captured scene, inputs and prepared-result references; capture cancellation token"
+      ],
+      "time": "O(1) delegate creation/invocation overhead plus the reviewed AcquireAsync cost when Shared invokes acquisition.",
+      "auxiliarySpace": "O(1) closure/delegate references plus AcquireAsync ownership; captured prepared/source graphs remain transitively retained without copying.",
+      "assumptions": "Shared owns acquisition scheduling and may skip this callback on a cache hit. The callback forwards the exact NativeWorldCandidate policy and DrawRouteFactory from the already prepared result.",
+      "externalCosts": "AcquireAsync is described above. The application draw-route factory is retained rather than invoked by this callback; later route validation/construction and capture costs belong to Shared native preparation/capture."
+    }
+  ],
+  "invalidation": "Re-review if the raw producer source hash, retained Shared pin, preparation/admission, cache recipe/framing, source ownership, acquisition scheduling or native capture contracts change. This receipt supplies source complexity review only, not execution acceptance."
+}

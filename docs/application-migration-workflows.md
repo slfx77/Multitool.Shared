@@ -4,7 +4,7 @@ Shared `f378210c` (API `9b859d72`) now implements application shader routes insi
 
 Shared `b2d44340` supplies Bethesda's requested regional-producer extension: caller-defined tile dimensions, map placement/density, declared alpha and empty-region retirement. The original NMT API is preserved; 17 affected cases and Full Core/tests builds pass with no new diagnostics. Application pins remain unchanged. Bethesda owns Arena adoption, lazy preparation, original-input retention and native acceptance. [Receipt](validation/shared-regional-map-levels-20261017.json).
 
-October 17 current checkpoint: NMT source `9a7380a8`, handoff `71ec02de`,
+October 17 source-bound GBA checkpoint: NMT source `9a7380a8`, handoff `71ec02de`,
 exact recorded/clean Shared `7bd758a7`. THPS2 GBA art uses requested regions through
 the same pooled native map producer as GBC. All 14 cases pass, including original
 Hangar. Full portable/tests/Windows builds: 313/625/290 warnings, zero errors/no new
@@ -22,8 +22,14 @@ qualifies seven producer ownership/cancellation cases.
 The two known PSX assets were inspected through the actual qualified parser.
 `control.PSX` is v6 but skinned and dynamically lit; `items.PSX` is v4 with packet
 colors, pulses, texture animation and blending. Neither is a qualified static
-opaque native pilot. Native PSX admission remains unimplemented; retain existing
-compatibility while choosing the next common migration component separately.
+opaque native pilot. NMT `11397c9b` separately implements strictly static, opaque,
+untextured and explicitly source-unlit v6 preview admission; 82 focused cases and
+synthetic native capture/picking pass at exact Shared `b26448c2`. Neither known
+asset qualifies for that profile. NMT `011d0ede` now reuses that same narrow
+adapter and application shader for gallery thumbnails, retaining its own cache
+recipe. Actual cold/cache/decline and admission-only cancellation checks pass.
+[Thumbnail receipt](validation/nmt-psx-static-thumbnails-20261017.json).
+Broader PSX fidelity and actual GUI acceptance remain open. The active-work record owns current commits, pins and next actions.
 [Inspection receipt](validation/nmt-psx-native-admission-20261017.json).
 Earlier GBA morph captures, encoded-bank, XA, VAB/KAT,
 SMAF/MIDI and GAX receipts retain their separately recorded source and limits.

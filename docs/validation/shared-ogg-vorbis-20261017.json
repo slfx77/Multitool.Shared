@@ -1,0 +1,146 @@
+{
+  "recordedUtc": "2026-10-17T23:16:42.205698+00:00",
+  "scope": "Reusable Ogg/Vorbis container metadata only; game/application adoption and decoding remain separate.",
+  "sourceCommit": "6c8b0cd4228b035e1c899fbae8d9458f09f65c38",
+  "baselineCommit": "b84d7036df7b8e0e2caf2baad0f5d7ccb9104d7b",
+  "sources": {
+    "src/Slfx77.Multitool.Media/Audio/OggVorbisContainerReader.cs": "9a6f27f9be1d8638fa023de5f7560ee2b124f720606d354b98ec7687efe5972b",
+    "src/Slfx77.Multitool.Media/Audio/OggVorbisContainerInfo.cs": "47859d6460288cbccc63260ad4aaab5f8bf6878644843bc89ef303366619768b",
+    "src/Slfx77.Multitool.Media/Audio/OggVorbisContainerState.cs": "bae1c305cbbcf2ab491d71b96498a13f6173e5a8bc94f91ae6fdaba0fcb2d437",
+    "tests/Slfx77.Multitool.Media.Tests/Audio/OggVorbisContainerReaderTests.cs": "a792204a260b2b63068a3fb89a2218702a87e1b805031d3174ce747b3c5f5641",
+    "tests/Slfx77.Multitool.Media.Tests/Audio/OggVorbisContainerFixtures.cs": "4578946dd8ba48d7cd70966c24a4244977b500137cc864ba342ddcb848c9dce7"
+  },
+  "compiledGitBlobCorrespondence": true,
+  "implementation": {
+    "sharedValidator": true,
+    "transports": [
+      "borrowed span",
+      "current borrowed forward cursor",
+      "0..27 already-read prefix plus same cursor"
+    ],
+    "streamPageBytes": 65307,
+    "packetPrefixBytes": 30,
+    "wholePayloadAllocation": false,
+    "inputLimit": "Caller-selected nonnegative byte cap, counting prefix once; at most one extra actual byte for EOF detection. NMT64MiB policy remains at the adapter.",
+    "legacyAdmission": [
+      "version0/capture/flags/CRC",
+      "single serial and consecutive sequence from0",
+      "first-page-only BOS and exact continuation",
+      "30-byte identification/rate/channel/block/framing rules",
+      "limited comment/setup type/signature checks",
+      "nondecreasing nonnegative granules with -1 interim support",
+      "at least4completed packets, completedEOS, positive final granule, exactEOF"
+    ],
+    "ownership": "No Length/Position/Seek/Dispose, reopen or encoded snapshot; original IO/cancellation propagate. Cancellation cannot interrupt external synchronous blocking Read.",
+    "licensing": "Owned donor provenance retained in Audio/NOTICE.md; root0BSD, no codec or external library imported."
+  },
+  "qualification": {
+    "lockedRestore": true,
+    "releaseFullNormalReferences": true,
+    "isolated": true,
+    "maxNodes": 1,
+    "admissionOverride": false,
+    "initialBuild": {
+      "warnings": 728,
+      "errors": 0,
+      "introducedTestDiagnostics": 28
+    },
+    "finalBuild": {
+      "warnings": 268,
+      "errors": 0,
+      "newFileDiagnostics": 0
+    },
+    "testRepair": "26 ordinary calls receive ambient test token and2borrowed array prefixes use AsSpan; inverse delta recovers original exact hash. All94test identities/assertions retained.",
+    "focused": {
+      "tests": 94,
+      "passed": 94,
+      "failed": 0,
+      "skipped": 0,
+      "includes": [
+        "literal independent carrier/CRC vector",
+        "all28prefix lengths at3short-read sizes",
+        "malformed framing/header/granule/continuation/EOS/EOF",
+        "retained deliberately opaque codec contents",
+        "cap/ownership/IO/cancellation",
+        "over2MiB input without whole-span copy"
+      ]
+    },
+    "sourceBindingCount": 8,
+    "testDeploymentMatched": true,
+    "compiledBeforeOrdinarySourceCommit": true,
+    "attempts": [
+      "portable-tests-r1: coordinator rejected Framework on restore before admission/SDK",
+      "portable-tests-r2: locked restore and Full build pass,28new test diagnostics",
+      "focused-r1: runner refused3unsupported options before tests",
+      "portable-tests-r3: corrected test source Full build passes",
+      "focused-r2: all94pass",
+      "source-binding-r2: eight source/PDB occurrences and test deployment match"
+    ]
+  },
+  "consumerIntegration": {
+    "integrated": false,
+    "nmtHead": "d8bbff4d2fb09fcbfc20de45234733b280dccef2",
+    "nmtSharedPin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+    "allPinsUnchanged": true,
+    "next": "Delegate NMT span admission and adopt bounded Ogg source discovery/conversion/audition through existing input and decoder lifetime owners."
+  },
+  "preservation": {
+    "inheritedSharedHashesAndIndex": true,
+    "nmtFullOriginalStatusIndexHeadPin": true,
+    "bethesdaLiveSourcePinUntouched": true
+  },
+  "limits": [
+    "No Vorbis decoding, setup/comment semantic qualification, real-corpus/listening or GUI evidence.",
+    "No complete consumer migration, clean recursive checkout, Windows publish, Linux/macOS run or release acceptance.",
+    "Existing broader analyzer/dependency debt remains; final incremental268warnings is not a baseline-debt clearance.",
+    "Full M1-M6 and TB1-TB6 remain active."
+  ],
+  "complexityReview": {
+    "path": "docs/complexity/shared-ogg-vorbis-20261017.json",
+    "rows": 53,
+    "sha256": "6dfe53dbf88a6fabf6761088be3c1fbbcf23cc78acc58438784a826b8445808e",
+    "repositoryCensus": false
+  },
+  "privateEvidence": "TestOutput/shared-ogg-vorbis-20261017",
+  "storage": {
+    "files": {
+      "focused-r1.log": {
+        "bytes": 938,
+        "sha256": "78688439f3fae37405b57b99da1f163c35f1e08d4977d0d51d4de2e4c8c352d6"
+      },
+      "focused-r2.log": {
+        "bytes": 477,
+        "sha256": "01ebe2a9a8e90f336dafadf265c59356df27aa77a969c049eb5ec1241bb8abb3"
+      },
+      "ogg-tests-r1.log": {
+        "bytes": 13860,
+        "sha256": "70d540cfec7340cb0dacea1696189600fd18f498b9f83186b01dcc7a18dd0dc1"
+      },
+      "ogg-tests-r2.log": {
+        "bytes": 477,
+        "sha256": "01ebe2a9a8e90f336dafadf265c59356df27aa77a969c049eb5ec1241bb8abb3"
+      },
+      "portable-tests-r1.log": {
+        "bytes": 158,
+        "sha256": "070a47924a8d49cb99c8f8d4866c2fe9ca2eb81eb9a6c08ccb297be2aec1b1b4"
+      },
+      "portable-tests-r2.log": {
+        "bytes": 462456,
+        "sha256": "82cefd9ed4ac15636926196a6f3829f309db0848ba4b402b33278818c01cc971"
+      },
+      "portable-tests-r3.log": {
+        "bytes": 185825,
+        "sha256": "441332669a5a339aead1656b4c2e6283b8372f7a4f7f79a156c6770e36bae1cb"
+      },
+      "source-binding-r2.log": {
+        "bytes": 54,
+        "sha256": "55bc885a9dbd5c5bc10fc149be5210b6b9b2000b9df646dc212c096563293a4b"
+      }
+    },
+    "originalBytes": 664245,
+    "archiveBytes": 38494,
+    "archiveSha256": "88e8dc83e66383134a583d957f7c420d20bae937bdbfb971bf2c0c730e6185a8",
+    "fullReadback": true,
+    "method": "Exact path/hash-checked individual unlinks after complete lossless readback; no payload copies or repository cleanup."
+  }
+}

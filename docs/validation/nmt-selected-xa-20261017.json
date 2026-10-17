@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T03:28:02.688202+00:00",
+  "sourceCommit": "f5d8c7a3b7035f604c7c549675955f57edd2e190",
+  "handoffCommit": "0363b16f157174a2df22ebf787bc215fd2e08b54",
+  "sourceBaselineCommit": "78027d0c57df2b3a5790ee3e87a27b782f0f5824",
+  "sharedPin": "10a768a0f41df9dbbcfa921a6012a9b0adb0acd1",
+  "implementation": "Selected native XA channels now use the existing executable audio operation through nullable BankSampleIndex. The GUI worker delegates the selected identity through the same request and preserves the original source/prepared-payload routes.",
+  "consumerIntegration": "Four NMT source/test paths and its workflow handoff committed; exact Shared pin retained.",
+  "acceptance": "Focused synthetic channel, failure/ownership and CLI compatibility checks, Windows compilation and source correspondence passed. Actual native GUI/playback/lifecycle acceptance remains open.",
+  "packet": "TestOutput/nmt-selected-xa-20261017",
+  "compatibility": {
+    "operation": "audio.convert.xa",
+    "selection": "Null retains whole-file conversion. A supplied BankSampleIndex uses the exact native XA channel number without ordinal remapping or byte wrapping. Missing/invalid selection never falls back to the whole file.",
+    "preserved": "Existing physical streaming, prepared-payload precedence, CLI collision-renamed outputs, source ownership and propagated decoder/output failures remain in the original XA helpers.",
+    "failureBoundary": "Pre-cancellation prevents selected source access; interrupted reads preserve earlier output and original failure, and failed closure retains installed child/original ownership. No codec, result, resource, dependency or pin change."
+  },
+  "builds": {
+    "portable": {
+      "finishedUtc": "2026-10-17T03:21:28.4574090+00:00",
+      "exitCode": 0,
+      "phase": "portable",
+      "startedUtc": "2026-10-17T03:19:25.8378243+00:00",
+      "warnings": 313,
+      "errors": 0,
+      "touchedDiagnostics": 0,
+      "unresolvedOrIntroduced": 0,
+      "receipt": "portable-build.json",
+      "diagnostics": "portable-diagnostics.json"
+    },
+    "tests": {
+      "finishedUtc": "2026-10-17T03:22:59.6255306+00:00",
+      "exitCode": 0,
+      "phase": "tests",
+      "startedUtc": "2026-10-17T03:21:29.5347237+00:00",
+      "warnings": 625,
+      "errors": 0,
+      "touchedDiagnostics": 0,
+      "unresolvedOrIntroduced": 0,
+      "receipt": "tests-build.json",
+      "diagnostics": "tests-diagnostics.json"
+    },
+    "windows": {
+      "finishedUtc": "2026-10-17T03:26:06.8947916+00:00",
+      "exitCode": 0,
+      "phase": "windows",
+      "startedUtc": "2026-10-17T03:23:10.3386876+00:00",
+      "warnings": 290,
+      "errors": 0,
+      "touchedDiagnostics": 0,
+      "unresolvedOrIntroduced": 0,
+      "receipt": "windows-build.json",
+      "diagnostics": "windows-diagnostics.json"
+    }
+  },
+  "buildPolicy": {
+    "analyzers": "Full",
+    "configuration": "Release",
+    "compiler": "Isolated",
+    "maxNodes": 1,
+    "restore": "locked/no-restore",
+    "projectReferences": "Application/test-only compiles reuse exact qualified Shared producers.",
+    "memoryAdmission": "Maintained coordinator defaults"
+  },
+  "tests": {
+    "execution": {
+      "startedUtc": "2026-10-17T03:23:01.7889270+00:00",
+      "finishedUtc": "2026-10-17T03:23:09.8908585+00:00",
+      "exitCode": 0
+    },
+    "summary": {
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792207387710,
+      "stop": 1792207389266
+    },
+    "newCases": 13,
+    "existingCases": 3,
+    "explicitCasesSelected": 0,
+    "selectionSha256": "848e8df27003417ba4505e22f57820cc5f2bf5779f29e110ecc302f47c4b32a5",
+    "reportSha256": "b678ed3089e20cf2ba52e7a15d3f80c22726970a7b42d0ae6fae6b4c94e2a51d",
+    "coverage": [
+      "Native-channel WAV output and prepared-payload precedence (3).",
+      "Missing native channels without byte wrapping or fallback (6).",
+      "Pre-cancellation before selected source access (1).",
+      "Interrupted reads preserve earlier output/original failure (2).",
+      "Failed closure retains installed child/original owner (1).",
+      "Existing physical-source/prepared-payload compatibility (2).",
+      "Existing CLI collision-renamed outputs (1)."
+    ],
+    "excluded": "No corpus, selected VAB/KAT replay, GUI interaction or native playback execution."
+  },
+  "sourceProof": {
+    "rawCompiledSourceHashes": {
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionRequest.cs": "fa3f854e15d36e1d08c6f80e82e2de3231f81ff106f67bb53127887ba59d1f04",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "ddb7246c78187f09c6faf585ed82365ca97ca61d67ea7c264d28cb3515931083",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "18b1be7f20e4e8d40e8c87d94d87fe0386f176b08dd994b8b086a61fbb2a07f5",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/SelectedXaAudioOperationTests.cs": "b727b42e65e9798dc7f6ce6129eb8bd0f1374cfc8520409d1eb64f104fdb1d66"
+    },
+    "sourceManifestSha256": "4624f1aacb25a026d87dad5f000a117ef1538b94187db3be9483836c7416b6f4",
+    "committedTextCorrespondence": "LF-normalized Git blobs match raw compiled source hashes in source.json",
+    "commitProofSha256": "bbe16ccaa916a99257cb66ff05b6a7ec2732c78f1cf529cb8d869067e6fa02d2",
+    "sourceCorrespondenceSha256": "a25a6ac86b15c0504e12186e36f5d0980192b5f8c0df2d75f2e06f352a85faca",
+    "pdbBindings": {
+      "windows": 3,
+      "tests": 7,
+      "portable": 2
+    },
+    "totalPdbBindings": 12,
+    "deployedProducerPairs": 24,
+    "unchangedEmbeddedCatalogs": 2,
+    "qualifiedSharedProducerEvidenceSha256": "baedb88cf74d1a0a90505beca569079b04625b1604efc571d3a306d29c8e38bf",
+    "scope": "Frozen compiled bytes and normalized source commit; no assertion about subsequent FSB changes or later working source."
+  },
+  "preservation": {
+    "originalStatusRecordsPreserved": 310,
+    "protectedFilesPreserved": 26,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "changedSourcePaths": 4,
+    "noUnrelatedInheritedChangesCommittedByThisSlice": true
+  },
+  "retention": {
+    "manifest": "TestOutput/nmt-selected-xa-20261017/log-retention.json",
+    "sha256": "87fed0c3d40b0ed708265e964013dc5faad173086e54555b851acf26db701398",
+    "logs": 4,
+    "originalBytes": 966450,
+    "retainedBytes": 34516,
+    "verifiedLossless": true,
+    "rawRemovedOnlyAfterFullReadback": true,
+    "binaryCorpusOrPayloadCopies": 0
+  },
+  "open": [
+    "Actual GUI selection, playback and pane-navigation interaction.",
+    "Native source-replacement/shutdown lifecycle acceptance; portable source/cursor checks are narrower evidence.",
+    "Linux and applicable macOS execution, Windows publishes and release validation.",
+    "Remaining NMT workflows and full program quality, licensing and migration acceptance."
+  ],
+  "noGuiByThisQualification": true,
+  "noPublicOperation": true
+}

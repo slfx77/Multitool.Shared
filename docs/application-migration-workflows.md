@@ -1,20 +1,19 @@
 # Application migration workflows
 
-October 17 current checkpoint: NMT source `5874b6b6`, handoff `78027d0c`,
-exact recorded/clean Shared `10a768a0`. Raw selected VAB/KAT previews execute
-existing operations with native indices, rates, prepared-input precedence and
-borrowed ownership. Cue handling and whole-bank CLI defaults remain. All 18
-focused cases pass, 13 new; Full portable/test/Windows builds: 313/625/290
-warnings, zero errors/no introduced findings. Fourteen PDB bindings, two catalogs
+October 17 current checkpoint: NMT source `f5d8c7a3`, handoff `0363b16f`,
+exact recorded/clean Shared `10a768a0`. Selected XA channels execute the existing
+operation with native identity and source/prepared failure behavior preserved.
+All 16 focused cases pass, 13 new; Full portable/test/Windows builds: 313/625/290
+warnings, zero errors/no introduced findings. Twelve PDB bindings, two catalogs
 and 24 deployments match. Native interaction remains open.
-[Receipt](validation/nmt-selected-bank-20261017.json).
+[Receipt](validation/nmt-selected-xa-20261017.json).
 
-In progress: selected XA channels through the same operation mechanism. The
-three production paths and new SelectedXaAudioOperationTests are applied;
-qualification is pending. Preserve exact native channel identities, source/output
-failure policy and whole-file CLI behavior. Earlier SMAF/MIDI (17 cases) and
-bounded GAX (38 cases) remain qualified at their separately recorded sources;
-native listening and broader fidelity/platform/release gates remain open.
+In progress: FSB3/THAW XMA operation adoption, internal returned paths and truthful
+FFmpeg/DAT requirements. Six production changes are prepared as an unapplied
+patch; focused tests are being prepared. Two smallest valid existing selected
+samples are available for actual success/path checks. Earlier VAB/KAT (18 cases),
+SMAF/MIDI (17 cases) and bounded GAX (38 cases) retain their separately recorded
+sources. Native listening and broader fidelity/platform/release gates remain open.
 
 Canonical Shared source `d14adee7` integrates the 40-file native map streaming/
 pooling work. Fresh Full builds pass with 763/268/35/509 warnings, zero errors/new

@@ -9,7 +9,8 @@ are separate; no milestone is accepted across all four applications.
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
 | Shared native map streaming integration | Canonical source `d14adee7` preserves both Bethesda commits and all 40 unique candidate files. No consumer pins moved. | Fresh Full Core/tests, Media/tests, linked WinUI/tests and Gallery builds pass: 763/268/35/509 warnings, zero errors/new changed-line findings. All 12 focused checks pass; 44 source/PDB bindings, 16 deployment pairs and the Core catalog match. Historical 408 managed/147 native remain separately source-bound; merged native and consumer acceptance remain open. [Receipt](docs/validation/shared-s0b-integration-20261017.json). |
-| NMT selected XA previews | Candidate applied in primary NMT at unchanged Shared `10a768a0`; exact native channel identities execute the existing XA registration. | Qualification pending: AudioConversionRequest, AudioConversionOperation, AudioConverterTabOperations and new SelectedXaAudioOperationTests. Patches were prepared during the preceding build, then applied after its committed checkpoint. |
+| NMT encoded-bank operations | Six production changes for FSB3/THAW XMA are prepared as an unapplied patch: existing helpers, internal returned paths, truthful registrations and display keys. | Focused tests are being prepared; application source has not adopted this batch. Two smallest existing real selected samples are available for actual operation success/path checks. |
+| NMT selected XA previews | Primary source `f5d8c7a3`, handoff `0363b16f`, exact clean Shared `10a768a0`: selected native XA channels execute the existing operation, preserving source/byte errors and whole-file defaults. | 16/16 focused cases pass, 13 new. Full portable/test/Windows: 313/625/290 warnings, zero errors/no introduced findings. Twelve PDB bindings, two catalogs and 24 deployments match. Native interaction remains open. [Receipt](docs/validation/nmt-selected-xa-20261017.json). |
 | NMT selected raw-bank previews | Primary source `5874b6b6`, handoff `78027d0c`, exact clean Shared `10a768a0`: selected VAB/KAT previews execute existing operations with native indices/rates and prepared/source ownership. Cues and whole-bank defaults remain. | 18/18 focused cases pass, 13 new. Full portable/test/Windows: 313/625/290 warnings, zero errors/no introduced findings. Fourteen PDB bindings, two catalogs and 24 deployments match. Native interaction remains open. [Receipt](docs/validation/nmt-selected-bank-20261017.json). |
 | NMT SMAF/MIDI CLI operations | Primary source `a2c55445`, handoff `52b8a24e`, exact clean Shared `10a768a0`: dedicated CLI commands execute registered operations with nullable MIDI sequence selection and explicit dependency requirements. | 17/17 focused cases pass, seven new. Full portable/test/Windows app-only: 313/625/290 warnings, zero errors/no introduced findings. Eighteen PDB bindings, two catalogs and 24 deployments match. Native MIDI output remains unrun without its library/bank. [Receipt](docs/validation/nmt-score-cli-20261017.json). |
 | NMT bounded GAX synthesis and operations | Primary source `27975df3`, handoff `ed53b5fd`, exact clean Shared `10a768a0`; actual GUI and both CLI routes use reusable PCM blocks and `audio.convert.gax`. | 38/38 cases pass, 16 new. Full portable/test/normal-reference Windows: 313/625/504 warnings, zero errors/no changed-file findings. 33 source/PDB bindings, two catalogs and 24 deployments match. Native playback/listening and broader acceptance remain open. [Receipt](docs/validation/nmt-gax-streaming-20261017.json). |
@@ -55,19 +56,20 @@ canonical changes are preserved. Application adoption and merged native payload
 checks remain separate; no GUI slot was used. The earlier private native result
 (147 passed, three explicit interaction skips) is retained at its actual source.
 
-**Current NMT checkpoint:** Selected raw-bank source `5874b6b6`, handoff
-`78027d0c`, exact recorded/clean Shared `10a768a0`. All 18 focused cases pass,
-13 new; Full portable application/test/Windows builds: 313/625/290 warnings,
-zero errors/no introduced findings. Fourteen source/PDB bindings, two catalogs and
-24 deployments match. Original 310 status records/staging and 26 protected files
-remain. Raw VAB/KAT selections preserve names, rates, nullable whole-bank defaults,
-prepared payloads, cue routing, source capture and retryable retirement.
+**Current NMT checkpoint:** Selected XA source `f5d8c7a3`, handoff `0363b16f`,
+exact recorded/clean Shared `10a768a0`. All 16 focused cases pass, 13 new;
+Full portable application/test/Windows builds: 313/625/290 warnings, zero errors/no
+introduced findings. Twelve source/PDB bindings, two catalogs and 24 deployments
+match. Original 310 status records/staging and 26 protected files remain. Native
+channel identity, source/prepared precedence, cancellation, retained failures and
+whole-file/CLI defaults pass. Codec fidelity itself was unchanged.
 
-Current implementation: selected XA channels through existing operations. Only
-the four paths above are claimed; patches are applied and qualification is pending.
-Keep native channel identity, selected-only output, source/output error behavior
-and whole-file CLI defaults. Earlier score/GAX results retain their recorded
-sources. GUI/listening, platform, complete fidelity/domain/quality/licensing/release
+Current implementation: preparing FSB3/THAW XMA operation adoption. Its six-file
+production patch is unapplied; focused tests and two bounded real selected checks
+are being prepared. Return helper-owned paths rather than duplicating sanitized
+names; preserve original DAT identity and report actual FFmpeg/DAT requirements.
+Earlier VAB/KAT, score and GAX results retain their recorded sources.
+GUI/listening, platform, complete fidelity/domain/quality/licensing/release
 acceptance remains open. The full M1-M6/TB1-TB6 program stays active.
 
 The earlier PNG and operation/staging receipts retain their exact source-bound
@@ -128,7 +130,7 @@ changes are being committed. [Source-bound correction](docs/validation/nmt-runti
 
 **Historical next-step correction:** The Xbox texture CLI adapter and subsequent
 bounded GAX operation are now committed and qualified in the current matrix above.
-SMAF/MIDI CLI and selected VAB/KAT adoption are also qualified; selected XA is active.
+SMAF/MIDI CLI and selected VAB/KAT/XA adoption are also qualified; encoded-bank operation patches are being prepared.
 
 The eight-file operation/staging batch is committed and qualified above. PAK,
 Disc and NextGen requests use existing executable typed guards; optional/source-

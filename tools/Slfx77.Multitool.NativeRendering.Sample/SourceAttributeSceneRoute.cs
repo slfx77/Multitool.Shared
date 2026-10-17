@@ -38,12 +38,12 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
             return output;
         }
         float4 PSColor(PixelInput input) : SV_Target { return input.Color; }
-        uint4 PSInspection(PixelInput input, uint triangle : SV_PrimitiveID,
+        uint4 PSInspection(PixelInput input, uint triangleIndex : SV_PrimitiveID,
             bool frontFace : SV_IsFrontFace) : SV_Target
         {
             if ((InspectionFaces == 1 && !frontFace) || (InspectionFaces == 2 && frontFace)) discard;
             uint depth = asuint(input.Position.z);
-            return uint4(InstanceWord, triangle + 1u, depth, depth);
+            return uint4(InstanceWord, triangleIndex + 1u, depth, depth);
         }
         """;
 
@@ -137,9 +137,10 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
         _threadId = Environment.CurrentManagedThreadId;
         _sampleCount = sampleCount;
         _pipelines = new ShaderPipelineResources(context.Device, VariantCount * 2);
+        // HLSL rounds this matrix plus two scalar words to a complete 80-byte constant buffer.
         _pipelines.Initialize(new VersionedRootSignatureDescription(new RootSignatureDescription1(
             RootSignatureFlags.AllowInputAssemblerInputLayout,
-            [new RootParameter1(new RootConstants(0, 0, 18), ShaderVisibility.All)], [])));
+            [new RootParameter1(new RootConstants(0, 0, 20), ShaderVisibility.All)], [])));
         var vertex = ShaderCompiler.CompileSource(new ShaderSource("source-attribute-route.hlsl", ShaderSourceText),
             "VSMain", "vs_5_1");
         var color = ShaderCompiler.CompileSource(new ShaderSource("source-attribute-route.hlsl", ShaderSourceText),
@@ -207,10 +208,15 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
     {
         var wireframe = (variant & 4) != 0;
         var samples = inspection ? 1 : _sampleCount;
+        // Vortice's Opaque preset still enables One/Zero blending, which integer inspection targets forbid.
+        var blend = BlendDescription.Opaque;
+        var colorBlend = blend.RenderTarget[0];
+        colorBlend.BlendEnable = false;
+        blend.RenderTarget[0] = colorBlend;
         return new GraphicsPipelineStateDescription
         {
             RootSignature = _pipelines!.RootSignature, VertexShader = vertex, PixelShader = pixel,
-            BlendState = BlendDescription.Opaque,
+            BlendState = blend,
             RasterizerState = new RasterizerDescription
             {
                 FillMode = wireframe ? FillMode.Wireframe : FillMode.Solid,
@@ -258,6 +264,8 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
             commands.SetGraphicsRoot32BitConstant(0, BitConverter.SingleToUInt32Bits(values[index]), checked((uint)index));
         commands.SetGraphicsRoot32BitConstant(0, checked((uint)context.InstanceIndex + 1), 16);
         commands.SetGraphicsRoot32BitConstant(0, (uint)context.InspectionFaces, 17);
+        commands.SetGraphicsRoot32BitConstant(0, 0, 18);
+        commands.SetGraphicsRoot32BitConstant(0, 0, 19);
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         context.BindGeometry();
         commands.DrawIndexedInstanced(checked((uint)context.Primitive.Indices.Count), 1, 0, 0, 0);

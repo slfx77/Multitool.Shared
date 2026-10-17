@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using Slfx77.Multitool.Core.Media;
@@ -240,6 +241,124 @@ public static class WaveExporter
         WritePcm16Content(writer, layout.Format, layout.DataBytes, layout.RiffBytes, samples, loop);
     }
 
+    /// <summary>Streams exact interleaved PCM16 blocks and patches the WAVE lengths after enumeration completes.</summary>
+    /// <param name="destination">Borrowed writable, seekable stream, written at its current position and left open.</param>
+    /// <param name="sampleRate">Positive samples per second.</param>
+    /// <param name="channels">Positive channel count whose frame alignment and byte rate fit the PCM format fields.</param>
+    /// <param name="blocks">Borrowed complete-frame blocks, consumed synchronously before requesting the next block.</param>
+    /// <param name="cancellationToken">Cancels admission, enumeration boundaries, and bounded payload writes.</param>
+    /// <returns>The number of complete PCM frames written.</returns>
+    /// <exception cref="ArgumentNullException">The destination or block sequence is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A positive format field or PCM field width is invalid.</exception>
+    /// <exception cref="ArgumentException">The destination is not writable and seekable.</exception>
+    /// <exception cref="InvalidDataException">A block contains partial frames, or the total payload exceeds the RIFF limit.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is observed before enumeration or a bounded write.</exception>
+    /// <exception cref="IOException">The destination rejects a position query, seek, write, or flush.</exception>
+    /// <remarks>
+    ///     Validates admission before obtaining the enumerator or writing. Retains exact signed sample bits without
+    ///     collecting the sequence; a producer may reuse its block storage after the next enumeration request.
+    ///     Disposes the enumerator on every exit and flushes the borrowed output on writer disposal. Successful
+    ///     completion restores the output position to the payload end after patching the header at its original
+    ///     position. A failure leaves partial output for the caller's existing staged-file owner to discard.
+    ///     Cleanup attempts both participants and preserves the first failure if a later disposal or flush also fails.
+    /// </remarks>
+    public static long WritePcm16Blocks(Stream destination, int sampleRate, int channels,
+        IEnumerable<ReadOnlyMemory<short>> blocks, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        ArgumentNullException.ThrowIfNull(blocks);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sampleRate);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(channels);
+        if (!destination.CanWrite || !destination.CanSeek)
+        {
+            throw new ArgumentException("WAVE output must be writable and seekable.", nameof(destination));
+        }
+
+        var format = ValidatePcm16Layout(sampleRate, channels, ReadOnlySpan<short>.Empty, null).Format;
+        cancellationToken.ThrowIfCancellationRequested();
+        var origin = destination.Position;
+        IEnumerator<ReadOnlyMemory<short>>? enumerator = null;
+        BinaryWriter? writer = null;
+        Exception? failure = null;
+        long sampleFrames = 0;
+        try
+        {
+            enumerator = blocks.GetEnumerator();
+            writer = new BinaryWriter(destination, Encoding.UTF8, true);
+            Span<byte> header = stackalloc byte[PcmHeaderLength];
+            WriteHeader(header, format, 0, 0);
+            cancellationToken.ThrowIfCancellationRequested();
+            writer.Write(header);
+
+            long dataBytes = 0;
+            while (true)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var hasBlock = enumerator.MoveNext();
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!hasBlock)
+                {
+                    break;
+                }
+
+                var block = enumerator.Current;
+                if (block.Length % channels != 0)
+                {
+                    throw new InvalidDataException("The PCM16 producer returned a block containing partial frames.");
+                }
+
+                var blockBytes = (long)block.Length * sizeof(short);
+                if (blockBytes > uint.MaxValue - 36L - dataBytes)
+                {
+                    throw new InvalidDataException("PCM16 output exceeds the RIFF WAVE size limit.");
+                }
+
+                cancellationToken.ThrowIfCancellationRequested();
+                WritePcm16Samples(writer, block.Span, cancellationToken);
+                dataBytes += blockBytes;
+            }
+
+            var end = destination.Position;
+            WriteHeader(header, format, checked((uint)dataBytes), checked((uint)(36 + dataBytes)));
+            cancellationToken.ThrowIfCancellationRequested();
+            destination.Position = origin;
+            writer.Write(header);
+            destination.Position = end;
+            sampleFrames = dataBytes / format.BlockAlign;
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+        }
+        finally
+        {
+            try
+            {
+                enumerator?.Dispose();
+            }
+            catch (Exception exception)
+            {
+                failure ??= exception;
+            }
+
+            try
+            {
+                writer?.Dispose();
+            }
+            catch (Exception exception)
+            {
+                failure ??= exception;
+            }
+        }
+
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+
+        return sampleFrames;
+    }
+
     /// <summary>Validates exact-sample layout without touching a destination or allocating sample storage.</summary>
     /// <param name="sampleRate">Already validated positive rate.</param>
     /// <param name="channels">Already validated positive channel count.</param>
@@ -341,30 +460,36 @@ public static class WaveExporter
     /// <summary>Writes borrowed signed words in bounded little-endian blocks without materializing the full byte payload.</summary>
     /// <param name="writer">Borrowed output writer.</param>
     /// <param name="samples">Borrowed interleaved sample words, never modified.</param>
-    private static void WritePcm16Samples(BinaryWriter writer, ReadOnlySpan<short> samples)
+    /// <param name="cancellationToken">Optional cancellation observed at each bounded payload write.</param>
+    private static void WritePcm16Samples(BinaryWriter writer, ReadOnlySpan<short> samples,
+        CancellationToken cancellationToken = default)
     {
         const int maximumWriteBytes = 64 * 1024;
         if (BitConverter.IsLittleEndian)
         {
-            var bytes = MemoryMarshal.AsBytes(samples);
-            while (!bytes.IsEmpty)
+            while (!samples.IsEmpty)
             {
-                var count = Math.Min(bytes.Length, maximumWriteBytes);
-                writer.Write(bytes[..count]);
-                bytes = bytes[count..];
+                cancellationToken.ThrowIfCancellationRequested();
+                var count = Math.Min(samples.Length, maximumWriteBytes / sizeof(short));
+                writer.Write(MemoryMarshal.AsBytes(samples[..count]));
+                cancellationToken.ThrowIfCancellationRequested();
+                samples = samples[count..];
             }
             return;
         }
 
-        var buffer = new byte[Math.Min(samples.Length * sizeof(short), maximumWriteBytes)];
+        var buffer = new byte[Math.Min(samples.Length, maximumWriteBytes / sizeof(short)) * sizeof(short)];
         while (!samples.IsEmpty)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var count = Math.Min(samples.Length, buffer.Length / sizeof(short));
             for (var index = 0; index < count; index++)
             {
                 BinaryPrimitives.WriteInt16LittleEndian(buffer.AsSpan(index * sizeof(short)), samples[index]);
             }
+            cancellationToken.ThrowIfCancellationRequested();
             writer.Write(buffer.AsSpan(0, count * sizeof(short)));
+            cancellationToken.ThrowIfCancellationRequested();
             samples = samples[count..];
         }
     }
@@ -495,8 +620,8 @@ public static class WaveExporter
     /// <summary>Writes all standard PCM header fields for both normalized conversion and exact source-frame splicing.</summary>
     /// <param name="output">At least 44 writable bytes.</param>
     /// <param name="format">Literal validated or adapter-retained PCM format fields.</param>
-    /// <param name="audioLength">Unsigned data length, or zero while a normalized stream's length is unknown.</param>
-    /// <param name="riffLength">Unsigned RIFF payload length, or zero pending the normalized stream's final patch.</param>
+    /// <param name="audioLength">Unsigned data length, or zero while a streamed payload's length is unknown.</param>
+    /// <param name="riffLength">Unsigned RIFF payload length, or zero pending a streamed payload's final patch.</param>
     private static void WriteHeader(Span<byte> output, PcmWaveFormat format, uint audioLength, uint riffLength)
     {
         "RIFF"u8.CopyTo(output);

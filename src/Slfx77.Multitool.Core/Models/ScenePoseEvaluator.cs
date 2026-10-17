@@ -145,6 +145,9 @@ public sealed class ScenePoseEvaluator
     /// <summary>Whether material retention was explicitly selected for subsequent ordinary pose-based presentation.</summary>
     internal bool RetainsSourceMaterials { get; }
 
+    /// <summary>Whether structurally checked auxiliary geometry was explicitly retained for subsequent pose-based presentation.</summary>
+    internal bool RetainsSourceGeometry { get; }
+
     /// <summary>Shares pose validation and traversal while selecting explicit source coordinate and bind interpretation.</summary>
     /// <param name="document">The exact immutable source retained by this evaluator.</param>
     /// <param name="sourceSpaceEvaluation">Whether units/basis remain uninterpreted and declared joint-local identity binds are admitted.</param>
@@ -170,6 +173,7 @@ public sealed class ScenePoseEvaluator
 
         UsesSourceCoordinates = retainSourceCoordinates;
         RetainsSourceMaterials = retainSourceMaterials;
+        RetainsSourceGeometry = retainSourceGeometry;
         Document = document;
         _parents = new int[document.Nodes.Count];
         Array.Fill(_parents, -1);

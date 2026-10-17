@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
 using Xunit;
 using static Slfx77.Multitool.Core.Tests.ScenePoseTestScenes;
 
@@ -64,6 +65,95 @@ public sealed class SceneSourceGeometryPoseTests
         Assert.Equal(ExpectedFaceCorners, original.Faces!.CornerIndices);
         Assert.Equal(ExpectedTriangleIndices, original.Indices);
         Assert.Throws<NotSupportedException>(() => SceneValidation.RequirePreparedMaterials(source, token));
+    }
+
+    /// <summary>Pose-based presentation and independent rest framing carry the exact auxiliary-geometry policy.</summary>
+    /// <param name="sourceCoordinates">Whether source coordinate metadata must remain uninterpreted.</param>
+    /// <param name="explicitBudget">Whether presentation uses the overload with an explicit storage budget.</param>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void PresentationAndRestBoundsRetainExplicitSourceGeometry(bool sourceCoordinates, bool explicitBudget)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document(Primitive(), sourceCoordinates);
+        var primitive = source.Meshes[0].Primitives[0];
+        var evaluator = ScenePoseEvaluator.CreateRetainingSourceGeometry(source, sourceCoordinates, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        var presentation = explicitBudget
+            ? ScenePresentationWorkspace.CreateForPose(pose, ScenePresentationWorkspace.DefaultMaximumBytes, token)
+            : ScenePresentationWorkspace.CreateForPose(pose, token);
+        Assert.Same(source, presentation.Document);
+        Assert.Same(primitive.Attributes, presentation.Document.Meshes[0].Primitives[0].Attributes);
+        Assert.Same(primitive.Faces, presentation.Document.Meshes[0].Primitives[0].Faces);
+        Assert.Same(primitive.PointIndices, presentation.Document.Meshes[0].Primitives[0].PointIndices);
+        Assert.Same(source.Materials[0].Source, presentation.Document.Materials[0].Source);
+        Assert.Same(source.Units, presentation.Document.Units);
+        Assert.Same(source.SourceBasis, presentation.Document.SourceBasis);
+
+        evaluator.EvaluateRest(pose, token);
+        presentation.Update(pose, null, token);
+        AssertMeasuredBounds(presentation.MeasurePreviewBounds(pose, token), new Vector3(10.5f, 20, 30),
+            new Vector3(12.5f, 23, 30));
+        evaluator.EvaluateClip(pose, 0, 2, token);
+        presentation.Update(pose, null, token);
+        AssertMeasuredBounds(presentation.MeasurePreviewBounds(pose, token), new Vector3(14, 20, 30),
+            new Vector3(18, 23, 30));
+        var poseVersion = pose.Version;
+        var presentationVersion = presentation.Version;
+        var positions = pose.GetWorldPositions(0).ToArray();
+        AssertMeasuredBounds(presentation.MeasureRestPreviewBounds(pose.BufferByteCount, token),
+            new Vector3(10.5f, 20, 30), new Vector3(12.5f, 23, 30));
+        Assert.Same(pose, presentation.Pose);
+        Assert.Equal(poseVersion, pose.Version);
+        Assert.Equal(presentationVersion, presentation.Version);
+        Assert.Equal(positions, pose.GetWorldPositions(0).ToArray());
+        Assert.Throws<NotSupportedException>(() => SceneValidation.RequirePreparedMaterials(source, token));
+
+        var ordinaryMaterial = Document(Primitive(), sourceCoordinates, false);
+        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(ordinaryMaterial, token));
+        Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateInSourceCoordinates(ordinaryMaterial, token));
+        Assert.Throws<InvalidDataException>(() => new ScenePresentationWorkspace(ordinaryMaterial, 0, token));
+    }
+
+    /// <summary>Carrying source geometry does not bypass presentation, rest-pose storage or cancellation guards.</summary>
+    /// <param name="sourceCoordinates">Whether explicit source coordinates accompany geometry retention.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SourceGeometryPresentationPreservesCancellationAndBudgets(bool sourceCoordinates)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var evaluator = ScenePoseEvaluator.CreateRetainingSourceGeometry(Document(Primitive(), sourceCoordinates),
+            sourceCoordinates, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(pose, token);
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        Assert.Throws<OperationCanceledException>(() => ScenePresentationWorkspace.CreateForPose(pose, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() => ScenePresentationWorkspace.CreateForPose(pose,
+            ScenePresentationWorkspace.DefaultMaximumBytes, canceled.Token));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ScenePresentationWorkspace.CreateForPose(pose, -1, token));
+        Assert.Throws<InvalidOperationException>(() => ScenePresentationWorkspace.CreateForPose(pose, 0, token));
+
+        var presentation = ScenePresentationWorkspace.CreateForPose(pose, token);
+        Assert.Equal(presentation.BufferByteCount,
+            ScenePresentationWorkspace.CreateForPose(pose, presentation.BufferByteCount, token).BufferByteCount);
+        presentation.Update(pose, null, token);
+        var poseVersion = pose.Version;
+        var presentationVersion = presentation.Version;
+        Assert.Throws<OperationCanceledException>(() => presentation.Update(pose, null, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() => presentation.MeasurePreviewBounds(pose, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() => presentation.MeasureRestPreviewBounds(pose.BufferByteCount, canceled.Token));
+        Assert.Throws<InvalidOperationException>(() => presentation.MeasureRestPreviewBounds(0, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() => presentation.MeasureRestPreviewBounds(-1, token));
+        Assert.Same(pose, presentation.Pose);
+        Assert.Equal(poseVersion, pose.Version);
+        Assert.Equal(presentationVersion, presentation.Version);
+        AssertMeasuredBounds(presentation.MeasurePreviewBounds(pose, token), new Vector3(10.5f, 20, 30),
+            new Vector3(12.5f, 23, 30));
     }
 
     /// <summary>Auxiliary retention still validates stream cardinality, sparse point mappings and both index domains.</summary>
@@ -199,21 +289,35 @@ public sealed class SceneSourceGeometryPoseTests
     /// <summary>Creates exact dyadic morph/TRS values and an explicitly unresolved source material.</summary>
     /// <param name="primitive">The immutable primitive retained by the document.</param>
     /// <param name="sourceCoordinates">Whether source coordinate metadata remains uninterpreted.</param>
+    /// <param name="sourceMaterial">Whether the material retains an explicitly unresolved source preparation requirement.</param>
     /// <returns>A tiny animated source with known rest and endpoint coordinates.</returns>
-    private static ModelDocument Document(ScenePrimitive primitive, bool sourceCoordinates = false)
+    private static ModelDocument Document(ScenePrimitive primitive, bool sourceCoordinates = false, bool sourceMaterial = true)
     {
         return new ModelDocument("fixture", "auxiliary", [new SceneDefinition("same", [0])],
             [new SceneNode("same", new SceneTrs(new Vector3(10, 20, 30), Quaternion.Identity, new Vector3(2, 3, 4)),
                 meshIndex: 0)],
             [new SceneMesh("same", [primitive], morphWeights: primitive.MorphTargets.Count == 0 ? null : [.25f])],
-            [SceneMaterial.FromSource("pending", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
-                requiredPreparation: new SceneMaterialPreparationRequirement("fixture.texture", "Decode source.")))],
+            [sourceMaterial
+                ? SceneMaterial.FromSource("pending", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
+                    requiredPreparation: new SceneMaterialPreparationRequirement("fixture.texture", "Decode source.")))
+                : new SceneMaterial("ordinary", Vector4.One)],
             animations: [new SceneAnimation("same", primitive.MorphTargets.Count == 0
                     ? [] : [new SceneMorphTrack(0, 1, [0, 2], [0, 1])], transformTracks:
                 [new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, 2], [2, 3, 4, 4, 3, 4])])],
             units: sourceCoordinates ? new SceneUnits(.01, SceneValueProvenance.Authored) : null,
             sourceBasis: sourceCoordinates ? new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ,
                 SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored, right: Vector3.UnitX) : null);
+    }
+
+    /// <summary>Compares independently authored exact bounds after presentation or independent rest sampling.</summary>
+    /// <param name="bounds">The measured indexed geometry, which must not be absent.</param>
+    /// <param name="minimum">Expected world-space minimum.</param>
+    /// <param name="maximum">Expected world-space maximum.</param>
+    private static void AssertMeasuredBounds(Bounds3? bounds, Vector3 minimum, Vector3 maximum)
+    {
+        Assert.NotNull(bounds);
+        Assert.Equal(minimum, bounds.Minimum);
+        Assert.Equal(maximum, bounds.Maximum);
     }
 
     /// <summary>Retains five distinct translated joints under one root with ordinary or explicitly special binds.</summary>

@@ -1,5 +1,7 @@
 # Application migration workflows
 
+Shared `b2d44340` supplies Bethesda's requested regional-producer extension: caller-defined tile dimensions, map placement/density, declared alpha and empty-region retirement. The original NMT API is preserved; 17 affected cases and Full Core/tests builds pass with no new diagnostics. Application pins remain unchanged. Bethesda owns Arena adoption, lazy preparation, original-input retention and native acceptance. [Receipt](validation/shared-regional-map-levels-20261017.json).
+
 October 17 current checkpoint: NMT source `9a7380a8`, handoff `71ec02de`,
 exact recorded/clean Shared `7bd758a7`. THPS2 GBA art uses requested regions through
 the same pooled native map producer as GBC. All 14 cases pass, including original

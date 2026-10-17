@@ -15,10 +15,13 @@ three saved-golden game comparisons. Those checks were not repeated for GBA.
 qualifies seven producer ownership/cancellation cases.
 [Receipt](validation/shared-regional-map-tiles-20261017.json).
 
-Next: inspect the two known small static PSX PC fixtures through the actual parser
-before native admission. Packet/display-domain colors, visibility, animation and
-unsupported material behavior must retain fallback until represented. No PSX
-source patch is applied. Earlier GBA morph captures, encoded-bank, XA, VAB/KAT,
+The two known PSX assets were inspected through the actual qualified parser.
+`control.PSX` is v6 but skinned and dynamically lit; `items.PSX` is v4 with packet
+colors, pulses, texture animation and blending. Neither is a qualified static
+opaque native pilot. Native PSX admission remains unimplemented; retain existing
+compatibility while choosing the next common migration component separately.
+[Inspection receipt](validation/nmt-psx-native-admission-20261017.json).
+Earlier GBA morph captures, encoded-bank, XA, VAB/KAT,
 SMAF/MIDI and GAX receipts retain their separately recorded source and limits.
 
 The `d14adee7` 40-file native map integration is adopted by NMT through

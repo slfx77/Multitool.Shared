@@ -80,11 +80,13 @@ The prior native GBA morph checkpoint retains its nine cases and three actual
 windowless poses. [Visual gallery](TestOutput/nmt-gba-native-animation-20261017/visual-probe/results/index.html).
 Its assumed 60 Hz/linear timing and independent engine-fidelity limits remain.
 
-Next bounded investigation: static PSX native admission. Opaque/unlit declarations
-alone do not prove parity: raw GPU packet colors, display-domain Gouraud/modulation,
-visibility groups, animation and unsupported materials must be represented before
-adoption. No PSX source patch is applied or qualified. Inspect only the two known
-small PC fixtures through the existing parser before choosing that component.
+The two-file PSX inspection completed against the qualified portable payload.
+`control.PSX` is v6 with one skeleton, 11 skinned primitives and 16 dynamic-lighting
+meshes. `items.PSX` is v4, with packet colors/flags, pulses, texture animation and
+blending. Neither qualifies a static opaque native route. No PSX adapter was
+added. [Inspection receipt](docs/validation/nmt-psx-native-admission-20261017.json).
+Choose the next common migration gap separately from these rendering-fidelity
+requirements; preserve existing compatibility until the required features qualify.
 The full M1-M6/TB1-TB6/fidelity/domain/quality/platform/release program stays active.
 
 The earlier PNG and operation/staging receipts retain their exact source-bound

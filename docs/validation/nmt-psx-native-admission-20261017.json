@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "sourceCommit": "9a7380a87e3677c602ae26f630a396c4986ad647",
+  "handoffCommit": "71ec02de470f641686b25cbe34888ec1583ec7b8",
+  "sharedPin": "7bd758a7c162f33635793db74dd2b426aca2ec45",
+  "scope": "Two exact existing fixtures through actual portable MeshModelParser; no native implementation/admission, render, export or GUI acceptance.",
+  "actualExitCode": 0,
+  "provenance": {
+    "report": "TestOutput/nmt-psx-native-preview-20261017/inspection.json",
+    "reportSha256": "d352c4b82c893a9abcb47a180ae9d2a1d320619c3443ff77677055dc124173b9",
+    "loadedPayloadsMatchQualifiedGbaDeployments": true,
+    "coordinator": "Maintained slot held for compilation and execution; released in finally.",
+    "sourceSha256": "3ba2e63fc26a900ce80b613e66cb257fb10fa883dcb1579bc6e7e66bb6cf574e"
+  },
+  "fixtures": [
+    {
+      "file": "control.PSX",
+      "bytes": 249988,
+      "sha256": "f0a21ad6bcfe1708f01109748be4c0f300c7765477bf7879ff264fe748dc5313",
+      "source": {
+        "version": 6,
+        "revision": "NeversoftV6",
+        "hierarchy": true,
+        "super": true,
+        "stitched": false,
+        "pshCompanion": true,
+        "colourPulses": 0,
+        "meshes": 16,
+        "objects": 16,
+        "faces": 3352,
+        "dynamicLightingMeshes": 16,
+        "spriteMeshes": 0,
+        "semiTransparentFaces": 0,
+        "gouraudFaces": 0,
+        "texturedFaces": 3352,
+        "nonneutralFlatTexturedFaces": 3352,
+        "textureWibbleFaces": 0,
+        "faceFlags": [
+          {
+            "flags": 31,
+            "count": 3315
+          },
+          {
+            "flags": 15,
+            "count": 37
+          }
+        ]
+      },
+      "normalized": {
+        "sourceKind": "Psx",
+        "triangles": 3389,
+        "meshes": 1,
+        "nodes": 1,
+        "primitives": 11,
+        "vertices": 10167,
+        "skeletons": 1,
+        "clips": 0,
+        "cameras": 0,
+        "nativeStates": 0,
+        "nodeNativeStates": 0,
+        "primitiveNativeStates": 0,
+        "skinnedPrimitives": 11,
+        "morphPrimitives": 0,
+        "packetVertices": 0,
+        "primitiveFlagVertices": 0,
+        "wibbleVertices": 0,
+        "pulseVertices": 0,
+        "nonwhiteVertices": 0,
+        "nonuniformColorPrimitives": 0
+      },
+      "visibilityGroups": 0,
+      "materials": 12
+    },
+    {
+      "file": "items.PSX",
+      "bytes": 26892,
+      "sha256": "2ca7528872ebcb144ae0bb1d5f8af411c5db595cc286b62ea25d7b4cf839fc35",
+      "source": {
+        "version": 4,
+        "revision": "NeversoftV4",
+        "hierarchy": false,
+        "super": false,
+        "stitched": false,
+        "pshCompanion": false,
+        "colourPulses": 20,
+        "meshes": 9,
+        "objects": 9,
+        "faces": 229,
+        "dynamicLightingMeshes": 0,
+        "spriteMeshes": 0,
+        "semiTransparentFaces": 61,
+        "gouraudFaces": 158,
+        "texturedFaces": 87,
+        "nonneutralFlatTexturedFaces": 7,
+        "textureWibbleFaces": 24,
+        "faceFlags": [
+          {
+            "flags": 2256,
+            "count": 6
+          },
+          {
+            "flags": 4096,
+            "count": 64
+          },
+          {
+            "flags": 6144,
+            "count": 72
+          },
+          {
+            "flags": 22531,
+            "count": 8
+          },
+          {
+            "flags": 2291,
+            "count": 24
+          },
+          {
+            "flags": 6147,
+            "count": 18
+          },
+          {
+            "flags": 6211,
+            "count": 14
+          },
+          {
+            "flags": 3,
+            "count": 4
+          },
+          {
+            "flags": 4099,
+            "count": 2
+          },
+          {
+            "flags": 2243,
+            "count": 8
+          },
+          {
+            "flags": 18659,
+            "count": 8
+          },
+          {
+            "flags": 16611,
+            "count": 1
+          }
+        ]
+      },
+      "normalized": {
+        "sourceKind": "Psx",
+        "triangles": 428,
+        "meshes": 67,
+        "nodes": 67,
+        "primitives": 72,
+        "vertices": 1284,
+        "skeletons": 0,
+        "clips": 0,
+        "cameras": 0,
+        "nativeStates": 1,
+        "nodeNativeStates": 0,
+        "primitiveNativeStates": 84,
+        "skinnedPrimitives": 0,
+        "morphPrimitives": 0,
+        "packetVertices": 1284,
+        "primitiveFlagVertices": 1284,
+        "wibbleVertices": 72,
+        "pulseVertices": 552,
+        "nonwhiteVertices": 1278,
+        "nonuniformColorPrimitives": 60
+      },
+      "visibilityGroups": 0,
+      "materials": 12
+    }
+  ],
+  "disposition": "Neither fixture qualifies static opaque native admission. control is skinned with dynamic-lighting declarations; items is v4 with packet colors, pulses, wibble and blending. Keep existing compatibility and choose common implementation separately from rendering-fidelity work."
+}

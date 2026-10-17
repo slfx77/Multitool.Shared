@@ -1,0 +1,212 @@
+{
+  "date": "2026-10-17",
+  "applicationCommit": "f56937166ea85bff635b4c386ea75a0b9d63826b",
+  "baseCommit": "33cee4e4b22413de3058d105dcf2bd15ec896466",
+  "exactShared": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+  "sources": {
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs": "bfa2eb5233b4ef6339401254ceba5a1f00d8e4ca672038858f8f08a90ad24f26",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NeutralSceneCopy.cs": "7ff61dff9c3963336643e5ade116b60446e4c41d58db31b710e12990070dfdc0",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs": "f1cca3e9e6cd7993f1db6bb3e9812108bc7f18e0a127e4c12e939384f2e6c40f",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6SceneAdapterTests.cs": "8ff4a48193aeab105af52fe5abd5c08e07a7a7c5eaa721faa112ac3198d8c4d2"
+  },
+  "implementation": "Reusable ordinary image/sampler/corner/root copying preserves DDM/DFF behavior. Direct emitted PSX v6 conversion preserves split corners, original indices and node identities, complete four-slot skin palettes, bind/root matrices and existing linear/step track seconds without GLB serialization. Unsupported domains refuse explicitly.",
+  "consumerIntegration": "Portable and Windows app core builds contain the adapter. PSX preview/export admission is unchanged; the new conversion is exercised by focused portable tests, not a GUI producer.",
+  "tests": {
+    "newCases": 17,
+    "latestPSXRun": {
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792252359024,
+      "stop": 1792252359644
+    },
+    "unchangedExistingRegressions": {
+      "cases": 201,
+      "originalReport": "focused-tests.json",
+      "reportSha256": "a1754e822e4f283aae201f3c82c08179f7478378f7ec850457ef559392677268",
+      "unchangedProductionSources": {
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs": "bfa2eb5233b4ef6339401254ceba5a1f00d8e4ca672038858f8f08a90ad24f26",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NeutralSceneCopy.cs": "7ff61dff9c3963336643e5ade116b60446e4c41d58db31b710e12990070dfdc0"
+      },
+      "scope": "The shared copy helpers and all existing DDM/DFF source/test hosts are unchanged. R2 changes only three private PSX parameter types and new PSX test declarations; repeat only the17newcases after fresh affected app/test builds.",
+      "unchangedTestHosts": {
+        "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapterTests.cs": "70410d69798e2bb2f04674c730dd27b08173ebceb1a605bc97fdda47350620de",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmNativePreviewAdapterTests.cs": "f5e23775b03c72f600dd397f4fa7ae0150182dc658fa1be271c61bc02284b218",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/StaticDffNativePreviewTests.cs": "0ee6d9d89428bdc08e5d67cb63c5a7dcb24bc27eea9d70c0149aca1c0f34de7f",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/SkinnedDffNativePreviewTests.cs": "c81a3099a4ca80219d3015467355835e42bc9c39530d7262ca977bfbda02a068",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/BinMeshNativePreviewTests.cs": "ad06a0126fc8e6bbb2f0ab89ddb74563047da491e3e8fb438c9c6941c33ad339",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmRankedWorldAdapterTests.cs": "3f7bff57736ccd2a7b5e170f79616990a041d2c63218151662283d01a4761c9c",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmPlacedNativePreviewTests.cs": "5fad47d6b648dd39caf2ebe724784872cd8e21ba2816d752c0d741b1e3a426fb",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DffThumbnailCompanionTests.cs": "3855b0ff6d1448cb8e37ba34c3f0175e3e3c4751576de4dce22561bb013ff80e"
+      }
+    },
+    "firstRun": {
+      "tests": 218,
+      "passed": 218,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792251605074,
+      "stop": 1792251609358
+    }
+  },
+  "builds": {
+    "portable-build.log": {
+      "warnings": 313,
+      "errors": 0,
+      "scoped": []
+    },
+    "tests-build.log": {
+      "warnings": 625,
+      "errors": 0,
+      "scoped": []
+    },
+    "windows-build.log": {
+      "warnings": 293,
+      "errors": 0,
+      "scoped": []
+    }
+  },
+  "sourceCorrespondence": {
+    "pin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+    "sourceFreezeSha256": "77fcfb914e92801f3a2fcfa1eb756e407b874530627fbb88431489c2315bb304",
+    "bindings": {
+      "tests": {
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "assemblySha256": "ac3ad9552e4d2f269e0040467ea5553ec11b95bda3892bcf7e9fdfaafa2beeea",
+        "pdbSha256": "8192c1027bf371f1474d89f61855676cdf7820ba75b3404525367c532418c3a4",
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.pdb",
+        "pdbGuid": "5537b613-8cfb-41e3-8dfe-3dddcee76458",
+        "sources": {
+          "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6SceneAdapterTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6SceneAdapterTests.cs",
+            "sha256": "8ff4a48193aeab105af52fe5abd5c08e07a7a7c5eaa721faa112ac3198d8c4d2"
+          }
+        }
+      },
+      "windows": {
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "assemblySha256": "042b647aaf72669a227eaebb0453c20ac0cd70d31ab847a02eb4624f2a5c836d",
+        "pdbSha256": "5eb52fdceefe7c0ae7c378cd54c238889b3a6d0eef5ea8cdee1120586b7e72c2",
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb",
+        "pdbGuid": "0c7049f4-2691-40b7-b77b-6ff682e30af4",
+        "sources": {
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs",
+            "sha256": "f1cca3e9e6cd7993f1db6bb3e9812108bc7f18e0a127e4c12e939384f2e6c40f"
+          },
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs",
+            "sha256": "bfa2eb5233b4ef6339401254ceba5a1f00d8e4ca672038858f8f08a90ad24f26"
+          },
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NeutralSceneCopy.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NeutralSceneCopy.cs",
+            "sha256": "7ff61dff9c3963336643e5ade116b60446e4c41d58db31b710e12990070dfdc0"
+          }
+        }
+      },
+      "portable": {
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "assemblySha256": "bc4050a6175fb6aaca0bc51ef8675a46f3e4b948f67f9d472d9cf4fa8ce6f569",
+        "pdbSha256": "ea12b0fc0ef459f7f4b984dba12b467de86e97b5fc7eaa2c53dd6b5583dfc438",
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb",
+        "pdbGuid": "d0026ddd-24a6-41e0-838b-4b7670d9d16b",
+        "sources": {
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs",
+            "sha256": "f1cca3e9e6cd7993f1db6bb3e9812108bc7f18e0a127e4c12e939384f2e6c40f"
+          },
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs",
+            "sha256": "bfa2eb5233b4ef6339401254ceba5a1f00d8e4ca672038858f8f08a90ad24f26"
+          },
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NeutralSceneCopy.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NeutralSceneCopy.cs",
+            "sha256": "7ff61dff9c3963336643e5ade116b60446e4c41d58db31b710e12990070dfdc0"
+          }
+        }
+      }
+    }
+  },
+  "preservation": {
+    "commit": "f56937166ea85bff635b4c386ea75a0b9d63826b",
+    "paths": [
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs",
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/NeutralSceneCopy.cs",
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6SceneAdapterTests.cs"
+    ],
+    "exactShared": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+    "preservedInheritedStatusEntries": 310,
+    "preservedProtectedFiles": 26,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "cleanCheckoutSourceClosure": false,
+    "utc": "2026-10-17T15:53:33.414341+00:00"
+  },
+  "earlierDiagnostics": {
+    "builds": {
+      "portable-build.log": {
+        "warnings": [
+          "316"
+        ],
+        "errors": [
+          "0"
+        ],
+        "scoped": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\PsxV6SceneAdapter.cs(328,97): warning CA1859: Change type of parameter 'jointNodes' from 'System.Collections.Generic.IReadOnlyList<int[]>' to 'int[][]' for improved performance (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1859) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\PsxV6SceneAdapter.cs(244,53): warning CA1859: Change type of parameter 'meshSkins' from 'System.Collections.Generic.IReadOnlyList<int?>' to 'int?[]' for improved performance (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1859) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\PsxV6SceneAdapter.cs(213,96): warning CA1859: Change type of parameter 'materials' from 'System.Collections.Generic.IReadOnlyList<Slfx77.Multitool.Core.Models.SceneMaterial>' to 'System.Collections.Generic.List<Slfx77.Multitool.Core.Models.SceneMaterial>' for improved performance (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1859) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+        ]
+      },
+      "tests-build.log": {
+        "warnings": [
+          "630"
+        ],
+        "errors": [
+          "0"
+        ],
+        "scoped": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\PsxV6SceneAdapterTests.cs(92,26): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\PsxV6SceneAdapterTests.cs(114,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\PsxV6SceneAdapterTests.cs(156,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\PsxV6SceneAdapterTests.cs(174,21): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\PsxV6SceneAdapterTests.cs(175,17): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+        ]
+      },
+      "windows-build.log": {
+        "warnings": [
+          "296"
+        ],
+        "errors": [
+          "0"
+        ],
+        "scoped": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\PsxV6SceneAdapter.cs(244,53): warning CA1859: Change type of parameter 'meshSkins' from 'System.Collections.Generic.IReadOnlyList<int?>' to 'int?[]' for improved performance (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1859) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\PsxV6SceneAdapter.cs(213,96): warning CA1859: Change type of parameter 'materials' from 'System.Collections.Generic.IReadOnlyList<Slfx77.Multitool.Core.Models.SceneMaterial>' to 'System.Collections.Generic.List<Slfx77.Multitool.Core.Models.SceneMaterial>' for improved performance (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1859) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\PsxV6SceneAdapter.cs(328,97): warning CA1859: Change type of parameter 'jointNodes' from 'System.Collections.Generic.IReadOnlyList<int[]>' to 'int[][]' for improved performance (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1859) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+        ]
+      }
+    },
+    "disposition": "R1 builds and all218cases passed, but three new private-parameter and five new test warnings required repair. R2 fixes only those declarations, then fresh affected builds and17newcases pass. The201unchanged DDM/DFF cases retain their exact prior evidence."
+  },
+  "review": "Independent four-file read-only review found no concrete must-fix before the eight narrow analyzer repairs. Root reviewed those repairs; no public API, admission, numeric sampling or expected values changed.",
+  "packet": "TestOutput/nmt-psx-v6-scene-adapter-20261017",
+  "terminalLogs": {
+    "files": 10,
+    "rawBytes": 1957436,
+    "gzipBytes": 72089,
+    "fullReadback": true
+  },
+  "remaining": [
+    "Original PSX v6 per-corner lighting attribution and native shader/material/clock admission.",
+    "Native producer integration, real-fixture geometry/animation/material fidelity and actual GUI acceptance.",
+    "Unmapped source effects, mixed-palette meshes and cubic source layouts retain existing paths.",
+    "Complete committed NMT source closure, diagnostic debt, platform and release acceptance."
+  ]
+}

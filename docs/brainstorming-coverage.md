@@ -1,5 +1,7 @@
 # Brainstorming traceability
 
+**Direct PSX structural conversion (October17):** NMT source `f5693716` copies emitted v6 geometry, complete skin palettes and existing linear/step tracks into Shared without GLB serialization. Seventeen new cases and201 unchanged DDM/DFF regressions pass; actual portable/Windows app builds contain the adapter. [Receipt](validation/nmt-psx-v6-scene-adapter-20261017.json). M4 native producer integration, original lighting/material effects and game/GUI fidelity remain open; preview/export admission is unchanged.
+
 **NMT native route integration (October17):** Source `33cee4e4` adopts exact Shared `b26448c2` and forwards optional application shaders through existing preview and independent PNG lifetimes. Full consumer builds,18planning cases and two actual offscreen consumer captures pass;17PDB bindings match. [Receipt](validation/nmt-native-scene-route-forwarding-20261017.json). This advances M4 consumer integration; actual GUI, PSX shader production and complete committed NMT source closure remain open.
 
 **Retained output preservation (October17):** OTV source `66b21e6` uses the already-pinned Shared stage for retained WAVE copies and closes original inputs before publication. All17focused cases pass, including9new interruption/cancellation/ownership checks; Full portable and Windows builds pass. [Receipt](validation/otv-retained-wave-publication-20261017.json). This narrow M3 regression repair does not complete OTV migration or GUI acceptance.

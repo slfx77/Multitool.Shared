@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Inspection;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>Groups the coherent sampled values for one source draw without changing their interpretation.</summary>
+internal readonly struct NativeSceneDrawState
+{
+    /// <summary>Gets the camera, wireframe and ambient policy borrowed for this draw.</summary>
+    internal required SceneRenderParameters Parameters { get; init; }
+    /// <summary>Gets the final row-vector transform including billboard or sky correction.</summary>
+    internal required Matrix4x4 ViewProjection { get; init; }
+    /// <summary>Gets the corrected unit light direction and intensity.</summary>
+    internal required Vector4 LightDirection { get; init; }
+    /// <summary>Gets the corrected view/eye vector, with W indicating perspective.</summary>
+    internal required Vector4 ViewDirection { get; init; }
+    /// <summary>Gets the complete sampled linear material color.</summary>
+    internal required Vector4 BaseColor { get; init; }
+    /// <summary>Gets the complete sampled linear emissive factor.</summary>
+    internal required Vector3 Emission { get; init; }
+    /// <summary>Gets the complete sampled linear specular factor.</summary>
+    internal required Vector3 SpecularColor { get; init; }
+    /// <summary>Gets the clockwise-front raster policy after source and projection compensation.</summary>
+    internal required bool WindingClockwise { get; init; }
+    /// <summary>Gets the current color or integer inspection pass.</summary>
+    internal required NativeSceneDrawPass Pass { get; init; }
+    /// <summary>Gets the raster-facing filter for integer inspection.</summary>
+    internal required InspectionTriangleFaces InspectionFaces { get; init; }
+    /// <summary>Gets the actual sample count of this pass.</summary>
+    internal required uint SampleCount { get; init; }
+}

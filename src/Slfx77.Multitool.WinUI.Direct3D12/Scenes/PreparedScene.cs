@@ -44,6 +44,17 @@ internal sealed class PreparedScene : IAsyncDisposable
     /// <summary>Gets the original selected scene index, never inferred from a display name.</summary>
     internal int SceneIndex => _input.SceneIndex;
 
+    /// <summary>Gets the input's resource-free route factory, borrowed until native and source retirement completes.</summary>
+    /// <remarks>CPU preparation preserves this delegate without invoking it or constructing native route ownership.</remarks>
+    internal Func<INativeSceneDrawRoute>? DrawRouteFactory
+    {
+        get
+        {
+            VerifyAlive();
+            return _input.DrawRouteFactory;
+        }
+    }
+
     /// <summary>Returns the immutable rest bounds already measured by staged CPU preparation.</summary>
     /// <returns>Rest framing bounds, or null when no indexed non-sky geometry was frameable.</returns>
     /// <exception cref="InvalidOperationException">This preparation did not request rest framing.</exception>

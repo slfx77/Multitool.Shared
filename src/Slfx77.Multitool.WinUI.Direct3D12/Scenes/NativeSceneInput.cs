@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Media;
@@ -41,23 +42,26 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <param name="failedAcquisitionCleanup">The presenter's existing collection retaining rejected-input cleanup for explicit retry.</param>
     /// <param name="trace">Optional ownership observations; observation failures preserve their original cause.</param>
     /// <param name="token">Cancellation checked before acquiring a source lease.</param>
+    /// <param name="drawRouteFactory">Optional resource-free route factory retained without invoking it during acquisition.</param>
     /// <returns>An input owning its observed lease after successful validation; direct arrays acquire no lease.</returns>
     /// <exception cref="AggregateException">Input construction and its first source-cleanup attempt both failed.</exception>
     /// <remarks>Only failed acquisition cleanup enters the collection. Successful inputs retain their ordinary
     /// preparation/native ownership chain. The caller drains preparation before explicitly retrying the collection.</remarks>
+    [SuppressMessage("Design", "CA1068:CancellationToken parameters must come last",
+        Justification = "Existing internal positional acquisition callers retain their token position; the optional route factory is appended.")]
     internal static async Task<NativeSceneInput> AcquireAsync(ModelDocument document, int sceneIndex,
         BrowserSnapshot? snapshot, RetainedAsyncDisposal failedAcquisitionCleanup,
-        Action<string, object>? trace, CancellationToken token)
+        Action<string, object>? trace, CancellationToken token, Func<INativeSceneDrawRoute>? drawRouteFactory = null)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(failedAcquisitionCleanup);
-        if (snapshot is null) return new NativeSceneInput(document, sceneIndex);
+        if (snapshot is null) return new NativeSceneInput(document, sceneIndex) { DrawRouteFactory = drawRouteFactory };
         var lease = snapshot.AcquireLease();
         ObservedBrowserLease? observed = null;
         try
         {
             observed = new ObservedBrowserLease(lease, trace);
-            return new NativeSceneInput(document, sceneIndex, observed);
+            return new NativeSceneInput(document, sceneIndex, observed) { DrawRouteFactory = drawRouteFactory };
         }
         catch (Exception failure)
         {
@@ -82,6 +86,21 @@ public sealed class NativeSceneInput : IAsyncDisposable
         IAsyncDisposable? sourceOwner = null)
     {
         return new NativeSceneInput(document, sceneIndex, sourceOwner, true);
+    }
+
+    /// <summary>Retains unchanged source coordinates with an explicitly supplied application draw-route factory.</summary>
+    /// <param name="document">The exact immutable source retained without coordinate or attribute rewriting.</param>
+    /// <param name="drawRouteFactory">Creates a fresh uninitialized owner only when the native host invokes it.</param>
+    /// <param name="sceneIndex">The original selected source scene.</param>
+    /// <param name="sourceOwner">Optional source ownership transferred only after input validation succeeds.</param>
+    /// <returns>A fresh source-coordinate input retaining the factory without invoking it.</returns>
+    /// <exception cref="ArgumentNullException">The document or factory is null; source ownership remains with the caller.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The selected scene is invalid; source ownership remains with the caller.</exception>
+    public static NativeSceneInput CreateInSourceCoordinates(ModelDocument document,
+        Func<INativeSceneDrawRoute> drawRouteFactory, int sceneIndex, IAsyncDisposable? sourceOwner = null)
+    {
+        ArgumentNullException.ThrowIfNull(drawRouteFactory);
+        return new NativeSceneInput(document, sceneIndex, sourceOwner, true) { DrawRouteFactory = drawRouteFactory };
     }
 
     /// <summary>Shares exact source ownership while recording an explicit coordinate policy.</summary>
@@ -109,6 +128,14 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <summary>Whether the owner explicitly supplies native camera and query values in unchanged source coordinates.</summary>
     public bool UsesSourceCoordinates { get; }
 
+    /// <summary>Gets an optional application route factory for this exact input and its retained source lifetime.</summary>
+    /// <remarks>
+    ///     CPU preparation never invokes this factory. The native owner calls it to obtain a fresh resource-free,
+    ///     uninitialized owner, retains that owner before initialization, and disposes it after GPU retirement.
+    ///     A factory opts into structurally validated source-geometry retention, not additional renderer capabilities.
+    /// </remarks>
+    public Func<INativeSceneDrawRoute>? DrawRouteFactory { get; init; }
+
     /// <summary>Creates the coherent evaluator selected by this input without changing native capability admission.</summary>
     /// <param name="minimumReciprocalCondition">The preparation's explicit normal condition policy.</param>
     /// <param name="cancellationToken">Cancels ordinary pose validation and sample preparation.</param>
@@ -128,6 +155,11 @@ public sealed class NativeSceneInput : IAsyncDisposable
     internal SceneSampleEvaluator CreateSampleEvaluator(double minimumReciprocalCondition,
         bool retainSourceMaterials, CancellationToken cancellationToken)
     {
+        if (DrawRouteFactory is not null)
+        {
+            return SceneSampleEvaluator.CreateRetainingSourceGeometry(Document, UsesSourceCoordinates,
+                minimumReciprocalCondition, cancellationToken);
+        }
         if (UsesSourceCoordinates)
         {
             return SceneSampleEvaluator.CreateInSourceCoordinates(Document, retainSourceMaterials,

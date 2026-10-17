@@ -60,6 +60,10 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMaterialAdmission.cs" Link="Scenes/NativeSceneMaterialAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawOrderAdmission.cs" Link="Scenes/NativeSceneDrawOrderAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs" Link="Scenes/NativeSceneInput.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/INativeSceneDrawRoute.cs" Link="Scenes/INativeSceneDrawRoute.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs" Link="Scenes/NativeScenePrimitiveDrawRoute.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexAttributeBinding.cs" Link="Scenes/NativeSceneVertexAttributeBinding.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAttributeVertexPacking.cs" Link="Scenes/SceneAttributeVertexPacking.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCleanupException.cs" Link="Scenes/NativeSceneCleanupException.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInputRetirement.cs" Link="Scenes/NativeSceneInputRetirement.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Direct3D12Trace.cs" Link="Direct3D12Trace.cs" />

@@ -44,7 +44,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         AuthoredCameras = SceneAuthoredCamera.EnumeratePlacements(prepared.Samples.Pose, sourceCancellation);
         _camera = appearance.CreateFrame(1);
         _renderer = new SceneRenderer(prepared.Samples, prepared.Pixels, limits.Budget,
-            appearance.CreateParameters(_camera), 4);
+            appearance.CreateParameters(_camera), 4, drawRouteFactory: prepared.DrawRouteFactory);
         _renderer.StateChanged += OnRendererStateChanged;
     }
 

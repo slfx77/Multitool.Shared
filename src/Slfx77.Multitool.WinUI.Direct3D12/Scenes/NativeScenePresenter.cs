@@ -295,7 +295,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
 
         var sceneDocument = admitted.Document;
         var candidate = await _view.PrepareReplacementAsync(
-            token => AcquireAsync(sceneDocument, admitted.SceneIndex, snapshot, token),
+            token => AcquireAsync(sceneDocument, admitted.SceneIndex, snapshot, admitted.DrawRouteFactory, token),
             new NativeScenePreparationOptions(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024),
             cancellationToken);
         var committed = false;
@@ -644,12 +644,14 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="document">The exact admitted normalized document.</param>
     /// <param name="sceneIndex">The admitted scene's root ordinal, also used for capture and inspection.</param>
     /// <param name="snapshot">The borrowed current source, or null for prepared independent arrays.</param>
+    /// <param name="drawRouteFactory">Optional resource-free application route factory retained by the exact input.</param>
     /// <param name="token">Cancellation checked before acquiring the source.</param>
     /// <returns>An owned input whose lease retires after preparation and native dependents finish.</returns>
     private Task<NativeSceneInput> AcquireAsync(ModelDocument document, int sceneIndex, BrowserSnapshot? snapshot,
-        CancellationToken token)
+        Func<INativeSceneDrawRoute>? drawRouteFactory, CancellationToken token)
     {
-        return NativeSceneInput.AcquireAsync(document, sceneIndex, snapshot, _failedAcquisitionCleanup, _trace, token);
+        return NativeSceneInput.AcquireAsync(document, sceneIndex, snapshot, _failedAcquisitionCleanup, _trace, token,
+            drawRouteFactory);
     }
 
     /// <summary>Awaits normal WinUI measurement without forcing native layout during renderer transitions.</summary>

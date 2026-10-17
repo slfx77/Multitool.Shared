@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: 0BSD
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>Selects one exact reusable source primitive and immutable additional vertex-input bindings.</summary>
+public sealed class NativeScenePrimitiveDrawRoute
+{
+    /// <summary>Snapshots a bounded binding list without merging repeated attribute identities.</summary>
+    /// <param name="meshIndex">Nonnegative mesh ordinal in the retained document.</param>
+    /// <param name="primitiveIndex">Nonnegative primitive ordinal within that mesh.</param>
+    /// <param name="attributes">Zero through 31 non-null bindings with distinct additional input slots.</param>
+    /// <exception cref="ArgumentNullException">The binding list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An identity is negative or more than 31 bindings are supplied.</exception>
+    /// <exception cref="ArgumentException">A binding is null or an input slot occurs more than once.</exception>
+    /// <remarks>The same source attribute may intentionally feed several distinct input slots.</remarks>
+    public NativeScenePrimitiveDrawRoute(int meshIndex, int primitiveIndex,
+        IReadOnlyList<NativeSceneVertexAttributeBinding> attributes)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(meshIndex);
+        ArgumentOutOfRangeException.ThrowIfNegative(primitiveIndex);
+        ArgumentNullException.ThrowIfNull(attributes);
+        if (attributes.Count > NativeSceneVertexAttributeBinding.MaximumInputSlot)
+            throw new ArgumentOutOfRangeException(nameof(attributes), "A primitive cannot exceed the additional input-slot count.");
+        var snapshot = new NativeSceneVertexAttributeBinding[attributes.Count];
+        var slots = new HashSet<int>();
+        for (var index = 0; index < snapshot.Length; index++)
+        {
+            var binding = attributes[index] ?? throw new ArgumentException("A draw binding cannot be null.", nameof(attributes));
+            if (!slots.Add(binding.InputSlot))
+            {
+                throw new ArgumentException("A draw route cannot bind an input slot more than once.", nameof(attributes));
+            }
+            snapshot[index] = binding;
+        }
+        MeshIndex = meshIndex;
+        PrimitiveIndex = primitiveIndex;
+        Attributes = Array.AsReadOnly(snapshot);
+    }
+
+    /// <summary>Gets the exact source mesh ordinal, independent of display names.</summary>
+    public int MeshIndex { get; }
+
+    /// <summary>Gets the exact primitive ordinal within the selected source mesh.</summary>
+    public int PrimitiveIndex { get; }
+
+    /// <summary>Gets the immutable binding snapshot retaining each supplied binding by identity.</summary>
+    public IReadOnlyList<NativeSceneVertexAttributeBinding> Attributes { get; }
+}

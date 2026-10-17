@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Models;
+using Vortice.Direct3D12;
+using Vortice.DXGI;
+
+namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+
+/// <summary>Provides callback-scoped posed geometry, exact source attributes and sampled draw policy.</summary>
+/// <remarks>
+/// All native handles are borrowed until this synchronous callback ends. Bind a complete pipeline, root and
+/// descriptors and issue the draw without submitting, closing or resetting the recorder. Preserve posed positions,
+/// index order and coverage in inspection. Geometry displacement is not admitted by this contract: CPU bounds,
+/// collision and candidate filtering still describe the supplied pose. Inspection writes uint4(instance+1,
+/// original triangle+1, asuint(projected depth), asuint(raster tested depth)), with finite zero-to-one depths.
+/// Do not evaluate or mutate the borrowed pose or retain it for later access.
+/// Shared restores its own bindings afterward. Failures fault the operation rather than attempting stock fallback.
+/// </remarks>
+public readonly ref struct NativeSceneDrawContext
+{
+    private readonly Direct3D12FrameContext _frame;
+    private readonly ScenePoseWorkspace _pose;
+    private readonly SceneGeometryBuffers _geometry;
+    private readonly SceneAttributeBuffers _attributes;
+    private readonly NativeScenePrimitiveDrawRoute _route;
+    private readonly int _instanceIndex;
+    private readonly NativeSceneDrawState _state;
+
+    /// <summary>Borrows one exact native draw and its currently published CPU sample.</summary>
+    /// <param name="frame">Active recorder context; every public borrow verifies this callback.</param>
+    /// <param name="pose">Unchanged published source-instance domain.</param>
+    /// <param name="geometry">Current staged pose and original triangle indices.</param>
+    /// <param name="attributes">Immutable source stream bank.</param>
+    /// <param name="route">Snapshotted binding declarations for this exact source primitive.</param>
+    /// <param name="instanceIndex">Original pose-instance ordinal.</param>
+    /// <param name="state">Coherent corrected camera, material and pass values.</param>
+    internal NativeSceneDrawContext(in Direct3D12FrameContext frame, ScenePoseWorkspace pose,
+        SceneGeometryBuffers geometry, SceneAttributeBuffers attributes, NativeScenePrimitiveDrawRoute route,
+        int instanceIndex, in NativeSceneDrawState state)
+    {
+        _frame = frame;
+        _pose = pose;
+        _geometry = geometry;
+        _attributes = attributes;
+        _route = route;
+        _instanceIndex = instanceIndex;
+        _state = state;
+    }
+
+    /// <summary>Gets the active borrowed recorder context; its target is the host submission target.</summary>
+    /// <remarks>Color draws use Shared's internal sRGB/MSAA scene target, which is already bound.
+    /// Do not replace those targets using Frame.ColorTarget, which can instead be the final resolve target.</remarks>
+    public Direct3D12FrameContext Frame { get { VerifyActive(); return _frame; } }
+    /// <summary>Gets the borrowed open command list owned and submitted by Shared.</summary>
+    public ID3D12GraphicsCommandList Commands => _frame.CommandList;
+    /// <summary>Gets the unchanged published pose for synchronous source interpretation.</summary>
+    public ScenePoseWorkspace Pose { get { VerifyActive(); return _pose; } }
+    /// <summary>Gets the original selected pose-instance ordinal used by integer picking.</summary>
+    public int InstanceIndex { get { VerifyActive(); return _instanceIndex; } }
+    /// <summary>Gets the original node, mesh, primitive and optional skin identity.</summary>
+    public ScenePoseInstance Instance { get { VerifyActive(); return _pose.Instances[_instanceIndex]; } }
+    /// <summary>Gets the exact immutable source primitive, including attributes and source metadata.</summary>
+    public ScenePrimitive Primitive
+    {
+        get
+        {
+            var instance = Instance;
+            return _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+        }
+    }
+    /// <summary>Gets the immutable source-ordinal to input-slot declarations.</summary>
+    public IReadOnlyList<NativeSceneVertexAttributeBinding> Bindings { get { VerifyActive(); return _route.Attributes; } }
+    /// <summary>Gets the final row-vector world-to-clip transform, including presentation correction.</summary>
+    public Matrix4x4 ViewProjection { get { VerifyActive(); return _state.ViewProjection; } }
+    /// <summary>Gets corrected unit light XYZ and nonnegative intensity W.</summary>
+    public Vector4 LightDirection { get { VerifyActive(); return _state.LightDirection; } }
+    /// <summary>Gets corrected eye/direction XYZ, with W equal to one for perspective and zero otherwise.</summary>
+    public Vector4 ViewDirection { get { VerifyActive(); return _state.ViewDirection; } }
+    /// <summary>Gets linear RGB ambient intensity; W is reserved.</summary>
+    public Vector4 Ambient { get { VerifyActive(); return _state.Parameters.Ambient; } }
+    /// <summary>Gets whether this draw requires the material-bearing wireframe policy.</summary>
+    public bool Wireframe { get { VerifyActive(); return _state.Parameters.Wireframe; } }
+    /// <summary>Gets the sampled linear RGBA material factor.</summary>
+    public Vector4 BaseColor { get { VerifyActive(); return _state.BaseColor; } }
+    /// <summary>Gets the sampled linear emissive factor.</summary>
+    public Vector3 Emission { get { VerifyActive(); return _state.Emission; } }
+    /// <summary>Gets the sampled linear specular factor.</summary>
+    public Vector3 SpecularColor { get { VerifyActive(); return _state.SpecularColor; } }
+    /// <summary>Gets whether clockwise projected triangles are front-facing after host compensation.</summary>
+    public bool WindingClockwise { get { VerifyActive(); return _state.WindingClockwise; } }
+    /// <summary>Gets the exact host pass to preserve.</summary>
+    public NativeSceneDrawPass Pass { get { VerifyActive(); return _state.Pass; } }
+    /// <summary>Gets the compensated raster-facing filter for integer inspection.</summary>
+    public InspectionTriangleFaces InspectionFaces { get { VerifyActive(); return _state.InspectionFaces; } }
+    /// <summary>Gets one for inspection or the admitted color sample count.</summary>
+    public uint SampleCount { get { VerifyActive(); return _state.SampleCount; } }
+    /// <summary>Gets the view format required by the currently bound scene color target.</summary>
+    public Format ColorFormat { get { VerifyActive(); return _state.Pass == NativeSceneDrawPass.Inspection
+        ? Format.R32G32B32A32_UInt : Format.B8G8R8A8_UNorm_SRgb; } }
+    /// <summary>Gets the format required by the currently bound depth target.</summary>
+    public Format DepthFormat { get { VerifyActive(); return Format.D32_Float; } }
+    /// <summary>Gets Shared's current posed vertex view: position float3 at byte zero, other stock fields afterward.</summary>
+    public VertexBufferView VertexBufferView { get { VerifyActive(); return _geometry.GetVertexView(_instanceIndex); } }
+    /// <summary>Gets original indexed triangles; their primitive ordinals remain the inspection identities.</summary>
+    public IndexBufferView IndexBufferView { get { VerifyActive(); return _geometry.GetIndexView(_instanceIndex); } }
+
+    /// <summary>Borrows the exact padded source bytes explicitly declared for one input slot.</summary>
+    /// <param name="inputSlot">Requested additional slot from one through thirty-one.</param>
+    /// <returns>The immutable source vertex/point stream without conversion or normalization.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">This route did not declare the requested input slot.</exception>
+    public VertexBufferView GetAttributeView(int inputSlot)
+    {
+        VerifyActive();
+        foreach (var binding in _route.Attributes)
+            if (binding.InputSlot == inputSlot) return _attributes.GetVertexView(_instanceIndex, binding.AttributeIndex);
+        throw new ArgumentOutOfRangeException(nameof(inputSlot), "The draw route did not declare this input slot.");
+    }
+
+    /// <summary>Binds the current posed slot zero, declared source slots and original indexed triangles.</summary>
+    /// <remarks>The application remains responsible for its matching input layout and triangle-list draw.</remarks>
+    public void BindGeometry()
+    {
+        var commands = _frame.CommandList;
+        var posed = VertexBufferView;
+        commands.IASetVertexBuffers(0, posed);
+        foreach (var binding in _route.Attributes)
+        {
+            var view = _attributes.GetVertexView(_instanceIndex, binding.AttributeIndex);
+            commands.IASetVertexBuffers(checked((uint)binding.InputSlot), view);
+        }
+        commands.IASetIndexBuffer(IndexBufferView);
+    }
+
+    /// <summary>Rejects default or expired contexts and access outside the native callback thread.</summary>
+    private void VerifyActive() => _ = _frame.Device;
+}

@@ -83,6 +83,13 @@ public sealed class NativeScenePresentation
     /// <summary>The borrowed initial framing policy; preserved cameras do not invoke it.</summary>
     public Func<Bounds3, float, CameraNavigationState> FrameCamera { get; }
 
+    /// <summary>Gets an optional application draw-route factory for this exact source presentation.</summary>
+    /// <remarks>
+    ///     Admission and CPU preparation retain the delegate without invoking it. The native host creates and owns a
+    ///     fresh uninitialized route before its fallible initialization; the browser snapshot remains the source owner.
+    /// </remarks>
+    public Func<INativeSceneDrawRoute>? DrawRouteFactory { get; init; }
+
     /// <summary>Optionally selects independent clip intervals for this exact document instead of the default first clip.</summary>
     /// <remarks>The presenter samples time zero paused, then the existing native transport owns playback.</remarks>
     /// <exception cref="ArgumentException">The policy refers to another document.</exception>

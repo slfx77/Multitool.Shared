@@ -21,6 +21,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal sealed class SceneRenderer : INativeViewportRenderer
 {
     private readonly SceneRenderBudget _budget;
+    private readonly Func<INativeSceneDrawRoute>? _drawRouteFactory;
+    private IDirect3D12NativeSceneDrawRoute? _drawRoute;
+    private SceneAttributeBuffers? _attributeBuffers;
+    private NativeViewportFrame _lastFrame;
     private readonly bool _hasTransmission;
     private readonly SceneDrawOrder _order;
     private readonly bool _hasViewDepthOffsets;
@@ -63,12 +67,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="budget">Separate aligned native allocation limits.</param>
     /// <param name="parameters">Initial coherent camera and lighting sample.</param>
     /// <param name="sampleCount">One or four preferred color/depth samples; unsupported devices retain one sample.</param>
+    /// <param name="drawRouteFactory">Optional resource-free application route owner created on the native thread.</param>
     /// <exception cref="InvalidOperationException">The sample owner has no complete published sample.</exception>
     internal SceneRenderer(SceneSampleWorkspace samples, SceneTexturePixels pixels,
-        SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1)
+        SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
+        Func<INativeSceneDrawRoute>? drawRouteFactory = null)
         : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount)
     {
         _samples = samples;
+        _drawRouteFactory = drawRouteFactory;
     }
 
     /// <summary>Retains one privately prepared scene domain and its explicit native rendering limits.</summary>
@@ -275,7 +282,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             _recording = _graphics is null
                 ? Direct3D12RenderContext.ForDevice(device)
                 : Direct3D12RenderContext.FromLease(_graphics);
-            _recording.Prepare(this, static (in _, renderer) => renderer.InitializeResources());
+            _recording.Prepare(this, static (in context, renderer) => renderer.InitializeResources(in context));
             _initialized = true;
         }
         catch
@@ -296,18 +303,38 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     ///     Children are owned before their fallible initialization; the enclosing viewport retains every prerequisite on
     ///     failure.
     /// </remarks>
-    private void InitializeResources()
+    /// <param name="context">Active preparation scope enclosing all application resource creation.</param>
+    private void InitializeResources(in Direct3D12PreparationContext context)
     {
         var device = _device!;
         SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, _hasTransmission);
         CaptureSample();
         VerifySamples();
-        var selectionBytes = SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.AllocationByteLength);
+        if (_drawRouteFactory is not null)
+        {
+            var route = _drawRouteFactory() ??
+                throw new InvalidOperationException("The application draw-route factory returned no owner.");
+            // Retain the owner before querying application properties or performing fallible native initialization.
+            _resources.Add(route, "application scene draw route");
+            _drawRoute = route as IDirect3D12NativeSceneDrawRoute ??
+                throw new NotSupportedException("The application draw route does not support Direct3D12.");
+            if (!ReferenceEquals(route.Document, _pose.Document))
+                throw new ArgumentException("A draw route must retain this exact source document.");
+            var declarations = route.Primitives ??
+                throw new ArgumentException("A draw route must declare its source primitives.");
+            _attributeBuffers = new SceneAttributeBuffers(device, _pose, declarations.ToArray());
+            _resources.Add(_attributeBuffers, "application scene source attributes");
+        }
+        var attributeBytes = _attributeBuffers?.AllocationBytes ?? 0;
+        var selectionBytes = checked(attributeBytes +
+            SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.AllocationByteLength));
         if (selectionBytes > _budget.GeometryBytes)
-            throw new InvalidOperationException("The scene geometry budget cannot admit its fixed selection outline.");
+            throw new InvalidOperationException("The scene geometry budget cannot admit source attributes and its fixed selection outline.");
         _geometry = new SceneGeometryBuffers(device, _pose);
         _resources.Add(_geometry, "scene geometry");
         _geometry.Initialize(_budget.GeometryBytes - selectionBytes, default);
+        _attributeBuffers?.Initialize(default);
+        _drawRoute?.Initialize(in context, SampleCount);
         _selectionOverlay = new SceneSelectionOverlay(device);
         _resources.Add(_selectionOverlay, "scene selection outline");
         _selectionOverlay.Initialize();
@@ -430,63 +457,26 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         if (_hasViewDepthOffsets) _pipeline.GetInspectionPipeline(false, false, _parameters.Wireframe, true);
         cancellationToken.ThrowIfCancellationRequested();
         _operating = true;
-        var recording = false;
         try
         {
-            var commands = _device.BeginFrame(_inspectionTargets, false);
-            recording = true;
-            _geometry.EnlistRead();
-            var (_, target) = _inspectionTargets.CurrentTarget();
-            commands.SetGraphicsRootSignature(_pipeline.RootSignature);
-            _textures!.Bind(commands);
-            // An even translation preserves the same quad lanes and implicit mip derivatives.
-            commands.RSSetViewport(new Viewport(-location.QuadX, -location.QuadY,
-                location.Width, location.Height, 0, 1));
-            commands.RSSetScissorRect(2, 2);
-            commands.OMSetRenderTargets(target, _inspectionTargets.DepthTarget);
-            commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-            for (var slot = 0; slot < candidates.Count; slot++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var candidate = candidates[slot];
-                commands.ClearRenderTargetView(target, new Color4(0, 0, 0, 0));
-                commands.ClearDepthStencilView(_inspectionTargets.DepthTarget, ClearFlags.Depth, 1, 0);
-                var ordered = _order.HasAuthoredOrdering
-                    ? _order.GetInspectionIndices(candidate.FirstInstance, candidate.InstanceCount)
-                    : default;
-                for (var ordinal = 0; ordinal < candidate.InstanceCount; ordinal++)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var index = _order.HasAuthoredOrdering ? ordered[ordinal] : candidate.FirstInstance + ordinal;
-                    var node = _pose.Instances[index].NodeIndex;
-                    if (_presentation is not null &&
-                        (_presentation.IsSky(node) || !_presentation.IsVisible(node))) continue;
-                    Draw(commands, index, true, faces);
-                }
-
-                _inspectionTargets.Record(commands, slot);
-            }
-
-            _device.EndFrame(_inspectionTargets);
-            recording = false;
+            // Cancellation inside this bounded query stops additional draws but still submits/drains the
+            // already recorded prefix. It does not fault the shared recorder as a callback failure would.
+            _recording!.RecordTarget(_inspectionTargets, in _lastFrame,
+                (Renderer: this, Candidates: candidates, Location: location, Faces: faces, Token: cancellationToken),
+                static (in context, state) => state.Renderer.RecordInspection(in context,
+                    state.Candidates, state.Location, state.Faces, state.Token), false, CancellationToken.None);
+            cancellationToken.ThrowIfCancellationRequested();
             return _inspectionTargets.Read(location.PixelX & 1, location.PixelY & 1, cancellationToken);
         }
-        catch (OperationCanceledException canceled)
+        catch (OperationCanceledException canceled) when (!_recording!.IsFaulted)
         {
-            // Submitted copies and partially recorded clears have real resource lifetimes even when
-            // their results are obsolete. Drain them without changing the displayed frame or selection.
-            try
-            {
-                if (recording) _device.EndFrame(_inspectionTargets);
-                _device.PrepareResourceUpdates();
-            }
+            try { _device.PrepareResourceUpdates(); }
             catch (Exception retirementFailure)
             {
                 _faulted = true;
                 throw new AggregateException("Canceled inspection could not retire its native work.", canceled,
                     retirementFailure);
             }
-
             throw;
         }
         catch
@@ -498,6 +488,57 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         {
             _operating = false;
         }
+    }
+
+    /// <summary>Records the existing bounded integer query within the same guarded callback as color rendering.</summary>
+    /// <param name="context">Active integer-target recording scope, with unchanged visible-frame identity.</param>
+    /// <param name="candidates">Validated original node-instance ranges.</param>
+    /// <param name="location">Even translated viewport and requested derivative lane.</param>
+    /// <param name="faces">Requested geometric surface faces.</param>
+    /// <param name="cancellationToken">Stops recording further draws; the caller drains the recorded prefix.</param>
+    private void RecordInspection(in Direct3D12FrameContext context,
+        IReadOnlyList<SceneInspectionCandidate> candidates, SceneInspectionLocation location,
+        InspectionTriangleFaces faces, CancellationToken cancellationToken)
+    {
+        var commands = context.CommandList;
+        _geometry!.EnlistRead();
+        RestoreInspectionBindings(commands, location);
+        var (_, target) = _inspectionTargets!.CurrentTarget();
+        for (var slot = 0; slot < candidates.Count; slot++)
+        {
+            if (cancellationToken.IsCancellationRequested) return;
+            var candidate = candidates[slot];
+            commands.ClearRenderTargetView(target, new Color4(0, 0, 0, 0));
+            commands.ClearDepthStencilView(_inspectionTargets.DepthTarget, ClearFlags.Depth, 1, 0);
+            var ordered = _order.HasAuthoredOrdering
+                ? _order.GetInspectionIndices(candidate.FirstInstance, candidate.InstanceCount)
+                : default;
+            for (var ordinal = 0; ordinal < candidate.InstanceCount; ordinal++)
+            {
+                if (cancellationToken.IsCancellationRequested) return;
+                var index = _order.HasAuthoredOrdering ? ordered[ordinal] : candidate.FirstInstance + ordinal;
+                var node = _pose.Instances[index].NodeIndex;
+                if (_presentation is not null &&
+                    (_presentation.IsSky(node) || !_presentation.IsVisible(node))) continue;
+                if (Draw(in context, index, true, faces)) RestoreInspectionBindings(commands, location);
+            }
+            _inspectionTargets.Record(commands, slot);
+        }
+    }
+
+    /// <summary>Restores the integer/depth targets and translated derivative quad after application recording.</summary>
+    /// <param name="commands">The same open integer-query recorder.</param>
+    /// <param name="location">Full visible viewport translated onto the two-by-two target.</param>
+    private void RestoreInspectionBindings(ID3D12GraphicsCommandList commands, SceneInspectionLocation location)
+    {
+        _textures!.Bind(commands);
+        commands.SetGraphicsRootSignature(_pipeline!.RootSignature);
+        commands.RSSetViewport(new Viewport(-location.QuadX, -location.QuadY,
+            location.Width, location.Height, 0, 1));
+        commands.RSSetScissorRect(2, 2);
+        commands.OMSetRenderTargets(_inspectionTargets!.CurrentTarget().Target, _inspectionTargets.DepthTarget);
+        commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+        RestoreFixedDefaults(commands);
     }
 
     /// <summary>Stages and records one coherent scene through a common native pipeline for visible and offscreen targets.</summary>
@@ -589,6 +630,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 static (in context, state) =>
                     state.Renderer.RecordCommands(in context, state.Target, state.Readback, state.Token),
                 readback is null, cancellationToken);
+            _lastFrame = frame;
             LastDrawCount = _order.Indices.Length;
             if (readback is null)
             {
@@ -639,7 +681,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             if (!opaqueBlendRecorded && _order.UsesOpaqueSnapshot(instance))
             {
                 // Finish every opaque blend fragment before transmission captures its backing or soft coverage draws.
-                DrawOpaqueBlendFragments(commands, cancellationToken);
+                DrawOpaqueBlendFragments(in context, target, cancellationToken);
                 opaqueBlendRecorded = true;
             }
 
@@ -653,7 +695,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 snapshotRecorded = true;
             }
 
-            Draw(commands, instance);
+            if (Draw(in context, instance)) RestoreSceneBindings(commands, target);
         }
 
         _selectionOverlay!.Draw(commands, _pipeline!, _parameters.ViewProjection);
@@ -662,14 +704,16 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     }
 
     /// <summary>Writes complete color and depth for the exactly opaque fragments of eligible blended surfaces.</summary>
-    /// <param name="commands">The open scene recorder with the ordinary color and depth targets bound.</param>
+    /// <param name="context">The active color frame with the ordinary color and depth targets bound.</param>
+    /// <param name="target">Target dimensions used to restore scene bindings after application draws.</param>
     /// <param name="cancellationToken">Cancellation checked before each retained placement.</param>
     /// <remarks>
     ///     Geometry, sampled material factors and texture bindings come from the same published pose as the soft pass.
     ///     Only existing visible placements are visited, with no new buffers or sorting. The soft pass excludes these
     ///     fragments so later triangles cannot overwrite nearer soft coverage by replaying an opaque fragment.
     /// </remarks>
-    private void DrawOpaqueBlendFragments(ID3D12GraphicsCommandList commands, CancellationToken cancellationToken)
+    private void DrawOpaqueBlendFragments(in Direct3D12FrameContext context, IDirect3D12RenderTarget target,
+        CancellationToken cancellationToken)
     {
         if (_parameters.Wireframe) return;
         foreach (var instanceIndex in _order.Indices)
@@ -679,8 +723,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             var material = primitive.MaterialIndex is { } index ? _pose.Document.Materials[index] : null;
             if (SceneBlendFragmentPolicy.IsEligible(material, _presentation?.IsSky(instance.NodeIndex) == true,
-                    _parameters.Wireframe))
-                Draw(commands, instanceIndex, opaqueBlend: true);
+                    _parameters.Wireframe) && Draw(in context, instanceIndex, opaqueBlend: true))
+                RestoreSceneBindings(context.CommandList, target);
         }
     }
 
@@ -688,8 +732,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="commands">The same open direct recorder used by the pass sequence.</param>
     /// <param name="target">Current scene dimensions and retained render targets.</param>
     /// <remarks>
-    ///     Descriptor heaps precede roots. The default backend has no compute, blend-factor or stencil-reference
-    ///     consumers.
+    ///     Descriptor heaps precede roots. Fixed-function defaults are restored even if an application route changed them.
     /// </remarks>
     private void RestoreSceneBindings(ID3D12GraphicsCommandList commands, IDirect3D12RenderTarget target)
     {
@@ -703,17 +746,28 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         commands.RSSetViewport(new Viewport(0, 0, target.PixelWidth, target.PixelHeight, 0, 1));
         commands.RSSetScissorRect(checked((int)target.PixelWidth), checked((int)target.PixelHeight));
         commands.OMSetRenderTargets(_targets!.ColorTarget, _targets.DepthTarget);
+        RestoreFixedDefaults(commands);
+    }
+
+    /// <summary>Restores Direct3D defaults which application pipelines may alter independently of their PSO.</summary>
+    /// <param name="commands">The active recorder whose stock draws do not supply a dynamic blend factor or stencil ID.</param>
+    private static void RestoreFixedDefaults(ID3D12GraphicsCommandList commands)
+    {
+        commands.OMSetBlendFactor(1, 1, 1, 1);
+        commands.OMSetStencilRef(0);
     }
 
     /// <summary>Records one original indexed primitive with its exact material and prepared normal diagnostic.</summary>
-    /// <param name="commands">The current shared recorder, borrowed through the enclosing Render.</param>
+    /// <param name="context">The active recording scope for the current color or integer target.</param>
     /// <param name="instanceIndex">Original source instance index retained by the draw ordering.</param>
     /// <param name="inspection">Selects the integer surface query while borrowing the same geometry and bindings.</param>
     /// <param name="faces">Additional posed-world winding restriction for inspection only.</param>
     /// <param name="opaqueBlend">Selects the exactly opaque color/depth pass for an eligible blended surface.</param>
-    private unsafe void Draw(ID3D12GraphicsCommandList commands, int instanceIndex, bool inspection = false,
+    /// <returns>True when an application route recorded the primitive and scene-wide bindings require restoration.</returns>
+    private bool Draw(in Direct3D12FrameContext context, int instanceIndex, bool inspection = false,
         InspectionTriangleFaces faces = InspectionTriangleFaces.Both, bool opaqueBlend = false)
     {
+        var commands = context.CommandList;
         var instance = _pose.Instances[instanceIndex];
         var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
         var material = primitive.MaterialIndex is { } materialIndex ? _pose.Document.Materials[materialIndex] : null;
@@ -755,6 +809,28 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         }
 
         var sampledMaterial = SceneMaterialDrawState.Read(_pose, primitive.MaterialIndex);
+        var route = _attributeBuffers?.GetRoute(instanceIndex);
+        if (route is not null)
+        {
+            var pass = NativeSceneDrawPass.Color;
+            if (inspection) pass = NativeSceneDrawPass.Inspection;
+            else if (splitBlend) pass = opaqueBlend ? NativeSceneDrawPass.OpaqueOnly : NativeSceneDrawPass.SoftOnly;
+            var state = new NativeSceneDrawState
+            {
+                Parameters = _parameters, ViewProjection = projection, LightDirection = light,
+                ViewDirection = new Vector4(view, perspective ? 1 : 0),
+                BaseColor = sampledMaterial.BaseColor, Emission = sampledMaterial.Emission,
+                SpecularColor = sampledMaterial.SpecularColor, WindingClockwise = winding,
+                Pass = pass,
+                InspectionFaces = inspectionFaces, SampleCount = inspection ? 1 : SampleCount
+            };
+            var draw = new NativeSceneDrawContext(in context, _pose, _geometry!, _attributeBuffers!,
+                route, instanceIndex, in state);
+            if (inspection) _drawRoute!.RecordInspection(in draw);
+            else _drawRoute!.RecordColor(in draw);
+            VerifySamples();
+            return true;
+        }
         var constants = new SceneShaderConstants(projection, sampledMaterial.BaseColor,
             light, _parameters.Ambient,
             new Vector4(shaderAlphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
@@ -780,15 +856,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 material?.RenderState?.ViewDepthOffset is not null)
             : _pipeline!.GetPipeline(pipelineAlphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe,
                 !sky && material?.TransmissionFactor > 0, material?.RenderState?.ViewDepthOffset is not null));
-        commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter,
-            SceneShaderConstants.DwordCount, &constants, 0);
+        commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter, ref constants, 0);
         var binding = _textures!.GetMaterialBinding(primitive.MaterialIndex);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MaterialTexturesRootParameter, binding.Texture);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MaterialSamplersRootParameter, binding.Sampler);
         var vertices = _geometry!.GetVertexView(instanceIndex);
-        commands.IASetVertexBuffers(0, 1, &vertices);
+        commands.IASetVertexBuffers(0, vertices);
         commands.IASetIndexBuffer(_geometry.GetIndexView(instanceIndex));
         commands.DrawIndexedInstanced(checked((uint)primitive.Indices.Count), 1, 0, 0, 0);
+        return false;
     }
 
     /// <summary>Admits only complete pose/normal samples whose published versions agree.</summary>

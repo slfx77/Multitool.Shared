@@ -7,6 +7,26 @@ audit imported portions, then apply the authorized 0BSD terms to the owned scope
 Unreviewed scopes retain their current terms until their ownership is resolved.
 Imported licenses and distribution obligations remain separate from this policy.
 
+## Open scope: native Direct3D12 license reconciliation
+
+The October 9 "Renderer merge R0 response" in the canonical
+[coordination file](../INTER-SESSION.md) explicitly preserves the existing
+uncommitted deletion of `WinUI.Direct3D12/LICENSE.BMT.txt`. It records the intended
+owner-authorized move of eligible Bethesda adaptations to 0BSD. A copied license
+from another owned application is not itself a reason to restore the previous
+terms. That response also leaves genuine imported obligations subject to a
+per-file ownership audit before adoption.
+
+The deletion remains an unfinished working-tree change. The committed file,
+adjacent `NOTICE.md` references to that MIT license, and the project's
+`0BSD AND MIT` package expression have not been reconciled as a completed scope.
+The shader-helper disposition below covers a separate project and does not close
+this renderer review. Future adoption must bind the reviewed owned/imported
+scope and update source notices, package metadata and distributed license files
+together. Preserve donor provenance and genuine Vortice, SharpGen and other
+third-party obligations. Existing consumer pins and historical distribution
+evidence retain their recorded terms.
+
 ## Shader compilation and bytecode packs
 
 The owned BMT compiler/include and DXBC-pack helpers at `abc0c6ac` are extracted

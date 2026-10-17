@@ -1,5 +1,13 @@
 # Application migration workflows
 
+October17 NMT `ad248753` enables the existing Shared Scene/Map composition for
+already-admitted ordinary native DDM, DFF, PSXv6 and GBA presentations. The
+source/scene-specific X/Z preview frame is numeric and unscaled; explicit foreign
+basis metadata is refused even when marked normalized. All26 focus/identity/
+retention cases pass; actual Windows consumer builds and five PDB source bindings
+match. Raster art/placed worlds remain separate. Native interaction and game
+appearance remain open. [Receipt](validation/nmt-native-model-map-20261017.json).
+
 Shared `f378210c` (API `9b859d72`) now implements application shader routes inside the existing native scene host. Exact source attributes are staged once per primitive, and presentation/input factories reach playback and capture. All 17 portable cases and four synthetic windowless GPU cases pass, including mixed custom/stock draws, original picks at two translated poses, cancellation recovery and marker-failure cleanup order. This external sample qualifies the seam; it does not adopt a game adapter, admit either known PSX asset, or establish richer shader/material parity. No consumer pin changes. Full renderer/sample/tests have 110/14/55 warnings, zero errors/no new scoped findings; existing debt remains. The source-admission prerequisite `2cb9d09b` retains its separate 12-case evidence. [API and boundaries](native-scene-draw-routes.md). [Current receipt](validation/shared-native-scene-draw-routes-20261017.json).
 
 Shared `b2d44340` supplies Bethesda's requested regional-producer extension: caller-defined tile dimensions, map placement/density, declared alpha and empty-region retirement. The original NMT API is preserved; 17 affected cases and Full Core/tests builds pass with no new diagnostics. Application pins remain unchanged. Bethesda owns Arena adoption, lazy preparation, original-input retention and native acceptance. [Receipt](validation/shared-regional-map-levels-20261017.json).

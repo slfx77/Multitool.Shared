@@ -9,7 +9,8 @@ are separate; no milestone is accepted across all four applications.
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
 | Shared native map streaming integration | Canonical source `d14adee7` preserves both Bethesda commits and all 40 unique candidate files. No consumer pins moved. | Fresh Full Core/tests, Media/tests, linked WinUI/tests and Gallery builds pass: 763/268/35/509 warnings, zero errors/new changed-line findings. All 12 focused checks pass; 44 source/PDB bindings, 16 deployment pairs and the Core catalog match. Historical 408 managed/147 native remain separately source-bound; merged native and consumer acceptance remain open. [Receipt](docs/validation/shared-s0b-integration-20261017.json). |
-| NMT native GBA morph preview | A direct THPS2 source-document adapter and native animated-preview wiring are prepared as an unapplied patch; focused tests are being prepared. Shared contracts and the application pin remain unchanged. | Next: apply the supported single-clip adapter, test source geometry/keys/ownership and compile the actual consumer. Native rendering and interaction remain open. |
+| NMT bounded GBC map production | Pixel decoding and regional-rendering patches are in preparation; none are applied. The existing full-image paths and application pin remain unchanged. | Next: produce requested cells directly into pooled tile buffers, retain per-request source leases and adopt the already-qualified Shared tile contracts deliberately. No tile integration or native interaction is claimed yet. |
+| NMT native GBA morph preview | Primary source `c377c660`, handoff `629f4ad6`, exact clean Shared `10a768a0`: complete THPS2 clips feed the existing native scene/player directly, with original-document compatibility fallback. | 9/9 cases pass (eight synthetic, one real Spider-Man/Kickflip). Full portable/test/Windows: 313/625/290 warnings, zero errors/new findings; nine PDB bindings and 24 deployments match. Three actual native poses pass fixed-camera offscreen capture; GUI transport and independent fidelity remain open. [Receipt](docs/validation/nmt-gba-native-animation-20261017.json). |
 | NMT encoded-bank operations | Primary source `a8befda4`, handoff `5b43a695`, exact clean Shared `10a768a0`: FSB3/THAW whole and selected conversion execute registered operations, retaining actual helper paths and original DAT identity. | 16/16 cases pass: ten synthetic, two real selected samples and four capability cases. Full portable/test/Windows: 313/625/290 warnings, zero errors/no introduced findings. Twenty PDB bindings, two catalogs and 24 deployments match. Native interaction and independent decoder fidelity remain open. [Receipt](docs/validation/nmt-fsb-xma-operations-20261017.json). |
 | NMT selected XA previews | Primary source `f5d8c7a3`, handoff `0363b16f`, exact clean Shared `10a768a0`: selected native XA channels execute the existing operation, preserving source/byte errors and whole-file defaults. | 16/16 focused cases pass, 13 new. Full portable/test/Windows: 313/625/290 warnings, zero errors/no introduced findings. Twelve PDB bindings, two catalogs and 24 deployments match. Native interaction remains open. [Receipt](docs/validation/nmt-selected-xa-20261017.json). |
 | NMT selected raw-bank previews | Primary source `5874b6b6`, handoff `78027d0c`, exact clean Shared `10a768a0`: selected VAB/KAT previews execute existing operations with native indices/rates and prepared/source ownership. Cues and whole-bank defaults remain. | 18/18 focused cases pass, 13 new. Full portable/test/Windows: 313/625/290 warnings, zero errors/no introduced findings. Fourteen PDB bindings, two catalogs and 24 deployments match. Native interaction remains open. [Receipt](docs/validation/nmt-selected-bank-20261017.json). |
@@ -57,24 +58,31 @@ canonical changes are preserved. Application adoption and merged native payload
 checks remain separate; no GUI slot was used. The earlier private native result
 (147 passed, three explicit interaction skips) is retained at its actual source.
 
-**Current NMT checkpoint:** Encoded-bank source `a8befda4`, handoff `5b43a695`,
-exact recorded/clean Shared `10a768a0`. All 16 focused cases pass: ten synthetic,
-two real selected samples and four existing capability cases;
+**Current NMT checkpoint:** Native GBA morph source `c377c660`, handoff `629f4ad6`,
+exact recorded/clean Shared `10a768a0`. All nine focused cases pass: eight synthetic
+and one real Spider-Man/Kickflip document;
 Full portable application/test/Windows builds: 313/625/290 warnings, zero errors/no
-introduced findings. Twenty source/PDB bindings, two catalogs and 24 deployments
-match. Original 310 status records/staging and 26 protected files remain. Native
-sample identity, source/prepared precedence, cancellation, retained failures,
-returned helper paths and whole-file/CLI defaults pass. Codec fidelity itself
-was unchanged. The initial test build's one S8969 was repaired before execution;
-the already passing portable build was retained without replay.
+introduced findings. Nine source/PDB bindings and 24 deployments match. Original
+310 status records/staging and 26 protected files remain. The original source
+document, corner/target/key order, identity, source lease, current-only native
+autoplay and lazy compatibility path are retained. One fixture S3358 was repaired
+before test execution; the already passing portable build was not repeated.
 
-Current implementation: direct THPS2 GBA morph animation in the existing Shared
-native viewer. The three-path production patch is prepared but unapplied; focused
-adapter tests are in preparation. Preserve the original document, complete corner
-and morph domains, clip identity, source lease and compatibility fallback. The
-existing 60 Hz/linear preview policy remains explicitly assumed, not an engine-clock
-verification. No new Shared contract, pin, player or animation clock is needed.
-Earlier XA, VAB/KAT, score and GAX results retain their recorded sources.
+Actual windowless capture renders source keys 0/9/17 at 0/0.15/0.283333 seconds:
+234 triangles, all 18 morph targets/keys and one fixed orthographic camera. Three
+distinct 384x384 PNGs total 18,642 bytes; cleanup is clean. No GLB or GUI was used.
+[Local visual gallery](TestOutput/nmt-gba-native-animation-20261017/visual-probe/results/index.html).
+The existing 60 Hz/linear policy remains assumed. Native controls/interaction and
+independent game fidelity remain open; raw ROMs nested in archives retain their
+pre-existing discovery limitation.
+
+Current implementation: bounded GBC 2D map production. Pixel-cell decoding and
+regional catalog rendering are patch-only preparation under
+`TestOutput/nmt-gbc-map-tiles-20261017`; no application files are applied yet.
+The next integration must use existing Shared tile leases and actual requested
+cell rendering, with per-request source retention. It must not crop a previously
+allocated whole RGBA map. Earlier encoded-bank, XA, VAB/KAT, score and GAX results
+retain their recorded sources.
 GUI/listening, platform, complete fidelity/domain/quality/licensing/release
 acceptance remains open. The full M1-M6/TB1-TB6 program stays active.
 

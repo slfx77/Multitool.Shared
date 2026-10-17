@@ -1,22 +1,22 @@
 # Application migration workflows
 
-October 17 current checkpoint: NMT source `a8befda4`, handoff `5b43a695`,
-exact recorded/clean Shared `10a768a0`. FSB3/THAW whole and selected conversion
-execute registered operations with original sample/DAT identities, helper-returned
-paths and source/prepared failure behavior preserved. All 16 focused cases pass:
-ten synthetic, two real selected samples and four existing capability cases.
+October 17 current checkpoint: NMT source `c377c660`, handoff `629f4ad6`,
+exact recorded/clean Shared `10a768a0`. Complete THPS2 GBA morph clips now feed
+the shared native viewer/player directly, retaining original-document fallback.
+All nine focused cases pass: eight synthetic and one real Spider-Man/Kickflip.
 Full portable/test/Windows builds: 313/625/290 warnings, zero errors/no introduced
-findings. Twenty PDB bindings, two catalogs and 24 deployments match. Native
-interaction and independent decoder fidelity remain open.
-[Receipt](validation/nmt-fsb-xma-operations-20261017.json).
+findings. Nine PDB bindings and 24 deployments match. Actual windowless capture
+passes three distinct fixed-camera poses: 234 triangles, 18 targets/keys,
+0/0.15/0.283333 seconds, 18,642 PNG bytes and clean cleanup. No GLB or GUI was used.
+The 60 Hz/linear timing remains assumed; native interaction and independent
+fidelity stay open. [Receipt](validation/nmt-gba-native-animation-20261017.json).
 
-In progress: direct THPS2 GBA morph animation through the existing Shared native
-viewer. Three production paths are prepared as an unapplied patch; focused adapter
-tests are being prepared. Preserve the original single-clip document, corner and
-target ordering, native identity, source lease and lazy compatibility fallback.
-The existing 60 Hz/linear preview policy is assumed; engine-clock verification and
-native rendering/interaction remain open. No new Shared contract or pin is needed.
-Earlier XA (16 cases), VAB/KAT (18), SMAF/MIDI (17) and bounded GAX (38) retain
+In progress: bounded GBC 2D map production. Pixel decoding and regional catalog
+rendering are patch-only preparation; no application tile integration is claimed.
+Use the existing Shared tile lease contracts, render only requested cells into
+their supplied buffers and retain source leases for active tile requests. Preserve
+whole-image exports, game addressing, flips, palettes and per-layer coordinates.
+Earlier FSB3/THAW (16 cases), XA (16), VAB/KAT (18), SMAF/MIDI (17) and bounded GAX (38) retain
 their separately recorded sources. Native listening and broader
 fidelity/platform/release gates remain open.
 

@@ -35,6 +35,13 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
     private readonly List<KeyValuePair<TKey, TArrival>> _queued = [];
     private readonly HashSet<TKey> _wanted = [];
     private long _lastTicket;
+    private readonly Action<TArrival>? _release;
+
+    /// <summary>Creates a table, optionally owning every successfully accepted arrival until dequeue.</summary>
+    internal MapTileRequestTable(Action<TArrival>? release = null) => _release = release;
+
+    /// <summary>Gets release failures, retained even after queues and generations are cleared.</summary>
+    internal long ReleaseFailures { get; private set; }
 
     /// <summary>The request state of a key with an entry.</summary>
     internal enum RequestState
@@ -154,7 +161,7 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
             }
         }
 
-        _queued.RemoveAll(arrival => !_entries.ContainsKey(arrival.Key));
+        var dropped = DetachWhere(arrival => !_entries.ContainsKey(arrival.Key));
         _pending.Clear();
         foreach (var key in wanted)
         {
@@ -163,6 +170,7 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
                 _pending.Enqueue(key);
             }
         }
+        Release(dropped);
     }
 
     /// <summary>Hands the next pending key to a worker under a new ticket.</summary>
@@ -203,6 +211,7 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
             return false;
         }
 
+        _queued.EnsureCapacity(checked(_queued.Count + 1));
         entry.State = RequestState.Queued;
         LoadingCount--;
         _queued.Add(new KeyValuePair<TKey, TArrival>(key, arrival));
@@ -240,6 +249,7 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
     /// <returns>False when the key had already failed.</returns>
     internal bool MarkFailed(TKey key)
     {
+        List<TArrival>? dropped = null;
         if (_entries.TryGetValue(key, out var entry))
         {
             if (entry.State == RequestState.Failed)
@@ -253,7 +263,7 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
             }
             else if (entry.State == RequestState.Queued)
             {
-                _queued.RemoveAll(arrival => EqualityComparer<TKey>.Default.Equals(arrival.Key, key));
+                dropped = DetachWhere(arrival => EqualityComparer<TKey>.Default.Equals(arrival.Key, key));
             }
 
             // A pending key stays in the pending order; TryStart skips every key that is no longer pending.
@@ -265,6 +275,7 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
         }
 
         FailedCount++;
+        Release(dropped);
         return true;
     }
 
@@ -272,24 +283,29 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
     /// <param name="count">The non-negative most arrivals to take.</param>
     /// <param name="destination">Receives the arrivals, oldest first.</param>
     /// <returns>The number taken.</returns>
-    internal int Dequeue(int count, ICollection<KeyValuePair<TKey, TArrival>> destination)
+    internal int Dequeue(int count, List<KeyValuePair<TKey, TArrival>> destination)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         ArgumentNullException.ThrowIfNull(destination);
+        if (ReferenceEquals(destination, _queued)) throw new ArgumentException("The destination aliases the queue.", nameof(destination));
         var taken = Math.Min(count, _queued.Count);
+        // Concrete List.Add cannot invoke a user callback; reserve before any ownership transfer.
+        destination.EnsureCapacity(checked(destination.Count + taken));
         for (var index = 0; index < taken; index++)
         {
-            destination.Add(_queued[index]);
-            _entries.Remove(_queued[index].Key);
+            var item = _queued[0];
+            destination.Add(item);
+            _entries.Remove(item.Key);
+            _queued.RemoveAt(0);
         }
-
-        _queued.RemoveRange(0, taken);
         return taken;
     }
 
     /// <summary>Deactivates: every pending and loading entry and every queued arrival leaves; failures stay.</summary>
     /// <param name="canceled">Receives every loading key, whose load the caller cancels.</param>
-    internal void CancelAll(ICollection<TKey> canceled)
+    internal void CancelAll(ICollection<TKey> canceled) => Release(CancelAllCore(canceled, false));
+
+    private List<TArrival>? CancelAllCore(ICollection<TKey> canceled, bool clearFailures)
     {
         ArgumentNullException.ThrowIfNull(canceled);
         _removals.Clear();
@@ -312,8 +328,14 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
         }
 
         _pending.Clear();
-        _queued.Clear();
+        var dropped = DetachWhere(static _ => true);
         LoadingCount = 0;
+        if (clearFailures)
+        {
+            _entries.Clear();
+            FailedCount = 0;
+        }
+        return dropped;
     }
 
     /// <summary>Moves to a content generation: when it differs, everything leaves, failures included.</summary>
@@ -327,11 +349,34 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
             return false;
         }
 
-        CancelAll(canceled);
-        _entries.Clear();
-        FailedCount = 0;
+        var dropped = CancelAllCore(canceled, true);
         Generation = generation;
+        Release(dropped);
         return true;
+    }
+
+    private List<TArrival>? DetachWhere(Predicate<KeyValuePair<TKey, TArrival>> match)
+    {
+        List<TArrival>? dropped = null;
+        for (var index = _queued.Count - 1; index >= 0; index--)
+        {
+            var item = _queued[index];
+            if (!match(item)) continue;
+            if (_release is not null) (dropped ??= []).Add(item.Value);
+            _queued.RemoveAt(index);
+        }
+        return dropped;
+    }
+
+    private void Release(List<TArrival>? dropped)
+    {
+        if (dropped is null) return;
+        // State and all removals are committed before any fallible/reentrant external callback.
+        foreach (var arrival in dropped)
+        {
+            try { _release!(arrival); }
+            catch (Exception) { ReleaseFailures++; }
+        }
     }
 
     /// <summary>Finds a loading entry under a ticket.</summary>

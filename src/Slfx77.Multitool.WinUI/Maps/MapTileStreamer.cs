@@ -4,8 +4,8 @@ using System.Globalization;
 using Microsoft.Graphics.Canvas;
 using Microsoft.UI.Dispatching;
 using Slfx77.Multitool.Core.Maps;
-using Slfx77.Multitool.Media.Images;
 using Windows.Graphics.DirectX;
+using TileRequest = Slfx77.Multitool.WinUI.Maps.MapTileUploadMailbox<Slfx77.Multitool.Core.Maps.MapTileKey, Slfx77.Multitool.WinUI.Maps.MapTileUploadLease>.Request;
 
 namespace Slfx77.Multitool.WinUI.Maps;
 
@@ -24,8 +24,8 @@ namespace Slfx77.Multitool.WinUI.Maps;
 ///         tiles the frame no longer wants (<see cref="MapTileRequestTable{TKey,TArrival}" />). At most
 ///         <see cref="MapTileStreamingOptions.WorkerCount" /> loads run at once on thread-pool workers, counted across the
 ///         whole streamer: a canceled load (a hidden layer's, or one a reset retired) holds its worker until it ends. A
-///         worker premultiplies a straight-alpha tile itself, into a new array uploaded as B8G8R8A8, and hands a
-///         premultiplied or opaque tile's own bytes on unchanged (<see cref="MapRasterUploadPlan" />), so the UI thread
+///         worker premultiplies a straight-alpha tile into a pooled array uploaded as B8G8R8A8, and hands exact
+///         premultiplied or opaque bytes on unchanged (<see cref="MapTileUploadLease" />), so the UI thread
 ///         never converts a tile. A load that throws, other than by its own cancellation, leaves its tile empty or on its
 ///         stand-in, is counted, and is not retried until the source's generation changes; it never reaches the map
 ///         control's error state.
@@ -52,24 +52,27 @@ namespace Slfx77.Multitool.WinUI.Maps;
 /// </remarks>
 internal sealed class MapTileStreamer : IDisposable
 {
-    private readonly List<MapTileKey> _canceled = [];
     private readonly List<long> _coarserStandIns = [];
     private readonly DispatcherQueue _dispatcher;
     private readonly List<long> _finerStandIns = [];
     private readonly Action _invalidate;
     private readonly Dictionary<IMapRasterTileSource, TiledLayer> _layers = new(ReferenceEqualityComparer.Instance);
     private readonly List<long> _queuedBytes = [];
-    private readonly List<KeyValuePair<MapTileKey, TileArrival>> _uploads = [];
+    private readonly List<KeyValuePair<MapTileKey, MapTileUploadLease>> _uploads = [];
     private bool _active = true;
     private MapTileUploadBudget _budget;
     private long _cancels;
     private CanvasDevice? _device;
     private bool _disposed;
+    private bool _resetting;
+    private long _resetVersion;
     private long _emptyTicks;
     private long _failures;
     private long _frame;
     private int _gen2AtReset;
-    private int _inFlight;
+    private readonly MapTileUploadMailbox<MapTileKey, MapTileUploadLease> _mailbox = new();
+    private readonly MapTileBufferPool _buffers;
+    private long _dispatchFailures;
     private long _largestOvershoot;
     private long _largestTickBytes;
     private int _largestTickUploads;
@@ -83,8 +86,6 @@ internal sealed class MapTileStreamer : IDisposable
     private long _pinnedStandIns;
     private long _ticks;
     private DispatcherQueueTimer? _timer;
-    private long _uiConversions;
-    private long _workerConversions;
 
     /// <summary>Creates an idle streamer; its upload timer is created on first use.</summary>
     /// <param name="dispatcher">The UI thread's dispatcher, which runs completions and the upload timer.</param>
@@ -99,6 +100,7 @@ internal sealed class MapTileStreamer : IDisposable
         options.Validate();
         _dispatcher = dispatcher;
         _options = options;
+        _buffers = new MapTileBufferPool(options.MaximumRetainedTileBufferBytes, options.MaximumRetainedTileBuffers);
         _budget = new MapTileUploadBudget(options.UploadMaximumTiles, options.UploadMaximumBytes);
         _invalidate = invalidate;
         _gen2AtReset = GC.CollectionCount(2);
@@ -115,6 +117,7 @@ internal sealed class MapTileStreamer : IDisposable
             value.Validate();
             Reset();
             _options = value;
+            _buffers.Reset(_active, value.MaximumRetainedTileBufferBytes, value.MaximumRetainedTileBuffers);
             _budget = new MapTileUploadBudget(value.UploadMaximumTiles, value.UploadMaximumBytes);
             if (_timer is { } timer)
             {
@@ -145,14 +148,24 @@ internal sealed class MapTileStreamer : IDisposable
                 }
             }
 
+            var pool = _buffers.Diagnostics;
             return new MapTileStreamDiagnostics
             {
-                Active = _active, Loads = _loads, Cancels = _cancels, Failures = _failures, LastFailure = _lastFailure,
-                InFlight = _inFlight, Queued = queued, Ticks = _ticks, EmptyTicks = _emptyTicks,
+                Active = _active, FrameId = _frame, Loads = _loads, Cancels = _cancels, Failures = _failures, LastFailure = _lastFailure,
+                InFlight = _mailbox.Reservations, ActualWorkers = _mailbox.Workers,
+                PendingCompletions = _mailbox.Pending, PoolIdleBytes = pool.IdleBytes,
+                PoolIdleArrays = pool.IdleArrays, PoolLiveBytes = pool.LiveBytes, PoolLiveArrays = pool.LiveArrays,
+                PoolAllocatedBytes = pool.AllocatedBytes, PoolAllocatedArrays = pool.AllocatedArrays,
+                PoolReuses = pool.Reuses, PoolSourceRents = pool.SourceRents, PoolScratchRents = pool.ScratchRents,
+                BorrowedSourceLogicalBytes = pool.BorrowedLogicalBytes,
+                ExternalOwnedSourceLogicalBytes = pool.ExternalOwnedLogicalBytes,
+                FailedOwnerReleases = pool.ReleaseFailures + _mailbox.ReleaseFailures,
+                CancellationFailures = _mailbox.CancellationFailures,
+                DispatchFailures = Interlocked.Read(ref _dispatchFailures), Queued = queued, Ticks = _ticks, EmptyTicks = _emptyTicks,
                 LastTickUploads = _lastTickUploads, LastTickBytes = _lastTickBytes,
                 LargestTickUploads = _largestTickUploads, LargestTickBytes = _largestTickBytes,
-                UiThreadConversions = Interlocked.Read(ref _uiConversions),
-                WorkerConversions = Interlocked.Read(ref _workerConversions), CachedTiles = cachedTiles,
+                UiThreadConversions = pool.UiConversions,
+                WorkerConversions = pool.WorkerConversions, CachedTiles = cachedTiles,
                 CachedBytes = cachedBytes, PinnedBytes = pinnedBytes, CapBytes = capBytes,
                 LargestCapOvershootBytes = _largestOvershoot, LastFrameMissingTiles = _lastFrameMissing,
                 FinerStandInDraws = _finerStandIns.ToArray(), CoarserStandInDraws = _coarserStandIns.ToArray(),
@@ -172,6 +185,7 @@ internal sealed class MapTileStreamer : IDisposable
 
         Reset();
         _disposed = true;
+        _buffers.Dispose();
         if (_timer is { } timer)
         {
             timer.Tick -= OnTick;
@@ -207,7 +221,7 @@ internal sealed class MapTileStreamer : IDisposable
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(view);
-        if (_disposed || !_active)
+        if (_disposed || _resetting || !_active)
         {
             return null;
         }
@@ -219,7 +233,7 @@ internal sealed class MapTileStreamer : IDisposable
         }
 
         layer.Plan(view, extent, devicePixelsPerDip);
-        return layer;
+        return layer.Retired || _disposed || !_active || _resetting ? null : layer;
     }
 
     /// <summary>Ends a frame: layers it did not draw stop streaming, the timer follows the queue, and loads start.</summary>
@@ -230,7 +244,7 @@ internal sealed class MapTileStreamer : IDisposable
             return;
         }
 
-        foreach (var layer in _layers.Values)
+        foreach (var layer in _layers.Values.ToArray())
         {
             if (layer.DrawnFrame != _frame)
             {
@@ -254,7 +268,8 @@ internal sealed class MapTileStreamer : IDisposable
         }
 
         _active = false;
-        foreach (var layer in _layers.Values)
+        _buffers.Reset(false, _options.MaximumRetainedTileBufferBytes, _options.MaximumRetainedTileBuffers);
+        foreach (var layer in _layers.Values.ToArray())
         {
             layer.Hide();
         }
@@ -265,7 +280,9 @@ internal sealed class MapTileStreamer : IDisposable
     /// <summary>Lets the next frame stream again.</summary>
     internal void Activate()
     {
+        if (_disposed || _resetting || _active) return;
         _active = true;
+        _buffers.Reset(true, _options.MaximumRetainedTileBufferBytes, _options.MaximumRetainedTileBuffers);
     }
 
     /// <summary>
@@ -274,12 +291,12 @@ internal sealed class MapTileStreamer : IDisposable
     /// </summary>
     internal void Reset()
     {
-        foreach (var layer in _layers.Values)
-        {
-            layer.Retire();
-        }
-
+        if (_resetting || _disposed) return;
+        _resetting = true;
+        _resetVersion++;
+        var retiring = _layers.Values.ToArray();
         _layers.Clear();
+        _buffers.Reset(_active, _options.MaximumRetainedTileBufferBytes, _options.MaximumRetainedTileBuffers, true);
         _device = null;
         _lostDevice = null;
         if (_timer is { IsRunning: true } timer)
@@ -302,117 +319,127 @@ internal sealed class MapTileStreamer : IDisposable
         _pinnedStandIns = 0;
         _finerStandIns.Clear();
         _coarserStandIns.Clear();
-        Interlocked.Exchange(ref _uiConversions, 0);
-        Interlocked.Exchange(ref _workerConversions, 0);
         _gen2AtReset = GC.CollectionCount(2);
-    }
-
-    /// <summary>Loads one tile on a worker and prepares its upload, then hands the result to the UI thread.</summary>
-    /// <param name="layer">The layer.</param>
-    /// <param name="key">The tile.</param>
-    /// <param name="ticket">The load's ticket.</param>
-    /// <param name="token">The load's own cancellation.</param>
-    /// <returns>The load.</returns>
-    private async Task LoadAsync(TiledLayer layer, MapTileKey key, long ticket, CancellationToken token)
-    {
-        TileArrival arrival;
         try
         {
-            var raster = await layer.Source.LoadTileAsync(key, token).ConfigureAwait(false);
-            if (raster is null)
-            {
-                arrival = TileArrival.Empty;
-            }
-            else if (_dispatcher.HasThreadAccess)
-            {
-                // The source's task completed on the UI thread and ran this continuation there; convert elsewhere.
-                arrival = await Task.Run(() => PrepareUpload(raster, token), token).ConfigureAwait(false);
-            }
-            else
-            {
-                arrival = PrepareUpload(raster, token);
-            }
+            foreach (var layer in retiring) layer.Retire();
+            _mailbox.RetireAll();
         }
-        catch (Exception exception)
-        {
-            var canceled = token.IsCancellationRequested;
-            _ = _dispatcher.TryEnqueue(() => LoadEnded(layer, key, ticket, exception, canceled));
-            return;
-        }
-
-        _ = _dispatcher.TryEnqueue(() => Arrived(layer, key, ticket, arrival));
+        finally { _resetting = false; }
     }
 
-    /// <summary>Prepares a loaded tile's upload on the worker: a straight tile is premultiplied here, never on the UI thread.</summary>
-    /// <param name="raster">The loaded tile.</param>
-    /// <param name="token">The load's cancellation.</param>
-    /// <returns>The bytes to upload and their format.</returns>
-    private TileArrival PrepareUpload(MapRaster raster, CancellationToken token)
+    /// <summary>Loads and prepares on a worker; the dispatcher receives only the request identity.</summary>
+    /// <param name="request">The exact layer/key/ticket and its two admission permits.</param>
+    /// <param name="buffers">The source and scratch capabilities captured in the dispatch epoch.</param>
+    private async Task LoadAsync(TileRequest request, MapTileBufferPool.RequestBuffers buffers)
     {
-        var image = raster.Image;
-        var plan = MapRasterUploadPlan.Create(image.Width, image.Height, raster.Alpha, image.Pixels);
-        if (plan.Bytes is { } bytes)
+        var layer = (TiledLayer)request.Context;
+        var token = request.Token;
+        MapRasterTileLease? sourceOwner = null;
+        MapTileUploadLease? arrival = null;
+        Exception? error = null;
+        var canceled = false;
+        try
         {
-            return new TileArrival(bytes, image.Width, image.Height, plan.RedFirst);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                MapRaster? raster;
+                if (layer.Source is IMapRasterTileLeaseSource owned)
+                {
+                    try
+                    {
+                        sourceOwner = await owned.LoadTileLeaseAsync(request.Key, buffers.Source, token).ConfigureAwait(false);
+                    }
+                    finally { buffers.Source.Dispose(); } // Closed before publishing either result or failure.
+                    token.ThrowIfCancellationRequested();
+                    raster = sourceOwner?.Raster;
+                }
+                else
+                {
+                    raster = await layer.Source.LoadTileAsync(request.Key, token).ConfigureAwait(false);
+                    token.ThrowIfCancellationRequested();
+                }
+                if (raster is null) arrival = MapTileUploadLease.Empty(_buffers);
+                else
+                {
+                    var transferred = sourceOwner;
+                    sourceOwner = null; // Prepare consumes it on success and failure.
+                    arrival = MapTileUploadLease.Prepare(raster, transferred, _buffers, buffers.Scratch, token);
+                    if (arrival.Converted)
+                    {
+                        buffers.RecordConversion(_dispatcher.HasThreadAccess);
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                error = exception;
+                canceled = token.IsCancellationRequested;
+            }
+            if (_mailbox.Register(request, arrival, error, canceled))
+            {
+                arrival = null;
+                if (!_dispatcher.TryEnqueue(() => Deliver(request)))
+                {
+                    Interlocked.Increment(ref _dispatchFailures);
+                    _mailbox.Retire(request);
+                }
+            }
         }
-
-        var converted = PixelBuffers.PremultiplyRgba(image.Pixels.Span, token);
-        if (_dispatcher.HasThreadAccess)
+        catch (Exception)
         {
-            Interlocked.Increment(ref _uiConversions);
+            Interlocked.Increment(ref _dispatchFailures);
+            _mailbox.Retire(request);
         }
-        else
+        finally
         {
-            Interlocked.Increment(ref _workerConversions);
+            _buffers.Release(sourceOwner);
+            _mailbox.Release(arrival);
+            buffers.Dispose();
+            _mailbox.WorkerFinished(request);
+            // A callback may have handed off before this finally. Its reservation stayed held until now.
+            try
+            {
+                if (!_dispatcher.TryEnqueue(DispatchLoads)) Interlocked.Increment(ref _dispatchFailures);
+            }
+            catch (Exception) { Interlocked.Increment(ref _dispatchFailures); }
         }
-
-        return new TileArrival(converted, image.Width, image.Height, false);
     }
 
-    /// <summary>Frees the load's worker, then queues the loaded tile for upload while its load is current.</summary>
-    /// <param name="layer">The layer.</param>
-    /// <param name="key">The tile.</param>
-    /// <param name="ticket">The load's ticket.</param>
-    /// <param name="arrival">The prepared tile.</param>
-    private void Arrived(TiledLayer layer, MapTileKey key, long ticket, TileArrival arrival)
+    /// <summary>Claims an exact completion, transferring to the table or releasing before terminal acknowledgement.</summary>
+    /// <param name="request">A non-owning identity; stale closures retain no pixels.</param>
+    private void Deliver(TileRequest request)
     {
-        // Every dispatched load ends here or in LoadEnded exactly once, disposed, retired or not.
-        _inFlight--;
-        layer.EndLoad(ticket);
-        if (_disposed)
+        var layer = (TiledLayer)request.Context;
+        layer.EndLoad(request);
+        if (!_mailbox.TryClaim(request, out var completion))
         {
+            DispatchLoads();
             return;
         }
-
-        if (!layer.Retired && layer.Table.Arrive(key, ticket, arrival))
+        var arrival = completion!.Arrival;
+        try
         {
-            UpdateTimer();
+            if (!_disposed && !layer.Retired)
+            {
+                if (completion.Error is { } exception)
+                {
+                    if (layer.Table.End(request.Key, request.Ticket, exception, completion.Canceled) ==
+                        MapTileRequestTable<MapTileKey, MapTileUploadLease>.LoadOutcome.Failed) RecordFailure(exception);
+                }
+                else if (arrival is not null && layer.Table.Arrive(request.Key, request.Ticket, arrival))
+                {
+                    arrival = null;
+                    UpdateTimer();
+                }
+            }
         }
-
-        DispatchLoads();
-    }
-
-    /// <summary>Frees the load's worker, then records that the load threw: a failure unless it was its own cancellation.</summary>
-    /// <param name="layer">The layer.</param>
-    /// <param name="key">The tile.</param>
-    /// <param name="ticket">The load's ticket.</param>
-    /// <param name="exception">What it threw.</param>
-    /// <param name="canceled">Whether its own request had been canceled when it threw.</param>
-    private void LoadEnded(TiledLayer layer, MapTileKey key, long ticket, Exception exception, bool canceled)
-    {
-        _inFlight--;
-        layer.EndLoad(ticket);
-        if (_disposed)
+        finally
         {
-            return;
+            _mailbox.Release(arrival);
+            _mailbox.Complete(request);
         }
-
-        if (!layer.Retired && layer.Table.End(key, ticket, exception, canceled) ==
-            MapTileRequestTable<MapTileKey, TileArrival>.LoadOutcome.Failed)
-        {
-            RecordFailure(exception);
-        }
-
         DispatchLoads();
     }
 
@@ -430,23 +457,38 @@ internal sealed class MapTileStreamer : IDisposable
     /// </summary>
     private void DispatchLoads()
     {
-        if (_disposed || !_active)
+        if (_disposed || _resetting || !_active)
         {
             return;
         }
 
-        foreach (var layer in _layers.Values)
+        foreach (var layer in _layers.Values.ToArray())
         {
-            while (_inFlight < _options.WorkerCount && layer.Table.TryStart(out var next, out var issued))
+            while (_mailbox.Reservations < _options.WorkerCount && _mailbox.Workers < _options.WorkerCount &&
+                   layer.Table.TryStart(out var key, out var ticket))
             {
-                var key = next;
-                var ticket = issued;
-                var cancellation = new CancellationTokenSource();
-                var token = cancellation.Token;
-                layer.AddLoad(key, ticket, cancellation);
+                if (!_mailbox.TryStart(layer, key, ticket, _options.WorkerCount, out var request))
+                {
+                    // Only this UI thread starts requests; worker threads only release permits.
+                    throw new InvalidOperationException("Tile dispatch admission changed unexpectedly.");
+                }
+                layer.AddLoad(request!);
                 _loads++;
-                _inFlight++;
-                _ = Task.Run(() => LoadAsync(layer, key, ticket, token), CancellationToken.None);
+                MapTileBufferPool.RequestBuffers? buffers = null;
+                try
+                {
+                    buffers = _buffers.OpenRequest();
+                    var captured = buffers;
+                    _ = Task.Run(() => LoadAsync(request!, captured), CancellationToken.None);
+                }
+                catch
+                {
+                    buffers?.Dispose();
+                    _mailbox.Retire(request!);
+                    _mailbox.WorkerFinished(request!);
+                    layer.EndLoad(request!);
+                    throw;
+                }
             }
         }
     }
@@ -462,8 +504,9 @@ internal sealed class MapTileStreamer : IDisposable
         }
 
         _ticks++;
+        var resetVersion = _resetVersion;
         _queuedBytes.Clear();
-        foreach (var layer in _layers.Values)
+        foreach (var layer in _layers.Values.ToArray())
         {
             foreach (var queued in layer.Table.Queued)
             {
@@ -481,8 +524,9 @@ internal sealed class MapTileStreamer : IDisposable
         var remaining = _budget.Plan(_queuedBytes).Uploads;
         var uploads = 0;
         long bytes = 0;
-        foreach (var layer in _layers.Values)
+        foreach (var layer in _layers.Values.ToArray())
         {
+            if (_resetVersion != resetVersion || layer.Retired) break;
             if (remaining == 0)
             {
                 break;
@@ -490,17 +534,27 @@ internal sealed class MapTileStreamer : IDisposable
 
             _uploads.Clear();
             remaining -= layer.Table.Dequeue(remaining, _uploads);
-            foreach (var (key, arrival) in _uploads)
+            try
             {
-                if (Upload(layer, key, arrival))
+                foreach (var (key, arrival) in _uploads)
                 {
-                    uploads++;
-                    bytes += arrival.Bytes;
+                    if (Upload(layer, key, arrival))
+                    {
+                        uploads++;
+                        bytes += arrival.Bytes;
+                    }
                 }
+            }
+            finally
+            {
+                // Release all dequeued arrivals even if an earlier upload aborts the tick.
+                foreach (var item in _uploads) _mailbox.Release(item.Value);
+                _uploads.Clear();
             }
         }
 
         _uploads.Clear();
+        if (_resetVersion != resetVersion) return;
         _lastTickUploads = uploads;
         _lastTickBytes = bytes;
         _largestTickUploads = Math.Max(_largestTickUploads, uploads);
@@ -521,7 +575,7 @@ internal sealed class MapTileStreamer : IDisposable
     /// <param name="key">The tile.</param>
     /// <param name="arrival">The prepared tile.</param>
     /// <returns>True when the tile entered the cache.</returns>
-    private bool Upload(TiledLayer layer, MapTileKey key, TileArrival arrival)
+    private bool Upload(TiledLayer layer, MapTileKey key, MapTileUploadLease arrival)
     {
         var pinned = layer.PinKey is { } pin && pin == key;
         if (arrival.Pixels is not { } pixels)
@@ -640,20 +694,6 @@ internal sealed class MapTileStreamer : IDisposable
         counts[index]++;
     }
 
-    /// <summary>A loaded tile prepared for upload on its worker.</summary>
-    /// <param name="Pixels">The premultiplied bytes to upload, or null for a tile without content.</param>
-    /// <param name="Width">The width in pixels.</param>
-    /// <param name="Height">The height in pixels.</param>
-    /// <param name="RedFirst">Whether the bytes are R8G8B8A8; otherwise B8G8R8A8.</param>
-    internal sealed record TileArrival(byte[]? Pixels, int Width, int Height, bool RedFirst)
-    {
-        /// <summary>Gets the arrival of a tile without content.</summary>
-        internal static TileArrival Empty { get; } = new(null, 0, 0, false);
-
-        /// <summary>Gets the bytes uploaded, zero without content.</summary>
-        internal long Bytes => Pixels?.LongLength ?? 0;
-    }
-
     /// <summary>
     ///     One tiled layer's streaming state: its plan for the current frame, its requests, its loads and its cache, under a
     ///     cap of its own.
@@ -661,9 +701,8 @@ internal sealed class MapTileStreamer : IDisposable
     internal sealed class TiledLayer
     {
         private readonly Func<MapTileKey, bool> _isCached;
-        private readonly Dictionary<long, Load> _loads = [];
         private readonly MapTileStreamer _owner;
-        private readonly Dictionary<MapTileKey, long> _tickets = [];
+        private readonly Dictionary<MapTileKey, TileRequest> _tickets = [];
         private readonly List<MapTileKey> _tiles = [];
         private readonly List<MapTileKey> _wanted = [];
         private long _generation;
@@ -680,6 +719,7 @@ internal sealed class MapTileStreamer : IDisposable
         {
             _owner = owner;
             Source = source;
+            Table = new MapTileRequestTable<MapTileKey, MapTileUploadLease>(owner._mailbox.Release);
             Cache = new MapTileCache<MapTileKey, CanvasBitmap>(owner._options.MinimumCacheBytes,
                 owner._options.MaximumCachedTiles, static bitmap => bitmap.Dispose());
             _isCached = Cache.Contains;
@@ -692,7 +732,7 @@ internal sealed class MapTileStreamer : IDisposable
         internal MapTileCache<MapTileKey, CanvasBitmap> Cache { get; }
 
         /// <summary>Gets the request table of the current generation.</summary>
-        internal MapTileRequestTable<MapTileKey, TileArrival> Table { get; } = new();
+        internal MapTileRequestTable<MapTileKey, MapTileUploadLease> Table { get; }
 
         /// <summary>Gets the source's levels, as read at the current generation.</summary>
         internal IReadOnlyList<MapTileLevel> Levels { get; private set; } = [];
@@ -764,6 +804,7 @@ internal sealed class MapTileStreamer : IDisposable
         {
             var options = _owner._options;
             Synchronize();
+            if (Retired) return;
             DrawnFrame = _owner._frame;
             Hidden = false;
             Cache.CapacityBytes = MapTileCachePolicy.GetCapBytes(DevicePixels(view.ViewportWidth, devicePixelsPerDip),
@@ -804,40 +845,23 @@ internal sealed class MapTileStreamer : IDisposable
         /// <summary>Retires the layer: cancels every load and releases every tile, pins included.</summary>
         internal void Retire()
         {
+            if (Retired) return;
             Retired = true;
             CancelRequests();
-            foreach (var load in _loads.Values)
-            {
-                load.Cancellation.Cancel();
-            }
-
+            var retiring = _tickets.Values.ToArray();
+            _tickets.Clear();
+            foreach (var request in retiring) _owner._mailbox.Retire(request);
             Cache.Clear();
         }
 
-        /// <summary>Records a started load.</summary>
-        /// <param name="key">The tile.</param>
-        /// <param name="ticket">The load's ticket.</param>
-        /// <param name="cancellation">The load's cancellation, disposed when the load ends.</param>
-        internal void AddLoad(MapTileKey key, long ticket, CancellationTokenSource cancellation)
-        {
-            _loads.Add(ticket, new Load(key, cancellation));
-            _tickets[key] = ticket;
-        }
+        /// <summary>Records an admitted request; its cancellation belongs to the mailbox.</summary>
+        internal void AddLoad(TileRequest request) => _tickets.Add(request.Key, request);
 
-        /// <summary>Forgets an ended load and disposes its cancellation.</summary>
-        /// <param name="ticket">The load's ticket.</param>
-        internal void EndLoad(long ticket)
+        /// <summary>Forgets only this exact request, never a replacement for its key.</summary>
+        internal void EndLoad(TileRequest request)
         {
-            if (!_loads.Remove(ticket, out var load))
-            {
-                return;
-            }
-
-            load.Cancellation.Dispose();
-            if (_tickets.TryGetValue(load.Key, out var live) && live == ticket)
-            {
-                _tickets.Remove(load.Key);
-            }
+            if (_tickets.TryGetValue(request.Key, out var current) && ReferenceEquals(current, request))
+                _tickets.Remove(request.Key);
         }
 
         /// <summary>Converts a viewport extent in DIPs to whole device pixels, at least one.</summary>
@@ -866,9 +890,10 @@ internal sealed class MapTileStreamer : IDisposable
             }
 
             var copy = levels.ToArray();
-            _owner._canceled.Clear();
-            Table.SetGeneration(generation, _owner._canceled);
-            CancelLoads(_owner._canceled);
+            var canceled = new List<MapTileKey>();
+            Table.SetGeneration(generation, canceled);
+            CancelLoads(canceled);
+            if (Retired) return;
             Cache.SetGeneration(generation);
             Levels = copy;
             PinnedLevel = MapTileStreamPlanner.FindPinnedLevel(copy);
@@ -946,36 +971,36 @@ internal sealed class MapTileStreamer : IDisposable
                 }
             }
 
-            _owner._canceled.Clear();
-            Table.Retain(_wanted, _owner._canceled);
-            CancelLoads(_owner._canceled);
+            var canceled = new List<MapTileKey>();
+            Table.Retain(_wanted, canceled);
+            CancelLoads(canceled);
         }
 
         /// <summary>Cancels every request: pending and queued ones leave, running loads are canceled, failures stay.</summary>
         private void CancelRequests()
         {
-            _owner._canceled.Clear();
-            Table.CancelAll(_owner._canceled);
-            CancelLoads(_owner._canceled);
+            var canceled = new List<MapTileKey>();
+            Table.CancelAll(canceled);
+            CancelLoads(canceled);
         }
 
         /// <summary>Cancels the running loads of some tiles; each load disposes its cancellation when it ends.</summary>
         /// <param name="keys">The tiles.</param>
         private void CancelLoads(List<MapTileKey> keys)
         {
+            var resetVersion = _owner._resetVersion;
+            var retiring = new List<TileRequest>(keys.Count);
             foreach (var key in keys)
             {
-                if (_tickets.Remove(key, out var ticket) && _loads.TryGetValue(ticket, out var load))
-                {
-                    load.Cancellation.Cancel();
-                    _owner._cancels++;
-                }
+                if (_tickets.Remove(key, out var request)) retiring.Add(request);
+            }
+            // Detach every old ticket before callbacks can introduce a replacement for one of these keys.
+            foreach (var request in retiring)
+            {
+                _owner._mailbox.Retire(request);
+                if (!_owner._resetting && _owner._resetVersion == resetVersion) _owner._cancels++;
             }
         }
 
-        /// <summary>One running load.</summary>
-        /// <param name="Key">The tile.</param>
-        /// <param name="Cancellation">Its cancellation.</param>
-        private readonly record struct Load(MapTileKey Key, CancellationTokenSource Cancellation);
     }
 }

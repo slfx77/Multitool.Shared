@@ -24,11 +24,32 @@ public static class PixelBuffers
         if (rgba.Length % 4 != 0) throw new ArgumentException("RGBA data must contain complete pixels.", nameof(rgba));
         cancellationToken.ThrowIfCancellationRequested();
         var bgra = new byte[rgba.Length];
+        PremultiplyRgba(rgba, bgra, cancellationToken);
+        return bgra;
+    }
+
+    /// <summary>Fully writes separate reusable storage as premultiplied BGRA without changing source pixels.</summary>
+    /// <param name="rgba">Complete four-byte straight-alpha RGBA pixels, borrowed without modification.</param>
+    /// <param name="bgra">Exactly equally sized, nonoverlapping destination storage; every byte is overwritten.</param>
+    /// <param name="cancellationToken">Checked before writes, every 1024 pixels, and before successful return.</param>
+    /// <exception cref="ArgumentException">Pixels are incomplete, destination length differs, or spans overlap.</exception>
+    /// <exception cref="OperationCanceledException">Conversion was canceled; destination may then be partially written.</exception>
+    /// <remarks>Validate all span arguments before cancellation or writes. The caller must not publish a partial destination.</remarks>
+    public static void PremultiplyRgba(ReadOnlySpan<byte> rgba, Span<byte> bgra, CancellationToken cancellationToken)
+    {
+        if (rgba.Length % 4 != 0) throw new ArgumentException("RGBA data must contain complete pixels.", nameof(rgba));
+        if (bgra.Length != rgba.Length) throw new ArgumentException("Destination length must match the RGBA input.", nameof(bgra));
+        if (rgba.Overlaps(bgra)) throw new ArgumentException("Source and destination must not overlap.", nameof(bgra));
+        cancellationToken.ThrowIfCancellationRequested();
         for (var index = 0; index < rgba.Length; index += 4)
         {
             if ((index & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
             var alpha = rgba[index + 3];
-            if (alpha == 0) continue;
+            if (alpha == 0)
+            {
+                bgra.Slice(index, 4).Clear();
+                continue;
+            }
             if (alpha == byte.MaxValue)
             {
                 bgra[index] = rgba[index + 2];
@@ -45,7 +66,6 @@ public static class PixelBuffers
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        return bgra;
     }
 
     /// <summary>Converts complete opaque RGB pixels to premultiplied BGRA with full alpha.</summary>

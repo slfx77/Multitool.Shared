@@ -214,4 +214,96 @@ public sealed class MapTileRequestTableTests
         Assert.Equal(2, table.FailedCount);
         Assert.False(table.Request(B));
     }
+
+    [Theory]
+    [InlineData("retain")]
+    [InlineData("cancel")]
+    [InlineData("generation")]
+    [InlineData("failed")]
+    public void EveryQueuedDropReleasesOnlyTheTablesOwnedArrival(string action)
+    {
+        var releases = new List<int>();
+        var table = new MapTileRequestTable<MapTileKey, int>(releases.Add);
+        table.Request(A);
+        Assert.True(table.TryStart(out _, out var ticket));
+        Assert.True(table.Arrive(A, ticket, 42));
+        switch (action)
+        {
+            case "retain": table.Retain([], []); break;
+            case "cancel": table.CancelAll([]); break;
+            case "generation": table.SetGeneration(7, []); break;
+            case "failed": table.MarkFailed(A); break;
+        }
+        table.CancelAll([]);
+        Assert.Equal(42, Assert.Single(releases));
+        Assert.Equal(0, table.QueuedCount);
+    }
+
+    [Fact]
+    public void RejectedArrivalLeavesOwnershipWithCaller()
+    {
+        var releases = new List<int>();
+        var table = new MapTileRequestTable<MapTileKey, int>(releases.Add);
+        Assert.False(table.Arrive(A, 100, 42));
+        Assert.Empty(releases);
+    }
+
+    [Fact]
+    public void PartialDequeueTransfersExactlyThoseEntriesBeforeLaterQueueCancellation()
+    {
+        var released = new List<int>();
+        var table = new MapTileRequestTable<MapTileKey, int>(released.Add);
+        foreach (var key in new[] { A, B })
+        {
+            table.Request(key);
+            Assert.True(table.TryStart(out _, out var ticket));
+            Assert.True(table.Arrive(key, ticket, key == A ? 11 : 22));
+        }
+        var uploads = new List<KeyValuePair<MapTileKey, int>>();
+        Assert.Equal(1, table.Dequeue(1, uploads));
+        table.CancelAll([]); // Upload of the first item may fail; table must never release it again.
+        Assert.Equal(11, Assert.Single(uploads).Value);
+        Assert.Equal(22, Assert.Single(released));
+        Assert.False(table.TryGetState(A, out _));
+    }
+
+    [Fact]
+    public void DequeueRejectsQueueAliasBeforeAnyTransfer()
+    {
+        var table = new MapTileRequestTable<MapTileKey, int>();
+        table.Request(A);
+        Assert.True(table.TryStart(out _, out var ticket));
+        Assert.True(table.Arrive(A, ticket, 42));
+        var alias = Assert.IsType<List<KeyValuePair<MapTileKey, int>>>(table.Queued);
+        Assert.Throws<ArgumentException>(() => table.Dequeue(1, alias));
+        Assert.Equal(42, Assert.Single(table.Queued).Value);
+        Assert.True(table.TryGetState(A, out var state));
+        Assert.Equal(State.Queued, state);
+    }
+
+    [Fact]
+    public void ThrowingReentrantReleaseSeesCommittedGenerationAndAllDetachedArrivals()
+    {
+        MapTileRequestTable<MapTileKey, int>? table = null;
+        var released = new List<int>();
+        table = new MapTileRequestTable<MapTileKey, int>(value =>
+        {
+            Assert.Equal(7, table!.Generation);
+            Assert.Empty(table.Queued);
+            released.Add(value);
+            table.CancelAll([]);
+            if (value == 22) throw new InvalidOperationException("release");
+        });
+        foreach (var key in new[] { A, B })
+        {
+            table.Request(key);
+            Assert.True(table.TryStart(out _, out var ticket));
+            Assert.True(table.Arrive(key, ticket, key == A ? 11 : 22));
+        }
+        table.SetGeneration(7, []);
+        Assert.Equal<int>([11, 22], released.Order());
+        Assert.Equal(1, table.ReleaseFailures);
+        table.SetGeneration(8, []);
+        Assert.Equal(1, table.ReleaseFailures);
+    }
 }

@@ -17,6 +17,9 @@ internal sealed record MapTileStreamDiagnostics
     /// <summary>Gets whether the map is presenting, so tiles stream.</summary>
     internal bool Active { get; init; }
 
+    /// <summary>Gets the frame identity advanced by BeginFrame; monotonic for this streamer, including across resets.</summary>
+    internal long FrameId { get; init; }
+
     /// <summary>Gets the tile loads started.</summary>
     internal long Loads { get; init; }
 
@@ -30,10 +33,58 @@ internal sealed record MapTileStreamDiagnostics
     internal string? LastFailure { get; init; }
 
     /// <summary>
-    ///     Gets the loads still running across the streamer, canceled ones and those of retired layers included; a reset
-    ///     does not zero it.
+    ///     Gets dispatch reservations across the streamer: workers plus completed-but-undelivered loads. A reset
+    ///     does not release a running producer's reservation.
     /// </summary>
     internal int InFlight { get; init; }
+
+    /// <summary>Gets actual scheduled/running worker bodies, across retired epochs.</summary>
+    internal int ActualWorkers { get; init; }
+
+    /// <summary>Gets completions held by the mailbox before UI claim.</summary>
+    internal int PendingCompletions { get; init; }
+
+    /// <summary>Gets actual idle array capacity across all sources in this streamer.</summary>
+    internal long PoolIdleBytes { get; init; }
+
+    /// <summary>Gets idle retained array count.</summary>
+    internal int PoolIdleArrays { get; init; }
+
+    /// <summary>Gets actual checked-out pool array capacity; excludes external owners.</summary>
+    internal long PoolLiveBytes { get; init; }
+
+    /// <summary>Gets checked-out pool array count.</summary>
+    internal int PoolLiveArrays { get; init; }
+
+    /// <summary>Gets lifetime bytes allocated by this pool, not process allocations.</summary>
+    internal long PoolAllocatedBytes { get; init; }
+
+    /// <summary>Gets lifetime new pool arrays.</summary>
+    internal long PoolAllocatedArrays { get; init; }
+
+    /// <summary>Gets lifetime rentals reusing an idle array.</summary>
+    internal long PoolReuses { get; init; }
+
+    /// <summary>Gets lifetime source rentals through request allocators.</summary>
+    internal long PoolSourceRents { get; init; }
+
+    /// <summary>Gets lifetime conversion/copy rentals.</summary>
+    internal long PoolScratchRents { get; init; }
+
+    /// <summary>Gets lifetime borrowed logical source bytes; never an allocation or retained-capacity count.</summary>
+    internal long BorrowedSourceLogicalBytes { get; init; }
+
+    /// <summary>Gets lifetime logical bytes in owned sources outside this pool; their backing capacity is unknown.</summary>
+    internal long ExternalOwnedSourceLogicalBytes { get; init; }
+
+    /// <summary>Gets persistent failed external owner-release attempts; zero queue alone is not settlement.</summary>
+    internal long FailedOwnerReleases { get; init; }
+
+    /// <summary>Gets persistent external cancellation callback failures.</summary>
+    internal long CancellationFailures { get; init; }
+
+    /// <summary>Gets lifetime refused or faulted completion dispatches.</summary>
+    internal long DispatchFailures { get; init; }
 
     /// <summary>Gets the loaded tiles waiting for an upload tick.</summary>
     internal int Queued { get; init; }

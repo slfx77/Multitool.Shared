@@ -19,6 +19,12 @@ internal sealed record MapTileStreamingOptions
     /// <summary>Gets the most tile loads in flight at once; default max(1, processors - 2).</summary>
     internal int WorkerCount { get; init; } = Math.Max(1, Environment.ProcessorCount - 2);
 
+    /// <summary>Gets this streamer's maximum idle array capacity, shared by sources and conversions; not an active-memory cap.</summary>
+    internal long MaximumRetainedTileBufferBytes { get; init; } = 48L << 20;
+
+    /// <summary>Gets this streamer's maximum idle array count; zero disables retention.</summary>
+    internal int MaximumRetainedTileBuffers { get; init; } = 64;
+
     /// <summary>Gets the ring of tiles requested around the visible ones; default one tile.</summary>
     internal int MarginTiles { get; init; } = MapTileCachePolicy.MarginTiles;
 
@@ -53,6 +59,8 @@ internal sealed record MapTileStreamingOptions
         // Each check names the property through its caller-argument expression.
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(WorkerCount);
         ArgumentOutOfRangeException.ThrowIfNegative(MarginTiles);
+        ArgumentOutOfRangeException.ThrowIfNegative(MaximumRetainedTileBufferBytes);
+        ArgumentOutOfRangeException.ThrowIfNegative(MaximumRetainedTileBuffers);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(UploadMaximumTiles);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(UploadMaximumBytes);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(UploadInterval, TimeSpan.Zero);

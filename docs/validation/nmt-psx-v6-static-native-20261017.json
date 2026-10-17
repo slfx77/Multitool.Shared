@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-17T18:01:09.926280+00:00",
+  "scope": "NMT M4 actual producer integration for strict static untextured explicitly source-unlit PSX v6; not full NMT migration or engine parity.",
+  "sourceCommit": "11397c9bb5cc2a18ee2282c6702b490c9786b71b",
+  "previousCommit": "2e5f076850bc8450014c6106f44e3379620871db",
+  "exactSharedPin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+  "sources": {
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs": "e55aac2482ec1a80c3e171f7c0a607a47a181f6e48e5b3d029727b866e8c458b",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+    "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs": "a602db59965386b2ce11b8eb0fdad77e7fe312e9a5b7bd6c521cb2e0add0c1f5"
+  },
+  "implementation": {
+    "directParserDocumentToSharedScene": true,
+    "noGlbIntermediate": true,
+    "applicationShaderOwner": "NeversoftMultitool.Rendering.PsxV6StaticSceneRoute",
+    "profile": [
+      "PSX v6 only",
+      "explicit source-unlit attribution on every corner",
+      "opaque unit-range RGB and exact alpha one",
+      "rigid ordinary static triangles",
+      "no retained textures, hashes or samplers",
+      "no native source effects, skins, animation or specialized presentation"
+    ],
+    "compatibility": "Unsupported profiles retain existing preview path. Source effects are not dropped to gain eligibility. PSX thumbnails remain excluded. CLI/export behavior and consumer pin unchanged.",
+    "shader": "Invert portable corner color to display space before perspective-correct interpolation; decode interpolated display RGB for the host sRGB target. Preserve original geometry/indices, culling/wireframe and integer inspection."
+  },
+  "builds": {
+    "configuration": "Release; Full analyzers; locked/no restore; isolated compilation; one node; maintained coordinator default physical/commit admission",
+    "portable": {
+      "warnings": 313,
+      "errors": 0,
+      "execution": "builds-r2-execution.json",
+      "sourceFreeze": "source-r2.json"
+    },
+    "testAssembly": {
+      "warnings": 625,
+      "errors": 0,
+      "execution": "builds-r2-execution.json",
+      "sourceFreeze": "source-r2.json"
+    },
+    "windows": {
+      "warnings": 293,
+      "errors": 0,
+      "execution": "windows-r3-execution.json",
+      "sourceFreeze": "source-r3.json"
+    },
+    "changedFileDiagnostics": [],
+    "knownDependencyMetadataGap": "Existing NU1900 vulnerability-data retrieval warnings retained; no dependency upgrade/suppression.",
+    "unchangedEvidenceReused": "Only Windows shader changed from r2 to r3. Portable producers, test source and 82-case results remain unchanged; not rebuilt or replayed."
+  },
+  "tests": {
+    "selector": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.PsxV6StaticSceneAdapterTests",
+    "total": 82,
+    "passed": 82,
+    "failed": 0,
+    "skipped": 0,
+    "report": "static-profile-tests.json",
+    "scope": "Synthetic ownership, source attribution, retained-domain refusals, malformed geometry/metadata, descriptor bypasses and cancellation. Unchanged earlier cohorts were not replayed."
+  },
+  "sourceCorrespondence": {
+    "count": 6,
+    "pePdbIdentityMatched": true,
+    "portableTestDeploymentByteIdentical": true,
+    "report": "source-correspondence-r3.json",
+    "loadedConsumerMatchesBoundWindowsAssembly": true
+  },
+  "native": {
+    "actualConsumerLoaded": true,
+    "windowless": true,
+    "guiStarted": false,
+    "fixtureBytes": 184,
+    "fixtureSha256": "b96f68e738518abc2ed3043c4dbf49a18527993292e5a2051b2aff99a4a16e66",
+    "sourceParserAndProducerAccepted": true,
+    "captures": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-v6-static-native-20261017\\results-r2\\synthetic-native-1.png",
+        "pngBytes": 3085,
+        "pngSha256": "c8b45cbd256a1072f9be1d764ac54c924cc8df766ff1d4cbb38d4559e61439d5",
+        "counts": [
+          3042,
+          3042
+        ],
+        "maxError": 0.555206298828125,
+        "rgbaSha256": "307cfbce433206bde63bd58d0b6e7ffe4940592143a699df5ef88be9495c3084"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-v6-static-native-20261017\\results-r2\\synthetic-native-2.png",
+        "pngBytes": 3085,
+        "pngSha256": "c8b45cbd256a1072f9be1d764ac54c924cc8df766ff1d4cbb38d4559e61439d5",
+        "counts": [
+          3042,
+          3042
+        ],
+        "maxError": 0.555206298828125,
+        "rgbaSha256": "307cfbce433206bde63bd58d0b6e7ffe4940592143a699df5ef88be9495c3084"
+      }
+    ],
+    "inspection": {
+      "rows": [
+        {
+          "triangle": 1,
+          "depth": 0.3993994,
+          "rasterDepth": 0.3993994
+        },
+        {
+          "triangle": 2,
+          "depth": 0.3993994,
+          "rasterDepth": 0.3993994
+        }
+      ],
+      "noPresentations": 0
+    },
+    "routeOwners": 3,
+    "allDisposed": true,
+    "sourceDisposalAttempts": 1,
+    "receipt": "results-r2/receipt.json",
+    "independentOracle": "Literal source geometry and grayscale byte endpoints, independently projected barycentrics; all 3,042 interior pixels per triangle per capture checked, no color-dependent filtering. Maximum component error 0.5553/255. Straight-alpha output, not forced opaque."
+  },
+  "historicalFailures": [
+    {
+      "attempt": "builds-r1",
+      "result": "Portable/test builds succeeded with new analyzer findings; Windows failed with App namespace conflict and resulting XAML cascade. Preserved, not accepted."
+    },
+    {
+      "attempt": "pre-runtime source review",
+      "result": "Missing exact owned root signature and enabled integer-target blending repaired before GPU execution."
+    },
+    {
+      "attempt": "native-probe",
+      "result": "Actual binary/producer accepted; runtime shader compilation rejected reserved HLSL triangle parameter. Preserved failed receipt; renamed to primitiveId and rebuilt only Windows."
+    }
+  ],
+  "preservation": {
+    "expandedInheritedStatusRecords": 312,
+    "priorCollapsedDirectoryCount": 310,
+    "countClarification": "Expanded --untracked-files=all baseline has312 records; previous310 used collapsed directories. Exact expanded population matches before/after commit.",
+    "protectedFiles": 26,
+    "fourStagedDeletionsUnchanged": true,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeExcluded": true,
+    "noOtherConsumerOrSharedRuntimeChange": true
+  },
+  "complexityReview": "../complexity/nmt-psx-v6-static-native-20261017.json",
+  "remaining": [
+    "Original PC/DC interpolation, quantization, clipping and raster rounding evidence",
+    "Native game fixture and GUI acceptance",
+    "Textures, source filter/mip policy and dynamic lighting",
+    "Skins, animation, native source effects and richer PSX profiles",
+    "Full M1-M6 and TB1-TB6 completion, repository quality/platform/release readiness"
+  ],
+  "packet": "TestOutput/nmt-psx-v6-static-native-20261017",
+  "receiptInputs": {
+    "baseline.json": "5676b8ddb0bf1b55d6550ac884c1d0d0080fd22ec5229994e79c49010ace025c",
+    "source-r1.json": "cf98d3a498c5f5cd500c7dfbdaa13810485d985d97acabd18f3d66c9b640cb52",
+    "source-r2.json": "f011c96ffe92b7089f4592c4ed0106a470b72a5addbddd9c370a6cf861a4ebdd",
+    "source-r3.json": "ea1184cda3267fa5cddcf3ea6d5789f759a095e8b6ea61cf74cb3640579b0a0c",
+    "builds-r1-execution.json": "ffb0e315a1d1cd44b97a3545f37b281608877b28e7ee81548157d8e73df6954c",
+    "builds-r2-execution.json": "973a75781866c663efa1127f1cc9e652fe62cecb2a093d189af3d8396c841887",
+    "windows-r3-execution.json": "6bd3f545b795d5337f9d5188fe0801851445654c7c478d544e16aa3848c39366",
+    "tests-execution.json": "353fc93bc3fb35aa39ffaf29a133cbe8e6eae003da85765102ba96000dee060b",
+    "static-profile-tests-execution.json": "d0f96ba263547a83f5673ffe7059301be96ca6c9ecf3507ce3ac51f9ef694e50",
+    "static-profile-tests.json": "c3ae2e274e9c6c6236cc6e99bea077fad409a0b6ab1d71227e06e476d02b144f",
+    "bind-source-r3-execution.json": "0ea40ab12bc98adc334f13690059be4a6fa665b5e379cd981709abdb31702d3f",
+    "source-correspondence-r3.json": "28a62f95d6fb9185c4b9f38a16f8e12a160b3d17516966ec8e91fc3140c2ce13",
+    "native-probe-execution.json": "974bab88b656a9becdda7a2cd57cbe4f6ef84dd435dafd23b3ef57b14f4918d5",
+    "results/receipt.json": "ac058aaa510bf61585acec17c9d6f5f51bab20065ab7730d1580fcac084384f6",
+    "native-probe-r2-execution.json": "4d336e28d4db4acecafd720289b12492e09d729d3f1c94780455147bdf91444a",
+    "results-r2/receipt.json": "9422100e63c5caf2f8a2545dd3e3ca886452dd2f29dbd78120f1e851c7cefb36",
+    "synthetic-v6-static-unlit.manifest.json": "6aab580153f2ada30c61456e3507e5c7efbab6e743b80177c3a76724e555c504",
+    "application-commit.json": "e2512eec73a28584d9ccd7dafbdf5cee1a1c7a2bc31a9dd09ac38f3af4059745",
+    "terminal-log-retention.json": "f56996c128d07628f28721444cb139e59753546e28576ec6f89b882e441422eb",
+    "preservation-pre-final.json": "acee476786243cb4163e393389eb7819bd63ba12fd0c34a4c2adbaf45f1c6055",
+    "Program.cs": "f9a7ee4a34c90c8b26577e8bd932fdca0bef2fdf20e4791c7738fe917201dda3",
+    "ProbeSourceOwner.cs": "33b5e3343a42a029679d072fa1fd05e2702122b17cd86f7549759cbef1353c50",
+    "build-probe.ps1": "c1acfc2b3a4b116ce2bd9c62dbbb8d3df97bc6ab59717017da57b93fe38870ea",
+    "run-probe.ps1": "a572effa1856d2a941242f783d79bcd002e7799bdb74937fab19ac0797ae756a",
+    "create-fixture.py": "1b1609dcbf0c25319338ce7686d22e01c18ceaa513d272bfe7f9d5999214adbd"
+  },
+  "storage": {
+    "terminalRawBytes": 2224444,
+    "terminalArchiveBytes": 79467,
+    "fullTerminalReadbackVerified": true,
+    "noPayloadCopiesClonesBackupsOrWsl": true
+  },
+  "publication": "No push, package or release."
+}

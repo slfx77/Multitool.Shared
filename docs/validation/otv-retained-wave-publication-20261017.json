@@ -1,0 +1,229 @@
+{
+  "date": "2026-10-17",
+  "sourceCommit": "66b21e66fa53ed1399762e0b0f661d16eca2662b",
+  "baseCommit": "2b898b2e2f6efbc04a41e298d0abcd25c4f9f3d4",
+  "exactSharedPin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+  "sourceFiles": {
+    "src/OregonTrailViewer/Core/Converters/WaveAudioConverter.cs": "14101b85b41f75a38379e8ad2d9d6c9df2afa6f73614d09bff58ee8309d46d4b",
+    "src/OregonTrailViewer/Core/Converters/EmbeddedWaveConverter.cs": "ce8f6b8c50cc6bb1ba4557b7b2b566e227c4a63ca0e972e14fbd2be98bc07202",
+    "tests/OregonTrailViewer.Tests/Core/WaveAudioConverterTests.cs": "e57d9eadd0fe0a6ef95ca2bd2994f49bf4a35a80285e9ed15aec884471f824f2",
+    "tests/OregonTrailViewer.Tests/Core/EmbeddedWaveStreamTests.cs": "24e5fe14dd7e7dcec9df1da7a429a8787f746db269a9b21fc0aaf256757492aa"
+  },
+  "normalizedCommittedBytesMatchCompiledSource": true,
+  "scope": "Narrow retained-WAVE publication repair; not complete OTV migration or GUI acceptance.",
+  "behavior": [
+    "Retained loose .M/.S and language-qualified PE/NE WAVE bytes use existing Shared staging.",
+    "Owning cursor closes before final publication. Interrupted reads/cancellation/close failures preserve old outputs; failed retirement owners remain available for explicit retry.",
+    "Ordinary loose File.Copy branch, naming, bytes, metadata/self-alias behavior, synchronous worker API and batch staging remain."
+  ],
+  "builds": {
+    "portable": {
+      "warnings": 5,
+      "errors": 0,
+      "introducedScopedDiagnostics": 0,
+      "otherTouchedDiagnostics": [],
+      "execution": {
+        "exitCode": 0,
+        "applicationProducer": {
+          "dll": "D2381E2292D748DF7B56D473D312C27BA7F8288D9C8947E22B5C5824353B012D",
+          "pdb": "CC9C055913DD5B94EF1287440D08889F539F87CE7FB8179C9C5D5028C32E5326"
+        },
+        "startedUtc": "2026-10-17T07:30:53.0525724+00:00",
+        "phase": "portable",
+        "pin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+        "finishedUtc": "2026-10-17T07:31:08.3348558+00:00"
+      }
+    },
+    "tests": {
+      "warnings": 6,
+      "errors": 0,
+      "introducedScopedDiagnostics": 0,
+      "otherTouchedDiagnostics": [],
+      "execution": {
+        "pin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-17T07:35:15.3866086+00:00",
+        "phase": "tests",
+        "startedUtc": "2026-10-17T07:35:04.4280696+00:00",
+        "qualifiedPortableReceipt": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-retained-wave-publication-20261017\\qualified-r1\\portable.json",
+          "sha256": "780d598c99b9c8c7847fb043ed42d13fb4b334d66b6309d4544c4d9bf91f1966"
+        }
+      }
+    },
+    "windows": {
+      "warnings": 20,
+      "errors": 0,
+      "introducedScopedDiagnostics": 0,
+      "otherTouchedDiagnostics": [],
+      "execution": {
+        "finishedUtc": "2026-10-17T07:35:52.1661821+00:00",
+        "exitCode": 0,
+        "qualifiedPortableReceipt": {
+          "sha256": "780d598c99b9c8c7847fb043ed42d13fb4b334d66b6309d4544c4d9bf91f1966",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-retained-wave-publication-20261017\\qualified-r1\\portable.json"
+        },
+        "phase": "windows",
+        "pin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+        "startedUtc": "2026-10-17T07:35:20.2872585+00:00"
+      }
+    }
+  },
+  "tests": {
+    "tests": 17,
+    "passed": 17,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792222517910,
+    "stop": 1792222518234
+  },
+  "sourceCorrespondence": {
+    "baselineSha256": "35C27FEBBA9604811EF408742A65836887A0569468782134868CACBC7212D282",
+    "assemblies": [
+      {
+        "sourceBindings": {
+          "src/OregonTrailViewer/Core/Converters/WaveAudioConverter.cs": "14101b85b41f75a38379e8ad2d9d6c9df2afa6f73614d09bff58ee8309d46d4b",
+          "src/OregonTrailViewer/Core/Converters/EmbeddedWaveConverter.cs": "ce8f6b8c50cc6bb1ba4557b7b2b566e227c4a63ca0e972e14fbd2be98bc07202"
+        },
+        "pdbSha256": "CC9C055913DD5B94EF1287440D08889F539F87CE7FB8179C9C5D5028C32E5326",
+        "assembly": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll",
+        "sha256": "D2381E2292D748DF7B56D473D312C27BA7F8288D9C8947E22B5C5824353B012D"
+      },
+      {
+        "sourceBindings": {
+          "tests/OregonTrailViewer.Tests/Core/EmbeddedWaveStreamTests.cs": "24e5fe14dd7e7dcec9df1da7a429a8787f746db269a9b21fc0aaf256757492aa",
+          "tests/OregonTrailViewer.Tests/Core/ResourceReadTestStream.cs": "473124c236c11045a16615e3e715f2aff6a14e02ae2f4490c1ddda42c64bf0fa",
+          "tests/OregonTrailViewer.Tests/Core/PeFixtures.cs": "42bd863423226a914bfb0f269e0d4167fbe04ec17309d7f547efee5835d610ca",
+          "tests/OregonTrailViewer.Tests/Core/WaveAudioConverterTests.cs": "e57d9eadd0fe0a6ef95ca2bd2994f49bf4a35a80285e9ed15aec884471f824f2",
+          "tests/OregonTrailViewer.Tests/Core/NeFixtures.cs": "a2ab3424bf64ba7b29fc54df374ca44320b8bfca1551c9850493151095e0a924",
+          "tests/OregonTrailViewer.Tests/Core/HeaderFixtures.cs": "5aa61d4319cc4e155a50c4437a5b85a6f2add20bf7a3926243bc030583cf0255"
+        },
+        "pdbSha256": "419E3ACF3EA15E9BB3461521D93283CCB9BCD7B5DF01324D1DAB11C1B802E340",
+        "assembly": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll",
+        "sha256": "020E687AFD2E1649DB034CC16F09EBE9BECBDC8FB3986D2C188E3FBB636C6141"
+      },
+      {
+        "sourceBindings": {
+          "src/OregonTrailViewer/Core/Converters/WaveAudioConverter.cs": "14101b85b41f75a38379e8ad2d9d6c9df2afa6f73614d09bff58ee8309d46d4b",
+          "src/OregonTrailViewer/Core/Converters/EmbeddedWaveConverter.cs": "ce8f6b8c50cc6bb1ba4557b7b2b566e227c4a63ca0e972e14fbd2be98bc07202"
+        },
+        "pdbSha256": "CEA99D38BB6C3124EDAAAF09D0947BF97F095048D947CE8F194F4FA04B23CF4A",
+        "assembly": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll",
+        "sha256": "520AED71BF4965804EC4C1829DBC19A965BD232112D60B4F2C2E72DA71212E2A"
+      }
+    ],
+    "sourceFreezeSha256": "D8E0F37175B506ED97075811B6F2E4666CA0E91F0EA413A7DF73A50CBCF6067B"
+  },
+  "retention": {
+    "files": [
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r1\\portable.log.gz",
+        "rawBytes": 3154,
+        "gzipBytes": 590,
+        "rawSha256": "3b3e18e34eb9075d5d540f567eef94ef4880be93fbfeda98947456087570694e",
+        "gzipSha256": "1d6100cbac89603d67a2ec87b9c22909528b0257809bbc6cbcf2787daf235a3c",
+        "verifiedFullReadback": true
+      },
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r1\\portable.stderr.log.gz",
+        "rawBytes": 0,
+        "gzipBytes": 20,
+        "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gzipSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedFullReadback": true
+      },
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r1\\test-run.log.gz",
+        "rawBytes": 5947,
+        "gzipBytes": 848,
+        "rawSha256": "a1f997b1bc5f13ecd5054588838526dd497fc6d48632ca60c0bff6e0f6299dd0",
+        "gzipSha256": "bdeda63e6e1131215182481c5cb8bc524e2e1ec05fff2dda650d83b81288d42a",
+        "verifiedFullReadback": true
+      },
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r1\\test-run.stderr.log.gz",
+        "rawBytes": 300,
+        "gzipBytes": 202,
+        "rawSha256": "1edf83a4d7198d4c482abdff31b28f1a3bdc4fedf2cfc704357eee90edbf0f41",
+        "gzipSha256": "363096c80309c5680b8e8ef1567f3e24e015df871d88a5d359231c7cad7ec26c",
+        "verifiedFullReadback": true
+      },
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r1\\tests.log.gz",
+        "rawBytes": 5192,
+        "gzipBytes": 911,
+        "rawSha256": "f298d969dda9107f9db3a05d2378b992c7b253cfc4c7c1604c68c94d922256c2",
+        "gzipSha256": "2bd722e254e1bb7174536b984e052b295cb04252ece6da77ca74aff29ea4d398",
+        "verifiedFullReadback": true
+      },
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r1\\tests.stderr.log.gz",
+        "rawBytes": 0,
+        "gzipBytes": 20,
+        "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gzipSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedFullReadback": true
+      },
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r2\\test-run.log.gz",
+        "rawBytes": 478,
+        "gzipBytes": 334,
+        "rawSha256": "ce85d8d8bbfd84d6f631665ee88428be3ba3cc393beb8f4f8cd64681b223c7d1",
+        "gzipSha256": "ecb30153d9764e442ef29eefb4a6a360ae290364eac39c932c6d254adb716229",
+        "verifiedFullReadback": true
+      },
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r2\\test-run.stderr.log.gz",
+        "rawBytes": 0,
+        "gzipBytes": 20,
+        "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gzipSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedFullReadback": true
+      },
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r2\\tests.log.gz",
+        "rawBytes": 3995,
+        "gzipBytes": 745,
+        "rawSha256": "8668be0c600b9bcbb3c4e22221f7d169ce8b667d74f58344a72bb7f596cf08bf",
+        "gzipSha256": "29c8ed9b7c933c617f27911940b6e893c23dc4556cce22ddef58ab561e19ef7d",
+        "verifiedFullReadback": true
+      },
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r2\\tests.stderr.log.gz",
+        "rawBytes": 0,
+        "gzipBytes": 20,
+        "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gzipSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedFullReadback": true
+      },
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r2\\windows.log.gz",
+        "rawBytes": 10871,
+        "gzipBytes": 713,
+        "rawSha256": "5e3c2d01666586b928af74b118c9b062a53b253160591542f602205dd9677c39",
+        "gzipSha256": "583e771063bd7cc0030f8b3ed62e5fa7719af376c3aa53b176e70c133f7f9919",
+        "verifiedFullReadback": true
+      },
+      {
+        "path": "TestOutput\\otv-retained-wave-publication-20261017\\qualified-r2\\windows.stderr.log.gz",
+        "rawBytes": 0,
+        "gzipBytes": 20,
+        "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gzipSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedFullReadback": true
+      }
+    ],
+    "rawBytes": 29937,
+    "gzipBytes": 4443
+  },
+  "initialAttempt": "r1portable/tests compiled with5/8warnings and0errors.17cases executed:14pass,3failed in fixed-size PE fixture construction before production conversion. Two test-only analyzer findings and bounded fixture sizing repaired; production source2 unchanged. r2reused hash-guarded portable producer; fresh6warning tests build,17/17passes and20warning Windows build. Original failures retained.",
+  "limits": [
+    "Synthetic PE/NE and loose original-byte/identity/ownership checks; no private corpus or GUI replay.",
+    "Actual disk-full/atomicity/platform/filesystem and simultaneous independent staging-cleanup faults are not newly validated.",
+    "Existing ImageSharp advisory and untouched test diagnostic debt remain; no dependency/pin/public changes.",
+    "Full M1-M6/TB1-TB6 migration/platform/domain/quality/licensing/release gates remain open."
+  ]
+}

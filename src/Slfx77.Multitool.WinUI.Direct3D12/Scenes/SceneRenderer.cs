@@ -338,7 +338,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _selectionOverlay = new SceneSelectionOverlay(device);
         _resources.Add(_selectionOverlay, "scene selection outline");
         _selectionOverlay.Initialize();
-        _textures = new SceneTextureResources(device, _pixels);
+        _textures = new SceneTextureResources(device, _pixels, _drawRoute is not null);
         _resources.Add(_textures, "scene textures");
         _textures.Initialize(_budget.TextureBytes, default);
         _pipeline = new ScenePipelineResources(device, SampleCount);

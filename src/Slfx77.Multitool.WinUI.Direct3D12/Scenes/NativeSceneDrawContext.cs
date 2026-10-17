@@ -136,6 +136,33 @@ public readonly ref struct NativeSceneDrawContext
         commands.SetGraphicsRootDescriptorTable(samplerRootParameter, binding.Sampler);
     }
 
+    /// <summary>Binds one prepared base-color level's raw components and its existing sampler to application roots.</summary>
+    /// <param name="textureRootParameter">Root table containing one texture SRV.</param>
+    /// <param name="samplerRootParameter">Distinct root table containing one sampler.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A root ordinal exceeds Direct3D12's maximum root-word count.</exception>
+    /// <exception cref="ArgumentException">Both tables target the same root parameter.</exception>
+    /// <remarks>
+    /// Set the application's root signature first. RGBA8 uses UNORM without hardware sRGB decoding; float images
+    /// retain their prepared float components. Only level zero is exposed, so minification cannot sample a mip chain
+    /// prepared in another color domain. Missing base color uses white. The application's shader owns color-domain
+    /// interpretation and output encoding; these components are not automatically linear lighting values.
+    /// This borrows Shared's existing upload and sampler, allocates nothing during the callback and binds Shared's
+    /// descriptor heaps. It cannot be combined with tables from other heaps. All handles expire with this callback.
+    /// </remarks>
+    public void BindBaseColorLevelZeroAndSampler(uint textureRootParameter, uint samplerRootParameter)
+    {
+        var commands = _frame.CommandList;
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(textureRootParameter, 64u);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(samplerRootParameter, 64u);
+        if (textureRootParameter == samplerRootParameter)
+            throw new ArgumentException("Texture and sampler tables require distinct root parameters.",
+                nameof(samplerRootParameter));
+        var binding = _state.Textures.GetBaseColorLevelZeroBinding(Primitive.MaterialIndex);
+        _state.Textures.Bind(commands);
+        commands.SetGraphicsRootDescriptorTable(textureRootParameter, binding.Texture);
+        commands.SetGraphicsRootDescriptorTable(samplerRootParameter, binding.Sampler);
+    }
+
     /// <summary>Borrows the exact padded source bytes explicitly declared for one input slot.</summary>
     /// <param name="inputSlot">Requested additional slot from one through thirty-one.</param>
     /// <returns>The immutable source vertex/point stream without conversion or normalization.</returns>

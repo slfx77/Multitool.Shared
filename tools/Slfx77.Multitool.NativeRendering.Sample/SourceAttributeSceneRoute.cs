@@ -36,8 +36,8 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
             uint Lit;
             uint4 Padding;
         };
-        Texture2D<float4> MaterialTextures[11] : register(t0);
-        SamplerState MaterialSamplers[11] : register(s0);
+        Texture2D<float4> BaseTexture : register(t0);
+        SamplerState BaseSampler : register(s0);
         struct VertexInput
         {
             float3 Position : POSITION0;
@@ -66,7 +66,7 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
             // This example deliberately selects exact source color instead of the portable blue factor.
             float3 color = input.Color.rgb;
             if (HasBaseMap != 0)
-                color *= MaterialTextures[0].Sample(MaterialSamplers[0], input.TexCoord).rgb;
+                color *= BaseTexture.Sample(BaseSampler, input.TexCoord).rgb;
             if (Lit != 0)
             {
                 float lengthSquared = dot(input.Normal, input.Normal);
@@ -94,6 +94,7 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
         new("SOURCECOLOR", 0, Format.R8G8B8A8_UNorm, 0, 1)
     ];
 
+    private readonly bool _baseColorLevelZero;
     private ShaderPipelineResources? _pipelines;
     private bool _initializationAttempted;
     private bool _initialized;
@@ -104,7 +105,21 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
     /// <summary>Records immutable source ordinals without acquiring graphics resources or source ownership.</summary>
     /// <param name="document">The exact two-primitive document returned by either sample document factory.</param>
     /// <exception cref="ArgumentException">The declared source layout is outside this sample's narrow profile.</exception>
-    public SourceAttributeSceneRoute(ModelDocument document)
+    public SourceAttributeSceneRoute(ModelDocument document) : this(document, false)
+    {
+    }
+
+    /// <summary>Creates the same example with component-preserving base-color sampling instead of sRGB decoding.</summary>
+    /// <param name="document">The exact two-primitive document admitted by the ordinary sample constructor.</param>
+    /// <returns>A resource-free route whose shader receives prepared level-zero components.</returns>
+    /// <remarks>The sample emits sampled values as linear output to make the SRV interpretation measurable. This is
+    /// not a game display-space shading implementation; real adapters must supply their own output conversion.</remarks>
+    public static SourceAttributeSceneRoute CreateBaseColorComponentRoute(ModelDocument document) => new(document, true);
+
+    /// <summary>Retains one explicit sample interpretation without changing the source document or acquiring resources.</summary>
+    /// <param name="document">The borrowed immutable sample document.</param>
+    /// <param name="baseColorLevelZero">Whether the sample borrows raw base-color components.</param>
+    private SourceAttributeSceneRoute(ModelDocument document, bool baseColorLevelZero)
     {
         ArgumentNullException.ThrowIfNull(document);
         if (document.Meshes.Count != 1 || document.Meshes[0].Primitives.Count != 2)
@@ -129,6 +144,7 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
         }
         ValidateMaterial(document, materialIndex);
         Document = document;
+        _baseColorLevelZero = baseColorLevelZero;
         Primitives = Array.AsReadOnly(new[]
         {
             new NativeScenePrimitiveDrawRoute(0, 0,
@@ -226,9 +242,11 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
             [
                 new RootParameter1(new RootConstants(0, 0, ConstantDwordCount), ShaderVisibility.All),
                 new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(
-                    DescriptorRangeType.ShaderResourceView, NativeSceneMaterialLayout.TextureCount, 0)), ShaderVisibility.Pixel),
+                    DescriptorRangeType.ShaderResourceView,
+                        _baseColorLevelZero ? 1u : (uint)NativeSceneMaterialLayout.TextureCount, 0)), ShaderVisibility.Pixel),
                 new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(
-                    DescriptorRangeType.Sampler, NativeSceneMaterialLayout.SamplerCount, 0)), ShaderVisibility.Pixel)
+                    DescriptorRangeType.Sampler,
+                        _baseColorLevelZero ? 1u : (uint)NativeSceneMaterialLayout.SamplerCount, 0)), ShaderVisibility.Pixel)
             ], [])));
         var vertex = ShaderCompiler.CompileSource(new ShaderSource("source-attribute-route.hlsl", ShaderSourceText),
             "VSMain", "vs_5_1");
@@ -347,7 +365,10 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
         var commands = context.Commands;
         commands.SetPipelineState(_pipelines!.GetPipeline(variant + (inspection ? VariantCount : 0)));
         commands.SetGraphicsRootSignature(_pipelines.RootSignature);
-        context.BindMaterialTexturesAndSamplers(1, 2);
+        if (_baseColorLevelZero)
+            context.BindBaseColorLevelZeroAndSampler(1, 2);
+        else
+            context.BindMaterialTexturesAndSamplers(1, 2);
         var matrix = context.ViewProjection;
         var light = context.LightDirection;
         var ambient = context.Ambient;

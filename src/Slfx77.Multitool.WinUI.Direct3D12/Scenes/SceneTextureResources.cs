@@ -26,7 +26,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// </remarks>
 /// <param name="device">Borrowed shared device whose lifetime encloses all resources.</param>
 /// <param name="pixels">Privately prepared typed texture pixels and exact selected pose/image identity.</param>
-internal sealed class SceneTextureResources(Direct3D12Device device, SceneTexturePixels pixels)
+/// <param name="prepareBaseColorComponentViews">Whether application draw routes can borrow raw level-zero color components.</param>
+internal sealed class SceneTextureResources(Direct3D12Device device, SceneTexturePixels pixels,
+    bool prepareBaseColorComponentViews = false)
     : IDisposable, ISubmissionParticipant
 {
     /// <summary>Conservative D3D12 shader-visible CBV/SRV/UAV descriptor cap, including the private fallback.</summary>
@@ -155,7 +157,8 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         var samplers = ReferencedSamplers(cancellationToken);
         var textureCount = checked(pixels.Images.Count + 1);
         var materials = ReferencedMaterials(cancellationToken);
-        var materialTextureStart = checked(textureCount * 2);
+        var imageDescriptorCount = prepareBaseColorComponentViews ? 3 : 2;
+        var materialTextureStart = checked(textureCount * imageDescriptorCount);
         var samplerTables = new HashSet<(int, int, int, int, int, int, int, int, int, int, int)>();
         foreach (var materialIndex in materials)
         {
@@ -227,9 +230,11 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 _textures[resourceIndex++] = dataTexture;
             }
 
-            var descriptors = _textureHeap!.Allocate(2);
+            var descriptors = _textureHeap!.Allocate(imageDescriptorCount);
             CreateTextureViews(primaryTexture.Resource, dataTexture.Resource, descriptors,
                 plan.Primary.Mips.Count, (plan.Data ?? plan.Primary).Mips.Count);
+            if (prepareBaseColorComponentViews)
+                CreateTextureView(primaryTexture.Resource, descriptors.Cpu(2), 1, true);
             _imageDescriptors.Add(plan.Primary.ImageIndex, descriptors);
             _imageViews.Add(plan.Primary.ImageIndex, (primaryTexture.Resource, dataTexture.Resource,
                 plan.Primary.Mips.Count, (plan.Data ?? plan.Primary).Mips.Count));
@@ -336,6 +341,24 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             throw new ArgumentException("The material is outside the prepared selected source domain.",
                 nameof(materialIndex));
         return (slots.Texture.Gpu(), slots.Sampler.Gpu());
+    }
+
+    /// <summary>Borrows one prepared base-color level without sRGB decoding or generated mip interpretation.</summary>
+    /// <param name="materialIndex">The exact selected material index, or null for the white fallback.</param>
+    /// <returns>One component-preserving SRV and the existing material sampler, valid through GPU retirement.</returns>
+    /// <exception cref="InvalidOperationException">This ordinary scene has no application component-view descriptors.</exception>
+    /// <exception cref="ArgumentException">The material is outside the prepared selected source domain.</exception>
+    internal (GpuDescriptorHandle Texture, GpuDescriptorHandle Sampler) GetBaseColorLevelZeroBinding(int? materialIndex)
+    {
+        VerifyReady();
+        if (!prepareBaseColorComponentViews)
+            throw new InvalidOperationException("Base-color component views require an application draw route.");
+        if (materialIndex < 0 || !_materialDescriptors.ContainsKey(materialIndex ?? -1))
+            throw new ArgumentException("The material is outside the prepared selected source domain.", nameof(materialIndex));
+        var material = materialIndex is { } index ? pixels.Pose.Document.Materials[index] : null;
+        var binding = material?.Texture;
+        return (_imageDescriptors[binding?.ImageIndex ?? -1].Gpu(2),
+            _samplerDescriptors[binding?.SamplerIndex ?? -1].Gpu());
     }
 
     /// <summary>Gets a reserved CPU view slot in the existing heap for the owning renderer's opaque-color resources.</summary>
@@ -573,7 +596,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     /// <summary>Creates exact color/data views, sharing level zero where their lower filtering interpretations permit it.</summary>
     /// <param name="color">The resource supplying the color view.</param>
     /// <param name="data">The resource supplying the linear-data view, possibly the same resource.</param>
-    /// <param name="descriptors">The live two-slot range, with color first and linear UNORM second.</param>
+    /// <param name="descriptors">The live range, whose first two slots hold color then linear UNORM.</param>
     /// <param name="colorMips">Complete levels available to the sRGB view.</param>
     /// <param name="dataMips">Complete levels available to the linear view.</param>
     private void CreateTextureViews(ID3D12Resource color, ID3D12Resource data, ShaderDescriptorRange descriptors,

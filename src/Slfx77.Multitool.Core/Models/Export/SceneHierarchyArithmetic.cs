@@ -118,7 +118,7 @@ internal static class SceneHierarchyArithmetic
         return result;
     }
 
-    /// <summary>Retains incoming error while optionally charging the exact interval's largest Float32 half-spacing.</summary>
+    /// <summary>Retains incoming error while optionally charging the exact interval's maximum Float32 conversion error.</summary>
     /// <param name="value">The complete pre-store native reference and independently accumulated runtime error.</param>
     /// <param name="refine">Whether the already-admitted optional pass may use the tighter store radius.</param>
     /// <returns>The original store proof or its finite error refinement, with identical Taylor fields.</returns>
@@ -128,7 +128,7 @@ internal static class SceneHierarchyArithmetic
     {
         var original = value.StoreFloat32();
         if (!refine || !original.IsFinite) return original;
-        var rounding = Float32RoundingBound.MaximumRoundoff(value.LowInclusive, value.HighInclusive);
+        var rounding = Float32RoundingBound.MaximumError(value.LowInclusive, value.HighInclusive);
         var error = Sum(value.Error, rounding);
         return double.IsFinite(error)
             ? new Scalar(original.Value, original.First, original.Second, Math.Min(original.Error, error))

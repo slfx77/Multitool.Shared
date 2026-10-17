@@ -1,0 +1,536 @@
+{
+  "scope": "40 explicit source-hashed callable rows across the eleven-file R4 freeze: eleven production methods,15 new test methods, five new test helpers, five changed existing test methods, two changed existing test helpers and two new assertion lambdas. Not a whole-existing-file, repository or caller-proof census.",
+  "sourceFreeze": "TestOutput/animation-bound-tightening-20261017/source-r4.json",
+  "sourceFiles": {
+    "src/Slfx77.Multitool.Core/Models/Export/Float32RoundingBound.cs": {
+      "sha256": "b929450ddd44cf810431686327acf2223c092a8a5f423eb234ee7ae31c79a3e6",
+      "bytes": 5406
+    },
+    "src/Slfx77.Multitool.Core/Models/Export/SceneScalarTaylorNode.cs": {
+      "sha256": "943295577407d65dff4e8adc6984e8f8d675aeb6c7449fce2e0a1301a5d627db",
+      "bytes": 19676
+    },
+    "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmetic.cs": {
+      "sha256": "31732c5372693d14775f7707fcb6762e2ab70f5550608bb74fa92bb8e3c8b440",
+      "bytes": 31969
+    },
+    "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs": {
+      "sha256": "76286b15ac84fc3530703ac0456952e945b2ecc8642fff79e8827747a8b3c4b5",
+      "bytes": 15682
+    },
+    "src/Slfx77.Multitool.Core/Models/Export/SceneTrsWeightedInterpolationImages.cs": {
+      "sha256": "9fd2551fe92cd8d51127bdbc2c57addb19b543c75414c91c92113ffe56473c63",
+      "bytes": 4025
+    },
+    "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs": {
+      "sha256": "4773ffe5b593a92496ade96d783cfa0c3adfe7afec186ed23fc85f450d64c011",
+      "bytes": 91711
+    },
+    "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyWeightedRotation.cs": {
+      "sha256": "d39afb4f5f777b2d240c11fe39a7d4d52678f05f5af5ee34f9860b76c82d40f9",
+      "bytes": 18463
+    },
+    "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs": {
+      "sha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "bytes": 12937
+    },
+    "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs": {
+      "sha256": "1215e45dcaf4b57c369a53749ec04e6d1b8256610571872513cbf80865470365",
+      "bytes": 33004
+    },
+    "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny1SrtCertificateStoreTests.cs": {
+      "sha256": "80bb1fe5dd4ac82935948ef5f453ece5dcd412fe4b44d98450300a21d6bb1983",
+      "bytes": 10153
+    },
+    "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyNativeStoreTests.cs": {
+      "sha256": "7a33d85a34d3a8c94897af554001dde168dc1a4b5142cc1996022d5cb5589235",
+      "bytes": 12589
+    }
+  },
+  "sourceReview": {
+    "blockingFindings": [],
+    "verdict": "No blocking correctness finding in the reviewed exact-store and frozen projected-remainder deltas.",
+    "completeDomains": "All changed store calls consume their existing complete pre-store interval; carried error is retained or widened before rounding.",
+    "preservedAssumptions": "Nearest-even/gradual underflow already required by replaced MaximumRoundoff calls. Existing dot FTZ/DAZ allowances and raw/fused alternatives remain separate and unchanged.",
+    "unchangedPolicies": [
+      "Public MaximumRoundoff implementation body",
+      "Incoming source/arithmetic error propagation",
+      "Reference Value/First/Second fields",
+      "Optional refinement/finiteness refusal policy",
+      "Input covariance and source/target operation separation",
+      "Rounding schedules, tolerances and work limits"
+    ],
+    "xml": "The additive public API and all changed/new methods and test callables have XML documentation. Point helpers document shapes, atomic publication, independent coefficients and lack of source provenance; S107/S1244 justifications are narrow. This is not an all-source XML audit.",
+    "runtimeAccepted": false,
+    "reporterAccepted": false,
+    "pointRemainder": "The old centered candidate completes before the optional projected pass. Both associations of the exact-real first-order remainder are enclosed independently and intersected, then the full centered candidate including E*dC is intersected. Optional unavailable/nonfinite/disjoint proofs do not reduce old-candidate availability. Private scratch and cancellation checks precede each complete result copy; original owners and the homogeneous/translation policy are retained.",
+    "repair": "R2 added the narrow S1244 exact-cell equality justification and explicit mirrored argument names, but those named arguments did not clear S2234 in the R3 Full build. R3 freezes the complete 2ab113f2 generic test baseline, replaces impossible saturated strict-gain assertions with literal attained-radius/runtime witnesses and adds a strict partial-binade improvement fixture. R4 replaces only the mirrored endpoint argument expressions with negativeLow=-high and negativeHigh=-low locals, preserving their values, all assertions and coverage; the final Full build clears that scoped finding. Runtime containment, finite/derivative checks, original production algorithm, tolerance and work limits remain unchanged.",
+    "ownershipLimits": "Projected helpers borrow fixed-size spans, retain no owners and obtain D from the existing original written/native coefficient owners. Static arithmetic alone establishes no source lineage; unchanged caller admission, provenance checks, native point contraction and world-operation losses remain dependencies.",
+    "affectedPortableChecksAccepted": true,
+    "affectedPortableCheckEvidence": "Root reports final Core106/106 and Media44/44 passes, Full331/268 warnings and zero errors/scoped findings at the R4 source. This source-only callable review does not independently rerun or qualify those producers; final binding and runtime acceptance belong to the root receipt."
+  },
+  "coverage": {
+    "methodRows": 40,
+    "productionMethods": 11,
+    "newTestMethods": 15,
+    "newTestHelpers": 5,
+    "changedExistingTestHelpers": 2,
+    "expandedNewTestCases": 42,
+    "generatedMaximumErrorIntervals": 315,
+    "projectedIndependentCornerSamples": 32,
+    "centeredRealizationSamplesPerPrecision": 81,
+    "authoredLocalFunctionsInChangedScope": 0,
+    "authoredLambdasInChangedScope": 2,
+    "authoredAccessorsOrOperatorsInChangedTestScope": 0,
+    "unchangedExistingFileHelpers": "Referenced dependency costs only; no whole SceneHierarchyPointComparison, SceneTrsPointEvidenceTests, SceneGranny1SrtCertificateStoreTests or SceneHierarchyNativeStoreTests census.",
+    "changedExistingTestMethods": 5,
+    "repairedExistingExpandedTestCases": 9,
+    "partialBinadeWitnessSamples": 17
+  },
+  "assumptionsAndExternalCosts": [
+    "Fixed-width binary32/binary64 arithmetic and existing outward interval helper contracts; unchanged helper bodies are dependencies rather than recounted coverage.",
+    "Exact-store production methods have constant work/state independent of scene/key/window sizes. Point additions use fixed3x3 arithmetic; the changed centered entry also calls the existing native/evidence contraction whose costs remain named dependencies.",
+    "The exact-real reassociation applies only inside enclosure calculations. It does not reassociate native instructions, identify independent source/written choices, invent covariance or omit translation/world-operation loss.",
+    "Test grid cost remains parameterized by explicit candidate/endpoint/sample counts despite current17/9/25 fixtures. Point tests use32corners or81realizations per precision; these counts are bounded fixtures, not universal acceptance evidence.",
+    "Unchanged helper/normalization/matrix/ancestor traversals and test-framework failure diagnostics remain explicit external costs. No whole-file/repository/proof census is claimed.",
+    "All eleven actual raw-file hashes match final source-r4.json. The freeze SHA is recorded; current producer/build/test qualification is owned by the parent receipt and not inferred from this review.",
+    "Private TestOutput probes/scripts and unrelated existing tests are excluded. No execution, build, test, corpus or Reporter rerun occurred during this finalization; runtimeAccepted and reporterAccepted remain false.",
+    "R3 adds one 17-sample partial-binade fact and freezes two constant-work historical store helpers; five existing test methods and one legacy matrix helper change. Existing unchanged exception lambdas and unchanged methods in those files are excluded. Final build/test/producer results are owned by root and are not inferred here.",
+    "R4 changes only the existing normal-cell test body by naming its mirrored endpoints; no callable or expanded-case coverage is added. All12 rows in that file carry its new raw source hash and recomputed declaration lines. Reporter remains unaccepted; passing affected portable checks does not satisfy its bound threshold."
+  ],
+  "methodRows": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/Float32RoundingBound.cs",
+      "callable": "Float32RoundingBound.MaximumError",
+      "line": 62,
+      "sourceSha256": "b929450ddd44cf810431686327acf2223c092a8a5f423eb234ee7ae31c79a3e6",
+      "time": "O(1): fixed endpoint checks/casts/distances and at most one adjacent binary32 spacing.",
+      "auxiliarySpace": "O(1): fixed scalar locals; no enumeration, heap buffers, scene/key traversal or temporary storage.",
+      "inputsAndExternalCosts": "Closed real interval with binary64 endpoints; nearest-even binary32 conversion and gradual underflow. Invalid/nonfinite endpoints or endpoint conversion overflow yield positive infinity. Exact endpoint distances use Sterbenz or subtraction from zero; spacing and its half are exact binary64 dyadics. Math/cast runtime operations are fixed-width dependencies. Existing MaximumRoundoff body is unchanged and excluded from changed-method rows.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneScalarTaylorNode.cs",
+      "callable": "SceneScalarTaylorNode.StoreFloat32",
+      "line": 173,
+      "sourceSha256": "943295577407d65dff4e8adc6984e8f8d675aeb6c7449fce2e0a1301a5d627db",
+      "time": "O(1): fixed interval/rounding operations and three constant-sized enclosure comparisons.",
+      "auxiliarySpace": "O(1): scalar/interval value structs; no collection allocation in this body.",
+      "inputsAndExternalCosts": "Uses complete outward LowInclusive/HighInclusive = Value plus/minus carried Error. Adds the new store-only radius to Error using the existing outward Sum; compares against both original generic allowance and monotone stored-image allowance. Value/First/Second and finite admission remain unchanged. Existing interval operators/Round/Sum are dependencies, not re-censused.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmetic.cs",
+      "callable": "SceneHierarchyArithmetic.NativeStore",
+      "line": 127,
+      "sourceSha256": "31732c5372693d14775f7707fcb6762e2ab70f5550608bb74fa92bb8e3c8b440",
+      "time": "O(1): original StoreFloat32 plus optional fixed-size error refinement.",
+      "auxiliarySpace": "O(1): fixed scalar/interval structs.",
+      "inputsAndExternalCosts": "Complete native-reference domain includes incoming runtime error. Optional refinement still uses outward Sum(value.Error,rounding) and the smaller of two valid proofs; nonfinite/original refusal and all Taylor fields are retained. Parent matrix grouping, binary64 operation schedule and original admission are outside this row.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "callable": "SceneHierarchyDotArithmetic.Store",
+      "line": 226,
+      "sourceSha256": "76286b15ac84fc3530703ac0456952e945b2ecc8642fff79e8827747a8b3c4b5",
+      "time": "O(1): two outward widened endpoints, original coarse proof and optional exact-radius call.",
+      "auxiliarySpace": "O(1): fixed scalar locals.",
+      "inputsAndExternalCosts": "reference is the complete actual product/sum image; error covers upstream new arithmetic/input-flush losses. The body outwardly widens reference by error before either proof. Existing caller output-flush charges, all partition/raw/fused alternatives and independently propagated inherited source-reference error are unchanged. The fixed 16-subset caller traversal is not re-censused here; raw fused intermediates are not snapped.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsWeightedInterpolationImages.cs",
+      "callable": "SceneTrsWeightedInterpolationImages.Round",
+      "line": 57,
+      "sourceSha256": "9fd2551fe92cd8d51127bdbc2c57addb19b543c75414c91c92113ffe56473c63",
+      "time": "O(1): selected fixed-width binary64 allowance or exact binary32 interval maximum.",
+      "auxiliarySpace": "O(1): scalar/interval values.",
+      "inputsAndExternalCosts": "Caller supplies complete complement/product image including earlier independent losses. Complement error enters the left-product domain; both product losses remain charged; the existing binary64 addition branch remains unchanged before final storage. Existing Refine/chord/store logic, independent source/target execution and optional fused alternatives retain their policies. Nonfinite radius still throws NotSupportedException.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyWeightedRotation.cs",
+      "callable": "ModelGltfHierarchyWeightedRotation.Rounding",
+      "line": 209,
+      "sourceSha256": "d39afb4f5f777b2d240c11fe39a7d4d52678f05f5af5ee34f9860b76c82d40f9",
+      "time": "O(1): exact full-image conversion maximum and finite check.",
+      "auxiliarySpace": "O(1): scalar locals.",
+      "inputsAndExternalCosts": "Call sites pass complete complement/product images and sum widened by productError. Existing fraction/sign/key admission, exact-product exemptions, complement displacement, normalization and separate source/destination errors are unchanged. Assumes the same nearest-even/gradual-underflow profile as the replaced coarse call; does not introduce an FMA identity or collapse independent operations.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "LiteralNormalCellsHaveTheirDeclaredAttainedMaximum",
+      "line": 28,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(1): two signed interval assertions for each declared case.",
+      "auxiliarySpace": "O(1): fixed scalar state.",
+      "inputsAndExternalCosts": "12 theory cases use integer multiples of exact 2^-26 around one. Literal expected errors distinguish exact/nonrepresentable singleton, both tie parities, partial cells and crossed binade/cell boundaries. AssertMaximum and test-framework diagnostics remain dependencies.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "LiteralSubnormalCellsHaveTheirDeclaredAttainedMaximum",
+      "line": 50,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(1): two mirrored finite interval assertions.",
+      "auxiliarySpace": "O(1): fixed scalar state.",
+      "inputsAndExternalCosts": "Six theory cases use quarters of the minimum binary32 subnormal. Includes exact dyadic errors below the coarse radius and zero-crossing midpoint attainment. No encoded/corpus input or floating-grid enumeration.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "ExactSingletonsAndSignedZeroDoNotChangeTheCoarseApi",
+      "line": 59,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(1): a fixed ten-value loop and fixed legacy assertions.",
+      "auxiliarySpace": "O(1): fixed ten-double fixture array and scalar values.",
+      "inputsAndExternalCosts": "Covers both zero signs, signed unit/minimum-subnormal/minimum-normal/maximum-finite singleton values. Explicit MaximumRoundoff expectations preserve its coarse public behavior; new finite maximum must not exceed it. Bit/scale helpers and assertions are fixed-width dependencies.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "MinimumNormalBoundaryUsesGradualUnderflow",
+      "line": 78,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(1): fixed dyadic construction and four assertions.",
+      "auxiliarySpace": "O(1): scalar values.",
+      "inputsAndExternalCosts": "Literal minimum-normal and subnormal spacing test a partial cell and neighboring midpoints under gradual underflow; no FTZ/DAZ runtime claim.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "FiniteOverflowBoundaryAndItsTieRemainDistinct",
+      "line": 91,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(1): fixed dyadic boundary construction and finite/refusal assertions.",
+      "auxiliarySpace": "O(1): scalar values.",
+      "inputsAndExternalCosts": "Derives maximum finite value and overflow tie from literal powers of two. Last finite binary64 point has expected error 2^103-2^75; a larger interval attains 2^103 at an interior midpoint. Signed mirrors and cast-overflow refusal retain separate checks.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "InvalidIntervalsReturnPositiveInfinity",
+      "line": 123,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(1) per declared case.",
+      "auxiliarySpace": "O(1): supplied endpoint pair and assertion state.",
+      "inputsAndExternalCosts": "Eight theory cases cover inverted order, NaN/nonfinite endpoints and finite binary64 values outside finite binary32 conversion admission. Both additive and retained coarse APIs must refuse.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "DyadicBinadeGridsContainAllSamplesAndAttainTheMaximum",
+      "line": 135,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(L log L + T_grid) per sign; exactly two signs per theory case.",
+      "auxiliarySpace": "O(L) authored candidate array plus sort/runtime workspace and S_grid.",
+      "inputsAndExternalCosts": "Three exponents (-126,0,127). L=17 consecutive binary32 encodings are converted exactly to binary64, sorted and supplied as an independent complete local lattice. The oracle does not derive the maximum from rounded endpoints or a predecessor-spacing formula. Current T_grid constants are G=9 endpoint positions and S<=25 sample positions.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "DyadicZeroGridContainsAllSamplesAndAttainsTheMaximum",
+      "line": 155,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(L + T_grid).",
+      "auxiliarySpace": "O(L) authored candidate array plus S_grid.",
+      "inputsAndExternalCosts": "L=17 integer multiples of the minimum subnormal cover a signed grid centered at zero. Current grid uses exact quarter-subnormal steps and no large arrays or corpus data.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "TieSingletonsRetainTheLiteralHalfSpacing",
+      "line": 168,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(1): two signs and two literal midpoint ties per sign.",
+      "auxiliarySpace": "O(1): fixed two-sign array and scalar state.",
+      "inputsAndExternalCosts": "Checks lower-even and upper-even actual casts independently, then exact singleton error 2^-24. These scalar checks do not qualify another hardware rounding/flush mode.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "AssertMaximum",
+      "line": 186,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(1): exact API result plus legacy coarse ordering check.",
+      "auxiliarySpace": "O(1) excluding test-framework failure diagnostics.",
+      "inputsAndExternalCosts": "Finite test intervals with independently declared expected maximum. Asserts exact equality and 0<=new<=coarse; not an oracle computed from the implementation formula.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "AssertGridIntervals",
+      "line": 197,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(G^2*(L^2+S*L)): each interval tests endpoints, at most L-1 cusp candidates with O(L) nearest-distance search, and at most S grid samples.",
+      "auxiliarySpace": "O(1) authored workspace beyond caller-owned lattice; no per-interval collection.",
+      "inputsAndExternalCosts": "Current fixed G=9 gives45 closed intervals, L=17 and S<=25. Lattice extends strictly beyond each interval and contains consecutive binary32 values. Continuous nearest-lattice distance is piecewise linear, so endpoints and all adjacent midpoints determine its exact maximum. Each interval also checks actual-cast witness attainment and finer-grid containment. Total315 intervals across the three signed-binade cases and zero-grid fact. Cancellation is checked at each outer step; assertion/runtime costs are external.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Float32MaximumErrorTests.cs",
+      "callable": "DistanceToLattice",
+      "line": 250,
+      "sourceSha256": "50644704311c8d61e42a82aeaa59d1870694d4244d4b87c0285b795f2e723d7c",
+      "time": "O(L): one absolute-distance comparison per supplied candidate.",
+      "auxiliarySpace": "O(1): current minimum and loop scalar; lattice is borrowed.",
+      "inputsAndExternalCosts": "Independent nearest-candidate search performs no input cast/round and no predecessor/spacing calculation. Current callers supply exact dyadics and a complete17-value local binary32 lattice. It does not validate arbitrary outside-range/incomplete lattices itself.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "SceneHierarchyPointComparison.RefineNativeCenteredDifference",
+      "line": 699,
+      "kind": "method",
+      "sourceSha256": "4773ffe5b593a92496ade96d783cfa0c3adfe7afec186ed23fc85f450d64c011",
+      "time": "Fixed-size local arithmetic plus T_centeredProjection and at most one optional T_projectedRemainder call; no new scene/ancestor traversal.",
+      "auxiliarySpace": "O(1) fixed stack spans: point/parent centers and offsets, three-lane defects and a private four-lane completed candidate; no retained new owner or heap collection.",
+      "inputsAndExternalCosts": "Requires exact homogeneous point one and the existing qualified native frame/local/parent owners. Completes the preceding p0/DC0/dC candidate first, then optionally intersects the projected first-order remainder. Local translation remains in centeredDifference and full E*dC; parent translation cancels. An unavailable new proof retains the completed preceding candidate. Final four-lane copy follows cancellation; unchanged native contraction/point-evidence dependency costs remain T_centeredProjection.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "SceneHierarchyPointComparison.RefineNativeProjectedRemainder",
+      "line": 752,
+      "kind": "method",
+      "sourceSha256": "4773ffe5b593a92496ade96d783cfa0c3adfe7afec186ed23fc85f450d64c011",
+      "time": "O(1): one projected-remainder attempt, three output axes and three E*dC terms per axis.",
+      "auxiliarySpace": "O(1): two three-lane stack spans; completed is borrowed and not changed until every lane succeeds.",
+      "inputsAndExternalCosts": "Uses the same complete point offsets/native coefficients/chosen projection centers and full localDifference E as the preceding candidate. Nonfinite or disjoint optional lanes return without replacing it. Cancellation before final three-lane copy prevents partial publication; the outer fourth homogeneous lane is untouched. It does not remove world-operation losses or transfer any source lifetime.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "SceneHierarchyPointComparison.TryNativeProjectedRemainder",
+      "line": 862,
+      "kind": "method",
+      "sourceSha256": "4773ffe5b593a92496ade96d783cfa0c3adfe7afec186ed23fc85f450d64c011",
+      "time": "O(1): nine original written-minus-native interval differences plus T_encloseProjectedRemainder.",
+      "auxiliarySpace": "O(1): nine stack interval coefficients; point/native/projection/result spans are borrowed.",
+      "inputsAndExternalCosts": "D uses _sourceLocal.Components and the same admitted nativeLocal coefficients as the original local remainder, retaining source ownership/provenance in the caller. Only spatial 3x3 coefficients participate because the point remainder homogeneous lane is zero. No synthetic matrix owner, translation term or equality between independent native/written executions is introduced.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "SceneHierarchyPointComparison.TryEncloseProjectedRemainder",
+      "line": 884,
+      "kind": "method",
+      "sourceSha256": "4773ffe5b593a92496ade96d783cfa0c3adfe7afec186ed23fc85f450d64c011",
+      "time": "O(1) for admitted shapes: fixed 3/9/9 finite scans, two 3x3 projections, and three axes of three-by-three coefficient regrouping.",
+      "auxiliarySpace": "O(1): three three-lane stack spans, plus fixed dependency scratch; caller arrays/spans are not copied or retained beyond the call.",
+      "inputsAndExternalCosts": "Intersects two exact-real associations (u*D)*C and sum_i u_i*sum_j(D_ij*C_ja). Each interval association encloses every independently realized coefficient, so intersection assumes no covariance, clock identity or native arithmetic reassociation. Rejects unsupported shapes; nonfinite/disjoint optional enclosures leave all result lanes unchanged. Cancellation is checked before arithmetic, each axis and one final atomic copy. Existing TryNativeLinearProjection/outward interval operators are dependencies, not a new runtime execution profile.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "SceneHierarchyPointComparison.AllFinite",
+      "line": 921,
+      "kind": "method",
+      "sourceSha256": "4773ffe5b593a92496ade96d783cfa0c3adfe7afec186ed23fc85f450d64c011",
+      "time": "O(k) over supplied intervals; current only callers have k=3 or k=9, hence fixed bounded use.",
+      "auxiliarySpace": "O(1): one borrowed-span enumerator/value at a time.",
+      "inputsAndExternalCosts": "Delegates finite/ordered endpoint validation to unchanged Finite. Does not allocate, retain spans, acquire owners or publish outputs; no generic input-size bound is enforced inside this helper itself.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs",
+      "callable": "SceneTrsPointEvidenceTests.ProjectedRemainderRetainsSharedPointCancellation",
+      "line": 131,
+      "kind": "method",
+      "sourceSha256": "1215e45dcaf4b57c369a53749ec04e6d1b8256610571872513cbf80865470365",
+      "time": "O(1): one fixed-dimension helper query and three literal point samples per declared sign.",
+      "auxiliarySpace": "O(1): fixed3/9/9/3 interval arrays and a fixed three-sample array.",
+      "inputsAndExternalCosts": "Two theory cases retain opposite exact coefficients from one shared point offset. Checks actual width reduction beyond independently boxed occurrences, plus literal surviving axes. Arithmetic helper time is constant for its fixed shapes; this is a synthetic identity regression, not native/game acceptance.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs",
+      "callable": "SceneTrsPointEvidenceTests.ProjectedRemainderContainsIndependentDyadicCorners",
+      "line": 156,
+      "kind": "method",
+      "sourceSha256": "1215e45dcaf4b57c369a53749ec04e6d1b8256610571872513cbf80865470365",
+      "time": "O(C) fixed-lane sample work plus one projected query; current C=32 independent dyadic corners.",
+      "auxiliarySpace": "O(1) peak authored fixture state; a new fixed three-double expected array is allocated per corner, O(C) cumulative tiny allocation.",
+      "inputsAndExternalCosts": "Enumerates all choices of three point endpoints and two independent uncertain defect coefficients. Expanded literal dyadic formulas avoid production interval dot code and do not identify the opposite coefficient domains. Covers only these bounded synthetic corners; interval validity is supplied by reviewed algebra, not sampling.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs",
+      "callable": "SceneTrsPointEvidenceTests.ProjectedRemainderFailureAndCancellationPreserveAllLanes",
+      "line": 183,
+      "kind": "method",
+      "sourceSha256": "1215e45dcaf4b57c369a53749ec04e6d1b8256610571872513cbf80865470365",
+      "time": "O(1): one nonfinite query, one invalid-shape query and one pre-canceled query.",
+      "auxiliarySpace": "O(1): fixed arrays, three-lane original snapshot, token-source/exception/assertion-delegate state.",
+      "inputsAndExternalCosts": "Checks unchanged output lanes for a later nonfinite matrix coefficient, invalid dimensions and explicit cancellation. The two added assertion lambdas are reviewed separately. All input arrays remain caller-owned; no source/runtime owner is acquired.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs",
+      "callable": "SceneTrsPointEvidenceTests.ProjectedCoefficientOverflowRetainsFiniteOriginalFallback",
+      "line": 207,
+      "kind": "method",
+      "sourceSha256": "1215e45dcaf4b57c369a53749ec04e6d1b8256610571872513cbf80865470365",
+      "time": "O(1): fixed dyadic setup, original association and one optional regrouping query.",
+      "auxiliarySpace": "O(1): fixed interval arrays and three-lane fallback copy.",
+      "inputsAndExternalCosts": "Uses 2^-600 and 2^600: (tiny*large)*large stays finite while large*large in the optional association overflows. Verifies false return leaves the supplied original-association fallback byte-for-value unchanged; does not relax finite admission or widen output.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs",
+      "callable": "SceneTrsPointEvidenceTests.CenteredHierarchyRetainsTranslationAndUncertainProjection",
+      "line": 233,
+      "kind": "method",
+      "sourceSha256": "1215e45dcaf4b57c369a53749ec04e6d1b8256610571872513cbf80865470365",
+      "time": "Two T_hierarchy calls plus V*T_execute and fixed assertions; current V=81 independent point/native-W/written-W/parent realizations.",
+      "auxiliarySpace": "Fixed authored matrices/quaternion/sample arrays and constant one-node fixture; S_hierarchy/S_execute remain dependency costs.",
+      "inputsAndExternalCosts": "Two precision cases Pc24/Pc53 compare the real preexisting plain/enriched certificate path, preserve deliberate local translation mismatch and a complete uncertain parent coefficient. NativePose/Local/HierarchyBound/Samples and source frame/Matrix4x4 execution are unchanged helper dependencies, not recounted file-wide coverage. All81 actual synthetic realization checks use independent native and written choices; they are not a Reporter fixture.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs",
+      "callable": "SceneTrsPointEvidenceTests.AssertExecutedComparison",
+      "line": 387,
+      "kind": "method",
+      "sourceSha256": "1215e45dcaf4b57c369a53749ec04e6d1b8256610571872513cbf80865470365",
+      "time": "T_frameCompose plus a fixed number of Matrix4x4 products/maps and three axis assertions.",
+      "auxiliarySpace": "O(1) authored temporaries/fixed coordinate arrays plus S_frameCompose dependency workspace.",
+      "inputsAndExternalCosts": "Changed existing helper accepts an optional selected parent realization instead of always using fixed Projection. Uses that same realization to map each independently executed source/written result, without equating their quaternion choices. Exact center-case translation oracle is scaled by mapped.M22; optional argument does not modify the original static matrix. Frame/Apply/Map/ComposeWorld bodies remain external to this scoped change.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs",
+      "callable": "SceneTrsPointEvidenceTests.ProjectedRemainderFailureAndCancellationPreserveAllLanes.invalid-shape assertion lambda",
+      "line": 194,
+      "kind": "lambda",
+      "sourceSha256": "1215e45dcaf4b57c369a53749ec04e6d1b8256610571872513cbf80865470365",
+      "time": "O(1): one fixed-shape validation/exception path.",
+      "auxiliarySpace": "O(1): captured array references and exception/assertion state.",
+      "inputsAndExternalCosts": "Calls the actual static helper with an empty point and existing borrowed arrays; does not allocate another coefficient payload or retry.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs",
+      "callable": "SceneTrsPointEvidenceTests.ProjectedRemainderFailureAndCancellationPreserveAllLanes.cancellation assertion lambda",
+      "line": 199,
+      "kind": "lambda",
+      "sourceSha256": "1215e45dcaf4b57c369a53749ec04e6d1b8256610571872513cbf80865470365",
+      "time": "O(1): one pre-canceled entry path.",
+      "auxiliarySpace": "O(1): captured array/token references and exception/assertion state.",
+      "inputsAndExternalCosts": "Passes the intentionally canceled token to the actual helper. Cancellation precedes shape/finite arithmetic and output publication; no automatic replay.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny1SrtCertificateStoreTests.cs",
+      "callable": "SceneGranny1SrtCertificateStoreTests.UniqueImageEnclosesActualStoresAndPreservesTaylorData",
+      "line": 23,
+      "kind": "method",
+      "change": "changed existing test method",
+      "sourceSha256": "80bb1fe5dd4ac82935948ef5f453ece5dcd412fe4b44d98450300a21d6bb1983",
+      "time": "O(S) actual casts and containment checks, with current S=17 samples per each of four fixed theory inputs; frozen/current store setup is O(1).",
+      "auxiliarySpace": "O(1): fixed scalar and Taylor-node value temporaries; no sample collection is retained.",
+      "inputsAndExternalCosts": "Uses original complete upstream error and retained Value/First/Second. Literal attained radius replaces an impossible strict improvement against an already saturated generic proof; historical comparison uses the complete frozen 2ab113f2 store, not only its older coarse Round term. Existing interval primitives, scalar store and xUnit formatting/failure handling are fixed helper/framework costs. This row is a complexity review, not fresh runtime acceptance.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny1SrtCertificateStoreTests.cs",
+      "callable": "SceneGranny1SrtCertificateStoreTests.DistinctRuntimeImagesRetainCompleteAbsoluteAllowance",
+      "line": 50,
+      "kind": "method",
+      "change": "changed existing test method",
+      "sourceSha256": "80bb1fe5dd4ac82935948ef5f453ece5dcd412fe4b44d98450300a21d6bb1983",
+      "time": "O(S) casts/containment assertions with current S=65 plus two endpoint witnesses; constant setup for each of two theory inputs.",
+      "auxiliarySpace": "O(1): scalar endpoints/node values and loop state.",
+      "inputsAndExternalCosts": "Retains complete incoming-error lower bound, distinct endpoint images and every original containment loop. New literal attained normal/subnormal radii are separate from the frozen comparison recipe. Interval arithmetic, MaximumRoundoff and current specialized store are O(1) dependencies; framework diagnostic allocation remains external.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny1SrtCertificateStoreTests.cs",
+      "callable": "SceneGranny1SrtCertificateStoreTests.ExactMidpointKeepsBothOutwardRoundingOutcomes",
+      "line": 80,
+      "kind": "method",
+      "change": "changed existing test method",
+      "sourceSha256": "80bb1fe5dd4ac82935948ef5f453ece5dcd412fe4b44d98450300a21d6bb1983",
+      "time": "O(S) for the two fixed outward endpoints and one exact tie witness, with current S=2; constant frozen/current store work.",
+      "auxiliarySpace": "O(1): two-element endpoint array and scalar/node state.",
+      "inputsAndExternalCosts": "Keeps both outward rounding outcomes and actual midpoint containment. Literal half-spacing radius bounds the result without requiring another strict gain from a saturated store. Existing node/interval helpers and xUnit failure handling are dependencies.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny1SrtCertificateStoreTests.cs",
+      "callable": "SceneGranny1SrtCertificateStoreTests.FiniteMaximumDoesNotAdmitOverflowOrUnboundedDerivative",
+      "line": 97,
+      "kind": "method",
+      "change": "changed existing test method",
+      "sourceSha256": "80bb1fe5dd4ac82935948ef5f453ece5dcd412fe4b44d98450300a21d6bb1983",
+      "time": "O(1): three fixed input nodes, one finite store, two expected refusal calls and fixed assertions.",
+      "auxiliarySpace": "O(1): fixed node values and exception/assertion state.",
+      "inputsAndExternalCosts": "Checks literal double.Epsilon outward zero discrepancy, finite maximum containment and nonincreasing error against the frozen generic method. Existing overflow/nonfinite-derivative assertion lambda bodies are unchanged and not added as new callable coverage. Exceptions and assertion formatting are external framework/runtime costs.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny1SrtCertificateStoreTests.cs",
+      "callable": "SceneGranny1SrtCertificateStoreTests.PartialBinadeIntervalAttainsSmallerStoreRadius",
+      "line": 115,
+      "kind": "method",
+      "change": "new test method",
+      "sourceSha256": "80bb1fe5dd4ac82935948ef5f453ece5dcd412fe4b44d98450300a21d6bb1983",
+      "time": "O(S) current/native casts and containment checks with current S=17, plus O(1) frozen/current store and exact midpoint witness.",
+      "auxiliarySpace": "O(1): scalar endpoints/loop state and fixed node values; no retained sample array.",
+      "inputsAndExternalCosts": "New one-case fixture proves a strict improvement against the actual frozen generic implementation for a partial binade domain. Fixed literal 2^-25 attained witness and 2^-24 legacy expectation preserve numerical thresholds; Value/First/Second and complete interval containment are checked. Bound construction/store helpers are O(1) dependencies; this row does not infer a whole-scene or Reporter improvement.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny1SrtCertificateStoreTests.cs",
+      "callable": "SceneGranny1SrtCertificateStoreTests.FrozenStoreFloat32",
+      "line": 171,
+      "kind": "method",
+      "change": "new test helper",
+      "sourceSha256": "80bb1fe5dd4ac82935948ef5f453ece5dcd412fe4b44d98450300a21d6bb1983",
+      "time": "O(1): fixed finiteness checks, casts, interval operations and nested minima.",
+      "auxiliarySpace": "O(1): scalar/Taylor-node/interval value structs; no scene traversal or sample buffers.",
+      "inputsAndExternalCosts": "Literal frozen 2ab113f2 generic StoreFloat32 schedule retains original Round, monotone stored-image contraction and MaximumRoundoff. The original outward Sum is inlined through the same Bound.Exact addition and High. Nonfinite inputs return the same unbounded node shape. This helper freezes the comparison baseline only; literal actual-cast witnesses elsewhere supply independent attained-error assertions. Existing fixed-size interval operations remain dependencies.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyNativeStoreTests.cs",
+      "callable": "SceneHierarchyNativeStoreTests.NarrowMovingParentAndCancellationTightenNativeStores",
+      "line": 19,
+      "kind": "method",
+      "change": "changed existing test method",
+      "sourceSha256": "7a33d85a34d3a8c94897af554001dde168dc1a4b5142cc1996022d5cb5589235",
+      "time": "O(S * (T_nativeCompose + T_referenceCheck)) plus two fixed 4x4 proof compositions, with current S=3 parent translations; all matrix dimensions are fixed.",
+      "auxiliarySpace": "O(1): fixed 16-node matrices, three-element translation/expected-output/expected-error arrays and loop temporaries.",
+      "inputsAndExternalCosts": "The moving-parent domain and complete current proof remain. Explicit runtime translation values and literal 2^-23 tie discrepancy replace strict-gain claims on a saturated lane. LegacyNativeProduct, NativeProduct, Nodes, native ComposeWorld and unchanged AssertRuntimeEnclosed carry their existing fixed-matrix costs; no hierarchy/ancestor expansion is introduced. Framework formatting costs remain external.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyNativeStoreTests.cs",
+      "callable": "SceneHierarchyNativeStoreTests.LegacyNativeProduct",
+      "line": 130,
+      "kind": "method",
+      "change": "changed existing test helper",
+      "sourceSha256": "7a33d85a34d3a8c94897af554001dde168dc1a4b5142cc1996022d5cb5589235",
+      "time": "O(R*C*K) fixed matrix arithmetic with R=4 rows, C=3 columns and K=3 terms, hence O(1) for the actual fixed 4x4 signature.",
+      "auxiliarySpace": "O(R*C) fixed 16-node output array plus constant scalar locals and 12-entry order data, hence O(1) at the actual dimensions.",
+      "inputsAndExternalCosts": "Keeps original multiply/add binary64 rounding, intermediate translation store, final parent-translation store and original conservative finite admission. Only the two store sites now invoke the complete frozen 2ab113f2 helper instead of the moving current method. Nodes/interval helpers and exception construction are named dependencies. Does not execute or allocate an input-sized hierarchy.",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyNativeStoreTests.cs",
+      "callable": "SceneHierarchyNativeStoreTests.FrozenStoreFloat32",
+      "line": 166,
+      "kind": "method",
+      "change": "new test helper",
+      "sourceSha256": "7a33d85a34d3a8c94897af554001dde168dc1a4b5142cc1996022d5cb5589235",
+      "time": "O(1): fixed endpoint/finite checks, original Round, stored-image subtraction, outward sum and minima.",
+      "auxiliarySpace": "O(1): scalar/Taylor-node/interval value structs.",
+      "inputsAndExternalCosts": "Same frozen generic 2ab113f2 schedule as the Granny store test helper, including monotone image contraction and unchanged MaximumRoundoff. Uses Scalar alias and returns an unbounded scalar on original refusal. Duplication is confined to a deliberately frozen test oracle, not production behavior; no current exact-radius call is smuggled into the historical comparison. Interval primitives and assertion consumers are external costs.",
+      "status": "reviewed within this change"
+    }
+  ],
+  "sourceFreezeSha256": "1986a01e6afcfe5278d13121c1aef170cda3ffa83b26099b9950016b175c90f2",
+  "sourceParent": "2ab113f25b83d3e1cd4b89859bef7b58c5753504"
+}

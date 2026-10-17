@@ -693,7 +693,9 @@ internal sealed class SceneHierarchyPointComparison
     /// The homogeneous point remainder is zero; parent translation cancels, while native local translation
     /// remains in the center and E. Original world-operation losses stay outside this exact-real identity.
     /// Every lane must be finite and intersect the completed bound before any lane is replaced. Exact point
-    /// and parent coefficients reuse the preceding projected query without a duplicate native contraction.</remarks>
+    /// and parent coefficients reuse the preceding projected query without a duplicate native contraction.
+    /// The first-order remainder retains both (dp*D)*C0 and sum_i dp_i*(D_i*C0), where D=L-N;
+    /// their intersection preserves each shared point coefficient through the fixed projection.</remarks>
     private void RefineNativeCenteredDifference(SceneGranny2FrameBounds frame, ReadOnlySpan<Bound> point,
         ReadOnlySpan<Bound> nativeLocal, SceneAffineMatrixEnvelope parentReference, ReadOnlySpan<Bound> localDifference,
         Span<Bound> difference, CancellationToken token)
@@ -730,8 +732,44 @@ internal sealed class SceneHierarchyPointComparison
             completed[axis] = Bound.FromBounds(low, high);
         }
         completed[3] = difference[3];
+        RefineNativeProjectedRemainder(pointRemainder, nativeLocal, projectionCenter, projectionRemainder,
+            centeredDifference, localDifference, completed, token);
         token.ThrowIfCancellationRequested();
         completed.CopyTo(difference);
+    }
+
+    /// <summary>Optionally tightens a completed centered defect without reducing the preceding candidate's availability.</summary>
+    /// <param name="pointRemainder">Three original point offsets.</param>
+    /// <param name="nativeLocal">The same admitted native local coefficients.</param>
+    /// <param name="projectionCenter">Nine fixed parent-linear centers.</param>
+    /// <param name="projectionRemainder">Nine complete parent-linear offsets.</param>
+    /// <param name="centeredDifference">Three completed constant-point, constant-projection defects.</param>
+    /// <param name="localDifference">The full original local defect E, including translation.</param>
+    /// <param name="completed">The preceding complete centered candidate, retained if any new lane is unavailable.</param>
+    /// <param name="token">Cancels optional arithmetic and atomic publication.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "The optional algebra retains the existing centered proof's complete point, coefficient, translation and publication spans.")]
+    private void RefineNativeProjectedRemainder(ReadOnlySpan<Bound> pointRemainder, ReadOnlySpan<Bound> nativeLocal,
+        ReadOnlySpan<Bound> projectionCenter, ReadOnlySpan<Bound> projectionRemainder,
+        ReadOnlySpan<Bound> centeredDifference, ReadOnlySpan<Bound> localDifference, Span<Bound> completed,
+        CancellationToken token)
+    {
+        Span<Bound> projectedRemainder = stackalloc Bound[3];
+        if (!TryNativeProjectedRemainder(pointRemainder, nativeLocal, projectionCenter, projectedRemainder, token)) return;
+        Span<Bound> refined = stackalloc Bound[3];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var candidate = centeredDifference[axis] + projectedRemainder[axis];
+            for (var row = 0; row < 3; row++)
+                candidate += localDifference[row] * projectionRemainder[row * 3 + axis];
+            if (!Finite(candidate)) return;
+            var low = Math.Max(completed[axis].Low, candidate.Low);
+            var high = Math.Min(completed[axis].High, candidate.High);
+            if (low > high) return;
+            refined[axis] = Bound.FromBounds(low, high);
+        }
+        token.ThrowIfCancellationRequested();
+        refined.CopyTo(completed);
     }
 
     /// <summary>Splits three or nine finite independent coefficients into fixed constants and outward remainders.</summary>
@@ -811,6 +849,78 @@ internal sealed class SceneHierarchyPointComparison
             if (!Finite(sum)) return false;
             result[axis] = sum;
         }
+        return true;
+    }
+
+    /// <summary>Preserves the shared point offsets through the original local defect and fixed parent projection.</summary>
+    /// <param name="pointRemainder">Three point offsets with a structurally zero homogeneous lane.</param>
+    /// <param name="nativeLocal">The same sixteen admitted native local coefficients used by the original remainder.</param>
+    /// <param name="projection">Nine chosen parent-linear center coefficients; no translation is included.</param>
+    /// <param name="result">Three private output lanes, changed only after both complete associations intersect.</param>
+    /// <param name="token">Cancels arithmetic and atomic publication.</param>
+    /// <returns>Whether the complete projected remainder was enclosed finitely.</returns>
+    private bool TryNativeProjectedRemainder(ReadOnlySpan<Bound> pointRemainder, ReadOnlySpan<Bound> nativeLocal,
+        ReadOnlySpan<Bound> projection, Span<Bound> result, CancellationToken token)
+    {
+        Span<Bound> defect = stackalloc Bound[9];
+        for (var row = 0; row < 3; row++)
+            for (var axis = 0; axis < 3; axis++)
+                defect[row * 3 + axis] = _sourceLocal.Components[row * 4 + axis] - nativeLocal[row * 4 + axis];
+        return TryEncloseProjectedRemainder(pointRemainder, defect, projection, result, token);
+    }
+
+    /// <summary>Intersects both exact-real associations of a three-lane point remainder through two linear maps.</summary>
+    /// <param name="point">Three finite point offsets, with no homogeneous translation.</param>
+    /// <param name="defect">Nine row-major local-defect coefficients from the original admitted owners.</param>
+    /// <param name="projection">Nine finite row-major projection coefficients, normally fixed chosen centers.</param>
+    /// <param name="result">Three output lanes, changed atomically only after all intersections complete.</param>
+    /// <param name="token">Cancels before arithmetic, each output axis and publication.</param>
+    /// <returns>False without publication for nonfinite or disjoint optional enclosures.</returns>
+    /// <exception cref="ArgumentException">The point, matrices or output have unsupported shapes.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation leaves every output lane unchanged.</exception>
+    /// <remarks>For every realized u, D and C, (u*D)*C = sum_i u_i*(sum_j D_ij*C_ja).
+    /// Both interval evaluations include all coefficients independently; no covariance, clock relation or
+    /// polynomial truncation is assumed. This fixed-size arithmetic helper supplies no source provenance.</remarks>
+    internal static bool TryEncloseProjectedRemainder(ReadOnlySpan<Bound> point, ReadOnlySpan<Bound> defect,
+        ReadOnlySpan<Bound> projection, Span<Bound> result, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (point.Length != 3 || defect.Length != 9 || projection.Length != 9 || result.Length != 3)
+            throw new ArgumentException("A projected remainder requires three point/output lanes and nine coefficients per matrix.");
+        if (!AllFinite(point) || !AllFinite(defect) || !AllFinite(projection)) return false;
+        Span<Bound> local = stackalloc Bound[3];
+        Span<Bound> original = stackalloc Bound[3];
+        if (!TryNativeLinearProjection(point, defect, local) ||
+            !TryNativeLinearProjection(local, projection, original)) return false;
+        Span<Bound> completed = stackalloc Bound[3];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            token.ThrowIfCancellationRequested();
+            var regrouped = Bound.Exact(0);
+            for (var row = 0; row < 3; row++)
+            {
+                var coefficient = Bound.Exact(0);
+                for (var lane = 0; lane < 3; lane++)
+                    coefficient += defect[row * 3 + lane] * projection[lane * 3 + axis];
+                regrouped += point[row] * coefficient;
+            }
+            if (!Finite(regrouped)) return false;
+            var low = Math.Max(original[axis].Low, regrouped.Low);
+            var high = Math.Min(original[axis].High, regrouped.High);
+            if (low > high) return false;
+            completed[axis] = Bound.FromBounds(low, high);
+        }
+        token.ThrowIfCancellationRequested();
+        completed.CopyTo(result);
+        return true;
+    }
+
+    /// <summary>Rejects nonfinite or unordered fixed-size coefficient domains before optional arithmetic.</summary>
+    /// <param name="values">Three point lanes or nine matrix coefficients.</param>
+    /// <returns>Whether every supplied interval is finite and ordered.</returns>
+    private static bool AllFinite(ReadOnlySpan<Bound> values)
+    {
+        foreach (var value in values) if (!Finite(value)) return false;
         return true;
     }
 

@@ -58,7 +58,7 @@ public static class SceneTrsWeightedInterpolationImages
     {
         var error = binary64
             ? A.Add(A.Multiply(value.Magnitude(), 1d / 9007199254740992), double.Epsilon)
-            : Float32RoundingBound.MaximumRoundoff(value.Low, value.High);
+            : Float32RoundingBound.MaximumError(value.Low, value.High);
         if (!double.IsFinite(error)) throw new NotSupportedException("A weighted interpolation operation is not finite.");
         return error;
     }

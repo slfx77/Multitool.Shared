@@ -23,12 +23,15 @@ public sealed class SceneGranny1SrtCertificateStoreTests
     public void UniqueImageEnclosesActualStoresAndPreservesTaylorData(double reference, double upstreamError)
     {
         var input = new Node(Bound.Exact(reference), Bound.Exact(2), Bound.Exact(-3), upstreamError);
-        var generic = input.StoreFloat32();
+        var generic = FrozenStoreFloat32(input);
         var stored = Arithmetic.Store(input);
         Assert.Equal(input.Value, stored.Value);
         Assert.Equal(input.First, stored.First);
         Assert.Equal(input.Second, stored.Second);
-        Assert.InRange(stored.Error, double.Epsilon, generic.Error / 2);
+        // The old generic store already reaches the unique-image radius; another strict gain is impossible.
+        var attained = Math.Abs(reference) > 1 ? Math.ScaleB(1d, -30) : Math.Abs(reference);
+        Assert.InRange(stored.Error, attained, Math.BitIncrement(attained));
+        Assert.InRange(stored.Error, 0, generic.Error);
         var expected = (float)reference;
         for (var sample = 0; sample <= 16; sample++)
         {
@@ -49,12 +52,15 @@ public sealed class SceneGranny1SrtCertificateStoreTests
         var reference = subnormal ? 0 : 1d;
         var upstreamError = subnormal ? (double)float.Epsilon : 1e-6;
         var input = new Node(Bound.Exact(reference), Bound.Exact(3), Bound.Exact(4), upstreamError);
-        var generic = input.StoreFloat32();
+        var generic = FrozenStoreFloat32(input);
         var stored = Arithmetic.Store(input);
         Assert.Equal(generic.Value, stored.Value);
         Assert.Equal(generic.First, stored.First);
         Assert.Equal(generic.Second, stored.Second);
-        Assert.True(stored.Error < generic.Error);
+        // These endpoint images attain the complete reference error, independently of the store-bound recipe.
+        var attained = subnormal ? Math.ScaleB(1d, -149) : 17 * Math.ScaleB(1d, -24);
+        Assert.InRange(stored.Error, attained, Math.BitIncrement(attained));
+        Assert.InRange(stored.Error, 0, generic.Error);
         Assert.True(stored.Error >= upstreamError);
         var first = (float)(reference - upstreamError);
         var last = (float)(reference + upstreamError);
@@ -76,28 +82,64 @@ public sealed class SceneGranny1SrtCertificateStoreTests
         var midpoint = (1d + MathF.BitIncrement(1)) / 2;
         var input = Node.Constant(midpoint);
         Assert.NotEqual((float)input.LowInclusive, (float)input.HighInclusive);
-        var generic = input.StoreFloat32();
+        var generic = FrozenStoreFloat32(input);
         var stored = Arithmetic.Store(input);
-        Assert.True(stored.Error < generic.Error);
+        var attained = Math.ScaleB(1d, -24);
+        Assert.InRange(stored.Error, attained, Math.BitIncrement(attained));
+        Assert.InRange(stored.Error, 0, generic.Error);
         foreach (var actual in new[] { (float)input.LowInclusive, (float)input.HighInclusive })
             Assert.InRange(Math.Abs((double)actual - midpoint), 0, stored.Error);
         Assert.InRange(Math.Abs((double)(float)midpoint - midpoint), 0, stored.Error);
     }
 
-    /// <summary>Finite extreme stores can contract, but a possible overflow or nonfinite derivative still refuses.</summary>
+    /// <summary>An exact finite maximum has zero store discrepancy, but possible overflow or a nonfinite derivative still refuses.</summary>
     [Fact]
     public void FiniteMaximumDoesNotAdmitOverflowOrUnboundedDerivative()
     {
         var input = Node.Constant(float.MaxValue);
         var stored = Arithmetic.Store(input);
         Assert.Equal(input.Value, stored.Value);
-        Assert.True(stored.Error < input.StoreFloat32().Error);
+        // Subtracting equal interval endpoints contributes only the outward binary64 step around exact zero.
+        Assert.Equal(double.Epsilon, stored.Error);
+        Assert.InRange(stored.Error, 0, FrozenStoreFloat32(input).Error);
         Assert.InRange((double)float.MaxValue, stored.LowInclusive, stored.HighInclusive);
 
         var possibleOverflow = new Node(Bound.Exact(float.MaxValue), Bound.Exact(0), Bound.Exact(0), 1e32);
         Assert.Throws<NotSupportedException>(() => Arithmetic.Store(possibleOverflow));
         var unboundedDerivative = new Node(Bound.Exact(0), Bound.Exact(double.PositiveInfinity), Bound.Exact(0), 0);
         Assert.Throws<NotSupportedException>(() => Arithmetic.Store(unboundedDerivative));
+    }
+
+    /// <summary>A partial cell above a binade boundary no longer charges the unattained larger half-spacing.</summary>
+    [Fact]
+    public void PartialBinadeIntervalAttainsSmallerStoreRadius()
+    {
+        var unit = Math.ScaleB(1d, -26);
+        var low = 1 - 3 * unit;
+        var high = 1 + unit;
+        var input = new Node(Bound.FromBounds(low, high), Bound.Exact(2), Bound.Exact(-3), 0);
+        var legacy = FrozenStoreFloat32(input);
+        var generic = input.StoreFloat32();
+        var stored = Arithmetic.Store(input);
+        var attained = Math.ScaleB(1d, -25);
+        Assert.Equal(Math.BitIncrement(Math.ScaleB(1d, -24)), legacy.Error);
+        Assert.InRange(generic.Error, attained, Math.BitIncrement(attained));
+        Assert.Equal(generic.Error, stored.Error);
+        Assert.True(stored.Error < legacy.Error);
+        Assert.Equal(input.Value, stored.Value);
+        Assert.Equal(input.First, stored.First);
+        Assert.Equal(input.Second, stored.Second);
+
+        // The midpoint immediately below one is an exact witness, rather than a sampled near-maximum.
+        var midpoint = 1 - 2 * unit;
+        Assert.Equal(attained, Math.Abs((double)(float)midpoint - midpoint));
+        for (var sample = 0; sample <= 16; sample++)
+        {
+            var reference = low + (high - low) * (sample / 16d);
+            var actual = (float)reference;
+            Assert.InRange(Math.Abs((double)actual - reference), 0, stored.Error);
+            Assert.InRange(actual, stored.LowInclusive, stored.HighInclusive);
+        }
     }
 
     /// <summary>The actual quadratic padded prefix stores raw signed controls without independent coefficient-store noise.</summary>
@@ -121,5 +163,23 @@ public sealed class SceneGranny1SrtCertificateStoreTests
         }
         Assert.Equal(times, source.Times);
         Assert.Equal(controls, source.ControlPoints);
+    }
+
+    /// <summary>Reproduces the complete generic Float32 store from frozen commit 2ab113f2, including its stored-image contraction.</summary>
+    /// <param name="value">The original reference, derivative and complete incoming-error node.</param>
+    /// <returns>The historical enclosure using the unchanged coarse half-spacing API.</returns>
+    private static Node FrozenStoreFloat32(Node value)
+    {
+        if (!value.IsFinite || !float.IsFinite((float)value.LowInclusive) || !float.IsFinite((float)value.HighInclusive))
+        {
+            return new Node(Bound.Around(0, double.PositiveInfinity), Bound.Around(0, double.PositiveInfinity),
+                Bound.Around(0, double.PositiveInfinity), double.PositiveInfinity);
+        }
+        var original = value.Round(Node.Float32RoundingUnit, Node.Float32SubnormalUnit);
+        var stored = Bound.FromBounds((float)value.LowInclusive, (float)value.HighInclusive);
+        var error = (stored - value.Value).Magnitude();
+        var spacingError = (Bound.Exact(value.Error) +
+            Bound.Exact(Float32RoundingBound.MaximumRoundoff(value.LowInclusive, value.HighInclusive))).High;
+        return new Node(value.Value, value.First, value.Second, Math.Min(original.Error, Math.Min(error, spacingError)));
     }
 }

@@ -123,6 +123,140 @@ public sealed class SceneTrsPointEvidenceTests
         Assert.Equal(before, result);
     }
 
+    /// <summary>A shared dyadic point offset cancels through a fixed projection before its occurrences are boxed independently.</summary>
+    /// <param name="sign">Either orientation of the exact opposite local coefficients.</param>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void ProjectedRemainderRetainsSharedPointCancellation(int sign)
+    {
+        const double epsilon = 1d / 1024;
+        Bound[] point = [Bound.FromBounds(-epsilon, epsilon), Bound.Exact(0), Bound.Exact(0)];
+        Bound[] defect = [Bound.Exact(sign), Bound.Exact(-sign), Bound.Exact(0),
+            Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), Bound.Exact(0)];
+        var projection = LinearProjection(Matrix4x4.Identity with { M21 = 1 });
+        var result = new Bound[3];
+
+        Assert.True(SceneHierarchyPointComparison.TryEncloseProjectedRemainder(point, defect, projection, result,
+            TestContext.Current.CancellationToken));
+
+        // The first exact coordinate is x*sign+x*(-sign)=0. Boxing those two occurrences first gives
+        // [-2*epsilon,2*epsilon]; only outward arithmetic slack should remain after the intersection.
+        Assert.InRange(0d, result[0].Low, result[0].High);
+        Assert.True(result[0].Magnitude() < epsilon / 1024);
+        foreach (var x in new[] { -epsilon, 0, epsilon })
+        {
+            Assert.InRange(-sign * x, result[1].Low, result[1].High);
+            Assert.InRange(0d, result[2].Low, result[2].High);
+        }
+    }
+
+    /// <summary>All independent dyadic corners remain enclosed without assuming opposite matrix coefficients share a value.</summary>
+    [Fact]
+    public void ProjectedRemainderContainsIndependentDyadicCorners()
+    {
+        Bound[] point = [Bound.FromBounds(-.125, .125), Bound.FromBounds(-.25, .25), Bound.FromBounds(-.5, .5)];
+        Bound[] defect = [Bound.FromBounds(.5, .75), Bound.FromBounds(-.75, -.5), Bound.Exact(.25),
+            Bound.Exact(.5), Bound.Exact(.25), Bound.Exact(-.5), Bound.Exact(-.125), Bound.Exact(.5), Bound.Exact(.75)];
+        var projection = LinearProjection(Matrix4x4.Identity with { M12 = 1, M21 = 1, M32 = -.5f });
+        var result = new Bound[3];
+
+        Assert.True(SceneHierarchyPointComparison.TryEncloseProjectedRemainder(point, defect, projection, result,
+            TestContext.Current.CancellationToken));
+
+        for (var corner = 0; corner < 32; corner++)
+        {
+            var x = (corner & 1) == 0 ? -.125 : .125;
+            var y = (corner & 2) == 0 ? -.25 : .25;
+            var z = (corner & 4) == 0 ? -.5 : .5;
+            var first = (corner & 8) == 0 ? .5 : .75;
+            var second = (corner & 16) == 0 ? -.75 : -.5;
+            // Expanded literal coefficients are exact binary64 dyadics, independent of production interval dots.
+            double[] expected = [(first + second) * x + .75 * y + .375 * z,
+                (first + second - .125) * x + y, .25 * x - .5 * y + .75 * z];
+            for (var axis = 0; axis < 3; axis++) Assert.InRange(expected[axis], result[axis].Low, result[axis].High);
+        }
+    }
+
+    /// <summary>Nonfinite later coefficients, invalid shapes and cancellation leave every projected output lane unchanged.</summary>
+    [Fact]
+    public void ProjectedRemainderFailureAndCancellationPreserveAllLanes()
+    {
+        Bound[] point = [Bound.FromBounds(-1, 1), Bound.Exact(0), Bound.Exact(0)];
+        var defect = LinearProjection(Matrix4x4.Identity);
+        var projection = LinearProjection(Matrix4x4.Identity);
+        Bound[] result = [Bound.Exact(11), Bound.Exact(12), Bound.Exact(13)];
+        var before = result.ToArray();
+        defect[8] = Bound.Exact(double.PositiveInfinity);
+        Assert.False(SceneHierarchyPointComparison.TryEncloseProjectedRemainder(point, defect, projection, result,
+            TestContext.Current.CancellationToken));
+        Assert.Equal(before, result);
+        Assert.Throws<ArgumentException>(() => SceneHierarchyPointComparison.TryEncloseProjectedRemainder(
+            [], defect, projection, result, TestContext.Current.CancellationToken));
+        Assert.Equal(before, result);
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        var failure = Assert.Throws<OperationCanceledException>(() => SceneHierarchyPointComparison.TryEncloseProjectedRemainder(
+            point, defect, projection, result, canceled.Token));
+        Assert.Equal(canceled.Token, failure.CancellationToken);
+        Assert.Equal(before, result);
+    }
+
+    /// <summary>Overflow in the new coefficient association retains a finite original-association fallback unchanged.</summary>
+    [Fact]
+    public void ProjectedCoefficientOverflowRetainsFiniteOriginalFallback()
+    {
+        var large = Math.ScaleB(1d, 600);
+        var tiny = Math.ScaleB(1d, -600);
+        Bound[] point = [Bound.Exact(tiny), Bound.Exact(0), Bound.Exact(0)];
+        var defect = LinearProjection(Matrix4x4.Identity);
+        var projection = LinearProjection(Matrix4x4.Identity);
+        defect[0] = projection[0] = Bound.Exact(large);
+        // (tiny*large)*large is finite, while regrouping large*large overflows binary64.
+        var original = (point[0] * defect[0]) * projection[0];
+        Assert.True(double.IsFinite(original.Low) && double.IsFinite(original.High));
+        Assert.InRange(large, original.Low, original.High);
+        Bound[] result = [original, Bound.Exact(0), Bound.Exact(0)];
+        var before = result.ToArray();
+
+        Assert.False(SceneHierarchyPointComparison.TryEncloseProjectedRemainder(point, defect, projection, result,
+            TestContext.Current.CancellationToken));
+
+        Assert.Equal(before, result);
+    }
+
+    /// <summary>The real centered hierarchy retains local translation and the full uncertain-parent remainder in both native precisions.</summary>
+    /// <param name="precision">The independently executed native source precision.</param>
+    [Theory]
+    [InlineData(SceneGranny2Precision.Pc24)]
+    [InlineData(SceneGranny2Precision.Pc53)]
+    public void CenteredHierarchyRetainsTranslationAndUncertainProjection(SceneGranny2Precision precision)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var sourceQ = QuaternionBox(4);
+        var writtenQ = QuaternionBox(8);
+        var pose = NativePose(sourceQ, precision, token);
+        Bound[] translation = [Bound.Exact(Translation.X), Bound.Exact(Translation.Y + Mismatch), Bound.Exact(Translation.Z)];
+        Bound[] scale = [Bound.Exact(1), Bound.Exact(1), Bound.Exact(1)];
+        var plain = Local(writtenQ, translation, scale);
+        var enriched = SceneTrsLocalImages.WithPointEvidence(plain, writtenQ, translation, scale);
+        var projection = SceneAffineMatrixEnvelope.FromMatrix(Projection).Components.ToArray();
+        projection[5] = Bound.FromBounds(.75, 1.25);
+        var outputImage = new SceneAffineMatrixEnvelope(projection);
+        var output = new SceneHierarchyOutputTransform(outputImage, outputImage, new double[16]);
+        Bound[] point = [Bound.FromBounds(.75, 1.25), Bound.Exact(0), Bound.Exact(0), Bound.Exact(1)];
+        var before = HierarchyBound(pose, plain, output, point, false, token);
+        var after = HierarchyBound(pose, enriched, output, point, false, token);
+        for (var axis = 0; axis < 3; axis++) Assert.InRange(after[axis], 0, before[axis]);
+        var points = Samples(point[0]);
+        var sourceValues = Samples(sourceQ[3]);
+        var writtenValues = Samples(writtenQ[3]);
+        float[] parentValues = [.75f, 1, 1.25f];
+        for (var sample = 0; sample < 81; sample++)
+            AssertExecutedComparison(precision, points[sample % 3], sourceValues[sample / 3 % 3],
+                writtenValues[sample / 9 % 3], after, token, Projection with { M22 = parentValues[sample / 27] });
+    }
+
     /// <summary>The complete hierarchy improves only with a qualified single written factor and retains independent native choices.</summary>
     /// <param name="precision">Native source execution precision.</param>
     /// <param name="intervalPoint">Whether the common point also has independent uncertainty.</param>
@@ -249,20 +383,22 @@ public sealed class SceneTrsPointEvidenceTests
     /// <param name="precision">Native arithmetic precision.</param><param name="x">Point coordinate.</param>
     /// <param name="nativeW">Independently selected native quaternion W.</param><param name="writtenW">Written quaternion W.</param>
     /// <param name="errors">The complete hierarchy bound.</param><param name="token">The test cancellation token.</param>
+    /// <param name="projection">An independently selected parent realization, or the original fixed projection.</param>
     private static void AssertExecutedComparison(SceneGranny2Precision precision, float x, float nativeW, float writtenW,
-        double[] errors, CancellationToken token)
+        double[] errors, CancellationToken token, Matrix4x4? projection = null)
     {
+        var mapped = projection ?? Projection;
         var point = new Vector3(x, 0, 0);
         var native = Frame(new Quaternion(.5f, .5f, .5f, nativeW), precision).ComposeWorld(Matrix4x4.Identity, token);
         var written = Matrix4x4.CreateFromQuaternion(new Quaternion(.5f, .5f, .5f, writtenW)) *
-            Matrix4x4.CreateTranslation(Translation.X, Translation.Y + Mismatch, Translation.Z) * Projection;
-        var sourcePoint = Map(Apply(point, native), Projection);
+            Matrix4x4.CreateTranslation(Translation.X, Translation.Y + Mismatch, Translation.Z) * mapped;
+        var sourcePoint = Map(Apply(point, native), mapped);
         var writtenPoint = Apply(point, written);
         for (var axis = 0; axis < 3; axis++)
             Assert.InRange(Math.Abs(writtenPoint[axis] - sourcePoint[axis]), 0, errors[axis]);
         if (BitConverter.SingleToInt32Bits(nativeW) == BitConverter.SingleToInt32Bits(.5f) &&
             BitConverter.SingleToInt32Bits(writtenW) == BitConverter.SingleToInt32Bits(.5f))
-            Assert.Equal((double)Mismatch, Math.Abs(writtenPoint[1] - sourcePoint[1]));
+            Assert.Equal((double)Mismatch * mapped.M22, Math.Abs(writtenPoint[1] - sourcePoint[1]));
     }
 
     /// <summary>Builds actual admitted TRS matrix bounds before attaching any optional evidence.</summary>

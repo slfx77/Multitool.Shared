@@ -14,7 +14,7 @@ public sealed class SceneHierarchyNativeStoreTests
 {
     private const double DoubleRoundoff = 1d / 9007199254740992;
 
-    /// <summary>A moving parent and cancelling translation retain every runtime result with a smaller store allowance.</summary>
+    /// <summary>A moving parent and canceling translation retain exact runtime outcomes without demanding gain from a saturated store.</summary>
     [Fact]
     public void NarrowMovingParentAndCancellationTightenNativeStores()
     {
@@ -28,14 +28,20 @@ public sealed class SceneHierarchyNativeStoreTests
         var legacy = LegacyNativeProduct(local, parent);
         var actual = SceneHierarchyArithmetic.NativeProduct(local, parent);
         AssertPreservedAndNoWorse(legacy, actual);
-        Assert.True(actual[0].Error < legacy[0].Error);
-        Assert.True(actual[12].Error < legacy[12].Error);
+        Assert.Equal(legacy[0].Error, actual[0].Error);
+        Assert.True(actual[12].Error >= Math.ScaleB(1d, -23));
         float[] translations = [parentMatrix.M41, middle, last];
-        foreach (var translation in translations)
+        float[] expectedTranslations = [3, 3, 3 + MathF.ScaleB(1, -22)];
+        double[] expectedErrors = [0, Math.ScaleB(1d, -23), 0];
+        for (var sample = 0; sample < translations.Length; sample++)
         {
-            var sampledParent = parentMatrix with { M41 = translation };
-            AssertRuntimeEnclosed(actual, SceneGrannySrtMath.ComposeWorld(localMatrix, sampledParent),
-                localMatrix, sampledParent);
+            var sampledParent = parentMatrix with { M41 = translations[sample] };
+            var runtime = SceneGrannySrtMath.ComposeWorld(localMatrix, sampledParent);
+            // The local translation first stores exactly as 1.5; the middle final sum ties to even at 3.
+            Assert.Equal(1.5f, runtime.M11);
+            Assert.Equal(expectedTranslations[sample], runtime.M41);
+            Assert.Equal(expectedErrors[sample], Math.Abs(runtime.M41 - (1.5 + translations[sample])));
+            AssertRuntimeEnclosed(actual, runtime, localMatrix, sampledParent);
         }
     }
 
@@ -116,7 +122,7 @@ public sealed class SceneHierarchyNativeStoreTests
     private static Scalar[] Nodes(Matrix4x4 matrix) =>
         SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(matrix));
 
-    /// <summary>Reconstructs the previous native certificate with its relative-plus-subnormal Float32 store allowance.</summary>
+    /// <summary>Reconstructs the previous native certificate using the exact generic store from frozen commit 2ab113f2.</summary>
     /// <param name="local">Original local values, derivatives and inherited errors.</param>
     /// <param name="parent">Original parent values, derivatives and inherited errors.</param>
     /// <returns>The legacy scheduled reference and complete error before the new optional store refinement.</returns>
@@ -137,10 +143,10 @@ public sealed class SceneHierarchyNativeStoreTests
                     var product = local[row * 4 + lane].Multiply(parent[lane * 4 + column]).Round(DoubleRoundoff, double.Epsilon);
                     value = value.Add(product).Round(DoubleRoundoff, double.Epsilon);
                 }
-                value = value.StoreFloat32();
+                value = FrozenStoreFloat32(value);
                 if (row == 3)
                 {
-                    value = value.Add(parent[12 + column]).Round(DoubleRoundoff, double.Epsilon).StoreFloat32();
+                    value = FrozenStoreFloat32(value.Add(parent[12 + column]).Round(DoubleRoundoff, double.Epsilon));
                 }
                 value.RequireFinite();
                 var magnitude = (Bound.Exact(value.Value.Magnitude()) + Bound.Exact(value.Error)).High;
@@ -152,6 +158,24 @@ public sealed class SceneHierarchyNativeStoreTests
             }
         }
         return result;
+    }
+
+    /// <summary>Reproduces the complete generic Float32 store from frozen commit 2ab113f2, including its stored-image contraction.</summary>
+    /// <param name="value">The original reference, derivative and complete incoming-error node.</param>
+    /// <returns>The historical enclosure using the unchanged coarse half-spacing API.</returns>
+    private static Scalar FrozenStoreFloat32(Scalar value)
+    {
+        if (!value.IsFinite || !float.IsFinite((float)value.LowInclusive) || !float.IsFinite((float)value.HighInclusive))
+        {
+            return new Scalar(Bound.Around(0, double.PositiveInfinity), Bound.Around(0, double.PositiveInfinity),
+                Bound.Around(0, double.PositiveInfinity), double.PositiveInfinity);
+        }
+        var original = value.Round(Scalar.Float32RoundingUnit, Scalar.Float32SubnormalUnit);
+        var stored = Bound.FromBounds((float)value.LowInclusive, (float)value.HighInclusive);
+        var error = (stored - value.Value).Magnitude();
+        var spacingError = (Bound.Exact(value.Error) +
+            Bound.Exact(Float32RoundingBound.MaximumRoundoff(value.LowInclusive, value.HighInclusive))).High;
+        return new Scalar(value.Value, value.First, value.Second, Math.Min(original.Error, Math.Min(error, spacingError)));
     }
 
     /// <summary>Checks that optional error tightening never changes the original Taylor fields or increases any allowance.</summary>

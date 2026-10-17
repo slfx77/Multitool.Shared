@@ -208,7 +208,7 @@ internal static class ModelGltfHierarchyWeightedRotation
     /// <exception cref="NotSupportedException">Finite Float32 storage is not proved.</exception>
     private static double Rounding(B value)
     {
-        var error = Float32RoundingBound.MaximumRoundoff(value.Low, value.High);
+        var error = Float32RoundingBound.MaximumError(value.Low, value.High);
         if (!double.IsFinite(error)) throw new NotSupportedException("A weighted quaternion store is not finite.");
         return error;
     }

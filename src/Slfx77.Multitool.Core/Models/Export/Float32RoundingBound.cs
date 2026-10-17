@@ -41,4 +41,36 @@ public static class Float32RoundingBound
             : (double)MathF.BitIncrement(rounded) - rounded;
         return spacing * .5;
     }
+
+    /// <summary>Returns the maximum absolute binary32 conversion error over a complete closed input interval.</summary>
+    /// <param name="low">Inclusive finite lower input bound, including all preceding arithmetic uncertainty.</param>
+    /// <param name="high">Inclusive finite upper input bound, including all preceding arithmetic uncertainty.</param>
+    /// <returns>The attained error radius, or positive infinity for an unordered, nonfinite or overflowing interval.</returns>
+    /// <remarks>
+    /// Requires nearest-even rounding with gradual underflow, as does <see cref="MaximumRoundoff"/>. This
+    /// neither removes incoming error nor identifies separate conversions. Equal rounded endpoints prove one
+    /// rounding cell, whose error is largest at an input endpoint. Otherwise the interval crosses the midpoint
+    /// immediately inward from its largest rounded endpoint magnitude. That midpoint attains half its spacing;
+    /// every other crossed gap is no larger. Partial outer cells are covered by the original endpoint errors,
+    /// including the larger spacing immediately above a power of two. Sign symmetry covers negative and
+    /// zero-crossing intervals. Endpoint differences are exact by Sterbenz's lemma or subtraction from zero;
+    /// adjacent binary32 spacing and its half are exact binary64 values. Signed zeros are numerically identical.
+    /// Work and auxiliary storage are constant, with no sampling or enumeration of representable inputs.
+    /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only identical rounded endpoints prove one conversion cell; approximate equality could omit a crossed midpoint.")]
+    public static double MaximumError(double low, double high)
+    {
+        if (!double.IsFinite(low) || !double.IsFinite(high) || low > high ||
+            !float.IsFinite((float)low) || !float.IsFinite((float)high))
+            return double.PositiveInfinity;
+        var first = (float)low;
+        var last = (float)high;
+        var endpoints = Math.Max(Math.Abs((double)first - low), Math.Abs((double)last - high));
+        if (first.Equals(last)) return endpoints;
+        var largest = MathF.Max(MathF.Abs(first), MathF.Abs(last));
+        var spacing = (double)largest - MathF.BitDecrement(largest);
+        return Math.Max(endpoints, spacing * .5);
+    }
+
 }

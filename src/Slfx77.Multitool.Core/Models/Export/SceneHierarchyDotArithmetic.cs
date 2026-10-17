@@ -218,23 +218,18 @@ internal static class SceneHierarchyDotArithmetic
     /// <summary>Bounds one nearest Float32 rounding after all upstream new arithmetic deviations.</summary>
     /// <param name="reference">The sum or product of the actual unrounded input operands.</param>
     /// <param name="error">New upstream rounding and input-flushing error.</param>
-    /// <param name="refine">Whether a complete same-cell input domain may tighten the original half-spacing bound.</param>
+    /// <param name="refine">Whether the complete input domain may tighten the original half-spacing bound.</param>
     /// <returns>The full-interval store radius, or infinity on an unproved finite domain.</returns>
-    /// <remarks>Nearest rounding is monotone. Equal rounded endpoints prove that every interior input rounds
-    /// to the same value, so the largest outward endpoint distance bounds the complete cell segment. Flushing
-    /// is charged separately by the caller. Raw fused intermediates remain continuous and are never snapped.</remarks>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
-        "Identical stored endpoints prove one rounding cell; approximate equality could cross cells and understate rounding.")]
+    /// <remarks>The exact full-interval conversion radius retains partial-cell and binade-boundary information.
+    /// Flushing is charged separately by the caller. Raw fused intermediates remain continuous and are never
+    /// snapped. The original half-spacing proof remains available when refinement is disabled.</remarks>
     private static double Store(Bound reference, double error, bool refine)
     {
         var low = Math.BitDecrement(reference.Low - error);
         var high = Math.BitIncrement(reference.High + error);
         var original = SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(low, high);
         if (!refine || !double.IsFinite(original)) return original;
-        var rounded = (float)low;
-        if (!rounded.Equals((float)high)) return original;
-        var residual = (Bound.Exact(rounded) - Bound.FromBounds(low, high)).Magnitude();
-        return Math.Min(original, residual);
+        return Math.Min(original, Float32RoundingBound.MaximumError(low, high));
     }
 
     /// <summary>Adds nonnegative bounds outward while preserving an exact zero.</summary>

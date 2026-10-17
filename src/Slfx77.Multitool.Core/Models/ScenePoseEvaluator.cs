@@ -64,6 +64,24 @@ public sealed class ScenePoseEvaluator
     public static ScenePoseEvaluator CreateRetainingSourceMaterials(ModelDocument document,
         CancellationToken cancellationToken = default) => new(document, false, false, true, cancellationToken);
 
+    /// <summary>Prepares ordinary poses while retaining structurally valid auxiliary geometry and source materials.</summary>
+    /// <param name="document">The exact immutable source, including its ordered attribute, point and face declarations.</param>
+    /// <param name="useSourceCoordinates">Whether unit and basis interpretation is deferred without changing coordinates.</param>
+    /// <param name="cancellationToken">Cancels source validation and traversal preparation.</param>
+    /// <returns>An evaluator retaining the source document and its auxiliary declarations by identity.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="InvalidDataException">A source declaration or ordinary numerical pose domain is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    ///     Attribute bits and topology remain uninterpreted; this factory does not map authored face corners to
+    ///     rendering triangles or establish material preparation, shader, renderer or export support. Vertex color,
+    ///     normal, index, relative-morph, skin and joint-bind guards remain unchanged. The caller separately admits
+    ///     every consumed source declaration and supplies camera/query values in the selected coordinate domain.
+    /// </remarks>
+    public static ScenePoseEvaluator CreateRetainingSourceGeometry(ModelDocument document,
+        bool useSourceCoordinates = false, CancellationToken cancellationToken = default) =>
+        new(document, false, useSourceCoordinates, true, cancellationToken, true);
+
     /// <summary>Prepares numerical pose evaluation in the exact document's uninterpreted source coordinate domain.</summary>
     /// <param name="source">The original immutable document, retained by identity without cloning or coordinate changes.</param>
     /// <param name="cancellationToken">Cancels complete pose validation and traversal preparation.</param>
@@ -133,10 +151,15 @@ public sealed class ScenePoseEvaluator
     /// <param name="retainSourceCoordinates">Whether coordinate interpretation alone is deferred.</param>
     /// <param name="retainSourceMaterials">Whether material interpretation alone is deferred to a separate consumer.</param>
     /// <param name="cancellationToken">Cancels validation and preparation before publication.</param>
+    /// <param name="retainSourceGeometry">Whether auxiliary source geometry is structurally validated and retained.</param>
     private ScenePoseEvaluator(ModelDocument document, bool sourceSpaceEvaluation, bool retainSourceCoordinates,
-        bool retainSourceMaterials, CancellationToken cancellationToken)
+        bool retainSourceMaterials, CancellationToken cancellationToken, bool retainSourceGeometry = false)
     {
-        if (retainSourceCoordinates && !sourceSpaceEvaluation)
+        if (retainSourceGeometry)
+        {
+            SceneValidation.ValidatePoseRetainingSourceGeometry(document, retainSourceCoordinates, cancellationToken);
+        }
+        else if (retainSourceCoordinates && !sourceSpaceEvaluation)
         {
             SceneValidation.ValidatePoseInSourceCoordinates(document, retainSourceMaterials, cancellationToken);
         }

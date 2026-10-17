@@ -145,6 +145,24 @@ public sealed class SceneAttributeStream
         return (byte[])_data.Clone();
     }
 
+    /// <summary>Copies one caller-bounded range of exact component and padding bytes without cloning the stream.</summary>
+    /// <param name="sourceOffset">Nonnegative byte offset; the final offset is valid for an empty destination.</param>
+    /// <param name="destination">Borrowed storage selecting the exact number of bytes to copy.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The offset or complete destination range is outside retained storage.</exception>
+    /// <remarks>No tuple alignment, numeric conversion or color interpretation is imposed. Uploaders can copy
+    /// complete padded strides in bounded chunks, including ranges crossing tuple boundaries. The caller owns the
+    /// destination and any scheduling or cancellation between copies. Invalid ranges leave it untouched.</remarks>
+    public void CopyContentTo(int sourceOffset, Span<byte> destination)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(sourceOffset);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(sourceOffset, _data.Length);
+        if ((long)sourceOffset + destination.Length > _data.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(destination), "The byte range exceeds retained storage.");
+        }
+        _data.AsSpan(sourceOffset, destination.Length).CopyTo(destination);
+    }
+
     /// <summary>Returns one tuple's exact component bytes without cloning the stream or exposing its trailing padding.</summary>
     /// <param name="tupleIndex">The zero-based tuple ordinal in this stream's declared element domain.</param>
     /// <returns>

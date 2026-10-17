@@ -106,14 +106,27 @@ public static class SceneValidation
         ValidatePoseCore(document, false, true, retainSourceMaterials, cancellationToken);
     }
 
+    /// <summary>Retains structurally valid auxiliary source geometry without changing ordinary numerical pose admission.</summary>
+    /// <param name="document">The exact immutable document, including source materials and auxiliary geometry.</param>
+    /// <param name="useSourceCoordinates">Whether only unit and basis interpretation remains caller-owned.</param>
+    /// <param name="cancellationToken">Cancels all existing structural and numerical validation stages.</param>
+    /// <remarks>Acceptance does not map authored faces or corners to rendering triangles or establish renderer support.</remarks>
+    internal static void ValidatePoseRetainingSourceGeometry(ModelDocument document, bool useSourceCoordinates,
+        CancellationToken cancellationToken)
+    {
+        ValidatePoseCore(document, false, useSourceCoordinates, true, cancellationToken, true);
+    }
+
     /// <summary>Shares pose validation without coupling coordinate retention to broader numerical source admission.</summary>
     /// <param name="document">The exact immutable source document.</param>
     /// <param name="sourceSpaceEvaluation">Whether numerical source materials and joint-local identity binds are admitted.</param>
     /// <param name="retainSourceCoordinates">Whether units and basis remain uninterpreted.</param>
     /// <param name="retainSourceMaterials">Whether materials require structural validation without consumer interpretation.</param>
     /// <param name="cancellationToken">Cancels all existing validation stages.</param>
+    /// <param name="retainSourceGeometry">Whether structurally valid auxiliary geometry remains for an explicit consumer.</param>
     private static void ValidatePoseCore(ModelDocument document, bool sourceSpaceEvaluation,
-        bool retainSourceCoordinates, bool retainSourceMaterials, CancellationToken cancellationToken)
+        bool retainSourceCoordinates, bool retainSourceMaterials, CancellationToken cancellationToken,
+        bool retainSourceGeometry = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         var properties = false;
@@ -124,7 +137,7 @@ public static class SceneValidation
         }
 
         ValidateCore(document, true, cancellationToken, properties || sourceSpaceEvaluation || retainSourceMaterials,
-            true, retainSourceCoordinates, sourceSpaceEvaluation);
+            true, retainSourceCoordinates, (sourceSpaceEvaluation, retainSourceGeometry));
     }
 
     /// <summary>Shares structural checks while preserving stricter interpretation admission for existing consumers.</summary>
@@ -137,11 +150,11 @@ public static class SceneValidation
     ///     presentation owner.
     /// </param>
     /// <param name="retainSourceCoordinates">Whether only unit/basis interpretation guards are deferred to an explicit output owner.</param>
-    /// <param name="allowJointLocalIdentity">Whether pose evaluation implements the declared direct joint-world bind mode.</param>
+    /// <param name="poseInterpretation">Independent pose-only admission for direct joint-world binds and retained auxiliary geometry.</param>
     private static void ValidateCore(ModelDocument document, bool requireLegacyInterpretation,
         CancellationToken cancellationToken,
         bool retainSourceMaterials = false, bool retainSourcePresentation = false, bool retainSourceCoordinates = false,
-        bool allowJointLocalIdentity = false)
+        (bool AllowJointLocalIdentity, bool RetainSourceGeometry) poseInterpretation = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
@@ -165,7 +178,7 @@ public static class SceneValidation
             foreach (var primitive in mesh.Primitives)
                 ValidatePrimitive(primitive, document.Materials, targetCounts[meshIndex], requireLegacyInterpretation,
                     retainSourcePresentation && primitive.SkinInfluences?.Granny2FourWeightBytes is not null,
-                    cancellationToken);
+                    cancellationToken, poseInterpretation.RetainSourceGeometry);
             SceneSourceGeometryValidation.ValidatePointDomains(mesh, cancellationToken);
         }
 
@@ -179,7 +192,7 @@ public static class SceneValidation
         }
 
         SceneSkinValidation.Validate(document, cancellationToken, requireLegacyInterpretation,
-            retainSourcePresentation, allowJointLocalIdentity);
+            retainSourcePresentation, poseInterpretation.AllowJointLocalIdentity);
         SceneAnimationValidation.Validate(document, targetCounts, cancellationToken);
         SceneMaterialLayerStackValidation.ValidateLayerTracks(document, cancellationToken);
         SceneRigidSkinValidation.Validate(document, requireLegacyInterpretation && !retainSourcePresentation,
@@ -399,11 +412,14 @@ public static class SceneValidation
     /// <param name="requireLegacyInterpretation">Whether ordinary attributes must already use legacy interpretation.</param>
     /// <param name="retainSourceNormals">Whether the declared source skin policy retains authored normal amplitude.</param>
     /// <param name="cancellationToken">Cancels vertex and attribute traversal.</param>
+    /// <param name="retainSourceGeometry">Whether structurally valid source declarations remain uninterpreted by this pose.</param>
     private static void ValidatePrimitive(ScenePrimitive primitive, IReadOnlyList<SceneMaterial> materials,
         int targetCount,
-        bool requireLegacyInterpretation, bool retainSourceNormals, CancellationToken cancellationToken)
+        bool requireLegacyInterpretation, bool retainSourceNormals, CancellationToken cancellationToken,
+        bool retainSourceGeometry = false)
     {
-        SceneSourceGeometryValidation.Validate(primitive, requireLegacyInterpretation, cancellationToken);
+        SceneSourceGeometryValidation.Validate(primitive, requireLegacyInterpretation && !retainSourceGeometry,
+            cancellationToken);
         if (primitive.MaterialIndex is { } material)
         {
             RequireIndex(material, materials.Count, "primitive material");

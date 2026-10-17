@@ -338,4 +338,46 @@ public sealed class SceneAttributeStreamTests
         Assert.Equal(content, stream.CopyContent());
         Assert.False(destination.IsDisposed);
     }
+    /// <summary>Copies exact stride padding across tuple boundaries into only the requested destination slice.</summary>
+    [Fact]
+    public void BoundedCopyRetainsPaddingWithoutExposingOwnedStorage()
+    {
+        byte[] content = [1, 2, 3, 4, 0xA5, 0x5A, 5, 6, 7, 8, 0xCC, 0xDD];
+        var stream = new SceneAttributeStream("packed", "native.packet", SceneAttributeDomain.Vertex,
+            SceneAttributeComponentType.UInt8, 4, 2, content, byteStride: 6);
+        byte[] output = [99, 99, 99, 99, 99, 99, 99, 99, 99];
+
+        stream.CopyContentTo(3, output.AsSpan(1, 7));
+
+        Assert.Equal(new byte[] { 99, 4, 0xA5, 0x5A, 5, 6, 7, 8, 99 }, output);
+        output[1] = 0;
+        Assert.Equal(content, stream.CopyContent());
+        stream.CopyContentTo(10, output.AsSpan(1, 2));
+        Assert.Equal(0xCC, output[1]);
+        Assert.Equal(0xDD, output[2]);
+    }
+
+    /// <summary>Accepts empty endpoint ranges and rejects overflow or short ranges before touching borrowed output.</summary>
+    [Fact]
+    public void BoundedCopyValidatesEntireRangeBeforeWriting()
+    {
+        var stream = new SceneAttributeStream("packed", "native.packet", SceneAttributeDomain.Vertex,
+            SceneAttributeComponentType.UInt8, 4, 1, new byte[] { 1, 2, 3, 4 });
+        byte[] output = [99, 99];
+        stream.CopyContentTo(0, Span<byte>.Empty);
+        stream.CopyContentTo(4, Span<byte>.Empty);
+
+        Assert.Throws<ArgumentOutOfRangeException>("sourceOffset", () => stream.CopyContentTo(-1, output));
+        Assert.Throws<ArgumentOutOfRangeException>("sourceOffset", () => stream.CopyContentTo(int.MaxValue, output));
+        Assert.Throws<ArgumentOutOfRangeException>("destination", () => stream.CopyContentTo(3, output));
+        Assert.Throws<ArgumentOutOfRangeException>("destination", () => stream.CopyContentTo(4, output));
+
+        Assert.Equal(new byte[] { 99, 99 }, output);
+        var empty = new SceneAttributeStream("empty", "native.packet", SceneAttributeDomain.Vertex,
+            SceneAttributeComponentType.UInt8, 1, 0, ReadOnlySpan<byte>.Empty);
+        empty.CopyContentTo(0, Span<byte>.Empty);
+        Assert.Throws<ArgumentOutOfRangeException>("destination", () => empty.CopyContentTo(0, output));
+        Assert.Equal(new byte[] { 99, 99 }, output);
+    }
+
 }

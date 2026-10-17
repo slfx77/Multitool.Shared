@@ -8,6 +8,8 @@ are separate; no milestone is accepted across all four applications.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| Shared native map streaming integration | Canonical source `d14adee7` preserves both Bethesda commits and all 40 unique candidate files. No consumer pins moved. | Fresh Full Core/tests, Media/tests, linked WinUI/tests and Gallery builds pass: 763/268/35/509 warnings, zero errors/new changed-line findings. All 12 focused checks pass; 44 source/PDB bindings, 16 deployment pairs and the Core catalog match. Historical 408 managed/147 native remain separately source-bound; merged native and consumer acceptance remain open. [Receipt](docs/validation/shared-s0b-integration-20261017.json). |
+| NMT SMAF/MIDI CLI operations | Candidate being authored in primary NMT at unchanged Shared `10a768a0`: both CLI commands use existing operations; nullable MIDI sequence selection is carried through the existing request/dispatch. | Builds/tests pending. Active files: SmafRenderCommand, MidiRenderCommand, AudioConversionRequest, AudioConversionOperation, SmafAudioTests and MidiAudioTests. Last accepted NMT source remains `27975df3` / handoff `ed53b5fd`. |
 | NMT bounded GAX synthesis and operations | Primary source `27975df3`, handoff `ed53b5fd`, exact clean Shared `10a768a0`; actual GUI and both CLI routes use reusable PCM blocks and `audio.convert.gax`. | 38/38 cases pass, 16 new. Full portable/test/normal-reference Windows: 313/625/504 warnings, zero errors/no changed-file findings. 33 source/PDB bindings, two catalogs and 24 deployments match. Native playback/listening and broader acceptance remain open. [Receipt](docs/validation/nmt-gax-streaming-20261017.json). |
 | Shared exact PCM16 block WAVE | Canonical source `10a768a0` adds bounded signed-PCM blocks to the existing exporter; no float conversion or whole-song buffer. | 23/23 cases pass, including 16 new. Full Media/test builds: 206/331 warnings, zero errors and no changed-file findings. Five source/PDB bindings and four deployments match. NMT GAX adopts this API at `27975df3`. [Receipt](docs/validation/pcm16-wave-blocks-20261017.json). |
 | NMT Xbox texture CLI operation | Source `d785ebcb`, exact clean Shared `9ab17410`; CLI invokes the registered Xbox-family operation with its original filename, fallback, companion and output policy. | 61/61 synthetic cases pass, including 18 new. Full portable/test/Windows builds: 313/625/290 warnings, zero errors and no changed-file findings. Eighteen source/PDB bindings, two catalogs and 24 deployments match. [Receipt](docs/validation/nmt-xbox-texture-operation-20261017.json). |
@@ -45,6 +47,12 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 | NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
+**Current Shared map checkpoint:** `d14adee7` is locally merged and qualified by
+fresh affected builds and 12 focused checks. All 40 candidate Git blobs and prior
+canonical changes are preserved. Application adoption and merged native payload
+checks remain separate; no GUI slot was used. The earlier private native result
+(147 passed, three explicit interaction skips) is retained at its actual source.
+
 **Current NMT checkpoint:** Bounded GAX source `27975df3`, handoff `ed53b5fd`,
 exact recorded/clean Shared `10a768a0`. All 38 selected cases pass, 16 new;
 313/625/504 final Full warnings across portable application/test/normal-reference
@@ -54,9 +62,9 @@ pass. Thirty-three source/PDB bindings, both catalogs and 24 deployments match.
 Original 310 status entries/staging and 26 protected paths remain. Six logs retain
 full readback in 88,514 bytes; rejected attempts and checker corrections remain.
 
-Next implementation: dedicated SMAF CLI operation adoption, followed by preserving
-MIDI sequence selection in its existing operation. No next source is claimed or
-edited. GUI/listening, platform, complete fidelity/domain/quality/licensing/release
+Current implementation: dedicated SMAF/MIDI CLI operation adoption with explicit
+nullable MIDI sequence selection. The six paths above are claimed and being
+edited; qualification is pending. GUI/listening, platform, complete fidelity/domain/quality/licensing/release
 acceptance remains open. No GUI, WSL, routine backup, clone, payload copy or public
 operation occurred. The full M1-M6/TB1-TB6 program stays active.
 

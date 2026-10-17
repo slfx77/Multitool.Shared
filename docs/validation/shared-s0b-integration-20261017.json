@@ -1,0 +1,316 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T02:49:20.152313+00:00",
+  "sourceCommit": "d14adee7c0cd88b020b95f3e0e6bbacd699ded1a",
+  "implementation": "Original S0b streaming and pooled ownership commits merged without source adaptation.",
+  "consumerIntegration": "Canonical Shared integration qualified; application submodule adoption was not performed.",
+  "acceptance": "Fresh focused managed/build qualification of the merged source; merged native payload and release readiness remain open.",
+  "merge": {
+    "canonicalParent": "b1f0cbb4a2d0b84fb3bf29a288af09731f82fe96",
+    "candidateTip": "1efd37ae152ea2fd318ff780fe243230e0116acf",
+    "candidateParent": "11568bd5ae3d864e929f12b9d45ae5c8a8b59717",
+    "commonBase": "8a72ce177b087e3de5b90d95fc0e5a29fac032cf",
+    "candidateChanges": {
+      "firstCommitPaths": 29,
+      "secondCommitPaths": 19,
+      "repeatedPaths": 8,
+      "uniquePaths": 40
+    },
+    "candidateGitBlobCorrespondence": {
+      "docs/world-viewer.md": "4ce0fbcc82270c230e793a2dc2b126f10bea08946b509c88d3925aa217c924ed",
+      "src/Slfx77.Multitool.Core/Maps/IMapRasterTileLeaseSource.cs": "5d1919688a0b791af7490eb850e4415930cdee3f34be5192f056b4853d5e045b",
+      "src/Slfx77.Multitool.Core/Maps/IMapTileSourceStatus.cs": "9110ec5cc99438e090992efb366d90b4e91d44795b67422a3000dd1d91fdceee",
+      "src/Slfx77.Multitool.Core/Maps/MapRasterSampling.cs": "ebeb16bbd01ff6e204a09817595d9a797f7ed0b7a8b0de1eebcbbbfa11de0114",
+      "src/Slfx77.Multitool.Core/Maps/MapRasterTileLease.cs": "474e5954f4d92366f8dd34ebd9a07993c9037c46e8a8d92eba3a6b87d228f6fd",
+      "src/Slfx77.Multitool.Core/Maps/MapTileCachePolicy.cs": "894bed41fd92445b400dc6cdc8ae3c67243d29a73369444a21c0224100cb3a85",
+      "src/Slfx77.Multitool.Core/Maps/MapTileSourceState.cs": "43dbee5bfdc7959856f2edfc76754c816cde37a47879e1584aba7afc7ba2a144",
+      "src/Slfx77.Multitool.Core/Maps/MapTileStreamPlanner.cs": "51f513a41656530ace069a81c5f58ea32d74a8a84b9a9c040c4c267fea4a9ab9",
+      "src/Slfx77.Multitool.Core/Resources/en-US.json": "c47847aa50d7c840b636aaf8bf4d58d35f08a6d4ce8dc9a698bc2ed506e05e7f",
+      "src/Slfx77.Multitool.Media/Images/PixelBuffers.cs": "49227b0ae1bdfee5bc9b366e2b872027e9511d00381f6c7ab0c56dbcfd8c7789",
+      "src/Slfx77.Multitool.WinUI/Maps/MapPreviewControl.cs": "70eca4a36849f98d1136df63fc1dc1687894646d30ce74d3b56606f7854bd0a0",
+      "src/Slfx77.Multitool.WinUI/Maps/MapTileBufferPool.cs": "004d598a60cd77422b1227cc231ff8b6ebd60522d64ba02bab210780d7a0fca8",
+      "src/Slfx77.Multitool.WinUI/Maps/MapTileCache.cs": "73b15ba201870e94067f608783eeec5ff9b510d85a4cc8dc6429314601b37905",
+      "src/Slfx77.Multitool.WinUI/Maps/MapTileRequestTable.cs": "3e03608218469c3f5e964585b765f1670a30ba27b1aff0b49751826de8f58c53",
+      "src/Slfx77.Multitool.WinUI/Maps/MapTileStatusText.cs": "1ca3159101c7a8390424e0d9fbdb72b5893701fdffab4f54149c5f1b125c0da5",
+      "src/Slfx77.Multitool.WinUI/Maps/MapTileStreamDiagnostics.cs": "ddc196ff961140788f1d5aa7828976088b30ec77f9fefc1c8e043b2939fb0400",
+      "src/Slfx77.Multitool.WinUI/Maps/MapTileStreamer.cs": "0d09f3b8aca09d0ad32bb9d3775602eea8c054e0d22664de5da5f8bb76d7732f",
+      "src/Slfx77.Multitool.WinUI/Maps/MapTileStreamingOptions.cs": "de805fe7803f7df292643f6f77f6a583a1871b8970c54bd56526c05ebde0d557",
+      "src/Slfx77.Multitool.WinUI/Maps/MapTileUploadBudget.cs": "ddcc4b160309af30cd25b228b21c90b302d317170b7bd682423519d9c6b69d71",
+      "src/Slfx77.Multitool.WinUI/Maps/MapTileUploadLease.cs": "6ed15a0f429756917223b20313341240d026bd8c3a340b1d77d3e23aa9ca2ff3",
+      "src/Slfx77.Multitool.WinUI/Maps/MapTileUploadMailbox.cs": "a588289de0d8b28ef32b592221626b9a9c9b1338bbcc9366fe9777be96ae16d4",
+      "src/Slfx77.Multitool.WinUI/Maps/NativeMapRenderer.cs": "f4be7ade1b13e6e7c122d6d107a497c36f97e93844bbdb5314fba7fd931bc0dc",
+      "src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj": "c5f7e949231380db9d1e5d557f70427b64ea1d48c0347b82422c1fa94975d31b",
+      "tests/Slfx77.Multitool.Core.Tests/Maps/MapRasterTileLeaseTests.cs": "9b4ee0f45356a4f486e7875e5944c205b3b92dbaa20243e7d09a1fac7485449d",
+      "tests/Slfx77.Multitool.Core.Tests/Maps/MapTileCachePolicyTests.cs": "26e90278cfcdb27e4cd670f4fee41d0d4aebcd2b5f17c68b01686e9ea1680195",
+      "tests/Slfx77.Multitool.Core.Tests/Maps/MapTileStreamPlannerTests.cs": "54906b40a4a6a9ff2d3344086414a5f08136b089d12085a31fb50f4f0af5b09a",
+      "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs": "58d73f9f09e78fc56718b0842d7ba1581cbc0a46649de3427d84335b2424bde1",
+      "tests/Slfx77.Multitool.WinUI.Tests/MapTileBufferPoolTests.cs": "775d6c99d355096c585fbd63d303d2ff4d88667c8aae9ac235527c794cf81423",
+      "tests/Slfx77.Multitool.WinUI.Tests/MapTileCacheTests.cs": "366c034783700d742c2a297c7639337359a893de7c53646e01ddd220ea076b0e",
+      "tests/Slfx77.Multitool.WinUI.Tests/MapTileRequestTableTests.cs": "48764174792de0851f8dfd80506c095aa549a510c77344182a961a685afc0411",
+      "tests/Slfx77.Multitool.WinUI.Tests/MapTileStatusTextTests.cs": "99dd57805264472a8a2c8f9f977d8a67aa0996aae3e1c80fcb69ae297a492e0e",
+      "tests/Slfx77.Multitool.WinUI.Tests/MapTileUploadBudgetTests.cs": "f10560fb83f5f75eb1382f890f380c50be73010acc734f85f26d87acdb253b70",
+      "tests/Slfx77.Multitool.WinUI.Tests/MapTileUploadLeaseTests.cs": "70e6f44595b6a8a05a02552f6fed352448192de1fba59e57aecf42baa2e61401",
+      "tests/Slfx77.Multitool.WinUI.Tests/MapTileUploadMailboxTests.cs": "cc6cb50722925c3df3d002a6eab184f8ae4149c32f7d2517ad167a91015a1c08",
+      "tests/Slfx77.Multitool.WinUI.Tests/Slfx77.Multitool.WinUI.Tests.csproj": "de0ad965ca9eb2cc3df0b082afed4428e83975e76363eb8a620c38810df5a4d3",
+      "tools/Slfx77.Multitool.ControlGallery/README.md": "1221e097dffcfb6c1482dcfa3da8a254eaf2a3cec1833af3b275c6a882dcf698",
+      "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSampling.cs": "ec177c54e35a1b0854aaf66485feead8f2507a72a0cf9e80afb4957102a1b036",
+      "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSource.cs": "fc89844aa7125e598eac46b382dc86eb094de8c29780fcb4dcb1be6d749a5a4a",
+      "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeTiles.cs": "d335acb9c21574fe3447817e42bebd48513e6730ea6dbeeb712413bd5d117659",
+      "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeWindow.cs": "feab63bf9f7c7bf73b55257290ad76b73934f75fc95c7e607db92e929c61b05b"
+    },
+    "all40MergedBlobsEqualCandidate": true,
+    "all40WorkingFilesMatch": true,
+    "canonicalOnlyPreservedPaths": {
+      "WORKING-STATE.md": "3f34dc58206e7d82efd0c0809e5149821c9fa5be7a99d9d54301b5c5fcb0b188",
+      "docs/application-migration-workflows.md": "24d2104861ea8ca5b95f2cd14b1838d4aea7dbd2e2e796a5900dabc6ce448914",
+      "docs/validation/nmt-conditional-operations-20261016.json": "f5620a930cde0af8f4ad9640391508c68d6be43736e13ca417d42b138d79d30f",
+      "docs/validation/nmt-gax-streaming-20261017.json": "f47fddb825aefea0669f4ae2f5fbf1046c9717c89a81adad8951a000713f78fe",
+      "docs/validation/nmt-media-owned-admission-20261016.json": "21721338abec36fb57057fe4c1ebe472c13ee137441d941cbf5c87bbeea80d64",
+      "docs/validation/nmt-preview-owned-cleanup-20261016.json": "7e2f338db368e5fb3a3cde0c5eaccec0ca7ac24375c37f14e8e47e531d855c1e",
+      "docs/validation/nmt-psmf-playback-20261016.json": "5650c86f8c5409dccf51751d8c65d4942c86baf0fd588f1b408d09782e748f6b",
+      "docs/validation/nmt-runtime-checkpoint-reconciliation-20261016.json": "d601285dad412ed788e3ba718fc570bb3573ea99c1987124fb7e10a5aa059a76",
+      "docs/validation/nmt-shared-png-20261016.json": "c1651868782ec4148bee4e8d7588fc4d688bd47de71573307b2989fbe2aaabc3",
+      "docs/validation/nmt-xbox-texture-operation-20261017.json": "8aab8f455d1416412c055d429dd1fb3239e6acbfc3156e4aad614765de164fce",
+      "docs/validation/pcm16-wave-blocks-20261017.json": "3b7bc87ec198f6e958f72bad35bdc4349b519ee4cd09a560b20cfd987fc764c5",
+      "src/Slfx77.Multitool.Media/Audio/WaveExporter.cs": "c86e04010fb101482f08f65256643f7ad5feac196c133044830e7f0cd0d6b4c7",
+      "tests/Slfx77.Multitool.Core.Tests/Pcm16BlockWaveExporterTests.cs": "b0e68a627fe8bac7c238c46df874062ff0b7dbabfcbd456952becdbdd8ca40f3"
+    },
+    "indexPreservedEmptyThroughMerge": true
+  },
+  "buildPolicy": {
+    "coordinator": "tools/scripts/Multitool.Build.psm1",
+    "profile": "Shared",
+    "configuration": "Release",
+    "analyzers": "Full",
+    "compiler": "Isolated",
+    "maxNodes": 1,
+    "projectReferences": "normal",
+    "restoreLockedMode": true,
+    "restore": false,
+    "memoryAdmission": "maintained defaults",
+    "wsl": false
+  },
+  "builds": {
+    "core-tests": {
+      "phase": "core-tests",
+      "startedUtc": "2026-10-17T02:42:07.466306+00:00",
+      "finishedUtc": "2026-10-17T02:43:32.517651+00:00",
+      "exitCode": 0,
+      "logSha256": "29cda496cf4874c0bd85fb3f22e2984b3f5ba2e328fc37a89d56fd188a01cfbf",
+      "warnings": 763,
+      "errors": 0,
+      "introducedChangedLineDiagnostics": 0
+    },
+    "media-tests": {
+      "phase": "media-tests",
+      "startedUtc": "2026-10-17T02:43:36.358570+00:00",
+      "finishedUtc": "2026-10-17T02:43:59.144228+00:00",
+      "exitCode": 0,
+      "logSha256": "5f4c3272718500b45676c80849a64faa9d18ed6b578d4f1ffe1f729d7e1e2d32",
+      "warnings": 268,
+      "errors": 0,
+      "introducedChangedLineDiagnostics": 0
+    },
+    "winui-tests": {
+      "phase": "winui-tests",
+      "startedUtc": "2026-10-17T02:44:02.194850+00:00",
+      "finishedUtc": "2026-10-17T02:44:08.481338+00:00",
+      "exitCode": 0,
+      "logSha256": "c968b51bebebc593c7da631bfa67eea747484129bd1eb8451e4ed01570cf8b22",
+      "warnings": 35,
+      "errors": 0,
+      "introducedChangedLineDiagnostics": 0
+    },
+    "gallery": {
+      "phase": "gallery",
+      "startedUtc": "2026-10-17T02:44:11.391596+00:00",
+      "finishedUtc": "2026-10-17T02:46:04.343774+00:00",
+      "exitCode": 0,
+      "logSha256": "61fc95bad7d231d5a2bfde198fe4ae43c6f057f631f0e8c9485a18468ad5b5b3",
+      "warnings": 509,
+      "errors": 0,
+      "introducedChangedLineDiagnostics": 0
+    }
+  },
+  "smoke": {
+    "actualTotal": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "runs": {
+      "core": {
+        "execution": {
+          "startedUtc": "2026-10-17T02:46:20.1578973+00:00",
+          "phase": "core",
+          "finishedUtc": "2026-10-17T02:46:23.0840759+00:00",
+          "exitCode": 0
+        },
+        "summary": {
+          "tests": 4,
+          "passed": 4,
+          "failed": 0,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1792205182738,
+          "stop": 1792205182940
+        }
+      },
+      "media": {
+        "execution": {
+          "startedUtc": "2026-10-17T02:46:25.6031914+00:00",
+          "phase": "media",
+          "finishedUtc": "2026-10-17T02:46:28.5917615+00:00",
+          "exitCode": 0
+        },
+        "summary": {
+          "tests": 2,
+          "passed": 2,
+          "failed": 0,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1792205188060,
+          "stop": 1792205188456
+        }
+      },
+      "winui": {
+        "execution": {
+          "startedUtc": "2026-10-17T02:46:30.9558295+00:00",
+          "phase": "winui",
+          "finishedUtc": "2026-10-17T02:46:31.9385062+00:00",
+          "exitCode": 0
+        },
+        "summary": {
+          "tests": 6,
+          "passed": 6,
+          "failed": 0,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1792205191571,
+          "stop": 1792205191810
+        }
+      }
+    },
+    "runner": "xUnit.v3 3.2.2 Microsoft.Testing.Platform runner",
+    "selection": "TestOutput/shared-s0b-integration-20261017/smoke-selection.json",
+    "runnerFlags": "--filter-method; --minimum-expected-tests; --max-threads 1; --report-ctrf; --report-ctrf-filename; --no-progress"
+  },
+  "sourceProof": {
+    "packet": "TestOutput/shared-s0b-integration-20261017",
+    "qualificationSha256": "a09fe0810f59955122b3389aac846b633ef9fcd3b1a9b060b34f7d9065a99ed3",
+    "mergeManifestSha256": "44d50906963f9c32f174f38d14242b2d85d98b748b1869e0c357686d1bb8b740",
+    "sourceCorrespondenceSha256": "b8b4a04e62ecf7ad66f4aeddde5377bfbaf9b8c4b677ca4796ff7e30867b4b33",
+    "positivePdbOccurrences": 44,
+    "uniqueBoundChangedSources": 35,
+    "assemblyGroups": {
+      "core-tests": 3,
+      "winui": 12,
+      "gallery": 4,
+      "media": 1,
+      "core": 7,
+      "winui-tests": 16,
+      "media-tests": 1
+    },
+    "deployedProducerDllPdbPairs": 16,
+    "embeddedCatalogs": [
+      {
+        "sha256": "c47847aa50d7c840b636aaf8bf4d58d35f08a6d4ce8dc9a698bc2ed506e05e7f",
+        "source": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/Resources/en-US.json",
+        "resource": "Slfx77.Multitool.Core.Resources.en-US.json"
+      }
+    ]
+  },
+  "preservation": {
+    "throughMerge": {
+      "sixOriginalDirtyStates": {
+        "INTER-SESSION.md": {
+          "status": " M",
+          "workingSha256": "ff0ecd2531904d6aafed376129131ff258f0423b913ddf6012873534e7bfa7a2"
+        },
+        "docs/bethesda-session-handoff.md": {
+          "status": " M",
+          "workingSha256": "b8b1bbd948346bc12fedcf48495324e7b6d77e562be5044e1aa840c263fa5099"
+        },
+        "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt": {
+          "status": " D",
+          "workingSha256": null
+        },
+        "src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json": {
+          "status": " M",
+          "workingSha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2"
+        },
+        "src/Slfx77.Multitool.WinUI/packages.lock.json": {
+          "status": " M",
+          "workingSha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+        },
+        "tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json": {
+          "status": " M",
+          "workingSha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+        }
+      },
+      "allPreserved": true
+    },
+    "throughBuildsAndTests": {
+      "successfulInputGuards": 16,
+      "candidateWorkingPaths": 40,
+      "preservedCanonicalGitBlobs": 13,
+      "preservedCanonicalCompiledWorkingPaths": 2,
+      "fourProtectedDirtyLockLicenseStates": {
+        "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt": {
+          "status": " D",
+          "workingSha256": null
+        },
+        "src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json": {
+          "status": " M",
+          "workingSha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2"
+        },
+        "src/Slfx77.Multitool.WinUI/packages.lock.json": {
+          "status": " M",
+          "workingSha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+        },
+        "tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json": {
+          "status": " M",
+          "workingSha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+        }
+      },
+      "coordinationDocumentsAllowedToAdvance": [
+        "INTER-SESSION.md",
+        "docs/bethesda-session-handoff.md"
+      ],
+      "progressDocuments": "WORKING-STATE.md and docs/application-migration-workflows.md remain preserved in the merge Git blobs; later owner updates were allowed during qualification.",
+      "errors": []
+    }
+  },
+  "historicalEvidence": {
+    "managed408": "Accepted candidate evidence retained and not rerun or counted as fresh merged tests.",
+    "native147": "Accepted candidate evidence retained: 147 succeeded, zero failed, three additional explicit interaction skips. No merged native execution or replay.",
+    "candidateNativeSource": "1efd37ae152ea2fd318ff780fe243230e0116acf",
+    "independentNativeOutcomeSealSha256": "5ee05e58aa56961cd792a2ad32cbd20730d3f26669221e023d6fae7439a51ec0"
+  },
+  "retention": {
+    "manifest": "TestOutput/shared-s0b-integration-20261017/log-retention.json",
+    "sha256": "af555482d82b35db61fd0e74e8506f140474f9cc4cfc6889c85c5831308f1cc9",
+    "logs": 7,
+    "originalBytes": 975457,
+    "retainedBytes": 57300,
+    "verifiedLossless": true,
+    "rawLogsRemovedAfterFullReadback": true,
+    "binaryCorpusOrPayloadCopies": 0
+  },
+  "open": [
+    "Consumer submodule adoption and actual application integration remain separate.",
+    "The merged native payload was not launched; historical candidate acceptance is source-bound evidence.",
+    "Physical interaction, device loss, actual adapter and physical DPI checks remain open.",
+    "Retail A3 G1/G2 and total process/GPU residency acceptance remain open; idle/source cache bounds are narrower claims.",
+    "Final platform builds/publishes, Linux and applicable macOS checks remain outstanding.",
+    "Existing diagnostic debt and broader quality/licensing/release work remain outstanding."
+  ],
+  "noGuiExecution": true,
+  "consumerPinsMovedByQualification": false,
+  "noPublicOperation": true
+}

@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T03:02:51.431002+00:00",
+  "sourceCommit": "a2c554450f4754ff6151730cc40ce038ce2e6c91",
+  "handoffCommit": "52b8a24e7d48e012cc84e0df44ce6c815e1c5dfc",
+  "sourceBaselineCommit": "ed53b5fd51d309517fd7f1ee5ea04af0b3797e80",
+  "sharedPin": "10a768a0f41df9dbbcfa921a6012a9b0adb0acd1",
+  "implementation": "Dedicated smaf-render and midi-render CLI commands delegate to the executable audio operations. MIDI has an executable registration and forwards nullable format-2 sequence selection.",
+  "consumerIntegration": "Committed NMT source and its one-path workflow handoff; the existing exact Shared pin is unchanged.",
+  "acceptance": "Focused score CLI qualification passed. Successful native MIDI synthesis, GUI integration and full platform/release readiness remain open.",
+  "packet": "TestOutput/nmt-score-cli-20261017",
+  "compatibility": {
+    "commands": [
+      "smaf-render",
+      "midi-render"
+    ],
+    "preserved": "Existing arguments/options/defaults, output stems, notices, exit conventions, source protection and publication behavior remain in the delegated routes.",
+    "midiSequence": "AudioConversionRequest.MidiSequenceIndex retains null or the exact requested independent format-2 sequence. The existing selected-index filename suffix remains.",
+    "midiCapability": {
+      "id": "audio.convert.midi",
+      "displayNameKey": "Audio.Convert.MIDI",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "requiredDependencies": [
+        "fluidsynth-native-library",
+        "soundfont-bank"
+      ],
+      "meaning": "Invariant workflow inputs, not current-machine availability or a successful codec probe."
+    }
+  },
+  "builds": {
+    "portable": {
+      "exitCode": 0,
+      "phase": "portable",
+      "startedUtc": "2026-10-17T02:54:31.0050053+00:00",
+      "finishedUtc": "2026-10-17T02:56:27.5396804+00:00",
+      "warnings": 313,
+      "errors": 0,
+      "unresolvedOrIntroduced": 0,
+      "exactExistingTouchedDiagnostics": [],
+      "receipt": "portable-build.json",
+      "diagnostics": "portable-diagnostics.json"
+    },
+    "tests": {
+      "exitCode": 0,
+      "phase": "tests",
+      "startedUtc": "2026-10-17T02:56:28.3092792+00:00",
+      "finishedUtc": "2026-10-17T02:57:56.5762217+00:00",
+      "warnings": 625,
+      "errors": 0,
+      "unresolvedOrIntroduced": 0,
+      "exactExistingTouchedDiagnostics": [
+        {
+          "path": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/MidiAudioTests.cs",
+          "line": "209",
+          "col": "43",
+          "kind": "warning",
+          "code": "S8969",
+          "message": "Remove this null-forgiving operator; the compiler already knows this expression is not null here.",
+          "unchangedSourceLine": 120,
+          "changedSourceLine": false,
+          "newSourceFile": false,
+          "exactPriorDiagnostic": true
+        }
+      ],
+      "receipt": "tests-build.json",
+      "diagnostics": "tests-diagnostics.json"
+    },
+    "windows": {
+      "exitCode": 0,
+      "phase": "windows",
+      "startedUtc": "2026-10-17T02:58:11.3760190+00:00",
+      "finishedUtc": "2026-10-17T03:01:00.4818551+00:00",
+      "warnings": 290,
+      "errors": 0,
+      "unresolvedOrIntroduced": 0,
+      "exactExistingTouchedDiagnostics": [],
+      "receipt": "windows-build.json",
+      "diagnostics": "windows-diagnostics.json"
+    }
+  },
+  "buildScope": {
+    "analyzers": "Full",
+    "configuration": "Release",
+    "compiler": "Isolated",
+    "coordinator": "Maintained application coordinator with MaxNodes=1, locked/no-restore and default admission.",
+    "windows": "Application-only build; exact qualified Shared producer payloads were reused and checked through actual deployments."
+  },
+  "tests": {
+    "execution": {
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T02:58:11.1767179+00:00",
+      "startedUtc": "2026-10-17T02:57:59.2385367+00:00"
+    },
+    "summary": {
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792205884009,
+      "stop": 1792205890650
+    },
+    "expectedCases": 17,
+    "newCases": 7,
+    "existingCases": 10,
+    "capabilityCases": 4,
+    "explicitCasesSelected": 0,
+    "selectionSha256": "6b127f6a62dfb8d3b3eb56330eebddbcf444eb3dada7383fc42f3adc1f24ced9",
+    "reportSha256": "e1b211bfc8b68ca36b6999478a1989cae9f8f49dde68e0d7801c92f85e8151d2",
+    "coverage": "Registered/dedicated analytic SMAF PCM and metadata, nullable/explicit MIDI format-2 selection before native loading, pre-cancellation, source aliases and partial-output protection, missing configuration, archive carrier ownership and unchanged capability schema."
+  },
+  "rejectedAttemptPreserved": {
+    "status": "Failed and retained; not relabeled by the successful repair.",
+    "builds": {
+      "portable": {
+        "startedUtc": "2026-10-17T02:48:06.7444030+00:00",
+        "finishedUtc": "2026-10-17T02:50:03.5975919+00:00",
+        "phase": "portable",
+        "exitCode": 0,
+        "warnings": 313,
+        "errors": 0,
+        "unresolvedOrIntroduced": 0,
+        "exactExistingTouchedDiagnostics": [],
+        "receipt": "attempt1-portable-build.json",
+        "diagnostics": "attempt1-portable-diagnostics.json"
+      },
+      "tests": {
+        "startedUtc": "2026-10-17T02:50:04.3444508+00:00",
+        "finishedUtc": "2026-10-17T02:51:35.2034510+00:00",
+        "phase": "tests",
+        "exitCode": 0,
+        "warnings": 625,
+        "errors": 0,
+        "unresolvedOrIntroduced": 0,
+        "exactExistingTouchedDiagnostics": [
+          {
+            "path": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/MidiAudioTests.cs",
+            "line": "209",
+            "col": "43",
+            "kind": "warning",
+            "code": "S8969",
+            "message": "Remove this null-forgiving operator; the compiler already knows this expression is not null here.",
+            "unchangedSourceLine": 120,
+            "changedSourceLine": false,
+            "newSourceFile": false,
+            "exactPriorDiagnostic": true
+          }
+        ],
+        "receipt": "attempt1-tests-build.json",
+        "diagnostics": "attempt1-tests-diagnostics.json"
+      }
+    },
+    "execution": {
+      "exitCode": 2,
+      "finishedUtc": "2026-10-17T02:51:44.1990372+00:00",
+      "startedUtc": "2026-10-17T02:51:37.8155446+00:00"
+    },
+    "summary": {
+      "tests": 13,
+      "passed": 8,
+      "failed": 5,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792205501182,
+      "stop": 1792205503730
+    },
+    "cause": "Five cases failed because 'audio.convert.midi' had no executable registration.",
+    "repair": "Added actual typed MIDI registration, invariant native-library/SoundFont requirements, localized key and four capability regression cases. Original six adapter/audio-test hashes remained unchanged.",
+    "reportSha256": "80cb0fea0cb0722d20f85f55810a67a903015edc4f254806e0670f29466710f6",
+    "sourceManifestSha256": "37fb24ef772d3fd61ec3481958b6298a69ddeaf17d46670d2ddc3ec5e9d23bd3"
+  },
+  "sourceProof": {
+    "frozenSources": {
+      "src/NeversoftMultitool/CLI/SmafRenderCommand.cs": "e85820ade953263fd7d528844d4f178d02445f8bb3eb0c87ff1a4d405763ef22",
+      "src/NeversoftMultitool/CLI/MidiRenderCommand.cs": "eed1966acecd765ae912b6769b76e4f61d36396d0c37f3bc80061eb8c7fd62e7",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionRequest.cs": "2d020fbd27eaa0157b9e08716d8cad6db989c2ab508cde915f9f8ebdfbf36c60",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "1a26cdecf77d934c68aea645d6deda0f12c62c7c8e645560f6c467ebaf13f8e6",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/SmafAudioTests.cs": "6b5898d545709388697445e30d4c28c3c379b2b82f0733b303b15dab0adb0ec6",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/MidiAudioTests.cs": "5eb3f70ec4577a585ce82ef48b68a90816fb3148bee372aea0033b6b2cdc20a1",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperations.cs": "480a2285dcb1b5579aa7ac9f65a313bed27f745d72d6e10ef352e705f65a4630",
+      "src/NeversoftMultitool/Resources/Explore.en-US.json": "6cf81b877b746b4b92acff8042177de74e6597bce7187bf32ea09d3b4c54c6ed",
+      "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs": "dd2dc8b00378df9c7926acf386f060b2d68b3925b20bceebb1b6a2eb5a038d80"
+    },
+    "sourceManifestSha256": "0947cca2f05ea5758455658382ea4637ffa167ef5e70ed666541cd50bf561527",
+    "compiledSourcePdbBindings": 18,
+    "actualProducerDeploymentPairs": 24,
+    "embeddedCatalogs": 2,
+    "sourceCorrespondenceSha256": "a94c5b4386240e7a44588409b528a6a556057374c9b6ce200e41662b7f471e6b",
+    "qualifiedSharedProducerEvidenceSha256": "581c2d52419c392141f0ea8b2aaab091f5937d6d2598d9aaaeffaf8d8f7ada2b",
+    "committedSourceProofSha256": "4158a1d98f6a6ffbeda8718f299f14101f5ebc3180442abd37dbe76fb755836f",
+    "committedSourceTextProof": "LF-normalized Git blobs match the exact raw compiled source hashes in source.json"
+  },
+  "preservation": {
+    "originalStatusRecordsPreserved": 310,
+    "protectedFilesPreserved": 26,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "precommitCheckerCorrection": "Initial all-files status mode expanded two existing untracked directories. Retried with the baseline normal mode; no source, build or test change/replay.",
+    "handoff": "Exact one-path handoff commit, as confirmed by root.",
+    "noUnrelatedInheritedChangesCommittedByThisSlice": true
+  },
+  "retention": {
+    "manifest": "TestOutput/nmt-score-cli-20261017/log-retention.json",
+    "sha256": "a8b2c2285e70ee2db404eb4bb3128af6e57e4aaf6b6e41e95bd2125125ac3b93",
+    "logs": 7,
+    "originalBytes": 1723172,
+    "retainedBytes": 61334,
+    "verifiedLossless": true,
+    "rawLogsRemovedOnlyAfterFullReadback": true,
+    "binaryCorpusOrPayloadCopies": 0
+  },
+  "nativeMidi": {
+    "success": "UNRUN: FluidSynth native library and SoundFont bank fixtures absent.",
+    "noSuccessfulNativeMidiClaim": true
+  },
+  "open": [
+    "Successful native MIDI audio and complete instrument-release evidence with explicit library/bank fixtures.",
+    "Actual GUI workflow interaction and native playback integration.",
+    "Linux and applicable macOS execution, Windows publishes and final release validation.",
+    "Remaining NMT workflows and full program quality, licensing and application adoption."
+  ],
+  "noGuiByThisQualification": true,
+  "noPublicOperation": true
+}

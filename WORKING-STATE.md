@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 16, 2026. The full M1-M6 program, original requirement IDs and
+Updated October 17, 2026. The full M1-M6 program, original requirement IDs and
 TB1-TB6 remain active. Common implementation, consumer integration and acceptance
 are separate; no milestone is accepted across all four applications.
 
@@ -9,7 +9,8 @@ are separate; no milestone is accepted across all four applications.
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
 | Shared native map streaming integration | Canonical source `d14adee7` preserves both Bethesda commits and all 40 unique candidate files. No consumer pins moved. | Fresh Full Core/tests, Media/tests, linked WinUI/tests and Gallery builds pass: 763/268/35/509 warnings, zero errors/new changed-line findings. All 12 focused checks pass; 44 source/PDB bindings, 16 deployment pairs and the Core catalog match. Historical 408 managed/147 native remain separately source-bound; merged native and consumer acceptance remain open. [Receipt](docs/validation/shared-s0b-integration-20261017.json). |
-| NMT SMAF/MIDI CLI operations | Candidate being authored in primary NMT at unchanged Shared `10a768a0`: both CLI commands use existing operations; nullable MIDI sequence selection is carried through the existing request/dispatch. | Builds/tests pending. Active files: SmafRenderCommand, MidiRenderCommand, AudioConversionRequest, AudioConversionOperation, SmafAudioTests and MidiAudioTests. Last accepted NMT source remains `27975df3` / handoff `ed53b5fd`. |
+| NMT selected raw-bank previews | Four-file candidate in primary NMT at unchanged Shared `10a768a0`; raw VAB/KAT selection will execute existing operations, preserving cue and whole-bank paths. | Implementation in progress: AudioConversionRequest, AudioConversionOperation, AudioConverterTabOperations and new SelectedBankAudioOperationTests. Builds/tests pending. |
+| NMT SMAF/MIDI CLI operations | Primary source `a2c55445`, handoff `52b8a24e`, exact clean Shared `10a768a0`: dedicated CLI commands execute registered operations with nullable MIDI sequence selection and explicit dependency requirements. | 17/17 focused cases pass, seven new. Full portable/test/Windows app-only: 313/625/290 warnings, zero errors/no introduced findings. Eighteen PDB bindings, two catalogs and 24 deployments match. Native MIDI output remains unrun without its library/bank. [Receipt](docs/validation/nmt-score-cli-20261017.json). |
 | NMT bounded GAX synthesis and operations | Primary source `27975df3`, handoff `ed53b5fd`, exact clean Shared `10a768a0`; actual GUI and both CLI routes use reusable PCM blocks and `audio.convert.gax`. | 38/38 cases pass, 16 new. Full portable/test/normal-reference Windows: 313/625/504 warnings, zero errors/no changed-file findings. 33 source/PDB bindings, two catalogs and 24 deployments match. Native playback/listening and broader acceptance remain open. [Receipt](docs/validation/nmt-gax-streaming-20261017.json). |
 | Shared exact PCM16 block WAVE | Canonical source `10a768a0` adds bounded signed-PCM blocks to the existing exporter; no float conversion or whole-song buffer. | 23/23 cases pass, including 16 new. Full Media/test builds: 206/331 warnings, zero errors and no changed-file findings. Five source/PDB bindings and four deployments match. NMT GAX adopts this API at `27975df3`. [Receipt](docs/validation/pcm16-wave-blocks-20261017.json). |
 | NMT Xbox texture CLI operation | Source `d785ebcb`, exact clean Shared `9ab17410`; CLI invokes the registered Xbox-family operation with its original filename, fallback, companion and output policy. | 61/61 synthetic cases pass, including 18 new. Full portable/test/Windows builds: 313/625/290 warnings, zero errors and no changed-file findings. Eighteen source/PDB bindings, two catalogs and 24 deployments match. [Receipt](docs/validation/nmt-xbox-texture-operation-20261017.json). |
@@ -53,20 +54,21 @@ canonical changes are preserved. Application adoption and merged native payload
 checks remain separate; no GUI slot was used. The earlier private native result
 (147 passed, three explicit interaction skips) is retained at its actual source.
 
-**Current NMT checkpoint:** Bounded GAX source `27975df3`, handoff `ed53b5fd`,
-exact recorded/clean Shared `10a768a0`. All 38 selected cases pass, 16 new;
-313/625/504 final Full warnings across portable application/test/normal-reference
-Windows builds, zero errors/no changed-file findings. Actual title PCM reference,
-CLI sample rates/names, cancellation, borrowed ownership and real GLB adoption
-pass. Thirty-three source/PDB bindings, both catalogs and 24 deployments match.
-Original 310 status entries/staging and 26 protected paths remain. Six logs retain
-full readback in 88,514 bytes; rejected attempts and checker corrections remain.
+**Current NMT checkpoint:** Score CLI source `a2c55445`, handoff `52b8a24e`,
+exact recorded/clean Shared `10a768a0`. All 17 focused cases pass, seven new;
+Full portable application/test/Windows app-only builds: 313/625/290 warnings,
+zero errors/no introduced findings. Eighteen source/PDB bindings, two catalogs and
+24 deployments match. Original 310 status records/staging and 26 protected files
+remain. The initial missing MIDI registration and its five failing cases remain
+recorded; the tests were retained through the repair. Seven completed logs retain
+full verified readback in 61,334 bytes. Native MIDI output remains unrun.
 
-Current implementation: dedicated SMAF/MIDI CLI operation adoption with explicit
-nullable MIDI sequence selection. The six paths above are claimed and being
-edited; qualification is pending. GUI/listening, platform, complete fidelity/domain/quality/licensing/release
-acceptance remains open. No GUI, WSL, routine backup, clone, payload copy or public
-operation occurred. The full M1-M6/TB1-TB6 program stays active.
+Current implementation: selected raw VAB/KAT sample previews through existing
+operations. Only the four paths above are claimed. Preserve one-based sparse VAB,
+zero-based KAT, rates, flat names, borrowed ownership, cancellation/retirement,
+prepared payload precedence, cues and whole-bank defaults. GUI/listening,
+platform, complete fidelity/domain/quality/licensing/release acceptance remains
+open. The full M1-M6/TB1-TB6 program stays active.
 
 The earlier PNG and operation/staging receipts retain their exact source-bound
 45- and 52-case evidence. Their expensive cartridge cohort was not repeated.
@@ -126,7 +128,7 @@ changes are being committed. [Source-bound correction](docs/validation/nmt-runti
 
 **Historical next-step correction:** The Xbox texture CLI adapter and subsequent
 bounded GAX operation are now committed and qualified in the current matrix above.
-SMAF CLI adoption is next; no new source claim is active.
+SMAF/MIDI CLI adoption is also qualified; the selected VAB/KAT claim is active.
 
 The eight-file operation/staging batch is committed and qualified above. PAK,
 Disc and NextGen requests use existing executable typed guards; optional/source-

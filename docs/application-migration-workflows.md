@@ -1,19 +1,24 @@
 # Application migration workflows
 
-October 17 current checkpoint: NMT source `27975df3`, handoff `ed53b5fd`,
-exact recorded/clean Shared `10a768a0`. GUI GAX export/preview and both dedicated
-CLI commands execute the registered bounded PCM operation. All 38 cases pass,
-16 new; Full portable application/test/normal-reference Windows builds have
-313/625/504 warnings, zero errors/no changed-file findings. Thirty-three source/
-PDB bindings, two catalogs and 24 deployments match. Native GUI/listening and
-broader acceptance stay open. [Receipt](validation/nmt-gax-streaming-20261017.json).
-In progress: dedicated SMAF/MIDI CLI operation adoption and explicit nullable MIDI
-sequence selection. Six primary NMT source/test paths are claimed; qualification
-is pending. In parallel, canonical Shared source `d14adee7` integrates the 40-file
-native map streaming/pooling work. Fresh Full builds pass with 763/268/35/509
-warnings, zero errors/new changed-line findings; all 12 focused checks, 44 PDB
-bindings, 16 deployments and the Core catalog match. Application adoption and
-merged native checks remain open; private managed/native evidence stays separate.
+October 17 current checkpoint: NMT source `a2c55445`, handoff `52b8a24e`,
+exact recorded/clean Shared `10a768a0`. SMAF/MIDI dedicated CLI commands execute
+registered operations with nullable MIDI sequence selection and explicit native
+library/SoundFont requirements. All 17 focused cases pass, seven new; Full
+portable/test/Windows app-only builds have 313/625/290 warnings, zero errors/no
+introduced findings. Eighteen PDB bindings, two catalogs and 24 deployments match.
+Native MIDI output remains unrun without its explicit inputs. The failed initial
+registration tests remain recorded. [Receipt](validation/nmt-score-cli-20261017.json).
+In progress: raw selected VAB/KAT preview adoption through existing operations.
+Three production paths and one new focused test file are claimed; preserve cues,
+rates, source ownership, prepared inputs and whole-bank defaults. Qualification
+is pending. Earlier bounded GAX remains qualified at `27975df3` (38 cases), with
+its native/listening/fidelity limitations retained separately.
+
+Canonical Shared source `d14adee7` integrates the 40-file native map streaming/
+pooling work. Fresh Full builds pass with 763/268/35/509 warnings, zero errors/new
+changed-line findings; all 12 focused checks, 44 PDB bindings, 16 deployments and
+the Core catalog match. Application adoption and merged native checks remain open;
+private managed/native evidence stays separate.
 [Integration receipt](validation/shared-s0b-integration-20261017.json).
 
 Previous October 17 checkpoint: NMT source `d785ebcb` retains exact clean Shared

@@ -2,12 +2,17 @@
 
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Media.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Groups the coherent sampled values for one source draw without changing their interpretation.</summary>
 internal readonly struct NativeSceneDrawState
 {
+    /// <summary>Gets the existing prepared material-resource owner borrowed through this draw's lifetime.</summary>
+    internal required SceneTextureResources Textures { get; init; }
+    /// <summary>Gets the exact coherent normal-preparation outcome for this source instance.</summary>
+    internal required SceneNormalStatus NormalStatus { get; init; }
     /// <summary>Gets the camera, wireframe and ambient policy borrowed for this draw.</summary>
     internal required SceneRenderParameters Parameters { get; init; }
     /// <summary>Gets the final row-vector transform including billboard or sky correction.</summary>

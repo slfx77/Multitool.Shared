@@ -3,6 +3,7 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Models;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
 
@@ -55,6 +56,10 @@ public readonly ref struct NativeSceneDrawContext
     public Direct3D12FrameContext Frame { get { VerifyActive(); return _frame; } }
     /// <summary>Gets the borrowed open command list owned and submitted by Shared.</summary>
     public ID3D12GraphicsCommandList Commands => _frame.CommandList;
+    /// <summary>Gets the coherent normal outcome; unlit, undefined and surface-derived normals are not authored vectors.</summary>
+    /// <remarks>Applications must implement the declared fallback or reject that profile. An unlit material can have
+    /// zero prepared normals even when its original source carried normal components.</remarks>
+    public SceneNormalStatus NormalStatus { get { VerifyActive(); return _state.NormalStatus; } }
     /// <summary>Gets the unchanged published pose for synchronous source interpretation.</summary>
     public ScenePoseWorkspace Pose { get { VerifyActive(); return _pose; } }
     /// <summary>Gets the original selected pose-instance ordinal used by integer picking.</summary>
@@ -101,10 +106,35 @@ public readonly ref struct NativeSceneDrawContext
         ? Format.R32G32B32A32_UInt : Format.B8G8R8A8_UNorm_SRgb; } }
     /// <summary>Gets the format required by the currently bound depth target.</summary>
     public Format DepthFormat { get { VerifyActive(); return Format.D32_Float; } }
-    /// <summary>Gets Shared's current posed vertex view: position float3 at byte zero, other stock fields afterward.</summary>
+    /// <summary>Gets Shared's current posed vertex view with the exact NativeSceneVertexLayout fields and stride.</summary>
     public VertexBufferView VertexBufferView { get { VerifyActive(); return _geometry.GetVertexView(_instanceIndex); } }
     /// <summary>Gets original indexed triangles; their primitive ordinals remain the inspection identities.</summary>
     public IndexBufferView IndexBufferView { get { VerifyActive(); return _geometry.GetIndexView(_instanceIndex); } }
+
+    /// <summary>Binds Shared's existing prepared texture/sampler tables to the application's active root signature.</summary>
+    /// <param name="textureRootParameter">Root table containing NativeSceneMaterialLayout.TextureCount contiguous SRVs.</param>
+    /// <param name="samplerRootParameter">Distinct root table containing NativeSceneMaterialLayout.SamplerCount samplers.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A root-parameter ordinal exceeds Direct3D12's maximum root-word count.</exception>
+    /// <exception cref="ArgumentException">Both tables target the same root parameter.</exception>
+    /// <remarks>
+    /// Set the application's root signature before this call. The tables retain NativeSceneTextureRole ordering;
+    /// the application chooses compatible shader registers. This binds Shared's shader-visible heaps and invalidates
+    /// descriptors from different heaps. Do not combine these tables with another CBV/SRV/UAV or sampler heap.
+    /// No image upload, sampler allocation, pose change or source acquisition occurs here. Resources remain borrowed.
+    /// </remarks>
+    public void BindMaterialTexturesAndSamplers(uint textureRootParameter, uint samplerRootParameter)
+    {
+        var commands = _frame.CommandList;
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(textureRootParameter, 64u);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(samplerRootParameter, 64u);
+        if (textureRootParameter == samplerRootParameter)
+            throw new ArgumentException("Texture and sampler tables require distinct root parameters.",
+                nameof(samplerRootParameter));
+        var binding = _state.Textures.GetMaterialBinding(Primitive.MaterialIndex);
+        _state.Textures.Bind(commands);
+        commands.SetGraphicsRootDescriptorTable(textureRootParameter, binding.Texture);
+        commands.SetGraphicsRootDescriptorTable(samplerRootParameter, binding.Sampler);
+    }
 
     /// <summary>Borrows the exact padded source bytes explicitly declared for one input slot.</summary>
     /// <param name="inputSlot">Requested additional slot from one through thirty-one.</param>

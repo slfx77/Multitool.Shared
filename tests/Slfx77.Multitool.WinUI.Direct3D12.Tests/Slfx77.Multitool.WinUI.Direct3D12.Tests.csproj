@@ -44,6 +44,9 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderBudget.cs" Link="Scenes/SceneRenderBudget.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneLimits.cs" Link="Scenes/NativeSceneLimits.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneGpuVertex.cs" Link="Scenes/SceneGpuVertex.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexLayout.cs" Link="Scenes/NativeSceneVertexLayout.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneTextureRole.cs" Link="Scenes/NativeSceneTextureRole.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMaterialLayout.cs" Link="Scenes/NativeSceneMaterialLayout.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneUploadPacking.cs" Link="Scenes/SceneUploadPacking.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneGpuTextureCoordinates.cs" Link="Scenes/SceneGpuTextureCoordinates.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureCoordinateSelection.cs" Link="Scenes/SceneTextureCoordinateSelection.cs" />

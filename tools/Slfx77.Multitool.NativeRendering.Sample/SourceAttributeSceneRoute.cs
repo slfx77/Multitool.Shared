@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
@@ -13,7 +14,8 @@ namespace Slfx77.Multitool.NativeRendering.Sample;
 
 /// <summary>Consumes an exact padded source color stream inside Shared's existing scene renderer.</summary>
 /// <remarks>
-/// This deliberately narrow example handles only its opaque, unlit first primitive. Its second primitive
+/// This deliberately narrow example handles its opaque source-color first primitive, optionally with a base
+/// texture and Lambert lighting. Its second primitive
 /// remains a stock draw, exposing missing host state restoration. Shared owns posed geometry, source staging,
 /// submission and retirement; this resource-free factory result owns only its subsequently initialized pipelines.
 /// It does not displace positions or claim support for arbitrary application materials or source encodings.
@@ -21,23 +23,60 @@ namespace Slfx77.Multitool.NativeRendering.Sample;
 public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
 {
     private const int VariantCount = 8;
+    private const int ConstantDwordCount = 32;
     private const string ShaderSourceText = """
         cbuffer RouteConstants : register(b0)
         {
             row_major float4x4 ViewProjection;
+            float4 LightDirectionAndIntensity;
+            float4 AmbientColor;
             uint InstanceWord;
             uint InspectionFaces;
+            uint HasBaseMap;
+            uint Lit;
+            uint4 Padding;
         };
-        struct VertexInput { float3 Position : POSITION0; float4 Color : SOURCECOLOR0; };
-        struct PixelInput { float4 Position : SV_Position; float4 Color : COLOR0; };
+        Texture2D<float4> MaterialTextures[11] : register(t0);
+        SamplerState MaterialSamplers[11] : register(s0);
+        struct VertexInput
+        {
+            float3 Position : POSITION0;
+            float3 Normal : NORMAL0;
+            float2 TexCoord : TEXCOORD0;
+            float4 Color : SOURCECOLOR0;
+        };
+        struct PixelInput
+        {
+            float4 Position : SV_Position;
+            float3 Normal : NORMAL0;
+            float2 TexCoord : TEXCOORD0;
+            float4 Color : COLOR0;
+        };
         PixelInput VSMain(VertexInput input)
         {
             PixelInput output;
             output.Position = mul(float4(input.Position, 1), ViewProjection);
+            output.Normal = input.Normal;
+            output.TexCoord = input.TexCoord;
             output.Color = input.Color;
             return output;
         }
-        float4 PSColor(PixelInput input) : SV_Target { return input.Color; }
+        float4 PSColor(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_Target
+        {
+            // This example deliberately selects exact source color instead of the portable blue factor.
+            float3 color = input.Color.rgb;
+            if (HasBaseMap != 0)
+                color *= MaterialTextures[0].Sample(MaterialSamplers[0], input.TexCoord).rgb;
+            if (Lit != 0)
+            {
+                float lengthSquared = dot(input.Normal, input.Normal);
+                float3 normal = lengthSquared > 0 ? input.Normal * rsqrt(lengthSquared) : float3(0, 0, 0);
+                if (!frontFace) normal = -normal;
+                float direct = LightDirectionAndIntensity.w * max(dot(normal, LightDirectionAndIntensity.xyz), 0);
+                color *= AmbientColor.rgb + direct;
+            }
+            return float4(color, 1);
+        }
         uint4 PSInspection(PixelInput input, uint triangleIndex : SV_PrimitiveID,
             bool frontFace : SV_IsFrontFace) : SV_Target
         {
@@ -49,7 +88,9 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
 
     private static readonly InputElementDescription[] InputElements =
     [
-        new("POSITION", 0, Format.R32G32B32_Float, 0, 0),
+        new("POSITION", 0, Format.R32G32B32_Float, NativeSceneVertexLayout.PositionOffset, 0),
+        new("NORMAL", 0, Format.R32G32B32_Float, NativeSceneVertexLayout.NormalOffset, 0),
+        new("TEXCOORD", 0, Format.R32G32_Float, NativeSceneVertexLayout.BaseColorTexCoordOffset, 0),
         new("SOURCECOLOR", 0, Format.R8G8B8A8_UNorm, 0, 1)
     ];
 
@@ -61,7 +102,7 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
     private uint _sampleCount;
 
     /// <summary>Records immutable source ordinals without acquiring graphics resources or source ownership.</summary>
-    /// <param name="document">The exact two-primitive document returned by <see cref="CreateDocument"/>.</param>
+    /// <param name="document">The exact two-primitive document returned by either sample document factory.</param>
     /// <exception cref="ArgumentException">The declared source layout is outside this sample's narrow profile.</exception>
     public SourceAttributeSceneRoute(ModelDocument document)
     {
@@ -72,13 +113,21 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
         if (primitive.Attributes.Count != 1 || primitive.MaterialIndex is not { } materialIndex)
             throw new ArgumentException("The custom primitive requires one declared color stream and material.", nameof(document));
         var attribute = primitive.Attributes[0];
-        var material = document.Materials[materialIndex];
+        if ((uint)materialIndex >= (uint)document.Materials.Count)
+        {
+            throw new ArgumentException("The custom material must belong to the document.", nameof(document));
+        }
         if (attribute.Domain != SceneAttributeDomain.Vertex || attribute.ComponentType != SceneAttributeComponentType.UInt8
             || attribute.Components != 4 || !attribute.Normalized || attribute.ByteStride != 8
             || attribute.ColorSpace != SceneColorSpace.Linear
-            || attribute.Count != primitive.Vertices.Count || material.AlphaMode != SceneAlphaMode.Opaque
-            || !material.Unlit || material.Texture is not null)
-            throw new ArgumentException("This route supports only padded linear UInt8 RGBA and opaque unlit geometry.", nameof(document));
+            || attribute.Count != primitive.Vertices.Count || primitive.NormalMode != SceneNormalMode.Vertex
+            || primitive.Purpose != ScenePrimitivePurpose.Render || primitive.Faces is not null
+            || primitive.PointIndices is not null || primitive.NormalProvenance is not null
+            || primitive.PrimaryColorAttributeIndex is not (null or 0))
+        {
+            throw new ArgumentException("This route requires padded linear UInt8 RGBA and ordinary vertex-normal geometry.", nameof(document));
+        }
+        ValidateMaterial(document, materialIndex);
         Document = document;
         Primitives = Array.AsReadOnly(new[]
         {
@@ -125,6 +174,40 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
             sourceIdentity: "sample:source-attribute-route");
     }
 
+    /// <summary>Creates a white source-color triangle using Shared's red image, sampler, posed UVs and Lambert lighting.</summary>
+    /// <returns>A fresh lit custom primitive beside the unchanged unlit stock green triangle.</returns>
+    /// <remarks>The custom portable color remains blue to prove that this route explicitly chooses its source stream.</remarks>
+    public static ModelDocument CreateTexturedDocument()
+    {
+        SceneVertex[] vertices =
+        [
+            new(new Vector3(-1.55f, -0.7f, 0), Vector3.UnitZ, Vector4.One, new Vector2(0, 1)),
+            new(new Vector3(-0.25f, -0.7f, 0), Vector3.UnitZ, Vector4.One, new Vector2(1, 1)),
+            new(new Vector3(-0.9f, 0.7f, 0), Vector3.UnitZ, Vector4.One, new Vector2(0.5f, 0))
+        ];
+        var custom = new ScenePrimitive("source RGBA", vertices, [0, 1, 2], 0)
+        {
+            Attributes =
+            [
+                new SceneAttributeStream("raw rgba", "sample:source-color", SceneAttributeDomain.Vertex,
+                    SceneAttributeComponentType.UInt8, 4, 3,
+                    [255, 255, 255, 255, 19, 23, 29, 31, 255, 255, 255, 255, 37, 41, 43, 47,
+                        255, 255, 255, 255, 53, 59, 61, 67], normalized: true,
+                    colorSpace: SceneColorSpace.Linear, byteStride: 8)
+            ]
+        };
+        var stock = new ScenePrimitive("stock green", Triangle(0.9f), [0, 1, 2], 1);
+        return new ModelDocument("native-route-example", "source and stock", [new SceneDefinition("main", [0])],
+            [new SceneNode("pair", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("pair", [custom, stock])],
+            [new SceneMaterial("fallback blue", new Vector4(0, 0, 1, 1), new SceneTextureBinding(0, 0), unlit: false),
+                new SceneMaterial("stock green", new Vector4(0, 1, 0, 1))],
+            [new SceneImage("flat red", Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg=="))],
+            [new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,
+                SceneTextureFilter.Nearest, SceneTextureFilter.Nearest)],
+            sourceIdentity: "sample:source-attribute-route-textured");
+    }
+
     /// <summary>Creates bounded root and PSO owners before their fallible initialization on the admitted graphics thread.</summary>
     /// <param name="context">Borrowed preparation access valid only for this callback.</param>
     /// <param name="sampleCount">Actual color-target sample count; integer inspection always uses one.</param>
@@ -137,10 +220,16 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
         _threadId = Environment.CurrentManagedThreadId;
         _sampleCount = sampleCount;
         _pipelines = new ShaderPipelineResources(context.Device, VariantCount * 2);
-        // HLSL rounds this matrix plus two scalar words to a complete 80-byte constant buffer.
+        // Thirty-two scalar words keep HLSL's constant-buffer padding explicit; the two tables cost one word each.
         _pipelines.Initialize(new VersionedRootSignatureDescription(new RootSignatureDescription1(
             RootSignatureFlags.AllowInputAssemblerInputLayout,
-            [new RootParameter1(new RootConstants(0, 0, 20), ShaderVisibility.All)], [])));
+            [
+                new RootParameter1(new RootConstants(0, 0, ConstantDwordCount), ShaderVisibility.All),
+                new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(
+                    DescriptorRangeType.ShaderResourceView, NativeSceneMaterialLayout.TextureCount, 0)), ShaderVisibility.Pixel),
+                new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(
+                    DescriptorRangeType.Sampler, NativeSceneMaterialLayout.SamplerCount, 0)), ShaderVisibility.Pixel)
+            ], [])));
         var vertex = ShaderCompiler.CompileSource(new ShaderSource("source-attribute-route.hlsl", ShaderSourceText),
             "VSMain", "vs_5_1");
         var color = ShaderCompiler.CompileSource(new ShaderSource("source-attribute-route.hlsl", ShaderSourceText),
@@ -155,7 +244,7 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
         _initialized = true;
     }
 
-    /// <summary>Records opaque source-color geometry using the host's posed vertices and unchanged index order.</summary>
+    /// <summary>Records opaque source-color geometry with optional Shared base texture and posed-normal Lambert lighting.</summary>
     /// <param name="context">Scoped color draw; the opaque sample contributes nothing to a soft-only pass.</param>
     public void RecordColor(in NativeSceneDrawContext context)
     {
@@ -249,26 +338,64 @@ public sealed class SourceAttributeSceneRoute : IDirect3D12NativeSceneDrawRoute
             || context.DepthFormat != Format.D32_Float || context.SampleCount != (inspection ? 1 : _sampleCount))
             throw new ArgumentException("The host target does not match the prepared example pipelines.", nameof(context));
         var material = Document.Materials[context.Primitive.MaterialIndex!.Value];
+        if (!material.Unlit && context.NormalStatus != SceneNormalStatus.Defined)
+        {
+            throw new NotSupportedException("The lit example requires defined posed vertex normals; derived or undefined normals are unsupported.");
+        }
         var variant = (context.WindingClockwise ? 1 : 0) | (material.DoubleSided ? 2 : 0)
             | (context.Wireframe ? 4 : 0);
         var commands = context.Commands;
         commands.SetPipelineState(_pipelines!.GetPipeline(variant + (inspection ? VariantCount : 0)));
         commands.SetGraphicsRootSignature(_pipelines.RootSignature);
+        context.BindMaterialTexturesAndSamplers(1, 2);
         var matrix = context.ViewProjection;
+        var light = context.LightDirection;
+        var ambient = context.Ambient;
         ReadOnlySpan<float> values = stackalloc float[]
         {
             matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
-            matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44
+            matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44,
+            light.X, light.Y, light.Z, light.W, ambient.X, ambient.Y, ambient.Z, ambient.W
         };
         for (var index = 0; index < values.Length; index++)
             commands.SetGraphicsRoot32BitConstant(0, BitConverter.SingleToUInt32Bits(values[index]), checked((uint)index));
-        commands.SetGraphicsRoot32BitConstant(0, checked((uint)context.InstanceIndex + 1), 16);
-        commands.SetGraphicsRoot32BitConstant(0, (uint)context.InspectionFaces, 17);
-        commands.SetGraphicsRoot32BitConstant(0, 0, 18);
-        commands.SetGraphicsRoot32BitConstant(0, 0, 19);
+        commands.SetGraphicsRoot32BitConstant(0, checked((uint)context.InstanceIndex + 1), 24);
+        commands.SetGraphicsRoot32BitConstant(0, (uint)context.InspectionFaces, 25);
+        commands.SetGraphicsRoot32BitConstant(0, material.Texture is null ? 0u : 1u, 26);
+        commands.SetGraphicsRoot32BitConstant(0, material.Unlit ? 0u : 1u, 27);
+        for (uint index = 28; index < ConstantDwordCount; index++)
+            commands.SetGraphicsRoot32BitConstant(0, 0, index);
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         context.BindGeometry();
         commands.DrawIndexedInstanced(checked((uint)context.Primitive.Indices.Count), 1, 0, 0, 0);
+    }
+
+    /// <summary>Refuses material features that the sample shader does not implement rather than silently ignoring them.</summary>
+    /// <param name="document">The retained scene containing the exact custom material and animation targets.</param>
+    /// <param name="materialIndex">The first primitive's checked document material index.</param>
+    /// <exception cref="ArgumentException">A map, lighting model, authored state or material animation is outside the sample profile.</exception>
+    private static void ValidateMaterial(ModelDocument document, int materialIndex)
+    {
+        var material = document.Materials[materialIndex];
+        // Intentional exact capability admission; tolerances would silently accept unsupported material effects.
+#pragma warning disable S1244
+        if (material.AlphaMode != SceneAlphaMode.Opaque || material.LightingModel != SceneLightingModel.Lambert
+            || material.Source is not null || material.RenderState is not null || material.HasLightingMaps
+            || !material.NormalScale.Equals(1f) || !material.MetallicFactor.Equals(0f) || !material.RoughnessFactor.Equals(1f)
+            || !material.IndexOfRefraction.Equals(1.5f) || !material.TransmissionFactor.Equals(0f)
+            || !material.ClearcoatFactor.Equals(0f) || !material.ClearcoatRoughnessFactor.Equals(0f)
+            || !material.ClearcoatNormalScale.Equals(1f) || !material.SpecularFactor.Equals(1f)
+            || material.SpecularColorFactor != Vector3.One || !material.OcclusionStrength.Equals(1f)
+            || material.EmissiveFactor != Vector3.Zero || !material.EmissiveStrength.Equals(1f))
+        {
+            throw new ArgumentException("This example supports only opaque unlit or Lambert materials with an optional base-color map.", nameof(document));
+        }
+#pragma warning restore S1244
+        if (document.Animations.SelectMany(static animation => animation.PropertyTracks)
+            .Any(track => track.Target.Kind != ScenePropertyKind.NodeVisibility && track.Target.Index == materialIndex))
+        {
+            throw new ArgumentException("The example does not implement animated custom material properties.", nameof(document));
+        }
     }
 
     /// <summary>Rejects uninitialized, stopped or foreign-thread callback access.</summary>

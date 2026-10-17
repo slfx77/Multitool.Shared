@@ -817,6 +817,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             else if (splitBlend) pass = opaqueBlend ? NativeSceneDrawPass.OpaqueOnly : NativeSceneDrawPass.SoftOnly;
             var state = new NativeSceneDrawState
             {
+                Textures = _textures!, NormalStatus = status,
                 Parameters = _parameters, ViewProjection = projection, LightDirection = light,
                 ViewDirection = new Vector4(view, perspective ? 1 : 0),
                 BaseColor = sampledMaterial.BaseColor, Emission = sampledMaterial.Emission,

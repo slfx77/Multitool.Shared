@@ -39,22 +39,22 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <summary>Private immutable input declarations reused by the bounded native creation calls.</summary>
     private static readonly InputElementDescription[] VertexElements =
     [
-        new("POSITION", 0, Format.R32G32B32_Float, 0, 0),
-        new("NORMAL", 0, Format.R32G32B32_Float, 12, 0),
-        new("COLOR", 0, Format.R32G32B32A32_Float, 24, 0),
-        new("TEXCOORD", 0, Format.R32G32_Float, 40, 0),
-        new("TANGENT", 0, Format.R32G32B32_Float, 48, 0),
-        new("BINORMAL", 0, Format.R32G32B32_Float, 60, 0),
-        new("TEXCOORD", 1, Format.R32G32_Float, 72, 0),
-        new("TEXCOORD", 2, Format.R32G32_Float, 80, 0),
-        new("TEXCOORD", 3, Format.R32G32_Float, 88, 0),
-        new("TEXCOORD", 4, Format.R32G32_Float, 96, 0),
-        new("TEXCOORD", 5, Format.R32G32_Float, 104, 0),
-        new("TEXCOORD", 6, Format.R32G32_Float, 112, 0),
-        new("TEXCOORD", 7, Format.R32G32_Float, 120, 0),
-        new("TEXCOORD", 8, Format.R32G32_Float, 128, 0),
-        new("TEXCOORD", 9, Format.R32G32_Float, 136, 0),
-        new("TEXCOORD", 10, Format.R32G32_Float, 144, 0)
+        new("POSITION", 0, Format.R32G32B32_Float, NativeSceneVertexLayout.PositionOffset, 0),
+        new("NORMAL", 0, Format.R32G32B32_Float, NativeSceneVertexLayout.NormalOffset, 0),
+        new("COLOR", 0, Format.R32G32B32A32_Float, NativeSceneVertexLayout.ColorOffset, 0),
+        new("TEXCOORD", 0, Format.R32G32_Float, NativeSceneVertexLayout.BaseColorTexCoordOffset, 0),
+        new("TANGENT", 0, Format.R32G32B32_Float, NativeSceneVertexLayout.TangentOffset, 0),
+        new("BINORMAL", 0, Format.R32G32B32_Float, NativeSceneVertexLayout.BitangentOffset, 0),
+        new("TEXCOORD", 1, Format.R32G32_Float, NativeSceneVertexLayout.NormalTexCoordOffset, 0),
+        new("TEXCOORD", 2, Format.R32G32_Float, NativeSceneVertexLayout.OcclusionTexCoordOffset, 0),
+        new("TEXCOORD", 3, Format.R32G32_Float, NativeSceneVertexLayout.MetallicRoughnessTexCoordOffset, 0),
+        new("TEXCOORD", 4, Format.R32G32_Float, NativeSceneVertexLayout.SpecularTexCoordOffset, 0),
+        new("TEXCOORD", 5, Format.R32G32_Float, NativeSceneVertexLayout.EmissiveTexCoordOffset, 0),
+        new("TEXCOORD", 6, Format.R32G32_Float, NativeSceneVertexLayout.SpecularColorTexCoordOffset, 0),
+        new("TEXCOORD", 7, Format.R32G32_Float, NativeSceneVertexLayout.TransmissionTexCoordOffset, 0),
+        new("TEXCOORD", 8, Format.R32G32_Float, NativeSceneVertexLayout.ClearcoatTexCoordOffset, 0),
+        new("TEXCOORD", 9, Format.R32G32_Float, NativeSceneVertexLayout.ClearcoatRoughnessTexCoordOffset, 0),
+        new("TEXCOORD", 10, Format.R32G32_Float, NativeSceneVertexLayout.ClearcoatNormalTexCoordOffset, 0)
     ];
 
     /// <summary>The one exact sRGB output view expected from the containing frame-target owner.</summary>
@@ -519,7 +519,7 @@ internal sealed class ScenePipelineResources : IDisposable
         rasterizer.AntialiasedLineEnable = _sampleCount == 1;
         description.RasterizerState = rasterizer;
         description.InputLayout = new InputLayoutDescription(
-            new InputElementDescription("POSITION", 0, Format.R32G32B32_Float, 0, 0));
+            new InputElementDescription("POSITION", 0, Format.R32G32B32_Float, NativeSceneVertexLayout.PositionOffset, 0));
         description.PrimitiveTopologyType = PrimitiveTopologyType.Line;
         return description;
     }

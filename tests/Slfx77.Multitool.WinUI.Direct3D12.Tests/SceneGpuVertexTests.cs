@@ -8,12 +8,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Pins the vertex layout the input assembler is configured against.</summary>
 /// <remarks>
-///     <c>SceneGpuVertex</c> declares a 152-byte stride and documents each attribute's byte offset,
-///     and the pipeline's input-element descriptions repeat those numbers independently. Nothing
-///     connects the two, so inserting or reordering a field changes the struct while the descriptions
-///     keep the old offsets: the GPU then reads normals out of positions. That produces a wrong
-///     picture on a device, which a portable suite cannot see - but the layout itself is ordinary
-///     managed memory, so the arithmetic behind it can be checked here.
+///     The upload stride and native shader inputs share NativeSceneVertexLayout constants. These tests
+///     independently measure actual managed memory offsets and component values, retaining the existing
+///     literal 152-byte ABI. Reordering a field must not make shaders read normals from position bytes.
 /// </remarks>
 public sealed class SceneGpuVertexTests
 {
@@ -44,8 +41,9 @@ public sealed class SceneGpuVertexTests
     {
         // The constant is what the pipeline is configured with; the size is what is actually copied.
         // A mismatch writes each vertex at the wrong address without any error being raised.
-        Assert.Equal(152, SceneGpuVertex.Stride);
-        Assert.Equal(152, Unsafe.SizeOf<SceneGpuVertex>());
+        Assert.Equal(152, NativeSceneVertexLayout.Stride);
+        Assert.Equal(NativeSceneVertexLayout.Stride, SceneGpuVertex.Stride);
+        Assert.Equal(NativeSceneVertexLayout.Stride, Unsafe.SizeOf<SceneGpuVertex>());
     }
 
     /// <summary>Every retained and appended input occupies its documented byte offset.</summary>
@@ -54,22 +52,22 @@ public sealed class SceneGpuVertexTests
     {
         var vertex = new SceneGpuVertex(Vector3.Zero, Vector3.Zero, Vector4.Zero, Vector2.Zero);
 
-        Assert.Equal(0, OffsetOf(vertex, vertex.Position));
-        Assert.Equal(12, OffsetOf(vertex, vertex.Normal));
-        Assert.Equal(24, OffsetOf(vertex, vertex.Color));
-        Assert.Equal(40, OffsetOf(vertex, vertex.TexCoord));
-        Assert.Equal(48, OffsetOf(vertex, vertex.Tangent));
-        Assert.Equal(60, OffsetOf(vertex, vertex.Bitangent));
-        Assert.Equal(72, OffsetOf(vertex, vertex.NormalTexCoord));
-        Assert.Equal(80, OffsetOf(vertex, vertex.OcclusionTexCoord));
-        Assert.Equal(88, OffsetOf(vertex, vertex.MetallicRoughnessTexCoord));
-        Assert.Equal(96, OffsetOf(vertex, vertex.SpecularTexCoord));
-        Assert.Equal(104, OffsetOf(vertex, vertex.EmissiveTexCoord));
-        Assert.Equal(112, OffsetOf(vertex, vertex.SpecularColorTexCoord));
-        Assert.Equal(120, OffsetOf(vertex, vertex.TransmissionTexCoord));
-        Assert.Equal(128, OffsetOf(vertex, vertex.ClearcoatTexCoord));
-        Assert.Equal(136, OffsetOf(vertex, vertex.ClearcoatRoughnessTexCoord));
-        Assert.Equal(144, OffsetOf(vertex, vertex.ClearcoatNormalTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.PositionOffset, OffsetOf(vertex, vertex.Position));
+        Assert.Equal(NativeSceneVertexLayout.NormalOffset, OffsetOf(vertex, vertex.Normal));
+        Assert.Equal(NativeSceneVertexLayout.ColorOffset, OffsetOf(vertex, vertex.Color));
+        Assert.Equal(NativeSceneVertexLayout.BaseColorTexCoordOffset, OffsetOf(vertex, vertex.TexCoord));
+        Assert.Equal(NativeSceneVertexLayout.TangentOffset, OffsetOf(vertex, vertex.Tangent));
+        Assert.Equal(NativeSceneVertexLayout.BitangentOffset, OffsetOf(vertex, vertex.Bitangent));
+        Assert.Equal(NativeSceneVertexLayout.NormalTexCoordOffset, OffsetOf(vertex, vertex.NormalTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.OcclusionTexCoordOffset, OffsetOf(vertex, vertex.OcclusionTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.MetallicRoughnessTexCoordOffset, OffsetOf(vertex, vertex.MetallicRoughnessTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.SpecularTexCoordOffset, OffsetOf(vertex, vertex.SpecularTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.EmissiveTexCoordOffset, OffsetOf(vertex, vertex.EmissiveTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.SpecularColorTexCoordOffset, OffsetOf(vertex, vertex.SpecularColorTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.TransmissionTexCoordOffset, OffsetOf(vertex, vertex.TransmissionTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.ClearcoatTexCoordOffset, OffsetOf(vertex, vertex.ClearcoatTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.ClearcoatRoughnessTexCoordOffset, OffsetOf(vertex, vertex.ClearcoatRoughnessTexCoord));
+        Assert.Equal(NativeSceneVertexLayout.ClearcoatNormalTexCoordOffset, OffsetOf(vertex, vertex.ClearcoatNormalTexCoord));
     }
 
     /// <summary>The complete attribute sizes account for every uploaded byte without padding.</summary>

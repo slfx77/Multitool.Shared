@@ -10,7 +10,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal readonly struct SceneGpuVertex
 {
     /// <summary>The complete input-assembler stride in bytes.</summary>
-    internal const int Stride = 152;
+    internal const int Stride = NativeSceneVertexLayout.Stride;
 
     /// <summary>Copies a coherent posed position and normal alongside unmodified source attributes.</summary>
     /// <param name="position">Position in the shared pose's world coordinates.</param>

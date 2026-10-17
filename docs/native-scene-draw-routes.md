@@ -49,9 +49,36 @@ Adapter-reported allocation is preflighted and charged against the same geometry
 budget as the transactional pose buffers and selection outline.
 
 `NativeSceneDrawContext.BindGeometry()` binds posed slot zero, the requested
-source streams and original indices. Position is float3 at byte zero of slot
-zero. The external sample uses that documented position input and its explicit
-source-color stream; it does not establish a general game shader ABI.
+source streams and original indices. `NativeSceneVertexLayout` describes all
+fields in the existing 152-byte Float32 posed-vertex layout: world position,
+normal, color, authored tangent/bitangent and each prepared material UV channel.
+The stock pipeline uses the same constants. Additional source streams retain
+their independently declared layouts.
+
+Read `context.NormalStatus` before interpreting the normal field. Unlit materials
+can have zero prepared normals even when the source contained normals. Undefined
+or surface-derived outcomes require an implemented fallback or explicit refusal.
+Exposing the field does not change material admission or enable game lighting.
+
+## Prepared material resources
+
+After setting its own root signature, a route can call
+`context.BindMaterialTexturesAndSamplers(textureRootParameter, samplerRootParameter)`.
+Declare distinct contiguous SRV and sampler tables, each with the length in
+`NativeSceneMaterialLayout`. `NativeSceneTextureRole` defines their stable slot
+order. The application chooses root parameters and shader registers.
+
+The helper binds Shared's existing shader-visible heaps and the current
+primitive's prepared material tables. It performs no upload, image decoding,
+sampler allocation or source acquisition. Other CBV/SRV/UAV or sampler heaps
+cannot remain active alongside those tables. Resources are borrowed for the
+callback and retain the renderer's existing retirement rules.
+
+Color roles use sRGB views; data roles use UNORM views. Missing bindings use the
+existing white image/default sampler. They remain absent in the source material;
+the white fallback is not an authored neutral normal map. Consult binding
+presence before sampling optional effects. These tables do not expand supported
+material, topology, animation or shader-displacement capabilities.
 
 ## Recording and ownership
 
@@ -93,6 +120,13 @@ implemented adapters and evidence. The external sample at
 exercises a deliberately narrow opaque, unlit source-color route beside an
 ordinary stock primitive.
 
+Its `CreateTexturedDocument()` fixture additionally exercises an opaque Lambert
+primitive with a base-color image and Shared's posed normals, alongside the same
+unlit stock primitive. The sample deliberately chooses its source color instead
+of its blue portable fallback factor. It refuses unsupported maps, material
+effects and undefined/derived normal profiles. Exact default-value admission has
+a local S1244 exception: a tolerance would silently admit unsupported effects.
+
 
 ## Recorded verification
 
@@ -106,3 +140,12 @@ before the source. This demonstrates root/pipeline/geometry restoration, not
 independent perturbation of every other state binding. The source probe counts
 release effects rather than disposal invocations. See the
 [receipt and remaining limits](validation/shared-native-scene-draw-routes-20261017.json).
+
+The subsequent posed-vertex/material change passes nine memory-layout cases and
+six windowless native cases. Two additional native captures use the prepared red
+texture with opposing light directions. Every pixel in independently specified
+1,200-pixel interior regions matches the expected sRGB red levels (255 and 137);
+the following unlit green draw remains 255. This verifies the base-image binding,
+defined posed normals and subsequent stock rendering. A constant one-pixel image
+does not establish UV addressing, filtering or every texture role's rendering
+parity. See the [material-binding receipt](validation/shared-scene-material-bindings-20261017.json).

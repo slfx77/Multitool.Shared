@@ -44,7 +44,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     /// <summary>Full-chain, fifteen individual mip views and one sample-preserving opaque view.</summary>
     internal const int OpaqueDescriptorCount = 17;
 
-    private const int MaterialRoleCount = 11;
+    private const int MaterialRoleCount = NativeSceneMaterialLayout.TextureCount;
     private readonly Dictionary<int, ShaderDescriptorRange> _imageDescriptors = [];
 
     private readonly Dictionary<int, (ID3D12Resource Color, ID3D12Resource Data, int ColorMips, int DataMips)>

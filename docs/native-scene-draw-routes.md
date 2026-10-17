@@ -149,3 +149,5 @@ the following unlit green draw remains 255. This verifies the base-image binding
 defined posed normals and subsequent stock rendering. A constant one-pixel image
 does not establish UV addressing, filtering or every texture role's rendering
 parity. See the [material-binding receipt](validation/shared-scene-material-bindings-20261017.json).
+
+`ScenePresentationWorkspace.CreateForPose` also retains the pose evaluator’s explicit source-geometry policy, including independent rest-bound evaluation. The [presentation repair](validation/shared-source-geometry-presentation-20261017.json) preserves strict ordinary constructors; metadata retention still does not admit rendering or interchange features.

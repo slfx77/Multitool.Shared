@@ -1,5 +1,7 @@
 # Application migration workflows
 
+Shared `5b82434c` adds exact per-primitive source-normal consumption to application shader routes without rewriting unlit materials. The existing bounded normal owner supports ordinary and camera-affected poses.53 affected tests and four synthetic native cases pass; this establishes the mechanism and sample integration, not a game lighting equation or consumer adoption. [API](native-scene-draw-routes.md), [receipt](validation/shared-source-normal-routes-20261017.json).
+
 October17 NMT `ad248753` enables the existing Shared Scene/Map composition for
 already-admitted ordinary native DDM, DFF, PSXv6 and GBA presentations. The
 source/scene-specific X/Z preview frame is numeric and unscaled; explicit foreign

@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T20:11:19.697751+00:00",
+  "sourceCommit": "5b82434c9626a4ce65ecd079cb322aeae9d63d23",
+  "sourceBase": "6cd03f70ca110fd65754ce827429d9813fc22756",
+  "sourceRepository": "C:\\dev\\Multitool\\Multitool.Shared",
+  "states": {
+    "sharedImplementation": "implemented",
+    "externalSampleIntegration": "qualified within synthetic scope",
+    "applicationIntegration": "not adopted; all consumer pins retained",
+    "guiAcceptance": "not exercised",
+    "gameLightingFidelity": "not established",
+    "programCompletion": false
+  },
+  "behavior": [
+    "Exact mesh/primitive normal consumption is independent of retained material Unlit.",
+    "The original constructor/default Material policy remains; shared-material stock primitives are unaffected.",
+    "The existing morph, skin, condition/flat/source-presentation diagnostics and two-pose budget are reused.",
+    "No source material, geometry, lighting equation, application decoder, package or consumer pin changed."
+  ],
+  "sources": {
+    "src/Slfx77.Multitool.Media/Models/SceneNormalEvaluator.cs": "df3c31825065024f2ecfc82c309801d84db7642b10a50e43609e9f8066ee1f90",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneNormalPolicy.cs": "a6ba9fd4a8608f8db916c2e06512786b86443ab31646088985ec8c6b827a95d7",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs": "464a5295165b61fe552f74a51620bf30fb42d48b8a9d5fa83db7abd75b8be21e",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePresentationNormals.cs": "487cf0d10237740cb3e2583df5e92d823704553d97d4362e9afd62265879f50d",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs": "c4ca0df6f86aa27cc1d4872c5a0bb8ee3393f45b6b527e45524405c6590d4da7",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderBudget.cs": "a8f4b4a5d3ac6d861a5191768d1812bec36cc89a9df73017125bd6628b67ffc7",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs": "5019a38c8ffb82a80105fb69e8cd3fe06d598b211dd8260acd8ecdde9a074b11",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneLimits.cs": "de286a17d2ba3f60ff1da4f9df26330f6ff0528150edc67156916b2cb6e6ce5a",
+    "tests/Slfx77.Multitool.Media.Tests/SceneSourceNormalTests.cs": "8e319f40eedcaabd642671fe096f55cf62ba7fe46f4b3346eef78649952dade2",
+    "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+    "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj": "fc4da29db68550ae160780e160d41bb050ee515656c886d6067f246501cd918c",
+    "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs": "985857b25002b5f70a73f227782b1d768b27bdf3393df133cbba656c1fade987"
+  },
+  "tests": {
+    "affectedPassed": 53,
+    "newCasesPassed": 29,
+    "mediaPassed": 32,
+    "nativePassed": 21,
+    "skipped": 0,
+    "failed": 0,
+    "acceptedArtifacts": {
+      "media-tests.json": "d2240be3bf8eee0ec4bf9a6b1e04d7b46162585d1e3c6da99627228b98f10529",
+      "native-tests-r3.json": "c515731f23cecd8ebcbfb70c5464c5357e08afd7c2c1a192bf9208fa015ac24d"
+    },
+    "initialNativeResult": "20 passed /1 fixture failure; source-space construction also requires unit vertex normals. Replaced invalid zero source direction with a valid unit direction canceled by an active morph; same expected UndefinedNormalVector. Media32 were not rerun."
+  },
+  "builds": {
+    "profile": "Release / Full analyzers / isolated / node1 / locked no-restore / normal project references / maintained admission",
+    "media": {
+      "warnings": 469,
+      "errors": 0,
+      "execution": {
+        "command": [
+          "C:/Program Files/PowerShell/7/pwsh.exe",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-source-normal-routes-20261017\\build-media-tests.ps1"
+        ],
+        "startedUtc": "2026-10-17T19:55:52.919503+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-17T19:57:13.983581+00:00",
+        "logSha256": "cc0918bb5295a70eba4fbe85fd55d4bf018053dccd15178047728836e58f15ea"
+      }
+    },
+    "nativePortable": {
+      "warnings": 55,
+      "errors": 0,
+      "execution": {
+        "command": [
+          "C:/Program Files/PowerShell/7/pwsh.exe",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-source-normal-routes-20261017\\build-native-tests.ps1"
+        ],
+        "startedUtc": "2026-10-17T20:01:38.496054+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-17T20:01:58.439597+00:00",
+        "logSha256": "8337cfad50a2e03aebfa841f40d1ee0b273b1bd9e928bfd5eb1be9a343579575"
+      }
+    },
+    "windowsSampleGraph": {
+      "warnings": 656,
+      "errors": 0,
+      "execution": {
+        "command": [
+          "C:/Program Files/PowerShell/7/pwsh.exe",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-source-normal-routes-20261017\\build-sample.ps1"
+        ],
+        "startedUtc": "2026-10-17T19:57:18.354677+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-17T19:59:19.330071+00:00",
+        "logSha256": "1439d408f25b579ed9eba94b52abdce11c9c6b8c973d08f96fa026d8b990913f"
+      }
+    },
+    "newScopedDiagnostics": 0,
+    "existingChangedFileDiagnostics": [
+      "SceneNormalEvaluator RCS1242 and S3358 in unchanged code",
+      "SceneRenderer two S3358 and one S3877 in unchanged code"
+    ],
+    "initialFindings": "Initial Media/test build712/0 introduced S3236 and11 test-token findings. Repaired before test execution; initial native build59/0 retained. Warning totals cover different/incremental graphs and are not a debt-reduction claim."
+  },
+  "nativeEvidence": {
+    "artifact": "TestOutput/shared-source-normal-routes-20261017/results/receipt.json",
+    "sha256": "8c55ba93ca10e977eb12c3b4e6ab26823dcb19cb912ad8b85f49fdbe2d7d6571",
+    "caseCount": 4,
+    "colorCaptures": 3,
+    "literalChecksPerCapture": {
+      "customInteriorPixels": 1200,
+      "stockInteriorPixels": 1200
+    },
+    "expectedRed": [
+      255,
+      255,
+      137
+    ],
+    "stockGreen": 255,
+    "singularSourceNormalRefused": true,
+    "sourceCloses": 4,
+    "routeRetirementPrecedesEverySourceClose": true,
+    "guiStarted": false,
+    "images": [
+      {
+        "path": "TestOutput\\shared-source-normal-routes-20261017\\results\\default-unlit.png",
+        "sha256": "0886a105a03378b838a4a1605132bf1e2fa320354204fb9548d1bd16816105f5",
+        "bytes": 2621
+      },
+      {
+        "path": "TestOutput\\shared-source-normal-routes-20261017\\results\\source-normal-lit.png",
+        "sha256": "0886a105a03378b838a4a1605132bf1e2fa320354204fb9548d1bd16816105f5",
+        "bytes": 2621
+      },
+      {
+        "path": "TestOutput\\shared-source-normal-routes-20261017\\results\\source-normal-ambient.png",
+        "sha256": "5ec7f5a75588f46f4ca825027bedf8e675a70ff013f696f0915f95e2d55b5b88",
+        "bytes": 2899
+      }
+    ]
+  },
+  "sourceCorrespondence": {
+    "artifact": "TestOutput/shared-source-normal-routes-20261017/source-correspondence.json",
+    "sha256": "d8647da6ef80dde08785df8df89fff9b657f5557fafa6c44eec9d265cb146d29",
+    "pePdbPairs": 6,
+    "sourceBindings": 12,
+    "dllAndPdbDeploymentPairs": 4
+  },
+  "reviews": {
+    "winui": "Post-build source review: no XAML/control changes, no second source/clock/native owner; exact callback/thread/inspection policy retained, bounded shared normal workspaces, explicit diagnostic refusal. Independent native integration review found no blocker.",
+    "complexity": "docs/complexity/shared-source-normal-routes-20261017.json; scoped source review, not repository-wide completion",
+    "complexityReceipt": {
+      "path": "docs\\complexity\\shared-source-normal-routes-20261017.json",
+      "sha256": "0c7fae1ea765ffa533cb37456fdc7e96fee268a0f418f36b529b05bb6eb9b5d7",
+      "rows": 34,
+      "scope": "new/modified source callables; not full callback/file/repository census"
+    }
+  },
+  "preservation": {
+    "inheritedIndexPreserved": true,
+    "threeInheritedLocksUnchanged": true,
+    "otherSourceOrPinsEdited": false,
+    "publicOperations": false,
+    "payloadCopies": false,
+    "wslStarted": false
+  },
+  "limits": [
+    "No application adoption, game-specific lighting equation, texture/mip fidelity or private-corpus parity established.",
+    "No fresh native GUI, picking/inspection, DPI, device-loss, large-world or platform publish acceptance.",
+    "Existing source normal arithmetic, its approximations and diagnostics remain unchanged; this API only selects consumption.",
+    "Full M1-M6/TB1-TB6, quality debt and release readiness remain open."
+  ],
+  "privateEvidence": "TestOutput/shared-source-normal-routes-20261017",
+  "terminalLogRetention": {
+    "scope": "Only this private packet nonrecursive closed logs; no build outputs or corpus files",
+    "logs": [
+      {
+        "original": "bind-source-r2.log",
+        "bytes": 96,
+        "sha256": "1d1263cc5d03632a24b9e402791b49ebdfe7d132a31d1f7130d34f3e4f5db27d",
+        "retained": "bind-source-r2.log.gz",
+        "retainedBytes": 107
+      },
+      {
+        "original": "bind-source.log",
+        "bytes": 335,
+        "sha256": "0d66025fcb13f26c7e488a5157f49fc840bf5871a8cbda102ead15f42ff212ca",
+        "retained": "bind-source.log.gz",
+        "retainedBytes": 240
+      },
+      {
+        "original": "media-build-r2.log",
+        "bytes": 299966,
+        "sha256": "cc0918bb5295a70eba4fbe85fd55d4bf018053dccd15178047728836e58f15ea",
+        "retained": "media-build-r2.log.gz",
+        "retainedBytes": 15248
+      },
+      {
+        "original": "media-build.log",
+        "bytes": 444250,
+        "sha256": "8bdbbbed0a2079905cbb6da3c0f1524ffec4b39ae0fa3c963c75737bf31e0d6d",
+        "retained": "media-build.log.gz",
+        "retainedBytes": 23798
+      },
+      {
+        "original": "native-build-r2.log",
+        "bytes": 7192,
+        "sha256": "e82500e84bbb1873dfd14db55ffdbbeecad0444561b36cc39675dfa8d87f7b09",
+        "retained": "native-build-r2.log.gz",
+        "retainedBytes": 822
+      },
+      {
+        "original": "native-build-r3.log",
+        "bytes": 38606,
+        "sha256": "8337cfad50a2e03aebfa841f40d1ee0b273b1bd9e928bfd5eb1be9a343579575",
+        "retained": "native-build-r3.log.gz",
+        "retainedBytes": 2178
+      },
+      {
+        "original": "native-build.log",
+        "bytes": 41078,
+        "sha256": "1a8ec0354745a65efdb9f1b3ebb04dcc8ec3af0c1f8f05ae0ad0f699a59ee247",
+        "retained": "native-build.log.gz",
+        "retainedBytes": 2323
+      },
+      {
+        "original": "native-probe.log",
+        "bytes": 117,
+        "sha256": "94fa47d44e04224ddb89b4c0f75a9b30f3f7708c62ae5b96f47efd289656dd81",
+        "retained": "native-probe.log.gz",
+        "retainedBytes": 124
+      },
+      {
+        "original": "native-tests-r3.log",
+        "bytes": 512,
+        "sha256": "b625b5a4c235344389f05fbd60501b92fdbea0b6dcbe20c498819897cd1e1e6c",
+        "retained": "native-tests-r3.log.gz",
+        "retainedBytes": 329
+      },
+      {
+        "original": "run.stderr.log",
+        "bytes": 2,
+        "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+        "retained": "run.stderr.log.gz",
+        "retainedBytes": 22
+      },
+      {
+        "original": "run.stdout.log",
+        "bytes": 2,
+        "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+        "retained": "run.stdout.log.gz",
+        "retainedBytes": 22
+      },
+      {
+        "original": "sample-build.log",
+        "bytes": 386653,
+        "sha256": "1439d408f25b579ed9eba94b52abdce11c9c6b8c973d08f96fa026d8b990913f",
+        "retained": "sample-build.log.gz",
+        "retainedBytes": 23889
+      },
+      {
+        "original": "tests.log",
+        "bytes": 4019,
+        "sha256": "2533c74906e56118633bcf9678bf6a81b9b7efe607d02b031e8b732d95e749ae",
+        "retained": "tests.log.gz",
+        "retainedBytes": 1026
+      }
+    ]
+  }
+}

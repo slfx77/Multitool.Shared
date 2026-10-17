@@ -1,14 +1,24 @@
 # Application migration workflows
 
+October 16 NMT operation successor: source `18f3ac45`, handoff `59185470`, exact
+clean Shared `9ab17410`. PAK/Disc/NextGen requests now use existing typed executable
+registrations with truthful invariant dependencies and source-specific captions.
+GBC single-layer PNG encoding uses its transaction stage without two application
+encoded buffers; batch planning is unchanged. All52selected cases pass/13new in
+10s232ms; Full313/625/290warnings, zero errors/no changed-file findings;13PDB
+bindings,2catalogs and24deployments match. [Receipt](validation/nmt-conditional-operations-20261016.json).
+The separate Xbox texture CLI reader-family adapter remains actual implementation
+work; preserve its exact fallback/I/O/stem/diagnostic/zero-output policies. All
+native/platform/fidelity/domain/quality/licensing/release gates remain separate.
+
 October 16 NMT successor: PNG source `217dd813`, handoff `94c683f1`, unchanged
 exact clean Shared `9ab17410`. All31direct encodes in21Core/CLI files now borrow
 complete images through Shared. All45affected cases pass; Full portable/tests/
 Windows313/625/290warnings, zero errors/no introduced finding;64source/PDB
 bindings and24deployments match. [Source-bound receipt](validation/nmt-shared-png-20261016.json).
 The thirteen-minute cartridge cohort is not a routine repeat gate for unrelated
-changes. Current seven-file PAK/Disc/NextGen registration candidate remains
-unbuilt/unrun; separate Xbox CLI reader-policy adaptation and single-layer GBC
-buffer removal remain explicit work. No broader/native/release acceptance claim.
+changes. The later operation/staging checkpoint above completes that candidate and
+single-layer buffer removal; Xbox CLI reader-policy adaptation remains explicit work. No broader/native/release acceptance claim.
 
 The [active-work record](../WORKING-STATE.md) holds current commits, pins and next
 actions. The following receipts describe earlier source-bound increments.

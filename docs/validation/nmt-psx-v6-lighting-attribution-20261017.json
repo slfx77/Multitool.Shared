@@ -1,0 +1,271 @@
+{
+  "date": "2026-10-17",
+  "applicationCommit": "2e5f076850bc8450014c6106f44e3379620871db",
+  "baseCommit": "f56937166ea85bff635b4c386ea75a0b9d63826b",
+  "exactShared": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+  "sources": {
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVertex.cs": "e3885cffa1923f3bb44ae62c85b2db34e23115c795a9647a6bc2f5162aef7934",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGeometryWriter.cs": "5eddf394e8450d1fac29a153bcf1f10be660095886caf2b12665ec2db979c335",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkinnedGeometryWriter.cs": "7ac995acc1f818eede02994b53c20de180a6813f51abb8f52801e05abda9a1bb",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs": "016abad5c2611d2c6b5ee27780265ecea1001105b680d285ed40526dd41f5a7c",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6LightingAttributionTests.cs": "ca9123ca5f9fe0a281e921814d89960b0a24727f91f5c4abc2e2c20151ab131d"
+  },
+  "implementation": "Own-source PSX v6 mesh lighting is evaluated outside corner emission, retained as nullable internal per-corner metadata and copied into an owned UInt8 vertex attribute. Unknown remains unknown; partially attributed domains refuse. The owning mesh remains authoritative for attached corners. Existing GLB and public JSON output are unchanged.",
+  "schema": {
+    "semantic": "neversoft.psx.v6.dynamic-lighting",
+    "domain": "Vertex",
+    "componentType": "UInt8",
+    "components": 1,
+    "normalized": false,
+    "values": {
+      "0": "Source mesh does not use dynamic lighting.",
+      "1": "Source mesh uses dynamic lighting."
+    }
+  },
+  "tests": {
+    "newCases": 11,
+    "latestNewCaseRun": {
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792254909653,
+      "stop": 1792254911713
+    },
+    "unchangedRegressionReuse": {
+      "cases": 241,
+      "reportSha256": "85692aa51a77071cc7241ba338465bfe48524d6358ae3e69d1ac499de5bc5ccf",
+      "unchangedProductionSources": {
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVertex.cs": "e3885cffa1923f3bb44ae62c85b2db34e23115c795a9647a6bc2f5162aef7934",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGeometryWriter.cs": "5eddf394e8450d1fac29a153bcf1f10be660095886caf2b12665ec2db979c335",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkinnedGeometryWriter.cs": "7ac995acc1f818eede02994b53c20de180a6813f51abb8f52801e05abda9a1bb",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs": "016abad5c2611d2c6b5ee27780265ecea1001105b680d285ed40526dd41f5a7c"
+      },
+      "applicationBuilds": "qualified-r2/build-qualification.json",
+      "applicationSourceBindings": "source-correspondence-r2.json",
+      "reason": "Only the new test output path and model label changed. Production source and241othercases are unchanged; reuse fresh R2 app builds and repeat11newcases."
+    },
+    "priorFullAffectedRun": {
+      "tests": 252,
+      "passed": 252,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792254422746,
+      "stop": 1792254425647
+    }
+  },
+  "realFixture": {
+    "path": "NeversoftMultitool/Sample/Builds/Spider-Man (2001-8-20, PC - Final)/Setup/data/data/control.PSX",
+    "bytes": 249988,
+    "sha256": "f0a21ad6bcfe1708f01109748be4c0f300c7765477bf7879ff264fe748dc5313",
+    "sourceDynamicLightingMeshes": 16,
+    "triangles": 3389,
+    "attributedCorners": 10167,
+    "pshCompanionPresent": true,
+    "cpuRestPosePreparation": true,
+    "scope": "Original reader, companion availability, source-state retention, skin construction and structural CPU preparation. No original material/lighting evaluation, GPU render, native producer or GUI claim."
+  },
+  "builds": {
+    "portable-build.log": {
+      "warnings": 313,
+      "errors": 0,
+      "scoped": []
+    },
+    "tests-build.log": {
+      "warnings": 625,
+      "errors": 0,
+      "scoped": []
+    },
+    "windows-build.log": {
+      "warnings": 293,
+      "errors": 0,
+      "scoped": []
+    }
+  },
+  "finalTestBuild": {
+    "warnings": 625,
+    "errors": 0,
+    "scoped": []
+  },
+  "sourceCorrespondence": {
+    "pin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+    "sourceFreezeSha256": "c8f7848def2b808e85fd4e8e968763a1d7f526c756dbc10ca932a0e79dc5be40",
+    "bindings": {
+      "tests": {
+        "assemblySha256": "c35bbb2b25ac909d16b16b5611cdfc6f54c779175e1b8a245f695b66a68eb29e",
+        "pdbGuid": "9fa120a3-3b3c-42c7-a064-ba89f669301b",
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.pdb",
+        "sources": {
+          "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6LightingAttributionTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6LightingAttributionTests.cs",
+            "sha256": "ca9123ca5f9fe0a281e921814d89960b0a24727f91f5c4abc2e2c20151ab131d"
+          }
+        },
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "pdbSha256": "cec5412aefad6cf4f663d3be27dd15d4bc36720a7f3c8b90ce2a74c9d736b428"
+      },
+      "windows": {
+        "assemblySha256": "7da9a280b3a92a8e8986695d3f6db623bdc94db5d7ff0f93089f3bb93081a876",
+        "pdbGuid": "75fbfd36-0735-4c00-9931-3b8e0aa5daba",
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb",
+        "sources": {
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVertex.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVertex.cs",
+            "sha256": "e3885cffa1923f3bb44ae62c85b2db34e23115c795a9647a6bc2f5162aef7934"
+          },
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs",
+            "sha256": "016abad5c2611d2c6b5ee27780265ecea1001105b680d285ed40526dd41f5a7c"
+          },
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGeometryWriter.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGeometryWriter.cs",
+            "sha256": "5eddf394e8450d1fac29a153bcf1f10be660095886caf2b12665ec2db979c335"
+          },
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkinnedGeometryWriter.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkinnedGeometryWriter.cs",
+            "sha256": "7ac995acc1f818eede02994b53c20de180a6813f51abb8f52801e05abda9a1bb"
+          }
+        },
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "pdbSha256": "d934848f63f6e160e8c4358b7cd4b6f7998fb876d1e8d24d975a3ad41cadf76e"
+      },
+      "portable": {
+        "assemblySha256": "51a48197768313f9fbd0f2068d2844f998236d8b3cd4b24944dbf8bb78af581e",
+        "pdbGuid": "9d5a946d-3b28-4820-b922-81c5f80c9408",
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb",
+        "sources": {
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVertex.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVertex.cs",
+            "sha256": "e3885cffa1923f3bb44ae62c85b2db34e23115c795a9647a6bc2f5162aef7934"
+          },
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs",
+            "sha256": "016abad5c2611d2c6b5ee27780265ecea1001105b680d285ed40526dd41f5a7c"
+          },
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGeometryWriter.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGeometryWriter.cs",
+            "sha256": "5eddf394e8450d1fac29a153bcf1f10be660095886caf2b12665ec2db979c335"
+          },
+          "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkinnedGeometryWriter.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkinnedGeometryWriter.cs",
+            "sha256": "7ac995acc1f818eede02994b53c20de180a6813f51abb8f52801e05abda9a1bb"
+          }
+        },
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "pdbSha256": "2292cbb2add5a51cd9f1063067aaf496c55980cb70a18c31dceccef12261c4d9"
+      }
+    }
+  },
+  "glbCompatibility": {
+    "byteIdenticalBeforeAndAfterClearingInternalAttribution": true,
+    "publicJsonUnchanged": true,
+    "validation": {
+      "validatorSha256": "4388a152ff90b68c6430ae03862e05e257a9d50a500ed7d0eb1cd420dc75ff96",
+      "files": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\psx-v6-lighting-attribution\\rigid.glb",
+          "bytes": 2268,
+          "sha256": "0f412097a6afd46cde7c85e968d1a510fd14ed1aa399fed897407801ade1464c",
+          "exitCode": 0,
+          "issues": {
+            "numErrors": 0,
+            "numWarnings": 0,
+            "numInfos": 2,
+            "numHints": 0,
+            "messages": [
+              {
+                "code": "UNUSED_OBJECT",
+                "message": "This object may be unused.",
+                "severity": 2,
+                "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_0"
+              },
+              {
+                "code": "UNUSED_OBJECT",
+                "message": "This object may be unused.",
+                "severity": 2,
+                "pointer": "/meshes/1/primitives/0/attributes/TEXCOORD_0"
+              }
+            ],
+            "truncated": false
+          }
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\psx-v6-lighting-attribution\\skinned.glb",
+          "bytes": 2304,
+          "sha256": "4a2187e215882f4ca6c62353dcb87605f786c0373c9c21c9ddf592236a9f95d2",
+          "exitCode": 0,
+          "issues": {
+            "numErrors": 0,
+            "numWarnings": 0,
+            "numInfos": 1,
+            "numHints": 0,
+            "messages": [
+              {
+                "code": "UNUSED_OBJECT",
+                "message": "This object may be unused.",
+                "severity": 2,
+                "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_0"
+              }
+            ],
+            "truncated": false
+          }
+        }
+      ]
+    },
+    "scope": "Two bounded synthetic geometry fixtures, not real-game export-fidelity evidence."
+  },
+  "preservation": {
+    "commit": "2e5f076850bc8450014c6106f44e3379620871db",
+    "paths": [
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelVertex.cs",
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxGeometryWriter.cs",
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxSkinnedGeometryWriter.cs",
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6SceneAdapter.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6LightingAttributionTests.cs"
+    ],
+    "exactShared": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+    "preservedInheritedStatusEntries": 310,
+    "preservedProtectedFiles": 26,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "cleanCheckoutSourceClosure": false,
+    "utc": "2026-10-17T16:35:53.732759+00:00"
+  },
+  "priorAttempts": [
+    {
+      "phase": "R1",
+      "result": "Portable and Windows builds passed; test compilation rejected three incorrect Data member uses and one missing cancellation token. Zero tests executed. R2 uses actual CopyContent/GetTupleBytes and hoists mode lookup out of corner emission."
+    },
+    {
+      "phase": "R2 validation launcher",
+      "result": "The252case run passed, but the validator launcher looked in the root output folder while tests wrote under the test-host build folder. No GLB format failure was established. R3 changes only test output location/model label, reuses exact R2 runtime builds and241unchanged cases, then11newcases and both validators pass."
+    }
+  ],
+  "outputCleanup": {
+    "status": "blocked-by-automatic-approval-review",
+    "reason": "blocked by policy",
+    "bytes": 4572,
+    "preservedValidatedOutputs": "NeversoftMultitool/TestOutput/psx-v6-lighting-attribution",
+    "retainedDuplicates": [
+      "tests/NeversoftMultitool.Tests/bin/Release/net10.0/TestOutput/psx-v6-lighting-attribution/rigid.glb",
+      "tests/NeversoftMultitool.Tests/bin/Release/net10.0/TestOutput/psx-v6-lighting-attribution/skinned.glb"
+    ]
+  },
+  "packet": "TestOutput/nmt-psx-v6-lighting-attribution-20261017",
+  "terminalLogs": {
+    "files": 16,
+    "rawBytes": 2454063,
+    "rawRetained": true
+  },
+  "remaining": [
+    "Explicit PSX native renderer capability admission and producer integration.",
+    "Source-faithful lighting/material/sampling/clock interpretation and native GPU/GUI fidelity.",
+    "Generated or partially attributed geometry retains existing paths until its mode is established.",
+    "Complete committed consumer source closure, broader platform, quality and release acceptance."
+  ]
+}

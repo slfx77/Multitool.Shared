@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T03:15:48.419792+00:00",
+  "sourceCommit": "5874b6b6279f07bdee6ed7afeba6bedc826840cf",
+  "handoffCommit": "78027d0c57df2b3a5790ee3e87a27b782f0f5824",
+  "sourceBaselineCommit": "52b8a24e7d48e012cc84e0df44ce6c815e1c5dfc",
+  "sharedPin": "10a768a0f41df9dbbcfa921a6012a9b0adb0acd1",
+  "implementation": "Selected raw VAB/KAT samples now use the existing executable audio operations through a nullable bank sample index. The GUI worker delegates through the same request instead of maintaining separate conversion dispatch.",
+  "consumerIntegration": "Four NMT paths and its workflow handoff committed; existing exact Shared pin retained.",
+  "acceptance": "Focused portable selected-bank behavior, Windows compilation and source correspondence qualified. Actual GUI/native playback and lifecycle remain open.",
+  "packet": "TestOutput/nmt-selected-bank-20261017",
+  "compatibility": {
+    "operations": [
+      "audio.convert.vab",
+      "audio.convert.kat"
+    ],
+    "selection": "Null BankSampleIndex retains whole-bank conversion; a supplied value addresses the existing exact sparse/sample index. KAT index zero remains a selected row. Missing/invalid selections never fall back to exporting the whole bank.",
+    "preserved": "Original VAB effective-rate rules, prepared-payload precedence, borrowed source ownership, decoder accounting, command defaults and output conventions remain unchanged.",
+    "failureBoundary": "Pre-cancellation prevents source access. Failed cursor closure retains its existing cleanup owner before selected output can proceed. No new codec, operation identifier, resources or result fields."
+  },
+  "builds": {
+    "portable": {
+      "startedUtc": "2026-10-17T03:06:48.5324133+00:00",
+      "phase": "portable",
+      "finishedUtc": "2026-10-17T03:08:44.7011596+00:00",
+      "exitCode": 0,
+      "warnings": 313,
+      "errors": 0,
+      "touchedDiagnostics": 0,
+      "unresolvedOrIntroduced": 0,
+      "receipt": "portable-build.json",
+      "diagnostics": "portable-diagnostics.json"
+    },
+    "tests": {
+      "startedUtc": "2026-10-17T03:08:45.8355251+00:00",
+      "phase": "tests",
+      "finishedUtc": "2026-10-17T03:10:12.9954619+00:00",
+      "exitCode": 0,
+      "warnings": 625,
+      "errors": 0,
+      "touchedDiagnostics": 0,
+      "unresolvedOrIntroduced": 0,
+      "receipt": "tests-build.json",
+      "diagnostics": "tests-diagnostics.json"
+    },
+    "windows": {
+      "startedUtc": "2026-10-17T03:10:22.9859696+00:00",
+      "phase": "windows",
+      "finishedUtc": "2026-10-17T03:13:07.8907378+00:00",
+      "exitCode": 0,
+      "warnings": 290,
+      "errors": 0,
+      "touchedDiagnostics": 0,
+      "unresolvedOrIntroduced": 0,
+      "receipt": "windows-build.json",
+      "diagnostics": "windows-diagnostics.json"
+    }
+  },
+  "buildPolicy": {
+    "analyzers": "Full",
+    "configuration": "Release",
+    "compiler": "Isolated",
+    "maxNodes": 1,
+    "restore": "locked/no-restore",
+    "projectReferences": "Application/test-only compilation reuses the exact previously qualified Shared producers.",
+    "memoryAdmission": "Maintained coordinator defaults"
+  },
+  "tests": {
+    "execution": {
+      "startedUtc": "2026-10-17T03:10:17.8913425+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T03:10:22.5087267+00:00"
+    },
+    "summary": {
+      "tests": 18,
+      "passed": 18,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792206621200,
+      "stop": 1792206621699
+    },
+    "newCases": 13,
+    "existingCases": 5,
+    "explicitCasesSelected": 0,
+    "selectionSha256": "849bc20b36b77b191ad89f85a97f11e80fb82c04c9870a871e4dffc4c22dd7d9",
+    "reportSha256": "a9cd3f9b4ed7ce7b3c653f668696ca27a0b157249ed93e3386a04a620fd21834",
+    "coverage": [
+      "Selected VAB sparse index, rate and payload precedence (3 cases).",
+      "Selected KAT zero index versus whole bank (2).",
+      "Missing/invalid selection without whole-bank fallback (4).",
+      "Pre-cancellation before selected source access (2).",
+      "Failed cursor closure retains original ownership before selected output (2).",
+      "Existing registered VAB and CLI rate/default compatibility (4).",
+      "Existing bank-parent preview admission ordering (1)."
+    ],
+    "excluded": "No corpus tests, five additional unchanged decoder cases, GUI interaction or native playback execution."
+  },
+  "sourceProof": {
+    "rawCompiledSourceHashes": {
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionRequest.cs": "4c8ccde8aeae8e5bfa3516db1496b92b0bfe305175c67f635d76e5d5798a705f",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "35bbd5c9ccb11e2684c4e7c587ea1a3c60db459c2d66b49dbc8f82753b0ae5d2",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "16945d2f09bcc988fdf55353f73bf355f643ae9f44f63dc281ed445ff460eca2",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/SelectedBankAudioOperationTests.cs": "1e6ee76eceeb483b9a561b0910254935d9a159bf3469c90644ae309070d6d873"
+    },
+    "sourceManifestSha256": "4c6cfe7403e03dd370864c8b19f638f1248694186bcf24913e1a49458ad06e27",
+    "committedTextCorrespondence": "LF-normalized Git blobs match raw compiled source hashes in source.json",
+    "commitProofSha256": "867938177d1a98c7c75fbc442ada03b129cde1de3180c4b6db99711266f48d8e",
+    "sourceCorrespondenceSha256": "baedb88cf74d1a0a90505beca569079b04625b1604efc571d3a306d29c8e38bf",
+    "pdbBindings": {
+      "windows": 3,
+      "tests": 9,
+      "portable": 2
+    },
+    "totalPdbBindings": 14,
+    "deployedProducerPairs": 24,
+    "unchangedEmbeddedCatalogs": 2,
+    "qualifiedSharedProducerEvidenceSha256": "a94c5b4386240e7a44588409b528a6a556057374c9b6ce200e41662b7f471e6b",
+    "scope": "Recorded raw compiled bytes and normalized source commit; no comparison to subsequent XA work or other later working changes."
+  },
+  "preservation": {
+    "originalStatusRecordsPreserved": 310,
+    "protectedFilesPreserved": 26,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "changedSourcePaths": 4,
+    "noUnrelatedInheritedChangesCommittedByThisSlice": true
+  },
+  "retention": {
+    "manifest": "TestOutput/nmt-selected-bank-20261017/log-retention.json",
+    "sha256": "b6a238bc02e8ba4d0c09fd54682e3a63964fd0c4674c2f74ea81f0dd726f78bb",
+    "logs": 4,
+    "originalBytes": 966566,
+    "retainedBytes": 34432,
+    "verifiedLossless": true,
+    "rawRemovedOnlyAfterFullReadback": true,
+    "binaryCorpusOrPayloadCopies": 0
+  },
+  "open": [
+    "Actual GUI selection, playback and navigation interaction.",
+    "Native playback/source-replacement/shutdown lifecycle acceptance; managed cursor ownership checks are narrower evidence.",
+    "Linux and applicable macOS execution, Windows publishes and final release validation.",
+    "Remaining NMT workflows and full quality/licensing/application migration program."
+  ],
+  "noGuiByThisQualification": true,
+  "noPublicOperation": true
+}

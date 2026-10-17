@@ -1,18 +1,20 @@
 # Application migration workflows
 
-October 17 current checkpoint: NMT source `a2c55445`, handoff `52b8a24e`,
-exact recorded/clean Shared `10a768a0`. SMAF/MIDI dedicated CLI commands execute
-registered operations with nullable MIDI sequence selection and explicit native
-library/SoundFont requirements. All 17 focused cases pass, seven new; Full
-portable/test/Windows app-only builds have 313/625/290 warnings, zero errors/no
-introduced findings. Eighteen PDB bindings, two catalogs and 24 deployments match.
-Native MIDI output remains unrun without its explicit inputs. The failed initial
-registration tests remain recorded. [Receipt](validation/nmt-score-cli-20261017.json).
-In progress: raw selected VAB/KAT preview adoption through existing operations.
-Three production paths and one new focused test file are claimed; preserve cues,
-rates, source ownership, prepared inputs and whole-bank defaults. Qualification
-is pending. Earlier bounded GAX remains qualified at `27975df3` (38 cases), with
-its native/listening/fidelity limitations retained separately.
+October 17 current checkpoint: NMT source `5874b6b6`, handoff `78027d0c`,
+exact recorded/clean Shared `10a768a0`. Raw selected VAB/KAT previews execute
+existing operations with native indices, rates, prepared-input precedence and
+borrowed ownership. Cue handling and whole-bank CLI defaults remain. All 18
+focused cases pass, 13 new; Full portable/test/Windows builds: 313/625/290
+warnings, zero errors/no introduced findings. Fourteen PDB bindings, two catalogs
+and 24 deployments match. Native interaction remains open.
+[Receipt](validation/nmt-selected-bank-20261017.json).
+
+In progress: selected XA channels through the same operation mechanism. The
+three production paths and new SelectedXaAudioOperationTests are applied;
+qualification is pending. Preserve exact native channel identities, source/output
+failure policy and whole-file CLI behavior. Earlier SMAF/MIDI (17 cases) and
+bounded GAX (38 cases) remain qualified at their separately recorded sources;
+native listening and broader fidelity/platform/release gates remain open.
 
 Canonical Shared source `d14adee7` integrates the 40-file native map streaming/
 pooling work. Fresh Full builds pass with 763/268/35/509 warnings, zero errors/new

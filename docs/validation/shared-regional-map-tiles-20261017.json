@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T04:34:51.382879+00:00",
+  "sourceCommit": "7bd758a7c162f33635793db74dd2b426aca2ec45",
+  "sourceBaselineCommit": "e59f578f3f85f7bdfdd329686bb642e6bb8c6312",
+  "implementation": "Shared Core.Maps.RegionalMapRasterTileSource accepts original dimensions, a regional RGBA callback and source-lease acquisition. Borrowed arrays or caller-pool tiles preserve native pixel bounds and transparent edge padding; published pixels belong only to their consumer. Shutdown joins admitted producers before explicit failed-owner cleanup retry.",
+  "acceptance": "Focused portable producer qualification only. No application consumer, GUI, native map presentation, game rendering fidelity, pin adoption or platform publish is qualified by this receipt.",
+  "builds": {
+    "policy": "Release/Full/Isolated/MaxNodes=1/locked --no-restore through the maintained coordinator and default admission.",
+    "core": {
+      "exitCode": 0,
+      "warnings": 187,
+      "errors": 0,
+      "acceptedStage": "shared-core-build-r2"
+    },
+    "coreTests": {
+      "exitCode": 0,
+      "warnings": 331,
+      "errors": 0,
+      "acceptedStage": "shared-core-tests-build-r3"
+    },
+    "newOrScopedFindings": 0,
+    "evidence": "shared-diagnostics.json; corresponding terminal -execution.json and .log.gz files",
+    "limits": "Existing warning debt remains. Two documented statement-scoped test-fixture exceptions below are deliberate."
+  },
+  "tests": {
+    "summary": {
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792211443516,
+      "stop": 1792211443670
+    },
+    "syntheticCases": 7,
+    "corpusCases": 0,
+    "filters": "Seven exact ordinary Fact methods in Slfx77.Multitool.Core.Tests.Maps.RegionalMapRasterTileSourceTests; run-shared-region-tests.ps1.",
+    "evidence": "shared-qualification-r3.json; shared-region-tests-r3-execution.json; shared-region-tests.json",
+    "coverage": "Regional packing/edge padding; logical prefix and consumer-only rental release; rejected cancellation/keys; barrier-controlled stop/source cancellation drainage; original source and unpublished buffer failure/retry composition."
+  },
+  "attemptHistory": [
+    {
+      "attempt": "initial",
+      "coreWarnings": 188,
+      "testBuildWarnings": 333,
+      "compilerErrors": 0,
+      "testsExecuted": 0,
+      "outcome": "Producer RCS1075 and fixture S5034/S3877 remained. The runner refused test execution for RCS1075; terminal exit1 is preserved.",
+      "evidence": "shared-qualification.json; shared-region-tests-execution.json; original logs retained as gzip."
+    },
+    {
+      "attempt": "r2",
+      "coreWarnings": 187,
+      "testBuildWarnings": 332,
+      "testsPassed": 7,
+      "testsSkipped": 0,
+      "outcome": "Producer drainage now awaits WhenAll with SuppressThrowing, preserving request-owned errors without empty catch. Tests passed, but remaining fixture S5034 did not close the diagnostic gate.",
+      "evidence": "shared-qualification-r2.json; shared-region-tests-r2.json."
+    },
+    {
+      "attempt": "r3",
+      "coreBuildReplayed": false,
+      "testBuildWarnings": 331,
+      "testsPassed": 7,
+      "testsSkipped": 0,
+      "outcome": "Final statement-scoped fixture exception accepted; only test compilation and seven cases repeated. Accepted r2 production build retained.",
+      "evidence": "shared-qualification-r3.json."
+    }
+  ],
+  "testFixtureExceptions": [
+    {
+      "code": "S5034",
+      "scope": "One AsTask assignment in ShutdownWaitsForAdmittedRegionalWorkerBeforeSourceRetirement.",
+      "reason": "The ValueTask is converted exactly once; completion observations and waits operate solely on the resulting Task."
+    },
+    {
+      "code": "S3877",
+      "scope": "One intentional throw in CountingRental.Dispose.",
+      "reason": "A throwing original buffer owner is required to test retained unpublished cleanup and explicit retry. Production cleanup exceptions remain observable."
+    }
+  ],
+  "sourceBinding": {
+    "sourceManifestSha256": "9d2eee90fca4d98b85fe1764a74d9a356b94e40d968dfa709112145180d02fca",
+    "commitProofSha256": "d408c4eb67942172f2b0d4c494c9bf49fa87ae260e1bcacf85f967cc6e103ab6",
+    "correspondenceSha256": "3ac3fa610950c0f4265e4c135348ffb09bd989dc4f6088ace6674a3a2b7c0155",
+    "compiledRawSources": {
+      "src/Slfx77.Multitool.Core/Maps/RegionalMapRasterTileSource.cs": "bbda11a5ad4e86c873b3727a8608097844e9ffdd1d6415747aea14db5a5f757d",
+      "src/Slfx77.Multitool.Core/Maps/MapRasterBufferRetirement.cs": "a5fd8bb7db054a8e69699669f5b081909aa6dbbab5f50aad36534e83feb44cd0",
+      "tests/Slfx77.Multitool.Core.Tests/Maps/RegionalMapRasterTileSourceTests.cs": "c73967a2b989d82ff6141f984c0c50b9cb8ddb182ee83bdf541b57721751a89e"
+    },
+    "committedTextMatchesAll3": true,
+    "pdbBindings": 3,
+    "deploymentPairs": 4,
+    "preservation": "guard-shared-complete.json records three claimed sources, 28 protected paths and no errors. No source guard or Git operation was rerun after commit."
+  },
+  "logRetention": {
+    "manifest": "shared-log-retention.json",
+    "sha256": "745bb0e87e7db58745f6c02f22b5bfdaf70f3e34fb1d8c14a7d0928be0a27382",
+    "logs": 8,
+    "rawBytes": 812058,
+    "gzipBytes": 52106,
+    "fullDecompressedReadbackBeforeIndividualRawUnlink": true,
+    "activeNmtLogsTouched": false
+  }
+}

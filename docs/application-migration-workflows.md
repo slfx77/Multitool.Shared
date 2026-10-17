@@ -1,21 +1,21 @@
 # Application migration workflows
 
-October 17 current checkpoint: NMT source `c377c660`, handoff `629f4ad6`,
-exact recorded/clean Shared `10a768a0`. Complete THPS2 GBA morph clips now feed
-the shared native viewer/player directly, retaining original-document fallback.
-All nine focused cases pass: eight synthetic and one real Spider-Man/Kickflip.
-Full portable/test/Windows builds: 313/625/290 warnings, zero errors/no introduced
-findings. Nine PDB bindings and 24 deployments match. Actual windowless capture
-passes three distinct fixed-camera poses: 234 triangles, 18 targets/keys,
-0/0.15/0.283333 seconds, 18,642 PNG bytes and clean cleanup. No GLB or GUI was used.
-The 60 Hz/linear timing remains assumed; native interaction and independent
-fidelity stay open. [Receipt](validation/nmt-gba-native-animation-20261017.json).
+October 17 current checkpoint: NMT source `e4d11748`, handoff `2f22b712`,
+exact recorded/clean Shared `7bd758a7`. THPS1/2/3 GBC art now uses direct regional
+rendering through Shared's pooled native map tiles; exports retain full images.
+All 28 affected cases pass, including three saved-golden game comparisons.
+Portable/Windows builds pass with 313/504 warnings, no errors/new findings;
+unchanged tests compiled Full625 then refreshed incrementally at four warnings.
+All 26 source bindings and 18 deployments match. Native map interaction stays
+open. [Receipt](validation/nmt-gbc-map-tiles-20261017.json).
 
-In progress: bounded GBC 2D map production. Pixel decoding and regional catalog
-rendering are patch-only preparation; no application tile integration is claimed.
-Use the existing Shared tile lease contracts, render only requested cells into
-their supplied buffers and retain source leases for active tile requests. Preserve
-whole-image exports, game addressing, flips, palettes and per-layer coordinates.
+Shared regional producer `7bd758a7` separately passes seven ownership, packing,
+cancellation and retirement cases. [Receipt](validation/shared-regional-map-tiles-20261017.json).
+The next implementation is THPS2 GBA regional art using the same producer. Its
+three production paths and 14-case test candidate are prepared but unapplied;
+THPS3/later GBA games, collision and overlay layers retain full-image fallback.
+The prior native GBA morph checkpoint retains nine cases and three actual native
+poses at its recorded source; assumed timing and interactive acceptance stay open.
 Earlier FSB3/THAW (16 cases), XA (16), VAB/KAT (18), SMAF/MIDI (17) and bounded GAX (38) retain
 their separately recorded sources. Native listening and broader
 fidelity/platform/release gates remain open.

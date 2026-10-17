@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T04:49:17.667695+00:00",
+  "sourceCommit": "e4d117480b942d3d3b65355f714321798f4d6ab5",
+  "handoffCommit": "2f22b7124041bc0b7517b816d8457fd5e7b3433a",
+  "sourceBaselineCommit": "629f4ad6a511034caa6ef4423c3e9175d2cf1985",
+  "sharedPin": "7bd758a7c162f33635793db74dd2b426aca2ec45",
+  "implementation": "GBC THPS1/2/3 catalogs decode bounded RGBA regions through a shared cell decoder. Native Levels maps consume Shared RegionalMapRasterTileSource via GbcLevel2DSource. Full-export and diagnostic paths remain independent.",
+  "consumerIntegration": "Eleven source/test paths and exact Shared gitlink committed. Existing source generation, occurrence identity, exclusive layer alternatives, pixel coordinate frames and session-only views retained. Tile producers drain before encompassing map leases retire.",
+  "acceptance": "Focused cell/region/map contracts, actual three-game fixtures, normal-reference builds and compiled/deployed source binding passed. Native GUI interaction and complete migration/fidelity/release acceptance remain open.",
+  "builds": {
+    "policy": "Release/Full/Isolated/MaxNodes=1/locked --no-restore/default maintained admission. Portable/Windows retain normal project-reference builds; tests use the verified portable producer with BuildProjectReferences=false.",
+    "portable": {
+      "exitCode": 0,
+      "warnings": 313,
+      "errors": 0,
+      "evidence": "nmt-run2/portable-build.json; portable-diagnostics.json"
+    },
+    "testRefresh": {
+      "exitCode": 0,
+      "warnings": 4,
+      "errors": 0,
+      "evidence": "nmt-run2/tests-build.json; tests-diagnostics.json"
+    },
+    "windowsNormalReferences": {
+      "exitCode": 0,
+      "warnings": 504,
+      "errors": 0,
+      "evidence": "nmt-run2/windows-build.json; windows-diagnostics.json"
+    },
+    "introducedFindings": 0,
+    "scopeDistinction": "The final test build is an incremental four-warning refresh, not a fresh 4-warning full compilation. Its same seven test/helper source documents had already compiled with Full/625 warnings. Initial portable normal-reference graph compiled at 848 warnings; later 313 portable and 504 Windows totals have different incremental/dependency scopes, not repository-wide debt reduction.",
+    "existingFindings": "Three touched THPS3 IDE0011 instances match unchanged source lines and exact prior findings; retained in diagnostics."
+  },
+  "tests": {
+    "summary": {
+      "tests": 28,
+      "passed": 28,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792212027152,
+      "stop": 1792212028720
+    },
+    "runnerDurationSeconds": 4.093,
+    "executionExitCode": 0,
+    "caseCountsByClass": {
+      "GbcGraphicsTests": 3,
+      "Level2DMapAdapterTests": 9,
+      "GbcCellDecodingTests": 13,
+      "GbcLevelRegionTests": 3
+    },
+    "explicitRealCases": 3,
+    "selection": "Seventeen exact method filters, twenty-eight cases; no wildcard corpus discovery.",
+    "evidence": "test-filters.json; nmt-run2/gbc-map-tests.json; nmt-run2/test-execution.json",
+    "coverage": "Literal cell addressing, palette/flips/packing and region padding; THPS1/2/3 golden-qualified regional pixels and optional GBC adapter; unchanged nine-case map presentation cohort."
+  },
+  "rejectedAttempt": {
+    "portableWarnings": 848,
+    "testCompilationWarnings": 625,
+    "compilerErrors": 0,
+    "testsExecuted": 0,
+    "introducedFinding": "S1172 on the private CreateLayers selectedLayer parameter.",
+    "repair": "Remove redundant private selectedId argument and derive it from selectedLayer; public validation/parameter names unchanged.",
+    "outcome": "Run1 compiled, then the diagnostic gate refused test execution (root-refusal.json records tool transcript 67023 exit1). No NMT tests/native run occurred.",
+    "evidence": "nmt-source-attempt1.json; nmt-run1/portable-diagnostics.json; nmt-run1/tests-build.json; nmt-run1/root-refusal.json."
+  },
+  "sourceBinding": {
+    "sourceManifestSha256": "748e755703e1e7e184b27697887628f5523de4159e7479579074391f5604a4d8",
+    "commitProofSha256": "d5bfa0648daecd95991fa864498b247ffcbdf72e23a68ddb29daeef8374742fc",
+    "correspondenceSha256": "d7a8b51d1c076022efa7fe8f1b6451085bd104f2fee0dedc51b3d83a35ebd986",
+    "committedTextMatchesAll11": true,
+    "evidence": "Source/commit manifests bind eleven raw compiled hashes to normalized committed source. Correspondence binds portable/Windows/test/shared PDB documents and deployed DLL/PDB producers. No post-commit freeze rerun.",
+    "pdbBindings": {
+      "tests": 7,
+      "windows": 9,
+      "portable": 8,
+      "shared": 2
+    },
+    "pdbBindingTotal": 26,
+    "deploymentPairs": 18,
+    "goldens": "Three existing GBC level golden hashes are unchanged and recorded in nmt-source.json."
+  },
+  "preservation": {
+    "original310StatusStagingAnd26ProtectedPreserved": true,
+    "originalStagingSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "sharedProducerReceipt": "shared-receipt.json",
+    "sharedProducerReceiptSha256": "bd7883a4db41a5c90c06fa933675f3f19ca830b5e2a1e31e34bae5306865d28c"
+  },
+  "openGaps": [
+    "Actual native map pan/zoom/layer switching and source replacement/retirement interaction are not GUI-qualified by portable tests or builds.",
+    "Region equality and existing goldens do not independently verify every game background, engine behavior or all malformed inputs.",
+    "Diagnostics retain their independent pixel frame and fallback; no art-to-diagnostic or 2D-to-3D alignment is inferred.",
+    "Platform publishes, final clean recursive builds and complete application migration/release acceptance remain outstanding."
+  ],
+  "logRetention": {
+    "manifest": "nmt-log-retention.json",
+    "sha256": "f4b068c5addf74c38026eb4d492fc071d9f43a9dda1add9f5f23c9c1940f4ebd",
+    "logs": 6,
+    "rawBytes": 1740797,
+    "gzipBytes": 74423,
+    "fullReadbackBeforeIndividualRawUnlink": true
+  }
+}

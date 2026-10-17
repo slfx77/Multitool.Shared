@@ -1,0 +1,635 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T22:26:22.469062+00:00",
+  "scope": "AWE Windows self-contained single-file publish and exact readable dependency notices. No GUI launch or complete licensing/release claim.",
+  "publishedImplementationCommit": "06ac99b563876c2cdd04ff6d42fdd4c30188761b",
+  "currentSourceCommit": "183665c2583c1474d5b13c2de20836968120c399",
+  "previousCommit": "1512cd7b6bf6868f7fc54c0511bbfc2446fe4869",
+  "exactCleanSharedPin": "9ab174108958c8d8df2e62892100dc0f110777af",
+  "implementation": "App publication metadata keeps all referenced notices external, includes owned root0BSD and twenty exact versioned dependency texts plus provenance catalog. RootGit attributes preserve original notice bytes. Runtime C#/XAML, dependencies and pin unchanged.",
+  "states": {
+    "implementation": "committed",
+    "consumerIntegration": "actual Windows publish and saved-payload checks passed",
+    "acceptance": "Windows GUI startup/workflow, clean-machine/platform/full ownership and release gates remain open"
+  },
+  "sourceFreeze": {
+    "path": "TestOutput/awe-windows-publish-20261017/source-r2.json",
+    "sha256": "a4b5bd6254573cd9d8c22388bb67946e9b95c6fcb38a723d6738246da5ead6ff",
+    "bytes": 5188
+  },
+  "candidateManifest": {
+    "path": "TestOutput/awe-windows-publish-20261017/notice-candidate/manifest-r3.json",
+    "sha256": "8f380c612b737c1d734e9704a9748ff61ea592b4998caecc4834bf860c69454c",
+    "bytes": 29944
+  },
+  "builds": {
+    "lockedRestore": {
+      "exitCode": 0,
+      "warningMessages": 20
+    },
+    "initialPublish": {
+      "exitCode": 0,
+      "warningMessages": 40
+    },
+    "repairedPublish": {
+      "exitCode": 0,
+      "warningMessages": 40
+    },
+    "errors": 0,
+    "introducedPublicationFindings": 0,
+    "profile": "Release/Full; isolated compiler; one MSBuildnode; normal exact submodule projectreferences; committed locked dependencies; no-restore publish; maintained two-slot coordinator with normal1GiBphysical/4GiBcommit admission, nooverride.",
+    "framework": "net10.0-windows10.0.26100.0",
+    "runtime": "win-x64",
+    "dotnetSelfContainedRuntime": "10.0.12",
+    "sourceScope": "Publication metadata/text only; no managed method or XAML change. Forty warning messages retain existing package advisories/Win2D platform warnings and do not clear repository-wide analyzer debt."
+  },
+  "executions": {
+    "restore": {
+      "path": "TestOutput/awe-windows-publish-20261017/restore-execution.json",
+      "sha256": "3af485265f3b7f3d502035dc03fa67e54f255a60c7c4a2be2123c6f453a41c92",
+      "bytes": 446
+    },
+    "publish": {
+      "path": "TestOutput/awe-windows-publish-20261017/publish-execution.json",
+      "sha256": "866c1cd776db729bcefd3c155937ee79ac223262278fafa8ac8889dd994b6b54",
+      "bytes": 446
+    },
+    "publish-r2": {
+      "path": "TestOutput/awe-windows-publish-20261017/publish-r2-execution.json",
+      "sha256": "98826fe16fb35a89c6ce47bfbfe8dd177df7b6c1c1d10cd65a06a9efd198bff0",
+      "bytes": 449
+    }
+  },
+  "publishedChecks": {
+    "allChecksPassed": true,
+    "runtimeAccepted": false,
+    "guiLaunched": false,
+    "publishedSourceCommit": "06ac99b563876c2cdd04ff6d42fdd4c30188761b",
+    "exactSharedPin": "9ab174108958c8d8df2e62892100dc0f110777af",
+    "externalChecks": [
+      {
+        "path": "Assets/three/LICENSE",
+        "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+        "source": "original build output"
+      },
+      {
+        "path": "Core/Formats/Granny/Textures/NOTICE.md",
+        "sha256": "0ffbd730dbdb3ece35d14216f0f535af5947ea67e92335cf847fefb5744efaa3",
+        "source": "project source"
+      },
+      {
+        "path": "notices/SharpGLTF.Core/LICENSE.txt",
+        "sha256": "5e720094b3423cc2c1aef53325f2b99145d45155e36b81adb9063d18a552e469",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/SharpGLTF.Core/NOTICE.md",
+        "sha256": "97619f85ca809897ff5b42859b8d64592cb0edea8953290a3b19d574c73ac700",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/SharpGLTF.Core/PATCH.json",
+        "sha256": "93fd48c976e7bd807b54882b6a4c5145d10938c918fff5298eba45ec25a40353",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/SharpGLTF.Core/PATCHES.md",
+        "sha256": "ed467327a28e9ff110e9f4a1bfd7f1662fc3f9665be396482594bc6d14e06ce6",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/SharpGLTF.Core/UPSTREAM.json",
+        "sha256": "b617d28a2578e56fddfb94ada6d5031b611790d1c76b021925d3f6bea88a57bc",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/SharpGLTF.Core/patches/0001-validate-all-skin-sets.patch",
+        "sha256": "716926dbda5b5495ebbb1095a07c80ced9883bb3bf0e49ce7fb38da32e1014c3",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/SharpGLTF.Core/patches/0002-validate-skin-sets-and-numeric-animation-pointer.patch",
+        "sha256": "7082640d331463d6aacacdf4a1064535cfa7d992323b5c3a86297e1d11bfae01",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/SharpGLTF.Core/patches/0003-retain-animation-pointer-extension-targets.patch",
+        "sha256": "d14f0d4c3205f5d58a27f58f2d19af5628b66410f1412af80184857a38328e32",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/SharpGLTF.Core/patches/0004-preserve-camera-lens-validation.patch",
+        "sha256": "4d4b3e80267802cd5114eede1332e4d70b71ce302f4b695b2c1e91f0e4c56950",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/SharpGLTF.Core/patches/0005-preserve-unchanged-animation-rest-matrix.patch",
+        "sha256": "53c9651d6acb03e4b5f4963039659ceb3940298fba63799fbde29f2c9f24dcba",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/SharpGLTF.Core/patches/0006-enable-animation-input-buffer-factory.patch",
+        "sha256": "fd3da9638c7f3cff8281e0a263ab82b9cb91de8b29718511a009209cb3c7f784",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Core/Browsing/NOTICE.md",
+        "sha256": "e33398fbec41093cfc15eeed40d8124c2cf659748dd2e4665f7772d44a8da442",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Core/Concurrency/NOTICE.md",
+        "sha256": "e0b730bc695a688d23cff73339dec9cefcbd9135ad6e842ea0e9cd1590820802",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Core/IO/NOTICE.md",
+        "sha256": "3a5c0f0ab950751c1b4f6eed7573b09ae9477af23bee0d6151ee910a9da39ce0",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Core/Inspection/NOTICE.md",
+        "sha256": "cc54d243e692fefb6ccbb7fe59bcf6378cf76de7cbcde006742b27af6af3358e",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Core/Lifetime/NOTICE.md",
+        "sha256": "0e9787bd38ddfa0bce03dfafabdfc2eb9d548b0aaf1a3803dadbfcea3f13f422",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Core/Models/NOTICE.md",
+        "sha256": "f45244a0e677fc4c6176d206567fb5db47c724097ba2e26c4e7df2b7aa8d03b0",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Core/Operations/NOTICE.md",
+        "sha256": "e52c998fa80bdfaa7486e0d00d4fd11e57bcf869637ff0748b6aeef38ccaf6b4",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Core/Presentation/NOTICE.md",
+        "sha256": "b88ed8bb108be9d5328c2f838be5fa1cd2ffca077f6ebf4951d8f46c405bf8c7",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media.Blender/NOTICE.md",
+        "sha256": "6dd71e0128bd259ba897c8f9da776061b9d1b9b0d4b6adca3a6f94fb40c96ee5",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media.Processing/Processes/LICENSE.NMT.md",
+        "sha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media.Processing/Processes/NOTICE.md",
+        "sha256": "97570602776c89b518425708591146ef9f9a6d99de00163cfafcb903719389a7",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Audio/NOTICE.md",
+        "sha256": "3d142c51f3e25d288577b37cea396ec6157514f9a2f7579a031d698a5d0471f3",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Discs/NOTICE.md",
+        "sha256": "b316ba70b4a49e822e35e603d46bc3cfdf9ce0302531be920782a2c2125d12e6",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Images/LICENSE.BCnEncoder.txt",
+        "sha256": "e2b6a70c0a540789d0d312c248d67bc571e3e84eaa191a391974bc0443e17ee0",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Images/LICENSE.CommunityToolkit.HighPerformance.txt",
+        "sha256": "1e1101b893f295b4526da2c167e4234610f1078e2fe43a0e814c1a883656877b",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Images/NOTICE.BCnEncoder.md",
+        "sha256": "b4eae9962b56b57d70026e4415d7d66c106837bfc22616eadc314a147ddc7f9b",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Images/NOTICE.Ps2Gs16Addressing.md",
+        "sha256": "a7cb54b1586659c209abc82ca1516b182a836e448d07a8ac63dd3a08f79707a9",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Images/NOTICE.md",
+        "sha256": "08ad074c1dad92588155927a8991e78193a81043abf7d3d7389eda342e5e1ab4",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Images/Png/LICENSE.ImageSharp.txt",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Images/Png/NOTICE.md",
+        "sha256": "5f78eefd5304320e1866bcc12ee36ea6f11abc082ed28711be8c95c2157d327d",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Images/Ps2GsUploadMapping.NOTICE.md",
+        "sha256": "288fc38a06a604bc523f2d58fcec93370e30351fe7ee55d883a8242660252e4b",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Models/NOTICE.md",
+        "sha256": "deb1636cd0fdb3a8d2a47421e263184a2c80d7b028473ef582f1d0034c2bef73",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/RenderWare/NOTICE.md",
+        "sha256": "7e669366eedf734983c634c7936a49e157259da0676f5f7facee7fd7162496f8",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Validation/NOTICE.md",
+        "sha256": "c2a6f4ad880d2e0a8cf55bfb1b288f0695dca5d3a9a4cd85ff6f7d12c65e7d4c",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Video/LICENSE.NMT.md",
+        "sha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.Media/Video/NOTICE.md",
+        "sha256": "03af92d62a8ae14f7e56f786536458bc6b1865e37544b288b50193e980e11602",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI.Direct3D12.Shaders/LICENSE.SharpGen.txt",
+        "sha256": "1cc7abd1e97575838535484bef6e4ab14e81681ddf7837672acede5fca1d4e30",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI.Direct3D12.Shaders/LICENSE.Vortice.Mathematics.txt",
+        "sha256": "cf72351fa2e9f2eb181af7fd508dd73da1d84ba43575cb98f7af22f26a81af5e",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI.Direct3D12.Shaders/LICENSE.Vortice.txt",
+        "sha256": "82bd4e84d144bebbb519ed05899f0ceaeaf2e0f95160ac32fd8cc388710c76d0",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI.Direct3D12.Shaders/NOTICE.md",
+        "sha256": "b0263cd45454c6dcf6263364095f43c6c917d0f40ea50db52d61bde6cfc1388f",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt",
+        "sha256": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.SharpGen.txt",
+        "sha256": "1cc7abd1e97575838535484bef6e4ab14e81681ddf7837672acede5fca1d4e30",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.Vortice.Mathematics.txt",
+        "sha256": "cf72351fa2e9f2eb181af7fd508dd73da1d84ba43575cb98f7af22f26a81af5e",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.Vortice.txt",
+        "sha256": "82bd4e84d144bebbb519ed05899f0ceaeaf2e0f95160ac32fd8cc388710c76d0",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI.Direct3D12/NOTICE.md",
+        "sha256": "6f1e37406d7b4a77ad289cba01a853b9a7001e5a1861fa1f7f483858fd9dc084",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Browsing/NOTICE.md",
+        "sha256": "66cea20aed5fe61d351f0d115dbf6c165aab41beadae6704316f648f4a315e65",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Documents/NOTICE.md",
+        "sha256": "ca515c2af41bbf057c2a981e5aacf000288e6e7ab3190eb57e915e43b6c7f2c6",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Images/NOTICE.md",
+        "sha256": "d9a7a6aae8158c0f1d4366221ac980abe4ef45b49e64c1ad1a6dbc6912870fb1",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Layout/LICENSE.AWT.txt",
+        "sha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Layout/LICENSE.NMT.txt",
+        "sha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Layout/NOTICE.md",
+        "sha256": "09a3250deca5a8f56eb7e8e5f4b071be0719710b21f5ff8ff2007b56158cf688",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Maps/NOTICE.md",
+        "sha256": "08dcaea7faec6a93666c81526294997aeb6bcf71e91729745a7a8a6e7429449f",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Playback/LICENSE.AWT.txt",
+        "sha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Playback/NOTICE.md",
+        "sha256": "eb270f4b1cc7576fc43ad1122df5e0a844523654dccf30399a0f1538a87448fd",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Rendering/LICENSE.MIT",
+        "sha256": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Rendering/NOTICE.md",
+        "sha256": "28ce22534c5c4bf92eb5540a128b5439235299f2402eb301e439879c863ea5c9",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Shell/LICENSE.AWT.txt",
+        "sha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Shell/LICENSE.BMT.txt",
+        "sha256": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Shell/LICENSE.NMT.md",
+        "sha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Shell/NOTICE.md",
+        "sha256": "02033d4a4e71c98a02485ead3779f64a8110c3095c4cb22b78408503a2cfa512",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Styles/NOTICE.md",
+        "sha256": "e43295d475d853eb6616869bde29607da9a9a2273c8ad4cf6c9cf6110bec7a94",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Tables/LICENSE.NMT.md",
+        "sha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Tables/NOTICE.md",
+        "sha256": "7bbeeb0db65217946202b7833da25f565a1ec6c0097b33de75289d95da51fc38",
+        "source": "original build output"
+      },
+      {
+        "path": "notices/Slfx77.Multitool.WinUI/Workflows/NOTICE.md",
+        "sha256": "b697667cfbd66cae0b73d98eb7effe89cdaa772e1db36e6bc32a6ca5f38e599c",
+        "source": "original build output"
+      },
+      {
+        "path": "LICENSES/nuget/communitytoolkit.common/8.2.1/License.md",
+        "sha256": "651997ef19dbb9ecb8dd660dbc86444a65af21f18cfe08daa69bf201cd5cfdfc",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/communitytoolkit.common/8.2.1/ThirdPartyNotices.txt",
+        "sha256": "7774f8b0ab66bfb47ec154ce24a2d6d574febc44a74d940b8a037d1c56756163",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/communitytoolkit.highperformance/8.4.0/License.md",
+        "sha256": "651997ef19dbb9ecb8dd660dbc86444a65af21f18cfe08daa69bf201cd5cfdfc",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/communitytoolkit.highperformance/8.4.0/ThirdPartyNotices.txt",
+        "sha256": "7774f8b0ab66bfb47ec154ce24a2d6d574febc44a74d940b8a037d1c56756163",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/communitytoolkit.winui.controls.sizers/8.2.251219/License.md",
+        "sha256": "c12410935503a2c9c4d3d4d14fdfdff49d0a37ad0046dc761b07867e8d499e97",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/communitytoolkit.winui.extensions/8.2.251219/License.md",
+        "sha256": "c12410935503a2c9c4d3d4d14fdfdff49d0a37ad0046dc761b07867e8d499e97",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/microsoft.windowsappsdk/2.4.0/license.txt",
+        "sha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/microsoft.windowsappsdk/2.4.0/NOTICE.txt",
+        "sha256": "572b43d41dea717dae7dc5de69acb20a74df025e8f5a3c0aa6f7bca02615e23c",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/microsoft.windows.ai.machinelearning/2.1.74/license.txt",
+        "sha256": "66395f8cb219087fae2bd025010bd9076b736c14f03b48f20295471c0c376814",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/microsoft.windows.ai.machinelearning/2.1.74/ThirdPartyNotices.txt",
+        "sha256": "fb0af774b4d7cffc5b9d046f2aaeade2f37df2f80abf8033c95dfffcc77a8866",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/microsoft.web.webview2/1.0.3719.77/LICENSE.txt",
+        "sha256": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/microsoft.web.webview2/1.0.3719.77/NOTICE.txt",
+        "sha256": "106423785c5b7eba0a8e61d1837f2132e9c828e20ad530f565d981c1df60dd90",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/system.numerics.tensors/9.0.0/LICENSE.TXT",
+        "sha256": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/system.numerics.tensors/9.0.0/THIRD-PARTY-NOTICES.TXT",
+        "sha256": "40686c6447a7d5b5d3693068e4571b5f483d7ed335aeee773ef662440de4c5d5",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/sixlabors.imagesharp/3.1.12/LICENSE",
+        "sha256": "fdb7f24db8a6838eba1477242d2457bf6db2f3682b7cb3a16824e9f2f07936c2",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/microsoft.netcore.app.runtime.win-x64/10.0.12/LICENSE.TXT",
+        "sha256": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/microsoft.netcore.app.runtime.win-x64/10.0.12/THIRD-PARTY-NOTICES.TXT",
+        "sha256": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/spectre.console/0.57.2/LICENSE.md",
+        "sha256": "3b7331fb6deae7edd8e09f16173b9c61de0358c86cccd69de894ed3643d0ca91",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/spectre.console.ansi/0.57.2/LICENSE.md",
+        "sha256": "3b7331fb6deae7edd8e09f16173b9c61de0358c86cccd69de894ed3643d0ca91",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSES/nuget/system.commandline/2.0.11/LICENSE.md",
+        "sha256": "58fd5ebf25d75b5bb5f4cd407a9fef3befd3641e1af90a1d0716618e6430fc19",
+        "source": "exact dependency text"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "e297080ec7120e887db0b27aa4312d7de1f355f860ce65f0508bd10fd9a26579",
+        "source": "application source"
+      },
+      {
+        "path": "THIRD-PARTY-NOTICES.md",
+        "sha256": "00af8882bbc8afc57d3359a41ea340675ad66ef29c6f436c0687980ff559883a",
+        "source": "application source"
+      },
+      {
+        "path": "LICENSES/nuget/NOTICE-SOURCES.json",
+        "sha256": "e61a715707d4135f57c59ced75b0a2be3851ae81e4c33c966c13f1ff7f13d8bd",
+        "source": "application source"
+      }
+    ],
+    "externalNoticeAndCatalogCount": 90,
+    "formerEmbeddedNoticeCount": 67,
+    "embeddedNoticeCountAfter": 0,
+    "allOtherBundlePathsRetained": true,
+    "producerComparisons": 9,
+    "beforeAfterUnchangedManagedAssemblies": [
+      "SharpGLTF.Core.dll",
+      "Slfx77.Multitool.Core.dll",
+      "Slfx77.Multitool.Media.Blender.dll",
+      "Slfx77.Multitool.Media.dll",
+      "Slfx77.Multitool.Media.Processing.dll",
+      "Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "Slfx77.Multitool.WinUI.dll"
+    ],
+    "changedManagedAssemblies": [
+      "AweMultitool.dll"
+    ],
+    "note": "The app build records its source commit; no runtime C# or XAML was changed by this repair. No assertion of IL equivalence or startup/GUI acceptance is made.",
+    "machine": "0x8664",
+    "subsystem": 2,
+    "publishFiles": 103,
+    "publishBytes": 108371840
+  },
+  "publishedChecksReceipt": {
+    "path": "TestOutput/awe-windows-publish-20261017/publish-checks.json",
+    "sha256": "56f6b54711fc3d171fb0589641f9c17a87060607ed2ac812d5bbf4f16d4f004f",
+    "bytes": 20470
+  },
+  "payloadManifest": {
+    "path": "TestOutput/awe-windows-publish-20261017/published-files-r2.json",
+    "sha256": "2ebddf584cf6dcfd04943074d08ac38f215b8e195611a27be048d7304dabd87f",
+    "bytes": 19950
+  },
+  "beforeBundle": {
+    "path": "TestOutput/awe-windows-publish-20261017/bundle-before.json",
+    "sha256": "1b288906bd850fa4ce25f867d06ef789ea29947a5b63bb92f6ae237a5e7badb4",
+    "bytes": 132978
+  },
+  "afterBundle": {
+    "path": "TestOutput/awe-windows-publish-20261017/bundle-after-r2.json",
+    "sha256": "8cf0a1300635019b947e2907d6b7a0dc694859cf8dc94252d68395e777fa2699",
+    "bytes": 121728
+  },
+  "publishedSourceBinding": {
+    "path": "TestOutput/awe-windows-publish-20261017/published-source-binding.json",
+    "sha256": "0338e86b5011b8e2adc5f76723e7d214882f4bdd213690e62b78e065d69feea8",
+    "bytes": 5987
+  },
+  "bindingScope": {
+    "appSourceDocuments": 2,
+    "publishedPdbProducerAndBundledPeMatches": 9,
+    "completeTransitiveSourceCensus": false,
+    "runtimeAccepted": false
+  },
+  "gitBytePreservation": {
+    "path": "TestOutput/awe-windows-publish-20261017/git-byte-preservation.json",
+    "sha256": "1857e64167c7a8ccc255ecc188fd02ad3fc6b7e9bfb954cd2e53247c6029b04e",
+    "bytes": 3356
+  },
+  "initialReadbackFailure": {
+    "receipt": {
+      "path": "TestOutput/awe-windows-publish-20261017/verification-r1.json",
+      "sha256": "a579df04193d36a5b10cf8e8e39e7abf5de3d1e5b3096b37c4a9ad4593d8c93f",
+      "bytes": 441
+    },
+    "cause": "Verifier expected project-relative Granny NOTICE in build output. Actual published destination existed; corrected comparison uses its actual unchanged project source, retaining exact content assertions. No product republish or acceptance was waived."
+  },
+  "noticeOrigins": {
+    "exactLocalPackageTexts": 17,
+    "exactOfficialCommitTexts": 3,
+    "applicationCatalog": "AweMultitool/LICENSES/nuget/NOTICE-SOURCES.json",
+    "primaryRepositories": [
+      "https://github.com/spectreconsole/spectre.console/tree/bbbb5729dde27b58deee44f447a788eea46ee451",
+      "https://github.com/dotnet/dotnet/tree/e2f47b0110ed922f21a1522da67279133ce28f32/src/command-line-api"
+    ],
+    "licensingAuditComplete": false
+  },
+  "sourceReview": {
+    "blockingFindings": [],
+    "scope": "Two-file app publication delta and installed.NET10SDK targetordering/metadata; exact texts and imported obligations preserved. No general UI, source-fidelity or licensing verdict.",
+    "complexity": "N resolved publish items, maximum relative-path length L and B notice bytes: application metadata update O(N*L) time/O(N) metadata; existing SDK copies/hashes O(B). No managedcallablechanged; upstream notices are imported data, not authored code."
+  },
+  "openGaps": [
+    "Win2D1.4.0 exact package terms: declared Microsoft EULA URL redirects to an unrelated guide; official exact-commit lookup returned404. No unrelated MIT substitution.",
+    "Pinned Shared PS2 GS addressing/upload imported-source grant unresolved in existing notices.",
+    "Owned legacy donor notices at this retained pin await deliberate Shared adoption/relicensing; not counted as newly imported obligations.",
+    "Actual GUI startup/workflows and Windows clean-machine, Linux/macOS publishes/runtime, broader quality/fidelity/ownership/release acceptance."
+  ],
+  "preservation": {
+    "applicationCleanAndTracked": true,
+    "pinsAndPackageVersionsUnchanged": true,
+    "originalDependencyDefinitionHashesPreservedExceptClaimedProjectMetadata": true,
+    "BmtSourcePinDesktopTouched": false,
+    "SharedRuntimeSourceTouched": false,
+    "guiLaunched": false,
+    "packageRegistered": false,
+    "publicOperation": false,
+    "wslStarted": false,
+    "routineBackupOrPayloadCopy": false
+  },
+  "cleanup": {
+    "path": "TestOutput/awe-windows-publish-20261017/cleanup-final.json",
+    "sha256": "d51e02cf18c3acc620528dae7bfceb9b5738769fcd88b0583559256dc1ba7717",
+    "bytes": 6076
+  },
+  "storage": {
+    "publishBytesRetired": 215714660,
+    "publishFilesRetired": 117,
+    "stagedNoticeBytesRetired": 887407,
+    "logRawBytes": 38547,
+    "logGzipBytes": 3328,
+    "allGzipReadbacksMatched": true
+  }
+}

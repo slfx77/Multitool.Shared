@@ -1,6 +1,37 @@
 # AWE common implementation handoff
 
-Current incremental adoption: October16 source `1512cd7` commits exact clean
+Current distribution checkpoint: October17 source `06ac99b` and Git byte-preservation
+`183665c`, unchanged exact clean Shared `9ab17410`. Actual locked Windows
+self-contained single-file publication now keeps the resolved Shared notices
+readable beside the executable and adds20exact dependency texts, a source catalog
+and the owned root0BSD license. Root Git attributes preserve original imported
+bytes; all21catalog/text Git blobs match their working bytes. Runtime C#/XAML,
+package versions and source/pin ownership are unchanged.
+
+The repaired publish passes90external file-content checks, retains every other
+bundle path, and matches9embedded managed DLLs to current Release producers and
+9published PDBs to their PE identities. Two actual application entry/window source
+documents match. Eight managed assemblies match the initial publish; AWE's assembly
+records the new source commit. This establishes publication/content correspondence,
+not IL equivalence, GUI startup or workflow acceptance. Both Full publishes have
+40existing warning messages and zero errors; no repository-wide diagnostic clearance.
+The first readback's project-relative NOTICE source assumption was corrected without
+weakening content checks or republishing. All117private publish files/215714660bytes
+and duplicated staging texts are retired; small lossless evidence remains.
+[Current receipt](validation/awe-windows-publish-notices-20261017.json).
+
+Windows GUI/startup/clean-machine, Linux/macOS, complete ownership and release checks
+remain open. Win2D's declared EULA URL redirects to an unrelated Microsoft guide;
+no unrelated MIT text replaces it. Pinned Shared's PS2 GS imported-source permission
+question remains open. Legacy owned-project notices at this retained pin are not
+new third-party obligations. Public publication is still a separate operation.
+Bethesda ownership follows the canonical mailbox; its active app/pin work remains
+with that session. The full M1-M6/TB1-TB6 program stays active.
+
+The following UI/source checkpoints retain their own recorded evidence.
+
+
+UI incremental adoption: October16 source `1512cd7` commits exact clean
 Shared `9ab17410`. The actual native presenter delegates source acquisition to
 existing NativeSceneInput. Failed observation/input construction retains its
 exact raw/observed lease and independent causes through existing RetainedAsyncDisposal.
@@ -29,14 +60,14 @@ These historical tests are not recounted as current qualification.
 interaction, richer rendering/conversion/dialogue fidelity, quality, licensing,
 platform and release acceptance. Portable cases exercise the actual input factory
 and preparation; they do not automate the presenter or renderer. Foundation GUI
-remains stopped after owner Escape. BMT is out of usage without active ownership;
-its S0b/D1 drafts remain preserved. The full M1-M6/TB1-TB6 program stays active.
+remains stopped pending desktop availability. BMT ownership follows the current
+canonical mailbox; preserved drafts retain their historical scope. The full M1-M6/TB1-TB6 program stays active.
 
 Native source/test and AWE pin claims are released, the primary AWE tree is clean,
 and native qualification jobs are terminal. NMT bounded HWAS conversion is
 committed at af6cad49/handoffe697ba18 with unchanged Shared5ee33b3c;62affected
 cases pass,29new, and three explicit corpus cases remain unrun. Its separate
-receipt does not qualify additional AWE behavior. Bounded Nitro remains next.
+receipt does not qualify additional AWE behavior. Later Nitro progress is recorded separately in the current NMT work record.
 
 The [October 13 checkpoint](../../AweMultitool/docs/shared-adoption-20261013.md)
 records AWE `09fe818` / Shared `8ca4cda8` and its own 140 affected cases; the

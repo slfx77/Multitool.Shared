@@ -33,8 +33,10 @@ namespace Slfx77.Multitool.ControlGallery.Worlds;
 ///         footprint spans an even number of texels on an axis, and within 23.4 of it at 1.4x and 14.2 at 3x. A mode
 ///         passes a factor when no pixel is more than <see cref="Bound" /> off. The near-shrink mode is the first of the
 ///         four, in that order (cheapest first), that passes at 1.4x and 1.9x; the far-shrink mode for whole rasters the
-///         first of Anisotropic and HighQualityCubic that passes at 3x and 6x. When none passes, the best one is reported
-///         as the selection and its check fails, which leaves the choice to the owner.
+///         first of Anisotropic and HighQualityCubic that passes at 3x and 6x. When none passes, the best one is the
+///         selection: the far-shrink check then fails, and the near-shrink check passes only within
+///         <see cref="AcceptedNearShrinkWorst" />, the deviation the owner accepted on October 16, 2026 for
+///         HighQualityCubic at 1.4x, and fails beyond it.
 ///     </para>
 ///     <para>
 ///         Frame cost: an 8,192 x 8,192 raster (256 MiB, the largest a document admits), uploaded as the renderer
@@ -60,6 +62,12 @@ internal static class WorldViewerProbeSampling
 
     /// <summary>The largest deviation a mode may leave, in 8-bit levels, from a pixel's footprint box average.</summary>
     internal const double Bound = 24;
+
+    /// <summary>
+    ///     The near-shrink deviation the owner accepted on October 16, 2026, in 8-bit levels: no mode passes 1.4x, and
+    ///     HighQualityCubic, the nearest, measured 28.92 off on October 15. A later measurement past it fails the check again.
+    /// </summary>
+    internal const double AcceptedNearShrinkWorst = 29;
 
     /// <summary>The checkerboard's texels a side in the offscreen measurement.</summary>
     private const int CheckerTexels = 384;
@@ -187,9 +195,10 @@ internal static class WorldViewerProbeSampling
             trace.Check(Invariant($"sampling-check-{Name(row.Mode)}-{row.Scale}x"), true,
                 Invariant($"worst={row.Worst:0.00}; bound={Bound}; pixels={row.Pixels}; passes={row.Worst <= Bound}"));
         var near = SelectMode(table, NearOrder, NearScales);
-        trace.Check("near-shrink-mode-is-pinned", near.Passes && near.Mode == MapRasterSampling.NearShrink,
+        trace.Check("near-shrink-mode-is-pinned",
+            near.Mode == MapRasterSampling.NearShrink && (near.Passes || near.Worst <= AcceptedNearShrinkWorst),
             Invariant(
-                $"selected={near.Mode}; worst={near.Worst:0.00}; passes={near.Passes}; pinned={MapRasterSampling.NearShrink}"));
+                $"selected={near.Mode}; worst={near.Worst:0.00}; passes={near.Passes}; accepted={AcceptedNearShrinkWorst}; pinned={MapRasterSampling.NearShrink}"));
         var far = SelectMode(table, FarOrder, FarScales);
         trace.Check("far-shrink-mode-is-pinned", far.Passes && far.Mode == MapRasterSampling.FarShrink,
             Invariant(

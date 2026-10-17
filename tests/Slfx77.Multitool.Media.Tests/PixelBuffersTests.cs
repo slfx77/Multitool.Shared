@@ -6,6 +6,100 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks the compositor pixel contract independently of a Windows bitmap host.</summary>
 public sealed class PixelBuffersTests
 {
+    /// <summary>A dirty reusable destination is fully overwritten, including all four bytes of transparent pixels.</summary>
+    [Fact]
+    public void SpanConversionOverwritesDirtyTransparentOpaqueAndPartialPixels()
+    {
+        byte[] source = [255, 17, 231, 0, 90, 180, 240, 85, 7, 31, 199, 255];
+        var before = (byte[])source.Clone();
+        var destination = Enumerable.Repeat((byte)213, source.Length).ToArray();
+        PixelBuffers.PremultiplyRgba(source, destination, TestContext.Current.CancellationToken);
+        Assert.Equal<byte>([0, 0, 0, 0, 80, 60, 30, 85, 199, 31, 7, 255], destination);
+        Assert.Equal(before, source);
+    }
+
+    /// <summary>Source/destination slices bound conversion and leave sentinels outside the destination untouched.</summary>
+    [Fact]
+    public void SpanConversionRespectsExactSlicesAndAdjacentNonoverlappingMemory()
+    {
+        byte[] storage = [77, 7, 31, 199, 255, 211, 212, 213, 214, 88];
+        PixelBuffers.PremultiplyRgba(storage.AsSpan(1, 4), storage.AsSpan(5, 4), TestContext.Current.CancellationToken);
+        Assert.Equal<byte>([77, 7, 31, 199, 255, 199, 31, 7, 255, 88], storage);
+    }
+
+    /// <summary>Both overlap directions and exact aliasing are refused before any producer byte can change.</summary>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    public void SpanConversionRejectsEveryOverlapBeforeWrites(int sourceOffset, int destinationOffset)
+    {
+        byte[] storage = [7, 31, 199, 255, 55];
+        var before = (byte[])storage.Clone();
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        var failure = Assert.Throws<ArgumentException>(() => PixelBuffers.PremultiplyRgba(
+            storage.AsSpan(sourceOffset, 4), storage.AsSpan(destinationOffset, 4), canceled.Token));
+        Assert.Equal("bgra", failure.ParamName);
+        Assert.Equal(before, storage);
+    }
+
+    /// <summary>Short and oversized destinations fail, rather than silently publishing a prefix or stale suffix.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    [InlineData(5)]
+    [InlineData(8)]
+    public void SpanConversionRequiresExactDestinationLengthBeforeCancellation(int length)
+    {
+        byte[] source = [7, 31, 199, 255];
+        var destination = Enumerable.Repeat((byte)213, length).ToArray();
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        Assert.Throws<ArgumentException>(() => PixelBuffers.PremultiplyRgba(source, destination, canceled.Token));
+        Assert.All(destination, value => Assert.Equal((byte)213, value));
+        Assert.Equal<byte>([7, 31, 199, 255], source);
+    }
+
+    /// <summary>Malformed pixels and a canceled valid operation cannot partially overwrite reusable output.</summary>
+    [Fact]
+    public void SpanConversionValidatesIncompletePixelsThenObservesCancellationBeforeWrites()
+    {
+        byte[] incomplete = [1, 2, 3];
+        byte[] shortOutput = [211, 212, 213];
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        var invalid = Assert.Throws<ArgumentException>(() => PixelBuffers.PremultiplyRgba(incomplete, shortOutput, canceled.Token));
+        Assert.Equal("rgba", invalid.ParamName);
+        Assert.Equal<byte>([211, 212, 213], shortOutput);
+        byte[] valid = [7, 31, 199, 255];
+        byte[] output = [211, 212, 213, 214];
+        var failure = Assert.Throws<OperationCanceledException>(() => PixelBuffers.PremultiplyRgba(valid, output, canceled.Token));
+        Assert.Equal(canceled.Token, failure.CancellationToken);
+        Assert.Equal<byte>([211, 212, 213, 214], output);
+        Assert.Equal<byte>([7, 31, 199, 255], valid);
+        Assert.Throws<OperationCanceledException>(() => PixelBuffers.PremultiplyRgba([], [], canceled.Token));
+        PixelBuffers.PremultiplyRgba([], [], TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>A complete long destination crosses several cancellation checkpoints with independently pinned pixels.</summary>
+    [Fact]
+    public void SpanConversionWritesEveryPixelAcrossCheckpointBoundaries()
+    {
+        var source = new byte[2051 * 4];
+        var destination = Enumerable.Repeat((byte)213, source.Length).ToArray();
+        for (var index = 0; index < source.Length; index += 4)
+        {
+            source[index] = 90; source[index + 1] = 180; source[index + 2] = 240;
+            source[index + 3] = index % 8 == 0 ? (byte)85 : (byte)0;
+        }
+        var before = (byte[])source.Clone();
+        PixelBuffers.PremultiplyRgba(source, destination, TestContext.Current.CancellationToken);
+        for (var pixel = 0; pixel < 2051; pixel++)
+            Assert.Equal<byte>(pixel % 2 == 0 ? [80, 60, 30, 85] : [0, 0, 0, 0], destination[(pixel * 4)..(pixel * 4 + 4)]);
+        Assert.Equal(before, source);
+    }
+
     /// <summary>Hidden source color cannot contribute to a fully transparent WinUI pixel.</summary>
     [Fact]
     public void TransparentPixelsLoseHiddenColorWithoutChangingInput()

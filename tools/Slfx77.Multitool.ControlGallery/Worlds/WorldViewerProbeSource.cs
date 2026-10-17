@@ -11,11 +11,12 @@ using Slfx77.Multitool.Core.Worlds;
 
 namespace Slfx77.Multitool.ControlGallery.Worlds;
 
-/// <summary>A synthetic world source for the world viewer probe: four groups, nine entries, maps and scenes.</summary>
+/// <summary>A synthetic world source for the world viewer probe: four groups, ten entries, maps and scenes.</summary>
 /// <remarks>
-///     Groups: worlds (a town offering both views, a plain offering only a map, and the two map-only raster sampling
-///     entries), dungeons (a keep offering both views, with two map-only levels), broken (an entry whose map load fails)
-///     and unlinked (a listing without views). Every map but the sampling entries' is a 64 x 64 voxel world of 128 units
+///     Groups: worlds (a town offering both views, a plain offering only a map, the two map-only raster sampling
+///     entries and the map-only tile streaming entry), dungeons (a keep offering both views, with two map-only levels),
+///     broken (an entry whose map load fails) and unlinked (a listing without views). Every map but the sampling and
+///     tile streaming entries' is a 64 x 64 voxel world of 128 units
 ///     per voxel (8,192 units square) drawn as a 512-pixel raster, 8 pixels per voxel, with a one-voxel cell grid, a
 ///     legend of four categories and 40 markers: one with a rotated footprint, one disabled, and an overlapping pair 4
 ///     units apart. Every scene places nine boxes on nine of those markers with the same element identities, a flat
@@ -24,8 +25,10 @@ namespace Slfx77.Multitool.ControlGallery.Worlds;
 ///     exclusive group reach the world view. The sampling entries carry no grid, legend or markers:
 ///     <see cref="WorldViewerProbeSampling.EntryId" /> is a one-texel checkerboard over the same 8,192 units, declared
 ///     opaque, and <see cref="WorldViewerProbeShapeStress.EntryId" /> the stress source's shape list beside a 2,048 x
-///     2,048 checkerboard declared premultiplied. Map coordinates are north-up: world X is map X and world Y is minus map
-///     Y. Identities are above 32 bits. Safe for concurrent loads.
+///     2,048 checkerboard declared premultiplied. <see cref="WorldViewerProbeTiles.EntryId" /> carries one layer
+///     streamed from <see cref="WorldViewerProbeTiles.Source" />, a new source reporting building on every map load, over
+///     the same 8,192 units, with no grid, legend or markers. Map coordinates are north-up: world X is map X and world Y
+///     is minus map Y. Identities are above 32 bits. Safe for concurrent loads.
 /// </remarks>
 internal sealed class WorldViewerProbeSource : IWorldDocumentSource
 {
@@ -187,7 +190,7 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
         };
     }
 
-    /// <summary>Lists the four groups and nine entries.</summary>
+    /// <summary>Lists the four groups and ten entries.</summary>
     /// <param name="cancellationToken">Checked before building.</param>
     /// <returns>The catalog.</returns>
     public ValueTask<WorldCatalog> LoadCatalogAsync(CancellationToken cancellationToken = default)
@@ -218,7 +221,9 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
             new WorldEntry(WorldViewerProbeSampling.EntryId, "Sampling Check", WorldEntryKind.Other, "worlds",
                 WorldCapabilities.Map2D, Generation) { Detail = "SAMPLING" },
             new WorldEntry(WorldViewerProbeShapeStress.EntryId, "Shape Stress", WorldEntryKind.Other, "worlds",
-                WorldCapabilities.Map2D, Generation) { Detail = "SHAPES" }
+                WorldCapabilities.Map2D, Generation) { Detail = "SHAPES" },
+            new WorldEntry(WorldViewerProbeTiles.EntryId, "Tile Streaming", WorldEntryKind.Other, "worlds",
+                WorldCapabilities.Map2D, Generation) { Detail = "TILES" }
         ]));
     }
 
@@ -242,6 +247,9 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
         if (string.Equals(entry.Id, WorldViewerProbeShapeStress.EntryId, StringComparison.Ordinal))
             return ValueTask.FromResult<WorldMapPresentation?>(Plain(entry,
                 WorldViewerProbeShapeStress.Layers(_shapes.Value), _shapes.Value.Bounds));
+        if (string.Equals(entry.Id, WorldViewerProbeTiles.EntryId, StringComparison.Ordinal))
+            return ValueTask.FromResult<WorldMapPresentation?>(Plain(entry, WorldViewerProbeTiles.Layers(),
+                new MapRectangle(0, 0, WorldSize, WorldSize)));
         var pixels = new byte[512 * 512 * 4];
         for (var offset = 0; offset < pixels.Length; offset += 4)
         {

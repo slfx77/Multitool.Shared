@@ -42,5 +42,23 @@
     <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapRasterAlpha.cs" Link="Maps/MapRasterAlpha.cs" />
     <!-- Pin the map shape batch plan (runs in paint order, the alpha rule, the limits) without Win2D, XAML or a GPU. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapShapeBatchPlan.cs" Link="Maps/MapShapeBatchPlan.cs" />
+    <!-- Pin the tile cache, request table, upload budget and status text without Win2D, XAML, a dispatcher or a GPU. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileCache.cs" Link="Maps/MapTileCache.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileRequestTable.cs" Link="Maps/MapTileRequestTable.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileUploadBudget.cs" Link="Maps/MapTileUploadBudget.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileStatusText.cs" Link="Maps/MapTileStatusText.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapTileKey.cs" Link="Maps/MapTileKey.cs" />
+    <!-- Exercise exact pooled ownership/epoch/upload helpers without XAML or native execution. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileBufferPool.cs" Link="PooledTiles/MapTileBufferPool.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileUploadLease.cs" Link="PooledTiles/MapTileUploadLease.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileUploadMailbox.cs" Link="PooledTiles/MapTileUploadMailbox.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapRasterTileLease.cs" Link="PooledTiles/MapRasterTileLease.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapRaster.cs" Link="PooledTiles/MapRaster.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapPoint.cs" Link="PooledTiles/MapPoint.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapRectangle.cs" Link="PooledTiles/MapRectangle.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapValidation.cs" Link="PooledTiles/MapValidation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapLimits.cs" Link="PooledTiles/MapLimits.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Media/DecodedImage.cs" Link="PooledTiles/DecodedImage.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Media/Images/PixelBuffers.cs" Link="PooledTiles/PixelBuffers.cs" />
   </ItemGroup>
 </Project>

@@ -27,11 +27,13 @@ namespace Slfx77.Multitool.Core.Maps;
 ///         is more than 24 of 255 off. <see cref="NearShrink" /> is the first mode in that order (cheapest first) that
 ///         passes at 1.4x and 1.9x, or the nearest when none does, and <see cref="FarShrink" /> the first of
 ///         Anisotropic and HighQualityCubic that passes at 3x and 6x; the probe fails its own check while either
-///         constant differs from its measurement, and while no mode passes. Measured on an NVIDIA GeForce RTX 4080
+///         constant differs from its measurement, and while no mode passes beyond the near-shrink deviation the owner
+///         accepted. Measured on an NVIDIA GeForce RTX 4080
 ///         (October 15, 2026): no mode passes 1.4x (MultiSampleLinear and HighQualityCubic 28.92 off, Anisotropic
 ///         44.08, Linear 104.08); at 1.9x HighQualityCubic and Anisotropic are 0.85 off, MultiSampleLinear 29.85 and
 ///         Linear 127.15. <see cref="NearShrink" /> is therefore HighQualityCubic, 4.92 over the bound at 1.4x and well
-///         within it at 1.9x. Models of the filters had predicted MultiSampleLinear (four averaged bilinear taps, at
+///         within it at 1.9x; the owner accepted that deviation on October 16, 2026. Models of the filters had predicted
+///         MultiSampleLinear (four averaged bilinear taps, at
 ///         most 12 off at 1.4x and 0.2 at 1.9x); Direct2D's MultiSampleLinear is not that filter. At 3x and 6x
 ///         Anisotropic is 14.67 and 0.50 off (HighQualityCubic the same), as predicted.
 ///     </para>

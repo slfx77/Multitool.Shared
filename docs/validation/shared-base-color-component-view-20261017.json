@@ -1,0 +1,230 @@
+{
+  "date": "2026-10-17",
+  "sourceCommit": "b1dd4f7f4afeeaaaf04c62c0264c8266d1ca144e",
+  "baseCommit": "239662855c18e2d0c518b223e7687fa2b4ac3927",
+  "sourcePaths": {
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs": "13971ddfd2ef3a3beef26aabbd63ebaffa544df462b9cd5a300a055cf711a631",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs": "f722867e557b420bfe2cb4a7a13c6513ae416ee8ebea94e3791a472ed1a69da3",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs": "e8f52635e348d01653d7a0b08db0cf17dd97d89b728d0fd2323594c65982fe57",
+    "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs": "39b82e7894c8f6cc8ace4cd313cca9210949415192ba636595a0cfcb6f013163"
+  },
+  "normalizedCommittedBytesMatchCompiledSource": true,
+  "implementation": "Custom routes can bind the existing prepared base-color mip zero without sRGB decoding. Only custom texture graphs allocate one extra descriptor per image; no new texture, upload, sampler, source or submission owner. Stock graphs retain the existing descriptor count and material tables.",
+  "consumerIntegration": "Not adopted by an application; no submodule pins changed. The maintained sample exercises the public callback API.",
+  "builds": {
+    "profile": "Full",
+    "configuration": "Release",
+    "isolated": true,
+    "nodes": 1,
+    "lockedNoRestore": true,
+    "renderer": {
+      "warnings": 110,
+      "errors": 0
+    },
+    "sample": {
+      "warnings": 14,
+      "errors": 0
+    },
+    "introducedLineFindings": 0,
+    "unchangedLineFindings": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+        "line": 620,
+        "severity": "warning",
+        "id": "S3358",
+        "message": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneTextureResources.cs(620,19): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+        "line": 171,
+        "severity": "warning",
+        "id": "S3358",
+        "message": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneRenderer.cs(171,9): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+        "line": 172,
+        "severity": "warning",
+        "id": "S3358",
+        "message": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneRenderer.cs(172,9): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+        "line": 221,
+        "severity": "warning",
+        "id": "S3877",
+        "message": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneRenderer.cs(221,13): warning S3877: Remove this 'throw' statement. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]"
+      }
+    ]
+  },
+  "sourceCorrespondence": {
+    "sourceOccurrences": 7,
+    "producerDeploymentPairs": 2,
+    "bindings": {
+      "native": {
+        "sources": {
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+            "sha256": "e8f52635e348d01653d7a0b08db0cf17dd97d89b728d0fd2323594c65982fe57"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+            "sha256": "f722867e557b420bfe2cb4a7a13c6513ae416ee8ebea94e3791a472ed1a69da3"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+            "sha256": "13971ddfd2ef3a3beef26aabbd63ebaffa544df462b9cd5a300a055cf711a631"
+          }
+        },
+        "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "pdbSha256": "df7866fe5457e647c385a01b937ddec7f8982359d61c071cac9575a4dfd2b19d",
+        "pdb": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.pdb",
+        "pdbGuid": "8bf9178b-b37c-43bd-8fe5-867f72fdd96c",
+        "assemblySha256": "2945af488d494e6398ac1fb39ba1e9bf27adc871773937efa104f47a079169ca"
+      },
+      "sample": {
+        "sources": {
+          "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs",
+            "sha256": "39b82e7894c8f6cc8ace4cd313cca9210949415192ba636595a0cfcb6f013163"
+          }
+        },
+        "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.NativeRendering.Sample.dll",
+        "pdbSha256": "95ade16ec328196d362d459830ba5dcd30a1686fc2a32de1fcf66c7cdeb43917",
+        "pdb": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.NativeRendering.Sample.pdb",
+        "pdbGuid": "fa0f11cd-8373-46be-abc5-c1a060986c2f",
+        "assemblySha256": "051f3515cf6d67aee4f8b089a8bad096476ad5addda4f6e54648f6b9ea4a1b49"
+      },
+      "deployedNative": {
+        "sources": {
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+            "sha256": "e8f52635e348d01653d7a0b08db0cf17dd97d89b728d0fd2323594c65982fe57"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+            "sha256": "f722867e557b420bfe2cb4a7a13c6513ae416ee8ebea94e3791a472ed1a69da3"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+            "sha256": "13971ddfd2ef3a3beef26aabbd63ebaffa544df462b9cd5a300a055cf711a631"
+          }
+        },
+        "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "pdbSha256": "df7866fe5457e647c385a01b937ddec7f8982359d61c071cac9575a4dfd2b19d",
+        "pdb": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.pdb",
+        "pdbGuid": "8bf9178b-b37c-43bd-8fe5-867f72fdd96c",
+        "assemblySha256": "2945af488d494e6398ac1fb39ba1e9bf27adc871773937efa104f47a079169ca"
+      }
+    }
+  },
+  "nativeCases": {
+    "packageManifest": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-base-color-component-view-20261017\\package-paths.json",
+      "sha256": "05aa1faa6528338195d714e41deeb03a32d334eeb856b0567aa164757cef02f6"
+    },
+    "ordinarySrgb": {
+      "expected": 92,
+      "observed": 92,
+      "checkedPixels": 2400,
+      "png": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-base-color-component-view-20261017\\results-r1\\srgb.png",
+      "pngSha256": "83e4cd425321bb47a0d3ee46cf7b23d08fc2c143234e58bad0176e43cdfa4fc2",
+      "rgbaSha256": "a7eb51454bf2eaadefc1505d046e73bbf1054e35b782bef50ee96075f168c275"
+    },
+    "rawLevelZero": {
+      "expected": 137,
+      "observed": 137,
+      "checkedPixels": 2400,
+      "png": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-base-color-component-view-20261017\\results-r1\\components.png",
+      "pngSha256": "944ca661b0228301e4501b07e4605e902781c8b0564af36f1c0912976cc9d983",
+      "rgbaSha256": "2f5df66e076b036dd5cac9c828f11f6265248544b4293b898bf87edc81a0a9f7"
+    },
+    "stockOnly": {
+      "expected": 92,
+      "observed": 92,
+      "checkedPixels": 2400,
+      "png": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-base-color-component-view-20261017\\results-r1\\stock.png",
+      "pngSha256": "83e4cd425321bb47a0d3ee46cf7b23d08fc2c143234e58bad0176e43cdfa4fc2",
+      "rgbaSha256": "a7eb51454bf2eaadefc1505d046e73bbf1054e35b782bef50ee96075f168c275"
+    },
+    "passed": true,
+    "guiStarted": false,
+    "scope": "Two-pixel synthetic prepared-SRV interpretation, same sampler and stock state restoration; no PSX or engine admission."
+  },
+  "nativeCaseCount": 3,
+  "unitTestsRun": 0,
+  "executionRecords": {
+    "build-r1": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-base-color-component-view-20261017\\build.ps1"
+      ],
+      "startedUtc": "2026-10-17T16:59:39.353157+00:00",
+      "exitCode": 1,
+      "finishedUtc": "2026-10-17T17:00:10.770901+00:00",
+      "logSha256": "92105f749d75e89cc0497be1e99c0ce513661d8b04fa85823d62ba5e2125ef7a"
+    },
+    "sample-r2": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-base-color-component-view-20261017\\build-sample.ps1"
+      ],
+      "startedUtc": "2026-10-17T17:01:14.030967+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T17:01:24.473020+00:00",
+      "logSha256": "2e30ea0934c3c90633ec81bed0e62976807b558a7538b84f09f2367ae4883428"
+    },
+    "build-r3": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-base-color-component-view-20261017\\build.ps1"
+      ],
+      "startedUtc": "2026-10-17T17:01:57.772622+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T17:02:22.813770+00:00",
+      "logSha256": "7fe145bed67726bc4ba140747e56c80eb708174ce4f6c8d4b1e927c6464dcf4b"
+    },
+    "native-r1": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-base-color-component-view-20261017\\run-probe.ps1"
+      ],
+      "startedUtc": "2026-10-17T17:02:23.747143+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T17:02:29.507692+00:00",
+      "logSha256": "90fa4260dd4ca382f6944f4446a772582aab75286ae3dd777a9b5aa0918682ab"
+    },
+    "bind-source": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-base-color-component-view-20261017\\bind-source.ps1"
+      ],
+      "startedUtc": "2026-10-17T17:02:51.600608+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T17:02:52.315448+00:00",
+      "logSha256": "9778bc02f194a88ed5b83927fd6ed0e40fa09ac3b1fb92c66dc26fe7e8459d7f"
+    }
+  },
+  "review": "psx_native_requirements independently reviewed the four paths; no blocking issue. Component table matches HLSL t0/s0; existing retirement and callback guards retained.",
+  "attempts": [
+    "Initial sample build failed two int-to-uint conditional conversions; fixed with explicit uint operands. Renderer was successful. Original failure retained.",
+    "One source documentation description was corrected before the final fresh renderer/sample qualification. No unrelated producer/test cohorts replayed."
+  ],
+  "limits": [
+    "Synthetic 2x1 black/gray midpoint with clamp/linear sampling; no original game fixture, PSX shader, GUI or engine-fidelity admission.",
+    "Only prepared mip zero is exposed; native mip/filter policy and exact PC/DC display rounding remain application work.",
+    "RGBA8 component access and stock continuation verified; float image sampling, nonzero mip requests and all richer roles remain untested by this fixture.",
+    "No new dynamic-lighting, animated-normal, alpha, shader displacement, sampler-allocation or offscreen ownership model.",
+    "Full M1-M6/TB1-TB6 and global quality, dependency and release gates remain active."
+  ]
+}

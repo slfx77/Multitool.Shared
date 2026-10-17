@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "scope": "Affected production/sample callables only; not repository-wide review coverage",
+  "sourceCommit": "b1dd4f7f4afeeaaaf04c62c0264c8266d1ca144e",
+  "reviewedCallables": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "callable": ".ctor(device,pixels,prepareBaseColorComponentViews)",
+      "fileSha256": "13971ddfd2ef3a3beef26aabbd63ebaffa544df462b9cd5a300a055cf711a631",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Selected immutable scene; initialized callback-scoped owners; existing resource caps and exact material identities.",
+      "externalCosts": "Fixed empty owner/dictionary construction; no graphics allocation."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "callable": "Initialize",
+      "fileSha256": "13971ddfd2ef3a3beef26aabbd63ebaffa544df462b9cd5a300a055cf711a631",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "N instances",
+        "I selected images",
+        "M selected materials",
+        "S referenced samplers",
+        "L mip levels",
+        "B uploaded pixel bytes"
+      ],
+      "time": "O(N log M + S log S + I + L + 11M + B), excluding native calls",
+      "auxiliarySpace": "O(I + M + S + L) managed planning; existing O(B) charged native staging/default allocations",
+      "assumptions": "Selected immutable scene; initialized callback-scoped owners; existing resource caps and exact material identities.",
+      "externalCosts": "Adapter allocation/footprint queries, texture/descriptor allocation and mapped row copies. New work adds one SRV creation per image only for custom-route graphs."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "callable": "GetBaseColorLevelZeroBinding",
+      "fileSha256": "13971ddfd2ef3a3beef26aabbd63ebaffa544df462b9cd5a300a055cf711a631",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "I prepared images",
+        "M materials",
+        "S samplers"
+      ],
+      "time": "Expected O(1); worst O(I+M+S) dictionary collision chains",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Selected immutable scene; initialized callback-scoped owners; existing resource caps and exact material identities.",
+      "externalCosts": "No image preparation/allocation. Returns borrowed descriptor handles."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "callable": "InitializeResources",
+      "fileSha256": "f722867e557b420bfe2cb4a7a13c6513ae416ee8ebea94e3791a472ed1a69da3",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "V posed vertices",
+        "T triangles",
+        "A source attribute bytes",
+        "B prepared texture bytes",
+        "D descriptors",
+        "C custom initialization cost"
+      ],
+      "time": "O(V+T+A+B+D+C), excluding device and shader compiler costs",
+      "auxiliarySpace": "Existing charged geometry/texture/staging/target ownership plus O(D) descriptors",
+      "assumptions": "Selected immutable scene; initialized callback-scoped owners; existing resource caps and exact material identities.",
+      "externalCosts": "Custom initialization and native resource/pipeline creation retain separate external costs; this change adds only constructor policy forwarding."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+      "callable": "BindBaseColorLevelZeroAndSampler",
+      "fileSha256": "e8f52635e348d01653d7a0b08db0cf17dd97d89b728d0fd2323594c65982fe57",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "I prepared images",
+        "M materials",
+        "S samplers"
+      ],
+      "time": "Expected O(1); dictionary worst O(I+M+S)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Selected immutable scene; initialized callback-scoped owners; existing resource caps and exact material identities.",
+      "externalCosts": "Records heap and two root-table bindings in caller-owned command list. No submission, upload or sampler allocation."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs",
+      "callable": ".ctor(document)",
+      "fileSha256": "39b82e7894c8f6cc8ace4cd313cca9210949415192ba636595a0cfcb6f013163",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "P material property tracks"
+      ],
+      "time": "O(P)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Selected immutable scene; initialized callback-scoped owners; existing resource caps and exact material identities.",
+      "externalCosts": "Delegates to exact existing sample admission and resource-free declaration construction."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs",
+      "callable": "CreateBaseColorComponentRoute",
+      "fileSha256": "39b82e7894c8f6cc8ace4cd313cca9210949415192ba636595a0cfcb6f013163",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "P material property tracks"
+      ],
+      "time": "O(P)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Selected immutable scene; initialized callback-scoped owners; existing resource caps and exact material identities.",
+      "externalCosts": "Constructs one resource-free sample owner; no shader compilation or native work."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs",
+      "callable": ".ctor(document,baseColorLevelZero)",
+      "fileSha256": "39b82e7894c8f6cc8ace4cd313cca9210949415192ba636595a0cfcb6f013163",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "P material property tracks"
+      ],
+      "time": "O(P)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Selected immutable scene; initialized callback-scoped owners; existing resource caps and exact material identities.",
+      "externalCosts": "Existing narrow fixed-primitive/material checks; material animation admission traverses property tracks."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs",
+      "callable": "Initialize",
+      "fileSha256": "39b82e7894c8f6cc8ace4cd313cca9210949415192ba636595a0cfcb6f013163",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "H shader source bytes",
+        "B compiled bytecode bytes"
+      ],
+      "time": "O(H+B) managed setup plus fixed sixteen native pipeline creations",
+      "auxiliarySpace": "O(B) shader bytecode and fixed root/PSO ownership",
+      "assumptions": "Selected immutable scene; initialized callback-scoped owners; existing resource caps and exact material identities.",
+      "externalCosts": "Runtime shader compiler and driver PSO creation have implementation/device-dependent external costs; no duplicate texture upload."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs",
+      "callable": "Record",
+      "fileSha256": "39b82e7894c8f6cc8ace4cd313cca9210949415192ba636595a0cfcb6f013163",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "T drawn triangles",
+        "F rasterized fragments"
+      ],
+      "time": "O(1) CPU command recording for this fixed one-stream/32-word route",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Selected immutable scene; initialized callback-scoped owners; existing resource caps and exact material identities.",
+      "externalCosts": "GPU O(T+F) at fixed shader cost plus driver scheduling; bound view/sampler remains borrowed. No per-draw graphics allocation."
+    }
+  ],
+  "invalidation": "Any listed source file hash change invalidates its rows. Existing unrelated quality debt remains open."
+}

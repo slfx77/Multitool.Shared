@@ -1,5 +1,7 @@
 # Application migration workflows
 
+NMT `0da3123b` removes the required AMR encoded-array route from GUI conversion/audition and content discovery through existing Shared staging/retirement. The exact clean `b26448c2` pin remains.68 affected cases qualify across64 unchanged retained passes and4 corrected fixture passes; Full portable/tests/Windows934/625/293warnings,0errors/no scoped findings.15source/PDB bindings match. Native GUI, real-codec and broader release acceptance remain open. [Receipt](validation/nmt-amr-streaming-20261017.json).
+
 Shared `5b82434c` adds exact per-primitive source-normal consumption to application shader routes without rewriting unlit materials. The existing bounded normal owner supports ordinary and camera-affected poses.53 affected tests and four synthetic native cases pass; this establishes the mechanism and sample integration, not a game lighting equation or consumer adoption. [API](native-scene-draw-routes.md), [receipt](validation/shared-source-normal-routes-20261017.json).
 
 October17 NMT `ad248753` enables the existing Shared Scene/Map composition for

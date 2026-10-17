@@ -59,6 +59,8 @@ The route owns its complete root signature, pipelines and application resources.
 Reuse `ShaderPipelineResources` and the existing shader compiler. Color targets
 use `B8G8R8A8_UNorm_SRgb` with the admitted sample count and `D32_Float` depth.
 Inspection uses single-sample `R32G32B32A32_UInt` and `D32_Float`.
+Disable blending explicitly for integer targets: the pinned Vortice
+`BlendDescription.Opaque` preset still enables One/Zero blending.
 
 Callbacks receive corrected projection and lighting, sampled material factors,
 winding, wireframe policy and an explicit pass. Preserve ordinary, opaque-only
@@ -90,3 +92,17 @@ implemented adapters and evidence. The external sample at
 `tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs`
 exercises a deliberately narrow opaque, unlit source-color route beside an
 ordinary stock primitive.
+
+
+## Recorded verification
+
+Source `f378210c` passes 17 portable cases and four windowless native cases.
+The public sample draws red from its padded source stream beside stock green,
+with zero blue fallback pixels. Both are inspected at two translated poses;
+the custom draw retains the original triangle word despite a degenerate prefix.
+Cancellation permits a subsequent query. Failures after real pipeline creation
+and after draw recording retain their original exceptions and release the route
+before the source. This demonstrates root/pipeline/geometry restoration, not
+independent perturbation of every other state binding. The source probe counts
+release effects rather than disposal invocations. See the
+[receipt and remaining limits](validation/shared-native-scene-draw-routes-20261017.json).

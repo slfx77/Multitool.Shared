@@ -1,0 +1,89 @@
+{
+  "recordedUtc": "2026-10-17T02:00:00.790981+00:00",
+  "sourceCommit": "d785ebcbaf9b1c4267c15f11ef1ba26f86876792",
+  "implementation": "Committed",
+  "consumerIntegration": "Actual NMT portable and Windows adapters",
+  "acceptance": "Focused source-bound qualification; full program and release readiness remain open",
+  "packet": "TestOutput/nmt-xbx-family-20261017",
+  "builds": {
+    "portable": {
+      "startedUtc": "2026-10-17T00:27:18.3357156+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T00:31:48.0391311+00:00",
+      "phase": "portable",
+      "warnings": 313,
+      "errors": 0,
+      "changedFileDiagnostics": 0
+    },
+    "tests": {
+      "startedUtc": "2026-10-17T00:31:50.0518976+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T00:35:12.7221855+00:00",
+      "phase": "tests",
+      "warnings": 625,
+      "errors": 0,
+      "changedFileDiagnostics": 0
+    },
+    "windows": {
+      "startedUtc": "2026-10-17T00:35:14.6730731+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T00:43:02.8935733+00:00",
+      "phase": "windows",
+      "warnings": 290,
+      "errors": 0,
+      "changedFileDiagnostics": 0
+    }
+  },
+  "tests": {
+    "tests": 61,
+    "passed": 61,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792197792617,
+    "stop": 1792197796856
+  },
+  "sourceBindings": 18,
+  "deployments": 24,
+  "frozenSources": {
+    "src/NeversoftMultitool/CLI/XbxTexCommand.cs": "cf314f2184f8ad7ab862918cfc65f885fb30b8c080afa868e705d0e27e65290c",
+    "src/NeversoftMultitool/Core/Formats/Texture/TextureFileFormat.cs": "e919d52a4ab11e70c4ea3649ae1c849c6e66bb15063f93b1d02b01c7bfd5fb15",
+    "src/NeversoftMultitool/Core/Formats/Texture/TextureSourceDecoding.cs": "4809d8548dd3c35c58ae69f6ad1378b5d7a457f7bbb0b34d1d673443371bc324",
+    "src/NeversoftMultitool/Core/Formats/Texture/TextureExtractionOperation.cs": "b2748f3cc18a7abe973392c99b9489a24464f90d8cd19121ecdbca62d13a2b55",
+    "src/NeversoftMultitool/Core/Formats/Texture/TextureExtractionOperations.cs": "1494bc796a2d8685c6772e2c4990367f5d9a49b96fa882073a0216289122fc37",
+    "src/NeversoftMultitool/Core/Formats/Texture/TextureExtractionRequest.cs": "56b616bc4c28cec9489ebe78a0249554b2ae869e20a5a52da8e092802ac5d40e",
+    "src/NeversoftMultitool/Resources/Explore.en-US.json": "487e3d4f9a0bb63ced20017fe3abcdbfac3ac32ef96d9a514eaf2224c9f086fe",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Texture/TextureExtractionOperationTests.cs": "14df5ef7946a682edc68a1151eb4c6fb86da266e7a15c298a424a086efe9ad8e",
+    "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs": "0309b2d45eca0afc008c56d448b890af71abe14e30ea9065869f19303dcebb10"
+  },
+  "committedSourceProof": "TestOutput/nmt-xbx-family-20261017/committed-source.json",
+  "retention": {
+    "logs": 5,
+    "originalBytes": 1212772,
+    "retainedBytes": 45312,
+    "verifiedLossless": true
+  },
+  "noPublicOperation": true,
+  "sharedPin": "9ab174108958c8d8df2e62892100dc0f110777af",
+  "newCases": 18,
+  "syntheticCases": 61,
+  "embeddedCatalogs": 2,
+  "preserved": [
+    "Filename-directed strict and fallback physical readers, original companion and I/O rules",
+    "Original filenames, planned output stems, PNG writers and failure messages",
+    "Empty parsed inputs succeed; nonempty zero-decoded inputs fail",
+    "CLI names/options/defaults/cancellation boundary/counts/console grammar and raw writer failures",
+    "Existing generic GUI detected routes and old enum values",
+    "Original310status entries/staged changes and26protected README/lock paths"
+  ],
+  "corrections": [
+    "Initial compile309warnings/2errors from missing namespace used by retained Aspyr filename classifiers; import restored before tests and Windows build"
+  ],
+  "open": [
+    "Native GUI interaction, platform publishes and clean release builds",
+    "Broader fidelity/domain/quality/licensing acceptance",
+    "GAX bounded synthesis and GUI/CLI operation integration"
+  ]
+}

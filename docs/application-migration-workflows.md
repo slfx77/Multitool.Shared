@@ -1,15 +1,29 @@
 # Application migration workflows
 
-October 16 NMT operation successor: source `18f3ac45`, handoff `59185470`, exact
+October 17 current checkpoints: NMT source `d785ebcb` retains exact clean Shared
+`9ab17410`. Its Xbox texture CLI now executes the registered family adapter with
+unchanged filename/fallback/companion/output/error policy. All 61 synthetic cases
+pass (18 new); Full portable/test/Windows builds have 313/625/290 warnings, zero
+errors and no changed-file findings. Eighteen source/PDB bindings, two catalogs
+and 24 deployments match. [Receipt](validation/nmt-xbox-texture-operation-20261017.json).
+
+Canonical Shared source `10a768a0` adds exact bounded PCM16 block output through
+the existing WAVE exporter. All 23 cases pass (16 new); Full Media/test builds
+have 206/331 warnings, zero errors/no changed-file findings; five source/PDB
+bindings and four deployments match. [Receipt](validation/pcm16-wave-blocks-20261017.json).
+Next: use it for bounded GAX synthesis and the actual NMT GUI/CLI operation paths.
+NMT adoption remains outstanding; no GAX source has been edited. Broader native,
+platform, domain, fidelity, quality, licensing and release gates remain open.
+
+Previous October 16 NMT operation successor: source `18f3ac45`, handoff `59185470`, exact
 clean Shared `9ab17410`. PAK/Disc/NextGen requests now use existing typed executable
 registrations with truthful invariant dependencies and source-specific captions.
 GBC single-layer PNG encoding uses its transaction stage without two application
 encoded buffers; batch planning is unchanged. All52selected cases pass/13new in
 10s232ms; Full313/625/290warnings, zero errors/no changed-file findings;13PDB
 bindings,2catalogs and24deployments match. [Receipt](validation/nmt-conditional-operations-20261016.json).
-The separate Xbox texture CLI reader-family adapter remains actual implementation
-work; preserve its exact fallback/I/O/stem/diagnostic/zero-output policies. All
-native/platform/fidelity/domain/quality/licensing/release gates remain separate.
+The Xbox texture CLI reader-family successor is qualified above. These earlier
+checks retain their original scope; broader acceptance remains separate.
 
 October 16 NMT successor: PNG source `217dd813`, handoff `94c683f1`, unchanged
 exact clean Shared `9ab17410`. All31direct encodes in21Core/CLI files now borrow
@@ -18,7 +32,8 @@ Windows313/625/290warnings, zero errors/no introduced finding;64source/PDB
 bindings and24deployments match. [Source-bound receipt](validation/nmt-shared-png-20261016.json).
 The thirteen-minute cartridge cohort is not a routine repeat gate for unrelated
 changes. The later operation/staging checkpoint above completes that candidate and
-single-layer buffer removal; Xbox CLI reader-policy adaptation remains explicit work. No broader/native/release acceptance claim.
+single-layer buffer removal. The latest Xbox CLI receipt above closes that
+reader-policy extraction; broader/native/release acceptance remains open.
 
 The [active-work record](../WORKING-STATE.md) holds current commits, pins and next
 actions. The following receipts describe earlier source-bound increments.

@@ -7,7 +7,7 @@ audit imported portions, then apply the authorized 0BSD terms to the owned scope
 Unreviewed scopes retain their current terms until their ownership is resolved.
 Imported licenses and distribution obligations remain separate from this policy.
 
-## Open scope: native Direct3D12 license reconciliation
+## Completed scope: native Direct3D12 implementation
 
 The October 9 "Renderer merge R0 response" in the canonical
 [coordination file](../INTER-SESSION.md) explicitly preserves the existing
@@ -17,15 +17,29 @@ from another owned application is not itself a reason to restore the previous
 terms. That response also leaves genuine imported obligations subject to a
 per-file ownership audit before adoption.
 
-The deletion remains an unfinished working-tree change. The committed file,
-adjacent `NOTICE.md` references to that MIT license, and the project's
-`0BSD AND MIT` package expression have not been reconciled as a completed scope.
-The shader-helper disposition below covers a separate project and does not close
-this renderer review. Future adoption must bind the reviewed owned/imported
-scope and update source notices, package metadata and distributed license files
-together. Preserve donor provenance and genuine Vortice, SharpGen and other
-third-party obligations. Existing consumer pins and historical distribution
-evidence retain their recorded terms.
+The October 17 source review covers the current 129 C#/HLSL files in
+`WinUI.Direct3D12`, including its recorded Bethesda device/queue/surface,
+normal-map, sky, selection, capture and texture-upload adaptations and AWE's
+visual-geometry collision policy. It found no concrete separately imported source
+implementation in this scope; the independently implemented glTF equations and
+derivative basis are distinguished from the owned donors. Twenty source files
+already declare 0BSD. The exact source hashes, inspected donor and retained
+third-party license hashes are in the
+[scoped audit](validation/native-renderer-owned-license-audit-20261017.json).
+This bounded provenance review does not claim an exhaustive authorship proof or
+relicense unrelated application source.
+
+The owned implementation now inherits root 0BSD package metadata. Its notice
+retains donor provenance, replaces the superseded first-party MIT disposition,
+and distributes the linked root text as `LICENSE.0BSD.txt`. The intentional
+`LICENSE.BMT.txt` deletion is included in this scoped reconciliation. All three
+Vortice/SharpGen dependency license copies and their output/publish/package
+rules remain. No dependency implementation, version or license is changed.
+
+Existing consumer pins and historical distribution evidence retain their
+recorded terms. New consumer adoption and actual final publish/package notice
+coverage remain separate gates. The shader-helper disposition below continues
+to cover its separate project; broader ownership/distribution work remains open.
 
 ## Shader compilation and bytecode packs
 

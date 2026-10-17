@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-17T18:59:36.440666+00:00",
+  "scope": "Owner-authorized0BSD reconciliation of reviewed Direct3D12 source, project metadata and first-party notice; not whole-suite licensing or distribution acceptance.",
+  "sourceBaseCommit": "071c4a4a0d77f1872c3afd713995187eec0f63e8",
+  "changedSourceHashes": {
+    "src/Slfx77.Multitool.WinUI.Direct3D12/NOTICE.md": "ee0da61f63a66804855ca4c1ffcbf8e80fe5f8684de5b4981562424c046c0753",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Slfx77.Multitool.WinUI.Direct3D12.csproj": "06b575d49a9a0c3c77479066c4ce8604962591dbcdc0acec12ad47b4d8408431",
+    "docs/owned-source-licensing.md": "9b18068ec41c326bc59643936f20d183ab053e82d51d4cb6458cd1de8088f91e",
+    "docs/direct3d12-backend.md": "e72e7e566e5c69ec26ed8ffa44f8043a1923cb4a47c4c886975ee06573a54279"
+  },
+  "sourceAudit": {
+    "path": "docs\\validation\\native-renderer-owned-license-audit-20261017.json",
+    "sha256": "0535486753fd10a4e98423a06dabf5cad5e080bec236db677fb7c3ac059340c6"
+  },
+  "obsoleteFirstPartyLicense": "Intentional existing LICENSE.BMT.txt deletion included; no third-party license removed.",
+  "projectEvaluation": {
+    "sha256": "68485a39a9367b0ac1f526553a2671a45c9e7883d4e8920cb030eaeb57196e0f",
+    "command": "dotnet msbuild <Direct3D12.csproj> -nologo -getProperty:PackageLicenseExpression -getItem:None -p:Configuration=Release -p:Platform=x64",
+    "buildOrRestoreRequested": false,
+    "packageLicenseExpression": "0BSD",
+    "linkedOwnedLicense": {
+      "Identity": "../../LICENSE",
+      "Link": "LICENSE.0BSD.txt",
+      "Pack": "true",
+      "PackagePath": "notices/Direct3D12/LICENSE.0BSD.txt",
+      "CopyToOutputDirectory": "PreserveNewest",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "TargetPath": "notices/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.0BSD.txt",
+      "FullPath": "C:\\dev\\Multitool\\Multitool.Shared\\LICENSE",
+      "RootDir": "C:\\",
+      "Filename": "LICENSE",
+      "Extension": "",
+      "RelativeDir": "..\\..\\",
+      "Directory": "dev\\Multitool\\Multitool.Shared\\",
+      "RecursiveDir": "",
+      "ModifiedTime": "",
+      "CreatedTime": "",
+      "AccessedTime": "",
+      "DefiningProjectFullPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj",
+      "DefiningProjectDirectory": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\",
+      "DefiningProjectName": "Slfx77.Multitool.WinUI.Direct3D12",
+      "DefiningProjectExtension": ".csproj"
+    },
+    "retainedDependencyLicenses": {
+      "LICENSE.Vortice.txt": {
+        "sha256": "82bd4e84d144bebbb519ed05899f0ceaeaf2e0f95160ac32fd8cc388710c76d0",
+        "packagePath": "notices/Direct3D12/LICENSE.Vortice.txt",
+        "outputPath": "notices/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.Vortice.txt"
+      },
+      "LICENSE.Vortice.Mathematics.txt": {
+        "sha256": "cf72351fa2e9f2eb181af7fd508dd73da1d84ba43575cb98f7af22f26a81af5e",
+        "packagePath": "notices/Direct3D12/LICENSE.Vortice.Mathematics.txt",
+        "outputPath": "notices/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.Vortice.Mathematics.txt"
+      },
+      "LICENSE.SharpGen.txt": {
+        "sha256": "1cc7abd1e97575838535484bef6e4ab14e81681ddf7837672acede5fca1d4e30",
+        "packagePath": "notices/Direct3D12/LICENSE.SharpGen.txt",
+        "outputPath": "notices/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.SharpGen.txt"
+      }
+    }
+  },
+  "verification": "Metadata evaluated successfully; owned license and all three dependency notices retain explicit output/publish/package destinations. No authored C#/HLSL or dependency version changed; no runtime tests repeated for this metadata-only change.",
+  "remaining": [
+    "Actual final package/publish distribution checks, transitive/native dependency closure and deliberate consumer pin adoption.",
+    "Broader M6 licensing/ownership and all remaining application feature/acceptance work."
+  ]
+}

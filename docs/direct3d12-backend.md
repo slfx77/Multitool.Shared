@@ -61,6 +61,9 @@ their actual Windows/Linux `4ac81fc` source; input equivalence qualifies the mer
 without relabeling those executions. Arbitrary recorder reentrancy, an actual
 failing native Close and device recovery are outside these checks.
 
-The library retains the extracted MIT provenance and dependency license texts
-beside its project. Package versions are centrally pinned. The gallery references
-this project and no longer owns a second device or surface implementation.
+The acceptance results above retain the license terms of their recorded source.
+The current owned implementation uses the owner's authorized 0BSD terms, with
+donor provenance and genuine Vortice/SharpGen MIT notices retained. See the
+[scoped disposition](owned-source-licensing.md#completed-scope-native-direct3d12-implementation).
+Package versions are centrally pinned. The gallery references this project and
+no longer owns a second device or surface implementation.

@@ -9,7 +9,6 @@
     <!-- Keep locked restore independent of previously generated package imports. -->
     <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
     <Description>Optional native Direct3D12 rendering for shared Multitool WinUI viewports.</Description>
-    <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
@@ -26,6 +25,10 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Scenes/Shaders/Scene.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.Scene.hlsl" />
+    <None Include="../../LICENSE" Link="LICENSE.0BSD.txt" Pack="true"
+          PackagePath="notices/Direct3D12/LICENSE.0BSD.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.0BSD.txt" />
     <None Update="LICENSE.*;NOTICE.md" Pack="true" PackagePath="notices/Direct3D12/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.WinUI.Direct3D12/%(Filename)%(Extension)" />

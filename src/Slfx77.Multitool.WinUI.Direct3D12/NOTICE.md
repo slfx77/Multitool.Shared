@@ -7,9 +7,14 @@ implementation is extracted from the Shared native viewport gallery at
 `NativeViewportProbeSurface.cs`. That implementation adapts
 BethesdaMultitool's `GpuDevice12.cs`, `D3D12FenceWaiter.cs`,
 `GpuCommandRecorder12.cs` and `GpuSwapChainSurface12.cs`, from the native
-viewport candidate based on `8d868e72`. BethesdaMultitool is copyright
-(c) 2026 slfx77 under the MIT license reproduced in `LICENSE.BMT.txt`.
-Existing terms are preserved for the extracted implementation.
+viewport candidate based on `8d868e72`. The Bethesda and AWE adaptations and
+authored Shared implementation are owned application code, copyright
+(c) 2026 slfx77. The owner's authorized 0BSD terms apply to this reviewed source
+scope. The root license is distributed as `LICENSE.0BSD.txt`; the superseded
+first-party MIT copy is no longer included. Donor provenance remains recorded
+here. The source-hashed review is in
+`docs/validation/native-renderer-owned-license-audit-20261017.json` in the Shared
+repository. Genuine dependency licenses below retain their original terms.
 
 The development gallery retains generated marker drawing and its explicit
 owned-device removal command. This library contains their shared native
@@ -21,7 +26,7 @@ BethesdaMultitool `reference.frag.hlsl` at
 `9f08c55d2631803a5e39f691e0ad71dc93c250cc`. It retains the guarded tangent/bitangent
 normalization, bump scale and back-face basis treatment. Game-specific DDS
 conventions, specular masks and lighting routes remain application adapters.
-The existing Bethesda attribution and license above also cover this extraction.
+The owned-source attribution and 0BSD disposition above cover this extraction.
 
 Flat-normal presentation follows the missing-NORMAL rule in the
 [glTF 2.0 geometry specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#meshes).

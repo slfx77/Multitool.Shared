@@ -9,19 +9,20 @@ namespace Slfx77.Multitool.Core.Maps;
 
 /// <summary>Adapts one immutable regional layer to bounded Shared map tiles with explicit input and buffer ownership.</summary>
 /// <remarks>The consuming viewer owns scheduling and cache budgets. This producer owns admitted request lifetimes;
-/// it renders directly into each final 256-pixel tile and never prepares or crops a complete level raster.</remarks>
+/// it renders directly into each final tile and never prepares or crops a complete level raster.</remarks>
 public sealed class RegionalMapRasterTileSource : IMapRasterTileLeaseSource, IAsyncDisposable
 {
     private const int TileSize = 256;
-    private const int TileBytes = TileSize * TileSize * 4;
     private readonly Lock _gate = new();
-    private readonly Action<int, int, int, int, Memory<byte>, CancellationToken> _renderRegion;
+    private readonly Func<int, int, int, int, Memory<byte>, CancellationToken, bool> _renderRegion;
     private readonly Func<IAsyncDisposable> _acquireSourceLease;
     private readonly CancellationToken _sourceCancellation;
     private readonly CancellationTokenSource _stop = new();
     private readonly RetainedAsyncDisposal _retainedInputs = new();
     private readonly HashSet<Task> _loads = [];
     private readonly MapTileLevel _level;
+    private readonly MapRasterAlpha _alpha;
+    private readonly int _tileBytes;
     private bool _stopping;
     private Task? _disposeTask;
 
@@ -43,34 +44,75 @@ public sealed class RegionalMapRasterTileSource : IMapRasterTileLeaseSource, IAs
     public RegionalMapRasterTileSource(int width, int height, long generation,
         Action<int, int, int, int, Memory<byte>, CancellationToken> renderRegion,
         Func<IAsyncDisposable> acquireSourceLease, CancellationToken sourceCancellation = default)
+        : this(width, height, generation, CreateNativeLevel(width, height, renderRegion, acquireSourceLease),
+            MapRasterAlpha.Straight, (left, top, pixelWidth, pixelHeight, pixels, token) =>
+            {
+                renderRegion(left, top, pixelWidth, pixelHeight, pixels, token);
+                return true;
+            }, acquireSourceLease, sourceCancellation)
     {
+    }
+
+    /// <summary>Captures one caller-declared regional tile level and its unchanged pixel/alpha interpretation.</summary>
+    /// <param name="width">Positive unpadded pixel width at this level, measured from local pixel zero.</param>
+    /// <param name="height">Positive unpadded pixel height at this level, measured from local pixel zero.</param>
+    /// <param name="generation">Immutable source/layer generation used by the tile cache.</param>
+    /// <param name="level">A zero-based grid covering the image, with finite representable map placement.</param>
+    /// <param name="alpha">The callback's RGBA8 alpha convention; Opaque requires an exactly filled grid.</param>
+    /// <param name="renderRegion">Fills a packed tile directly and returns true to publish it, or false for no tile.</param>
+    /// <param name="acquireSourceLease">Acquires a distinct existing input lease before each worker is queued.</param>
+    /// <param name="sourceCancellation">The original generation's borrowed cancellation token.</param>
+    /// <exception cref="ArgumentNullException">The level, callback or retention factory is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Image dimensions, alpha, grid or placed bounds are invalid.</exception>
+    /// <remarks>Callback left/top are checked local pixel offsets; map origin and density affect placement only.
+    /// Tile width/height come from the supplied level. True requires all logical pixels initialized, including
+    /// transparent padding beyond the unpadded image. False publishes nothing and releases the original rental.
+    /// Both outcomes wait for source release; rental cleanup failures remain errors and are retained for explicit
+    /// retry. Concurrent callbacks, root-source retention and shutdown follow the original constructor's contract.</remarks>
+    public RegionalMapRasterTileSource(int width, int height, long generation, MapTileLevel level, MapRasterAlpha alpha,
+        Func<int, int, int, int, Memory<byte>, CancellationToken, bool> renderRegion,
+        Func<IAsyncDisposable> acquireSourceLease, CancellationToken sourceCancellation = default)
+    {
+        ArgumentNullException.ThrowIfNull(level);
         ArgumentNullException.ThrowIfNull(renderRegion);
         ArgumentNullException.ThrowIfNull(acquireSourceLease);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
-        if (((long)width + TileSize - 1) / TileSize * TileSize > int.MaxValue)
+        if (!Enum.IsDefined(alpha))
         {
-            throw new ArgumentOutOfRangeException(nameof(width), "Original pixel width exceeds the padded tile domain.");
+            throw new ArgumentOutOfRangeException(nameof(alpha));
         }
-        if (((long)height + TileSize - 1) / TileSize * TileSize > int.MaxValue)
+        if (level.FirstColumn != 0 || level.FirstRow != 0 ||
+            (long)level.ColumnCount * level.PixelWidth < width ||
+            (long)level.RowCount * level.PixelHeight < height ||
+            (long)level.ColumnCount * level.PixelWidth > int.MaxValue ||
+            (long)level.RowCount * level.PixelHeight > int.MaxValue)
         {
-            throw new ArgumentOutOfRangeException(nameof(height), "Original pixel height exceeds the padded tile domain.");
+            throw new ArgumentOutOfRangeException(nameof(level), "The zero-based pixel grid must cover the image without overflow.");
         }
+        if (alpha == MapRasterAlpha.Opaque &&
+            ((long)level.ColumnCount * level.PixelWidth != width || (long)level.RowCount * level.PixelHeight != height))
+        {
+            throw new ArgumentOutOfRangeException(nameof(alpha), "Opaque pixels cannot declare transparent edge padding.");
+        }
+        _ = level.GetTileBounds(0, 0);
+        _ = level.GetTileBounds(level.ColumnCount - 1, level.RowCount - 1);
         _renderRegion = renderRegion;
         _acquireSourceLease = acquireSourceLease;
         _sourceCancellation = sourceCancellation;
         Generation = generation;
         Width = width;
         Height = height;
-        _level = new MapTileLevel(new MapPoint(0, 0), TileSize, TileSize, TileSize, TileSize, 0, 0,
-            (width + TileSize - 1) / TileSize, (height + TileSize - 1) / TileSize);
+        _level = level;
+        _alpha = alpha;
+        _tileBytes = checked(level.PixelWidth * level.PixelHeight * 4);
         Levels = Array.AsReadOnly(new[] { _level });
     }
 
     /// <summary>Gets the immutable source/layer generation; request cancellation does not rewrite cache identity.</summary>
     public long Generation { get; }
 
-    /// <summary>Gets the single native-density 256-by-256 pixel tile grid.</summary>
+    /// <summary>Gets the single immutable tile grid, using native-density 256-pixel tiles by default.</summary>
     public IReadOnlyList<MapTileLevel> Levels { get; }
 
     /// <summary>Gets original image width, excluding transparent final-tile padding.</summary>
@@ -82,7 +124,7 @@ public sealed class RegionalMapRasterTileSource : IMapRasterTileLeaseSource, IAs
     /// <summary>Gets whether an active or failed input release still retains resources.</summary>
     public bool HasPendingCleanup => _retainedInputs.HasPending;
 
-    /// <summary>Uses the existing density admission rule with this source's one native-resolution level.</summary>
+    /// <summary>Uses the existing density admission rule with this source's one declared resolution.</summary>
     /// <param name="pixelsPerMapUnit">Requested output density; negative values and NaN are invalid.</param>
     /// <returns>The sole level index, zero.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The density is negative or NaN.</exception>
@@ -91,7 +133,7 @@ public sealed class RegionalMapRasterTileSource : IMapRasterTileLeaseSource, IAs
     /// <summary>Produces one independently owned array for callers using the borrowed-raster API.</summary>
     /// <param name="key">An existing level-zero tile, including any right/bottom padding.</param>
     /// <param name="cancellationToken">The current viewport request token.</param>
-    /// <returns>A complete straight-alpha tile whose array remains valid independently of source retirement.</returns>
+    /// <returns>A complete tile independent of source retirement, or null for an unpublished region.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The tile does not exist.</exception>
     /// <exception cref="ObjectDisposedException">Adapter shutdown has stopped new admissions.</exception>
     /// <exception cref="OperationCanceledException">The source, request or adapter is canceled before publication.</exception>
@@ -106,7 +148,7 @@ public sealed class RegionalMapRasterTileSource : IMapRasterTileLeaseSource, IAs
     /// <param name="key">An existing level-zero tile.</param>
     /// <param name="buffers">A request-scoped borrowed allocator; it is never retained or disposed.</param>
     /// <param name="cancellationToken">The current viewport request token.</param>
-    /// <returns>A consumer-owned lease with exactly one 256-by-256 RGBA raster.</returns>
+    /// <returns>A consumer-owned lease with one complete declared-size RGBA raster, or null for an empty region.</returns>
     /// <exception cref="ArgumentNullException">The allocator is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The tile does not exist.</exception>
     /// <exception cref="ObjectDisposedException">Adapter shutdown has stopped new admissions.</exception>
@@ -190,12 +232,16 @@ public sealed class RegionalMapRasterTileSource : IMapRasterTileLeaseSource, IAs
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(_sourceCancellation, cancellationToken, _stop.Token);
         var token = linked.Token;
         token.ThrowIfCancellationRequested();
-        var pixels = new byte[TileBytes];
-        await RenderAsync(key, pixels, token).ConfigureAwait(false);
+        var pixels = new byte[_tileBytes];
+        var publish = await RenderAsync(key, pixels, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
-        return new MapRaster(new DecodedImage(TileSize, TileSize, pixels), _level.GetTileBounds(key.Column, key.Row))
+        if (!publish)
         {
-            Alpha = MapRasterAlpha.Straight
+            return null;
+        }
+        return new MapRaster(new DecodedImage(_level.PixelWidth, _level.PixelHeight, pixels), _level.GetTileBounds(key.Column, key.Row))
+        {
+            Alpha = _alpha
         };
     }
 
@@ -213,12 +259,19 @@ public sealed class RegionalMapRasterTileSource : IMapRasterTileLeaseSource, IAs
         IMemoryOwner<byte>? rental = null;
         try
         {
-            rental = buffers.Rent(TileBytes);
-            var pixels = rental.Memory[..TileBytes];
-            await RenderAsync(key, pixels, token).ConfigureAwait(false);
+            rental = buffers.Rent(_tileBytes);
+            var pixels = rental.Memory[.._tileBytes];
+            var publish = await RenderAsync(key, pixels, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            var lease = new MapRasterTileLease(rental, TileSize, TileSize,
-                _level.GetTileBounds(key.Column, key.Row), MapRasterAlpha.Straight);
+            if (!publish)
+            {
+                var cleanup = _retainedInputs.Own(new MediaInputOwner(new MapRasterBufferRetirement(rental)))!;
+                rental = null;
+                await cleanup.DisposeAsync().ConfigureAwait(false);
+                return null;
+            }
+            var lease = new MapRasterTileLease(rental, _level.PixelWidth, _level.PixelHeight,
+                _level.GetTileBounds(key.Column, key.Row), _alpha);
             rental = null;
             return lease;
         }
@@ -241,21 +294,51 @@ public sealed class RegionalMapRasterTileSource : IMapRasterTileLeaseSource, IAs
     /// <param name="key">The validated original pixel tile.</param>
     /// <param name="destination">The final exact packed tile buffer, borrowed by the worker until it drains.</param>
     /// <param name="token">The linked source, request and adapter-stop cancellation.</param>
-    /// <returns>Completion after direct decoding and the retained source's release attempt.</returns>
+    /// <returns>The callback's publication decision after direct decoding and the retained source's release.</returns>
     /// <remarks>Shared's owning cleanup preserves the original decode failure first when source release also fails,
     /// and retains failed cleanup for explicit adapter disposal without repeating the decoder.</remarks>
-    private async Task RenderAsync(MapTileKey key, Memory<byte> destination, CancellationToken token)
+    private async Task<bool> RenderAsync(MapTileKey key, Memory<byte> destination, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var sourceLease = _acquireSourceLease() ??
             throw new InvalidOperationException("The map source retention factory supplied no lease.");
+        var publish = false;
         await _retainedInputs.RunOwnedAsync(async () =>
         {
             token.ThrowIfCancellationRequested();
-            await Task.Run(() => _renderRegion(key.Column * TileSize, key.Row * TileSize,
-                TileSize, TileSize, destination, token), token).ConfigureAwait(false);
+            publish = await Task.Run(() => _renderRegion(checked(key.Column * _level.PixelWidth),
+                checked(key.Row * _level.PixelHeight), _level.PixelWidth, _level.PixelHeight, destination, token), token)
+                .ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
         }, sourceLease).ConfigureAwait(false);
+        return publish;
+    }
+
+    /// <summary>Preserves the original constructor's validation and zero-origin native-density tile grid.</summary>
+    /// <param name="width">Original positive pixel width.</param>
+    /// <param name="height">Original positive pixel height.</param>
+    /// <param name="renderRegion">The original required always-publish callback.</param>
+    /// <param name="acquireSourceLease">The original required retention factory.</param>
+    /// <returns>The original 256-pixel grid with representable padded pixel dimensions.</returns>
+    /// <exception cref="ArgumentNullException">Either callback is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An original or padded dimension is invalid.</exception>
+    private static MapTileLevel CreateNativeLevel(int width, int height,
+        Action<int, int, int, int, Memory<byte>, CancellationToken> renderRegion, Func<IAsyncDisposable> acquireSourceLease)
+    {
+        ArgumentNullException.ThrowIfNull(renderRegion);
+        ArgumentNullException.ThrowIfNull(acquireSourceLease);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        if (((long)width + TileSize - 1) / TileSize * TileSize > int.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width), "Original pixel width exceeds the padded tile domain.");
+        }
+        if (((long)height + TileSize - 1) / TileSize * TileSize > int.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(nameof(height), "Original pixel height exceeds the padded tile domain.");
+        }
+        return new MapTileLevel(new MapPoint(0, 0), TileSize, TileSize, TileSize, TileSize, 0, 0,
+            (width + TileSize - 1) / TileSize, (height + TileSize - 1) / TileSize);
     }
 
     /// <summary>Rejects keys outside the single declared tile grid before acquiring inputs or allocating pixels.</summary>

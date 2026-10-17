@@ -296,6 +296,286 @@ public sealed class RegionalMapRasterTileSourceTests
         Assert.Equal(1, Assert.IsType<CountingRental>(pool.LastRental).Returns);
     }
 
+    /// <summary>Keeps local pixel offsets separate from nonzero map placement and a non-square, reduced-density tile.</summary>
+    /// <returns>Completion after the final 512-by-128 edge rental retains its exact bytes and map bounds.</returns>
+    [Fact]
+    public async Task DeclaredLevelPreservesPlacementDensityAnd512PixelEdge()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = new RampSource(513, 129, token);
+        var input = new CountingInput();
+        var level = new MapTileLevel(new MapPoint(-100, 75), 1024, 512, 512, 128, 0, 0, 2, 2);
+        using var pool = new CountingPool();
+        await using var tiles = new RegionalMapRasterTileSource(source.Width, source.Height, 19, level,
+            MapRasterAlpha.Premultiplied, (left, top, width, height, pixels, cancellation) =>
+            {
+                source.RenderRegion(left, top, width, height, pixels, cancellation);
+                return true;
+            }, () => input);
+
+        using var lease = await tiles.LoadTileLeaseAsync(new MapTileKey(0, 1, 1), pool, token);
+
+        Assert.NotNull(lease);
+        Assert.Equal(19, tiles.Generation);
+        Assert.Same(level, Assert.Single(tiles.Levels));
+        Assert.Equal(.25, level.PixelsPerMapUnit);
+        Assert.Equal(0, tiles.SelectLevel(.5));
+        Assert.Equal((512, 128, 512, 128), source.LastRectangle);
+        Assert.Equal(new MapRectangle(924, 587, 1024, 512), lease.Raster.Bounds);
+        Assert.Equal(512, lease.Raster.Image.Width);
+        Assert.Equal(128, lease.Raster.Image.Height);
+        Assert.Equal(MapRasterAlpha.Premultiplied, lease.Raster.Alpha);
+        Assert.Equal(new byte[] { 0, 128, 23, 255, 0, 0, 0, 0 }, lease.Raster.Image.Pixels[..8].ToArray());
+        Assert.All(lease.Raster.Image.Pixels[8..].ToArray(), value => Assert.Equal(0, value));
+        var rental = Assert.IsType<CountingRental>(pool.LastRental);
+        Assert.True(MemoryMarshal.TryGetArray(lease.Raster.Image.Pixels, out var storage));
+        Assert.Same(rental.Storage, storage.Array);
+        Assert.Equal(512 * 128 * 4, storage.Count);
+        Assert.All(rental.Storage.Skip(storage.Count), value => Assert.Equal(0xCC, value));
+        Assert.Equal(1, input.Attempts);
+        await tiles.DisposeAsync();
+        Assert.Equal(0, rental.ReturnAttempts);
+        lease.Dispose();
+        Assert.Equal(1, rental.Returns);
+    }
+
+    /// <summary>Retains each declared alpha convention and literal bytes without multiplying or unpremultiplying colors.</summary>
+    /// <param name="alpha">The caller's declared byte convention.</param>
+    /// <param name="opacity">The actual literal alpha byte, opaque only for the Opaque convention.</param>
+    /// <returns>Completion after both borrowed and pooled paths preserve the original logical prefix.</returns>
+    [Theory]
+    [InlineData(MapRasterAlpha.Straight, (byte)128)]
+    [InlineData(MapRasterAlpha.Premultiplied, (byte)128)]
+    [InlineData(MapRasterAlpha.Opaque, (byte)255)]
+    public async Task DeclaredAlphaPreservesLiteralBytes(MapRasterAlpha alpha, byte opacity)
+    {
+        var level = new MapTileLevel(new MapPoint(3, -4), 8, 2, 2, 1, 0, 0, 1, 1);
+        byte[] expected = [50, 30, 10, opacity, 12, 14, 16, opacity];
+        var inputs = new List<CountingInput>();
+        using var pool = new CountingPool();
+        await using var tiles = new RegionalMapRasterTileSource(2, 1, 3, level, alpha,
+            (_, _, _, _, pixels, _) => { expected.AsMemory().CopyTo(pixels); return true; }, () =>
+            {
+                var input = new CountingInput();
+                inputs.Add(input);
+                return input;
+            });
+        var token = TestContext.Current.CancellationToken;
+
+        var borrowed = await tiles.LoadTileAsync(new MapTileKey(0, 0, 0), token);
+        using var lease = await tiles.LoadTileLeaseAsync(new MapTileKey(0, 0, 0), pool, token);
+
+        Assert.NotNull(borrowed);
+        Assert.NotNull(lease);
+        Assert.Equal(alpha, borrowed.Alpha);
+        Assert.Equal(alpha, lease.Raster.Alpha);
+        Assert.Equal(expected, borrowed.Image.Pixels.ToArray());
+        Assert.Equal(expected, lease.Raster.Image.Pixels.ToArray());
+        Assert.Equal(new MapRectangle(3, -4, 8, 2), borrowed.Bounds);
+        Assert.Equal(borrowed.Bounds, lease.Raster.Bounds);
+        Assert.Equal(2, inputs.Count);
+        Assert.All(inputs, input => Assert.Equal(1, input.Attempts));
+    }
+
+    /// <summary>Rejects signed grids, short coverage, overflow, invalid placement and contradictory alpha before inputs are used.</summary>
+    [Fact]
+    public void InvalidDeclaredLevelsNeverAcquireInputsOrRender()
+    {
+        var acquired = 0;
+        var rendered = 0;
+        Func<int, int, int, int, Memory<byte>, CancellationToken, bool> render = (_, _, _, _, _, _) =>
+        {
+            rendered++;
+            return true;
+        };
+        // Counts unexpected source admission without sharing a lease between requests.
+        IAsyncDisposable Acquire()
+        {
+            acquired++;
+            return new CountingInput();
+        }
+        (MapTileLevel Level, int Width, int Height)[] invalid =
+        [
+            (new(new MapPoint(0, 0), 256, 256, 256, 256, 1, 0, 1, 1), 1, 1),
+            (new(new MapPoint(0, 0), 256, 256, 256, 256, 0, -1, 1, 1), 1, 1),
+            (new(new MapPoint(0, 0), 256, 256, 256, 256, 0, 0, 1, 1), 257, 1),
+            (new(new MapPoint(0, 0), 256, 256, 256, 256, 0, 0, 1, 1), 1, 257),
+            (new(new MapPoint(0, 0), 1, 1, 256, 1, 0, 0, int.MaxValue, 1), 1, 1),
+            (new(new MapPoint(0, 0), 1, 1, 1, 256, 0, 0, 1, int.MaxValue), 1, 1),
+            (new(new MapPoint(double.MaxValue, 0), 1, 1, 256, 256, 0, 0, 2, 2), 1, 1),
+            (new(new MapPoint(0, 0), double.MaxValue, 256, 256, 256, 0, 0, 2, 2), 1, 1)
+        ];
+        foreach (var (level, width, height) in invalid)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new RegionalMapRasterTileSource(width, height, 1,
+                level, MapRasterAlpha.Straight, render, Acquire));
+        }
+        var valid = new MapTileLevel(new MapPoint(0, 0), 256, 256, 256, 256, 0, 0, 2, 2);
+        Assert.Throws<ArgumentOutOfRangeException>("alpha", () => new RegionalMapRasterTileSource(257, 257, 1,
+            valid, (MapRasterAlpha)99, render, Acquire));
+        Assert.Throws<ArgumentOutOfRangeException>("alpha", () => new RegionalMapRasterTileSource(257, 257, 1,
+            valid, MapRasterAlpha.Opaque, render, Acquire));
+        Assert.Throws<ArgumentOutOfRangeException>("width", () => new RegionalMapRasterTileSource(0, 257, 1,
+            valid, MapRasterAlpha.Straight, render, Acquire));
+        Assert.Throws<ArgumentNullException>("level", () => new RegionalMapRasterTileSource(257, 257, 1,
+            null!, MapRasterAlpha.Straight, render, Acquire));
+        Assert.Throws<ArgumentNullException>("renderRegion", () => new RegionalMapRasterTileSource(257, 257, 1,
+            valid, MapRasterAlpha.Straight, null!, Acquire));
+        Assert.Throws<ArgumentNullException>("acquireSourceLease", () => new RegionalMapRasterTileSource(257, 257, 1,
+            valid, MapRasterAlpha.Straight, render, null!));
+        Assert.Equal(0, acquired);
+        Assert.Equal(0, rendered);
+    }
+
+    /// <summary>Returns no raster on either API only after the original source and any unpublished rental have retired.</summary>
+    /// <returns>Completion after an empty decision never transfers pixels to a consumer.</returns>
+    [Fact]
+    public async Task EmptyRegionReleasesOriginalSourceAndUnpublishedRental()
+    {
+        var level = new MapTileLevel(new MapPoint(-2, 3), 8, 4, 4, 2, 0, 0, 1, 1);
+        var inputs = new List<CountingInput>();
+        var renders = 0;
+        using var pool = new CountingPool();
+        await using var tiles = new RegionalMapRasterTileSource(4, 2, 1, level, MapRasterAlpha.Premultiplied,
+            (_, _, _, _, _, _) => { renders++; return false; }, () =>
+            {
+                var input = new CountingInput();
+                inputs.Add(input);
+                return input;
+            });
+        var token = TestContext.Current.CancellationToken;
+
+        Assert.Null(await tiles.LoadTileAsync(new MapTileKey(0, 0, 0), token));
+        Assert.Null(await tiles.LoadTileLeaseAsync(new MapTileKey(0, 0, 0), pool, token));
+
+        Assert.Equal(2, renders);
+        Assert.Equal(2, inputs.Count);
+        Assert.All(inputs, input => Assert.True(input.Released));
+        var rental = Assert.IsType<CountingRental>(pool.LastRental);
+        Assert.Equal(1, rental.ReturnAttempts);
+        Assert.Equal(1, rental.Returns);
+        Assert.Equal(0, pool.Disposals);
+        Assert.False(tiles.HasPendingCleanup);
+        await tiles.DisposeAsync();
+        Assert.Equal(1, rental.ReturnAttempts);
+    }
+
+    /// <summary>Even an empty tile remains pending until asynchronous release of its exact source lease completes.</summary>
+    /// <returns>Completion after the original source drains before null and rental retirement become observable.</returns>
+    [Fact]
+    public async Task EmptyResultWaitsForOriginalSourceRelease()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var level = new MapTileLevel(new MapPoint(0, 0), 1, 1, 1, 1, 0, 0, 1, 1);
+        var input = new GatedInput();
+        using var pool = new CountingPool();
+        await using var tiles = new RegionalMapRasterTileSource(1, 1, 1, level, MapRasterAlpha.Straight,
+            (_, _, _, _, _, _) => false, () => input);
+        // Convert once; the barrier and completion checks below use only the resulting Task.
+#pragma warning disable S5034
+        var load = tiles.LoadTileLeaseAsync(new MapTileKey(0, 0, 0), pool, token).AsTask();
+#pragma warning restore S5034
+        try
+        {
+            await input.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10), token);
+            Assert.False(load.IsCompleted);
+            Assert.True(tiles.HasPendingCleanup);
+            Assert.Equal(0, Assert.IsType<CountingRental>(pool.LastRental).ReturnAttempts);
+        }
+        finally { input.Release.TrySetResult(); }
+
+        Assert.Null(await load.WaitAsync(TimeSpan.FromSeconds(10), token));
+        Assert.True(input.Released);
+        Assert.Equal(1, input.Attempts);
+        Assert.Equal(1, Assert.IsType<CountingRental>(pool.LastRental).Returns);
+        Assert.False(tiles.HasPendingCleanup);
+    }
+
+    /// <summary>A throwing empty-output rental is registered once and retried only by explicit shutdown attempts.</summary>
+    /// <returns>Completion after the same original buffer retires without repeated rendering or source release.</returns>
+    [Fact]
+    public async Task EmptyRentalFailureHasOneInitialAttemptAndRetainsOriginalOwner()
+    {
+        var level = new MapTileLevel(new MapPoint(0, 0), 1, 1, 1, 1, 0, 0, 1, 1);
+        var input = new CountingInput();
+        var renders = 0;
+        using var pool = new CountingPool(2);
+        await using var tiles = new RegionalMapRasterTileSource(1, 1, 1, level, MapRasterAlpha.Straight,
+            (_, _, _, _, _, _) => { renders++; return false; }, () => input);
+        var failure = await Assert.ThrowsAsync<IOException>(async () =>
+        {
+            await tiles.LoadTileLeaseAsync(new MapTileKey(0, 0, 0), pool, TestContext.Current.CancellationToken);
+        });
+        var rental = Assert.IsType<CountingRental>(pool.LastRental);
+        Assert.Same(rental.Failure, failure);
+        Assert.Equal(1, rental.ReturnAttempts);
+        Assert.Equal(0, rental.Returns);
+        Assert.True(tiles.HasPendingCleanup);
+        var retry = await Assert.ThrowsAsync<IOException>(async () => { await tiles.DisposeAsync(); });
+        Assert.Same(failure, retry);
+        Assert.Equal(2, rental.ReturnAttempts);
+        Assert.True(tiles.HasPendingCleanup);
+
+        await tiles.DisposeAsync();
+
+        Assert.Equal(3, rental.ReturnAttempts);
+        Assert.Equal(1, rental.Returns);
+        Assert.Equal(1, input.Attempts);
+        Assert.Equal(1, renders);
+        Assert.False(tiles.HasPendingCleanup);
+    }
+
+    /// <summary>A false render decision cannot conceal failed source retirement or leak the unpublished buffer.</summary>
+    /// <returns>Completion after explicit retry releases only the original failed source.</returns>
+    [Fact]
+    public async Task EmptyRegionSourceFailureRemainsAnError()
+    {
+        var level = new MapTileLevel(new MapPoint(0, 0), 1, 1, 1, 1, 0, 0, 1, 1);
+        var input = new CountingInput(1);
+        using var pool = new CountingPool();
+        await using var tiles = new RegionalMapRasterTileSource(1, 1, 1, level, MapRasterAlpha.Straight,
+            (_, _, _, _, _, _) => false, () => input);
+
+        var failure = await Assert.ThrowsAsync<IOException>(async () =>
+        {
+            await tiles.LoadTileLeaseAsync(new MapTileKey(0, 0, 0), pool, TestContext.Current.CancellationToken);
+        });
+
+        Assert.Same(input.Failure, failure);
+        Assert.Equal(1, input.Attempts);
+        var rental = Assert.IsType<CountingRental>(pool.LastRental);
+        Assert.Equal(1, rental.Returns);
+        Assert.True(tiles.HasPendingCleanup);
+        await tiles.DisposeAsync();
+        Assert.True(input.Released);
+        Assert.Equal(2, input.Attempts);
+        Assert.Equal(1, rental.ReturnAttempts);
+        Assert.False(tiles.HasPendingCleanup);
+    }
+
+    /// <summary>Cancellation from a false callback still fails the request after source retirement instead of returning null.</summary>
+    /// <returns>Completion after the original unpublished buffer is returned once.</returns>
+    [Fact]
+    public async Task EmptyDecisionCannotOverrideCancellation()
+    {
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var level = new MapTileLevel(new MapPoint(0, 0), 1, 1, 1, 1, 0, 0, 1, 1);
+        var input = new CountingInput();
+        using var pool = new CountingPool();
+        await using var tiles = new RegionalMapRasterTileSource(1, 1, 1, level, MapRasterAlpha.Straight,
+            (_, _, _, _, _, _) => { cancellation.Cancel(); return false; }, () => input, cancellation.Token);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+        {
+            await tiles.LoadTileLeaseAsync(new MapTileKey(0, 0, 0), pool, TestContext.Current.CancellationToken);
+        });
+
+        Assert.True(input.Released);
+        Assert.Equal(1, input.Attempts);
+        Assert.Equal(1, Assert.IsType<CountingRental>(pool.LastRental).Returns);
+        Assert.False(tiles.HasPendingCleanup);
+    }
+
     /// <summary>Checks one literal top-left-origin RGBA pixel without constructing another tile-sized image.</summary>
     /// <param name="raster">The actual producer result.</param>
     /// <param name="x">The tile-local column.</param>
@@ -363,6 +643,28 @@ public sealed class RegionalMapRasterTileSourceTests
                 }
             }
             finally { RegionExited = true; }
+        }
+    }
+
+    /// <summary>Holds one real asynchronous source release behind a test-controlled barrier.</summary>
+    private sealed class GatedInput : IAsyncDisposable
+    {
+        /// <summary>Signals the initial source cleanup attempt.</summary>
+        internal TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>Permits the test to complete that original release without polling.</summary>
+        internal TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>Gets initial and explicit cleanup attempts.</summary>
+        internal int Attempts { get; private set; }
+        /// <summary>Gets whether the controlled source release completed.</summary>
+        internal bool Released { get; private set; }
+        /// <summary>Waits for the caller's release signal before recording actual prerequisite retirement.</summary>
+        /// <returns>Completion only after the original prerequisite has retired.</returns>
+        public async ValueTask DisposeAsync()
+        {
+            Attempts++;
+            Entered.TrySetResult();
+            await Release.Task;
+            Released = true;
         }
     }
 

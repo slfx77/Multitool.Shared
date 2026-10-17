@@ -1,5 +1,7 @@
 # Brainstorming traceability
 
+**NMT native route integration (October17):** Source `33cee4e4` adopts exact Shared `b26448c2` and forwards optional application shaders through existing preview and independent PNG lifetimes. Full consumer builds,18planning cases and two actual offscreen consumer captures pass;17PDB bindings match. [Receipt](validation/nmt-native-scene-route-forwarding-20261017.json). This advances M4 consumer integration; actual GUI, PSX shader production and complete committed NMT source closure remain open.
+
 **Retained output preservation (October17):** OTV source `66b21e6` uses the already-pinned Shared stage for retained WAVE copies and closes original inputs before publication. All17focused cases pass, including9new interruption/cancellation/ownership checks; Full portable and Windows builds pass. [Receipt](validation/otv-retained-wave-publication-20261017.json). This narrow M3 regression repair does not complete OTV migration or GUI acceptance.
 
 **Native shader implementation checkpoint (October17):** `068a5d88` extends the existing scene host with its unchanged152-byte posed vertex layout, coherent normal status and borrowed prepared material tables. Nine portable and six synthetic native cases pass, including independently calculated Lambert lighting and following stock-state continuity. [Receipt](validation/shared-scene-material-bindings-20261017.json). This advances M4 shared implementation; application shader adoption, game parity and the remaining M1–M6/TB1–TB6 requirements stay open.

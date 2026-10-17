@@ -1,0 +1,295 @@
+{
+  "date": "2026-10-17",
+  "applicationCommit": "33cee4e4b22413de3058d105dcf2bd15ec896466",
+  "baseCommit": "71ec02de470f641686b25cbe34888ec1583ec7b8",
+  "exactShared": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+  "sources": {
+    "src/NeversoftMultitool/App/Tabs/MeshPreviewResult.cs": "67e3e6e2d4603212e1b2a874929b0f64d3112a547f945b8e5fa22091eb51b74b",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs": "e82b178d60f31742b2bdbf0eed1393334d267b33479ae2f326747aa2cb42dd64",
+    "src/NeversoftMultitool/App/Tabs/MeshNativePngCaptureSource.cs": "42785777eef3ba12049266c9abd2c8684dc5ca3ee100415d7508ce291ebef348",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs": "c6d42f96e711f8c970212029de862e04a075d4942d3bd5eaa7c2c14bf5fd7fca"
+  },
+  "behavior": "An optional application route factory follows the exact scene into native preview and independently leased PNG inputs. Routed bounds preparation retains source geometry; null keeps strict admission. Each native instance owns its fresh route.",
+  "builds": {
+    "portable": {
+      "warnings": 847,
+      "errors": 0
+    },
+    "windows": {
+      "warnings": 503,
+      "errors": 0
+    },
+    "tests": {
+      "warnings": 625,
+      "errors": 0
+    }
+  },
+  "changedFileDiagnostics": [],
+  "pngPlanning": {
+    "tests": 18,
+    "passed": 18,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792225438614,
+    "stop": 1792225438994
+  },
+  "nativeConsumerProbe": {
+    "packageManifest": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-material-bindings-20261017\\package-paths.json",
+      "sha256": "05aa1faa6528338195d714e41deeb03a32d334eeb856b0567aa164757cef02f6"
+    },
+    "startedUtc": "2026-10-17T08:24:19.576816+00:00",
+    "scope": "Actual NMT internal result/capture/framing forwarding with synthetic Shared source geometry and real offscreen native captures; not UI TryShow, GUI, game fidelity or PSX adoption.",
+    "guiStarted": false,
+    "groups": {
+      "resultRetention": {
+        "exactDocument": true,
+        "exactFactory": true,
+        "factoryCallsBeforeNative": 0
+      },
+      "cpuAdmission": {
+        "plans": 1,
+        "strictFailure": "System.IO.InvalidDataException",
+        "Message": "Source geometry requires explicit lowering before legacy scene validation or pose evaluation.",
+        "callerCancellationTokenPreserved": true,
+        "strictSourceDisposalAttempts": 1,
+        "previewPreparationBounds": {
+          "minimum": [
+            -1.55,
+            -0.7,
+            0
+          ],
+          "maximum": [
+            1.55,
+            0.7,
+            0
+          ]
+        }
+      },
+      "captures": {
+        "factoryCalls": 2,
+        "sourceDisposalAttempts": 1,
+        "routes": [
+          {
+            "ColorDraws": 1,
+            "InspectionDraws": 0,
+            "IsDisposed": true
+          },
+          {
+            "ColorDraws": 1,
+            "InspectionDraws": 0,
+            "IsDisposed": true
+          }
+        ],
+        "events": [
+          "source disposal attempt 1; disposed routes 2/2"
+        ],
+        "images": [
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-scene-route-forwarding-20261017\\results-r2\\consumer-capture-1.png",
+            "checkedPixels": 2400,
+            "rgbaSha256": "a7804feac25ced7364d1c873b610af287a2eb2711bc9a3c8f6230ce81dd90ce3",
+            "pngSha256": "0886a105a03378b838a4a1605132bf1e2fa320354204fb9548d1bd16816105f5",
+            "pngBytes": 2621
+          },
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-scene-route-forwarding-20261017\\results-r2\\consumer-capture-2.png",
+            "checkedPixels": 2400,
+            "rgbaSha256": "a7804feac25ced7364d1c873b610af287a2eb2711bc9a3c8f6230ce81dd90ce3",
+            "pngSha256": "0886a105a03378b838a4a1605132bf1e2fa320354204fb9548d1bd16816105f5",
+            "pngBytes": 2621
+          }
+        ]
+      }
+    },
+    "loadedProjectAssemblies": [
+      {
+        "name": "NeversoftMultitool",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "2db3198d544fc8ca9213f03910ff59ebdfc3ae89cf20393ab5a7ed681e8ff5b4"
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "52f0bb782682c1290df46dbef2e35a2b1596b396afab1a25cd0f9fe2472b7a1b"
+      },
+      {
+        "name": "Slfx77.Multitool.Core",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "8b367274026cad8799f80ead4a2e34922fa9b18ef9e40b6e72be2a989d404e34"
+      },
+      {
+        "name": "Slfx77.Multitool.NativeRendering.Sample",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.NativeRendering.Sample.dll",
+        "sha256": "f3b20bd9095ad508d7a01ef148036444f3bd06b87b3d142f4684d294794b821b"
+      },
+      {
+        "name": "Slfx77.Multitool.Media",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "09f1ded3b0a774ab93807464caf5f665f3d963ee33bb42f51d603a9c210e930c"
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "2fb4c6bde773d6aabd0d1f5c0ac582eccc7447e664bd7f61b2eb1d4783c9fc50"
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12.Shaders",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "7c163a74f0714b870d14fc5a14bdb7eef4d8ae3886695c37088ac76ad28c0b85"
+      }
+    ],
+    "passed": true,
+    "elapsedSeconds": 3.7306736,
+    "finishedUtc": "2026-10-17T08:24:23.3044255+00:00"
+  },
+  "sourceCorrespondence": {
+    "bindings": {
+      "native": {
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.pdb",
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sources": {
+          "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneTextureRole.cs": {
+            "sha256": "70b67cadc385640aa14dec2140d26f96d4967b49814b856304f9099a55ef3bbc",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneTextureRole.cs"
+          },
+          "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs": {
+            "sha256": "2a0e056596787419339ef518d74a35f69873b33065a08a38609fb4edccb38502",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs"
+          },
+          "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexLayout.cs": {
+            "sha256": "636c937115b2e8913cdd36a9b3a5de755c1809514f26051dff45a7ef3471fc46",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexLayout.cs"
+          },
+          "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs": {
+            "sha256": "8ade8161aa06815a4222002d0c19050f7c379bc3d74218da183481f5d8102b3b",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs"
+          },
+          "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresentation.cs": {
+            "sha256": "52618b1fdea82e5d1e8caa389a3bc0f745d8a1c8bf9b1b0c1f535af580d71910",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresentation.cs"
+          },
+          "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMaterialLayout.cs": {
+            "sha256": "7ca3772e6cba1c93187ed8a564367e2cd3589354d7fe23bd82af6d875df72c1e",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMaterialLayout.cs"
+          },
+          "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs": {
+            "sha256": "1d691a7506e5f50490d636ac2fa37adb35afdf46bd1c7978d76f4e2e9bb693d4",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs"
+          },
+          "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs": {
+            "sha256": "6f9f8b18c4600c4ab9d89242d58631764476efd1ce6aa21f8c9ea96851476858",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs"
+          }
+        },
+        "pdbGuid": "edb133c9-c207-44b6-b2e3-8529bff2bcd3",
+        "assemblySha256": "52f0bb782682c1290df46dbef2e35a2b1596b396afab1a25cd0f9fe2472b7a1b",
+        "pdbSha256": "b8af7a2bde4dac8618db0ef666d21b028db382f18c664124a93c7283f56bbedf"
+      },
+      "media": {
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.pdb",
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+        "sources": {
+          "shared/Multitool.Shared/src/Slfx77.Multitool.Media/Models/SceneSampleEvaluator.cs": {
+            "sha256": "d8f9315fb56d2cd39c18ca0c458bb3a106fa6cd2dab8d17cb143f06493faec0a",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/Models/SceneSampleEvaluator.cs"
+          }
+        },
+        "pdbGuid": "c961efc6-2906-4121-bcee-27546651ca81",
+        "assemblySha256": "09f1ded3b0a774ab93807464caf5f665f3d963ee33bb42f51d603a9c210e930c",
+        "pdbSha256": "374fb650cf0685a2dc3b1362700221b17e89380be2f72d923cd1cdb770214bf0"
+      },
+      "application": {
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb",
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "sources": {
+          "src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs": {
+            "sha256": "c6d42f96e711f8c970212029de862e04a075d4942d3bd5eaa7c2c14bf5fd7fca",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs"
+          },
+          "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs": {
+            "sha256": "e82b178d60f31742b2bdbf0eed1393334d267b33479ae2f326747aa2cb42dd64",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs"
+          },
+          "src/NeversoftMultitool/App/Tabs/MeshPreviewResult.cs": {
+            "sha256": "67e3e6e2d4603212e1b2a874929b0f64d3112a547f945b8e5fa22091eb51b74b",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/MeshPreviewResult.cs"
+          },
+          "src/NeversoftMultitool/App/Tabs/MeshNativePngCaptureSource.cs": {
+            "sha256": "42785777eef3ba12049266c9abd2c8684dc5ca3ee100415d7508ce291ebef348",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/MeshNativePngCaptureSource.cs"
+          }
+        },
+        "pdbGuid": "7c631735-b903-423d-9fbe-dd08c2af55e0",
+        "assemblySha256": "2db3198d544fc8ca9213f03910ff59ebdfc3ae89cf20393ab5a7ed681e8ff5b4",
+        "pdbSha256": "5a9a59a3b0636c17afe5a8cfde6b28130c1317f2b855602a9a687c453fed33ac"
+      },
+      "core": {
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.pdb",
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+        "sources": {
+          "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Models/SceneAttributeStream.cs": {
+            "sha256": "ffd305cbc558c0fdd31258e1a0e40eb1a647e8dff637712f0f36cfa252985d7a",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/Models/SceneAttributeStream.cs"
+          },
+          "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs": {
+            "sha256": "197e168d244554049b7566a2870dcbed80f2fc70a7348b2c9e69cb133900238c",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs"
+          },
+          "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Models/ScenePresentationWorkspace.cs": {
+            "sha256": "4bed89e7ce73fddd8ae851f4c92e993f6c6fbff97f969715d94b863da6249c6e",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/Models/ScenePresentationWorkspace.cs"
+          },
+          "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Models/SceneValidation.cs": {
+            "sha256": "fcab7366a21425b4b2557ef288fd2aa08b0ad8ec2d699bd6b15e6d18ca696f23",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/Models/SceneValidation.cs"
+          }
+        },
+        "pdbGuid": "c71297e3-28aa-4208-89b7-24402ad47ac6",
+        "assemblySha256": "8b367274026cad8799f80ead4a2e34922fa9b18ef9e40b6e72be2a989d404e34",
+        "pdbSha256": "c42191220a77f2d3cfc03687ff58fe8a6b3e79e0b4efc107a70099d1c9189297"
+      }
+    },
+    "pin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+    "sourceFreezeSha256": "76c7054f46bd93bde8d15b94bcc6b8a2dc68874c220884cae9608f3f9403ae5e"
+  },
+  "preservation": {
+    "commit": "33cee4e4b22413de3058d105dcf2bd15ec896466",
+    "paths": [
+      "src/NeversoftMultitool/App/Tabs/MeshPreviewResult.cs",
+      "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+      "src/NeversoftMultitool/App/Tabs/MeshNativePngCaptureSource.cs",
+      "src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs",
+      "shared/Multitool.Shared"
+    ],
+    "exactShared": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+    "preservedInheritedStatusEntries": 310,
+    "preservedProtectedFiles": 26,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "cleanCheckoutSourceClosure": false,
+    "utc": "2026-10-17T08:25:16.960323+00:00"
+  },
+  "initialFailure": {
+    "pin": "3563d94f760541a3233f1325319a68c7da654050",
+    "path": "TestOutput/nmt-native-scene-route-forwarding-20261017/results/receipt.json",
+    "sha256": "70a39ac4d521bb40b394a266035d0ae7324c353b20424c68867c15f717eb9dc7",
+    "result": "Failed: presentation revalidated explicitly retained source geometry through the strict path before GPU preparation. Core repair23cb25e0 and fresh R2 consumer builds/probe qualify the successor; original failure is not relabeled."
+  },
+  "review": "Independent four-file WinUI review found no actionable introduced issue.",
+  "packet": "TestOutput/nmt-native-scene-route-forwarding-20261017",
+  "terminalLogs": {
+    "files": 13,
+    "rawBytes": 2979908,
+    "gzipBytes": 127388,
+    "fullReadback": true
+  },
+  "remaining": [
+    "Actual GUI TryShow and interaction.",
+    "Real PSX source adapter, game shaders and fidelity; this synthetic test does not admit PSX.",
+    "Complete committed NMT source closure:310 inherited dirty status entries remain.",
+    "Full platform, diagnostic-debt and release acceptance."
+  ]
+}

@@ -8,7 +8,8 @@ are separate; no milestone is accepted across all four applications.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
-| Shared exact PCM16 block WAVE | Canonical source `10a768a0` adds bounded signed-PCM blocks to the existing exporter; no float conversion or whole-song buffer. | 23/23 cases pass, including 16 new. Full Media/test builds: 206/331 warnings, zero errors and no changed-file findings. Five source/PDB bindings and four deployments match. NMT GAX adoption is next. [Receipt](docs/validation/pcm16-wave-blocks-20261017.json). |
+| NMT bounded GAX synthesis and operations | Primary source `27975df3`, handoff `ed53b5fd`, exact clean Shared `10a768a0`; actual GUI and both CLI routes use reusable PCM blocks and `audio.convert.gax`. | 38/38 cases pass, 16 new. Full portable/test/normal-reference Windows: 313/625/504 warnings, zero errors/no changed-file findings. 33 source/PDB bindings, two catalogs and 24 deployments match. Native playback/listening and broader acceptance remain open. [Receipt](docs/validation/nmt-gax-streaming-20261017.json). |
+| Shared exact PCM16 block WAVE | Canonical source `10a768a0` adds bounded signed-PCM blocks to the existing exporter; no float conversion or whole-song buffer. | 23/23 cases pass, including 16 new. Full Media/test builds: 206/331 warnings, zero errors and no changed-file findings. Five source/PDB bindings and four deployments match. NMT GAX adopts this API at `27975df3`. [Receipt](docs/validation/pcm16-wave-blocks-20261017.json). |
 | NMT Xbox texture CLI operation | Source `d785ebcb`, exact clean Shared `9ab17410`; CLI invokes the registered Xbox-family operation with its original filename, fallback, companion and output policy. | 61/61 synthetic cases pass, including 18 new. Full portable/test/Windows builds: 313/625/290 warnings, zero errors and no changed-file findings. Eighteen source/PDB bindings, two catalogs and 24 deployments match. [Receipt](docs/validation/nmt-xbox-texture-operation-20261017.json). |
 | NMT PNG consolidation | Source `217dd813`, unchanged exact clean Shared `9ab17410`; all31remaining direct encodes delegate the complete borrowed image and original destination to Shared. | Full portable/test/Windows313/625/290warnings, zero errors/no introduced findings;64source/PDB bindings and24deployments match. All45selected cases pass, no skips/failures;13m47s including the3,392-frame export. [Receipt](docs/validation/nmt-shared-png-20261016.json). |
 | NMT operations and PNG staging | Source `18f3ac45`, handoff `59185470`, unchanged exact clean Shared `9ab17410`: actual PAK/Disc/NextGen typed registrations, conditional captions and GBC direct-to-stage encoding. | All52cases pass/13new, no skips/failures,10s232ms. Full portable/tests/Windows313/625/290warnings,0errors/no touched findings;13source/PDB bindings,2catalogs and24deployments match. ActualGUI/platform/fidelity/quality/release remain open; the Xbox CLI successor is qualified above. [Receipt](docs/validation/nmt-conditional-operations-20261016.json). |
@@ -44,26 +45,20 @@ are separate; no milestone is accepted across all four applications.
 | NMT bounded LZSS PAK/PAB | Source `91b59360`, exact clean Shared `5ee33b3c`; physical/nested browsing and companions use retained bounded snapshots. The obsolete physical weak-buffer reload code is removed. | 160 affected checks pass, 41 new; four explicit corpus checks not run. Final portable/Windows/tests 313/290/617 warnings, zero errors and no introduced scoped findings. 22 source/PDB bindings and nine Shared deployments match. Native/corpus/platform/release acceptance remains open. [Receipt](docs/validation/nmt-lzss-capture-20261016.json). |
 | NMT Models scan | Source `6720d6be`, unchanged exact Shared `5ee33b3c`; archive routing reuses its complete payload for immediate parsing, and large THAW prefixes retain their proper subtype. | 152 affected passes, six new; five opt-in corpus checks not run. Portable/Windows/tests 313/290/617 warnings, zero errors/no changed-file findings; four source/PDB bindings and actual test deployment match. Native interaction, measured allocation/timing and richer fidelity remain open. [Receipt](docs/validation/nmt-mesh-scan-reuse-20261016.json). |
 
-**Current NMT checkpoint:** Xbox-family operation source `d785ebcb`, unchanged
-exact clean Shared `9ab17410`. All 61 selected synthetic cases pass, including
-18 new cases. Full portable/test/Windows builds have 313/625/290 warnings, zero
-errors and no changed-file findings. Eighteen source/PDB bindings, both catalogs
-and 24 deployments match. The original 310 status entries, staged changes and
-26 protected paths remain. Five logs retain full readback in 45,312 compressed
-bytes. The initial missing-import compile failure is preserved separately.
+**Current NMT checkpoint:** Bounded GAX source `27975df3`, handoff `ed53b5fd`,
+exact recorded/clean Shared `10a768a0`. All 38 selected cases pass, 16 new;
+313/625/504 final Full warnings across portable application/test/normal-reference
+Windows builds, zero errors/no changed-file findings. Actual title PCM reference,
+CLI sample rates/names, cancellation, borrowed ownership and real GLB adoption
+pass. Thirty-three source/PDB bindings, both catalogs and 24 deployments match.
+Original 310 status entries/staging and 26 protected paths remain. Six logs retain
+full readback in 88,514 bytes; rejected attempts and checker corrections remain.
 
-Canonical Shared `10a768a0` qualifies exact PCM16 block WAVE output: 23 passes,
-including 16 new cases, Full Media/tests 206/331 warnings, zero errors/no changed-
-file findings, five source/PDB bindings and four deployments. The ordering-only
-analyzer repair and runner-flag correction are recorded; no existing tests were
-repeated for documentation or checker fixes. NMT has not adopted this API yet.
-
-Next implementation: bounded GAX synthesis and actual GUI/CLI operation adapters,
-using the existing engine state machine and the Shared block writer. Preserve
-the independent THPS2 rate/sample/hash reference, original cap and ring-out,
-source ownership, song/sample policy and CLI reporting. No NMT GAX source is
-claimed or edited yet. All own qualification jobs are terminal. No GUI, WSL,
-routine backup, clone, payload copy or public operation occurred.
+Next implementation: dedicated SMAF CLI operation adoption, followed by preserving
+MIDI sequence selection in its existing operation. No next source is claimed or
+edited. GUI/listening, platform, complete fidelity/domain/quality/licensing/release
+acceptance remains open. No GUI, WSL, routine backup, clone, payload copy or public
+operation occurred. The full M1-M6/TB1-TB6 program stays active.
 
 The earlier PNG and operation/staging receipts retain their exact source-bound
 45- and 52-case evidence. Their expensive cartridge cohort was not repeated.
@@ -121,14 +116,9 @@ them a missing runtime checkpoint. Existing workflow documentation already made
 this distinction. Clean test/release qualification remains open; no unrelated
 changes are being committed. [Source-bound correction](docs/validation/nmt-runtime-checkpoint-reconciliation-20261016.json).
 
-**Current work:** Next is the remaining Xbox texture CLI operation adapter.
-No next source is claimed or edited. Preserve exact strict-name/fallback rules,
-file-based parser I/O behavior and VRAM resolution, planned output stems, original
-parser messages, empty/nonempty zero-output acceptance, counters and thrown writer
-failures. The generic GUI decoder and batch wrapper intentionally differ. Use an
-explicit texture-family reader route in the existing operation system; keep GUI
-classified readers' policy and CLI discovery/planning/reporting. Do not add a
-parallel framework or feature flag.
+**Historical next-step correction:** The Xbox texture CLI adapter and subsequent
+bounded GAX operation are now committed and qualified in the current matrix above.
+SMAF CLI adoption is next; no new source claim is active.
 
 The eight-file operation/staging batch is committed and qualified above. PAK,
 Disc and NextGen requests use existing executable typed guards; optional/source-

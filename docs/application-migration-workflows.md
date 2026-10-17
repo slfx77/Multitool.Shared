@@ -1,6 +1,16 @@
 # Application migration workflows
 
-October 17 current checkpoints: NMT source `d785ebcb` retains exact clean Shared
+October 17 current checkpoint: NMT source `27975df3`, handoff `ed53b5fd`,
+exact recorded/clean Shared `10a768a0`. GUI GAX export/preview and both dedicated
+CLI commands execute the registered bounded PCM operation. All 38 cases pass,
+16 new; Full portable application/test/normal-reference Windows builds have
+313/625/504 warnings, zero errors/no changed-file findings. Thirty-three source/
+PDB bindings, two catalogs and 24 deployments match. Native GUI/listening and
+broader acceptance stay open. [Receipt](validation/nmt-gax-streaming-20261017.json).
+Next: dedicated SMAF CLI operation adoption, then explicit MIDI sequence selection;
+no next source is claimed or edited.
+
+Previous October 17 checkpoint: NMT source `d785ebcb` retains exact clean Shared
 `9ab17410`. Its Xbox texture CLI now executes the registered family adapter with
 unchanged filename/fallback/companion/output/error policy. All 61 synthetic cases
 pass (18 new); Full portable/test/Windows builds have 313/625/290 warnings, zero
@@ -11,9 +21,9 @@ Canonical Shared source `10a768a0` adds exact bounded PCM16 block output through
 the existing WAVE exporter. All 23 cases pass (16 new); Full Media/test builds
 have 206/331 warnings, zero errors/no changed-file findings; five source/PDB
 bindings and four deployments match. [Receipt](validation/pcm16-wave-blocks-20261017.json).
-Next: use it for bounded GAX synthesis and the actual NMT GUI/CLI operation paths.
-NMT adoption remains outstanding; no GAX source has been edited. Broader native,
-platform, domain, fidelity, quality, licensing and release gates remain open.
+NMT adoption of this API and the qualified D2 pin delta is recorded in the current
+GAX checkpoint above. Broader native, platform, domain, fidelity, quality,
+licensing and release gates remain open.
 
 Previous October 16 NMT operation successor: source `18f3ac45`, handoff `59185470`, exact
 clean Shared `9ab17410`. PAK/Disc/NextGen requests now use existing typed executable

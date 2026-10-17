@@ -1,19 +1,24 @@
 # Application migration workflows
 
-October 17 current checkpoint: NMT source `f5d8c7a3`, handoff `0363b16f`,
-exact recorded/clean Shared `10a768a0`. Selected XA channels execute the existing
-operation with native identity and source/prepared failure behavior preserved.
-All 16 focused cases pass, 13 new; Full portable/test/Windows builds: 313/625/290
-warnings, zero errors/no introduced findings. Twelve PDB bindings, two catalogs
-and 24 deployments match. Native interaction remains open.
-[Receipt](validation/nmt-selected-xa-20261017.json).
+October 17 current checkpoint: NMT source `a8befda4`, handoff `5b43a695`,
+exact recorded/clean Shared `10a768a0`. FSB3/THAW whole and selected conversion
+execute registered operations with original sample/DAT identities, helper-returned
+paths and source/prepared failure behavior preserved. All 16 focused cases pass:
+ten synthetic, two real selected samples and four existing capability cases.
+Full portable/test/Windows builds: 313/625/290 warnings, zero errors/no introduced
+findings. Twenty PDB bindings, two catalogs and 24 deployments match. Native
+interaction and independent decoder fidelity remain open.
+[Receipt](validation/nmt-fsb-xma-operations-20261017.json).
 
-In progress: FSB3/THAW XMA operation adoption, internal returned paths and truthful
-FFmpeg/DAT requirements. Six production changes are prepared as an unapplied
-patch; focused tests are being prepared. Two smallest valid existing selected
-samples are available for actual success/path checks. Earlier VAB/KAT (18 cases),
-SMAF/MIDI (17 cases) and bounded GAX (38 cases) retain their separately recorded
-sources. Native listening and broader fidelity/platform/release gates remain open.
+In progress: direct THPS2 GBA morph animation through the existing Shared native
+viewer. Three production paths are prepared as an unapplied patch; focused adapter
+tests are being prepared. Preserve the original single-clip document, corner and
+target ordering, native identity, source lease and lazy compatibility fallback.
+The existing 60 Hz/linear preview policy is assumed; engine-clock verification and
+native rendering/interaction remain open. No new Shared contract or pin is needed.
+Earlier XA (16 cases), VAB/KAT (18), SMAF/MIDI (17) and bounded GAX (38) retain
+their separately recorded sources. Native listening and broader
+fidelity/platform/release gates remain open.
 
 Canonical Shared source `d14adee7` integrates the 40-file native map streaming/
 pooling work. Fresh Full builds pass with 763/268/35/509 warnings, zero errors/new

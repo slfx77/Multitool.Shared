@@ -1,0 +1,293 @@
+{
+  "date": "2026-10-17",
+  "application": "OregonTrailViewer",
+  "sourceCommit": "f9fbe8597c34174f994f105d419ade73ccc3ad00",
+  "exactSharedPin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+  "sourceHashes": {
+    "src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs": "bb661687e08e3b83fdfbf8ab79cd94090e9ecf6b2a3aa1b57ddbacbfb9e90efc",
+    "tests/OregonTrailViewer.Tests/Core/LooseBitmapThumbnailTests.cs": "da71f57e5ac1bb81b6fae2405832ca13373d79b4fa17efc590e4a77c861013a7"
+  },
+  "compiledBytesMatchCommittedNormalizedBytes": true,
+  "scope": "OTV loose-BMP thumbnail input migration through existing Shared cache, snapshot and stream decoder; not full application or GUI acceptance.",
+  "implementation": [
+    "Warm requests hash with the existing pooled64KiB copier; no complete encoded heap array, rewind or temporary snapshot.",
+    "Cold requests snapshot at most64MiB, use the exact snapshot digest for cache/decode/publication and recheck cache if content changed after initial lookup.",
+    "Existing resource/palette preparation, languages, source/catalog identities, recipe, limits,512MiB cache, checked selection and worker/source-lease lifecycle remain."
+  ],
+  "buildPolicy": {
+    "configuration": "Release",
+    "analyzers": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "locked": true,
+    "restore": false,
+    "normalProjectReferences": true,
+    "coordinator": "Application pinned Multitool.Build.psm1",
+    "admissionOverrides": false,
+    "desktopLaunch": false
+  },
+  "builds": {
+    "windows": {
+      "warnings": 21,
+      "errors": 0,
+      "changedSourceDiagnostics": [],
+      "execution": {
+        "command": [
+          "C:/Program Files/PowerShell/7/pwsh.exe",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-loose-thumbnails-20261017\\phase.ps1",
+          "-Phase",
+          "windows"
+        ],
+        "startedUtc": "2026-10-17T21:23:38.574094+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-17T21:24:29.194876+00:00",
+        "logSha256": "83bfd43c3f508103ccccd8a3b7d6ea188a481a495179f26d35d958f55bab15be"
+      }
+    },
+    "portable-tests": {
+      "warnings": 6,
+      "errors": 0,
+      "changedSourceDiagnostics": [],
+      "execution": {
+        "command": [
+          "C:/Program Files/PowerShell/7/pwsh.exe",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-loose-thumbnails-20261017\\phase.ps1",
+          "-Phase",
+          "portable-tests"
+        ],
+        "startedUtc": "2026-10-17T21:27:19.972978+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-17T21:27:39.368548+00:00",
+        "logSha256": "3c4ea375805a49ed19c39e79fb97c2feed1d0501ad346b8e8dcf117a31e5c78d"
+      }
+    }
+  },
+  "tests": {
+    "summary": {
+      "tests": 20,
+      "passed": 20,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792272477422,
+      "stop": 1792272480180
+    },
+    "existingCases": 8,
+    "newCases": 12,
+    "methods": [
+      {
+        "type": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests",
+        "method": "OversizedRequestsAreDeclinedBeforeCacheArtifacts",
+        "name": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests.OversizedRequestsAreDeclinedBeforeCacheArtifacts",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests",
+        "method": "ResolvedSiblingBytesAndRequestedPixelsParticipateInPersistentIdentity",
+        "name": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests.ResolvedSiblingBytesAndRequestedPixelsParticipateInPersistentIdentity",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests",
+        "method": "AudioMetadataPreservesLanguageAndDoesNotGenerateArtwork",
+        "name": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests.AudioMetadataPreservesLanguageAndDoesNotGenerateArtwork",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests",
+        "method": "CancellationLeavesNoCacheArtifacts",
+        "name": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests.CancellationLeavesNoCacheArtifacts",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests",
+        "method": "WarmResourceRequestsReuseFittedPixels",
+        "name": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests.WarmResourceRequestsReuseFittedPixels",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests",
+        "method": "SourceAndCatalogOccurrencesRemainDistinctAndForeignNodesAreRejected",
+        "name": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests.SourceAndCatalogOccurrencesRemainDistinctAndForeignNodesAreRejected",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests",
+        "method": "UnsupportedDurationIsUnknownAndMalformedPayloadsPropagate",
+        "name": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests.UnsupportedDurationIsUnknownAndMalformedPayloadsPropagate",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests",
+        "method": "NamedResourceLanguagesProduceDistinctOriginalPixels",
+        "name": "OregonTrailViewer.Tests.Core.ScanThumbnailProducerTests.NamedResourceLanguagesProduceDistinctOriginalPixels",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "OversizedAndGrowingInputsAreDeclinedWithoutArtwork",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.OversizedAndGrowingInputsAreDeclinedWithoutArtwork(grows: True)",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "OversizedAndGrowingInputsAreDeclinedWithoutArtwork",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.OversizedAndGrowingInputsAreDeclinedWithoutArtwork(grows: False)",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "LargeWarmBitmapUsesBoundedManagedMemoryAndNoRewind",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.LargeWarmBitmapUsesBoundedManagedMemoryAndNoRewind",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "MutationBeforeCaptureCannotPublishUnderTheFirstDigest",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.MutationBeforeCaptureCannotPublishUnderTheFirstDigest(alreadyCached: False)",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "MutationBeforeCaptureCannotPublishUnderTheFirstDigest",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.MutationBeforeCaptureCannotPublishUnderTheFirstDigest(alreadyCached: True)",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "CancellationKeepsInputBorrowedWithoutPublishing",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.CancellationKeepsInputBorrowedWithoutPublishing(duringCapture: True)",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "CancellationKeepsInputBorrowedWithoutPublishing",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.CancellationKeepsInputBorrowedWithoutPublishing(duringCapture: False)",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "ColdAndWarmRequestsPreservePixelsThroughShortReads",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.ColdAndWarmRequestsPreservePixelsThroughShortReads(maximumRead: 65536)",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "ColdAndWarmRequestsPreservePixelsThroughShortReads",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.ColdAndWarmRequestsPreservePixelsThroughShortReads(maximumRead: 3)",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "OriginalRecipeEntryIsReadableWithoutRewind",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.OriginalRecipeEntryIsReadableWithoutRewind",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "ReadFailurePreservesIdentityWithoutPublishing",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.ReadFailurePreservesIdentityWithoutPublishing(duringCapture: True)",
+        "status": "passed"
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests",
+        "method": "ReadFailurePreservesIdentityWithoutPublishing",
+        "name": "OregonTrailViewer.Tests.Core.LooseBitmapThumbnailTests.ReadFailurePreservesIdentityWithoutPublishing(duringCapture: False)",
+        "status": "passed"
+      }
+    ],
+    "warm32MiBMeasurement": "Warm 32 MiB input allocated 116184 managed bytes on the executing thread.",
+    "measurementScope": "Executing-thread managed allocations after cold priming; one fresh-producer warm request. Not whole-process peak memory or a measured prechange comparison."
+  },
+  "sourceCorrespondence": {
+    "sourceBindingCount": 4,
+    "head": "66b21e66fa53ed1399762e0b0f661d16eca2662b",
+    "bindings": {
+      "portable": {
+        "assembly": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll",
+        "assemblySha256": "82835d8df6c2bface0d5af71adb8316fb7297d252ce611859f82a87740b1c625",
+        "pdbSha256": "07cd89ac61afcc5f7d8bc2de20b2a8ac7f2b57a403dac0df1ee943cd3c9a73fb",
+        "sources": {
+          "src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs": {
+            "sha256": "bb661687e08e3b83fdfbf8ab79cd94090e9ecf6b2a3aa1b57ddbacbfb9e90efc",
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs"
+          }
+        },
+        "pdbGuid": "8419c28b-1a6a-4983-aeb3-5a3a6c1dd88a",
+        "pdb": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.pdb"
+      },
+      "windows": {
+        "assembly": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll",
+        "assemblySha256": "fa4b5c470de07b7ec4f7c45c1d2e29cc0aabf8ec32a0757f80be2067fba5efad",
+        "pdbSha256": "5349eef50d9f2a9ca130a5d9bdf2f0e60d55b85528c54ff1de915bb60efb0e25",
+        "sources": {
+          "src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs": {
+            "sha256": "bb661687e08e3b83fdfbf8ab79cd94090e9ecf6b2a3aa1b57ddbacbfb9e90efc",
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs"
+          }
+        },
+        "pdbGuid": "099eb638-3621-43fe-a84d-f2c2d8d9e6a3",
+        "pdb": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.pdb"
+      },
+      "testDeployed": {
+        "assembly": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.dll",
+        "assemblySha256": "82835d8df6c2bface0d5af71adb8316fb7297d252ce611859f82a87740b1c625",
+        "pdbSha256": "07cd89ac61afcc5f7d8bc2de20b2a8ac7f2b57a403dac0df1ee943cd3c9a73fb",
+        "sources": {
+          "src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs": {
+            "sha256": "bb661687e08e3b83fdfbf8ab79cd94090e9ecf6b2a3aa1b57ddbacbfb9e90efc",
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs"
+          }
+        },
+        "pdbGuid": "8419c28b-1a6a-4983-aeb3-5a3a6c1dd88a",
+        "pdb": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.pdb"
+      },
+      "tests": {
+        "assembly": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll",
+        "assemblySha256": "59ebd236e3fd4677a57e1dd940372b31f16a28f606d809b778396265fab4fd72",
+        "pdbSha256": "79462283cea1805bcdfc0abecc1ccf60a913af9984ba4c81ea8a54224bce8769",
+        "sources": {
+          "tests/OregonTrailViewer.Tests/Core/LooseBitmapThumbnailTests.cs": {
+            "sha256": "da71f57e5ac1bb81b6fae2405832ca13373d79b4fa17efc590e4a77c861013a7",
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/LooseBitmapThumbnailTests.cs"
+          }
+        },
+        "pdbGuid": "489e3197-61e5-4565-a233-42df106bbaaa",
+        "pdb": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.pdb"
+      }
+    },
+    "testDeploymentMatched": true,
+    "shared": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef"
+  },
+  "preservation": {
+    "protectedHashesMatched": 10,
+    "stagedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "inheritedStatusUnchanged": true,
+    "recordedPin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+    "workingPin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef"
+  },
+  "reviews": {
+    "sourceAndPostBuildWinUI": "No actionable finding in changed producer/tests and actual worker/lease/cancellation/selection caller; source review only.",
+    "xamlAndControlsChanged": false,
+    "independentPeerRequest": "BMT A3 four-line overlay reviewed separately; no BMT application/source/pin mutation."
+  },
+  "remainingLimits": [
+    "Warm content identity still requires O(n) hashing. Cold misses reread input and need O(n) temporary disk, at most64MiB per active worker.",
+    "Decoded pixels, decoder workspace and synchronous decoder cancellation granularity remain. Embedded resource preparation and PNG buffering are unchanged.",
+    "Native GUI/source-replacement/loaded cancellation, real private-corpus, additional platforms/publishes and complete quality/licensing/release gates remain open.",
+    "Existing ImageSharp dependency advisories and unchanged test cancellation-token warning remain diagnostic debt."
+  ],
+  "privateEvidence": "TestOutput/otv-loose-thumbnails-20261017 (bounded source/receipts/logs; no payload copies, corpus backups, GUI or WSL)",
+  "complexityReview": {
+    "path": "docs/complexity/otv-loose-thumbnail-streaming-20261017.json",
+    "sha256": "d230a8b53d649e7b8834020597f1b7303c5cf13a71056797598ed03235493f59",
+    "callableRows": 56,
+    "scope": "Three changed production methods and all newly authored test callables/accessors/lambdas; not a complete existing-file or repository census."
+  }
+}

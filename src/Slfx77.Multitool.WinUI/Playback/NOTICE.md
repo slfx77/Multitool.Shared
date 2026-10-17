@@ -1,6 +1,14 @@
 # Scoped source provenance
 
-The native media owner adapts the accepted AWT archive player lifetime and retains the donor MIT terms. The repository root 0BSD license does not replace those terms. Include the adjacent `LICENSE.AWT.txt` when distributing copies or substantial portions of these adaptations.
+`NativeMediaSession.cs` and `PreparedMediaInput.cs` use the repository root
+[0BSD license](../../../LICENSE) under the application owner's accepted
+authorization. They adapt AWT's owned archive-player lifetime and prepared-input
+orchestration. The bounded source and history review is recorded in
+[owned-source licensing](../../../docs/owned-source-licensing.md#completed-scope-native-media-session-and-prepared-input).
+The table preserves the original working-snapshot provenance; those hashes are
+not claims that a matching clean donor commit exists. The former copied AWT MIT
+text remains in Git history and adds no current attribution requirement to this
+owned scope.
 
 | Shared files | Donor working source | Source SHA-256 |
 | --- | --- | --- |
@@ -37,7 +45,7 @@ No new copied application license is added for this adaptation. Application
 dialogue resolution, table verification, source snapshots and game decoding remain
 outside the composite.
 
-`NativeMediaSession.cs` and `PreparedMediaInput.cs` keep their existing MIT terms,
-the archive donor hashes in the first table and the adjacent `LICENSE.AWT.txt` distribution obligation.
-Composing those existing APIs does not relicense their implementations. Native
-SDK and other dependency terms and the WinUI package declaration remain unchanged.
+The archive donor hashes in the first table remain separate from the dialogue
+donor's committed source hashes. Native SDK and other dependency terms remain
+unchanged. Other MIT scopes still require the WinUI package's combined license
+declaration; this notice does not relicense those implementations.

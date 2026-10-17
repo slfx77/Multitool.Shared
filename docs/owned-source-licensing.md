@@ -7,6 +7,35 @@ audit imported portions, then apply the authorized 0BSD terms to the owned scope
 Unreviewed scopes retain their current terms until their ownership is resolved.
 Imported licenses and distribution obligations remain separate from this policy.
 
+## Completed scope: native media session and prepared input
+
+The owner's existing authorization covers `WinUI/Playback/NativeMediaSession.cs`
+and `PreparedMediaInput.cs`. These two adaptations now use root 0BSD. The review
+inspected their current source, Shared introduction `412dd77cd5fd50281a1ce3380c927d7565e7d117`,
+subsequent path histories, and the directly introduced portable lifetime/file
+helpers. The scope contains owned playback, cancellation, resource retention,
+native API calls and preparation orchestration. No separately imported source
+implementation or attribution was identified in those owners. Calls into Windows
+and other Shared components do not relicense their implementations.
+
+The original AWE working-snapshot hashes remain in
+[Playback/NOTICE.md](../src/Slfx77.Multitool.WinUI/Playback/NOTICE.md). They cannot
+be reproduced from a matching local donor commit: `PreparedArchiveWave.cs` is
+absent from the reachable AWE path history, and the first tracked `ArchiveTab.cs`
+already uses Shared. This limitation remains explicit; no clean-donor identity or
+exhaustive authorship proof is claimed. The removed first-party MIT text names
+`slfx77`; its exception for separately licensed game decoders does not place those
+decoders in these two orchestration classes.
+
+The obsolete copied `Playback/LICENSE.AWT.txt` is removed. Both C# files remain
+byte-identical. WinUI now links the exact root text as `LICENSE.0BSD.txt` in its
+output, publish and package notice configuration. Its combined `0BSD AND MIT`
+declaration and all genuine dependency notices remain. Existing consumer pins
+and historical distributions are unchanged. Actual artifact distribution remains
+an acceptance gate; no build, publish or package is claimed by this source-only
+change. Exact hashes and the bounded review are in the
+[scoped audit](validation/native-media-owned-license-audit-20261017.json).
+
 ## Completed scope: native Direct3D12 implementation
 
 The October 9 "Renderer merge R0 response" in the canonical
@@ -393,10 +422,9 @@ here. This source correspondence and the owner authorization support the bounded
 
 No new copied application license is added. Dialogue resolution, report caching,
 table hashes, source snapshots, game-specific preparation and decoding remain
-application responsibilities. Existing `NativeMediaSession.cs` and
-`PreparedMediaInput.cs` retain their MIT disposition, preserved donor hashes and
-adjacent `LICENSE.AWT.txt` distribution obligation. The new composite calls those
-APIs without copying or relicensing their implementations. Other playback code,
+application responsibilities. The separate native media session/input review
+above covers `NativeMediaSession.cs` and `PreparedMediaInput.cs`; the dialogue
+composite calls those APIs without copying their implementations. Other playback code,
 native SDK/dependency terms, package declarations, historical evidence and donor
 application licenses remain unchanged by this scoped review.
 

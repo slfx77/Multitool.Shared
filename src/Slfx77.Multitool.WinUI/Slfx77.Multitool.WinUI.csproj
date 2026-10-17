@@ -23,6 +23,10 @@
     <InternalsVisibleTo Include="Slfx77.Multitool.ControlGallery" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="../../LICENSE" Link="LICENSE.0BSD.txt" Pack="true"
+          PackagePath="notices/WinUI/LICENSE.0BSD.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.WinUI/LICENSE.0BSD.txt" />
     <None Update="**/LICENSE.*;**/NOTICE.md" Pack="true" PackagePath="notices/WinUI/%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.WinUI/%(RecursiveDir)%(Filename)%(Extension)" />

@@ -1,0 +1,62 @@
+{
+  "scope": "One-file NMT lazy navigation failure status scope; actual Windows build and source correspondence only",
+  "baselineCommit": "3979614bba3520827e02c7e969ab44956b130564",
+  "sharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+  "sourceHashes": {
+    "src/NeversoftMultitool/App/ExploreWorkspace.cs": "86d68e3a6feb78085148b1ea69f20a40dd29778aac691fa2b8c0acc28e730ff7"
+  },
+  "build": {
+    "targetFramework": "net10.0-windows10.0.19041.0",
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "warnings": 293,
+    "errors": 0,
+    "changedFileDiagnostics": [],
+    "defaultAdmission": true,
+    "isolated": true,
+    "maxNodes": 1,
+    "restore": false
+  },
+  "sourceBindingCount": 1,
+  "sourceCorrespondenceSha256": "9e201459deb664b178b29c16c91cd58acb9830d8086169be59bab43b363d9177",
+  "testsRun": false,
+  "testScopeReason": "Changed application composition is Windows-only. Unchanged portable status/CLI tests were not repeated; actual delayed-route lifecycle acceptance remains open.",
+  "sourceReviewSha256": "0613c2e8b82b8cc30d24c6ccbfee1e1f41a46d7bd6dbd390cb98d362e748c132",
+  "scopedCallableReviews": 3,
+  "preservation": {
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "originalStagedDeletionsRetained": 4,
+    "inheritedStatusRows": 312,
+    "lockedFilesUnchanged": 25,
+    "sharedSubmoduleClean": true,
+    "pinMoved": false,
+    "readmeUnchanged": true
+  },
+  "phaseReceipts": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-explore-status-scope-20261018\\qualification\\windows-execution.json",
+      "sha256": "2eb601f48b2d6756211af32be187fcdad28025b3f015538b6a57ce387e8fd193"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-explore-status-scope-20261018\\qualification\\bind-execution.json",
+      "sha256": "7b653e6f943df7cb8306e5cb248af5f62c445f33f2647570a427920a882263cf"
+    }
+  ],
+  "remaining": [
+    "Actual delayed Explore failure after navigation must leave Archive/Settings status intact and restore original route result",
+    "Source replacement/shutdown must suppress obsolete display while retaining diagnostics",
+    "Active-route error and live language change; source-open/afterOpen compatibility interaction",
+    "Broader native/corpus, platform/publish/release and diagnostic debt"
+  ],
+  "sourceCommit": "02770af3475a3bb4970ffbac1b9969b1fa873f4c",
+  "sourceCheckpointSha256": "dee83dd1c3b64df83bf4561c75477ed758d7076c0cff70c8d40745c58adc23f1",
+  "closureSha256": "b32cc0898e9caa1ee57659382447777c9c89163200dbfe5860659ae35280e4f8",
+  "implementationState": "committed in canonical application checkout",
+  "consumerIntegrationState": "actual Windows application rebuilt and bound; exact clean Shared pin unchanged",
+  "acceptanceState": "delayed-route lifecycle and broader GUI/platform/release acceptance pending",
+  "trackedComplexityLedger": {
+    "path": "docs/complexity/nmt-explore-status-scope-20261018.json",
+    "sha256": "9c137c3d039450479d606faf8ab866d5e54512825212e3544a5424ccc2f8e4e7",
+    "rows": 3
+  }
+}

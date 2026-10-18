@@ -1,0 +1,49 @@
+# Shared palette expansion boundary
+
+This is a source-only assessment requested by the Bethesda session on October 17.
+No API, application source, dependency or submodule pin is changed by this proposal.
+The owner prefers `ArchiveReader` for public archive dispatch. The palette answer,
+“DDS if no other tool need something like that,” is conditional: NMT and OTV have
+actual equivalent palette expansion, so the reusable lookup belongs in Shared Media.
+
+Extend the existing `Slfx77.Multitool.Media.Images.PixelBuffers` implementation in
+`src/Slfx77.Multitool.Media/Images/PixelBuffers.cs`, with affected tests in
+`tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs`. The proposed boundary is
+`ExpandIndexedRgba(ReadOnlySpan<byte> indices, ReadOnlySpan<byte> paletteRgba,
+Span<byte> destinationRgba, CancellationToken cancellationToken = default)`.
+
+Shared should own only byte-index lookup into complete four-byte straight RGBA
+entries, checked destination sizing, input/destination overlap and palette bounds,
+and bounded cancellation checks. Preserve RGB beneath zero alpha; do not premultiply,
+generate mips, allocate a whole image or introduce a new image/source/session model.
+The span kernel takes O(pixels) time and O(1) auxiliary space. Its exact argument and
+failure ordering still needs implementation review; it must not publish a partially
+written destination after cancellation or invalid input.
+
+| Application adapter | Retained responsibilities |
+| --- | --- |
+| BMT `src/BethesdaMultitool/Core/Imaging/IndexedBitmap.cs` | Dimensions, draw offsets, palette interpretation/remapping and source behavior. Move only DDS wrapping to an application-owned `Core/Formats/Dds/IndexedBitmapTextureConverter.cs`; retain `generateMipChain: false`. Do not introduce `DecodedImage`'s positive-dimension admission into existing zero-dimension behavior. |
+| NMT `src/NeversoftMultitool/Core/Formats/Mobile/MascotCapsuleTexture.cs` | BMP validation, padded/bottom-up row normalization, palette-reference admission and optional index-zero alpha. Prepare an effective palette without mutating the source palette or clearing index-zero RGB. |
+| OTV `src/OregonTrailViewer/Core/Converters/PalettedImageRenderer.cs` | Row layout/orientation, missing source pixels mapping to index zero, missing palette entries mapping to opaque black, resource-language/sibling palette resolution, cancellation, image allocation and failure disposal. Normalize the bounded effective palette and expand into existing row storage. |
+
+NMT rejects missing referenced palette entries; OTV tolerates them. Keep those
+policies in adapters rather than making Shared guess. VGA six-bit expansion, palette
+padding/remapping and transparency interpretation also remain application-owned.
+`PackedPixelDecoder` decodes component fields, not palette indices. ClarisWorks x555
+is a direct-color false match and is excluded from reuse evidence.
+
+The next integration proposal should claim exact Shared files, preserve these adapter
+policies, and cover palette endpoints, hidden RGB, overlap/bounds, cancellation and
+OTV's tolerant rows. The DDS wrapper can then lose the lower-tier imaging dependency
+without moving a facade alone or retaining duplicate expansion loops. Archive dispatch
+inversion remains separate and must repair its lower-tier consumers under the chosen
+`ArchiveReader` name. No implementation or runtime acceptance is claimed here.
+
+Source bytes inspected:
+
+| Source | SHA256 |
+| --- | --- |
+| Shared PixelBuffers | `49227b0ae1bdfee5bc9b366e2b872027e9511d00381f6c7ab0c56dbcfd8c7789` |
+| BMT IndexedBitmap | `581deb1b3b7275d1246da0c92d51b2afb7b8e394ffc2341b00a93cd804ee09c0` |
+| NMT MascotCapsuleTexture | `4d404aa1ecf5335a2214596634f724ac5fdce4615ffca68dc07de2cd5270c94f` |
+| OTV PalettedImageRenderer | `ef3ee3a4835ccabf53f67297eef7a46c29952753c87e62ab128f42ac1c4cc374` |

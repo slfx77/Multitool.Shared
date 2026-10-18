@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-18T02:15:53.726663+00:00",
+  "scope": "Loose DEE/SMO converted audition uses the existing bounded source operation rather than preparing complete encoded arrays.",
+  "application": {
+    "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "sourceCommit": "cf32e679415011dd82bb9dcdd52599d0c854ef59",
+    "beforeHead": "94e6a06e832778d95f4dce79b9e4a907b424f57e",
+    "sharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+    "sourceHashes": {
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "6a5aca267a1ec79088ffd534fcbe0dd6b37c4a43aa6c1271e04dfab521786c5e"
+    }
+  },
+  "behavior": {
+    "preserved": "Archived routes, physical AT3 complete RIFF preparation, prepared-payload priority, CLI/output policy and decoder implementations remain unchanged.",
+    "preflight": "Bounded original-path open/one-byte read preserves initial missing/access/read failures before the existing path decoder.",
+    "limits": "Late IO exceptions need not reproduce a previous complete-read boundary; this is not immutable-file snapshot equivalence."
+  },
+  "build": {
+    "exitCode": 0,
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "normalProjectReferences": true,
+    "lockedAssets": true,
+    "warnings": 293,
+    "errors": 0,
+    "changedSourceDiagnostics": [],
+    "seconds": 285.688361
+  },
+  "actualWindowsCaller": {
+    "preFixProcessWrapperExit": 1,
+    "preFixResultAccepted": false,
+    "preFixProducer": "d5f4308a0838a944bb9d24f609c3f7e901824248cc1b0c488fa67bc0edcf23f8",
+    "candidateProcessWrapperExit": 0,
+    "passed": true,
+    "checks": [
+      {
+        "format": "DEE",
+        "scenario": "malformed",
+        "ReadBytesCalls": 0,
+        "OpenReadCalls": 0,
+        "DisposeCalls": 1,
+        "inputSha256": "9a795ca29ae8d83b4e80ec26070b00bbb0ac052f8ed37969a8699ae5ed380dd9",
+        "publishedFiles": 0
+      },
+      {
+        "format": "DEE",
+        "scenario": "missing",
+        "ReadBytesCalls": 0,
+        "OpenReadCalls": 0,
+        "DisposeCalls": 1,
+        "inputSha256": null,
+        "publishedFiles": 0
+      },
+      {
+        "format": "DEE",
+        "scenario": "pre-canceled",
+        "exactToken": true,
+        "ReadBytesCalls": 0,
+        "OpenReadCalls": 0,
+        "DisposeCalls": 1,
+        "publishedFiles": 0
+      },
+      {
+        "format": "SMO",
+        "scenario": "malformed",
+        "ReadBytesCalls": 0,
+        "OpenReadCalls": 0,
+        "DisposeCalls": 1,
+        "inputSha256": "9a795ca29ae8d83b4e80ec26070b00bbb0ac052f8ed37969a8699ae5ed380dd9",
+        "publishedFiles": 0
+      },
+      {
+        "format": "SMO",
+        "scenario": "missing",
+        "ReadBytesCalls": 0,
+        "OpenReadCalls": 0,
+        "DisposeCalls": 1,
+        "inputSha256": null,
+        "publishedFiles": 0
+      },
+      {
+        "format": "SMO",
+        "scenario": "pre-canceled",
+        "exactToken": true,
+        "ReadBytesCalls": 0,
+        "OpenReadCalls": 0,
+        "DisposeCalls": 1,
+        "publishedFiles": 0
+      }
+    ],
+    "scope": "Six rejection/cancellation calls of public ConvertForPreview; no controls/window.",
+    "loadedProjectAssemblies": [
+      {
+        "name": "NeversoftMultitool",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "ecf062c21a729dea0d458f5dbc9ca39216d84ac736053f6173566a456722afd7"
+      },
+      {
+        "name": "Slfx77.Multitool.Core",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "979f883310096ca977728a07b422be4a7aad014593b9143513bb1d4700199ed0"
+      }
+    ],
+    "processRetirement": "Build and probe launchers returned terminal results; owned probe process closed/disposed and lease released by finally paths. No heavy job remains active or queued."
+  },
+  "sourceCorrespondence": {
+    "shared": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+    "head": "94e6a06e832778d95f4dce79b9e4a907b424f57e",
+    "sourceBindingCount": 1,
+    "binding": {
+      "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "pdbSha256": "91dc1ac1af1742b67aefc73d407fde9cb176aee33822d72e30e86986aba9780a",
+      "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb",
+      "assemblySha256": "ecf062c21a729dea0d458f5dbc9ca39216d84ac736053f6173566a456722afd7",
+      "pdbGuid": "fa03b914-10cf-4e3e-afbe-aae0f7abb65e",
+      "sources": {
+        "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": {
+          "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+          "sha256": "6a5aca267a1ec79088ffd534fcbe0dd6b37c4a43aa6c1271e04dfab521786c5e"
+        }
+      }
+    }
+  },
+  "sourceReview": {
+    "path": "TestOutput/nmt-dee-loose-preview-20261017/source-review-r4.json",
+    "sha256": "669b968cc13d99a1e3eabd55be2e0404a4e4d726a7a6809a93dd803784245be6",
+    "accepted": true,
+    "scope": "Source-only independent review; actual later runtime checks recorded above."
+  },
+  "complexity": {
+    "path": "docs/complexity/nmt-loose-bink-preview-20261017.json",
+    "sha256": "d11c229a004439b3a42ba4f84daef4841a82f35af6378c3359a676d89a8b3bc5",
+    "reviewedCallables": 28
+  },
+  "preservation": {
+    "originalStatusRecordsRetained": 312,
+    "originalStagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedHashesMatched": 26,
+    "exactSharedPinUnchanged": true,
+    "testedSourceBytesRetainedAfterCommit": true
+  },
+  "evidence": {
+    "path": "docs/validation/evidence/nmt-loose-bink-preview-20261017.zip",
+    "sha256": "4dc2790b7aaba78a76c141469d9d5329e57516c012b49c5a19a851edc54d7790",
+    "files": 20,
+    "bytes": 29123,
+    "fullReadback": true
+  },
+  "openAcceptance": [
+    "Valid DEE/SMO decoding, real codec/rates/channels/FFmpeg behavior and allocation/performance comparison.",
+    "Listening, archives/source replacement, full GUI, platform/publish and wider release gates.",
+    "No claim that all late I/O failures or mutable-file snapshots are equivalent."
+  ]
+}

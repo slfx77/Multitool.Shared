@@ -123,7 +123,7 @@ internal static class ProjectReferenceResolver
         return projects.Select(project => linked[project.Id]).ToArray();
     }
 
-    /// <summary>Selects an explicit/exact target or the same .NET runtime version's portable base for a platform caller.</summary>
+    /// <summary>Selects an explicit/exact target, compatible same-runtime Windows API target, or portable base.</summary>
     /// <param name="caller">The calling project's evaluated framework properties.</param>
     /// <param name="reference">Optional explicit target override.</param>
     /// <param name="candidates">Only current snapshots of the referenced project.</param>
@@ -137,12 +137,66 @@ internal static class ProjectReferenceResolver
         if (exact.Length > 0) return exact.Length == 1 ? exact[0] : null;
         if (reference.Framework is not null || caller.PlatformIdentifier.Length == 0 ||
             caller.FrameworkIdentifier != ".NETCoreApp") return null;
+        if (caller.PlatformIdentifier.Equals("Windows", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!TryReadPlatformVersion(caller.PlatformVersion, out var callerPlatform)) return null;
+            ProjectCompilation? best = null;
+            Version? bestVersion = null;
+            var tied = false;
+            foreach (var candidate in candidates)
+            {
+                var project = candidate.Project;
+                if (!project.PlatformIdentifier.Equals("Windows", StringComparison.OrdinalIgnoreCase)
+                    || project.FrameworkIdentifier != caller.FrameworkIdentifier
+                    || project.FrameworkVersion != caller.FrameworkVersion) continue;
+                // Unknown metadata could hide a preferable Windows target; do not guess a portable fallback.
+                if (!TryReadPlatformVersion(project.PlatformVersion, out var platform)) return null;
+                if (platform > callerPlatform || !HasCompatibleWindowsRevision(caller, callerPlatform, platform))
+                    continue;
+                if (bestVersion is null || platform > bestVersion)
+                {
+                    best = candidate;
+                    bestVersion = platform;
+                    tied = false;
+                }
+                else if (platform == bestVersion) tied = true;
+            }
+            if (best is not null) return tied ? null : best;
+        }
         var portable = candidates.Where(candidate => candidate.Project.PlatformIdentifier.Length == 0
                                                      && candidate.Project.FrameworkIdentifier ==
                                                      caller.FrameworkIdentifier
                                                      && candidate.Project.FrameworkVersion == caller.FrameworkVersion)
             .ToArray();
         return portable.Length == 1 ? portable[0] : null;
+    }
+
+    /// <summary>Normalizes an evaluated positive API version without inventing an absent platform default.</summary>
+    /// <param name="value">The exact evaluated TargetPlatformVersion string.</param>
+    /// <param name="version">The parsed version with omitted build/revision components treated as zero.</param>
+    /// <returns>False for missing, malformed or zero-major platform metadata.</returns>
+    private static bool TryReadPlatformVersion(string value, out Version version)
+    {
+        version = null!;
+        if (!Version.TryParse(value, out var parsed) || parsed.Major == 0) return false;
+        version = new Version(parsed.Major, parsed.Minor, Math.Max(parsed.Build, 0), Math.Max(parsed.Revision, 0));
+        return true;
+    }
+
+    /// <summary>Preserves the Windows 10+ CsWinRT revision boundary for .NET 10 and later.</summary>
+    /// <param name="caller">The evaluated same-runtime Windows caller.</param>
+    /// <param name="callerPlatform">Its normalized target-platform API version.</param>
+    /// <param name="candidatePlatform">The normalized candidate API version.</param>
+    /// <returns>Whether the platform revision can participate in this bounded compatibility choice.</returns>
+    /// <remarks>Compatibility rule documented by NuGet commit 0e5640123b6c1d550bade936ac4edf1bb950c847:
+    /// https://github.com/NuGet/NuGet.Client/blob/0e5640123b6c1d550bade936ac4edf1bb950c847/src/NuGet.Core/NuGet.Frameworks/CompatibilityProvider.cs#L188-L208.
+    /// This is not general NuGet framework negotiation; unsupported families and runtime-version changes remain unresolved.</remarks>
+    private static bool HasCompatibleWindowsRevision(EvaluatedProject caller, Version callerPlatform,
+        Version candidatePlatform)
+    {
+        if (!Version.TryParse(caller.FrameworkVersion.TrimStart('v', 'V'), out var runtime)) return false;
+        return runtime.Major < 10 || callerPlatform.Major < 10 || candidatePlatform.Major < 10
+               || callerPlatform.Revision == candidatePlatform.Revision;
     }
 
     /// <summary>Attaches available direct/transitive compilations, preserving aliases and explicit assembly-name conflicts.</summary>
@@ -190,7 +244,7 @@ internal static class ProjectReferenceResolver
                     inventory);
             else
                 inventory.Edges.Add(new GraphEdge(project.Id, target.Id, "project-reference", "resolved-from-source",
-                    "Bound to captured current source with an explicit/exact or same-version platform-to-portable framework choice."));
+                    "Bound to captured current source with an explicit/exact, same-runtime compatible Windows API, or platform-to-portable framework choice."));
         }
 
         var sourceReferences = new List<MetadataReference>();

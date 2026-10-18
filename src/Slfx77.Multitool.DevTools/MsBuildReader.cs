@@ -65,7 +65,7 @@ internal static class MsBuildReader
                     implicitUsings is "enable" or "true", String(evaluated, "AssemblyName"),
                     String(evaluated, "OutputType"),
                     String(evaluated, "TargetFrameworkIdentifier"), String(evaluated, "TargetFrameworkVersion"),
-                    String(evaluated, "TargetPlatformIdentifier"),
+                    String(evaluated, "TargetPlatformIdentifier"), String(evaluated, "TargetPlatformVersion"),
                     string.Equals(String(evaluated, "DisableTransitiveProjectReferences"), "true",
                         StringComparison.OrdinalIgnoreCase),
                     Path.GetFullPath(Path.Combine(projectDirectory,
@@ -92,7 +92,7 @@ internal static class MsBuildReader
         start.ArgumentList.Add(path);
         start.ArgumentList.Add("-nologo");
         start.ArgumentList.Add(
-            "-getProperty:TargetFramework,TargetFrameworks,DefineConstants,ImplicitUsings,AssemblyName,OutputType,TargetFrameworkIdentifier,TargetFrameworkVersion,TargetPlatformIdentifier,DisableTransitiveProjectReferences,ProjectAssetsFile,AssemblyVersion,Version,GenerateAssemblyInfo,GenerateAssemblyVersionAttribute,SignAssembly,PublicSign,DelaySign,AssemblyOriginatorKeyFile,KeyOriginatorFile,KeyContainerName");
+            "-getProperty:TargetFramework,TargetFrameworks,DefineConstants,ImplicitUsings,AssemblyName,OutputType,TargetFrameworkIdentifier,TargetFrameworkVersion,TargetPlatformIdentifier,TargetPlatformVersion,DisableTransitiveProjectReferences,ProjectAssetsFile,AssemblyVersion,Version,GenerateAssemblyInfo,GenerateAssemblyVersionAttribute,SignAssembly,PublicSign,DelaySign,AssemblyOriginatorKeyFile,KeyOriginatorFile,KeyContainerName");
         start.ArgumentList.Add("-getItem:Compile,ProjectReference,PackageReference,PackageVersion");
         if (framework is not null) start.ArgumentList.Add("-p:TargetFramework=" + framework);
 

@@ -307,14 +307,14 @@ acceptance limits; the active section and consumer table carry current state.
 
 ## Consumer checkpoints
 
-Git source/pin observations on October17; these do not refresh build or acceptance evidence. Each component receipt retains its tested source.
+Latest recorded source/pin observations on October17; these do not refresh build or acceptance evidence. Bethesda is the peer-reported checkpoint. Each component receipt retains its tested source.
 
 | Consumer | Observed checkout HEAD and recorded/working Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `183665c2583c1474d5b13c2de20836968120c399` / `9ab174108958c8d8df2e62892100dc0f110777af` | Native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `d8bbff4d2fb09fcbfc20de45234733b280dccef2` / `b26448c2bd28dcee5f8470360c6a56ed1f590540` | Native workflow/media interaction, richer fidelity, remaining buffers, quality/licensing/platform/release gates. |
+| Neversoft | `6c1a75ea472b8f249c83ba14ecab096f37a60d53` / `9dc5490df1f82923ed7563bda6a2322c495c5a4c` | Native workflow/media interaction, richer fidelity, remaining buffers, quality/licensing/platform/release gates. |
 | Oregon Trail | `f9fbe8597c34174f994f105d419ade73ccc3ad00` / `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef` | Native playback/race/fault checks, installed codecs, real banks and quality/licensing/platform/release readiness. |
-| Bethesda | `c40d15efa98d1ec5e3071153324d8ada3e5f9098` / `8a72ce177b087e3de5b90d95fc0e5a29fac032cf` | Peer-owned Scene7/Arena/domain integration, richer native fidelity and remaining release/program gates. |
+| Bethesda | `a2ecd0701cf6d197e664161d6b35e0cc1321d9af` / `8a72ce177b087e3de5b90d95fc0e5a29fac032cf` | Peer-owned Scene7/Arena/domain integration, richer native fidelity and remaining release/program gates. |
 
 ## Earlier implementation evidence
 

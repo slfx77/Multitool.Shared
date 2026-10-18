@@ -1,5 +1,19 @@
 # Application migration workflows
 
+October 17 NMT source checkpoint: `94e6a06e` retains exact clean Shared
+`9dc5490d`. SWAV, STRM and HWAS GUI batch/audition, deferred duration and
+disambiguated CLI output now reach the existing bounded source/header paths.
+All 142 affected cases pass, including 38 new cases; final Full tests/Windows
+builds have 625/293 warnings, zero errors and no introduced scoped findings.
+Fourteen actual source/PE/PDB occurrences and test deployment match; all 16
+windowless checks of the actual public Windows conversion callers pass. The
+warmed CLI caller allocates 172,840 managed bytes for 1 MiB encoded input and
+4 MiB PCM. This does not establish complete GUI, listening or archive/platform
+acceptance. The 83 bounded cost-review records keep their census gaps explicit.
+Original staging/312 records/26 protected files remain, with no pin change.
+The heavy window is released to Bethesda. [Receipt](validation/nmt-nds-source-routing-20261017.json).
+
+
 OTV `f9fbe859` / exact clean Shared `5fe04772` now has an actual framework-dependent `net10.0`/`win-x64` portable CLI publish and ten saved-output smoke commands on Windows. Source/PDB and patched Release SharpGLTF deployment match; independent PNG pixels and exact WAVE/extraction bytes qualify the synthetic outputs. Generated publish/synthetic files were inventoried and retired. This does not close Windows GUI publish/startup, Linux/macOS execution, clean-machine or release gates. [Receipt](validation/otv-published-cli-20261017.json).
 
 OTV `f9fbe859` removes complete encoded BMP heap buffering from gallery requests through the existing Shared copier, cache, snapshot and stream decoder; exact clean `5fe04772` remains. All20 affected cases pass,12new; a fresh32MiB warm request allocates116,184 managed bytes on its executing thread without rewind. Full normal-reference Windows/portable+tests21/6warnings,0errors/no changed-source findings;4source/PDB bindings and test deployment match. Cold misses reread into at most64MiB temporary disk. GUI, corpus/platform and wider quality/release acceptance remain open. [Receipt](validation/otv-loose-thumbnail-streaming-20261017.json).

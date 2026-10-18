@@ -1,0 +1,153 @@
+{
+  "schema": "nmt-nds-source-routing-v1",
+  "recordedUtc": "2026-10-18T01:28:48.394299+00:00",
+  "applicationCommit": "94e6a06e832778d95f4dce79b9e4a907b424f57e",
+  "testedWorkingBaseCommit": "86b82eacf5c12d9f14c5dc47226974ffcc1d4bd7",
+  "exactSharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+  "implementation": [
+    "GUI SWAV/STRM/HWAS batch and audition bypass required whole encoded/PCM arrays through existing source decoding.",
+    "Deferred duration uses existing headers and owning source preparation without decode-only PCM limits.",
+    "Disambiguated CLI output names retain source decoding, output policy, names/rates/counts and existing failure boundaries."
+  ],
+  "sourceHashes": {
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "2f674b44d0838b87ddb174e8538f6c7d3f78f0545b2b66d7dfaba38f8982238a",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "e2c860b02cb19a8144ee75faaead40cf2fd0f5927b7aba7feb00ce1bd9504d23",
+    "src/NeversoftMultitool/CLI/AudioCommand.cs": "9fb4a792335460e3bb70b2795b95cc82571f6a4d8b1b88e54c2deeadd9d0b721",
+    "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "dbab48f1863783d89b0d8b3cb540abaa78e5d377b2b436acc8a360dcf5798dd3",
+    "src/NeversoftMultitool/Core/Formats/Audio/NdsAudioDecoder.cs": "a12349f87c399a5dbbee8d9fb643ac44878973e852c4f3fed5efc78974ced7f7",
+    "tests/NeversoftMultitool.Tests/CLI/NdsAudioCommandStreamingTests.cs": "52bfbea063c10281801e6def490e664ccd66b4bd787bbbf4c08b442b435889d0",
+    "tests/NeversoftMultitool.Tests/CLI/NdsAudioCommandStreamingFixtures.cs": "bd227a46b8d88df7ac7dc7ded723777448f267425422b1d0fbb33dbe4bfa8c7d",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/NdsAudioSourceProbeTests.cs": "b614a7db5bce1839b8466a9a6cfd2a79a59a1ac968ecbf86b92b508961f7f72e"
+  },
+  "workingBytesUnchangedAfterCommit": true,
+  "gitBlobCorrespondence": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "workingSha256": "2f674b44d0838b87ddb174e8538f6c7d3f78f0545b2b66d7dfaba38f8982238a",
+      "gitBlobSha256": "df36c536718f2c6b23b27e323e5635b92c3c843f338fcfe678e1d3dd7fb87460",
+      "correspondence": "only CRLF-to-LF normalization"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "workingSha256": "e2c860b02cb19a8144ee75faaead40cf2fd0f5927b7aba7feb00ce1bd9504d23",
+      "gitBlobSha256": "68fdd36d9818df50a07ee71e82049cbbf0177e076c94be6ab12bad664916de77",
+      "correspondence": "only CRLF-to-LF normalization"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+      "workingSha256": "9fb4a792335460e3bb70b2795b95cc82571f6a4d8b1b88e54c2deeadd9d0b721",
+      "gitBlobSha256": "808870ef4af57e3859da079401e854e0bb148e1e8a177e32f7b8e4eb4c0135f3",
+      "correspondence": "only CRLF-to-LF normalization"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs",
+      "workingSha256": "dbab48f1863783d89b0d8b3cb540abaa78e5d377b2b436acc8a360dcf5798dd3",
+      "gitBlobSha256": "88d9d746b9bd4f0b96455a91967a85e1368d67f38e79423847fc82071c5e5e85",
+      "correspondence": "only CRLF-to-LF normalization"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/NdsAudioDecoder.cs",
+      "workingSha256": "a12349f87c399a5dbbee8d9fb643ac44878973e852c4f3fed5efc78974ced7f7",
+      "gitBlobSha256": "29e014619f7f92b455e98b3920fd55a514a7cc22201aa148966fbcf19a05bb8f",
+      "correspondence": "only CRLF-to-LF normalization"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/NdsAudioCommandStreamingTests.cs",
+      "workingSha256": "52bfbea063c10281801e6def490e664ccd66b4bd787bbbf4c08b442b435889d0",
+      "gitBlobSha256": "52bfbea063c10281801e6def490e664ccd66b4bd787bbbf4c08b442b435889d0",
+      "correspondence": "exact bytes"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/NdsAudioCommandStreamingFixtures.cs",
+      "workingSha256": "bd227a46b8d88df7ac7dc7ded723777448f267425422b1d0fbb33dbe4bfa8c7d",
+      "gitBlobSha256": "bd227a46b8d88df7ac7dc7ded723777448f267425422b1d0fbb33dbe4bfa8c7d",
+      "correspondence": "exact bytes"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/NdsAudioSourceProbeTests.cs",
+      "workingSha256": "b614a7db5bce1839b8466a9a6cfd2a79a59a1ac968ecbf86b92b508961f7f72e",
+      "gitBlobSha256": "b614a7db5bce1839b8466a9a6cfd2a79a59a1ac968ecbf86b92b508961f7f72e",
+      "correspondence": "exact bytes"
+    }
+  ],
+  "builds": {
+    "firstPortableTests": {
+      "exitCode": 0,
+      "warnings": 936,
+      "errors": 0,
+      "disposition": "Two new test-helper style findings corrected before final execution; production unchanged."
+    },
+    "finalPortableTests": {
+      "exitCode": 0,
+      "warnings": 625,
+      "errors": 0,
+      "introducedScopedDiagnostics": 0
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 293,
+      "errors": 0,
+      "introducedScopedDiagnostics": 0
+    },
+    "policy": "Release/Full, normal pinned references, locked assets/no restore, isolated compiler, node one, maintained coordinator/admission; existing diagnostic debt is not cleared."
+  },
+  "tests": {
+    "total": 142,
+    "passed": 142,
+    "failed": 0,
+    "skipped": 0,
+    "distinctIds": 142,
+    "newMetadataCases": 34,
+    "newCliCases": 4,
+    "reportSha256": "044066a2c7fda9ac847df9e8b8e00542ee12bfc239b863d40e40667ca28b3c2c",
+    "actualWindowsCallerChecks": 16,
+    "windowlessProbePassed": true,
+    "probeReceiptSha256": "e724de0fba991032b75f4ce6201c2ac53f70dc1f96b6ef81bdffbb814ad33db6",
+    "guiWindowOpened": false
+  },
+  "allocation": {
+    "encodedBytes": 1048576,
+    "pcmBytes": 4194304,
+    "managedBytesOnExecutingThread": 172840,
+    "boundBytes": 4194304,
+    "durationMs": 87,
+    "scope": "Warmed actual synchronous disambiguated CLI conversion, excluding fixture creation, warmup and independent streamed output/source checks. Not peak process memory or a measured historical comparison."
+  },
+  "binaryCorrespondence": {
+    "sourceOccurrences": 14,
+    "testDeploymentMatched": true,
+    "receiptSha256": "d87cbb076407430ca47fbb223c187dfb4ef7df26272530746db6d96e29dda082"
+  },
+  "ownership": "Actual caller checks require no ReadBytes, one OpenRead with original token, bounded requests, forward metadata safety, closed owned cursor and retained borrowed asset; no real archive/BrowserSession acceptance is inferred.",
+  "complexity": {
+    "path": "docs\\complexity\\nmt-nds-source-routing-20261017.json",
+    "sha256": "19b856ae4f039c7cff5820ba3a69c4932c32d220c3511570ad59bcc43c9841b4",
+    "scopedRecords": 83,
+    "coverage": "Scoped raw-range reviews with explicit nested-lambda/generated-method census limits; repository-wide quality coverage remains open."
+  },
+  "preservation": {
+    "originalStatusRecordsExact": 312,
+    "originalIndexExact": true,
+    "protectedPathsExact": 26,
+    "consumerPinUnchanged": true,
+    "canonicalOnlySharedWrites": true,
+    "publicPush": false
+  },
+  "evidence": {
+    "archive": "docs\\validation\\evidence\\nmt-nds-source-routing-20261017.zip",
+    "sha256": "cc35a88d89eae654d60ab1ac40cb1d1f74c1d0eda7c161676dfbd33a9cc50e65",
+    "bytes": 114073,
+    "archivedFiles": 54,
+    "inventorySha256": "bc82a9be09d90d22956b42c4df3ef8238e8dbc794f87b6cb81d7bf69123910be",
+    "fullReadbackPassed": true,
+    "closedLogsRetired": 9,
+    "closedLogBytesRetired": 1480174,
+    "consumerPayloadsCopied": false
+  },
+  "remaining": [
+    "Deferred duration UI publication, loaded-pane replacement/retirement, keyboard/theme/localization and real-archive/BrowserSession interaction.",
+    "Native playback/listening, wider real NDS corpus and malformed payload/decode fidelity outside header/caller tests.",
+    "Custom ReadBytes-only sources and prepared byte APIs retain allocation behavior; forward inputs require O(input-size) bounded disk capture.",
+    "Clean recursive/post-commit builds, publishes, Linux/macOS and release qualification; complete M1-M6/TB1-TB6 program, ownership/quality/graphs remain open."
+  ]
+}

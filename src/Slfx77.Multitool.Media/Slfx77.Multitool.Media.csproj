@@ -17,6 +17,10 @@
     <EmbeddedResource Include="../../tools/vendor/gltf-validator/gltf-validator.json" LogicalName="Slfx77.Multitool.Media.Validation.gltf-validator.json" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="../../LICENSE" Link="LICENSE.0BSD.txt" Pack="true"
+          PackagePath="notices/Media/LICENSE.0BSD.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Media/LICENSE.0BSD.txt" />
     <None Update="**/LICENSE.*;**/NOTICE.md;**/NOTICE.*.md;**/*.NOTICE.md" Pack="true" PackagePath="notices/Media/%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Media/%(RecursiveDir)%(Filename)%(Extension)" />

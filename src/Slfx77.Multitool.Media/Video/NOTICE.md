@@ -2,9 +2,11 @@
 
 The portable hashing, protected input and poster cache orchestration below were
 extracted from NeversoftMultitool commit `75840e23e63f11ba863551312ff6d1cf7905d698`.
-They retain the donor MIT terms in [LICENSE.NMT.md](LICENSE.NMT.md); the repository
-root 0BSD license does not replace those terms. The existing Media project notice
-rules copy these files to build, publish and package output.
+These owned adaptations use the repository root [0BSD license](../../../LICENSE)
+under the application owner's authorization and the bounded
+[ownership review](../../../docs/owned-source-licensing.md#completed-scope-remaining-shared-application-adaptations).
+The Media project's notice configuration distributes this provenance and the
+linked root text. Genuine imported-source and dependency obligations are unchanged.
 
 | Shared file | Donor path | Committed donor SHA-256 |
 | --- | --- | --- |
@@ -18,5 +20,5 @@ application entry models. `VideoPosterCachePolicy.cs` is newly authored shared
 policy validation. Existing poster positioning and pixel-fitting files are
 unchanged by this extraction and retain their existing provenance.
 
-The verbatim donor license includes a Blender distribution notice. This extraction
-does not include a Blender binary or exporter helper.
+The former copied NMT license remains in Git history. Its Blender distribution
+paragraph describes no binary or exporter helper included in this extraction.

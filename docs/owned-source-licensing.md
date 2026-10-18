@@ -7,6 +7,44 @@ audit imported portions, then apply the authorized 0BSD terms to the owned scope
 Unreviewed scopes retain their current terms until their ownership is resolved.
 Imported licenses and distribution obligations remain separate from this policy.
 
+## Completed scope: remaining Shared application adaptations
+
+The owner-authorized 0BSD disposition covers the remaining copied application
+MIT scopes in Shared: shell/chrome/lifetime, panel and rounded-clip helpers,
+native table behavior, native viewport ownership, poster-cache orchestration and
+external-process ownership. The bounded source and path-history reviews identify
+no separately imported implementation in these adaptations. The exact 28 current
+source hashes, donor introductions, limitations, nine removed license copies and
+retained dependency texts are in the
+[consolidated audit](validation/shared-owned-license-reconciliation-20261017.json).
+All 28 implementation files remain byte-identical; this changes licensing and
+notice configuration, not runtime behavior.
+
+The provenance tables remain in each directory. AWE's early shell/layout working
+snapshots are not reconstructed as clean commits; their hashes remain historical
+extraction claims. The reviewed initial layout bodies match the owned donor
+introductions, and the exact table, rounded-clip, lifetime, poster and process
+donor correspondences are recorded separately. The native viewport host derives
+from Bethesda's owned mounting, sizing and retirement code, not its graphics
+libraries or game shaders. Author names alone are not treated as proof of
+ownership, and this review does not extend to the donor applications as a whole.
+
+The nine copied first-party MIT texts are removed from current source and remain
+in Git history. Their generic Blender/Bink distribution paragraphs describe no
+binary or codec implementation copied into these scopes. WinUI and
+Media.Processing now declare 0BSD for their own source; genuine dependency terms
+remain separate. Media retains its existing combined declaration and all imported
+notices. Its unresolved THUG-derived PS2 addressing scope remains excluded from
+the root grant, and its patched SharpGLTF packaging restriction is unchanged.
+
+WinUI already links the exact root 0BSD text; Media and Media.Processing now have
+the same explicit output/publish/package notice configuration. Static XML and
+inverse-delta checks preserve all other project content, references and generic
+notice rules. Existing consumer pins, dependency versions, lock files and
+historical distributions remain unchanged. Actual built/published artifact
+coverage and deliberate consumer adoption are still acceptance work; no build,
+test, package or release is claimed by this source-only reconciliation.
+
 ## Completed scope: native media session and prepared input
 
 The owner's existing authorization covers `WinUI/Playback/NativeMediaSession.cs`
@@ -29,8 +67,9 @@ decoders in these two orchestration classes.
 
 The obsolete copied `Playback/LICENSE.AWT.txt` is removed. Both C# files remain
 byte-identical. WinUI now links the exact root text as `LICENSE.0BSD.txt` in its
-output, publish and package notice configuration. Its combined `0BSD AND MIT`
-declaration and all genuine dependency notices remain. Existing consumer pins
+output, publish and package notice configuration. Its own-source declaration is
+now 0BSD under the separate remaining-adaptations review above; all genuine
+dependency notices remain. Existing consumer pins
 and historical distributions are unchanged. Actual artifact distribution remains
 an acceptance gate; no build, publish or package is claimed by this source-only
 change. Exact hashes and the bounded review are in the
@@ -435,9 +474,10 @@ renderers/decoders, maintained tools and distributed dependencies remain in the
 program's licensing review. Their current notices must be reviewed individually;
 this result is not blanket permission to remove third-party attribution.
 
-Media and WinUI retain their current `0BSD AND MIT` package declarations and
-generic notice-copy rules because other MIT scopes and the patched SharpGLTF
-dependency remain. Final published artifacts still need their own distribution
+Media retains its current `0BSD AND MIT` package declaration, imported-source
+exceptions and patched SharpGLTF restriction. WinUI and Media.Processing declare
+0BSD for owned source and retain genuine dependency obligations. Generic notice
+rules remain. Final published artifacts still need their own distribution
 checks. No public publication, package release or application-wide relicense is
 claimed by these scoped changes.
 

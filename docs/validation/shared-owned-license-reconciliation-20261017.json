@@ -1,0 +1,441 @@
+{
+  "scope": "Remaining copied first-party application license scopes in Shared; no runtime change",
+  "reviewedSharedCommit": "c180cb82a5985cd440d960427153a9885aeb224c",
+  "ownerAuthorization": "Accepted Shared Foundation plan and explicit owner request for 0BSD on eligible owned source while preserving imported obligations",
+  "reviewedScopes": [
+    {
+      "scope": "shell",
+      "sharedIntroductionsOrMove": [
+        "3215a57e24ac6060e3d894d7cdba4757845e66f6",
+        "cd2742122ab5852e7027fb421f77d8cfff033caa"
+      ],
+      "currentSource": [
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Shell/ApplicationShell.xaml",
+          "workingSha256": "b9813b4da126cc21c9d225ff116249a353b3eb21d5ed6306231c879809da3180",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Shell/ApplicationShell.xaml.cs",
+          "workingSha256": "e4960c3a63bc870ed20f8016dd295c12f341e88e83b11431f2a681ae8b1cda70",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Shell/WindowChrome.cs",
+          "workingSha256": "00e45fa452f29867d466cc7caaa8f88a14422d89da2e43cade763816f95650d4",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Shell/WindowLifetime.cs",
+          "workingSha256": "3d66964d6f942079d15a181494727d438cbdcbab3c9b595021c6415bbeb765af",
+          "workingBytesUnchanged": true
+        }
+      ],
+      "disposition": "Owner-authorized root 0BSD",
+      "finding": "No concrete separately imported implementation or attribution identified in this bounded source/history review"
+    },
+    {
+      "scope": "layout",
+      "sharedIntroductionsOrMove": [
+        "3215a57e24ac6060e3d894d7cdba4757845e66f6",
+        "cb8eab01f5c11a7473796ef60efa907288b407b4"
+      ],
+      "currentSource": [
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Layout/PanelWidthClamp.cs",
+          "workingSha256": "fc63ec7f5311c6a93b91f0d9c3068f8cc27dd644edf994dcdbfeb2cf8be74fed",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+          "workingSha256": "636b2c9879f228915034dcc0c4ab0c397b83de0eb45d20417d1e9e469e0414f2",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Layout/RoundedClipHelper.cs",
+          "workingSha256": "dfb411cc56be7c80cbb3a0c7231f468d16fc131841f36a8dae7fbe0f581a1a31",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Layout/RoundedClipAttachment.cs",
+          "workingSha256": "b19494fddaf06fef96a7bb637dda7fa72a5bfe2871eabdb9957397e69b952010",
+          "workingBytesUnchanged": true
+        }
+      ],
+      "disposition": "Owner-authorized root 0BSD",
+      "finding": "No concrete separately imported implementation or attribution identified in this bounded source/history review"
+    },
+    {
+      "scope": "tables",
+      "sharedIntroductionsOrMove": [
+        "f280ba08e1eab8fa01a354ca34b611248216061d"
+      ],
+      "currentSource": [
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Tables/FileTableBehavior.cs",
+          "workingSha256": "c47b2b7587c0eb6701713f44cc79344da20db11404e84eac2aaa766a970650a9",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+          "workingSha256": "fce2976f6cd9332fe78bb52782e5e38da15d4c6f2e4541e40ee0e1cc878f648e",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Tables/HeaderRegistration.cs",
+          "workingSha256": "0310c0e766af6331b7826d30a8f5be49ac11bc29db35fee19baf57cf326bc55c",
+          "workingBytesUnchanged": true
+        }
+      ],
+      "disposition": "Owner-authorized root 0BSD",
+      "finding": "No concrete separately imported implementation or attribution identified in this bounded source/history review"
+    },
+    {
+      "scope": "video",
+      "sharedIntroductionsOrMove": [
+        "dd2f8514bc5fc4bbb2b743ba782aefc202fbd556"
+      ],
+      "currentSource": [
+        {
+          "path": "src/Slfx77.Multitool.Media/Video/CachedVideoPoster.cs",
+          "workingSha256": "e30b39774b81892ca04ef8cd2d2367d0541a1e2341c1adf6213698c23dd007ff",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.Media/Video/VideoPosterCacheIdentity.cs",
+          "workingSha256": "b1a0dc7e998904cd65a8a7806c4d1aa42482c03901f0421d492215df8d77718d",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.Media/Video/VideoPosterContentHash.cs",
+          "workingSha256": "249c85b62c8fdccb891685d2dfaf10a72d2a13849eba5748e897fe38aad75b26",
+          "workingBytesUnchanged": true
+        }
+      ],
+      "disposition": "Owner-authorized root 0BSD",
+      "finding": "No concrete separately imported implementation or attribution identified in this bounded source/history review"
+    },
+    {
+      "scope": "processes",
+      "sharedIntroductionsOrMove": [
+        "d73979f137ab32e1fa69480dd7de1383dec49b41",
+        "f8b0bc7fd570cbcd76b9d16da652154dfb6f03b9"
+      ],
+      "currentSource": [
+        {
+          "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessRunner.cs",
+          "workingSha256": "cb311cd168285589115f264f2809cb2ec506f48d5d6933689d44963dbdf0fdc0",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.Media.Processing/Processes/ProcessDiagnosticBuffer.cs",
+          "workingSha256": "1af8a423999c0f573e4ff9ee4aaf557f8bb5fd4fff487508d3aa7af9cd968558",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessResult.cs",
+          "workingSha256": "dd3df2135afc380e5d7584de167a3e523b3ab9c744843a6fc999a04765be2468",
+          "workingBytesUnchanged": true
+        }
+      ],
+      "disposition": "Owner-authorized root 0BSD",
+      "finding": "No concrete separately imported implementation or attribution identified in this bounded source/history review"
+    },
+    {
+      "scope": "viewport",
+      "sharedIntroductionsOrMove": [
+        "f48fe57f6fc0814882d72c48ca72e0a2e327c5f1"
+      ],
+      "currentSource": [
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Rendering/INativeViewportGraphicsLease.cs",
+          "workingSha256": "2c842b959c69e2fc4c1c884be3e9a20b1fc0fd47aa15a18343f3a0d83db3ee01",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Rendering/INativeViewportGraphicsProvider.cs",
+          "workingSha256": "c145966dce579502c19d9f4262c450818f111092826d8f2da34b2d44c3fc8be9",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Rendering/INativeViewportRenderer.cs",
+          "workingSha256": "b102d72be8c9a50aa5baed47e96b7416bb86550d8b83ccd4b2f61dc614cd2582",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Rendering/INativeViewportSurface.cs",
+          "workingSha256": "45f41246a57ba864101c5a726cfca1063bfb8a9d76c68343506567902e87ae9f",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Rendering/NativeViewport.cs",
+          "workingSha256": "6acfc4c03654bb8246de6337b97e1aa7eaa7a2f1f54a130a76c7851604efd2d9",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Rendering/NativeViewportAutomationPeer.cs",
+          "workingSha256": "63ddb93f1f8eaaaf72abe4a27fca923ae5327f9675fe0d17fb945053a7dd5dba",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFailureEventArgs.cs",
+          "workingSha256": "d93002ad97d7ec2fde7b8fe580da30bff5d9f1ee287fcc29ecad53c7fc82fa7c",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrame.cs",
+          "workingSha256": "feb573d5a216f3f9cfdf18a19602dc6db8e358182403a60ce3aa4d23fe259712",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Rendering/NativeViewportRenderState.cs",
+          "workingSha256": "770613078c247c4439f4abe53b5ce8d423b386fcd55ffd81b040c2d44ead93a1",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Rendering/NativeViewportRetirement.cs",
+          "workingSha256": "9997330855bab88c002df2b052b9b33864658ab0d88dfb19e0802bbb44f9d88d",
+          "workingBytesUnchanged": true
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Rendering/NativeViewportSession.cs",
+          "workingSha256": "4449e8bdb2940d4353e453d8fabc62726f4805e6b029523f54b64e32bd335bd2",
+          "workingBytesUnchanged": true
+        }
+      ],
+      "disposition": "Owner-authorized root 0BSD",
+      "finding": "No concrete separately imported implementation or attribution identified in this bounded source/history review"
+    }
+  ],
+  "donorEvidence": {
+    "shell": {
+      "aweIntroduction": "5f25952a4535ce7d761c2b0247eac5c0c7c10ecb",
+      "nmtIntroduction": "1266e22e9fbadf1486ebcb65df689fa41b603782",
+      "bmtIntroduction": "2cde4e71280e97fb10d83a4c589f4b114d01c419",
+      "exactLifetimeDonor": "766b6c33791e4b14cc88a399aa703cbbe5aecd73",
+      "lifetimeGitBlobSha256": "9b59d9cd5662a8b8dfdee6c5626f974aac97445f3db36f4322529328a60ad3cf"
+    },
+    "layout": {
+      "aweIntroduction": "5f25952a4535ce7d761c2b0247eac5c0c7c10ecb",
+      "aweRename": "224f5484caf72372dd60c83a2b360de437f0296a",
+      "roundedIntroduction": "98f0c8c5d06f6e0a0cc8f94e2e83a8ae1c88f1f2",
+      "roundedNoticeMatchesCrlfDonor": true,
+      "initialClampControllerBodiesMatchDonorApartFromNamespaceAndXmlDocumentation": true
+    },
+    "tables": {
+      "donorIntroduction": "8dcfedf494018c2787935c89318a1205b388d694",
+      "exactDonor": "b342410992723f10ca98211ba2d4188ae729adfb",
+      "noticeGitAndWorkingHashesMatch": true
+    },
+    "video": {
+      "donor": "75840e23e63f11ba863551312ff6d1cf7905d698",
+      "allThreeRecordedDonorHashesMatchGitObjects": true
+    },
+    "processes": {
+      "donor": "c86fbe08a0ff0ea9e5a5a09ea10e389577e2ac96",
+      "runnerIntroduction": "e3cd0a835d37b092490ff1414aa41961a97ae82d",
+      "resultIntroduction": "209b1b4a929505b208417ab7aff1cdcc1ab28cc7",
+      "bothLfNormalizedDonorHashesMatch": true,
+      "onlyDeclaredProjectDependency": "Slfx77.Multitool.Core"
+    },
+    "viewport": {
+      "bmtDonor": "8d868e72d4bc659aa68d318c5224519331d80071",
+      "donorGitBlobSha256": {
+        "src/BethesdaMultitool/App/Controls/BethesdaSceneViewer/BethesdaSceneViewerControl.xaml.cs": "7a4bdd46ed19a87e5e9a1915cd8f194458d7216c2b111bcc152901047a0169b4",
+        "src/BethesdaMultitool/App/Controls/BethesdaSceneViewer/BethesdaSceneViewerGraphicsContext12.cs": "d5ccc322c970e98522280d731db96fcb894dfd73eda207707dab4e0b0edeca5b"
+      },
+      "scope": "Owned mounting/sizing/scheduling and retirement; not game rendering or dependency implementation"
+    }
+  },
+  "limitations": [
+    "Early AWE shell/layout working snapshots are not independently reconstructed from matching clean commits; notice hashes remain historical working-source claims.",
+    "Author names alone are not ownership proof; this is bounded source correspondence review, not an exhaustive application-wide audit.",
+    "Runtime hashes are current raw checkout bytes, not claims of byte equality to LF Git blobs.",
+    "Actual build/publish/package distribution was not checked during this source-only change."
+  ],
+  "removedFirstPartyCopies": [
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/LICENSE.NMT.md",
+      "workingSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "gitBlobSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "exactWorkingReconstructionFromGit": "Exact Git bytes",
+      "retainedInGitHistory": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/LICENSE.NMT.md",
+      "workingSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "gitBlobSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "exactWorkingReconstructionFromGit": "Exact Git bytes",
+      "retainedInGitHistory": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/LICENSE.AWT.txt",
+      "workingSha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "gitBlobSha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "exactWorkingReconstructionFromGit": "Exact Git bytes",
+      "retainedInGitHistory": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/LICENSE.NMT.txt",
+      "workingSha256": "93397d3b98d58d18dcdcdfee9695cb2b476fb0ddeecd005942c2e8ac77fd0450",
+      "gitBlobSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "exactWorkingReconstructionFromGit": "First 14 lines CRLF; remaining lines LF",
+      "retainedInGitHistory": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Rendering/LICENSE.MIT",
+      "workingSha256": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+      "gitBlobSha256": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+      "exactWorkingReconstructionFromGit": "Exact Git bytes",
+      "retainedInGitHistory": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Shell/LICENSE.AWT.txt",
+      "workingSha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "gitBlobSha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "exactWorkingReconstructionFromGit": "Exact Git bytes",
+      "retainedInGitHistory": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Shell/LICENSE.BMT.txt",
+      "workingSha256": "de332cbb2125573aee36c3ebd501c33e9c2cb84f4f59101583fe4ec0154e9c9f",
+      "gitBlobSha256": "ac51af936df5378a65f821199f7f273bdc2f06094b0c815ee32f163b2b079979",
+      "exactWorkingReconstructionFromGit": "Git LF to CRLF",
+      "retainedInGitHistory": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Shell/LICENSE.NMT.md",
+      "workingSha256": "93397d3b98d58d18dcdcdfee9695cb2b476fb0ddeecd005942c2e8ac77fd0450",
+      "gitBlobSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "exactWorkingReconstructionFromGit": "First 14 lines CRLF; remaining lines LF",
+      "retainedInGitHistory": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/LICENSE.NMT.md",
+      "workingSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "gitBlobSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "exactWorkingReconstructionFromGit": "Exact Git bytes",
+      "retainedInGitHistory": true
+    }
+  ],
+  "retainedTrackedDependencyLicenseTexts": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/LICENSE.BCnEncoder.txt",
+      "sha256": "e2b6a70c0a540789d0d312c248d67bc571e3e84eaa191a391974bc0443e17ee0",
+      "workingBytesUnchanged": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/LICENSE.CommunityToolkit.HighPerformance.txt",
+      "sha256": "1e1101b893f295b4526da2c167e4234610f1078e2fe43a0e814c1a883656877b",
+      "workingBytesUnchanged": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/Png/LICENSE.ImageSharp.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "workingBytesUnchanged": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/LICENSE.SharpGen.txt",
+      "sha256": "1cc7abd1e97575838535484bef6e4ab14e81681ddf7837672acede5fca1d4e30",
+      "workingBytesUnchanged": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/LICENSE.Vortice.Mathematics.txt",
+      "sha256": "cf72351fa2e9f2eb181af7fd508dd73da1d84ba43575cb98f7af22f26a81af5e",
+      "workingBytesUnchanged": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/LICENSE.Vortice.txt",
+      "sha256": "82bd4e84d144bebbb519ed05899f0ceaeaf2e0f95160ac32fd8cc388710c76d0",
+      "workingBytesUnchanged": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.SharpGen.txt",
+      "sha256": "1cc7abd1e97575838535484bef6e4ab14e81681ddf7837672acede5fca1d4e30",
+      "workingBytesUnchanged": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.Vortice.Mathematics.txt",
+      "sha256": "cf72351fa2e9f2eb181af7fd508dd73da1d84ba43575cb98f7af22f26a81af5e",
+      "workingBytesUnchanged": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.Vortice.txt",
+      "sha256": "82bd4e84d144bebbb519ed05899f0ceaeaf2e0f95160ac32fd8cc388710c76d0",
+      "workingBytesUnchanged": true
+    }
+  ],
+  "projectNoticeChecks": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj",
+      "beforeSha256": "294fc1abb9818a6b24ecc86c7be07cc9408588a149109e3885572bfd653d1f49",
+      "afterSha256": "d9afd0f0ba2f4fd914e334f38d758b7696f7b3c6de8755f2d1304cf0c5173012",
+      "ownSourceLicense": "0BSD",
+      "rootNoticeConfiguration": {
+        "Include": "../../LICENSE",
+        "Link": "LICENSE.0BSD.txt",
+        "Pack": "true",
+        "PackagePath": "notices/WinUI/LICENSE.0BSD.txt",
+        "CopyToOutputDirectory": "PreserveNewest",
+        "CopyToPublishDirectory": "PreserveNewest",
+        "TargetPath": "notices/Slfx77.Multitool.WinUI/LICENSE.0BSD.txt"
+      },
+      "allOtherProjectContentUnchangedAfterExactInverse": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj",
+      "beforeSha256": "da96fa2f0baf2226ded054a7e81322a5e4e04dd509d5d97fadfc369ba1f374cf",
+      "afterSha256": "ba23f65adc1aaa3968d60b9d794e8354595ce14896a5c2e5d2e87b1f67f4740b",
+      "ownSourceLicense": "0BSD AND MIT",
+      "rootNoticeConfiguration": {
+        "Include": "../../LICENSE",
+        "Link": "LICENSE.0BSD.txt",
+        "Pack": "true",
+        "PackagePath": "notices/Media/LICENSE.0BSD.txt",
+        "CopyToOutputDirectory": "PreserveNewest",
+        "CopyToPublishDirectory": "PreserveNewest",
+        "TargetPath": "notices/Slfx77.Multitool.Media/LICENSE.0BSD.txt"
+      },
+      "allOtherProjectContentUnchangedAfterExactInverse": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Slfx77.Multitool.Media.Processing.csproj",
+      "beforeSha256": "b4f2a4254d463ea10bdf4ec95415f8c29c8d9fd890a04b110ce4413769a802ee",
+      "afterSha256": "b7057b485dd6426f681246fc792762b3737dd310631ae428c4259161bfa0a4e3",
+      "ownSourceLicense": "0BSD",
+      "rootNoticeConfiguration": {
+        "Include": "../../LICENSE",
+        "Link": "LICENSE.0BSD.txt",
+        "Pack": "true",
+        "PackagePath": "notices/Media.Processing/LICENSE.0BSD.txt",
+        "CopyToOutputDirectory": "PreserveNewest",
+        "CopyToPublishDirectory": "PreserveNewest",
+        "TargetPath": "notices/Slfx77.Multitool.Media.Processing/LICENSE.0BSD.txt"
+      },
+      "allOtherProjectContentUnchangedAfterExactInverse": true
+    }
+  ],
+  "rootLicenseSha256": "99a950cdd662ca009418d7c62d21057bed2ecebe01e6fbc91ab4526d1f6665b4",
+  "explicitExclusions": [
+    "THUG-derived Ps2Gs16Addressing remains excluded from root 0BSD with unresolved original permission grant.",
+    "Media combined declaration, imported notices, ImageSharp version/terms and patched SharpGLTF packaging restriction remain.",
+    "Other application roots, imported codecs/renderers, external executables and transitive obligations are not relicensed."
+  ],
+  "verificationCorrection": "Initial static check assumed uniform line endings for removed texts. Two old NMT copies have CRLF on their first 14 lines and LF thereafter; exact reconstruction matches their original recorded hashes. No license text or source behavior was changed to pass this check.",
+  "checks": {
+    "sourceFilesUnchanged": 28,
+    "removedFirstPartyCopies": 9,
+    "retainedSourceTreeDependencyLicenseTextsUnchanged": 9,
+    "inheritedFourProtectedHashesAndIndexUnchanged": true,
+    "exactProjectInverseChecksPassed": true,
+    "buildsOrTestsExecuted": false,
+    "guiExecuted": false,
+    "consumerPinsTouched": false,
+    "publicOperation": false
+  },
+  "remainingAcceptance": [
+    "Actual built/published/package license coverage",
+    "Deliberate consumer adoption using exact pins",
+    "Remaining imported grants and application-wide source/distribution audits"
+  ]
+}

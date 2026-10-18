@@ -9,13 +9,14 @@ The committed donor blob has SHA-256
 The preserved Windows working bytes have SHA-256
 `1869f5b1df321bdb2dbabf9765f53732eb61f4709043f86d43a494da484447c7`.
 
-These files retain the donor MIT terms in adjacent `LICENSE.NMT.md`, copied
-exactly from that checkpoint's committed `LICENSE.md` blob (SHA-256
-`96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd`).
-The repository root 0BSD license does not replace these terms. Existing WinUI
-notice-copy rules include both files in package, build and publish output.
-The donor's Blender distribution notice is retained; this extraction includes
-no Blender binary.
+These owned adaptations use the repository root [0BSD license](../../../LICENSE)
+under the application owner's authorization and the bounded
+[ownership review](../../../docs/owned-source-licensing.md#completed-scope-remaining-shared-application-adaptations).
+The former copied NMT license remains in Git history; its committed payload
+SHA-256 is `96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd`.
+This extraction includes no Blender binary or imported implementation. Genuine
+dependency licenses remain separate. WinUI distributes this provenance and the
+linked root license text through its notice configuration.
 
 The portable sorting projection and comparer are maintained in Core.Presentation
 under its corresponding scoped notice. Game rows, format readers, conversion

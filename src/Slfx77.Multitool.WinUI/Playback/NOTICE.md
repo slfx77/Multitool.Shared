@@ -47,5 +47,5 @@ outside the composite.
 
 The archive donor hashes in the first table remain separate from the dialogue
 donor's committed source hashes. Native SDK and other dependency terms remain
-unchanged. Other MIT scopes still require the WinUI package's combined license
-declaration; this notice does not relicense those implementations.
+unchanged. WinUI's owned source uses 0BSD after the separately recorded remaining
+application-adaptation review; imported dependencies retain their own terms.

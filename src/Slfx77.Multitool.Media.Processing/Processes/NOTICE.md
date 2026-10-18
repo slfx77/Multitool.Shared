@@ -2,9 +2,9 @@
 
 The process ownership, completion grace, cancellation and diagnostic retention
 implementation was extracted from NeversoftMultitool commit
-`c86fbe08a0ff0ea9e5a5a09ea10e389577e2ac96`. The adaptation retains the donor MIT
-terms in [LICENSE.NMT.md](LICENSE.NMT.md); the repository root license does not
-replace those terms.
+`c86fbe08a0ff0ea9e5a5a09ea10e389577e2ac96`. These owned adaptations use the
+repository root [0BSD license](../../../LICENSE) under the application owner's
+authorization and the bounded [ownership review](../../../docs/owned-source-licensing.md#completed-scope-remaining-shared-application-adaptations).
 
 | Shared files | Donor path | Donor LF-normalized SHA-256 |
 | --- | --- | --- |
@@ -19,8 +19,10 @@ publisher. External decoder identification and distribution remain separate.
 The execution-limit, memory-observation and Windows-job helpers added in this
 directory are newly authored Shared code under the repository's 0BSD license.
 They use operating-system interfaces; no external process library or executable
-is distributed. Existing donor-derived files retain the terms identified above.
+is distributed. The reviewed donor-derived files use the same 0BSD terms.
 
-The Media.Processing project notice rules copy these files into build, publish
-and package output. The verbatim donor license includes a Blender distribution
-notice; this extraction contains no Blender binary or exporter helper.
+The Media.Processing project notice configuration distributes this provenance and
+the linked root text. The former copied NMT license remains in Git history; its
+Blender paragraph describes no binary or exporter helper in this extraction.
+External programs, imported implementations and dependency distribution retain
+their own terms.

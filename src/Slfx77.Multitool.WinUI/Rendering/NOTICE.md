@@ -1,10 +1,15 @@
 # Native viewport ownership
 
 The native viewport mounting, surface sizing, frame scheduling and retirement
-design is extracted from BethesdaMultitool's BethesdaSceneViewerControl and
-BethesdaSceneViewerGraphicsContext12 (Copyright (c) 2026 slfx77, MIT).
+design is extracted from BethesdaMultitool's owned BethesdaSceneViewerControl and
+BethesdaSceneViewerGraphicsContext12 implementation (Copyright (c) 2026 slfx77).
 The donor snapshot is validation commit 8d868e72d4bc659aa68d318c5224519331d80071.
-The original permission notice is retained in LICENSE.MIT.
+The native host now uses the repository root [0BSD license](../../../LICENSE)
+under the owner's authorization and the bounded
+[ownership review](../../../docs/owned-source-licensing.md#completed-scope-remaining-shared-application-adaptations).
+The former first-party MIT text remains in Git history. The host's contracts,
+session, automation and retirement helpers are owned Shared code under the same
+license.
 
 Shared contains no Bethesda shader, tonemap, water, scene or controller policy.
 The adapter supplies graphics leases, actual surfaces and the real native frame.
@@ -29,7 +34,6 @@ commit 521559b8e5b2c148381fb4238033ba12092a7b37.
 BethesdaMultitool adopted Zero-Clause BSD in commit
 7e6e7cfc244ded08541f3ed8505a60de1b23d08a, before that snapshot, and its path
 history names the owner, slfx77. These adaptations therefore carry the
-repository's 0BSD identifier and need no separate permission notice; the
-LICENSE.MIT above continues to cover only the native viewport extraction. The
+repository's 0BSD identifier and need no separate permission notice. The
 input imports no third-party code, and its tests describe the behavior without
 copying the donor's test suite.

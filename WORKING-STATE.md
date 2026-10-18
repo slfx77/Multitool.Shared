@@ -12,19 +12,30 @@ Foundation has no active or queued SDK/native job. Bethesda retains the next
 combined build/capture window and its application/index/pin ownership.
 
 Bethesda has deliberately adopted clean working Shared `d07da896` and applied
-its independently reviewed 17-file diagnostic severity integration. Its combined
-Full portable/Windows and 67-case qualification chain is now claimed and in
-preflight; no result is available yet. This source integration does not establish
-current consumer or GUI acceptance. The older 200-case result and rejected Notes
-build remain separate. Current coordination is in
-`INTER-SESSION.md`; no consumer commit or after screenshot is claimed here.
+its independently reviewed 17-file diagnostic severity integration. Its current
+Full portable build passed with 2,943 warnings and zero errors; the Windows
+build is active. The combined 67-case and GUI acceptance remain open. The older
+200-case result and rejected Notes build remain separate. Current ownership is
+in `INTER-SESSION.md`; no consumer commit or after screenshot is claimed here.
 
-Prepared source work is limited to two correctness increments: NMT forwards
-its existing cancellation token through recursive loose-video discovery and
-VID1 indexing; OTV explicitly admits supported PCM DLS samples before conversion.
-Only the respective adapter and focused test files are being edited in the
-canonical application checkouts. Both candidates are uncommitted and unqualified;
-no new SDK job is queued, and no pin, lock, README or inherited staging changed.
+Two independently source-reviewed correctness increments are in the canonical
+application checkouts, both uncommitted and awaiting actual builds/tests:
+
+- NMT: `VideoConverterTab.xaml.cs`, `VideoConverterTabOperations.cs`,
+  `Vid1VideoConverter.cs` and the new portable `LooseVideoDiscovery.cs` forward
+  source cancellation through discovery and indexing. The GUI discovery methods
+  now delegate to the portable implementation. Two test files add 21 cases; the
+  prepared affected cohort has 31 cases. R3 replaces the unexecuted R2 preparation.
+- OTV: `DlsSample.cs`, `DlsToSf2Converter.cs` and `DlsPcmAdmissionTests.cs` reject
+  unsupported sample encodings before reading PCM. There are 36 new cases in a
+  prepared 65-case affected cohort.
+
+No Foundation SDK job is queued; pins, locks, README files and inherited staging
+are unchanged. In parallel, a bounded DFF export candidate is being prepared to
+replace NMT graph construction with the existing Shared scene exporter for fully
+represented static and rest-skinned inputs. Its source after-images stay private
+until the frozen cancellation increment is checkpointed; no DFF migration,
+saved-output parity or real-game export acceptance is claimed yet.
 
 Canonical P89 layering policy now contains the two independently reviewed exact
 path additions: `IBoundedArchiveBackend.cs` is a contract and the staged static

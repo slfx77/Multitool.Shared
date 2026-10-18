@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-18T03:22:43.605355+00:00",
+  "scope": "Bounded legacy AT3 source metadata and live-language texture status presentation; two disjoint NMT repairs.",
+  "application": {
+    "sourceCommit": "6c1a75ea472b8f249c83ba14ecab096f37a60d53",
+    "beforeHead": "880b35d2a56eee38cebf89674cb6a7c84838cb42",
+    "sharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+    "sourceHashes": {
+      "src/NeversoftMultitool/Core/Formats/Audio/At3Decoder.cs": "1c0156a7e4074f1e1b86ecc155e6914364279712c12e6234981117c9133d7e36",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3LegacySourceStreamingTests.cs": "785c404d4d4282590618d804ebc26efb2adb6a0d2b01b23913bf0f624e59f55d",
+      "src/NeversoftMultitool/App/Tabs/TextureBrowserTile.cs": "4fc8fe7d944a9b4eb664c07e2bbea6f285d49158fa89af0172a3f961f74db6eb",
+      "src/NeversoftMultitool/App/Tabs/TextureBrowserPresentation.cs": "0a08befa1bc34542f421e3e47c50b8a77da4f06d8b9972345c12ef4d33404d03",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3SourceConversionTests.cs": "61c49b14c086ca907ad290efa1e43e744db427ed8a3a6a56e9f195a5c7f24bd8"
+    },
+    "committedTextBinding": {
+      "src/NeversoftMultitool/Core/Formats/Audio/At3Decoder.cs": {
+        "workingSha256": "1c0156a7e4074f1e1b86ecc155e6914364279712c12e6234981117c9133d7e36",
+        "gitBlobSha256": "54bb7e1ae20732ad738326bb390911e2707b79dbcbecef4cb1195a2407e85844",
+        "gitTextNormalizationOnly": true
+      },
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3LegacySourceStreamingTests.cs": {
+        "workingSha256": "785c404d4d4282590618d804ebc26efb2adb6a0d2b01b23913bf0f624e59f55d",
+        "gitBlobSha256": "785c404d4d4282590618d804ebc26efb2adb6a0d2b01b23913bf0f624e59f55d",
+        "gitTextNormalizationOnly": false
+      },
+      "src/NeversoftMultitool/App/Tabs/TextureBrowserTile.cs": {
+        "workingSha256": "4fc8fe7d944a9b4eb664c07e2bbea6f285d49158fa89af0172a3f961f74db6eb",
+        "gitBlobSha256": "4fc8fe7d944a9b4eb664c07e2bbea6f285d49158fa89af0172a3f961f74db6eb",
+        "gitTextNormalizationOnly": false
+      },
+      "src/NeversoftMultitool/App/Tabs/TextureBrowserPresentation.cs": {
+        "workingSha256": "0a08befa1bc34542f421e3e47c50b8a77da4f06d8b9972345c12ef4d33404d03",
+        "gitBlobSha256": "b1d7ebd0a3de783feadfca45d487839232d86650793d6d24f13d0aa471e57291",
+        "gitTextNormalizationOnly": true
+      },
+      "docs/at3-legacy-source-and-texture-language-20261017.md": {
+        "workingSha256": "b84df6bb1dae593e7ded8638f96f8f26d91c4035dd9931ffb713ebe263454150",
+        "gitBlobSha256": "b84df6bb1dae593e7ded8638f96f8f26d91c4035dd9931ffb713ebe263454150",
+        "gitTextNormalizationOnly": false
+      },
+      "docs/foundation-common-workflow-handoff-20261008.md": {
+        "workingSha256": "4591701c321ba36058a48f4069dbe6fc56e2c2de774c8342010d0d9ce4d806bf",
+        "gitBlobSha256": "ba7d1f330e0a2c947b3d9b6686ac75f649a4cc9656499e9b704933b4a72717f4",
+        "gitTextNormalizationOnly": true
+      }
+    }
+  },
+  "behavior": {
+    "at3": "Existing discriminator reads at most8192bytes; legacy metadata delegates to existing stream RIFF layout reader, avoiding complete encoded array. Same caps/clamping/padding/repeated fmt/data-stop/invalid behavior, source capture and closure-before-decoder, codec/output/path/prepared-byte policy.",
+    "metadataMemory": "O(1) working metadata storage; O(chunks) scan plus existing O(n) source staging disk/I/O and external decoder/output costs.",
+    "texture": "Existing IStringCatalog translates list status, badge and tooltip on retained tiles, including pre-initialization tiles. No new source/decoder/selection owner; parent diagnostic status and child palette meaning retained.",
+    "cliCompatibility": "No command/options/default/exit/serialized/output convention changes."
+  },
+  "buildPolicy": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "normalProjectReferences": true,
+    "lockedAssets": true
+  },
+  "builds": {
+    "build-portable-tests": {
+      "warnings": 934,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-at3-legacy-source-20261017\\build-portable-tests.ps1"
+      ],
+      "startedUtc": "2026-10-18T03:07:41.023543+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-18T03:12:31.006954+00:00",
+      "logSha256": "7d7f649abf0350b2871a154e6353089cc694243cc581c0012f0cac5ff13e0a32"
+    },
+    "build-windows": {
+      "warnings": 293,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-at3-legacy-source-20261017\\build-windows.ps1"
+      ],
+      "startedUtc": "2026-10-18T03:13:10.081801+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-18T03:17:07.221993+00:00",
+      "logSha256": "ca25552b3b3ea262212ea501f179b7950bb1475330e0c78911e65132bfda9f3e"
+    }
+  },
+  "tests": {
+    "expected": 36,
+    "passed": 36,
+    "newCases": 11,
+    "skipped": 0,
+    "actual": {
+      "exitCode": 0,
+      "leaseReleased": true,
+      "expectedTests": 36,
+      "class": [
+        "NeversoftMultitool.Tests.Core.Formats.Audio.At3SourceConversionTests",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.At3LegacySourceStreamingTests"
+      ],
+      "finishedUtc": "2026-10-18T03:13:03.3781681+00:00",
+      "startedUtc": "2026-10-18T03:12:57.1277635+00:00",
+      "summary": {
+        "tests": 36,
+        "passed": 36,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792293181896,
+        "stop": 1792293182895
+      },
+      "timedOut": false,
+      "processAbsent": true
+    },
+    "scope": "Existing At3SourceConversionTests25 and new At3LegacySourceStreamingTests11; synthetic literal PCM output, malformed/source-error/cancellation/retirement, metadata beyond prefix and repeated/padded/clamped chunks. Warmed allocation check at1MiB carrier covers metadata-to-decoder interval, not total process peak."
+  },
+  "sourceCorrespondence": {
+    "testDeploymentMatched": true,
+    "bindings": {
+      "windows": {
+        "assemblySha256": "b0bfb6325a66e48bfc9bba43ad0c9b3bf063a7b98e0c281c4081d2d1a0f0982d",
+        "pdbSha256": "3b02a448c1e04c704915fea753e7e6a92d429cd24eb9e8f9d7c84ab8fc75d2bc",
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "sources": {
+          "src/NeversoftMultitool/App/Tabs/TextureBrowserPresentation.cs": {
+            "sha256": "0a08befa1bc34542f421e3e47c50b8a77da4f06d8b9972345c12ef4d33404d03",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/TextureBrowserPresentation.cs"
+          },
+          "src/NeversoftMultitool/App/Tabs/TextureBrowserTile.cs": {
+            "sha256": "4fc8fe7d944a9b4eb664c07e2bbea6f285d49158fa89af0172a3f961f74db6eb",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/TextureBrowserTile.cs"
+          },
+          "src/NeversoftMultitool/Core/Formats/Audio/At3Decoder.cs": {
+            "sha256": "1c0156a7e4074f1e1b86ecc155e6914364279712c12e6234981117c9133d7e36",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/At3Decoder.cs"
+          }
+        },
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb",
+        "pdbGuid": "0970d693-c278-45f9-b45f-9fdc9d96d09d"
+      },
+      "tests": {
+        "assemblySha256": "285f08a173912faffa21f740e2b50a7bacf83778666fc219643c38a5358dc337",
+        "pdbSha256": "df586f868587c7234d6303f8b8e7b48c814dbd95048b5693fed79c339191894f",
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "sources": {
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3LegacySourceStreamingTests.cs": {
+            "sha256": "785c404d4d4282590618d804ebc26efb2adb6a0d2b01b23913bf0f624e59f55d",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3LegacySourceStreamingTests.cs"
+          },
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3SourceConversionTests.cs": {
+            "sha256": "61c49b14c086ca907ad290efa1e43e744db427ed8a3a6a56e9f195a5c7f24bd8",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3SourceConversionTests.cs"
+          }
+        },
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.pdb",
+        "pdbGuid": "0178ff71-c599-4535-83b1-2d46226a339f"
+      },
+      "testDeployed": {
+        "assemblySha256": "7ae668916a40d7801e774b2900b54a43932f5e72907911ef0f3997f9a637e98b",
+        "pdbSha256": "80a4b2eb6d91d87b23917416c8b04501ec6ccd0ff06e16032bd3e090fdd6a991",
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+        "sources": {
+          "src/NeversoftMultitool/Core/Formats/Audio/At3Decoder.cs": {
+            "sha256": "1c0156a7e4074f1e1b86ecc155e6914364279712c12e6234981117c9133d7e36",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/At3Decoder.cs"
+          }
+        },
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.pdb",
+        "pdbGuid": "ed9ed310-527b-4500-ac94-3f2b6cf74703"
+      },
+      "portable": {
+        "assemblySha256": "7ae668916a40d7801e774b2900b54a43932f5e72907911ef0f3997f9a637e98b",
+        "pdbSha256": "80a4b2eb6d91d87b23917416c8b04501ec6ccd0ff06e16032bd3e090fdd6a991",
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "sources": {
+          "src/NeversoftMultitool/Core/Formats/Audio/At3Decoder.cs": {
+            "sha256": "1c0156a7e4074f1e1b86ecc155e6914364279712c12e6234981117c9133d7e36",
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/At3Decoder.cs"
+          }
+        },
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb",
+        "pdbGuid": "ed9ed310-527b-4500-ac94-3f2b6cf74703"
+      }
+    },
+    "shared": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+    "head": "880b35d2a56eee38cebf89674cb6a7c84838cb42",
+    "sourceBindingCount": 7
+  },
+  "complexity": {
+    "reviews": [
+      {
+        "path": "docs/complexity/nmt-at3-legacy-source-20261017.json",
+        "sha256": "0f2020d08e1dace413eb1a774f734b58dd9ee049e6dd497c2bb4850db50c3761",
+        "callables": 23
+      },
+      {
+        "path": "docs/complexity/nmt-texture-status-language-20261017.json",
+        "sha256": "eb93924abdf8f8c812ff265fc954e27da3fc192b61afae2b2cdf1eca5c6b9e6a",
+        "callables": 9
+      }
+    ],
+    "totalCallables": 32,
+    "currentRangeHashesMatched": true,
+    "scope": "Changed authored batch only; no repository-wide census acceptance."
+  },
+  "preservation": {
+    "originalStatusRecordsRetained": 312,
+    "originalStagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedHashesMatched": 26,
+    "sharedInheritedHashesMatched": 4,
+    "testedSourceBytesRetainedAfterCommit": true,
+    "readmeStaged": false
+  },
+  "evidence": {
+    "path": "docs/validation/evidence/nmt-at3-legacy-source-and-texture-language-20261017.zip",
+    "sha256": "dc431d5230c3320de1561133e91faee902c0c4805d00d9ba86bc9b936ab5a2fc",
+    "bytes": 64741,
+    "files": 24,
+    "fullReadback": true,
+    "containsConsumerPayloadCopies": false
+  },
+  "cleanup": {
+    "retiredOwnedClosedLogs": [
+      {
+        "path": "TestOutput/nmt-at3-legacy-source-20261017/build-portable-tests.log",
+        "bytes": 749035,
+        "sha256": "7d7f649abf0350b2871a154e6353089cc694243cc581c0012f0cac5ff13e0a32"
+      },
+      {
+        "path": "TestOutput/nmt-at3-legacy-source-20261017/build-windows.log",
+        "bytes": 221342,
+        "sha256": "ca25552b3b3ea262212ea501f179b7950bb1475330e0c78911e65132bfda9f3e"
+      },
+      {
+        "path": "TestOutput/nmt-at3-legacy-source-20261017/run-tests.log",
+        "bytes": 375,
+        "sha256": "bfb5ca750b72d8dca56fd1ca741e646c7a459f841056ecebafd4c472018be41e"
+      },
+      {
+        "path": "TestOutput/nmt-at3-legacy-source-20261017/tests.log",
+        "bytes": 375,
+        "sha256": "bfb5ca750b72d8dca56fd1ca741e646c7a459f841056ecebafd4c472018be41e"
+      }
+    ],
+    "retiredBytes": 971127
+  },
+  "acceptance": {
+    "implementation": "committed scoped repairs",
+    "consumerIntegration": "Full portable/tests and Windows compile,36affected executing cases,7source-bound occurrences",
+    "interactiveGui": "open; no desktop interaction",
+    "remaining": [
+      "Live en-US/pseudo language, list/gallery/badge/tooltip and preview/check retention",
+      "Actual archive/source replacement behavior and real-codec/listening/corpus acceptance",
+      "Other buffered formats and full NMT migration",
+      "Clean recursive/post-commit builds, publishes and Linux/macOS execution",
+      "Repository-wide diagnostics/graphs/callable/licensing/release readiness"
+    ],
+    "program": "All M1-M6/originalIDs/TB1-TB6 remain active."
+  }
+}

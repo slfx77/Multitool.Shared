@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-18T02:52:24.126424+00:00",
+  "scope": "Seven changed/new constructor/method/accessor rows plus both authored lambdas in changed GetTile body; not a repository callable census.",
+  "files": {
+    "tile": {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureBrowserTile.cs",
+      "sha256": "4fc8fe7d944a9b4eb664c07e2bbea6f285d49158fa89af0172a3f961f74db6eb"
+    },
+    "presentation": {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureBrowserPresentation.cs",
+      "sha256": "0a08befa1bc34542f421e3e47c50b8a77da4f06d8b9972345c12ef4d33404d03"
+    }
+  },
+  "variables": {
+    "T": "Retained texture tile count.",
+    "M": "Total displayed metadata/path characters read by bound observers for one tile.",
+    "L": "Resolved status display text length; pseudo-localization can allocate O(L) text.",
+    "C": "Catalog culture fallback depth; key lengths here are fixed.",
+    "H": "Registered parent/tile event observers.",
+    "K": "Fallback catalog entry count plus text length.",
+    "Tnotify": "Actual work of existing event/binding observers; can read/format metadata O(M).",
+    "Tread/Tset": "Unchanged Shared selection-catalog read/write cost, including source-generation validation; not rederived as a new algorithm."
+  },
+  "rangeHashPolicy": "SHA256 of exact raw inclusive physical source lines; Tile LF and Presentation CRLF retained. Inline lambdas can share an enclosing physical line.",
+  "rows": [
+    {
+      "file": "tile",
+      "callable": "TextureBrowserTile(IListEntry,IStringCatalog)",
+      "kind": "constructor",
+      "lines": [
+        19,
+        28
+      ],
+      "sha256": "c4aaddbeed3bbc1f0c8e6dee78b9fdbc502b301b6fa291e96fac3f49f31568b2",
+      "time": "O(H)+Tnotify plus existing child display-name formatting",
+      "auxSpace": "O(H) possible delegate-list copy plus observer formatting",
+      "assumptions": "Stores existing references; no decode. Parent event registration can copy its invocation list. Shared RefreshMetadata raises a fixed set of notifications; bound observer cost is external."
+    },
+    {
+      "file": "tile",
+      "callable": "StatusDisplay.get",
+      "kind": "expression accessor",
+      "lines": [
+        38,
+        45
+      ],
+      "sha256": "04d3e315aa7f6a8d3d56b147dfcc08128c565ce06e4ec0397a603462b06ed4cd",
+      "time": "Expected O(C+L) with current StringCatalog",
+      "auxSpace": "O(L) in pseudo mode; O(1) otherwise",
+      "assumptions": "Fixed switch and key lengths. Current catalog lookup traverses culture fallbacks; pseudo expansion copies the selected text. Child rows retain empty status."
+    },
+    {
+      "file": "tile",
+      "callable": "Badge.get",
+      "kind": "expression accessor",
+      "lines": [
+        52,
+        52
+      ],
+      "sha256": "accb2e08fde816469d8ab23e0eca3ef4de915e74c89b951590eeef4c8e821167",
+      "time": "Expected O(C+L) for containers; existing child label cost otherwise",
+      "auxSpace": "O(L) pseudo status or existing child label storage",
+      "assumptions": "Container reuses StatusDisplay; no original operation status mutation."
+    },
+    {
+      "file": "tile",
+      "callable": "UpdateLanguage(IStringCatalog)",
+      "kind": "method",
+      "lines": [
+        61,
+        67
+      ],
+      "sha256": "fe8067d5f4c0c2deb89d15adac71d656f4b3e307f8e011a24ace9e299ba246a4",
+      "time": "O(H)+Tnotify",
+      "auxSpace": "O(1) direct method state plus observer formatting",
+      "assumptions": "Fixed reference/null check and notifications. No source admission, artwork reset, selection writes or decoder work."
+    },
+    {
+      "file": "presentation",
+      "callable": "InitializeAsync(LocalizationController)",
+      "kind": "method",
+      "lines": [
+        109,
+        126
+      ],
+      "sha256": "61db486458e92b8e7d9c702d854bb4e876adea2e565210d004d89bd201163922",
+      "time": "O(T)+sum tile update/observer costs plus existing preference/cache initialization",
+      "auxSpace": "O(1) direct async state plus existing settings and observer work",
+      "assumptions": "Added initial language projection also updates tiles created before the owner attaches. Existing toolbar settings storage and context behavior remain unchanged."
+    },
+    {
+      "file": "presentation",
+      "callable": "GetTile(IListEntry)",
+      "kind": "method",
+      "lines": [
+        216,
+        238
+      ],
+      "sha256": "f4835248d8257160b69803e5b9ec5ef6e09f43ee0e6dec4031405cc67729e6a7",
+      "time": "Expected dictionary O(1)+constructor/binding notifications; O(K) once if fallback needed",
+      "auxSpace": "O(1) tile/closures plus delegate observers; O(K) one retained fallback",
+      "assumptions": "Dictionary resize can cost O(T) time/space occasionally; expected lookup assumes normal reference hashing. Existing tiles return directly. No per-tile fallback JSON parse."
+    },
+    {
+      "file": "presentation",
+      "callable": "OnLanguageChanged(object?,EventArgs)",
+      "kind": "method",
+      "lines": [
+        304,
+        314
+      ],
+      "sha256": "f672aca31fe570f40d69a4e45eb8661a61f663133ca224b206b906ad242bd9e8",
+      "time": "O(T)+sum tile update/observer costs",
+      "auxSpace": "O(1) iteration plus observer formatting",
+      "assumptions": "Visits existing tile objects without rebuilding the filter, gallery, selection or thumbnail loaders. Metadata formatting by bindings may total O(T*M)."
+    },
+    {
+      "file": "presentation",
+      "callable": "GetTile check reader",
+      "kind": "lambda",
+      "lines": [
+        226,
+        226
+      ],
+      "sha256": "452cb9a3e475fa916db1ab0bf22147173672dbbf1574c980db8bee3ecfc8f29d",
+      "time": "Tread",
+      "auxSpace": "O(1) closure state plus selection-owner work",
+      "assumptions": "Existing callback retained unchanged. Physical source line includes the writer lambda introducer as well."
+    },
+    {
+      "file": "presentation",
+      "callable": "GetTile check writer",
+      "kind": "lambda",
+      "lines": [
+        226,
+        234
+      ],
+      "sha256": "151b4a8319a41020fa0e56b6194f3e824362c3e16ef0118188d1dfa77180726f",
+      "time": "Tset+O(T) check notifications plus event observer work",
+      "auxSpace": "O(1) direct state plus selection/observer costs",
+      "assumptions": "Existing stale-source guard and selection callback retained unchanged; language update does not invoke this writer. No new selection model."
+    }
+  ],
+  "generatedExclusions": "Auto-property/compiler-generated accessor and closure/state-machine carriers, framework and imported implementations. Explicit changed StatusDisplay and Badge accessors are included.",
+  "runtimeAccepted": false,
+  "sourceChangesInvalidateAffectedReviews": true,
+  "qualificationReceipt": "docs/validation/nmt-at3-legacy-source-and-texture-language-20261017.json",
+  "qualification": "Full portable/tests and Windows builds passed; affected AT3 cases36/36. Native texture language acceptance remains open."
+}

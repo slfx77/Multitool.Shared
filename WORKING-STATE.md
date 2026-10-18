@@ -7,28 +7,44 @@ are separate; no milestone is accepted across all four applications.
 ## Active work
 
 Current implementation checkpoints: Shared `d07da896`, NMT
-`02770af3` / Shared `9dc5490d`, and OTV `835c2ae` / Shared `5fe04772`.
+`02770af3` / Shared `9dc5490d`, and OTV `4a76a32` / Shared `5fe04772`.
 Foundation has no active or queued SDK/native job. Bethesda retains the next
 combined build/capture window and its application/index/pin ownership.
 
 Bethesda has deliberately adopted clean working Shared `d07da896` and applied
 its independently reviewed 17-file diagnostic severity integration. Full portable
 and Windows builds passed with 2,943 and 980 warnings respectively, zero errors.
-The combined 67-case and GUI acceptance remain open. The older
+The combined 67-case cohort passes; native GUI acceptance remains open. The older
 200-case result and rejected Notes build remain separate. Current ownership is
 in `INTER-SESSION.md`; no consumer commit or after screenshot is claimed here.
 
-Two independently source-reviewed correctness increments are in the canonical
-application checkouts, both uncommitted and awaiting actual builds/tests:
+Current Shared source work preserves auxiliary vertex channels as real typed
+GLB accessors and restores them on import. It extends existing scene validation,
+export/lowering and import paths; no new game model or shader interpretation is
+introduced. Core admission is source-reviewed, with 18 new cases authored. Media
+implementation and tests are in progress; nothing in this increment is built,
+test-qualified or adopted by a consumer yet. Unsupported representations retain
+explicit refusals or existing per-item loss reporting. Active files are the two
+Core scene validators, Media scene GLB builder/lowerer/importer and matching
+vertex-attribute helpers/tests. Application pins and frozen candidates stay put.
+
+The canonical consumer candidates retain separate implementation and acceptance states:
 
 - NMT: `VideoConverterTab.xaml.cs`, `VideoConverterTabOperations.cs`,
   `Vid1VideoConverter.cs` and the new portable `LooseVideoDiscovery.cs` forward
   source cancellation through discovery and indexing. The GUI discovery methods
   now delegate to the portable implementation. Two test files add 21 cases; the
   prepared affected cohort has 31 cases. R3 replaces the unexecuted R2 preparation.
-- OTV: `DlsSample.cs`, `DlsToSf2Converter.cs` and `DlsPcmAdmissionTests.cs` reject
-  unsupported sample encodings before reading PCM. There are 36 new cases in a
-  prepared 65-case affected cohort.
+- OTV PCM admission is committed as `4a76a32`, exact clean Shared `5fe04772`.
+  All65selected cases pass (36new, zero failures/skips); Full portable6/Windows21
+  warnings, zero errors/no changed-source findings. Seven source/PE/PDB bindings
+  and actual executed deployment match. All25implementation cost rows match;
+  independent review has22hashed rows plus3documented unchanged/initializer
+  entries. Earlier summaries conflated these two inventories.
+  [Receipt](docs/validation/otv-dls-pcm-admission-20261018.json). All owned phases
+  and scoped SDK processes closed; the normal window is returned to Bethesda.
+  Original six inherited paths, empty index, all25locks and exact pin remain.
+  Real-bank listening, GUI/corpus/platform/release and larger allocation work stay open.
 
 No Foundation SDK job is queued; pins, locks, README files and inherited staging
 are unchanged. Seven DFF source/test files are now applied in the main NMT

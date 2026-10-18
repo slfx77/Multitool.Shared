@@ -4,6 +4,61 @@ namespace Slfx77.Multitool.Media.Images;
 /// <remarks>Owned AWT/NMT adaptation under the repository's 0BSD license; source provenance is recorded in NOTICE.md.</remarks>
 public static class PixelBuffers
 {
+    /// <summary>Expands borrowed byte indices through a straight RGBA palette into separate caller-owned storage.</summary>
+    /// <param name="indices">One palette index per output pixel; source bytes remain unchanged.</param>
+    /// <param name="paletteRgba">Complete four-byte straight RGBA entries, including RGB beneath zero alpha.</param>
+    /// <param name="destinationRgba">Exactly four bytes per index; it must not overlap either input.</param>
+    /// <param name="cancellationToken">Checked before index validation, every 1024 pixels in both passes, and before return.</param>
+    /// <exception cref="ArgumentException">The palette is incomplete, destination length differs, spans overlap, or an index has no palette entry.</exception>
+    /// <exception cref="OverflowException">Four bytes per input index cannot fit in one span.</exception>
+    /// <exception cref="OperationCanceledException">Conversion was canceled; destination can be partially written.</exception>
+    /// <remarks>
+    /// Shape and overlap checks precede cancellation. A cancellable first pass validates every index before any write,
+    /// so malformed input never changes the destination. Cancellation during expansion can leave partial output;
+    /// callers must publish only after successful return. Empty inputs are supported. Palette interpretation,
+    /// missing-entry fallback, row layout, alpha policy and image ownership remain adapter responsibilities.
+    /// Successful work takes O(indices.Length) time and O(1) auxiliary space without allocating an image or buffer.
+    /// </remarks>
+    public static void ExpandIndexedRgba(ReadOnlySpan<byte> indices, ReadOnlySpan<byte> paletteRgba,
+        Span<byte> destinationRgba, CancellationToken cancellationToken = default)
+    {
+        if (paletteRgba.Length % 4 != 0)
+        {
+            throw new ArgumentException("The palette must contain complete RGBA entries.", nameof(paletteRgba));
+        }
+        if (destinationRgba.Length != checked(indices.Length * 4))
+        {
+            throw new ArgumentException("Destination length must be four bytes per index.", nameof(destinationRgba));
+        }
+        if (indices.Overlaps(destinationRgba) || paletteRgba.Overlaps(destinationRgba))
+        {
+            throw new ArgumentException("Destination must not overlap indices or palette.", nameof(destinationRgba));
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        var paletteEntries = paletteRgba.Length / 4;
+        for (var pixel = 0; pixel < indices.Length; pixel++)
+        {
+            if ((pixel & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            if (indices[pixel] >= paletteEntries)
+            {
+                throw new ArgumentException("An index has no matching palette entry.", nameof(indices));
+            }
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        for (var pixel = 0; pixel < indices.Length; pixel++)
+        {
+            if ((pixel & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            paletteRgba.Slice(indices[pixel] * 4, 4).CopyTo(destinationRgba.Slice(pixel * 4, 4));
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
     /// <summary>Converts complete straight-alpha RGBA pixels without allowing hidden RGB to leak through alpha.</summary>
     /// <param name="rgba">Complete four-byte pixels in red, green, blue, alpha order.</param>
     /// <returns>A new equally sized premultiplied BGRA buffer.</returns>

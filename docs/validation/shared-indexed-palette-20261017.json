@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-18T02:10:28.648725+00:00",
+  "scope": "Shared indexed byte palette expansion; no consumer adapter or pin adoption.",
+  "sourceHeadBeforeChange": "d1298d23481856b2c791f08e2ad46d2bc50f76b7",
+  "sources": {
+    "src/Slfx77.Multitool.Media/Images/PixelBuffers.cs": "62f43e76985a130e4adb82d41d8e0caf33d1ae59c59c6aa7d424027cbb63bd03",
+    "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75"
+  },
+  "implementation": {
+    "api": "PixelBuffers.ExpandIndexedRgba",
+    "failureOrder": "Palette shape, checked exact destination size, destination aliases, cancellation, all palette indices before writes, then expansion.",
+    "preserved": "Straight RGBA including hidden RGB; inputs borrowed and unchanged. Adapter dimensions, layout, fallback and ownership stay outside kernel.",
+    "time": "O(index count), two passes",
+    "auxiliarySpace": "O(1) successful path; no image allocation",
+    "cancellation": "Checks before/after phases and every1024 pixels; destination may be partial on mid-expansion cancellation. Publish only after success."
+  },
+  "independentSourceReview": "No actionable finding; mid-operation cancellation and overflow execution not established.",
+  "build": {
+    "exitCode": 0,
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "lockedAssets": true,
+    "normalProjectReferences": true,
+    "warnings": 700,
+    "errors": 0,
+    "newLineDiagnostics": [],
+    "existingChangedFileDiagnostics": [
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\PixelBuffersTests.cs(108,42): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\PixelBuffersTests.cs(122,73): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\PixelBuffersTests.cs(130,63): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\PixelBuffersTests.cs(222,48): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\PixelBuffersTests.cs(224,22): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]"
+    ],
+    "seconds": 92.230488
+  },
+  "tests": {
+    "actual": {
+      "tests": 52,
+      "passed": 52,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792289296940,
+      "stop": 1792289297292
+    },
+    "newMethods": 12,
+    "newCases": 24,
+    "processExitCode": 0,
+    "wrapperExitCode": 0,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "allocationCheck": "Warmed32 synchronous calls report0 managed allocated bytes on the executing thread; not a peak-process memory benchmark."
+  },
+  "sourceCorrespondence": {
+    "actualBindings": 3,
+    "testDeploymentMatched": true
+  },
+  "complexity": {
+    "path": "docs/complexity/indexed-palette-expansion.json",
+    "sha256": "465ea1c5e8d55d50fbfe307cf73d5c8ab360d5b4d4521dac003a1677c4fb8023",
+    "reviewedCallables": 23,
+    "runtimeStatus": "Review file authored source-only before execution; this receipt supplies the later actual52-case result."
+  },
+  "evidence": {
+    "path": "docs/validation/evidence/shared-indexed-palette-20261017.zip",
+    "sha256": "39bab2b023d8d52e74fd75fff6a3beed8dbdad86f51b1dd8dbf84a098b63d43c",
+    "bytes": 34569,
+    "files": 13,
+    "fullReadback": true
+  },
+  "openAcceptance": [
+    "Consumer adapters and exact pin adoption; BMT DDS wrapping and NMT/OTV distinct missing-entry policies.",
+    "Mid-operation cancellation and overflow have source-review evidence only.",
+    "Application GUI, corpus, platform, publish and full program quality/release gates."
+  ]
+}

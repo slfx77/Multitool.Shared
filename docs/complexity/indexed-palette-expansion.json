@@ -1,0 +1,957 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-18T02:09:00.897157+00:00",
+  "scope": "Only the new shared ExpandIndexedRgba method, twelve appended IndexedExpansion test methods, and all ten explicit lambdas inside them. No pre-existing callable census or repository-wide quality claim.",
+  "sourceRoot": "C:\\dev\\Multitool\\Multitool.Shared",
+  "sourceFreeze": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-indexed-palette-20261017\\source.json",
+    "sha256": "e78e2d17f7ef1e92af58ec9bac81065c7214133504fa8dcfb99915c75d325cab",
+    "head": "d1298d23481856b2c791f08e2ad46d2bc50f76b7",
+    "sources": {
+      "src/Slfx77.Multitool.Media/Images/PixelBuffers.cs": "62f43e76985a130e4adb82d41d8e0caf33d1ae59c59c6aa7d424027cbb63bd03",
+      "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75"
+    }
+  },
+  "hashConvention": "File hashes use exact raw bytes. Callable and body hashes use the exact UTF-8 source slice preserving existing line endings; source changes invalidate affected rows.",
+  "inputVariables": {
+    "N": "indices.Length",
+    "P": "paletteRgba.Length",
+    "D": "destinationRgba.Length, admitted as4N",
+    "S": "complete shared test storage length",
+    "L": "test InlineData length",
+    "j": "first invalid index position",
+    "K": "allocation-test repetition count"
+  },
+  "rows": [
+    {
+      "source": "src/Slfx77.Multitool.Media/Images/PixelBuffers.cs",
+      "sourceSha256": "62f43e76985a130e4adb82d41d8e0caf33d1ae59c59c6aa7d424027cbb63bd03",
+      "callable": "PixelBuffers.ExpandIndexedRgba",
+      "callableKind": "method",
+      "signature": "public static void ExpandIndexedRgba(ReadOnlySpan<byte> indices, ReadOnlySpan<byte> paletteRgba, Span<byte> destinationRgba, CancellationToken cancellationToken = default)",
+      "line": 22,
+      "endLine": 60,
+      "bodyLine": 24,
+      "callableSourceSha256": "1a9d3cb700ecfbbc53f1dcd0d34f8157b587fdb913a245cc8e97498d8de72dff",
+      "bodySha256": "985b17eeb29aae7d2ba9290c4ae72ff016816fc2488d91ea2fce9e31f7884596",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = indices.Length",
+        "P = paletteRgba.Length",
+        "D = destinationRgba.Length (admitted D=4N)"
+      ],
+      "time": "O(N) success: O(1) shape/overlap checks, one O(N) validation pass, one O(N) expansion pass copying four bytes per pixel. A bad reference at position j takes O(j+1); shape/overlap/overflow/pre-cancellation refusal is O(1).",
+      "auxiliarySpace": "O(1) on success; source, palette and 4N destination are borrowed caller storage. No image/output allocation is performed.",
+      "assumptions": [
+        "Managed spans admit constant-time Length/Slice/Overlaps and four-byte CopyTo.",
+        "P affects palette admission by length only; the kernel does not scan or copy the palette. Byte indices address at most256 entries even if a larger whole-entry palette is supplied.",
+        "No concurrent mutation of borrowed inputs or destination during the call. Shape and overlap validation occur before cancellation; complete index validation occurs before output writes.",
+        "Cancellation is polled at most1024 pixels apart in each pass, plus phase/terminal checks. Cancellation during expansion may leave partial output; the caller controls publication.",
+        "Checked N*4 overflow is a constant-time rejection. Success-space bound excludes exceptional runtime stack/exception construction."
+      ],
+      "externalCosts": [
+        "CancellationToken state checks and Span operations are framework costs, assumed O(1) on their successful paths.",
+        "Exception construction/stack capture and JIT/runtime bookkeeping are external to the no-allocation successful path.",
+        "No file I/O, codecs, GPU, hashes or source ownership are invoked by this method."
+      ],
+      "documentation": {
+        "summaryAndParametersPresent": true,
+        "exceptionsPresent": true,
+        "partialOutputOnCancellationDocumented": true,
+        "boundsDocumented": true
+      },
+      "acceptanceLimits": [
+        "Mid-operation cancellation and multiplication overflow are source-reviewed branches only in this scoped test addition, not newly executed cases.",
+        "No consumer integration or adapter fallback/stride/orientation/alpha behavior is qualified here."
+      ]
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionPreservesEveryRgbaComponent",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionPreservesEveryRgbaComponent()",
+      "line": 231,
+      "endLine": 242,
+      "bodyLine": 232,
+      "callableSourceSha256": "6abd1f2b6875315ffeaa8a25d30511ba9869ebd2f8dd834da5fd06fb26a8afaf",
+      "bodySha256": "401edb77c33edeb017b81988b1b9e01431036e0ac68fde021c04ce0294949b97",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(N+P+D) fixture allocation/copies, kernel and sequence assertions; fixed N=4,P=12,D=16 here.",
+      "auxiliarySpace": "O(N+P+D) test-owned arrays/clones and fixed closure/framework overhead.",
+      "assumptions": [
+        "N=4,P=12,D=16; original source/palette clones and complete destination comparison are intentional.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionUsesAllByteValuesAndExactDestinationSlice",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionUsesAllByteValuesAndExactDestinationSlice()",
+      "line": 246,
+      "endLine": 256,
+      "bodyLine": 247,
+      "callableSourceSha256": "0500a6b9dfb6f28c75beaf7b231c9423545ec35cfee9e0a2cf95c1dcb0e84244",
+      "bodySha256": "0e138bbc3b17bbf5c00d31c630b17588d4e92e9b227afa34214a05056d0bd3b7",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(P+N+S) palette initialization, kernel and sentinel comparison; fixed P=1024,N=2,S=10.",
+      "auxiliarySpace": "O(P+S) test-owned palette and storage; fixed component arrays.",
+      "assumptions": [
+        "The last palette entry is255, with two input pixels and a destination subspan of8 bytes inside10 sentinel bytes.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionSupportsAdjacentNonoverlappingSlices",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionSupportsAdjacentNonoverlappingSlices()",
+      "line": 260,
+      "endLine": 266,
+      "bodyLine": 261,
+      "callableSourceSha256": "e472e3fb16b361f429609af313659f0be27ba863aa8463b3a1d3ceca43308fe0",
+      "bodySha256": "32c9ede33bc729c1358873317cefd4de8a1b40ecb99785522c3cf694a29d94fc",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(S+N) test initialization, kernel and complete storage assertion; fixed S=18,N=2.",
+      "auxiliarySpace": "O(S) test-owned shared storage; O(1) borrowed spans.",
+      "assumptions": [
+        "Adjacent ranges share an allocation but do not overlap; no copying is required by the kernel.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionRejectsIncompletePaletteBeforeCancellation",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionRejectsIncompletePaletteBeforeCancellation(int length)",
+      "line": 275,
+      "endLine": 285,
+      "bodyLine": 276,
+      "callableSourceSha256": "d3989d52f393926a9d5f8270b5a6376bf41045b3a4e1f5ce4b701a67c7c77266",
+      "bodySha256": "073b0f00ebf93f30986b0d7325fe684f25cdf1911f59371208d93f8179fdf2a1",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(L) palette allocation plus constant-size refusal/assertions; L in {1,2,3,5}.",
+      "auxiliarySpace": "O(L) palette plus fixed destination/cancellation/closure/framework storage.",
+      "assumptions": [
+        "Palette-shape rejection precedes cancellation and every output write.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionRejectsIncompletePaletteBeforeCancellation/lambda1",
+      "callableKind": "explicit expression lambda",
+      "signature": "() =>",
+      "line": 281,
+      "endLine": 282,
+      "bodyLine": 282,
+      "callableSourceSha256": "32bad30396a943189ee535e87f32cb238d660cadf0541342f8b47754df499690",
+      "bodySha256": "b00a5a4cfa4d7d17360340fe3a59897a6020677fc5b0fa97352da7f9d320c237",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "parentCallable": "PixelBuffersTests.IndexedExpansionRejectsIncompletePaletteBeforeCancellation",
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(1): incomplete-palette shape guard rejects before cancellation or either pass.",
+      "auxiliarySpace": "O(1) closure plus external exception/assertion costs.",
+      "assumptions": [
+        "Palette-shape rejection precedes cancellation and every output write.",
+        "The callback is invoked only by the containing xUnit assertion and borrows that test invocation's state."
+      ],
+      "externalCosts": [
+        "Assert.Throws/Assert.All scheduling and exception inspection/failure formatting are external.",
+        "CancellationToken and Span operations have the same admitted costs as the reviewed kernel."
+      ],
+      "documentation": {
+        "xmlDirectlyApplicable": false,
+        "documentedBy": "Containing test XML summary, parameters and explicit Assert.Throws/Assert.All expression; no unsupported XML comment is attached to an expression lambda."
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionRequiresExactOutputLengthBeforeCancellation",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionRequiresExactOutputLengthBeforeCancellation(int length)",
+      "line": 294,
+      "endLine": 303,
+      "bodyLine": 295,
+      "callableSourceSha256": "7c363fb2d85527dfaeb563d035ba3a2bd0339d18f85098690c3bed937638a983",
+      "bodySha256": "4032e3e851206e7db7f20420d367c20ea62b8fdc0b05a3e72a542ba0b414c101",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(L) output preparation and Assert.All traversal; L in {0,3,5,8}; kernel refuses length in O(1).",
+      "auxiliarySpace": "O(L) destination plus fixed cancellation/closure/framework storage.",
+      "assumptions": [
+        "Source has one index, so only D=4 is valid; all supplied lengths are deliberately unequal.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionRequiresExactOutputLengthBeforeCancellation/lambda1",
+      "callableKind": "explicit expression lambda",
+      "signature": "() =>",
+      "line": 299,
+      "endLine": 300,
+      "bodyLine": 300,
+      "callableSourceSha256": "7c24e60de0aa23a67ecc3f2ed0fc8eaafffeecb6b7d8713959eeb02c80b8180a",
+      "bodySha256": "a3b82b094d01ff6a1d9d43696ee3b19304c620c9baafdc2e9548505e97ed3b95",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "parentCallable": "PixelBuffersTests.IndexedExpansionRequiresExactOutputLengthBeforeCancellation",
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(1): exact-output-length guard rejects before cancellation or writes.",
+      "auxiliarySpace": "O(1) closure plus external exception/assertion costs.",
+      "assumptions": [
+        "Source has one index, so only D=4 is valid; all supplied lengths are deliberately unequal.",
+        "The callback is invoked only by the containing xUnit assertion and borrows that test invocation's state."
+      ],
+      "externalCosts": [
+        "Assert.Throws/Assert.All scheduling and exception inspection/failure formatting are external.",
+        "CancellationToken and Span operations have the same admitted costs as the reviewed kernel."
+      ],
+      "documentation": {
+        "xmlDirectlyApplicable": false,
+        "documentedBy": "Containing test XML summary, parameters and explicit Assert.Throws/Assert.All expression; no unsupported XML comment is attached to an expression lambda."
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionRequiresExactOutputLengthBeforeCancellation/lambda2",
+      "callableKind": "explicit expression lambda",
+      "signature": "value =>",
+      "line": 302,
+      "endLine": 302,
+      "bodyLine": 302,
+      "callableSourceSha256": "68522a4557b7e08a44ab6cffe353f81c2b9a054731c570d290cb6847afddc901",
+      "bodySha256": "e0a6caaafe9c29e6a8cb0ba69615a1f0cebc56f82d2cea91ac022b2f344fdbde",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "parentCallable": "PixelBuffersTests.IndexedExpansionRequiresExactOutputLengthBeforeCancellation",
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(1) per callback byte assertion; enclosing Assert.All performs L invocations.",
+      "auxiliarySpace": "O(1), excluding failure message construction.",
+      "assumptions": [
+        "Source has one index, so only D=4 is valid; all supplied lengths are deliberately unequal.",
+        "The callback is invoked only by the containing xUnit assertion and borrows that test invocation's state."
+      ],
+      "externalCosts": [
+        "Assert.Throws/Assert.All scheduling and exception inspection/failure formatting are external.",
+        "CancellationToken and Span operations have the same admitted costs as the reviewed kernel."
+      ],
+      "documentation": {
+        "xmlDirectlyApplicable": false,
+        "documentedBy": "Containing test XML summary, parameters and explicit Assert.Throws/Assert.All expression; no unsupported XML comment is attached to an expression lambda."
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionValidatesAllReferencesBeforeWrites",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionValidatesAllReferencesBeforeWrites(int invalidPosition)",
+      "line": 311,
+      "endLine": 323,
+      "bodyLine": 312,
+      "callableSourceSha256": "bfa870db8be80f0a4714b5ba5d59d99a1a668b89c54d7d36d5e7bcb37b2cf4e9",
+      "bodySha256": "6e71d512592a2c0c8606494452e7bca678b1a18b6975602c6baef679d200b709",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(N+P+D+j+1) fixture preparation, early validation and complete sentinel/palette assertions; N=3,P=8,D=12,j in {0,1,2}.",
+      "auxiliarySpace": "O(N+P+D) test-owned buffers plus fixed closure/framework storage.",
+      "assumptions": [
+        "The invalid value2 appears at the parameter-selected position, beyond the two-entry palette. Validation rejects before any prefix write.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionValidatesAllReferencesBeforeWrites/lambda1",
+      "callableKind": "explicit expression lambda",
+      "signature": "() =>",
+      "line": 317,
+      "endLine": 318,
+      "bodyLine": 317,
+      "callableSourceSha256": "515b27743479953ea3680570670d2709c83f32164780b71e0eb94309f3f408ee",
+      "bodySha256": "5bbb2bc951628d56841ee836fb316a0158cb9c06467da4be7bfdef90b04de5e3",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "parentCallable": "PixelBuffersTests.IndexedExpansionValidatesAllReferencesBeforeWrites",
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(j+1) validation before rejection; no expansion writes occur.",
+      "auxiliarySpace": "O(1) callback state plus external exception/assertion costs.",
+      "assumptions": [
+        "The invalid value2 appears at the parameter-selected position, beyond the two-entry palette. Validation rejects before any prefix write.",
+        "The callback is invoked only by the containing xUnit assertion and borrows that test invocation's state."
+      ],
+      "externalCosts": [
+        "Assert.Throws/Assert.All scheduling and exception inspection/failure formatting are external.",
+        "CancellationToken and Span operations have the same admitted costs as the reviewed kernel."
+      ],
+      "documentation": {
+        "xmlDirectlyApplicable": false,
+        "documentedBy": "Containing test XML summary, parameters and explicit Assert.Throws/Assert.All expression; no unsupported XML comment is attached to an expression lambda."
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionValidatesAllReferencesBeforeWrites/lambda2",
+      "callableKind": "explicit expression lambda",
+      "signature": "value =>",
+      "line": 320,
+      "endLine": 320,
+      "bodyLine": 320,
+      "callableSourceSha256": "68522a4557b7e08a44ab6cffe353f81c2b9a054731c570d290cb6847afddc901",
+      "bodySha256": "e0a6caaafe9c29e6a8cb0ba69615a1f0cebc56f82d2cea91ac022b2f344fdbde",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "parentCallable": "PixelBuffersTests.IndexedExpansionValidatesAllReferencesBeforeWrites",
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(1) per callback byte assertion; enclosing Assert.All traverses D bytes.",
+      "auxiliarySpace": "O(1), excluding failure message construction.",
+      "assumptions": [
+        "The invalid value2 appears at the parameter-selected position, beyond the two-entry palette. Validation rejects before any prefix write.",
+        "The callback is invoked only by the containing xUnit assertion and borrows that test invocation's state."
+      ],
+      "externalCosts": [
+        "Assert.Throws/Assert.All scheduling and exception inspection/failure formatting are external.",
+        "CancellationToken and Span operations have the same admitted costs as the reviewed kernel."
+      ],
+      "documentation": {
+        "xmlDirectlyApplicable": false,
+        "documentedBy": "Containing test XML summary, parameters and explicit Assert.Throws/Assert.All expression; no unsupported XML comment is attached to an expression lambda."
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionRejectsIndexOutputOverlapBeforeCancellation",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionRejectsIndexOutputOverlapBeforeCancellation(int offset)",
+      "line": 331,
+      "endLine": 341,
+      "bodyLine": 332,
+      "callableSourceSha256": "f949a02db214be4f8ba541573d038eea70d0158171719a03f64a8b569e64e0fb",
+      "bodySha256": "ad3f2c595633be203d7a31b140ec356c0cd740b11149ef0d20d7fbb12254a2d0",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(S) fixed storage initialization/clone/assertion; kernel overlap refusal O(1); S=4.",
+      "auxiliarySpace": "O(S) original/clone plus fixed cancellation/closure/framework storage.",
+      "assumptions": [
+        "Offset in {0,1,3} chooses a one-byte index slice overlapping the same four-byte destination.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionRejectsIndexOutputOverlapBeforeCancellation/lambda1",
+      "callableKind": "explicit expression lambda",
+      "signature": "() =>",
+      "line": 337,
+      "endLine": 338,
+      "bodyLine": 338,
+      "callableSourceSha256": "bebff58b22f926327553e0a514bea67113e36001251625c76b11103ce873b4e8",
+      "bodySha256": "ed3e1d837f20f6cefc16b5f9f8b43a79713ced627fda5df05fe7966fcbb18bf3",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "parentCallable": "PixelBuffersTests.IndexedExpansionRejectsIndexOutputOverlapBeforeCancellation",
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(1): admitted shape then overlap guard rejects before cancellation/passes.",
+      "auxiliarySpace": "O(1) callback/Span state plus external exception/assertion costs.",
+      "assumptions": [
+        "Offset in {0,1,3} chooses a one-byte index slice overlapping the same four-byte destination.",
+        "The callback is invoked only by the containing xUnit assertion and borrows that test invocation's state."
+      ],
+      "externalCosts": [
+        "Assert.Throws/Assert.All scheduling and exception inspection/failure formatting are external.",
+        "CancellationToken and Span operations have the same admitted costs as the reviewed kernel."
+      ],
+      "documentation": {
+        "xmlDirectlyApplicable": false,
+        "documentedBy": "Containing test XML summary, parameters and explicit Assert.Throws/Assert.All expression; no unsupported XML comment is attached to an expression lambda."
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionRejectsPaletteOutputOverlapBeforeCancellation",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionRejectsPaletteOutputOverlapBeforeCancellation(int paletteOffset, int outputOffset)",
+      "line": 350,
+      "endLine": 360,
+      "bodyLine": 351,
+      "callableSourceSha256": "2ac95d53097740a04a05cfcd026e59690b1df2f27c76152e8bdfe80862667069",
+      "bodySha256": "40a7c4f6bad16d2323fe24c94f8c29cd4e1c6e2d8e0305934130742b6c196d96",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(S) fixed storage initialization/clone/assertion; kernel overlap refusal O(1); S=5.",
+      "auxiliarySpace": "O(S) original/clone plus fixed cancellation/closure/framework storage.",
+      "assumptions": [
+        "Palette/output offset pairs {(0,0),(0,1),(1,0)} exercise exact and both directional overlap.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionRejectsPaletteOutputOverlapBeforeCancellation/lambda1",
+      "callableKind": "explicit expression lambda",
+      "signature": "() =>",
+      "line": 356,
+      "endLine": 357,
+      "bodyLine": 356,
+      "callableSourceSha256": "e237dc2ac7030e5b8765237a32c7732f619b648af5f0d6a496dc5b3815dc9cf9",
+      "bodySha256": "9d1c1b9563271e49bf0e543cee740ee20316cd24f751da76059d64c66094c36a",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "parentCallable": "PixelBuffersTests.IndexedExpansionRejectsPaletteOutputOverlapBeforeCancellation",
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(1): palette/output overlap rejects before cancellation/passes.",
+      "auxiliarySpace": "O(1) callback/Span state plus external exception/assertion costs.",
+      "assumptions": [
+        "Palette/output offset pairs {(0,0),(0,1),(1,0)} exercise exact and both directional overlap.",
+        "The callback is invoked only by the containing xUnit assertion and borrows that test invocation's state."
+      ],
+      "externalCosts": [
+        "Assert.Throws/Assert.All scheduling and exception inspection/failure formatting are external.",
+        "CancellationToken and Span operations have the same admitted costs as the reviewed kernel."
+      ],
+      "documentation": {
+        "xmlDirectlyApplicable": false,
+        "documentedBy": "Containing test XML summary, parameters and explicit Assert.Throws/Assert.All expression; no unsupported XML comment is attached to an expression lambda."
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionRejectsMissingPaletteBeforeWrites",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionRejectsMissingPaletteBeforeWrites()",
+      "line": 364,
+      "endLine": 371,
+      "bodyLine": 365,
+      "callableSourceSha256": "7078cda7c5387ec44a6e3f8689bf1b25c608030418ca8ed2d87f22d4bbc45025",
+      "bodySha256": "8cf9a49f838691811d29cb5ccfa578c7975c09bdea612675bc6f87053e5ddae8",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(1) for the fixed one-index/four-byte sentinel fixture; validation rejects the first absent reference.",
+      "auxiliarySpace": "O(1) fixed fixture and framework storage.",
+      "assumptions": [
+        "The empty palette is complete in shape but has zero entries; it must not imply black/transparent fallback.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionRejectsMissingPaletteBeforeWrites/lambda1",
+      "callableKind": "explicit expression lambda",
+      "signature": "() =>",
+      "line": 367,
+      "endLine": 368,
+      "bodyLine": 367,
+      "callableSourceSha256": "6b0aa6a436e32c2f501fd8e79982e9b8c99f1d2264a1cf1d0464e272dc745ad1",
+      "bodySha256": "afab7d497f776954c84140dff7a5b611d8f3b31db2caf55fed35019de6515141",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "parentCallable": "PixelBuffersTests.IndexedExpansionRejectsMissingPaletteBeforeWrites",
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(1): validation of the first byte rejects because paletteEntries=0.",
+      "auxiliarySpace": "O(1) callback state plus external exception/assertion costs.",
+      "assumptions": [
+        "The empty palette is complete in shape but has zero entries; it must not imply black/transparent fallback.",
+        "The callback is invoked only by the containing xUnit assertion and borrows that test invocation's state."
+      ],
+      "externalCosts": [
+        "Assert.Throws/Assert.All scheduling and exception inspection/failure formatting are external.",
+        "CancellationToken and Span operations have the same admitted costs as the reviewed kernel."
+      ],
+      "documentation": {
+        "xmlDirectlyApplicable": false,
+        "documentedBy": "Containing test XML summary, parameters and explicit Assert.Throws/Assert.All expression; no unsupported XML comment is attached to an expression lambda."
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionSupportsEmptyInputAndPreCancellation",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionSupportsEmptyInputAndPreCancellation()",
+      "line": 375,
+      "endLine": 389,
+      "bodyLine": 376,
+      "callableSourceSha256": "3e5480ddf7e4a6fcb61ba960670a49c20674a0ef7b614910dd251dc6ce14241f",
+      "bodySha256": "e12b0aadbc515f16ce3f881c63af77bcd05161c9bc484b6db041e32932cbcc6b",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(1): two empty successes and two pre-canceled calls with fixed-size assertions.",
+      "auxiliarySpace": "O(1) fixed buffers, cancellation and callback/framework storage.",
+      "assumptions": [
+        "The empty success path does not validate a nonexistent index; cancellation still rejects valid empty and populated shapes.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionSupportsEmptyInputAndPreCancellation/lambda1",
+      "callableKind": "explicit expression lambda",
+      "signature": "() =>",
+      "line": 382,
+      "endLine": 383,
+      "bodyLine": 383,
+      "callableSourceSha256": "79ffa9ac3c09e75956f537926235ffda452ddb62d0477a7839c33885812438aa",
+      "bodySha256": "fca88fdc4c67a83116e5288384e4a086fb2d6f19b725f9d46cf5093819200cbb",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "parentCallable": "PixelBuffersTests.IndexedExpansionSupportsEmptyInputAndPreCancellation",
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(1): pre-cancellation guard rejects the valid populated shape before validation/writes.",
+      "auxiliarySpace": "O(1) callback state plus external cancellation exception costs.",
+      "assumptions": [
+        "The empty success path does not validate a nonexistent index; cancellation still rejects valid empty and populated shapes.",
+        "The callback is invoked only by the containing xUnit assertion and borrows that test invocation's state."
+      ],
+      "externalCosts": [
+        "Assert.Throws/Assert.All scheduling and exception inspection/failure formatting are external.",
+        "CancellationToken and Span operations have the same admitted costs as the reviewed kernel."
+      ],
+      "documentation": {
+        "xmlDirectlyApplicable": false,
+        "documentedBy": "Containing test XML summary, parameters and explicit Assert.Throws/Assert.All expression; no unsupported XML comment is attached to an expression lambda."
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionSupportsEmptyInputAndPreCancellation/lambda2",
+      "callableKind": "explicit expression lambda",
+      "signature": "() =>",
+      "line": 386,
+      "endLine": 387,
+      "bodyLine": 387,
+      "callableSourceSha256": "8f588319e56fb5dbda50cacd8702622e5d76f2e0e975455243af8c18d6f932ed",
+      "bodySha256": "e39c2bddcdefe8d7a344ea1d4c24a50d4534f1e12243676aba387c0cce6d09a6",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "parentCallable": "PixelBuffersTests.IndexedExpansionSupportsEmptyInputAndPreCancellation",
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(1): pre-cancellation guard rejects valid empty work before return.",
+      "auxiliarySpace": "O(1) callback state plus external cancellation exception costs.",
+      "assumptions": [
+        "The empty success path does not validate a nonexistent index; cancellation still rejects valid empty and populated shapes.",
+        "The callback is invoked only by the containing xUnit assertion and borrows that test invocation's state."
+      ],
+      "externalCosts": [
+        "Assert.Throws/Assert.All scheduling and exception inspection/failure formatting are external.",
+        "CancellationToken and Span operations have the same admitted costs as the reviewed kernel."
+      ],
+      "documentation": {
+        "xmlDirectlyApplicable": false,
+        "documentedBy": "Containing test XML summary, parameters and explicit Assert.Throws/Assert.All expression; no unsupported XML comment is attached to an expression lambda."
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionWritesEveryPixelAcrossCheckpointBoundaries",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionWritesEveryPixelAcrossCheckpointBoundaries()",
+      "line": 393,
+      "endLine": 408,
+      "bodyLine": 394,
+      "callableSourceSha256": "df9fa7a69ac5a87b02acfed53c40d946a0c8d88d3c4a72403ce1269ddca2630c",
+      "bodySha256": "1424bf7512b626776ae6a7d4961500ace4f300e987a0eb8705617986d9c4ecbb",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O(N): initialize source/destination, two-pass expansion, then N constant-size four-byte assertions; N=2051.",
+      "auxiliarySpace": "O(N) fixture buffers; O(1) additional storage per assertion iteration, with O(N) cumulative tiny assertion-array allocations.",
+      "assumptions": [
+        "The fixture crosses indices1024 and2048. It verifies normal work across checkpoints, not cancellation arriving mid-operation.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+      "sourceSha256": "401e6920f95f7bb12667819b7565a86822d9e183a3183ef274bf4425aaa68f75",
+      "callable": "PixelBuffersTests.IndexedExpansionDoesNotAllocateASecondImageOrWorkingBuffer",
+      "callableKind": "method",
+      "signature": "public void IndexedExpansionDoesNotAllocateASecondImageOrWorkingBuffer()",
+      "line": 412,
+      "endLine": 427,
+      "bodyLine": 413,
+      "callableSourceSha256": "ec804f58bf894a1d0ec385aa7a8f6424397f64b13489eb17499961c9a77dfa69",
+      "bodySha256": "0eeb514e83a822c3760cca4776e8529743ce491e3ce1b4164439a0930bf863ed",
+      "hashScope": "Exact UTF-8 bytes from signature/parameter start through closing brace/expression, preserving source line endings; body hash starts at opening brace or lambda expression.",
+      "reviewStatus": "source-reviewed; runtime execution is not established by this review",
+      "runtimeAccepted": false,
+      "inputVariables": [
+        "N = source pixel count",
+        "P = palette bytes",
+        "D = destination bytes",
+        "S = complete shared/sentinel storage bytes",
+        "L = parameterized length",
+        "j = invalid index position",
+        "K = measured repetition count"
+      ],
+      "time": "O((K+1)N+D) including warmup, K=32 measured calls and final assertion; N=4,P=8,D=16 are fixed.",
+      "auxiliarySpace": "O(N+P+D) fixture buffers allocated outside the measurement; O(1) kernel auxiliary space per admitted call.",
+      "assumptions": [
+        "GC.GetAllocatedBytesForCurrentThread measures only the current thread. JIT/warmup and external runner work must not be extrapolated into whole-process allocation claims.",
+        "Literal fixtures/InlineData are the stated bounded domain; generalized notation describes growth if that domain is expanded, not a current workload benchmark."
+      ],
+      "externalCosts": [
+        "xUnit assertion execution and failure formatting are external; successful sequence equality/Assert.All are linear in compared/traversed element count.",
+        "Managed allocation/initialization, CancellationTokenSource and optional GC counter/JIT effects are framework/runtime costs, with no file/codec/GPU/network work."
+      ],
+      "documentation": {
+        "xmlSummaryPresent": true,
+        "parameterDocsPresentWhereApplicable": true,
+        "lambdaBehaviorExplainedByParentSummaryAndAssertContext": true
+      }
+    }
+  ],
+  "coverage": {
+    "productionMethods": 1,
+    "newTestMethods": 12,
+    "explicitLambdas": 10,
+    "totalCallables": 23,
+    "newExpectedRowsFromAttributes": 24,
+    "wholeClassExpectedRowsFromAttributes": 52,
+    "staticAttributeCountsAreRuntimeEvidence": false,
+    "allScopedCallablesSourceHashed": true,
+    "midOperationCancellation": "Source-reviewed only; no new deterministic mid-cancel execution evidence.",
+    "multiplicationOverflow": "Source-reviewed checked expression only; no new overflow-case execution evidence."
+  },
+  "acceptance": {
+    "sourceReviewCompleted": true,
+    "runtimeAccepted": false,
+    "testsOrBuildsExecutedByThisReview": false,
+    "affectedPortableChecksAccepted": false,
+    "pendingRootActualResults": true,
+    "consumerIntegrationAccepted": false,
+    "repositoryQualityComplete": false
+  },
+  "sourceRevisions": [
+    {
+      "kind": "frozen current source only",
+      "freezeSha256": "e78e2d17f7ef1e92af58ec9bac81065c7214133504fa8dcfb99915c75d325cab",
+      "note": "Two linear kernel passes and constant success auxiliary memory; test fixtures/assertion allocations reviewed separately."
+    }
+  ]
+}

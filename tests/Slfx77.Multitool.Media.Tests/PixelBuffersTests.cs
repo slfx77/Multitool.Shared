@@ -225,4 +225,204 @@ public sealed class PixelBuffersTests
         Assert.Empty(PixelBuffers.OpaqueRgb([]));
         Assert.Empty(PixelBuffers.OpaqueRgba([], TestContext.Current.CancellationToken));
     }
+
+    /// <summary>Palette expansion keeps straight RGBA, including hidden RGB and partial alpha, without changing either input.</summary>
+    [Fact]
+    public void IndexedExpansionPreservesEveryRgbaComponent()
+    {
+        byte[] indices = [2, 0, 1, 2];
+        byte[] palette = [255, 17, 231, 0, 90, 180, 240, 85, 7, 31, 199, 255];
+        var originalIndices = (byte[])indices.Clone();
+        var originalPalette = (byte[])palette.Clone();
+        var destination = Enumerable.Repeat((byte)213, 16).ToArray();
+        PixelBuffers.ExpandIndexedRgba(indices, palette, destination, TestContext.Current.CancellationToken);
+        Assert.Equal<byte>([7, 31, 199, 255, 255, 17, 231, 0, 90, 180, 240, 85, 7, 31, 199, 255], destination);
+        Assert.Equal(originalIndices, indices);
+        Assert.Equal(originalPalette, palette);
+    }
+
+    /// <summary>Unsigned index 255 reaches the last palette entry, while offset destinations retain their sentinels.</summary>
+    [Fact]
+    public void IndexedExpansionUsesAllByteValuesAndExactDestinationSlice()
+    {
+        var palette = new byte[256 * 4];
+        byte[] first = [11, 22, 33, 0];
+        byte[] last = [44, 55, 66, 127];
+        first.CopyTo(palette, 0);
+        last.CopyTo(palette, 255 * 4);
+        byte[] storage = [77, 213, 213, 213, 213, 213, 213, 213, 213, 88];
+        PixelBuffers.ExpandIndexedRgba([255, 0], palette, storage.AsSpan(1, 8), TestContext.Current.CancellationToken);
+        Assert.Equal<byte>([77, 44, 55, 66, 127, 11, 22, 33, 0, 88], storage);
+    }
+
+    /// <summary>Adjacent slices of one allocation are valid when neither input overlaps the output.</summary>
+    [Fact]
+    public void IndexedExpansionSupportsAdjacentNonoverlappingSlices()
+    {
+        byte[] storage = [1, 0, 1, 2, 3, 0, 5, 6, 7, 128, 213, 213, 213, 213, 213, 213, 213, 213];
+        PixelBuffers.ExpandIndexedRgba(storage.AsSpan(0, 2), storage.AsSpan(2, 8), storage.AsSpan(10, 8),
+            TestContext.Current.CancellationToken);
+        Assert.Equal<byte>([1, 0, 1, 2, 3, 0, 5, 6, 7, 128, 5, 6, 7, 128, 1, 2, 3, 0], storage);
+    }
+
+    /// <summary>An incomplete palette is a shape error before cancellation and before any output changes.</summary>
+    /// <param name="length">A palette byte count that cannot contain complete RGBA entries.</param>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void IndexedExpansionRejectsIncompletePaletteBeforeCancellation(int length)
+    {
+        byte[] destination = [211, 212, 213, 214];
+        var palette = new byte[length];
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var failure = Assert.Throws<ArgumentException>(() =>
+            PixelBuffers.ExpandIndexedRgba([0], palette, destination, cancellation.Token));
+        Assert.Equal("paletteRgba", failure.ParamName);
+        Assert.Equal<byte>([211, 212, 213, 214], destination);
+    }
+
+    /// <summary>Short and oversized output spans cannot publish a prefix or retain an unwritten suffix.</summary>
+    /// <param name="length">A destination byte count unequal to the required four bytes.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    [InlineData(5)]
+    [InlineData(8)]
+    public void IndexedExpansionRequiresExactOutputLengthBeforeCancellation(int length)
+    {
+        var destination = Enumerable.Repeat((byte)213, length).ToArray();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var failure = Assert.Throws<ArgumentException>(() =>
+            PixelBuffers.ExpandIndexedRgba([0], [1, 2, 3, 4], destination, cancellation.Token));
+        Assert.Equal("destinationRgba", failure.ParamName);
+        Assert.All(destination, value => Assert.Equal((byte)213, value));
+    }
+
+    /// <summary>Even an invalid final index is rejected before the valid prefix can overwrite output.</summary>
+    /// <param name="invalidPosition">The source position whose value has no corresponding palette entry.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void IndexedExpansionValidatesAllReferencesBeforeWrites(int invalidPosition)
+    {
+        byte[] indices = [0, 1, 0];
+        indices[invalidPosition] = 2;
+        byte[] palette = [11, 22, 33, 0, 44, 55, 66, 127];
+        var destination = Enumerable.Repeat((byte)213, 12).ToArray();
+        var failure = Assert.Throws<ArgumentException>(() => PixelBuffers.ExpandIndexedRgba(
+            indices, palette, destination, TestContext.Current.CancellationToken));
+        Assert.Equal("indices", failure.ParamName);
+        Assert.All(destination, value => Assert.Equal((byte)213, value));
+        Assert.Equal((byte)2, indices[invalidPosition]);
+        Assert.Equal<byte>([11, 22, 33, 0, 44, 55, 66, 127], palette);
+    }
+
+    /// <summary>Input indices cannot alias any destination byte, including a different overlapping slice.</summary>
+    /// <param name="offset">The one-byte index slice within the four-byte destination.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void IndexedExpansionRejectsIndexOutputOverlapBeforeCancellation(int offset)
+    {
+        byte[] storage = [0, 0, 0, 0];
+        var before = (byte[])storage.Clone();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var failure = Assert.Throws<ArgumentException>(() =>
+            PixelBuffers.ExpandIndexedRgba(storage.AsSpan(offset, 1), [11, 22, 33, 44], storage, cancellation.Token));
+        Assert.Equal("destinationRgba", failure.ParamName);
+        Assert.Equal(before, storage);
+    }
+
+    /// <summary>Exact and directional palette/output overlap is rejected before the palette can be corrupted.</summary>
+    /// <param name="paletteOffset">The first palette byte within shared storage.</param>
+    /// <param name="outputOffset">The first output byte within shared storage.</param>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    public void IndexedExpansionRejectsPaletteOutputOverlapBeforeCancellation(int paletteOffset, int outputOffset)
+    {
+        byte[] storage = [11, 22, 33, 44, 55];
+        var before = (byte[])storage.Clone();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var failure = Assert.Throws<ArgumentException>(() => PixelBuffers.ExpandIndexedRgba([0],
+            storage.AsSpan(paletteOffset, 4), storage.AsSpan(outputOffset, 4), cancellation.Token));
+        Assert.Equal("destinationRgba", failure.ParamName);
+        Assert.Equal(before, storage);
+    }
+
+    /// <summary>No implicit black or transparent fallback is applied when a nonempty source has no palette.</summary>
+    [Fact]
+    public void IndexedExpansionRejectsMissingPaletteBeforeWrites()
+    {
+        byte[] destination = [211, 212, 213, 214];
+        var failure = Assert.Throws<ArgumentException>(() => PixelBuffers.ExpandIndexedRgba(
+            [0], [], destination, TestContext.Current.CancellationToken));
+        Assert.Equal("indices", failure.ParamName);
+        Assert.Equal<byte>([211, 212, 213, 214], destination);
+    }
+
+    /// <summary>Empty images remain valid while pre-canceling either empty or populated work preserves the exact token.</summary>
+    [Fact]
+    public void IndexedExpansionSupportsEmptyInputAndPreCancellation()
+    {
+        PixelBuffers.ExpandIndexedRgba([], [], [], TestContext.Current.CancellationToken);
+        PixelBuffers.ExpandIndexedRgba([], [11, 22, 33, 44], [], TestContext.Current.CancellationToken);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        byte[] destination = [211, 212, 213, 214];
+        var failure = Assert.Throws<OperationCanceledException>(() =>
+            PixelBuffers.ExpandIndexedRgba([0], [11, 22, 33, 44], destination, cancellation.Token));
+        Assert.Equal(cancellation.Token, failure.CancellationToken);
+        Assert.Equal<byte>([211, 212, 213, 214], destination);
+        var empty = Assert.Throws<OperationCanceledException>(() =>
+            PixelBuffers.ExpandIndexedRgba([], [], [], cancellation.Token));
+        Assert.Equal(cancellation.Token, empty.CancellationToken);
+    }
+
+    /// <summary>Palette expansion crosses cancellation-checkpoint boundaries without changing straight-alpha values.</summary>
+    [Fact]
+    public void IndexedExpansionWritesEveryPixelAcrossCheckpointBoundaries()
+    {
+        var indices = new byte[2051];
+        var destination = Enumerable.Repeat((byte)213, indices.Length * 4).ToArray();
+        for (var pixel = 0; pixel < indices.Length; pixel++)
+        {
+            indices[pixel] = pixel % 2 == 0 ? (byte)0 : (byte)1;
+        }
+        PixelBuffers.ExpandIndexedRgba(indices, [255, 17, 231, 0, 90, 180, 240, 85], destination,
+            TestContext.Current.CancellationToken);
+        for (var pixel = 0; pixel < indices.Length; pixel++)
+        {
+            Assert.Equal<byte>(pixel % 2 == 0 ? [255, 17, 231, 0] : [90, 180, 240, 85],
+                destination.AsSpan(pixel * 4, 4).ToArray());
+        }
+    }
+
+    /// <summary>The reusable span path performs no per-call managed allocation after warmup.</summary>
+    [Fact]
+    public void IndexedExpansionDoesNotAllocateASecondImageOrWorkingBuffer()
+    {
+        byte[] indices = [0, 1, 0, 1];
+        byte[] palette = [11, 22, 33, 0, 44, 55, 66, 127];
+        var destination = new byte[16];
+        var token = TestContext.Current.CancellationToken;
+        PixelBuffers.ExpandIndexedRgba(indices, palette, destination, token);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var iteration = 0; iteration < 32; iteration++)
+        {
+            PixelBuffers.ExpandIndexedRgba(indices, palette, destination, token);
+        }
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(0L, allocated);
+        Assert.Equal<byte>([11, 22, 33, 0, 44, 55, 66, 127, 11, 22, 33, 0, 44, 55, 66, 127], destination);
+    }
 }

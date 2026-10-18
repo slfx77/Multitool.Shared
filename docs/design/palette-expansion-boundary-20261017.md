@@ -1,14 +1,17 @@
 # Shared palette expansion boundary
 
-This is a source-only assessment requested by the Bethesda session on October 17.
-No API, application source, dependency or submodule pin is changed by this proposal.
+The Bethesda session requested this assessment on October 17 and then agreed the
+exact Shared implementation scope. The implementation adds the span kernel
+and focused tests only. The Release/Full build and all 52 affected cases pass,
+including 24 new cases; three source/PE/PDB bindings and test deployment match. Application
+adapters, dependency versions and submodule pins are unchanged.
 The owner prefers `ArchiveReader` for public archive dispatch. The palette answer,
 “DDS if no other tool need something like that,” is conditional: NMT and OTV have
 actual equivalent palette expansion, so the reusable lookup belongs in Shared Media.
 
 Extend the existing `Slfx77.Multitool.Media.Images.PixelBuffers` implementation in
 `src/Slfx77.Multitool.Media/Images/PixelBuffers.cs`, with affected tests in
-`tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs`. The proposed boundary is
+`tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs`. The implemented boundary is
 `ExpandIndexedRgba(ReadOnlySpan<byte> indices, ReadOnlySpan<byte> paletteRgba,
 Span<byte> destinationRgba, CancellationToken cancellationToken = default)`.
 
@@ -16,9 +19,10 @@ Shared should own only byte-index lookup into complete four-byte straight RGBA
 entries, checked destination sizing, input/destination overlap and palette bounds,
 and bounded cancellation checks. Preserve RGB beneath zero alpha; do not premultiply,
 generate mips, allocate a whole image or introduce a new image/source/session model.
-The span kernel takes O(pixels) time and O(1) auxiliary space. Its exact argument and
-failure ordering still needs implementation review; it must not publish a partially
-written destination after cancellation or invalid input.
+The span kernel takes O(pixels) time and O(1) auxiliary space. Validate shape,
+overlap and every palette reference before writes. Mid-operation cancellation can
+leave the caller-owned destination partially written; adapters publish only after
+successful return. No rollback guarantee is implied.
 
 | Application adapter | Retained responsibilities |
 | --- | --- |
@@ -32,12 +36,12 @@ padding/remapping and transparency interpretation also remain application-owned.
 `PackedPixelDecoder` decodes component fields, not palette indices. ClarisWorks x555
 is a direct-color false match and is excluded from reuse evidence.
 
-The next integration proposal should claim exact Shared files, preserve these adapter
-policies, and cover palette endpoints, hidden RGB, overlap/bounds, cancellation and
-OTV's tolerant rows. The DDS wrapper can then lose the lower-tier imaging dependency
+The agreed Shared files are the implementation and test paths named above. The
+source candidate and twelve drafted test methods cover the kernel boundary;
+adapter parity and OTV's tolerant rows remain separate consumer work. The DDS wrapper can then lose the lower-tier imaging dependency
 without moving a facade alone or retaining duplicate expansion loops. Archive dispatch
 inversion remains separate and must repair its lower-tier consumers under the chosen
-`ArchiveReader` name. No implementation or runtime acceptance is claimed here.
+`ArchiveReader` name. The Shared kernel is qualified by [the scoped receipt](../validation/shared-indexed-palette-20261017.json); consumer adoption remains open.
 
 Source bytes inspected:
 

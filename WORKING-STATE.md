@@ -6,6 +6,28 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+NMT `83f3ce74` commits GFC borrowed-stream parsing and owned nested-companion
+capture in the main application checkout; exact clean Shared `9dc5490d` remains.
+Complete extent/EOF verification precedes table allocation, with existing strict
+validation, occurrence selection, cancellation and ordered retirement preserved.
+No complete encoded GFC array is required by these callers; parsed tables,
+temporary capture disk, per-chunk arrays and legacy parent fallbacks remain.
+
+All 92 synthetic cases pass (49 new), plus three existing real-cartridge opening
+cases; no skips/failures. Full portable/tests and Windows builds pass with
+625/293 existing warnings, zero errors and no changed-file findings. All 17
+source/PDB occurrences and test deployment match; 125 scoped cost reviews are
+current. Original analyzer findings and the diagnostic-filter correction remain
+recorded. [Receipt](docs/validation/nmt-gfc-source-streaming-20261018.json).
+
+All owned wrappers/test processes/compiler and leases closed; the normal window
+is released to Bethesda, with no Foundation active or queued heavy workload.
+Original status/staging and 26 NMT/four Shared protected hashes remain unchanged.
+No desktop, audio or WSL was used. Next: reconcile inherited NMT migration source
+into reviewable checkpoints and consolidate route acceptance. Remaining format
+optimizations do not block unrelated consumer adoption; GUI, full reconstruction,
+fidelity, platform and release gates remain open.
+
 NMT `2cd4a62b` commits archived DSP source probing in the main application
 checkout, retaining exact clean Shared `9dc5490d`. One owned readable cursor
 validates extensionless DSP entries; typed metadata supplies row format/duration
@@ -27,12 +49,6 @@ No desktop, audio or WSL was used. Original 310 grouped/312 expanded status
 records, staging and 26 NMT/four Shared protected hashes remain unchanged; these
 counts describe the same inherited files. GUI, real archives/corpus, asynchronous
 replacement/publication, platforms and release readiness remain open.
-
-GFC index streaming remains a separate implementation batch. Source assessment found
-that safe companion snapshots and a stream parser need coordinated ownership and
-fixture changes; no GFC source was edited. DSP-only qualification now takes the
-released normal build window, with all existing source guards, tests and exact pin
-retained.
 
 NMT `f80be922` commits the fourteen-source native-rest/VAG batch and scope/handoff
 notes in the main application checkout, retaining exact clean Shared `9dc5490d`.
@@ -79,6 +95,7 @@ acceptance still owned by Bethesda. No BMT live source or pin was changed here.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| NMT GFC stream admission | Committed `83f3ce74`, exact clean Shared `9dc5490d`; physical/nested callers use borrowed parsing and existing owned capture/retirement. | 92 synthetic passes/49 new plus 3 real-cart opening passes, zero skips; Full625/293warnings,0errors/no scoped findings;17sourcebindings/deployment;125scoped costs. [Receipt](docs/validation/nmt-gfc-source-streaming-20261018.json). Full reconstruction/GUI/corpus/platform/release remain open. Heavy window released. |
 | NMT THPS3 rest thumbnails and VAGp native audition | Committed `f80be922` in canonical NMT, exact clean Shared `9dc5490d`. Existing native scene/gallery and Windows-first media ownership are reused; no Shared API/player/pin added. | 77/77 actual passes,59new; Fulltests625/Windows293warnings,0errors/no changed findings;31sourcebindings/deployment match;162scoped cost rows current. Real production rest before/after captures verify source-front repair and ordered retirement.102entry272325byte archive/fullreadback;1705766closedlogbytes retired; original312/index/26+4hashes retained. [Receipt](docs/validation/nmt-native-rest-vag-playback-20261018.json). Native audio/GUI/cache-race/corpus/platform/release gates remain open. Heavy window released. |
 | NMT textured THPS3 native morph preview | Committed `83859a5c` in canonical NMT; exact clean Shared `9dc5490d` retained. Existing adapter/presenter now preserve the complete prepared page and morph clip with explicit assumed timing; unsupported content keeps compatibility. | Final18/18passes/eightnew/0skips; Fulltests625/Windows293warnings,0errors/no changed findings; sixsource/PDBoccurrences/testdeployment match;11current callable reviews. Three actual384pixel native images from realclip13, fixedcamera/243triangles/14materials/23targets+keys, visually inspected. Original312statusrecords/staging/26NMT+fourSharedhashes retained.80entry244612byte archive fully read back;1482039closedlogbytes retired. [Receipt](docs/validation/nmt-gba-thps3-native-20261018.json). Engine/runtimeoutfit/nativeGUI/archive/export/platform/release gates remain open. Heavy window released. |
 | DevTools Windows source-reference negotiation | Committed `83a40b29` in canonical Shared: evaluated platform API versions select one highest compatible same-runtime Windows source; explicit overrides and unresolved ambiguity remain. | Final50/50cases pass,13new,0skips; Full builds19/2warnings,0errors, no introduced-line findings. Nine required source/PDB occurrences across3bindings and test deployment match;41reviewed scopes current. Initial37/13failed test fixtures retained and corrected without production changes. Actual consumer graphs and full M6 remain open; AWE already has19041 overrides. [Receipt](docs/validation/devtools-windows-target-binding-20261017.json). Heavy window released to Bethesda; no desktop. |

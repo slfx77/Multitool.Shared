@@ -1,0 +1,3584 @@
+{
+  "schemaVersion": 1,
+  "scope": "Only affected/new source-declared callables in the frozen8-file GFC stream batch; unchanged GobArchive/GobFS/fixture methods outside selected ranges excluded.",
+  "sourceRoot": "C:\\dev\\Multitool\\NeversoftMultitool",
+  "qualificationFreeze": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-gfc-source-streaming-20261018\\qualification-freeze-qualified.json",
+    "sha256": "95f23b101c3da90a07e1d345aad37b90fdf9526ea5f586658a30054f73366c01"
+  },
+  "authoredCostScopeReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-gfc-source-streaming-20261018\\parser-source.json",
+      "sha256": "ad5aaaf33d0803c674db22a863e7309f386530042086451ba4e0c9341b6b01ec"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-gfc-source-streaming-20261018\\test-source.json",
+      "sha256": "4fa8b62bbacedf95770aed13c26b2436c4080647e89e56fc9758000966ffecbe"
+    }
+  ],
+  "sourceOnly": true,
+  "runtimeAccepted": false,
+  "sourceIssuesFound": [],
+  "hashing": {
+    "algorithm": "SHA256",
+    "source": "Full raw file bytes, including original LF/CRLF and UTF8 encoding.",
+    "ranges": "Exact byteOffset/byteLength slice. Methods include declaration through closing token; lambdas include parameters/arrow/body; explicit accessors include their authored body. No normalized line-ending or pretty-printed body hashes."
+  },
+  "variables": {
+    "N": "remaining GFC index bytes <=int.MaxValue",
+    "G": "primary GOB bytes captured during nested admission",
+    "C": "chunk count <=32767 after complete extent verification",
+    "F": "logical file/entry count",
+    "D": "decoded fixture/output bytes",
+    "R": "number of actual short-read calls",
+    "B": "bytes requested/delivered in the current bounded read",
+    "H": "small literal/header fixture bytes",
+    "K": "existing per-chunk stored/decoded sniff workspace",
+    "Q": "registered cancellation callbacks or supplied delegate work",
+    "E_IO": "synchronous source/filesystem/metadata/seek operations, with original OS blocking limits",
+    "E_list": "existing BuildFileList naming/sniff and all per-file codec work; not presumed O(1)",
+    "E_parent": "parent open/lookup/decompression/retained source costs",
+    "E_retire": "existing owned disposal and explicit retry work",
+    "E_scheduler": "default scheduler/context handoff latency",
+    "E_pair_E_codec_E_assert": "unchanged synthetic fixture compression, decoding and assertion/runtime costs"
+  },
+  "sourceFiles": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobIndex.cs",
+      "sha256": "1caa7ca5adb5c017e1c81ef90f4c0b804d807c9e6bd645e32d43017d57e36d95",
+      "bytes": 20014
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobArchive.cs",
+      "sha256": "0c8753c7238fb0344fdc1cd65d2d3d1121281cd98db103b8c76ca90f2d2bafd1",
+      "bytes": 18012
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "sha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "bytes": 17069
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "sha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "bytes": 5761
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs",
+      "sha256": "2e95fbcd15656cbe75938969510836664f037f8c68c9256d266bb847dd6000af",
+      "bytes": 15268
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputFixture.cs",
+      "sha256": "ef4e105d1a7258736d204d9b4764428702792a0943b7cd22380768b865c2fb02",
+      "bytes": 6554
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "sha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "bytes": 12672
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "sha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "bytes": 11908
+    }
+  ],
+  "summary": {
+    "sourceFiles": 8,
+    "sourceDeclaredScopes": 125,
+    "methods": 54,
+    "constructors": 3,
+    "explicitAccessors": 6,
+    "lambdas": 62,
+    "newTestMethods": 19,
+    "retainedChangedTestMethods": 7,
+    "generatedCallableCensus": false,
+    "runtimeCasesObserved": null,
+    "localFunctions": 0
+  },
+  "scopes": [
+    {
+      "id": "1:internal static GobArchiveFileSystem Open:50",
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs",
+      "kind": "method",
+      "signature": "internal static GobArchiveFileSystem Open(string gobPath)",
+      "lineStart": 50,
+      "lineEnd": 70,
+      "byteOffset": 2339,
+      "byteLength": 864,
+      "sourceSha256": "2e95fbcd15656cbe75938969510836664f037f8c68c9256d266bb847dd6000af",
+      "rangeSha256": "d2ce08f1cbf11a6ce3187fb161f84b1875ded128ced9792cc709358d7bdd365b",
+      "time": "O(N+C+F+R)+E_IO+E_list, including constructed filesystem listing where applicable.",
+      "auxiliarySpace": "O(C+F) parsed tables/owner map plus bounded stream buffers and E_list workspace.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "K"
+      ],
+      "externalCosts": [
+        "E_list includes existing naming and first-chunk sniff/decode costs; not assumed constant.",
+        "E_IO includes metadata/handle operations and source reads."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "2:internal static GobArchiveFileSystem OpenNested:95",
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs",
+      "kind": "method",
+      "signature": "internal static GobArchiveFileSystem OpenNested(IArchiveFileSystem parent, ArchiveEntry entry, CancellationToken cancellationToken = default)",
+      "lineStart": 95,
+      "lineEnd": 135,
+      "byteOffset": 5129,
+      "byteLength": 2097,
+      "sourceSha256": "2e95fbcd15656cbe75938969510836664f037f8c68c9256d266bb847dd6000af",
+      "rangeSha256": "7f15955b05cc9d3e23fedb73b130f4122675f63dc4d24778ecbd3912e6fdce72",
+      "time": "O(G+N+C+F+R)+E_parent+E_list+E_retire+E_IO.",
+      "auxiliarySpace": "O(C+F) tables/owner map plus bounded capture buffers and per-chunk K workspace; O(G+N) temporary disk during admission.",
+      "inputVariables": [
+        "G",
+        "N",
+        "C",
+        "F",
+        "R",
+        "K"
+      ],
+      "externalCosts": [
+        "E_parent includes original open/lookup/decompression and source costs.",
+        "E_list includes name resolution and first-chunk decoding; E_retire may yield/block."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "3:private static GobIndex ReadNestedIndex:147",
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs",
+      "kind": "method",
+      "signature": "private static GobIndex ReadNestedIndex(ArchiveSnapshotPreparation preparation, long gobLength, CancellationToken cancellationToken)",
+      "lineStart": 147,
+      "lineEnd": 160,
+      "byteOffset": 8406,
+      "byteLength": 749,
+      "sourceSha256": "2e95fbcd15656cbe75938969510836664f037f8c68c9256d266bb847dd6000af",
+      "rangeSha256": "c953299f577edb771075289d0e4e93c3d5233e8dff96eedd11b7cd0336e6b193",
+      "time": "O(N+C+F+R)+E_IO+E_retire+E_scheduler.",
+      "auxiliarySpace": "O(C+F) tables/owner map plus bounded capture/parser buffers; O(N) temporary companion disk.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_scheduler applies only to captured-context/default-scheduler handoff.",
+        "The same owned operation is drained; no wall-time claim for OS/retirement."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "4:lambda:152:32",
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs",
+      "kind": "lambda",
+      "signature": "() => ReadNestedIndex(preparation, gobLength, cancellationToken)",
+      "lineStart": 152,
+      "lineEnd": 152,
+      "byteOffset": 8706,
+      "byteLength": 64,
+      "sourceSha256": "2e95fbcd15656cbe75938969510836664f037f8c68c9256d266bb847dd6000af",
+      "rangeSha256": "182d36c7d773aab4e640703bd7513ba2ea96a526425d58d31370691eb46531ba",
+      "time": "O(N+C+F+R)+E_IO+E_retire+E_scheduler.",
+      "auxiliarySpace": "O(C+F) tables/owner map plus bounded capture/parser buffers; O(N) temporary companion disk.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_scheduler applies only to captured-context/default-scheduler handoff.",
+        "The same owned operation is drained; no wall-time claim for OS/retirement."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "5:lambda:155:68",
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs",
+      "kind": "lambda",
+      "signature": "() => { InitializeNestedInput(preparation, cancellationToken); return GobArchive.ReadIndex(preparation.Stream, gobLength, cancellationToken); }",
+      "lineStart": 155,
+      "lineEnd": 159,
+      "byteOffset": 8915,
+      "byteLength": 187,
+      "sourceSha256": "2e95fbcd15656cbe75938969510836664f037f8c68c9256d266bb847dd6000af",
+      "rangeSha256": "b18f80ad382563867f50fc77f2c5630be4deada43abee5c6a94f8da4de22ac2b",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "6:private static ArchiveSnapshotPreparation TakeNestedInput:166",
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs",
+      "kind": "method",
+      "signature": "private static ArchiveSnapshotPreparation TakeNestedInput(Stream source, string formatName = \"GOB\")",
+      "lineStart": 166,
+      "lineEnd": 178,
+      "byteOffset": 9574,
+      "byteLength": 455,
+      "sourceSha256": "2e95fbcd15656cbe75938969510836664f037f8c68c9256d266bb847dd6000af",
+      "rangeSha256": "576ff5751ba84595dffb3d9850a2fd9b8a01312cbf4cad726c264c4c83b30ae1",
+      "time": "O(1) owner construction plus E_retire on failed admission.",
+      "auxiliarySpace": "O(1) owner references; retained failure owner is intentional.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_retire is existing retryable cleanup, not a new automatic retry."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "7:public static GobIndex ReadIndex:73",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobArchive.cs",
+      "kind": "method",
+      "signature": "public static GobIndex ReadIndex(string gobPath)",
+      "lineStart": 73,
+      "lineEnd": 85,
+      "byteOffset": 3058,
+      "byteLength": 485,
+      "sourceSha256": "0c8753c7238fb0344fdc1cd65d2d3d1121281cd98db103b8c76ca90f2d2bafd1",
+      "rangeSha256": "0d4911751a6ecdd52a017e6817fc3bbd9b51899ac090d092b9c41edda2488554",
+      "time": "O(N+C+F+R)+E_IO for metadata/open plus strict streamed index parsing.",
+      "auxiliarySpace": "O(C+F) returned tables plus O(C) owner map and bounded FileStream/parser buffers.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO includes metadata/open/read/close and retains original synchronous OS blocking limits."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "8:public static GobIndex ReadIndex:88",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobArchive.cs",
+      "kind": "method",
+      "signature": "public static GobIndex ReadIndex(byte[] indexData, long gobLength)",
+      "lineStart": 88,
+      "lineEnd": 91,
+      "byteOffset": 3630,
+      "byteLength": 157,
+      "sourceSha256": "0c8753c7238fb0344fdc1cd65d2d3d1121281cd98db103b8c76ca90f2d2bafd1",
+      "rangeSha256": "dc01d96bd6f2a7b0a9d80541f46b6590e97aec675a0d9e3eb8702997181066d3",
+      "time": "O(C+F) delegated strict span parse, then constant length comparison.",
+      "auxiliarySpace": "O(C+F) returned tables plus O(C) owner map; caller encoded array is borrowed.",
+      "inputVariables": [
+        "C",
+        "F"
+      ],
+      "externalCosts": [
+        "E_error; caller construction of its encoded array is external."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "9:public static GobIndex ReadIndex:100",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobArchive.cs",
+      "kind": "method",
+      "signature": "public static GobIndex ReadIndex(Stream indexStream, long gobLength, CancellationToken cancellationToken = default)",
+      "lineStart": 100,
+      "lineEnd": 103,
+      "byteOffset": 4525,
+      "byteLength": 227,
+      "sourceSha256": "0c8753c7238fb0344fdc1cd65d2d3d1121281cd98db103b8c76ca90f2d2bafd1",
+      "rangeSha256": "21f84ed0f5e68bd912d9b26c4751e88ce6eadf1e93db4dd439a7d4d74b095d44",
+      "time": "O(N+C+F+R)+E_IO delegated stream parse, then constant length comparison.",
+      "auxiliarySpace": "O(C+F) returned tables plus O(C) owner map; fixed parser/read buffers.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO; the caller retains source ownership."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "10:private static GobIndex ValidateGobLength:110",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobArchive.cs",
+      "kind": "method",
+      "signature": "private static GobIndex ValidateGobLength(GobIndex index, long gobLength)",
+      "lineStart": 110,
+      "lineEnd": 119,
+      "byteOffset": 5199,
+      "byteLength": 344,
+      "sourceSha256": "0c8753c7238fb0344fdc1cd65d2d3d1121281cd98db103b8c76ca90f2d2bafd1",
+      "rangeSha256": "0d0c74ab8835d8c0b1cda8b7fe79a098a9ced8db97496211952766a03bcd9256",
+      "time": "O(1) authored field/dispatch work.",
+      "auxiliarySpace": "O(1) success workspace.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_error for exceptions; callback work is separately noted where applicable."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "11:public static GobIndex Parse:91",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobIndex.cs",
+      "kind": "method",
+      "signature": "public static GobIndex Parse(ReadOnlySpan<byte> data)",
+      "lineStart": 91,
+      "lineEnd": 130,
+      "byteOffset": 4193,
+      "byteLength": 1570,
+      "sourceSha256": "1caa7ca5adb5c017e1c81ef90f4c0b804d807c9e6bd645e32d43017d57e36d95",
+      "rangeSha256": "f78acb1dc24395bdf4f310b79e3f196c06918a43612322aba3fe7bfaa67f7918",
+      "time": "O(C+F), including the original at-most-once chain walk.",
+      "auxiliarySpace": "O(C+F) returned tables plus O(C) owner map; no new encoded copy.",
+      "inputVariables": [
+        "C",
+        "F"
+      ],
+      "externalCosts": [
+        "E_error on refusal."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "12:public static GobIndex Parse:145",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobIndex.cs",
+      "kind": "method",
+      "signature": "public static GobIndex Parse(Stream source, CancellationToken cancellationToken = default)",
+      "lineStart": 145,
+      "lineEnd": 206,
+      "byteOffset": 7190,
+      "byteLength": 2913,
+      "sourceSha256": "1caa7ca5adb5c017e1c81ef90f4c0b804d807c9e6bd645e32d43017d57e36d95",
+      "rangeSha256": "8b0c7b3252be6e6d775e0deb26b5fd93f8aed08fa109268688f14a7be4a7b25e",
+      "time": "O(N+C+F+R)+E_IO for full-extent verification and record pass.",
+      "auxiliarySpace": "O(C+F) returned tables plus O(C) owner map; fixed4096+16-byte stack workspace.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO includes synchronous reads/seeks/metadata; no hard OS timeout."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "13:private static int ReadAvailable:213",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobIndex.cs",
+      "kind": "method",
+      "signature": "private static int ReadAvailable(Stream source, Span<byte> destination, CancellationToken cancellationToken)",
+      "lineStart": 213,
+      "lineEnd": 228,
+      "byteOffset": 10574,
+      "byteLength": 534,
+      "sourceSha256": "1caa7ca5adb5c017e1c81ef90f4c0b804d807c9e6bd645e32d43017d57e36d95",
+      "rangeSha256": "b432df0f3839cd5a8535b60b3bb8b8b2015351bc90225c13543e0d0e030f17ad",
+      "time": "O(B+R)+E_IO for actual fixed-buffer delivery.",
+      "auxiliarySpace": "O(1) beyond the borrowed destination.",
+      "inputVariables": [
+        "B",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO; cancellation callbacks remain caller-owned."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "14:private static void ReadRecord:235",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobIndex.cs",
+      "kind": "method",
+      "signature": "private static void ReadRecord(Stream source, Span<byte> record, CancellationToken cancellationToken)",
+      "lineStart": 235,
+      "lineEnd": 241,
+      "byteOffset": 11582,
+      "byteLength": 305,
+      "sourceSha256": "1caa7ca5adb5c017e1c81ef90f4c0b804d807c9e6bd645e32d43017d57e36d95",
+      "rangeSha256": "6cb828ad69e2bceb9f4849a9df551971f7ffeac136fd2866853ac267a7f4fca6",
+      "time": "O(B+R)+E_IO for actual fixed-buffer delivery.",
+      "auxiliarySpace": "O(1) beyond the borrowed destination.",
+      "inputVariables": [
+        "B",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO; cancellation callbacks remain caller-owned."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "15:private static void VerifyExtent:249",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobIndex.cs",
+      "kind": "method",
+      "signature": "private static void VerifyExtent(Stream source, long length, long originalLength, CancellationToken cancellationToken)",
+      "lineStart": 249,
+      "lineEnd": 275,
+      "byteOffset": 12518,
+      "byteLength": 1276,
+      "sourceSha256": "1caa7ca5adb5c017e1c81ef90f4c0b804d807c9e6bd645e32d43017d57e36d95",
+      "rangeSha256": "aa0cb20e11c250a92c93bce1e5832bcefeaa1e91d4359f3ad33466fed0df85d5",
+      "time": "O(N+R)+E_IO, including one actual EOF probe.",
+      "auxiliarySpace": "Fixed4096-byte stack buffer; no count-sized allocation.",
+      "inputVariables": [
+        "N",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO; an incorrect huge advertised extent above int.MaxValue refuses before this call."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "16:private static int ValidateChunkCount:281",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobIndex.cs",
+      "kind": "method",
+      "signature": "private static int ValidateChunkCount(uint chunkCount)",
+      "lineStart": 281,
+      "lineEnd": 289,
+      "byteOffset": 14177,
+      "byteLength": 319,
+      "sourceSha256": "1caa7ca5adb5c017e1c81ef90f4c0b804d807c9e6bd645e32d43017d57e36d95",
+      "rangeSha256": "63aaa4ca7e2f845628e2b010a405dc2b6acd6ac0a5ae5877049538be27e0c09e",
+      "time": "O(1) authored field/dispatch work.",
+      "auxiliarySpace": "O(1) success workspace.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_error for exceptions; callback work is separately noted where applicable."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "17:private static GobChunk ReadChunk:299",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobIndex.cs",
+      "kind": "method",
+      "signature": "private static GobChunk ReadChunk(ReadOnlySpan<byte> record, uint checksum, int index, int chunkCount, long gobLength)",
+      "lineStart": 299,
+      "lineEnd": 329,
+      "byteOffset": 15197,
+      "byteLength": 1571,
+      "sourceSha256": "1caa7ca5adb5c017e1c81ef90f4c0b804d807c9e6bd645e32d43017d57e36d95",
+      "rangeSha256": "a9cee94b0975f18d06528766ff6e0e6bec6ff788cd9416b36a9fdd4fc04528bf",
+      "time": "O(1) authored field/dispatch work.",
+      "auxiliarySpace": "O(1) success workspace.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_error for exceptions; callback work is separately noted where applicable."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "18:private static GobFile ReadFileRecord:337",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobIndex.cs",
+      "kind": "method",
+      "signature": "private static GobFile ReadFileRecord(ReadOnlySpan<byte> record, int index, int chunkCount)",
+      "lineStart": 337,
+      "lineEnd": 346,
+      "byteOffset": 17283,
+      "byteLength": 519,
+      "sourceSha256": "1caa7ca5adb5c017e1c81ef90f4c0b804d807c9e6bd645e32d43017d57e36d95",
+      "rangeSha256": "c474aca45fca54f2f1b153fd84cb2cebfd522bb60a9069ba2073ed33a2468bc0",
+      "time": "O(1) authored field/dispatch work.",
+      "auxiliarySpace": "O(1) success workspace.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_error for exceptions; callback work is separately noted where applicable."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "19:private static void ValidateChains:358",
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobIndex.cs",
+      "kind": "method",
+      "signature": "private static void ValidateChains(GobChunk[] chunks, GobFile[] files, CancellationToken cancellationToken = default)",
+      "lineStart": 358,
+      "lineEnd": 382,
+      "byteOffset": 18555,
+      "byteLength": 1048,
+      "sourceSha256": "1caa7ca5adb5c017e1c81ef90f4c0b804d807c9e6bd645e32d43017d57e36d95",
+      "rangeSha256": "10189cc101e561a15def98240b0106e45871e1cda8fef89e9241746f957beb54",
+      "time": "O(C+F): each reached chunk is claimed once or the first repeated claim refuses.",
+      "auxiliarySpace": "O(C) integer owner map beyond returned tables.",
+      "inputVariables": [
+        "C",
+        "F"
+      ],
+      "externalCosts": [
+        "E_error on invalid/shared/looping chain."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "20:public void CompleteCompanionCaptureRetiresOriginalBeforeMetadata:16",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "method",
+      "signature": "public void CompleteCompanionCaptureRetiresOriginalBeforeMetadata()",
+      "lineStart": 19,
+      "lineEnd": 54,
+      "byteOffset": 1023,
+      "byteLength": 1474,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "2501f365d797554b9a7c8e122c4c87c21c4023578008a5aa77d295302dd97206",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "21:lambda:22:68",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => Array.Clear(gfc)",
+      "lineStart": 25,
+      "lineEnd": 25,
+      "byteOffset": 1393,
+      "byteLength": 23,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "92fc310bcf6c5dbe0cb570f201a4ccecc7bbeb639a9910916555c3db6024bf17",
+      "time": "O(N) clearing the fixture companion bytes.",
+      "auxiliarySpace": "O(1).",
+      "inputVariables": [
+        "N"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "22:lambda:23:76",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "entry => { Assert.Same(selected, entry); return primary; }",
+      "lineStart": 26,
+      "lineEnd": 30,
+      "byteOffset": 1488,
+      "byteLength": 98,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "613c46a0564d3f104abab433be5bc5cc31c9546380f2b7d683d8d5242d4ceecc",
+      "time": "O(1) dispatch plus the invoked operation E_callback.",
+      "auxiliarySpace": "O(1) captured references plus E_callback workspace.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "23:lambda:27:18",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "entry => { Assert.Same(companion, entry); Assert.Equal(gob.Length, primary.BytesRead); Assert.Equal(1, primary.ReleaseAttempts); Assert.False(primary.CanRead); return index; }",
+      "lineStart": 30,
+      "lineEnd": 37,
+      "byteOffset": 1588,
+      "byteLength": 251,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "6eae509bc93f4d866a085f1f3e586cc32a692861a68b0ee54801896a9302bbac",
+      "time": "O(1) dispatch plus the invoked operation E_callback.",
+      "auxiliarySpace": "O(1) captured references plus E_callback workspace.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "24:public void MalformedCompanionStillReceivesCompleteAdmission:59",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "method",
+      "signature": "public void MalformedCompanionStillReceivesCompleteAdmission(string kind)",
+      "lineStart": 62,
+      "lineEnd": 92,
+      "byteOffset": 2844,
+      "byteLength": 1109,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "616fb5aa086239277a87f24e4c791140e5d5bcfcfddc822394ad390f1525ab64",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "25:lambda:78:15",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "_ => primary",
+      "lineStart": 81,
+      "lineEnd": 81,
+      "byteOffset": 3517,
+      "byteLength": 12,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "10a16ca760292466b20534b4c6cb50493ddec459361c6f2046715d10311d8e39",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "26:lambda:78:29",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "_ => index",
+      "lineStart": 81,
+      "lineEnd": 81,
+      "byteOffset": 3531,
+      "byteLength": 10,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "68182fb1b2f50a83b08603d75183ed3a88f990eb3a09cfa3cc25fcdbcd9cefef",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "27:public async Task CompanionReadFailurePreservesIdentityAndRetirement:97",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "method",
+      "signature": "public async Task CompanionReadFailurePreservesIdentityAndRetirement(bool failClose)",
+      "lineStart": 100,
+      "lineEnd": 141,
+      "byteOffset": 4332,
+      "byteLength": 1770,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "0987d801368a169bfe62ab8f1c7a9f25b2a67afc41fa1f067141980c8174d5d9",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "28:lambda:108:15",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "_ => primary",
+      "lineStart": 111,
+      "lineEnd": 111,
+      "byteOffset": 4938,
+      "byteLength": 12,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "10a16ca760292466b20534b4c6cb50493ddec459361c6f2046715d10311d8e39",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "29:lambda:108:29",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "_ => index",
+      "lineStart": 111,
+      "lineEnd": 111,
+      "byteOffset": 4952,
+      "byteLength": 10,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "68182fb1b2f50a83b08603d75183ed3a88f990eb3a09cfa3cc25fcdbcd9cefef",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "30:lambda:110:61",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobArchiveFileSystem.OpenNested(parent, selected, TestContext.Current.CancellationToken)",
+      "lineStart": 113,
+      "lineEnd": 114,
+      "byteOffset": 5023,
+      "byteLength": 106,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "3a21dcb3818e040a2c4d95ccd7346e57959f85b8fa86d8e95453c058bb4117ed",
+      "time": "O(G+N+C+F+R)+E_parent+E_list+E_retire+E_IO for the invoked consumer fixture.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixtures/tables plus bounded capture/codec workspace and O(G+N) temporary disk.",
+      "inputVariables": [
+        "G",
+        "N",
+        "C",
+        "F",
+        "D",
+        "R"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "31:public void CompanionCancellationRetiresOriginalsAndKeepsToken:145",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "method",
+      "signature": "public void CompanionCancellationRetiresOriginalsAndKeepsToken(bool afterClose)",
+      "lineStart": 148,
+      "lineEnd": 180,
+      "byteOffset": 6418,
+      "byteLength": 1412,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "ecb9c28c5cae93acf065185b964560781713e718eafd9e559b67cb2abfb2080c",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "32:lambda:157:15",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "_ => primary",
+      "lineStart": 160,
+      "lineEnd": 160,
+      "byteOffset": 7096,
+      "byteLength": 12,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "10a16ca760292466b20534b4c6cb50493ddec459361c6f2046715d10311d8e39",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "33:lambda:157:29",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "_ => index",
+      "lineStart": 160,
+      "lineEnd": 160,
+      "byteOffset": 7110,
+      "byteLength": 10,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "68182fb1b2f50a83b08603d75183ed3a88f990eb3a09cfa3cc25fcdbcd9cefef",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "34:lambda:159:68",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => parent.TryOpenNested(selected, cancellation.Token)",
+      "lineStart": 162,
+      "lineEnd": 162,
+      "byteOffset": 7188,
+      "byteLength": 56,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "7458a868b4bcdd78465560d1b454427a2404d35775050a2b753fa679a0b66ff0",
+      "time": "O(G+N+C+F+R)+E_parent+E_list+E_retire+E_IO for the invoked consumer fixture.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixtures/tables plus bounded capture/codec workspace and O(G+N) temporary disk.",
+      "inputVariables": [
+        "G",
+        "N",
+        "C",
+        "F",
+        "D",
+        "R"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "35:public async Task CompanionCloseFailurePrecedesMetadataAndRetainsOwner:185",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "method",
+      "signature": "public async Task CompanionCloseFailurePrecedesMetadataAndRetainsOwner(bool malformed)",
+      "lineStart": 188,
+      "lineEnd": 221,
+      "byteOffset": 8243,
+      "byteLength": 1418,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "ccbdd872cfbf3217199ec22734539480acf965f4f67e08c4b71eb50d866e4339",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "36:lambda:196:15",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "_ => primary",
+      "lineStart": 199,
+      "lineEnd": 199,
+      "byteOffset": 8750,
+      "byteLength": 12,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "10a16ca760292466b20534b4c6cb50493ddec459361c6f2046715d10311d8e39",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "37:lambda:196:29",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "_ => index",
+      "lineStart": 199,
+      "lineEnd": 199,
+      "byteOffset": 8764,
+      "byteLength": 10,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "68182fb1b2f50a83b08603d75183ed3a88f990eb3a09cfa3cc25fcdbcd9cefef",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "38:lambda:198:53",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => parent.TryOpenNested(selected, TestContext.Current.CancellationToken)",
+      "lineStart": 201,
+      "lineEnd": 201,
+      "byteOffset": 8827,
+      "byteLength": 75,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "03ca200cbdaee064c88752d94d94978adf28e2407ec64a563261e1265e071bfd",
+      "time": "O(G+N+C+F+R)+E_parent+E_list+E_retire+E_IO for the invoked consumer fixture.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixtures/tables plus bounded capture/codec workspace and O(G+N) temporary disk.",
+      "inputVariables": [
+        "G",
+        "N",
+        "C",
+        "F",
+        "D",
+        "R"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "39:public async Task MarkedCompanionOpenFailureRetainsPrerequisiteForExplicitRetry:223",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "method",
+      "signature": "public async Task MarkedCompanionOpenFailureRetainsPrerequisiteForExplicitRetry()",
+      "lineStart": 226,
+      "lineEnd": 265,
+      "byteOffset": 9935,
+      "byteLength": 1970,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "7de556f731562a9e6b5b807b2b05f257ba8ff4f7c1dffa840f7c3701c5cb4dc8",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "40:lambda:234:15",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "_ => primary",
+      "lineStart": 237,
+      "lineEnd": 237,
+      "byteOffset": 10691,
+      "byteLength": 12,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "10a16ca760292466b20534b4c6cb50493ddec459361c6f2046715d10311d8e39",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "41:lambda:234:29",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "_ => throw failure",
+      "lineStart": 237,
+      "lineEnd": 237,
+      "byteOffset": 10705,
+      "byteLength": 18,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "d1f0072b656768dad5df7a36b3c00eea0088af62fe0ba5a2efc85ddb5084498f",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "42:lambda:236:60",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => parent.TryOpenNested(selected, TestContext.Current.CancellationToken)",
+      "lineStart": 239,
+      "lineEnd": 239,
+      "byteOffset": 10783,
+      "byteLength": 75,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "03ca200cbdaee064c88752d94d94978adf28e2407ec64a563261e1265e071bfd",
+      "time": "O(G+N+C+F+R)+E_parent+E_list+E_retire+E_IO for the invoked consumer fixture.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixtures/tables plus bounded capture/codec workspace and O(G+N) temporary disk.",
+      "inputVariables": [
+        "G",
+        "N",
+        "C",
+        "F",
+        "D",
+        "R"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "43:lambda:245:79",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs",
+      "kind": "lambda",
+      "signature": "async () => { await retained.DisposeAsync(); }",
+      "lineStart": 248,
+      "lineEnd": 251,
+      "byteOffset": 11324,
+      "byteLength": 86,
+      "sourceSha256": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d",
+      "rangeSha256": "0bb33c16d142bce24f8745c0732922e7304e7f922f52f51bfe2be09453445484",
+      "time": "O(1) authored await/dispatch plus E_retire.",
+      "auxiliarySpace": "O(1) authored async state plus retained cleanup ownership.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_retire is existing owned asynchronous disposal; no automatic retry or hard wall-time inference."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "44:Parent:78",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputFixture.cs",
+      "kind": "primary-constructor",
+      "signature": "internal sealed class Parent(IReadOnlyList<ArchiveEntry> entries, Func<ArchiveEntry, Stream> open, Func<ArchiveEntry, Stream> openCompanion) : ArchiveFileSystemBase(\"cart.nds\", \"missing/cart.nds\", ArchiveAssetType.Nds, 0, entries, null)",
+      "lineStart": 78,
+      "lineEnd": 80,
+      "byteOffset": 4422,
+      "byteLength": 259,
+      "sourceSha256": "ef4e105d1a7258736d204d9b4764428702792a0943b7cd22380768b865c2fb02",
+      "rangeSha256": "8a73f1e262d4253dcf15b0faa60000094e29cb3222eab0231bf368e79050a434",
+      "time": "O(1) authored delegate/counter capture plus E_base(F).",
+      "auxiliarySpace": "O(1) authored references plus E_base(F) retained metadata.",
+      "inputVariables": [
+        "F"
+      ],
+      "externalCosts": [
+        "E_base(F) is unchanged ArchiveFileSystemBase construction; no constant-size assumption."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "45:public override Stream OpenRead:92",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputFixture.cs",
+      "kind": "method",
+      "signature": "public override Stream OpenRead(ArchiveEntry entry, CancellationToken cancellationToken = default)",
+      "lineStart": 92,
+      "lineEnd": 103,
+      "byteOffset": 5236,
+      "byteLength": 495,
+      "sourceSha256": "ef4e105d1a7258736d204d9b4764428702792a0943b7cd22380768b865c2fb02",
+      "rangeSha256": "e9187d8a2acae757a57699a6b9ba8cb63ae7f376e6e66de906650c07b1a97901",
+      "time": "O(1) suffix dispatch/counter updates plus E_factory.",
+      "auxiliarySpace": "O(1) authored dispatch workspace.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_factory is the supplied primary/companion opener; source admission belongs to its caller."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "46:public override byte[] ReadEntry:106",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputFixture.cs",
+      "kind": "method",
+      "signature": "public override byte[] ReadEntry(ArchiveEntry entry)",
+      "lineStart": 106,
+      "lineEnd": 110,
+      "byteOffset": 5763,
+      "byteLength": 216,
+      "sourceSha256": "ef4e105d1a7258736d204d9b4764428702792a0943b7cd22380768b865c2fb02",
+      "rangeSha256": "82eb5021c96bdac2fcbcd32b6d700934ab4199702423e1a11e75cc03e5b6e4f2",
+      "time": "O(1) authored field/dispatch work.",
+      "auxiliarySpace": "O(1) success workspace.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_error for exceptions; callback work is separately noted where applicable."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "47:public void SelectedOccurrenceMatchesLegacyAndOutlivesParentBytes:16",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "method",
+      "signature": "public void SelectedOccurrenceMatchesLegacyAndOutlivesParentBytes()",
+      "lineStart": 16,
+      "lineEnd": 81,
+      "byteOffset": 818,
+      "byteLength": 3083,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "d2e6fb23d7a762e811dfd15b75f47d0ef16beb24bd26336cc39fa512bddfb20a",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "48:lambda:29:112",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "entry => { Assert.Same(selected, entry); return input; }",
+      "lineStart": 29,
+      "lineEnd": 33,
+      "byteOffset": 1618,
+      "byteLength": 100,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "7a84c97c93134f40805465a1b9ada660cc0f1de3260ef7289573afe72ff3fbab",
+      "time": "O(1) dispatch plus the invoked operation E_callback.",
+      "auxiliarySpace": "O(1) captured references plus E_callback workspace.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "49:lambda:33:18",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "entry => { Assert.Same(index, entry); Assert.Equal(gob.Length, input.BytesRead); return indexInput; }",
+      "lineStart": 33,
+      "lineEnd": 38,
+      "byteOffset": 1720,
+      "byteLength": 158,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "be668f43a0b136da9b0016a605293efede1837a5f18039854a7e2f937a63b699",
+      "time": "O(1) dispatch plus the invoked operation E_callback.",
+      "auxiliarySpace": "O(1) captured references plus E_callback workspace.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "50:lambda:59:50",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "entry => (entry.FullName, entry.Offset, entry.Size)",
+      "lineStart": 59,
+      "lineEnd": 59,
+      "byteOffset": 2923,
+      "byteLength": 51,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "18f78e6e3e027eabf5363cae64b8e45920f3b527252d8f0892ff23f9849170e3",
+      "time": "O(1) per byte/item selector invocation.",
+      "auxiliarySpace": "O(1); no copied input sequence per invocation.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "51:lambda:60:40",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "entry => (entry.FullName, entry.Offset, entry.Size)",
+      "lineStart": 60,
+      "lineEnd": 60,
+      "byteOffset": 3011,
+      "byteLength": 51,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "18f78e6e3e027eabf5363cae64b8e45920f3b527252d8f0892ff23f9849170e3",
+      "time": "O(1) per byte/item selector invocation.",
+      "auxiliarySpace": "O(1); no copied input sequence per invocation.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "52:public void CompanionRejectionPreservesCompletePrimaryCapture:89",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "method",
+      "signature": "public void CompanionRejectionPreservesCompletePrimaryCapture(string kind)",
+      "lineStart": 89,
+      "lineEnd": 117,
+      "byteOffset": 4226,
+      "byteLength": 1180,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "b9ee5ff183f7a373c1fac00f5d50b51812321c0b2fbf4d7f113577ad27ce7afe",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "53:lambda:103:68",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => input",
+      "lineStart": 103,
+      "lineEnd": 103,
+      "byteOffset": 4858,
+      "byteLength": 10,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "9d4617729c986b1163f4ce5ca147b14551a5b2f56387feaa516b76bbe4a41271",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "54:lambda:103:80",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => { Assert.Equal(gob.Length, input.BytesRead); return new ObservedInput(gfc); }",
+      "lineStart": 103,
+      "lineEnd": 107,
+      "byteOffset": 4870,
+      "byteLength": 126,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "49490604717d47af22ebbc9684d8851818725a3709f7f67493de172d3e966877",
+      "time": "O(1) factory dispatch plus E_observed_ctor.",
+      "auxiliarySpace": "O(1) fixture owner plus E_observed_ctor; underlying fixture bytes are already retained.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_observed_ctor belongs to the unchanged imported observed-input test helper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "55:public void CanceledCaptureStopsBeforeCompanionRead:121",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "method",
+      "signature": "public void CanceledCaptureStopsBeforeCompanionRead()",
+      "lineStart": 121,
+      "lineEnd": 137,
+      "byteOffset": 5557,
+      "byteLength": 976,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "90e69a64dab8f3cdcb281961e068693883787c2916c8a297b6129ad52fad28aa",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "56:lambda:127:100",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => input",
+      "lineStart": 127,
+      "lineEnd": 127,
+      "byteOffset": 6037,
+      "byteLength": 10,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "9d4617729c986b1163f4ce5ca147b14551a5b2f56387feaa516b76bbe4a41271",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "57:lambda:127:112",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => new ObservedInput(gfc)",
+      "lineStart": 127,
+      "lineEnd": 127,
+      "byteOffset": 6049,
+      "byteLength": 27,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "40344b52b799d7b703ee09cfab521b79c368a08ad0e80e04ffe6eeebecf338ea",
+      "time": "O(1) factory dispatch plus E_observed_ctor.",
+      "auxiliarySpace": "O(1) fixture owner plus E_observed_ctor; underlying fixture bytes are already retained.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_observed_ctor belongs to the unchanged imported observed-input test helper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "58:lambda:129:68",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "() => parent.TryOpenNested(selected, cancellation.Token)",
+      "lineStart": 129,
+      "lineEnd": 129,
+      "byteOffset": 6146,
+      "byteLength": 56,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "7458a868b4bcdd78465560d1b454427a2404d35775050a2b753fa679a0b66ff0",
+      "time": "O(G+N+C+F+R)+E_parent+E_list+E_retire+E_IO for the invoked consumer fixture.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixtures/tables plus bounded capture/codec workspace and O(G+N) temporary disk.",
+      "inputVariables": [
+        "G",
+        "N",
+        "C",
+        "F",
+        "D",
+        "R"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "59:public async Task SourceFailureRetainsPendingRetirementOnlyWhenNecessary:145",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "method",
+      "signature": "public async Task SourceFailureRetainsPendingRetirementOnlyWhenNecessary(bool failClose)",
+      "lineStart": 145,
+      "lineEnd": 173,
+      "byteOffset": 6930,
+      "byteLength": 1393,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "ffaefd796029f74672061b5f4b8688c0a02ab8823a27d01438b09e08cfdb3981",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "60:lambda:153:61",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => input",
+      "lineStart": 153,
+      "lineEnd": 153,
+      "byteOffset": 7403,
+      "byteLength": 10,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "9d4617729c986b1163f4ce5ca147b14551a5b2f56387feaa516b76bbe4a41271",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "61:lambda:153:73",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => throw new InvalidOperationException(\"Unexpected companion.\")",
+      "lineStart": 153,
+      "lineEnd": 153,
+      "byteOffset": 7415,
+      "byteLength": 65,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "0a00dd5619580d33d8cba456ea9a7372d8fe24a70c3942c543f3458e4b3d5372",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "62:lambda:156:64",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "() => parent.TryOpenNested(selected, TestContext.Current.CancellationToken)",
+      "lineStart": 156,
+      "lineEnd": 156,
+      "byteOffset": 7579,
+      "byteLength": 75,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "03ca200cbdaee064c88752d94d94978adf28e2407ec64a563261e1265e071bfd",
+      "time": "O(G+N+C+F+R)+E_parent+E_list+E_retire+E_IO for the invoked consumer fixture.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixtures/tables plus bounded capture/codec workspace and O(G+N) temporary disk.",
+      "inputVariables": [
+        "G",
+        "N",
+        "C",
+        "F",
+        "D",
+        "R"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "63:public async Task CompletedCaptureWithFailedCloseRetainsOwner:178",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "method",
+      "signature": "public async Task CompletedCaptureWithFailedCloseRetainsOwner()",
+      "lineStart": 178,
+      "lineEnd": 196,
+      "byteOffset": 8559,
+      "byteLength": 1031,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "61426274b9d0920ac29e448bf444175392c52613f2bc5db958d5967622ebe90b",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "64:lambda:183:100",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => input",
+      "lineStart": 183,
+      "lineEnd": 183,
+      "byteOffset": 8913,
+      "byteLength": 10,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "9d4617729c986b1163f4ce5ca147b14551a5b2f56387feaa516b76bbe4a41271",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "65:lambda:183:112",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => new ObservedInput(gfc)",
+      "lineStart": 183,
+      "lineEnd": 183,
+      "byteOffset": 8925,
+      "byteLength": 27,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "40344b52b799d7b703ee09cfab521b79c368a08ad0e80e04ffe6eeebecf338ea",
+      "time": "O(1) factory dispatch plus E_observed_ctor.",
+      "auxiliarySpace": "O(1) fixture owner plus E_observed_ctor; underlying fixture bytes are already retained.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_observed_ctor belongs to the unchanged imported observed-input test helper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "66:lambda:184:53",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "() => parent.TryOpenNested(selected, TestContext.Current.CancellationToken)",
+      "lineStart": 184,
+      "lineEnd": 184,
+      "byteOffset": 9005,
+      "byteLength": 75,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "03ca200cbdaee064c88752d94d94978adf28e2407ec64a563261e1265e071bfd",
+      "time": "O(G+N+C+F+R)+E_parent+E_list+E_retire+E_IO for the invoked consumer fixture.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixtures/tables plus bounded capture/codec workspace and O(G+N) temporary disk.",
+      "inputVariables": [
+        "G",
+        "N",
+        "C",
+        "F",
+        "D",
+        "R"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "67:public async Task MarkedParentOpenFailurePreservesOriginalOwner:201",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "method",
+      "signature": "public async Task MarkedParentOpenFailurePreservesOriginalOwner()",
+      "lineStart": 201,
+      "lineEnd": 222,
+      "byteOffset": 9819,
+      "byteLength": 1209,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "e10451db3dc5b043d5d371e427612a2d512ee3866fa5e41d0dd368f913766ae0",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "68:lambda:209:61",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => throw failure",
+      "lineStart": 209,
+      "lineEnd": 209,
+      "byteOffset": 10363,
+      "byteLength": 18,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "d1f0072b656768dad5df7a36b3c00eea0088af62fe0ba5a2efc85ddb5084498f",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "69:lambda:210:15",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => throw new InvalidOperationException(\"Unexpected companion.\")",
+      "lineStart": 210,
+      "lineEnd": 210,
+      "byteOffset": 10396,
+      "byteLength": 65,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "0a00dd5619580d33d8cba456ea9a7372d8fe24a70c3942c543f3458e4b3d5372",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "70:lambda:213:64",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "() => parent.TryOpenNested(selected, TestContext.Current.CancellationToken)",
+      "lineStart": 213,
+      "lineEnd": 213,
+      "byteOffset": 10549,
+      "byteLength": 75,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "03ca200cbdaee064c88752d94d94978adf28e2407ec64a563261e1265e071bfd",
+      "time": "O(G+N+C+F+R)+E_parent+E_list+E_retire+E_IO for the invoked consumer fixture.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixtures/tables plus bounded capture/codec workspace and O(G+N) temporary disk.",
+      "inputVariables": [
+        "G",
+        "N",
+        "C",
+        "F",
+        "D",
+        "R"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "71:public async Task SynchronousAdmissionAndRetirementAvoidCapturedContext:227",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "method",
+      "signature": "public async Task SynchronousAdmissionAndRetirementAvoidCapturedContext()",
+      "lineStart": 227,
+      "lineEnd": 253,
+      "byteOffset": 11240,
+      "byteLength": 1427,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "a521cefb3a92a1d147bce78eca8a50529bc525898c042196a6181a411c3e0ea6",
+      "time": "O(G+N+D+C+F+R)+E_pair+E_capture+E_codec+E_assert for bounded synthetic cases.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixture/tables plus bounded capture buffers and existing codec workspace; temporary capture disk is external.",
+      "inputVariables": [
+        "G",
+        "N",
+        "D",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_pair includes the unchanged synthetic pair/deflate fixture; E_capture/E_codec/E_retire/E_assert remain explicit.",
+        "No fixture/corpus directory scan; runtime budgets/allocation assertions remain unexecuted.",
+        "The existing test uses a10-second cancellable completion wait; that does not establish a hard OS/thread termination bound."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "72:lambda:232:36",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "() => { var context = new Fixture.NonPumpingContext(); SynchronizationContext.SetSynchronizationContext(context); try { using var input = new ObservedInput(gob); var selected = Fixture.Entry(\"main.gob\", gob.Length); using var parent = new Fixture.Parent([selected, Fixture.Entry(\"main.gfc\", gfc.Length)], _ => input, _ => new ObservedInput(gfc)); using (var child = parent.TryOpenNested(selected, token)) { Assert.NotNull(child); Assert.Equal(expected[1], child.ReadEntry(child.Entries[1])); } completion.SetResult(context.Posts); } catch (Exception error) { completion.SetException(error); } finally { SynchronizationContext.SetSynchronizationContext(null); } }",
+      "lineStart": 232,
+      "lineEnd": 250,
+      "byteOffset": 11579,
+      "byteLength": 932,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "9ccbe9dd8586146097db6ea60ceb27df6deba006150c5a0f3ec5505c0fa6c8ef",
+      "time": "O(G+N+C+F+R)+E_parent+E_list+E_retire+E_IO for the invoked consumer fixture.",
+      "auxiliarySpace": "O(G+N+D+C+F) fixtures/tables plus bounded capture/codec workspace and O(G+N) temporary disk.",
+      "inputVariables": [
+        "G",
+        "N",
+        "C",
+        "F",
+        "D",
+        "R"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work.",
+        "The existing test uses a10-second cancellable completion wait; that does not establish a hard OS/thread termination bound."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "73:lambda:240:108",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => input",
+      "lineStart": 240,
+      "lineEnd": 240,
+      "byteOffset": 11996,
+      "byteLength": 10,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "9d4617729c986b1163f4ce5ca147b14551a5b2f56387feaa516b76bbe4a41271",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "74:lambda:240:120",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+      "kind": "lambda",
+      "signature": "_ => new ObservedInput(gfc)",
+      "lineStart": 240,
+      "lineEnd": 240,
+      "byteOffset": 12008,
+      "byteLength": 27,
+      "sourceSha256": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+      "rangeSha256": "40344b52b799d7b703ee09cfab521b79c368a08ad0e80e04ffe6eeebecf338ea",
+      "time": "O(1) factory dispatch plus E_observed_ctor.",
+      "auxiliarySpace": "O(1) fixture owner plus E_observed_ctor; underlying fixture bytes are already retained.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_observed_ctor belongs to the unchanged imported observed-input test helper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "75:public GobIndexStreamTestSource:15",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "constructor",
+      "signature": "public GobIndexStreamTestSource(byte[] bytes, int maximumRead = int.MaxValue, long? reportedLength = null)",
+      "lineStart": 15,
+      "lineEnd": 18,
+      "byteOffset": 739,
+      "byteLength": 218,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "1ba72d9764a20ead850c67b8d7b69e4b4b1a9f3868070e9499f1b625b29bb933",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "76:lambda:16:43",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "lambda",
+      "signature": "position => bytes[(int)position]",
+      "lineStart": 16,
+      "lineEnd": 16,
+      "byteOffset": 883,
+      "byteLength": 32,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "3b2fa353592a8d32fc8432e3da7e5dfa1867238a8374114630bb0c173451449b",
+      "time": "O(1) per byte/item selector invocation.",
+      "auxiliarySpace": "O(1); no copied input sequence per invocation.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "77:public GobIndexStreamTestSource:25",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "constructor",
+      "signature": "public GobIndexStreamTestSource(long physicalLength, Func<long, byte> byteAt, int maximumRead = int.MaxValue, long? reportedLength = null)",
+      "lineStart": 25,
+      "lineEnd": 32,
+      "byteOffset": 1457,
+      "byteLength": 325,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "8c5069bb7a4bbfc3e889b3b3b5c8388d9e535b4c346585148471aee317b9075a",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "78:public override bool CanRead => Readable && !Disposed;:71",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "accessor",
+      "signature": "public override bool CanRead => Readable && !Disposed;",
+      "lineStart": 71,
+      "lineEnd": 71,
+      "byteOffset": 3492,
+      "byteLength": 58,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "04415d24e8d68e033e40d42f4185d91b71c331d28dbc38b5714ab0bf75aded59",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "79:public override bool CanSeek => Seekable && !Disposed;:74",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "accessor",
+      "signature": "public override bool CanSeek => Seekable && !Disposed;",
+      "lineStart": 74,
+      "lineEnd": 74,
+      "byteOffset": 3575,
+      "byteLength": 58,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "0298bab307d103b182b040094544f70ee1a30e817a85eed1c1383c4dfdb009b9",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "80:public override bool CanWrite => false;:77",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "accessor",
+      "signature": "public override bool CanWrite => false;",
+      "lineStart": 77,
+      "lineEnd": 77,
+      "byteOffset": 3658,
+      "byteLength": 43,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "14342c42c6fd757cb410067a8dd0c6381b4a274f081387a86258776f93e78afa",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "81:public override long Length => _reportedLength;:80",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "accessor",
+      "signature": "public override long Length => _reportedLength;",
+      "lineStart": 80,
+      "lineEnd": 80,
+      "byteOffset": 3726,
+      "byteLength": 51,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "ad69acee61239ae9606cd685f4c0259a75fa0b7aec75f1af3414a70d22522db5",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "82:Position.get => _position:85",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "accessor",
+      "signature": "get => _position;",
+      "lineStart": 85,
+      "lineEnd": 85,
+      "byteOffset": 3842,
+      "byteLength": 25,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "294c2730ee2042e66a537748063f13daa58463e13635698a348c66566457cab0",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance",
+      "declaringMember": "Position"
+    },
+    {
+      "id": "83:Position.set:86",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "accessor",
+      "signature": "set { _position = value; PositionChanges++; AfterPositionChange?.Invoke(); }",
+      "lineStart": 86,
+      "lineEnd": 91,
+      "byteOffset": 3868,
+      "byteLength": 136,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "f03afa1046e58841197e1e4b98e296a1c5b856fc7ee0600411e473a666b790ec",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback from AfterPositionChange; no hidden parser work assumed."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance",
+      "declaringMember": "Position"
+    },
+    {
+      "id": "84:public override int Read:95",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "method",
+      "signature": "public override int Read(Span<byte> buffer)",
+      "lineStart": 95,
+      "lineEnd": 114,
+      "byteOffset": 4035,
+      "byteLength": 692,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "8f97836502385bbc93847023c49d0e67293cb7394b5e08b6b8ec9cc2af361381",
+      "time": "O(B)+B*E_byte+E_callback for generated delivery.",
+      "auxiliarySpace": "O(1) beyond the caller-provided span.",
+      "inputVariables": [
+        "B",
+        "Q"
+      ],
+      "externalCosts": [
+        "E_byte is the fixture byteAt delegate; E_callback is optional observation/fault/cancellation work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "85:public override int Read:117",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "method",
+      "signature": "public override int Read(byte[] buffer, int offset, int count)",
+      "lineStart": 117,
+      "lineEnd": 120,
+      "byteOffset": 4752,
+      "byteLength": 129,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "a7aa1d78df2b51dd756ba7f07df68c728d748e1eceee7fdce18a47bc3ec79bd3",
+      "time": "O(B)+B*E_byte+E_callback for generated delivery.",
+      "auxiliarySpace": "O(1) beyond the caller-provided span.",
+      "inputVariables": [
+        "B",
+        "Q"
+      ],
+      "externalCosts": [
+        "E_byte is the fixture byteAt delegate; E_callback is optional observation/fault/cancellation work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "86:public override long Seek:123",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "method",
+      "signature": "public override long Seek(long offset, SeekOrigin origin)",
+      "lineStart": 123,
+      "lineEnd": 133,
+      "byteOffset": 4906,
+      "byteLength": 363,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "8b1dfcbe111ae6d24222bde24594ad15cda893b0bde7969b1c9c823359fbb2e1",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "87:public override void Flush:136",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "method",
+      "signature": "public override void Flush()",
+      "lineStart": 136,
+      "lineEnd": 138,
+      "byteOffset": 5294,
+      "byteLength": 44,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "1bd047bf3324b27cd89fa736fdd546072f9672c4fa5d8d195d0beab1ed6aff4c",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "88:public override void SetLength:141",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "method",
+      "signature": "public override void SetLength(long value)",
+      "lineStart": 141,
+      "lineEnd": 144,
+      "byteOffset": 5363,
+      "byteLength": 101,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "49bb1d32cc09390141e0ae9fb2b668d56ec0fe8aa1accdec5e4cae82a1e85911",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "89:public override void Write:147",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "method",
+      "signature": "public override void Write(byte[] buffer, int offset, int count)",
+      "lineStart": 147,
+      "lineEnd": 150,
+      "byteOffset": 5489,
+      "byteLength": 123,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "88c0dd24004fc300f89eee3fa485976cbb64e92e7b7d98f6bfbb60c5f97f3902",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "90:protected override void Dispose:153",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs",
+      "kind": "method",
+      "signature": "protected override void Dispose(bool disposing)",
+      "lineStart": 153,
+      "lineEnd": 157,
+      "byteOffset": 5637,
+      "byteLength": 121,
+      "sourceSha256": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+      "rangeSha256": "5d63d21157aa09abe73a2c4c7dbd543329a5673bd548224270302741b38a0b6b",
+      "time": "O(1) setup/dispatch excluding any supplied callback.",
+      "auxiliarySpace": "O(1) references/closure workspace; literal arrays are borrowed.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is caller-supplied and is not presumed constant."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "91:public void LiteralTablesMatchSpanFromCurrentPosition:42",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void LiteralTablesMatchSpanFromCurrentPosition(int maximumRead, int prefixLength)",
+      "lineStart": 42,
+      "lineEnd": 61,
+      "byteOffset": 1775,
+      "byteLength": 924,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "1c52e113e57978375b407f9e82525e6f443cc1607c54092afdc51a203c6e61a4",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "92:public void MalformedLiteralRetainsOriginalDiagnosticPriority:80",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void MalformedLiteralRetainsOriginalDiagnosticPriority(string failure)",
+      "lineStart": 80,
+      "lineEnd": 91,
+      "byteOffset": 3353,
+      "byteLength": 546,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "c261060b7e4b955a0b27cc0b66037c9a4152e5b08f48cc0386885ba2871e817c",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "93:lambda:85:63",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(bytes)",
+      "lineStart": 85,
+      "lineEnd": 85,
+      "byteOffset": 3625,
+      "byteLength": 27,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "f11dfa17d0d0de167673a7f954646ac47b310b03e9d1d026dd59b5f6079cf6bb",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "94:lambda:86:63",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(source, TestContext.Current.CancellationToken)",
+      "lineStart": 86,
+      "lineEnd": 87,
+      "byteOffset": 3714,
+      "byteLength": 79,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "0b122042a82baf14f3fad4433482c56ba280b45756974286f5f42f28e66ff71a",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "95:public void IncompleteHugeExtentRejectsBeforeCountAllocation:99",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void IncompleteHugeExtentRejectsBeforeCountAllocation(uint chunks, uint files)",
+      "lineStart": 99,
+      "lineEnd": 116,
+      "byteOffset": 4241,
+      "byteLength": 939,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "710253a72471c063101b5467df6e2c1cf606b8d10a9766a272137f7d1c665f85",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "96:lambda:106:60",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(source, TestContext.Current.CancellationToken)",
+      "lineStart": 106,
+      "lineEnd": 107,
+      "byteOffset": 4657,
+      "byteLength": 79,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "0b122042a82baf14f3fad4433482c56ba280b45756974286f5f42f28e66ff71a",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "97:public void OversizedEncodedExtentRetainsOriginalAdmissionBeforeSourceReads:123",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void OversizedEncodedExtentRetainsOriginalAdmissionBeforeSourceReads(long reportedLength)",
+      "lineStart": 123,
+      "lineEnd": 133,
+      "byteOffset": 5482,
+      "byteLength": 568,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "9096982f534f1010d7cc7bd28d60f85ac98a35a8ee17d6178e3f758e9172ace0",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "98:lambda:127:51",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(source, TestContext.Current.CancellationToken)",
+      "lineStart": 127,
+      "lineEnd": 127,
+      "byteOffset": 5746,
+      "byteLength": 67,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "9b208e2fb98dc609a22b7d945abde72cd58ceecc20b27b280df402104441a736",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "99:public void ShortHeaderPreservesOriginalMagicFailure:141",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void ShortHeaderPreservesOriginalMagicFailure(int length)",
+      "lineStart": 141,
+      "lineEnd": 152,
+      "byteOffset": 6322,
+      "byteLength": 533,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "7897df52b8d86bba6eeefa3fcd1e37393f169443f4aac3016da20b196c06d792",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "100:lambda:146:63",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(bytes)",
+      "lineStart": 146,
+      "lineEnd": 146,
+      "byteOffset": 6581,
+      "byteLength": 27,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "f11dfa17d0d0de167673a7f954646ac47b310b03e9d1d026dd59b5f6079cf6bb",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "101:lambda:147:63",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(source, TestContext.Current.CancellationToken)",
+      "lineStart": 147,
+      "lineEnd": 148,
+      "byteOffset": 6670,
+      "byteLength": 79,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "0b122042a82baf14f3fad4433482c56ba280b45756974286f5f42f28e66ff71a",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "102:public void CompleteExtentRetainsChainTerminatorCountRefusal:156",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void CompleteExtentRetainsChainTerminatorCountRefusal()",
+      "lineStart": 156,
+      "lineEnd": 171,
+      "byteOffset": 6994,
+      "byteLength": 754,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "d1ded14e8c56077981b16da95bb33c2b20acffa8df55bd4f8dc9fab0f2f93b00",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "103:lambda:162:22",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "position => position < 16 ? header[(int)position] : (byte)0",
+      "lineStart": 162,
+      "lineEnd": 162,
+      "byteOffset": 7283,
+      "byteLength": 59,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "15a2ce403a1106868944d7163bfa991d443b72aa73383aed2cee45e4fa522912",
+      "time": "O(1) per byte/item selector invocation.",
+      "auxiliarySpace": "O(1); no copied input sequence per invocation.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "104:lambda:164:60",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(source, TestContext.Current.CancellationToken)",
+      "lineStart": 164,
+      "lineEnd": 165,
+      "byteOffset": 7402,
+      "byteLength": 79,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "0b122042a82baf14f3fad4433482c56ba280b45756974286f5f42f28e66ff71a",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "105:public void ActualTrailingByteRejectsBeforeTablesAreAdmitted:175",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void ActualTrailingByteRejectsBeforeTablesAreAdmitted()",
+      "lineStart": 175,
+      "lineEnd": 187,
+      "byteOffset": 7872,
+      "byteLength": 587,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "fbd7f879fa8a0e5353e593fd9667f1e915aae8bb4ece67e1710c04f30e311f39",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "106:lambda:180:60",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(source, TestContext.Current.CancellationToken)",
+      "lineStart": 180,
+      "lineEnd": 181,
+      "byteOffset": 8155,
+      "byteLength": 79,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "0b122042a82baf14f3fad4433482c56ba280b45756974286f5f42f28e66ff71a",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "107:public void OriginalReadFailureIsNotWrappedOrRetired:194",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void OriginalReadFailureIsNotWrappedOrRetired(int readCall)",
+      "lineStart": 194,
+      "lineEnd": 208,
+      "byteOffset": 8730,
+      "byteLength": 562,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "c40f637507c8aff8f017a9cef5612855f5801cd60ce46ad1da8717ec8bcca4cb",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "108:lambda:203:51",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(source, TestContext.Current.CancellationToken)",
+      "lineStart": 203,
+      "lineEnd": 203,
+      "byteOffset": 9090,
+      "byteLength": 67,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "9b208e2fb98dc609a22b7d945abde72cd58ceecc20b27b280df402104441a736",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "109:public void CancellationStopsBoundedSourceWorkWithoutTakingOwnership:217",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void CancellationStopsBoundedSourceWorkWithoutTakingOwnership(int cancelAfterRead)",
+      "lineStart": 217,
+      "lineEnd": 238,
+      "byteOffset": 9641,
+      "byteLength": 841,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "2f1a9674309b0cfb5823fbe573778a60220757c6f52d380cc4f1e0b835abb149",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "110:lambda:221:31",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => { if (source.ReadCalls == cancelAfterRead) { cancellation.Cancel(); } }",
+      "lineStart": 221,
+      "lineEnd": 227,
+      "byteOffset": 9960,
+      "byteLength": 145,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "3dbfb7d0991863f4d88137e73a5a362621fff1c9f7e9fdf230e0493937fa6b54",
+      "time": "O(1) branch plus O(Q) registered cancellation callbacks.",
+      "auxiliarySpace": "O(1) authored callback state; callback allocations are external.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "111:lambda:233:69",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(source, cancellation.Token)",
+      "lineStart": 233,
+      "lineEnd": 233,
+      "byteOffset": 10262,
+      "byteLength": 48,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "f63cb342cdb404af392109a7e83ec7a3b398e751383b71ffb10542c80ca710a6",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "112:public void SourceChangingAfterVerificationDoesNotProducePartialTables:242",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void SourceChangingAfterVerificationDoesNotProducePartialTables()",
+      "lineStart": 242,
+      "lineEnd": 253,
+      "byteOffset": 10624,
+      "byteLength": 534,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "037743a20872555e5f6bfd22d3c636b5057906dbd9da55fdfbe6a2be3b6bb3fd",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "113:lambda:245:41",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => source.PhysicalLength = 16",
+      "lineStart": 245,
+      "lineEnd": 245,
+      "byteOffset": 10815,
+      "byteLength": 32,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "10bf4452419234b04215f5709bc44f83ee148f65f9b55a3f12deb5b11ef72b9d",
+      "time": "O(1) fixture return/assignment/refusal setup.",
+      "auxiliarySpace": "O(1); existing fixture stream/array is retained, not copied.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [
+        "E_callback is classified by the exact source signature below; it may include full parse/admission/cleanup/assertion work."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "114:lambda:247:60",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(source, TestContext.Current.CancellationToken)",
+      "lineStart": 247,
+      "lineEnd": 248,
+      "byteOffset": 10906,
+      "byteLength": 79,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "0b122042a82baf14f3fad4433482c56ba280b45756974286f5f42f28e66ff71a",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "115:public void GeneratedCompleteTableDoesNotAllocateItsEncodedExtent:257",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void GeneratedCompleteTableDoesNotAllocateItsEncodedExtent()",
+      "lineStart": 257,
+      "lineEnd": 291,
+      "byteOffset": 11294,
+      "byteLength": 1414,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "cc1097f4277560c2dfe35dbc2cce31687a999f28b86d0c9a2ff09a860dcbaa05",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "116:lambda:266:74",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "position => { if (position < 16) { return header[(int)position]; } if ((position - 16) % 12 >= 8) { return (byte)0xff; } return (byte)0; }",
+      "lineStart": 266,
+      "lineEnd": 277,
+      "byteOffset": 11728,
+      "byteLength": 270,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "438d6377d49b02b451b6d5bee59548d150f2409afd23385d99f609ea71c3d0ab",
+      "time": "O(1) per byte/item selector invocation.",
+      "auxiliarySpace": "O(1); no copied input sequence per invocation.",
+      "inputVariables": [
+        "Q"
+      ],
+      "externalCosts": [],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "117:public void BorrowedArchiveOverloadRetainsCompanionLengthBehavior:289",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void BorrowedArchiveOverloadRetainsCompanionLengthBehavior(long gobLength)",
+      "lineStart": 298,
+      "lineEnd": 314,
+      "byteOffset": 12988,
+      "byteLength": 830,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "22373bdb3b7b2d6dab1258c8d28099befd46e896461dc78469523b55576868ec",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "118:lambda:298:67",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobArchive.ReadIndex(LiteralIndex, gobLength)",
+      "lineStart": 307,
+      "lineEnd": 307,
+      "byteOffset": 13422,
+      "byteLength": 51,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "b2b226e9c20157b50058c5fbc0f69c544b53c4a2875c5b892cf2fdafa985cc24",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "119:lambda:299:67",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobArchive.ReadIndex(source, gobLength, TestContext.Current.CancellationToken)",
+      "lineStart": 308,
+      "lineEnd": 309,
+      "byteOffset": 13539,
+      "byteLength": 100,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "1ca64e7afc7fdca36c3f09f15c6ca7fb1a82131538884f29a56d62b0756e6e40",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "120:public void ReadAndSeekCapabilitiesAreRequiredWithoutTakingOwnership:309",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "public void ReadAndSeekCapabilitiesAreRequiredWithoutTakingOwnership()",
+      "lineStart": 318,
+      "lineEnd": 330,
+      "byteOffset": 13945,
+      "byteLength": 815,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "fec8e7a95e648b1eef447b7b2f2323f4845ead898b0bc33b973ef0f4ee99ecdc",
+      "time": "O(N+C+F+R)+E_assert for the selected fixed literal/generated source; early refusals consume a prefix only.",
+      "auxiliarySpace": "O(C+F+H) tables/fixtures plus fixed parser buffers; generated source avoids encoded N-array.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R",
+        "H"
+      ],
+      "externalCosts": [
+        "E_assert/GC instrumentation are external runtime costs, not accepted measurements.",
+        "Largest complete generated parser source is655376bytes; allocation fixture is240016bytes/20000returned files."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "121:lambda:314:49",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse((Stream)null!, TestContext.Current.CancellationToken)",
+      "lineStart": 323,
+      "lineEnd": 323,
+      "byteOffset": 14265,
+      "byteLength": 74,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "ed5be6844b7cd8beb9a3e6163c76695676c80e7245684c24944cf9b72d07bccb",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "122:lambda:315:45",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(unreadable, TestContext.Current.CancellationToken)",
+      "lineStart": 324,
+      "lineEnd": 324,
+      "byteOffset": 14383,
+      "byteLength": 71,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "2de7148e5e48439e9866a21f49f08aea2f4494e488776ff706b77b2f4867cd1e",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "123:lambda:316:45",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "lambda",
+      "signature": "() => GobIndex.Parse(forwardOnly, TestContext.Current.CancellationToken)",
+      "lineStart": 325,
+      "lineEnd": 325,
+      "byteOffset": 14498,
+      "byteLength": 72,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "39040b20d3382583803661cfd0582f24a5d9277b2c20b12d3cd7dd05e23396e2",
+      "time": "Same parser O(N+C+F+R)+E_IO for stream, O(C+F) for span; early refusal prefix only.",
+      "auxiliarySpace": "Same parser tables/owner map/fixed buffer bounds; assertion wrapper is constant.",
+      "inputVariables": [
+        "N",
+        "C",
+        "F",
+        "R"
+      ],
+      "externalCosts": [
+        "E_IO/E_assert; no encoded-array creation is introduced by the wrapper."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "124:private static byte[] CreateHeader:327",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "private static byte[] CreateHeader(uint chunks, uint files)",
+      "lineStart": 336,
+      "lineEnd": 343,
+      "byteOffset": 15120,
+      "byteLength": 342,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "a4ac64081ad45f607fd36fa7e27f3f61b79d4dced380b18b51eb709ba42590bf",
+      "time": "O(H) literal mutation/copy, or constant16-byte header construction.",
+      "auxiliarySpace": "O(H) independently constructed fixture bytes.",
+      "inputVariables": [
+        "H"
+      ],
+      "externalCosts": [
+        "H=80 for literal mutations,16 for header construction; no production writer used."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    },
+    {
+      "id": "125:private static byte[] MutateLiteral:339",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "kind": "method",
+      "signature": "private static byte[] MutateLiteral(string failure)",
+      "lineStart": 348,
+      "lineEnd": 370,
+      "byteOffset": 15765,
+      "byteLength": 1301,
+      "sourceSha256": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+      "rangeSha256": "5ea811d148d3bdd181f90d61a2cfcb7bd7bd0cc7c6b067e776ec4e4b82eb7e9b",
+      "time": "O(H) literal mutation/copy, or constant16-byte header construction.",
+      "auxiliarySpace": "O(H) independently constructed fixture bytes.",
+      "inputVariables": [
+        "H"
+      ],
+      "externalCosts": [
+        "H=80 for literal mutations,16 for header construction; no production writer used."
+      ],
+      "assumptions": [
+        "Source-only selected scope; original failure/cancellation/ownership behavior is retained."
+      ],
+      "xmlDocumentation": "Applicable method/constructor XML or inherited accessor documentation; lambda semantics documented by enclosing callable/test.",
+      "status": "source-reviewed; no runtime acceptance"
+    }
+  ],
+  "generatedAndImportedSeparation": {
+    "generatedNotGivenInventedBodyHashes": [
+      "Implicit default test-class constructors",
+      "Automatic property get/set/init bodies without explicit authored code",
+      "Compiler-generated closure constructors/fields, async state machines and iterator lowering",
+      "Switch-expression arms are control flow, not lambda callables.",
+      "Method-group delegates bind existing imported methods and do not introduce new source-declared method bodies.",
+      "The new two-entry ExpectedPrerequisiteOrder static field has O(1) setup; its synthesized type initializer is not an invented source-declared method body."
+    ],
+    "importedSourceNotRecensused": [
+      {
+        "path": "tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\NestedJarCapturedInputTests.cs",
+        "sha256": "8704f9ab5fda7f57d23641e04eea942d8376f792c31337e6ec469b5ed4c47ef7",
+        "type": "NestedJarCapturedInputTests.ObservedInput;17-byte short seekable reads and existing I/O/cancel/close observations"
+      }
+    ],
+    "unchangedOutsideScope": [
+      "GobIndex constructor/GetExpectedIndexLength/ChunksOf",
+      "GobArchive methods other than threeReadIndex overloads and ValidateGobLength",
+      "GobArchiveFileSystem compatibility Open(byte[]), constructor, InitializeNestedInput, CreateCapturedReader, OpenRead/ReadEntry/GetFileIndex/Dispose",
+      "NestedGobCapturedInputFixture Pair/Compress/Entry/Parent.Dispose/NonPumpingContext"
+    ]
+  },
+  "limits": [
+    "Source-declared scope inspection and raw hash validation only; no Roslyn/IL/compiler/generated-method census or runtime acceptance.",
+    "Every explicit arrow in the new parser/integration tests and changed existing test bodies is included; runtime delegate targets beyond this source are external costs.",
+    "Allocation ceilings, source cancellation, retirement and real-cart cases remain unexecuted in this note.",
+    "No code, build/test/helper, corpus/GUI/network/WSL/index/pin operation was performed."
+  ],
+  "priorReviewSha256": "a042bb5c5db5444a558b5fb7c6b130c2271f63726a744b758f984099e44c2ff2",
+  "sourceRepairReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-gfc-source-streaming-20261018\\parser-test-s3358-repair.json",
+      "sha256": "2e3cb17d86f3230310804ea9c5b09de39123056c822ec3bdccd6bfd64afb1135"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-gfc-source-streaming-20261018\\gfc-companion-ca1861-repair.json",
+      "sha256": "824dcc6d12b3a482a271fc538c3bf771f23d4dcb1eaf71b2063b43f9aa89058e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-gfc-source-streaming-20261018\\xunit1051-test-repair.json",
+      "sha256": "6970b9da2da5bfc852f5b795180ac7df778f54a98b2a6df503ce4e267ec6b40a"
+    }
+  ],
+  "finalSourceRemap": {
+    "sameInventoryRows": 125,
+    "sameStableRowIDs": true,
+    "sourceFilesRemapped": [
+      "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs"
+    ],
+    "rowsRemapped": 59,
+    "changedRawScopes": [
+      "115:public void GeneratedCompleteTableDoesNotAllocateItsEncodedExtent:257",
+      "116:lambda:266:74",
+      "39:public async Task MarkedCompanionOpenFailureRetainsPrerequisiteForExplicitRetry:223"
+    ],
+    "otherRawScopesIdentical": true,
+    "costSemanticsUnchanged": true,
+    "hashesVerifiedAgainstCurrentRawSource": true
+  },
+  "historicalQualificationFreeze": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-gfc-source-streaming-20261018\\qualification-freeze.json",
+    "sha256": "d46ad1e2bca1950b90a0c5ff6880a32bd6447948ff5e9c9435268d24040148b2",
+    "scope": "Historical initial d46 source only; exact two repaired test hashes are current below. Root owns the subsequent final qualification freeze."
+  },
+  "qualifiedSourceRemap": {
+    "sameInventoryRows": 125,
+    "sameStableRowIDs": true,
+    "sameCostSemantics": true,
+    "sourceFilesRemapped": [
+      "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs"
+    ],
+    "rowsRemapped": 35,
+    "changedRawScopes": [
+      "120:public void ReadAndSeekCapabilitiesAreRequiredWithoutTakingOwnership:309",
+      "121:lambda:314:49",
+      "122:lambda:315:45",
+      "123:lambda:316:45"
+    ],
+    "otherRawScopesIdentical": true,
+    "hashesVerifiedAgainstCurrentRawSource": true,
+    "runtimeAccepted": false
+  },
+  "priorQualificationFreeze": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-gfc-source-streaming-20261018\\qualification-freeze-final.json",
+    "sha256": "94cf5def37b854ff1e8e7c43cfc3ff70a78fc170f6da7cd85037ecf974c13e34"
+  }
+}

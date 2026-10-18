@@ -1,0 +1,231 @@
+{
+  "recordedUtc": "2026-10-18T08:23:54.935716+00:00",
+  "application": "NeversoftMultitool",
+  "applicationCommit": "83f3ce74e960d980867a7f75189772fc9205ceb2",
+  "sourceParent": "2cd4a62ba977bd4a81237b599f6d4293d4df7279",
+  "exactSharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+  "canonicalSharedSourceParent": "569d84e2027da5600043840850ad09a4b0b87a05",
+  "scope": "Borrowed-stream GFC validation and existing owned nested-companion capture; three runtime/five test sources. No Shared runtime/API, pin, CLI or chunk-codec change.",
+  "sourceFreezeSha256": "95f23b101c3da90a07e1d345aad37b90fdf9526ea5f586658a30054f73366c01",
+  "changedSourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/Gob/GobIndex.cs": "1caa7ca5adb5c017e1c81ef90f4c0b804d807c9e6bd645e32d43017d57e36d95",
+    "src/NeversoftMultitool/Core/Formats/Gob/GobArchive.cs": "0c8753c7238fb0344fdc1cd65d2d3d1121281cd98db103b8c76ca90f2d2bafd1",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTests.cs": "b42724c06b63e657728909a2ab2e0cce17526cfd4076a5a965bc4db6f207835e",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobIndexStreamTestSource.cs": "b9c3b617800b474c34a4f8f8c753d65637b0325999300a01459508dbf28f9f02",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs": "2e95fbcd15656cbe75938969510836664f037f8c68c9256d266bb847dd6000af",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputFixture.cs": "ef4e105d1a7258736d204d9b4764428702792a0943b7cd22380768b865c2fb02",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs": "ae07fac06b93769c3877c96e605b58fb1afab46e8163f6b2b1962f4300c326cc",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GfcCompanionStreamTests.cs": "abcbe1931bde854b99898cce7dfa70bd44fcc11e332ad377b54fa2b669b3099d"
+  },
+  "implementation": {
+    "fixedBufferBytes": 4096,
+    "verifyFullExtentAndActualEofBeforeTables": true,
+    "sharedSpanAndStreamValidation": true,
+    "borrowedParserInput": true,
+    "originalEncodedExtentLimitRetained": true,
+    "exactFirstCompanionOccurrenceRetained": true,
+    "companionRetiredBeforeMetadata": true,
+    "captureRetiredBeforeChildPublication": true,
+    "orderedFailedRetirementRetryRetained": true,
+    "contextSafeSynchronousCleanup": true,
+    "requiredWholeEncodedIndexArrayRemoved": true,
+    "remainingCosts": [
+      "Parsed chunk/file tables and owner map scale with declared counts.",
+      "Nested captured inputs require O(GOB+GFC bytes) temporary disk.",
+      "Existing chunk decoding arrays and legacy parent OpenRead materialization remain."
+    ]
+  },
+  "consumerIntegration": {
+    "recordedUtc": "2026-10-18T08:22:24.983772+00:00",
+    "freezeSha256": "95f23b101c3da90a07e1d345aad37b90fdf9526ea5f586658a30054f73366c01",
+    "syntheticCases": {
+      "total": 92,
+      "passed": 92,
+      "new": 49,
+      "failed": 0,
+      "skipped": 0
+    },
+    "retailOpeningCases": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Three existing nested-cart opening/file-count/sample-read cases, not complete reconstruction or exports."
+    },
+    "portableTestWarnings": 625,
+    "windowsWarnings": 293,
+    "errors": 0,
+    "allTokenChangedFileFindings": [],
+    "priorDiagnosticIdentityMultiplicityMatched": true,
+    "bindingsSha256": "000dc9bedd0393b1eee49c69abdbaf6c68aebe2891285a4425470cbbbabf3774",
+    "sourceBindingCount": 17,
+    "testDeploymentMatched": true,
+    "allExecutionWrappersTerminal": true,
+    "testProcessesAbsentAndLeasesReleased": true,
+    "observedBuildCompilerIdsAbsent": [
+      47780,
+      63556
+    ],
+    "heavyWindowReleased": true,
+    "activeOrQueuedFoundationWorkload": false,
+    "desktopAudioWslUsed": false,
+    "futureGuiPlatformReleaseAccepted": false
+  },
+  "actualBindings": {
+    "windows": {
+      "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "assemblySha256": "c92d7ab2895283d2cca8b321f4c39477effbb3efd08424d44dbc175f369711c5",
+      "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb",
+      "pdbSha256": "dfdfbeeb0b3b0fae1441f1c21c564b1013c084f90777e2610b676d1e5514fe60"
+    },
+    "portable": {
+      "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "assemblySha256": "afa3ab483d3ba257109909173b5356d03116a3c7a63335adfcb5e5f8e3145b8d",
+      "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb",
+      "pdbSha256": "b8bdde48c6ff044486d71a42db04e3796f84cf2c387a0b6a45f4561f0a47a761"
+    },
+    "testDeployed": {
+      "assembly": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+      "assemblySha256": "afa3ab483d3ba257109909173b5356d03116a3c7a63335adfcb5e5f8e3145b8d",
+      "pdb": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.pdb",
+      "pdbSha256": "b8bdde48c6ff044486d71a42db04e3796f84cf2c387a0b6a45f4561f0a47a761"
+    },
+    "tests": {
+      "assembly": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "assemblySha256": "6927b71b83618eaf2a19e0b8b8b4d5e84df9da00592aa710ffd7cf22c0724cf5",
+      "pdb": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.pdb",
+      "pdbSha256": "1f31acf90722a5fbb98dbf70c648fc7ad424304f4b4e37d80f2e65b2159b68de"
+    }
+  },
+  "preservation": {
+    "originalGroupedStatusRows": 310,
+    "expandedStatusRows": 312,
+    "originalStatusMatched": true,
+    "originalStagedDiffMatched": true,
+    "stagedDiffBytes": 65841,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedNmtHashesMatched": 26,
+    "protectedSharedHashesMatched": 4,
+    "frozenSourceHashesMatched": true,
+    "committedSourceContentMatchedAllowingLineEndingNormalization": true,
+    "readmeLeftUnstaged": true,
+    "fourStagedSampleGeneratorDeletionsRetained": true
+  },
+  "quality": {
+    "fullAndNarrowSourceReviews": [
+      {
+        "path": "TestOutput/nmt-gfc-source-streaming-20261018/source-review.json",
+        "bytes": 8648,
+        "sha256": "4e694333c2b9f784cf51f17f1b38ef9c9504c9b3b47f068f17f259f2f56df2e7"
+      },
+      {
+        "path": "TestOutput/nmt-gfc-source-streaming-20261018/source-review-final.json",
+        "bytes": 1359,
+        "sha256": "31e3e59a38b15e785752a11a49ac5f072818519dc8fbfd7b3a0257ff78167900"
+      },
+      {
+        "path": "TestOutput/nmt-gfc-source-streaming-20261018/source-review-qualified.json",
+        "bytes": 925,
+        "sha256": "1b69f206a4befa6e40a926a89929d07b6d1a7d8a3c11aa2710743a7d4b0636ae"
+      }
+    ],
+    "sourceReviewFindings": [],
+    "callableScopesReviewed": 125,
+    "complexity": {
+      "path": "docs/complexity/nmt-gfc-source-streaming-20261018.json",
+      "bytes": 172876,
+      "sha256": "9d9735998fcba4d2862e2ce4468bc95729746fc986db295e0eb7bd86350b6c39"
+    },
+    "wholeRepositoryQualityAccepted": false
+  },
+  "historicalRepair": {
+    "initialFullBuildWarnings": 939,
+    "initialTestOnlyFindings": 5,
+    "secondFullBuildWarnings": 628,
+    "secondTestOnlyFindings": 3,
+    "firstSyntheticPassed": 92,
+    "cause": "Uppercase-only diagnostic classifier omitted mixed-case xUnit1051. Original initial-build-quality.json incorrectly counted two rather than five; explicit correction preserved.",
+    "repairs": "Constant expected fixture array; same generated-byte conditions in if/return syntax; same three exception assertions receive TestContext cancellation token. No runtime/assertion/case/budget change.",
+    "originalResultsAndSourcesRetained": true,
+    "correction": {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/diagnostic-classifier-correction.json",
+      "bytes": 5633,
+      "sha256": "67c1589db15be9526a940dc63d6e70a5ffb2b60806176884b7ad47127c758081"
+    }
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/baseline.json",
+      "bytes": 18426,
+      "sha256": "6c179c154249a9515ce17a32d0126887c08b7a68f157e92a381c744bd013947d"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/qualification-freeze-qualified.json",
+      "bytes": 3416,
+      "sha256": "95f23b101c3da90a07e1d345aad37b90fdf9526ea5f586658a30054f73366c01"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/consumer-qualification.json",
+      "bytes": 1089,
+      "sha256": "fab4ccc8e6b4689d5f72bf377da3c59ade3225615d9518369d439b42361f916b"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/application-checkpoint.json",
+      "bytes": 1207,
+      "sha256": "2a1bc086a6dfb27e3acd7a7e81828fa780785c3f5e25565710723736a4653b51"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/build-portable-tests-qualified-execution.json",
+      "bytes": 431,
+      "sha256": "69d94ef806290cd4f115e5dcd3fee4fe4c3adabdd037d07cfb909b1f17d11664"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/case-result-qualified.json",
+      "bytes": 6779,
+      "sha256": "dea6b2d2c03c6d4c71b1f83cd3c7265ada41087b0c9cd28a7196057c42bdca66"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/run-tests-qualified-execution.json",
+      "bytes": 420,
+      "sha256": "848844df59ff2bbc691a6cf18c2884d0a18ffd1804f47e57ce26f894982e8f48"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/retail-case-result-qualified.json",
+      "bytes": 566,
+      "sha256": "be7ebe79d43316098743b203d7d2ef3cd703033cd2e43dddc1d7cd039efcbb2e"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/run-retail-qualified-execution.json",
+      "bytes": 421,
+      "sha256": "fe3a5161b43bd37df1006e60fe7a9653755afc67ecf7c26d8f779b1aa084ba22"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/build-windows-qualified-execution.json",
+      "bytes": 424,
+      "sha256": "234eb4e151b601bd18ab982517db025c1c1d122ba87a23cb27bf6d8a6f3a81a2"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/source-correspondence-qualified.json",
+      "bytes": 7819,
+      "sha256": "000dc9bedd0393b1eee49c69abdbaf6c68aebe2891285a4425470cbbbabf3774"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/bind-source-qualified-execution.json",
+      "bytes": 422,
+      "sha256": "76a13a55a96a5f5cde71966baa9d965759fe8d217c7021f8cddff932c69f29e8"
+    },
+    {
+      "path": "TestOutput/nmt-gfc-source-streaming-20261018/xunit1051-test-repair.json",
+      "bytes": 1463,
+      "sha256": "6970b9da2da5bfc852f5b795180ac7df778f54a98b2a6df503ce4e267ec6b40a"
+    }
+  ],
+  "remainingAcceptance": [
+    "Complete cartridge reconstruction/export and broader archives/corpus coverage.",
+    "Native GUI/pickers/source replacement/publication/cache races and listening where applicable.",
+    "Rendering/animation fidelity, clean recursive builds/publishes, Linux/macOS, full M6 and release readiness."
+  ],
+  "nextAction": "Reconcile inherited uncommitted NMT migration source into reviewable checkpoints and consolidate common-route acceptance. Format-specific optimizations remain open without holding unrelated consumer adoption.",
+  "publicationPerformed": false,
+  "routineBackupClonePayloadCopiesCreated": false
+}

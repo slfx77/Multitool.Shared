@@ -1,0 +1,1357 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Bounded source-hashed callable inventory and cost notes for the four THPS3 rest-thumbnail changed files only.",
+  "status": "source inspection only; not a build, test, GUI, corpus, performance or runtime acceptance result",
+  "sourceRoot": "C:/dev/Multitool/NeversoftMultitool",
+  "sourceFreezeManifest": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-browser-audio-20261018\\source-freeze-framing.json",
+  "hashing": {
+    "algorithm": "SHA-256",
+    "fullSource": "Exact file bytes, without newline or encoding normalization.",
+    "bodyRange": "Inclusive 1-based raw source lines, from bodyLines[0] through bodyLines[1], including their existing LF or CRLF terminators. bodyByteOffset/bodyByteLength are zero-based byte span coordinates.",
+    "boundaryLimits": "Ranges were selected by source reading, without compiler/parser/import/reflection loading. One-line expressions may share a line with enclosing statements; primary constructors with no authored body use declaration anchors. These are source-line hashes, not compiled-method hashes.",
+    "unchangedMeaning": "Explicitly unchanged scope labels reflect the bounded author's context and matching source inspected in this session, not a repository-wide baseline comparison."
+  },
+  "costConventions": {
+    "scope": "Direct source work is distinguished from named external callee costs. Inclusive copy bounds use the immutable snapshot contracts observed in source; no unseen validator/parser/codec/native algorithm is assigned an invented bound.",
+    "inputs": {
+      "P": "Primitive count across the selected source mesh; P_mesh denotes one mesh's primitives.",
+      "V": "Total base vertices; V_primitive denotes one primitive's vertices.",
+      "I": "Total triangle index entries.",
+      "M": "Material count.",
+      "T": "Total declared morph targets across primitives; T_primitive is one primitive's count.",
+      "D": "Total position-delta entries across all targets; D_primitive is one primitive's entries.",
+      "K": "Animation key times copied for the admitted morph clip.",
+      "W": "Animation weight scalar entries copied for the admitted morph clip.",
+      "E": "Encoded prepared PNG bytes.",
+      "J": "Serialized metadata or parsed metadata bytes.",
+      "G": "Visibility-group count.",
+      "N_mesh": "Mesh count used by the existing triangle-count branch.",
+      "L": "Path/identity/output-stem string length.",
+      "R": "Tracked pending input-root count.",
+      "B": "Primary and companion bytes observed during preparation/fingerprinting.",
+      "D_diag": "Diagnostic count if the lazy projection is enumerated.",
+      "p": "Square output pixel dimension; producer admits 1 through 1024.",
+      "q": "Synthetic prepared page pixel count; this fixture fixes 64*64 = 4096.",
+      "C_targetCount": "Cost/side effects of an arbitrary IReadOnlyList<ModelMorphTarget>.Count getter.",
+      "C_cancel": "Total cost of cancellation callbacks/runtime handling, when present."
+    },
+    "externalCosts": {
+      "E_parse": "MeshModelParser.Parse and source/companion reads; parser complexity and allocations not re-audited here.",
+      "E_adapter": "The selected adapter's admission/copy/validation work; rest and morph scopes are itemized separately.",
+      "E_shared_snapshot": "Shared constructor snapshots of vertices, indices, targets, animations and immutable collection containers; owned result storage is distinct from temporary reference-list storage.",
+      "E_images": "NeutralSceneCopy.ImagesAndSamplers image/sampler copying; no claim that PNG decode occurs in the adapter.",
+      "E_validate": "SceneValidation.Validate work/scratch, including any internal collection strategies, not re-audited here.",
+      "E_json": "JSON node serialization/parsing and output allocation; size parameter J.",
+      "E_png_encode": "ImageWriter/ImageSharp PNG encoding and codec scratch for q literal synthetic pixels.",
+      "E_identity": "GetNativeSourceIdentity plus archive-reference/path work.",
+      "E_archive_reference": "Existing retained-owner archive reference lookup, not re-audited.",
+      "E_path": "BCL path/URI normalization and validation.",
+      "E_import_helpers": "Existing prepared-rig, source-kind, output-stem and coordinate-policy helpers, outside selected callable rows.",
+      "E_glb": "Existing compatibility GLB encoding, which remains conditional and is outside the new rest adapter.",
+      "E_prepare": "PreparePreview parsing/admission and any placed-scene preparation.",
+      "E_fingerprint": "Observed source hashing/fingerprint/cache-key completion over consumed source bytes; implementation is outside these four-file selected scopes.",
+      "E_cache_capture": "NativeSceneThumbnailProducer cache lookup, native preparation, bounds measurement, D3D12 staging/render/readback and device retirement; image buffers can depend on p*p and scene data. No runtime/GPU-time bound established.",
+      "E_owner_retirement": "MediaInputOwner/source/native cleanup, including waits, callbacks and retry behavior; no cancellation/deadline guarantee is inferred.",
+      "E_placed_composition": "Existing placed-DDM composition path, unaffected by THPS3 rest admission.",
+      "E_lease": "Existing retained-source lease bookkeeping.",
+      "E_native_input": "NativeSceneInput validation/construction; no rendering is performed by the acquisition lambda itself.",
+      "E_psx_route_ctor": "Existing PSX draw-route constructor, not analyzed or invoked here.",
+      "E_diagnostic_materialization": "Potential ThumbnailContent/consumer enumeration and storage of a lazy diagnostics sequence.",
+      "E_capture_request_validation": "Fixed-profile capture/appearance/budget constructor validation; no native target allocation in CreateRequest.",
+      "E_frame": "PortraitFraming.Create operating on an already measured bounds value; geometry measurement belongs to native preparation.",
+      "E_cancel": "CancellationTokenSource.Cancel callback/runtime handling.",
+      "E_exception": "Runtime exception construction, stack capture and propagation.",
+      "E_empty_enumerator": "BCL empty-enumerable enumerator implementation.",
+      "E_base_record_ctor": "Existing NativeRenderMetadata base-record constructor.",
+      "E_assert": "xUnit assertion and enumerable comparison implementation."
+    },
+    "hashSet": "No HashSet appears directly in these selected source scopes. No expected O(1) hash lookup or adversarial bound is asserted for external validators, caches, parsers or reference lookups.",
+    "wallTime": "Queue waits, I/O, codec work, native capture and cleanup can dominate; local asymptotic costs do not establish timing or acceptance.",
+    "fixtureBound": "All new tests are bounded synthetic fixtures. Their literal counts do not establish real parser, ROM, source-family coverage or runtime fidelity."
+  },
+  "summary": {
+    "sourceFileCount": 4,
+    "selectedScopeCount": 39,
+    "callableOrAccessorOrConstructorOrLambdaCount": 38,
+    "nonCallableRecipeAnchorCount": 1,
+    "restTestMethodCount": 4,
+    "authoredRestTestCaseCount": 17,
+    "executionPerformed": false
+  },
+  "sourceFiles": [
+    {
+      "id": "adapter",
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\GbaMorphSceneAdapter.cs",
+      "relativePath": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaMorphSceneAdapter.cs",
+      "sourceSha256": "4C9C3696CB9FBAAA2244406D173A3A14F176CF9EA714E473E15B71F3678D7A06",
+      "sourceBytes": 21953,
+      "lineCount": 336,
+      "lineEndings": {
+        "CRLF": 336,
+        "LFOnly": 0
+      },
+      "scopes": [
+        {
+          "id": "adapt-morph",
+          "declarationLines": [
+            34,
+            85
+          ],
+          "bodyLines": [
+            37,
+            85
+          ],
+          "bodyByteOffset": 3176,
+          "bodyByteLength": 2830,
+          "bodySha256": "45E7D5D0375C298AAED251576A9AA39728B3117E1DD98B411C52557B15BECE7D",
+          "xmlDocLines": [
+            18,
+            33
+          ],
+          "kind": "method",
+          "signature": "internal static bool TryAdaptForNativePreview(ModelDocument document, string sourceIdentity, int clipIndex, [NotNullWhen(true)] out SharedModelDocument? scene, out string? unsupportedReason, CancellationToken cancellationToken)",
+          "changeStatus": "changed: extracted shared copy helpers; existing morph order and policy retained",
+          "sourceTime": "Selected helpers traverse O(P+V+M); delegated snapshots add O(I+T+D+K+W+E+J), followed by E_validate. Short-circuit refusals can stop earlier.",
+          "auxiliarySpace": "O(P+M) temporary reference lists plus delegated constructor/validation scratch; owned output is O(V+I+M+T+D+K+W+E+J).",
+          "inputVariables": [
+            "P",
+            "V",
+            "I",
+            "M",
+            "T",
+            "D",
+            "K",
+            "W",
+            "E",
+            "J"
+          ],
+          "externalCosts": [
+            "E_shared_snapshot",
+            "E_images",
+            "E_json",
+            "E_validate"
+          ],
+          "xmlDocs": "present: summary, parameters, returns, exceptions and ownership remarks",
+          "assumptions": [
+            "Morph-only admission has already required one complete clip; helper extraction is a source change, not independent runtime equivalence evidence."
+          ]
+        },
+        {
+          "id": "adapt-rest",
+          "declarationLines": [
+            100,
+            131
+          ],
+          "bodyLines": [
+            103,
+            131
+          ],
+          "bodyByteOffset": 7733,
+          "bodyByteLength": 1558,
+          "bodySha256": "373794EF573D41EDB01E1F5570487091E4E0A497DD4C95CD3B2A9B90E325ED39",
+          "xmlDocLines": [
+            87,
+            99
+          ],
+          "kind": "method",
+          "signature": "internal static bool TryAdaptRestForNativePreview(ModelDocument document, string sourceIdentity, [NotNullWhen(true)] out SharedModelDocument? scene, out string? unsupportedReason, CancellationToken cancellationToken)",
+          "changeStatus": "new",
+          "sourceTime": "Admission traverses O(P+V+M); delegated owned snapshots add O(I+E+J), followed by E_validate. No animation traversal/copy is admitted.",
+          "auxiliarySpace": "O(P+M) temporary reference lists plus delegated scratch; owned output is O(V+I+M+E+J).",
+          "inputVariables": [
+            "P",
+            "V",
+            "I",
+            "M",
+            "E",
+            "J"
+          ],
+          "externalCosts": [
+            "E_shared_snapshot",
+            "E_images",
+            "E_json",
+            "E_validate"
+          ],
+          "xmlDocs": "present: complete parameter/return/exception/ownership documentation",
+          "assumptions": [
+            "Only the admitted static THPS3 prepared-page source reaches copying; malformed numeric data is left to Shared validation."
+          ]
+        },
+        {
+          "id": "admit-document",
+          "declarationLines": [
+            137,
+            177
+          ],
+          "bodyLines": [
+            138,
+            177
+          ],
+          "bodyByteOffset": 9840,
+          "bodyByteLength": 2337,
+          "bodySha256": "BA7959FB2D423BC4D8BDBAF45EC55AA82111F396C0634FB52A07337C89EC4530",
+          "xmlDocLines": [
+            133,
+            136
+          ],
+          "kind": "method",
+          "signature": "private static string? UnsupportedDocumentReason(ModelDocument document, bool restOnly = false)",
+          "changeStatus": "changed: optional restOnly preserves existing morph default",
+          "sourceTime": "O(1) direct checks: type tests, List.Count, array Length and fixed index reads; no collection traversal.",
+          "auxiliarySpace": "O(1) local state and literal reason references.",
+          "inputVariables": [],
+          "externalCosts": [],
+          "xmlDocs": "present; restOnly parameter documented; summary still describes morph projections",
+          "assumptions": [
+            "Document collections are their declared List<T> types and clip arrays are ordinary arrays; this does not bound parser work."
+          ]
+        },
+        {
+          "id": "admit-geometry",
+          "declarationLines": [
+            212,
+            238
+          ],
+          "bodyLines": [
+            213,
+            238
+          ],
+          "bodyByteOffset": 14468,
+          "bodyByteLength": 1397,
+          "bodySha256": "20CEB10ABF3EB8CC9F818E425BDE3C3DBFA787C11F00E730B43F134C395A0BF2",
+          "xmlDocLines": [
+            207,
+            211
+          ],
+          "kind": "method",
+          "signature": "private static string? UnsupportedGeometryReason(ModelDocument document, CancellationToken token, bool restOnly = false)",
+          "changeStatus": "changed: optional restOnly and residual-target admission",
+          "sourceTime": "O(P+V) direct successful traversal plus the sum of C_targetCount for each inspected non-null target list; refusals/cancellation can stop early.",
+          "auxiliarySpace": "O(1) direct iteration state; target-count callbacks and exception handling are external.",
+          "inputVariables": [
+            "P",
+            "V",
+            "C_targetCount"
+          ],
+          "externalCosts": [
+            "C_targetCount"
+          ],
+          "xmlDocs": "present: summary, document/token/restOnly parameters and return",
+          "assumptions": [
+            "IReadOnlyList<ModelMorphTarget>.Count is not assumed constant for arbitrary implementations; the synthetic cancellation fixture deliberately has a side effect."
+          ]
+        },
+        {
+          "id": "copy-primitives",
+          "declarationLines": [
+            244,
+            255
+          ],
+          "bodyLines": [
+            245,
+            255
+          ],
+          "bodyByteOffset": 16404,
+          "bodyByteLength": 527,
+          "bodySha256": "DF4F2B1796BC15D39E58C5277CBDBD97E62058F3422BB2E29614C4E77C6CE1DF",
+          "xmlDocLines": [
+            240,
+            243
+          ],
+          "kind": "method",
+          "signature": "private static List<ScenePrimitive> CopyPrimitives(ModelMesh mesh, CancellationToken token)",
+          "changeStatus": "new extraction reused by morph and rest paths",
+          "sourceTime": "O(P) direct loop; constructors consume CopyVertices/CopyTargets and snapshot indices, making inclusive copy work O(P+V+I+T+D).",
+          "auxiliarySpace": "O(P) temporary primitive references and O(1) active iterator state; owned primitive snapshots O(V+I+T+D).",
+          "inputVariables": [
+            "P",
+            "V",
+            "I",
+            "T",
+            "D"
+          ],
+          "externalCosts": [
+            "E_shared_snapshot"
+          ],
+          "xmlDocs": "present: summary, parameters and returns"
+        },
+        {
+          "id": "copy-materials",
+          "declarationLines": [
+            261,
+            273
+          ],
+          "bodyLines": [
+            262,
+            273
+          ],
+          "bodyByteOffset": 17428,
+          "bodyByteLength": 644,
+          "bodySha256": "F4CC4F53411B975E919C2BAD587E3A975E2A1C7C17DD322EC0C34F4B258558D2",
+          "xmlDocLines": [
+            257,
+            260
+          ],
+          "kind": "method",
+          "signature": "private static List<SceneMaterial> CopyMaterials(ModelDocument document, CancellationToken token)",
+          "changeStatus": "new extraction reused by morph and rest paths",
+          "sourceTime": "O(M) direct loop and fixed-size material/binding construction per material.",
+          "auxiliarySpace": "O(M) reference list; O(M) owned fixed-field material values.",
+          "inputVariables": [
+            "M"
+          ],
+          "externalCosts": [
+            "E_shared_snapshot"
+          ],
+          "xmlDocs": "present: summary, parameters and returns"
+        },
+        {
+          "id": "rest-extras",
+          "declarationLines": [
+            277,
+            283
+          ],
+          "bodyLines": [
+            277,
+            283
+          ],
+          "bodyByteOffset": 18325,
+          "bodyByteLength": 564,
+          "bodySha256": "9F9C4BD5D39AAE95533BFBBE8F30C73E067429372FF46511B5148AABCFCA3EA0",
+          "xmlDocLines": [
+            275,
+            276
+          ],
+          "kind": "method",
+          "signature": "private static string RestSourceExtras()",
+          "changeStatus": "new",
+          "sourceTime": "Fixed four-entry metadata assembly plus E_json(J); all authored values are bounded literals.",
+          "auxiliarySpace": "O(1) fixed JSON nodes plus O(J) returned JSON string.",
+          "inputVariables": [
+            "J"
+          ],
+          "externalCosts": [
+            "E_json"
+          ],
+          "xmlDocs": "present: summary and returns"
+        },
+        {
+          "id": "admit-material-unchanged",
+          "declarationLines": [
+            183,
+            205
+          ],
+          "bodyLines": [
+            184,
+            205
+          ],
+          "bodyByteOffset": 12678,
+          "bodyByteLength": 1163,
+          "bodySha256": "609505C158B7919FE0525FBDA5CD7E7EBFB082A6A2C79E0E1588515F88211408",
+          "xmlDocLines": [
+            179,
+            182
+          ],
+          "kind": "method",
+          "signature": "private static string? UnsupportedMaterialReason(ModelDocument document, CancellationToken token)",
+          "changeStatus": "explicitly unchanged body",
+          "sourceTime": "O(M) direct material admission plus fixed single-page length/sampler checks; no PNG decoding.",
+          "auxiliarySpace": "O(1) direct state.",
+          "inputVariables": [
+            "M"
+          ],
+          "externalCosts": [],
+          "xmlDocs": "present: summary, parameters and returns"
+        },
+        {
+          "id": "clip-extras-unchanged",
+          "declarationLines": [
+            289,
+            308
+          ],
+          "bodyLines": [
+            290,
+            308
+          ],
+          "bodyByteOffset": 19426,
+          "bodyByteLength": 996,
+          "bodySha256": "5D8CE60A38792543BEA7265192E0358463789549606A2FA00F7CD92F9D1C0A18",
+          "xmlDocLines": [
+            285,
+            288
+          ],
+          "kind": "method",
+          "signature": "private static string SourceExtras(ModelNativeSource native, int clipIndex)",
+          "changeStatus": "explicitly unchanged body",
+          "sourceTime": "One fixed-size family branch and fixed metadata assembly plus E_json(J).",
+          "auxiliarySpace": "O(1) fixed JSON nodes plus O(J) returned JSON.",
+          "inputVariables": [
+            "J"
+          ],
+          "externalCosts": [
+            "E_json"
+          ],
+          "xmlDocs": "present: summary, parameters and returns"
+        },
+        {
+          "id": "copy-vertices-unchanged",
+          "declarationLines": [
+            314,
+            321
+          ],
+          "bodyLines": [
+            315,
+            321
+          ],
+          "bodyByteOffset": 20932,
+          "bodyByteLength": 245,
+          "bodySha256": "56DC0AD4E114B1435CDBCD08F4D129FB08BF226E728D9DBDB6C9217B5662F566",
+          "xmlDocLines": [
+            310,
+            313
+          ],
+          "kind": "method",
+          "signature": "private static IEnumerable<SceneVertex> CopyVertices(ModelPrimitive primitive, CancellationToken token)",
+          "changeStatus": "explicitly unchanged body",
+          "sourceTime": "Iterator construction is O(1); full consumption is O(V_primitive), yielding one fixed-field value per vertex.",
+          "auxiliarySpace": "O(1) iterator state; materialized output belongs to the consuming constructor.",
+          "inputVariables": [
+            "V_primitive"
+          ],
+          "externalCosts": [],
+          "xmlDocs": "present: summary, parameters and returns"
+        },
+        {
+          "id": "copy-targets-unchanged",
+          "declarationLines": [
+            327,
+            335
+          ],
+          "bodyLines": [
+            329,
+            335
+          ],
+          "bodyByteOffset": 21738,
+          "bodyByteLength": 212,
+          "bodySha256": "37FAE6B48E653487766CE8FD5612DEA84D0CD80574EF23A544E43DA8FB69978E",
+          "xmlDocLines": [
+            323,
+            326
+          ],
+          "kind": "method",
+          "signature": "private static IEnumerable<SceneMorphTarget> CopyTargets(IReadOnlyList<ModelMorphTarget> targets, CancellationToken token)",
+          "changeStatus": "explicitly unchanged body",
+          "sourceTime": "Iterator construction is O(1); full consumption loops O(T_primitive) and delegated SceneMorphTarget snapshots copy O(D_primitive) deltas.",
+          "auxiliarySpace": "O(1) iterator state plus constructor scratch; owned target output O(T_primitive+D_primitive).",
+          "inputVariables": [
+            "T_primitive",
+            "D_primitive"
+          ],
+          "externalCosts": [
+            "E_shared_snapshot"
+          ],
+          "xmlDocs": "present: summary, parameters and returns"
+        }
+      ]
+    },
+    {
+      "id": "converter",
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTabFileConverter.cs",
+      "relativePath": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "sourceSha256": "625D5A34C6DBDCEB81D2669331BAAA7A4B627371884DBF48734DC1BFDFDDAB97",
+      "sourceBytes": 22853,
+      "lineCount": 474,
+      "lineEndings": {
+        "CRLF": 474,
+        "LFOnly": 0
+      },
+      "scopes": [
+        {
+          "id": "prepare-preview",
+          "declarationLines": [
+            93,
+            177
+          ],
+          "bodyLines": [
+            99,
+            177
+          ],
+          "bodyByteOffset": 5900,
+          "bodyByteLength": 4014,
+          "bodySha256": "54D0B930150D935EA3640AB765833BD850AAD6E31F6D8DD62258B88340724DF5",
+          "xmlDocLines": [
+            78,
+            92
+          ],
+          "kind": "method",
+          "signature": "internal static MeshPreviewResult PreparePreview(MeshFileEntry entry, WorldzoneTimeOfDay worldzoneTimeOfDay = WorldzoneTimeOfDay.All, float worldzoneScale = 1f, IReadOnlyDictionary<string, bool>? visibilityOverrides = null, bool includeLevelObjects = true, XbxSkeletonSelection? xbxSkeletonSelection = null, bool includeCollisionOverlay = false, bool preferNative = true, AssetSource? preparationSource = null, bool encodeCompatibility = true, bool preferNativeWorld = false, CancellationToken cancellationToken = default)",
+          "changeStatus": "changed: strict GBA rest admission before compatibility encoding",
+          "sourceTime": "O(G) direct visibility snapshot plus fixed branching; DFF/DDM accepted branch sums O(N_mesh+P). Add E_parse, source identity work, selected adapter work and, only on requested fallback, E_glb.",
+          "auxiliarySpace": "O(G) direct snapshot and O(1) wrapper/closure state; parser/adapter/GLB retained documents and output are external.",
+          "inputVariables": [
+            "G",
+            "N_mesh",
+            "P",
+            "L"
+          ],
+          "externalCosts": [
+            "E_parse",
+            "E_identity",
+            "E_adapter",
+            "E_glb"
+          ],
+          "xmlDocs": "present: summary, parameters and returns; preferNative parameter lists DDM/DFF/PSX but does not name the new THPS3 rest branch",
+          "assumptions": [
+            "The parsed document and source lease remain caller-owned; encodeCompatibility=false suppresses GLB encoding after decline but does not make parsing free."
+          ]
+        },
+        {
+          "id": "triangle-mesh-selector",
+          "declarationLines": [
+            127,
+            127
+          ],
+          "bodyLines": [
+            127,
+            127
+          ],
+          "bodyByteOffset": 7475,
+          "bodyByteLength": 136,
+          "bodySha256": "7F682ADE074C6000B15F8C4EC0D2D0761922EF221DBDC396E9B48D86C440A1B8",
+          "xmlDocLines": null,
+          "kind": "lambda",
+          "signature": "static mesh => mesh.Primitives.Sum(static primitive => primitive.Indices.Count / 3)",
+          "changeStatus": "explicitly unchanged nested lambda",
+          "sourceTime": "O(P_mesh) enumeration through the nested primitive selector; it does not traverse index contents.",
+          "auxiliarySpace": "O(1) enumeration state.",
+          "inputVariables": [
+            "P_mesh"
+          ],
+          "externalCosts": [],
+          "xmlDocs": "no separate XML block; local expression inside documented PreparePreview",
+          "boundaryNote": "Raw line includes both nested selectors and the enclosing Sum assignment."
+        },
+        {
+          "id": "triangle-primitive-selector",
+          "declarationLines": [
+            127,
+            127
+          ],
+          "bodyLines": [
+            127,
+            127
+          ],
+          "bodyByteOffset": 7475,
+          "bodyByteLength": 136,
+          "bodySha256": "7F682ADE074C6000B15F8C4EC0D2D0761922EF221DBDC396E9B48D86C440A1B8",
+          "xmlDocLines": null,
+          "kind": "lambda",
+          "signature": "static primitive => primitive.Indices.Count / 3",
+          "changeStatus": "explicitly unchanged nested lambda",
+          "sourceTime": "O(1) per invocation using the Shared snapshot's stored collection count.",
+          "auxiliarySpace": "O(1).",
+          "inputVariables": [],
+          "externalCosts": [],
+          "xmlDocs": "no separate XML block; local expression inside documented PreparePreview",
+          "boundaryNote": "Raw line is shared with the outer mesh selector."
+        },
+        {
+          "id": "psx-route-factory",
+          "declarationLines": [
+            159,
+            159
+          ],
+          "bodyLines": [
+            159,
+            159
+          ],
+          "bodyByteOffset": 9152,
+          "bodyByteLength": 88,
+          "bodySha256": "D3DD9CDED6205BF7D01B43587D89F8B9B89CE62C7204A79D6B7DFCE93663E9BB",
+          "xmlDocLines": null,
+          "kind": "lambda",
+          "signature": "() => new Rendering.PsxV6StaticSceneRoute(psxScene)",
+          "changeStatus": "explicitly unchanged nested lambda",
+          "sourceTime": "Creation retains a scene reference; invocation has fixed local construction syntax plus E_psx_route_ctor.",
+          "auxiliarySpace": "O(1) delegate/retained reference locally; constructed route storage is external.",
+          "inputVariables": [],
+          "externalCosts": [
+            "E_psx_route_ctor"
+          ],
+          "xmlDocs": "no separate XML block; local factory inside documented PreparePreview",
+          "boundaryNote": "Raw one-line range also includes the DrawRouteFactory assignment."
+        },
+        {
+          "id": "source-identity-unchanged",
+          "declarationLines": [
+            183,
+            191
+          ],
+          "bodyLines": [
+            184,
+            191
+          ],
+          "bodyByteOffset": 10454,
+          "bodyByteLength": 366,
+          "bodySha256": "F3388A9BBF529397B64D954A8B189436732876C1BB0647CB129D0790A89817F1",
+          "xmlDocLines": [
+            179,
+            182
+          ],
+          "kind": "method",
+          "signature": "internal static string? GetNativeSourceIdentity(MeshFileEntry entry)",
+          "changeStatus": "explicitly unchanged body",
+          "sourceTime": "O(L) path normalization or interpolated identity output plus E_archive_reference lookup.",
+          "auxiliarySpace": "O(L) returned identity/path string and external lookup scratch.",
+          "inputVariables": [
+            "L"
+          ],
+          "externalCosts": [
+            "E_archive_reference",
+            "E_path"
+          ],
+          "xmlDocs": "present: summary, parameter, returns and exception"
+        },
+        {
+          "id": "import-request-unchanged",
+          "declarationLines": [
+            261,
+            296
+          ],
+          "bodyLines": [
+            271,
+            296
+          ],
+          "bodyByteOffset": 16020,
+          "bodyByteLength": 1314,
+          "bodySha256": "74CCF336776AB7D5676D6901F578DC4F940E22D71E3B284A41E88C618FB2700D",
+          "xmlDocLines": [
+            250,
+            260
+          ],
+          "kind": "method",
+          "signature": "private static MeshImportRequest CreateImportRequest(MeshFileEntry entry, WorldzoneTimeOfDay worldzoneTimeOfDay = WorldzoneTimeOfDay.All, float worldzoneScale = 1f, IReadOnlyDictionary<string, bool>? visibilityOverrides = null, bool includeLevelObjects = true, XbxSkeletonSelection? xbxSkeletonSelection = null, bool includeCollisionOverlay = false, AssetSource? preparationSource = null, CancellationToken cancellationToken = default)",
+          "changeStatus": "explicitly unchanged body",
+          "sourceTime": "Fixed request-field assignment plus delegated skeleton preparation, output-stem/source-kind selection and coordinate-policy calls.",
+          "auxiliarySpace": "O(1) request fields retaining existing references; helper scratch and any skeleton preparation are external.",
+          "inputVariables": [
+            "L"
+          ],
+          "externalCosts": [
+            "E_import_helpers"
+          ],
+          "xmlDocs": "present: summary, parameters and returns"
+        }
+      ]
+    },
+    {
+      "id": "producer",
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshBrowserThumbnailProducer.cs",
+      "relativePath": "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs",
+      "sourceSha256": "40E9B8EFB4040AE3B1366E58ADE9BCB5865F19D9229557840169B9E3C2C54C48",
+      "sourceBytes": 21058,
+      "lineCount": 366,
+      "lineEndings": {
+        "CRLF": 366,
+        "LFOnly": 0
+      },
+      "scopes": [
+        {
+          "id": "produce-async",
+          "declarationLines": [
+            93,
+            235
+          ],
+          "bodyLines": [
+            94,
+            235
+          ],
+          "bodyByteOffset": 5654,
+          "bodyByteLength": 7651,
+          "bodySha256": "B92DBF622B5C0B4334C8CC42579A9846672FBA3162955877B9FEEB8A64A64E12",
+          "xmlDocLines": [
+            88,
+            92
+          ],
+          "kind": "method",
+          "signature": "private async Task<ThumbnailContent> ProduceAsync(MeshFileEntry entry, int pixels, CancellationToken cancellationToken)",
+          "changeStatus": "changed: bounded GBA candidate, THPS3 rest recipe and O(1) source-family front dispatch",
+          "sourceTime": "Fixed routing plus pending-list maintenance O(R) on ordinary exit. Failure draining can cost O(R^2) in direct list scans/shifts. Add E_prepare, E_fingerprint, E_cache_capture, E_owner_retirement and any deferred diagnostic enumeration.",
+          "auxiliarySpace": "O(R) tracked owner references, O(1) direct async/control/closure state; prepared documents, fingerprints, pixels, cache and native resources are external.",
+          "inputVariables": [
+            "R",
+            "B",
+            "D_diag",
+            "p"
+          ],
+          "externalCosts": [
+            "E_prepare",
+            "E_fingerprint",
+            "E_cache_capture",
+            "E_owner_retirement",
+            "E_placed_composition"
+          ],
+          "xmlDocs": "present: summary, parameters and returns",
+          "assumptions": [
+            "Semaphore wait and native/source cleanup may take unbounded wall time; asymptotic local work is not a deadline. R is the pending-root count rather than a claim that every execution has one root."
+          ]
+        },
+        {
+          "id": "capture-acquire-lambda",
+          "declarationLines": [
+            177,
+            178
+          ],
+          "bodyLines": [
+            177,
+            178
+          ],
+          "bodyByteOffset": 10392,
+          "bodyByteLength": 179,
+          "bodySha256": "6B9DDAF559FE332D1EC83055339B1467E6CAC1EB720B5FF6E62E562726C81C52",
+          "xmlDocLines": null,
+          "kind": "lambda",
+          "signature": "captureToken => AcquireAsync(scene, inputs, prepared.NativeWorldCandidate, prepared.DrawRouteFactory, captureToken)",
+          "changeStatus": "explicitly unchanged nested factory",
+          "sourceTime": "Fixed dispatch to AcquireAsync; its lease/input construction and possible cleanup are delegated.",
+          "auxiliarySpace": "O(1) captured references and async invocation state; lease bookkeeping is external.",
+          "inputVariables": [],
+          "externalCosts": [
+            "E_lease",
+            "E_native_input",
+            "E_owner_retirement"
+          ],
+          "xmlDocs": "no separate XML block; acquisition ownership is documented on AcquireAsync",
+          "boundaryNote": "Raw range includes the factory argument and its trailing comma."
+        },
+        {
+          "id": "diagnostic-selector",
+          "declarationLines": [
+            189,
+            189
+          ],
+          "bodyLines": [
+            189,
+            189
+          ],
+          "bodyByteOffset": 11084,
+          "bodyByteLength": 114,
+          "bodySha256": "BE3FD6198AB961D73224201898FE8B2B8AE21CC87DC58767F5FD43FC1FC6AE45",
+          "xmlDocLines": null,
+          "kind": "lambda",
+          "signature": "static item => item.Message",
+          "changeStatus": "explicitly unchanged nested selector",
+          "sourceTime": "O(1) per diagnostic projection; Select is lazy and total O(D_diag) depends on downstream enumeration.",
+          "auxiliarySpace": "O(1) selector/iterator state before any external materialization.",
+          "inputVariables": [
+            "D_diag"
+          ],
+          "externalCosts": [
+            "E_diagnostic_materialization"
+          ],
+          "xmlDocs": "no separate XML block; local projection inside documented ProduceAsync",
+          "boundaryNote": "Raw line includes ThumbnailContent construction."
+        },
+        {
+          "id": "create-request-docs",
+          "declarationLines": [
+            340,
+            360
+          ],
+          "bodyLines": [
+            341,
+            360
+          ],
+          "bodyByteOffset": 19372,
+          "bodyByteLength": 1292,
+          "bodySha256": "D6284D846FC8A9E924B305085F6D222D4D05BA021455DC13DB8984E434CA77FF",
+          "xmlDocLines": [
+            336,
+            339
+          ],
+          "kind": "method",
+          "signature": "private static NativeSceneCaptureRequest CreateRequest(int pixels, Vector3 front)",
+          "changeStatus": "changed: explicit source-family normalized front, constant-size captured camera hint",
+          "sourceTime": "Fixed-size appearance/request/budget objects and delegate creation; no geometry traversal or p-by-p target allocation occurs in this method.",
+          "auxiliarySpace": "O(1) fixed-field objects plus captured Vector3 front; native framing/targets/storage remain deferred external costs.",
+          "inputVariables": [
+            "p"
+          ],
+          "externalCosts": [
+            "E_capture_request_validation"
+          ],
+          "xmlDocs": "present: summary, parameter and updated return documentation explicitly avoids engine-idle/headshot claims"
+        },
+        {
+          "id": "frame-camera-lambda",
+          "declarationLines": [
+            349,
+            352
+          ],
+          "bodyLines": [
+            349,
+            352
+          ],
+          "bodyByteOffset": 19775,
+          "bodyByteLength": 316,
+          "bodySha256": "46C71F90C1A292E8AAC9271213E114F10A0856BAD9EF255672ACD938AED3AE3C",
+          "xmlDocLines": null,
+          "kind": "lambda",
+          "signature": "(bounds, aspect) =>",
+          "changeStatus": "changed: captured source-family front replaces fixed negativeZ; other inputs and framing policy unchanged",
+          "sourceTime": "Fixed bounds/null handling plus E_frame on an already measured Bounds3 value; this lambda does not measure scene geometry.",
+          "auxiliarySpace": "O(1) captured Vector3/local values; shared framing result is external.",
+          "inputVariables": [],
+          "externalCosts": [
+            "E_frame"
+          ],
+          "xmlDocs": "no separate XML block; enclosing CreateRequest documents framing",
+          "boundaryNote": "Raw line range includes FrameCamera assignment and full multiline expression."
+        },
+        {
+          "id": "thps3-rest-recipe",
+          "declarationLines": [
+            32,
+            32
+          ],
+          "bodyLines": [
+            32,
+            32
+          ],
+          "bodyByteOffset": 2050,
+          "bodyByteLength": 197,
+          "bodySha256": "DD0B48F92327B6361FF72C73CE900017186F8F9431F0263BA3E60EEE1EB522C1",
+          "xmlDocLines": null,
+          "kind": "constant_anchor",
+          "signature": "private const string Thps3RestRecipe = \"nmt-gba-thps3-native-parser-rest-first-part-list-prepared-page-declared-sampler-v2;rest-artwork-not-engine-idle;front:+Z;up:+Y;lower-left;transparent\";",
+          "changeStatus": "changed: v2 positiveZ front invalidates initial back-facing artwork",
+          "sourceTime": "No callable execution; fixed source literal is used in cache identity construction.",
+          "auxiliarySpace": "Fixed literal storage; later string concatenation belongs to ProduceAsync.",
+          "inputVariables": [],
+          "externalCosts": [],
+          "xmlDocs": "no member XML comment; class documentation and literal explicitly label rest artwork"
+        },
+        {
+          "id": "acquire-unchanged",
+          "declarationLines": [
+            304,
+            325
+          ],
+          "bodyLines": [
+            306,
+            325
+          ],
+          "bodyByteOffset": 17543,
+          "bodyByteLength": 831,
+          "bodySha256": "8BBB820329D4EC52C907440568979448669ADD86719FB594DFCE15631E1C5444",
+          "xmlDocLines": [
+            297,
+            303
+          ],
+          "kind": "method",
+          "signature": "private static async Task<NativeSceneInput> AcquireAsync(SharedModelDocument scene, MediaInputOwner inputs, bool sourceCoordinates, Func<INativeSceneDrawRoute>? drawRouteFactory, CancellationToken token)",
+          "changeStatus": "explicitly unchanged body",
+          "sourceTime": "Fixed token/branch/input construction work plus E_lease and E_native_input; failure also awaits lease retirement.",
+          "auxiliarySpace": "O(1) local async/reference state; lease/input retained resources are external.",
+          "inputVariables": [],
+          "externalCosts": [
+            "E_lease",
+            "E_native_input",
+            "E_owner_retirement"
+          ],
+          "xmlDocs": "present: summary, all parameters and returns"
+        },
+        {
+          "id": "release-input-unchanged",
+          "declarationLines": [
+            329,
+            334
+          ],
+          "bodyLines": [
+            330,
+            334
+          ],
+          "bodyByteOffset": 18695,
+          "bodyByteLength": 166,
+          "bodySha256": "DE754529E9B31A06C8A8BF74A1FD50F7B67AAA83221665A96AB3442FC74F5F12",
+          "xmlDocLines": [
+            327,
+            328
+          ],
+          "kind": "method",
+          "signature": "private async Task ReleaseInputAsync(MediaInputOwner inputs)",
+          "changeStatus": "explicitly unchanged body",
+          "sourceTime": "List.Remove performs O(R) scan/shift after E_owner_retirement succeeds; failure closes admission without removing the root.",
+          "auxiliarySpace": "O(1) direct async state; owner retirement work/storage is external.",
+          "inputVariables": [
+            "R"
+          ],
+          "externalCosts": [
+            "E_owner_retirement"
+          ],
+          "xmlDocs": "present: summary and parameter"
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\GbaThps3NativeRestSceneAdapterTests.cs",
+      "relativePath": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaThps3NativeRestSceneAdapterTests.cs",
+      "sourceSha256": "1344706E12EA5CDFDB7AFD28400D325E33CC89C867868EF6F221273E9618E11A",
+      "sourceBytes": 18191,
+      "lineCount": 370,
+      "lineEndings": {
+        "CRLF": 0,
+        "LFOnly": 370
+      },
+      "scopes": [
+        {
+          "id": "test-ownership",
+          "declarationLines": [
+            31,
+            134
+          ],
+          "bodyLines": [
+            32,
+            134
+          ],
+          "bodyByteOffset": 1777,
+          "bodyByteLength": 5677,
+          "bodySha256": "C90E45903D20F22B41DBC4622970F859BA6983C5792113577B24D35B36FA82DF",
+          "xmlDocLines": [
+            26,
+            27
+          ],
+          "kind": "method",
+          "signature": "public void CompletePreparedRestSceneRetainsFieldsAndIndependentOwnership(bool nearest)",
+          "changeStatus": "new test; two authored theory rows",
+          "sourceTime": "Fixture creation plus E_adapter; explicit assertions/mutations traverse O(P+V+I+M+E+J). Authored fixture fixes P=2, V=6, I=6, M=2 and q=4096.",
+          "auxiliarySpace": "O(E+J) direct comparison/JSON temporaries plus fixture, adapter result and codec scratch.",
+          "inputVariables": [
+            "P",
+            "V",
+            "I",
+            "M",
+            "E",
+            "J",
+            "q"
+          ],
+          "externalCosts": [
+            "E_png_encode",
+            "E_adapter",
+            "E_assert",
+            "E_json"
+          ],
+          "xmlDocs": "present: summary and nearest parameter"
+        },
+        {
+          "id": "test-refusals",
+          "declarationLines": [
+            152,
+            163
+          ],
+          "bodyLines": [
+            153,
+            163
+          ],
+          "bodyByteOffset": 8216,
+          "bodyByteLength": 454,
+          "bodySha256": "4EFCA0142EF9D0B430B5926BECCF92C96E82EA6A9F2F92F220512B40ECB3A4E3",
+          "xmlDocLines": [
+            136,
+            137
+          ],
+          "kind": "method",
+          "signature": "public void UnsupportedRestDeclarationNeverPublishesPartialScene(string defect)",
+          "changeStatus": "new test; thirteen authored theory rows",
+          "sourceTime": "Fixture creation plus selected refusal admission and bounded assertions; no scan of a real source or native capture.",
+          "auxiliarySpace": "Fixture/PNG storage plus external adapter/codec/assertion scratch.",
+          "inputVariables": [
+            "q",
+            "E",
+            "V",
+            "P",
+            "M"
+          ],
+          "externalCosts": [
+            "E_png_encode",
+            "E_adapter",
+            "E_assert"
+          ],
+          "xmlDocs": "present: summary and defect parameter"
+        },
+        {
+          "id": "test-pre-cancel",
+          "declarationLines": [
+            167,
+            184
+          ],
+          "bodyLines": [
+            168,
+            184
+          ],
+          "bodyByteOffset": 8876,
+          "bodyByteLength": 677,
+          "bodySha256": "E788335A0C8CF22BB9768BD847023D37E4E38C021C1DEB4E0C52C43CF23E0036",
+          "xmlDocLines": [
+            165,
+            165
+          ],
+          "kind": "method",
+          "signature": "public void PreCanceledRestRequestLeavesOriginalDocumentUnchanged()",
+          "changeStatus": "new test; one fact",
+          "sourceTime": "Fixture creation plus O(E+I) copies/assertions; adapter reaches its pre-canceled entry guard rather than geometry copying.",
+          "auxiliarySpace": "O(E) extra PNG oracle plus fixture/codec/assertion storage.",
+          "inputVariables": [
+            "q",
+            "E",
+            "I"
+          ],
+          "externalCosts": [
+            "E_png_encode",
+            "E_cancel",
+            "E_assert"
+          ],
+          "xmlDocs": "present: summary"
+        },
+        {
+          "id": "test-mid-cancel",
+          "declarationLines": [
+            188,
+            214
+          ],
+          "bodyLines": [
+            189,
+            214
+          ],
+          "bodyByteOffset": 9762,
+          "bodyByteLength": 1046,
+          "bodySha256": "3278965FFDDF50F1633F62A82F659E4CED3EA9E66807C8F26EEE239FF2BA577B",
+          "xmlDocLines": [
+            186,
+            186
+          ],
+          "kind": "method",
+          "signature": "public void CancellationDuringRestAdmissionNeverPublishesScene()",
+          "changeStatus": "new test; one fact",
+          "sourceTime": "Fixture creation and fixed replacement primitive setup; admission invokes the zero-target count cancellation hook before publication, followed by bounded assertions.",
+          "auxiliarySpace": "Fixture/PNG storage plus fixed replacement/cancellation objects and external exception/assertion storage.",
+          "inputVariables": [
+            "q",
+            "E"
+          ],
+          "externalCosts": [
+            "E_png_encode",
+            "E_adapter",
+            "E_cancel",
+            "E_assert"
+          ],
+          "xmlDocs": "present: summary",
+          "assumptions": [
+            "Cancellation is injected by the empty IReadOnlyList Count callback, without timers or worker races; test execution is not asserted here."
+          ]
+        },
+        {
+          "id": "create-document",
+          "declarationLines": [
+            220,
+            307
+          ],
+          "bodyLines": [
+            221,
+            307
+          ],
+          "bodyByteOffset": 11320,
+          "bodyByteLength": 3494,
+          "bodySha256": "8868FEC4F5C19D137D577D132248EE93411DAED43A36B05CA8DEF82F57384CE3",
+          "xmlDocLines": [
+            216,
+            219
+          ],
+          "kind": "method",
+          "signature": "private static ModelDocument CreateDocument(bool nearest, string defect = \"\")",
+          "changeStatus": "new synthetic fixture helper",
+          "sourceTime": "O(q) zeroed RGBA allocation and E_png_encode(q), then a fixed two-material/two-primitive construction and one bounded defect switch.",
+          "auxiliarySpace": "O(q+E) fixture buffers/output plus image-encoder scratch; geometry counts are fixed by this helper.",
+          "inputVariables": [
+            "q",
+            "E"
+          ],
+          "externalCosts": [
+            "E_png_encode"
+          ],
+          "xmlDocs": "present: summary, both parameters and returns"
+        },
+        {
+          "id": "create-primitive",
+          "declarationLines": [
+            313,
+            333
+          ],
+          "bodyLines": [
+            314,
+            333
+          ],
+          "bodyByteOffset": 15379,
+          "bodyByteLength": 1047,
+          "bodySha256": "36DD57B9E83B9BD7F63C8263AA2796022702A09AD761123969480B21B5FCE873",
+          "xmlDocLines": [
+            309,
+            312
+          ],
+          "kind": "method",
+          "signature": "private static ModelPrimitive CreatePrimitive(int material, string defect)",
+          "changeStatus": "new synthetic fixture helper",
+          "sourceTime": "Fixed three vertices, three indices and at most one three-delta residual target; bounded defect string comparisons.",
+          "auxiliarySpace": "Fixed fixture arrays/objects; no size is derived from a corpus asset.",
+          "inputVariables": [],
+          "externalCosts": [],
+          "xmlDocs": "present: summary, both parameters and returns"
+        },
+        {
+          "id": "canceling-targets-constructor",
+          "declarationLines": [
+            337,
+            337
+          ],
+          "bodyLines": [
+            337,
+            337
+          ],
+          "bodyByteOffset": 16668,
+          "bodyByteLength": 119,
+          "bodySha256": "BFE34049C04AD4FB71367C37B977EABCA38112545A1EAC5FFA537DFF94D4B0DD",
+          "xmlDocLines": [
+            335,
+            336
+          ],
+          "kind": "primary_constructor",
+          "signature": "private sealed class CancelingEmptyTargets(CancellationTokenSource cancellation) : IReadOnlyList<ModelMorphTarget>",
+          "changeStatus": "new authored primary-constructor declaration",
+          "sourceTime": "Fixed retention of the supplied cancellation source; compiler-generated constructor implementation is not inspected or executed.",
+          "auxiliarySpace": "One fixed fixture object retaining one reference.",
+          "inputVariables": [],
+          "externalCosts": [],
+          "xmlDocs": "present: class summary and constructor parameter",
+          "boundaryNote": "No authored constructor body exists; the raw primary-constructor declaration line is the body hash anchor. Generated members are excluded."
+        },
+        {
+          "id": "canceling-count-getter",
+          "declarationLines": [
+            340,
+            347
+          ],
+          "bodyLines": [
+            342,
+            346
+          ],
+          "bodyByteOffset": 16939,
+          "bodyByteLength": 109,
+          "bodySha256": "61EDCBCFCF6691376DE94F5B5672901054F53A4A327447662CC112D79A5DC112",
+          "xmlDocLines": [
+            339,
+            339
+          ],
+          "kind": "property_getter",
+          "signature": "public int Count",
+          "changeStatus": "new property getter",
+          "sourceTime": "Fixed return value plus E_cancel for CancellationTokenSource.Cancel; registered callbacks can dominate.",
+          "auxiliarySpace": "O(1) direct state plus callback/runtime exception storage.",
+          "inputVariables": [
+            "C_cancel"
+          ],
+          "externalCosts": [
+            "E_cancel"
+          ],
+          "xmlDocs": "property XML summary documents the cancellation side effect",
+          "assumptions": [
+            "The authored fixture adds no token registrations; this is not a general O(1) claim for CancellationTokenSource.Cancel."
+          ]
+        },
+        {
+          "id": "empty-target-indexer",
+          "declarationLines": [
+            351,
+            351
+          ],
+          "bodyLines": [
+            351,
+            351
+          ],
+          "bodyByteOffset": 17232,
+          "bodyByteLength": 105,
+          "bodySha256": "F939E1A6662426F83006631D02CA6AD96684F3D33E194B5B0A65CE79FFA38C03",
+          "xmlDocLines": [
+            349,
+            350
+          ],
+          "kind": "indexer_getter",
+          "signature": "public ModelMorphTarget this[int index] => throw new ArgumentOutOfRangeException(nameof(index));",
+          "changeStatus": "new indexer getter",
+          "sourceTime": "Fixed exception construction/throw syntax; stack capture/runtime handling cost is external.",
+          "auxiliarySpace": "Exception object/stack storage is external.",
+          "inputVariables": [],
+          "externalCosts": [
+            "E_exception"
+          ],
+          "xmlDocs": "present: summary and index parameter"
+        },
+        {
+          "id": "empty-targets-enumerator",
+          "declarationLines": [
+            355,
+            358
+          ],
+          "bodyLines": [
+            356,
+            358
+          ],
+          "bodyByteOffset": 17564,
+          "bodyByteLength": 93,
+          "bodySha256": "F78FCA1074D3F9CB96C31CF578EE9102A908903380A554D585748B5E11BDC721",
+          "xmlDocLines": [
+            353,
+            354
+          ],
+          "kind": "method",
+          "signature": "public IEnumerator<ModelMorphTarget> GetEnumerator()",
+          "changeStatus": "new fixture helper",
+          "sourceTime": "Fixed call returning the empty sequence enumerator; no targets are traversed.",
+          "auxiliarySpace": "O(1) direct state; BCL singleton/allocation details are external.",
+          "inputVariables": [],
+          "externalCosts": [
+            "E_empty_enumerator"
+          ],
+          "xmlDocs": "present: summary and returns"
+        },
+        {
+          "id": "empty-targets-nongeneric",
+          "declarationLines": [
+            362,
+            365
+          ],
+          "bodyLines": [
+            363,
+            365
+          ],
+          "bodyByteOffset": 17918,
+          "bodyByteLength": 56,
+          "bodySha256": "50CEF683958ADB0D38475795897059A3A68ABA85B79CAA3151F2AACB66655690",
+          "xmlDocLines": [
+            360,
+            361
+          ],
+          "kind": "method",
+          "signature": "System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()",
+          "changeStatus": "new explicit-interface fixture helper",
+          "sourceTime": "Fixed dispatch to the generic empty enumerator helper.",
+          "auxiliarySpace": "O(1) direct state; returned enumerator is delegated.",
+          "inputVariables": [],
+          "externalCosts": [
+            "E_empty_enumerator"
+          ],
+          "xmlDocs": "present: summary and returns"
+        },
+        {
+          "id": "metadata-constructor",
+          "declarationLines": [
+            369,
+            369
+          ],
+          "bodyLines": [
+            369,
+            369
+          ],
+          "bodyByteOffset": 18087,
+          "bodyByteLength": 102,
+          "bodySha256": "57F7A4858284A1A6ABA7BD0B233055B14D5C1E0DB05896A154D76D0E71BD4792",
+          "xmlDocLines": [
+            368,
+            368
+          ],
+          "kind": "primary_constructor",
+          "signature": "private sealed record FixtureNativeMetadata() : NativeRenderMetadata(\"fixture-native-rendering\");",
+          "changeStatus": "new authored record primary-constructor declaration",
+          "sourceTime": "Fixed base-record initialization with one literal kind; generated record equality/printing members are outside this inventory.",
+          "auxiliarySpace": "One fixed fixture record and inherited fields.",
+          "inputVariables": [],
+          "externalCosts": [
+            "E_base_record_ctor"
+          ],
+          "xmlDocs": "present: summary",
+          "boundaryNote": "No authored constructor body exists; the raw record declaration line is the body hash anchor."
+        },
+        {
+          "id": "pre-cancel-assert-lambda",
+          "declarationLines": [
+            174,
+            178
+          ],
+          "bodyLines": [
+            175,
+            178
+          ],
+          "bodyByteOffset": 9148,
+          "bodyByteLength": 168,
+          "bodySha256": "A7F518A68487B9B8A27131F38ADF2AAA695A062703D27079EB2BD82C195C5035",
+          "xmlDocLines": null,
+          "kind": "lambda",
+          "signature": "() => GbaMorphSceneAdapter.TryAdaptRestForNativePreview(document, \"fixture::rider#rest\", out _, out _, cancellation.Token)",
+          "changeStatus": "new assertion delegate",
+          "sourceTime": "Fixed delegate invocation plus adapter pre-canceled guard and E_exception.",
+          "auxiliarySpace": "O(1) captured references plus external exception handling.",
+          "inputVariables": [],
+          "externalCosts": [
+            "E_exception"
+          ],
+          "xmlDocs": "no separate XML block; enclosing test summary documents cancellation",
+          "boundaryNote": "Raw brace/body range includes the closing assertion-call punctuation."
+        },
+        {
+          "id": "mid-cancel-assert-lambda",
+          "declarationLines": [
+            203,
+            207
+          ],
+          "bodyLines": [
+            204,
+            207
+          ],
+          "bodyByteOffset": 10376,
+          "bodyByteLength": 172,
+          "bodySha256": "BC67B591B7BCB5E738B8CA6487A9516263FB6FEF21F6FA58BEB17D35363ED14C",
+          "xmlDocLines": null,
+          "kind": "lambda",
+          "signature": "() => GbaMorphSceneAdapter.TryAdaptRestForNativePreview(document, \"fixture::rider#rest\", out scene, out _, cancellation.Token)",
+          "changeStatus": "new assertion delegate",
+          "sourceTime": "Fixed dispatch plus selected adapter admission until the fixture's count callback cancels the request.",
+          "auxiliarySpace": "O(1) captured references plus admission/exception scratch.",
+          "inputVariables": [],
+          "externalCosts": [
+            "E_adapter",
+            "E_cancel",
+            "E_exception"
+          ],
+          "xmlDocs": "no separate XML block; enclosing test summary documents mid-admission cancellation",
+          "boundaryNote": "Raw brace/body range includes the closing assertion-call punctuation."
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    "No pre-existing whole class inventory: unrelated converter/producer methods and other files are outside this artifact.",
+    "The rest test's fixed readonly expected arrays are covered by the full source hash but are data initializers, not separately counted callables.",
+    "Implicit test-class constructors, compiler-generated async/iterator state machines and synthesized record members are not independently enumerated.",
+    "No source code or tests were changed while creating this JSON, and no production callable, test, compiler, native capture or helper import was executed."
+  ],
+  "sourceFreezeSha256": "39d0fcca797da98928ea89b4acc7c7863553c4d06531bddb7c7fc83886efd2ac",
+  "finalFreezeRebinding": {
+    "priorCostNoteSha256": "62d66a8e24be62205e262e50271841f59dabb2325de3f7b851fbd4dd518c32b8",
+    "priorSourceFreezeManifest": "C:/dev/Multitool/Multitool.Shared/TestOutput/nmt-native-browser-audio-20261018/source-freeze.json",
+    "reason": "Only out-of-scope VAG test analyzer changes entered final freeze; all four reviewed sources and39range hashes remain identical."
+  },
+  "framingDelta": {
+    "priorReviewSha256": "7c79d95033a17b642aebe025acc22eefa68d6c25777efae6947cea75438466a9",
+    "scope": "Only Windows producer front dispatch/captured-vector request and v2 cache recipe changed after actual back-facing native capture. All direct asymptotic bounds unchanged; fixed O(1) closure added."
+  }
+}

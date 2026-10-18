@@ -1,0 +1,618 @@
+{
+  "status": "Current source-hashed scoped callable cost review; actual builds and cases are recorded separately.",
+  "sourceFreezeSha256": "cb5a810220083033c7967b52cab874ca42ddf78cc444dc2d4bc8f9446a8d3d4c",
+  "variables": {
+    "n": "Declared VAGp complete encoded payload bytes; positive signed32-bit dataSize",
+    "b": "Newly decoded complete16-byte SPU blocks, stopping after inclusive firstend or floor(n/16)",
+    "s": "Caller requested complete mono frames",
+    "r": "Replay frames clamped to actual end"
+  },
+  "rows": [
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagDecoder.cs",
+      "name": "TryReadPlaybackHeader",
+      "kind": "method",
+      "firstLine": 645,
+      "lastLine": 656,
+      "sourceSha256": "a60dd48d50ec896804df65113b505e64b9746f900929a5abed74110e8df3f4ab",
+      "rangeSha256": "28d7af931e98d4ac9a84875db220b358c2c1f4cd669c9ae9722e2785973b2c1e",
+      "cost": "O(1) exact existing48-byte header/parser work including at most16-byte ASCII name; no source scan. Profile extent/cap arithmetic is constant-size."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagPlaybackProfile.cs",
+      "name": "TryRead",
+      "kind": "method",
+      "firstLine": 19,
+      "lastLine": 38,
+      "sourceSha256": "74a683d527f63d7889f7adca0cef60c0e08dc9257f384a519edea045e15c0344",
+      "rangeSha256": "006b7b0887ac38abcdbf8f3d1985683f121c9c0ebf61b5bd9adfbeeddd837f80",
+      "cost": "O(1) exact existing48-byte header/parser work including at most16-byte ASCII name; no source scan. Profile extent/cap arithmetic is constant-size."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagPcmCursor.cs",
+      "name": "VagPcmCursor",
+      "kind": "constructor",
+      "firstLine": 28,
+      "lastLine": 47,
+      "sourceSha256": "7ba9d0f00033aaf4b4c6c36c71b4413b2979adbea94fc949f15e98895efcc413",
+      "rangeSha256": "d8e5e35ecb067729143248d4c59484298bd08a25b8c7725076fd709aada451ad",
+      "cost": "O(1) header I/O<=48 bytes and fixed16-byte/28-short buffers; no payload scan."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagPcmCursor.cs",
+      "name": "Read",
+      "kind": "method",
+      "firstLine": 62,
+      "lastLine": 93,
+      "sourceSha256": "7ba9d0f00033aaf4b4c6c36c71b4413b2979adbea94fc949f15e98895efcc413",
+      "rangeSha256": "9a45926875e1174188372fc407ad03242ab5d29dd1c78a6705a281d7fc36a4ab",
+      "cost": "O(s+b) time for s caller samples and b newly decoded blocks; <=16 bytes/read and28sample kernel. O(1) owned working heap, excluding caller PCM storage."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagPcmCursor.cs",
+      "name": "Seek",
+      "kind": "method",
+      "firstLine": 101,
+      "lastLine": 121,
+      "sourceSha256": "7ba9d0f00033aaf4b4c6c36c71b4413b2979adbea94fc949f15e98895efcc413",
+      "rangeSha256": "4ca24f1a9bdfbe263dd2e0681914dd64547ab4ffaedbbde421066ee007eecd70",
+      "cost": "O(min(requestedFrame,actualEnd)/28) replay blocks plus bounded inblock state. O(1) heap; exact predictor replay, no index or history arrays."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagPcmCursor.cs",
+      "name": "EnsurePending",
+      "kind": "method",
+      "firstLine": 128,
+      "lastLine": 148,
+      "sourceSha256": "7ba9d0f00033aaf4b4c6c36c71b4413b2979adbea94fc949f15e98895efcc413",
+      "rangeSha256": "6f1f64414f237e1fb431de39e5d75a0771a7ba55fea89a717c70f185cd6128aa",
+      "cost": "O(1) CPU/storage per call; at most one16-byte original read and one28-sample scalar decode."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagPcmCursor.cs",
+      "name": "internal int SampleRate => _profile.SampleRate;",
+      "kind": "expression-property-getter",
+      "firstLine": 50,
+      "lastLine": 50,
+      "sourceSha256": "7ba9d0f00033aaf4b4c6c36c71b4413b2979adbea94fc949f15e98895efcc413",
+      "rangeSha256": "26dd766be1df19774fbb806d2f707869176caa10897b11080189059cb2b2aa68",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagDecodedMediaDecoder.cs",
+      "name": "VagDecodedMediaDecoder",
+      "kind": "constructor",
+      "firstLine": 28,
+      "lastLine": 55,
+      "sourceSha256": "4b55c87aacfd18c74ff43579b98addd4cf9a6bdc580da6fddc7fd71b3fc4e34c",
+      "rangeSha256": "69630e83c7b51714d2f0bb9e3f81c1f18e4b7fceed64f19cdf1967ad93df52fc",
+      "cost": "O(1) header admission and fixed cursor/track/owner allocations; failed cleanup external source cost."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagDecodedMediaDecoder.cs",
+      "name": "GetAnalysisIdentityAsync",
+      "kind": "method",
+      "firstLine": 68,
+      "lastLine": 83,
+      "sourceSha256": "4b55c87aacfd18c74ff43579b98addd4cf9a6bdc580da6fddc7fd71b3fc4e34c",
+      "rangeSha256": "882e4239ace0a5f261b113682ca745da7d52ae2a1d50caf57b0c1f452b9ff1ac",
+      "cost": "Bounded existing managed recipe/module/runtime key construction, no source reads. External runtime metadata lookup and hashing costs retained."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagDecodedMediaDecoder.cs",
+      "name": "ReadVideoAsync",
+      "kind": "method",
+      "firstLine": 88,
+      "lastLine": 92,
+      "sourceSha256": "4b55c87aacfd18c74ff43579b98addd4cf9a6bdc580da6fddc7fd71b3fc4e34c",
+      "rangeSha256": "98a0808bc2d00e181a7d64a7e4619ef13b444990fe0673493253f93a3aa1fe61",
+      "cost": "O(1) checks/metadata or absent-video result; caller token and source faults preserved."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagDecodedMediaDecoder.cs",
+      "name": "ReadAudioAsync",
+      "kind": "method",
+      "firstLine": 101,
+      "lastLine": 113,
+      "sourceSha256": "4b55c87aacfd18c74ff43579b98addd4cf9a6bdc580da6fddc7fd71b3fc4e34c",
+      "rangeSha256": "b07b3af8b172987c53172d039b89fcbfcd6f1f4623c02a3e88348880bebc2b0a",
+      "cost": "Delegates O(s+b) bounded cursor read; no separate PCM array."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagDecodedMediaDecoder.cs",
+      "name": "SeekAsync",
+      "kind": "method",
+      "firstLine": 123,
+      "lastLine": 148,
+      "sourceSha256": "4b55c87aacfd18c74ff43579b98addd4cf9a6bdc580da6fddc7fd71b3fc4e34c",
+      "rangeSha256": "15dd1fa15bb0bff1c5b2c034a6c240d9d5bed5e598149014dd71e15936d86f9f",
+      "cost": "Delegates O(replayBlocks) with fixed state; timestamp arithmetic uses existing integer helper."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagDecodedMediaDecoder.cs",
+      "name": "DisposeAsync",
+      "kind": "method",
+      "firstLine": 152,
+      "lastLine": 156,
+      "sourceSha256": "4b55c87aacfd18c74ff43579b98addd4cf9a6bdc580da6fddc7fd71b3fc4e34c",
+      "rangeSha256": "cc6d956be1e1c699daf13dbc335f2e7d9451e3f912a5d02d31280045c21dd977",
+      "cost": "O(1) owned references plus original external cursor disposal; retries failed owner, no hard wall-clock guarantee."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagDecodedMediaDecoder.cs",
+      "name": "ValidateRead",
+      "kind": "method",
+      "firstLine": 163,
+      "lastLine": 171,
+      "sourceSha256": "4b55c87aacfd18c74ff43579b98addd4cf9a6bdc580da6fddc7fd71b3fc4e34c",
+      "rangeSha256": "7117e804504755268e1996b656ea15338d92b1447f11599e5ebf379eb26608b8",
+      "cost": "O(1) checks/metadata or absent-video result; caller token and source faults preserved."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagMediaDecoderProvider.cs",
+      "name": "TryOpenAsync",
+      "kind": "method",
+      "firstLine": 20,
+      "lastLine": 47,
+      "sourceSha256": "aad318306a4a34eb00ae204bd4e1d4789df038f4d98e3ba472e9167555343e41",
+      "rangeSha256": "417047a379463b93c885fd9ca62d04fa0077e36555b96993d625498d76f240c4",
+      "cost": "O(1) source header admission/owner state. One queued Task.Run at open plus external file-open/read/close costs; cancellation drains constructor work; no whole input/PCM storage."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagMediaDecoderProvider.cs",
+      "name": "Open",
+      "kind": "method",
+      "firstLine": 54,
+      "lastLine": 67,
+      "sourceSha256": "aad318306a4a34eb00ae204bd4e1d4789df038f4d98e3ba472e9167555343e41",
+      "rangeSha256": "e9fa31af6e8eac7693bcca039b5b1dcbd6557bb5d198cd3f16d4480af6629b6c",
+      "cost": "O(1) source header admission/owner state. One queued Task.Run at open plus external file-open/read/close costs; cancellation drains constructor work; no whole input/PCM storage."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagMediaDecoderProvider.cs",
+      "name": "public string Id => \"neversoft-vagp\";",
+      "kind": "expression-property-getter",
+      "firstLine": 10,
+      "lastLine": 10,
+      "sourceSha256": "aad318306a4a34eb00ae204bd4e1d4789df038f4d98e3ba472e9167555343e41",
+      "rangeSha256": "acaecb12a60b5cffa75c0b5fbbbea9db23a5084a784d5c44e22738427e812665",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/VagMediaDecoderProvider.cs",
+      "name": "decoder = await Task.Run(() => Open(input.PreparedPath, cancellationToken), cancellationToken).ConfigureAwait(false);",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 27,
+      "lastLine": 27,
+      "sourceSha256": "aad318306a4a34eb00ae204bd4e1d4789df038f4d98e3ba472e9167555343e41",
+      "rangeSha256": "2082c1891c469f684b6dd4a0743c73641466903a87d8f211cef19f02f4f33161",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "ProgressiveAdmissionAndLiteralPcmAvoidCompletePreparation",
+      "kind": "method",
+      "firstLine": 14,
+      "lastLine": 37,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "e259720f0d1eb146e0f0eb6d96b3ab71761443d18d64adecda1524a6fca6ae68",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "InclusiveEndIgnoresLaterBlocksPartialTailAndSuffix",
+      "kind": "method",
+      "firstLine": 45,
+      "lastLine": 68,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "510a80def7b6ed07848939335721809390e098eb9e8f0cc375b29f3ed663fd33",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "ReplayRestoresHistoryAndClampsAtActualEnd",
+      "kind": "method",
+      "firstLine": 72,
+      "lastLine": 102,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "da5906823d2c785451b5e2cc8d5f2d3b81a082e518d7df322027b7e5813edac6",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "RejectedSelectionLeavesNextSampleUnchanged",
+      "kind": "method",
+      "firstLine": 109,
+      "lastLine": 125,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "75d75411a1f9ceb362efe0cad7b37c4f1ae4d016f8b7ccf637508cfac6c7cbe0",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "CanceledReadRequiresSuccessfulSeekWithoutLosingToken",
+      "kind": "method",
+      "firstLine": 129,
+      "lastLine": 150,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "d78b3dee3c02b40a3ef47748f4947cf3892e6f00e49ae6f8b6b28fe7ffd2aa9d",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "CanceledReplayRequiresAnotherSuccessfulSeek",
+      "kind": "method",
+      "firstLine": 154,
+      "lastLine": 176,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "b771b6a1897be2550fbae3b799e081613120ec46e0ff802e7f415401eb9d82fa",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "SourceReadFailureIdentityAndFaultBoundaryArePreserved",
+      "kind": "method",
+      "firstLine": 183,
+      "lastLine": 202,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "f07313c054f845643791de577d8debe188724132004403f882f2a0982e2b2c2c",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "DisposalHonorsOriginalCursorOwnership",
+      "kind": "method",
+      "firstLine": 209,
+      "lastLine": 220,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "81c8dd6c2314772e7a23daee6d3c860647fd9a1574ad2d0559e1535dc5a8e3ea",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "RejectedConstructionRetainsFailedInputOwner",
+      "kind": "method",
+      "firstLine": 224,
+      "lastLine": 241,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "4c2923e41af0e9016214f25ed9d1af22036365f72eafa862199f166d7e091ce4",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "NormalDisposalFailureCanRetryWithoutReopening",
+      "kind": "method",
+      "firstLine": 245,
+      "lastLine": 266,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "077e1912637c35504745194a9fcc530d521d2c3cadc1540815abc5824e64d785",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "UnsupportedLayoutsRetainExistingWavConversion",
+      "kind": "method",
+      "firstLine": 274,
+      "lastLine": 287,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "b33a2e6774eb772b80eafd7aebedbb4749a35c87bbe4c5b3d4c121b17844588b",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "ConservativePcmBoundDeclinesWithoutReadingPayload",
+      "kind": "method",
+      "firstLine": 291,
+      "lastLine": 301,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "499951253e4de176fa515d6d20d9679ac3914a89997d590b8d56dd4f8391f16c",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "RecognizedTruncationRetainsSpecificFailure",
+      "kind": "method",
+      "firstLine": 305,
+      "lastLine": 316,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "b6f0c61578c4217d0f672921310fc0735fa3f097317569b2f87dc2a1406c79cb",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "ProviderUsesContentAndKeepsPreparedFileCallerOwned",
+      "kind": "method",
+      "firstLine": 320,
+      "lastLine": 340,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "1571dcc34205f2dbc0390cd9c9b428992d1a2ce4e7bcdcab3b584af51bc98b67",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "ProviderSeparatesUnsupportedCorruptAndMissingInputs",
+      "kind": "method",
+      "firstLine": 348,
+      "lastLine": 384,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "9e8341086c130585c5d908ad8dba5901eeab7aee23ed7ba83e16068515293935",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "ProviderPreCancellationPrecedesMissingInputOpen",
+      "kind": "method",
+      "firstLine": 388,
+      "lastLine": 400,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "85e3ca42303118d31a59cfc03244a663ac76861e43ff212f1c6d2d6908ecc280",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "IndependentTimelineAndAnalysisIdentityPreservePlaybackCursor",
+      "kind": "method",
+      "firstLine": 404,
+      "lastLine": 427,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "d7938a087ce28eb7b644b221d225676cb445b2433782cef0655c7bdc9e129582",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "ConstructorReadAndCloseFailuresRetainOriginalIdentities",
+      "kind": "method",
+      "firstLine": 431,
+      "lastLine": 449,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "be4e51401986ba1ccce5a39f7fe4c65a0657401b8bb2eba2295e83f4432d0d5f",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "CreateData",
+      "kind": "method",
+      "firstLine": 456,
+      "lastLine": 470,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "5eba6b76b8f879a2bfa9b1128408da4776a17b9c4e058b4e7b42bbdc9685aec4",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "AssertAlternating",
+      "kind": "method",
+      "firstLine": 476,
+      "lastLine": 482,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "765632261652b6d78e34212b5ff9dfd11ba443b4b0325a64a8fa04ab90989a89",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "UnsupportedData",
+      "kind": "method",
+      "firstLine": 487,
+      "lastLine": 505,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "b9ad5a505f005373f7fd0eef48ffb414744b7ba203efa41411508835ac6461b2",
+      "cost": "Fixed small synthetic arrays/files and existing observed streams; sparse virtual 1MiB/cap fixtures read header/oneblock only. Legacy byte-WAV controls are tiny. External test filesystem/Shared task and helper costs retained."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "Assert.All(second.AsSpan(27).ToArray(), sample => Assert.Equal(0f, sample));",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 64,
+      "lastLine": 64,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "77514043d0fcffa702f7ec01f066ec87c93ea2a7bf4a80f464df0e9dfb53d69f",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "await Assert.ThrowsAsync<NotSupportedException>(() => decoder.SeekAsync(",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 119,
+      "lastLine": 120,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "59e9f0cef41f70688252abb021b65edd0b80a433f4a874947cf1963bdba0e11e",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>",
+      "kind": "async-block-lambda (conservative statement lines)",
+      "firstLine": 136,
+      "lastLine": 139,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "d77e8b8c832e471c8f72b40012c92f6d8637b13cff10922da370c5970ea3bd7c",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "await Assert.ThrowsAsync<InvalidOperationException>(() => decoder.ReadVideoAsync(token).AsTask());",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 143,
+      "lastLine": 143,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "6b5558232cfbdd1f1c210191e7da970efd8782a1d5f723f46447c3c9898f5b9f",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>",
+      "kind": "async-block-lambda (conservative statement lines)",
+      "firstLine": 163,
+      "lastLine": 167,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "378e87b58776f6ddf16ff1d6b11caf16534736e534ae9aad5ae6a9351a1b28f3",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "await Assert.ThrowsAsync<InvalidOperationException>(() => decoder.ReadAudioAsync(new float[1], token).AsTask());",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 171,
+      "lastLine": 171,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "c6717e35bd233e0fc3fa03087815793845d441d73e95bd4cd686836f462d94ee",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "var actual = await Record.ExceptionAsync(async () =>",
+      "kind": "async-block-lambda (conservative statement lines)",
+      "firstLine": 194,
+      "lastLine": 197,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "337b82b55be2a21c0faecfdb391b65858a6b924ea1fc6a55632787ae80b9ec84",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "await Assert.ThrowsAsync<InvalidOperationException>(() => decoder.ReadAudioAsync(new float[1], token).AsTask());",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 201,
+      "lastLine": 201,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "c6717e35bd233e0fc3fa03087815793845d441d73e95bd4cd686836f462d94ee",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "await Assert.ThrowsAsync<ObjectDisposedException>(() => decoder.ReadAudioAsync(",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 218,
+      "lastLine": 219,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "efcf9b657c710fd070c094cfa130d02ea4d882ac01a3ce4d5e89ba2df4383fe7",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "var failure = Assert.Throws<NotSupportedException>(() => new VagDecodedMediaDecoder(",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 232,
+      "lastLine": 233,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "c92e35930cb61c4199dd9db8065f9d1ff1dba756038fa706adc7167b340e14cc",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "var actual = await Record.ExceptionAsync(async () =>",
+      "kind": "async-block-lambda (conservative statement lines)",
+      "firstLine": 255,
+      "lastLine": 258,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "adeefdbf817d1f10a4f921ad366d98c89e7c7f32442999c0571b79e4944e5438",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "await Assert.ThrowsAsync<ObjectDisposedException>(() => decoder.ReadVideoAsync(token).AsTask());",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 262,
+      "lastLine": 262,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "717b0f3d929539b532ac71c7b074af994c679fd8402a7541742447572866de47",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "Assert.Throws<NotSupportedException>(() => new VagDecodedMediaDecoder(",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 279,
+      "lastLine": 280,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "4e57887fc24efb1df6d9888e05ec6642d81049ddff0faefaef68d24f867b091d",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "Assert.Throws<NotSupportedException>(() => new VagDecodedMediaDecoder(",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 296,
+      "lastLine": 297,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "4e57887fc24efb1df6d9888e05ec6642d81049ddff0faefaef68d24f867b091d",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "var failure = Assert.Throws<InvalidDataException>(() => new VagDecodedMediaDecoder(",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 311,
+      "lastLine": 312,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "bc05c743ddb56f30aa7a098108f29b7e88ecd01d09442f8aea35bc8a5d3d177f",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "await Assert.ThrowsAsync<InvalidDataException>(async () =>",
+      "kind": "async-block-lambda (conservative statement lines)",
+      "firstLine": 370,
+      "lastLine": 373,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "e763ee07fc746985824f52a95ecdc25b333fb0301309fad0e5879f81f27f8c36",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "await Assert.ThrowsAsync<FileNotFoundException>(() => provider.TryOpenAsync(input, token).AsTask());",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 377,
+      "lastLine": 377,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "72c23554f2ba23a6e6b4b840df01d65308fa15a20b1981e44fc1becf4a0c4fb4",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new VagMediaDecoderProvider()",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 395,
+      "lastLine": 396,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "d702c039dc3aeab03059c72fe20c17d30a7705a5ca0e54f2eb1a7c94e5391715",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagDecodedMediaDecoderTests.cs",
+      "name": "var actual = Assert.Throws<IOException>(() => new VagDecodedMediaDecoder(",
+      "kind": "expression-lambda (conservative statement lines)",
+      "firstLine": 440,
+      "lastLine": 441,
+      "sourceSha256": "5a8f07f338bc8c2cfc0da22f7559a5955c715ed130c7dbdbc52b651435cc46aa",
+      "rangeSha256": "4ac4540b55f06c84647797d6fbda7db70eaf425471802fa3b1cd3ea4867f6437",
+      "cost": "Delegate/getter itself is O(1); invoked target and bounded synthetic arrays/Shared owner operations are charged in the enclosing callable. No standalone runtime measurement."
+    }
+  ],
+  "generatedDeclarations": [
+    {
+      "file": "VagPlaybackProfile.cs",
+      "scope": "Positional record constructor/DataSize/SampleRate getters, equality/hash/print/deconstruction are compiler generated; constant-size two-int state, not separate authored bodies."
+    },
+    {
+      "file": "VagPcmCursor.cs",
+      "scope": "FramePosition auto getter/private setter are compiler generated, constant-size state."
+    },
+    {
+      "file": "VagDecodedMediaDecoder.cs",
+      "scope": "Description/Selection auto getters are compiler generated; metadata arrays are constant one-track state."
+    },
+    {
+      "scope": "Async state machines, lambda closure objects and test async plumbing are compiler generated; bounded one opening operation/target call, no unbounded task collection."
+    }
+  ],
+  "limitations": [
+    "Ranges use brace indentation and whole-statement callback source, not compiler AST; compilation/diagnostics remain pending.",
+    "No native/GPU/UI, fixture/corpus, runtime performance or repository-wide complexity acceptance.",
+    "Null duration avoids initial fullscan. Existing independent timeline analysis separately performs O(n) reads/decode with bounded sample memory and may leave seeking unavailable if optional analysis fails.",
+    "Original source read/seek/close and OS scheduling have external costs, not bounded elapsed time guarantees."
+  ],
+  "originalReviewSha256": "9ee85a5c8f2987d203d06c5c9149c4d7a8a4cdb2fc8f7b3e843b2e23fe079eb5",
+  "qualificationSourceFreezeSha256": "b26516e251bed14defb1e5f01bbf28a016402d6c7ee89ddfa35fedf0d0f2f80c",
+  "deltaReview": "Only five test exception callbacks now consume each ValueTask once via async/await. Original runtime, synthetic inputs, literal expectations, case identities and cost variables are unchanged. Exact original review ranges were verified before remapping each affected callable to final source."
+}

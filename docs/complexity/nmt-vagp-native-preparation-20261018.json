@@ -1,0 +1,1968 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Bounded source-hashed VAG preparation/test costs plus only the MainWindow provider initializer and AudioConverterTab playback-input preparation/cache scope.",
+  "status": {
+    "sourceInspectionOnly": true,
+    "runtimeExecutionPerformed": false,
+    "buildOrTestExecutedForThisNote": false,
+    "finalRuntimeQualification": "pending; no historical test result is bound to this source note"
+  },
+  "sourceRoot": "C:/dev/Multitool/NeversoftMultitool",
+  "sourceFreeze": {
+    "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/nmt-native-browser-audio-20261018/source-freeze-final.json",
+    "expectedSha256": "b26516e251bed14defb1e5f01bbf28a016402d6c7ee89ddfa35fedf0d0f2f80c",
+    "expectedFinalPreparationTestsSha256": "958efbc949a9379ed7ae642dee817281714d58a735c946b7718b2394ad693146",
+    "verifiedSha256": "B26516E251BED14DEFB1E5F01BBF28A016402D6C7EE89DDFA35FEDF0D0F2F80C"
+  },
+  "hashing": {
+    "algorithm": "SHA-256",
+    "source": "Whole exact source-file bytes, without newline or encoding normalization; hashing a large UI file does not mean its other scopes were reviewed.",
+    "body": "Inclusive 1-based bodyLines retain actual LF/CRLF terminators. bodyByteOffset/bodyByteLength are zero-based exact byte spans.",
+    "boundaries": "Selected by source reading without compiler/parser/import/reflection loading. Expression lambdas and auto-properties use raw line anchors which can include surrounding statement syntax. Primary constructors have no authored body and use declaration anchors.",
+    "registration": "MainWindow body's selected raw range intentionally includes the provider constructor initializer plus its empty delegating body, not the delegated startup implementation."
+  },
+  "scope": {
+    "sourceFiles": 4,
+    "selectedSourceScopes": 65,
+    "newPreparationScopes": 4,
+    "newTestScopes": 58,
+    "providerRegistrationScopes": 1,
+    "changedAudioUiScopes": 2,
+    "authoredTestMethods": 11,
+    "authoredTestCases": 15,
+    "accessorCounting": "One property source row covers its generated getter/setter/init accessors; generated methods/state machines are not counted as independently reviewed compiled callables.",
+    "coreDecoderReview": "The six Core decoder/profile source files from the earlier review were not reopened or re-reviewed.",
+    "uiExclusions": "No whole MainWindow/AudioConverterTab audit. The injected MainWindow constructor and existing XA/native-audio/WAV lambdas are external/context only; only the new VAG UI lambda is separately hashed."
+  },
+  "variables": {
+    "N": "Exact declared original encoded extent for an eligible input, including header and any tail bytes.",
+    "H": "Probe prefix length: min(expectedLength,48).",
+    "F": "Original display filename character length considered by whitespace validation.",
+    "readCalls": "Successful short-read iterations plus error/EOF observations; can scale with N when reads return one byte.",
+    "prefixReadCalls": "At most H nonzero iterations for a well-behaved Stream returning integral positive reads.",
+    "bodyReadCalls": "Nonzero original remainder reads plus final EOF probe; bounded by N-H+1 for ordinary Stream semantics.",
+    "N_test": "Actual bounded synthetic byte-array length; the largest main fixture is 131155 bytes.",
+    "dataSize": "Synthetic VAG declared payload length used to construct bounded fixtures.",
+    "tailLength": "Synthetic original tail bytes following the declared payload.",
+    "length": "Requested synthetic pattern-array length.",
+    "k": "Bytes copied by a single synthetic cursor read, at most8191 (at most3 while inside its48-byte prefix).",
+    "callbackCost": "Potential cost of cancellation or AfterRead callbacks, not assumed constant.",
+    "providerCount": "Six authored providers in the default registration initializer.",
+    "cacheEntries": "Existing _previewCache Dictionary entry count.",
+    "hashKeyCost": "External AudioPreviewCacheKey hash computation cost.",
+    "keyEqualityCost": "External equality-comparison cost for colliding cache keys.",
+    "retainedOwners": "Existing _retiredPreviewOwners List count before append.",
+    "WavBytes": "Size of an existing game-adapter rendered WAV, outside the original-VAG staging helper."
+  },
+  "externalCosts": {
+    "openRead": "AssetSource.OpenRead implementation may decompress, buffer or call a materializing compatibility ReadBytes fallback; no constant total-memory claim is made for those implementations.",
+    "profile": "Already-reviewed VagPlaybackProfile.TryRead fixed-prefix admission; its algorithm is not re-audited in this note.",
+    "sourceIO": "Stream ReadAsync/WriteAsync, OS/device/remote/archive behavior and any underlying copies; read/write byte volume is distinguished from local loop work.",
+    "preparedFile": "Shared PreparedMediaFile producer/output-length validation, filesystem creation/flush/removal and retained-file ownership.",
+    "cleanup": "MediaInputOwner/prerequisite disposal, source cursor release and OS file cleanup; await duration/cleanup observation can be unbounded and failed owners remain reachable for retry.",
+    "exceptionData": "Exception.Data IDictionary operations and exception allocation/propagation; implementation is outside these selected source scopes.",
+    "preparation": "The source-hashed TryPrepareAsync/copy/prefix scopes itemized here.",
+    "copy": "The CopyEncodedAsync profile itemized here.",
+    "testFileIO": "File.ReadAllBytesAsync, file-existence checks and deletion in authored tests.",
+    "assertions": "xUnit exception/enumerable comparisons and assertion/runtime storage.",
+    "exceptions": "Exception construction, stack capture and propagation.",
+    "cancellation": "CancellationTokenSource.Cancel/CancelAsync and registered callbacks; source token checks themselves do not execute cancellation callbacks.",
+    "linq": "BCL Enumerable.Range/Select/ToArray iteration/materialization.",
+    "baseConstructor": "Base Stream/AssetSource constructors and compiler-generated primary-constructor mechanics.",
+    "afterRead": "Arbitrary synthetic callback invoked after a cursor read.",
+    "baseDispose": "Base Stream disposal implementation.",
+    "providerConstructors": "Constructors for the six registered provider objects; their decoder behavior is not invoked or reviewed by inspecting registration.",
+    "windowStartup": "The injected MainWindow constructor and UI startup chain, explicitly outside the selected initializer scope.",
+    "taskRun": "Task scheduling/thread-pool queueing and async task machinery; not a wall-time bound.",
+    "existingAudioPreparation": "Unchanged ordinary encoded-audio staging helper.",
+    "existingGameConversion": "Unchanged game-specific preview conversion/codec/synthesis and rendered-WAV generation.",
+    "cacheAndFileCheck": "Existing Dictionary cache-key hashing/equality and OS File.Exists; expected constant bucket access is distinct from collision worst cases and external key costs.",
+    "windowsFirstAdmission": "Shared WindowsFirstMediaInput platform admission, decoder-provider chain and independent waveform preparation/cache work."
+  },
+  "costNotes": [
+    "Costs are source-derived estimates, not measured performance or timing guarantees.",
+    "VAG helper managed buffers are bounded48+65536 bytes plus fixed control/owner state, but its eligible staging disk volume is O(N).",
+    "No HashSet is used directly in the selected scopes. Existing Dictionary cache operations distinguish expected bucket work from adversarial collisions; no unseen Core/cache implementation is assigned a blanket O(1).",
+    "Anonymous lambda expressions have no separate member XML target; no local function is authored in the selected scopes. No invalid XML block or CS1587 workaround is introduced.",
+    "Synthetic tests intentionally allocate O(N_test) oracle/readback arrays. Their memory cost must not be confused with the production helper's constant-size managed copy buffers.",
+    "The 48-byte cap fixture supplies only a header and a long expectedLength; it does not construct the declared billion-byte body."
+  ],
+  "costProfiles": {
+    "prepare": {
+      "time": "O(F+readCalls) direct validation/control work; eligible staging transfers N original bytes and observes one following EOF through delegated reads/writes. Unsupported profiles read only H<=48 bytes before close.",
+      "auxiliarySpace": "One H<=48 prefix, one 65536-byte copy buffer only for eligible input, fixed async/owner state; excludes OpenRead and external staging/cleanup internals.",
+      "diskSpace": "O(N) private original-encoded stage for eligible input; may remain retained until explicit failed-close retry.",
+      "variables": [
+        "F",
+        "N",
+        "H",
+        "readCalls"
+      ],
+      "externalCosts": [
+        "openRead",
+        "profile",
+        "preparedFile",
+        "sourceIO",
+        "cleanup",
+        "exceptionData"
+      ],
+      "assumptions": [
+        "One cursor per TryPrepareAsync call; an unsupported result may subsequently make the existing UI WAV fallback open a separate cursor.",
+        "No complete encoded or PCM array is allocated by this helper; compressed or compatibility OpenRead implementations may buffer/materialize internally.",
+        "Cleanup is uncancelable observation of external owner/OS work; no wall-time bound is inferred."
+      ]
+    },
+    "prefix": {
+      "time": "O(prefixReadCalls) loop/control and H byte read volume, with H<=48. Positive short reads advance monotonically; zero before completion throws.",
+      "auxiliarySpace": "O(1) local state plus the caller's at-most-48-byte prefix.",
+      "diskSpace": "None directly.",
+      "variables": [
+        "H",
+        "prefixReadCalls"
+      ],
+      "externalCosts": [
+        "sourceIO"
+      ],
+      "assumptions": [
+        "Assumes ordinary Stream contract: each read returns 0..requested bytes; no seeking, length query or source reopening."
+      ]
+    },
+    "copy": {
+      "time": "O(bodyReadCalls) direct loop/control; N-byte staged write volume, N-H source bytes, then one source EOF probe.",
+      "auxiliarySpace": "One fixed 65536-byte array and O(1) async state, independent of N.",
+      "diskSpace": "O(N) delegated prepared stage, written sequentially.",
+      "variables": [
+        "N",
+        "H",
+        "bodyReadCalls"
+      ],
+      "externalCosts": [
+        "sourceIO",
+        "preparedFile"
+      ],
+      "assumptions": [
+        "Every successful nonzero short read reduces remaining; read/write and OS time are external.",
+        "Exact original bytes include the entire catalog tail even after the VAG header's payload extent."
+      ]
+    },
+    "copy-dispatch": {
+      "time": "Fixed delegate dispatch plus the CopyEncodedAsync cost profile.",
+      "auxiliarySpace": "O(1) captured references; copy buffer belongs to CopyEncodedAsync.",
+      "diskSpace": "As CopyEncodedAsync.",
+      "variables": [
+        "N"
+      ],
+      "externalCosts": [
+        "copy"
+      ],
+      "assumptions": [
+        "The lambda retains the original cursor/prefix; it does not open another source."
+      ]
+    },
+    "test-staging": {
+      "time": "O(N_test) fixture generation/comparisons plus actual preparation and file I/O exercised if executed.",
+      "auxiliarySpace": "O(N_test) fixture/oracle/readback arrays plus helper constant buffers and assertion/runtime scratch.",
+      "diskSpace": "O(N_test) prepared test file(s), retired by awaited owners.",
+      "variables": [
+        "N_test"
+      ],
+      "externalCosts": [
+        "preparation",
+        "testFileIO",
+        "assertions",
+        "cleanup"
+      ],
+      "assumptions": [
+        "Bounded synthetic fixtures only; no test was executed for this source note."
+      ]
+    },
+    "test-decline": {
+      "time": "Bounded fixture construction and H-byte probe plus close; three authored rows cover raw/KVAG/sub-block payload.",
+      "auxiliarySpace": "O(N_test) literal fixture with N_test<=96 plus fixed preparation state.",
+      "diskSpace": "No prepared file expected from a clean decline.",
+      "variables": [
+        "N_test",
+        "H"
+      ],
+      "externalCosts": [
+        "preparation",
+        "assertions",
+        "cleanup"
+      ]
+    },
+    "test-header-error": {
+      "time": "A 64-byte fixture and bounded header admission/error checks.",
+      "auxiliarySpace": "O(1) bounded fixture/header and exception/assertion scratch.",
+      "diskSpace": "No completed prepared file expected.",
+      "variables": [
+        "H"
+      ],
+      "externalCosts": [
+        "preparation",
+        "assertions",
+        "exceptions"
+      ]
+    },
+    "test-pre-cancel": {
+      "time": "Fixed bounded fixture plus CancelAsync and adapter entry rejection; source OpenCount remains zero by the authored assertion.",
+      "auxiliarySpace": "O(1) bounded fixture and cancellation/assertion state.",
+      "diskSpace": "None expected.",
+      "variables": [],
+      "externalCosts": [
+        "cancellation",
+        "preparation",
+        "assertions"
+      ],
+      "assumptions": [
+        "Final source uses await cancellation.CancelAsync(); no historical result is bound to this change."
+      ]
+    },
+    "test-mid-cancel": {
+      "time": "Fixture generation O(N_test), bounded header and first short body read, then deterministic callback cancellation and close.",
+      "auxiliarySpace": "O(N_test) synthetic original array plus fixed preparation buffers/state.",
+      "diskSpace": "Any incomplete stage is cleanup-owned.",
+      "variables": [
+        "N_test",
+        "callbackCost"
+      ],
+      "externalCosts": [
+        "preparation",
+        "cancellation",
+        "cleanup",
+        "assertions"
+      ],
+      "assumptions": [
+        "The void AfterRead callback signals cancellation synchronously; no timers or worker races."
+      ]
+    },
+    "test-retirement": {
+      "time": "O(N_test) fixture/optional file comparison plus a bounded authored number of source-close failure/retry attempts.",
+      "auxiliarySpace": "O(N_test) fixture/oracle and fixed owner/assertion state.",
+      "diskSpace": "O(N_test) eligible stage can remain intentionally retained until retry; unsupported cases have no prepared path.",
+      "variables": [
+        "N_test"
+      ],
+      "externalCosts": [
+        "preparation",
+        "cleanup",
+        "testFileIO",
+        "assertions"
+      ],
+      "assumptions": [
+        "The authored retry count is fixed; external owner/OS cleanup can still take unbounded wall time."
+      ]
+    },
+    "test-cap": {
+      "time": "Only a literal 48-byte header is constructed; no loop/allocation uses the declared billion-byte payload size in this test.",
+      "auxiliarySpace": "48-byte fixture plus fixed state; declared N does not become a fixture allocation.",
+      "diskSpace": "No stage expected after conservative profile decline.",
+      "variables": [
+        "N",
+        "H"
+      ],
+      "externalCosts": [
+        "profile",
+        "preparation",
+        "assertions"
+      ],
+      "assumptions": [
+        "The cap algorithm is delegated to the already-reviewed profile and is not re-audited here."
+      ]
+    },
+    "fixture-bytes": {
+      "time": "O(dataSize+tailLength+48) pattern creation plus a fixed 48-byte header copy.",
+      "auxiliarySpace": "O(dataSize+tailLength+48) returned fixture and a temporary 48-byte header.",
+      "diskSpace": "None.",
+      "variables": [
+        "dataSize",
+        "tailLength"
+      ],
+      "externalCosts": [
+        "linq"
+      ]
+    },
+    "fixture-header": {
+      "time": "Fixed 48-byte initialization, fixed literal copies and two big-endian scalar writes.",
+      "auxiliarySpace": "One 48-byte returned array.",
+      "diskSpace": "None.",
+      "variables": [],
+      "externalCosts": []
+    },
+    "fixture-pattern": {
+      "time": "O(length) enumeration, fixed arithmetic per element and ToArray materialization.",
+      "auxiliarySpace": "O(length) returned array; LINQ growth/iterator scratch is external.",
+      "diskSpace": "None.",
+      "variables": [
+        "length"
+      ],
+      "externalCosts": [
+        "linq"
+      ]
+    },
+    "fixture-constructor": {
+      "time": "Fixed captured-reference retention in the primary-constructor declaration; compiled generated implementation is not inspected.",
+      "auxiliarySpace": "One fixed fixture object; the supplied stream/byte array is retained rather than copied.",
+      "diskSpace": "None directly.",
+      "variables": [],
+      "externalCosts": [
+        "baseConstructor"
+      ]
+    },
+    "scalar-property": {
+      "time": "O(1) direct scalar/reference getter, setter or init field access; initializer values are fixed.",
+      "auxiliarySpace": "O(1) existing object fields; no new collection or payload allocation.",
+      "diskSpace": "None.",
+      "variables": [],
+      "externalCosts": []
+    },
+    "literal-property": {
+      "time": "O(1) direct fixed literal return.",
+      "auxiliarySpace": "O(1) literal/reference storage; no per-access payload copy.",
+      "diskSpace": "None.",
+      "variables": [],
+      "externalCosts": []
+    },
+    "throw": {
+      "time": "Fixed authored exception construction/throw syntax; runtime stack capture and propagation are external.",
+      "auxiliarySpace": "Exception/stack storage is external.",
+      "diskSpace": "None.",
+      "variables": [],
+      "externalCosts": [
+        "exceptions"
+      ]
+    },
+    "source-open": {
+      "time": "Fixed cancellation guard, scalar open-count increment and return of the same supplied cursor.",
+      "auxiliarySpace": "O(1) existing references; no new source snapshot.",
+      "diskSpace": "None.",
+      "variables": [],
+      "externalCosts": [
+        "exceptions"
+      ],
+      "assumptions": [
+        "This is a synthetic helper; real AssetSource.OpenRead buffering costs are not modeled by its constant-time implementation."
+      ]
+    },
+    "literal-return": {
+      "time": "O(1) return of false/null; input names/extension collections are not traversed.",
+      "auxiliarySpace": "O(1).",
+      "diskSpace": "None.",
+      "variables": [],
+      "externalCosts": []
+    },
+    "stream-read": {
+      "time": "O(k) local byte copy plus fixed counters/branches and callbackCost, where k<=3 for prefix reads and k<=8191 afterward.",
+      "auxiliarySpace": "O(1) direct state; writes into the caller's buffer without allocating a payload array.",
+      "diskSpace": "None.",
+      "variables": [
+        "k",
+        "callbackCost"
+      ],
+      "externalCosts": [
+        "afterRead",
+        "exceptions"
+      ],
+      "assumptions": [
+        "The original fixture array is already allocated; AfterRead is an arbitrary callback and is not assumed O(1)."
+      ]
+    },
+    "stream-read-dispatch": {
+      "time": "Fixed span/token/ValueTask dispatch plus the stream-read cost profile.",
+      "auxiliarySpace": "O(1) direct state; returned ValueTask is completed by this fixture.",
+      "diskSpace": "None.",
+      "variables": [
+        "k",
+        "callbackCost"
+      ],
+      "externalCosts": [
+        "afterRead",
+        "exceptions"
+      ]
+    },
+    "stream-dispose": {
+      "time": "Fixed local state/counter updates per attempt, optional synthetic IOException, then base Stream disposal.",
+      "auxiliarySpace": "O(1) direct state plus external exception/base implementation storage.",
+      "diskSpace": "None; this fixture does not own an OS file.",
+      "variables": [],
+      "externalCosts": [
+        "exceptions",
+        "baseDispose"
+      ]
+    },
+    "retirement-dispatch": {
+      "time": "Fixed async delegate dispatch plus external owner retirement.",
+      "auxiliarySpace": "O(1) captured references and async state.",
+      "diskSpace": "Retained prepared stage remains governed by the owner.",
+      "variables": [],
+      "externalCosts": [
+        "cleanup"
+      ]
+    },
+    "prepare-dispatch": {
+      "time": "Fixed delegate dispatch plus the selected TryPrepareAsync path.",
+      "auxiliarySpace": "O(1) captured references; preparation costs are delegated.",
+      "diskSpace": "As preparation path.",
+      "variables": [
+        "N"
+      ],
+      "externalCosts": [
+        "preparation"
+      ]
+    },
+    "cancel-callback": {
+      "time": "Fixed BytesRead comparison and cancellation dispatch once the body is reached; registered callbacks/runtime handling may dominate.",
+      "auxiliarySpace": "O(1) direct state plus cancellation implementation scratch.",
+      "diskSpace": "None directly.",
+      "variables": [
+        "callbackCost"
+      ],
+      "externalCosts": [
+        "cancellation"
+      ]
+    },
+    "pattern-selector": {
+      "time": "O(1) integer arithmetic/modulo and byte conversion per index.",
+      "auxiliarySpace": "O(1); array materialization belongs to CreatePattern.",
+      "diskSpace": "None.",
+      "variables": [],
+      "externalCosts": []
+    },
+    "registration": {
+      "time": "O(providerCount) authored registration constructions, fixed providerCount=6 in this initializer; provider constructors and the chained startup constructor are external/unreviewed.",
+      "auxiliarySpace": "A fixed six-reference collection plus external provider/chain/startup storage.",
+      "diskSpace": "None directly.",
+      "variables": [
+        "providerCount"
+      ],
+      "externalCosts": [
+        "providerConstructors",
+        "windowStartup"
+      ],
+      "assumptions": [
+        "This source scope is a constructor initializer, not a lambda.",
+        "Only registration and the empty delegating body are scoped; the large injected constructor, UI initialization and unrelated MainWindow methods are not reviewed."
+      ]
+    },
+    "ui-prepare": {
+      "time": "Fixed local routing/ownership bookkeeping plus one chosen preparation path and shared admission. Existing cache lookup is expected O(hashKeyCost+1), worst-case O(hashKeyCost+cacheEntries*keyEqualityCost) under collisions. Cache insertion is expected amortized O(hashKeyCost+1), with O(cacheEntries) resize work. Add to retained-owner List is amortized O(1), resizing O(retainedOwners).",
+      "auxiliarySpace": "Fixed local state and at most four pending prerequisite references; retained-owner List growth/cache paths and all prepared/decoded/waveform resources are external.",
+      "diskSpace": "Eligible VAG O(N) original stage; unchanged game fallback may retain a cached rendered WAV of external size WavBytes.",
+      "variables": [
+        "N",
+        "cacheEntries",
+        "hashKeyCost",
+        "keyEqualityCost",
+        "retainedOwners",
+        "WavBytes"
+      ],
+      "externalCosts": [
+        "taskRun",
+        "preparation",
+        "existingAudioPreparation",
+        "existingGameConversion",
+        "cacheAndFileCheck",
+        "windowsFirstAdmission",
+        "cleanup"
+      ],
+      "assumptions": [
+        "The dictionary declaration is observed at line43; no AudioPreviewCacheKey hash/equality implementation is re-reviewed.",
+        "A clean unsupported VAG probe falls through the existing WAV cache branch; eligible staging preserves the original decoder filename separately from its private .vag suffix.",
+        "All codec/container decoding, waveform creation, native platform admission and source/OS retirement remain external."
+      ]
+    },
+    "vag-task-dispatch": {
+      "time": "Fixed Task.Run delegate dispatch plus TryPrepareAsync; scheduling/queue delay is external.",
+      "auxiliarySpace": "O(1) captured references plus task/preparation storage.",
+      "diskSpace": "O(N) only if preparation admits the original stream.",
+      "variables": [
+        "N"
+      ],
+      "externalCosts": [
+        "taskRun",
+        "preparation"
+      ]
+    }
+  },
+  "sourceFiles": [
+    {
+      "id": "prep",
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\VagPlaybackPreparation.cs",
+      "relativePath": "src/NeversoftMultitool/Core/Formats/Audio/VagPlaybackPreparation.cs",
+      "sourceSha256": "0A3ABCB84EEB63F5BF50470392A4DBAD61CBB9F0D0606C834D4E151CC5437E99",
+      "sourceBytes": 9754,
+      "lineCount": 157,
+      "lineEndings": {
+        "CRLF": 157,
+        "LFOnly": 0
+      },
+      "scopes": [
+        {
+          "id": "try-prepare",
+          "signature": "internal static async Task<PreparedMediaFile?> TryPrepareAsync(AssetSource source, string originalFileName, long expectedLength, CancellationToken cancellationToken = default)",
+          "declarationLines": [
+            32,
+            92
+          ],
+          "bodyLines": [
+            34,
+            92
+          ],
+          "xmlDocLines": [
+            13,
+            31
+          ],
+          "costProfile": "prepare",
+          "kind": "method",
+          "bodyByteOffset": 2921,
+          "bodyByteLength": 2781,
+          "bodySha256": "6B7CDF56CE07E40338F8002ABEBBAF7052A71FE4E7621A34A87974D985BCF3D5",
+          "xmlDocumentation": "Present: summary, parameters, return and exceptions; TryPrepareAsync additionally documents worker/ownership/buffer/suffix behavior."
+        },
+        {
+          "id": "read-prefix",
+          "signature": "private static async Task ReadPrefixAsync(Stream input, Memory<byte> prefix, CancellationToken cancellationToken)",
+          "declarationLines": [
+            102,
+            116
+          ],
+          "bodyLines": [
+            103,
+            116
+          ],
+          "xmlDocLines": [
+            94,
+            101
+          ],
+          "costProfile": "prefix",
+          "kind": "method",
+          "bodyByteOffset": 6608,
+          "bodyByteLength": 530,
+          "bodySha256": "FB947C197292C086AF67FA5846F7E010A05BD645EDCF9A18188ACD5308E578A8",
+          "xmlDocumentation": "Present: summary, parameters, return and exceptions; TryPrepareAsync additionally documents worker/ownership/buffer/suffix behavior."
+        },
+        {
+          "id": "copy-encoded",
+          "signature": "private static async Task CopyEncodedAsync(Stream input, ReadOnlyMemory<byte> prefix, Stream output, long expectedLength, CancellationToken cancellationToken)",
+          "declarationLines": [
+            129,
+            156
+          ],
+          "bodyLines": [
+            131,
+            156
+          ],
+          "xmlDocLines": [
+            118,
+            128
+          ],
+          "costProfile": "copy",
+          "kind": "method",
+          "bodyByteOffset": 8443,
+          "bodyByteLength": 1308,
+          "bodySha256": "E91E9C9E01CAC0C3CD4BF079EB4EAC77A8BB57E1350A137E2EEA1D7D38C17B03",
+          "xmlDocumentation": "Present: summary, parameters, return and exceptions; TryPrepareAsync additionally documents worker/ownership/buffer/suffix behavior."
+        },
+        {
+          "id": "prepared-producer-lambda",
+          "signature": "(output, token) => CopyEncodedAsync(input, prefix, output, expectedLength, token)",
+          "declarationLines": [
+            53,
+            53
+          ],
+          "bodyLines": [
+            53,
+            53
+          ],
+          "xmlDocLines": null,
+          "costProfile": "copy-dispatch",
+          "kind": "lambda",
+          "note": "Raw line also contains surrounding producer-argument punctuation.",
+          "bodyByteOffset": 3936,
+          "bodyByteLength": 104,
+          "bodySha256": "6D51A22EF3F23AA292732BE629120120AF7EBBEACEFC914A8AED88568815E27B",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\VagPlaybackPreparationTests.cs",
+      "relativePath": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagPlaybackPreparationTests.cs",
+      "sourceSha256": "958EFBC949A9379ED7AE642DEE817281714D58A735C946B7718B2394AD693146",
+      "sourceBytes": 22055,
+      "lineCount": 461,
+      "lineEndings": {
+        "CRLF": 0,
+        "LFOnly": 461
+      },
+      "scopes": [
+        {
+          "id": "test-exact",
+          "signature": "public async Task ShortForwardReadsStageExactOriginalBytesAndCloseBeforeReturning()",
+          "declarationLines": [
+            13,
+            41
+          ],
+          "bodyLines": [
+            14,
+            41
+          ],
+          "xmlDocLines": [
+            11,
+            11
+          ],
+          "costProfile": "test-staging",
+          "kind": "method",
+          "bodyByteOffset": 611,
+          "bodyByteLength": 1453,
+          "bodySha256": "8A326A75B695DB022115402EC43C86ADC1F5F51279DA422D4E6C8CED37E2DD8D",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "test-filename",
+          "signature": "public async Task OriginalFilenameDoesNotRestrictEligiblePrivateVagStaging(string originalFileName)",
+          "declarationLines": [
+            48,
+            60
+          ],
+          "bodyLines": [
+            49,
+            60
+          ],
+          "xmlDocLines": [
+            43,
+            44
+          ],
+          "costProfile": "test-staging",
+          "kind": "method",
+          "bodyByteOffset": 2518,
+          "bodyByteLength": 553,
+          "bodySha256": "D7B03E00D55C6FC5EE56A4E75BFF2642C735E37C92EA314C2F8E5DCF12A051DF",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "test-decline",
+          "signature": "public async Task UnsupportedInputDeclinesAfterCleanBoundedRetirement(string kind)",
+          "declarationLines": [
+            68,
+            87
+          ],
+          "bodyLines": [
+            69,
+            87
+          ],
+          "xmlDocLines": [
+            62,
+            63
+          ],
+          "costProfile": "test-decline",
+          "kind": "method",
+          "bodyByteOffset": 3463,
+          "bodyByteLength": 690,
+          "bodySha256": "19013228831668FDD6D2105741243766A3D3DCC451BF7916DCD600BA8BADB208",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "test-truncation",
+          "signature": "public async Task RecognizedTruncatedExtentThrowsAndRetiresTheProbe()",
+          "declarationLines": [
+            91,
+            105
+          ],
+          "bodyLines": [
+            92,
+            105
+          ],
+          "xmlDocLines": [
+            89,
+            89
+          ],
+          "costProfile": "test-header-error",
+          "kind": "method",
+          "bodyByteOffset": 4375,
+          "bodyByteLength": 644,
+          "bodySha256": "35FE0CA9A091E38FA33DCBAC78F6F3F7455E13A639832C21EDF6C981312DBDB9",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "test-length",
+          "signature": "public async Task EncodedTailLengthMismatchNeverTransfersPartialOutput(int lengthDelta)",
+          "declarationLines": [
+            112,
+            133
+          ],
+          "bodyLines": [
+            113,
+            133
+          ],
+          "xmlDocLines": [
+            107,
+            108
+          ],
+          "costProfile": "test-staging",
+          "kind": "method",
+          "bodyByteOffset": 5415,
+          "bodyByteLength": 766,
+          "bodySha256": "70EF35FC0F8D67EA5CCEE07DE3D94FA2C7361B0D592C3A52D6AF8E28AA6BEA0D",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "test-pre-cancel",
+          "signature": "public async Task PreCanceledRequestDoesNotAcquireACursor()",
+          "declarationLines": [
+            137,
+            151
+          ],
+          "bodyLines": [
+            138,
+            151
+          ],
+          "xmlDocLines": [
+            135,
+            135
+          ],
+          "costProfile": "test-pre-cancel",
+          "kind": "method",
+          "bodyByteOffset": 6336,
+          "bodyByteLength": 607,
+          "bodySha256": "C2423B32708A9527752796BCB1DC0628772E965A90F3A899D784E378C57F8BBC",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "test-mid-cancel",
+          "signature": "public async Task CancellationDuringBodyStagingRetiresTheOriginalCursor()",
+          "declarationLines": [
+            155,
+            177
+          ],
+          "bodyLines": [
+            156,
+            177
+          ],
+          "xmlDocLines": [
+            153,
+            153
+          ],
+          "costProfile": "test-mid-cancel",
+          "kind": "method",
+          "bodyByteOffset": 7156,
+          "bodyByteLength": 926,
+          "bodySha256": "46031CF5837809584A319152F2EE8F6042D8937674802218A7793E52E45CBFDB",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "test-read-cleanup",
+          "signature": "public async Task OriginalTailReadFailureRemainsPrimaryWhenCursorCleanupFails()",
+          "declarationLines": [
+            181,
+            201
+          ],
+          "bodyLines": [
+            182,
+            201
+          ],
+          "xmlDocLines": [
+            179,
+            179
+          ],
+          "costProfile": "test-retirement",
+          "kind": "method",
+          "bodyByteOffset": 8289,
+          "bodyByteLength": 911,
+          "bodySha256": "04958148D1A8B0FFC473265E6E0FF37A5A4199E17C4BA6998522584C4AE5A617",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "test-eligible-retry",
+          "signature": "public async Task FailedEligibleRetirementRetainsFileAndLeaseUntilExplicitRetry()",
+          "declarationLines": [
+            205,
+            227
+          ],
+          "bodyLines": [
+            206,
+            227
+          ],
+          "xmlDocLines": [
+            203,
+            203
+          ],
+          "costProfile": "test-retirement",
+          "kind": "method",
+          "bodyByteOffset": 9433,
+          "bodyByteLength": 1260,
+          "bodySha256": "D910C90A3676F3A2EF5855FC7EB8065336AEB7B13ABFFDCB7C79C8C459F26902",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "test-decline-retry",
+          "signature": "public async Task FailedUnsupportedRetirementPropagatesAndCanBeRetried()",
+          "declarationLines": [
+            231,
+            246
+          ],
+          "bodyLines": [
+            232,
+            246
+          ],
+          "xmlDocLines": [
+            229,
+            229
+          ],
+          "costProfile": "test-retirement",
+          "kind": "method",
+          "bodyByteOffset": 10915,
+          "bodyByteLength": 780,
+          "bodySha256": "48D753D289C726C8C92A9351E57BDF52EA29EC1C80AB1F3556F485B22E3537F8",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "test-cap",
+          "signature": "public async Task ConservativePcmLimitDeclinesWithoutReadingOrAllocatingDeclaredBody()",
+          "declarationLines": [
+            250,
+            265
+          ],
+          "bodyLines": [
+            251,
+            265
+          ],
+          "xmlDocLines": [
+            248,
+            248
+          ],
+          "costProfile": "test-cap",
+          "kind": "method",
+          "bodyByteOffset": 11917,
+          "bodyByteLength": 591,
+          "bodySha256": "25ECC5632DCAA36E0CC65B06FD499C0FFB9C5C8504C29EE4D80A222BC690C1DB",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "create-vag",
+          "signature": "private static byte[] CreateVag(int dataSize, int tailLength = 0)",
+          "declarationLines": [
+            271,
+            276
+          ],
+          "bodyLines": [
+            272,
+            276
+          ],
+          "xmlDocLines": [
+            267,
+            270
+          ],
+          "costProfile": "fixture-bytes",
+          "kind": "method",
+          "bodyByteOffset": 13023,
+          "bodyByteLength": 146,
+          "bodySha256": "27D1F07F5F4D5C6770E7CF219CE962AD5FC09469D59E97B93AA2FF854D5585D7",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "create-header",
+          "signature": "private static byte[] CreateHeader(int dataSize)",
+          "declarationLines": [
+            281,
+            289
+          ],
+          "bodyLines": [
+            282,
+            289
+          ],
+          "xmlDocLines": [
+            278,
+            280
+          ],
+          "costProfile": "fixture-header",
+          "kind": "method",
+          "bodyByteOffset": 13535,
+          "bodyByteLength": 310,
+          "bodySha256": "DD7664F1C74577A833C19B93784A56E8F412785B267273A1B1CE7D191656ABF0",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "create-pattern",
+          "signature": "private static byte[] CreatePattern(int length)",
+          "declarationLines": [
+            294,
+            297
+          ],
+          "bodyLines": [
+            295,
+            297
+          ],
+          "xmlDocLines": [
+            291,
+            293
+          ],
+          "costProfile": "fixture-pattern",
+          "kind": "method",
+          "bodyByteOffset": 14178,
+          "bodyByteLength": 121,
+          "bodySha256": "9736290D1DEA56587626A8A8DC86550327F6EAB66E49F8466B205A8B35582128",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "source-constructor",
+          "signature": "private sealed class VagTestSource(Stream stream) : AssetSource",
+          "declarationLines": [
+            301,
+            301
+          ],
+          "bodyLines": [
+            301,
+            301
+          ],
+          "xmlDocLines": [
+            299,
+            300
+          ],
+          "costProfile": "fixture-constructor",
+          "kind": "primary_constructor",
+          "note": "No authored constructor body; raw primary-constructor declaration is the hash anchor. Synthesized members are not separately reviewed.",
+          "bodyByteOffset": 14502,
+          "bodyByteLength": 68,
+          "bodySha256": "920EAF723DF45BC94FCB820B57C4B304FA5130A1C9B3308B67CAD17EF44A8E68",
+          "xmlDocumentation": "Present: class summary and primary-constructor parameter."
+        },
+        {
+          "id": "source-open-count",
+          "signature": "internal int OpenCount { get; private set; }",
+          "declarationLines": [
+            304,
+            304
+          ],
+          "bodyLines": [
+            304,
+            304
+          ],
+          "xmlDocLines": [
+            303,
+            303
+          ],
+          "costProfile": "scalar-property",
+          "kind": "auto_property",
+          "note": "One source row covers the generated getter/private setter; no authored accessor body exists.",
+          "bodyByteOffset": 14671,
+          "bodyByteLength": 53,
+          "bodySha256": "0A421D935315E2DDC39D65C1FA5E3AD5EA7DF5F3A5865B19645716FBA1510F6C",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "source-display-name",
+          "signature": "public override string DisplayName => \"test-archive::original.vag\";",
+          "declarationLines": [
+            307,
+            307
+          ],
+          "bodyLines": [
+            307,
+            307
+          ],
+          "xmlDocLines": [
+            306,
+            306
+          ],
+          "costProfile": "literal-property",
+          "kind": "property",
+          "bodyByteOffset": 14752,
+          "bodyByteLength": 76,
+          "bodySha256": "71D84C7F4D2F3A9161BF02771CC3F0D4D1D6FF999D67F63B68BF9B885BA962DE",
+          "xmlDocumentation": "Explicit inheritdoc is present on the overridden property."
+        },
+        {
+          "id": "source-entry-name",
+          "signature": "public override string EntryName => \"original.vag\";",
+          "declarationLines": [
+            310,
+            310
+          ],
+          "bodyLines": [
+            310,
+            310
+          ],
+          "xmlDocLines": [
+            309,
+            309
+          ],
+          "costProfile": "literal-property",
+          "kind": "property",
+          "bodyByteOffset": 14856,
+          "bodyByteLength": 60,
+          "bodySha256": "1C9670BDFCF7FA26A52150706FCCD9197F63D5ED3064AF209B4AA4B46309DCEA",
+          "xmlDocumentation": "Explicit inheritdoc is present on the overridden property."
+        },
+        {
+          "id": "source-read-bytes",
+          "signature": "public override byte[] ReadBytes() => throw new InvalidOperationException(\"Whole-payload reads are forbidden.\");",
+          "declarationLines": [
+            313,
+            313
+          ],
+          "bodyLines": [
+            313,
+            313
+          ],
+          "xmlDocLines": [
+            312,
+            312
+          ],
+          "costProfile": "throw",
+          "kind": "method",
+          "bodyByteOffset": 15035,
+          "bodyByteLength": 121,
+          "bodySha256": "578354B1EEF7277C2974358758391F49045E0E55A9BFE3C662E854E983876391",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "source-open-read",
+          "signature": "public override Stream OpenRead(CancellationToken cancellationToken = default)",
+          "declarationLines": [
+            318,
+            323
+          ],
+          "bodyLines": [
+            319,
+            323
+          ],
+          "xmlDocLines": [
+            315,
+            317
+          ],
+          "costProfile": "source-open",
+          "kind": "method",
+          "bodyByteOffset": 15514,
+          "bodyByteLength": 134,
+          "bodySha256": "CE7BF163B0469E2C9C3911C1F7EEBAC632A682581A97DE9DA844503619D62160",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "source-companion-exists",
+          "signature": "public override bool CompanionExists(string nameWithExtension) => false;",
+          "declarationLines": [
+            326,
+            326
+          ],
+          "bodyLines": [
+            326,
+            326
+          ],
+          "xmlDocLines": [
+            325,
+            325
+          ],
+          "costProfile": "literal-return",
+          "kind": "method",
+          "bodyByteOffset": 15728,
+          "bodyByteLength": 81,
+          "bodySha256": "8FD677D2B7B9C59244825BCEF4CD623673DD67CF374FDA9400F6304505288A8F",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "source-read-companion",
+          "signature": "public override byte[]? TryReadCompanion(string nameWithExtension) => null;",
+          "declarationLines": [
+            329,
+            329
+          ],
+          "bodyLines": [
+            329,
+            329
+          ],
+          "xmlDocLines": [
+            328,
+            328
+          ],
+          "costProfile": "literal-return",
+          "kind": "method",
+          "bodyByteOffset": 15890,
+          "bodyByteLength": 84,
+          "bodySha256": "E0EF327DF18564DAB850FC9F1EE1B4C4AA3FF79B3E8FBFE96B98CE0F5C9826C5",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "source-read-companion-extensions",
+          "signature": "public override byte[]? TryReadCompanion(string stem, IReadOnlyList<string> extensions, IReadOnlyList<string>? subdirs = null) => null;",
+          "declarationLines": [
+            332,
+            333
+          ],
+          "bodyLines": [
+            332,
+            333
+          ],
+          "xmlDocLines": [
+            331,
+            331
+          ],
+          "costProfile": "literal-return",
+          "kind": "method",
+          "bodyByteOffset": 16066,
+          "bodyByteLength": 156,
+          "bodySha256": "BCCC2F0EF7D0BEEB62FAFE162C1E24CA7CFD9B97E582BBE97CF30CA05002EE7D",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "stream-constructor",
+          "signature": "private sealed class VagTestStream(byte[] bytes) : Stream",
+          "declarationLines": [
+            338,
+            338
+          ],
+          "bodyLines": [
+            338,
+            338
+          ],
+          "xmlDocLines": [
+            336,
+            337
+          ],
+          "costProfile": "fixture-constructor",
+          "kind": "primary_constructor",
+          "note": "No authored constructor body; retains the supplied bytes rather than copying them. Generated base/field initialization is not separately inspected.",
+          "bodyByteOffset": 16451,
+          "bodyByteLength": 62,
+          "bodySha256": "AA36244CA6D95C9AB513B551474D2013ACD8BA2B683AEF868D7655F7EF6631EB",
+          "xmlDocumentation": "Present: class summary and primary-constructor parameter."
+        },
+        {
+          "id": "stream-bytes-read",
+          "signature": "internal int BytesRead => _position;",
+          "declarationLines": [
+            343,
+            343
+          ],
+          "bodyLines": [
+            343,
+            343
+          ],
+          "xmlDocLines": [
+            342,
+            342
+          ],
+          "costProfile": "scalar-property",
+          "kind": "property",
+          "bodyByteOffset": 16644,
+          "bodyByteLength": 45,
+          "bodySha256": "E7644DE51D07F20584A2392EB05D7B65604143E6D0781192B47DEBB0DB5ADEE9",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "stream-max-request",
+          "signature": "internal int MaximumRequest { get; private set; }",
+          "declarationLines": [
+            346,
+            346
+          ],
+          "bodyLines": [
+            346,
+            346
+          ],
+          "xmlDocLines": [
+            345,
+            345
+          ],
+          "costProfile": "scalar-property",
+          "kind": "auto_property",
+          "note": "The raw declaration line anchors all generated getter/setter/init accessors; no authored accessor body exists.",
+          "bodyByteOffset": 16782,
+          "bodyByteLength": 58,
+          "bodySha256": "80D413A0737525CE529CA3B9292C82F4C4F8C4E15608ACF7D1874642F6E9937B",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "stream-max-prefix-request",
+          "signature": "internal int MaximumPrefixRequest { get; private set; }",
+          "declarationLines": [
+            349,
+            349
+          ],
+          "bodyLines": [
+            349,
+            349
+          ],
+          "xmlDocLines": [
+            348,
+            348
+          ],
+          "costProfile": "scalar-property",
+          "kind": "auto_property",
+          "note": "The raw declaration line anchors all generated getter/setter/init accessors; no authored accessor body exists.",
+          "bodyByteOffset": 16947,
+          "bodyByteLength": 64,
+          "bodySha256": "59295D3A1C4B1B5662BACABAE319BC022A7B1F93966953E671A5B88848546D93",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "stream-prefix-read-count",
+          "signature": "internal int PrefixReadCount { get; private set; }",
+          "declarationLines": [
+            352,
+            352
+          ],
+          "bodyLines": [
+            352,
+            352
+          ],
+          "xmlDocLines": [
+            351,
+            351
+          ],
+          "costProfile": "scalar-property",
+          "kind": "auto_property",
+          "note": "The raw declaration line anchors all generated getter/setter/init accessors; no authored accessor body exists.",
+          "bodyByteOffset": 17102,
+          "bodyByteLength": 59,
+          "bodySha256": "7AFCFFFC0ABAE2692F165F7148507921929C25E207751D15D5A8D881BDC3EBA7",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "stream-eof-count",
+          "signature": "internal int EofReads { get; private set; }",
+          "declarationLines": [
+            355,
+            355
+          ],
+          "bodyLines": [
+            355,
+            355
+          ],
+          "xmlDocLines": [
+            354,
+            354
+          ],
+          "costProfile": "scalar-property",
+          "kind": "auto_property",
+          "note": "The raw declaration line anchors all generated getter/setter/init accessors; no authored accessor body exists.",
+          "bodyByteOffset": 17256,
+          "bodyByteLength": 52,
+          "bodySha256": "BD7B8E17EE428240E3DF26632D1FB456F6F1F01CBF29753BEFF631EC42BBA6B9",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "stream-dispose-attempts",
+          "signature": "internal int DisposeAttempts { get; private set; }",
+          "declarationLines": [
+            358,
+            358
+          ],
+          "bodyLines": [
+            358,
+            358
+          ],
+          "xmlDocLines": [
+            357,
+            357
+          ],
+          "costProfile": "scalar-property",
+          "kind": "auto_property",
+          "note": "The raw declaration line anchors all generated getter/setter/init accessors; no authored accessor body exists.",
+          "bodyByteOffset": 17410,
+          "bodyByteLength": 59,
+          "bodySha256": "F38610EE78A4705EB050BDA357310CFD6AA525EF199927F1AF56B9E60201CB63",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "stream-dispose-failures",
+          "signature": "internal int DisposeFailures { get; set; }",
+          "declarationLines": [
+            361,
+            361
+          ],
+          "bodyLines": [
+            361,
+            361
+          ],
+          "xmlDocLines": [
+            360,
+            360
+          ],
+          "costProfile": "scalar-property",
+          "kind": "auto_property",
+          "note": "The raw declaration line anchors all generated getter/setter/init accessors; no authored accessor body exists.",
+          "bodyByteOffset": 17578,
+          "bodyByteLength": 51,
+          "bodySha256": "072A708A6CA5ED08B9F1BB38F168C9D39D41FC8FC5F605FED580FC6E353B9F09",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "stream-is-disposed",
+          "signature": "internal bool IsDisposed { get; private set; }",
+          "declarationLines": [
+            364,
+            364
+          ],
+          "bodyLines": [
+            364,
+            364
+          ],
+          "xmlDocLines": [
+            363,
+            363
+          ],
+          "costProfile": "scalar-property",
+          "kind": "auto_property",
+          "note": "The raw declaration line anchors all generated getter/setter/init accessors; no authored accessor body exists.",
+          "bodyByteOffset": 17724,
+          "bodyByteLength": 55,
+          "bodySha256": "BACAFE8ECCC6575D2D0449A69B628915B84D4F7F0463447F91467ED5A76EA2AA",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "stream-read-failure",
+          "signature": "internal IOException? ReadFailure { get; init; }",
+          "declarationLines": [
+            367,
+            367
+          ],
+          "bodyLines": [
+            367,
+            367
+          ],
+          "xmlDocLines": [
+            366,
+            366
+          ],
+          "costProfile": "scalar-property",
+          "kind": "auto_property",
+          "note": "The raw declaration line anchors all generated getter/setter/init accessors; no authored accessor body exists.",
+          "bodyByteOffset": 17886,
+          "bodyByteLength": 57,
+          "bodySha256": "08D04EE2B17CA772C9738255EA8415326B01231343B5E215029B059DF3DB986D",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "stream-failure-offset",
+          "signature": "internal int FailureOffset { get; init; } = int.MaxValue;",
+          "declarationLines": [
+            370,
+            370
+          ],
+          "bodyLines": [
+            370,
+            370
+          ],
+          "xmlDocLines": [
+            369,
+            369
+          ],
+          "costProfile": "scalar-property",
+          "kind": "auto_property",
+          "note": "The raw declaration line anchors all generated getter/setter/init accessors; no authored accessor body exists.",
+          "bodyByteOffset": 18048,
+          "bodyByteLength": 66,
+          "bodySha256": "5A50345731529833145D4CC5A80F958BC2F8E417E200FA85EE8765102B16235C",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "stream-after-read",
+          "signature": "internal Action? AfterRead { get; set; }",
+          "declarationLines": [
+            373,
+            373
+          ],
+          "bodyLines": [
+            373,
+            373
+          ],
+          "xmlDocLines": [
+            372,
+            372
+          ],
+          "costProfile": "scalar-property",
+          "kind": "auto_property",
+          "note": "The raw declaration line anchors all generated getter/setter/init accessors; no authored accessor body exists.",
+          "bodyByteOffset": 18240,
+          "bodyByteLength": 49,
+          "bodySha256": "A7082C4E8BA145F3593D72EAE7D6A9C764794653A26741EC2E992DAADA367C2D",
+          "xmlDocumentation": "Present: useful property summary; generated accessors share the property documentation."
+        },
+        {
+          "id": "stream-can-read",
+          "signature": "public override bool CanRead => !IsDisposed;",
+          "declarationLines": [
+            376,
+            376
+          ],
+          "bodyLines": [
+            376,
+            376
+          ],
+          "xmlDocLines": [
+            375,
+            375
+          ],
+          "costProfile": "scalar-property",
+          "kind": "property",
+          "bodyByteOffset": 18317,
+          "bodyByteLength": 53,
+          "bodySha256": "AB30F9608EDE632942CC017555163871E54DF98D96CBB1CBE54313E1D5520E53",
+          "xmlDocumentation": "Explicit inheritdoc is present on the overridden property."
+        },
+        {
+          "id": "stream-can-seek",
+          "signature": "public override bool CanSeek => false;",
+          "declarationLines": [
+            379,
+            379
+          ],
+          "bodyLines": [
+            379,
+            379
+          ],
+          "xmlDocLines": [
+            378,
+            378
+          ],
+          "costProfile": "literal-property",
+          "kind": "property",
+          "bodyByteOffset": 18398,
+          "bodyByteLength": 47,
+          "bodySha256": "3E753AD25079ECE8CC4B9495982C8DBDD14A2497BFA7C776B0DFDC5FB3E1F685",
+          "xmlDocumentation": "Explicit inheritdoc is present on the overridden property."
+        },
+        {
+          "id": "stream-can-write",
+          "signature": "public override bool CanWrite => false;",
+          "declarationLines": [
+            382,
+            382
+          ],
+          "bodyLines": [
+            382,
+            382
+          ],
+          "xmlDocLines": [
+            381,
+            381
+          ],
+          "costProfile": "literal-property",
+          "kind": "property",
+          "bodyByteOffset": 18473,
+          "bodyByteLength": 48,
+          "bodySha256": "A96A6D27B0B91D36E278627284D540AEF2298A466911E0CD9173FECC04C64E0F",
+          "xmlDocumentation": "Explicit inheritdoc is present on the overridden property."
+        },
+        {
+          "id": "stream-length",
+          "signature": "public override long Length => throw new NotSupportedException();",
+          "declarationLines": [
+            385,
+            385
+          ],
+          "bodyLines": [
+            385,
+            385
+          ],
+          "xmlDocLines": [
+            384,
+            384
+          ],
+          "costProfile": "throw",
+          "kind": "property",
+          "bodyByteOffset": 18549,
+          "bodyByteLength": 74,
+          "bodySha256": "A8A8D37535AC28CB5EA334BEE23D94E7303DEA3D0243F1D2A0063BA06D6D653C",
+          "xmlDocumentation": "Explicit inheritdoc is present on the overridden property."
+        },
+        {
+          "id": "stream-position",
+          "signature": "public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }",
+          "declarationLines": [
+            388,
+            388
+          ],
+          "bodyLines": [
+            388,
+            388
+          ],
+          "xmlDocLines": [
+            387,
+            387
+          ],
+          "costProfile": "throw",
+          "kind": "property",
+          "bodyByteOffset": 18651,
+          "bodyByteLength": 126,
+          "bodySha256": "DD4809008FE39D0DFCDCB697F88DF5524965F5A49F75BA9F05D8EF97E1E54564",
+          "xmlDocumentation": "Explicit inheritdoc is present on the overridden property."
+        },
+        {
+          "id": "stream-read-span",
+          "signature": "public override int Read(Span<byte> buffer)",
+          "declarationLines": [
+            393,
+            420
+          ],
+          "bodyLines": [
+            394,
+            420
+          ],
+          "xmlDocLines": [
+            390,
+            392
+          ],
+          "costProfile": "stream-read",
+          "kind": "method",
+          "bodyByteOffset": 19111,
+          "bodyByteLength": 995,
+          "bodySha256": "D303B8AB643B8C784D4407597832422A2AB178603C420B82449281C1D0A5641B",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "stream-read-array",
+          "signature": "public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));",
+          "declarationLines": [
+            423,
+            423
+          ],
+          "bodyLines": [
+            423,
+            423
+          ],
+          "xmlDocLines": [
+            422,
+            422
+          ],
+          "costProfile": "stream-read-dispatch",
+          "kind": "method",
+          "bodyByteOffset": 20199,
+          "bodyByteLength": 110,
+          "bodySha256": "802BE517DECE80155D7ACAC69F1912554E674D16C9619D9BB77651F474227E2F",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "stream-read-async",
+          "signature": "public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)",
+          "declarationLines": [
+            426,
+            430
+          ],
+          "bodyLines": [
+            427,
+            430
+          ],
+          "xmlDocLines": [
+            425,
+            425
+          ],
+          "costProfile": "stream-read-dispatch",
+          "kind": "method",
+          "bodyByteOffset": 20522,
+          "bodyByteLength": 142,
+          "bodySha256": "727C8B62859950042CB8B3BC29281023C79624AB0DFCDEE836149F67F480DC26",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "stream-dispose",
+          "signature": "protected override void Dispose(bool disposing)",
+          "declarationLines": [
+            434,
+            447
+          ],
+          "bodyLines": [
+            435,
+            447
+          ],
+          "xmlDocLines": [
+            432,
+            433
+          ],
+          "costProfile": "stream-dispose",
+          "kind": "method",
+          "bodyByteOffset": 20921,
+          "bodyByteLength": 398,
+          "bodySha256": "4C899C03055104AAD9F5A303630069BA10A2CD9754CB3E76D877A0943A2D85C7",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "stream-flush",
+          "signature": "public override void Flush() => throw new NotSupportedException();",
+          "declarationLines": [
+            450,
+            450
+          ],
+          "bodyLines": [
+            450,
+            450
+          ],
+          "xmlDocLines": [
+            449,
+            449
+          ],
+          "costProfile": "throw",
+          "kind": "method",
+          "bodyByteOffset": 21392,
+          "bodyByteLength": 75,
+          "bodySha256": "5430976CADA60462926DE6D0203BC15E69AB90A916B5A3656580F6717A92A248",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "stream-seek",
+          "signature": "public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();",
+          "declarationLines": [
+            453,
+            453
+          ],
+          "bodyLines": [
+            453,
+            453
+          ],
+          "xmlDocLines": [
+            452,
+            452
+          ],
+          "costProfile": "throw",
+          "kind": "method",
+          "bodyByteOffset": 21566,
+          "bodyByteLength": 104,
+          "bodySha256": "7DF4DC30010DAF0357F5C966D42C116FE13248D2E7859BA3CE4601042CADAD9C",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "stream-set-length",
+          "signature": "public override void SetLength(long value) => throw new NotSupportedException();",
+          "declarationLines": [
+            456,
+            456
+          ],
+          "bodyLines": [
+            456,
+            456
+          ],
+          "xmlDocLines": [
+            455,
+            455
+          ],
+          "costProfile": "throw",
+          "kind": "method",
+          "bodyByteOffset": 21757,
+          "bodyByteLength": 89,
+          "bodySha256": "1E8908EE8ABF15D5C0F3524A40FE85DB97F6E7E127A6C2423C49F7D35847D9B7",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "stream-write",
+          "signature": "public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();",
+          "declarationLines": [
+            459,
+            459
+          ],
+          "bodyLines": [
+            459,
+            459
+          ],
+          "xmlDocLines": [
+            458,
+            458
+          ],
+          "costProfile": "throw",
+          "kind": "method",
+          "bodyByteOffset": 21936,
+          "bodyByteLength": 111,
+          "bodySha256": "290E46A542F1D75628CA01BF700C8DFDF0E9D9DDC826B1C72B7602E7DA363361",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        },
+        {
+          "id": "assert-truncation-lambda",
+          "signature": "() => VagPlaybackPreparation.TryPrepareAsync(source, \"truncated.vag\", bytes.LongLength, TestContext.Current.CancellationToken)",
+          "declarationLines": [
+            98,
+            99
+          ],
+          "bodyLines": [
+            98,
+            99
+          ],
+          "xmlDocLines": null,
+          "costProfile": "prepare-dispatch",
+          "kind": "lambda",
+          "note": "Raw line range includes surrounding assertion-call syntax.",
+          "bodyByteOffset": 4587,
+          "bodyByteLength": 211,
+          "bodySha256": "3B4A3F404ED4711E940DA1D022B71EAF5C52DA9BA37969555F8998A84BE9B82F",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        },
+        {
+          "id": "assert-length-lambda",
+          "signature": "() => VagPlaybackPreparation.TryPrepareAsync(source, \"tail.vag\", bytes.LongLength + lengthDelta, TestContext.Current.CancellationToken)",
+          "declarationLines": [
+            118,
+            119
+          ],
+          "bodyLines": [
+            118,
+            119
+          ],
+          "xmlDocLines": null,
+          "costProfile": "prepare-dispatch",
+          "kind": "lambda",
+          "note": "Raw line range includes surrounding assertion-call syntax.",
+          "bodyByteOffset": 5572,
+          "bodyByteLength": 200,
+          "bodySha256": "7CAEFF944DAA232BE48C179A00E3E806209293C59E1E9AFC898EC23CDA5187D0",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        },
+        {
+          "id": "assert-pre-cancel-lambda",
+          "signature": "() => VagPlaybackPreparation.TryPrepareAsync(source, \"obsolete.vag\", 64, cancellation.Token)",
+          "declarationLines": [
+            144,
+            145
+          ],
+          "bodyLines": [
+            144,
+            145
+          ],
+          "xmlDocLines": null,
+          "costProfile": "prepare-dispatch",
+          "kind": "lambda",
+          "note": "Raw line range includes surrounding assertion-call syntax.",
+          "bodyByteOffset": 6556,
+          "bodyByteLength": 186,
+          "bodySha256": "A140506BD96325DD90830B4B6706542B2EB9BE7F0167B2FE84E83B133C2D7744",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        },
+        {
+          "id": "assert-mid-cancel-lambda",
+          "signature": "() => VagPlaybackPreparation.TryPrepareAsync(source, \"obsolete.vag\", bytes.LongLength, cancellation.Token)",
+          "declarationLines": [
+            169,
+            170
+          ],
+          "bodyLines": [
+            169,
+            170
+          ],
+          "xmlDocLines": null,
+          "costProfile": "prepare-dispatch",
+          "kind": "lambda",
+          "note": "Raw line range includes surrounding assertion-call syntax.",
+          "bodyByteOffset": 7579,
+          "bodyByteLength": 200,
+          "bodySha256": "AD4AADEE27AAA084CDFE49A2702D238FB9F687ACE758E98352A4C504045ACEF5",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        },
+        {
+          "id": "assert-read-cleanup-lambda",
+          "signature": "() => VagPlaybackPreparation.TryPrepareAsync(new VagTestSource(input), \"tail.vag\", bytes.LongLength, TestContext.Current.CancellationToken)",
+          "declarationLines": [
+            192,
+            193
+          ],
+          "bodyLines": [
+            192,
+            193
+          ],
+          "xmlDocLines": null,
+          "costProfile": "prepare-dispatch",
+          "kind": "lambda",
+          "note": "Raw line range includes surrounding assertion-call syntax.",
+          "bodyByteOffset": 8595,
+          "bodyByteLength": 215,
+          "bodySha256": "40654D16E76050F37917F7A596DAC7BA12E51648E40CAC9B836E45B32E894890",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        },
+        {
+          "id": "assert-eligible-retry-lambda",
+          "signature": "() => VagPlaybackPreparation.TryPrepareAsync(new VagTestSource(input), \"retained.vag\", bytes.LongLength, TestContext.Current.CancellationToken)",
+          "declarationLines": [
+            210,
+            211
+          ],
+          "bodyLines": [
+            210,
+            211
+          ],
+          "xmlDocLines": null,
+          "costProfile": "prepare-dispatch",
+          "kind": "lambda",
+          "note": "Raw line range includes surrounding assertion-call syntax.",
+          "bodyByteOffset": 9567,
+          "bodyByteLength": 219,
+          "bodySha256": "674F336B29D9D49FD9CF5FA0DCB0AE18544A3622F03AF49984644829AA8BFDFE",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        },
+        {
+          "id": "assert-owner-dispose-lambda",
+          "signature": "async () => await owner.DisposeAsync()",
+          "declarationLines": [
+            220,
+            220
+          ],
+          "bodyLines": [
+            220,
+            220
+          ],
+          "xmlDocLines": null,
+          "costProfile": "retirement-dispatch",
+          "kind": "lambda",
+          "note": "Raw line range includes surrounding assertion-call syntax.",
+          "bodyByteOffset": 10353,
+          "bodyByteLength": 87,
+          "bodySha256": "30C4F5006F3F9CFD6932670685B1D941D835F510A21EE91D7B53399A551AFE48",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        },
+        {
+          "id": "assert-decline-retry-lambda",
+          "signature": "() => VagPlaybackPreparation.TryPrepareAsync(new VagTestSource(input), \"raw.vag\", bytes.LongLength, TestContext.Current.CancellationToken)",
+          "declarationLines": [
+            236,
+            237
+          ],
+          "bodyLines": [
+            236,
+            237
+          ],
+          "xmlDocLines": null,
+          "costProfile": "prepare-dispatch",
+          "kind": "lambda",
+          "note": "Raw line range includes surrounding assertion-call syntax.",
+          "bodyByteOffset": 11037,
+          "bodyByteLength": 214,
+          "bodySha256": "CDEC278F75824B22AEC097FD56500A79688133F16DC63679CFFDD4C88E6CC136",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        },
+        {
+          "id": "after-read-cancel-lambda",
+          "signature": "() =>",
+          "declarationLines": [
+            160,
+            166
+          ],
+          "bodyLines": [
+            161,
+            166
+          ],
+          "xmlDocLines": null,
+          "costProfile": "cancel-callback",
+          "kind": "lambda",
+          "bodyByteOffset": 7405,
+          "bodyByteLength": 126,
+          "bodySha256": "623AC23C4A6CFF9C408A829F4DB02D6BC63CBC4E1204B6CEDB488ED62C9C8DE2",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        },
+        {
+          "id": "pattern-selector-lambda",
+          "signature": "static index => (byte)((index * 17 + 3) % 251)",
+          "declarationLines": [
+            296,
+            296
+          ],
+          "bodyLines": [
+            296,
+            296
+          ],
+          "xmlDocLines": null,
+          "costProfile": "pattern-selector",
+          "kind": "lambda",
+          "note": "Raw line includes the enclosing Enumerable.Range/Select/ToArray expression.",
+          "bodyByteOffset": 14184,
+          "bodyByteLength": 109,
+          "bodySha256": "5C51D36C87C6645AEFC1ECA8D46C9A2CFF1E6DDB3DBEB9C4FBEC1592FC154B8B",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\MainWindow.xaml.cs",
+      "relativePath": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+      "sourceSha256": "CEC65F66C035C3DC88CDEF06A92F67D5FE2EA44119DC65A3A05847555F40EE93",
+      "sourceBytes": 44555,
+      "lineCount": 803,
+      "lineEndings": {
+        "CRLF": 803,
+        "LFOnly": 0
+      },
+      "scopes": [
+        {
+          "id": "provider-registration",
+          "signature": "public MainWindow() : this([new Core.Formats.Video.StrMediaDecoderProvider(), new Core.Formats.Vid1.Vid1MediaDecoderProvider(), new Core.Formats.Audio.XaMediaDecoderProvider(), new Core.Formats.Audio.PssMediaDecoderProvider(), new Core.Formats.Audio.PsmfMediaDecoderProvider(), new Core.Formats.Audio.VagMediaDecoderProvider()])",
+          "declarationLines": [
+            54,
+            59
+          ],
+          "bodyLines": [
+            54,
+            59
+          ],
+          "xmlDocLines": [
+            53,
+            53
+          ],
+          "costProfile": "registration",
+          "kind": "constructor_initializer",
+          "note": "Only the provider initializer plus empty delegating body is selected; the injected startup constructor and all unrelated MainWindow methods are delegated/excluded.",
+          "bodyByteOffset": 2851,
+          "bodyByteLength": 375,
+          "bodySha256": "EA415FF388B382A48E32E9E208C0A0B238BD355698BCFBFAB78B00E90BDFBF55",
+          "xmlDocumentation": "Present at xmlDocLines; summary is source documentation, not a claim of complete parameter/exception coverage."
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioConverterTab.xaml.cs",
+      "relativePath": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "sourceSha256": "E5D88CD2E5EA2D5EC5716D9EBEBAD7FD90A87B2A4F781C52DB0899608F03F8FB",
+      "sourceBytes": 111135,
+      "lineCount": 2379,
+      "lineEndings": {
+        "CRLF": 2379,
+        "LFOnly": 0
+      },
+      "scopes": [
+        {
+          "id": "prepare-playback-input",
+          "signature": "private async Task<PreparedMediaInput> PreparePlaybackInputAsync(IListEntry item, ExploreSourceLifetime source, AudioPreviewCacheKey cacheKey, int vabSampleRate, MidiRenderOptions midiOptions, DecodedMediaProviderChain decoders, CancellationToken cancellationToken)",
+          "declarationLines": [
+            2121,
+            2233
+          ],
+          "bodyLines": [
+            2124,
+            2233
+          ],
+          "xmlDocLines": [
+            2112,
+            2120
+          ],
+          "costProfile": "ui-prepare",
+          "kind": "method",
+          "bodyByteOffset": 99113,
+          "bodyByteLength": 5415,
+          "bodySha256": "1D2703919CB488AA4CAA5650F08297ECE7CA6AEACC64EA60615B909D79003865",
+          "xmlDocumentation": "Present: summary, parameters and owned-input return; failed-retirement ordering is explained by inline source comments, not a separate XML exception inventory."
+        },
+        {
+          "id": "vag-task-lambda",
+          "signature": "() => VagPlaybackPreparation.TryPrepareAsync(vagParent.Source, vagParent.FileName, vagParent.Size, cancellationToken)",
+          "declarationLines": [
+            2151,
+            2152
+          ],
+          "bodyLines": [
+            2151,
+            2152
+          ],
+          "xmlDocLines": null,
+          "costProfile": "vag-task-dispatch",
+          "kind": "lambda",
+          "note": "Only the newly added VAG Task.Run lambda is separately scoped; existing XA/native-audio/WAV lambdas remain context, not separately reviewed scopes.",
+          "bodyByteOffset": 100424,
+          "bodyByteLength": 232,
+          "bodySha256": "DECE615BD3DF07F4AB8C380D3C666DF669D55B1EAD7620B2261B885A0CDE6CDC",
+          "xmlDocumentation": "No separate member XML block: anonymous lambda expressions are not member XML-documentation targets; enclosing member documentation applies. No CS1587 suppression or invalid XML block is added."
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    "No compiler, build, tests, GUI, audio fixture, codec, production callable, source helper import or network access was executed for this note.",
+    "No source code or existing evidence file is modified; this artifact is the only authored output of this task.",
+    "Historical initial test passes and repaired diagnostics are not represented as final source qualification."
+  ]
+}

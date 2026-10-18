@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-18",
+  "application": "OregonTrailViewer",
+  "sourceCommit": "c207a93e6479fee0a190038b6917784393ad629f",
+  "previousSourceCommit": "f9fbe8597c34174f994f105d419ade73ccc3ad00",
+  "sharedPin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+  "status": {
+    "implementation": "committed",
+    "consumerIntegration": "locked solution restore, normal Full portable/tool/test/Windows builds and 78 affected tests passed",
+    "nativeAcceptance": "open; UI permission valid, Computer Use native pipe unavailable",
+    "releaseReadiness": "open"
+  },
+  "changes": [
+    "Audit PE traversal now uses framework section parsing and the same strict metadata traversal as application captures; removes the duplicate recursive PE reader and required whole-PE byte array. NE remains byte-backed.",
+    "Borrowed metadata reads retain caller position/lifetime, cancellation, exact named/numeric/language identity, RVA/raw offset and payload size without capturing payloads.",
+    "Primary strings CSV keeps its three columns and emits the deterministic neutral/lowest-language default once. New strings_<key>_languages.csv retains exact language IDs and texts. This deliberately repairs prior repeated default-language rows.",
+    "Audit Run delegates the actual CLI route through injectable output writers without changing help/unknown-command/failure exit policies.",
+    "Committed test/audit direct-project lock graphs plus the existing otnedump tool stale Media graph; no package version/content-hash change."
+  ],
+  "validation": {
+    "lockedFullSolutionRestore": true,
+    "portableAndTests": {
+      "summaryWarnings": 6,
+      "summaryErrors": 0,
+      "diagnosticIds": [
+        "NU1902",
+        "NU1903",
+        "xUnit1051"
+      ],
+      "changedSourceDiagnosticCount": 0,
+      "logSha256": "243aca8b8c82fb2f76a2641a387827ae49e0ef86a2fd5e82191000998b0fb331"
+    },
+    "windowsApplication": {
+      "summaryWarnings": 21,
+      "summaryErrors": 0,
+      "diagnosticIds": [
+        "NU1902",
+        "NU1903",
+        "WIN2D0001"
+      ],
+      "changedSourceDiagnosticCount": 0,
+      "logSha256": "56e0931dc8246af792df3e674b1e02cab643455a2d77720799e77ddae4e6e620"
+    },
+    "affectedSummary": {
+      "tests": 78,
+      "passed": 78,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792341253406,
+      "stop": 1792341255102
+    },
+    "newCases": 19,
+    "existingCases": 59,
+    "selectedMethods": 51,
+    "cohort": {
+      "PortableResourceTests": 5,
+      "ResourceCaptureTests": 6,
+      "SelectedResourceCaptureTests": 22,
+      "ResourceReadStreamTests": 7,
+      "ResourceCaptureBudgetTests": 4,
+      "OregonResourceSnapshotTests": 8,
+      "PaletteIdentityTests": 7,
+      "PeResourceMetadataTests": 10,
+      "AssetAuditOutputTests": 9
+    },
+    "sourceBindings": 17,
+    "testDeploymentMatched": true,
+    "coverage": [
+      "Independent PE32/PE32+ RVA/raw-offset oracle and named/numeric/language identity.",
+      "Five-GiB sparse stream with 4096-byte read budget and payload-read refusal; this is synthetic sparse length, not an allocated five-GiB fixture.",
+      "Cancellation/borrowed-position and cyclic/truncated/malformed policies across metadata/capture/audit.",
+      "Actual audit Run CSV escaping/default/per-language contents and failure/help exits."
+    ],
+    "qualificationResultSha256": "dd2fa8aa7d3cecc2f12b65be01d98821cbb51c900026718b3fb5369268c72f7f",
+    "sourceCorrespondenceSha256": "7dcbeabe010db9182f3e7d5fe33423ec1bdc72f1dcf72a38281c6758b49838d3",
+    "closureSha256": "e270a1bb0060b5013091410cc645780df80a5e4e09cc8a18bfd5ee8ad22ba8d1",
+    "applicationCheckpointSha256": "391dae6aad1a5819e05c578be8536ce3116553fc9ac15e5fc9964d7db31079d7"
+  },
+  "sourceFiles": {
+    "src/OregonTrailViewer/Core/PeResources.cs": "6cf0a2d0b7cca914bc8cb1cb7f48911526acf750c4976cccbb51a741becaf43e",
+    "src/OregonTrailViewer/Core/PeResourceMetadata.cs": "3f82c0b8d13ae2d42f52bfcdd7dde15e7c932495d44035d6fa94de71ed6dc1c6",
+    "tools/otassetaudit/Program.cs": "fb99f8f60d46f54f9f2b4fbc6526ef1cb734c2b9e7e62a0b06c85c24ce61b169",
+    "tools/otassetaudit/otassetaudit.csproj": "9a58dcd8ddb5d02f3337266d985bfde3d4936fccc38e07de24373021abd187da",
+    "tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj": "e6df019648865c413872afe2f1da20d3ceb2a7a7a13593c11a73844753ddb671",
+    "tests/OregonTrailViewer.Tests/Core/PeResourceMetadataTests.cs": "32f9d3d28b03f2f4c246db9ee40764dfa55db79e9706d632a3ed8a9a45d8c18b",
+    "tests/OregonTrailViewer.Tests/Core/AssetAuditOutputTests.cs": "db2c9d32e3a6bb1a63fefec90edf0b6cde9b23b03dcc64346fccfc64d6855715",
+    "tests/OregonTrailViewer.Tests/Core/PortableResourceTests.cs": "4576a60eda84e043b4d5f44f0500d354c418faa7df51f92d5e937e8d6014bdef",
+    "tests/OregonTrailViewer.Tests/Core/ResourceCaptureTests.cs": "7a8026bc1100081b245ab53296c851626d9734422e7e3f5df2ebd936de9c5b5a",
+    "tests/OregonTrailViewer.Tests/Core/SelectedResourceCaptureTests.cs": "d1c0ee4d5a858bd65df128807fb643cb1af5d7e0e30c658de367b9a5e8ef4119",
+    "tests/OregonTrailViewer.Tests/Core/ResourceReadStreamTests.cs": "67e00a9a7676a426b2155acd956093053d495d0a6cfc8f9961749596482a9aaf",
+    "tests/OregonTrailViewer.Tests/Core/ResourceCaptureBudgetTests.cs": "7a79f43ebea49c3a921cd10b276c93b65cd61a3f4c6bcce9ddcf2152b648fe26",
+    "tests/OregonTrailViewer.Tests/Core/OregonResourceSnapshotTests.cs": "3df2dd6f1fdb5b67d2700a26c24a3ed51be1c3947326553b22b3f48815734166",
+    "tests/OregonTrailViewer.Tests/Core/PaletteIdentityTests.cs": "e6655aff0e312b73f9147e31350cdf41fccdcdd4b74b2ddb3ca5d51a31968315",
+    "tests/OregonTrailViewer.Tests/Core/PeFixtures.cs": "42bd863423226a914bfb0f269e0d4167fbe04ec17309d7f547efee5835d610ca",
+    "Directory.Build.props": "eec47bf466575a5c594fcc9d629eafd675d7c6b514703c13e701dc624e244e8c",
+    "Directory.Packages.props": "65feb009e9cd40c5cdfed5d914463e101b92609e9a43c2d84844f209dc166de4",
+    "OregonTrailViewer.slnx": "fb890d68fc96e72988b8372ed63e65ec107ca6ded263ac25a3173bc508fb3d9a",
+    "shared/Multitool.Shared/tools/scripts/Multitool.Build.psm1": "7413d5911477da739cce764b1a456d967f204f72a395275be83c628e5e08fb73"
+  },
+  "sourceCorrespondence": {
+    "testDeploymentMatched": true,
+    "bindings": {
+      "audit": {
+        "assembly": "C:/dev/Multitool/OTWINRe/tools/otassetaudit/bin/Release/net10.0/otassetaudit.dll",
+        "pdbGuid": "e603d512-b969-4a3d-b63c-98a2c86efec2",
+        "pdb": "C:/dev/Multitool/OTWINRe/tools/otassetaudit/bin/Release/net10.0/otassetaudit.pdb",
+        "assemblySha256": "318c8c18d8311a0774e22c42988689c9e576fe9774244a9375f0f5341a4e22d1",
+        "pdbSha256": "f657050d4de29eeaf4fb79ee6977d95a12327e50b3ab9467e7f0515ee4500c32",
+        "sources": {
+          "tools/otassetaudit/Program.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tools/otassetaudit/Program.cs",
+            "sha256": "fb99f8f60d46f54f9f2b4fbc6526ef1cb734c2b9e7e62a0b06c85c24ce61b169"
+          }
+        }
+      },
+      "windows": {
+        "assembly": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll",
+        "pdbGuid": "29dde08e-81c0-4105-b8de-c67d8369f91f",
+        "pdb": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.pdb",
+        "assemblySha256": "94b4a7e4efa2a2e476fada648f0ade2d2ed0c6b51a84d9d765fa776f2b424d0a",
+        "pdbSha256": "43ecc41ae2ff6e263f6bd2e1e310d54458bbe472f2bbcae6f0ef4b32c28725d8",
+        "sources": {
+          "src/OregonTrailViewer/Core/PeResourceMetadata.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/PeResourceMetadata.cs",
+            "sha256": "3f82c0b8d13ae2d42f52bfcdd7dde15e7c932495d44035d6fa94de71ed6dc1c6"
+          },
+          "src/OregonTrailViewer/Core/PeResources.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/PeResources.cs",
+            "sha256": "6cf0a2d0b7cca914bc8cb1cb7f48911526acf750c4976cccbb51a741becaf43e"
+          }
+        }
+      },
+      "tests": {
+        "assembly": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll",
+        "pdbGuid": "b4edcc6c-d58e-4ac0-8479-d4b7fb4132c5",
+        "pdb": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.pdb",
+        "assemblySha256": "2d492e6f28019217ac93e8862687043eba3b8870344d2b233190e6afde5bbcbc",
+        "pdbSha256": "8d95655963605b436c9399c2fd6355d7d788fe843e04687cf7f785f1ff10ec86",
+        "sources": {
+          "tests/OregonTrailViewer.Tests/Core/PortableResourceTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/PortableResourceTests.cs",
+            "sha256": "4576a60eda84e043b4d5f44f0500d354c418faa7df51f92d5e937e8d6014bdef"
+          },
+          "tests/OregonTrailViewer.Tests/Core/ResourceReadStreamTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/ResourceReadStreamTests.cs",
+            "sha256": "67e00a9a7676a426b2155acd956093053d495d0a6cfc8f9961749596482a9aaf"
+          },
+          "tests/OregonTrailViewer.Tests/Core/PeResourceMetadataTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/PeResourceMetadataTests.cs",
+            "sha256": "32f9d3d28b03f2f4c246db9ee40764dfa55db79e9706d632a3ed8a9a45d8c18b"
+          },
+          "tests/OregonTrailViewer.Tests/Core/ResourceCaptureTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/ResourceCaptureTests.cs",
+            "sha256": "7a8026bc1100081b245ab53296c851626d9734422e7e3f5df2ebd936de9c5b5a"
+          },
+          "tests/OregonTrailViewer.Tests/Core/PaletteIdentityTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/PaletteIdentityTests.cs",
+            "sha256": "e6655aff0e312b73f9147e31350cdf41fccdcdd4b74b2ddb3ca5d51a31968315"
+          },
+          "tests/OregonTrailViewer.Tests/Core/AssetAuditOutputTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/AssetAuditOutputTests.cs",
+            "sha256": "db2c9d32e3a6bb1a63fefec90edf0b6cde9b23b03dcc64346fccfc64d6855715"
+          },
+          "tests/OregonTrailViewer.Tests/Core/OregonResourceSnapshotTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/OregonResourceSnapshotTests.cs",
+            "sha256": "3df2dd6f1fdb5b67d2700a26c24a3ed51be1c3947326553b22b3f48815734166"
+          },
+          "tests/OregonTrailViewer.Tests/Core/SelectedResourceCaptureTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/SelectedResourceCaptureTests.cs",
+            "sha256": "d1c0ee4d5a858bd65df128807fb643cb1af5d7e0e30c658de367b9a5e8ef4119"
+          },
+          "tests/OregonTrailViewer.Tests/Core/ResourceCaptureBudgetTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/ResourceCaptureBudgetTests.cs",
+            "sha256": "7a79f43ebea49c3a921cd10b276c93b65cd61a3f4c6bcce9ddcf2152b648fe26"
+          }
+        }
+      },
+      "testDeployedApplication": {
+        "assembly": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.dll",
+        "pdbGuid": "af21100e-f6a9-49ad-ac33-edc34682f34b",
+        "pdb": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.pdb",
+        "assemblySha256": "7c32056923708746d4e249295da23809cf6dd210676645e4aa3f36b444743716",
+        "pdbSha256": "e410087fd8eafd0bcd9fa950dd677f81d6d07923debbed72a73e10c551518a49",
+        "sources": {
+          "src/OregonTrailViewer/Core/PeResourceMetadata.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/PeResourceMetadata.cs",
+            "sha256": "3f82c0b8d13ae2d42f52bfcdd7dde15e7c932495d44035d6fa94de71ed6dc1c6"
+          },
+          "src/OregonTrailViewer/Core/PeResources.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/PeResources.cs",
+            "sha256": "6cf0a2d0b7cca914bc8cb1cb7f48911526acf750c4976cccbb51a741becaf43e"
+          }
+        }
+      },
+      "portable": {
+        "assembly": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll",
+        "pdbGuid": "af21100e-f6a9-49ad-ac33-edc34682f34b",
+        "pdb": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.pdb",
+        "assemblySha256": "7c32056923708746d4e249295da23809cf6dd210676645e4aa3f36b444743716",
+        "pdbSha256": "e410087fd8eafd0bcd9fa950dd677f81d6d07923debbed72a73e10c551518a49",
+        "sources": {
+          "src/OregonTrailViewer/Core/PeResourceMetadata.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/PeResourceMetadata.cs",
+            "sha256": "3f82c0b8d13ae2d42f52bfcdd7dde15e7c932495d44035d6fa94de71ed6dc1c6"
+          },
+          "src/OregonTrailViewer/Core/PeResources.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/PeResources.cs",
+            "sha256": "6cf0a2d0b7cca914bc8cb1cb7f48911526acf750c4976cccbb51a741becaf43e"
+          }
+        }
+      },
+      "testDeployedAudit": {
+        "assembly": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/otassetaudit.dll",
+        "pdbGuid": "e603d512-b969-4a3d-b63c-98a2c86efec2",
+        "pdb": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/otassetaudit.pdb",
+        "assemblySha256": "318c8c18d8311a0774e22c42988689c9e576fe9774244a9375f0f5341a4e22d1",
+        "pdbSha256": "f657050d4de29eeaf4fb79ee6977d95a12327e50b3ab9467e7f0515ee4500c32",
+        "sources": {
+          "tools/otassetaudit/Program.cs": {
+            "pdbDocument": "C:/dev/Multitool/OTWINRe/tools/otassetaudit/Program.cs",
+            "sha256": "fb99f8f60d46f54f9f2b4fbc6526ef1cb734c2b9e7e62a0b06c85c24ce61b169"
+          }
+        }
+      }
+    },
+    "qualificationFreezeSha256": "55a0fce8b9278798d2ee33f4e7d3378bb8b61cbd14baea0ae0e4f78a149aed3c",
+    "head": "f9fbe8597c34174f994f105d419ade73ccc3ad00",
+    "pin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+    "sourceBindingCount": 17
+  },
+  "lockChanges": [
+    "tests/OregonTrailViewer.Tests/packages.lock.json",
+    "tools/otassetaudit/packages.lock.json",
+    "tools/otnedump/packages.lock.json"
+  ],
+  "initialFailure": {
+    "phase": "generate-locks",
+    "wrapperExitCode": 1,
+    "timedOut": false,
+    "reason": "SDK generation completed; post-generation guard refused five incidental CRLF/LF changes in clean pinned Shared locks. All five restored to exact frozen bytes after equality checks. Existing otnedump lock also needed its current Media project graph.",
+    "failedExecutionSha256": "22f6a9e22f00ac6f852f3c033c35d4aa40e29bb459c432e687cd9fcfa3c4bb9f",
+    "lineEndingRestorationSha256": "8ecc6113e7e9161f5cc7ca8b88c818741f5494b7a475a05036d64ddbfcfbee00",
+    "successorCaptureSha256": "8c8cd7b2d77e1f7ef32b452aacc38aea1a2c8d237d0c6cd87f0f5dcf1a786b4d",
+    "generationRepeated": false
+  },
+  "ownership": {
+    "normalAdmissionOverrides": false,
+    "allPhaseProcessesAndDotnetCscAbsentAtClosure": true,
+    "normalCoordinatorInvocationsTerminal": true,
+    "activeOrQueuedFoundationHeavyJob": false,
+    "sharedSubmoduleCleanAndExact": true,
+    "inheritedSixStatusPathsAndIndexPreserved": true,
+    "desktopAudioWslOrPrivateCorpusRead": false,
+    "publicPushOrRelease": false
+  },
+  "evidenceRoot": "TestOutput/otv-audit-pe-reader-20261018",
+  "limits": [
+    "GUI, actual published audit executable, Linux/macOS runtime and release checks remain open.",
+    "NE audit buffering and other image/RCDATA language/default/filename behavior are outside this increment.",
+    "Later audit phases reopen original paths; no atomic audit source snapshot is claimed.",
+    "Existing Core 16-bit resource-ID admission policy remains; this does not claim every PE revision or identifier.",
+    "Existing dependency/analyzer warnings, broader callable/graph/licensing coverage and source-format fidelity remain open."
+  ]
+}

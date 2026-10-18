@@ -5,6 +5,23 @@ TB1-TB6, not a replacement plan or application-wide acceptance. The
 [active-work record](../WORKING-STATE.md) holds the current next action; this
 document preserves the source and evidence below.
 
+## October 18 source increment
+
+Current source `c207a93` retains exact clean Shared `5fe04772`. PE audit now uses
+one strict metadata traversal with the application reader, without loading the
+complete PE payload. A separate string-language CSV preserves all variants while
+primary CSV keeps its three columns and default once. Existing otnedump lock
+graph and new audit/test references restore locked without package upgrades.
+
+[Source-bound receipt](validation/otv-audit-pe-reader-20261018.json):78affected
+passes,19new,0skips/failures; Full portable/tests6warnings andWindows21warnings,
+0errors/no changed-source findings,17source/PDB/deployment bindings. Original
+post-generation guard failure and exact line-ending repair remain recorded.
+No GUI/platform/release acceptance is added. Owner reopened desktop permission
+at11:08AM October18; it persists across compaction, but the native pipe is
+unavailable. NE buffering, image/RCDATA language/filename behavior and later
+audit path reopening remain. Earlier source sections below are historical.
+
 ## Source and integration
 
 - Primary application: `C:/dev/Multitool/OTWINRe`, source
@@ -56,8 +73,8 @@ source. No new desktop interaction occurred in these increments.
 
 ## Remaining work
 
-- Complete the deferred native workflow batch after the owner explicitly reopens
-  Foundation desktop access: source replacement, resizing/DPI, focus/keyboard,
+- Complete the deferred native workflow batch when the native desktop connection
+  returns. October18 authorization remains valid: source replacement, resizing/DPI, focus/keyboard,
   theme/pseudo-localization, list metadata, recursive checks, playback/seek,
   cancellation and retirement failures. Physical Escape remains authoritative.
 - Finish broader localization, diagnostics, source-hashed callable coverage,
@@ -72,7 +89,8 @@ source. No new desktop interaction occurred in these increments.
   selection/raster behavior. Native reconstruction remains outside this program.
 
 Shared contracts and common processing continue independently of those acceptance
-gaps. AWE's selected-level preview lifetime extraction is a concrete next common
-implementation task; its independent catalog/story/clear/report lifetimes and
-advanced rendering/export fidelity must retain their own gates. Bethesda source,
+gaps. The earlier AWE selected-level preview task is now committed at `af3978f3`;
+[its receipt](validation/awe-level-retained-preview-20261016.json) retains native
+race/interaction gaps. Do not repeat that extraction. Independent route lifetimes
+and advanced rendering/export fidelity keep their own gates. Bethesda source,
 pins and the peer's map/display-filtering work remain peer-owned.

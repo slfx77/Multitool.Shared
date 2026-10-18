@@ -6,6 +6,32 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+Desktop authorization: the user reopened UI automation at11:08AM Central on
+October18; permission remains valid across compaction/time changes until revoked.
+Two actual Computer Use connections failed with native pipe unavailable; no app
+window was observed, launched or controlled. Keep GUI acceptance open and continue
+background work; do not treat the tool failure as revoked permission.
+
+
+OTV `c207a93` commits the PE metadata/audit integration in canonical `OTWINRe`,
+exact clean Shared `5fe04772`. One strict traversal serves captures and audit;
+PE audit no longer requires a whole executable array. Primary string CSV keeps
+its columns/default once; a language sidecar retains exact variants. Test/audit
+locks and the stale otnedump Media graph are repaired without package upgrades.
+
+All78affected cases pass,19new, with zero skips/failures. Normal Full portable/
+tests and Windows builds pass6/21warnings,0errors/no changed-source findings.
+All17source/PDB/deployment bindings match. Original post-generation policy
+failure and exact five-lock line-ending restoration remain recorded; successful
+SDK generation was reused. [Receipt](docs/validation/otv-audit-pe-reader-20261018.json).
+
+All owned phase processes and dotnet/csc were absent at terminal closure; the
+normal window is released to Bethesda with no Foundation active/queued heavyjob.
+Original README, six inherited status paths, staging and exact pin remain.
+No desktop, audio, WSL or private corpus was used. GUI permission remains valid;
+native pipe is unavailable. NE buffering, image/RCDATA language choices, later
+audit path reopening, broader quality/fidelity/platform/release gates stay open.
+
 NMT `83f3ce74` commits GFC borrowed-stream parsing and owned nested-companion
 capture in the main application checkout; exact clean Shared `9dc5490d` remains.
 Complete extent/EOF verification precedes table allocation, with existing strict

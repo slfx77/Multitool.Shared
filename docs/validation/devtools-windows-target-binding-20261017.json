@@ -1,0 +1,813 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-18T03:34:51.504213+00:00",
+  "scope": "Bounded same-runtime Windows API project-reference resolution from actual evaluated metadata.",
+  "source": {
+    "sourceCommit": "83a40b29078cd148cec27546d7efc19c6e576285",
+    "beforeHead": "b92575c947dc8cef6cb6d46c390b2b134c6f21ba",
+    "committedTextBinding": {
+      "src/Slfx77.Multitool.DevTools/EvaluatedProject.cs": {
+        "workingSha256": "e5faa279c1d62df001e986f951cf94c4b7c276db25f1bb8ada14f4fc5cad1e6b",
+        "gitBlobSha256": "e5faa279c1d62df001e986f951cf94c4b7c276db25f1bb8ada14f4fc5cad1e6b",
+        "gitTextNormalizationOnly": false
+      },
+      "src/Slfx77.Multitool.DevTools/MsBuildReader.cs": {
+        "workingSha256": "dd57fc8c5c87eb310a21c3af86205afe3296b8364ebfd4248d540644a3558b63",
+        "gitBlobSha256": "dd57fc8c5c87eb310a21c3af86205afe3296b8364ebfd4248d540644a3558b63",
+        "gitTextNormalizationOnly": false
+      },
+      "src/Slfx77.Multitool.DevTools/ProjectReferenceResolver.cs": {
+        "workingSha256": "42bb3b1fe344b0dfda9e01e07f06092a08159eba707588f8745bbb8f935052d7",
+        "gitBlobSha256": "42bb3b1fe344b0dfda9e01e07f06092a08159eba707588f8745bbb8f935052d7",
+        "gitTextNormalizationOnly": false
+      },
+      "tests/Slfx77.Multitool.DevTools.Tests/WindowsProjectReferenceTests.cs": {
+        "workingSha256": "6fc048716a20d902e4168cee7d18c7febc01bab9146855dc463a2c19bcc4df4e",
+        "gitBlobSha256": "6fc048716a20d902e4168cee7d18c7febc01bab9146855dc463a2c19bcc4df4e",
+        "gitTextNormalizationOnly": false
+      }
+    },
+    "testedSourceBytesRetainedAfterCommit": true,
+    "inheritedIndexRetained": true,
+    "sharedInheritedHashesMatched": 4,
+    "files": {
+      "src/Slfx77.Multitool.DevTools/EvaluatedProject.cs": "e5faa279c1d62df001e986f951cf94c4b7c276db25f1bb8ada14f4fc5cad1e6b",
+      "src/Slfx77.Multitool.DevTools/MsBuildReader.cs": "dd57fc8c5c87eb310a21c3af86205afe3296b8364ebfd4248d540644a3558b63",
+      "src/Slfx77.Multitool.DevTools/ProjectReferenceResolver.cs": "42bb3b1fe344b0dfda9e01e07f06092a08159eba707588f8745bbb8f935052d7",
+      "tests/Slfx77.Multitool.DevTools.Tests/WindowsProjectReferenceTests.cs": "6fc048716a20d902e4168cee7d18c7febc01bab9146855dc463a2c19bcc4df4e"
+    }
+  },
+  "behavior": {
+    "change": "Capture evaluated TargetPlatformVersion; preserve explicit/exact target first, then unique highest compatible same-runtime Windows API source before portable fallback.",
+    "retained": "No lower runtime/cross-platform inference, no new dependency or full NuGet negotiation. Missing/malformed/tied metadata stays unresolved, .NET10+ Windows10+ CsWinRT revision boundary retained.",
+    "aweCorrection": "AWE already selects19041 explicitly on its two Shared WinUI references. No current broken AWE edge or completed consumer graph repair is claimed.",
+    "publicContract": "Internal evaluated model only; existing graph schema/identifiers retained; project-edge detail explains bounded resolution."
+  },
+  "builds": {
+    "build-candidate": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\devtools-windows-target-binding-20261017\\build-candidate.ps1"
+      ],
+      "startedUtc": "2026-10-18T03:24:39.606250+00:00",
+      "outerTimeoutSeconds": 600,
+      "processId": 29252,
+      "timedOut": false,
+      "exitCode": 0,
+      "finishedUtc": "2026-10-18T03:24:56.989025+00:00",
+      "logSha256": "0c13d0a3edf642b875bea5355c9ace223b2d6c81a0cb8b5d1322d004257e5f45",
+      "warnings": 19,
+      "errors": 0,
+      "changedFileFindings": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\MsBuildReader.cs(175,52): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\Slfx77.Multitool.DevTools.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\MsBuildReader.cs(83,21): warning S4036: Use an absolute path for this command. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\Slfx77.Multitool.DevTools.csproj]"
+      ],
+      "introducedLineFindings": [],
+      "scope": "Existing assets, --no-restore, normal references Full Release isolated node1. R2 compiles changed test; unchanged producer may be incrementally retained from initial build."
+    },
+    "build-candidate-r2": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\devtools-windows-target-binding-20261017\\build-candidate-r2.ps1"
+      ],
+      "startedUtc": "2026-10-18T03:30:13.087536+00:00",
+      "outerTimeoutSeconds": 600,
+      "processId": 28032,
+      "timedOut": false,
+      "exitCode": 0,
+      "finishedUtc": "2026-10-18T03:30:29.151146+00:00",
+      "logSha256": "26578eba9ca293e41553d56228b62f60012d6e531b98ff681af70e44fa7f8066",
+      "warnings": 2,
+      "errors": 0,
+      "changedFileFindings": [],
+      "introducedLineFindings": [],
+      "scope": "Existing assets, --no-restore, normal references Full Release isolated node1. R2 compiles changed test; unchanged producer may be incrementally retained from initial build."
+    }
+  },
+  "tests": {
+    "passed": 50,
+    "newCases": 13,
+    "skipped": 0,
+    "actual": {
+      "tests": 50,
+      "passed": 50,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792294240254,
+      "stop": 1792294397033
+    },
+    "identityScope": "Exact source-declared class/method multiplicities and unique actual display names; no MTP UID claim.",
+    "classes": {
+      "WindowsProjectReferenceTests": 13,
+      "SemanticProjectTests": 19,
+      "SemanticReferenceProjectTests": 18
+    },
+    "fixtures": "Eleven new cases use SDK evaluation; two unknown-metadata cases use explicit plain-MSBuild projects to reach raw evaluator/resolver boundary. All require unchanged files/no bin or obj and reject Build/Restore.",
+    "priorFailure": {
+      "summary": {
+        "tests": 50,
+        "passed": 37,
+        "failed": 13,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792293948773,
+        "stop": 1792294115326
+      },
+      "accepted": false,
+      "sourceFreezeSha256": "86223510ea0efe6066a054c295c3d6f7e52b91ce9bdf2980cf858f7050f4ea36",
+      "resultSha256": "f019a0b8e55b9ca83474a32a33f3c0ecb3b8ed664cf2473847416787012427fe",
+      "repair": "Test-only: assert declared and terminal edges separately; avoid SDK numeric rejection for raw adversarial metadata. No production change for repair."
+    }
+  },
+  "sourceCorrespondence": {
+    "bindings": [
+      {
+        "AssemblyPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\bin\\Release\\net10.0\\Slfx77.Multitool.DevTools.dll",
+        "AssemblySha256": "C7168D5E253D6751BBB505DD68F43EB4C7D3302EB2A8B94D1B95DCCB8B980A0F",
+        "PdbSha256": "66A64F2AEA394B001A0F69B927BA2888103722840AA549A12D9170D2CF2192C0",
+        "PdbGuid": "476d3d03-4a8a-41e6-baa0-d2546ef5814a",
+        "VerifiedSourceFiles": 41,
+        "VirtualGeneratedDocuments": 0,
+        "SourceDocuments": [
+          {
+            "CompiledHash": "785C812815A8F635206352828C69A1060DA5755E66D17B56F8D01D58CE534782",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\AuditIssue.cs"
+          },
+          {
+            "CompiledHash": "439D18B78C4708996018E19FA650EC20C39FC7EAC741B53934050C1BB325EDD8",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\DependencyChecks.cs"
+          },
+          {
+            "CompiledHash": "2475CBA85D7BC2AFA569EF8237DE28E4117EFC530E0C97BADEA0FB98E6C82FF5",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\DependencyPolicy.cs"
+          },
+          {
+            "CompiledHash": "E37CE4122D60D1EE37D84B47BE62724727025DACF7BF9EB796990EC47E7258A7",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\EvaluatedAssemblyIdentity.cs"
+          },
+          {
+            "CompiledHash": "DB62E210858FDBCDABFE72E3E4CFAE83C45CC974E2A3D93E8AF9209431E3A707",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\EvaluatedPackage.cs"
+          },
+          {
+            "CompiledHash": "E5FAA279C1D62DF001E986F951CF94C4B7C276DB25F1BB8ADA14F4FC5CAD1E6B",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\EvaluatedProject.cs"
+          },
+          {
+            "CompiledHash": "7CF7974AEAA2703F3EF31DF3B6D42A4CE9FEA27C20F84C1B01A0166908E05B1B",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\EvaluatedProjectReference.cs"
+          },
+          {
+            "CompiledHash": "1279DCB428AFCA4F926BD2112C059138C69F16998A4CAABD13DF432DE221925F",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ExcludedSource.cs"
+          },
+          {
+            "CompiledHash": "695A56A31146621648E2B54154AF391DF839FFD1A900A1E1EAE4B018189AD1AD",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\GraphEdge.cs"
+          },
+          {
+            "CompiledHash": "297C9DE4CF65C0ACE5214E59187822FEB822C68879E57C3894DA335B5698E3F1",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\GraphNode.cs"
+          },
+          {
+            "CompiledHash": "1E6243B84FDBD0B54B5EA2DF7AE874ECE06256DDF448B47A114C687145EB8AF9",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\GraphReports.cs"
+          },
+          {
+            "CompiledHash": "5914B939DE26649B49DBE85AC7A340BB39FFFAA786283F5CB0A705D1E823532F",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayerAllowance.cs"
+          },
+          {
+            "CompiledHash": "DE6351FBFEAE165FDCE880A579DA94FA6AC42BAF534AF6BD12E2A047607EB8DF",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayerAllowanceUse.cs"
+          },
+          {
+            "CompiledHash": "89EC6EF3D3DBD31BAD9C028207BA38F1446040A21DE69E8CB1922D4325FD97E2",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayerAssignment.cs"
+          },
+          {
+            "CompiledHash": "EEDC346AE6EBA8738677745AFFFA2534C0D5E26C5B8254E53E40DB8286C6595A",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayeringChecks.cs"
+          },
+          {
+            "CompiledHash": "9718FA1C2D4C2A50F3D8F6EF076A5CA1E39B34772C24D41C436BD6B447AB8784",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayeringPolicy.cs"
+          },
+          {
+            "CompiledHash": "C3077F989DD05A9FEE08B9CDD134BDC67B5CB7D978BF8F2786879E3216C3F2DA",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayeringReport.cs"
+          },
+          {
+            "CompiledHash": "0E0D6BF2AECAE2B69A42B167AB4EA4449CAF060833F1DB7DCABA3930C7780AEF",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayerRule.cs"
+          },
+          {
+            "CompiledHash": "D44CC33A02BD6A0B339F9BA233D194AB08B8A8A4C540240A1679074B17808BEB",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayerViolation.cs"
+          },
+          {
+            "CompiledHash": "9E9B986B28581453BC65E8136DFBDE566EF75A0D8B20EA5DACE365DED90498EC",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\MethodRecord.cs"
+          },
+          {
+            "CompiledHash": "A583A8773F1BDBEF966967E88F2BB9605D36075C31993B410AB6D1BB738A3FD3",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\MethodReview.cs"
+          },
+          {
+            "CompiledHash": "DD57FC8C5C87EB310A21C3AF86205AFE3296B8364EBFD4248D540644A3558B63",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\MsBuildReader.cs"
+          },
+          {
+            "CompiledHash": "BF927BDCC4390C97F0DFC97A943E619FF3665C25A3E3078E57E5658C05F12D67",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\PathGlob.cs"
+          },
+          {
+            "CompiledHash": "236606BD10DF96E3D34A55ACDC30BA09C6197A29BD8062706C0B0233F2AC6CFD",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\Program.cs"
+          },
+          {
+            "CompiledHash": "1DF5545E24B2D7EDFB6D8D889C892FA859D7FE08DD439512A92459244F9D7794",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ProjectCompilation.cs"
+          },
+          {
+            "CompiledHash": "5B1F5B86276CE455BBFBB5A71932B55CF86364292ECD706BE9699E2C0FB71721",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ProjectRecord.cs"
+          },
+          {
+            "CompiledHash": "42BB3B1FE344B0DFDA9E01E07F06092A08159EBA707588F8745BBB8F935052D7",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ProjectReferenceResolver.cs"
+          },
+          {
+            "CompiledHash": "E6393860E5B19992071474BDAE7DB0785AFB510AC69F27B237EC6DC8DBFE6B04",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ReportJson.cs"
+          },
+          {
+            "CompiledHash": "7CDC4FE8C169D9CFE82AEA212D18D91CA96851D0B66714E1E47A4752C5D5C6F4",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ReviewChecks.cs"
+          },
+          {
+            "CompiledHash": "6647B9AC392728454DC3BB55CCF34B8FAE02298BDEE1EB83812DA6B583D574D2",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ReviewLedger.cs"
+          },
+          {
+            "CompiledHash": "7B483C12DBCE8B1500774DC008840EEA9DA167FB880882FBEDB785E070CBB0C7",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SemanticReferenceProjects.cs"
+          },
+          {
+            "CompiledHash": "265DFA9C4F773DAEA8C450B407B59750376F8ECCDD692B99D92846BA4E658842",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceAnalyzer.cs"
+          },
+          {
+            "CompiledHash": "8D376BF74633CCCCD5B5E47BACD41A6E385BA2D587C724A3FAB919CCA9DD350C",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceAssemblyIdentity.cs"
+          },
+          {
+            "CompiledHash": "3288BAD563B5ED47CD99D9DA235846CFB5E6F3A8CD1BE071C399F4450810A82B",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceDiscovery.cs"
+          },
+          {
+            "CompiledHash": "92148CC5AE3F2F7A588855BAEF548CCA1158CDE970DBC9BF00B244D25BBCE8B4",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceExclusion.cs"
+          },
+          {
+            "CompiledHash": "036400840349902EDFDF717E08A1194CF37584EFEA9DE5B77C9A0DC2BC4DF6B5",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceInventory.cs"
+          },
+          {
+            "CompiledHash": "9F5ECC0C1ABF07C306D01C833519E2A3773D9DBE45D7398C5749B15DA238C46D",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourcePolicy.cs"
+          },
+          {
+            "CompiledHash": "B164AA4A0C8A95BEC301AD6878AE0AFF5ABA6931524B878B20FF05BD2CF80F72",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceProjectBinding.cs"
+          },
+          {
+            "CompiledHash": "A3C6048BB4D922B1799A9977F84362A3787B68810CAC67AA86AC3AA23295F227",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\obj\\Release\\net10.0\\Slfx77.Multitool.DevTools.GlobalUsings.g.cs"
+          },
+          {
+            "CompiledHash": "93D67476196EBFC80D1D7D8844B91146CFD678D105F5CE635EB900CA40610C9B",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\obj\\Release\\net10.0\\.NETCoreApp,Version=v10.0.AssemblyAttributes.cs"
+          },
+          {
+            "CompiledHash": "1C546C1A38B5494938AFE61B0D5F2C4F33B7A02EFCBB10E4BBE0BDB9430EE824",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\obj\\Release\\net10.0\\Slfx77.Multitool.DevTools.AssemblyInfo.cs"
+          }
+        ]
+      },
+      {
+        "AssemblyPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.DevTools.Tests.dll",
+        "AssemblySha256": "251B138E320455598A42E8E9A5233B38C98A4AB24912DFE67B5ED5405EE6A015",
+        "PdbSha256": "0C39C2E5D465F29B927A83C513B6F29266FBCB4D6F9E3580A1C83EA1E029C884",
+        "PdbGuid": "084ab0f2-67c2-4562-a7f1-08c495e98f69",
+        "VerifiedSourceFiles": 16,
+        "VirtualGeneratedDocuments": 0,
+        "SourceDocuments": [
+          {
+            "CompiledHash": "FB0CE0A26F9609CF1B4D4F828FE30B2835875643B80AC77D9559AD96850EDC63",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\AnalysisTests.cs"
+          },
+          {
+            "CompiledHash": "A9C4EBC703A25FC2D52A12D3E6D699C2FC6351FBF4CB1CFFD6B6FA7612206C5A",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\DependencyChecksTests.cs"
+          },
+          {
+            "CompiledHash": "16C86E7756A7BC349A17C387448A4AFAD1DB9377197FDAD0D0A62E8D344B7049",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\LanguageConstructTests.cs"
+          },
+          {
+            "CompiledHash": "4207F3A8AE7115C90A21910DF8F1CB7FEA3D5F64A94B7F124E1E4417E0309FDB",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\LayeringChecksTests.cs"
+          },
+          {
+            "CompiledHash": "E906B73DEE23BF00903E66A6524B4EB0F567F1859381BFFEA1C7A1E9DC2301F2",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\PathGlobTests.cs"
+          },
+          {
+            "CompiledHash": "5BA457E4FA525B1B44612047A709ED5FABC64087AB6E761C1A08B564AC1A088C",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\SemanticProjectTests.cs"
+          },
+          {
+            "CompiledHash": "C9C9198DECC17CBBE3B565F84AC0748B0D1614FB6F4513EFD9508758E0B8584D",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\SemanticReferenceProjectTests.cs"
+          },
+          {
+            "CompiledHash": "8247E6325EEB4AEE5C170CBA1D51CA1B3B3618DF6642DC9EC6384516ADCA4D90",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\SourceAssemblyIdentityTests.cs"
+          },
+          {
+            "CompiledHash": "452D6A952091CCC43F7740788F7BE73D838A7222960DF326318B7668DF84B31C",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\TemporaryRepository.cs"
+          },
+          {
+            "CompiledHash": "6FC048716A20D902E4168CEE7D18C7FEBC01BAB9146855DC463A2C19BCC4DF4E",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\WindowsProjectReferenceTests.cs"
+          },
+          {
+            "CompiledHash": "A3C6048BB4D922B1799A9977F84362A3787B68810CAC67AA86AC3AA23295F227",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\obj\\Release\\net10.0\\Slfx77.Multitool.DevTools.Tests.GlobalUsings.g.cs"
+          },
+          {
+            "CompiledHash": "93D67476196EBFC80D1D7D8844B91146CFD678D105F5CE635EB900CA40610C9B",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\obj\\Release\\net10.0\\.NETCoreApp,Version=v10.0.AssemblyAttributes.cs"
+          },
+          {
+            "CompiledHash": "CA16B9D40E3D92282B8BB5F603599CA64D076A3DF9CE0BED64FA7EB9FE37AB8A",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\obj\\Release\\net10.0\\SelfRegisteredExtensions.cs"
+          },
+          {
+            "CompiledHash": "E110BB9FE21CA6C3120A00382C773A086D62A008A0B0D2B76D08416F27D92BF2",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\Users\\mmc99\\.nuget\\packages\\xunit.v3.core.mtp-v1\\3.2.2\\_content\\DefaultRunnerReporters.cs"
+          },
+          {
+            "CompiledHash": "08DAFC97A53CF0D8B16E5BEB2692AF38089C17270A95109B92E8319A8E253607",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\obj\\Release\\net10.0\\XunitAutoGeneratedEntryPoint.cs"
+          },
+          {
+            "CompiledHash": "36C44968D8A404AA09C455D501036C612FDFE150686F7C8EFF763A1CD69FC9F6",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\obj\\Release\\net10.0\\Slfx77.Multitool.DevTools.Tests.AssemblyInfo.cs"
+          }
+        ]
+      },
+      {
+        "AssemblyPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.DevTools.dll",
+        "AssemblySha256": "C7168D5E253D6751BBB505DD68F43EB4C7D3302EB2A8B94D1B95DCCB8B980A0F",
+        "PdbSha256": "66A64F2AEA394B001A0F69B927BA2888103722840AA549A12D9170D2CF2192C0",
+        "PdbGuid": "476d3d03-4a8a-41e6-baa0-d2546ef5814a",
+        "VerifiedSourceFiles": 41,
+        "VirtualGeneratedDocuments": 0,
+        "SourceDocuments": [
+          {
+            "CompiledHash": "785C812815A8F635206352828C69A1060DA5755E66D17B56F8D01D58CE534782",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\AuditIssue.cs"
+          },
+          {
+            "CompiledHash": "439D18B78C4708996018E19FA650EC20C39FC7EAC741B53934050C1BB325EDD8",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\DependencyChecks.cs"
+          },
+          {
+            "CompiledHash": "2475CBA85D7BC2AFA569EF8237DE28E4117EFC530E0C97BADEA0FB98E6C82FF5",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\DependencyPolicy.cs"
+          },
+          {
+            "CompiledHash": "E37CE4122D60D1EE37D84B47BE62724727025DACF7BF9EB796990EC47E7258A7",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\EvaluatedAssemblyIdentity.cs"
+          },
+          {
+            "CompiledHash": "DB62E210858FDBCDABFE72E3E4CFAE83C45CC974E2A3D93E8AF9209431E3A707",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\EvaluatedPackage.cs"
+          },
+          {
+            "CompiledHash": "E5FAA279C1D62DF001E986F951CF94C4B7C276DB25F1BB8ADA14F4FC5CAD1E6B",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\EvaluatedProject.cs"
+          },
+          {
+            "CompiledHash": "7CF7974AEAA2703F3EF31DF3B6D42A4CE9FEA27C20F84C1B01A0166908E05B1B",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\EvaluatedProjectReference.cs"
+          },
+          {
+            "CompiledHash": "1279DCB428AFCA4F926BD2112C059138C69F16998A4CAABD13DF432DE221925F",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ExcludedSource.cs"
+          },
+          {
+            "CompiledHash": "695A56A31146621648E2B54154AF391DF839FFD1A900A1E1EAE4B018189AD1AD",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\GraphEdge.cs"
+          },
+          {
+            "CompiledHash": "297C9DE4CF65C0ACE5214E59187822FEB822C68879E57C3894DA335B5698E3F1",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\GraphNode.cs"
+          },
+          {
+            "CompiledHash": "1E6243B84FDBD0B54B5EA2DF7AE874ECE06256DDF448B47A114C687145EB8AF9",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\GraphReports.cs"
+          },
+          {
+            "CompiledHash": "5914B939DE26649B49DBE85AC7A340BB39FFFAA786283F5CB0A705D1E823532F",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayerAllowance.cs"
+          },
+          {
+            "CompiledHash": "DE6351FBFEAE165FDCE880A579DA94FA6AC42BAF534AF6BD12E2A047607EB8DF",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayerAllowanceUse.cs"
+          },
+          {
+            "CompiledHash": "89EC6EF3D3DBD31BAD9C028207BA38F1446040A21DE69E8CB1922D4325FD97E2",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayerAssignment.cs"
+          },
+          {
+            "CompiledHash": "EEDC346AE6EBA8738677745AFFFA2534C0D5E26C5B8254E53E40DB8286C6595A",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayeringChecks.cs"
+          },
+          {
+            "CompiledHash": "9718FA1C2D4C2A50F3D8F6EF076A5CA1E39B34772C24D41C436BD6B447AB8784",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayeringPolicy.cs"
+          },
+          {
+            "CompiledHash": "C3077F989DD05A9FEE08B9CDD134BDC67B5CB7D978BF8F2786879E3216C3F2DA",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayeringReport.cs"
+          },
+          {
+            "CompiledHash": "0E0D6BF2AECAE2B69A42B167AB4EA4449CAF060833F1DB7DCABA3930C7780AEF",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayerRule.cs"
+          },
+          {
+            "CompiledHash": "D44CC33A02BD6A0B339F9BA233D194AB08B8A8A4C540240A1679074B17808BEB",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\LayerViolation.cs"
+          },
+          {
+            "CompiledHash": "9E9B986B28581453BC65E8136DFBDE566EF75A0D8B20EA5DACE365DED90498EC",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\MethodRecord.cs"
+          },
+          {
+            "CompiledHash": "A583A8773F1BDBEF966967E88F2BB9605D36075C31993B410AB6D1BB738A3FD3",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\MethodReview.cs"
+          },
+          {
+            "CompiledHash": "DD57FC8C5C87EB310A21C3AF86205AFE3296B8364EBFD4248D540644A3558B63",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\MsBuildReader.cs"
+          },
+          {
+            "CompiledHash": "BF927BDCC4390C97F0DFC97A943E619FF3665C25A3E3078E57E5658C05F12D67",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\PathGlob.cs"
+          },
+          {
+            "CompiledHash": "236606BD10DF96E3D34A55ACDC30BA09C6197A29BD8062706C0B0233F2AC6CFD",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\Program.cs"
+          },
+          {
+            "CompiledHash": "1DF5545E24B2D7EDFB6D8D889C892FA859D7FE08DD439512A92459244F9D7794",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ProjectCompilation.cs"
+          },
+          {
+            "CompiledHash": "5B1F5B86276CE455BBFBB5A71932B55CF86364292ECD706BE9699E2C0FB71721",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ProjectRecord.cs"
+          },
+          {
+            "CompiledHash": "42BB3B1FE344B0DFDA9E01E07F06092A08159EBA707588F8745BBB8F935052D7",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ProjectReferenceResolver.cs"
+          },
+          {
+            "CompiledHash": "E6393860E5B19992071474BDAE7DB0785AFB510AC69F27B237EC6DC8DBFE6B04",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ReportJson.cs"
+          },
+          {
+            "CompiledHash": "7CDC4FE8C169D9CFE82AEA212D18D91CA96851D0B66714E1E47A4752C5D5C6F4",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ReviewChecks.cs"
+          },
+          {
+            "CompiledHash": "6647B9AC392728454DC3BB55CCF34B8FAE02298BDEE1EB83812DA6B583D574D2",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\ReviewLedger.cs"
+          },
+          {
+            "CompiledHash": "7B483C12DBCE8B1500774DC008840EEA9DA167FB880882FBEDB785E070CBB0C7",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SemanticReferenceProjects.cs"
+          },
+          {
+            "CompiledHash": "265DFA9C4F773DAEA8C450B407B59750376F8ECCDD692B99D92846BA4E658842",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceAnalyzer.cs"
+          },
+          {
+            "CompiledHash": "8D376BF74633CCCCD5B5E47BACD41A6E385BA2D587C724A3FAB919CCA9DD350C",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceAssemblyIdentity.cs"
+          },
+          {
+            "CompiledHash": "3288BAD563B5ED47CD99D9DA235846CFB5E6F3A8CD1BE071C399F4450810A82B",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceDiscovery.cs"
+          },
+          {
+            "CompiledHash": "92148CC5AE3F2F7A588855BAEF548CCA1158CDE970DBC9BF00B244D25BBCE8B4",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceExclusion.cs"
+          },
+          {
+            "CompiledHash": "036400840349902EDFDF717E08A1194CF37584EFEA9DE5B77C9A0DC2BC4DF6B5",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceInventory.cs"
+          },
+          {
+            "CompiledHash": "9F5ECC0C1ABF07C306D01C833519E2A3773D9DBE45D7398C5749B15DA238C46D",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourcePolicy.cs"
+          },
+          {
+            "CompiledHash": "B164AA4A0C8A95BEC301AD6878AE0AFF5ABA6931524B878B20FF05BD2CF80F72",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceProjectBinding.cs"
+          },
+          {
+            "CompiledHash": "A3C6048BB4D922B1799A9977F84362A3787B68810CAC67AA86AC3AA23295F227",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\obj\\Release\\net10.0\\Slfx77.Multitool.DevTools.GlobalUsings.g.cs"
+          },
+          {
+            "CompiledHash": "93D67476196EBFC80D1D7D8844B91146CFD678D105F5CE635EB900CA40610C9B",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\obj\\Release\\net10.0\\.NETCoreApp,Version=v10.0.AssemblyAttributes.cs"
+          },
+          {
+            "CompiledHash": "1C546C1A38B5494938AFE61B0D5F2C4F33B7A02EFCBB10E4BBE0BDB9430EE824",
+            "Algorithm": "SHA256",
+            "Kind": "VerifiedFile",
+            "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\obj\\Release\\net10.0\\Slfx77.Multitool.DevTools.AssemblyInfo.cs"
+          }
+        ]
+      }
+    ],
+    "requiredOccurrences": 9,
+    "producerAndTestDeploymentMatched": true
+  },
+  "complexity": {
+    "path": "docs/complexity/devtools-windows-target-binding-20261017.json",
+    "sha256": "6096243b394512287ddcd5c9d1cae75662c0d84626549b6556863d8766144b9c",
+    "reviewedScopes": 41,
+    "currentSourceAndRangeHashesMatched": true,
+    "scope": "Changed authored batch plus separate embedded fixture methods, not whole repository coverage."
+  },
+  "preservation": {
+    "inheritedIndexRetained": true,
+    "sharedInheritedHashesMatched": 4,
+    "consumerPinsChanged": false,
+    "liveBethesdaSourcePinIndexPolicyEdited": false,
+    "testedSourceBytesRetainedAfterCommit": true
+  },
+  "evidence": {
+    "path": "docs/validation/evidence/devtools-windows-target-binding-20261017.zip",
+    "sha256": "2ed506bdc38e3fb8b85c99e5bb9ca1b97d727be2755f7a6b661438bb612cb6ab",
+    "bytes": 61686,
+    "files": 28,
+    "fullReadback": true,
+    "containsConsumerPayloadCopies": false
+  },
+  "cleanup": {
+    "retiredOwnedClosedLogs": [
+      {
+        "name": "build-candidate.log",
+        "bytes": 11086,
+        "sha256": "0c13d0a3edf642b875bea5355c9ace223b2d6c81a0cb8b5d1322d004257e5f45"
+      },
+      {
+        "name": "build-candidate-r2.log",
+        "bytes": 1905,
+        "sha256": "26578eba9ca293e41553d56228b62f60012d6e531b98ff681af70e44fa7f8066"
+      },
+      {
+        "name": "run-focused.log",
+        "bytes": 43023,
+        "sha256": "12be7b852b47949d3400ff18bd606ba660e084f75a723e7d46c92ef3d559ae8f"
+      },
+      {
+        "name": "run-focused-r2.log",
+        "bytes": 11760,
+        "sha256": "f414debf61b87515834ff6296dcc3962463e2c001a4fc5ac0c24f7ef68c0ce3a"
+      }
+    ],
+    "retiredBytes": 67774
+  },
+  "acceptance": {
+    "implementation": "committed canonical DevTools83a40b29",
+    "focusedIntegration": "50actual evaluated graph cases and9required source/PDB occurrences across3bindings",
+    "remaining": [
+      "Current package/project/type/static-call graph artifacts for actual consumers",
+      "Other unsupported framework negotiation, reflection and dynamic edges remain explicit",
+      "Existing diagnostics, full callable census, duplication, imported licensing and release quality",
+      "Application GUI/platform/publish and complete M1-M6/TB1-TB6 acceptance"
+    ],
+    "desktopInteraction": false
+  }
+}

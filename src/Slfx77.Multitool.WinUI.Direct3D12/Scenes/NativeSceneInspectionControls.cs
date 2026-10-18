@@ -1,8 +1,10 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -14,19 +16,25 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// </remarks>
 public sealed class NativeSceneInspectionControls : UserControl, IDisposable
 {
+    private readonly PresentationActivity _activity;
+    private readonly Button _detailsButton = new() { MinWidth = 0, Content = new SymbolIcon(Symbol.More) };
+    private readonly Flyout _detailsFlyout = new();
+    private readonly Grid _detailsLayout;
+    private readonly ScrollViewer _detailsScroll;
+    private readonly TextBlock _guidance = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
     private readonly Button _back = new() { MinWidth = 0 };
     private readonly Button _clear = new() { MinWidth = 0 };
     private readonly Button _frame = new() { MinWidth = 0, Content = new SymbolIcon(Symbol.ZoomIn) };
     private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
 
     private readonly TextBlock _evidence = new()
-        { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
+        { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
 
     private readonly TextBlock _identity = new()
-        { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
+        { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
 
     private readonly TextBlock _provenance = new()
-        { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
+        { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
 
     private readonly Button _source = new() { MinWidth = 0, Visibility = Visibility.Collapsed };
     private bool _disposed;
@@ -42,13 +50,18 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     private LocalizationController? _localization;
     private Action<NativeSceneInspectionSnapshot>? _navigateSource;
     private bool _refreshing;
+    [SuppressMessage("Major Code Smell", "S1450:Private fields only used as local variables in methods should become local variables",
+        Justification = "Pending state survives reentrant refresh calls; a local would discard the queued update.")]
     private bool _refreshPending;
     private long _request;
     private CancellationToken _sourceCancellation;
+    private CancellationTokenRegistration _sourceRetired;
     private IStringCatalog _strings = SharedStrings.Create();
     private NativeSceneView? _view;
 
     /// <summary>Creates retained native commands and an AWE-style card without opening graphics or a source.</summary>
+    [SuppressMessage("Major Code Smell", "S1075:URIs should not be hardcoded",
+        Justification = "The ms-appx URI identifies the packaged shared theme, independent of user filesystem paths.")]
     public NativeSceneInspectionControls()
     {
         Resources.MergedDictionaries.Add(new ResourceDictionary
@@ -61,20 +74,20 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         commands.Children.Add(_frame);
         commands.Children.Add(_source);
         var details = new StackPanel { Spacing = 4 };
-        details.Children.Add(SummaryText);
+        details.Children.Add(_guidance);
         details.Children.Add(_identity);
         details.Children.Add(_evidence);
         details.Children.Add(_provenance);
         details.Children.Add(_error);
-        var content = new Grid { RowSpacing = 4 };
-        content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var scroll = new ScrollViewer
+        _detailsLayout = new Grid { RowSpacing = 4, MaxWidth = 560, MaxHeight = 400 };
+        _detailsLayout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        _detailsLayout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _detailsScroll = new ScrollViewer
         {
-            Content = details, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
+            Content = details, MaxHeight = 352, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Disabled
         };
-        // Long command captions must not consume the width or measured height of the inspection text.
+        // Full command captions retain keyboard access without widening the flyout.
         var commandScroll = new ScrollViewer
         {
             Content = commands, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -82,16 +95,35 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
             HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled
         };
         Grid.SetRow(commandScroll, 1);
-        content.Children.Add(scroll);
-        content.Children.Add(commandScroll);
-        // Evidence must not resize the viewport that authorized it; long localized details remain scrollable.
+        _detailsLayout.Children.Add(_detailsScroll);
+        _detailsLayout.Children.Add(commandScroll);
+        _detailsFlyout.Content = _detailsLayout;
+        _detailsFlyout.FlyoutPresenterStyle = new Style(typeof(FlyoutPresenter))
+        {
+            Setters =
+            {
+                new Setter(MaxWidthProperty, double.PositiveInfinity),
+                new Setter(HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch)
+            }
+        };
+        var summary = new Grid { ColumnSpacing = 8 };
+        summary.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        summary.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        summary.Children.Add(SummaryText);
+        Grid.SetColumn(_detailsButton, 1);
+        summary.Children.Add(_detailsButton);
+        // The compact row has the same minimum height before and after a pick.
+        // Full evidence opens outside layout so it cannot resize its authorizing viewport.
         Content = new Border
         {
-            Style = (Style)Resources["MultitoolCardBorderStyle"], Height = 112,
-            Padding = new Thickness(8), Child = content
+            Style = (Style)Resources["MultitoolCardBorderStyle"], MinHeight = 48,
+            Padding = new Thickness(8), Child = summary
         };
+        _activity = new PresentationActivity(this, _detailsFlyout.Hide);
         AutomationProperties.SetAutomationId(SummaryText, "SceneInspection.Selection");
-        AutomationProperties.SetAutomationId(scroll, "SceneInspection.Details");
+        AutomationProperties.SetAutomationId(_detailsScroll, "SceneInspection.Details");
+        AutomationProperties.SetAutomationId(_detailsButton, "SceneInspection.ShowDetails");
+        AutomationProperties.SetAutomationId(_guidance, "SceneInspection.Guidance");
         AutomationProperties.SetAutomationId(commandScroll, "SceneInspection.Commands");
         AutomationProperties.SetAutomationId(_back, "SceneInspection.Back");
         AutomationProperties.SetAutomationId(_clear, "SceneInspection.Clear");
@@ -101,6 +133,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         AutomationProperties.SetAutomationId(_provenance, "SceneInspection.Source");
         AutomationProperties.SetAutomationId(_evidence, "SceneInspection.Evidence");
         AutomationProperties.SetAutomationId(_error, "SceneInspection.Error");
+        _detailsButton.Click += OnDetailsClick;
         _back.Click += OnBack;
         _clear.Click += OnClear;
         _frame.Click += OnFrame;
@@ -113,7 +146,8 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     /// <summary>The retained selected-name or prompt text, also exposed for legacy composition callers.</summary>
     public TextBlock SummaryText { get; } = new()
     {
-        TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, VerticalAlignment = VerticalAlignment.Center
+        TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxLines = 1,
+        IsTextSelectionEnabled = true, VerticalAlignment = VerticalAlignment.Center
     };
 
     /// <summary>Detaches native and display observers before the presenter retires the borrowed view.</summary>
@@ -129,6 +163,8 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         finally
         {
             Loaded -= OnLoaded;
+            _detailsButton.Click -= OnDetailsClick;
+            _activity.Dispose();
             _back.Click -= OnBack;
             _clear.Click -= OnClear;
             _frame.Click -= OnFrame;
@@ -197,6 +233,10 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         _cameraBinding = cameraBinding;
         if (_cameraInput is not null) _cameraInput.StateChanged += OnCameraChanged;
         view.StateChanged += OnViewChanged;
+        _sourceRetired = sourceCancellation.Register(() => DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!_disposed && _generation == generation && sourceCancellation.IsCancellationRequested) ClearBinding();
+        }));
         RefreshState(true);
     }
 
@@ -212,6 +252,8 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     private long ClearBindingCore()
     {
         var generation = checked(++_generation);
+        _sourceRetired.Dispose();
+        _sourceRetired = default;
         if (_view is not null) _view.StateChanged -= OnViewChanged;
         if (_cameraInput is not null) _cameraInput.StateChanged -= OnCameraChanged;
         _cameraInput = null;
@@ -225,6 +267,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         _lastCanFrameSelection = false;
         _lastFollowsAuthoredCamera = false;
         _failure = null;
+        _detailsFlyout.Hide();
         RefreshState(true);
         return generation;
     }
@@ -297,6 +340,10 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         var strings = _strings;
         var failure = _failure;
         var canNavigate = _navigateSource is not null;
+        var prompt = strings.GetString(followsAuthoredCamera
+            ? "SceneInspection.AuthoredCameraPrompt" : "SceneInspection.Prompt");
+        _detailsButton.IsEnabled = current;
+        if (!current) _detailsFlyout.Hide();
         var selected = inspection?.SelectedTarget is not null && inspection.SelectedNodeIndex is { } node &&
                        document is not null && (uint)node < (uint)document.Nodes.Count &&
                        ReferenceEquals(inspection.Domain?.CatalogIdentity, document);
@@ -318,23 +365,31 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
             _provenance.Text = strings.Format("SceneInspection.Source", document.Name,
                 document.SourceIdentity ?? strings.GetString("SceneInspection.Unknown"));
             var evidence = inspection.CurrentResult;
-            _evidence.Text = evidence is not null && evidence.Target.Equals(inspection.SelectedTarget)
-                ? strings.Format("SceneInspection.HitDetails",
+            if (evidence is not null && evidence.Target.Equals(inspection.SelectedTarget))
+            {
+                _evidence.Text = strings.Format("SceneInspection.HitDetails",
                     strings.GetString("SceneInspection.Kind." + evidence.Kind),
                     evidence.PrimitiveIndex is { } primitive ? primitive : strings.GetString("SceneInspection.Unknown"),
                     evidence.TriangleIndex is { } triangle ? triangle : strings.GetString("SceneInspection.Unknown"),
-                    evidence.Distance is { } distance ? distance : strings.GetString("SceneInspection.Unknown"))
-                : "";
+                    evidence.Distance is { } distance ? distance : strings.GetString("SceneInspection.Unknown"));
+            }
+            else
+            {
+                _evidence.Text = "";
+            }
         }
         else
         {
-            SummaryText.Text = strings.GetString(followsAuthoredCamera
-                ? "SceneInspection.AuthoredCameraPrompt" : "SceneInspection.Prompt");
+            SummaryText.Text = prompt;
             _identity.Text = "";
             _provenance.Text = "";
             _evidence.Text = "";
         }
 
+        _guidance.Text = prompt;
+        _guidance.Visibility = selected ? Visibility.Collapsed : Visibility.Visible;
+        ToolTipService.SetToolTip(SummaryText, SummaryText.Text);
+        AutomationProperties.SetName(SummaryText, SummaryText.Text);
         _identity.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
         _provenance.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
         _evidence.Visibility = _evidence.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -343,6 +398,32 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         ToolTipService.SetToolTip(_provenance, _provenance.Text);
         _error.Text = failure is null ? "" : strings.Format("SceneInspection.Error", failure);
         _error.Visibility = failure is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>Opens bounded inspection evidence without changing selection, camera, playback or viewport layout.</summary>
+    /// <param name="sender">The retained native details command.</param>
+    /// <param name="args">The keyboard or pointer invocation.</param>
+    private void OnDetailsClick(object sender, RoutedEventArgs args)
+    {
+        if (_disposed || !_activity.IsActive) return;
+        if (!IsCurrent())
+        {
+            ClearBindingCore();
+            return;
+        }
+
+        var generation = _generation;
+        RefreshState(true);
+        if (_disposed || generation != _generation || !IsCurrent() || !_activity.IsActive) return;
+        if (XamlRoot is { } root)
+        {
+            _detailsLayout.MaxWidth = Math.Min(560, Math.Max(1, root.Size.Width - 64));
+            _detailsLayout.MaxHeight = Math.Min(400, Math.Max(1, root.Size.Height - 64));
+            _detailsScroll.MaxHeight = Math.Max(1, _detailsLayout.MaxHeight - 48);
+        }
+
+        if (!_disposed && generation == _generation && IsCurrent() && _activity.IsActive)
+            _detailsFlyout.ShowAt(_detailsButton);
     }
 
     /// <summary>Delegates one real selection command and reports failures without replacing the source or navigation owner.</summary>
@@ -446,6 +527,10 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     /// <summary>Updates native button captions, names and tooltips without issuing their commands.</summary>
     private void RefreshCaptions()
     {
+        var details = _strings.GetString("SceneInspection.Details");
+        AutomationProperties.SetName(_detailsButton, details);
+        AutomationProperties.SetName(_detailsScroll, details);
+        ToolTipService.SetToolTip(_detailsButton, _strings.GetString("SceneInspection.DetailsHelp"));
         _back.Content = _strings.GetString("SceneInspection.Back");
         _clear.Content = _strings.GetString("SceneInspection.Clear");
         _source.Content = _strings.GetString("SceneInspection.OpenSource");

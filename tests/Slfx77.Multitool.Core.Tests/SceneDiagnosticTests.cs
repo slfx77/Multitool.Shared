@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models;
@@ -48,7 +49,7 @@ public sealed class SceneDiagnosticTests
         Assert.NotEqual(expected, expanded);
         Assert.Contains(source, expanded, StringComparison.Ordinal);
         Assert.Equal("texture.encoding.unsupported", diagnostic.Code);
-        Assert.Equal("Incomplete preview", english.GetString("SceneDiagnostics.Title"));
+        Assert.Equal("Scene notes", english.GetString("SceneDiagnostics.Title"));
         Assert.Equal("raw {0}\r\nsource",
             new SceneDiagnostic("raw", DocumentText.Raw("raw {0}\r\nsource")).Message.Resolve(pseudo));
     }
@@ -78,6 +79,79 @@ public sealed class SceneDiagnosticTests
         Assert.True(disposed);
         Assert.Equal(ModelDocument.MaximumDiagnostics,
             Document(Enumerable.Repeat(warning, ModelDocument.MaximumDiagnostics)).Diagnostics.Count);
+    }
+
+    /// <summary>Unclassified legacy producers remain warnings rather than silently losing omission severity.</summary>
+    [Fact]
+    public void LegacyConstructorRetainsWarningSeverity()
+    {
+        Assert.Equal(SceneDiagnosticSeverity.Warning,
+            new SceneDiagnostic("source.fallback", DocumentText.Raw("Retain this actual limitation.")).Severity);
+    }
+
+    /// <summary>Explicit severity changes presentation only; immutable source code and message retain their exact identity.</summary>
+    /// <param name="severity">Each supported presentation classification.</param>
+    [Theory]
+    [InlineData(SceneDiagnosticSeverity.Information)]
+    [InlineData(SceneDiagnosticSeverity.Warning)]
+    [InlineData(SceneDiagnosticSeverity.Error)]
+    public void ExplicitSeverityRetainsSourceIdentity(SceneDiagnosticSeverity severity)
+    {
+        var message = DocumentText.Raw("raw source {0}\r\nretained");
+        var diagnostic = new SceneDiagnostic("source.exact", message, severity);
+        Assert.Equal(severity, diagnostic.Severity);
+        Assert.Equal("source.exact", diagnostic.Code);
+        Assert.Same(message, diagnostic.Message);
+        Assert.Same(diagnostic, Document([diagnostic]).Diagnostics[0]);
+    }
+
+    /// <summary>Undefined enum values fail before an ambiguous observation can enter a scene.</summary>
+    /// <param name="value">An undefined underlying enum value.</param>
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(3)]
+    [InlineData(int.MaxValue)]
+    public void UndefinedSeverityIsRejected(int value)
+    {
+        var error = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneDiagnostic("source.exact", DocumentText.Raw("message"), (SceneDiagnosticSeverity)value));
+        Assert.Equal("severity", error.ParamName);
+    }
+
+    /// <summary>The existing automatic machine JSON retains exactly Code and Message for every presentation severity.</summary>
+    [Fact]
+    public void PresentationSeverityPreservesLegacyJsonShape()
+    {
+        var message = DocumentText.Raw("source {0}\r\nexact");
+        var legacy = JsonSerializer.Serialize(new SceneDiagnostic("source.exact", message));
+        using var document = JsonDocument.Parse(legacy);
+        Assert.Collection(document.RootElement.EnumerateObject(),
+            code => Assert.Equal("Code", code.Name),
+            text => Assert.Equal("Message", text.Name));
+        foreach (var severity in Enum.GetValues<SceneDiagnosticSeverity>())
+            Assert.Equal(legacy, JsonSerializer.Serialize(new SceneDiagnostic("source.exact", message, severity)));
+    }
+
+    /// <summary>Shared factual labels and pseudo-localization preserve code, source path and digest arguments.</summary>
+    [Fact]
+    public void FactualLabelsLocalizeWithoutChangingProvenance()
+    {
+        var english = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
+        var pseudo = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"), true);
+        Assert.Equal("Information: 2", english.Format("SceneDiagnostics.InformationCount", 2));
+        Assert.Equal("Warnings: 3", english.Format("SceneDiagnostics.WarningCount", 3));
+        Assert.Equal("Errors: 1", english.Format("SceneDiagnostics.ErrorCount", 1));
+        const string code = "source.axis-frame";
+        const string source = "archive!models/source_{0}.gr2";
+        var digest = new string('a', 64);
+        var entry = pseudo.Format("SceneDiagnostics.Entry",
+            pseudo.GetString("SceneDiagnostics.Severity.Information"), code, "raw source note");
+        var provenance = pseudo.Format("SceneDiagnostics.Provenance", source, digest);
+        Assert.Contains(code, entry, StringComparison.Ordinal);
+        Assert.Contains("raw source note", entry, StringComparison.Ordinal);
+        Assert.Contains(source, provenance, StringComparison.Ordinal);
+        Assert.Contains(digest, provenance, StringComparison.Ordinal);
+        Assert.NotEqual(english.GetString("SceneInspection.Details"), pseudo.GetString("SceneInspection.Details"));
     }
 
     /// <summary>Creates an otherwise empty scene so diagnostic assertions do not depend on geometry or renderer admission.</summary>

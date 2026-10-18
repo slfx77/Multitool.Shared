@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -9,7 +10,7 @@ using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Displays source-bound incomplete-preview warnings using retained stock native controls.</summary>
+/// <summary>Displays factual source-note counts and explicit severity using retained stock native controls.</summary>
 /// <remarks>
 ///     The presenter remains the source and adoption owner. This control borrows immutable diagnostics
 ///     and the existing cancellation token; language changes never sample, reframe or replace the renderer.
@@ -20,19 +21,21 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     private readonly Button _details = new() { MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
     private readonly Flyout _flyout = new();
     private readonly TextBlock _message = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
-    private readonly InfoBar _panel = new() { Severity = InfoBarSeverity.Warning, IsClosable = false, IsOpen = false };
+    private readonly InfoBar _panel = new() { Severity = InfoBarSeverity.Informational, IsClosable = false, IsOpen = false };
     private readonly ScrollViewer _scroll;
     private long _binding;
     private bool _disposed;
     private ModelDocument? _document;
     private LocalizationController? _localization;
     private bool _refreshing;
+    [SuppressMessage("Major Code Smell", "S1450:Private fields only used as local variables in methods should become local variables",
+        Justification = "Pending state survives reentrant refresh calls; a local would discard the queued update.")]
     private bool _refreshPending;
     private CancellationToken _sourceCancellation;
     private CancellationTokenRegistration _sourceRetired;
     private IStringCatalog _strings = SharedStrings.Create();
 
-    /// <summary>Creates a compact warning summary and a retained native flyout for complete selectable diagnostics.</summary>
+    /// <summary>Creates a compact factual summary and a retained native flyout for complete selectable diagnostics.</summary>
     public NativeSceneDiagnosticControls()
     {
         _scroll = new ScrollViewer
@@ -79,7 +82,7 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         ClearBindingCore();
     }
 
-    /// <summary>Publishes one currently adopted document's copied warnings without acquiring another source owner.</summary>
+    /// <summary>Publishes one currently adopted document's copied observations without acquiring another source owner.</summary>
     /// <param name="document">The exact scene accepted by the owning presenter.</param>
     /// <param name="sourceCancellation">The existing source and selection lifetime.</param>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
@@ -105,7 +108,7 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         Refresh();
     }
 
-    /// <summary>Revokes the current warnings before source replacement or retirement without changing the camera or playback.</summary>
+    /// <summary>Revokes the current observations before source replacement or retirement without changing the camera or playback.</summary>
     public void ClearBinding()
     {
         VerifyAlive();
@@ -155,18 +158,37 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
                 var document = !_disposed && !_sourceCancellation.IsCancellationRequested ? _document : null;
                 var title = _strings.GetString("SceneDiagnostics.Title");
                 var text = new StringBuilder();
+                var information = 0;
+                var warnings = 0;
+                var errors = 0;
                 if (document is not null)
                 {
+                    text.Append(_strings.Format("SceneDiagnostics.Source", document.Name, document.SourceFormat,
+                        document.SourceIdentity ?? _strings.GetString("SceneDiagnostics.Unknown")));
+                    if (document.SourceProvenance is { } provenance)
+                        text.AppendLine().Append(_strings.Format("SceneDiagnostics.Provenance",
+                            provenance.RelativePath, provenance.Sha256));
                     foreach (var diagnostic in document.Diagnostics)
                     {
-                        if (text.Length != 0) text.AppendLine().AppendLine();
-                        text.Append(diagnostic.Message.Resolve(_strings));
+                        switch (diagnostic.Severity)
+                        {
+                            case SceneDiagnosticSeverity.Information: information++; break;
+                            case SceneDiagnosticSeverity.Warning: warnings++; break;
+                            case SceneDiagnosticSeverity.Error: errors++; break;
+                        }
+
+                        text.AppendLine().AppendLine().Append(_strings.Format("SceneDiagnostics.Entry",
+                            _strings.GetString("SceneDiagnostics.Severity." + diagnostic.Severity),
+                            diagnostic.Code, diagnostic.Message.Resolve(_strings)));
                     }
                 }
 
                 _panel.Title = title;
+                if (errors > 0) _panel.Severity = InfoBarSeverity.Error;
+                else if (warnings > 0) _panel.Severity = InfoBarSeverity.Warning;
+                else _panel.Severity = InfoBarSeverity.Informational;
                 var count = document?.Diagnostics.Count ?? 0;
-                var summary = _strings.Format("SceneDiagnostics.Summary", count);
+                var summary = FormatSummary(information, warnings, errors);
                 var details = _strings.GetString("SceneDiagnostics.Details");
                 _panel.Message = summary;
                 _details.Content = details;
@@ -176,11 +198,11 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
                 AutomationProperties.SetName(_details, details);
                 AutomationProperties.SetHelpText(_details, title);
                 AutomationProperties.SetName(_scroll, title);
-                var hasWarnings = count > 0;
-                _details.IsEnabled = hasWarnings;
-                if (!hasWarnings) _flyout.Hide();
-                _panel.IsOpen = hasWarnings;
-                Visibility = hasWarnings ? Visibility.Visible : Visibility.Collapsed;
+                var hasNotes = count > 0;
+                _details.IsEnabled = hasNotes;
+                if (!hasNotes) _flyout.Hide();
+                _panel.IsOpen = hasNotes;
+                Visibility = hasNotes ? Visibility.Visible : Visibility.Collapsed;
             }
         }
         finally
@@ -189,7 +211,31 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         }
     }
 
-    /// <summary>Opens complete warnings through the standard keyboard- and pointer-activated native button.</summary>
+    /// <summary>Formats only nonzero factual counts, preserving the adapter's explicit classifications.</summary>
+    /// <param name="information">Source facts that declare no omission.</param>
+    /// <param name="warnings">Actual limitations or fallbacks.</param>
+    /// <param name="errors">Reported failures retained with available scene content.</param>
+    /// <returns>A localized count summary; technical text remains in the optional details surface.</returns>
+    private string FormatSummary(int information, int warnings, int errors)
+    {
+        var summary = "";
+        if (errors > 0) summary = _strings.Format("SceneDiagnostics.ErrorCount", errors);
+        if (warnings > 0)
+        {
+            var count = _strings.Format("SceneDiagnostics.WarningCount", warnings);
+            summary = summary.Length == 0 ? count : _strings.Format("SceneDiagnostics.Join", summary, count);
+        }
+
+        if (information > 0)
+        {
+            var count = _strings.Format("SceneDiagnostics.InformationCount", information);
+            summary = summary.Length == 0 ? count : _strings.Format("SceneDiagnostics.Join", summary, count);
+        }
+
+        return summary;
+    }
+
+    /// <summary>Opens complete source facts and technical evidence through the standard keyboard- and pointer-activated native button.</summary>
     /// <param name="sender">The retained Details button.</param>
     /// <param name="args">The native invocation notification.</param>
     private void OnDetailsClick(object sender, RoutedEventArgs args)
@@ -211,7 +257,7 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         _flyout.ShowAt(_details);
     }
 
-    /// <summary>Reformats immutable warning expressions using shared resources without invoking the source adapter.</summary>
+    /// <summary>Reformats immutable observation expressions using shared resources without invoking the source adapter.</summary>
     /// <param name="sender">The window language service.</param>
     /// <param name="args">The completed display-language change.</param>
     private void OnLanguageChanged(object? sender, EventArgs args)

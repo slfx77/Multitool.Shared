@@ -6,6 +6,28 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+Current implementation checkpoints: Shared `d07da896`, NMT
+`02770af3` / Shared `9dc5490d`, and OTV `835c2ae` / Shared `5fe04772`.
+Foundation has no active or queued SDK/native job. Bethesda retains the next
+combined build/capture window and its application/index/pin ownership.
+
+Bethesda has deliberately adopted clean working Shared `d07da896` and applied
+its independently reviewed 17-file diagnostic severity integration. Its combined
+Full portable/Windows and 67-case qualification chain is now claimed and in
+preflight; no result is available yet. This source integration does not establish
+current consumer or GUI acceptance. The older 200-case result and rejected Notes
+build remain separate. Current coordination is in
+`INTER-SESSION.md`; no consumer commit or after screenshot is claimed here.
+
+Prepared source work is limited to two correctness increments: NMT forwards
+its existing cancellation token through recursive loose-video discovery and
+VID1 indexing; OTV explicitly admits supported PCM DLS samples before conversion.
+Only the respective adapter and focused test files are being edited in the
+canonical application checkouts. Both candidates are uncommitted and unqualified;
+no new SDK job is queued, and no pin, lock, README or inherited staging changed.
+
+## Recent implementation evidence
+
 Current OTV checkpoint `aade7ed` commits the four-file image-language audit
 increment on exact clean Shared `5fe04772`. Numeric/named pixels and palettes
 retain exact language; sidecars and collision-safe paths preserve variants while
@@ -187,7 +209,7 @@ acceptance still owned by Bethesda. No BMT live source or pin was changed here.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
-| Shared compact inspection and scene notes | Committed `d07da896` in canonical Shared; compact inspector, native Details and explicit severity preserve legacy JSON. Consumer adoption pending. | 13 passing cases (9 new); Full Core/test and corrected Windows builds: 763/106 warnings, zero errors, no touched-file diagnostics. Seven source bindings, two catalogs and 23 callable reviews. GUI/platform/release acceptance open. [Receipt](docs/validation/shared-native-inspection-notes-20261018.json). Window released. |
+| Shared compact inspection and scene notes | Committed `d07da896` in canonical Shared; compact inspector, native Details and explicit severity preserve legacy JSON. Bethesda has deliberately adopted the clean working pin and applied its reviewed severity producers; combined consumer qualification is pending. | 13 passing cases (9 new); Full Core/test and corrected Windows builds: 763/106 warnings, zero errors, no touched-file diagnostics. Seven source bindings, two catalogs and 23 callable reviews. GUI/platform/release acceptance open. [Receipt](docs/validation/shared-native-inspection-notes-20261018.json). Window released. |
 | NMT navigation failure status | Committed `02770af3`, exact clean Shared `9dc5490d`; captured pane/source failure scope preserves source-opening behavior. | Full Windows: 293 warnings, zero errors, no touched-file diagnostics; one source binding and three callable reviews. Original staging, inherited changes, README and locks retained. GUI lifecycle acceptance open. [Receipt](docs/validation/nmt-explore-status-scope-20261018.json). Window returned. |
 | OTV CLI display localization | Committed `835c2ae`, exact clean Shared `5fe04772`; existing catalog/command pipeline owns15human-message keys and preserved entry points. | 43/43affected cases pass,21new/0skips; Full portable6/Windows21warnings,0errors/no changed findings;11sourcebindings/3embeddedcatalogchecks/34scoped costs. [Receipt](docs/validation/otv-cli-localization-20261018.json). Broader XML/quality, GUI/platform/release remain open; window released. |
 | OTV image-language audit | Committed `aade7ed`, exact clean Shared `5fe04772`; matching numeric/named pixels and palettes, variant sidecars and collision-safe paths, partial-failure preservation. | 89/89affected cases pass,11new/0skips; Full portable6/Windows21warnings,0errors/no changed findings;19sourcebindings and68scoped costs current. [Receipt](docs/validation/otv-audit-image-languages-20261018.json). Default classification/cross-binary collisions, GUI/corpus/platform/release remain open; window released. |

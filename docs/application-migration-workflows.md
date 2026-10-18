@@ -35,20 +35,25 @@ three saved-golden game comparisons. Those checks were not repeated for GBA.
 qualifies seven producer ownership/cancellation cases.
 [Receipt](validation/shared-regional-map-tiles-20261017.json).
 
-The two known PSX assets were inspected through the actual qualified parser.
+The two known PSX assets retain their actual parser-based dispositions:
 `control.PSX` is v6 but skinned and dynamically lit; `items.PSX` is v4 with packet
-colors, pulses, texture animation and blending. Neither is a qualified static
-opaque native pilot. NMT `11397c9b` separately implements strictly static, opaque,
-untextured and explicitly source-unlit v6 preview admission; 82 focused cases and
-synthetic native capture/picking pass at exact Shared `b26448c2`. Neither known
-asset qualifies for that profile. NMT `011d0ede` now reuses that same narrow
-adapter and application shader for gallery thumbnails, retaining its own cache
-recipe. Actual cold/cache/decline and admission-only cancellation checks pass.
+colors, pulses, texture animation and blending. Neither qualifies for the static
+source-unlit native profile. NMT `86b82eac` now extends that profile to resolved
+opaque textures and explicit texture-alpha cutouts at exact clean Shared
+`9dc5490d`, reusing its application shader and Shared raw texture/sampler owners.
+The actual preview producer and gallery factory retain geometry, identities,
+source ownership and unsupported compatibility paths. All117affected cases pass,
+35new; actual Windows source/PDB correspondence and a synthetic native capture
+check display modulation, repeat/bilinear sampling, cutout depth/picking and
+retirement. Real-game appearance, native GUI and broader PSX fidelity remain open.
+[Current texture receipt](validation/nmt-psx-v6-textured-static-20261017.json).
+Earlier `11397c9b` untextured and `011d0ede` thumbnail receipts retain their original
+narrow scope; no historical result is promoted to the expanded profile.
 [Thumbnail receipt](validation/nmt-psx-static-thumbnails-20261017.json).
-Broader PSX fidelity and actual GUI acceptance remain open. The active-work record owns current commits, pins and next actions.
-[Inspection receipt](validation/nmt-psx-native-admission-20261017.json).
-Earlier GBA morph captures, encoded-bank, XA, VAB/KAT,
-SMAF/MIDI and GAX receipts retain their separately recorded source and limits.
+[Original admission receipt](validation/nmt-psx-native-admission-20261017.json).
+The active-work record owns current commits, pins and next actions. Earlier GBA
+morph captures, encoded-bank, XA, VAB/KAT, SMAF/MIDI and GAX receipts retain their
+separately recorded sources and limits.
 
 The `d14adee7` 40-file native map integration is adopted by NMT through
 `7bd758a7`; deliberate Bethesda adoption and fresh native interaction remain open.

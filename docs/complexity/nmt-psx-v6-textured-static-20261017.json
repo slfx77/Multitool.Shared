@@ -1,0 +1,1295 @@
+{
+  "recordedUtc": "2026-10-18T00:32:49.999836+00:00",
+  "scope": "Incremental source-hashed callable complexity and documentation review for NMT PSX v6 textured static native preview. Complete Core adapter/native route/new test callable scope; unchanged preview/thumbnail consumers affected only by recipe/XML edits are explicitly selected, not claimed as a whole-file or repository census.",
+  "sourceRoot": "C:\\dev\\Multitool\\NeversoftMultitool",
+  "sourceFreeze": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-v6-textured-static-20261017\\source-r4.json",
+    "sha256": "c16884e04c54325ee9b2b740b5aa7d9c0559a9ff29ed182cf56b430bb9083922",
+    "revision": "R4"
+  },
+  "sourceRevisions": {
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+    "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+    "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs": "87ea3115a768f42529094b98601bb3226b429731c46c68cfcbc8fba8725bb29e",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs": "9a53075080e51df88e20948b66db7c66ebc6fb3a64ac6ac9b2f567acd64e4ad7",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8"
+  },
+  "baseCommit": "87dc67ab2ff2e487a18eb555fb70db4fed08e3b4",
+  "exactSharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+  "inputVariables": {
+    "sceneDomain": "All retained scenes/nodes/meshes/primitives/vertices/indices/attributes/materials/images/samplers and metadata relevant to delegated copying/validation.",
+    "images": "Encoded image bytes, pixel counts and codec work for every retained image; no fixture/corpus expansion is implied.",
+    "j": "UTF-8/UTF-16 metadata text size consumed by JSON parse/comparisons.",
+    "a": "Retained image/texture occurrence count.",
+    "s": "Sampler count.",
+    "r": "Material count.",
+    "n": "Node count.",
+    "m": "Mesh count.",
+    "q": "Total emitted primitive count.",
+    "q_mesh": "Primitive count in one mesh.",
+    "v": "Total inspected emitted corners/vertices, or helper supplied corner count.",
+    "i": "Inspected index count.",
+    "B": "Total encoded image bytes scanned/copied by a callable.",
+    "P": "Total decoded pixel count scanned by a callable.",
+    "b": "One encoded image length.",
+    "p": "One decoded image pixel count.",
+    "b_k": "Encoded length of image k.",
+    "p_k": "Pixel count of image k.",
+    "nativeVertices": "Vertices in retained native meshes.",
+    "nativeFaces": "Visible plus invisible native faces.",
+    "t": "Retained native file texture hash entries.",
+    "h": "Distinct resolved uint texture hashes; h<=q and h<=2^32, with expected and adversarial HashSet costs explicitly distinguished.",
+    "H": "Embedded shader source/bytecode size; fixed in this slice, external compiler complexity unspecified.",
+    "drawDomain": "One draw has submitted index/vertex count and rasterized fragment count; external GPU work is not fixed CPU descriptor work.",
+    "g": "Visibility group count.",
+    "d": "Scene diagnostic count.",
+    "u": "Pending/retained input-owner count.",
+    "pixels": "Requested thumbnail dimensions and resulting output-pixel count.",
+    "L": "Input hex literal length; actual two test literals are fixed four-pixel PNGs.",
+    "attributeBytes": "Size of copied/comparable vertex attribute content.",
+    "replacementDomains": "Replacement material/image/sampler enumerable sizes and their traversal costs.",
+    "externalCostNotation": "C_x/W_x denote delegated time/space not derived from a fixed local wrapper. D_png and W_png include decoder/codec work and workspace; resource policy bounds are not total process-memory guarantees."
+  },
+  "rows": [
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "TryAdaptForNativePreview",
+      "callableKind": "method",
+      "line": 40,
+      "endLine": 60,
+      "bodySha256": "0b8ca980bf2277c7fe2468e66dc0bfb32e7378510dd39742e0409e68cf491148",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "sceneDomain",
+        "images",
+        "nativeFaces"
+      ],
+      "time": "C_sourceAdmission + C_structuralAdapt + C_sceneValidation",
+      "auxiliarySpace": "W_sourceAdmission + W_structuralAdapt + W_sceneValidation; retained successful scene output accounted separately",
+      "assumptionsAndExternalCosts": "Complete source profile admission precedes the existing structural adapter and final immutable-scene validation. Each stage may traverse the entire retained domain and decode prepared PNGs. Existing structural adapter copy/validation costs remain external; cancellation may stop earlier. Source is borrowed, not mutated or reopened; no partial scene is published.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "ValidateScene",
+      "callableKind": "method",
+      "line": 69,
+      "endLine": 163,
+      "bodySha256": "33bb49c9bfabf06a507d21403f17c965458e4ae2e8595edf88f64d41614f2a59",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "j",
+        "a",
+        "s",
+        "r",
+        "n",
+        "m",
+        "q",
+        "v",
+        "B",
+        "P",
+        "sceneDomain"
+      ],
+      "time": "O(j+a+s+r+n+m+q+v+B+P) + sum D_png(b_k,p_k) + C_pose(sceneDomain)",
+      "auxiliarySpace": "O(j+a+max(b_k+p_k)) + max W_png(b_k,p_k) + W_pose(sceneDomain)",
+      "assumptionsAndExternalCosts": "Scans all image/sampler/material/node/primitive/corner domains and delegates strict geometry/hierarchy validation to ScenePoseEvaluator.CreateRetainingSourceGeometry. Images are sequentially copied as encoded bytes then decoded for alpha; live temporary bound excludes GC retention, decoder workspace and evaluator internals. Bounds below constrain admitted inputs, not process working set.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "UnsupportedReason",
+      "callableKind": "method",
+      "line": 169,
+      "endLine": 278,
+      "bodySha256": "9b66d25dbbeab91865fd7e623364cebd5f2e7f721f40882d27cb1c9de6cedddf",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "a",
+        "B",
+        "P",
+        "t",
+        "nativeVertices",
+        "nativeFaces",
+        "r",
+        "m",
+        "q",
+        "v",
+        "h"
+      ],
+      "time": "Expected O(a+B+P+t+nativeVertices+nativeFaces+r+m+q+v) + sum D_png; adversarial O(a+B+P+t+nativeVertices+nativeFaces+r+m+q+v+(q+t+nativeFaces)*h) + sum D_png",
+      "auxiliarySpace": "O(a+h+max(p_k)) + max W_png; borrowed encoded input is not copied here",
+      "assumptionsAndExternalCosts": "Hash-set add/lookup is expected amortized O(1), worst O(h) per operation with adversarial collisions. Native face count includes visible and invisible faces; all retained native texture hashes must resolve to emitted material-bound images. Per-mesh Concat enumerators allocate fixed auxiliary state, not face copies. Codec and its workspace are external; capability refusal or cancellation may end early.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "HasV6Classification",
+      "callableKind": "method",
+      "line": 283,
+      "endLine": 299,
+      "bodySha256": "6be219376a6e604cbfcb7f615c48e7abb1ad05ad60261a587a7936f44ceffe28",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "j"
+      ],
+      "time": "O(j)",
+      "auxiliarySpace": "O(j) JSON document storage",
+      "assumptionsAndExternalCosts": "JsonDocument.Parse consumes the complete ExtrasJson. A fixed number of property/string comparisons follows; malformed JSON can throw the existing JsonException. Fixed schema/property count does not make parsing constant time.",
+      "bodyChangedForThisSlice": false,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "ResolvedTextureHashes",
+      "callableKind": "method",
+      "line": 305,
+      "endLine": 323,
+      "bodySha256": "3b2f9429e421b0b7e8ef9ffaf67bff728a462878567dbb32e38631de1afa361f",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "m",
+        "q",
+        "h"
+      ],
+      "time": "Expected O(m+q); adversarial O(m+q*max(1,h))",
+      "auxiliarySpace": "O(h) set plus O(1) live projection enumerator per mesh",
+      "assumptionsAndExternalCosts": "One Select enumerator per mesh projects the original MaterialIndex in original order with per-item cancellation unchanged. Per-enumerator allocation is expected O(1); total enumerator allocation can be O(m), with no primitive/input copy. HashSet<uint> insertion is amortized expected O(1), adversarial O(h); h<=q and h<=2^32, which is not used as a blanket constant bound.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "ResolvedTextureHashes material-index projection",
+      "callableKind": "lambda",
+      "line": 311,
+      "endLine": 311,
+      "bodySha256": "2c2c387ecd49d44d7dee06cf00ade4b4fe0e93bbf6c0143505f5e3703cd2d859",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "q"
+      ],
+      "time": "O(1) per invocation; O(q) across the caller traversal",
+      "auxiliarySpace": "O(1) per invocation",
+      "assumptionsAndExternalCosts": "Static lambda returns the existing scalar property. LINQ enumeration/allocation and hash-set insertion are charged to the enclosing method; no array materialization.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "documented by enclosing callable",
+        "assessment": "The expression implements the enclosing documented operation; no standalone C# XML comment attachment exists for a lambda."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "HasSupportedSourceCoverage",
+      "callableKind": "method",
+      "line": 329,
+      "endLine": 345,
+      "bodySha256": "633b1fc5cf2c5b44e54e5dca304404a9d12959b4fbe65c9d7f5eeb8ff583ed48",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed enum/nullable/cutoff tests and an indexed ImageAlphaFacts[] lookup after an unsigned bounds check. R3 uses array Length; no enumeration, allocation or image decoding occurs here.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "HasSupportedSceneCoverage",
+      "callableKind": "method",
+      "line": 352,
+      "endLine": 371,
+      "bodySha256": "c44609fc84ad41ca64b2ad91fb3aec5729b0d5af8c5d8fb11a7c220d73297b8e",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed typed-binding tests, array Length bounds and indexed image-alpha lookup. Assumes descriptor collections expose constant-time Count; no images/samplers are enumerated or copied.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "ReadImageAlpha",
+      "callableKind": "method",
+      "line": 385,
+      "endLine": 408,
+      "bodySha256": "cb7aa77da56e01193b769361f1a82a6a6c6290ada49d30950d33236da18813e9",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "b",
+        "p"
+      ],
+      "time": "O(b+p) + D_png(b,p)",
+      "auxiliarySpace": "O(p) decoded pixels + W_png(b,p); O(1) stream wrapper over borrowed bytes",
+      "assumptionsAndExternalCosts": "Admits at most 64 MiB encoded, 16 Mi pixels, 16384 per edge and one <=8-bit PNG frame. Shared inspection/decoding and codec workspace/latency are external. Policy allocation-group limit is 3*MaximumImagePixels*4, not a total-memory bound. Sequential alpha scan is cancellable; no second decoded pixel copy is retained. Later strict native PNG chunk/CRC/zlib admission remains separate.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "IsValidCutoff",
+      "callableKind": "method",
+      "line": 413,
+      "endLine": 413,
+      "bodySha256": "5188c94ecb1420156d3d2741587802998a00277cc7b1af00bd3d405af73604a6",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed finite and exact inclusive [0,1] checks.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "IsSupportedWrap(ModelTextureWrap)",
+      "callableKind": "method",
+      "line": 418,
+      "endLine": 419,
+      "bodySha256": "e7d5becfc2c5c89a0e7f6e36623eeccc1169fd74a18669a46edc63281283b00b",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed source enum alternatives.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "IsSupportedWrap(SceneTextureWrap)",
+      "callableKind": "method",
+      "line": 424,
+      "endLine": 425,
+      "bodySha256": "92512bc0a9ae4283ca43da80f86fc468cc37bc26663ee6cdd3c9ec51fd126c2a",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed shared enum alternatives.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "IsSupportedSampler",
+      "callableKind": "method",
+      "line": 431,
+      "endLine": 434,
+      "bodySha256": "97a2d671a01f51002cc717c848a9e7da9431b51aef3616766c23e2cba31467b5",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Two fixed wrap checks and fixed min/magnification filter alternatives; no sampling or decoding.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "IsPlainMaterial",
+      "callableKind": "method",
+      "line": 440,
+      "endLine": 447,
+      "bodySha256": "9dc753fe22bf6011c9c47a2e7b2342d6ed80c84d637893ea1c4f7145d0f217f3",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed-count scalar/vector/material-property checks; assumes exposed properties perform fixed work.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "sourceSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "callable": "IsOpaqueColor",
+      "callableKind": "method",
+      "line": 453,
+      "endLine": 455,
+      "bodySha256": "6931e375920dcc11e2f7d02873f547a32a6d32c8b8cf13a2e588f233d3c63b4a",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed three finite/range tests plus exact alpha-one admission; no clamping or color conversion.",
+      "bodyChangedForThisSlice": false,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "PsxV6StaticSceneRoute",
+      "callableKind": "constructor",
+      "line": 94,
+      "endLine": 107,
+      "bodySha256": "8c1612dc9d8f611cea093602d0b2775f931ec8bad36d63a894af826db8a8556e",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "m",
+        "q",
+        "sceneDomain",
+        "images"
+      ],
+      "time": "C_sceneValidation + O(m+q)",
+      "auxiliarySpace": "W_sceneValidation + O(q) retained draw declarations",
+      "assumptionsAndExternalCosts": "Constructor first validates the complete scene, including PNG alpha decoding and pose/geometry checks, then creates one route declaration per original primitive. It retains the exact document reference; admission is not a constant-time constructor. Native resources are initialized later.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "Initialize",
+      "callableKind": "method",
+      "line": 119,
+      "endLine": 150,
+      "bodySha256": "00439defa0d589b1a2dff08c01b29079812f415823500b970db8ba62c93c05c4",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "H"
+      ],
+      "time": "O(H) + C_compile(H)*3 + 16*C_PSO + C_rootSignature",
+      "auxiliarySpace": "O(H+compiledShaderBytes) + W_compile + 16*W_PSO + W_rootSignature",
+      "assumptionsAndExternalCosts": "Compiles fixed three entries, creates one root signature and eight color plus eight inspection pipeline variants. Input-independent variant count bounds authored loops, not external shader/compiler/driver latency or native memory. Initialization is one-shot and owned native cleanup remains fallible.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "RecordColor",
+      "callableKind": "method",
+      "line": 154,
+      "endLine": 161,
+      "bodySha256": "e0a90583ae5bd53b6a861de1d43443ecb8edc05b355914aca9482cd27f69e18d",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "drawDomain"
+      ],
+      "time": "O(1) + C_record",
+      "auxiliarySpace": "O(1) + W_record",
+      "assumptionsAndExternalCosts": "Fixed color-pass guard followed by Record; delegated command binding/submission and GPU execution are accounted separately, not proven constant time.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "RecordInspection",
+      "callableKind": "method",
+      "line": 165,
+      "endLine": 172,
+      "bodySha256": "9c5d8955461911f651c5c2c49557d7450deebf7b7974fdfad67eba5c36877ec5",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "drawDomain"
+      ],
+      "time": "O(1) + C_record",
+      "auxiliarySpace": "O(1) + W_record",
+      "assumptionsAndExternalCosts": "Fixed inspection-pass guard followed by Record; delegated command binding/submission and GPU execution are accounted separately, not proven constant time.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "Dispose",
+      "callableKind": "method",
+      "line": 176,
+      "endLine": 182,
+      "bodySha256": "3b791f80b172885c830291740d3976d45911837252dc6871341059a8154037ce",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1) fixed-owner work + C_nativeRelease(16 PSOs, root signature)",
+      "auxiliarySpace": "O(1) managed work; retained native owner on failed release",
+      "assumptionsAndExternalCosts": "Verifies thread ownership, starts stopping and delegates cleanup to one fixed pipeline owner. Renderer retirement must already make GPU users safe; this method does not prove or wait for scene-wide retirement. A native release failure retains the owner for retry.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "Pipeline",
+      "callableKind": "method",
+      "line": 191,
+      "endLine": 221,
+      "bodySha256": "b687f319148fc78ec7f103e71bfaff0cccc25d1a6760073dd7edf730cc3c1bcc",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) fixed-size descriptor arrays",
+      "assumptionsAndExternalCosts": "Builds one fixed-size state description; shader arrays are referenced, not copied. Uses eight fixed variant choices and supplied sample count. No driver creation, GPU execution or scene-domain traversal here.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "Record",
+      "callableKind": "method",
+      "line": 226,
+      "endLine": 267,
+      "bodySha256": "e3082e05fd7575e5d36aee5651044baa68d477422aa2798a7f93c02f03c447ad",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "drawDomain"
+      ],
+      "time": "O(1) authored CPU work + C_binding(material) + C_driverSubmit; GPU O(submitted vertices + fragments) subject to renderer behavior",
+      "auxiliarySpace": "O(1) authored stack/constants plus external driver/binding state",
+      "assumptionsAndExternalCosts": "Writes 20 DWORD root constants, binds two descriptor tables and geometry, then submits one indexed draw. No per-draw source decode or scene traversal. Shared cache/dictionary lookups are external (expected O(1), adversarial collision-chain cost possible); sampler/texture filtering and fragment execution scale GPU work. Preserves exact admitted document, instance/triangle identity and cutoff in both passes.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "VerifyThread",
+      "callableKind": "method",
+      "line": 270,
+      "endLine": 276,
+      "bodySha256": "ae4782dca0cc6425ffdfe8cbdea8334d19488f611ca9f91830834f1b607462c5",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed comparison between optional initializing thread ID and current managed thread; failure allocates an exception. No thread switching or waiting.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs",
+      "sourceSha256": "87ea3115a768f42529094b98601bb3226b429731c46c68cfcbc8fba8725bb29e",
+      "callable": "ProduceAsync",
+      "callableKind": "method",
+      "line": 92,
+      "endLine": 226,
+      "bodySha256": "ddf852060efa36463fb20519d54d8c508a93178d5874836d1be65169a75c6093",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "sceneDomain",
+        "images",
+        "pixels",
+        "d",
+        "u"
+      ],
+      "time": "C_prepare + C_identity + C_captureOrCache + C_retire + O(d+u)",
+      "auxiliarySpace": "W_prepare + W_identity + W_captureOrCache + W_retire + O(d+u) retained metadata/owners",
+      "assumptionsAndExternalCosts": "Unchanged body now consumes the revised PSX recipe. Parsing/scene preparation occurs before capture-cache lookup; identity observes source/companions. Existing semaphore, leases, cache and native capture/PNG output own their external costs. Pending-input IndexOf/Remove paths may scale u. Serialized capture bounds concurrency, not dataset size or output memory.",
+      "bodyChangedForThisSlice": false,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs",
+      "sourceSha256": "87ea3115a768f42529094b98601bb3226b429731c46c68cfcbc8fba8725bb29e",
+      "callable": "ProduceAsync native-input factory",
+      "callableKind": "lambda",
+      "line": 168,
+      "endLine": 169,
+      "bodySha256": "08f76e39addc9db9bc9d220b0ee04abe6b9f5aacc0c71d6ed7b972cbd913707e",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "sceneDomain"
+      ],
+      "time": "C_acquire(sceneDomain)",
+      "auxiliarySpace": "W_acquire(sceneDomain)",
+      "assumptionsAndExternalCosts": "Unchanged capturing lambda delegates to AcquireAsync and retains scene/input/route-factory references. Construction has fixed closure state, while invocation may prepare the complete native scene or placed world. Ownership/retirement remain delegated.",
+      "bodyChangedForThisSlice": false,
+      "documentation": {
+        "kind": "documented by enclosing callable",
+        "assessment": "The expression implements the enclosing documented operation; no standalone C# XML comment attachment exists for a lambda."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs",
+      "sourceSha256": "87ea3115a768f42529094b98601bb3226b429731c46c68cfcbc8fba8725bb29e",
+      "callable": "ProduceAsync diagnostic projection",
+      "callableKind": "lambda",
+      "line": 180,
+      "endLine": 180,
+      "bodySha256": "170108656232a2d7a3a158032d52e2e4ed3af08a034bc04c3039bf973d91d18b",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "d"
+      ],
+      "time": "O(1) per item; O(d) if fully enumerated",
+      "auxiliarySpace": "O(1) projection state; consumer may retain O(d) result",
+      "assumptionsAndExternalCosts": "Unchanged static lambda returns one existing diagnostic message; Select is lazy and downstream ThumbnailContent enumeration/storage remains external.",
+      "bodyChangedForThisSlice": false,
+      "documentation": {
+        "kind": "documented by enclosing callable",
+        "assessment": "The expression implements the enclosing documented operation; no standalone C# XML comment attachment exists for a lambda."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "sourceSha256": "9a53075080e51df88e20948b66db7c66ebc6fb3a64ac6ac9b2f567acd64e4ad7",
+      "callable": "PreparePreview",
+      "callableKind": "method",
+      "line": 93,
+      "endLine": 165,
+      "bodySha256": "20d1fc24f94995ba70c9fe8b18cb10e04a56753fa8d07a8e3ba50c9ff818a2fa",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "sceneDomain",
+        "images",
+        "g",
+        "m",
+        "q"
+      ],
+      "time": "C_parse + C_adaptOrValidate + O(g+m+q) + C_export if compatibility encoding is selected",
+      "auxiliarySpace": "W_parse + W_adaptOrValidate + O(g) + W_export if selected; retained scene/GLB output charged separately",
+      "assumptionsAndExternalCosts": "Only XML description changed in this file. Existing parser may read companions and build full geometry; visibility groups are copied. Native admission and subsequent route construction can each validate the scene. Declined compatibility paths may encode a GLB; no path-wide constant-time claim.",
+      "bodyChangedForThisSlice": false,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "sourceSha256": "9a53075080e51df88e20948b66db7c66ebc6fb3a64ac6ac9b2f567acd64e4ad7",
+      "callable": "PreparePreview per-mesh triangle sum",
+      "callableKind": "lambda",
+      "line": 127,
+      "endLine": 127,
+      "bodySha256": "c3c41464c3c68c20e232e5002722cd7ac6341f6298313b9a0823f6be9625225e",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "q_mesh"
+      ],
+      "time": "O(q_mesh)",
+      "auxiliarySpace": "O(1) live iterator state",
+      "assumptionsAndExternalCosts": "Unchanged outer static lambda sums primitive index counts within one mesh; checked Sum behavior and iteration are LINQ costs, not a fixed property read.",
+      "bodyChangedForThisSlice": false,
+      "documentation": {
+        "kind": "documented by enclosing callable",
+        "assessment": "The expression implements the enclosing documented operation; no standalone C# XML comment attachment exists for a lambda."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "sourceSha256": "9a53075080e51df88e20948b66db7c66ebc6fb3a64ac6ac9b2f567acd64e4ad7",
+      "callable": "PreparePreview per-primitive triangle count",
+      "callableKind": "lambda",
+      "line": 127,
+      "endLine": 127,
+      "bodySha256": "28768e6dcd59dbb1ec903fbb310538291abe8b7cbcb83ee2970987796ec3a42b",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1) per invocation",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Unchanged inner static lambda obtains constant-time index Count and divides by three; mesh/scene enumeration is accounted in enclosing callers.",
+      "bodyChangedForThisSlice": false,
+      "documentation": {
+        "kind": "documented by enclosing callable",
+        "assessment": "The expression implements the enclosing documented operation; no standalone C# XML comment attachment exists for a lambda."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "sourceSha256": "9a53075080e51df88e20948b66db7c66ebc6fb3a64ac6ac9b2f567acd64e4ad7",
+      "callable": "PreparePreview draw-route factory",
+      "callableKind": "lambda",
+      "line": 147,
+      "endLine": 148,
+      "bodySha256": "7234823adabc7cc48ae3e5c546fcc0966d9cfb6579f21d7a1bcbe6af0859dfa2",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "sceneDomain",
+        "images",
+        "m",
+        "q"
+      ],
+      "time": "C_sceneValidation + O(m+q)",
+      "auxiliarySpace": "W_sceneValidation + O(q) retained declarations",
+      "assumptionsAndExternalCosts": "Unchanged factory constructs PsxV6StaticSceneRoute, including full validation and draw-declaration traversal; fixed closure creation is not the cost of invocation. It retains the already admitted document and does not reopen source inputs.",
+      "bodyChangedForThisSlice": false,
+      "documentation": {
+        "kind": "documented by enclosing callable",
+        "assessment": "The expression implements the enclosing documented operation; no standalone C# XML comment attachment exists for a lambda."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "ResolvedTexturesRetainOrderSamplingUvsMetadataAndOwnership",
+      "callableKind": "method",
+      "line": 28,
+      "endLine": 101,
+      "bodySha256": "e07ef9a7e03584110c110dc31db8852fb0ab3658b9ce3bd83705d928929608da",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "B",
+        "P",
+        "v",
+        "i",
+        "j",
+        "sceneDomain"
+      ],
+      "time": "C_admit + C_validate + sum D_png + O(B+P+v+i+j)",
+      "auxiliarySpace": "W_admit + W_validate + max W_png + O(B+P+v+i+j)",
+      "assumptionsAndExternalCosts": "Two theory rows check exact identity/order, wrap/filter, UV/corner/metadata preservation and independent prepared storage; later source mutation must not alter admitted bytes. Actual fixtures contain two prepared four-pixel PNGs and two triangles. Bounds describe helper scaling and assertions rather than treating every in-memory operation as unconditionally constant. xUnit assertion/enumeration and existing adapters/decoders are external; no file, corpus or GPU access is performed by this test body.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "CutoutRetainsOriginalAlphaTexelsAndExactCutoff",
+      "callableKind": "method",
+      "line": 110,
+      "endLine": 126,
+      "bodySha256": "ca13b0939e06466028ee07f9b37da37410652fde812d1bdc33f877410e4377e5",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "B",
+        "P",
+        "v",
+        "i",
+        "j",
+        "sceneDomain"
+      ],
+      "time": "C_admit + C_validate + sum D_png + O(B+P+v+i+j)",
+      "auxiliarySpace": "W_admit + W_validate + max W_png + O(B+P+v+i+j)",
+      "assumptionsAndExternalCosts": "Three cutoff rows compare retained encoded/decoded alpha and exact threshold; no rendered-cutout or GPU equivalence claim. Actual fixtures contain two prepared four-pixel PNGs and two triangles. Bounds describe helper scaling and assertions rather than treating every in-memory operation as unconditionally constant. xUnit assertion/enumeration and existing adapters/decoders are external; no file, corpus or GPU access is performed by this test body.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "UnsupportedPreparedSurfacesRetainCompatibility",
+      "callableKind": "method",
+      "line": 149,
+      "endLine": 184,
+      "bodySha256": "e9bbe27313ffd3caa11d872c467829c4c6d437220366ec23cb70ccd6964f3b22",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "B",
+        "P",
+        "v",
+        "i",
+        "j",
+        "sceneDomain"
+      ],
+      "time": "C_admit + C_validate + sum D_png + O(B+P+v+i+j)",
+      "auxiliarySpace": "W_admit + W_validate + max W_png + O(B+P+v+i+j)",
+      "assumptionsAndExternalCosts": "Eighteen deliberately unsupported source domains require refusal and original prepared input preservation; paths may refuse before full scans. Actual fixtures contain two prepared four-pixel PNGs and two triangles. Bounds describe helper scaling and assertions rather than treating every in-memory operation as unconditionally constant. xUnit assertion/enumeration and existing adapters/decoders are external; no file, corpus or GPU access is performed by this test body.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "SharedSurfaceDescriptorsCannotBypassAdmission",
+      "callableKind": "method",
+      "line": 198,
+      "endLine": 232,
+      "bodySha256": "b95087fd07d2a95aaa85d0c0c2239db665d06751bc4397e10040e45fa3f6ae77",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "B",
+        "P",
+        "v",
+        "i",
+        "j",
+        "sceneDomain"
+      ],
+      "time": "C_admit + C_validate + sum D_png + O(B+P+v+i+j)",
+      "auxiliarySpace": "W_admit + W_validate + max W_png + O(B+P+v+i+j)",
+      "assumptionsAndExternalCosts": "Nine deliberately modified shared descriptor rows invoke final route admission through an exception assertion; immutable reconstruction/validation costs remain external. Actual fixtures contain two prepared four-pixel PNGs and two triangles. Bounds describe helper scaling and assertions rather than treating every in-memory operation as unconditionally constant. xUnit assertion/enumeration and existing adapters/decoders are external; no file, corpus or GPU access is performed by this test body.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "OpaqueDrawBitsWithoutSemiTransparencyRemainEligible",
+      "callableKind": "method",
+      "line": 239,
+      "endLine": 245,
+      "bodySha256": "e3a46304dd4a9222eda8e676aa500000fc75634e08ab492b8e3c0a4388874a29",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "B",
+        "P",
+        "v",
+        "i",
+        "j",
+        "sceneDomain"
+      ],
+      "time": "C_admit + C_validate + sum D_png + O(B+P+v+i+j)",
+      "auxiliarySpace": "W_admit + W_validate + max W_png + O(B+P+v+i+j)",
+      "assumptionsAndExternalCosts": "Two opaque loader-flag rows retain native eligibility without conflating the separate semi-transparent bit. Actual fixtures contain two prepared four-pixel PNGs and two triangles. Bounds describe helper scaling and assertions rather than treating every in-memory operation as unconditionally constant. xUnit assertion/enumeration and existing adapters/decoders are external; no file, corpus or GPU access is performed by this test body.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "CancellationDoesNotPublishOrMutatePreparedTextures",
+      "callableKind": "method",
+      "line": 249,
+      "endLine": 264,
+      "bodySha256": "9708bab12c36862d83c63c96532f8235933b697a28097fd3332a13a2725abf20",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "B",
+        "P",
+        "v",
+        "i",
+        "j",
+        "sceneDomain"
+      ],
+      "time": "C_admit + C_validate + sum D_png + O(B+P+v+i+j)",
+      "auxiliarySpace": "W_admit + W_validate + max W_png + O(B+P+v+i+j)",
+      "assumptionsAndExternalCosts": "One fact first creates an eligible scene, then verifies exact canceled tokens for both entry points plus unchanged source/shared image bytes. Setup admission/decode cost is charged; the two pre-canceled calls themselves are constant-time. Actual fixtures contain two prepared four-pixel PNGs and two triangles. Bounds describe helper scaling and assertions rather than treating every in-memory operation as unconditionally constant. xUnit assertion/enumeration and existing adapters/decoders are external; no file, corpus or GPU access is performed by this test body.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "SharedSurfaceDescriptorsCannotBypassAdmission validation callback",
+      "callableKind": "lambda",
+      "line": 227,
+      "endLine": 228,
+      "bodySha256": "7e6fda67c8556f29eebb74797fdf994ae292fd4ca89c9777baf9910a4464a3db",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "sceneDomain",
+        "images"
+      ],
+      "time": "C_rebuild + C_sceneValidation",
+      "auxiliarySpace": "W_rebuild + W_sceneValidation",
+      "assumptionsAndExternalCosts": "Calls Rebuild with the selected deliberately altered immutable domains, then final ValidateScene. Assert.Throws owns exception checking; no GPU route initialization occurs.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "documented by enclosing callable",
+        "assessment": "The expression implements the enclosing documented operation; no standalone C# XML comment attachment exists for a lambda."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "CancellationDoesNotPublishOrMutatePreparedTextures source callback",
+      "callableKind": "lambda",
+      "line": 257,
+      "endLine": 258,
+      "bodySha256": "f43d9174276b840c74e34485f721d1c0ee08193a84013eabf9b0815a8ffb5130",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1) pre-canceled invocation",
+      "auxiliarySpace": "O(1) exception state",
+      "assumptionsAndExternalCosts": "Token is canceled before invocation. Entry-point cancellation check rejects before traversing scene or image domains; initial test setup is charged separately.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "documented by enclosing callable",
+        "assessment": "The expression implements the enclosing documented operation; no standalone C# XML comment attachment exists for a lambda."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "CancellationDoesNotPublishOrMutatePreparedTextures scene callback",
+      "callableKind": "lambda",
+      "line": 259,
+      "endLine": 259,
+      "bodySha256": "1f6e24a2c5cb435e72ef07dd08f6f3b1dc3ab7bb1d07410fba6acbdc9fe115ec",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1) pre-canceled invocation",
+      "auxiliarySpace": "O(1) exception state",
+      "assumptionsAndExternalCosts": "Token is canceled before invocation. Entry-point cancellation check rejects before traversing scene or image domains; initial test setup is charged separately.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "documented by enclosing callable",
+        "assessment": "The expression implements the enclosing documented operation; no standalone C# XML comment attachment exists for a lambda."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "Fixture",
+      "callableKind": "method",
+      "line": 271,
+      "endLine": 322,
+      "bodySha256": "02e4585badd404bbaf2e708c1a5d1bb1f1160f07a3f8a4c6e488782f69eacbfb",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "L"
+      ],
+      "time": "O(1) for fixed two-image/two-triangle fixture; O(L) hex decoding with fixed literal L",
+      "auxiliarySpace": "O(1) for actual fixed geometry and encoded PNG sizes",
+      "assumptionsAndExternalCosts": "Creates a fixed synthetic native file, two image occurrences and two emitted triangles; conditional defect/flags are scalar. Png literals are independent known four-pixel fixtures, not production-generated images. Resolver callback throws if code unexpectedly reopens textures.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "Fixture forbidden texture resolver",
+      "callableKind": "lambda",
+      "line": 299,
+      "endLine": 299,
+      "bodySha256": "fc45255138a71c0129f187957f0028b9d4a48e86ffb6529ac0da4632646a7f5f",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) exception allocation",
+      "assumptionsAndExternalCosts": "Unconditionally throws a fixed-message InvalidOperationException; performs no source I/O, decoding or corpus lookup.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "documented by enclosing callable",
+        "assessment": "The expression implements the enclosing documented operation; no standalone C# XML comment attachment exists for a lambda."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "Primitive",
+      "callableKind": "method",
+      "line": 328,
+      "endLine": 340,
+      "bodySha256": "04a549b91468cad438a3d300dddaa105247e595d86e346e4f0ac9eb23ec238f9",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) fixed three-corner/index arrays",
+      "assumptionsAndExternalCosts": "Creates exactly three vertices and three indices with supplied scalar material/offset values; no input-sized enumeration.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "Texture",
+      "callableKind": "method",
+      "line": 346,
+      "endLine": 350,
+      "bodySha256": "48b8cde31c64fb9bde6215638408fc13c582840693bd466e6a53b4819f897106",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) declaration; supplied PNG array borrowed",
+      "assumptionsAndExternalCosts": "Creates a scalar texture declaration retaining the provided byte-array reference; it does not clone or decode the payload.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "Png",
+      "callableKind": "method",
+      "line": 356,
+      "endLine": 358,
+      "bodySha256": "b7a7b5d1cf43622c6fca207b2fb3749ad106109be73ffa80be3cb674aa02abee",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "L"
+      ],
+      "time": "O(L)",
+      "auxiliarySpace": "O(L) fresh decoded hex array",
+      "assumptionsAndExternalCosts": "Convert.FromHexString processes one of two fixed finite PNG hex literals; L is literal length. It does not invoke production PNG encoding or open files.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "AssertCorners",
+      "callableKind": "method",
+      "line": 363,
+      "endLine": 383,
+      "bodySha256": "a0f511dd402c3bdc28645efd9935fd8f1328779b9c0920a9e309e19701397213",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "v",
+        "i",
+        "attributeBytes"
+      ],
+      "time": "O(v+i+attributeBytes)",
+      "auxiliarySpace": "O(v+attributeBytes) expected-lighting array and copied attribute",
+      "assumptionsAndExternalCosts": "Compares source position/normal/color/UV by corner, checks the unchanged [2,0,1] expected triangle via a shared private readonly array, then checks typed lighting metadata and copied zero-lighting bytes. R4 uses ModelVertex[] with Length (four equivalent prior Count accesses); no assertion/value/order changes. One fixed three-index array is allocated at type initialization rather than per helper invocation. Actual fixture i=3 and attributeBytes=v; data comparisons remain input-sized.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "AssertRejected",
+      "callableKind": "method",
+      "line": 387,
+      "endLine": 402,
+      "bodySha256": "a0586309906665e5c83c14f2209e35accd04473e9ac71e8c7e675b54a9d64e75",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "v",
+        "i",
+        "B",
+        "sceneDomain"
+      ],
+      "time": "C_admit + O(v+i+B)",
+      "auxiliarySpace": "W_admit + O(v+i+B) source snapshots",
+      "assumptionsAndExternalCosts": "Snapshots first primitive arrays and two PNG arrays, invokes actual adapter refusal and compares unchanged originals. Existing adapter may scan/decode complete retained domains before refusing; early refusals may cost less.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "Adapt",
+      "callableKind": "method",
+      "line": 407,
+      "endLine": 413,
+      "bodySha256": "523c187142bbab9f7e3d94fa50bfdb224129e21014322233e922fc6741b12f31",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "sceneDomain",
+        "images"
+      ],
+      "time": "C_admit",
+      "auxiliarySpace": "W_admit plus retained successful scene",
+      "assumptionsAndExternalCosts": "Delegates actual source adapter and assertion handling; returned scene is independently owned. This wrapper does not make the adapter constant-time or validate GPU fidelity.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "sourceSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+      "callable": "Rebuild",
+      "callableKind": "method",
+      "line": 421,
+      "endLine": 426,
+      "bodySha256": "e643a3f98cf8bf392c2196f75531fda533e9e5d213d18948a438976f27f23d93",
+      "bodyHashDefinition": "SHA-256 of exact UTF-8 source body preserving line endings: braces inclusive for blocks, arrow through semicolon for expression-bodied members, arrow through expression excluding enclosing delimiter for lambdas.",
+      "inputVariables": [
+        "sceneDomain",
+        "replacementDomains"
+      ],
+      "time": "C_documentConstructor(sceneDomain+replacementDomains)",
+      "auxiliarySpace": "W_documentConstructor(sceneDomain+replacementDomains) plus retained document",
+      "assumptionsAndExternalCosts": "Supplies existing scene domains and selected replacement enumerables to the shared immutable document constructor. Enumerable enumeration/copy/validation and collection storage are external and input-sized; this expression does not itself prove zero-copy or constant-time reconstruction.",
+      "bodyChangedForThisSlice": true,
+      "documentation": {
+        "kind": "C# XML documentation",
+        "assessment": "Summary describes current behavior; applicable parameters and return value are documented. Source review found no actionable documentation gap in this scoped callable."
+      },
+      "status": "source-reviewed R4 draft; runtime, GPU and release acceptance are not conferred"
+    }
+  ],
+  "hlslFunctions": [
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "ToDisplay",
+      "language": "HLSL",
+      "line": 36,
+      "endLine": 39,
+      "bodySha256": "3c4f906b9697a0fe72736f5e7149446f4685dc3319586d8d7ebea737b7c065a9",
+      "bodyHashDefinition": "Exact UTF-8 function block, braces inclusive, preserving source line endings.",
+      "time": "O(1) instructions per vertex/fragment invocation; total scales invoked vertices/fragments and GPU execution behavior",
+      "auxiliarySpace": "O(1) per-invocation register/local state; compiler allocation and GPU pipeline/cache/storage are external",
+      "assumptionsAndExternalCosts": "Fixed scalar branch and pow for one component. Shader compilation, floating-point/raster accuracy, texture hardware cost and runtime output are not accepted by this source review.",
+      "documentation": "Embedded shader functions are separate from managed XML-callable coverage; nearby source comments describe color/cutoff/inspection policy.",
+      "status": "source-reviewed R4 draft; compilation, GPU and rendered parity pending"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "ToLinear",
+      "language": "HLSL",
+      "line": 40,
+      "endLine": 43,
+      "bodySha256": "682a47e1799820945022347286d827c5f1dfa7a26f004ce93f3e7e69847e865f",
+      "bodyHashDefinition": "Exact UTF-8 function block, braces inclusive, preserving source line endings.",
+      "time": "O(1) instructions per vertex/fragment invocation; total scales invoked vertices/fragments and GPU execution behavior",
+      "auxiliarySpace": "O(1) per-invocation register/local state; compiler allocation and GPU pipeline/cache/storage are external",
+      "assumptionsAndExternalCosts": "Fixed scalar branch and pow for one component. Shader compilation, floating-point/raster accuracy, texture hardware cost and runtime output are not accepted by this source review.",
+      "documentation": "Embedded shader functions are separate from managed XML-callable coverage; nearby source comments describe color/cutoff/inspection policy.",
+      "status": "source-reviewed R4 draft; compilation, GPU and rendered parity pending"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "VSMain",
+      "language": "HLSL",
+      "line": 44,
+      "endLine": 52,
+      "bodySha256": "05d4bd56576fc952a4f7b188b14ae2768a01325cc80138b3730428dc2e49caac",
+      "bodyHashDefinition": "Exact UTF-8 function block, braces inclusive, preserving source line endings.",
+      "time": "O(1) instructions per vertex/fragment invocation; total scales invoked vertices/fragments and GPU execution behavior",
+      "auxiliarySpace": "O(1) per-invocation register/local state; compiler allocation and GPU pipeline/cache/storage are external",
+      "assumptionsAndExternalCosts": "Fixed matrix-vector transform and three component transfer calls per vertex. Shader compilation, floating-point/raster accuracy, texture hardware cost and runtime output are not accepted by this source review.",
+      "documentation": "Embedded shader functions are separate from managed XML-callable coverage; nearby source comments describe color/cutoff/inspection policy.",
+      "status": "source-reviewed R4 draft; compilation, GPU and rendered parity pending"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "SampleSurface",
+      "language": "HLSL",
+      "line": 53,
+      "endLine": 60,
+      "bodySha256": "3a2026dc6ad304c953a5f5f0b2a1e9cb1c180ccf1f0377027b92cb385fd54083",
+      "bodyHashDefinition": "Exact UTF-8 function block, braces inclusive, preserving source line endings.",
+      "time": "O(1) instructions per vertex/fragment invocation; total scales invoked vertices/fragments and GPU execution behavior",
+      "auxiliarySpace": "O(1) per-invocation register/local state; compiler allocation and GPU pipeline/cache/storage are external",
+      "assumptionsAndExternalCosts": "At most one filtered texture sample and one cutoff clip per fragment; texture cache/filter latency is external. Shader compilation, floating-point/raster accuracy, texture hardware cost and runtime output are not accepted by this source review.",
+      "documentation": "Embedded shader functions are separate from managed XML-callable coverage; nearby source comments describe color/cutoff/inspection policy.",
+      "status": "source-reviewed R4 draft; compilation, GPU and rendered parity pending"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "PSColor",
+      "language": "HLSL",
+      "line": 61,
+      "endLine": 67,
+      "bodySha256": "fcbc33e7f66b704e9e1a6ef46208c0360a290845a1f8ac6cbef94e3f0695b435",
+      "bodyHashDefinition": "Exact UTF-8 function block, braces inclusive, preserving source line endings.",
+      "time": "O(1) instructions per vertex/fragment invocation; total scales invoked vertices/fragments and GPU execution behavior",
+      "auxiliarySpace": "O(1) per-invocation register/local state; compiler allocation and GPU pipeline/cache/storage are external",
+      "assumptionsAndExternalCosts": "One SampleSurface call, fixed display-domain multiply/saturate and three transfer calls per surviving fragment. Shader compilation, floating-point/raster accuracy, texture hardware cost and runtime output are not accepted by this source review.",
+      "documentation": "Embedded shader functions are separate from managed XML-callable coverage; nearby source comments describe color/cutoff/inspection policy.",
+      "status": "source-reviewed R4 draft; compilation, GPU and rendered parity pending"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "sourceSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "callable": "PSInspection",
+      "language": "HLSL",
+      "line": 68,
+      "endLine": 75,
+      "bodySha256": "64a73e039348241ec69db268ed507e8cfe4669398b6a8f97423226a95515ea33",
+      "bodyHashDefinition": "Exact UTF-8 function block, braces inclusive, preserving source line endings.",
+      "time": "O(1) instructions per vertex/fragment invocation; total scales invoked vertices/fragments and GPU execution behavior",
+      "auxiliarySpace": "O(1) per-invocation register/local state; compiler allocation and GPU pipeline/cache/storage are external",
+      "assumptionsAndExternalCosts": "One SampleSurface call then fixed face/depth/identity output; identical cutoff admission does not itself establish raster/GPU parity. Shader compilation, floating-point/raster accuracy, texture hardware cost and runtime output are not accepted by this source review.",
+      "documentation": "Embedded shader functions are separate from managed XML-callable coverage; nearby source comments describe color/cutoff/inspection policy.",
+      "status": "source-reviewed R4 draft; compilation, GPU and rendered parity pending"
+    }
+  ],
+  "nonCallableChanges": [
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs",
+      "line": 31,
+      "kind": "thumbnail recipe identity constant",
+      "purpose": "Invalidate PSX native static thumbnails after admitted opaque/mask surface and display-modulation changes; consumer bodies unchanged."
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "line": 87,
+      "kind": "XML parameter description",
+      "purpose": "Describe supported PSX textures/cutouts; method/lambda bodies unchanged."
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs",
+      "line": 21,
+      "kind": "private static readonly expected-index array",
+      "purpose": "Reuse the identical three expected indices [2,0,1] across AssertCorners assertions; no authored callable or new test identity. Fixed O(1) type-initialization allocation."
+    }
+  ],
+  "coverage": {
+    "managedRows": 48,
+    "coreAdapterMethods": 14,
+    "coreProjectionLambdas": 1,
+    "nativeRouteConstructorAndMethods": 8,
+    "affectedUnchangedThumbnailCallables": 3,
+    "affectedUnchangedPreviewCallables": 4,
+    "newTestMethods": 6,
+    "newTestHelpers": 8,
+    "newTestLambdas": 4,
+    "hlslFunctionsSeparate": 6,
+    "newTestStaticCases": 35,
+    "excluded": "Compiler-generated auto-property accessors, implicit constructors, generated state-machine/delegate implementation, constant/static-field initializers and switch-expression arms are not authored callable bodies. Unchanged consumer-file callables outside the explicitly affected methods/lambdas are not recensused.",
+    "changedSourceInvalidatesRows": true,
+    "unchangedConsumerBodyBaselineVerified": "87dc67ab2ff2e487a18eb555fb70db4fed08e3b4",
+    "repositoryComplete": false
+  },
+  "documentationFindings": [],
+  "revisionNotes": [
+    "R1 Full portable compilation reported two CA1859 imageAlpha parameter findings and one S3267 projection finding. These were root-reported diagnostics, not executed by this author.",
+    "R2 changed both image-alpha parameters to ImageAlphaFacts[] and projected MaterialIndex through a static Select lambda; root canceled the owned build after noticing remaining array Count accesses. R2 confers no accepted payload.",
+    "R3 changes both corresponding array bounds checks from Count to Length, preserving cardinality/index behavior. Inventory binds exclusively to source-r3.json and records the new projection lambda separately. Final build/runtime results remain the root owner's acceptance responsibility.",
+    "R4 test-only analyzer repair hoists the identical [2,0,1] expected index array into private static readonly TriangleIndices and narrows AssertCorners to ModelVertex[] with four Count-to-Length replacements. Data-only inverse exactly reproduces the R3 file SHA-256 67ec3ea24de837c9bee9d2c350bc19daf0f64cb189d9626a48a7acdcda1bf78e. The four runtime source hashes, all test identities/assertion sequence/literals and 48 managed/6 HLSL callable counts are unchanged. Test rows advance one line; only the AssertCorners body hash changes. Runtime acceptance remains false pending root results."
+  ],
+  "runtimeAccepted": false,
+  "buildOrTestExecutionByAuthor": false,
+  "repositoryQualityComplete": false,
+  "reviewStatus": "source-reviewed final R4; scoped runtime evidence is recorded separately",
+  "qualificationReference": "../validation/nmt-psx-v6-textured-static-20261017.json"
+}

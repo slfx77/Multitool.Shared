@@ -23,10 +23,15 @@ recorded. [Receipt](docs/validation/nmt-gfc-source-streaming-20261018.json).
 All owned wrappers/test processes/compiler and leases closed; the normal window
 is released to Bethesda, with no Foundation active or queued heavy workload.
 Original status/staging and 26 NMT/four Shared protected hashes remain unchanged.
-No desktop, audio or WSL was used. Next: reconcile inherited NMT migration source
-into reviewable checkpoints and consolidate route acceptance. Remaining format
-optimizations do not block unrelated consumer adoption; GUI, full reconstruction,
-fidelity, platform and release gates remain open.
+No desktop, audio or WSL was used. Application runtime/build/dependency/pin
+status is clean; the inherited310grouped/312expanded changes are separate
+research/tests/goldens/tools/docs/hooks/release/license work. They are not missing
+migration runtime. This corrects the previous next-step wording and repeats the
+already-recorded October16 reconciliation; preserve them and the four staged
+deletions separately. NMT documentation checkpoint `3979614b` records the boundary.
+Next: advance applicable consumer implementation and consolidate acceptance.
+Remaining format optimizations do not block that; GUI, full reconstruction,
+fidelity, platforms and releases remain open.
 
 NMT `2cd4a62b` commits archived DSP source probing in the main application
 checkout, retaining exact clean Shared `9dc5490d`. One owned readable cursor

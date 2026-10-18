@@ -225,7 +225,16 @@
     "Native GUI/pickers/source replacement/publication/cache races and listening where applicable.",
     "Rendering/animation fidelity, clean recursive builds/publishes, Linux/macOS, full M6 and release readiness."
   ],
-  "nextAction": "Reconcile inherited uncommitted NMT migration source into reviewable checkpoints and consolidate common-route acceptance. Format-specific optimizations remain open without holding unrelated consumer adoption.",
+  "nextAction": "Advance applicable consumer implementation and consolidated acceptance; preserve inherited research/tests/tools/docs separately. No uncommitted application runtime/project/pin checkpoint blocks adoption.",
   "publicationPerformed": false,
-  "routineBackupClonePayloadCopiesCreated": false
+  "routineBackupClonePayloadCopiesCreated": false,
+  "nextActionCorrection": {
+    "recordedUtc": "2026-10-18T08:26:50.300315+00:00",
+    "priorReceiptSha256": "d10102a93db43efb5821cb9077fb43eac5b992c7ef5d71554910f00627069860",
+    "observation": "Application src/build/dependency/pin status is empty. Inherited310grouped/312expanded paths are research/tests/goldens/tools/docs/hooks/release/license work, not uncommitted migration runtime. Tool project files may remain modified.",
+    "existingReconciliation": "docs/validation/nmt-runtime-checkpoint-reconciliation-20261016.json",
+    "codeCommit": "83f3ce74e960d980867a7f75189772fc9205ceb2",
+    "currentDocumentationHead": "3979614bba3520827e02c7e969ab44956b130564",
+    "qualificationChanged": false
+  }
 }

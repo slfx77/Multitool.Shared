@@ -1,0 +1,103 @@
+{
+  "scope": "Canonical Shared compact native inspector and explicit scene-note severity; implementation checks, not consumer or GUI acceptance",
+  "baselineCommit": "f89123908f3eef9c008492efc8be4acc53bb8983",
+  "finalSources": {
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionControls.cs": "b1c8fb982dac693fab37f40bb71a722b807218894b12d7d9e8c2b1b7b4c4ae1b",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDiagnosticControls.cs": "11c2d4041a54c1a22f6c1ed044a208ccd9dc25b5fa81ef317703bc487725f936",
+    "src/Slfx77.Multitool.Core/Models/SceneDiagnostic.cs": "e8014cb57a22a2e74b352d5a18713b2f9a0e08d319bf7daf1d3f50d29da10fff",
+    "src/Slfx77.Multitool.Core/Models/SceneDiagnosticSeverity.cs": "92e7e0d55f8d2aa34925c58b3ce93633256a7371adcf1415f1a59ccd9363abd8",
+    "src/Slfx77.Multitool.Core/Resources/en-US.json": "7bcfa0d76467eb8e94557cc3453114190e21097aead002510719fc851b3f96a4",
+    "tests/Slfx77.Multitool.Core.Tests/SceneDiagnosticTests.cs": "aec5223383aa66b2d2649c82593e98e66df4f4371fe5090a57b467d382825de7"
+  },
+  "tests": {
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 9,
+    "sourceAndBinaryUnchanged": true,
+    "reusedNotRerunAfterWindowsOnlyCorrection": true,
+    "actualResult": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-native-inspection-notes-20261018\\qualification\\cases.json",
+    "actualResultSha256": "f65ae4b49f88519b454c1e919ed16d81f7923448ea726ff414a2bc4decb5b6a3"
+  },
+  "builds": {
+    "portableTests": {
+      "warnings": 763,
+      "errors": 0,
+      "analyzerProfile": "Full"
+    },
+    "initialWindows": {
+      "warnings": 220,
+      "errors": 0,
+      "changedFileFindings": 6,
+      "acceptedDiagnostics": false
+    },
+    "correctedWindows": {
+      "warnings": 106,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "unchangedReferencesReused": true
+    }
+  },
+  "sourceBindingCount": 7,
+  "embeddedCatalogCount": 2,
+  "correspondence": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-native-inspection-notes-20261018\\qualification\\continuation-r2\\source-correspondence.json",
+    "sha256": "6abb4120b1a2ea91209ec0a412556a43cebcb8e84c10dd061f0cf9ac7910b8fd"
+  },
+  "changedSourceDiagnostics": {
+    "scope": "All diagnostic lines for the five authored C# paths in complete original Core/test and corrected Windows logs",
+    "findings": []
+  },
+  "phaseReceipts": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-native-inspection-notes-20261018\\qualification\\portable-tests-execution.json",
+      "sha256": "293dc812c3f715e17915ed89478be25cf6ffef519ff5a1bf32976233143bfddf"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-native-inspection-notes-20261018\\qualification\\tests-execution.json",
+      "sha256": "f4180f30f930ec48b3df84834d6b398807e4e80ae86f1bd9e1dc8c05c3809140"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-native-inspection-notes-20261018\\qualification\\windows-execution.json",
+      "sha256": "7a3dd92d5edcf88ffe70d683bb7aa0badfa649d7879dc62ad709fe0da2f55567"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-native-inspection-notes-20261018\\qualification\\bind-execution.json",
+      "sha256": "ecf20464c00d0b7bd6802062634e2994f55267ed2de131c5cd765e75f6fe98a2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-native-inspection-notes-20261018\\qualification\\continuation-r2\\windows-execution.json",
+      "sha256": "04fc1896b95fddbf82acca8fecf425f653c6895422370b6764a648d220636485"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-native-inspection-notes-20261018\\qualification\\continuation-r2\\bind-execution.json",
+      "sha256": "3704bccd429af48f669fb500df95a41c3fb0c07d1e25467b0a5d4fb1fd5466f3"
+    }
+  ],
+  "qualificationFreezeSha256": "7989c211f70cb5b0f5b933ada0bbf2ac1aa124c712c2c4d8612c727adf2e90a0",
+  "sourceReviewSha256": "5695599108a40a2ded40cdbf769377e7c1f586aec12fe0ccaf2db83c1bc26d6c",
+  "scopedCallableReviews": 23,
+  "scopedCallableLedgerSha256": "5ebae6f6d9848ec05c079d6184ddde5deb5fecca81d004e02789d79364f45c2b",
+  "narrowExceptions": {
+    "S1450": "Two member-level reentrant refresh pending fields; locals discard nested notifications",
+    "S1075": "One constructor-level packaged ms-appx theme identity, not a user filesystem path"
+  },
+  "preservation": "Original initial builds, passing13case result, six-finding scan and both pre-correction reports retained. All21locks, HEAD, empty index, inherited statuses and qualified Core/test binaries remained exact. No restore, override, WSL, GUI or publication.",
+  "remaining": [
+    "Actual application pin/adoption and explicit producer severity classification",
+    "Native layout, selection, picking, focus/keyboard, localization, themes/high contrast, source retirement and disposal acceptance",
+    "Broader dependency/analyzer/XML/callable census, platform publishes and release readiness"
+  ],
+  "sourceCommit": "d07da89683fc043bdfeb45428dff3e0bb319388a",
+  "sourceCheckpointSha256": "a8f1fbe9e20f67110995e097c0c6b0f73d04045048374701aaea2b922e4583e3",
+  "closureSha256": "781ee1ddecc80b8a069858dcba39d6d5bd48ce1206a1bd7a88b3d40e47e4327b",
+  "implementationState": "committed and locally qualified",
+  "consumerIntegrationState": "pending deliberate pin adoption; no application pin moved",
+  "acceptanceState": "GUI, clean recursive builds, Linux/macOS, publish/release and broad fidelity/quality remain open",
+  "warningCountLimit": "The corrected Windows build reused unchanged reference outputs; 220 to106 is not a claim that114 debt items were fixed. Exactly6 touched-file findings were handled, three by justified member-scoped exceptions and three by equivalent condition refactoring.",
+  "trackedComplexityLedger": {
+    "path": "docs/complexity/shared-native-inspection-notes-20261018.json",
+    "sha256": "0b131d1292199383adc1089de1157152fe84eb3a53684ab7d500e721f9478308",
+    "rows": 23
+  }
+}

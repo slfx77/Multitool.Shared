@@ -1,0 +1,682 @@
+{
+  "scope": "Successor to the same 23 reviewed callable rows after the two-file Windows analyzer correction; one if/else body re-expressed, member-scoped suppression metadata and line/byte/source hashes updated. No broader callable census.",
+  "recordedUtc": "2026-10-18T18:22:59.770215+00:00",
+  "sourceFreeze": {
+    "path": "windows-source-correction.json",
+    "sha256": "93b8c4e20c335834256cf0afc069b763daedeefd137bbc61257bc90f87554711",
+    "meaning": "Exact two corrected source hashes and four unchanged source hashes rechecked. The prior six-file implementation/source review remains applicable outside this byte-verified narrow correction."
+  },
+  "consumerRepository": "C:\\dev\\Multitool\\Multitool.Shared",
+  "sourceCommit": "d07da89683fc043bdfeb45428dff3e0bb319388a",
+  "sourceCommitMeaning": "Actual committed code checkpoint. Reviewed raw source hashes equal the canonical qualified build inputs; original pre-commit review is retained in the private receipt.",
+  "sourceFiles": {
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionControls.cs": "b1c8fb982dac693fab37f40bb71a722b807218894b12d7d9e8c2b1b7b4c4ae1b",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDiagnosticControls.cs": "11c2d4041a54c1a22f6c1ed044a208ccd9dc25b5fa81ef317703bc487725f936",
+    "src/Slfx77.Multitool.Core/Models/SceneDiagnostic.cs": "e8014cb57a22a2e74b352d5a18713b2f9a0e08d319bf7daf1d3f50d29da10fff",
+    "src/Slfx77.Multitool.Core/Models/SceneDiagnosticSeverity.cs": "92e7e0d55f8d2aa34925c58b3ce93633256a7371adcf1415f1a59ccd9363abd8",
+    "src/Slfx77.Multitool.Core/Resources/en-US.json": "7bcfa0d76467eb8e94557cc3453114190e21097aead002510719fc851b3f96a4",
+    "tests/Slfx77.Multitool.Core.Tests/SceneDiagnosticTests.cs": "aec5223383aa66b2d2649c82593e98e66df4f4371fe5090a57b467d382825de7"
+  },
+  "formatReference": {
+    "path": "docs/complexity/otv-audit-image-languages-20261018.json",
+    "sha256": "c37b9485c109e6b0679099837240366041b3bf12e8805fabb0d48a90a44f5cc5"
+  },
+  "priorReceiptGap": "This bounded ledger does not retroactively qualify unchanged inspection/controller/presentation/catalog/model/test callables. Full authored-callable and analyzer coverage remain open.",
+  "inputDefinitions": {
+    "d": "Scene diagnostic count, admitted by existing ModelDocument to at most 4096; count does not bound total rendered text.",
+    "E": "Total resolved detail/diagnostic message characters, including repeated nested DocumentText/catalog formatting output.",
+    "P,L": "Source/provenance identity and relative-path/digest characters, and individual code/label/failure/string length.",
+    "F,J": "Current localized caption/summary/format output characters and automatic JSON output characters.",
+    "C": "Shared embedded catalog is 35,571 UTF-8 bytes/627 entries at this hash; dictionary load is process-wide Lazy, not repeated by every wrapper.",
+    "h,q": "Visible ancestor depth for PresentationActivity and number of coalesced refresh passes under reentrant source/language/UI notifications."
+  },
+  "dependencyTerms": {
+    "T_catalog/S_catalog": "Existing SharedStrings process-wide lazy JSON/frozen-dictionary loading, expected O(C) once, and constant-size culture-specific wrappers thereafter; resource/lock/frozen-hash framework costs are external.",
+    "T_format/T_resolve/T_documentText": "Existing StringCatalog/DocumentText formatting, explicit raw-vs-resource behavior, bounded expression depth/nodes and variable text lengths. Resolved output and arbitrary external catalog behavior remain external; no universal O(1) string operation claim.",
+    "T_activity(h)/T_activityDispose(h)": "Existing PresentationActivity walks/registers/unregisters current visual ancestors; O(h) observations and external WinUI DP/event costs. No source/playback owner is created.",
+    "T_current/T_snapshot/T_inspection/T_equals": "Existing view/camera binding snapshots, inspection-evidence expiry and equality costs; no fresh geometry pick or animation sampling is introduced by these changed bodies.",
+    "T_refresh/T_captions/T_clear": "The reviewed UI refresh, caption and clear paths plus existing coalescing wrappers; nested rows are not independent whole-program work.",
+    "T_registrationDispose/T_register/T_enqueue/T_unsubscribe": "Existing cancellation/event/dispatcher behavior. Disposal can await an in-flight callback; enqueue is not a proof of execution or immediate shutdown cleanup.",
+    "T_styles/T_ui/T_show/layout/T_hide/T_access": "Framework resource loading, native control/DP/automation/tooltip allocation, measure/render/focus, flyout behavior and owning-thread checks; no wall-clock or pixel sizing proof inferred.",
+    "T_document(1)": "Existing ModelDocument construction/admission for one synthetic diagnostic and empty geometry; validation/copying and defaults remain external.",
+    "T_rawText/T_enum/T_guards/T_exception": "Existing immutable raw message, fixed three-value enum/argument validation and exception/stack behavior; string whitespace validation may scan L characters.",
+    "T_jsonSerialize/T_jsonParse/T_assert": "Framework complete JSON string/DOM allocation and xUnit assertion/discovery/comparison; source declarations do not imply test execution."
+  },
+  "coverage": {
+    "methodRows": 23,
+    "kinds": {
+      "constructor": 4,
+      "lambda": 5,
+      "method": 14
+    },
+    "inspectionChangedTopLevelCallables": 7,
+    "inspectionNewLambdaRows": 2,
+    "diagnosticChangedOrInitializerAffectedTopLevelCallables": 3,
+    "modelConstructors": 2,
+    "newTestMethods": 5,
+    "modifiedExistingTestMethods": 1,
+    "testLambdaRows": 3,
+    "newDeclaredTestCases": 9,
+    "affectedClassDeclaredMethods": 9,
+    "affectedClassDeclaredCases": 13,
+    "authoredOperators": 0,
+    "authoredAccessorBodies": 0,
+    "fieldInitializers": "Affected UI constructor rows separately hash all retained field/property initializers they charge. Auto-property accessors and implicit enum/static metadata initialization have no authored body row.",
+    "nonCallableFiles": "SceneDiagnosticSeverity contains enum values/documentation; en-US.json contains resource data. No authored callable is attributed to either file.",
+    "xmlDocumentation": "New/changed reviewed constructors/methods have useful summary/parameter/return documentation where applicable. Lambda documentation is inherited through its parent body. Complete unchanged/private/maintained-script XML coverage remains outside this receipt."
+  },
+  "limits": [
+    "Source-only independent inspection plus standard-library data hashing/artifact authoring; no SDK, helpers, native/module execution, tests, GUI, builds, WSL or network.",
+    "No consumer pin/integration, new after screenshot, renderer dimensions, keyboard focus return, light dismissal, theme/high contrast/DPI/long-language acceptance or cancellation execution is inferred.",
+    "The compact row specifies MinHeight=48 and one visible summary line; actual native measured dimensions remain unexecuted. Bounded flyout dimensions do not make all retained detail text bounded-size.",
+    "Legacy two-argument producers intentionally remain Warning; BMT/application classification of ordinary source facts and actual adoption are separate work.",
+    "Default automatic Code/Message JSON serialization is preserved by source and meaningful tests; custom serializers, deserialization and every external output convention are not newly exercised.",
+    "Unchanged bind wrappers, RefreshState/IsCurrent/activity/controller implementations, prior tests/helpers and all repository-wide callable/diagnostic work remain outside these rows.",
+    "External reentrant callbacks determine q; no strict time bound is promised during arbitrary notification churn, native calls, lock contention or I/O. Nested rows are charged to parents, not added as separate program work."
+  ],
+  "methodRows": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionControls.cs",
+      "callable": "NativeSceneInspectionControls.ctor",
+      "line": 65,
+      "endLine": 144,
+      "kind": "constructor",
+      "sourceSha256": "b1c8fb982dac693fab37f40bb71a722b807218894b12d7d9e8c2b1b7b4c4ae1b",
+      "callableSha256": "a0cdab30ecaef0623be9d15973d5d1cbdc27b3bd1ae160fa33d9f94995fb2933",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 3457,
+      "byteLength": 4408,
+      "time": "O(C) on first shared-catalog initialization only, otherwise O(1) catalog wrapper; fixed-size control construction plus T_styles+T_activity(h)+T_captions+T_refresh.",
+      "auxiliarySpace": "O(C) shared process catalog on first load, O(1) owned native-control/layout graph plus O(h) activity registrations and delegated UI/text state.",
+      "inputsAndExternalCosts": "Includes all retained field/property initializers: SummaryText, buttons, icon/flyout/guidance/evidence fields and _strings. Number of controls/rows/automation registrations is fixed. Loading AwtTheme and actual WinUI construction/measure costs remain external; no graphics device or source is created.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred.",
+      "includedInitializers": [
+        {
+          "line": 20,
+          "endLine": 21,
+          "sha256": "d32fb7e464238a0e9817cf18cc50222883c3400f920f4f65645286ba23fa86f6",
+          "meaning": "Details button and retained Flyout."
+        },
+        {
+          "line": 24,
+          "endLine": 28,
+          "sha256": "f0b236fedc60a3e45f566582e047998c3867db6b521bd57d7dc9da8c6db552ad",
+          "meaning": "Guidance, retained commands and error label."
+        },
+        {
+          "line": 30,
+          "endLine": 31,
+          "sha256": "e774d810820dbb2ac791b770a44b9ce9e988983029c31d4bbb5a504e7eecfef1",
+          "meaning": "Evidence TextBlock."
+        },
+        {
+          "line": 33,
+          "endLine": 34,
+          "sha256": "3d7ef0864f531e651dc1a9d42a80c8d1521fe09d8f4fee3360a6682bb59cb640",
+          "meaning": "Identity TextBlock."
+        },
+        {
+          "line": 36,
+          "endLine": 37,
+          "sha256": "b1a01801fd3fee547c72c55982b51f51a6d0eb2120806448550fbc5a70c6218c",
+          "meaning": "Provenance TextBlock."
+        },
+        {
+          "line": 39,
+          "endLine": 39,
+          "sha256": "e410404ff1d1a1d4811f4ab7707b7f90d5e3fb30c2ecd66461e28dfe21dd57d3",
+          "meaning": "Optional source command."
+        },
+        {
+          "line": 59,
+          "endLine": 59,
+          "sha256": "eb5bd328ef13eacb5a971ae904a1df9d9d3b1c29006be44f0f25f86b1104f977",
+          "meaning": "Shared catalog wrapper with process-wide lazy resource loading."
+        },
+        {
+          "line": 147,
+          "endLine": 151,
+          "sha256": "80163fba7b98531f127a3299ea26b22ad69b7e98d761918b783facbe802a0a92",
+          "meaning": "SummaryText auto-property initializer; no authored accessor body."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionControls.cs",
+      "callable": "NativeSceneInspectionControls.Dispose",
+      "line": 154,
+      "endLine": 175,
+      "kind": "method",
+      "sourceSha256": "b1c8fb982dac693fab37f40bb71a722b807218894b12d7d9e8c2b1b7b4c4ae1b",
+      "callableSha256": "dbfa28da98f5578975edbb44dc3e17400c2c7af4a181f8e13d886eaf224f2763",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 8348,
+      "byteLength": 617,
+      "time": "T_access+T_clear+T_activityDispose(h)+T_unsubscribe; native Hide and token-registration settlement costs are external.",
+      "auxiliarySpace": "O(1) direct state plus delegated UI/activity cleanup state.",
+      "inputsAndExternalCosts": "Idempotent on owning UI thread. ClearBindingCore revokes source authority and hides the flyout; finally removes details/camera/button/load/language observers and disposes activity. It does not dispose the borrowed scene, camera, source or localization owner.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionControls.cs",
+      "callable": "NativeSceneInspectionControls.BindCore",
+      "line": 206,
+      "endLine": 241,
+      "kind": "method",
+      "sourceSha256": "b1c8fb982dac693fab37f40bb71a722b807218894b12d7d9e8c2b1b7b4c4ae1b",
+      "callableSha256": "9d9aa0f625a2a4fac93f10c385d74cdca4797cbe5ab13906e20fd2c1d3204332",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 11135,
+      "byteLength": 2072,
+      "time": "O(1) direct identity checks/subscriptions plus T_snapshot+T_clear+T_register+T_refresh.",
+      "auxiliarySpace": "O(1) retained references, one cancellation registration and closure/queued callback state, plus delegated UI refresh state.",
+      "inputsAndExternalCosts": "Exact view request/document/camera identity is rechecked after clearing. Cancellation Register may invoke its short enqueue callback synchronously if cancellation races; dispatcher admission and callback scheduling are external. No source lease, new camera or decoder is acquired.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionControls.cs",
+      "callable": "NativeSceneInspectionControls.BindCore.retirementCallback",
+      "line": 236,
+      "endLine": 239,
+      "kind": "lambda",
+      "sourceSha256": "b1c8fb982dac693fab37f40bb71a722b807218894b12d7d9e8c2b1b7b4c4ae1b",
+      "callableSha256": "c0512cf71696367520cf899ae57422f5c1710235fa3eae2ebd61000503091aba",
+      "hashScope": "Exact UTF-8 lambda parameter/expression span; enclosing registration/call delimiters excluded.",
+      "byteOffset": 12993,
+      "byteLength": 178,
+      "time": "T_enqueue plus O(1) closure work; queued body is a separate row.",
+      "auxiliarySpace": "O(1) closure/queue-entry state, borrowing control/generation/token.",
+      "inputsAndExternalCosts": "The cancellation thread schedules work only; it does not directly mutate WinUI. If dispatcher shutdown rejects enqueue, future current/source checks still reject commands; immediate visible retirement is not promised during shutdown.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred.",
+      "parentCallable": "NativeSceneInspectionControls.BindCore"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionControls.cs",
+      "callable": "NativeSceneInspectionControls.BindCore.queuedRetirement",
+      "line": 236,
+      "endLine": 239,
+      "kind": "lambda",
+      "sourceSha256": "b1c8fb982dac693fab37f40bb71a722b807218894b12d7d9e8c2b1b7b4c4ae1b",
+      "callableSha256": "77c45607fae6b49f50eb924c627dbde1783fafc3293f02df89b5ef101422537a",
+      "hashScope": "Exact UTF-8 lambda parameter/expression span; enclosing registration/call delimiters excluded.",
+      "byteOffset": 13026,
+      "byteLength": 144,
+      "time": "O(1) stale/disposed checks plus T_clear if the captured generation is still current.",
+      "auxiliarySpace": "O(1) direct state plus delegated clear/refresh costs.",
+      "inputsAndExternalCosts": "The exact source token and generation gate old callbacks; newer bindings are not cleared. Callback executes on the existing owning DispatcherQueue.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred.",
+      "parentCallable": "NativeSceneInspectionControls.BindCore.retirementCallback"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionControls.cs",
+      "callable": "NativeSceneInspectionControls.ClearBindingCore",
+      "line": 252,
+      "endLine": 273,
+      "kind": "method",
+      "sourceSha256": "b1c8fb982dac693fab37f40bb71a722b807218894b12d7d9e8c2b1b7b4c4ae1b",
+      "callableSha256": "649eebd1be8a5ae49f932cade6ba8f37575ccec4e79aa65177e086b7855080b7",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 13626,
+      "byteLength": 741,
+      "time": "O(1) direct field/event work plus T_registrationDispose+T_hide+T_refresh.",
+      "auxiliarySpace": "O(1) direct state plus delegated UI refresh/text state.",
+      "inputsAndExternalCosts": "Increments the checked generation before disposing cancellation registration, detaches view/camera events, clears borrowed references/selection-evidence cache and hides the retained flyout. Registration disposal may wait for an in-flight enqueue callback; no wall-clock bound is inferred.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionControls.cs",
+      "callable": "NativeSceneInspectionControls.PublishState",
+      "line": 325,
+      "endLine": 401,
+      "kind": "method",
+      "sourceSha256": "b1c8fb982dac693fab37f40bb71a722b807218894b12d7d9e8c2b1b7b4c4ae1b",
+      "callableSha256": "ae72464bae84ffff359d0472ebc1d042d2ef7dfccd8919d7654d890f010eac4d",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 16625,
+      "byteLength": 4733,
+      "time": "O(L+F)+T_snapshot+T_inspection+T_equals+T_ui per published pass; unchanged state returns after delegated comparison.",
+      "auxiliarySpace": "O(L+F) formatted labels/tooltips/error text and existing native-text state; no scene/mesh/pixel copy.",
+      "inputsAndExternalCosts": "Reads the existing snapshot and inspection getter, which may expire stale evidence; no fresh pick or animation/camera command is issued. Stable request/document/domain checks guard source navigation. Raw labels remain full in tooltip/UIA name while visible summary is one line. Formatting cost includes source identity and optional failure text; native measure, DP notification and reentrant callbacks are external.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionControls.cs",
+      "callable": "NativeSceneInspectionControls.OnDetailsClick",
+      "line": 406,
+      "endLine": 427,
+      "kind": "method",
+      "sourceSha256": "b1c8fb982dac693fab37f40bb71a722b807218894b12d7d9e8c2b1b7b4c4ae1b",
+      "callableSha256": "a86edfbacc1e26c96b71dea15b5c265dfb4bc812b5a16b0efe5d37b0c3c8b890",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 21631,
+      "byteLength": 855,
+      "time": "O(h)+T_current+T_refresh+T_show/layout; source replacement may take the T_clear branch instead.",
+      "auxiliarySpace": "O(1) direct sizing/binding state plus existing flyout/UI text/layout state.",
+      "inputsAndExternalCosts": "Requires a live PresentationActivity, exact current request and unchanged generation both before and after refresh. Flyout content is root-bounded on opening and sits outside viewport layout. Actual DPI sizing, stock focus transfer/return/light dismissal and geometry are runtime acceptance, not proven by these min/max assignments.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionControls.cs",
+      "callable": "NativeSceneInspectionControls.RefreshCaptions",
+      "line": 528,
+      "endLine": 545,
+      "kind": "method",
+      "sourceSha256": "b1c8fb982dac693fab37f40bb71a722b807218894b12d7d9e8c2b1b7b4c4ae1b",
+      "callableSha256": "d1109cd6421dd4c53fc965d1aa59297508e2a417356279c461039ed28f6421f0",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 26585,
+      "byteLength": 1230,
+      "time": "O(F)+T_ui for a fixed number of resource lookups, caption/automation/tool-tip assignments.",
+      "auxiliarySpace": "O(F) catalog-formatted strings/native label state.",
+      "inputsAndExternalCosts": "Uses existing localized resources and retained controls. Icon-only Details and Frame have UIA names; stable automation IDs were assigned in construction. No source/renderer command is called.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDiagnosticControls.cs",
+      "callable": "NativeSceneDiagnosticControls.ctor",
+      "line": 39,
+      "endLine": 69,
+      "kind": "constructor",
+      "sourceSha256": "11c2d4041a54c1a22f6c1ed044a208ccd9dc25b5fa81ef317703bc487725f936",
+      "callableSha256": "10e91f9ce8f082a1213afb6e1c9b25de2266edabc13d2a24a8035f3afa3d171b",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 2057,
+      "byteLength": 1459,
+      "time": "O(C) only for the first process-wide shared-catalog load, otherwise O(1) wrapper; fixed control graph plus T_activity(h)+T_refresh.",
+      "auxiliarySpace": "O(C) first shared catalog, O(1) retained controls and O(h) activity observations plus delegated WinUI state.",
+      "inputsAndExternalCosts": "Constructor body is retained, but the panel field initializer now starts Informational and this row charges its changed construction semantics. Stock InfoBar/Flyout/ScrollViewer keep theme behavior; no renderer/source ownership introduced.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred.",
+      "includedInitializers": [
+        {
+          "line": 21,
+          "endLine": 24,
+          "sha256": "e1acec76e3f262cfad63ef6fd2ff4d8a52e2105dc70f0495ccf33eae9fc950ad",
+          "meaning": "Details button, flyout, selectable text and informational InfoBar."
+        },
+        {
+          "line": 36,
+          "endLine": 36,
+          "sha256": "eb5bd328ef13eacb5a971ae904a1df9d9d3b1c29006be44f0f25f86b1104f977",
+          "meaning": "Shared catalog wrapper; embedded dictionaries load once per process."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDiagnosticControls.cs",
+      "callable": "NativeSceneDiagnosticControls.Refresh",
+      "line": 148,
+      "endLine": 212,
+      "kind": "method",
+      "sourceSha256": "11c2d4041a54c1a22f6c1ed044a208ccd9dc25b5fa81ef317703bc487725f936",
+      "callableSha256": "796559dde5b3268e40a61de87595a915dfc98bfcde59f3b2b2e812d6e9ff8c9d",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 7109,
+      "byteLength": 3167,
+      "time": "O(q*(d+E+P+F))+sum(T_resolve per diagnostic/pass)+T_ui; q is finite reentrant refresh passes, not a hard constant under external churn.",
+      "auxiliarySpace": "O(E+P+F)+sum(delegated message-resolution scratch) per pass plus retained complete detail text/native text state.",
+      "inputsAndExternalCosts": "Counts each admitted diagnostic once per pass, uses explicit severity, formats exact code/message and source/provenance. d<=4096, but source/rendered text lengths and injected catalog expansion are not constant. StringBuilder and ToString materialize all details even while closed; the bounded viewport does not imply bounded aggregate text allocation. Highest Error then Warning controls InfoBar; textual counts avoid color-only severity. Existing coalescing completes a final current binding/language pass after reentrant changes.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDiagnosticControls.cs",
+      "callable": "NativeSceneDiagnosticControls.FormatSummary",
+      "line": 219,
+      "endLine": 236,
+      "kind": "method",
+      "sourceSha256": "11c2d4041a54c1a22f6c1ed044a208ccd9dc25b5fa81ef317703bc487725f936",
+      "callableSha256": "ca73209002ee6edda9435235851e57309b6b86cf8a9e80ef79174a062cbfaa31",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 10750,
+      "byteLength": 719,
+      "time": "O(F) for at most three counts and two joins.",
+      "auxiliarySpace": "O(F) temporary/final formatted strings; fixed number of arguments.",
+      "inputsAndExternalCosts": "Only nonzero explicit counts are presented. Numeric formatting follows the shared catalog culture; joins do not infer severity or reinterpret raw source text.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneDiagnostic.cs",
+      "callable": "SceneDiagnostic.ctor(legacy)",
+      "line": 15,
+      "endLine": 18,
+      "kind": "constructor",
+      "sourceSha256": "e8014cb57a22a2e74b352d5a18713b2f9a0e08d319bf7daf1d3f50d29da10fff",
+      "callableSha256": "b30941a6f3f79819665afddf68c5cefe887a236402ce5501839f418d4a3a1978",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 805,
+      "byteLength": 136,
+      "time": "O(L)+T_enum+T_guards via the three-argument constructor.",
+      "auxiliarySpace": "O(1) owned references/scalars plus exceptional runtime state.",
+      "inputsAndExternalCosts": "JsonConstructor is an attribute, not a separate callable. Original two-argument source/binary signature delegates with Warning, preserving omission severity until adapters explicitly classify information. No message/code text is cloned or rendered.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneDiagnostic.cs",
+      "callable": "SceneDiagnostic.ctor(explicitSeverity)",
+      "line": 27,
+      "endLine": 35,
+      "kind": "constructor",
+      "sourceSha256": "e8014cb57a22a2e74b352d5a18713b2f9a0e08d319bf7daf1d3f50d29da10fff",
+      "callableSha256": "9ae910268a399f559478eed900f8530d0255291d756418a1fcfa1f128eab69bf",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 1612,
+      "byteLength": 389,
+      "time": "O(L) code whitespace validation plus fixed-domain T_enum+T_guards.",
+      "auxiliarySpace": "O(1) retained code/message references and severity scalar; exception metadata external.",
+      "inputsAndExternalCosts": "Rejects null/blank code, null message and undefined enum values before assignment. Stores the original immutable message object. Severity does not alter renderer capability admission; JsonIgnore leaves automatic Code/Message serialization shape unchanged.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneDiagnosticTests.cs",
+      "callable": "SceneDiagnosticTests.SharedTextureWarningsLocalizeWithoutReinterpretingSourceValues",
+      "line": 35,
+      "endLine": 55,
+      "kind": "method",
+      "sourceSha256": "aec5223383aa66b2d2649c82593e98e66df4f4371fe5090a57b467d382825de7",
+      "callableSha256": "d02ba652f6cab55397ec591d955c4de266f3a49ee2de7c0f9ea194c5c8f199d7",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 1481,
+      "byteLength": 1331,
+      "time": "First-use T_catalog+T_documentText+T_resolve+O(E+F); fixed synthetic message/case counts.",
+      "auxiliarySpace": "S_catalog+O(E+F) message/argument snapshots and assertion strings.",
+      "inputsAndExternalCosts": "Existing test changes only expected visible title to Scene notes; it still verifies caller argument mutation cannot change the expression, braces/raw text remain exact and the machine code is invariant. No scene rendering/corpus input.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneDiagnosticTests.cs",
+      "callable": "SceneDiagnosticTests.LegacyConstructorRetainsWarningSeverity",
+      "line": 86,
+      "endLine": 90,
+      "kind": "method",
+      "sourceSha256": "aec5223383aa66b2d2649c82593e98e66df4f4371fe5090a57b467d382825de7",
+      "callableSha256": "240424c338ccb170245c93339b2254e33c4fa21b18e46c0e9aebdda9e0c1cab7",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 4244,
+      "byteLength": 237,
+      "time": "O(L)+T_rawText+T_legacyConstructor+T_assert.",
+      "auxiliarySpace": "O(1) fixed synthetic objects plus external assertion/exception state.",
+      "inputsAndExternalCosts": "Asserts actual backward-compatible default classification, without deriving expected value from the constructor implementation.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneDiagnosticTests.cs",
+      "callable": "SceneDiagnosticTests.ExplicitSeverityRetainsSourceIdentity",
+      "line": 98,
+      "endLine": 106,
+      "kind": "method",
+      "sourceSha256": "aec5223383aa66b2d2649c82593e98e66df4f4371fe5090a57b467d382825de7",
+      "callableSha256": "418668069a1f4e8b342668e7c6060f824fb70e3c3067fcd49d545ec29a4f2881",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 4866,
+      "byteLength": 480,
+      "time": "O(L)+T_rawText+T_constructor+T_document(1)+T_assert.",
+      "auxiliarySpace": "O(1) fixed synthetic message/document/collection state.",
+      "inputsAndExternalCosts": "Three declared enum cases assert explicit classification plus exact code and message/diagnostic reference identity through a real empty ModelDocument. Unchanged ModelDocument admission/copy costs are external, not newly audited.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneDiagnosticTests.cs",
+      "callable": "SceneDiagnosticTests.UndefinedSeverityIsRejected",
+      "line": 114,
+      "endLine": 119,
+      "kind": "method",
+      "sourceSha256": "aec5223383aa66b2d2649c82593e98e66df4f4371fe5090a57b467d382825de7",
+      "callableSha256": "d3926f91aa4c34796f789e68bb0c1ca9e74a0669d6380875f95d8cb4606439fc",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 5610,
+      "byteLength": 297,
+      "time": "T_assertThrows+O(L)+T_constructorFailure.",
+      "auxiliarySpace": "O(1) fixed message/closure and exception state.",
+      "inputsAndExternalCosts": "Three declared invalid underlying values assert the real constructor throws with the unchanged severity parameter name.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneDiagnosticTests.cs",
+      "callable": "SceneDiagnosticTests.UndefinedSeverityIsRejected.invalidConstructor",
+      "line": 116,
+      "endLine": 117,
+      "kind": "lambda",
+      "sourceSha256": "aec5223383aa66b2d2649c82593e98e66df4f4371fe5090a57b467d382825de7",
+      "callableSha256": "e9f9f7dcd11c91dda1203cb441af531ad77995252179379f52dc0898563e431c",
+      "hashScope": "Exact UTF-8 lambda parameter/expression span; enclosing registration/call delimiters excluded.",
+      "byteOffset": 5734,
+      "byteLength": 114,
+      "time": "T_rawText+O(L)+T_enum+T_exception.",
+      "auxiliarySpace": "O(1) fixed message and closure/exception state.",
+      "inputsAndExternalCosts": "Actually constructs the invalid diagnostic; Assert.Throws is not supplied a fabricated exception.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred.",
+      "parentCallable": "SceneDiagnosticTests.UndefinedSeverityIsRejected"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneDiagnosticTests.cs",
+      "callable": "SceneDiagnosticTests.PresentationSeverityPreservesLegacyJsonShape",
+      "line": 123,
+      "endLine": 133,
+      "kind": "method",
+      "sourceSha256": "aec5223383aa66b2d2649c82593e98e66df4f4371fe5090a57b467d382825de7",
+      "callableSha256": "4cd9dbebecddcd7f8b5eebb9a5e42b10ff36507eda5373f75d257668d22ff904",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 6049,
+      "byteLength": 655,
+      "time": "T_jsonSerialize+T_jsonParse+3*T_jsonSerialize+O(J) comparisons; enum domain has exactly three values.",
+      "auxiliarySpace": "O(J) serialized strings and JsonDocument state, plus fixed enum/property/assertion arrays.",
+      "inputsAndExternalCosts": "Asserts exactly the two legacy property names and byte-equal output for all severities under default JsonSerializer options. It does not establish custom serializer behavior or a DocumentText deserialization round-trip.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneDiagnosticTests.cs",
+      "callable": "SceneDiagnosticTests.PresentationSeverityPreservesLegacyJsonShape.codeProperty",
+      "line": 129,
+      "endLine": 129,
+      "kind": "lambda",
+      "sourceSha256": "aec5223383aa66b2d2649c82593e98e66df4f4371fe5090a57b467d382825de7",
+      "callableSha256": "0fb82fcc68245eeedb154b106cf3562a2bcf65f5a8a431919400a5e429755e9c",
+      "hashScope": "Exact UTF-8 lambda parameter/expression span; enclosing registration/call delimiters excluded.",
+      "byteOffset": 6409,
+      "byteLength": 39,
+      "time": "O(1) fixed-name comparison plus T_assert.",
+      "auxiliarySpace": "O(1).",
+      "inputsAndExternalCosts": "The first JSON property must remain literal Code.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred.",
+      "parentCallable": "SceneDiagnosticTests.PresentationSeverityPreservesLegacyJsonShape"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneDiagnosticTests.cs",
+      "callable": "SceneDiagnosticTests.PresentationSeverityPreservesLegacyJsonShape.messageProperty",
+      "line": 130,
+      "endLine": 130,
+      "kind": "lambda",
+      "sourceSha256": "aec5223383aa66b2d2649c82593e98e66df4f4371fe5090a57b467d382825de7",
+      "callableSha256": "db40e4ef49c0c5836fe2ea3a7c212c950236dd3d94886a6ff612d842be79500b",
+      "hashScope": "Exact UTF-8 lambda parameter/expression span; enclosing registration/call delimiters excluded.",
+      "byteOffset": 6462,
+      "byteLength": 42,
+      "time": "O(1) fixed-name comparison plus T_assert.",
+      "auxiliarySpace": "O(1).",
+      "inputsAndExternalCosts": "The second and final JSON property must remain literal Message; Assert.Collection also rejects extra fields.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred.",
+      "parentCallable": "SceneDiagnosticTests.PresentationSeverityPreservesLegacyJsonShape"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneDiagnosticTests.cs",
+      "callable": "SceneDiagnosticTests.FactualLabelsLocalizeWithoutChangingProvenance",
+      "line": 137,
+      "endLine": 155,
+      "kind": "method",
+      "sourceSha256": "aec5223383aa66b2d2649c82593e98e66df4f4371fe5090a57b467d382825de7",
+      "callableSha256": "949d54ac0124b24f3ee590b9b227d2017720c1545d094e95d4d171df2defa782",
+      "hashScope": "Exact UTF-8 declaration/body range, retaining indentation and internal line endings, excluding final newline. Nested lambda rows use separate exact expression spans.",
+      "byteOffset": 6839,
+      "byteLength": 1310,
+      "time": "First-use T_catalog+O(P+F)+T_format+T_assert for a fixed number of labels/contains checks.",
+      "auxiliarySpace": "S_catalog+O(P+F) formatted provenance/entry strings and fixed 64-character digest.",
+      "inputsAndExternalCosts": "Asserts independent English counts plus pseudo formatting preserving the literal source code, braces-containing relative path, raw note and digest. This is localization-contract evidence only; no UIA, pixel, lifetime or producer-classification execution.",
+      "status": "Source-reviewed within this six-file candidate; no compilation, GUI, test, benchmark or whole-repository acceptance inferred."
+    }
+  ],
+  "priorReview": {
+    "path": "peer-source-review.json",
+    "sha256": "9948a25e6630b31d47a786babfe536a1741fb867dbe92340a3190d921333a934"
+  },
+  "priorCallableLedger": {
+    "path": "peer-callable-complexity.json",
+    "sha256": "382887c2980d31a12e2af5ee3810edc67d862fab274d1a81cca2037d62881d11"
+  },
+  "deltaReview": {
+    "scope": "The two entire corrected files reconstruct exactly to their original source hashes when only the declared correction is reversed.",
+    "exceptions": [
+      {
+        "rule": "S1450",
+        "scope": "Exactly each control _refreshPending field",
+        "reason": "An inner reentrant Refresh/RefreshState must set the outer active loop pending state; converting this field into a local loses queued refresh authority."
+      },
+      {
+        "rule": "S1075",
+        "scope": "Only NativeSceneInspectionControls constructor",
+        "reason": "The fixed ms-appx packaged theme URI is an assembly/resource identity, not a configurable endpoint or user filesystem path."
+      }
+    ],
+    "bodyChange": "PublishState outer evidence ternary is the same condition in if/else. Branch order/lazy evaluation, the three nullable field formatting expressions and empty fallback are unchanged; cost bounds remain valid.",
+    "hashRebinding": [
+      {
+        "callable": "NativeSceneInspectionControls.ctor",
+        "bodyChanged": false,
+        "line": 65,
+        "endLine": 144
+      },
+      {
+        "callable": "NativeSceneInspectionControls.Dispose",
+        "bodyChanged": false,
+        "line": 154,
+        "endLine": 175
+      },
+      {
+        "callable": "NativeSceneInspectionControls.BindCore",
+        "bodyChanged": false,
+        "line": 206,
+        "endLine": 241
+      },
+      {
+        "callable": "NativeSceneInspectionControls.BindCore.retirementCallback",
+        "bodyChanged": false,
+        "line": 236,
+        "endLine": 239
+      },
+      {
+        "callable": "NativeSceneInspectionControls.BindCore.queuedRetirement",
+        "bodyChanged": false,
+        "line": 236,
+        "endLine": 239
+      },
+      {
+        "callable": "NativeSceneInspectionControls.ClearBindingCore",
+        "bodyChanged": false,
+        "line": 252,
+        "endLine": 273
+      },
+      {
+        "callable": "NativeSceneInspectionControls.PublishState",
+        "bodyChanged": true,
+        "line": 325,
+        "endLine": 401
+      },
+      {
+        "callable": "NativeSceneInspectionControls.OnDetailsClick",
+        "bodyChanged": false,
+        "line": 406,
+        "endLine": 427
+      },
+      {
+        "callable": "NativeSceneInspectionControls.RefreshCaptions",
+        "bodyChanged": false,
+        "line": 528,
+        "endLine": 545
+      },
+      {
+        "callable": "NativeSceneDiagnosticControls.ctor",
+        "bodyChanged": false,
+        "line": 39,
+        "endLine": 69
+      },
+      {
+        "callable": "NativeSceneDiagnosticControls.Refresh",
+        "bodyChanged": false,
+        "line": 148,
+        "endLine": 212
+      },
+      {
+        "callable": "NativeSceneDiagnosticControls.FormatSummary",
+        "bodyChanged": false,
+        "line": 219,
+        "endLine": 236
+      },
+      {
+        "callable": "SceneDiagnostic.ctor(legacy)",
+        "bodyChanged": false,
+        "line": 15,
+        "endLine": 18
+      },
+      {
+        "callable": "SceneDiagnostic.ctor(explicitSeverity)",
+        "bodyChanged": false,
+        "line": 27,
+        "endLine": 35
+      },
+      {
+        "callable": "SceneDiagnosticTests.SharedTextureWarningsLocalizeWithoutReinterpretingSourceValues",
+        "bodyChanged": false,
+        "line": 35,
+        "endLine": 55
+      },
+      {
+        "callable": "SceneDiagnosticTests.LegacyConstructorRetainsWarningSeverity",
+        "bodyChanged": false,
+        "line": 86,
+        "endLine": 90
+      },
+      {
+        "callable": "SceneDiagnosticTests.ExplicitSeverityRetainsSourceIdentity",
+        "bodyChanged": false,
+        "line": 98,
+        "endLine": 106
+      },
+      {
+        "callable": "SceneDiagnosticTests.UndefinedSeverityIsRejected",
+        "bodyChanged": false,
+        "line": 114,
+        "endLine": 119
+      },
+      {
+        "callable": "SceneDiagnosticTests.UndefinedSeverityIsRejected.invalidConstructor",
+        "bodyChanged": false,
+        "line": 116,
+        "endLine": 117
+      },
+      {
+        "callable": "SceneDiagnosticTests.PresentationSeverityPreservesLegacyJsonShape",
+        "bodyChanged": false,
+        "line": 123,
+        "endLine": 133
+      },
+      {
+        "callable": "SceneDiagnosticTests.PresentationSeverityPreservesLegacyJsonShape.codeProperty",
+        "bodyChanged": false,
+        "line": 129,
+        "endLine": 129
+      },
+      {
+        "callable": "SceneDiagnosticTests.PresentationSeverityPreservesLegacyJsonShape.messageProperty",
+        "bodyChanged": false,
+        "line": 130,
+        "endLine": 130
+      },
+      {
+        "callable": "SceneDiagnosticTests.FactualLabelsLocalizeWithoutChangingProvenance",
+        "bodyChanged": false,
+        "line": 137,
+        "endLine": 155
+      }
+    ],
+    "unchanged": "Core model, enum, catalog and tests exactly retain their previous reviewed hashes. No source qualification or actual GUI result is inferred from the analyzer metadata."
+  },
+  "reviewBaselineCommit": "f89123908f3eef9c008492efc8be4acc53bb8983"
+}

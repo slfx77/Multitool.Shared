@@ -29,18 +29,37 @@ remain. [Receipt](docs/validation/otv-cli-localization-20261018.json).
 All owned processes/leases are terminal; window is released to Bethesda, no
 Foundation active/queued heavyjob.25locks/index/sixinheritedpaths retained.
 
-In progress: canonical Shared native inspector/notes correction. Exact active
-files: Direct3D12 `Scenes/NativeSceneInspectionControls.cs` and
-`NativeSceneDiagnosticControls.cs`; Core `Models/SceneDiagnostic.cs`, new
-`SceneDiagnosticSeverity.cs`, `Resources/en-US.json`; Core tests
-`SceneDiagnosticTests.cs`. Preserve stable compact inspector height, picking,
-history and provenance; use a stock bounded Details flyout and explicit severity.
-Legacy two-argument diagnostics remain warnings; no text heuristics or lost real
-omissions. This source work is not yet built, adopted or visually accepted.
-Bethesda owns its app-side Notes flyout, live source/index/pin and next normal
-window. Its actual capture found expanded Notes shrinking the viewport; that
-GUI defect remains open. Foundation's next Shared qualification follows source
-completion and an explicit normal-window handoff.
+Shared inspector/notes implementation is committed as `d07da896` in canonical
+Shared. The fixed112px card is replaced by a stable compact row with a bounded
+native Details flyout. Explicit Information/Warning/Error counts retain full
+source evidence, commands and provenance; legacy producers remain warnings and
+machine Code/Message JSON is unchanged. Exact six source files and23scoped costs
+are in the [receipt](docs/validation/shared-native-inspection-notes-20261018.json).
+
+All13affected cases pass,9new/zero skips/failures. Full Core/tests763warnings and
+corrected Windows106warnings have zero errors and no touched-file diagnostics.
+Seven PE/PDB source occurrences and two embeddedcatalog hashes match. Initial
+Windows220warnings/six findings remain recorded. Only two UI files changed for
+that correction; the unchanged qualified Core/test binaries and13passes were
+reused. The lower warning total includes cached references and does not clear
+repository diagnostic debt. Reentrant-state/packaged-theme exceptions are narrow
+and documented. All21locks and inherited changes remain; no restore/override.
+
+All6owned phase processes and normal leases are terminal. No Foundation SDK or
+native job is active/queued; normal window is RELEASED to Bethesda. The qualified
+tip is delivered for deliberate consumer pin/producer adoption. Actual sizing,
+keyboard/focus, themes, localization, picking and source-retirement GUI checks
+remain OPEN; no after screenshot or application parity is claimed. Bethesda owns
+its app Notes/Layout correction and next consumer build/native recapture.
+
+Also active: NMT `src/NeversoftMultitool/App/ExploreWorkspace.cs`, clean baseline
+`3979614b`/exactShared `9dc5490d`, candidate `86d68e3a`. Lazy-navigation failures
+now use the admitted pane/source status scope instead of overwriting Archive or
+Settings status. Original failures remain traced; source-opening, cleanup and
+`afterOpen` are unchanged. Independent source review passed; three scoped costs
+are recorded. No build or actual delayed-failure interaction has run for this
+one-file change; it is uncommitted and not queued in the reserved Shared window.
+Private source/review: `TestOutput/nmt-explore-status-scope-20261018`.
 
 Desktop authorization: the user reopened UI automation at11:08AM Central on
 October18; permission remains valid across compaction/time changes until revoked.
@@ -162,6 +181,8 @@ acceptance still owned by Bethesda. No BMT live source or pin was changed here.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| Shared compact inspection and scene notes | Committed `d07da896` in canonical Shared; one compact retained inspector, bounded native Details, explicit note severity and preserved legacy JSON. Consumer pin/producer adoption pending. | 13passes/9new, Full Core/tests763 and corrected Windows106warnings/0errors, no touched-file findings;7PDB/2catalogmatches/23costs. Initial220/six-findings retained; current Core/tests reused after Windows-only correction. Actual GUI/consumer/platform/release acceptance open. [Receipt](docs/validation/shared-native-inspection-notes-20261018.json). Window released. |
+| NMT navigation failure status | One uncommitted canonical `ExploreWorkspace.cs` change, source`86d68e3a` on3979614b/exact9dc; delayed scan errors use captured pane/source scope. Source-open/cleanup/afterOpen unchanged. | Independent source review/3costs accepted; relevant Windows build and delayed-failure/source-retirement interaction unexecuted. Prepared later Windows check is not queued. |
 | OTV CLI display localization | Committed `835c2ae`, exact clean Shared `5fe04772`; existing catalog/command pipeline owns15human-message keys and preserved entry points. | 43/43affected cases pass,21new/0skips; Full portable6/Windows21warnings,0errors/no changed findings;11sourcebindings/3embeddedcatalogchecks/34scoped costs. [Receipt](docs/validation/otv-cli-localization-20261018.json). Broader XML/quality, GUI/platform/release remain open; window released. |
 | OTV image-language audit | Committed `aade7ed`, exact clean Shared `5fe04772`; matching numeric/named pixels and palettes, variant sidecars and collision-safe paths, partial-failure preservation. | 89/89affected cases pass,11new/0skips; Full portable6/Windows21warnings,0errors/no changed findings;19sourcebindings and68scoped costs current. [Receipt](docs/validation/otv-audit-image-languages-20261018.json). Default classification/cross-binary collisions, GUI/corpus/platform/release remain open; window released. |
 | NMT GFC stream admission | Committed `83f3ce74`, exact clean Shared `9dc5490d`; physical/nested callers use borrowed parsing and existing owned capture/retirement. | 92 synthetic passes/49 new plus 3 real-cart opening passes, zero skips; Full625/293warnings,0errors/no scoped findings;17sourcebindings/deployment;125scoped costs. [Receipt](docs/validation/nmt-gfc-source-streaming-20261018.json). Full reconstruction/GUI/corpus/platform/release remain open. Heavy window released. |

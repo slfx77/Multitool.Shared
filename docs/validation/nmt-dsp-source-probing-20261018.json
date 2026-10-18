@@ -1,0 +1,225 @@
+{
+  "recordedUtc": "2026-10-18T07:38:08.133769+00:00",
+  "application": "NeversoftMultitool",
+  "applicationCommit": "2cd4a62ba977bd4a81237b599f6d4293d4df7279",
+  "sourceParent": "f80be9226532caedee5efbcca497afc9135027f7",
+  "exactSharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+  "canonicalSharedSourceParent": "c91a76b99e6fc59b32d883e4bb9e84caa0651ec1",
+  "scope": "Extensionless archive DSP source validation, retained positive scan metadata and original cancellation/retirement ownership; four C# sources, no Shared runtime/API or pin change.",
+  "sourceFreezeSha256": "7b399a1be920d96b552f4aea85ed446966bcb46cbf6a30f968029a6ef1f6d113",
+  "changedSourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/Audio/WiiDspAudio.Streaming.cs": "a4d58fd1def9aea01f8b173cfc5532c6fc8c2b5841d231f9f95f878d0f780de0",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "cfef76dc97e7553ef1d0f4acebe0ccc2ed8aea669cb6b8e9b7d7307449cb8dab",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "e0ce96bc529b899ef14f48d0283f4632a697035a6333c554e93eedb00d3c746e",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs": "c37548f4a86cac70260a3531ab40f3296e4eb394726b6d6b8295175e36756b15"
+  },
+  "implementation": {
+    "ownedCursorCount": 1,
+    "boundedHeaderAndFrameValidation": true,
+    "exactEofValidation": true,
+    "encodedSnapshotOrPcmAdded": false,
+    "legacyReadBytesOnlySourceMayBuffer": true,
+    "cachedPositiveFormatDuration": true,
+    "fsb3PriorityAndNonDspFallbackRetained": true,
+    "sourceGenerationAndConversionOwnershipRetained": true,
+    "cancellationAndMarkedRetirementReachScanOwner": true
+  },
+  "consumerIntegration": {
+    "builds": [
+      {
+        "phase": "build-portable-tests-final",
+        "warnings": 625,
+        "errors": 0,
+        "changedFileDiagnostics": [],
+        "execution": {
+          "path": "TestOutput/nmt-dsp-source-probe-20261018/build-portable-tests-final-execution.json",
+          "bytes": 423,
+          "sha256": "ba23cf094749d498b5f35f7540bb00d53ef3490e62e5bc666c211ad4b16d15ce"
+        },
+        "log": {
+          "path": "TestOutput/nmt-dsp-source-probe-20261018/build-portable-tests-final.log",
+          "bytes": 505765,
+          "sha256": "edc4666a748f632934b067f70362f773654ebe91cb407fab2c1abf8d8817a6c6"
+        }
+      },
+      {
+        "phase": "build-windows-final",
+        "warnings": 293,
+        "errors": 0,
+        "changedFileDiagnostics": [],
+        "execution": {
+          "path": "TestOutput/nmt-dsp-source-probe-20261018/build-windows-final-execution.json",
+          "bytes": 416,
+          "sha256": "990a50aeebc06f06784d086f74e62fd7598ee00415c45f76293e68bbca6ad96c"
+        },
+        "log": {
+          "path": "TestOutput/nmt-dsp-source-probe-20261018/build-windows-final.log",
+          "bytes": 221343,
+          "sha256": "fb058bf47b0318d2bbab626d0f74b0f8739826384de75a1bd1824932bd8a2c35"
+        }
+      }
+    ],
+    "portableTests": {
+      "total": 92,
+      "passed": 92,
+      "new": 27,
+      "failed": 0,
+      "skipped": 0,
+      "processAbsent": true,
+      "leaseReleased": true
+    },
+    "sourcePayloadBindings": 25,
+    "testDeploymentMatched": true,
+    "headlessWindowsCases": [
+      "CachedDspRowUsesExactSourceWithoutSecondRead",
+      "Fsb3AmbiguityDeclinesCachedShortcut",
+      "NonDspExtensionlessRawFallbackRemainsVag",
+      "ArchiveDspScanReadsOneOriginalCursor",
+      "ArchiveCancellationRetainsExactToken",
+      "ArchiveFailedRetirementRemainsOwned"
+    ],
+    "actualPayloadHashes": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "73e1c7dd9941a42aca9cfd0182024e416a67760d4318ccff258d45baa04f5dd0"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "979f883310096ca977728a07b422be4a7aad014593b9143513bb1d4700199ed0"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "sha256": "30cc8b716e49c9ca2a1f144f59301be0ed581541126e8d9ddfe3c576285023c8"
+      }
+    ],
+    "probeProcessAndCompilerAbsent": true,
+    "probeLeaseReleased": true,
+    "cleanupIntervention": false,
+    "guiStarted": false,
+    "audioStarted": false,
+    "payloadCopied": false
+  },
+  "preservation": {
+    "originalGroupedStatusRows": 310,
+    "expandedStatusRows": 312,
+    "groupedStatusSha256": "abe801fe28d3e8374bc1a4c9deb9ffe28ec9ecd26c010bf06a48cfe44b418aab",
+    "exactIndexMatched": true,
+    "stagedDiffBytes": 65841,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedNmtHashesMatched": 26,
+    "protectedSharedHashesMatched": 4,
+    "frozenSourcesMatched": true
+  },
+  "quality": {
+    "sourceReview": {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/postbuild-review/review.json",
+      "bytes": 5160,
+      "sha256": "05d627e2ca8ae097421d86d13921cd0fd7a2055921a1425ba4b324c959e5ace4"
+    },
+    "sourceReviewFindings": [],
+    "callableScopesReviewed": 28,
+    "complexityPath": "docs/complexity/nmt-dsp-source-probe-20261018.json",
+    "complexitySha256": "093707a338bc07d04e41b84216a7787c388c40c9ccd5e01a2b87f9071008edcf",
+    "wholeRepositoryQualityAccepted": false
+  },
+  "historicalRepair": {
+    "initialPortableBuildWarnings": 934,
+    "initialTestResult": {
+      "total": 92,
+      "passed": 91,
+      "failed": 1
+    },
+    "cause": "New seekable empty fixture short-circuited before its configured source Read failure; only the independent close failure was reachable.",
+    "repair": "Change only fixture source [] to [0]; runtime code, exact exception assertions, selectors and allocation budgets unchanged.",
+    "originalResultsAndSourceRetained": true,
+    "statusCountCorrection": "The exact current baseline has310 grouped status records and312 expanded records. They describe the same unchanged inherited files."
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/baseline.json",
+      "bytes": 18628,
+      "sha256": "7db8bd437dcb2fc80fa1e851e5f2c0fefca3210aaf97e77299eecc3227f7460a"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/qualification-freeze-final.json",
+      "bytes": 2928,
+      "sha256": "7b399a1be920d96b552f4aea85ed446966bcb46cbf6a30f968029a6ef1f6d113"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/fixture-repair.json",
+      "bytes": 1307,
+      "sha256": "98f4ff5c96f2c18cb5cb40366f42e4c5eef2aed3d66b50729169d276b689cc65"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/case-result.json",
+      "bytes": 6343,
+      "sha256": "c63ccf77d770cd89a50bdea1089730e1aa455dc06deb54342584ea13e4a22cba"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/case-result-final.json",
+      "bytes": 6343,
+      "sha256": "1f561ccbcf635563c123556f27bf39063f84e20165cfd38d3cb83f111efa2451"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/run-tests-final-execution.json",
+      "bytes": 412,
+      "sha256": "b817e322e5400ba42472c5017677251fc593277ad9e00c76ed3cc159f9f08f2b"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/source-correspondence-final.json",
+      "bytes": 10449,
+      "sha256": "48ab22aa64108121161079a49fd5eb3daedbe69a2d8370c767d4e05fa62cf8f1"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/bind-source-final-execution.json",
+      "bytes": 414,
+      "sha256": "4ffcdc257677fdff4ddb14d18e52635fac2332818f87079ccdb4a711e946e5be"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/windows-probe/manifest-final.json",
+      "bytes": 6522,
+      "sha256": "68ac8ee8bf73cc38191bdd3b32ea523b0db6d774d12be7acf3cd5e88c29c72b4"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/windows-probe/root-fixture-source-review.json",
+      "bytes": 526,
+      "sha256": "8c3ed183f2524adff15aa0011a2cea0e4488db60407e056e4229ef4f35c8f2b3"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/windows-probe/results-r1/receipt.json",
+      "bytes": 1527,
+      "sha256": "827dd32a4a708c08fae861a3faba1ef6734573103512a0824586128448a3c593"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/windows-probe/results-r1.wrapper.json",
+      "bytes": 1086,
+      "sha256": "57e1a468a819d7baab0af7e57be986ffbdba73e1476a6c5986589e85245f21b4"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/run-windows-probe-final-execution.json",
+      "bytes": 420,
+      "sha256": "b49f497551df24b8c11831888dfab0f358570b4d9c56090e3ab7aa993e15dcce"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/postbuild-review/review.json",
+      "bytes": 5160,
+      "sha256": "05d627e2ca8ae097421d86d13921cd0fd7a2055921a1425ba4b324c959e5ace4"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/preservation-precommit.json",
+      "bytes": 412,
+      "sha256": "c7ac0ffb2bb0a266365c710967ce33d18fa52fab53852685692dc0d887142768"
+    },
+    {
+      "path": "TestOutput/nmt-dsp-source-probe-20261018/application-checkpoint.json",
+      "bytes": 776,
+      "sha256": "999030719f09794eac2e8c506e97c702a17618527b933ad16082894bbf211320"
+    }
+  ],
+  "acceptanceOpen": [
+    "Interactive archive browsing, source replacement, selection continuity and asynchronous publication.",
+    "Real archive/corpus checks beyond synthetic owned sources; native playback/listening.",
+    "Linux/macOS published binaries, clean recursive locked builds/publishes, wider quality/licensing and full program acceptance."
+  ],
+  "fullProgramAccepted": false
+}

@@ -6,6 +6,34 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+NMT `2cd4a62b` commits archived DSP source probing in the main application
+checkout, retaining exact clean Shared `9dc5490d`. One owned readable cursor
+validates extensionless DSP entries; typed metadata supplies row format/duration
+without repeated payload reads. FSB3 priority and non-DSP fallback remain.
+Cancellation and failed cursor retirement reach the existing scan owner.
+
+All 92 affected cases pass, 27 new, with no skips. Full portable/tests and Windows
+builds pass with 625/293 warnings, zero errors and no changed-file diagnostics.
+Twenty-five actual source/PDB occurrences and test deployment match. All six
+headless checks of the built Windows scanner/row code pass. The first 91/92 run
+exposed an empty test fixture that never reached its configured read failure;
+only that fixture gained one byte. Runtime code and assertions stayed unchanged,
+and the original failure remains recorded. Source review found no blocker and
+verified all 28 scoped cost rows. [Current receipt](docs/validation/nmt-dsp-source-probing-20261018.json).
+
+All build/test/probe processes and normal leases closed without intervention.
+Foundation released the heavy window and has no active or queued heavy job.
+No desktop, audio or WSL was used. Original 310 grouped/312 expanded status
+records, staging and 26 NMT/four Shared protected hashes remain unchanged; these
+counts describe the same inherited files. GUI, real archives/corpus, asynchronous
+replacement/publication, platforms and release readiness remain open.
+
+GFC index streaming remains a separate implementation batch. Source assessment found
+that safe companion snapshots and a stream parser need coordinated ownership and
+fixture changes; no GFC source was edited. DSP-only qualification now takes the
+released normal build window, with all existing source guards, tests and exact pin
+retained.
+
 NMT `f80be922` commits the fourteen-source native-rest/VAG batch and scope/handoff
 notes in the main application checkout, retaining exact clean Shared `9dc5490d`.
 Full portable/tests and Windows builds pass (625/293 warnings, zero errors and
@@ -42,16 +70,12 @@ Rest thumbnails are not verified idle actor portraits. VAG versions/channels,
 native transport/listening, waveform lifecycle and interactive acceptance remain
 open until their own checks pass.
 
-Bethesda released its heavy window after applying all 46 reviewed UI/sprite
-files and failing a historical source guard (`d50265/1`); no build/test followed.
-Its current inventory is reconciled as `35ef6208`. The original failure,
-preimages and per-file receipts remain. The separate already-applied recovery
-successor `ed28498b` is delivered and independently source-reviewed as
-`0597f92e`, with no blocker or runtime acceptance. Peer root owns its independent
-review, actual binding, controls, command adaptation and recovery/build/UID run.
-No live BMT source/index/pin mutation was delegated. P89 four-case supplement
-source review `229404da` is also delivered; the original draft/nine cases remain.
-The canonical mailbox owns coordination.
+Bethesda retains ownership of its live source, index and Shared pin; the canonical
+mailbox records current build-window claims. Requested async ZIP validation R2
+(`51d18443`) and P91 video-adapter (`742563b5`) source reviews are delivered.
+The first validation draft failed guard-order and admission checks; R2 repairs
+both. These are source-only reviews, with actual application/build/case/capture
+acceptance still owned by Bethesda. No BMT live source or pin was changed here.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |

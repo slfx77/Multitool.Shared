@@ -1,0 +1,789 @@
+{
+  "schemaVersion": 1,
+  "scope": "Incremental authored/affected DSP source-probe callables only; not repository-wide or whole UI quality completion.",
+  "sourceRoot": "C:\\dev\\Multitool\\NeversoftMultitool",
+  "qualificationFreeze": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-dsp-source-probe-20261018\\qualification-freeze-final.json",
+    "sha256": "7b399a1be920d96b552f4aea85ed446966bcb46cbf6a30f968029a6ef1f6d113",
+    "sourceHead": "f80be9226532caedee5efbcca497afc9135027f7",
+    "sharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c"
+  },
+  "authoredCostScopeReference": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-dsp-source-probe-20261018\\source-freeze.json",
+    "sha256": "95bdac092ff9e711c799618ec06289881480e9f43c483b922c04ac4d64ee295e"
+  },
+  "sourceOnly": true,
+  "runtimeAccepted": false,
+  "sourceIssuesFound": [],
+  "hashing": "SHA256 over raw UTF-8 source bytes. Each method range contains complete declaration/body lines with original indentation and line endings; callback ranges are full source lines containing the exact callback and enclosing invocation punctuation. No line-ending normalization.",
+  "variables": {
+    "N": "DSP payload extent actually traversed before complete validation/refusal; exact EOF adds one byte read.",
+    "L": "Original encoded extent that a compatibility OpenRead may buffer.",
+    "H": "Fixed96-byte DSP header.",
+    "A": "Visited archive occurrences.",
+    "E": "Enumerated archive-entry occurrences.",
+    "P": "Total processed path/name characters; P_kept retained strings.",
+    "M": "Admitted catalog assets/input assets.",
+    "Q": "BFS maximum pending frontier.",
+    "K": "Cue ownership/binding records; k_i bindings for one bank.",
+    "R": "Published non-cue rows.",
+    "L_path": "Path comparison length; L_cue cue-path comparison length.",
+    "F": "Literal transition fixture:120 encoded bytes for31 samples; tiny truncation/tail variants.",
+    "S": "31-short expected PCM fixture allocation made by BuildTransitions, including when discarded.",
+    "N_sparse": "1048672-byte sparse encoded extent without an extent-sized fixture array.",
+    "E_*": "Delegated existing algorithm, source/decompression, OS I/O, callback, parser, ownership or framework cost; no fixed wall-time guarantee."
+  },
+  "sourceFiles": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/WiiDspAudio.Streaming.cs",
+      "sha256": "a4d58fd1def9aea01f8b173cfc5532c6fc8c2b5841d231f9f95f878d0f780de0",
+      "bytes": 22072
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "sha256": "e0ce96bc529b899ef14f48d0283f4632a697035a6333c554e93eedb00d3c746e",
+      "bytes": 50534
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "sha256": "cfef76dc97e7553ef1d0f4acebe0ccc2ed8aea669cb6b8e9b7d7307449cb8dab",
+      "bytes": 112428
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "sha256": "c37548f4a86cac70260a3531ab40f3296e4eb394726b6d6b8295175e36756b15",
+      "bytes": 13160
+    }
+  ],
+  "summary": {
+    "affectedProductionMethods": 5,
+    "productionCallbacks": 1,
+    "newTestMethods": 8,
+    "newTestCallbacks": 14,
+    "totalScopes": 28,
+    "authoredNewCases": 27,
+    "authoredCohortCases": 92,
+    "observedRuntimeCaseCount": null
+  },
+  "scopes": [
+    {
+      "id": "ProbeSource",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/WiiDspAudio.Streaming.cs",
+      "kind": "method",
+      "signature": "public static WiiDspAudioProbeResult? ProbeSource(AssetSource source, CancellationToken cancellationToken = default)",
+      "lineStart": 23,
+      "lineEnd": 27,
+      "byteOffset": 1669,
+      "byteLength": 270,
+      "rangeSha256": "1ea16b569083253b4042d6459508b364c38490db0db1d86f57f83bf0823ed56e",
+      "time": "O(N) accepted validation, or O(H + consumed prefix) on early refusal; delegates one cursor to the existing validator.",
+      "auxiliarySpace": "O(1) adapter heap and fixed validator stack scratch; no new encoded/PCM-sized array.",
+      "inputVariables": [
+        "N",
+        "H"
+      ],
+      "externalCosts": [
+        "OpenRead compatibility/decompression may independently buffer O(L) encoded bytes.",
+        "Existing source observer/range and synchronous retirement costs E_owner + E_IO; blocked OS/stream I/O is not a hard wall-time bound.",
+        "Existing validator declares 4096 encoded +14336 PCM scratch +28 frame +32 coefficient bytes, plus96-byte header; destination=null skips PCM decoding/output."
+      ],
+      "assumptions": [
+        "N is declared DSP payload bytes actually traversed before EOF/failure; H=96. Fixed512-frame batches and exact one-byte EOF probe are existing behavior.",
+        "One seekable remaining-range or forward-only cursor is retained; no new seekable snapshot."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "CanUseDspScanMetadata",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "kind": "method",
+      "signature": "internal static bool CanUseDspScanMetadata(WiiDspAudioProbeResult? metadata)",
+      "lineStart": 322,
+      "lineEnd": 325,
+      "byteOffset": 13271,
+      "byteLength": 207,
+      "rangeSha256": "1b9096aadccf4c76afe9ad5380d37721a45a56ea10eb93dc862ce309b3d116a3",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1); one four-byte static UTF-8 literal, no stream/payload.",
+      "inputVariables": [
+        "one nullable metadata record"
+      ],
+      "externalCosts": [],
+      "assumptions": [
+        "A typed sample count identifies the existing FSB3 first-word ambiguity; this is a reuse decision, not a new full-format detector."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "IsSupportedHeaderlessAudioFile",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "kind": "method",
+      "signature": "private static bool IsSupportedHeaderlessAudioFile(string filePath, CancellationToken cancellationToken)",
+      "lineStart": 333,
+      "lineEnd": 353,
+      "byteOffset": 14194,
+      "byteLength": 848,
+      "rangeSha256": "2cb5c0709e6e7fc1266e77ed55387c420a072e51974e5c350dddc605c63c8dd7",
+      "time": "O(1) new catch/filter work + E_DSP(B) + conditional E_VAG(B) + E_IO/E_retirement.",
+      "auxiliarySpace": "O(1) local state plus delegated probe/stream workspace; no new payload array here.",
+      "inputVariables": [
+        "B",
+        "error/retirement graph"
+      ],
+      "externalCosts": [
+        "Existing physical DSP probe and headerless VAG source classification are external existing algorithms; a rejected DSP can be followed by a second original-source probe.",
+        "Original file access, cancellation and cached retirement projection/cleanup are external costs, not guaranteed constant elapsed time."
+      ],
+      "assumptions": [
+        "No parser/body algorithm changed in this callable. Ordinary unmarked I/O/access failures become false; cancellation and marked retirement propagate."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "ScanArchive",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "kind": "method",
+      "signature": "private static AudioScanResult ScanArchive(string path, ExploreSourceLifetime sourceOwner, CancellationToken token)",
+      "lineStart": 645,
+      "lineEnd": 809,
+      "byteOffset": 31440,
+      "byteLength": 8676,
+      "rangeSha256": "7be771c4de04d71b7c3b4f1c8ca17ac60405d82c754bb8de3dd2ba7f7ff1359a",
+      "time": "Local O(A + E + P + sum(N_dsp)); whole-call cost also includes sum(E_otherProbes + E_archiveReads + E_nestedOpen) and E_build(M).",
+      "auxiliarySpace": "Local O(M + Q + P_kept) metadata/queue, plus retained owner/archive resources and delegated preparation/BuildAudioScan workspace.",
+      "inputVariables": [
+        "A",
+        "E",
+        "P",
+        "M",
+        "Q",
+        "N_dsp"
+      ],
+      "externalCosts": [
+        "BorrowArchive/OpenNested own existing archive enumeration, decompression, source identity, depth/lifetime and resource costs.",
+        "DEE/SMO/PMF/mobile/KVAG/late-platform probes remain external per-occurrence costs; do not treat all archive processing as linear metadata work.",
+        "BuildAudioScan includes sorting, cue planning, other-format scans and row/session creation, separately reviewed below."
+      ],
+      "assumptions": [
+        "Count actual visited archive occurrences and queue frontier, not unique physical filenames. Existing nested-open guards must terminate the graph.",
+        "The changed extensionless DSP group scans each candidate until complete validation/refusal and retains one metadata record per positive occurrence; unreadable ordinary candidates may reject early."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "BuildAudioScan",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "kind": "method",
+      "signature": "private static AudioScanResult BuildAudioScan( IEnumerable<AudioScanAsset> input, ExploreSourceLifetime sourceOwner, CancellationToken cancellationToken)",
+      "lineStart": 1061,
+      "lineEnd": 1233,
+      "byteOffset": 52553,
+      "byteLength": 7694,
+      "rangeSha256": "f309906b843d88c2c45256930b8aae92d6dfc361a0c9a6de91e3b2e0534d8974",
+      "time": "O(M log(M)*L_path + K + sum(k_i log(k_i)*L_cue)) expected local work, plus E_input + E_cueRead/Plan + sum(E_formatProbe/ReadBytes/Session). Generic collision-heavy dictionary behavior can add O(K^2).",
+      "auxiliarySpace": "O(M + K + R) local references/rows plus copied path/binding strings, cue payload bytes, per-row fallback arrays and delegated sessions/owner resources.",
+      "inputVariables": [
+        "M",
+        "K",
+        "R",
+        "k_i",
+        "L_path",
+        "L_cue"
+      ],
+      "externalCosts": [
+        "Input enumeration may perform original source I/O. Sorting and per-bank cue sorting are retained.",
+        "TryReadCueData materializes applicable cue data; SfxExactStemOwnership.Plan parsing/resolution is an existing external cost, not assumed linear here.",
+        "Physical DSP can be probed again; ambiguous FSB3 or other extensionless rows retain original full-byte fallback. Other codecs/mobile readers and N64 session construction/retention remain external."
+      ],
+      "assumptions": [
+        "Changed unambiguous archived-DSP reuse is O(1) per cached record and avoids reopening that payload; it does not change the whole method to O(M).",
+        "Dictionary keys are original integer bank indexes; expected constant lookup assumes normal hashing/load. Complete source/companion/owner lifetimes remain caller responsibilities."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "MetadataMatchesLiteralAndByteProbeAcrossCursorShapes",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "method",
+      "signature": "public void MetadataMatchesLiteralAndByteProbeAcrossCursorShapes(int shape)",
+      "lineStart": 17,
+      "lineEnd": 44,
+      "byteOffset": 659,
+      "byteLength": 1328,
+      "rangeSha256": "4be7e8d07a3617937ea4038cf65383b19ff94ff9cff8076fb6ae62fabe1cef69",
+      "time": "O(F) fixture/copy/assert work + two O(F) DSP probes.",
+      "auxiliarySpace": "O(F + S) fixture storage:120-byte encoded transition fixture,31-short oracle, unchanged clone and carrier offset0/17, plus fixed validator scratch.",
+      "inputVariables": [
+        "F",
+        "S"
+      ],
+      "externalCosts": [
+        "BuildTransitions constructs its independent expected PCM array even though this test discards it; byte-probe/source-probe/framework and stream disposal costs are external."
+      ],
+      "assumptions": [
+        "Three literal cursor-shape rows; no corpus or decoder output is generated by ProbeSource."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "MalformedContentRetainsByteProbeRejection",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "method",
+      "signature": "public void MalformedContentRetainsByteProbeRejection(string fault, bool seekable)",
+      "lineStart": 62,
+      "lineEnd": 98,
+      "byteOffset": 2842,
+      "byteLength": 1411,
+      "rangeSha256": "2989f3e95b56798962cbc017c6b0128e0bc8c15df4a633c2c2aa3fad09aac0ef",
+      "time": "O(F) fixture mutation/possible resize + two probes that consume O(F) worst case and may stop at header/refusal.",
+      "auxiliarySpace": "O(F + S), including literal fixture/oracle and at most one resized/sliced copy, plus fixed probe scratch.",
+      "inputVariables": [
+        "F",
+        "S"
+      ],
+      "externalCosts": [
+        "Existing fixture builder, byte probe, source probe, observed short-read stream and assertion/retirement code."
+      ],
+      "assumptions": [
+        "Twelve literal rows vary six corruptions and seekability; this note records static source coverage only."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "OriginalEofReadFailureRetainsExactIdentity",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "method",
+      "signature": "public void OriginalEofReadFailureRetainsExactIdentity(string kind)",
+      "lineStart": 106,
+      "lineEnd": 133,
+      "byteOffset": 4624,
+      "byteLength": 1238,
+      "rangeSha256": "e1282c3dbead8736fb3bffef607a806cb135b67b4d2108317604ea49e6c3a01c",
+      "time": "O(F) fixture work + O(F) source validation through the deliberate final-read fault.",
+      "auxiliarySpace": "O(F + S) fixture/oracle plus constant exception/owner state and fixed probe scratch.",
+      "inputVariables": [
+        "F",
+        "S"
+      ],
+      "externalCosts": [
+        "Source exception observation and assertion framework/cleanup."
+      ],
+      "assumptions": [
+        "Three original exception-type rows; switch arms are expressions, not separate authored lambda callables."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "CancellationPreservesTokenAndBorrowedSource",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "method",
+      "signature": "public async Task CancellationPreservesTokenAndBorrowedSource(bool beforeOpen, bool seekable)",
+      "lineStart": 144,
+      "lineEnd": 169,
+      "byteOffset": 6418,
+      "byteLength": 1213,
+      "rangeSha256": "252a17bc16c7f5b15ae8f0df66664b1c1b173e4bd41530274bb7874b9d3ff23c",
+      "time": "O(F) fixture work + O(prefix consumed before cancellation), plus E_cancel/E_await.",
+      "auxiliarySpace": "O(F + S) fixture plus bounded token/task/owner/closure state and fixed probe scratch.",
+      "inputVariables": [
+        "F",
+        "S",
+        "cancel callback population"
+      ],
+      "externalCosts": [
+        "CancelAsync callbacks/continuations, source probe and async test framework/retirement."
+      ],
+      "assumptions": [
+        "Four literal rows; pre-cancel opens zero cursors, during-read cancellation consumes a short prefix. No timing-derived cancellation assumption."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "RetirementFailureRetainsVerdictAndRetryableOwner",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "method",
+      "signature": "public async Task RetirementFailureRetainsVerdictAndRetryableOwner(bool valid)",
+      "lineStart": 177,
+      "lineEnd": 217,
+      "byteOffset": 8029,
+      "byteLength": 1648,
+      "rangeSha256": "214bb63322bd949658f70f8b28978c9193c8489c54be35a4e4fc27e7718a9812",
+      "time": "O(F) fixture/probe, possibly header-only rejection, plus constant explicit retry count times E_retirement.",
+      "auxiliarySpace": "O(F + S) fixture plus retained exception/result/owner handles and fixed probe scratch.",
+      "inputVariables": [
+        "F",
+        "S",
+        "retirement attempt cost"
+      ],
+      "externalCosts": [
+        "One failed close and explicit retry/idempotent disposal through maintained owner; assertion/async scheduling external."
+      ],
+      "assumptions": [
+        "Two literal valid/invalid rows preserve the original result/cleanup distinction; no new source owner implementation."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "SourceFailureKeepsIndependentRetirementFailureVisible",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "method",
+      "signature": "public async Task SourceFailureKeepsIndependentRetirementFailureVisible()",
+      "lineStart": 222,
+      "lineEnd": 249,
+      "byteOffset": 9891,
+      "byteLength": 1261,
+      "rangeSha256": "c807fab71baa50e177230a772d71a4fd89663bc8f6b865afda9e455d07488b7d",
+      "time": "O(1) authored one-byte source/setup and bounded retry count + E_owner/E_retirement; the nonempty range reaches the intended first source Read failure.",
+      "auxiliarySpace": "O(1) exceptions, one-byte source and retained owner state.",
+      "inputVariables": [
+        "retirement attempt cost"
+      ],
+      "externalCosts": [
+        "Original source read fault, secondary close fault, cached retirement projection and async framework."
+      ],
+      "assumptions": [
+        "No DSP body is supplied or decoded; this pins error identity/ownership."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "WarmedSourceProbeKeepsWorkingAllocationBounded",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "method",
+      "signature": "public void WarmedSourceProbeKeepsWorkingAllocationBounded()",
+      "lineStart": 253,
+      "lineEnd": 282,
+      "byteOffset": 11296,
+      "byteLength": 1573,
+      "rangeSha256": "c6e8d84661c5d2c8984ab7f61ebd805cf7dcc9906195c105ac469dd9eed1eeef",
+      "time": "O(N_sparse) validation and synthetic byte filling plus fixed warm-up work.",
+      "auxiliarySpace": "O(1) encoded/PCM-independent managed fixture storage plus fixed validator stack; virtual extent is not a1MiB array.",
+      "inputVariables": [
+        "N_sparse"
+      ],
+      "externalCosts": [
+        "Sparse BinkProbeTestStream fills bounded buffers; maintained owner and allocation counter/JIT/framework external."
+      ],
+      "assumptions": [
+        "N_sparse=1048672 total encoded bytes:96-byte header +1MiB virtual payload; warm extent104. The authored128KiB current-thread allocation assertion is unexecuted here and excludes fixture setup/assertions."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "NullSourceIsRejected",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "method",
+      "signature": "public void NullSourceIsRejected()",
+      "lineStart": 286,
+      "lineEnd": 289,
+      "byteOffset": 12984,
+      "byteLength": 174,
+      "rangeSha256": "1da9ba24db0a66bca86c26a51c2d9a6260b4d200677a6cf37e4376752fe50ae9",
+      "time": "O(1) validation/exception assertion.",
+      "auxiliarySpace": "O(1).",
+      "inputVariables": [],
+      "externalCosts": [
+        "Argument-check and test framework exception allocation."
+      ],
+      "assumptions": [
+        "No source is opened or codec called."
+      ],
+      "xmlDocumentation": "Applicable XML summary/parameter/return documentation is present; unchanged external helpers are outside this review.",
+      "status": "source-reviewed; runtime qualification not established by this note"
+    },
+    {
+      "id": "ProbeSource.reader",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/WiiDspAudio.Streaming.cs",
+      "kind": "lambda",
+      "signature": "input => ProbeStream(input, cancellationToken)",
+      "lineStart": 26,
+      "lineEnd": 26,
+      "byteOffset": 1807,
+      "byteLength": 125,
+      "rangeSha256": "2b563c18a1093f2f22b39cf3f41b1c898d87e7324c89c67add87b064c127c4ce",
+      "time": "O(N) existing complete validator; early refusal may be O(H).",
+      "auxiliarySpace": "O(1) captured references plus fixed validator scratch.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "Same existing ProbeStream/ProcessFrames and borrowed source I/O as parent; destination=null."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "ProbeSource"
+    },
+    {
+      "id": "MetadataMatchesLiteralAndByteProbeAcrossCursorShapes.open-cursor",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => cursor",
+      "lineStart": 29,
+      "lineEnd": 29,
+      "byteOffset": 1233,
+      "byteLength": 84,
+      "rangeSha256": "fb329ec301891c3b6c8253b51e8fa16f17eedeed614170601031ed3243aac60e",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) retained reference; no source-buffer allocation.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "The existing source wrapper owns invocation and cursor retirement; fixture storage is charged to parent."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "MetadataMatchesLiteralAndByteProbeAcrossCursorShapes"
+    },
+    {
+      "id": "MalformedContentRetainsByteProbeRejection.open-cursor",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => cursor",
+      "lineStart": 88,
+      "lineEnd": 88,
+      "byteOffset": 3810,
+      "byteLength": 85,
+      "rangeSha256": "b8350e6bfa41b639e5a3f4d11c0efd3d8488f3cb374887e617cd0a497be46970",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) retained reference; no source-buffer allocation.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "The existing source wrapper owns invocation and cursor retirement; fixture storage is charged to parent."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "MalformedContentRetainsByteProbeRejection"
+    },
+    {
+      "id": "OriginalEofReadFailureRetainsExactIdentity.open-cursor",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => cursor",
+      "lineStart": 120,
+      "lineEnd": 120,
+      "byteOffset": 5281,
+      "byteLength": 88,
+      "rangeSha256": "60847405174aea68755d0ad85a030ac18eb1d22b051d3886a388c88baba2bbe7",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) retained reference; no source-buffer allocation.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "The existing source wrapper owns invocation and cursor retirement; fixture storage is charged to parent."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "OriginalEofReadFailureRetainsExactIdentity"
+    },
+    {
+      "id": "CancellationPreservesTokenAndBorrowedSource.open-cursor",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => cursor",
+      "lineStart": 153,
+      "lineEnd": 153,
+      "byteOffset": 6967,
+      "byteLength": 84,
+      "rangeSha256": "18b34980b2ccba93b600f3606ee6528545636dd0754a38178077cb9b4f577a87",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) retained reference; no source-buffer allocation.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "The existing source wrapper owns invocation and cursor retirement; fixture storage is charged to parent."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "CancellationPreservesTokenAndBorrowedSource"
+    },
+    {
+      "id": "RetirementFailureRetainsVerdictAndRetryableOwner.open-cursor",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => cursor",
+      "lineStart": 190,
+      "lineEnd": 190,
+      "byteOffset": 8517,
+      "byteLength": 86,
+      "rangeSha256": "73012fed978184326bce3e532c6fc9179edca81f69159d98f8545afeef5f84e8",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) retained reference; no source-buffer allocation.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "The existing source wrapper owns invocation and cursor retirement; fixture storage is charged to parent."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "RetirementFailureRetainsVerdictAndRetryableOwner"
+    },
+    {
+      "id": "SourceFailureKeepsIndependentRetirementFailureVisible.open-cursor",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => cursor",
+      "lineStart": 232,
+      "lineEnd": 232,
+      "byteOffset": 10325,
+      "byteLength": 90,
+      "rangeSha256": "d1aba9ae703225a79a05ca20b4ce857b952c950d959f16f15c053f5fff6b0595",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) retained reference; no source-buffer allocation.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "The existing source wrapper owns invocation and cursor retirement; fixture storage is charged to parent."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "SourceFailureKeepsIndependentRetirementFailureVisible"
+    },
+    {
+      "id": "WarmedSourceProbeKeepsWorkingAllocationBounded.open-warmCursor",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => warmCursor",
+      "lineStart": 258,
+      "lineEnd": 258,
+      "byteOffset": 11578,
+      "byteLength": 89,
+      "rangeSha256": "8053a342d71d8db1275f4e937edf9cc0c71960b9695875844d8b085da0cea2f4",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) retained reference; no source-buffer allocation.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "The existing source wrapper owns invocation and cursor retirement; fixture storage is charged to parent."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "WarmedSourceProbeKeepsWorkingAllocationBounded"
+    },
+    {
+      "id": "WarmedSourceProbeKeepsWorkingAllocationBounded.open-cursor",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => cursor",
+      "lineStart": 266,
+      "lineEnd": 266,
+      "byteOffset": 12032,
+      "byteLength": 83,
+      "rangeSha256": "b0b3bf3cb693c9320e2777348898815a95b34d9270b4a06bfb72eae7bfa40c09",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) retained reference; no source-buffer allocation.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "The existing source wrapper owns invocation and cursor retirement; fixture storage is charged to parent."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "WarmedSourceProbeKeepsWorkingAllocationBounded"
+    },
+    {
+      "id": "OriginalEofReadFailureRetainsExactIdentity.assert-probe",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => WiiDspAudio.ProbeSource(source, TestContext.Current.CancellationToken)",
+      "lineStart": 122,
+      "lineEnd": 123,
+      "byteOffset": 5370,
+      "byteLength": 146,
+      "rangeSha256": "4e88a317246b3e499293e093face08421fcdd245c7a09caacff7c8105148bfac",
+      "time": "Same source-probe cost/failure path as parent; no separate full-file algorithm.",
+      "auxiliarySpace": "O(1) capture plus delegated fixed probe/owner workspace.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "ProbeSource and the assertion framework."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "OriginalEofReadFailureRetainsExactIdentity"
+    },
+    {
+      "id": "CancellationPreservesTokenAndBorrowedSource.assert-probe",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => WiiDspAudio.ProbeSource(source, cancellation.Token)",
+      "lineStart": 159,
+      "lineEnd": 160,
+      "byteOffset": 7142,
+      "byteLength": 135,
+      "rangeSha256": "43fb91600a792805789d67734314dae96d8892bab1cbc506787096f1e2773f7d",
+      "time": "Same source-probe cost/failure path as parent; no separate full-file algorithm.",
+      "auxiliarySpace": "O(1) capture plus delegated fixed probe/owner workspace.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "ProbeSource and the assertion framework."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "CancellationPreservesTokenAndBorrowedSource"
+    },
+    {
+      "id": "RetirementFailureRetainsVerdictAndRetryableOwner.assert-probe",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => WiiDspAudio.ProbeSource(source, TestContext.Current.CancellationToken)",
+      "lineStart": 192,
+      "lineEnd": 193,
+      "byteOffset": 8604,
+      "byteLength": 139,
+      "rangeSha256": "0516e021b83786ee2f59ea3efd9203aa9d12e5cbbae401c3dc4fdbbe867868b1",
+      "time": "Same source-probe cost/failure path as parent; no separate full-file algorithm.",
+      "auxiliarySpace": "O(1) capture plus delegated fixed probe/owner workspace.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "ProbeSource and the assertion framework."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "RetirementFailureRetainsVerdictAndRetryableOwner"
+    },
+    {
+      "id": "SourceFailureKeepsIndependentRetirementFailureVisible.assert-probe",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => WiiDspAudio.ProbeSource(source, TestContext.Current.CancellationToken)",
+      "lineStart": 234,
+      "lineEnd": 235,
+      "byteOffset": 10416,
+      "byteLength": 148,
+      "rangeSha256": "0143699cc20c09878a45097677994aad92f8b4710ca72382ddb8801ea4f17f04",
+      "time": "Same source-probe cost/failure path as parent; no separate full-file algorithm.",
+      "auxiliarySpace": "O(1) capture plus delegated fixed probe/owner workspace.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "ProbeSource and the assertion framework."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "SourceFailureKeepsIndependentRetirementFailureVisible"
+    },
+    {
+      "id": "CancellationPreservesTokenAndBorrowedSource.after-read-cancel",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "_ => cancellationTask = cancellation.CancelAsync()",
+      "lineStart": 151,
+      "lineEnd": 151,
+      "byteOffset": 6881,
+      "byteLength": 75,
+      "rangeSha256": "0349f11b99cf2375726ba27b5ff4bc7b2b4c814153e3794dd8bf7b7b19fda830",
+      "time": "O(1) assignment + E_cancel(callback population).",
+      "auxiliarySpace": "O(1) captured references/task slot plus cancellation implementation state.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "Cancellation registration callbacks/async completion; parent awaits the actual task."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "CancellationPreservesTokenAndBorrowedSource"
+    },
+    {
+      "id": "NullSourceIsRejected.assert-null",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WiiDspSourceProbeTests.cs",
+      "kind": "lambda",
+      "signature": "() => WiiDspAudio.ProbeSource(null!, TestContext.Current.CancellationToken)",
+      "lineStart": 288,
+      "lineEnd": 288,
+      "byteOffset": 13029,
+      "byteLength": 123,
+      "rangeSha256": "d1f9bed58144aa2d5aef6dba14304754d69224d4d0596418f4e8395e1b65b526",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) exception/assertion state.",
+      "inputVariables": [
+        "inherits parent input variables"
+      ],
+      "externalCosts": [
+        "Argument validation and assertion framework."
+      ],
+      "assumptions": [
+        "Callback may execute only through the parent probe/framework; no extra runtime coverage is inferred."
+      ],
+      "xmlDocumentation": "Covered by parent XML and callback context; independent XML documentation is not a valid local-lambda declaration.",
+      "status": "source-reviewed; runtime qualification not established by this note",
+      "parent": "NullSourceIsRejected"
+    }
+  ],
+  "limits": [
+    "No C# execution, helper import, build/test/decoder run, corpus, GUI, network, WSL or source/index/pin edits.",
+    "Existing unrelated lambdas/callables in ScanArchive/BuildAudioScan, cue planner, archive graph, codecs and fixtures were not recounted as newly authored; whole-method external costs remain explicit.",
+    "Source hashes invalidate the affected rows after any change. XML presence is a source review, not a compiler/analyzer or platform acceptance result."
+  ],
+  "priorReviewSha256": "ced503178a413a4032973aa4395332e483f03ff3b03b3885c68730ead22b9d8f",
+  "fixtureRepairSha256": "98f4ff5c96f2c18cb5cb40366f42e4c5eef2aed3d66b50729169d276b689cc65"
+}

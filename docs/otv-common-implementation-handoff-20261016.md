@@ -5,6 +5,27 @@ TB1-TB6, not a replacement plan or application-wide acceptance. The
 [active-work record](../WORKING-STATE.md) holds the current next action; this
 document preserves the source and evidence below.
 
+## October 18 image-language increment
+
+Current source `aade7ed` retains exact clean Shared `5fe04772`. Audit numeric
+and named images now keep their language-specific pixels and palettes. Primary
+CSV columns and default paths remain; new sidecars identify all variants and
+nondefault images have separate paths. Named collisions no longer overwrite
+one another. Successful files/rows survive individual failures; palette errors
+retain processing exit1 after rows are published.
+
+[Receipt](validation/otv-audit-image-languages-20261018.json):89affected passes,
+11new,zero skips/failures; Full portable/tests6warnings andWindows21warnings,
+zero errors/no changed-source findings,19source/PDB/deployment bindings. The
+initial test compilation/analyzer failure and corrected source remain recorded.
+[68scoped callable reviews](complexity/otv-audit-image-languages-20261018.json)
+retain broader coverage gaps. All25locks, six inherited status paths and exact
+pin remain. Default-manifest classification, cross-binary basename collisions,
+NE buffering and later audit input reopening remain unchanged. GUI/platform/
+release acceptance remains separate. No Foundation heavyjob is active or queued;
+Bethesda retains desktop and the released normal window. Next CLI display
+localization is a reviewed, unapplied patch; its21cases have not run.
+
 ## October 18 source increment
 
 Current source `c207a93` retains exact clean Shared `5fe04772`. PE audit now uses

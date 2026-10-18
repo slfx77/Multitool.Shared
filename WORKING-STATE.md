@@ -6,6 +6,25 @@ are separate; no milestone is accepted across all four applications.
 
 ## Active work
 
+Current OTV checkpoint `aade7ed` commits the four-file image-language audit
+increment on exact clean Shared `5fe04772`. Numeric/named pixels and palettes
+retain exact language; sidecars and collision-safe paths preserve variants while
+ordinary default output remains. All89affected cases pass,11new,with no skips.
+Full portable/tests6warnings andWindows21warnings,zero errors/no changed-source
+findings;19source/PDB/deployment bindings match. Initial test-only compilation/
+analyzer failure and narrow correction remain recorded.68scoped costs are current.
+[Receipt](docs/validation/otv-audit-image-languages-20261018.json).
+
+All owned processes/leases are terminal; normal window is released to Bethesda,
+no Foundation active/queued heavyjob. Source/index/inherited files/all25locks and
+exact pin remain preserved. Broader GUI/corpus/platform/release gates remain.
+
+Next: apply the reviewed OTV CLI display-localization patch in the canonical
+checkout. Active patch `TestOutput/otv-cli-localization-20261018/candidate.patch`
+is source-only/unapplied:15catalog keys,21declared public-pipeline checks. Commands,
+English output, machine/JSON fields and exit policies remain invariant. Its
+compilation/tests and wider localization coverage remain open.
+
 Desktop authorization: the user reopened UI automation at11:08AM Central on
 October18; permission remains valid across compaction/time changes until revoked.
 Two actual Computer Use connections failed with native pipe unavailable; no app
@@ -126,6 +145,7 @@ acceptance still owned by Bethesda. No BMT live source or pin was changed here.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| OTV image-language audit | Committed `aade7ed`, exact clean Shared `5fe04772`; matching numeric/named pixels and palettes, variant sidecars and collision-safe paths, partial-failure preservation. | 89/89affected cases pass,11new/0skips; Full portable6/Windows21warnings,0errors/no changed findings;19sourcebindings and68scoped costs current. [Receipt](docs/validation/otv-audit-image-languages-20261018.json). Default classification/cross-binary collisions, GUI/corpus/platform/release remain open; window released. |
 | NMT GFC stream admission | Committed `83f3ce74`, exact clean Shared `9dc5490d`; physical/nested callers use borrowed parsing and existing owned capture/retirement. | 92 synthetic passes/49 new plus 3 real-cart opening passes, zero skips; Full625/293warnings,0errors/no scoped findings;17sourcebindings/deployment;125scoped costs. [Receipt](docs/validation/nmt-gfc-source-streaming-20261018.json). Full reconstruction/GUI/corpus/platform/release remain open. Heavy window released. |
 | NMT THPS3 rest thumbnails and VAGp native audition | Committed `f80be922` in canonical NMT, exact clean Shared `9dc5490d`. Existing native scene/gallery and Windows-first media ownership are reused; no Shared API/player/pin added. | 77/77 actual passes,59new; Fulltests625/Windows293warnings,0errors/no changed findings;31sourcebindings/deployment match;162scoped cost rows current. Real production rest before/after captures verify source-front repair and ordered retirement.102entry272325byte archive/fullreadback;1705766closedlogbytes retired; original312/index/26+4hashes retained. [Receipt](docs/validation/nmt-native-rest-vag-playback-20261018.json). Native audio/GUI/cache-race/corpus/platform/release gates remain open. Heavy window released. |
 | NMT textured THPS3 native morph preview | Committed `83859a5c` in canonical NMT; exact clean Shared `9dc5490d` retained. Existing adapter/presenter now preserve the complete prepared page and morph clip with explicit assumed timing; unsupported content keeps compatibility. | Final18/18passes/eightnew/0skips; Fulltests625/Windows293warnings,0errors/no changed findings; sixsource/PDBoccurrences/testdeployment match;11current callable reviews. Three actual384pixel native images from realclip13, fixedcamera/243triangles/14materials/23targets+keys, visually inspected. Original312statusrecords/staging/26NMT+fourSharedhashes retained.80entry244612byte archive fully read back;1482039closedlogbytes retired. [Receipt](docs/validation/nmt-gba-thps3-native-20261018.json). Engine/runtimeoutfit/nativeGUI/archive/export/platform/release gates remain open. Heavy window released. |

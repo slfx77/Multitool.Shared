@@ -26,6 +26,15 @@ Only the respective adapter and focused test files are being edited in the
 canonical application checkouts. Both candidates are uncommitted and unqualified;
 no new SDK job is queued, and no pin, lock, README or inherited staging changed.
 
+Canonical P89 layering policy now contains the two independently reviewed exact
+path additions: `IBoundedArchiveBackend.cs` is a contract and the staged static
+`ArchiveReader.cs` is dispatch. Policy SHA256 starts `9c133fc2`; all four historical
+allowances and every other baseline byte are preserved. Bethesda must adopt this
+policy with the P89 source composition, after its currently frozen qualification.
+The old live instance-reader facade is not integrated by this policy change.
+[Source-only receipt](docs/validation/bethesda-p89-layering-policy-20261018.json).
+No semantic-layering inventory or consumer acceptance is claimed.
+
 ## Recent implementation evidence
 
 Current OTV checkpoint `aade7ed` commits the four-file image-language audit

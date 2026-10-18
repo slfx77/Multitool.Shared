@@ -1,0 +1,53 @@
+{
+  "recordedUtc": "2026-10-18T19:08:45.897622+00:00",
+  "scope": "Canonical Shared policy integration only; future BMT P89 composition dependency",
+  "implementation": {
+    "state": "integrated into canonical policy source",
+    "path": "src/Slfx77.Multitool.DevTools/policies/bethesda-layering.json",
+    "beforeSha256": "7f76f8daf7feecfc0e23784d9aed0a18a6034b5d134061f99dbda209cbccaa1c",
+    "afterSha256": "9c133fc288d3816ec02e05ade83768ae8dc51eedb808ea553849419720ee233c",
+    "changes": [
+      {
+        "layer": "contract",
+        "exactPath": "src/BethesdaMultitool/Core/Formats/Archives/IBoundedArchiveBackend.cs"
+      },
+      {
+        "layer": "dispatch",
+        "exactPath": "src/BethesdaMultitool/Core/Formats/Bsa/Index/ArchiveReader.cs"
+      }
+    ],
+    "inverseDeltaRestoresEveryBaselineByte": true,
+    "unchangedHistoricalAllowances": 4,
+    "newAllowances": 0,
+    "scopeLayerOrderIsolationAndSchemaUnchanged": true
+  },
+  "sourceReview": {
+    "state": "accepted, no actionable findings",
+    "sha256": "1f3985a6a6ff42af34e8e4685a3c66148c9c794229f9934787cc9b81dec4dc78",
+    "kind": "Independent actual staged-role and matcher source review; root confirmed inverse byte delta and all12 reviewed source/dependency hashes"
+  },
+  "consumerIntegration": {
+    "state": "pending",
+    "requires": "Deliberate exact Shared policy-pin adoption with the reviewed P89 archive source composition, including ArchiveHandle and IArchiveOpener injection. Do not apply this role change alone to the current live instance-reader facade.",
+    "stagedPackageSha256": "b9801de0398895c1d26dbe6962a60ee6ff8e5be5dec343580f823e308f58f720",
+    "currentFrozenSharedPin": "d07da89683fc043bdfeb45428dff3e0bb319388a",
+    "oldLiveReaderSha256": "3ad9b8dc68730258a1d8a9a977f1b6e193ddab78d0733758f6969526749902f1",
+    "stagedReaderSha256": "fd8ceff861ed3ece3328b8c552d6abb85210e4e7260af0e88fce5f44c85f37ca",
+    "stagedBoundedContractSha256": "ad574c54c06b58637c05267508b2aa840935718d2c6357c286cd88a5cdda6c04"
+  },
+  "acceptance": {
+    "state": "open",
+    "performed": [
+      "JSON parsing and exact two-path semantic-delta validation",
+      "Independent role/matcher source review",
+      "Root source hash and byte-reversible-delta checks"
+    ],
+    "notPerformed": [
+      "SDK/build/test or semantic-layering inventory",
+      "BMT application source/index/pin adoption",
+      "Runtime, archive corpus, platform or GUI qualification"
+    ],
+    "remaining": "Current-source/pin composition, actual consumer/companions and semantic-layering inventory; all four historical allowances remain until separately resolved. No whole-package or zero-allowance claim."
+  },
+  "ownership": "Canonical Shared file only. Frozen BMT application, index, source and d07 pin untouched. No new SDK/native job, payload copy, backup, WSL or publication."
+}

@@ -12,6 +12,7 @@
       "paths": [
         "src/BethesdaMultitool/Core/Formats/Archives/ArchiveEntry.cs",
         "src/BethesdaMultitool/Core/Formats/Archives/IArchiveBackend.cs",
+        "src/BethesdaMultitool/Core/Formats/Archives/IBoundedArchiveBackend.cs",
         "src/BethesdaMultitool/Core/Formats/BatchConversionResult.cs",
         "src/BethesdaMultitool/Core/Formats/ConversionResult.cs",
         "src/BethesdaMultitool/Core/Formats/DiscImage/IDiscSectorSource.cs",
@@ -90,6 +91,7 @@
       "name": "dispatch",
       "paths": [
         "src/BethesdaMultitool/Core/Formats/Archives/",
+        "src/BethesdaMultitool/Core/Formats/Bsa/Index/ArchiveReader.cs",
         "src/BethesdaMultitool/Core/Formats/Classic/",
         "src/BethesdaMultitool/Core/Formats/DiscImage/DiscImageBackend.cs",
         "src/BethesdaMultitool/Core/Formats/FormatRegistry.cs",

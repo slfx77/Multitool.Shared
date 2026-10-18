@@ -5,6 +5,23 @@ TB1-TB6, not a replacement plan or application-wide acceptance. The
 [active-work record](../WORKING-STATE.md) holds the current next action; this
 document preserves the source and evidence below.
 
+## October 18 CLI display increment
+
+Current source `835c2ae` retains exact clean Shared `5fe04772`. Fifteen CLI
+display messages now use the existing shared/application catalog. Public and
+legacy entries, default English, commands, exits, source retirement and machine/
+JSON output remain. Explicit pseudo display uses the same command pipeline.
+
+[Receipt](validation/otv-cli-localization-20261018.json):43affected passes,
+21new,zero skips/failures; Full portable/tests6warnings andWindows21warnings,
+zero errors/no changed-source findings;11source/PDB/deployment bindings and
+three embedded catalog byte hashes match. Original successful build with two
+actionable design warnings and their correction remain recorded.34scoped
+callables are [source-bound](complexity/otv-cli-localization-20261018.json).
+All25locks, inherited status/index and exact pin remain. GUI, publication,
+quality/XML and full localization acceptance stay separate; native connection
+remains unavailable here after reconnect, with UI authorization still valid.
+
 ## October 18 image-language increment
 
 Current source `aade7ed` retains exact clean Shared `5fe04772`. Audit numeric

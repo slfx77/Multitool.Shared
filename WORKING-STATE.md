@@ -19,16 +19,33 @@ All owned processes/leases are terminal; normal window is released to Bethesda,
 no Foundation active/queued heavyjob. Source/index/inherited files/all25locks and
 exact pin remain preserved. Broader GUI/corpus/platform/release gates remain.
 
-Next: apply the reviewed OTV CLI display-localization patch in the canonical
-checkout. Active patch `TestOutput/otv-cli-localization-20261018/candidate.patch`
-is source-only/unapplied:15catalog keys,21declared public-pipeline checks. Commands,
-English output, machine/JSON fields and exit policies remain invariant. Its
-compilation/tests and wider localization coverage remain open.
+OTV CLI display checkpoint `835c2ae` is committed on exact clean Shared
+`5fe04772`:15catalog keys through the existing localization implementation;
+English/commands/exits/source retirement/machine/JSON output retained. All43
+focused cases pass,21new,zero skips/failures. Full portable6/Windows21warnings,
+zero errors/no changed findings;11sourcebindings and3embeddedcatalog byte hashes
+match.34scoped costs are current. Original design warnings and narrow repair
+remain. [Receipt](docs/validation/otv-cli-localization-20261018.json).
+All owned processes/leases are terminal; window is released to Bethesda, no
+Foundation active/queued heavyjob.25locks/index/sixinheritedpaths retained.
+
+In progress: canonical Shared native inspector/notes correction. Exact active
+files: Direct3D12 `Scenes/NativeSceneInspectionControls.cs` and
+`NativeSceneDiagnosticControls.cs`; Core `Models/SceneDiagnostic.cs`, new
+`SceneDiagnosticSeverity.cs`, `Resources/en-US.json`; Core tests
+`SceneDiagnosticTests.cs`. Preserve stable compact inspector height, picking,
+history and provenance; use a stock bounded Details flyout and explicit severity.
+Legacy two-argument diagnostics remain warnings; no text heuristics or lost real
+omissions. This source work is not yet built, adopted or visually accepted.
+Bethesda owns its app-side Notes flyout, live source/index/pin and next normal
+window. Its actual capture found expanded Notes shrinking the viewport; that
+GUI defect remains open. Foundation's next Shared qualification follows source
+completion and an explicit normal-window handoff.
 
 Desktop authorization: the user reopened UI automation at11:08AM Central on
 October18; permission remains valid across compaction/time changes until revoked.
-Two actual Computer Use connections failed with native pipe unavailable; no app
-window was observed, launched or controlled. Keep GUI acceptance open and continue
+Computer Use still reports the missing native pipe after a fresh kernel
+reconnect; no app window was observed, launched or controlled. Keep GUI acceptance open and continue
 background work; do not treat the tool failure as revoked permission.
 
 
@@ -145,6 +162,7 @@ acceptance still owned by Bethesda. No BMT live source or pin was changed here.
 
 | Component | Implementation and integration | Acceptance / next action |
 | --- | --- | --- |
+| OTV CLI display localization | Committed `835c2ae`, exact clean Shared `5fe04772`; existing catalog/command pipeline owns15human-message keys and preserved entry points. | 43/43affected cases pass,21new/0skips; Full portable6/Windows21warnings,0errors/no changed findings;11sourcebindings/3embeddedcatalogchecks/34scoped costs. [Receipt](docs/validation/otv-cli-localization-20261018.json). Broader XML/quality, GUI/platform/release remain open; window released. |
 | OTV image-language audit | Committed `aade7ed`, exact clean Shared `5fe04772`; matching numeric/named pixels and palettes, variant sidecars and collision-safe paths, partial-failure preservation. | 89/89affected cases pass,11new/0skips; Full portable6/Windows21warnings,0errors/no changed findings;19sourcebindings and68scoped costs current. [Receipt](docs/validation/otv-audit-image-languages-20261018.json). Default classification/cross-binary collisions, GUI/corpus/platform/release remain open; window released. |
 | NMT GFC stream admission | Committed `83f3ce74`, exact clean Shared `9dc5490d`; physical/nested callers use borrowed parsing and existing owned capture/retirement. | 92 synthetic passes/49 new plus 3 real-cart opening passes, zero skips; Full625/293warnings,0errors/no scoped findings;17sourcebindings/deployment;125scoped costs. [Receipt](docs/validation/nmt-gfc-source-streaming-20261018.json). Full reconstruction/GUI/corpus/platform/release remain open. Heavy window released. |
 | NMT THPS3 rest thumbnails and VAGp native audition | Committed `f80be922` in canonical NMT, exact clean Shared `9dc5490d`. Existing native scene/gallery and Windows-first media ownership are reused; no Shared API/player/pin added. | 77/77 actual passes,59new; Fulltests625/Windows293warnings,0errors/no changed findings;31sourcebindings/deployment match;162scoped cost rows current. Real production rest before/after captures verify source-front repair and ordered retirement.102entry272325byte archive/fullreadback;1705766closedlogbytes retired; original312/index/26+4hashes retained. [Receipt](docs/validation/nmt-native-rest-vag-playback-20261018.json). Native audio/GUI/cache-race/corpus/platform/release gates remain open. Heavy window released. |

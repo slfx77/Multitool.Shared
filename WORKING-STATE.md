@@ -12,9 +12,9 @@ Foundation has no active or queued SDK/native job. Bethesda retains the next
 combined build/capture window and its application/index/pin ownership.
 
 Bethesda has deliberately adopted clean working Shared `d07da896` and applied
-its independently reviewed 17-file diagnostic severity integration. Its current
-Full portable build passed with 2,943 warnings and zero errors; the Windows
-build is active. The combined 67-case and GUI acceptance remain open. The older
+its independently reviewed 17-file diagnostic severity integration. Full portable
+and Windows builds passed with 2,943 and 980 warnings respectively, zero errors.
+The combined 67-case and GUI acceptance remain open. The older
 200-case result and rejected Notes build remain separate. Current ownership is
 in `INTER-SESSION.md`; no consumer commit or after screenshot is claimed here.
 
@@ -31,11 +31,18 @@ application checkouts, both uncommitted and awaiting actual builds/tests:
   prepared 65-case affected cohort.
 
 No Foundation SDK job is queued; pins, locks, README files and inherited staging
-are unchanged. In parallel, a bounded DFF export candidate is being prepared to
-replace NMT graph construction with the existing Shared scene exporter for fully
-represented static and rest-skinned inputs. Its source after-images stay private
-until the frozen cancellation increment is checkpointed; no DFF migration,
-saved-output parity or real-game export acceptance is claimed yet.
+are unchanged. Seven DFF source/test files are now applied in the main NMT
+checkout: `DdmNeutralSceneAdapter.cs`, `GltfModelExporter.cs`,
+`DffBinMeshPrimitiveOrder.cs`, `GltfExportNormalPolicy.cs`,
+`DffExportSourceMetadata.cs`, `SharedDffGltfExporterTests.cs` and the independent
+oracle correction in `SkinnedDffNativePreviewTests.cs`. Fully represented static
+and rest-skinned DFF inputs use the existing Shared scene graph builder; other
+domains retain the existing exporter. Original per-material sampling is an
+intentional fidelity repair, and original BinMesh declarations remain metadata.
+The 24 new saved-output cases and affected regressions join cancellation in one
+147-case qualification, not two repeated consumer builds. All 13 owned files
+remain uncommitted/unqualified; no saved-output parity, real-game export or GUI
+acceptance is claimed yet. Earlier unexecuted preparation remains historical.
 
 Canonical P89 layering policy now contains the two independently reviewed exact
 path additions: `IBoundedArchiveBackend.cs` is a contract and the staged static

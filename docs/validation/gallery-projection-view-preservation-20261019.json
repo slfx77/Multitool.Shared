@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-10-19",
+  "status": "partial-qualification-full-probe-failed",
+  "scope": "Shared synthetic native ControlGallery, nonphysical route; two authored source documents matched actual deployed PE/PDB pairs. No consumer, physical-input, rendering-fidelity, platform-publish or release acceptance.",
+  "headAtR2Freeze": "f3cbf7cdb25f771cb2af8d7a20f28ed1d63c4ce3",
+  "indexSha256AtR2Freeze": "72476ecf27e0b37076aecca31c5bef3345929f9545228b37624ad4aa7d0f2cc0",
+  "candidateSourceFiles": {
+    "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs": "5577920548f66436f1fc6813aded9803e37fe469adff656831f688703803d9ad",
+    "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs": "d785c5527f5538eb82cb6b9b1d1d917e7f9d061878817ade9bbb2b8188141257"
+  },
+  "m6Sha256": "d1a4518a0ebbef63145de69749927d9cbe7ebfd7eb412a9b2f3075f0bf291c85",
+  "sourceState": "R2 probe/M6 candidate is identified by frozen bytes, not by treating the freeze HEAD alone as the complete candidate checkpoint.",
+  "build": {
+    "status": "passed",
+    "project": "tools/Slfx77.Multitool.ControlGallery/Slfx77.Multitool.ControlGallery.csproj",
+    "framework": "net10.0-windows10.0.19041.0",
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolatedCompiler": true,
+    "maxNodes": 1,
+    "lockedMode": true,
+    "noRestore": true,
+    "minFreePhysicalGiB": 1,
+    "minCommitHeadroomGiB": 4,
+    "warnings": 937,
+    "errors": 0,
+    "sdkElapsedSeconds": 220.85,
+    "warningDebtRemains": true,
+    "guardAfterBuildMatched": true
+  },
+  "passiveBinding": {
+    "accepted": true,
+    "assembliesLoaded": false,
+    "sourceDocumentCount": 2,
+    "pairs": [
+      {
+        "name": "gallery",
+        "assembly": {
+          "path": "tools/Slfx77.Multitool.ControlGallery/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.dll",
+          "sha256": "ea2dede2d264ddec2c1500f76469b2384914887c94fe779bc847ad12c9d07ebf"
+        },
+        "pdb": {
+          "path": "tools/Slfx77.Multitool.ControlGallery/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.pdb",
+          "sha256": "bdba5a45fa71e69b8d2c13584b29308c61911a90a575335d91ea207408741a9b",
+          "guid": "17d9f9ea-293c-4c7e-97ab-8f2f8664f97e"
+        },
+        "sources": {
+          "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs",
+            "sha256": "d785c5527f5538eb82cb6b9b1d1d917e7f9d061878817ade9bbb2b8188141257"
+          }
+        }
+      },
+      {
+        "name": "winui",
+        "assembly": {
+          "path": "tools/Slfx77.Multitool.ControlGallery/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+          "sha256": "0ed65732eaa9bc864206cb561bf686e70c018aa55910c4d05828b240614b3c69"
+        },
+        "pdb": {
+          "path": "tools/Slfx77.Multitool.ControlGallery/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.pdb",
+          "sha256": "9a945c1d56e678798df645d4a24e621ee31e3c3d34d3b843935c42288db227f7",
+          "guid": "12dab138-dd93-4874-8e60-7ff4f0166e19"
+        },
+        "sources": {
+          "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs",
+            "sha256": "5577920548f66436f1fc6813aded9803e37fe469adff656831f688703803d9ad"
+          }
+        }
+      }
+    ]
+  },
+  "probe": {
+    "accepted": false,
+    "actualChecks": 71,
+    "passedChecks": 70,
+    "failedChecks": 1,
+    "requiredNewChecks": 12,
+    "requiredNewChecksPassed": 12,
+    "requiredCheckResults": [
+      {
+        "name": "recipe-list-replacement-retains-native-offsets",
+        "passed": true,
+        "detail": "x=0; y=9535; scrollableWidth=0; scrollableHeight=9535; viewport=744x477; extent=744x10012"
+      },
+      {
+        "name": "recipe-list-replacement-rebinds-selection",
+        "passed": true,
+        "detail": null
+      },
+      {
+        "name": "recipe-thumbnail-replacement-retains-native-offset",
+        "passed": true,
+        "detail": "x=0; y=300; scrollableWidth=0; scrollableHeight=4935; viewport=744x521; extent=744x5456"
+      },
+      {
+        "name": "recipe-thumbnail-replacement-rebinds-selection",
+        "passed": true,
+        "detail": null
+      },
+      {
+        "name": "recipe-replacement-retains-other-mode-position",
+        "passed": true,
+        "detail": "x=0; y=900; scrollableWidth=0; scrollableHeight=9139; viewport=744x477; extent=744x9616"
+      },
+      {
+        "name": "recipe-mode-change-rejects-old-position",
+        "passed": true,
+        "detail": "x=0; y=300; scrollableWidth=0; scrollableHeight=4935; viewport=744x521; extent=744x5456"
+      },
+      {
+        "name": "recipe-publication-failure-preserves-original-exception-and-commit",
+        "passed": true,
+        "detail": null
+      },
+      {
+        "name": "recipe-publication-failure-retains-position",
+        "passed": true,
+        "detail": "x=0; y=900; scrollableWidth=0; scrollableHeight=9139; viewport=744x477; extent=744x9616"
+      },
+      {
+        "name": "recipe-filter-reset-rejects-old-position",
+        "passed": true,
+        "detail": "x=0; y=0; scrollableWidth=0; scrollableHeight=0; viewport=744x477; extent=744x477"
+      },
+      {
+        "name": "recipe-explicit-reset-rejects-old-position",
+        "passed": true,
+        "detail": "x=0; y=0; scrollableWidth=0; scrollableHeight=9139; viewport=744x477; extent=744x9616"
+      },
+      {
+        "name": "recipe-source-replacement-rejects-old-position",
+        "passed": true,
+        "detail": "x=0; y=0; scrollableWidth=0; scrollableHeight=9139; viewport=744x477; extent=744x9616"
+      },
+      {
+        "name": "recipe-structural-add-retains-intentional-reset",
+        "passed": true,
+        "detail": "x=0; y=0; scrollableWidth=0; scrollableHeight=9179; viewport=744x477; extent=744x9656"
+      }
+    ],
+    "failureChecks": [
+      {
+        "name": "disposed-gallery-returns-keyboard-table-copy",
+        "passed": false,
+        "detail": "reached=True; menus=0"
+      }
+    ],
+    "terminalSummary": "checks=71; failures=1; physicalInput=False",
+    "physicalInput": false,
+    "startedUtc": "2026-10-19T19:21:48.1683388+00:00",
+    "finishedUtc": "2026-10-19T19:22:28.6033997+00:00",
+    "limitSeconds": 180,
+    "timedOut": false,
+    "appPid": 39712,
+    "startUtcTicks": 639280345118728269,
+    "exitCode": 0,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "failure": "Require one final passed completed record and every recorded check passing."
+  },
+  "initialRun": {
+    "status": "failed-preserved",
+    "sourceCheckpoint": "f3cbf7cdb25f771cb2af8d7a20f28ed1d63c4ce3",
+    "headAtOriginalFreeze": "c44735d0d11a9bc780a849b15a115cca85d30200",
+    "checksFromActualTerminalSummary": 71,
+    "passedChecks": 68,
+    "failedChecks": 3,
+    "terminalSummary": "checks=71; failures=3; physicalInput=False",
+    "originalResultCountWasNull": true,
+    "failureChecks": [
+      {
+        "name": "recipe-replacement-retains-other-mode-position",
+        "passed": false,
+        "detail": "x=0; y=9211; scrollableWidth=0; scrollableHeight=9211; viewport=744x477; extent=744x9688"
+      },
+      {
+        "name": "recipe-publication-failure-retains-position",
+        "passed": false,
+        "detail": "x=0; y=9211; scrollableWidth=0; scrollableHeight=9211; viewport=744x477; extent=744x9688"
+      },
+      {
+        "name": "disposed-gallery-returns-keyboard-table-copy",
+        "passed": false,
+        "detail": "reached=True; menus=0"
+      }
+    ],
+    "runtimeSourceUnchangedAcrossBothBuilds": true,
+    "runtimeSourceSha256": "5577920548f66436f1fc6813aded9803e37fe469adff656831f688703803d9ad",
+    "artifacts": {
+      "freeze": {
+        "path": "TestOutput/gallery-projection-view-20261019/qualification-freeze.json",
+        "sha256": "9d8f36ba85c8f50e74f4723f497a24f48ec72b61d0ec9a6375acf0b065358e9e"
+      },
+      "windowsBuild": {
+        "path": "TestOutput/gallery-projection-view-20261019/windows-build.log.json",
+        "sha256": "076206f05ba02fbfbb9a21392717825fdd8fb09623bb9ae0008337f73685f84f"
+      },
+      "sourceCorrespondence": {
+        "path": "TestOutput/gallery-projection-view-20261019/source-correspondence.json",
+        "sha256": "3ac7792163f7781a3b8efcd6ce73053acee1a37f5ce20f87bf81ce979db134b1"
+      },
+      "probe": {
+        "path": "TestOutput/gallery-projection-view-20261019/probe-01/probe.jsonl",
+        "sha256": "9088915eec8a931c615193a055a9a0db15f7c7f658ce8bdfe652c67e95efc139"
+      },
+      "result": {
+        "path": "TestOutput/gallery-projection-view-20261019/probe-01/result.json",
+        "sha256": "faee196d37f4927cc8a3c0c9fd9568a2c5d1ff83a31e057f4e79189bbf0a4938"
+      }
+    }
+  },
+  "fixtureCorrections": [
+    "Retain the first bottom-offset assertion, then establish a reachable midrange (900 px) before the other-mode/publication-failure baseline. The original 9535 px baseline exceeded the later virtual extent (maximum 9211 px). The exact one-pixel restoration predicates and twelve assertion names were not relaxed.",
+    "After Dispose clears the gallery-owned row template, the fixture explicitly restores the caller-owned native table template, settles and reacquires its container before the unchanged keyboard Copy assertion. This did not resolve that assertion: R2 still observes reached=True; menus=0.",
+    "The R2 wrapper records the actual terminal count before rejecting failed checks; it reports 71 instead of null without changing all-pass acceptance."
+  ],
+  "remainingGaps": [
+    {
+      "id": "disposal-context",
+      "state": "failed",
+      "detail": "disposed-gallery-returns-keyboard-table-copy still fails (reached=True; menus=0). Normal process exit and released coordination do not prove context-menu parity or resource disposal. Full probe remains unaccepted."
+    },
+    {
+      "id": "physical-input",
+      "state": "unrun",
+      "detail": "Only the existing nonphysical route ran. Pointer, real keyboard/menu gestures and physical disposal Copy coverage are not qualified."
+    },
+    {
+      "id": "recycling-witness",
+      "state": "open",
+      "detail": "The row-release check passes its scoped predicate, but one loaded, associated, unselected/unpinned Asset 000 row remains outside the active panel (nativeRetained=1). This is an observation, not proof of native retention cause, repeated-cycle bounds or complete resource retirement."
+    },
+    {
+      "id": "awe-actual-11",
+      "state": "open-unadopted",
+      "detail": "This runtime has not been adopted or rerun in AWE. Prior AWE 7dbcec49/Shared 39bc8542 actual batch remains one pass, one failure and nine unreached out of eleven, with native scroll 100% to 91.94630872483222%. Synthetic checks do not supersede that consumer failure.",
+      "evidence": "docs/validation/browser-filter-awe-adoption-20261019.json"
+    },
+    {
+      "id": "platforms",
+      "state": "open",
+      "detail": "Windows ControlGallery build/probe only; no Linux/macOS acceptance or clean recursive consumer publish validation."
+    },
+    {
+      "id": "release",
+      "state": "open",
+      "detail": "937 warnings remain. No full application, geometry/material/animation/export, licensing, repository-wide quality or release-readiness acceptance."
+    }
+  ],
+  "nextAction": "Provisionally adopt the identified runtime in AWE for focused actual-consumer checks; keep the full synthetic probe, disposal-context issue and application acceptance open.",
+  "artifacts": {
+    "freeze": {
+      "path": "TestOutput/gallery-projection-view-20261019/qualification-r2/qualification-freeze.json",
+      "sha256": "6547e493a683e900bbc34e805ed1f28730e40be72c8ff708e77ab31a438161d4"
+    },
+    "windowsBuild": {
+      "path": "TestOutput/gallery-projection-view-20261019/qualification-r2/windows-build.log.json",
+      "sha256": "3cadb5d6e4001b11cb1fce8ad29816ebac9882eadd7ccb4174779f61e2f23015"
+    },
+    "windowsBuildLog": {
+      "path": "TestOutput/gallery-projection-view-20261019/qualification-r2/windows-build.log",
+      "sha256": "2587d45271967f2591cddf464a91d2335258be3bced23791ab6b081300afe075"
+    },
+    "sourceCorrespondence": {
+      "path": "TestOutput/gallery-projection-view-20261019/qualification-r2/source-correspondence.json",
+      "sha256": "1452f361d7df069bf4224486dd0b7505e608a9e688e77c03c5bf94eee12e376e"
+    },
+    "probe": {
+      "path": "TestOutput/gallery-projection-view-20261019/qualification-r2/probe-01/probe.jsonl",
+      "sha256": "8345b45a7615fe302705beab1ec94cc1b20f0986fda26b95675af32413883574"
+    },
+    "result": {
+      "path": "TestOutput/gallery-projection-view-20261019/qualification-r2/probe-01/result.json",
+      "sha256": "41353df0d4e2da0b338a6cec26c8b42e54b053b51263023838f650b13685c164"
+    },
+    "m6": {
+      "path": "docs/complexity/gallery-projection-view-preservation-20261019.json",
+      "sha256": "d1a4518a0ebbef63145de69749927d9cbe7ebfd7eb412a9b2f3075f0bf291c85"
+    }
+  }
+}

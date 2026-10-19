@@ -365,6 +365,11 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
             await CheckRestoredOffsetsAsync("recipe-list-replacement-retains-native-offsets", listX, listY);
             Check("recipe-list-replacement-rebinds-selection", ReferenceEquals(_gallery.ItemsView.SelectedItem, replacement));
 
+            // The bottom witness above is intentional. Mode switches can refine virtual extent estimates,
+            // so give the independent mode/failure witnesses a reachable midrange baseline first.
+            await SetTableOffsetsAsync(listX, Math.Min(900, scroll.ScrollableHeight / 3));
+            listX = scroll.HorizontalOffset;
+            listY = scroll.VerticalOffset;
             _gallery.ViewMode = BrowserViewMode.Thumbnails;
             await SettleAsync();
             await SetTableOffsetsAsync(0, Math.Min(300, TableScrollViewer().ScrollableHeight / 2));
@@ -919,8 +924,11 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
     /// <returns>Completion after one check, or two on the physical route.</returns>
     private async Task RunDisposalCasesAsync()
     {
-        var target = await ContainerAsync(_current[1]);
         _gallery.Dispose();
+        // Dispose retires the gallery-owned row template. The caller still owns this native table view.
+        _gallery.ItemsView.ItemTemplate = CreateRowTemplate();
+        await SettleAsync();
+        var target = await ContainerAsync(_current[1]);
         // A late subscriber must not revive the retired gallery's menu.
         _gallery.ItemContextRequested += OnItemContextRequested;
         var state = State();

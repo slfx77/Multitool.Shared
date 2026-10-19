@@ -292,9 +292,16 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
             Check("table-remount-retains-user-widths-and-units", HeaderWidths().SequenceEqual(userWidths));
             await CheckTableAlignmentAsync("remounted");
 
+            // Resize while a remembered List request is still pending: its old viewport must not block clamping.
+            _gallery.ViewMode = BrowserViewMode.Thumbnails;
+            _gallery.ViewMode = BrowserViewMode.List;
             _tableHost.Width = 420;
             await SettleAsync();
             scroll = TableScrollViewer();
+            Check("table-resize-clamps-pending-mode-offsets",
+                Math.Abs(scroll.HorizontalOffset - Math.Min(listX, scroll.ScrollableWidth)) <= 1 &&
+                Math.Abs(scroll.VerticalOffset - Math.Min(listY, scroll.ScrollableHeight)) <= 1,
+                DescribeLayout(scroll));
             Check("table-resize-retains-user-widths-and-units", HeaderWidths().SequenceEqual(userWidths));
             Check("table-resize-clamps-horizontal-offset",
                 scroll.HorizontalOffset >= 0 && scroll.HorizontalOffset <= scroll.ScrollableWidth + 1,
@@ -303,6 +310,16 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
             await CheckTableAlignmentAsync("resized");
             _tableHost.Width = 276;
             await SettleAsync();
+
+            // A reset owns zero in both modes even if a nonzero mode return was queued immediately before it.
+            _gallery.ViewMode = BrowserViewMode.Thumbnails;
+            _gallery.ViewMode = BrowserViewMode.List;
+            _gallery.ResetScrollPositions();
+            await CheckRestoredOffsetsAsync("table-explicit-reset-overrides-pending-mode-return", 0, 0);
+            _gallery.ViewMode = BrowserViewMode.Thumbnails;
+            await CheckRestoredOffsetsAsync("table-pending-mode-reset-clears-other-mode", 0, 0);
+            _gallery.ViewMode = BrowserViewMode.List;
+            await SetTableOffsetsAsync(listX, listY);
 
             // Replace while a List restoration is still queued, so an obsolete request cannot restore either axis.
             _gallery.ViewMode = BrowserViewMode.Thumbnails;

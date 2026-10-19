@@ -24,6 +24,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
 {
     /// <summary>The source-art cell size in device-independent pixels, before label and container spacing.</summary>
     public const int ThumbnailCellDips = 96;
+    private const double ScrollGeometryToleranceDips = 0.001;
 
     private readonly GroupStyle _groupStyle;
     private readonly long _itemsSourceToken;
@@ -34,6 +35,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         new(ReferenceEqualityComparer.Instance);
 
     private readonly double[] _verticalOffsets = new double[2];
+    private readonly (double Width, double Height)?[] _modeViewports = new (double Width, double Height)?[2];
     private readonly RectangleGeometry _headerClip = new();
     private bool _disposed;
     private bool? _flatCurrentItemSynchronization;
@@ -49,7 +51,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private long _scrollRestoreRevision;
     private bool _publishingPreservedView;
     private bool _pendingPublicationRestore;
-    private (double Width, double Height)? _pendingPublicationViewport;
+    private (double Width, double Height)? _pendingRestoreViewport;
     private double _listHorizontalOffset;
     private Grid? _tableHeader;
     private double _tableMinimumWidth;
@@ -303,6 +305,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (ReferenceEquals(_listItemTemplate, value)) return;
+            InvalidatePublicationScrollRestore();
             _listItemTemplate = value;
             if (_viewMode == BrowserViewMode.List)
                 Tiles.ItemTemplate = value ?? (DataTemplate)Resources["ListTemplate"];
@@ -321,6 +324,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (ReferenceEquals(_listHeader, value)) return;
+            InvalidatePublicationScrollRestore();
             if (_tableHeader is { } previous)
             {
                 DetachTableLayout(previous);
@@ -332,7 +336,9 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     }
 
     /// <summary>The current virtualized presentation of the same source and selected item.</summary>
-    /// <remarks>Changing layout never replaces ItemsSource or raises a new preview selection.</remarks>
+    /// <remarks>Changing layout never replaces ItemsSource or raises a new preview selection. Each mode retains
+    /// its own viewport qualification through provisional native extent changes. Structural or template changes
+    /// invalidate that qualification; a genuinely changed viewport permits normal offset clamping.</remarks>
     public BrowserViewMode ViewMode
     {
         get => _viewMode;
@@ -351,6 +357,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
                 _listHorizontalOffset = _pendingHorizontalOffset ??
                     (_restoreTableOffsets ? _listHorizontalOffset : scroll?.HorizontalOffset ?? 0);
             }
+            RememberScrollViewport(scroll);
             CancelScrollRestore();
             ReleaseRealizedTiles();
             _viewMode = value;
@@ -477,6 +484,12 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             header.BringIntoViewRequested += OnHeaderBringIntoViewRequested;
         }
 
+        if (Math.Abs(_tableMinimumWidth - minimumWidth) > ScrollGeometryToleranceDips ||
+            (leadingInset is { } nextLeading && Math.Abs(nextLeading - _tableLeadingInset) > ScrollGeometryToleranceDips) ||
+            (trailingInset is { } nextTrailing && Math.Abs(nextTrailing - _tableTrailingInset) > ScrollGeometryToleranceDips))
+        {
+            InvalidatePublicationScrollRestore();
+        }
         _tableMinimumWidth = minimumWidth;
         if (leadingInset is { } leading)
         {
@@ -512,6 +525,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             var scroll = _scrollViewer ?? FindScrollViewer(Tiles);
             _verticalOffsets[(int)BrowserViewMode.List] = _pendingOffset ?? scroll?.VerticalOffset ?? 0;
             _listHorizontalOffset = _pendingHorizontalOffset ?? scroll?.HorizontalOffset ?? 0;
+            RememberScrollViewport(scroll);
             _restoreTableOffsets = true;
             CancelScrollRestore();
         }
@@ -967,7 +981,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private void OnGroupsChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
         if (_disposed || _groups is null || !ReferenceEquals(sender, _observedGroups)) return;
-        if (args.Action != NotifyCollectionChangedAction.Replace) InvalidatePublicationScrollRestore();
+        if (args.Action != NotifyCollectionChangedAction.Replace || !_publishingPreservedView)
+            InvalidatePublicationScrollRestore();
         _groupMembers = CollectGroupMembers(_groups, _groupMembers);
         ObserveGroupLeaves();
         ReleaseAbsentGroupTiles();
@@ -980,7 +995,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private void OnGroupLeavesChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
         if (_disposed || sender is not INotifyCollectionChanged source || !_observedLeaves.Contains(source)) return;
-        if (args.Action != NotifyCollectionChangedAction.Replace) InvalidatePublicationScrollRestore();
+        if (args.Action != NotifyCollectionChangedAction.Replace || !_publishingPreservedView)
+            InvalidatePublicationScrollRestore();
         foreach (var group in _groupMembers.Keys.ToArray())
             if (ReferenceEquals(group.Items, sender))
                 _groupMembers[group] = new HashSet<ThumbnailTile>(group.Items, ReferenceEqualityComparer.Instance);
@@ -1163,7 +1179,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             return;
         }
 
-        if (args.Action != NotifyCollectionChangedAction.Replace) InvalidatePublicationScrollRestore();
+        if (args.Action != NotifyCollectionChangedAction.Replace || !_publishingPreservedView)
+            InvalidatePublicationScrollRestore();
 
         if (args.Action is not (NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace) ||
             args.OldItems is null) return;
@@ -1233,7 +1250,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
                 {
                     RestoreScrollAfterLayout(vertical, horizontal);
                     _pendingPublicationRestore = true;
-                    _pendingPublicationViewport = viewport;
+                    _pendingRestoreViewport = viewport;
                 }
                 else TraceScroll("scope-abandoned", scroll);
             }
@@ -1248,6 +1265,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     {
         TraceScroll("structural-invalidation", reason: reason);
         _scrollRestoreRevision++;
+        Array.Clear(_modeViewports);
+        _pendingRestoreViewport = null;
         if (_pendingPublicationRestore) CancelScrollRestore(reason);
     }
 
@@ -1266,8 +1285,23 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         Array.Clear(_verticalOffsets);
+        Array.Clear(_modeViewports);
         _listHorizontalOffset = 0;
         RestoreScrollAfterLayout(0, 0);
+    }
+
+    /// <summary>Remembers the outgoing mode's own viewport without replacing an unapplied target with provisional geometry.</summary>
+    /// <param name="scroll">The existing native item scroller, if it has been created.</param>
+    private void RememberScrollViewport(ScrollViewer? scroll)
+    {
+        if (_pendingOffset is not null)
+        {
+            _modeViewports[(int)_viewMode] = _pendingRestoreViewport;
+        }
+        else if (!_restoreTableOffsets || _viewMode != BrowserViewMode.List)
+        {
+            _modeViewports[(int)_viewMode] = scroll is null ? null : (scroll.ViewportWidth, scroll.ViewportHeight);
+        }
     }
 
     /// <summary>Waits for native layout before restoring an offset; no forced layout or render tick is used.</summary>
@@ -1280,6 +1314,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         CancelScrollRestore(reason);
         _pendingOffset = offset;
         _pendingHorizontalOffset = horizontalOffset;
+        _pendingRestoreViewport = _modeViewports[(int)_viewMode];
         TraceScroll("restore-queued", requested: (offset, horizontalOffset), reason: reason);
         Tiles.LayoutUpdated += OnLayoutUpdated;
     }
@@ -1303,14 +1338,13 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             return;
         }
         var horizontal = _viewMode == BrowserViewMode.List ? _pendingHorizontalOffset ?? 0 : 0;
-        // Virtualized replacement can temporarily underestimate extent despite unchanged row geometry.
+        // Virtualized replacement or a mode return can temporarily underestimate extent despite unchanged row geometry.
         // A 0.001-DIP tolerance ignores viewport and extent floating-point noise; real resizing permits clamping.
-        const double ViewportToleranceDips = 0.001;
-        if (_pendingPublicationRestore && _pendingPublicationViewport is { } viewport &&
-            Math.Abs(scroll.ViewportWidth - viewport.Width) <= ViewportToleranceDips &&
-            Math.Abs(scroll.ViewportHeight - viewport.Height) <= ViewportToleranceDips &&
-            (offset > scroll.ScrollableHeight + ViewportToleranceDips ||
-             horizontal > scroll.ScrollableWidth + ViewportToleranceDips))
+        if (_pendingRestoreViewport is { } viewport &&
+            Math.Abs(scroll.ViewportWidth - viewport.Width) <= ScrollGeometryToleranceDips &&
+            Math.Abs(scroll.ViewportHeight - viewport.Height) <= ScrollGeometryToleranceDips &&
+            (offset > scroll.ScrollableHeight + ScrollGeometryToleranceDips ||
+             horizontal > scroll.ScrollableWidth + ScrollGeometryToleranceDips))
         {
             TraceScroll("restore-waits-for-extent", scroll, requested: (offset, horizontal));
             return;
@@ -1334,7 +1368,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         _pendingOffset = null;
         _pendingHorizontalOffset = null;
         _pendingPublicationRestore = false;
-        _pendingPublicationViewport = null;
+        _pendingRestoreViewport = null;
     }
 
     /// <summary>Finds only the native item view's scroll host without descending into realized item templates.</summary>

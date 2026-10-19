@@ -7,6 +7,40 @@ audit imported portions, then apply the authorized 0BSD terms to the owned scope
 Unreviewed scopes retain their current terms until their ownership is resolved.
 Imported licenses and distribution obligations remain separate from this policy.
 
+## Completed scope: maintained build coordination - October 19, 2026
+
+The owner's existing authorization applies root [0BSD](../LICENSE) to exactly
+`tools/scripts/Multitool.Build.psm1`, `build.ps1` and `application-build.ps1`.
+The bounded review covers their current bodies, path histories and the copied
+notices. The coordinator/module and application wrapper were introduced by
+`2d498be3aac356795a983f34088bfddfd93686f8`; the Shared wrapper first appeared at
+`ea7e850e062c134ac4c02eaca486a14d4995dfad` and adopted the coordinator at
+`2d498be3`. Subsequent reviewed history includes restore-graph preservation
+(`800e8da4`), analyzer profiles (`b0462da6`) and commit-headroom admission
+(`d57bdab3`). The [build-tool notice](../tools/scripts/NOTICE.md) preserves the
+Bethesda mutex/memory and Neversoft/AWE/Oregon Trail invocation provenance.
+No separately imported implementation was identified in these three scripts;
+author names alone are not used to establish ownership elsewhere.
+
+All three implementation files remain byte-identical:
+
+| Script under `tools/scripts` | SHA-256 |
+| --- | --- |
+| `Multitool.Build.psm1` | `7413d5911477da739cce764b1a456d967f204f72a395275be83c628e5e08fb73` |
+| `build.ps1` | `01ededefc813d673243302e937ac93e538bcef9e1fb97ad23ff5bffbc524fa5d` |
+| `application-build.ps1` | `6e80c1e6386176ad6ab50f5368c2689ef926281a814783a8781f4e1b788b94ab` |
+
+The superseded first-party `tools/scripts/LICENSE.ApplicationBuild.md` and
+`LICENSE.NeversoftBuild.md` are removed from current source and remain in Git
+history. The latter's generic Blender distribution footer describes no Blender
+binary or exporter implementation copied into these build scripts. The separate
+[Media.Blender notice](../src/Slfx77.Multitool.Media.Blender/NOTICE.md), actual
+application exporter notices and genuine third-party distribution obligations
+remain unchanged. No donor application, imported dependency or unreviewed tool
+is relicensed by this bounded cleanup. Packaging, published-artifact coverage
+and the remaining program-wide licensing work stay open; this source-only change
+claims no build, test, publish or release result.
+
 ## Completed scope: remaining Shared application adaptations
 
 The owner-authorized 0BSD disposition covers the remaining copied application

@@ -137,6 +137,8 @@ of narrowed explicit restores before admission remain covered. These checks do n
 actual consumer solution/direct-project builds and published-payload validation.
 
 The mutex-pool approach and Bethesda memory thresholds are adapted from the
-application build wrappers. Their MIT notice is retained in
-`tools/scripts/NOTICE.md`, `tools/scripts/LICENSE.ApplicationBuild.md` and
-`tools/scripts/LICENSE.NeversoftBuild.md`.
+application build wrappers. The three maintained coordinator/wrapper scripts use
+the owner's authorized root 0BSD terms. Donor provenance remains in
+[the build-tool notice](../tools/scripts/NOTICE.md), with source history and exact
+hashes in [the owned-source ledger](owned-source-licensing.md#completed-scope-maintained-build-coordination---october-19-2026).
+Genuine Blender, exporter and dependency obligations remain separate and unchanged.

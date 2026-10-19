@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
@@ -97,6 +98,7 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         {
             await RunListRequestCasesAsync();
             await RunTableLayoutCasesAsync();
+            await RunPublicationScrollCasesAsync();
             await RunAutomationContextCasesAsync();
             if (_physicalInput) await RunPhysicalContextCasesAsync();
             await RunDisposalCasesAsync();
@@ -333,6 +335,119 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
             _nameHeader.Focus(FocusState.Programmatic);
             await SettleAsync();
         }
+    }
+
+    /// <summary>Observes immutable recipe replacement through the production projection and native selection path.</summary>
+    /// <returns>Completion after exact-offset, independent-mode and stale-restoration checks.</returns>
+    private async Task RunPublicationScrollCasesAsync()
+    {
+        var originalSource = _gallery.ItemsView.ItemsSource;
+        var originalSelection = _gallery.ItemsView.SelectedItem;
+        var originalMode = _gallery.ViewMode;
+        var rows = CreateTiles("Recipe");
+        using var filter = new BrowserFilterController<GalleryContextProbeTile>(tile => new[] { tile.DisplayName });
+        filter.ReplaceItems(rows);
+        try
+        {
+            _gallery.ItemsView.ItemsSource = filter.VisibleItems;
+            _gallery.ViewMode = BrowserViewMode.List;
+            await ScrollToAsync(true);
+            var index = Math.Min(TileCount - 1, ((ItemsStackPanel)_gallery.ItemsView.ItemsPanelRoot).FirstVisibleIndex + 1);
+            _gallery.ItemsView.SelectedItem = rows[index];
+            await ScrollToAsync(true);
+            var scroll = TableScrollViewer();
+            var listX = scroll.HorizontalOffset;
+            var listY = scroll.VerticalOffset;
+            GalleryContextProbeTile replacement = rows[index];
+            Action replace = () => replacement = ReplaceProbeTile(filter, rows, index);
+            _gallery.PublishPreservingView(replace);
+            await SettleAsync();
+            await CheckRestoredOffsetsAsync("recipe-list-replacement-retains-native-offsets", listX, listY);
+            Check("recipe-list-replacement-rebinds-selection", ReferenceEquals(_gallery.ItemsView.SelectedItem, replacement));
+
+            _gallery.ViewMode = BrowserViewMode.Thumbnails;
+            await SettleAsync();
+            await SetTableOffsetsAsync(0, Math.Min(300, TableScrollViewer().ScrollableHeight / 2));
+            var thumbnailY = TableScrollViewer().VerticalOffset;
+            index = Math.Min(TileCount - 1, ((ItemsWrapGrid)_gallery.ItemsView.ItemsPanelRoot).FirstVisibleIndex + 1);
+            _gallery.ItemsView.SelectedItem = rows[index];
+            await SetTableOffsetsAsync(0, thumbnailY);
+            _gallery.PublishPreservingView(replace);
+            await SettleAsync();
+            await CheckRestoredOffsetsAsync("recipe-thumbnail-replacement-retains-native-offset", 0, thumbnailY);
+            Check("recipe-thumbnail-replacement-rebinds-selection", ReferenceEquals(_gallery.ItemsView.SelectedItem, replacement));
+            _gallery.ViewMode = BrowserViewMode.List;
+            await SettleAsync();
+            await CheckRestoredOffsetsAsync("recipe-replacement-retains-other-mode-position", listX, listY);
+
+            _gallery.PublishPreservingView(() => _gallery.ViewMode = BrowserViewMode.Thumbnails);
+            await SettleAsync();
+            await CheckRestoredOffsetsAsync("recipe-mode-change-rejects-old-position", 0, thumbnailY);
+            _gallery.ViewMode = BrowserViewMode.List;
+            await SettleAsync();
+
+            var expected = new InvalidOperationException("Probe publication failed after committing a recipe.");
+            Exception? observed = null;
+            try
+            {
+                _gallery.PublishPreservingView(() =>
+                {
+                    replace();
+                    throw expected;
+                });
+            }
+            catch (InvalidOperationException error) { observed = error; }
+            await SettleAsync();
+            Check("recipe-publication-failure-preserves-original-exception-and-commit",
+                ReferenceEquals(expected, observed) && ReferenceEquals(_gallery.ItemsView.SelectedItem, replacement));
+            await CheckRestoredOffsetsAsync("recipe-publication-failure-retains-position", listX, listY);
+
+            _gallery.PublishPreservingView(() => filter.SetFilter("No matching recipe"));
+            await SettleAsync();
+            await CheckRestoredOffsetsAsync("recipe-filter-reset-rejects-old-position", 0, 0);
+            filter.SetFilter(string.Empty);
+            await ScrollToAsync(true);
+            _gallery.PublishPreservingView(_gallery.ResetScrollPositions);
+            await SettleAsync();
+            await CheckRestoredOffsetsAsync("recipe-explicit-reset-rejects-old-position", 0, 0);
+
+            await ScrollToAsync(true);
+            _gallery.PublishPreservingView(() => _gallery.ItemsView.ItemsSource = CreateTiles("New source"));
+            await SettleAsync();
+            await CheckRestoredOffsetsAsync("recipe-source-replacement-rejects-old-position", 0, 0);
+
+            var appended = new ObservableCollection<GalleryContextProbeTile>(CreateTiles("Append"));
+            _gallery.ItemsView.ItemsSource = appended;
+            await ScrollToAsync(true);
+            _gallery.ResetScrollPositions();
+            appended.Add(new GalleryContextProbeTile { DisplayName = "Appended", Kind = "New" });
+            await SettleAsync();
+            await CheckRestoredOffsetsAsync("recipe-structural-add-retains-intentional-reset", 0, 0);
+        }
+        finally
+        {
+            _gallery.ViewMode = originalMode;
+            _gallery.ItemsView.ItemsSource = originalSource;
+            _gallery.ItemsView.SelectedItem = originalSelection;
+            _gallery.ResetScrollPositions();
+            await SettleAsync();
+        }
+    }
+
+    /// <summary>Replaces one immutable wrapper and rebinds selection exactly as a recipe-refresh adapter does.</summary>
+    /// <param name="filter">The production shared projection publishing indexed replacements.</param>
+    /// <param name="rows">The retained source ordering.</param>
+    /// <param name="index">The selected occurrence whose recipe changed.</param>
+    /// <returns>The new selected wrapper; this helper never scrolls.</returns>
+    private GalleryContextProbeTile ReplaceProbeTile(BrowserFilterController<GalleryContextProbeTile> filter,
+        List<GalleryContextProbeTile> rows, int index)
+    {
+        var previous = rows[index];
+        var replacement = new GalleryContextProbeTile { DisplayName = previous.DisplayName, Kind = previous.Kind };
+        rows[index] = replacement;
+        filter.ReplaceItems(rows);
+        _gallery.ItemsView.SelectedItem = replacement;
+        return replacement;
     }
 
     /// <summary>Captures retained authored widths, including star units, independently of measured layout.</summary>

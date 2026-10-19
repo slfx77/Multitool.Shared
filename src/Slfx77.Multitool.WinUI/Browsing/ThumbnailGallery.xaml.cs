@@ -46,6 +46,9 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private INotifyCollectionChanged? _observedSource;
     private double? _pendingOffset;
     private double? _pendingHorizontalOffset;
+    private long _scrollRestoreRevision;
+    private bool _publishingPreservedView;
+    private bool _pendingPublicationRestore;
     private double _listHorizontalOffset;
     private Grid? _tableHeader;
     private double _tableMinimumWidth;
@@ -80,6 +83,9 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             Tiles.RegisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, OnItemsSourceChanged);
         // Subscribed before any consumer handler, so a composed menu marks the gesture handled first.
         Tiles.ContextRequested += OnTilesContextRequested;
+        Tiles.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnViewPointerNavigation), true);
+        Tiles.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(OnViewPointerNavigation), true);
+        Tiles.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnViewKeyNavigation), true);
         Tiles.Loaded += OnTilesLoaded;
         Tiles.Unloaded += OnTilesUnloaded;
     }
@@ -400,6 +406,9 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         CancelScrollRestore();
         Tiles.ContainerContentChanging -= OnContainerContentChanging;
         Tiles.ContextRequested -= OnTilesContextRequested;
+        Tiles.RemoveHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnViewPointerNavigation));
+        Tiles.RemoveHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(OnViewPointerNavigation));
+        Tiles.RemoveHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnViewKeyNavigation));
         Tiles.Loaded -= OnTilesLoaded;
         Tiles.Unloaded -= OnTilesUnloaded;
         DetachScrollViewer();
@@ -526,6 +535,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     {
         _previewFocusUnmounted = true;
         InvalidatePreviewFocusRestore();
+        CancelScrollRestore();
         DetachScrollViewer();
     }
 
@@ -953,6 +963,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private void OnGroupsChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
         if (_disposed || _groups is null || !ReferenceEquals(sender, _observedGroups)) return;
+        if (args.Action != NotifyCollectionChangedAction.Replace) InvalidatePublicationScrollRestore();
         _groupMembers = CollectGroupMembers(_groups, _groupMembers);
         ObserveGroupLeaves();
         ReleaseAbsentGroupTiles();
@@ -965,6 +976,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private void OnGroupLeavesChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
         if (_disposed || sender is not INotifyCollectionChanged source || !_observedLeaves.Contains(source)) return;
+        if (args.Action != NotifyCollectionChangedAction.Replace) InvalidatePublicationScrollRestore();
         foreach (var group in _groupMembers.Keys.ToArray())
             if (ReferenceEquals(group.Items, sender))
                 _groupMembers[group] = new HashSet<ThumbnailTile>(group.Items, ReferenceEqualityComparer.Instance);
@@ -1146,6 +1158,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             return;
         }
 
+        if (args.Action != NotifyCollectionChangedAction.Replace) InvalidatePublicationScrollRestore();
+
         if (args.Action is not (NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace) ||
             args.OldItems is null) return;
         var absent =
@@ -1166,6 +1180,71 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         _realized.Clear();
         _realizedContainers.Clear();
     }
+
+    /// <summary>Publishes immutable item replacements and selection rebinding without moving the current viewport.</summary>
+    /// <param name="publication">Synchronous publication on the owning UI thread, with positions and membership retained.</param>
+    /// <exception cref="ArgumentNullException">The publication is null.</exception>
+    /// <exception cref="InvalidOperationException">Another preserved publication is running.</exception>
+    /// <exception cref="ObjectDisposedException">The gallery is retired.</exception>
+    /// <remarks>
+    ///     Uses the existing native scroll host and pending layout restoration. The other mode's position remains
+    ///     unchanged. Source replacement, structural notifications, explicit reset, mode changes, unmounting,
+    ///     disposal or subsequent pointer/keyboard navigation invalidate the captured position. Ordinary search
+    ///     and source changes should remain outside this scope. Publication failures propagate without rollback;
+    ///     failure to schedule restoration cannot replace the original publication exception.
+    /// </remarks>
+    public void PublishPreservingView(Action publication)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(publication);
+        if (_publishingPreservedView)
+        {
+            throw new InvalidOperationException("A preserved gallery publication is already running.");
+        }
+        var scroll = Tiles.IsLoaded ? FindScrollViewer(Tiles) : null;
+        var revision = _scrollRestoreRevision;
+        var mode = _viewMode;
+        var offset = _pendingOffset ?? scroll?.VerticalOffset;
+        var horizontal = _pendingHorizontalOffset ?? scroll?.HorizontalOffset ?? 0;
+        var completed = false;
+        _publishingPreservedView = true;
+        try
+        {
+            publication();
+            completed = true;
+        }
+        finally
+        {
+            _publishingPreservedView = false;
+            try
+            {
+                if (!_disposed && Tiles.IsLoaded && offset is { } vertical && mode == _viewMode &&
+                    revision == _scrollRestoreRevision && ReferenceEquals(scroll, FindScrollViewer(Tiles)))
+                {
+                    RestoreScrollAfterLayout(vertical, horizontal);
+                    _pendingPublicationRestore = true;
+                }
+            }
+            catch when (!completed) { /* Preserve the original publication exception. */ }
+        }
+    }
+
+    /// <summary>Invalidates only publication-owned scroll work while retaining an intentional reset or mode request.</summary>
+    private void InvalidatePublicationScrollRestore()
+    {
+        _scrollRestoreRevision++;
+        if (_pendingPublicationRestore) CancelScrollRestore();
+    }
+
+    /// <summary>Lets an explicit pointer gesture supersede a queued viewport restoration.</summary>
+    /// <param name="sender">The native gallery receiving the routed gesture.</param>
+    /// <param name="args">The pointer or wheel gesture, including a handled child gesture.</param>
+    private void OnViewPointerNavigation(object sender, PointerRoutedEventArgs args) => CancelScrollRestore();
+
+    /// <summary>Lets keyboard navigation supersede a queued viewport restoration, including handled child keys.</summary>
+    /// <param name="sender">The native gallery receiving the routed key.</param>
+    /// <param name="args">The key that supersedes pending viewport restoration.</param>
+    private void OnViewKeyNavigation(object sender, KeyRoutedEventArgs args) => CancelScrollRestore();
 
     /// <summary>Starts new source or filter results at the beginning in both layouts.</summary>
     public void ResetScrollPositions()
@@ -1213,9 +1292,11 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <summary>Invalidates pending work on source replacement, another mode change or disposal.</summary>
     private void CancelScrollRestore()
     {
+        _scrollRestoreRevision++;
         Tiles.LayoutUpdated -= OnLayoutUpdated;
         _pendingOffset = null;
         _pendingHorizontalOffset = null;
+        _pendingPublicationRestore = false;
     }
 
     /// <summary>Finds only the native item view's scroll host without descending into realized item templates.</summary>

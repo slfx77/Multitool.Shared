@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "status": "Committed consumer adoption and Windows build qualified; native scroll, selection and gallery acceptance pending",
+  "appHead": "7dbcec497c96e5e695a70e1efcd8080dde6c9ba7",
+  "sharedPin": "39bc854295871bcf9bbd7e31048501c982bd583b",
+  "canonicalImplementation": "d0d30834042e580b5f0b2b683aab1c6b5f6bbd4c",
+  "compatibilityScope": "Exact four qualified browser source/test blobs on retained7fac base; no hand-edited submodule source",
+  "freezeSha256": "0e5eb0655dbb3e56b72cce69cd3b3c4e82bd0a3c513b1f9229322804fd726857",
+  "build": {
+    "warnings": 788,
+    "errors": 0,
+    "elapsed": "00:03:56.65",
+    "receiptSha256": "463cb9444efe0e908ab22a8a88de7badc135825a48116d484dfbd66ce6534a2d",
+    "logSha256": "e04baf54ae8d1583d7e26791b1218fed3d08565d563901834a728fdde3ae6316",
+    "finishedUtc": "2026-10-19T18:15:42.0304128Z"
+  },
+  "actualWindowsSourceCorrespondence": {
+    "documentCount": 12,
+    "receiptSha256": "f1aa685c77c3f9c8457e1aaf29296d0fe606bbef36c48233176416aa9b7f238c",
+    "bindings": {
+      "windows": {
+        "pdbSha256": "c5e9b70e3b79968739b48b36158ddd20bf05850fb17541197158da27065860cf",
+        "assembly": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.dll",
+        "sources": {
+          "src/AweMultitool/Core/Formats/Mesh/Conversion/ModelPreviewBuilder.cs": {
+            "sha256": "d875e267c9cb4bf0cf7367734d601df868662bbf5866e4a9f5075ed499b4c0ac",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/src/AweMultitool/Core/Formats/Mesh/Conversion/ModelPreviewBuilder.cs"
+          },
+          "src/AweMultitool/App/Tabs/RecoveryTab.Preview.cs": {
+            "sha256": "eac3906dd07e456d6b2e0499ecf20c95fe3c1cbb6927c14abfdd2fefea1fe5a8",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/src/AweMultitool/App/Tabs/RecoveryTab.Preview.cs"
+          },
+          "src/AweMultitool/App/Tabs/RecoveryTab.Audio.cs": {
+            "sha256": "efe0600fde9f78c56fe9164063bb3d3c36159b673ba11036602d151dfe4b22f4",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/src/AweMultitool/App/Tabs/RecoveryTab.Audio.cs"
+          },
+          "src/AweMultitool/App/Tabs/RecoveryTab.xaml.cs": {
+            "sha256": "e698ea832dfe694ec9ae5cae573a8af5577d773adcfdbfe51a7a67cf88ed9032",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/src/AweMultitool/App/Tabs/RecoveryTab.xaml.cs"
+          },
+          "src/AweMultitool/Core/Operations/ArchiveModelThumbnailOperation.cs": {
+            "sha256": "7597c2a968f60815822fb50569f5726f484a368fa661dcbf6d58e76d7df0d479",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/src/AweMultitool/Core/Operations/ArchiveModelThumbnailOperation.cs"
+          },
+          "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs": {
+            "sha256": "632c24e3b278af24804b06a206659c545a61c6ec88dd270e9c203dd0ec83343c",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/src/AweMultitool/App/Tabs/ModelsTab.xaml.cs"
+          },
+          "src/AweMultitool/App/Helpers/ModelThumbnailSource.cs": {
+            "sha256": "ab3e39ba01f5f18c832cec4c3db6585719f30600812c11b60b04927ac0b4e031",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/src/AweMultitool/App/Helpers/ModelThumbnailSource.cs"
+          },
+          "src/AweMultitool/Core/Formats/Mesh/Conversion/ModelPreviewRequest.cs": {
+            "sha256": "e229e35549c00c4429d3b7015c5866d4ed3c168ebbae38826026e093c27ef8a7",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/src/AweMultitool/Core/Formats/Mesh/Conversion/ModelPreviewRequest.cs"
+          },
+          "src/AweMultitool/App/MainWindow.xaml.cs": {
+            "sha256": "674b0d88b80a1685e6fe064693eacd30671710cd936cf3582e22230fccb4715c",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/src/AweMultitool/App/MainWindow.xaml.cs"
+          }
+        },
+        "assemblySha256": "5f997a610d602b321c3cea55c498b96a4afa71441f9704dce072548b04b95859",
+        "pdb": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.pdb",
+        "pdbGuid": "1301b5e1-e3c6-47aa-9353-a5c2b341035b"
+      },
+      "mediaWindows": {
+        "pdbSha256": "515c63af49f2489d40f76579c1f8770241cfd55af6cfdc5970b2648e8663f969",
+        "assembly": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sources": {
+          "shared/Multitool.Shared/src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs": {
+            "sha256": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs"
+          }
+        },
+        "assemblySha256": "4134e9eb1e9b641f36a6a6f20a6a91301a703d871a22faf5477f1a55c65359d1",
+        "pdb": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.Media.pdb",
+        "pdbGuid": "adb0e201-def8-451a-89d3-4da6843a0110"
+      },
+      "coreWindows": {
+        "pdbSha256": "6748c5cea2e7512dc20b77582063146434b280fd05a7784736c0b48c60f59d30",
+        "assembly": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sources": {
+          "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Browsing/BrowserFilterController.cs": {
+            "sha256": "77385005d9ae990d8102cbf92d8217e0b997bed493f554f1c7c2a10071cf8c13",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/Browsing/BrowserFilterController.cs"
+          },
+          "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Browsing/BrowserFilterCollection.cs": {
+            "sha256": "8577b3bd46d466f3cf584615fb14468990e32e7c67a54053752eeedb0f969fba",
+            "pdbDocument": "C:/dev/Multitool/AweMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/Browsing/BrowserFilterCollection.cs"
+          }
+        },
+        "assemblySha256": "a88c5d6e32e4685173197ae660ddd15a4dfee5d00d359608038b377223e8df2a",
+        "pdb": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.Core.pdb",
+        "pdbGuid": "5766790c-1bf2-4893-91cb-24f1dc353c52"
+      }
+    }
+  },
+  "adoptionManifestSha256": "5e5e3b70fb4aee9ad68a8619378547ed4bdbe2cd6afc9fad5996d507a547cabc",
+  "guardedSourceInputs": 44,
+  "guardedLocks": 24,
+  "historicalQualifiedEvidence": {
+    "awe61": {
+      "receipt": "C:/dev/Multitool/Multitool.Shared/TestOutput/awe-outfit-thumbnails-and-recovery-20261019/qualification-r1/case-result.json",
+      "sha256": "af5be09773a55acfcdc6947014872e341299e76838683616cd5e9074c0da6a76",
+      "scope": "Actual prior61-case execution at7fac; not re-executed for current consumer."
+    },
+    "shared34": {
+      "receipt": "C:/dev/Multitool/Multitool.Shared/docs/validation/browser-filter-slot-publication-20261019.json",
+      "sha256": "d0d6769895a4ebd1d873091d50ed16dbdd1190eeed1914c15f5a145950441ded",
+      "scope": "Canonical d0d implementation34-case qualification; exactfourcompatibilityblobs, not AWE GUI acceptance."
+    }
+  },
+  "newTestsExecuted": 0,
+  "diagnostics": "Changed collection has no emitted diagnostic; unchanged controller S3877 and broader existing build debt remain open. No zero-warning claim.",
+  "gui": {
+    "status": "prepared-not-executed",
+    "plannedChecks": 11,
+    "originalFailedEvidence": "TestOutput/awe-outfit-thumbnails-and-recovery-20261019/gui-batch/actual-r2-20261019/result.json",
+    "next": "Run the freshly source-bound Windows app in a coordinated GUI window and inspect actual screenshots."
+  },
+  "limits": [
+    "No new GUI, animation, engine, export or cross-platform acceptance",
+    "AWE61 and Shared34 remain their original executions, not new tests of this consumer",
+    "No BMT source/index/pin changes; no public publication"
+  ]
+}

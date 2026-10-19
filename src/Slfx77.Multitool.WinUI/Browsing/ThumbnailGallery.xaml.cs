@@ -49,6 +49,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private long _scrollRestoreRevision;
     private bool _publishingPreservedView;
     private bool _pendingPublicationRestore;
+    private (double Width, double Height)? _pendingPublicationViewport;
     private double _listHorizontalOffset;
     private Grid? _tableHeader;
     private double _tableMinimumWidth;
@@ -1186,15 +1187,17 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     }
 
     /// <summary>Publishes immutable item replacements and selection rebinding without moving the current viewport.</summary>
-    /// <param name="publication">Synchronous publication on the owning UI thread, with positions and membership retained.</param>
+    /// <param name="publication">Synchronous publication retaining membership, ordering and row geometry on the owning UI thread.</param>
     /// <exception cref="ArgumentNullException">The publication is null.</exception>
     /// <exception cref="InvalidOperationException">Another preserved publication is running.</exception>
     /// <exception cref="ObjectDisposedException">The gallery is retired.</exception>
     /// <remarks>
     ///     Uses the existing native scroll host and pending layout restoration. The other mode's position remains
     ///     unchanged. Source replacement, structural notifications, explicit reset, mode changes, unmounting,
-    ///     disposal or subsequent pointer/keyboard navigation invalidate the captured position. Ordinary search
-    ///     and source changes should remain outside this scope. Publication failures propagate without rollback;
+    ///     disposal or subsequent pointer/keyboard navigation invalidate the captured position. The existing
+    ///     layout observer waits through provisional extent contraction while the viewport is unchanged;
+    ///     a changed viewport permits normal clamping. Geometry-changing updates, ordinary search and source
+    ///     changes must remain outside this scope. Publication failures propagate without rollback;
     ///     failure to schedule restoration cannot replace the original publication exception.
     /// </remarks>
     public void PublishPreservingView(Action publication)
@@ -1210,6 +1213,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         var mode = _viewMode;
         var offset = _pendingOffset ?? scroll?.VerticalOffset;
         var horizontal = _pendingHorizontalOffset ?? scroll?.HorizontalOffset ?? 0;
+        (double Width, double Height)? viewport = scroll is null ? null : (scroll.ViewportWidth, scroll.ViewportHeight);
         TraceScroll("scope-enter", scroll, capturedRevision: revision, requested: (offset, horizontal));
         var completed = false;
         _publishingPreservedView = true;
@@ -1229,6 +1233,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
                 {
                     RestoreScrollAfterLayout(vertical, horizontal);
                     _pendingPublicationRestore = true;
+                    _pendingPublicationViewport = viewport;
                 }
                 else TraceScroll("scope-abandoned", scroll);
             }
@@ -1298,6 +1303,18 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             return;
         }
         var horizontal = _viewMode == BrowserViewMode.List ? _pendingHorizontalOffset ?? 0 : 0;
+        // Virtualized replacement can temporarily underestimate extent despite unchanged row geometry.
+        // A 0.001-DIP tolerance ignores viewport and extent floating-point noise; real resizing permits clamping.
+        const double ViewportToleranceDips = 0.001;
+        if (_pendingPublicationRestore && _pendingPublicationViewport is { } viewport &&
+            Math.Abs(scroll.ViewportWidth - viewport.Width) <= ViewportToleranceDips &&
+            Math.Abs(scroll.ViewportHeight - viewport.Height) <= ViewportToleranceDips &&
+            (offset > scroll.ScrollableHeight + ViewportToleranceDips ||
+             horizontal > scroll.ScrollableWidth + ViewportToleranceDips))
+        {
+            TraceScroll("restore-waits-for-extent", scroll, requested: (offset, horizontal));
+            return;
+        }
         TraceScroll("restore-ready", scroll, requested: (offset, horizontal));
         CancelScrollRestore();
         var clampedHorizontal = Math.Min(horizontal, scroll.ScrollableWidth);
@@ -1317,6 +1334,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         _pendingOffset = null;
         _pendingHorizontalOffset = null;
         _pendingPublicationRestore = false;
+        _pendingPublicationViewport = null;
     }
 
     /// <summary>Finds only the native item view's scroll host without descending into realized item templates.</summary>

@@ -257,6 +257,64 @@ public sealed class SceneTrsPointEvidenceTests
                 writtenValues[sample / 9 % 3], after, token, Projection with { M22 = parentValues[sample / 27] });
     }
 
+    /// <summary>Written local cancellation survives the uncertain-parent remainder rather than being boxed again as independent matrix lanes.</summary>
+    /// <param name="precision">The independently executed native source precision.</param>
+    [Theory]
+    [InlineData(SceneGranny2Precision.Pc24)]
+    [InlineData(SceneGranny2Precision.Pc53)]
+    public void LocalWrittenCancellationTightensUncertainParentRemainder(SceneGranny2Precision precision)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var sourceQ = QuaternionBox(4);
+        var writtenQ = QuaternionBox(4096);
+        var pose = NativePose(sourceQ, precision, token);
+        Bound[] translation = [Bound.Exact(Translation.X), Bound.Exact(Translation.Y + Mismatch), Bound.Exact(Translation.Z)];
+        Bound[] scale = [Bound.Exact(1), Bound.Exact(1), Bound.Exact(1)];
+        var plain = Local(writtenQ, translation, scale);
+        var enriched = SceneTrsLocalImages.WithPointEvidence(plain, writtenQ, translation, scale);
+        var projection = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity).Components.ToArray();
+        projection[5] = Bound.FromBounds(.5, 1.5);
+        var outputImage = new SceneAffineMatrixEnvelope(projection);
+        var output = new SceneHierarchyOutputTransform(outputImage, outputImage, new double[16]);
+        Bound[] point = [Bound.Exact(1), Bound.Exact(0), Bound.Exact(1), Bound.Exact(1)];
+        var before = HierarchyBound(pose, plain, output, point, false, token);
+        var after = HierarchyBound(pose, enriched, output, point, false, token);
+
+        // For p=(1,0,1) and q=(.5,.5,.5,w), the exact-real quaternion polynomial's Y dot is one.
+        // Its opposite W terms cancel before parent uncertainty; actual matrix-store losses remain charged.
+        var writtenWidth = writtenQ[3].High - writtenQ[3].Low;
+        Assert.True(after[1] < .1 * writtenWidth,
+            $"Local Y remainder {after[1]:R}; independent written W width {writtenWidth:R}.");
+        Assert.True(after[1] < before[1]);
+        for (var axis = 0; axis < 3; axis++) Assert.InRange(after[axis], 0, before[axis]);
+        float[] parentValues = [.5f, 1, 1.5f];
+        var samplePoint = new Vector3(1, 0, 1);
+        foreach (var nativeW in Samples(sourceQ[3]))
+        {
+            foreach (var writtenW in Samples(writtenQ[3]))
+            {
+                foreach (var parentY in parentValues)
+                {
+                    var mapped = Matrix4x4.Identity with { M22 = parentY };
+                    var native = Frame(new Quaternion(.5f, .5f, .5f, nativeW), precision)
+                        .ComposeWorld(Matrix4x4.Identity, token);
+                    var written = Matrix4x4.CreateFromQuaternion(new Quaternion(.5f, .5f, .5f, writtenW)) *
+                        Matrix4x4.CreateTranslation(Translation.X, Translation.Y + Mismatch, Translation.Z) * mapped;
+                    var sourcePoint = Map(Apply(samplePoint, native), mapped);
+                    var writtenPoint = Apply(samplePoint, written);
+                    for (var axis = 0; axis < 3; axis++)
+                        Assert.InRange(Math.Abs(writtenPoint[axis] - sourcePoint[axis]), 0, after[axis]);
+                }
+            }
+        }
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        var failure = Assert.Throws<OperationCanceledException>(() =>
+            HierarchyBound(pose, enriched, output, point, false, canceled.Token));
+        Assert.Equal(canceled.Token, failure.CancellationToken);
+        Assert.Equal(HierarchyBound(pose, enriched, output, point, false, token), after);
+    }
+
     /// <summary>The complete hierarchy improves only with a qualified single written factor and retains independent native choices.</summary>
     /// <param name="precision">Native source execution precision.</param>
     /// <param name="intervalPoint">Whether the common point also has independent uncertainty.</param>

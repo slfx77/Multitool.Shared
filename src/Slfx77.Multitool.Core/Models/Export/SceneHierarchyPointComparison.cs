@@ -583,8 +583,10 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="localDifference">The complete original q*(L-N) image; its homogeneous zero remains unchanged.</param>
     /// <param name="token">Cancels before arithmetic, native contraction and atomic publication.</param>
     /// <remarks>The native point proof retains quaternion and normalization dependence across basis rows.
-    /// Its image includes stored-basis uncertainty, while both original world-operation losses remain separate
-    /// in AccumulateNative. No shared source/written time relation is assumed. The old coefficient-wise defect
+    /// Written quaternion/factor evidence contracts the same local point through an identity projection before
+    /// subtraction, retaining its dependence in the uncertain-parent remainder. Both point images include their
+    /// stored-basis uncertainty, while original world-operation losses remain separate in AccumulateNative.
+    /// No shared source/written time relation is assumed. The old coefficient-wise defect
     /// retains its shared-point cancellation whenever this optional image is wider or unavailable. Fixed scratch
     /// and constant work stay within the existing ancestor visit; no point store or retained owner is introduced.</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
@@ -605,6 +607,14 @@ internal sealed class SceneHierarchyPointComparison
         if (!SceneGranny2SsePointImages.TryContract(frame, point[..3], nativePoint, token)) return;
         Span<Bound> writtenPoint = stackalloc Bound[4];
         if (!TransformPoint(point, _sourceLocal, writtenPoint)) return;
+        ReadOnlySpan<Bound> identity =
+        [
+            Bound.Exact(1), Bound.Exact(0), Bound.Exact(0),
+            Bound.Exact(0), Bound.Exact(1), Bound.Exact(0),
+            Bound.Exact(0), Bound.Exact(0), Bound.Exact(1)
+        ];
+        _writtenPointEvidence?.TryContractProjected(point[..3], identity, writtenPoint[..3], token);
+        _writtenFactorPointEvidence?.TryContractProjected(point[..3], identity, writtenPoint[..3], token);
         Span<Bound> completed = stackalloc Bound[3];
         for (var axis = 0; axis < completed.Length; axis++)
         {

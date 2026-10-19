@@ -28,6 +28,8 @@ work and [INTER-SESSION.md](INTER-SESSION.md) for live ownership and build sched
 | NMT GOB chunk delivery | Committed as `202cc1f4`: streamed reads/sniffing use bounded chunk snapshots and full per-chunk integrity admission. Compatibility arrays and parsed indices remain. | Portable/Windows builds pass937/1,033 warnings and zero errors, no diagnostics in four component files. All 106 synthetic plus seven affected corpus cases pass, zero skips; ten actual PE/PDB occurrences and both executed payload identities match. GUI, allocation benchmarks and platform/publish acceptance remain open. |
 | NMT cancellation and texture counts | GUI/CLI tokens reach cue export; PVR counting reads the source stream. GBC/NDS token forwarding is corrected. Qualified R3 committed as `8f35abe6`; exact Shared pin is unchanged. | Actual portable939/0 and Windows289/0 builds pass; all83 cases/62 methods pass with zero failures/skips. Eleven documents/21 actual PE/PDB occurrences and tested payload identities match. Zero diagnostics in component files. Live GUI/CLI cancellation, source replacement, allocation and platform acceptance remain open. |
 | NMT audio artwork retirement | Source checkpoint `515b99c6`, metadata follow-up `d250a7bf`, delegates cleanup/retry to pinned Shared and preserves bounded failure admission. No pin or portable source change. | Corrected Full Windows build289/0 and the actual producer's source/PDB binding pass; zero component findings. Native artwork/failure/retry/source-replacement interactions remain open. Unaffected portable tests were not repeated. |
+| NMT Bitmap source retirement | Source checkpoint `ec574ebc` replaces duplicate failed-source retry state with pinned Shared9dc; the pending first-attempt queue remains for early native failures. | Source reviewed only. Windows build and native reset/replacement/failure acceptance are pending a later combined window. No portable source changed or tests repeated. [Active source](../NeversoftMultitool/src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs). |
+| NMT browser retirement | Four browser adapters `fddda032`/`8dab4156` and Video runtime `18425b74` reuse pinned Shared9dc; tool-only `be8bc3e2` supplies current probe codec registration. Evidence checkpoint `71ae0ae0`. | Four-browser Windows289/0 and four actual source documents pass. Video App build292/0 is preserved; probe-only17 NU1900/0 build42.79s and all 26 controlled native observations pass, sixteen qualified payloads unchanged. Real playback and complete outer-tab shutdown remain open. [Result](../NeversoftMultitool/docs/video-thumbnail-retirement-20261019.md). |
 | NMT shared texture alpha | Committed `f7b24458` removes the duplicate root-frame alpha scan through pinned Shared, preserving PNG bytes, priority and advisory failure policy. | Portable939/0, five cases, Windows289/0 and ten actual source bindings pass; zero component findings. Native material/GUI/pixel fidelity and broader quality/release gates remain open. |
 | OTV MIDI and SF2 admission | Seven uncommitted source/test files preserve original failures and success-only output flushing; header admission checks real RIFF/LIST/leaf extents before MeltySynth allocation. | Source-only. Preparation `bcc4616d` selects 60 cases plus Windows build/binding. Valid sound banks still allocate decoded samples; no complete decoded-memory bound is claimed. |
 | Bethesda | Peer cycle24 and screen-background slice completed; canonical `64ec2106` adds the native background pass, now parent of DevTools checkpoint `8f7112bf`. D1 must rebase its five overlapping paths. | Foundation AWE/DevTools workload is terminal and returned before Git work. Peer owns cycle25 and consumer pin adoption. Root did not touch BMT source/index/pin. |
@@ -56,11 +58,13 @@ native capture, real soundtrack-switch or broader acceptance gates.
 
 ## Active files and prepared checks
 
-- **AWE gallery repair:** canonical runtime `f8d6795d9668ea9912b0e240fbe8a60d0e43cdd7`; clean AWE `cfe84f813b68bbade0e662c46d0f34d1515ec91b`, exact recorded/working Shared `2ab6abe060849a468f33ccc87c3347dddfb3de4e`. Sealed `96083b61` now passes Windows Full Release build (788 warnings/0 errors, 4m51.89s) and 16 actual source/PDB bindings. Unchanged actual11 with diagnostics explicitly OFF passes four checks, fails List-mode return, and leaves six unreached. Outfit replacement retains 100% List scroll without compensation; List-mode return moves 100% to 0% with the same viewport and selected SB offscreen. Actual images were inspected. Owned PID8040 closed normally, exit0/absent/leaseReleased/forcedfalse, zero cleanup failures; zero trace records as intended. Window returned before analysis. The previous72-record diagnosis and all older failures remain historical. Existing optional trace can diagnose the separate mode defect without rebuilding or adding instrumentation; a fresh no-build GUI window is requested, not started. [Actual result](TestOutput/awe-gallery-provisional-extent-20261019/actual-01/result.json).
+- **AWE gallery repair:** canonical runtime `f8d6795d9668ea9912b0e240fbe8a60d0e43cdd7`; clean AWE `cfe84f813b68bbade0e662c46d0f34d1515ec91b`, exact recorded/working Shared `2ab6abe060849a468f33ccc87c3347dddfb3de4e`. Sealed `96083b61` now passes Windows Full Release build (788 warnings/0 errors, 4m51.89s) and 16 actual source/PDB bindings. Unchanged actual11 with diagnostics explicitly OFF passes four checks, fails List-mode return, and leaves six unreached. Outfit replacement retains 100% List scroll without compensation; List-mode return moves 100% to 0% with the same viewport and selected SB offscreen. Actual images were inspected. Owned PID8040 closed normally, exit0/absent/leaseReleased/forcedfalse, zero cleanup failures; zero trace records as intended. Window returned before analysis. The previous72-record diagnosis and all older failures remain historical. A separately released no-build trace run passes two checks but the active-gallery UIA query fails within check3; mode return is not reached, so its73 records do not diagnose that defect. Owned53184 also closes normally0/absent/leaseReleased/forcedfalse/cleanup0. AWE evidence-only `1a1c812` preserves both runs; future diagnostics/acceptance will be batched after the peer sweep/build. [Actual result](TestOutput/awe-gallery-provisional-extent-20261019/actual-01/result.json).
 
-- **NMT browser retirement:** four adapters `fddda032`/`8dab4156` are Windows-qualified (289 warnings/0 errors, four actual source documents); [evidence checkpoint](../NeversoftMultitool/docs/browser-thumbnail-retirement-20261019.md) `7e597d86`. Video runtime `18425b74` retains the reentrant queue/task and failed-batch boundary while using pinned Shared9dc's cleanup registry. Its Full Windows probe-project build passes292/0 with three source occurrences and matching deployed dependencies, but native PID9688 failed before all26 observations because the historical harness omitted current codec registration. That original failure remains. Tool-only checkpoint `be8bc3e2b32af3bcde783fefe4df6696b5342ed0` now supplies the production providers without changing any scenario/assertion/fixture/cleanup bytes. Prepared successor `3d4cb939` rebuilds ONLY the probe with project references disabled and protects sixteen previously qualified application/dependency DLL/PDB files. Its unchanged26 native observations remain unexecuted pending a separate peer release. No portable tests repeated; all25 locks, README and four inherited staged deletions preserved.
+- **NMT browser retirement:** four adapters `fddda032`/`8dab4156` are Windows-qualified (289 warnings/0 errors, four actual source documents); [evidence checkpoint](../NeversoftMultitool/docs/browser-thumbnail-retirement-20261019.md) `7e597d86`. Video runtime `18425b74` retains the reentrant queue/task and failed-batch boundary while using pinned Shared9dc's cleanup registry. Its Full Windows probe-project build passes292/0 with three source occurrences and matching deployed dependencies, but native PID9688 failed before all26 observations because the historical harness omitted current codec registration. That original failure remains. Tool-only checkpoint `be8bc3e2b32af3bcde783fefe4df6696b5342ed0` now supplies the production providers without changing any scenario/assertion/fixture/cleanup bytes. Prepared successor `3d4cb939` rebuilds ONLY the probe with project references disabled and protects sixteen previously qualified application/dependency DLL/PDB files. Its probe-only build now passes17 NU1900 warnings/0 errors in42.79s; one new probe source binding matches. All26 unchanged native observations pass against the sixteen protected payloads. Owned56756 exits normally0/absent/leaseReleased/no timeout/no forced termination/cleanup0. Evidence is committed `71ae0ae0`; real decoder/playback and complete outer-tab shutdown acceptance remain open. No portable tests repeated; all25 locks, README and four inherited staged deletions preserved.
 
-- **Current owner review:** [local page](http://127.0.0.1:8768/#sample-awe-bfbb-scroll-residual-20261019), catalog `706c524f`, now has48 requirements and22 sample cards. Its new actual AWE screenshot reports the residual scroll failure without claiming the remaining checks. All69 prior items and13 saved feedback events are preserved, no media copied and no browser reload forced. Service73004 replaces10448 with the existing page token retained. Activation evidence: `TestOutput/foundation-owner-review-20261018/prepared-review-scroll-residual-20261019/activation.json`.
+- **Active NMT source candidate:** `ec574ebc0c8a85cb82a6506d66dad71fac294d43`, exactly `App/Tabs/BitmapConverterTab.xaml.cs` and `docs/complexity/bitmap-source-retirement-20261019.json`. One changed method retains pending ownership before native callbacks, registers captured handles before older retry callbacks, and delegates failed-attempt state to pinned Shared. Source hash `5dc81d6e` and callable/body ranges are checked; unchanged worker/conversion ordering and explicit later retries were independently reviewed. This source is unbuilt/unexecuted. The next build/native check will be batched after Bethesda's uninterrupted sweep/build. Its README, exact pin, 25 locks and four inherited staged deletions remain preserved.
+
+- **Current owner review:** [local card](http://127.0.0.1:8768/#sample-awe-bfbb-scroll-residual-20261019), catalog `b7ac87f4`, PID47684. Existing card notices now link two actual default-off List/Gallery images and distinguish outfit100-to100 success from mode-return100-to0 failure. All70 item hashes and13 feedback events remain unchanged; existing page token retained, no media copied or browser reload forced. [Activation](TestOutput/awe-gallery-provisional-extent-20261019/review-preparation/activation.json).
 
 - **NMT shared alpha extraction committed `f7b24458`:** its former private decode/pixel loop now calls the existing pinned Shared implementation. Freeze `44a89090` passes Full Release portable939/0, all five cases, Windows289/0 and four actual documents/ten occurrences across seven PE-PDB pairs. Both component files have zero findings; executed app/test/Media payloads match. All18 guarded inputs,25locks, README, exact9dc pin and four inherited staged deletions retain their bytes/semantics after the five-path commit. No workload remains. Native material/GUI/corpus/performance/platform acceptance stays open. [Evidence](../NeversoftMultitool/docs/shared-texture-alpha-20261019.md).
 
@@ -78,7 +82,7 @@ native capture, real soundtrack-switch or broader acceptance gates.
 
 - **Committed NMT cancellation/count component `8f35abe643a6acdfa847c07e3b80fa6aa2c1e6d7`:** R3 `fff822e1a4ab06b622d56032f79448573345ebdc168414690c262f2c07a005a1` passes Full/Release/isolated/node1 locked/no-restore portable939/0 and Windows289/0 builds. All83 cases across62 methods pass,0failures/skips (3.859s). Binding plan `41a886f8` passes11component documents/21actual PE/PDB occurrences and exact tested app/test payloads; zero diagnostics in component paths. Four new regressions and20 existing DS cases supplement the unchanged59. All39 guarded inputs,25locks,original HEAD/pin and inherited index remained exact through qualification. The BMT loan is returned before Git/report work; no workload remains. Scoped v1 is historical, v2 covers corrected/new bodies. [Component note](../NeversoftMultitool/docs/sfx-texture-count-cancellation-20261019.md). Live GUI/CLI cancellation, source replacement and decoder-interruption limits remain open.
 
-- **Actual BFBB visual comparison:** receipt `58f0730de890f8f5ab1e5a7408fe45e63e30c994fa7c99281835c2eb3fbe57f3` accepts two sequential same-camera native captures at qualified R7. Base PNG is45,953 bytes/SHA`03a13a05`; outfit4 is56,164 bytes/SHA`a96953fe`. Root inspected visible spotted clothing/diagonal strap. Both actual processes30000/58832 are absent, streams settled, owners retired and lease released. The artifact folder retains its prepared `native-rest-comparison-r5` name; its actual receipt explicitly binds R7, not failed R5. These are native source-rest images, not idle/engine/GLB/Blender evidence. Review8768 now serves two added per-item feedback cards at process38260/catalog8250bdc8: all66 prior items and13 saved feedback events remain unchanged; no media copies or forced reload.
+- **Actual BFBB visual comparison:** receipt `58f0730de890f8f5ab1e5a7408fe45e63e30c994fa7c99281835c2eb3fbe57f3` accepts two sequential same-camera native captures at qualified R7. Base PNG is45,953 bytes/SHA`03a13a05`; outfit4 is56,164 bytes/SHA`a96953fe`. Root inspected visible spotted clothing/diagonal strap. Both actual processes30000/58832 are absent, streams settled, owners retired and lease released. The artifact folder retains its prepared `native-rest-comparison-r5` name; its actual receipt explicitly binds R7, not failed R5. These are native source-rest images, not idle/engine/GLB/Blender evidence. Review8768 now serves two added per-item feedback cards at process38260/catalog8250bdc8: all66 prior items and 13 saved feedback events remain unchanged; no media copies or forced reload.
 
 - **AWE BFBB qualification history:** R1 `c73df826` portable failed26/1; R2 `f3c282b3` passed16/0 before an analyzer fix. R3 `6c692cc6` portable passed15/0 and135 cases gave132pass/3fail/0skip because pose fixtures invented a typed role absent from the reader. Fixture-only R4 `12344867` was never executed; it retains all numeric/dependency assertions and explicit Joint field checks. R5 `5da17fa3` actually failed portable15/1 (missing ModelMemoryGate import); R6 `c95ca0e0` failed15/2 (ModelOptionBag import). Neither ran tests/Windows/captures. R7 adds both existing namespace imports and passes the full189 cohort/Windows/actual native captures above. Every predecessor remains preserved. Typed-Joint pose admission, real animation and converted-file fidelity are not established by fixture correction.
 - **AWE qualified material checkpoint (historical UI bytes):** `src/AweMultitool/App/Tabs/ModelsTab.xaml.cs`, SHA-256
@@ -136,50 +140,33 @@ Each receipt remains tied to its actual tested source.
 
 | Consumer | Checkout baseline | Recorded / working Shared pin |
 | --- | --- | --- |
-| AWE | `cfe84f813b68bbade0e662c46d0f34d1515ec91b` (Windows built; actual4pass/1fail/6unreached, separate List-return defect open) | Recorded/working `2ab6abe060849a468f33ccc87c3347dddfb3de4e` / same. |
-| NMT | `be8bc3e2b32af3bcde783fefe4df6696b5342ed0` (four browsers Windows-qualified; Video runtime built, native setup failure retained; tool-only setup correction prepared) | `9dc5490df1f82923ed7563bda6a2322c495c5a4c` / same |
+| AWE | `1a1c812` (evidence-only; actual source `cfe84f8` Windows built, default4pass/1fail/6unreached, separate List-return defect open) | Recorded/working `2ab6abe060849a468f33ccc87c3347dddfb3de4e` / same. |
+| NMT | `ec574ebc` (new Bitmap source candidate unbuilt; Video runtime18425/probebe8 retains26/26 native retirement evidence, four browsers Windows-qualified) | `9dc5490df1f82923ed7563bda6a2322c495c5a4c` / same |
 | OTV | `4a76a3299b1957a0e49c6287135b0a826abb74f1` | `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef` / same |
 | Bethesda | Peer-owned `fa8a0aadb` (report-only successor to cycle25 candidate;14:37 Assets desktop reservation) | Recorded `d07da89683fc043bdfeb45428dff3e0bb319388a`; working `d0d30834042e580b5f0b2b683aab1c6b5f6bbd4c`. Foundation did not move these pins. |
 
 ## Owner review
 
-The [checklist and feedback page](http://127.0.0.1:8768/) has 48 requirement
-rows, 22 sample cards and 31 image/audio/video references. The activated catalog
-is `706c524f`; its October 19 BFBB base/outfit4 cards preserve the qualified
-R7 same-camera native source/rest evidence. They are not current thumbnail-gallery,
-idle, engine-shading, animated-export or GUI-interaction evidence. The earlier
-[EOM comparison](http://127.0.0.1:8768/#sample-awe-eom-lighting) and
-[THPS3 alpha comparison](http://127.0.0.1:8768/#sample-nmt-rider-alpha)
-retain their own dated source and coverage limits.
+The [checklist and feedback page](http://127.0.0.1:8768/) has 48 requirement rows,
+22 sample cards and 31 inline image/audio/video references. Current catalog
+`b7ac87f4` also links two new actual AWE UI images from the existing residual-scroll
+card. All 70 original item objects and 13 saved feedback events remain intact;
+feedback SHA is `1eaf4d9ade8b121b8f7f4ebabd83a7dcf7cf67752bf52d1c6e4e57d67ddf3b8e`.
+The controlled service handover retained the existing token; already open pages
+can continue saving feedback. A voluntary refresh reveals the current notices.
+No feedback write, browser reload or media copy occurred.
 
-Current service activation passed at PID 10448, catalog SHA-256
-`f0ed05850554cb28113098fa6a4d77b0b61575b90f12754c35b16a8c26eed0fc`.
-All 68 previous item objects and all 13 saved feedback events remain intact;
-the raw feedback SHA-256 remains
-`1eaf4d9ade8b121b8f7f4ebabd83a7dcf7cf67752bf52d1c6e4e57d67ddf3b8e`.
-No feedback write, forced reload, runtime-token change or media copy occurred.
+Current AWE evidence separates outfit List100-to100 success from List-return
+100-to0 failure and six unreached checks. The inspected native images show source
+rest/bind appearance, five warnings and zero animation clips. They do not establish
+portrait/idle, engine-shading or exported-file fidelity. Earlier EOM lighting,
+THPS3 alpha, GLB/Blender and audio/video samples retain their own dated coverage.
+Existing answers do not approve newly linked evidence.
 
-The activated current-status and partial-GUI amendment is retained at
-`TestOutput/foundation-owner-review-20261018/prepared-review-current-status-20261019-r2`.
-It records AWE `863d9ec3` / Shared `7fac4c6a`, canonical Shared `24062360`
-including DevTools `8f7112bf`, and NMT `8f35abe6`, while retaining every existing
-item object, feedback hash and media alias. Controlled handover retained the existing
-session token in memory, so already open pages can still save feedback. Actual AWE R2
-selector/gallery inspection passed one check and exposed a list-scroll reset; the
-remaining checks were not reached. The retained screenshots show bind/rest
-appearance only. Scroll-retention repair is in progress; no full GUI pass is claimed.
-The Bethesda checkpoint in that successor is an explicitly dated observation,
-not a new acceptance result or consumer pin change.
-
-The [activation record](TestOutput/foundation-owner-review-20261018/prepared-review-current-status-20261019-r2/activation.json)
-retains exact service/correspondence and feedback-continuity details. The new
-[GUI review card](http://127.0.0.1:8768/#sample-awe-bfbb-selected-outfit-gui-20261019)
-shows the selected-outfit gallery and the scroll defect without relabeling it as a passing batch.
-The append-only owner log remains in
-`TestOutput/foundation-owner-review-20261018/TestOutput/owner-review-feedback/feedback.jsonl`.
-Runtime GUI interaction, full engine lighting, idle/resolved-equipment appearance,
-gallery cache interaction, soundtrack-switch/listening and complete conversion
-fidelity remain explicit gaps. Existing answers do not approve newly added evidence.
+[Current activation receipt](TestOutput/awe-gallery-provisional-extent-20261019/review-preparation/activation.json)
+records PID47684/catalogb7ac and exact feedback continuity. Previous activations,
+images and receipts remain at their original paths. The append-only feedback log
+is `TestOutput/foundation-owner-review-20261018/TestOutput/owner-review-feedback/feedback.jsonl`.
 
 ## Remaining program work
 

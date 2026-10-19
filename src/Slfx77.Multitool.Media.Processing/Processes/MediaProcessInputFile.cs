@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Text;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Processes;
@@ -12,6 +14,7 @@ namespace Slfx77.Multitool.Media.Processes;
 public sealed class MediaProcessInputFile : IAsyncDisposable
 {
     private const int CopyBufferBytes = 64 * 1024;
+    private static readonly string[] WindowsDeviceNames = ["CON", "PRN", "AUX", "NUL", "CLOCK$", "CONIN$", "CONOUT$"];
     private readonly MediaInputOwner _retirement;
 
     /// <summary>Identifies the exact exclusively created input file retained after failed preparation cleanup.</summary>
@@ -28,7 +31,7 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         _retirement = retirement;
     }
 
-    /// <summary>Gets the fixed-basename input pathname, valid until disposal begins.</summary>
+    /// <summary>Gets the exact prepared input pathname, valid until disposal begins.</summary>
     public string Path { get; }
 
     /// <summary>Gets the number of bytes copied from the caller's original position through end of stream.</summary>
@@ -102,16 +105,44 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         return CreateCoreAsync(borrowedInput, maximumBytes, extension, parentDirectory, true, cancellationToken);
     }
 
+    /// <summary>Copies bounded input into a private file preserving its exact original leaf name.</summary>
+    /// <param name="borrowedInput">The readable protected source, left open and advanced only by bounded reads.</param>
+    /// <param name="maximumBytes">The inclusive nonnegative copied-byte limit.</param>
+    /// <param name="fileName">A safe portable leaf name, preserved without normalization, truncation or renaming.</param>
+    /// <param name="parentDirectory">An existing caller-owned parent on any volume, or null for the default temporary area.</param>
+    /// <param name="cancellationToken">Cancels preparation and prevents publication after observed cancellation.</param>
+    /// <returns>The existing owner retaining the exact name, read protection and ordered retryable storage cleanup.</returns>
+    /// <exception cref="ArgumentException">The source, byte limit or portable leaf declaration is invalid.</exception>
+    /// <exception cref="InvalidDataException">The remaining input exceeds the inclusive copied-byte limit.</exception>
+    /// <exception cref="IOException">Preparation or owned-input cleanup fails.</exception>
+    /// <exception cref="OperationCanceledException">The original caller token is canceled.</exception>
+    /// <remarks>
+    ///     Names may contain well-formed Unicode, spaces and multiple dots, or have no extension. Preflight rejects
+    ///     malformed UTF-16, path separators, control characters, Windows-invalid characters, trailing spaces or dots,
+    ///     and reserved Windows device stems.
+    ///     The caller extracts an archive leaf before this call; unsafe names are rejected rather than rewritten.
+    ///     Cancellation, source capability and limit checks retain the extension overload's ordering. Failed preparation
+    ///     uses the same retirement marker and exact-file cleanup; the borrowed source and caller parent are never owned.
+    /// </remarks>
+    public static ValueTask<MediaProcessInputFile> CreateWithFileNameAsync(Stream borrowedInput, long maximumBytes,
+        string fileName, string? parentDirectory = null, CancellationToken cancellationToken = default)
+    {
+        return CreateCoreAsync(borrowedInput, maximumBytes, fileName, parentDirectory, true, cancellationToken,
+            preserveFileName: true);
+    }
+
     /// <summary>Uses the existing bounded copier while retaining exact partial storage and failed handle releases.</summary>
     /// <param name="borrowedInput">The protected source whose ownership remains with its caller.</param>
     /// <param name="maximumBytes">The existing inclusive copy cap.</param>
-    /// <param name="extension">The validated filename hint.</param>
+    /// <param name="name">The extension hint or exact original leaf, validated after source and byte-limit checks.</param>
     /// <param name="parentDirectory">An optional existing caller-owned parent.</param>
     /// <param name="createInParent">Whether to create directly in that parent instead of retaining the legacy test-parent move.</param>
     /// <param name="cancellationToken">The original preparation lifetime.</param>
+    /// <param name="preserveFileName">Whether the name is an exact portable leaf instead of an extension hint.</param>
     /// <returns>The flushed read-protected file owner.</returns>
     private static async ValueTask<MediaProcessInputFile> CreateCoreAsync(Stream borrowedInput, long maximumBytes,
-        string extension, string? parentDirectory, bool createInParent, CancellationToken cancellationToken)
+        string name, string? parentDirectory, bool createInParent, CancellationToken cancellationToken,
+        bool preserveFileName = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(borrowedInput);
@@ -120,7 +151,17 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         {
             throw new ArgumentException("A process input must be readable.", nameof(borrowedInput));
         }
-        ValidateExtension(extension);
+        string fileName;
+        if (preserveFileName)
+        {
+            ValidateFileName(name);
+            fileName = name;
+        }
+        else
+        {
+            ValidateExtension(name);
+            fileName = "input" + name;
+        }
 
         string? directory = null;
         string? path = null;
@@ -170,7 +211,7 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            path = System.IO.Path.Combine(directory, "input" + extension);
+            path = System.IO.Path.Combine(directory, fileName);
             var options = new FileStreamOptions
             {
                 Mode = FileMode.CreateNew,
@@ -278,6 +319,46 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
             {
                 throw new ArgumentException("The process input extension contains an unsupported character.", nameof(extension));
             }
+        }
+    }
+
+    /// <summary>Rejects unsafe portable leaves without changing their original spelling or allocating storage.</summary>
+    /// <param name="fileName">The caller's exact leaf, including any original extension.</param>
+    /// <exception cref="ArgumentException">The name is blank, a path, Windows-invalid or a reserved device alias.</exception>
+    private static void ValidateFileName(string fileName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        if (fileName.EndsWith(' ') || fileName.EndsWith('.'))
+        {
+            throw new ArgumentException("The process input filename cannot end with a space or dot.", nameof(fileName));
+        }
+        var remaining = fileName.AsSpan();
+        while (!remaining.IsEmpty)
+        {
+            if (Rune.DecodeFromUtf16(remaining, out var character, out var consumed) != OperationStatus.Done)
+            {
+                throw new ArgumentException("The process input filename must contain well-formed Unicode.", nameof(fileName));
+            }
+            if (Rune.IsControl(character) || character.IsAscii && "<>:\"/\\|?*".Contains((char)character.Value))
+            {
+                throw new ArgumentException("The process input filename must be a safe single file name.", nameof(fileName));
+            }
+            remaining = remaining[consumed..];
+        }
+        var dot = fileName.IndexOf('.');
+        var stem = (dot < 0 ? fileName.AsSpan() : fileName.AsSpan(0, dot)).TrimEnd(' ');
+        foreach (var deviceName in WindowsDeviceNames)
+        {
+            if (stem.Equals(deviceName, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException("The process input filename cannot use a Windows device name.", nameof(fileName));
+            }
+        }
+        if (stem.Length == 4 && (stem[..3].Equals("COM", StringComparison.OrdinalIgnoreCase)
+                || stem[..3].Equals("LPT", StringComparison.OrdinalIgnoreCase))
+            && stem[3] is >= '1' and <= '9' or '\u00B9' or '\u00B2' or '\u00B3')
+        {
+            throw new ArgumentException("The process input filename cannot use a Windows device name.", nameof(fileName));
         }
     }
 

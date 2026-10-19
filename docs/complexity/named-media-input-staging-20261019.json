@@ -1,0 +1,575 @@
+{
+  "schema": "callable-review-v1",
+  "repository": "Multitool.Shared",
+  "createdUtc": "2026-10-19T23:07:09.422170+00:00",
+  "scope": "Source-only original-leaf input preparation in the existing MediaProcessInputFile owner and additive cases in its existing focused fixture; no consumer, pin, copier or storage-owner implementation.",
+  "status": "UNBUILT/UNEXECUTED. No SDK/build/test/native/GUI/decoder workload or Git mutation by this author.",
+  "callableCount": 22,
+  "rawRangeCount": 44,
+  "inputDefinitions": {
+    "F": "UTF-16 code units in the leaf or extension hint.",
+    "P": "Resolved caller/private parent path length.",
+    "M": "Inclusive nonnegative copied-byte limit.",
+    "N": "Actual copied bytes; successful N<=M. Overflow may consume one extra byte that is never written.",
+    "B": "Existing65536-byte copy window and fixed stream buffers.",
+    "S": "Positive named-input fixture bytes,131103.",
+    "T_prepare/S_prepare": "Time/space of the delegated existing input preparation, including synchronous completion before the first incomplete await.",
+    "E_prepare/E_fs": "External source, filesystem, flush/close, directory/path and file-sharing costs; no synchronous-stall bound is assumed.",
+    "E_retire": "Existing upstream/handle/storage retirement cost and explicit caller retries; upstream behavior remains external."
+  },
+  "methodology": {
+    "ranges": "Exact zero-based raw UTF-8 byte offsets/lengths and SHA-256, without newline normalization. Block bodies include both braces; expression bodies exclude the terminating semicolon. New nested callbacks are separately reviewed.",
+    "qualification": "Source inspection only; added cases are authored and unexecuted, not a passing receipt. Existing extension/legacy cases remain unchanged."
+  },
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessInputFile.cs",
+      "sourceSha256": "82ab20ba1c6eb66784d2b9c194601c19f081c92c4b59b0de8e097a75709e9e53",
+      "byteLength": 22963,
+      "lineEnding": "LF"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "byteLength": 40148,
+      "lineEnding": "LF"
+    }
+  ],
+  "preserved": [
+    "Existing CreateAsync and CreateWithExtensionAsync signatures, defaults, input.bin/input.ext naming, cancellation/source/limit/readability ordering and parameter attribution.",
+    "Exactly one existing CreateCoreAsync/CopyAsync/MediaInputOwner/MediaProcessInputFileStorage implementation; no parallel owner, copy loop, timers or public feature flags.",
+    "Original input remains borrowed; private stage uses exclusive creation, compatible read protection, bounded disk, exact file and empty-directory cleanup, and existing marked retirement ordering.",
+    "No source normalization, Unicode normalization, truncation, renaming, implicit archive path leaf extraction or codec interpretation.",
+    "NMT d67 source/pin/cohort, BMT cycle25 reservation, inherited index/locks, all historical receipts and existing focused test bodies remain unchanged."
+  ],
+  "policy": {
+    "api": "CreateWithFileNameAsync(Stream borrowedInput,long maximumBytes,string fileName,string? parentDirectory=null,CancellationToken cancellationToken=default)",
+    "safeLeaf": "Well-formed Unicode leaf, including spaces/multiple dots/no extension; rejects blank names, malformed UTF-16, controls, both separators, Windows-invalid ASCII, trailing ASCII space/dot, and ordinal Windows device stems including COM/LPT1-9 and superscript1/2/3. Names with spaces before a device extension are rejected as device aliases.",
+    "preflight": "New named entry point intentionally rejects unsafe portable names before reading source bytes or creating private storage. Filesystem-specific length/admission failures remain ordinary preparation failures. Existing extension policy is unchanged.",
+    "consumerBoundary": "Current Shared extension-only helper uses a fixed basename. Later separately qualified NMT adoption must preserve its existing relative-name-to-leaf resolution and VID1 filename classification; no consumer is changed here."
+  },
+  "testScope": {
+    "newMethods": 6,
+    "newLiteralCases": 37,
+    "newHelperMethods": 1,
+    "executed": false,
+    "groups": {
+      "exactLeafAndBytes": 6,
+      "unsafeLeaves": 25,
+      "malformedUtf16": 2,
+      "validationOrder": 1,
+      "overflow": 1,
+      "markedFailureAndRetry": 2
+    }
+  },
+  "acceptanceStillOpen": [
+    "Compile the exact reviewed committed Shared source with the existing maintained coordinator and normal admission; run original affected focused tests plus37 additive cases.",
+    "Qualify Windows sharing and applicable portable path/permission behavior against the actual built payload.",
+    "Adopt the API in the canonical NMT application only after the separately frozen d67 batch; preserve actual intro.vid/atvi.vid variant tests, source/cursor/process retirement and GUI/CLI output compatibility.",
+    "No GUI, real-codec, consumer parity or release readiness is established by this source extraction."
+  ],
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessInputFile.cs",
+      "callable": "CreateWithFileNameAsync",
+      "kind": "method",
+      "line": 127,
+      "endLine": 132,
+      "sourceSha256": "82ab20ba1c6eb66784d2b9c194601c19f081c92c4b59b0de8e097a75709e9e53",
+      "callableSha256": "3f5e3f194e2ec3fd91eafea3dd48c5ad64ceb6ee344bb78ae73b99c108234fc0",
+      "callableByteOffset": 9805,
+      "callableByteLength": 376,
+      "bodySha256": "0d8033844492cf2abafb5343401619feb3424dfb9b13d8163cf3c0b5aa199bf2",
+      "bodyByteOffset": 10025,
+      "bodyByteLength": 156,
+      "time": "O(T_prepare); invocation may run synchronous preparation until the first incomplete await.",
+      "space": "O(1) forwarding state plus S_prepare.",
+      "assumptions": [
+        "Delegates to the existing owning core; no new copying, source owner or cleanup implementation.",
+        "Exact original leaf is validated rather than rewritten; existing extension entry points are unchanged."
+      ],
+      "externalCosts": [
+        "The same external source/filesystem and cleanup costs as CreateCoreAsync."
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessInputFile.cs",
+      "callable": "CreateCoreAsync",
+      "kind": "method",
+      "line": 143,
+      "endLine": 278,
+      "sourceSha256": "82ab20ba1c6eb66784d2b9c194601c19f081c92c4b59b0de8e097a75709e9e53",
+      "callableSha256": "9a8f3bd98a5b870b55405f6b430628379a694e515863cfd3fd0029bd18ceeaa1",
+      "callableByteOffset": 11113,
+      "callableByteLength": 6094,
+      "bodySha256": "6eb8a36e1fa70cc2b5236375d46f35136f4e779d4fbb682a35cd53112aa11946",
+      "bodyByteOffset": 11371,
+      "bodyByteLength": 5836,
+      "time": "O(F + P + N + E_prepare); legacy extensions retain their existing bounded hint length. Failure retirement adds E_retire.",
+      "space": "O(F + P + B) managed preparation state and stream buffers; O(N) exclusively owned temporary disk.",
+      "assumptions": [
+        "N <= M for success; overflow consumes at most M+1 bytes and never writes the witness byte.",
+        "B=65536; existing CopyAsync, read-sharing handle, storage owner and ordered retirement are unchanged.",
+        "The optional private name selector adds no public feature switch; existing callers still select input.bin/input.ext.",
+        "Borrowed source stability remains the caller contract; no atomic source snapshot is claimed."
+      ],
+      "externalCosts": [
+        "Borrowed asynchronous reads, output writes/flush/close, directory creation/move, path resolution and handle opening.",
+        "External blocking, upstream disposal and later explicit retries have no time bound imposed by this helper."
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessInputFile.cs",
+      "callable": "ValidateFileName",
+      "kind": "method",
+      "line": 328,
+      "endLine": 363,
+      "sourceSha256": "82ab20ba1c6eb66784d2b9c194601c19f081c92c4b59b0de8e097a75709e9e53",
+      "callableSha256": "5930bec0b034f796441ef3156a97d67e33c2575f29f4e4c0d302b6e707bf0163",
+      "callableByteOffset": 20086,
+      "callableByteLength": 1840,
+      "bodySha256": "24a799022a7f94e80689661efdc811dc14c206d304caff5e790fb1439f4694b8",
+      "bodyByteOffset": 20144,
+      "bodyByteLength": 1782,
+      "time": "O(F); one UTF-16 Rune pass, one first-dot lookup, trailing-stem-space comparison and seven constant reserved-stem comparisons.",
+      "space": "O(1) per invocation; borrowed spans and a Rune value, with the fixed device-name array allocated once per type.",
+      "assumptions": [
+        "Rejects malformed UTF-16, controls, both path separators, Windows-invalid ASCII characters, trailing ASCII space/dot and device aliases.",
+        "Case-insensitive device matching is ordinal; no case, Unicode normalization, truncation or output-name substitution occurs.",
+        "Name length remains subject to actual filesystem support; this API does not invent another length cap."
+      ],
+      "externalCosts": [
+        "Framework Unicode classification and exception allocation for rejected declarations; no source or filesystem access."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputPreservesExactLeafAndBorrowedBytes",
+      "kind": "method",
+      "line": 559,
+      "endLine": 590,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "440013ebcfe21a3e146e7228d5b84e41da052cd64ddb380bdb2a4e4373549279",
+      "callableByteOffset": 26066,
+      "callableByteLength": 1782,
+      "bodySha256": "2fb6a9501583e5b65b31996c97f8ddcf3dcab37d23fb8179b0d9a2a1c4655bc4",
+      "bodyByteOffset": 26150,
+      "bodyByteLength": 1698,
+      "time": "O(S + F + E_prepare + E_fs)",
+      "space": "O(S + F + B) managed fixture/assertion data and O(S) owned temporary disk.",
+      "assumptions": [
+        "Six literal names include the two VID1-significant leaves, mixed case/multiple dots, extensionless spaces, BMP Unicode and one valid supplementary letter.",
+        "S=131103 bytes; a forward-only source returns at most1001 bytes/read, while requests must remain <=65536."
+      ],
+      "externalCosts": [
+        "Real directory/file creation, bounded production copy, independent byte reads, compatible read/seek and exact cleanup."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "UnsafeNamedInputFailsBeforeReadingOrStorage",
+      "kind": "method",
+      "line": 620,
+      "endLine": 637,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "356bf81df992ecf942f8e792991a2798c188e93d9927ef77136d0e03939d5231",
+      "callableByteOffset": 28846,
+      "callableByteLength": 755,
+      "bodySha256": "0164e1410efd396436469f378c54cdd51a16340a34c358c00cff0f6d0bea8dee",
+      "bodyByteOffset": 28930,
+      "bodyByteLength": 671,
+      "time": "O(F + E_fs)",
+      "space": "O(F) existing name/exception/assertion state; production allocates no stage.",
+      "assumptions": [
+        "Twenty-five literal invalid leaves check argument attribution, zero reads, no child storage and retained source ownership."
+      ],
+      "externalCosts": [
+        "Fixture parent creation/deletion and empty-directory enumeration; production preflight must not access storage."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "MalformedUnicodeNamedInputFailsBeforeReadingOrStorage",
+      "kind": "method",
+      "line": 644,
+      "endLine": 662,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "4afd973a38ff4090665ed3db9842475a0fa20079a6a091a6c1267cd5ba14b9dc",
+      "callableByteOffset": 29916,
+      "callableByteLength": 822,
+      "bodySha256": "5d7293ae67c7c0b36b32f28419b33c7800d4dc62c810ba2d405e519d86e52e23",
+      "bodyByteOffset": 30007,
+      "bodyByteLength": 731,
+      "time": "O(F + E_fs)",
+      "space": "O(F) runtime malformed name and exception state; no production stage.",
+      "assumptions": [
+        "Two integer literal cases construct an unpaired high/low surrogate at runtime, avoiding attribute-string encoding replacement."
+      ],
+      "externalCosts": [
+        "Fixture parent creation/deletion and empty-directory enumeration; no source reads or production path encoding."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputPreflightPreservesExistingValidationOrder",
+      "kind": "method",
+      "line": 666,
+      "endLine": 685,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "0284d8ae8e6756fc8cad656526d3c9bc7bda89a7e5b882baa93c0448c8e3da2d",
+      "callableByteOffset": 30892,
+      "callableByteLength": 1295,
+      "bodySha256": "af344947c8ffa22f1c4ea5aa56e977e3f8a4b2c6fa02305865c857cde47a9bde",
+      "bodyByteOffset": 30968,
+      "bodyByteLength": 1219,
+      "time": "O(1) for four invalid bounded declarations.",
+      "space": "O(1) exception/cancellation/one-byte fixture state.",
+      "assumptions": [
+        "Cancellation wins before all invalid arguments; null source then negative limit then readability precede unsafe leaf checks."
+      ],
+      "externalCosts": [
+        "Framework cancellation/exception reporting; no production input reads or filesystem allocation."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputOverflowRetainsBoundAndCallerParent",
+      "kind": "method",
+      "line": 689,
+      "endLine": 709,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "82116931928e0d854b2fd89dd82a612cdd324d5afb8eee62d29374cd6c90a0f1",
+      "callableByteOffset": 32340,
+      "callableByteLength": 972,
+      "bodySha256": "303c9770ffab9f5a7735c821496ba711c755b085c301520d42e7441ce01830f1",
+      "bodyByteOffset": 32410,
+      "bodyByteLength": 902,
+      "time": "O(M + 1 + F + E_fs), with M=7.",
+      "space": "O(B + F) production buffers plus a17-byte fixture and caller marker; owned disk <=M.",
+      "assumptions": [
+        "The named path consumes exactly8 bytes as the overflow witness, retires its partial file, preserves the parent marker and borrows the source."
+      ],
+      "externalCosts": [
+        "Real partial writes/close, exact cleanup, fixture marker I/O and directory enumeration."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputRetainsExactLeafBehindFailedUpstreamRetry",
+      "kind": "method",
+      "line": 716,
+      "endLine": 791,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "19b1816dbd9fe342656af74bf94b265843d15e97f773d4f8441639a802a8a90b",
+      "callableByteOffset": 33641,
+      "callableByteLength": 3173,
+      "bodySha256": "04757435601d3b8ce6f51d4f0f6fdf6e899e06be1b50abc2938b308cdb16020e",
+      "bodyByteOffset": 33728,
+      "bodyByteLength": 3086,
+      "time": "O(F + N + E_prepare + E_retire + E_fs), N=6 consumed bytes and two explicit upstream attempts.",
+      "space": "O(B + F) managed state plus fixed fixture/owner closures; partial owned disk stays <=17 bytes until retry.",
+      "assumptions": [
+        "Two literal cases cover original IOException identity and caller cancellation translated from a marked foreign-token exception.",
+        "The exact atvi.VID path remains until upstream retirement succeeds; first disposal fails without deleting the file, then retry releases upstream once before storage.",
+        "Input cursor and caller parent remain borrowed; final cleanup consumes each fresh ValueTask once."
+      ],
+      "externalCosts": [
+        "Real file-existence/metadata checks, partial copy, actual MediaInputOwner ordering and exact deletion; no child process is launched."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "CreateNamedAsync",
+      "kind": "method",
+      "line": 800,
+      "endLine": 802,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "75216f989f415346bdf568a4f0570f05fdb4651dfc74c4eec7180e9e158ca7dd",
+      "callableByteOffset": 37373,
+      "callableByteLength": 260,
+      "bodySha256": "1378c9f7338f614fa77e6a894d9ce978455445a31683b04b9ebe6375c6689f69",
+      "bodyByteOffset": 37542,
+      "bodyByteLength": 90,
+      "time": "O(T_prepare), one delegation/await.",
+      "space": "O(1) adapter state plus S_prepare.",
+      "assumptions": [
+        "Each call consumes a fresh factory ValueTask exactly once for xUnit Task-based exception assertions."
+      ],
+      "externalCosts": [
+        "The existing named factory source/filesystem and retry costs."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputPreservesExactLeafAndBorrowedBytes.SelectValue",
+      "kind": "lambda",
+      "line": 564,
+      "endLine": 564,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "d1ea71dcfe29209299fccee5c83e437658462c78ea9f2ab7d5779681180cd044",
+      "callableByteOffset": 26466,
+      "callableByteLength": 27,
+      "bodySha256": "76ee0f42ba5cbd05002d7fd227a8b1ff62fd28ebe2ab06d72fb07bca6ed1108f",
+      "bodyByteOffset": 26475,
+      "bodyByteLength": 18,
+      "time": "O(1) per byte; O(S) across the fixture enumeration.",
+      "space": "O(1) per value; enclosing ToArray stores O(S).",
+      "assumptions": [
+        "Constant modular byte arithmetic is independent of the production copier."
+      ],
+      "externalCosts": [
+        "None."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "UnsafeNamedInputFailsBeforeReadingOrStorage.AssertFactory1",
+      "kind": "lambda",
+      "line": 626,
+      "endLine": 627,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "5e2b2ffd40c02dd9ed4e44aff4fcb977d6a14368d90f14da1fd97a512b566354",
+      "callableByteOffset": 29184,
+      "callableByteLength": 106,
+      "bodySha256": "95169d08622354126ea8acb7ba02bd60985839c2107372cc8867bd48efaec07b",
+      "bodyByteOffset": 29206,
+      "bodyByteLength": 84,
+      "time": "O(T_prepare) for a fresh factory call, or O(E_retire) for the one deliberately failing cleanup attempt.",
+      "space": "O(1) closure/call state plus the delegated operation storage.",
+      "assumptions": [
+        "The callback creates/consumes one fresh Task; it neither duplicates source reads nor creates another owner."
+      ],
+      "externalCosts": [
+        "The selected existing preparation or explicit retirement operation."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "MalformedUnicodeNamedInputFailsBeforeReadingOrStorage.AssertFactory1",
+      "kind": "lambda",
+      "line": 651,
+      "endLine": 652,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "02f9964803da1b62295f2670e0c2569570724bdb57d42644981f80f2e26a4121",
+      "callableByteOffset": 30322,
+      "callableByteLength": 105,
+      "bodySha256": "ee8972ce54d2016638f9489bf363c443ce35593fb6931d19ee669aac25d9bb9a",
+      "bodyByteOffset": 30344,
+      "bodyByteLength": 83,
+      "time": "O(T_prepare) for a fresh factory call, or O(E_retire) for the one deliberately failing cleanup attempt.",
+      "space": "O(1) closure/call state plus the delegated operation storage.",
+      "assumptions": [
+        "The callback creates/consumes one fresh Task; it neither duplicates source reads nor creates another owner."
+      ],
+      "externalCosts": [
+        "The selected existing preparation or explicit retirement operation."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputPreflightPreservesExistingValidationOrder.AssertFactory1",
+      "kind": "lambda",
+      "line": 670,
+      "endLine": 671,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "810c46715f228868b062087402ce877d6ae9989416266b05138272726b0852c8",
+      "callableByteOffset": 31155,
+      "callableByteLength": 78,
+      "bodySha256": "9274e23f0b0309a5d434f83b8841236318f79f35051ce14c817569feb9666b96",
+      "bodyByteOffset": 31173,
+      "bodyByteLength": 60,
+      "time": "O(T_prepare) for a fresh factory call, or O(E_retire) for the one deliberately failing cleanup attempt.",
+      "space": "O(1) closure/call state plus the delegated operation storage.",
+      "assumptions": [
+        "The callback creates/consumes one fresh Task; it neither duplicates source reads nor creates another owner."
+      ],
+      "externalCosts": [
+        "The selected existing preparation or explicit retirement operation."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputPreflightPreservesExistingValidationOrder.AssertFactory2",
+      "kind": "lambda",
+      "line": 673,
+      "endLine": 674,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "9a804f6e165f19fb91305971866b4ecf4c2e21c0b4e5c6e34d5a217d0f7289ed",
+      "callableByteOffset": 31376,
+      "callableByteLength": 106,
+      "bodySha256": "64ceaa5f8104c08e05571f6ec14f1ab1ded2e22bb6a974c2015139e7abd13ef5",
+      "bodyByteOffset": 31394,
+      "bodyByteLength": 88,
+      "time": "O(T_prepare) for a fresh factory call, or O(E_retire) for the one deliberately failing cleanup attempt.",
+      "space": "O(1) closure/call state plus the delegated operation storage.",
+      "assumptions": [
+        "The callback creates/consumes one fresh Task; it neither duplicates source reads nor creates another owner."
+      ],
+      "externalCosts": [
+        "The selected existing preparation or explicit retirement operation."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputPreflightPreservesExistingValidationOrder.AssertFactory3",
+      "kind": "lambda",
+      "line": 677,
+      "endLine": 678,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "0463d3afba3339bcb1fa867d64040ee966bfdefea9e5139a723d6c7aa24ba563",
+      "callableByteOffset": 31697,
+      "callableByteLength": 106,
+      "bodySha256": "26515fdcf843ed812f9552246acc13471c276ebdd9c3b91528626d69241f3fc3",
+      "bodyByteOffset": 31715,
+      "bodyByteLength": 88,
+      "time": "O(T_prepare) for a fresh factory call, or O(E_retire) for the one deliberately failing cleanup attempt.",
+      "space": "O(1) closure/call state plus the delegated operation storage.",
+      "assumptions": [
+        "The callback creates/consumes one fresh Task; it neither duplicates source reads nor creates another owner."
+      ],
+      "externalCosts": [
+        "The selected existing preparation or explicit retirement operation."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputPreflightPreservesExistingValidationOrder.AssertFactory4",
+      "kind": "lambda",
+      "line": 680,
+      "endLine": 681,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "fde9211da1d798033cf95ba9b5e30b6285cb4f4897b78edd0a16f8c945fdee3b",
+      "callableByteOffset": 31930,
+      "callableByteLength": 105,
+      "bodySha256": "35de5aed0df585468a3ad56660044531b20061845902ddddef11ed6b77a976f6",
+      "bodyByteOffset": 31948,
+      "bodyByteLength": 87,
+      "time": "O(T_prepare) for a fresh factory call, or O(E_retire) for the one deliberately failing cleanup attempt.",
+      "space": "O(1) closure/call state plus the delegated operation storage.",
+      "assumptions": [
+        "The callback creates/consumes one fresh Task; it neither duplicates source reads nor creates another owner."
+      ],
+      "externalCosts": [
+        "The selected existing preparation or explicit retirement operation."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputOverflowRetainsBoundAndCallerParent.AssertFactory1",
+      "kind": "lambda",
+      "line": 697,
+      "endLine": 698,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "9398ec83e862171f09832f7c6e99e15124e5aee6266827980a56aa024ae9f03e",
+      "callableByteOffset": 32836,
+      "callableByteLength": 107,
+      "bodySha256": "17d42ca15d6646ed7b4756f07c8521afdc0382a60ddc0ab7609eb5eae909b348",
+      "bodyByteOffset": 32858,
+      "bodyByteLength": 85,
+      "time": "O(T_prepare) for a fresh factory call, or O(E_retire) for the one deliberately failing cleanup attempt.",
+      "space": "O(1) closure/call state plus the delegated operation storage.",
+      "assumptions": [
+        "The callback creates/consumes one fresh Task; it neither duplicates source reads nor creates another owner."
+      ],
+      "externalCosts": [
+        "The selected existing preparation or explicit retirement operation."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputRetainsExactLeafBehindFailedUpstreamRetry.AssertFactory1",
+      "kind": "lambda",
+      "line": 754,
+      "endLine": 755,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "fa5e46cc4986f6c5507844220e631a7d22c83fee09b9170eae621374a78200b4",
+      "callableByteOffset": 35183,
+      "callableByteLength": 89,
+      "bodySha256": "b37289eacfb1bb3cf2520727a1ebb4aa402e9508ec7696675dbdc8efadae9ef4",
+      "bodyByteOffset": 35205,
+      "bodyByteLength": 67,
+      "time": "O(T_prepare) for a fresh factory call, or O(E_retire) for the one deliberately failing cleanup attempt.",
+      "space": "O(1) closure/call state plus the delegated operation storage.",
+      "assumptions": [
+        "The callback creates/consumes one fresh Task; it neither duplicates source reads nor creates another owner."
+      ],
+      "externalCosts": [
+        "The selected existing preparation or explicit retirement operation."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputRetainsExactLeafBehindFailedUpstreamRetry.AssertFactory2",
+      "kind": "lambda",
+      "line": 770,
+      "endLine": 770,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "b69274410386977e0f5f607e47f901ff1bab6431228fe0297476a995c1a2e327",
+      "callableByteOffset": 36037,
+      "callableByteLength": 38,
+      "bodySha256": "8ce10761968f2c9d54d984388a90aa4dcc72abda9f8bc4633ccf8869e3929f47",
+      "bodyByteOffset": 36043,
+      "bodyByteLength": 32,
+      "time": "O(T_prepare) for a fresh factory call, or O(E_retire) for the one deliberately failing cleanup attempt.",
+      "space": "O(1) closure/call state plus the delegated operation storage.",
+      "assumptions": [
+        "The callback creates/consumes one fresh Task; it neither duplicates source reads nor creates another owner."
+      ],
+      "externalCosts": [
+        "The selected existing preparation or explicit retirement operation."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputRetainsExactLeafBehindFailedUpstreamRetry.UpstreamBeforeRelease",
+      "kind": "lambda",
+      "line": 725,
+      "endLine": 733,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "3b460935d949b1eca14166ab3880ec05fa5541d245a5543c7c07b25ba698918b",
+      "callableByteOffset": 34216,
+      "callableByteLength": 211,
+      "bodySha256": "db4fedb7642f2d5bee049891c7f2885d803ab8076ae0d4c83e0db4198ab57d9c",
+      "bodyByteOffset": 34230,
+      "bodyByteLength": 197,
+      "time": "O(1 + E_fs) per callback; the fixture supplies two reads and at most two upstream retry attempts.",
+      "space": "O(1) captured state and bounded path observations.",
+      "assumptions": [
+        "Callbacks inject the exact original failure and fail-once upstream retirement; they run no process or decoder.",
+        "Observed child/file counts are one; directory enumeration is bounded by the private fixture."
+      ],
+      "externalCosts": [
+        "Real private-file/directory metadata queries, fixture cancellation and exception reporting."
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "callable": "NamedInputRetainsExactLeafBehindFailedUpstreamRetry.AfterRead",
+      "kind": "lambda",
+      "line": 737,
+      "endLine": 750,
+      "sourceSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7",
+      "callableSha256": "d56eec91a2a1c7043cbcd8101530b0522a004670fa2735f06aaa6767c9723759",
+      "callableByteOffset": 34690,
+      "callableByteLength": 362,
+      "bodySha256": "c1258d733c9d40d43e688ef7094ed8dcc5904c92cbe3c76824941462248586b5",
+      "bodyByteOffset": 34704,
+      "bodyByteLength": 348,
+      "time": "O(1 + E_fs) per callback; the fixture supplies two reads and at most two upstream retry attempts.",
+      "space": "O(1) captured state and bounded path observations.",
+      "assumptions": [
+        "Callbacks inject the exact original failure and fail-once upstream retirement; they run no process or decoder.",
+        "Observed child/file counts are one; directory enumeration is bounded by the private fixture."
+      ],
+      "externalCosts": [
+        "Real private-file/directory metadata queries, fixture cancellation and exception reporting."
+      ]
+    }
+  ],
+  "baseCommit": "a83e4b31b793611ad64a4410822f47d6e4ff4418",
+  "independentSourceReview": {
+    "result": "No blocker reported for the exact runtime/test hashes by owner_review_delta; no build or execution.",
+    "runtimeSha256": "82ab20ba1c6eb66784d2b9c194601c19f081c92c4b59b0de8e097a75709e9e53",
+    "testSha256": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7"
+  }
+}

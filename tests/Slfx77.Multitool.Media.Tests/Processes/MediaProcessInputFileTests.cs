@@ -547,6 +547,260 @@ public sealed class MediaProcessInputFileTests
         }
     }
 
+    /// <summary>Named inputs preserve decoder-significant spelling, bounded bytes, sharing and borrowed source ownership.</summary>
+    /// <param name="fileName">An original VID1-style, mixed-case, Unicode or extensionless leaf.</param>
+    [Theory]
+    [InlineData("intro.vid")]
+    [InlineData("atvi.vid")]
+    [InlineData("Original.Movies.STR")]
+    [InlineData("voice stream")]
+    [InlineData("Caf\u00E9.VID")]
+    [InlineData("Actor-\uD801\uDC00.VID")]
+    public async Task NamedInputPreservesExactLeafAndBorrowedBytes(string fileName)
+    {
+        var parent = Directory.CreateTempSubdirectory("multitool-named-input-test-").FullName;
+        var marker = Path.Combine(parent, "keep.txt");
+        await File.WriteAllTextAsync(marker, "caller-owned", TestContext.Current.CancellationToken);
+        var bytes = Enumerable.Range(0, 2 * 65536 + 31).Select(value => (byte)(value * 73)).ToArray();
+        using var input = new MediaProcessInputTestStream(bytes, 1001, canSeek: false);
+        var owner = await MediaProcessInputFile.CreateWithFileNameAsync(input, bytes.Length, fileName, parent,
+            TestContext.Current.CancellationToken);
+        var directory = Path.GetDirectoryName(owner.Path)!;
+        try
+        {
+            Assert.Equal(parent, Path.GetDirectoryName(directory));
+            Assert.Equal(fileName, Path.GetFileName(owner.Path));
+            Assert.Equal(bytes.Length, owner.Length);
+            Assert.Equal(bytes, await File.ReadAllBytesAsync(owner.Path, TestContext.Current.CancellationToken));
+            Assert.Equal(bytes.Length, input.BytesRead);
+            Assert.Equal(65536, input.MaximumRequested);
+            Assert.False(input.WasDisposed);
+            using var reader = new FileStream(owner.Path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            Assert.Equal(owner.Length - 1, reader.Seek(-1, SeekOrigin.End));
+            Assert.Equal(bytes[^1], reader.ReadByte());
+        }
+        finally
+        {
+            await owner.DisposeAsync();
+            Assert.False(Directory.Exists(directory));
+            Assert.Equal(new[] { marker }, Directory.GetFileSystemEntries(parent));
+            File.Delete(marker);
+            Directory.Delete(parent, false);
+        }
+    }
+
+    /// <summary>Unsafe original leaves are rejected before reading input or allocating a private child on every platform.</summary>
+    /// <param name="fileName">A blank, path-like, control-containing or Windows-reserved original name.</param>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(".")]
+    [InlineData("..")]
+    [InlineData("../intro.vid")]
+    [InlineData("nested\\intro.vid")]
+    [InlineData("C:intro.vid")]
+    [InlineData("intro.vid/")]
+    [InlineData("bad?.vid")]
+    [InlineData("intro.vid.")]
+    [InlineData("intro.vid ")]
+    [InlineData("nul.vid")]
+    [InlineData("CON")]
+    [InlineData("PrN.mov")]
+    [InlineData("Aux .vid")]
+    [InlineData("CLOCK$.vid")]
+    [InlineData("CONIN$.vid")]
+    [InlineData("conout$.vid")]
+    [InlineData("COM1.vid")]
+    [InlineData("lpt9.vid")]
+    [InlineData("COM\u00B2.vid")]
+    [InlineData("LPT\u00B3.vid")]
+    [InlineData("intro\0.vid")]
+    [InlineData("intro\u001F.vid")]
+    public async Task UnsafeNamedInputFailsBeforeReadingOrStorage(string? fileName)
+    {
+        var parent = Directory.CreateTempSubdirectory("multitool-named-input-test-").FullName;
+        using var input = new MediaProcessInputTestStream([1]);
+        try
+        {
+            var error = await Assert.ThrowsAnyAsync<ArgumentException>(() =>
+                CreateNamedAsync(input, 1, fileName!, parent, TestContext.Current.CancellationToken));
+            Assert.Equal("fileName", error.ParamName);
+            Assert.Equal(0, input.BytesRead);
+            Assert.Empty(Directory.GetFileSystemEntries(parent));
+            Assert.False(input.WasDisposed);
+        }
+        finally
+        {
+            Directory.Delete(parent, false);
+        }
+    }
+
+    /// <summary>Unpaired UTF-16 code units cannot be silently replaced by a platform's filename encoding.</summary>
+    /// <param name="surrogate">A high or low surrogate constructed at runtime instead of encoded in attribute metadata.</param>
+    [Theory]
+    [InlineData(0xD800)]
+    [InlineData(0xDC00)]
+    public async Task MalformedUnicodeNamedInputFailsBeforeReadingOrStorage(int surrogate)
+    {
+        var parent = Directory.CreateTempSubdirectory("multitool-named-input-test-").FullName;
+        using var input = new MediaProcessInputTestStream([1]);
+        var fileName = new string((char)surrogate, 1) + ".vid";
+        try
+        {
+            var error = await Assert.ThrowsAsync<ArgumentException>(() =>
+                CreateNamedAsync(input, 1, fileName, parent, TestContext.Current.CancellationToken));
+            Assert.Equal("fileName", error.ParamName);
+            Assert.Equal(0, input.BytesRead);
+            Assert.Empty(Directory.GetFileSystemEntries(parent));
+            Assert.False(input.WasDisposed);
+        }
+        finally
+        {
+            Directory.Delete(parent, false);
+        }
+    }
+
+    /// <summary>Named preparation retains cancellation, source, byte-limit and readability precedence before leaf validation.</summary>
+    [Fact]
+    public async Task NamedInputPreflightPreservesExistingValidationOrder()
+    {
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+        var canceled = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            CreateNamedAsync(null!, -1, null!, null, cancellation.Token));
+        Assert.Equal(cancellation.Token, canceled.CancellationToken);
+        var missing = await Assert.ThrowsAsync<ArgumentNullException>(() =>
+            CreateNamedAsync(null!, -1, "../intro.vid", null, TestContext.Current.CancellationToken));
+        Assert.Equal("borrowedInput", missing.ParamName);
+        using var input = new MediaProcessInputTestStream([1], canRead: false);
+        var limit = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            CreateNamedAsync(input, -1, "../intro.vid", null, TestContext.Current.CancellationToken));
+        Assert.Equal("maximumBytes", limit.ParamName);
+        var unreadable = await Assert.ThrowsAsync<ArgumentException>(() =>
+            CreateNamedAsync(input, 1, "../intro.vid", null, TestContext.Current.CancellationToken));
+        Assert.Equal("borrowedInput", unreadable.ParamName);
+        Assert.Equal(0, input.BytesRead);
+        Assert.False(input.WasDisposed);
+    }
+
+    /// <summary>An overflowing named stream consumes only the existing overflow witness and removes its exact partial stage.</summary>
+    [Fact]
+    public async Task NamedInputOverflowRetainsBoundAndCallerParent()
+    {
+        var parent = Directory.CreateTempSubdirectory("multitool-named-input-test-").FullName;
+        var marker = Path.Combine(parent, "keep.txt");
+        await File.WriteAllTextAsync(marker, "caller-owned", TestContext.Current.CancellationToken);
+        using var input = new MediaProcessInputTestStream(new byte[17], 3, canSeek: false);
+        try
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                CreateNamedAsync(input, 7, "atvi.vid", parent, TestContext.Current.CancellationToken));
+            Assert.Equal(8, input.BytesRead);
+            Assert.InRange(input.MaximumRequested, 1, 65536);
+            Assert.Equal(new[] { marker }, Directory.GetFileSystemEntries(parent));
+            Assert.False(input.WasDisposed);
+        }
+        finally
+        {
+            File.Delete(marker);
+            Directory.Delete(parent, false);
+        }
+    }
+
+    /// <summary>Named partial inputs remain behind failed upstream cleanup until an explicit retry, without owning their source.</summary>
+    /// <param name="cancel">Whether the exact upstream failure cancels the caller with a foreign-token exception.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NamedInputRetainsExactLeafBehindFailedUpstreamRetry(bool cancel)
+    {
+        var parent = Directory.CreateTempSubdirectory("multitool-named-input-test-").FullName;
+        using var cancellation = new CancellationTokenSource();
+        using var input = new MediaProcessInputTestStream(new byte[17], 3, canSeek: false);
+        string? child = null;
+        string? path = null;
+        var cleanup = new IOException("Upstream input still owns the partial named file.");
+        var attempts = 0;
+        var upstream = new StreamingMediaProcessTestLease(() =>
+        {
+            Assert.True(File.Exists(path));
+            Assert.True(Directory.Exists(child));
+            if (++attempts == 1)
+            {
+                throw cleanup;
+            }
+        });
+        Exception failure = cancel ? new OperationCanceledException(CancellationToken.None)
+            : new IOException("Original named-input read failed.");
+        failure.Data[StreamingMediaProcess.RetirementDataKey] = upstream;
+        input.AfterRead = () =>
+        {
+            if (input.BytesRead < 6)
+            {
+                return;
+            }
+            child = Assert.Single(Directory.GetDirectories(parent));
+            path = Assert.Single(Directory.GetFiles(child));
+            if (cancel)
+            {
+                cancellation.Cancel();
+            }
+            throw failure;
+        };
+        IAsyncDisposable? retained = null;
+        try
+        {
+            var actual = await Assert.ThrowsAnyAsync<Exception>(() =>
+                CreateNamedAsync(input, 17, "atvi.VID", parent, cancellation.Token));
+            if (cancel)
+            {
+                Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(actual).CancellationToken);
+                Assert.Same(failure, actual.InnerException);
+            }
+            else
+            {
+                Assert.Same(failure, actual);
+            }
+            Assert.Equal("atvi.VID", Path.GetFileName(path));
+            Assert.Equal(path, actual.Data[MediaProcessInputFile.PreparedInputPathDataKey]);
+            retained = Assert.IsAssignableFrom<IAsyncDisposable>(actual.Data[StreamingMediaProcess.RetirementDataKey]);
+            Assert.True(File.Exists(path));
+            Assert.Equal(0, upstream.Disposals);
+            Assert.Same(cleanup, await Assert.ThrowsAsync<IOException>(() => retained.DisposeAsync().AsTask()));
+            Assert.True(File.Exists(path));
+            Assert.True(Directory.Exists(child));
+            Assert.Equal(0, upstream.Disposals);
+            Assert.False(input.WasDisposed);
+            await retained.DisposeAsync();
+            Assert.Equal(2, attempts);
+            Assert.Equal(1, upstream.Disposals);
+            Assert.False(File.Exists(path));
+            Assert.False(Directory.Exists(child));
+            Assert.Empty(Directory.GetFileSystemEntries(parent));
+            Assert.False(input.WasDisposed);
+        }
+        finally
+        {
+            if (retained is not null)
+            {
+                await retained.DisposeAsync();
+            }
+            Directory.Delete(parent, false);
+        }
+    }
+
+    /// <summary>Awaits one named preparation without reusing a consumed ValueTask in failure assertions.</summary>
+    /// <param name="input">The borrowed fixture source.</param>
+    /// <param name="limit">The inclusive copied-byte cap.</param>
+    /// <param name="fileName">The exact original leaf declaration.</param>
+    /// <param name="parent">The optional existing caller-owned parent.</param>
+    /// <param name="token">The original request token.</param>
+    /// <returns>The actual existing input owner or its unchanged failure.</returns>
+    private static async Task<MediaProcessInputFile> CreateNamedAsync(Stream input, long limit, string fileName,
+        string? parent, CancellationToken token) =>
+        await MediaProcessInputFile.CreateWithFileNameAsync(input, limit, fileName, parent, token);
+
     /// <summary>Consumes one fresh disposal ValueTask and preserves its underlying Task for identity assertions.</summary>
     /// <param name="owner">The input owner whose current retirement attempt is requested.</param>
     /// <returns>The actual retirement task without an asynchronous wrapper.</returns>

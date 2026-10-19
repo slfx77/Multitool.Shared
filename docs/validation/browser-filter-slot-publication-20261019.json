@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-19T17:55:07.020584+00:00",
+  "status": "Shared implementation qualified; AWE adoption and native scroll acceptance remain open",
+  "baselineHead": "2406236071226bc4d7f6bf492eb9b42025ac7573",
+  "componentSources": {
+    "src/Slfx77.Multitool.Core/Browsing/BrowserFilterCollection.cs": "8577b3bd46d466f3cf584615fb14468990e32e7c67a54053752eeedb0f969fba",
+    "src/Slfx77.Multitool.Core/Browsing/BrowserFilterController.cs": "77385005d9ae990d8102cbf92d8217e0b997bed493f554f1c7c2a10071cf8c13",
+    "tests/Slfx77.Multitool.Core.Tests/BrowserFilterControllerTests.cs": "75287940685238d53d96ea4b1e380bb08d92ac2392d2c44687021f471d6980d5",
+    "tests/Slfx77.Multitool.Core.Tests/BrowserFilterReplacementTests.cs": "9d412b6e95f6d96eaf187c34709091a97fe36b9e801bffef45f052854941abed"
+  },
+  "qualificationSha256": "39162cd5faf7eb067dde1415c24614a7e76c87e42272e6c19870598b1233e7d4",
+  "fullBuild": {
+    "warnings": 333,
+    "errors": 0,
+    "elapsed": "00:01:04.67",
+    "receiptSha256": "ae6c391f269a64dc05f5699f565e22bebdaac0efc150bfb2b286f0a682eab57d"
+  },
+  "tests": {
+    "summary": {
+      "tests": 34,
+      "passed": 34,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792432416679,
+      "stop": 1792432417013
+    },
+    "processAbsent": true,
+    "leaseReleased": true,
+    "receiptSha256": "0ac1f57c56462e18ae5b98fb98030658f61c56785034110941da63f69d752958"
+  },
+  "bindings": {
+    "core": {
+      "assemblySha256": "0a2c344e8a27331fc41329f63d0b3abd9083653eddab14ecfac9c9cf222a6987",
+      "pdbGuid": "ca7ca265-c9c1-41a5-b9da-1f6ff881e7f5",
+      "sources": {
+        "src/Slfx77.Multitool.Core/Browsing/BrowserFilterCollection.cs": {
+          "sha256": "8577b3bd46d466f3cf584615fb14468990e32e7c67a54053752eeedb0f969fba",
+          "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/Browsing/BrowserFilterCollection.cs"
+        },
+        "src/Slfx77.Multitool.Core/Browsing/BrowserFilterController.cs": {
+          "sha256": "77385005d9ae990d8102cbf92d8217e0b997bed493f554f1c7c2a10071cf8c13",
+          "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/Browsing/BrowserFilterController.cs"
+        }
+      },
+      "assembly": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "pdb": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+      "pdbSha256": "8591634acae07e1e2bb060521c71a1923d0585305873e5f91798657e98e63a2b"
+    },
+    "tests": {
+      "assemblySha256": "823bcb562b56a76d4711dde4122f3f537f9312915f0c7d4667d085358838b0ed",
+      "pdbGuid": "359b6419-cbc5-43f9-9124-f4000edd739e",
+      "sources": {
+        "tests/Slfx77.Multitool.Core.Tests/BrowserFilterControllerTests.cs": {
+          "sha256": "75287940685238d53d96ea4b1e380bb08d92ac2392d2c44687021f471d6980d5",
+          "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/BrowserFilterControllerTests.cs"
+        },
+        "tests/Slfx77.Multitool.Core.Tests/BrowserFilterReplacementTests.cs": {
+          "sha256": "9d412b6e95f6d96eaf187c34709091a97fe36b9e801bffef45f052854941abed",
+          "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/BrowserFilterReplacementTests.cs"
+        }
+      },
+      "assembly": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+      "pdb": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.pdb",
+      "pdbSha256": "87670de666c626089b83cbd2cb656549958d27cd1872f6cb5753aece48211f64"
+    }
+  },
+  "bindingReceiptSha256": "5fb97e855a5e16bbeac4908ec30e2cf138e52d758d3fe648909850fa54758976",
+  "retainedRuntimePayloadUnchanged": true,
+  "firstExecution": {
+    "qualificationSha256": "d1fc392d7efee66608c9f1938309b1df94dd997ee9a06c01af16fd9bd9b75646",
+    "resultSha256": "8f2d8d0aa7a80bca83b516ce5d14d2df919f3a5fec6b13619302cf652303e386",
+    "warnings": 768,
+    "errors": 0,
+    "newTestFindings": "Two CA1861 findings corrected; original execution retained"
+  },
+  "scopedCallableReview": {
+    "path": "docs/complexity/browser-filter-slot-publication-20261019.json",
+    "sha256": "463821893edc605c6aabc9f060bb8547e1bdda42225bfba6348ff13ed1625444"
+  },
+  "actualGui": {
+    "applicationCommit": "863d9ec3e5cb75a4eb210470e9280cd8a095edc3",
+    "sharedPin": "7fac4c6a02e92b754e7f5704b4dc254f781b12f5",
+    "passedChecks": 1,
+    "failedCheck": "02-select-exact-existing-outfit",
+    "cause": "Collection reset scrolls the still-selected source row offscreen.",
+    "resultSha256": "a60fdeb4e283c1678e651bdd820362618693c854d915d9fa03a86bf391d4aa3c",
+    "appExitCode": 0
+  },
+  "consumerAdoption": "Pending; no consumer pin moved for this change.",
+  "diagnostics": "Final new runtime/test bodies have no emitted findings. Controller.cs:75 S3877 is inherited; repository-wide debt remains.",
+  "evidenceRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\browser-filter-slot-replacement-20261019\\corrected-tests"
+}

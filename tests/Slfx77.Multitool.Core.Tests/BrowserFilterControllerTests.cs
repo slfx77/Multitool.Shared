@@ -113,7 +113,7 @@ public sealed class BrowserFilterControllerTests
         Assert.Equal(0, notifications);
     }
 
-    /// <summary>Equal-valued replacement objects and reordered references produce one complete reset apiece.</summary>
+    /// <summary>Equal-valued replacement objects publish indexed changes while structural changes retain complete resets.</summary>
     [Fact]
     public void ReferenceReplacementAndOrderChangesAreObservable()
     {
@@ -121,12 +121,11 @@ public sealed class BrowserFilterControllerTests
         var first = new BrowserFilterTestItem("same");
         var second = new BrowserFilterTestItem("same");
         controller.ReplaceItems([first]);
-        var notifications = 0;
+        var notifications = new List<NotifyCollectionChangedAction>();
         ((INotifyCollectionChanged)controller.VisibleItems).CollectionChanged += (_, args) =>
         {
-            Assert.Equal(NotifyCollectionChangedAction.Reset, args.Action);
             Assert.True(controller.IsUpdating);
-            notifications++;
+            notifications.Add(args.Action);
         };
         controller.ReplaceItems([second]);
         Assert.Same(second, Assert.Single(controller.VisibleItems));
@@ -134,7 +133,8 @@ public sealed class BrowserFilterControllerTests
         controller.ReplaceItems([second, first]);
         Assert.Same(second, controller.VisibleItems[0]);
         Assert.Same(first, controller.VisibleItems[1]);
-        Assert.Equal(3, notifications);
+        Assert.Equal(new[] { NotifyCollectionChangedAction.Replace, NotifyCollectionChangedAction.Reset,
+            NotifyCollectionChangedAction.Reset }, notifications);
     }
 
     /// <summary>Hiding and revealing an item leaves external preview focus, checks and resource ownership intact.</summary>

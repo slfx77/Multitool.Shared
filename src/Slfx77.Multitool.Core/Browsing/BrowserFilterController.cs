@@ -64,7 +64,7 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
     /// <summary>The number of source roots before filtering, including repeated references but excluding children.</summary>
     public int SourceCount => _source.Length;
 
-    /// <summary>Whether evaluation or publication is underway, allowing native selection callbacks to ignore a reset.</summary>
+    /// <summary>Whether evaluation or publication is underway, allowing native selection callbacks to ignore collection changes.</summary>
     public bool IsUpdating { get; private set; }
 
     /// <summary>Releases item and callback references without disposing borrowed assets or source owners.</summary>
@@ -251,7 +251,7 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
         return false;
     }
 
-    /// <summary>Resets visible contents only when their object references or order actually differ.</summary>
+    /// <summary>Publishes changed references, preserving unchanged slots when the evaluated result has no retained-reference moves.</summary>
     /// <param name="items">A fully evaluated replacement.</param>
     private void Publish(IReadOnlyList<TItem> items)
     {

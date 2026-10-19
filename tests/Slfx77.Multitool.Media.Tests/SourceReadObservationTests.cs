@@ -295,7 +295,7 @@ public sealed class SourceReadObservationTests
         Assert.Equal(completed, fingerprint.Complete());
     }
 
-    /// <summary>Creation and disposal IO failures release owned input and retain the primary exception.</summary>
+    /// <summary>Creation preserves its primary failure, and an admitted observer retains failed cleanup for retry.</summary>
     [Fact]
     public void FailedCreationAndDisposalDoNotLeakOrPublish()
     {
@@ -309,6 +309,8 @@ public sealed class SourceReadObservationTests
         Assert.Same(failure, Assert.Throws<IOException>(() => fingerprint.ObserveReads("source", source)));
         Assert.Equal(1, source.Disposals);
         Assert.Null(fingerprint.Complete());
+        source.DisposeFailure = null;
+        source.Dispose();
 
         var closeFailure = new IOException("Close failed");
         var closingSource = new FingerprintSourceTestStream { DisposeFailure = closeFailure };
@@ -316,9 +318,150 @@ public sealed class SourceReadObservationTests
         var observer = closingFingerprint.ObserveReads("source", closingSource);
         observer.ReadByte();
         Assert.Same(closeFailure, Assert.Throws<IOException>(observer.Dispose));
+        Assert.Equal(0, closingSource.SuccessfulDisposals);
+        Assert.Throws<InvalidOperationException>(() => closingFingerprint.Complete());
+        closingSource.DisposeFailure = null;
         observer.Dispose();
-        Assert.Equal(1, closingSource.Disposals);
+        Assert.Equal(2, closingSource.Disposals);
+        Assert.Equal(1, closingSource.SuccessfulDisposals);
         Assert.Null(closingFingerprint.Complete());
+    }
+
+    /// <summary>Failed owning closes stop decoder access but reserve the parent entry until explicit retry succeeds.</summary>
+    /// <param name="failures">The exact number of failed child-close attempts before allowing retirement.</param>
+    /// <param name="firstAsync">Whether the first attempt enters through Stream.DisposeAsync.</param>
+    /// <param name="retryAsync">Whether repeated failure and successful retry use Stream.DisposeAsync.</param>
+    [Theory]
+    [InlineData(1, false, false)]
+    [InlineData(2, false, false)]
+    [InlineData(1, true, true)]
+    [InlineData(2, true, true)]
+    [InlineData(1, false, true)]
+    [InlineData(2, true, false)]
+    public async Task FailedOwnedCloseRetainsSourceAndParentAdmissionUntilRetry(int failures,
+        bool firstAsync, bool retryAsync)
+    {
+        using var fingerprint = new SourceReadFingerprint();
+        var failure = new IOException("Exact pending source close");
+        var source = new FingerprintSourceTestStream { DisposeFailure = failure };
+        var observer = fingerprint.ObserveReads("source", source);
+        try
+        {
+            Assert.Equal(0, observer.ReadByte());
+            for (var attempt = 0; attempt < failures; attempt++)
+            {
+                Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() =>
+                    DisposeObserverAsync(observer, attempt == 0 ? firstAsync : retryAsync)));
+                Assert.Equal(attempt + 1, source.Disposals);
+                Assert.Equal(0, source.SuccessfulDisposals);
+                Assert.True(source.CanRead);
+                Assert.True(source.CanSeek);
+                Assert.Equal(0, fingerprint.Count);
+                Assert.Throws<InvalidOperationException>(() => fingerprint.Complete());
+                await AssertObserverAccessStoppedAsync(observer, source);
+            }
+
+            source.DisposeFailure = null;
+            await DisposeObserverAsync(observer, retryAsync);
+            observer.Dispose();
+            await observer.DisposeAsync();
+            Assert.Equal(failures + 1, source.Disposals);
+            Assert.Equal(1, source.SuccessfulDisposals);
+            Assert.False(source.CanRead);
+            Assert.False(source.CanSeek);
+            Assert.Equal(0, fingerprint.Count);
+            Assert.Null(fingerprint.Complete());
+            Assert.Null(fingerprint.Complete());
+        }
+        finally
+        {
+            source.DisposeFailure = null;
+            await observer.DisposeAsync();
+            if (source.SuccessfulDisposals == 0) source.Dispose();
+        }
+    }
+
+    /// <summary>A canceled or disposed parent cannot replace a pending source-close failure or block its retry.</summary>
+    /// <param name="disposeParent">Whether the parent is disposed instead of canceled while cleanup remains pending.</param>
+    /// <param name="firstAsync">Whether the first failed close enters through Stream.DisposeAsync.</param>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task ParentRetirementDoesNotPreventOwnedCloseRetry(bool disposeParent, bool firstAsync)
+    {
+        using var cancellation = new CancellationTokenSource();
+        using var fingerprint = new SourceReadFingerprint(cancellation.Token);
+        var failure = new IOException("Exact close failure retained across parent retirement");
+        var source = new FingerprintSourceTestStream { DisposeFailure = failure };
+        var observer = fingerprint.ObserveReads("source", source);
+        try
+        {
+            Assert.Equal(0, observer.ReadByte());
+            Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => DisposeObserverAsync(observer, firstAsync)));
+            Assert.Throws<InvalidOperationException>(() => fingerprint.Complete());
+            if (disposeParent) fingerprint.Dispose();
+            else cancellation.Cancel();
+            await AssertObserverAccessStoppedAsync(observer, source);
+            Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => DisposeObserverAsync(observer, !firstAsync)));
+            Assert.Equal(2, source.Disposals);
+            Assert.Equal(0, source.SuccessfulDisposals);
+            Assert.True(source.CanRead);
+
+            source.DisposeFailure = null;
+            await DisposeObserverAsync(observer, !firstAsync);
+            observer.Dispose();
+            await observer.DisposeAsync();
+            Assert.Equal(3, source.Disposals);
+            Assert.Equal(1, source.SuccessfulDisposals);
+            Assert.False(source.CanRead);
+            Assert.Equal(0, fingerprint.Count);
+            if (disposeParent)
+                Assert.Throws<ObjectDisposedException>(() => fingerprint.Complete());
+            else
+                Assert.Equal(cancellation.Token,
+                    Assert.Throws<OperationCanceledException>(() => fingerprint.Complete()).CancellationToken);
+        }
+        finally
+        {
+            source.DisposeFailure = null;
+            await observer.DisposeAsync();
+            if (source.SuccessfulDisposals == 0) source.Dispose();
+        }
+    }
+
+    /// <summary>Borrowed inputs never enter child cleanup even when their own close would fail.</summary>
+    /// <param name="asynchronous">Whether observer retirement uses Stream.DisposeAsync.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LeaveOpenRetainsCallerOwnershipWithoutAttemptingChildClose(bool asynchronous)
+    {
+        using var fingerprint = new SourceReadFingerprint();
+        var source = new FingerprintSourceTestStream { DisposeFailure = new IOException("Caller-only close failure") };
+        var observer = fingerprint.ObserveReads("source", source, true);
+        try
+        {
+            Assert.Equal(0, observer.ReadByte());
+            await DisposeObserverAsync(observer, asynchronous);
+            observer.Dispose();
+            await observer.DisposeAsync();
+            Assert.Equal(0, source.Disposals);
+            Assert.Equal(0, source.SuccessfulDisposals);
+            Assert.True(source.CanRead);
+            Assert.True(source.CanSeek);
+            Assert.Equal(1, fingerprint.Count);
+            Assert.NotNull(fingerprint.Complete());
+            await AssertObserverAccessStoppedAsync(observer, source);
+            Assert.NotNull(fingerprint.Complete());
+        }
+        finally
+        {
+            source.DisposeFailure = null;
+            await observer.DisposeAsync();
+            source.Dispose();
+        }
     }
 
     /// <summary>Unsupported streams respect explicit ownership even before observation can begin.</summary>
@@ -384,6 +527,41 @@ public sealed class SourceReadObservationTests
         }
 
         Assert.Null(exceeded.Complete());
+    }
+
+    /// <summary>Checks public decoder entry points without allowing a retired observer to touch its retained input.</summary>
+    /// <param name="observer">The observer whose first close attempt has already started.</param>
+    /// <param name="source">The retained source configured to expose any accidental delegated access.</param>
+    private static async Task AssertObserverAccessStoppedAsync(Stream observer, FingerprintSourceTestStream source)
+    {
+        var unexpected = new IOException("A retired observer reached its retained input");
+        source.ReadFailure = unexpected;
+        source.SeekFailure = unexpected;
+        source.LengthFailure = unexpected;
+        source.PositionFailure = unexpected;
+        var reads = source.Reads;
+        var buffer = new byte[1];
+        Assert.False(observer.CanRead);
+        Assert.False(observer.CanSeek);
+        Assert.Throws<ObjectDisposedException>(() => observer.ReadByte());
+        Assert.Throws<ObjectDisposedException>(() => observer.Read(buffer, 0, buffer.Length));
+        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+            observer.ReadAsync(buffer.AsMemory(), TestContext.Current.CancellationToken).AsTask());
+        Assert.Throws<ObjectDisposedException>(() => observer.Seek(0, SeekOrigin.Begin));
+        Assert.Throws<ObjectDisposedException>(() => observer.Length);
+        Assert.Throws<ObjectDisposedException>(() => observer.Position);
+        Assert.Throws<ObjectDisposedException>(() => observer.Position = 0);
+        Assert.Throws<ObjectDisposedException>(observer.Flush);
+        Assert.Equal(reads, source.Reads);
+    }
+
+    /// <summary>Exercises the existing Stream async disposal bridge as well as its synchronous entry point.</summary>
+    /// <param name="observer">The observer retaining the cleanup obligation.</param>
+    /// <param name="asynchronous">Whether to enter through Stream.DisposeAsync.</param>
+    private static async Task DisposeObserverAsync(Stream observer, bool asynchronous)
+    {
+        if (asynchronous) await observer.DisposeAsync();
+        else observer.Dispose();
     }
 
     /// <summary>Completes a deterministic fixed-size source through a chosen fragment and optional EOF observation.</summary>

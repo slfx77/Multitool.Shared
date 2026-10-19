@@ -171,8 +171,16 @@ public sealed class SourceSequentialReadObservationTests
             Assert.Same(failure, Assert.Throws<IOException>(() => observer.ReadByte()));
         }
 
+        if (duringDisposal)
+        {
+            Assert.Equal(0, source.SuccessfulDisposals);
+            Assert.Throws<InvalidOperationException>(() => fingerprint.Complete());
+            source.DisposeFailure = null;
+        }
+
         observer.Dispose();
-        Assert.Equal(1, source.Disposals);
+        Assert.Equal(duringDisposal ? 2 : 1, source.Disposals);
+        Assert.Equal(1, source.SuccessfulDisposals);
         Assert.Null(fingerprint.Complete());
     }
 

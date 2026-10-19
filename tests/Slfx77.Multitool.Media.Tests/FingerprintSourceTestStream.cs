@@ -44,14 +44,17 @@ internal sealed class FingerprintSourceTestStream : Stream
     /// <summary>Gets how many times source disposal was requested.</summary>
     public int Disposals { get; private set; }
 
+    /// <summary>Gets how many owning close attempts completed instead of retaining this source after failure.</summary>
+    public int SuccessfulDisposals { get; private set; }
+
     /// <summary>Gets or sets whether this fixture advertises seek support.</summary>
     public bool Seekable { get; set; } = true;
 
     /// <summary>Gets whether the fixture has not been disposed.</summary>
-    public override bool CanRead => Disposals == 0;
+    public override bool CanRead => SuccessfulDisposals == 0;
 
     /// <summary>Gets whether this open fixture advertises seek support.</summary>
-    public override bool CanSeek => Seekable && Disposals == 0;
+    public override bool CanSeek => Seekable && SuccessfulDisposals == 0;
 
     /// <summary>Gets false because writes are unnecessary for fixture mutation.</summary>
     public override bool CanWrite => false;
@@ -152,5 +155,6 @@ internal sealed class FingerprintSourceTestStream : Stream
         }
 
         base.Dispose(disposing);
+        if (disposing) SuccessfulDisposals++;
     }
 }

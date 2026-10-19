@@ -15,6 +15,7 @@ internal sealed class SourceReadObservationStream : Stream
     private readonly SourceReadFingerprint _owner;
     private readonly bool _sequential;
     private readonly Stream _source;
+    private bool _disposeStarted;
     private bool _disposed;
     private IncrementalHash? _hash;
     private long _sequentialPosition;
@@ -62,10 +63,10 @@ internal sealed class SourceReadObservationStream : Stream
     }
 
     /// <summary>Gets whether this observer remains open for reading.</summary>
-    public override bool CanRead => !_disposed;
+    public override bool CanRead => !_disposeStarted;
 
     /// <summary>Gets whether this observer remains open for seeking.</summary>
-    public override bool CanSeek => !_disposed && !_sequential;
+    public override bool CanSeek => !_disposeStarted && !_sequential;
 
     /// <summary>Gets false because decoder observations never modify their source.</summary>
     public override bool CanWrite => false;
@@ -257,15 +258,27 @@ internal sealed class SourceReadObservationStream : Stream
 
     /// <summary>Closes owned inputs and contributes one completed entry, including observations with no reads.</summary>
     /// <param name="disposing">True requests managed cleanup; there is no finalizer or implicit completion.</param>
-    /// <remarks>Cancellation never prevents cleanup. Source disposal failures propagate and disable persistence.</remarks>
+    /// <remarks>Cancellation or parent disposal never prevents cleanup. A source close failure propagates unchanged,
+    /// disables persistence, and retains the owned source and hash for an explicit disposal retry. No further IO
+    /// is admitted after the first close attempt, and observation completion waits until the source closes.</remarks>
     protected override void Dispose(bool disposing)
     {
         if (!disposing || _disposed) return;
+        _disposeStarted = true;
+        try
+        {
+            if (!_leaveOpen) _source.Dispose();
+        }
+        catch
+        {
+            _owner.DisableObservation();
+            throw;
+        }
+
         _disposed = true;
         byte[]? digest = null;
         try
         {
-            if (!_leaveOpen) _source.Dispose();
             digest = _hash?.GetHashAndReset();
         }
         catch
@@ -338,10 +351,10 @@ internal sealed class SourceReadObservationStream : Stream
         _hash.AppendData(bytes);
     }
 
-    /// <summary>Rejects disposed observers or parent transcripts and checks parent cancellation.</summary>
+    /// <summary>Rejects observers whose retirement has begun or whose parent has closed, and checks parent cancellation.</summary>
     private void CheckLifetime()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposeStarted, this);
         _owner.CheckObservationLifetime();
     }
 }

@@ -1,0 +1,703 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-19T12:11:32.904765+00:00",
+  "baseCommit": "5fda72526c4276c8b87294c47f3733f160ec1736",
+  "candidateFreezeSha256": "c5eeca616bbb2ffc4c02d84cd087de4c55464f9161a6846f578cef1081aae8b1",
+  "scope": "Changed/new bodies only: four affected Media runtime bodies, three changed synthetic-stream bodies, seven changed/new test/helper methods and 16 new explicit assertion callbacks. Two unchanged nested callback ranges are identified separately and not counted as new review coverage.",
+  "status": "source-reviewed only; candidate compilation/tests/native/GUI execution UNRUN by this review",
+  "hashDefinition": "Exact current raw UTF-8 bytes/original line endings; zero-based offsets/lengths and inclusive lines. Slices start at declaration/lambda token and end at brace/expression semicolon; lambdas omit containing assertion punctuation. LF hashes are additional correspondence. Nested/parent costs overlap.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs",
+      "byteLength": 14980,
+      "sourceSha256": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847",
+      "lfNormalizedSourceSha256": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "byteLength": 29460,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "lfNormalizedSourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceSequentialReadObservationTests.cs",
+      "byteLength": 14941,
+      "sourceSha256": "9b46fe3410a46d9c4491e13fef234a998815736b9e0ae6a1253c6833b5d92488",
+      "lfNormalizedSourceSha256": "9b46fe3410a46d9c4491e13fef234a998815736b9e0ae6a1253c6833b5d92488"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/FingerprintSourceTestStream.cs",
+      "byteLength": 7002,
+      "sourceSha256": "b1e873baa8569dbe5eaa3130fd38e39609c5a906bb2cdc92be6ab276fe78333b",
+      "lfNormalizedSourceSha256": "b1e873baa8569dbe5eaa3130fd38e39609c5a906bb2cdc92be6ab276fe78333b"
+    }
+  ],
+  "callableCount": 30,
+  "namedAccessorMethodCount": 14,
+  "explicitLambdaCount": 16,
+  "newNestedLambdaCount": 16,
+  "retainedNestedLambdaCount": 2,
+  "prospectiveAffectedCases": {
+    "addedLiteralCases": 12,
+    "changedExistingCases": 3,
+    "meaning": "Source attributes only: new theories 6+4+2; existing seekable fact1 and sequential theory2. No discovery/execution. Whole-class retained cases are not relabeled new work."
+  },
+  "callables": [
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs",
+      "name": "SourceReadObservationStream.CanRead",
+      "kind": "explicit expression-bodied accessor",
+      "disposition": "modified",
+      "line": 66,
+      "endLine": 66,
+      "sourceSha256": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847",
+      "callableByteOffset": 3156,
+      "callableByteLength": 49,
+      "callableSha256": "f8720b2ae9603ba4cd3a7efa8cf37f9c73ad1cdf6484d9d98c7700414b5029d0",
+      "lfNormalizedCallableSha256": "f8720b2ae9603ba4cd3a7efa8cf37f9c73ad1cdf6484d9d98c7700414b5029d0",
+      "inputVariables": {},
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Reads only local retirement/sequential flags; no source/parent IO, allocation or retry.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs",
+      "name": "SourceReadObservationStream.CanSeek",
+      "kind": "explicit expression-bodied accessor",
+      "disposition": "modified",
+      "line": 69,
+      "endLine": 69,
+      "sourceSha256": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847",
+      "callableByteOffset": 3291,
+      "callableByteLength": 65,
+      "callableSha256": "dc0ac53045f49b9ccc55501f1cefeb7922fad677a15e9c94cc2e0a4ac0ad6598",
+      "lfNormalizedCallableSha256": "dc0ac53045f49b9ccc55501f1cefeb7922fad677a15e9c94cc2e0a4ac0ad6598",
+      "inputVariables": {},
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Reads only local retirement/sequential flags; no source/parent IO, allocation or retry.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs",
+      "name": "SourceReadObservationStream.Dispose(bool)",
+      "kind": "method",
+      "disposition": "modified",
+      "line": 264,
+      "endLine": 302,
+      "sourceSha256": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847",
+      "callableByteOffset": 11468,
+      "callableByteLength": 835,
+      "callableSha256": "1392fd787a99d428e05dc129e616649a502d759f1d879c086536a32a0cd0f95d",
+      "lfNormalizedCallableSha256": "1392fd787a99d428e05dc129e616649a502d759f1d879c086536a32a0cd0f95d",
+      "inputVariables": {
+        "A": "explicit disposal attempts",
+        "C": "external child close cost per attempt",
+        "F": "fixed hash finalization/disposal cost",
+        "I": "existing encoded identity, at most 64 KiB"
+      },
+      "time": "O(1) authored coordination per attempt + C + F + O(I) successful parent framing. Across A caller-serialized attempts: O(A + I) + sum(C) + F.",
+      "auxiliarySpace": "O(1) added flags/local state and fixed 32-byte digest; existing retained identity O(I) and fixed hash state stay reachable until child closure. External source resources are not assumed constant-sized.",
+      "assumptionsAndExternalCosts": "C is external child Dispose, which can fail or block; no local wall-time bound is claimed. F is fixed-state SHA-256 finalization/disposal. I <= 65,536 already-admitted identity bytes. Failure disables persistence and rethrows the exact child exception before finalization/counter release, retaining pending child/hash/admission. Retry does not inspect parent token/disposal. Successful close reaches unchanged hash/finally/FinishObservation/base.Dispose once. Existing cryptographic-finalization failure policy is retained; leaveOpen never closes child. No payload copy or new schedule.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs",
+      "name": "SourceReadObservationStream.CheckLifetime",
+      "kind": "method",
+      "disposition": "modified",
+      "line": 355,
+      "endLine": 359,
+      "sourceSha256": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847",
+      "callableByteOffset": 14830,
+      "callableByteLength": 147,
+      "callableSha256": "18945b41eadb1430be08a7e1d6b8ec93ed70fa4216dc761fb843f37ffab2d2aa",
+      "lfNormalizedCallableSha256": "18945b41eadb1430be08a7e1d6b8ec93ed70fa4216dc761fb843f37ffab2d2aa",
+      "inputVariables": {
+        "P": "existing parent lifetime/cancellation/exception cost"
+      },
+      "time": "O(1) local check + P",
+      "auxiliarySpace": "O(1) normal path; exception construction external.",
+      "assumptionsAndExternalCosts": "P is existing parent disposed/token check. Retirement-start refusal precedes the parent check and never touches the source.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/FingerprintSourceTestStream.cs",
+      "name": "FingerprintSourceTestStream.CanRead",
+      "kind": "explicit expression-bodied accessor",
+      "disposition": "modified",
+      "line": 54,
+      "endLine": 54,
+      "sourceSha256": "b1e873baa8569dbe5eaa3130fd38e39609c5a906bb2cdc92be6ab276fe78333b",
+      "callableByteOffset": 2482,
+      "callableByteLength": 57,
+      "callableSha256": "abf971e855e08b5ff8e4df719142c7b6461fe1157172def6b8fdb07fdd9874e8",
+      "lfNormalizedCallableSha256": "abf971e855e08b5ff8e4df719142c7b6461fe1157172def6b8fdb07fdd9874e8",
+      "inputVariables": {},
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed synthetic flags use successful retirement, so failed ownership attempts remain distinguishable from actually closed sources.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/FingerprintSourceTestStream.cs",
+      "name": "FingerprintSourceTestStream.CanSeek",
+      "kind": "explicit expression-bodied accessor",
+      "disposition": "modified",
+      "line": 57,
+      "endLine": 57,
+      "sourceSha256": "b1e873baa8569dbe5eaa3130fd38e39609c5a906bb2cdc92be6ab276fe78333b",
+      "callableByteOffset": 2628,
+      "callableByteLength": 69,
+      "callableSha256": "4d62a2d95ecef1bb047c5a6ddff26214dbf51d5a6ce0b5f6918f11c2aa9f203a",
+      "lfNormalizedCallableSha256": "4d62a2d95ecef1bb047c5a6ddff26214dbf51d5a6ce0b5f6918f11c2aa9f203a",
+      "inputVariables": {},
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed synthetic flags use successful retirement, so failed ownership attempts remain distinguishable from actually closed sources.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/FingerprintSourceTestStream.cs",
+      "name": "FingerprintSourceTestStream.Dispose(bool)",
+      "kind": "method",
+      "disposition": "modified",
+      "line": 149,
+      "endLine": 159,
+      "sourceSha256": "b1e873baa8569dbe5eaa3130fd38e39609c5a906bb2cdc92be6ab276fe78333b",
+      "callableByteOffset": 6726,
+      "callableByteLength": 273,
+      "callableSha256": "ed2cbe901f51e9616d156649c8bb1aa4f34858624a351b4bca12913ca3528238",
+      "lfNormalizedCallableSha256": "ed2cbe901f51e9616d156649c8bb1aa4f34858624a351b4bca12913ca3528238",
+      "inputVariables": {
+        "B": "base Stream.Dispose cost"
+      },
+      "time": "O(1) counters/branch + B",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "B is base Stream.Dispose bookkeeping. Attempt count precedes injected failure; successful count follows the base call. Fixed tests attempt at most three closes per source; no filesystem/decoder/native work.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "SourceReadObservationTests.FailedCreationAndDisposalDoNotLeakOrPublish",
+      "kind": "method",
+      "disposition": "modified",
+      "line": 300,
+      "endLine": 328,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 13453,
+      "callableByteLength": 1433,
+      "callableSha256": "7db208cbe324f089cb3cb8d6886ccc3db8ec96e7bf4440b514a8f59fa92dda78",
+      "lfNormalizedCallableSha256": "7db208cbe324f089cb3cb8d6886ccc3db8ec96e7bf4440b514a8f59fa92dda78",
+      "inputVariables": {
+        "E": "external assertion/exception/async scheduling"
+      },
+      "time": "O(1) fixture/assertion coordination + E",
+      "auxiliarySpace": "O(1) fixed tiny fixtures/hash states",
+      "assumptionsAndExternalCosts": "Preserves creation failure; an admitted failed-close observer holds parent completion until retry and never publishes persistence. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "SourceReadObservationTests.FailedOwnedCloseRetainsSourceAndParentAdmissionUntilRetry",
+      "kind": "method",
+      "disposition": "new",
+      "line": 341,
+      "endLine": 382,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 15561,
+      "callableByteLength": 1912,
+      "callableSha256": "4d18ee765d6e348172b72de170bab5048860541aae7c9f7f70eef76164d9a763",
+      "lfNormalizedCallableSha256": "4d18ee765d6e348172b72de170bab5048860541aae7c9f7f70eef76164d9a763",
+      "inputVariables": {
+        "E": "external assertion/exception/async scheduling"
+      },
+      "time": "O(K) fixture/assertion coordination + E; K is literal 1 or 2.",
+      "auxiliarySpace": "O(1) live fixtures/hash states; nothing accumulates per attempt.",
+      "assumptionsAndExternalCosts": "Six literal cases cover sync/async first-close/retry, repeated exact failure, API refusal, actual single retirement and idempotent subsequent close. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "SourceReadObservationTests.ParentRetirementDoesNotPreventOwnedCloseRetry",
+      "kind": "method",
+      "disposition": "new",
+      "line": 392,
+      "endLine": 432,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 17969,
+      "callableByteLength": 2081,
+      "callableSha256": "b045e9f84b8262b82b67aee5ae6073c3166c9e708655112f847698c6219d40f5",
+      "lfNormalizedCallableSha256": "b045e9f84b8262b82b67aee5ae6073c3166c9e708655112f847698c6219d40f5",
+      "inputVariables": {
+        "E": "external assertion/exception/async scheduling"
+      },
+      "time": "O(1) three close attempts/fixed assertions + E",
+      "auxiliarySpace": "O(1) fixed tiny fixtures/hash states",
+      "assumptionsAndExternalCosts": "Four literal cases cancel/dispose parent while source is pending; cleanup retains the exact failure and later succeeds independently. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "SourceReadObservationTests.LeaveOpenRetainsCallerOwnershipWithoutAttemptingChildClose",
+      "kind": "method",
+      "disposition": "new",
+      "line": 439,
+      "endLine": 465,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 20320,
+      "callableByteLength": 1141,
+      "callableSha256": "6fa105a3a9ccf1cdebe3f35d4172be819b0f5cfaba32b9dee7e821fda19f6124",
+      "lfNormalizedCallableSha256": "6fa105a3a9ccf1cdebe3f35d4172be819b0f5cfaba32b9dee7e821fda19f6124",
+      "inputVariables": {
+        "E": "external assertion/exception/async scheduling"
+      },
+      "time": "O(1) fixed fixture/assertion coordination + E",
+      "auxiliarySpace": "O(1) fixed tiny fixtures/hash states/digest copies",
+      "assumptionsAndExternalCosts": "Two literal sync/async cases require zero child close attempts, successful one-entry hashing and refusal of later decoder access. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "SourceReadObservationTests.AssertObserverAccessStoppedAsync",
+      "kind": "method",
+      "disposition": "new",
+      "line": 535,
+      "endLine": 556,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 24557,
+      "callableByteLength": 1284,
+      "callableSha256": "b7f87df5bd875462a99ad9d134f07afe7f9d4f6c10d2bcd5d370ec35522ab2eb",
+      "lfNormalizedCallableSha256": "b7f87df5bd875462a99ad9d134f07afe7f9d4f6c10d2bcd5d370ec35522ab2eb",
+      "inputVariables": {
+        "E": "external assertion/exception/async scheduling"
+      },
+      "time": "O(1) fixed public entry-point assertions + E",
+      "auxiliarySpace": "O(1), including a one-byte buffer and fixed exception/task state.",
+      "assumptionsAndExternalCosts": "Sentinel failures expose accidental source delegation. Checks byte/array/async read, seek, length, position get/set, flush and capabilities; underlying read count must stay unchanged. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "SourceReadObservationTests.DisposeObserverAsync",
+      "kind": "method",
+      "disposition": "new",
+      "line": 561,
+      "endLine": 565,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 26141,
+      "callableByteLength": 184,
+      "callableSha256": "62752fe1a7e216be9ba148fff591878d86de83d84e09bf5fe5b29f9a18f28b80",
+      "lfNormalizedCallableSha256": "62752fe1a7e216be9ba148fff591878d86de83d84e09bf5fe5b29f9a18f28b80",
+      "inputVariables": {
+        "R": "external real retirement"
+      },
+      "time": "O(1) branch + R",
+      "auxiliarySpace": "O(1) async wrapper state",
+      "assumptionsAndExternalCosts": "R is actual Stream.Dispose or DisposeAsync and production observed-stream retirement; no fake cleanup or swallowed error. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceSequentialReadObservationTests.cs",
+      "name": "SourceSequentialReadObservationTests.SourceFailurePreservesExceptionAndDisablesKey",
+      "kind": "method",
+      "disposition": "modified",
+      "line": 156,
+      "endLine": 185,
+      "sourceSha256": "9b46fe3410a46d9c4491e13fef234a998815736b9e0ae6a1253c6833b5d92488",
+      "callableByteOffset": 6877,
+      "callableByteLength": 1131,
+      "callableSha256": "22647636dc4707b525986e9b86772761b188775ec384497038a617238ee95699",
+      "lfNormalizedCallableSha256": "22647636dc4707b525986e9b86772761b188775ec384497038a617238ee95699",
+      "inputVariables": {
+        "E": "external assertion/exception/async scheduling"
+      },
+      "time": "O(1) fixed fixture/close/assertion coordination + E",
+      "auxiliarySpace": "O(1) sparse fixture/hash state",
+      "assumptionsAndExternalCosts": "Two existing cases preserve read-vs-close failures. Close failure now requires real retry before successful retirement and null persistence. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "FailedCreationAndDisposalDoNotLeakOrPublish.callback2",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 322,
+      "endLine": 322,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 14608,
+      "callableByteLength": 35,
+      "callableSha256": "6277331a7e52b272103e5a4b19b29cbf16a38cf5014aed7c30512f10d65368ef",
+      "lfNormalizedCallableSha256": "6277331a7e52b272103e5a4b19b29cbf16a38cf5014aed7c30512f10d65368ef",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "FailedOwnedCloseRetainsSourceAndParentAdmissionUntilRetry.callback1",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 353,
+      "endLine": 354,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 16205,
+      "callableByteLength": 96,
+      "callableSha256": "5ad1f476d58ca3f4dad987fa55037cd8e6e97c3ff7525fd6badef9d2b9c62084",
+      "lfNormalizedCallableSha256": "5ad1f476d58ca3f4dad987fa55037cd8e6e97c3ff7525fd6badef9d2b9c62084",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "FailedOwnedCloseRetainsSourceAndParentAdmissionUntilRetry.callback2",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 360,
+      "endLine": 360,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 16626,
+      "callableByteLength": 28,
+      "callableSha256": "9193e159be4b9b24c963b6cdcc3fde87af2d001045659e485bdb6b483bd8d84b",
+      "lfNormalizedCallableSha256": "9193e159be4b9b24c963b6cdcc3fde87af2d001045659e485bdb6b483bd8d84b",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "ParentRetirementDoesNotPreventOwnedCloseRetry.callback1",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 402,
+      "endLine": 402,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 18608,
+      "callableByteLength": 48,
+      "callableSha256": "2a6846c2e62edb6a8e7af0528d3be9eaf44fd523f0aa70e3c48ba88d05e475e2",
+      "lfNormalizedCallableSha256": "2a6846c2e62edb6a8e7af0528d3be9eaf44fd523f0aa70e3c48ba88d05e475e2",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "ParentRetirementDoesNotPreventOwnedCloseRetry.callback2",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 403,
+      "endLine": 403,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 18713,
+      "callableByteLength": 28,
+      "callableSha256": "9193e159be4b9b24c963b6cdcc3fde87af2d001045659e485bdb6b483bd8d84b",
+      "lfNormalizedCallableSha256": "9193e159be4b9b24c963b6cdcc3fde87af2d001045659e485bdb6b483bd8d84b",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "ParentRetirementDoesNotPreventOwnedCloseRetry.callback3",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 407,
+      "endLine": 407,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 18979,
+      "callableByteLength": 49,
+      "callableSha256": "74c23ab6774917264d9250ee6672b83493fd3d999d0949058e186bf3135bc872",
+      "lfNormalizedCallableSha256": "74c23ab6774917264d9250ee6672b83493fd3d999d0949058e186bf3135bc872",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "ParentRetirementDoesNotPreventOwnedCloseRetry.callback4",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 421,
+      "endLine": 421,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 19638,
+      "callableByteLength": 28,
+      "callableSha256": "9193e159be4b9b24c963b6cdcc3fde87af2d001045659e485bdb6b483bd8d84b",
+      "lfNormalizedCallableSha256": "9193e159be4b9b24c963b6cdcc3fde87af2d001045659e485bdb6b483bd8d84b",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "ParentRetirementDoesNotPreventOwnedCloseRetry.callback5",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 424,
+      "endLine": 424,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 19797,
+      "callableByteLength": 28,
+      "callableSha256": "9193e159be4b9b24c963b6cdcc3fde87af2d001045659e485bdb6b483bd8d84b",
+      "lfNormalizedCallableSha256": "9193e159be4b9b24c963b6cdcc3fde87af2d001045659e485bdb6b483bd8d84b",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "AssertObserverAccessStoppedAsync.callback1",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 546,
+      "endLine": 546,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 25131,
+      "callableByteLength": 25,
+      "callableSha256": "3544a6b719e8b4b212563644d4b51f6a63ddf5b5606f1995f8957fadc3f20da6",
+      "lfNormalizedCallableSha256": "3544a6b719e8b4b212563644d4b51f6a63ddf5b5606f1995f8957fadc3f20da6",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "AssertObserverAccessStoppedAsync.callback2",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 547,
+      "endLine": 547,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 25206,
+      "callableByteLength": 45,
+      "callableSha256": "cc35e8449298455d337e11a47f7de7b65d70daa65e00a12dea8e8647f6456214",
+      "lfNormalizedCallableSha256": "cc35e8449298455d337e11a47f7de7b65d70daa65e00a12dea8e8647f6456214",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "AssertObserverAccessStoppedAsync.callback3",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 548,
+      "endLine": 549,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 25312,
+      "callableByteLength": 103,
+      "callableSha256": "51cb6dc829153298654b76f86739c9dff8f26f17b36828cda16c5da613770fd4",
+      "lfNormalizedCallableSha256": "51cb6dc829153298654b76f86739c9dff8f26f17b36828cda16c5da613770fd4",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "AssertObserverAccessStoppedAsync.callback4",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 550,
+      "endLine": 550,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 25465,
+      "callableByteLength": 40,
+      "callableSha256": "e21a5887f73ab4c8a90fd688ced737248a8a96d0c143d605d1b1c7bdbd51f0a9",
+      "lfNormalizedCallableSha256": "e21a5887f73ab4c8a90fd688ced737248a8a96d0c143d605d1b1c7bdbd51f0a9",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "AssertObserverAccessStoppedAsync.callback5",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 551,
+      "endLine": 551,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 25555,
+      "callableByteLength": 21,
+      "callableSha256": "acdd71166dbf0cbcca2c312b63d72927e0457122c4404a8232527805a41ab0de",
+      "lfNormalizedCallableSha256": "acdd71166dbf0cbcca2c312b63d72927e0457122c4404a8232527805a41ab0de",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "AssertObserverAccessStoppedAsync.callback6",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 552,
+      "endLine": 552,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 25626,
+      "callableByteLength": 23,
+      "callableSha256": "e12a16df9d9b0b123f5d11cb3044c507b0f6458eb383134e97b18205f53666fe",
+      "lfNormalizedCallableSha256": "e12a16df9d9b0b123f5d11cb3044c507b0f6458eb383134e97b18205f53666fe",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "AssertObserverAccessStoppedAsync.callback7",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 553,
+      "endLine": 553,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 25699,
+      "callableByteLength": 27,
+      "callableSha256": "a3deb9fa48e47a9f700e2c442c12b378b8dcc76aae933eb0a0940855edc9852e",
+      "lfNormalizedCallableSha256": "a3deb9fa48e47a9f700e2c442c12b378b8dcc76aae933eb0a0940855edc9852e",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceSequentialReadObservationTests.cs",
+      "name": "SourceFailurePreservesExceptionAndDisablesKey.callback2",
+      "kind": "explicit assertion lambda",
+      "disposition": "new nested callback",
+      "line": 177,
+      "endLine": 177,
+      "sourceSha256": "9b46fe3410a46d9c4491e13fef234a998815736b9e0ae6a1253c6833b5d92488",
+      "callableByteOffset": 7729,
+      "callableByteLength": 28,
+      "callableSha256": "9193e159be4b9b24c963b6cdcc3fde87af2d001045659e485bdb6b483bd8d84b",
+      "lfNormalizedCallableSha256": "9193e159be4b9b24c963b6cdcc3fde87af2d001045659e485bdb6b483bd8d84b",
+      "inputVariables": {
+        "Q": "forwarded real operation/assertion cost"
+      },
+      "time": "O(1) forwarding + Q",
+      "auxiliarySpace": "O(1) closure/delegate/task state when needed.",
+      "assumptionsAndExternalCosts": "Q is the real observer/parent/retirement operation in this raw slice plus assertion scheduling. This overlaps its enclosing method cost and must not be summed twice. Fixed sparse fixtures declare eight bytes and use short fixed identities/one-byte reads; no corpus, filesystem, decoder, native renderer or GUI. Assertion/exception work, async continuations and Stream.DisposeAsync bridge scheduling are external, not measured wall-time guarantees.",
+      "reviewStatus": "source-reviewed analytical bound only; candidate compilation/tests UNRUN"
+    }
+  ],
+  "generatedConstructs": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/FingerprintSourceTestStream.cs",
+      "sourceSha256": "b1e873baa8569dbe5eaa3130fd38e39609c5a906bb2cdc92be6ab276fe78333b",
+      "line": 48,
+      "declarationByteOffset": 2215,
+      "declarationByteLength": 52,
+      "declarationSha256": "b843e7c72b33bf729fbd93bf50bbec15bd2417291ea7ea42ff5979e73dcd68a9",
+      "disposition": "SuccessfulDisposals auto-property has generated accessors, no authored accessor body. Its increment is covered by Dispose. No explicit initializer added."
+    },
+    "Implicit zero initialization of _disposeStarted and generated async state machines/delegate closures are not additional authored rows."
+  ],
+  "retainedSiblings": [
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs",
+      "disposition": "Constructor, CanWrite, Length/Position, read overloads, ReadByte, Seek, Flush, unsupported writes/SetLength, RecordRead and RecordMetadata bodies unchanged. Their use of the changed lifetime gate does not constitute a full-file review."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "disposition": "Other existing tests, ReadFragmented and independent framing oracle are unchanged siblings; retained source/future qualification is not incremental review coverage."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceSequentialReadObservationTests.cs",
+      "disposition": "Other existing sequential tests/helpers are unchanged siblings; only the named failure test is reviewed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/FingerprintSourceTestStream.cs",
+      "disposition": "Synthetic read/seek/metadata/flush/write bodies and prior generated properties unchanged. Sparse reads never allocate DeclaredLength bytes."
+    }
+  ],
+  "acceptanceBoundaries": [
+    "Not repository-wide M6 closure, passing build/test receipt, AWE thumbnail acceptance, measured performance evidence or new cleanup framework.",
+    "No SDK/compiler/test discovery/test assembly/media decoder/native renderer/GUI workload ran for this document. Source/hash inspection and analytical costs only.",
+    "Existing one-caller serialization covers cursor, parent transcript and disposal. No concurrent/reentrant-disposal guarantee or child-close latency bound added.",
+    "Failed close retains bounded identity/hash state and externally owned source resources until explicit successful retry; parent completion stays blocked while admission is pending.",
+    "Normal successful framing/finalization is unchanged. Independent framing-oracle execution and future consumer pin/adoption remain separate gates."
+  ],
+  "retainedNestedCallbacks": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+      "name": "FailedCreationAndDisposalDoNotLeakOrPublish.callback1",
+      "line": 309,
+      "endLine": 309,
+      "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+      "callableByteOffset": 13880,
+      "callableByteLength": 48,
+      "callableSha256": "f37edd841a8ca02fb5e0f1817e1bdfa075f11b4151f0ec08a53f1e95079d256a",
+      "disposition": "retained unchanged nested callback"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceSequentialReadObservationTests.cs",
+      "name": "SourceFailurePreservesExceptionAndDisablesKey.callback1",
+      "line": 171,
+      "endLine": 171,
+      "sourceSha256": "9b46fe3410a46d9c4491e13fef234a998815736b9e0ae6a1253c6833b5d92488",
+      "callableByteOffset": 7541,
+      "callableByteLength": 25,
+      "callableSha256": "3544a6b719e8b4b212563644d4b51f6a63ddf5b5606f1995f8957fadc3f20da6",
+      "disposition": "retained unchanged nested callback"
+    }
+  ]
+}

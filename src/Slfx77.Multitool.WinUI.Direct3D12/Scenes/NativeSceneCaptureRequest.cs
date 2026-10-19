@@ -17,6 +17,7 @@ public sealed class NativeSceneCaptureRequest
     private const long Mebibyte = 1024L * 1024;
     private readonly IReadOnlyList<SceneAnimationLayer>? _animationLayers;
     private readonly float _backgroundAlpha = 1;
+    private readonly long? _backgroundFrame;
     private readonly int? _clipIndex;
     private readonly NativeSceneLimits _limits = new(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024);
     private readonly long _maximumReadbackBytes = 512 * Mebibyte;
@@ -57,12 +58,42 @@ public sealed class NativeSceneCaptureRequest
 
     /// <summary>Gets clear alpha in [0,1]; one produces opaque pixels, zero a transparent background.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is non-finite or outside [0,1].</exception>
+    /// <exception cref="ArgumentException">
+    ///     The value is below one and the appearance names a screen background, which draws every pixel opaque.
+    /// </exception>
     public float BackgroundAlpha
     {
         get => _backgroundAlpha;
-        init => _backgroundAlpha = float.IsFinite(value) && value is >= 0 and <= 1
+        init
+        {
+            if (!float.IsFinite(value) || value is < 0 or > 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(BackgroundAlpha));
+            }
+
+            if (value < 1 && Appearance.ScreenBackground is not null)
+            {
+                throw new ArgumentException(
+                    "A capture with a screen background draws opaque; its clear alpha must be one.",
+                    nameof(BackgroundAlpha));
+            }
+
+            _backgroundAlpha = value;
+        }
+    }
+
+    /// <summary>
+    ///     Gets the frame counter the appearance's screen background draws at, or null for the source's
+    ///     <see cref="IScreenBackgroundSource.FirstFrame" />; unused without a screen background.
+    /// </summary>
+    /// <remarks>A capture is a pure function of its request: no clock advances while it renders.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+    public long? BackgroundFrame
+    {
+        get => _backgroundFrame;
+        init => _backgroundFrame = value is null or >= 0
             ? value
-            : throw new ArgumentOutOfRangeException(nameof(BackgroundAlpha));
+            : throw new ArgumentOutOfRangeException(nameof(BackgroundFrame));
     }
 
     /// <summary>Whether output preserves displayed RGB and forces alpha opaque, matching a native viewport's AlphaMode.Ignore.</summary>
@@ -106,6 +137,7 @@ public sealed class NativeSceneCaptureRequest
     }
 
     /// <summary>Gets absolute scene time in seconds, also used unchanged as presentation (effect) time.</summary>
+    /// <remarks>A screen background does not read this clock; it draws at <see cref="BackgroundFrame" />.</remarks>
     /// <exception cref="ArgumentOutOfRangeException">The time is negative, non-finite or not representable as Float32.</exception>
     public double TimeSeconds
     {
@@ -187,6 +219,7 @@ public sealed class NativeSceneCaptureRequest
     ///     The caller must acquire the correct source and select <see cref="SceneCaptureState.SceneIndex" />
     ///     on its input. Native allocation limits and source clip identity remain independently validated.
     ///     Inspector selection overlays are excluded; live image saving captures those display-only overlays separately.
+    ///     A portable state carries no screen background, so neither does the request.
     /// </remarks>
     public static NativeSceneCaptureRequest FromState(SceneCaptureState state)
     {

@@ -2,6 +2,7 @@ using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Rendering;
 using Vortice.Direct3D;
@@ -16,7 +17,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     lease and surface during calls, and proves GPU retirement before disposal. Pose, normal and
 ///     image workspaces remain borrowed and must be serialized with rendering. This bounded profile
 ///     implements base color, authored rigid/deformed normal maps, occlusion and Lambert/unlit materials; game rendering
-///     extensions remain explicit.
+///     extensions remain explicit. A consumer screen background named by the initial parameters is drawn right after the
+///     clear, before every scene draw (<see cref="SceneScreenBackgroundPass" />); without one the recorded commands are
+///     exactly those of a renderer that has no screen background support.
 /// </remarks>
 internal sealed class SceneRenderer : INativeViewportRenderer
 {
@@ -28,6 +31,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private readonly bool _hasTransmission;
     private readonly SceneDrawOrder _order;
     private readonly bool _hasViewDepthOffsets;
+    private readonly bool _hasScreenBackground;
     private readonly SceneTexturePixels _pixels;
     private readonly uint _preferredSampleCount;
     private readonly ScenePresentationWorkspace? _presentation;
@@ -53,6 +57,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private Direct3D12RenderContext? _recording;
     private SceneNormalWorkspace _renderNormals;
     private long _sampleRevision;
+    private SceneScreenBackgroundPass? _screenBackground;
     private int? _selectedNodeIndex;
     private bool _selectionDirty = true;
     private SceneSelectionOverlay? _selectionOverlay;
@@ -107,6 +112,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _budget = budget;
         _preferredSampleCount = sampleCount;
         _parameters = parameters;
+        _hasScreenBackground = parameters.ScreenBackground is not null;
         var animatedVisibility = pose.Document.Animations.Any(static clip =>
             clip.PropertyTracks.Any(static track => track.Target.Kind == ScenePropertyKind.NodeVisibility));
         var authoredVisibility = pose.Document.Nodes.Any(static node => !node.Visible);
@@ -159,11 +165,17 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <summary>Gets the admitted visible color/depth sample count, or zero before device admission.</summary>
     internal uint SampleCount { get; private set; }
 
+    /// <summary>Gets the background frame counter the next frame's screen background request carries.</summary>
+    internal long BackgroundFrame { get; private set; }
+
     /// <summary>Gets conservative aligned texture staging bytes still owned before verified upload retirement.</summary>
     internal ulong TextureUploadAllocationBytes => _textures?.UploadAllocationBytes ?? 0;
 
     /// <summary>Gets admitted default texture bytes plus staging that has not fully retired.</summary>
     internal ulong ResidentTextureAllocationBytes => _textures?.ResidentAllocationBytes ?? 0;
+
+    /// <summary>Gets the screen background's aligned texture and upload-bank bytes, charged to the texture budget.</summary>
+    internal ulong ScreenBackgroundAllocationBytes => _screenBackground?.AllocationBytes ?? 0;
 
     /// <summary>Gets readiness only after all native owners initialize; a failed frame permanently faults this owner.</summary>
     public NativeViewportRenderState State => _stopping ? NativeViewportRenderState.Empty :
@@ -231,10 +243,19 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="parameters">Complete finite camera and lighting sample.</param>
     /// <exception cref="InvalidOperationException">A native operation is active, faulted, or accessed from another thread.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     The parameters add or remove a screen background (another source object of the same presence is accepted), or
+    ///     view-dependent content lacks a camera frame.
+    /// </exception>
     internal void SetParameters(SceneRenderParameters parameters)
     {
         VerifyIdle();
         ArgumentNullException.ThrowIfNull(parameters);
+        if ((parameters.ScreenBackground is not null) != _hasScreenBackground)
+        {
+            throw new NotSupportedException("A scene renderer keeps the screen background presence it was created with.");
+        }
+
         if (_hasViewDepthOffsets && parameters.Camera is null)
             throw new NotSupportedException("Explicit view-depth offsets require an acknowledged camera frame.");
         if (_presentation?.RequiresCamera == true && parameters.Camera is null)
@@ -257,6 +278,31 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _selectedNodeIndex = nodeIndex;
         _selectionDirty = true;
         StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Sets the background frame counter that the screen background request of every later frame carries.</summary>
+    /// <param name="frame">The nonnegative counter.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The counter is negative.</exception>
+    /// <exception cref="InvalidOperationException">The renderer is operating, faulted or accessed from another thread.</exception>
+    /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    /// <remarks>
+    ///     A change requests exactly one more frame through <see cref="StateChanged" /> when the scene draws a screen
+    ///     background; it changes neither the camera nor the presentation proof, and requests no continuous frames.
+    /// </remarks>
+    internal void SetBackgroundFrame(long frame)
+    {
+        VerifyIdle();
+        ArgumentOutOfRangeException.ThrowIfNegative(frame);
+        if (BackgroundFrame == frame)
+        {
+            return;
+        }
+
+        BackgroundFrame = frame;
+        if (_hasScreenBackground)
+        {
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Initializes the same scene pipeline for an explicitly owned offscreen device.</summary>
@@ -344,7 +390,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _selectionOverlay = new SceneSelectionOverlay(device);
         _resources.Add(_selectionOverlay, "scene selection outline");
         _selectionOverlay.Initialize();
-        _textures = new SceneTextureResources(device, _pixels, _drawRoute is not null);
+        _textures = new SceneTextureResources(device, _pixels, _drawRoute is not null, _hasScreenBackground);
         _resources.Add(_textures, "scene textures");
         _textures.Initialize(_budget.TextureBytes, default);
         _pipeline = new ScenePipelineResources(device, SampleCount);
@@ -352,8 +398,24 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _pipeline.Initialize();
         if (_hasTransmission) _pipeline.PrepareTransmissionPipelines();
         if (_hasViewDepthOffsets) _pipeline.PrepareViewDepthOffsetPipelines();
+        InitializeScreenBackground(device);
         _targets = new SceneFrameTargets(device, SampleCount);
         _resources.Add(_targets, "scene frame targets");
+    }
+
+    /// <summary>Creates the screen background pass for a scene that declares a source; any other scene creates nothing.</summary>
+    /// <param name="device">The renderer's device, inside the guarded preparation callback.</param>
+    /// <remarks>The pass is owned before its fallible initialization, as every renderer child is.</remarks>
+    private void InitializeScreenBackground(Direct3D12Device device)
+    {
+        if (!_hasScreenBackground)
+        {
+            return;
+        }
+
+        _screenBackground = new SceneScreenBackgroundPass(device, SampleCount);
+        _resources.Add(_screenBackground, "scene screen background");
+        _screenBackground.Initialize();
     }
 
     /// <summary>Submits the ordinary scene draws and a target copy without presenting a window or advancing viewport counters.</summary>
@@ -633,6 +695,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                     native.CurrentTarget().Buffer, SampleCount > 1 ? _targets.ColorResource : null);
             }
 
+            PrepareScreenBackground(native);
             _recording!.RecordTarget(native, in frame,
                 (Renderer: this, Target: native, Readback: readback, Token: cancellationToken),
                 static (in context, state) =>
@@ -681,6 +744,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         commands.ClearRenderTargetView(_targets!.ColorTarget,
             new Color4(background.X, background.Y, background.Z, alpha));
         commands.ClearDepthStencilView(_targets.DepthTarget, ClearFlags.Depth, 1, 0);
+        RecordScreenBackground(commands, target);
         var snapshotRecorded = false;
         var opaqueBlendRecorded = false;
         foreach (var instance in _order.Indices)
@@ -709,6 +773,47 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _selectionOverlay!.Draw(commands, _pipeline!, _parameters.ViewProjection);
         _targets.ResolveTo(commands, color);
         readback?.Record(commands, color, ResourceStates.RenderTarget);
+    }
+
+    /// <summary>Stages this frame's screen background image before recording; a scene without a source does nothing.</summary>
+    /// <param name="native">The frame's target, whose pixel size the request carries.</param>
+    /// <exception cref="InvalidOperationException">The parameters lost the renderer's source or camera frame.</exception>
+    /// <remarks>
+    ///     The request carries the target's size, the parameters' camera frame and <see cref="BackgroundFrame" />. The pass
+    ///     is charged to the texture budget the scene's own textures leave. Any failure faults the frame like every other
+    ///     staging failure, before a command is recorded.
+    /// </remarks>
+    private void PrepareScreenBackground(IDirect3D12RenderTarget native)
+    {
+        if (_screenBackground is not { } background)
+        {
+            return;
+        }
+
+        // SetParameters keeps the presence fixed, and only a camera-frame parameter sample can name a source.
+        var source = _parameters.ScreenBackground ??
+                     throw new InvalidOperationException("The scene renderer lost its screen background source.");
+        var camera = _parameters.Camera ??
+                     throw new InvalidOperationException("A screen background requires an explicit camera frame.");
+        var request = new ScreenBackgroundRequest(checked((int)native.PixelWidth), checked((int)native.PixelHeight),
+            camera, BackgroundFrame);
+        var used = _textures!.AllocationBytes;
+        background.Prepare(source, in request, _textures, _budget.TextureBytes > used ? _budget.TextureBytes - used : 0);
+    }
+
+    /// <summary>Records the staged screen background after the clear and restores the scene's bindings.</summary>
+    /// <param name="commands">The open recorder, after the color and depth clear.</param>
+    /// <param name="target">The frame's target, whose size the draw maps the image over.</param>
+    /// <remarks>A scene without a source records nothing here.</remarks>
+    private void RecordScreenBackground(ID3D12GraphicsCommandList commands, IDirect3D12RenderTarget target)
+    {
+        if (_screenBackground is not { } background)
+        {
+            return;
+        }
+
+        background.Record(commands, _textures!, target.PixelWidth, target.PixelHeight);
+        RestoreSceneBindings(commands, target);
     }
 
     /// <summary>Writes complete color and depth for the exactly opaque fragments of eligible blended surfaces.</summary>

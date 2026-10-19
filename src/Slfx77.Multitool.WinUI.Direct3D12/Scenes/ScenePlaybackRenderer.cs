@@ -272,6 +272,25 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         if (!_sourceCancellation.IsCancellationRequested) _renderer.SetSelection(nodeIndex);
     }
 
+    /// <summary>Forwards the screen background frame counter without changing pose, camera or playback position.</summary>
+    /// <param name="frame">The nonnegative counter.</param>
+    /// <remarks>
+    ///     A renderer that is faulted, retiring or serving a canceled source keeps its counter: it draws no further frame,
+    ///     and its owner hands the counter to the next renderer it creates.
+    /// </remarks>
+    internal void SetBackgroundFrame(long frame)
+    {
+        VerifyIdle();
+        ArgumentOutOfRangeException.ThrowIfNegative(frame);
+        if (_sourceCancellation.IsCancellationRequested ||
+            _renderer.State is not (NativeViewportRenderState.Preparing or NativeViewportRenderState.Ready))
+        {
+            return;
+        }
+
+        _renderer.SetBackgroundFrame(frame);
+    }
+
     /// <summary>Reads raster coverage from the retained current frame without advancing animation or presenting another frame.</summary>
     /// <param name="candidates">Original node and contiguous primitive ranges from the current source mapping.</param>
     /// <param name="location">Exact current physical viewport and device pixel.</param>

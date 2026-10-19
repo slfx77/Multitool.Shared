@@ -27,8 +27,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <param name="device">Borrowed shared device whose lifetime encloses all resources.</param>
 /// <param name="pixels">Privately prepared typed texture pixels and exact selected pose/image identity.</param>
 /// <param name="prepareBaseColorComponentViews">Whether application draw routes can borrow raw level-zero color components.</param>
+/// <param name="reserveScreenBackgroundDescriptor">
+///     Whether the heap ends with one more renderer-reserved view for a consumer screen background; without it the heap
+///     layout is exactly the one before screen backgrounds existed.
+/// </param>
 internal sealed class SceneTextureResources(Direct3D12Device device, SceneTexturePixels pixels,
-    bool prepareBaseColorComponentViews = false)
+    bool prepareBaseColorComponentViews = false, bool reserveScreenBackgroundDescriptor = false)
     : IDisposable, ISubmissionParticipant
 {
     /// <summary>Conservative D3D12 shader-visible CBV/SRV/UAV descriptor cap, including the private fallback.</summary>
@@ -65,6 +69,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     private bool _recorded;
     private bool _recordingAttempted;
     private ShaderDescriptorHeap? _samplerHeap;
+    private ShaderDescriptorRange? _screenBackgroundDescriptor;
     private bool _stopping;
     private ulong _textureAllocationBytes;
     private ShaderDescriptorHeap? _textureHeap;
@@ -112,6 +117,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         _textureHeap = null;
         _samplerHeap = null;
         _opaqueDescriptors = null;
+        _screenBackgroundDescriptor = null;
         _imageDescriptors.Clear();
         _samplerDescriptors.Clear();
         _materialDescriptors.Clear();
@@ -168,7 +174,8 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         }
 
         var textureDescriptorCount =
-            checked(materialTextureStart + materials.Count * MaterialRoleCount + OpaqueDescriptorCount);
+            checked(materialTextureStart + materials.Count * MaterialRoleCount + OpaqueDescriptorCount +
+                    ScreenBackgroundDescriptorCount);
         var samplerCount = checked(samplers.Count + 1 + samplerTables.Count * MaterialRoleCount);
         if (textureDescriptorCount > MaximumTextureDescriptors || samplerCount > MaximumSamplerDescriptors)
             throw new InvalidOperationException(
@@ -255,6 +262,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
 
         InitializeMaterialTables(materials, cancellationToken);
         InitializeOpaqueDescriptors();
+        InitializeScreenBackgroundDescriptor();
         cancellationToken.ThrowIfCancellationRequested();
         _initialized = true;
     }
@@ -388,6 +396,33 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         if ((uint)slot >= OpaqueDescriptorCount) throw new ArgumentOutOfRangeException(nameof(slot));
     }
 
+    /// <summary>Gets the reserved CPU view slot for the owning renderer's screen background image.</summary>
+    /// <returns>The descriptor location, initially a valid null sRGB view.</returns>
+    /// <exception cref="InvalidOperationException">This graph reserved no screen background view.</exception>
+    /// <remarks>The caller must prove GPU users retired before rewriting a previously submitted descriptor.</remarks>
+    internal CpuDescriptorHandle GetScreenBackgroundCpuDescriptor()
+    {
+        return RequireScreenBackgroundDescriptor().Cpu();
+    }
+
+    /// <summary>Gets the screen background view without changing the scene's bound descriptor heaps.</summary>
+    /// <returns>The borrowed shader-visible descriptor valid through scene retirement.</returns>
+    /// <exception cref="InvalidOperationException">This graph reserved no screen background view.</exception>
+    internal GpuDescriptorHandle GetScreenBackgroundGpuDescriptor()
+    {
+        return RequireScreenBackgroundDescriptor().Gpu();
+    }
+
+    /// <summary>Rejects screen background access on a graph that reserved no view for it, or before it is ready.</summary>
+    /// <returns>The reserved one-descriptor range.</returns>
+    /// <exception cref="InvalidOperationException">No view was reserved, or the graph is not initialized.</exception>
+    private ShaderDescriptorRange RequireScreenBackgroundDescriptor()
+    {
+        VerifyReady();
+        return _screenBackgroundDescriptor ??
+               throw new InvalidOperationException("This scene texture graph reserved no screen background view.");
+    }
+
     /// <summary>Collects exact selected material identities plus a private absent-material fallback.</summary>
     /// <param name="cancellationToken">Cancellation observed while traversing selected instances.</param>
     /// <returns>The sorted material domain, with the private minus-one fallback first.</returns>
@@ -461,6 +496,30 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 Shader4ComponentMapping = DefaultShaderComponentMapping,
                 Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
             }, _opaqueDescriptors.Cpu(slot));
+    }
+
+    /// <summary>Gets one when the heap ends with the screen background view, else zero.</summary>
+    private int ScreenBackgroundDescriptorCount => reserveScreenBackgroundDescriptor ? 1 : 0;
+
+    /// <summary>
+    ///     Allocates the optional screen background view after the opaque range, as a valid null sRGB view until its owner
+    ///     writes the image's view; a graph without the reservation allocates nothing.
+    /// </summary>
+    private void InitializeScreenBackgroundDescriptor()
+    {
+        if (!reserveScreenBackgroundDescriptor)
+        {
+            return;
+        }
+
+        _screenBackgroundDescriptor = _textureHeap!.Allocate();
+        device.Device.CreateShaderResourceView(null, new ShaderResourceViewDescription
+        {
+            Format = Format.R8G8B8A8_UNorm_SRgb,
+            ViewDimension = ShaderResourceViewDimension.Texture2D,
+            Shader4ComponentMapping = DefaultShaderComponentMapping,
+            Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
+        }, _screenBackgroundDescriptor.Cpu());
     }
 
     /// <summary>Forms a table identity from all eleven original sampler indices, with minus one for an absent texture.</summary>

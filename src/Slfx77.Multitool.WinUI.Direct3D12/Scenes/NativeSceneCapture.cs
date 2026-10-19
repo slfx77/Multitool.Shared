@@ -19,6 +19,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///         The flow follows BMT's headless offscreen renderer; see the renderer NOTICE.md. Materials and
 ///         effects are limited to what the shared renderer admits; unsupported content fails preparation.
 ///     </para>
+///     <para>
+///         An appearance with a screen background draws it at the request's
+///         <see cref="NativeSceneCaptureRequest.BackgroundFrame" />, or the source's first frame, for the output's own
+///         pixel size and camera frame, on this owner's render thread; the source must tolerate a live view calling it
+///         at the same time.
+///     </para>
 /// </remarks>
 public sealed class NativeSceneCapture : IAsyncDisposable
 {
@@ -246,6 +252,13 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         var renderer = resources.Own(new SceneRenderer(prepared.Samples, prepared.Pixels, request.Limits.Budget,
             request.Appearance.CreateParameters(request.Appearance.CreateFrame(request.AspectRatio),
                 request.BackgroundAlpha), 4, drawRouteFactory: prepared.DrawRouteFactory), 2);
+        if (request.Appearance.ScreenBackground is { } background)
+        {
+            // A capture is a pure function of its request: the background draws its explicit or first frame.
+            ScreenBackgroundClock.Validate(background);
+            renderer.SetBackgroundFrame(request.BackgroundFrame ?? background.FirstFrame);
+        }
+
         var camera = SampleAndFrame(prepared, request, cancellationToken);
         renderer.SetParameters(request.Appearance.CreateParameters(camera, request.BackgroundAlpha));
         var target = resources.Own(new Direct3D12OffscreenTarget(device), 1);

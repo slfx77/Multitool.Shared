@@ -30,6 +30,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     private readonly HashSet<NativeSceneRequest> _requests = [];
     private readonly HashSet<NativeSceneCameraInput> _retiredCameraInputs = [];
     private bool _active = true;
+    private long? _backgroundFrame;
     private long _cameraCommand;
     private NativeSceneCameraInput? _cameraInput;
     private bool _capturing;
@@ -129,6 +130,19 @@ internal sealed class NativeSceneController : IAsyncDisposable
         {
             VerifyAccess();
             return _cameraCommand;
+        }
+    }
+
+    /// <summary>
+    ///     Gets the screen background frame counter the shown scene, and every scene shown later, draws at; null until a
+    ///     host sets one, when each scene draws its source's first frame.
+    /// </summary>
+    internal long? BackgroundFrame
+    {
+        get
+        {
+            VerifyAccess();
+            return _backgroundFrame;
         }
     }
 
@@ -818,17 +832,26 @@ internal sealed class NativeSceneController : IAsyncDisposable
 
     /// <summary>Updates camera/lighting on the current scene while invalidating its old presentation proof.</summary>
     /// <param name="appearance">Complete immutable camera and lighting settings.</param>
+    /// <exception cref="NotSupportedException">
+    ///     The appearance adds or removes a screen background; the scene keeps the presence it was opened with. Nothing
+    ///     changes, including the camera input's binding.
+    /// </exception>
     internal void SetAppearance(NativeSceneAppearance appearance)
     {
         var request = RequirePrepared();
         ArgumentNullException.ThrowIfNull(appearance);
+        if ((appearance.ScreenBackground is null) != (request.Playback!.Appearance.ScreenBackground is null))
+        {
+            throw new NotSupportedException("A shown scene keeps the screen background presence it was opened with.");
+        }
+
         var command = ++_cameraCommand;
         InvalidateInspectionEvidence();
         _cameraInput?.InvalidateForAppearance();
         if (!IsCurrent(request) || command != _cameraCommand)
             throw new OperationCanceledException("A newer source or camera command superseded this appearance.");
         request.Viewport!.ResetPresentation();
-        request.Playback!.SetAppearance(appearance);
+        request.Playback.SetAppearance(appearance);
         QueueState();
     }
 
@@ -946,6 +969,26 @@ internal sealed class NativeSceneController : IAsyncDisposable
         if (!active) StopOnDeparture();
         _current?.Viewport?.SetPresentationActive(active);
         QueueState();
+    }
+
+    /// <summary>Sets the screen background frame counter for the shown scene and every scene this view shows later.</summary>
+    /// <param name="frame">The nonnegative counter.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The counter is negative.</exception>
+    /// <exception cref="ObjectDisposedException">The view is disposed.</exception>
+    /// <exception cref="InvalidOperationException">The call is off the view's thread or overlaps a frame capture.</exception>
+    /// <remarks>
+    ///     A change invalidates one frame of a scene that draws a screen background. It resets no presentation proof,
+    ///     inspection evidence, camera command or playback position, and a replaced scene continues the counter.
+    /// </remarks>
+    internal void SetBackgroundFrame(long frame)
+    {
+        VerifyAlive();
+        ArgumentOutOfRangeException.ThrowIfNegative(frame);
+        _backgroundFrame = frame;
+        if (_current is { } request && IsCurrent(request))
+        {
+            request.Playback?.SetBackgroundFrame(frame);
+        }
     }
 
     /// <summary>Prepares one pending owner without changing the current source, camera or failure state.</summary>
@@ -1147,6 +1190,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         NativeSceneLimits limits)
     {
         var viewport = request.CreateViewport(appearance, limits);
+        StartBackgroundFrame(request.Playback!, appearance);
         AutomationProperties.SetAutomationId(viewport.Panel, "NativeSceneView.Viewport");
         viewport.StateChanged += OnViewportStateChanged;
         viewport.FrameCompleted += OnViewportStateChanged;
@@ -1157,6 +1201,25 @@ internal sealed class NativeSceneController : IAsyncDisposable
         if (!IsCurrent(request)) return false;
         _host.Content = viewport;
         return IsCurrent(request);
+    }
+
+    /// <summary>Hands a newly created renderer the view's screen background counter before its first frame.</summary>
+    /// <param name="playback">The unconfigured renderer of the scene being mounted.</param>
+    /// <param name="appearance">The appearance the scene opens with.</param>
+    /// <exception cref="ArgumentException">The appearance's source declares an invalid clock.</exception>
+    /// <remarks>
+    ///     A replaced scene continues the counter a host set; until a host sets one, a scene with a screen background
+    ///     draws its source's first frame.
+    /// </remarks>
+    private void StartBackgroundFrame(ScenePlaybackRenderer playback, NativeSceneAppearance appearance)
+    {
+        if (appearance.ScreenBackground is not { } source)
+        {
+            return;
+        }
+
+        ScreenBackgroundClock.Validate(source);
+        playback.SetBackgroundFrame(_backgroundFrame ?? source.FirstFrame);
     }
 
     /// <summary>Stops native use before visual detachment, then drains source release without losing failed owners.</summary>

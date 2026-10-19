@@ -5,6 +5,7 @@ using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Core.Tests.Presentation;
 using Slfx77.Multitool.Core.Worlds;
 using Xunit;
 
@@ -249,6 +250,22 @@ public sealed class WorldSceneDocumentTests
         Assert.Same(full, walled.Collision);
         Assert.Null(walled.GroundCollision);
         Assert.True(walled.CanWalk);
+    }
+
+    /// <summary>
+    ///     A document declares no screen background by default, so its view keeps the clear color, and keeps the exact
+    ///     source it is given, which the view borrows and never copies or disposes.
+    /// </summary>
+    [Fact]
+    public void ScreenBackgroundDefaultsToNoneAndIsKeptAsGiven()
+    {
+        Assert.Null(new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()).ScreenBackground);
+        var source = new ScreenBackgroundTestSource(12, 1);
+        var scene = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+        {
+            ScreenBackground = source
+        };
+        Assert.Same(source, scene.ScreenBackground);
     }
 
     /// <summary>Creates the north-up frame of a Z-up world.</summary>

@@ -178,4 +178,61 @@ public sealed class NativeSceneAppearanceTests
         Assert.Equal(0.25f, parameters.Ambient.X);
         Assert.Equal(frame.Pose.Position, parameters.Eye);
     }
+
+    /// <summary>
+    ///     Naming a screen background keeps every other value exactly, and every later camera and fill change keeps the
+    ///     same source instance, so a camera move can never drop the background.
+    /// </summary>
+    [Fact]
+    public void ScreenBackgroundSurvivesCameraAndFillChanges()
+    {
+        var source = new ScreenBackgroundTestSource(12, 1);
+        var original = Appearance(new Vector3(0.1f, 0.2f, 0.3f), new Vector3(1f, 2f, 3f), 2.5f,
+            new Vector3(0.4f, 0.5f, 0.6f)).WithWireframe(true);
+
+        var named = original.WithScreenBackground(source);
+
+        Assert.Null(original.ScreenBackground);
+        Assert.Same(source, named.ScreenBackground);
+        Assert.Same(original.Camera, named.Camera);
+        Assert.Same(original.Lens, named.Lens);
+        Assert.Equal(original.Background, named.Background);
+        Assert.Equal(original.LightDirection, named.LightDirection);
+        Assert.Equal(original.LightIntensity, named.LightIntensity);
+        Assert.Equal(original.Ambient, named.Ambient);
+        Assert.True(named.Wireframe);
+        var moved = named.WithCamera(new CameraPose(Vector3.One, -Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.Orthographic(10f, 1f, 50f));
+        Assert.Same(source, moved.ScreenBackground);
+        Assert.Same(source, moved.WithWireframe(false).ScreenBackground);
+        Assert.Null(moved.WithScreenBackground(null).ScreenBackground);
+    }
+
+    /// <summary>Render parameters carry the named source; a portable capture state restores none.</summary>
+    [Fact]
+    public void ParametersCarryTheSourceAndCaptureStatesCarryNone()
+    {
+        var source = new ScreenBackgroundTestSource();
+        var plain = Appearance();
+        var named = plain.WithScreenBackground(source);
+
+        Assert.Same(source, named.CreateParameters(named.CreateFrame(1.5f)).ScreenBackground);
+        Assert.Null(plain.CreateParameters(plain.CreateFrame(1.5f)).ScreenBackground);
+        var state = new SceneCaptureState(0, 320, 200, named.Camera, named.Lens, named.Background,
+            named.LightDirection, named.Ambient, named.LightIntensity, false, null, 0, 0);
+        Assert.Null(NativeSceneAppearance.FromCaptureState(state).ScreenBackground);
+    }
+
+    /// <summary>A screen background draws every pixel opaque, so parameters refuse a translucent clear beneath it.</summary>
+    /// <remarks>Control: the same translucent clear without a source is accepted.</remarks>
+    [Fact]
+    public void TranslucentClearUnderAScreenBackgroundIsRefused()
+    {
+        var plain = Appearance();
+        var named = plain.WithScreenBackground(new ScreenBackgroundTestSource());
+
+        Assert.Throws<ArgumentException>(() => named.CreateParameters(named.CreateFrame(1f), 0.5f));
+        Assert.Equal(0.5f, plain.CreateParameters(plain.CreateFrame(1f), 0.5f).BackgroundAlpha);
+        Assert.Equal(1f, named.CreateParameters(named.CreateFrame(1f)).BackgroundAlpha);
+    }
 }

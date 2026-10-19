@@ -81,6 +81,11 @@ The shared `CameraFrame` overload supplies that transform, eye and forward
 direction from one immutable frame also available to inspection. It retains the
 camera profile's explicit finite projection limits.
 
+A scene may declare a consumer [screen background](screen-backgrounds.md): an RGBA8
+image drawn right after the clear and before every scene draw, over the whole target
+through an integer nearest map, with no depth test or write. A scene without one
+creates no pass and records exactly the commands described above.
+
 The renderer requests frames on invalidation. Camera/lighting changes retain its
 resource owners. The shared [scene controller](native-scene-view.md) supplies
 absolute animation sampling, request identity and source/native ownership.

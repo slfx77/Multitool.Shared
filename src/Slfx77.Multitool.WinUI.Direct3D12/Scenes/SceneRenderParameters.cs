@@ -19,13 +19,27 @@ internal sealed class SceneRenderParameters
     /// <param name="ambient">Finite nonnegative linear RGB ambient light.</param>
     /// <param name="backgroundAlpha">Unit-interval clear alpha; ordinary viewport backgrounds remain opaque.</param>
     /// <param name="wireframe">Draws triangle edges using their existing material instead of filled triangles.</param>
+    /// <param name="screenBackground">
+    ///     The borrowed consumer screen background drawn first in every frame, or null. It needs this camera frame, so
+    ///     only this constructor accepts one.
+    /// </param>
+    /// <exception cref="ArgumentException">A screen background is named and the clear alpha is below one.</exception>
     internal SceneRenderParameters(CameraFrame camera, Vector3 background, Vector3 lightDirection,
-        float lightIntensity, Vector3 ambient, float backgroundAlpha = 1, bool wireframe = false)
+        float lightIntensity, Vector3 ambient, float backgroundAlpha = 1, bool wireframe = false,
+        IScreenBackgroundSource? screenBackground = null)
         : this((camera ?? throw new ArgumentNullException(nameof(camera))).ViewProjection,
             camera.Pose.Position, camera.Pose.Forward, background, lightDirection, lightIntensity, ambient,
             backgroundAlpha, wireframe, camera.Lens.IsPerspective)
     {
+        // The background pass writes every pixel opaque; a translucent clear under it would be overwritten unseen.
+        if (screenBackground is not null && BackgroundAlpha < 1)
+        {
+            throw new ArgumentException("A screen background draws opaque; its clear alpha must be one.",
+                nameof(backgroundAlpha));
+        }
+
         Camera = camera;
+        ScreenBackground = screenBackground;
     }
 
     /// <summary>Validates and retains one complete camera, background and explicit lighting sample.</summary>
@@ -89,6 +103,9 @@ internal sealed class SceneRenderParameters
 
     /// <summary>Gets whether material-bearing triangle edges replace filled triangles.</summary>
     internal bool Wireframe { get; }
+
+    /// <summary>Gets the borrowed consumer screen background, or null; present only with <see cref="Camera" />.</summary>
+    internal IScreenBackgroundSource? ScreenBackground { get; }
 
     /// <summary>Gets unit light direction XYZ and nonnegative intensity W.</summary>
     internal Vector4 LightDirectionAndIntensity { get; }

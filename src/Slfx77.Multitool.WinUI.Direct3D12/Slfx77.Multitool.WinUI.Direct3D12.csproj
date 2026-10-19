@@ -25,6 +25,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Scenes/Shaders/Scene.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.Scene.hlsl" />
+    <EmbeddedResource Include="Scenes/Shaders/SceneScreenBackground.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneScreenBackground.hlsl" />
     <None Include="../../LICENSE" Link="LICENSE.0BSD.txt" Pack="true"
           PackagePath="notices/Direct3D12/LICENSE.0BSD.txt"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"

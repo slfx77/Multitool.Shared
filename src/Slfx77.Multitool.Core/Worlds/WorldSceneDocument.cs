@@ -16,7 +16,9 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///     <see cref="WaterPlanes" />), streamed by cell through <see cref="ChunkSource" />, or both (for example always-loaded
 ///     persistent objects plus streamed cells). Models and sprites are referenced by key and never copied here; a
 ///     consumer renderer resolves the keys itself, and the shared default renderer resolves them through
-///     <see cref="Content" />. Source-specific inputs that no generic renderer uses (weather, sky, image space, per-object
+///     <see cref="Content" />. A screen-space background image (<see cref="ScreenBackground" />, such as a game's sky
+///     painted into the frame before the scene) is generic and drawn by the default view; what it depicts stays the
+///     consumer's. Source-specific inputs that no generic renderer uses (weather, sky geometry, image space, per-object
 ///     material swaps) stay with the consumer renderer, which finds them through entry and element identities.
 /// </remarks>
 public sealed class WorldSceneDocument
@@ -192,6 +194,18 @@ public sealed class WorldSceneDocument
 
     /// <summary>Gets the optional provider resolving model and sprite keys for the shared default renderer.</summary>
     public IWorldSceneContentProvider? Content { get; init; }
+
+    /// <summary>
+    ///     Gets the optional screen-space background the default view draws first in every frame, over the whole viewport
+    ///     and behind all geometry; null keeps the view's clear color.
+    /// </summary>
+    /// <remarks>
+    ///     The view asks the source for an image each frame and stretches it over the viewport through
+    ///     <see cref="ScreenBackgroundSampling.SourceIndex" />; it advances the source's frame counter at the source's rate
+    ///     while the scene is shown (<see cref="IScreenBackgroundSource" />). The source is borrowed, never disposed, and
+    ///     must hold immutable state only.
+    /// </remarks>
+    public IScreenBackgroundSource? ScreenBackground { get; init; }
 
     /// <summary>
     ///     Gets optional motion options in this document's own units, which views use instead of the defaults they derive

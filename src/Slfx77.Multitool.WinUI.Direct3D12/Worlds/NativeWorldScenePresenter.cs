@@ -2,6 +2,7 @@
 
 using System.Collections.Concurrent;
 using System.Numerics;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -48,7 +49,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     the models already loaded and restores the camera, its mode and the selection once the new scene presents. All
 ///     of them are used through their public members only. Scenes over 4,096 placements, scenes that only
 ///     stream cells and scenes with nothing to show are refused with a visible message until chunk streaming arrives
-///     (slice S4.6); billboards, lights, water and streamed cells beside placed instances are noted, not drawn.
+///     (slice S4.6); billboards, lights, water and streamed cells beside placed instances are noted, not drawn. A
+///     document's <see cref="WorldSceneDocument.ScreenBackground" /> is drawn first in every frame; the presenter
+///     advances its frame counter at the source's rate only while the scene is shown and its pane active, and never
+///     resets it (<see cref="BackgroundFrame" />).
 ///     <para>
 ///         Selection uses the presenter's own element domain: one occurrence per selectable placement, numbered by
 ///         <see cref="MaterializedMarkerTargets.FromElements" /> with the full 64-bit identities, scoped to the scene
@@ -72,6 +76,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private static readonly NativeScenePreparationOptions Preparation =
         new(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024);
 
+    private readonly WorldSceneBackgroundCounter _backgroundCounter = new();
     private readonly NativeSceneCameraControls _cameraControls = new();
     private readonly TextBlock _cameraHeading = new() { FontWeight = FontWeights.SemiBold };
     private readonly TextBlock _displayHeading = new() { FontWeight = FontWeights.SemiBold };
@@ -109,6 +114,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private readonly StackPanel _settings = new() { Spacing = 8 };
     private readonly NativeSceneView _view = new();
     private NativeSceneAppearance? _appearance;
+    private DispatcherQueueTimer? _backgroundTimer;
     private bool _bound;
     private Exception? _cameraControlsFailure;
     private ICameraCollisionProvider? _collision;
@@ -238,6 +244,16 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
     /// <summary>Gets whether textures are presented point sampled at full resolution (faithful texture filtering).</summary>
     public bool PointSampledTextures => _pointSampled;
+
+    /// <summary>
+    ///     Gets the frame counter the shown scene's screen background draws at, or null while no shown scene declares one.
+    /// </summary>
+    /// <remarks>
+    ///     The counter starts at the first shown source's <see cref="IScreenBackgroundSource.FirstFrame" />, advances once
+    ///     per tick at the shown source's <see cref="IScreenBackgroundSource.FramesPerSecond" /> while the scene is shown
+    ///     and the pane active, and is never reset while this presenter lives, across presentations and sources alike.
+    /// </remarks>
+    public long? BackgroundFrame => _bound && !_disposed ? _backgroundCounter.ShownFrame : null;
 
     /// <summary>
     ///     Gets the identities of the layer sets the viewer turned off, which stay off for later scenes of this
@@ -405,8 +421,15 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             var camera = WorldSceneCameraPlan.CreateStartCamera(document, up, motion,
                 (float)(_view.ActualWidth / _view.ActualHeight));
             var light = WorldSceneCameraPlan.ResolveLightDirection(up, WorldSceneCameraPlan.ResolveFront(document, up));
+            // The scene opens at the presenter's background counter, which a new scene continues and never resets.
+            var background = document.ScreenBackground;
+            if (_backgroundCounter.Present(background) is { } backgroundFrame)
+            {
+                _view.SetBackgroundFrame(backgroundFrame);
+            }
+
             var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, _options.Background, light, .75f,
-                new Vector3(.2f));
+                new Vector3(.2f)).WithScreenBackground(background);
             _cameraControls.ClearBinding();
             var composed = map.Document;
             // World cameras, placements and collision already share these exact source-coordinate numbers.
@@ -522,6 +545,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         if (_disposed) return;
         _cameraControls.SetPresentationActive(active);
         _view.SetPresentationActive(active);
+        _backgroundCounter.SetActive(active);
+        UpdateBackgroundTimer();
     }
 
     /// <inheritdoc />
@@ -748,6 +773,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             _failure = failure;
             _preparing = false;
             _messageText = Message("WorldScene.Failed", failure.Message);
+            _backgroundCounter.Clear();
+            UpdateBackgroundTimer();
             Publish();
             return;
         }
@@ -778,6 +805,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
         _ready = true;
         _preparing = false;
+        _backgroundCounter.MarkReady();
+        UpdateBackgroundTimer();
         if (_restore is { } restore)
         {
             // A display change recomposed the scene: put the camera and the selection back where they were.
@@ -787,6 +816,64 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         }
 
         return true;
+    }
+
+    /// <summary>Starts, retimes or stops the screen background timer so it runs exactly while the counter runs.</summary>
+    private void UpdateBackgroundTimer()
+    {
+        if (!_disposed && _backgroundCounter.IsRunning)
+        {
+            var timer = _backgroundTimer ??= CreateBackgroundTimer();
+            var interval = _backgroundCounter.Interval;
+            if (timer.Interval != interval)
+            {
+                timer.Interval = interval;
+            }
+
+            if (!timer.IsRunning)
+            {
+                timer.Start();
+            }
+        }
+        else if (_backgroundTimer is { IsRunning: true } running)
+        {
+            running.Stop();
+        }
+    }
+
+    /// <summary>Creates the repeating screen background timer on the root's dispatcher.</summary>
+    /// <returns>The stopped timer.</returns>
+    private DispatcherQueueTimer CreateBackgroundTimer()
+    {
+        var timer = _root.DispatcherQueue.CreateTimer();
+        timer.IsRepeating = true;
+        timer.Tick += OnBackgroundTick;
+        return timer;
+    }
+
+    /// <summary>Advances the screen background counter by one frame and hands it to the shown scene.</summary>
+    /// <param name="sender">The timer.</param>
+    /// <param name="args">Unused.</param>
+    private void OnBackgroundTick(DispatcherQueueTimer sender, object args)
+    {
+        if (_disposed || _backgroundCounter.Advance() is not { } frame)
+        {
+            sender.Stop();
+            return;
+        }
+
+        try
+        {
+            _view.SetBackgroundFrame(frame);
+        }
+        catch (ObjectDisposedException)
+        {
+            sender.Stop();
+        }
+        catch (InvalidOperationException)
+        {
+            // A frame capture holds the view during this tick; the next tick hands the counter on.
+        }
     }
 
     /// <summary>Recomposes the shown (or preparing) scene for a display change, keeping its camera and selection.</summary>
@@ -988,6 +1075,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         WalkBody = null;
         GroundCoveredNodeCount = 0;
         _presentationToken = CancellationToken.None;
+        _backgroundCounter.Clear();
+        UpdateBackgroundTimer();
         if (presentation is null) BuildLayerToggles();
         Publish();
     }
@@ -1099,6 +1188,14 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         List<Exception> failures = [];
         _root.Loaded -= OnLoaded;
         _pointSampling.Toggled -= OnPointSamplingToggled;
+        if (_backgroundTimer is { } backgroundTimer)
+        {
+            backgroundTimer.Tick -= OnBackgroundTick;
+            backgroundTimer.Stop();
+            _backgroundTimer = null;
+        }
+
+        _backgroundCounter.Clear();
         _models = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
         _restore = null;
         _view.StateChanged -= OnViewStateChanged;

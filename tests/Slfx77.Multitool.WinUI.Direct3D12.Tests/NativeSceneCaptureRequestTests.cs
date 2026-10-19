@@ -190,4 +190,46 @@ public sealed class NativeSceneCaptureRequestTests
         Assert.Throws<ArgumentException>(() => new NativeSceneCaptureRequest(10, 10, Appearance())
             { AnimationLayers = layers, ClipIndex = 0 });
     }
+
+    /// <summary>
+    ///     A capture names its screen background frame explicitly or takes the source's first frame (null); a negative
+    ///     frame is refused, and the whole 64-bit range above zero is admitted.
+    /// </summary>
+    [Fact]
+    public void BackgroundFrameIsExplicitOrTheSourcesFirstFrame()
+    {
+        Assert.Null(new NativeSceneCaptureRequest(10, 10, Appearance()).BackgroundFrame);
+        Assert.Equal(0L, new NativeSceneCaptureRequest(10, 10, Appearance()) { BackgroundFrame = 0 }.BackgroundFrame);
+        Assert.Equal(long.MaxValue,
+            new NativeSceneCaptureRequest(10, 10, Appearance()) { BackgroundFrame = long.MaxValue }.BackgroundFrame);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new NativeSceneCaptureRequest(10, 10, Appearance())
+            { BackgroundFrame = -1 });
+    }
+
+    /// <summary>A screen background draws every pixel opaque, so a capture with one refuses a translucent clear.</summary>
+    /// <remarks>Controls: the source with an opaque clear, and the same translucent clear without a source, are accepted.</remarks>
+    [Fact]
+    public void TranslucentCaptureWithAScreenBackgroundIsRefused()
+    {
+        var named = Appearance().WithScreenBackground(new ScreenBackgroundTestSource());
+        Assert.Throws<ArgumentException>(() => new NativeSceneCaptureRequest(10, 10, named) { BackgroundAlpha = 0.5f });
+        Assert.Throws<ArgumentException>(() => new NativeSceneCaptureRequest(10, 10, named) { BackgroundAlpha = 0 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new NativeSceneCaptureRequest(10, 10, named)
+            { BackgroundAlpha = float.NaN });
+        Assert.Equal(1, new NativeSceneCaptureRequest(10, 10, named) { BackgroundAlpha = 1 }.BackgroundAlpha);
+        Assert.Equal(0.5f,
+            new NativeSceneCaptureRequest(10, 10, Appearance()) { BackgroundAlpha = 0.5f }.BackgroundAlpha);
+    }
+
+    /// <summary>A request reproduced from portable state has no screen background and no explicit frame.</summary>
+    [Fact]
+    public void PortableStateCarriesNoScreenBackground()
+    {
+        var appearance = Appearance();
+        var state = new SceneCaptureState(0, 320, 200, appearance.Camera, appearance.Lens, appearance.Background,
+            appearance.LightDirection, appearance.Ambient, appearance.LightIntensity, false, null, 0, 0);
+        var request = NativeSceneCaptureRequest.FromState(state);
+        Assert.Null(request.Appearance.ScreenBackground);
+        Assert.Null(request.BackgroundFrame);
+    }
 }

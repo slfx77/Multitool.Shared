@@ -7,6 +7,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>
 ///     Coordinates, units, up direction and clipping distances are explicit adapter choices.
 ///     The view calculates projection from the actual native surface aspect; it does not infer game axes.
+///     An optional consumer screen background (<see cref="WithScreenBackground" />) travels with the camera and lighting
+///     through every camera and fill change; a portable capture state carries none.
 /// </remarks>
 public sealed class NativeSceneAppearance
 {
@@ -37,7 +39,7 @@ public sealed class NativeSceneAppearance
     }
 
     /// <summary>Copies validated lighting unchanged while validating a replacement camera and lens.</summary>
-    /// <param name="source">The appearance whose stored lighting and background remain exact.</param>
+    /// <param name="source">The appearance whose stored lighting, background and screen background remain exact.</param>
     /// <param name="camera">Replacement immutable pose in the same document coordinates.</param>
     /// <param name="lens">Replacement immutable lens and clipping distances.</param>
     /// <param name="wireframe">An explicit fill mode, or null to retain the source mode.</param>
@@ -54,6 +56,22 @@ public sealed class NativeSceneAppearance
         LightIntensity = source.LightIntensity;
         Ambient = source.Ambient;
         Wireframe = wireframe ?? source.Wireframe;
+        ScreenBackground = source.ScreenBackground;
+    }
+
+    /// <summary>Copies every validated value exactly and replaces only the screen background.</summary>
+    /// <param name="source">The appearance whose camera, lens, lighting, background and fill remain exact.</param>
+    /// <param name="screenBackground">The replacement consumer screen background, or null for none.</param>
+    private NativeSceneAppearance(NativeSceneAppearance source, IScreenBackgroundSource? screenBackground)
+    {
+        Camera = source.Camera;
+        Lens = source.Lens;
+        Background = source.Background;
+        LightDirection = source.LightDirection;
+        LightIntensity = source.LightIntensity;
+        Ambient = source.Ambient;
+        Wireframe = source.Wireframe;
+        ScreenBackground = screenBackground;
     }
 
     /// <summary>Restores a portable capture profile without adding another normalization to saved lighting.</summary>
@@ -92,9 +110,13 @@ public sealed class NativeSceneAppearance
     /// <summary>Gets whether triangle edges are rendered using the existing material and depth policies.</summary>
     public bool Wireframe { get; }
 
+    /// <summary>Gets the borrowed consumer screen background drawn first in every frame, or null to keep the clear color.</summary>
+    public IScreenBackgroundSource? ScreenBackground { get; }
+
     /// <summary>Builds the same native parameter input captured from a view, preserving saved direction components exactly.</summary>
     /// <param name="state">Validated portable camera, lighting and rendering options.</param>
     /// <returns>An immutable appearance without source acquisition or GPU work.</returns>
+    /// <remarks>A portable state cannot hold a live consumer object, so the result has no screen background.</remarks>
     internal static NativeSceneAppearance FromCaptureState(SceneCaptureState state)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -124,6 +146,19 @@ public sealed class NativeSceneAppearance
         return new NativeSceneAppearance(this, Camera, Lens, wireframe);
     }
 
+    /// <summary>Names the consumer screen background the scene draws first in every frame, keeping every other value.</summary>
+    /// <param name="source">The borrowed source, or null to draw the clear color only.</param>
+    /// <returns>A new appearance retaining the exact camera, lens, lighting, background and fill.</returns>
+    /// <remarks>
+    ///     A shown scene keeps the presence of a screen background it was opened with: give the source to the appearance a
+    ///     view opens the scene with. A view refuses an appearance that adds or removes one later. A screen background
+    ///     draws opaque, so a capture with a translucent clear refuses it.
+    /// </remarks>
+    public NativeSceneAppearance WithScreenBackground(IScreenBackgroundSource? source)
+    {
+        return new NativeSceneAppearance(this, source);
+    }
+
     /// <summary>Calculates rendering and inspection matrices for the current physical surface.</summary>
     /// <param name="aspectRatio">Positive finite physical width divided by height.</param>
     /// <returns>The shared immutable camera frame for this exact aspect.</returns>
@@ -135,10 +170,11 @@ public sealed class NativeSceneAppearance
     /// <summary>Combines one already calculated camera with this immutable lighting profile.</summary>
     /// <param name="frame">The actual frame also retained for inspection.</param>
     /// <param name="backgroundAlpha">Unit-interval clear alpha; visible viewports keep the opaque default.</param>
-    /// <returns>The native renderer's complete parameter sample.</returns>
+    /// <returns>The native renderer's complete parameter sample, including any screen background.</returns>
+    /// <exception cref="ArgumentException">A screen background is named and the clear alpha is below one.</exception>
     internal SceneRenderParameters CreateParameters(CameraFrame frame, float backgroundAlpha = 1)
     {
         return new SceneRenderParameters(frame, Background, LightDirection, LightIntensity, Ambient, backgroundAlpha,
-            Wireframe);
+            Wireframe, ScreenBackground);
     }
 }

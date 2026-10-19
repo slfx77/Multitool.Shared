@@ -314,6 +314,27 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
         CameraController.SetWireframe(wireframe);
     }
 
+    /// <summary>
+    ///     Gets the screen background frame counter this view hands to its scenes, or null until a host sets one; a scene
+    ///     with a screen background then draws its source's <see cref="IScreenBackgroundSource.FirstFrame" />.
+    /// </summary>
+    public long? BackgroundFrame => CameraController.BackgroundFrame;
+
+    /// <summary>Sets the screen background frame counter of the shown scene and of every scene this view shows later.</summary>
+    /// <param name="frame">The nonnegative counter, for example advanced at the source's frame rate while shown.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The counter is negative.</exception>
+    /// <exception cref="ObjectDisposedException">The view is disposed.</exception>
+    /// <exception cref="InvalidOperationException">The call is off the view's thread or overlaps a frame capture.</exception>
+    /// <remarks>
+    ///     A change draws one more frame of a scene with a screen background
+    ///     (<see cref="NativeSceneAppearance.ScreenBackground" />); it changes neither the camera nor the inspection
+    ///     selection, and asks for no continuous frames. A scene without one is unaffected.
+    /// </remarks>
+    public void SetBackgroundFrame(long frame)
+    {
+        CameraController.SetBackgroundFrame(frame);
+    }
+
     /// <summary>Samples rest state and stops the previous animation.</summary>
     /// <param name="cancellationToken">Optional additional synchronous sample cancellation.</param>
     /// <returns>True after both positions and normals publish successfully.</returns>

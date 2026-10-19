@@ -13,8 +13,9 @@ work and [INTER-SESSION.md](INTER-SESSION.md) for live ownership and build sched
 | Component | Implementation and integration | Acceptance and next action |
 | --- | --- | --- |
 | Shared vertex attributes and workflow controls | Qualified code commit `04ba9b19`. Typed GLB accessors/import, compact diagnostic counts and retained native path editor/action slots are implemented. Application pins are unchanged. | All 252 selected tests, portable builds and Windows ControlGallery build pass. Actual 27 source/PDB occurrences, 11 PE/PDB pairs and 32 deployment comparisons match. Consumer adoption, native interaction, real-game fidelity and M6/release gates remain open. |
-| AWE Models admission | One uncommitted `ModelsTab.xaml.cs` candidate runs direct metadata, idle lookup and explicit animation inspection through the existing cancellable worker and stale-result guards. | Source-only. Windows build, direct-file/picker/replacement/shutdown interaction and local checkpoint remain next. |
+| AWE Models admission | One uncommitted `ModelsTab.xaml.cs` candidate runs direct metadata, idle lookup and explicit animation inspection through the existing cancellable worker and stale-result guards. An admission identity prevents the previous catalog’s animation picker from canceling replacement metadata validation. | Source-only. Windows build, direct-file/picker/replacement/shutdown interaction and local checkpoint remain next. |
 | NMT VID1 selection and THPS3 alpha | Qualified commit `21e57d96` contains eleven source/test files adding selected-track PCM ownership and binary Mask for transparent THPS3 page materials, retained through rest/morph adaptation. Qualified raw source bytes remain unchanged after commit. | Final R3 `528112b1` passes portable build (937 warnings/zero errors), all 85 tests (zero failures/skips), Windows build (292/zero), and 29 actual source/PDB bindings. No diagnostics occur in the eleven owned files. Corrected native capture and real FFmpeg soundtrack-switch/listening acceptance remain pending; capture waits for Bethesda’s cycle 20 build/test and desktop closure. |
+| NMT GOB chunk delivery | Four source/test candidates replace whole encoded/decoded chunk arrays in streamed reads and sniffing with bounded snapshots. Per-chunk integrity still precedes destination publication; compatibility array APIs remain. GFC table parsing was already streamed. | Source-only; 16 synthetic cases are written but unexecuted. Focused format review found no blocking issue. Portable/Windows builds, affected tests and performance evidence remain pending. This does not inherit the VID1 component’s qualification or change its retained capture payload. |
 | OTV MIDI and SF2 admission | Seven uncommitted source/test files preserve original failures and success-only output flushing; header admission checks real RIFF/LIST/leaf extents before MeltySynth allocation. | Source-only. Preparation `bcc4616d` selects 60 cases plus Windows build/binding. Valid sound banks still allocate decoded samples; no complete decoded-memory bound is claimed. |
 | Bethesda | Claude owns the cycle 20 A3 retry, now active after the final NMT chain closed. The normal Full Windows build precedes its default suite, Bucket-B namespace batches and fresh GUI checks; BMT owns the desktop. | Prior R6-r6 failure `86817c/1`, receipt `a6dcc3ae`, remains closed and unchanged. Current cycle 20 results and corrected interaction are not yet accepted. Foundation native capture waits for BMT’s actual build/test closure and desktop release. Owner viewport-overlay and music-loudness feedback remains relayed. |
 
@@ -40,9 +41,9 @@ native capture, real soundtrack-switch or broader acceptance gates.
 ## Active files and prepared checks
 
 - **AWE:** `src/AweMultitool/App/Tabs/ModelsTab.xaml.cs`, SHA-256
-  `30f32ed88224ed5f4a8bca3ea4e991ac82f8e34cda04e1a769c3b5700dde9616`.
+  `970e2f8551d40a84709210445093dfc9fd523571544b648f61f93b08d400812c`.
   Existing source/selection/camera ownership is retained.
-  [Current source review](TestOutput/awe-direct-model-admission-20261018/animation-picker-source-callable-addendum.json).
+  The earlier [source review](TestOutput/awe-direct-model-admission-20261018/animation-picker-source-callable-addendum.json) remains historical for its prior bytes. The admission-guard successor needs Windows compilation and the added retained-catalog interaction check.
 - **NMT:** four VID1 runtime files (`Vid1DecodedMediaDecoder.cs`,
   `Vid1MediaDecoderProvider.cs`, `Vid1PreparedAudio.cs`, new `Vid1AudioTrackOwner.cs`)
   and two new track tests; `GbaThps3RiderGeometryWriter.cs`,
@@ -56,6 +57,12 @@ native capture, real soundtrack-switch or broader acceptance gates.
   commit. Corrected native capture and actual FFmpeg soundtrack-switch/listening
   remain acceptance work. Earlier R2 evidence is retained; the six-file/66-case
   `84a2d8fc` preparation remains historical and unexecuted, with its loan returned unused.
+  Subsequent GOB source work is limited to `Core/Formats/Gob/GobArchive.cs`,
+  `GobCodec.cs`, documentation in `ArchiveFs/GobArchiveFileSystem.cs`, and new
+  `GobChunkStreamingTests.cs`. Stored and decoded chunk snapshots use fixed
+  working buffers and bounded temporary disk. Complete checksum/length validation,
+  cancellation and retryable cleanup markers remain required. No candidate build
+  has replaced the qualified `21e57d96` Windows payload used by the pending capture.
 - **OTV:** `MidiToWavConverter.cs`, `MidiSoundBank.cs`, new
   `Sf2InputValidation.cs`, `BorrowedWriteTestStream.cs`, `MidiStreamingTests.cs`,
   new `Sf2InputValidationTests.cs` and `Sf2HeaderProbeStream.cs`.

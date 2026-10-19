@@ -98,6 +98,73 @@ public sealed class WindowsProjectReferenceTests
         AssertResolved(inventory, "net10.0-windows10.0.22621.0", "net10.0");
     }
 
+    /// <summary>Exact framework text still obeys evaluated API and projection revision compatibility before fallback.</summary>
+    /// <param name="caller">The written target shared by the caller and the overridden exact library candidate.</param>
+    /// <param name="evaluatedPlatform">The exact candidate's known incompatible evaluated API version.</param>
+    /// <param name="otherWindows">Optional additional compatible Windows source beside portable source.</param>
+    /// <param name="expected">The compatible current source selected instead of the exact-text candidate.</param>
+    [Theory]
+    [InlineData("net10.0-windows10.0.19041.0", "10.0.26100.0", "", "net10.0")]
+    [InlineData(Caller, "10.0.19041.1", "", "net10.0")]
+    [InlineData("net10.0-windows10.0.22621.0", "10.0.26100.0", ";net10.0-windows10.0.19041.0", "net10.0-windows10.0.19041.0")]
+    public async Task IncompatibleEvaluatedExactWindowsTargetUsesCompatibleFallback(string caller,
+        string evaluatedPlatform, string otherWindows, string expected)
+    {
+        var inventory = await AnalyzeAsync(caller, "net10.0;" + caller + otherWindows, libraryProperties: $"""
+            <PropertyGroup Condition="'$(TargetFramework)' == '{caller}'">
+              <TargetPlatformVersion>{evaluatedPlatform}</TargetPlatformVersion>
+            </PropertyGroup>
+            """);
+        AssertResolved(inventory, caller, expected);
+    }
+
+    /// <summary>Exact Windows text cannot replace missing or malformed evaluated metadata with a guessed API.</summary>
+    /// <param name="platform">The missing or malformed evaluated platform version.</param>
+    /// <param name="callerMetadata">Overrides the caller instead of the exact library candidate.</param>
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("not-a-version", false)]
+    [InlineData("", true)]
+    public async Task UnknownEvaluatedExactWindowsMetadataRemainsUnresolved(string platform, bool callerMetadata)
+    {
+        var properties = $"""
+            <PropertyGroup Condition="'$(TargetFramework)' == '{Caller}'">
+              <TargetPlatformVersion>{platform}</TargetPlatformVersion>
+            </PropertyGroup>
+            """;
+        var inventory = await AnalyzeAsync(Caller, "net10.0;" + Caller,
+            libraryProperties: callerMetadata ? "" : properties,
+            callerProperties: callerMetadata ? properties : "", rawMetadata: true);
+        AssertUnresolved(inventory, Caller);
+    }
+
+    /// <summary>An explicit Windows target cannot be replaced by portable source when its evaluated API is incompatible.</summary>
+    [Fact]
+    public async Task ExplicitIncompatibleEvaluatedExactWindowsTargetRemainsUnresolved()
+    {
+        const string caller = "net10.0-windows10.0.19041.0";
+        var inventory = await AnalyzeAsync(caller, "net10.0;" + caller,
+            referenceMetadata: "SetTargetFramework=\"TargetFramework=net10.0-windows10.0.19041.0\"",
+            libraryProperties: """
+            <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.19041.0'">
+              <TargetPlatformVersion>10.0.26100.0</TargetPlatformVersion>
+            </PropertyGroup>
+            """);
+        AssertUnresolved(inventory, caller);
+    }
+
+    /// <summary>Missing evaluated platform identity cannot turn the Windows caller's exact target into portable source.</summary>
+    [Fact]
+    public async Task MissingExactWindowsPlatformIdentifierRemainsUnresolved()
+    {
+        var inventory = await AnalyzeAsync(Caller, "net10.0;" + Caller, libraryProperties: $"""
+            <PropertyGroup Condition="'$(TargetFramework)' == '{Caller}'">
+              <TargetPlatformIdentifier></TargetPlatformIdentifier>
+            </PropertyGroup>
+            """, rawMetadata: true);
+        AssertUnresolved(inventory, Caller);
+    }
+
     /// <summary>Creates two tiny source projects, analyzes their real evaluated metadata and requires unchanged fixture bytes.</summary>
     /// <param name="caller">The calling project's single target framework.</param>
     /// <param name="library">The referenced project's semicolon-delimited framework list.</param>

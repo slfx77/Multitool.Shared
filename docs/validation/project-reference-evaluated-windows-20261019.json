@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-19T17:25:00.516129+00:00",
+  "component": "Evaluated Windows project-reference compatibility",
+  "baselineHead": "64ec2106f961a180535500f46815fcca2d363111",
+  "freezeSha256": "b69a04f211b2e20df1ddc47ec9839e0d7e80a3bfbd57698cb9301434c03a7c8c",
+  "sourceHashes": {
+    "src/Slfx77.Multitool.DevTools/ProjectReferenceResolver.cs": "9b03c6827704e8ddedff99aeb5d54f267e186c4580a34645221ca7212f67c49c",
+    "tests/Slfx77.Multitool.DevTools.Tests/WindowsProjectReferenceTests.cs": "28108ffd46c810c6ea565ebb0c4132997274bf2cfa7030a6a9e9a41d6e788459"
+  },
+  "evidence": {
+    "TestOutput/devtools-reference-compatibility-20261019/qualification-freeze-before-background-merge.json": "56d640834e569c737d3c0614d2a87b32ebba41ad2535359c7cf94f2703c6d3af",
+    "TestOutput/devtools-reference-compatibility-20261019/qualification-freeze.json": "b69a04f211b2e20df1ddc47ec9839e0d7e80a3bfbd57698cb9301434c03a7c8c",
+    "TestOutput/devtools-reference-compatibility-20261019/portable-build.log.json": "62bba907e7c1e08cb37e0a40fb3cf2e6bcc745bef7937b1ac5a3f52de92f203c",
+    "TestOutput/devtools-reference-compatibility-20261019/case-result.json": "66f8b6df8f5093de1079b3102c96a7876ecd484e7f34bf7e6d915cb2c0f4af68",
+    "TestOutput/devtools-reference-compatibility-20261019/source-correspondence.json": "bf652f64738b9e16c292bc3288e87c26c063c11866323ff10394fe8b4491c578",
+    "TestOutput/devtools-reference-compatibility-20261019/bind-source-corrected.ps1": "43956c9ca8c8b77be94dd9850d0248f44b836e836fc360b236e17e78ad544cd7"
+  },
+  "build": {
+    "warnings": 19,
+    "errors": 0,
+    "seconds": 16.28,
+    "profile": "Full/Release/isolated/node1/locked-no-restore"
+  },
+  "tests": {
+    "passed": 27,
+    "failed": 0,
+    "skipped": 0,
+    "methods": 17,
+    "newCases": 8,
+    "seconds": 139.748,
+    "processAbsent": true,
+    "leaseReleased": true
+  },
+  "binding": {
+    "documents": 4,
+    "occurrences": 5,
+    "pePdbPairs": 3,
+    "executedPayloadComparisons": 4,
+    "actualTestPayloadsMatch": true
+  },
+  "diagnostics": {
+    "changedSourceSites": 0,
+    "unchangedHelperSite": "TemporaryRepository.cs:21 S3877",
+    "globalDebtRemains": true
+  },
+  "scope": "Framework-name equality no longer bypasses evaluated Windows API/projection compatibility. Explicit incompatible targets remain unresolved, only implicit compatible fallback is selected; unknown metadata remains unresolved. No graph census or consumer adoption claim.",
+  "review": {
+    "path": "docs/complexity/project-reference-evaluated-windows-20261019.json",
+    "sha256": "cb3c33ede2f6eada1189ffb0e3cbacf9e8f900229c547163e4dbb4bc181794c5"
+  },
+  "preparationRepair": "Original passive binder could not resolve its dynamically loaded function script root. The separately sealed corrected helper preserves original guards and actual build/test evidence; no SDK/test repeat.",
+  "remaining": [
+    "Current repository-wide graph artifacts and dependency/layering remediation",
+    "Other diagnostics, callable reviews, platform/publish and full program readiness"
+  ]
+}

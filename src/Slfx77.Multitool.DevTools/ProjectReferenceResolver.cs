@@ -123,18 +123,37 @@ internal static class ProjectReferenceResolver
         return projects.Select(project => linked[project.Id]).ToArray();
     }
 
-    /// <summary>Selects an explicit/exact target, compatible same-runtime Windows API target, or portable base.</summary>
+    /// <summary>Selects a compatible exact target, same-runtime Windows API target, or portable base.</summary>
     /// <param name="caller">The calling project's evaluated framework properties.</param>
     /// <param name="reference">Optional explicit target override.</param>
     /// <param name="candidates">Only current snapshots of the referenced project.</param>
     /// <returns>A uniquely justified framework, or null when compatibility/ambiguity needs unsupported negotiation.</returns>
+    /// <remarks>Exact Windows framework text cannot override evaluated API or CsWinRT revision incompatibility.
+    /// Unknown Windows metadata remains unresolved; known incompatibility permits only implicit bounded fallback.</remarks>
     private static ProjectCompilation? SelectFramework(EvaluatedProject caller, EvaluatedProjectReference reference,
         ProjectCompilation[] candidates)
     {
         var requested = reference.Framework ?? caller.Framework;
         var exact = candidates.Where(candidate =>
             candidate.Project.Framework.Equals(requested, StringComparison.OrdinalIgnoreCase)).ToArray();
-        if (exact.Length > 0) return exact.Length == 1 ? exact[0] : null;
+        if (exact.Length > 1) return null;
+        if (exact.Length == 1)
+        {
+            var project = exact[0].Project;
+            var callerIsWindows = caller.PlatformIdentifier.Equals("Windows", StringComparison.OrdinalIgnoreCase);
+            if (!project.PlatformIdentifier.Equals("Windows", StringComparison.OrdinalIgnoreCase))
+            {
+                if (callerIsWindows && requested.Equals(caller.Framework, StringComparison.OrdinalIgnoreCase))
+                    return null;
+                return exact[0];
+            }
+            if (!callerIsWindows || project.FrameworkIdentifier != caller.FrameworkIdentifier
+                || project.FrameworkVersion != caller.FrameworkVersion) return null;
+            if (!TryReadPlatformVersion(caller.PlatformVersion, out var callerPlatform)
+                || !TryReadPlatformVersion(project.PlatformVersion, out var platform)) return null;
+            if (platform <= callerPlatform && HasCompatibleWindowsRevision(caller, callerPlatform, platform))
+                return exact[0];
+        }
         if (reference.Framework is not null || caller.PlatformIdentifier.Length == 0 ||
             caller.FrameworkIdentifier != ".NETCoreApp") return null;
         if (caller.PlatformIdentifier.Equals("Windows", StringComparison.OrdinalIgnoreCase))

@@ -1,7 +1,7 @@
 # Current implementation work
 
 Updated October 19, 2026. All six milestones, original requirement identifiers,
-TB1â€“TB6 and accepted additions remain in scope. Implementation, consumer adoption
+TB1-TB6 and accepted additions remain in scope. Implementation, consumer adoption
 and acceptance are separate; no milestone is complete across all four applications.
 
 Canonical Shared is Git-tracked at `C:/dev/Multitool/Multitool.Shared`.
@@ -15,6 +15,7 @@ work and [INTER-SESSION.md](INTER-SESSION.md) for live ownership and build sched
 | Shared vertex attributes and workflow controls | Qualified code commit `04ba9b19`. Typed GLB accessors/import, compact diagnostic counts and retained native path editor/action slots are implemented. Application pins are unchanged. | All 252 selected tests, portable builds and Windows ControlGallery build pass. Actual 27 source/PDB occurrences, 11 PE/PDB pairs and 32 deployment comparisons match. Consumer adoption, native interaction, real-game fidelity and M6/release gates remain open. |
 | Shared nested range cancellation | Canonical main `646e7c1c` repairs cleanup of canceled nested borrowed cursors; genuine disposal/physical-restoration failures stay observable. AWE compatibility pin `d1f72e69` contains exactly the same three source/test blobs. | Full Core test-project build 766/0, all 9 range cases pass (2 new), zero owned diagnostics; normal process/lease closed. Original AWE cancellation assertion now passes unchanged. |
 | Shared observed-stream retirement | Canonical repair `4876008d` is adopted in AWE `863d9ec3` through exact compatibility pin `7fac4c6a`, with the same four qualified Git blobs. | Original Shared66 checks and actual AWE61 portable/Windows/deployed Media binding pass. Two inherited observer warnings remain recorded; broader native lifecycle/release acceptance remains open. |
+| Shared immutable browser tiles | Committed `d0d30834` publishes indexed replacements without resetting unchanged list positions. Exact four-blob compatibility commit `39bc8542` is prepared on AWE's retained base; its consumer pin is unchanged. | Final Full build333/0 and all34 focused cases pass, zero skips/failures; four actual source/PDB bindings match. Original768/0 and34-pass result is retained; two new test findings are corrected. AWE adoption/build and successful native scroll check remain open. |
 | AWE Recovery cleanup | Committed in `863d9ec3`: failed audio input cleanup retains its original shutdown, independent successful drains permit explicit continuation, and MainWindow includes the source owner in closure. | Corrected Full Windows build43/0 and actual source binding pass, no application diagnostics. Forced native cleanup failure/retry and final GUI closure remain open; portable61 does not execute the Windows-only continuation. |
 | DevTools evaluated reference compatibility | Committed canonical `8f7112bf`: exact Windows target names respect evaluated API/projection compatibility; explicit incompatible and unknown metadata remain unresolved. | Full portable build19/0, all27 cases/17 methods pass0fail/skip, five actual source occurrences/three PE-PDB pairs and executed payloads match. No diagnostics in changed files; repository-wide graph refresh remains open. |
 | Session notifications | Canonical relay repair committed as `b4c9f0a1`: one outstanding wake-up, current-SHA read acknowledgement and explicit uncertain-delivery reconciliation. | All 91 focused mocked Python cases pass. Watcher gracefully restarted; current Foundation read acknowledged, both role registrations and delivery modes retained. Existing accepted queue backlog cannot be withdrawn. |
@@ -22,10 +23,11 @@ work and [INTER-SESSION.md](INTER-SESSION.md) for live ownership and build sched
 | AWE Granny 1 companion materials | Committed `d755a64a`, exact Shared pin `d1f72e69`. Exact registration, bounded loose/archive context, lighting switch, provenance and reflection-disabled disclosure are integrated. | All 79 focused cases (45 new) pass; portable 549/0, original Windows 254/0, UI-only Windows 43/0 and 58 source/PDB bindings. Same-camera production EOM capture passes with process/lease closed; inspected change is subtle. Full engine shading/color/canvas/raster, converted-file parity and GUI interaction remain open. |
 | AWE BFBB explicit outfits | Committed in canonical AWE `ef9e3e20`, exact Shared pin `d1f72e69`. Native Models, source inspection/export and CLI retain one explicit outfit choice, original source identities, bounded coverage and base-rig dependencies. | R7 `730039a5` passes portable15/0, all189 cases with zero skips/failures, Windows43/0 and66 actual source/PDB bindings. Real same-camera outfit4 capture visibly adds clothing to the base in its source rest pose. Actual selector interaction, startup/aliases, animated/engine and saved-export fidelity remain open. |
 | AWE outfit capture recipes | Committed `ef9e3e20`: copied native recipes carry exact outfit/root/animation through the registered reader and owning native capture. Failed cleanup retains its render owner ahead of source retirement. Ordinary capture remains compatible; unsupported web/loose-occurrence requests are explicit. | All20 new capture/lifetime cases pass in the189 cohort. Windows-only NativeCapture binds to the actual payload. Both real captures exit0 with settled streams, absent processes and released owners/lease. GUI copied-command replay and selected-outfit thumbnails remain open. [Evidence](../AweMultitool/docs/bfbb-outfit-and-native-capture-20261019.md). |
-| AWE selected-outfit thumbnails | Committed `863d9ec3` at exact Shared `7fac4c6a`; selected appearance follows retained catalog/reader/native producer and cache identity. | Portable549/0 and61/61 cases pass. Windows-only cleanup correction passes43/0; 13 documents/21 actual bindings and retained test payloads match. Actual selector/gallery/cache appearance and source replacement GUI checks remain open. |
+| AWE selected-outfit thumbnails | Committed `863d9ec3` at exact Shared `7fac4c6a`; selected appearance follows retained catalog/reader/native producer and cache identity. | Portable549/0 and61/61 cases, corrected Windows43/0 and21 actual bindings pass. The actual GUI batch passes its first check, then exposes a list-scroll reset when choosing outfit4. Selection remains retained; three inspected captures show the preview/gallery. Shared repair adoption and a complete check-retention/cache/source-replacement pass remain open. |
 | NMT VID1 selection and THPS3 alpha | Qualified code `21e57d96`; subsequent evidence-only checkpoint `500f0674`. Selected-track PCM ownership and binary Mask survive rest/morph adaptation. Qualified runtime source and Windows payload bytes remain unchanged. | Final R3 passes portable/Windows builds, all 85 tests and 29 source/PDB bindings. Fresh same-camera production capture passed: opaque black hair/foot areas are removed; producer/source/session/lease retired. Gallery cache interaction and real FFmpeg soundtrack-switch/listening remain pending. |
 | NMT GOB chunk delivery | Committed as `202cc1f4`: streamed reads/sniffing use bounded chunk snapshots and full per-chunk integrity admission. Compatibility arrays and parsed indices remain. | Portable/Windows builds pass937/1,033 warnings and zero errors, no diagnostics in four component files. All 106 synthetic plus seven affected corpus cases pass, zero skips; ten actual PE/PDB occurrences and both executed payload identities match. GUI, allocation benchmarks and platform/publish acceptance remain open. |
 | NMT cancellation and texture counts | GUI/CLI tokens reach cue export; PVR counting reads the source stream. GBC/NDS token forwarding is corrected. Qualified R3 committed as `8f35abe6`; exact Shared pin is unchanged. | Actual portable939/0 and Windows289/0 builds pass; all83 cases/62 methods pass with zero failures/skips. Eleven documents/21 actual PE/PDB occurrences and tested payload identities match. Zero diagnostics in component files. Live GUI/CLI cancellation, source replacement, allocation and platform acceptance remain open. |
+| NMT audio artwork retirement | Source checkpoint `515b99c6`, metadata follow-up `d250a7bf`, delegates cleanup/retry to pinned Shared and preserves bounded failure admission. No pin or portable source change. | Corrected Full Windows build289/0 and the actual producer's source/PDB binding pass; zero component findings. Native artwork/failure/retry/source-replacement interactions remain open. Unaffected portable tests were not repeated. |
 | OTV MIDI and SF2 admission | Seven uncommitted source/test files preserve original failures and success-only output flushing; header admission checks real RIFF/LIST/leaf extents before MeltySynth allocation. | Source-only. Preparation `bcc4616d` selects 60 cases plus Windows build/binding. Valid sound banks still allocate decoded samples; no complete decoded-memory bound is claimed. |
 | Bethesda | Peer cycle24 and screen-background slice completed; canonical `64ec2106` adds the native background pass, now parent of DevTools checkpoint `8f7112bf`. D1 must rebase its five overlapping paths. | Foundation AWE/DevTools workload is terminal and returned before Git work. Peer owns cycle25 and consumer pin adoption. Root did not touch BMT source/index/pin. |
 
@@ -48,7 +50,7 @@ The native alpha comparison is recorded by evidence-only `500f0674`: actual prod
 capture through the retained archive source, same camera/384-pixel recipe, qualified
 Windows payload, and clean disposal. Its rest mesh is not an engine idle or resolved
 character outfit. The preceding DFF/discovery checkpoint `fec7e08e` retains its separate 148-test/25-binding
-evidence and unchanged R7 Windows reuse; it does not replace the current componentâ€™s
+evidence and unchanged R7 Windows reuse; it does not replace the current component's
 native capture, real soundtrack-switch or broader acceptance gates.
 
 ## Active files and prepared checks
@@ -57,7 +59,9 @@ native capture, real soundtrack-switch or broader acceptance gates.
 
 - **AWE thumbnails committed `863d9ec3e5cb75a4eb210470e9280cd8a095edc3`:** five runtime paths/three tests retain selected appearance through existing reader, lifetime, native producer and cache. Seventeen new cases pass within the exact61-case cohort. Ordinary v6 keys remain unchanged; explicit appearance uses its existing archive identity. AWE recorded/working Shared pin is now `7fac4c6a`. [Component note](../AweMultitool/docs/bfbb-thumbnail-recovery-20261019.md).
 
-- **Prepared AWE interaction batch (not executed):** `TestOutput/awe-outfit-thumbnails-and-recovery-20261019/gui-batch/check-ui.ps1` (`c55b8421`) checks nine Models interactions and three optional native-media transitions, after external qualified-payload/process checks. It is bounded to 120 seconds and three screenshots. Missing hidden-peer/media evidence remains pending, and screenshots still require visual review. It now accepts the qualified R2 Windows-only correction with direct verification of retained61-case payloads; the old R1 preparation is preserved. It does not prove shutdown retry.
+- **Actual AWE interaction batch:** `TestOutput/awe-outfit-thumbnails-and-recovery-20261019/gui-batch/actual-r2-20261019/result.json` passes initial accessibility/default state, then fails the outfit-change check because collection reset scrolls the selected source row offscreen. Later checks remain pending. Separate UIA inspection confirms selection/outfit retention; three screenshots were viewed, including actual gallery pixels. Owned app34196 closes normally with exit0 and its coordinator lease released. This does not prove the remaining checks or Recovery retry. Shared repair `d0d30834` passes34cases; compatibility commit `39bc8542` is ready for deliberate AWE adoption and fresh GUI acceptance.
+
+- **Qualified NMT audio ownership extraction:** implementation `515b99c6`, current metadata checkpoint `d250a7bf`, final source `ddeb5e79`, unchanged pin `9dc5490d`. Corrected freeze `92c63c2f` passes Full/Release/isolated Windows289/0 and actual one-document PE/PDB correspondence. First291/0 execution is retained; two new brace/type findings are fixed. All32 guarded inputs,25locks,README and four inherited staged deletions are preserved. No portable input changed and no portable suite was repeated. [Component note](../NeversoftMultitool/docs/audio-artwork-retained-ownership-20261019.md). Native retirement/gallery interactions remain open.
 
 - **AWE Recovery committed with thumbnails:** Audio `efe0600f`, Preview `eac3906d`, pane `e698ea83`, MainWindow `674b0d88` connect retained audio-only cleanup continuation to deferred source/window release. Final Windows-only thumbnail correction `ab3e39ba` removes finally throws without changing portable inputs. Original R1 `9362f381` passes portable549/0,61/61cases andWindows256/0 with two actionable findings; corrected R2 `a47e1b1e` passesWindows43/0,0applicationdiagnostics and21sourcebindings. Exact tested portable/test/Media bytes remain unchanged, so those tests were retained. Forced-failure/retry GUI proof remains pending.
 
@@ -124,36 +128,49 @@ Each receipt remains tied to its actual tested source.
 | Consumer | Checkout baseline | Recorded / working Shared pin |
 | --- | --- | --- |
 | AWE | `863d9ec3e5cb75a4eb210470e9280cd8a095edc3` (qualified selected-outfit thumbnails and compiled Recovery continuation) | Recorded/working `7fac4c6a02e92b754e7f5704b4dc254f781b12f5` / same. |
-| NMT | `8f35abe643a6acdfa847c07e3b80fa6aa2c1e6d7` (qualified SFX/count cancellation; retained GOB, VID1/capture checkpoints) | `9dc5490df1f82923ed7563bda6a2322c495c5a4c` / same |
+| NMT | `d250a7bfe4ab07b8af8fa12bc4b1401b1363e15f` (audio ownership source515b99c6; retained qualified SFX/count/GOB/VID1 checkpoints) | `9dc5490df1f82923ed7563bda6a2322c495c5a4c` / same |
 | OTV | `4a76a3299b1957a0e49c6287135b0a826abb74f1` | `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef` / same |
 | Bethesda | Peer-owned `790203074351863ad3d2e8ada44fd7c7230a02ac` (cycle24 checkpoint; cycle25 candidate) | Recorded `d07da89683fc043bdfeb45428dff3e0bb319388a`; working `64ec2106f961a180535500f46815fcca2d363111`. Foundation did not move these pins. |
 
 ## Owner review
 
-The [checklist and feedback page](http://127.0.0.1:8768/) now has 48 requirement
-rows, 18 sample cards and 26 image/audio/video references. The new
-[EOM comparison](http://127.0.0.1:8768/#sample-awe-eom-lighting) places the
-historical October 6 image beside the actual October 19 production capture.
-Its subtle change is explicitly partial companion-lighting projection across
-different dated builds, not controlled shader isolation or original-engine parity.
-The [THPS3 alpha comparison](http://127.0.0.1:8768/#sample-nmt-rider-alpha)
-retains its separate qualified source/rest-capture evidence.
+The [checklist and feedback page](http://127.0.0.1:8768/) has 48 requirement
+rows, 21 sample cards and 30 image/audio/video references. The activated catalog
+is `f0ed0585`; its October 19 BFBB base/outfit4 cards preserve the qualified
+R7 same-camera native source/rest evidence. They are not current thumbnail-gallery,
+idle, engine-shading, animated-export or GUI-interaction evidence. The earlier
+[EOM comparison](http://127.0.0.1:8768/#sample-awe-eom-lighting) and
+[THPS3 alpha comparison](http://127.0.0.1:8768/#sample-nmt-rider-alpha)
+retain their own dated source and coverage limits.
 
-Actual service activation passed at PID 44500, catalog SHA-256
-`3bed2d6593cf13def2c4d49158cb8d39b10582f26a3b8a946cae9a084249ffa5`.
-All 65 prior item objects/hashes and all 13 saved feedback events remain intact;
-their raw feedback SHA-256 remains `1eaf4d9ade8b121b8f7f4ebabd83a7dcf7cf67752bf52d1c6e4e57d67ddf3b8e`.
-The existing feedback-session token was retained in memory, no browser reload or
-feedback write was forced, and no media was copied. The served current PNG matches
-its qualified digest. Browser-layout/playback acceptance was not repeated.
+Current service activation passed at PID 10448, catalog SHA-256
+`f0ed05850554cb28113098fa6a4d77b0b61575b90f12754c35b16a8c26eed0fc`.
+All 68 previous item objects and all 13 saved feedback events remain intact;
+the raw feedback SHA-256 remains
+`1eaf4d9ade8b121b8f7f4ebabd83a7dcf7cf67752bf52d1c6e4e57d67ddf3b8e`.
+No feedback write, forced reload, runtime-token change or media copy occurred.
 
-The [activation record](TestOutput/foundation-owner-review-20261018/prepared-review-eom-material/activation.json)
-and staged `READY.md` retain exact startup/rollback and evidence details.
+The activated current-status and partial-GUI amendment is retained at
+`TestOutput/foundation-owner-review-20261018/prepared-review-current-status-20261019-r2`.
+It records AWE `863d9ec3` / Shared `7fac4c6a`, canonical Shared `24062360`
+including DevTools `8f7112bf`, and NMT `8f35abe6`, while retaining every existing
+item object, feedback hash and media alias. Controlled handover retained the existing
+session token in memory, so already open pages can still save feedback. Actual AWE R2
+selector/gallery inspection passed one check and exposed a list-scroll reset; the
+remaining checks were not reached. The retained screenshots show bind/rest
+appearance only. Scroll-retention repair is in progress; no full GUI pass is claimed.
+The Bethesda checkpoint in that successor is an explicitly dated observation,
+not a new acceptance result or consumer pin change.
+
+The [activation record](TestOutput/foundation-owner-review-20261018/prepared-review-current-status-20261019-r2/activation.json)
+retains exact service/correspondence and feedback-continuity details. The new
+[GUI review card](http://127.0.0.1:8768/#sample-awe-bfbb-selected-outfit-gui-20261019)
+shows the selected-outfit gallery and the scroll defect without relabeling it as a passing batch.
 The append-only owner log remains in
 `TestOutput/foundation-owner-review-20261018/TestOutput/owner-review-feedback/feedback.jsonl`.
-Runtime GUI interaction, full engine lighting, resolved BFBB clothing, gallery
-cache interaction, soundtrack-switch/listening and complete conversion fidelity
-remain explicit gaps. Old item answers do not approve the newly added comparison.
+Runtime GUI interaction, full engine lighting, idle/resolved-equipment appearance,
+gallery cache interaction, soundtrack-switch/listening and complete conversion
+fidelity remain explicit gaps. Existing answers do not approve newly added evidence.
 
 ## Remaining program work
 

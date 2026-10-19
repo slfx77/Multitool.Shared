@@ -4,12 +4,125 @@ Updated October 18, 2026. The full M1-M6 program, original requirement IDs and
 TB1-TB6 remain active. Common implementation, consumer integration and acceptance
 are separate; no milestone is accepted across all four applications.
 
+## Owner review - October 18, 2026
+
+The refreshed [checklist and feedback page](http://127.0.0.1:8768/) covers all 33
+original M* identifiers and TB1-TB6, plus accepted architecture additions:
+45 requirement rows, 15 sample cards and 21 image/audio/video references. Each
+item has a local Save feedback form. Retained capture dates and source/synthetic/
+diagnostic limits are visible; no media payloads were copied. The bounded report
+and restart instructions are in `TestOutput/foundation-owner-review-20261018/`.
+Feedback is append-only in that folder at
+`TestOutput/owner-review-feedback/feedback.jsonl`. Service/range/save/reload and
+all media endpoints passed; browser visual checking is unavailable because Edge
+automation did not attach. This report is a snapshot, not new application acceptance.
+
 ## Active work
 
-Current implementation checkpoints: Shared `d07da896`, NMT
-`02770af3` / Shared `9dc5490d`, and OTV `4a76a32` / Shared `5fe04772`.
-Foundation has no active or queued SDK/native job. Bethesda retains the next
-combined build/capture window and its application/index/pin ownership.
+| Current component | Implementation | Consumer integration | Acceptance and next action |
+| --- | --- | --- | --- |
+| Shared vertex attributes, compact notes and path slots | Twenty-one canonical source/test files committed as `04ba9b19`; typed GLB attributes/import and retained native workflow slots are implemented. | R4 passes all 252 cases, Full-profile portable builds and Windows ControlGallery. Actual 27 source/PDB occurrences, 11 PE/PDB pairs and 32 deployed comparisons match. Consumer pins remain unchanged. | Component implementation is qualified. Actual application adoption and interactive/native fidelity checks remain open; diagnostic debt and the two narrow synthetic-gallery path exceptions are documented. Earlier failed attempts remain preserved. |
+| AWE direct model and animation admission | One-file `ModelsTab.xaml.cs` candidate uses the existing cancellable worker and stale-result guards. | Applied in canonical AWE `183665c` / exact Shared `9ab17410`; source-only. | Windows build and direct-file/picker/replacement/shutdown interaction remain open. |
+| NMT DFF export and VID1 tracks | DFF/discovery checkpoint `fec7e08e` is qualified. A separate source-only VID1 candidate adds lazy soundtrack selection, one active PCM owner and track-specific waveform identity. | Exact Shared `9dc5490d` remains; existing default track and native transport ownership are preserved. Twenty-six new synthetic cases plus 40 existing controls are prepared (66 total), unexecuted. | Prior R8 remains 148 passes/25 bindings. The new track candidate is unbuilt and untested; real-game switching, GUI and release gates remain open. |
+| OTV MIDI failures and SF2 admission | Seven source/test files implemented; source review complete. | Applied in canonical OTV `4a76a32` / exact Shared `5fe04772`; source-only. | Coherent 60-case/Windows qualification is prepared but unexecuted; follows a separate later window. |
+| Bethesda peer work | Application, index and pin remain peer-owned. | Current source and reservation follow `INTER-SESSION.md`. | R6 source and retained portable checks pass; its Windows/binding/149-case chain remains peer-owned. Foundation returned the Shared R4 second slot after actual closure. |
+
+Shared component `04ba9b19a8f37d5cb36201ed9c69aa3ae0f00fbb` contains exactly21
+qualified source/test paths and two development documents. The [component note](docs/shared-vertex-attributes-and-workflow-controls-20261018.md)
+and [tracked receipt](docs/validation/shared-vertex-attributes-and-workflow-controls-20261018.json)
+record actual R4 result `59094148`, source freeze `4615e90b`, all252passes and
+Windows/binding evidence. Incremental build warnings were212/10/504 withzeroerrors;
+this does not clear existing M6 debt. All21raw compiled source hashes are unchanged
+by ordinary Git normalization/staging. No application pin was moved or public push made.
+
+NMT's next candidate is six source/test files: `Vid1DecodedMediaDecoder.cs`,
+`Vid1MediaDecoderProvider.cs`, `Vid1PreparedAudio.cs`, new `Vid1AudioTrackOwner.cs`,
+`Vid1AudioTrackOwnerTests.cs` and `Vid1DecodedMediaTrackSelectionTests.cs`. They add
+lazy selected-track PCM with one active soundtrack, ordered retirement, exact format
+admission and track-specific waveform identity through existing native playback.
+The [prepared66-case qualification](TestOutput/nmt-vid1-track-selection-20261018/qualification/preparation.json)
+is sealed `84a2d8fc`; all66cases/Windows/19planned source/PDB bindings remain
+unexecuted and need a separate normal window. Original312statuses, staging, README,
+HEAD, exactpin and25locks are preserved. No real-game/GUI switching acceptance is claimed.
+
+NMT checkpoint `fec7e08ef311f64bdf9510b68a42cd9e7a7bf1b8` contains all 14
+qualified source/test paths and two development documents. The [component note](../NeversoftMultitool/docs/dff-shared-export-and-video-discovery-20261018.md)
+and [tracked receipt](../NeversoftMultitool/docs/validation/nmt-dff-shared-export-and-video-discovery-20261018.json)
+separate current implementation from remaining real-game, GUI and release gates.
+Actual R8 Full portable/test build passes with 628 warnings and zero errors;
+all 148 cases pass, with zero failures/skips. Current 17 source/PDB/deployment
+occurrences and eight retained R7 Windows occurrences match. The only two introduced
+PNG nullable findings are removed; no findings were added. [R8 result](TestOutput/nmt-video-discovery-cancellation-20261018/qualification-r8/qualification-result.json)
+is `3f01750da8885937de48757bd0557b3b89870c637b919417f063057186a6523c`.
+There was no repeated Windows build. Normal owners/lease closed and the window
+was returned to Bethesda before documentation and Git work. Postcommit checking
+confirms all 14 qualified raw source hashes, exact pin, 25 locks, original 312
+statuses, original four staged deletions and root README remain intact.
+Earlier failed attempts and original R7 evidence remain below at their recorded sources.
+
+AWE has one source-only Models workflow candidate in its canonical checkout:
+`src/AweMultitool/App/Tabs/ModelsTab.xaml.cs`, SHA-256
+`30f32ed88224ed5f4a8bca3ea4e991ac82f8e34cda04e1a769c3b5700dde9616`.
+Direct-file metadata and verified idle lookup enter the existing Shared
+`LatestOnlyJob` before reading, run off the UI thread with its cancellation token,
+and validate before clearing the previous catalog. Explicit animation inspection
+now uses that same worker after the native picker returns. Existing preview intent,
+active revision, row, catalog and source identities reject stale picker/worker
+results without retiring the live preview or canceling a catalog scan merely for
+opening/canceling a picker. Invalid generation leaves the prior clip unchanged;
+accepted clips retain the existing camera-preserving preview path.
+Source review and whitespace checks pass. Compilation and native direct-file,
+picker cancellation, replacement, invalid-input and shutdown interaction remain
+open. This one-file candidate changes neither Shared/NMT frozen inputs nor pins,
+locks, README files or staging. Earlier four-row source review remains historical
+at `bd260605`; the animation addendum binds the current source separately: [five current callable rows](TestOutput/awe-direct-model-admission-20261018/animation-picker-source-callable-addendum.json).
+
+OTV has a seven-file source candidate at unchanged `4a76a32` / Shared
+`5fe04772`. The earlier success-only MIDI output flush correction remains:
+renderer/write/cancellation failures retain their original identity, source disposal
+always runs, and successful output still flushes. Four regression cases cover it.
+
+The new SF2 admission pass checks RIFF/LIST/leaf extents and fixed record widths
+before the allocating parser runs. It reads only headers into twelve-byte stack
+buffers, skips payloads, restores the borrowed cursor and preserves cancellation.
+Original SF2, generated DLS-to-SF2 and legacy cache callers now share this entry.
+Passive inspection of the actual pinned MeltySynth 2.4.1 DLL confirms that its
+sample allocation precedes the payload read; a tiny malformed declared extent
+could previously allocate before the stream limit was consulted. [Binary evidence](TestOutput/otv-sf2-admission-20261018/meltysynth-2.4.1-sample-allocation-il.json)
+is `8081bca90e480695d148f4a5643e3f0258f46db05f5edce5b7e74adbfbac5576`.
+This closes a header-admission gap in source; valid banks still materialize decoded
+sample/record data, and no complete decoded-memory bound is claimed.
+
+Active files: `MidiToWavConverter.cs`, `MidiSoundBank.cs`, new
+`Sf2InputValidation.cs`, existing `BorrowedWriteTestStream.cs` and
+`MidiStreamingTests.cs`, plus new `Sf2InputValidationTests.cs` and
+`Sf2HeaderProbeStream.cs`. Independent source review reports no blocking findings.
+The 31 new SF2 cases exercise hostile extents without decoder allocation, bounded
+header reads, parent bounds, cursor/ownership, I/O identity, cancellation and the
+actual loader entry. They remain unexecuted. Original 24-case flush preparation is
+preserved as historical and unexecuted; a coherent successor selects those cases,
+the 31 new cases and five existing valid-bank/hash/synthesis cases (60 prospective
+cases, not yet discovered). The [prepared successor](TestOutput/otv-sf2-admission-20261018/qualification/qualification-preparation.json)
+is sealed at `bcc4616d24c13edeca0b6df6e90c7b40539caddf6ac458d85afcf6c33097e141`,
+with four normal phases and thirteen planned source/PDB/deployment occurrences.
+Source review `1ea4e783` and fifty-four new callable rows plus thirteen unchanged
+rebindings (`73c7d794`) are source-only. Root reviewed the narrow reused-helper
+delta; no SDK, decoder, native job, guard phase or queue has run. NMT R8 remains the next requested short loan;
+Bethesda retains the current normal window. All original six inherited OTV paths,
+index, pin and locks remain intact. GUI/platform/fidelity/release acceptance stays open.
+
+NMT's inherited 312-path M1 checkpoint inventory remains exact against R6:
+168 modified, 19 unstaged deletions, four staged deletions and 121 untracked paths.
+None are application `src/` changes, application locks or a pin move. Path-based
+review groups are GBC research/tests/goldens/docs (153), mobile equivalents (82),
+SampleGenerator retirement (21), SafeDisc work (17), release/contributor policy (8),
+Shared UI/scene docs (2), license (1), root README (1) and other tools/tests/config/
+docs (27). These groups are review candidates, not acceptance of every change.
+Keep the original four staged SampleGenerator deletions independent of unrelated
+commits. The root README's unreleased draft requires separate disposition under
+NMT's release policy; do not include it in an ordinary source checkpoint. It may
+remain dirty while qualified implementation checkpoints proceed. There is no
+additional inherited application runtime migration hidden in this inventory.
 
 Bethesda has deliberately adopted clean working Shared `d07da896` and applied
 its independently reviewed 17-file diagnostic severity integration. Full portable
@@ -22,19 +135,39 @@ Current Shared source work preserves auxiliary vertex channels as real typed
 GLB accessors and restores them on import. It extends existing scene validation,
 export/lowering and import paths; no new game model or shader interpretation is
 introduced. Core admission is source-reviewed, with 18 new cases authored. Media
-implementation and tests are in progress; nothing in this increment is built,
-test-qualified or adopted by a consumer yet. Unsupported representations retain
+implementation and independent source review are complete as a candidate;126new
+and252affected cases are authored/selected but unexecuted. Nothing in this
+increment is built, test-qualified or adopted by a consumer yet. Unsupported representations retain
 explicit refusals or existing per-item loss reporting. Active files are the two
 Core scene validators, Media scene GLB builder/lowerer/importer and matching
 vertex-attribute helpers/tests. Application pins and frozen candidates stay put.
 
+The native diagnostic summary has a separate one-file source correction: existing
+localized factual counts become the stock InfoBar title, with an empty message.
+Severity, Details, automation and lifecycle stay intact. Source review is clear;
+Windows/layout/screen-reader/pseudo-localization and after capture remain open.
+No NativeScenePreview or catalog change was needed. The source-only Shared
+candidate now contains 20 files: the prior 17 plus `WorkflowPathSelector.cs`,
+`GalleryWindow.cs` and `GalleryStrings.cs`. Optional retained native editor/action
+slots, stable ID overrides, independent `CanBrowse` and one scrollable gallery
+draft/Apply/default example are implemented. OTV source and its exact pin stay put.
+
+[Private Shared qualification preparation](TestOutput/shared-vertex-attributes-20261018/qualification/preparation.json)
+records the 20-source candidate and unexecuted 252-case/Windows phases. Exact
+[source](TestOutput/shared-vertex-attributes-20261018/source-candidate.json) and
+[Core/import](TestOutput/shared-vertex-attributes-20261018/core-import-callable-review.json),
+[export](TestOutput/shared-vertex-attributes-20261018/export-callable-review.json),
+[native summary](TestOutput/shared-vertex-attributes-20261018/native-summary-callable-review.json)
+and [path control/gallery cost reviews](TestOutput/shared-vertex-attributes-20261018/workflow-path-callable-review.json)
+remain source-only evidence. No Shared build, GUI acceptance, OTV adoption or
+release readiness is claimed for these changes.
+
 The canonical consumer candidates retain separate implementation and acceptance states:
 
-- NMT: `VideoConverterTab.xaml.cs`, `VideoConverterTabOperations.cs`,
-  `Vid1VideoConverter.cs` and the new portable `LooseVideoDiscovery.cs` forward
-  source cancellation through discovery and indexing. The GUI discovery methods
-  now delegate to the portable implementation. Two test files add 21 cases; the
-  prepared affected cohort has 31 cases. R3 replaces the unexecuted R2 preparation.
+- NMT `fec7e08e` commits the six cancellation/discovery and eight DFF/export/test
+  paths. The GUI uses the portable discovery implementation and existing source
+  cancellation through VID1 indexing. All 148 affected cases are qualified;
+  previous smaller preparations remain historical.
 - OTV PCM admission is committed as `4a76a32`, exact clean Shared `5fe04772`.
   All65selected cases pass (36new, zero failures/skips); Full portable6/Windows21
   warnings, zero errors/no changed-source findings. Seven source/PE/PDB bindings
@@ -46,19 +179,40 @@ The canonical consumer candidates retain separate implementation and acceptance 
   Original six inherited paths, empty index, all25locks and exact pin remain.
   Real-bank listening, GUI/corpus/platform/release and larger allocation work stay open.
 
-No Foundation SDK job is queued; pins, locks, README files and inherited staging
-are unchanged. Seven DFF source/test files are now applied in the main NMT
-checkout: `DdmNeutralSceneAdapter.cs`, `GltfModelExporter.cs`,
-`DffBinMeshPrimitiveOrder.cs`, `GltfExportNormalPolicy.cs`,
-`DffExportSourceMetadata.cs`, `SharedDffGltfExporterTests.cs` and the independent
-oracle correction in `SkinnedDffNativePreviewTests.cs`. Fully represented static
-and rest-skinned DFF inputs use the existing Shared scene graph builder; other
-domains retain the existing exporter. Original per-material sampling is an
-intentional fidelity repair, and original BinMesh declarations remain metadata.
-The 24 new saved-output cases and affected regressions join cancellation in one
-147-case qualification, not two repeated consumer builds. All 13 owned files
-remain uncommitted/unqualified; no saved-output parity, real-game export or GUI
-acceptance is claimed yet. Earlier unexecuted preparation remains historical.
+Pins, locks, README files and inherited staging are unchanged. Eight DFF
+source/test/helper files are applied in the main NMT checkout:
+`DdmNeutralSceneAdapter.cs`, `GltfModelExporter.cs`, `DffBinMeshPrimitiveOrder.cs`,
+`GltfExportNormalPolicy.cs`, `DffExportSourceMetadata.cs`,
+`SharedDffGltfExporterTests.cs`, `SkinnedDffNativePreviewTests.cs` and
+`SkinnedDffFixture.cs`. Together with the six cancellation/discovery files, these
+are the 14-source component committed as `fec7e08e`. Fully represented static and rest-skinned
+DFF inputs use the existing Shared scene graph builder; other domains retain the
+existing exporter. Original per-material sampling is an intentional fidelity
+repair, and original BinMesh declarations remain metadata.
+The original 147-case cohort gained one fixture-isolation regression. R7 then
+passed all 148 cases and both portable and Windows builds with exact source/PDB
+bindings. The only current successor change strengthens three test PNG bindings
+to clear two introduced nullable warnings; its R8 test-only run is unexecuted.
+Original failed R4, R5 and R6 outputs remain preserved. Synthetic GLB regressions
+pass within their tested scope; real-game export and GUI acceptance remain open.
+The fourteen files are committed as `fec7e08e`; R8 passed the test-only correction gate.
+Production decoding and dependency versions stay unchanged. The current one-method fixture review is
+[source-bound](TestOutput/nmt-dff-shared-export-20261018/handcrafted-scene-fixture-callable-delta-r7.json).
+Earlier unexecuted R2/R3 preparation remains historical.
+Current [cancellation callable review](TestOutput/nmt-video-discovery-cancellation-20261018/current-cancellation-callable-review-r5.json)
+records 63 source-hashed methods/lambdas: 58 retained assessments plus five
+accepted repairs. The original 42-row review was located at its exact saved path;
+older unlocated notes remain historical. This closes this source-review delta,
+not test acceptance or repository-wide complexity coverage.
+
+Foundation has accepted future canonical integration ownership of Bethesda's
+D1 texture/filtering proposal: 34 original files plus the agreed private native
+probe helper and callback-scoped value snapshot in `NativeSceneDrawContext.cs`.
+The 36-file proposal is not applied: current Shared changes and the A3
+prerequisite must be qualified first. Original component bytes and
+declared sampling, filtered built-in rendering, caps and native retirement remain
+acceptance requirements. Bethesda may finish its private native probe extension;
+no consumer pin or canonical D1 source has moved.
 
 Canonical P89 layering policy now contains the two independently reviewed exact
 path additions: `IBoundedArchiveBackend.cs` is a contract and the staged static
@@ -70,6 +224,53 @@ The old live instance-reader facade is not integrated by this policy change.
 No semantic-layering inventory or consumer acceptance is claimed.
 
 ## Recent implementation evidence
+
+### NMT qualification history
+
+The following detailed attempt history is retained for its recorded source; the
+current table above owns the next action.
+
+Current implementation checkpoints: Shared `d07da896`, NMT
+`02770af3` / Shared `9dc5490d`, and OTV `4a76a32` / Shared `5fe04772`.
+NMT's first R4 portable/test build failed with three test-call compilation errors
+(954 warnings); no tests, Windows build or bindings ran. The failed output is
+preserved and the build window returned to Bethesda. The narrow source repairs are complete
+and source-reviewed. R5 portable passed (937 warnings, zero errors), then its
+147-case run reported 123 passed and 24 failed; no Windows build or bindings ran.
+The source guards matched and processes/lease closed; the window is returned.
+Fixture byte ownership and the glTF default-wrapping oracle are source-corrected.
+R6 portable passed (630 warnings, zero errors); its actual test run completed
+148 cases: 146 passed, two failed, zero skipped. Windows and binding did not run.
+Exact source guards matched; owned processes and lease closed, and the normal
+window was returned to Bethesda. Both failures came from a new fixture retaining
+its generated scene before adding a handmade authored scene. The test now clears
+that inherited scene and additionally requires exactly one default scene; expected
+names, hierarchy, geometry, normals and immutability checks remain unchanged.
+Production source is unchanged by this repair, independently source-reviewed.
+R7 is CLOSED: portable/test build `339a03/0` (630 warnings, zero errors),
+all 148 selected cases `58d7fa/0` (zero failures/skips), Full Windows `b4d626/0`
+(292 warnings, zero errors), and binding `f81581/0` (25 exact source/PDB
+occurrences plus actual executed deployment). Every frozen guard matched; fresh
+Win32 observations found all five owned phase/test processes absent. The normal
+window was returned to Bethesda before its retry. [Actual R7 result](TestOutput/nmt-video-discovery-cancellation-20261018/qualification-r7/qualification-result.json)
+is SHA-256 `661fe065d983b6b78acf815f539f79e63ff8d549cd94024cc3d720e781a2414d`.
+Two introduced nullable warnings in the fixture-isolation test prevent a clean
+component checkpoint. Its three PNG bindings now use explicit byte-array
+assertions, preserving all identity/mutation checks. This is the only R7-to-current
+source delta: `SkinnedDffNativePreviewTests.cs`, SHA-256
+`48a39319e9d9c678f1bf5126e0287c390126f0b8717a090cc3b6cb775506948d`.
+[Test-only R8 preparation](TestOutput/nmt-video-discovery-cancellation-20261018/qualification-preparation-r8.json)
+is ready and root-reviewed (`beffba`), external seal
+`67c2bf3a04363d73e1a00412ab1d9a1698731af044420b9d2da417f8003f197d`.
+Affected test compilation, 148-case execution and updated test-source binding
+remain pending a separately explicit short loan. Unchanged Windows source and
+qualified binaries will be checked and reused explicitly; no redundant Windows
+build is planned. No Foundation SDK/native job is active or queued. Shared252,
+AWE Windows and the OTV successor remain separately deferred. Bethesda retains its application,
+index, pin and next normal window. Original 312 NMT statuses/staging/README/25 locks
+remain intact; prior R4-R6 failures and original R7 evidence stay preserved.
+
+### Earlier committed increments
 
 Current OTV checkpoint `aade7ed` commits the four-file image-language audit
 increment on exact clean Shared `5fe04772`. Numeric/named pixels and palettes
@@ -559,14 +760,14 @@ acceptance limits; the active section and consumer table carry current state.
 
 ## Consumer checkpoints
 
-Latest recorded source/pin observations on October17; these do not refresh build or acceptance evidence. Bethesda is the peer-reported checkpoint. Each component receipt retains its tested source.
+Latest source/pin observations on October18; these do not refresh build or acceptance evidence. Bethesda is the peer-reported checkpoint. Each component receipt retains its tested source.
 
 | Consumer | Observed checkout HEAD and recorded/working Shared pin | Remaining gates |
 | --- | --- | --- |
 | AWE | `183665c2583c1474d5b13c2de20836968120c399` / `9ab174108958c8d8df2e62892100dc0f110777af` | Native interaction, verified domain bindings, advanced rendering/animation/export fidelity and release readiness. |
-| Neversoft | `db51b813fc8294b98269c86a9c10c8c4a719da92` / `9dc5490df1f82923ed7563bda6a2322c495c5a4c` | Native workflow/media interaction, richer fidelity, remaining buffers, quality/licensing/platform/release gates. |
-| Oregon Trail | `f9fbe8597c34174f994f105d419ade73ccc3ad00` / `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef` | Native playback/race/fault checks, installed codecs, real banks and quality/licensing/platform/release readiness. |
-| Bethesda | `a2ecd0701cf6d197e664161d6b35e0cc1321d9af` / `8a72ce177b087e3de5b90d95fc0e5a29fac032cf` | Peer-owned Scene7/Arena/domain integration, richer native fidelity and remaining release/program gates. |
+| Neversoft | `02770af3475a3bb4970ffbac1b9969b1fa873f4c` / `9dc5490df1f82923ed7563bda6a2322c495c5a4c` | Native workflow/media interaction, richer fidelity, remaining buffers, quality/licensing/platform/release gates. |
+| Oregon Trail | `4a76a3299b1957a0e49c6287135b0a826abb74f1` / `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef` | Native playback/race/fault checks, installed codecs, real banks and quality/licensing/platform/release readiness. |
+| Bethesda | `a2ecd0701cf6d197e664161d6b35e0cc1321d9af` / `d07da89683fc043bdfeb45428dff3e0bb319388a` | Peer-owned Scene7/Arena/domain integration, richer native fidelity and remaining release/program gates. |
 
 ## Earlier implementation evidence
 

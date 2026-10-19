@@ -96,11 +96,14 @@ The THPS3 hair alpha defect’s source repair is qualified and committed as `21e
 all 85 focused tests pass. The same-camera corrected image and gallery-cache
 interaction remain pending after BMT’s active build/test and desktop closure.
 AWE's unlit Granny 1 materials and missing modular-outfit assembly remain concrete
-fidelity gaps; the existing samples do not close them. The activated 48-row correction restores R1–R3 while preserving all 60 previous
-item objects and all 13 saved answers. The same open page can continue saving; no
-browser reload was forced. Local service PID 25440 serves the corrected snapshot, including a real THPS3 N64
-sound-effect sample with its source record.
-[Activation record](TestOutput/foundation-owner-review-20261018/prepared-review-real-audio/activation.json).
+fidelity gaps; the existing samples do not close them. The current snapshot includes
+R1–R3, the qualified NMT checkpoint and a real THPS3 N64 sound-effect sample with its
+source record. All 64 item objects and all 13 saved answers are preserved.
+The latest service restart used a fresh feedback-session token after its continuity
+handoff failed. Previously open pages retain unsaved text but need a reload before
+saving again; preserve that text before reloading. No browser reload was forced.
+The live process and activation details are recorded in the
+[activation record](TestOutput/foundation-owner-review-20261018/prepared-review-nmt-qualified/activation.json).
 
 ## Remaining program work
 

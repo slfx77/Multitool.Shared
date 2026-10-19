@@ -350,6 +350,311 @@ public sealed class OriginalAssetExportOperationTests
         Assert.Equal(0, source.Opens);
     }
 
+    /// <summary>Complete bytes remain staged while an asynchronous source close is pending, then publish once.</summary>
+    [Fact]
+    public async Task InputClosesBeforeOriginalOutputBecomesVisible()
+    {
+        using var folder = new OriginalExportTestDirectory();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var bytes = new byte[] { 1, 9, 2, 8 };
+        var stream = new OriginalExportTestStream(bytes)
+        {
+            BeforeDisposeAsync = async () =>
+            {
+                entered.TrySetResult();
+                await release.Task;
+            }
+        };
+        await using var source = new OriginalExportTestSource(_ => stream);
+        var target = Path.Combine(folder.Output, "original.bin");
+        var running = new OriginalAssetExportOperation().ExecuteAsync(Request(source, folder, bytes.Length),
+            TestContext.Current.CancellationToken);
+        try
+        {
+            await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
+            Assert.False(running.IsCompleted);
+            Assert.False(File.Exists(target));
+            Assert.Single(Directory.GetFiles(folder.Output, "*.tmp"));
+            Assert.Equal(1, stream.DisposalAttempts);
+            Assert.Equal(0, stream.Disposals);
+            Assert.Equal(0, source.Disposals);
+            release.SetResult();
+            var result = await running;
+            Assert.Equal(target, result.OutputPath);
+            Assert.Equal(bytes, await File.ReadAllBytesAsync(target, TestContext.Current.CancellationToken));
+            Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(bytes)), result.Sha256);
+            Assert.Equal(1, stream.DisposalAttempts);
+            Assert.Equal(1, stream.Disposals);
+            Assert.Equal(0, source.Disposals);
+            AssertNoTemporaryFiles(folder.Output);
+        }
+        finally
+        {
+            release.TrySetResult();
+            await ((Task)running).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        }
+    }
+
+    /// <summary>A failed close never publishes, including when the existing truncation wrapper must retain its retry owner.</summary>
+    /// <param name="truncated">Whether the source ends one byte before its declared export length.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task FailedInputClosePreventsPublicationAndRetainsExplicitRetry(bool truncated)
+    {
+        using var folder = new OriginalExportTestDirectory();
+        var closeFailure = new IOException("Original input still owns its cursor.");
+        var stream = new OriginalExportTestStream([1, 2, 3])
+        {
+            DisposalFailure = closeFailure,
+            DisposalFailuresRemaining = 1
+        };
+        await using var source = new OriginalExportTestSource(_ => stream);
+        IAsyncDisposable? retained = null;
+        try
+        {
+            var failure = await Assert.ThrowsAnyAsync<Exception>(() => new OriginalAssetExportOperation().ExecuteAsync(
+                Request(source, folder, truncated ? 4 : 3), TestContext.Current.CancellationToken));
+            retained = Assert.IsAssignableFrom<IAsyncDisposable>(StagedStreamExport.GetInputRetirement(failure));
+            Assert.Same(retained, StagedStreamExport.GetInputRetirement(failure));
+            if (truncated)
+            {
+                var original = Assert.IsType<EndOfStreamException>(Assert.IsType<InvalidDataException>(failure).InnerException);
+                Assert.Same(closeFailure, failure.Data[StagedStreamExport.InputCleanupFailureDataKey]);
+                Assert.Same(closeFailure, original.Data[StagedStreamExport.InputCleanupFailureDataKey]);
+                Assert.Same(original.Data[StagedStreamExport.InputRetirementDataKey],
+                    failure.Data[StagedStreamExport.InputRetirementDataKey]);
+            }
+            else
+            {
+                Assert.Same(closeFailure, failure);
+                Assert.Null(failure.Data[StagedStreamExport.InputCleanupFailureDataKey]);
+            }
+            Assert.Empty(Directory.GetFiles(folder.Output));
+            Assert.Equal(1, stream.DisposalAttempts);
+            Assert.Equal(0, stream.Disposals);
+            Assert.Equal(0, source.Disposals);
+            var aggregateOwner = Assert.IsAssignableFrom<IAsyncDisposable>(
+                StagedStreamExport.GetInputRetirement(new AggregateException(failure, failure)));
+            await aggregateOwner.DisposeAsync();
+            await retained.DisposeAsync();
+            Assert.Equal(2, stream.DisposalAttempts);
+            Assert.Equal(1, stream.Disposals);
+            Assert.Equal(0, source.Disposals);
+            Assert.Empty(Directory.GetFiles(folder.Output));
+        }
+        finally
+        {
+            if (retained is not null)
+            {
+                await retained.DisposeAsync();
+            }
+        }
+    }
+
+    /// <summary>The original read error and independent close error remain separately observable without an immediate retry.</summary>
+    [Fact]
+    public async Task ReadAndCloseFailuresKeepOriginalCausesAndBorrowedSource()
+    {
+        using var folder = new OriginalExportTestDirectory();
+        var readFailure = new IOException("Exact original read failure.");
+        var closeFailure = new IOException("Exact original close failure.");
+        var stream = new OriginalExportTestStream([1, 2, 3], 1, 1)
+        {
+            ReadFailure = readFailure,
+            DisposalFailure = closeFailure,
+            DisposalFailuresRemaining = 1
+        };
+        await using var source = new OriginalExportTestSource(_ => stream);
+        IAsyncDisposable? retained = null;
+        try
+        {
+            var actual = await Assert.ThrowsAsync<IOException>(() => new OriginalAssetExportOperation().ExecuteAsync(
+                Request(source, folder, 3), TestContext.Current.CancellationToken));
+            retained = Assert.IsAssignableFrom<IAsyncDisposable>(StagedStreamExport.GetInputRetirement(actual));
+            Assert.Same(readFailure, actual);
+            Assert.Same(closeFailure, actual.Data[StagedStreamExport.InputCleanupFailureDataKey]);
+            Assert.Equal(2, stream.ReadCalls);
+            Assert.Equal(1, stream.DisposalAttempts);
+            Assert.Equal(0, stream.Disposals);
+            Assert.Equal(0, source.Disposals);
+            Assert.Empty(Directory.GetFiles(folder.Output));
+            await retained.DisposeAsync();
+            Assert.Equal(2, stream.ReadCalls);
+            Assert.Equal(2, stream.DisposalAttempts);
+            Assert.Equal(1, stream.Disposals);
+            Assert.Empty(Directory.GetFiles(folder.Output));
+        }
+        finally
+        {
+            if (retained is not null)
+            {
+                await retained.DisposeAsync();
+            }
+        }
+    }
+
+    /// <summary>Cancellation keeps its original token and failed-input owner while preserving earlier completed files.</summary>
+    [Fact]
+    public async Task CanceledCopyWithFailedCloseRetainsTokenAndPreviousOutput()
+    {
+        using var folder = new OriginalExportTestDirectory();
+        Directory.CreateDirectory(folder.Output);
+        var previous = Path.Combine(folder.Output, "previous.bin");
+        File.WriteAllBytes(previous, [77]);
+        using var cancellation = new CancellationTokenSource();
+        var closeFailure = new IOException("Canceled input still needs explicit close.");
+        var stream = new OriginalExportTestStream([1, 2, 3], 1)
+        {
+            DisposalFailure = closeFailure,
+            DisposalFailuresRemaining = 1
+        };
+        await using var source = new OriginalExportTestSource(_ => stream);
+        var request = Request(source, folder, 3) with
+        {
+            Progress = new OriginalExportTestProgress(_ => cancellation.Cancel())
+        };
+        IAsyncDisposable? retained = null;
+        try
+        {
+            var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                new OriginalAssetExportOperation().ExecuteAsync(request, cancellation.Token));
+            retained = Assert.IsAssignableFrom<IAsyncDisposable>(StagedStreamExport.GetInputRetirement(failure));
+            Assert.Equal(cancellation.Token, failure.CancellationToken);
+            Assert.Same(closeFailure, failure.Data[StagedStreamExport.InputCleanupFailureDataKey]);
+            Assert.Equal(1, stream.ReadCalls);
+            Assert.Equal(1, stream.DisposalAttempts);
+            Assert.Equal(0, stream.Disposals);
+            Assert.Equal(new byte[] { 77 }, File.ReadAllBytes(previous));
+            Assert.Equal(previous, Assert.Single(Directory.GetFiles(folder.Output)));
+            await retained.DisposeAsync();
+            Assert.Equal(2, stream.DisposalAttempts);
+            Assert.Equal(1, stream.Disposals);
+            Assert.Equal(0, source.Disposals);
+            Assert.Equal(previous, Assert.Single(Directory.GetFiles(folder.Output)));
+        }
+        finally
+        {
+            if (retained is not null)
+            {
+                await retained.DisposeAsync();
+            }
+        }
+    }
+
+    /// <summary>Cancellation raised during a successful input close is observed before the staged payload is installed.</summary>
+    [Fact]
+    public async Task CancellationDuringInputClosePreventsPublication()
+    {
+        using var folder = new OriginalExportTestDirectory();
+        using var cancellation = new CancellationTokenSource();
+        var stream = new OriginalExportTestStream([1, 2, 3])
+        {
+            BeforeDisposeAsync = () =>
+            {
+                cancellation.Cancel();
+                return ValueTask.CompletedTask;
+            }
+        };
+        await using var source = new OriginalExportTestSource(_ => stream);
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            new OriginalAssetExportOperation().ExecuteAsync(Request(source, folder, 3), cancellation.Token));
+        Assert.Equal(cancellation.Token, failure.CancellationToken);
+        Assert.Null(StagedStreamExport.GetInputRetirement(failure));
+        Assert.Equal(1, stream.DisposalAttempts);
+        Assert.Equal(1, stream.Disposals);
+        Assert.Equal(0, source.Disposals);
+        Assert.Empty(Directory.GetFiles(folder.Output));
+    }
+
+    /// <summary>A close-only EOF error is the original input-close failure, rather than a renamed payload truncation.</summary>
+    [Fact]
+    public async Task InputCloseEndOfStreamIsNotRelabeledAsTruncation()
+    {
+        using var folder = new OriginalExportTestDirectory();
+        var closeFailure = new EndOfStreamException("Closing the input failed.");
+        var stream = new OriginalExportTestStream([1, 2, 3])
+        {
+            DisposalFailure = closeFailure,
+            DisposalFailuresRemaining = 1
+        };
+        await using var source = new OriginalExportTestSource(_ => stream);
+        IAsyncDisposable? retained = null;
+        try
+        {
+            var failure = await Assert.ThrowsAsync<EndOfStreamException>(() => new OriginalAssetExportOperation().ExecuteAsync(
+                Request(source, folder, 3), TestContext.Current.CancellationToken));
+            retained = Assert.IsAssignableFrom<IAsyncDisposable>(StagedStreamExport.GetInputRetirement(failure));
+            Assert.Same(closeFailure, failure);
+            Assert.Null(failure.Data[StagedStreamExport.InputCleanupFailureDataKey]);
+            Assert.Equal(1, stream.DisposalAttempts);
+            Assert.Empty(Directory.GetFiles(folder.Output));
+            await retained.DisposeAsync();
+            Assert.Equal(2, stream.DisposalAttempts);
+            Assert.Equal(1, stream.Disposals);
+            Assert.Equal(0, source.Disposals);
+        }
+        finally
+        {
+            if (retained is not null)
+            {
+                await retained.DisposeAsync();
+            }
+        }
+    }
+
+    /// <summary>The new owning entry point retires its transferred input even when preflight or pre-cancellation rejects it.</summary>
+    /// <param name="preCanceled">Whether cancellation wins before the invalid byte declaration is inspected.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OwningPreflightFailureStillRetiresTransferredCursor(bool preCanceled)
+    {
+        using var folder = new OriginalExportTestDirectory();
+        var stream = new OriginalExportTestStream([1]);
+        using var cancellation = new CancellationTokenSource();
+        if (preCanceled)
+        {
+            await cancellation.CancelAsync();
+        }
+        var failure = await Assert.ThrowsAnyAsync<Exception>(() => StagedStreamExport.WriteOwnedAsync(stream,
+            Path.Combine(folder.Output, "original.bin"), -1, cancellationToken: cancellation.Token));
+        if (preCanceled)
+        {
+            Assert.Equal(cancellation.Token, Assert.IsAssignableFrom<OperationCanceledException>(failure).CancellationToken);
+        }
+        else
+        {
+            Assert.IsType<ArgumentOutOfRangeException>(failure);
+        }
+        Assert.Null(StagedStreamExport.GetInputRetirement(failure));
+        Assert.Equal(0, stream.ReadCalls);
+        Assert.Equal(1, stream.DisposalAttempts);
+        Assert.Equal(1, stream.Disposals);
+        Assert.False(Directory.Exists(folder.Output));
+    }
+
+    /// <summary>The owning-copy API preserves an existing destination and still closes its transferred input exactly once.</summary>
+    [Fact]
+    public async Task OwningCopyNeverReplacesExistingDestination()
+    {
+        using var folder = new OriginalExportTestDirectory();
+        Directory.CreateDirectory(folder.Output);
+        var target = Path.Combine(folder.Output, "original.bin");
+        var previous = new byte[] { 77, 88 };
+        await File.WriteAllBytesAsync(target, previous, TestContext.Current.CancellationToken);
+        var stream = new OriginalExportTestStream([1, 2, 3]);
+        var failure = await Assert.ThrowsAsync<IOException>(() => StagedStreamExport.WriteOwnedAsync(stream,
+            target, 3, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Equal(previous, await File.ReadAllBytesAsync(target, TestContext.Current.CancellationToken));
+        Assert.Equal(target, Assert.Single(Directory.GetFiles(folder.Output)));
+        Assert.Null(StagedStreamExport.GetInputRetirement(failure));
+        Assert.Equal(1, stream.DisposalAttempts);
+        Assert.Equal(1, stream.Disposals);
+        AssertNoTemporaryFiles(folder.Output);
+    }
+
     /// <summary>Creates an explicitly selected fixture request with no implicit output renaming.</summary>
     /// <param name="source">The borrowed synthetic source.</param>
     /// <param name="directory">The owned fixture directory.</param>

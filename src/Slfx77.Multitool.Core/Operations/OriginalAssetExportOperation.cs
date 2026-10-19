@@ -9,6 +9,8 @@ namespace Slfx77.Multitool.Core.Operations;
 ///     supply an export token independently of preview or source replacement. Source decoding costs remain
 ///     the adapter's responsibility; output checks enumerate directory entries. The caller-selected root is trusted;
 ///     existing linked descendants are refused. Checks do not exclude concurrent directory replacement.
+///     Each opened cursor is owned and must close before output publication. Failed cursor cleanup is available
+///     from StagedStreamExport.GetInputRetirement and must remain ahead of the caller's original source lease.
 /// </remarks>
 public sealed class
     OriginalAssetExportOperation : IExecutableOperation<OriginalAssetExportRequest, OriginalAssetExportResult>
@@ -35,11 +37,11 @@ public sealed class
         var directory = Path.GetDirectoryName(destination)!;
         OriginalAssetExportPath.EnsureDirectory(root, directory);
         OriginalAssetExportPath.RefuseExisting(destination);
-        await using var input =
+        var input =
             await request.Source.OpenReadAsync(request.Reference, cancellationToken).ConfigureAwait(false);
         try
         {
-            var result = await StagedStreamExport.WriteAsync(input, destination, request.ExpectedLength,
+            var result = await StagedStreamExport.WriteOwnedAsync(input, destination, request.ExpectedLength,
                 computeSha256: true,
                 progress: written => request.Progress?.Report(
                     new OriginalAssetExportProgress(request.Reference, written, request.ExpectedLength)),
@@ -51,9 +53,19 @@ public sealed class
             return new OriginalAssetExportResult(request.Reference, relative, destination, result.BytesWritten,
                 result.Sha256!);
         }
-        catch (EndOfStreamException error)
+        catch (EndOfStreamException error) when (error.Data[StagedStreamExport.InputRetirementDataKey] is null
+            || error.Data[StagedStreamExport.InputCleanupFailureDataKey] is Exception)
         {
-            throw new InvalidDataException("Cabinet entry ended before its declared decoded size.", error);
+            var failure = new InvalidDataException("Cabinet entry ended before its declared decoded size.", error);
+            if (error.Data[StagedStreamExport.InputRetirementDataKey] is { } retirement)
+            {
+                failure.Data[StagedStreamExport.InputRetirementDataKey] = retirement;
+            }
+            if (error.Data[StagedStreamExport.InputCleanupFailureDataKey] is { } cleanup)
+            {
+                failure.Data[StagedStreamExport.InputCleanupFailureDataKey] = cleanup;
+            }
+            throw failure;
         }
     }
 }

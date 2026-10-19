@@ -25,6 +25,21 @@ internal sealed class OriginalExportTestStream(
     /// <summary>The number of explicit retirement calls.</summary>
     internal int Disposals { get; private set; }
 
+    /// <summary>The number of input-close attempts, including failures that await an explicit retry.</summary>
+    internal int DisposalAttempts { get; private set; }
+
+    /// <summary>An optional exact read failure at the configured byte boundary.</summary>
+    internal Exception? ReadFailure { get; set; }
+
+    /// <summary>An optional close callback that can observe publication or hold retirement before it completes.</summary>
+    internal Func<ValueTask>? BeforeDisposeAsync { get; set; }
+
+    /// <summary>The exact injected close error while failed attempts remain.</summary>
+    internal Exception? DisposalFailure { get; set; }
+
+    /// <summary>The bounded number of explicit close attempts that fail before the original input can retire.</summary>
+    internal int DisposalFailuresRemaining { get; set; }
+
     /// <summary>Whether read access remains available before retirement.</summary>
     public override bool CanRead => Disposals == 0;
 
@@ -74,7 +89,10 @@ internal sealed class OriginalExportTestStream(
     private int ReadCore(Span<byte> buffer)
     {
         ObjectDisposedException.ThrowIf(Disposals > 0, this);
-        if (failAfterBytes is { } boundary && _position >= boundary) throw new IOException("Synthetic source failure.");
+        if (failAfterBytes is { } boundary && _position >= boundary)
+        {
+            throw ReadFailure ?? new IOException("Synthetic source failure.");
+        }
         var count = Math.Min(buffer.Length, Math.Min(maximumRead, bytes.Length - _position));
         bytes.AsSpan(_position, count).CopyTo(buffer);
         _position += count;
@@ -87,6 +105,23 @@ internal sealed class OriginalExportTestStream(
     {
         if (disposing) Disposals++;
         base.Dispose(disposing);
+    }
+
+    /// <summary>Allows a failed input close to remain pending while preserving successful legacy disposal counts.</summary>
+    /// <returns>The actual close attempt; a failed attempt does not mark the cursor disposed.</returns>
+    public override async ValueTask DisposeAsync()
+    {
+        DisposalAttempts++;
+        if (BeforeDisposeAsync is { } beforeDispose)
+        {
+            await beforeDispose();
+        }
+        if (DisposalFailuresRemaining > 0)
+        {
+            DisposalFailuresRemaining--;
+            throw DisposalFailure ?? new IOException("Synthetic input close failure.");
+        }
+        await base.DisposeAsync();
     }
 
     /// <summary>Rejects flushing because the fixture is a read-only source.</summary>

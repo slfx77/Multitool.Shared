@@ -132,4 +132,35 @@ public sealed class BorrowedReadOnlyRangeStreamTests
         Assert.True(source.CanRead);
         if (!cancelLifetime) Assert.Equal(0, range.Position);
     }
+
+    /// <summary>Nested cursor cleanup preserves lifetime cancellation instead of masking it with a second cancellation failure.</summary>
+    /// <param name="asynchronous">Whether the read uses the asynchronous bounded path.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NestedReadCancellationPreservesOriginalFailure(bool asynchronous)
+    {
+        using var lifetime = new CancellationTokenSource();
+        using var source = new BorrowedRangeTestStream { AfterRead = lifetime.Cancel };
+        source.Position = 7;
+        using var parent = new BorrowedReadOnlyRangeStream(source, 1, 6, lifetime.Token);
+        parent.Position = 4;
+        using var nested = new BorrowedReadOnlyRangeStream(parent, 1, 3, lifetime.Token);
+
+        OperationCanceledException failure;
+        if (asynchronous)
+        {
+            failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                () => nested.ReadAsync(new byte[1], lifetime.Token).AsTask());
+        }
+        else
+        {
+            failure = Assert.ThrowsAny<OperationCanceledException>(() => nested.ReadByte());
+        }
+
+        Assert.Equal(lifetime.Token, failure.CancellationToken);
+        Assert.Equal(7, source.Position);
+        Assert.True(source.CanRead);
+        Assert.ThrowsAny<OperationCanceledException>(() => parent.Position);
+    }
 }

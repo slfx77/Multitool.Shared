@@ -147,7 +147,20 @@ public sealed class BorrowedReadOnlyRangeStream : Stream
     /// <param name="failure">Any original read failure.</param><returns>The read count after successful restoration.</returns>
     private int FinishRead(long previous, int count, Exception? failure)
     {
-        try { _source.Position = previous; }
+        try
+        {
+            if (_source is BorrowedReadOnlyRangeStream range)
+            {
+                // Restoring another borrowed cursor is cleanup, even when its lifetime just ended.
+                // Keep disposal failures observable; ordinary public seeks still check cancellation.
+                ObjectDisposedException.ThrowIf(range._disposed, range);
+                range._position = previous;
+            }
+            else
+            {
+                _source.Position = previous;
+            }
+        }
         catch (Exception restoreFailure)
         {
             failure = failure is null ? restoreFailure : new AggregateException(failure, restoreFailure);

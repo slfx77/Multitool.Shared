@@ -14,6 +14,8 @@ internal sealed class BorrowedRangeTestStream : MemoryStream
     internal IOException RestoreFailure { get; } = new("restore failed");
     /// <summary>Whether asynchronous reads wait until their token is canceled.</summary>
     internal bool DelayReads { get; init; }
+    /// <summary>Optional action performed after actual bytes are read, before the borrowed cursor can publish them.</summary>
+    internal Action? AfterRead { get; init; }
     /// <summary>Signals actual entry into the asynchronous read.</summary>
     internal TaskCompletionSource ReadStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -32,7 +34,9 @@ internal sealed class BorrowedRangeTestStream : MemoryStream
     public override int Read(Span<byte> buffer)
     {
         if (ReadFailure is not null) throw ReadFailure;
-        return base.Read(buffer);
+        var read = base.Read(buffer);
+        AfterRead?.Invoke();
+        return read;
     }
 
     /// <summary>Exposes a genuinely pending read whose cancellation can be observed independently of its caller.</summary>

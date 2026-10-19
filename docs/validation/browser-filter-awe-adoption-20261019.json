@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "Committed consumer adoption and Windows build qualified; native scroll, selection and gallery acceptance pending",
+  "status": "Committed consumer adoption and Windows build qualified; actual GUI found residual scroll movement, complete interaction acceptance remains open",
   "appHead": "7dbcec497c96e5e695a70e1efcd8080dde6c9ba7",
   "sharedPin": "39bc854295871bcf9bbd7e31048501c982bd583b",
   "canonicalImplementation": "d0d30834042e580b5f0b2b683aab1c6b5f6bbd4c",
@@ -113,14 +113,106 @@
   "newTestsExecuted": 0,
   "diagnostics": "Changed collection has no emitted diagnostic; unchanged controller S3877 and broader existing build debt remain open. No zero-warning claim.",
   "gui": {
-    "status": "prepared-not-executed",
+    "status": "executed-failed-residual-scroll",
     "plannedChecks": 11,
+    "passedChecks": 1,
+    "failedChecks": 1,
+    "unreachedChecks": 9,
+    "fullBatchPassed": false,
+    "appPid": 57668,
+    "startUtcTicks": 639280322689561043,
+    "actualResult": {
+      "path": "TestOutput/browser-filter-awe-adoption-20261019/gui-batch/actual-adoption-01/result.json",
+      "bytes": 9411,
+      "sha256": "b81436c770083dd5041c832070ba77981d5c00670392a75046a19c9e6f1e1597"
+    },
+    "screenshot": {
+      "path": "TestOutput/browser-filter-awe-adoption-20261019/gui-batch/actual-adoption-01/failure-before-restoration.png",
+      "bytes": 162061,
+      "sha256": "13be84085d615a521d99a481dac5007ab55f2ef75f8f006fd0f46ee2f070f775"
+    },
     "originalFailedEvidence": "TestOutput/awe-outfit-thumbnails-and-recovery-20261019/gui-batch/actual-r2-20261019/result.json",
-    "next": "Run the freshly source-bound Windows app in a coordinated GUI window and inspect actual screenshots."
+    "scroll": {
+      "mode": "List",
+      "beforePercent": 100.0,
+      "afterPercent": 91.94630872483222,
+      "beforeVerticalViewSize": 80.92189500640205,
+      "afterVerticalViewSize": 80.92189500640205,
+      "sameViewport": true,
+      "sameSelectedSourceMetadata": true,
+      "selectedOffscreenBefore": false,
+      "selectedOffscreenAfter": false,
+      "compensatingScroll": false,
+      "disposition": "Prior reset to the top was not reproduced in this run; smaller native scroll movement remains a defect."
+    },
+    "visualObservation": {
+      "reviewer": "Root inspected the actual retained screenshot",
+      "base": "SB_Model.GR2",
+      "explicitOutfit": "outfit4_Model.GR2",
+      "selectedBaseVisible": true,
+      "outfitRendered": true,
+      "pose": "source bind pose",
+      "visibleWarnings": 5,
+      "triangles": 1296,
+      "bones": 118,
+      "clips": 0,
+      "scope": "Actual source/rest preview; not portrait, idle, engine, animation or exported-file fidelity acceptance."
+    },
+    "dropdownNoSelectionProbe": {
+      "evidence": {
+        "path": "TestOutput/browser-filter-awe-adoption-20261019/gui-batch/dropdown-open-scroll-probe.json",
+        "bytes": 311,
+        "sha256": "314d43a9950a3dfe3ed3e6b44cd2b4f351b6c5e128c66dee7204762790e46ab7"
+      },
+      "observations": [
+        {
+          "percent": 100.0,
+          "stage": "before-open",
+          "selection": [
+            "SB_Model"
+          ],
+          "outfit": [
+            "Models.Outfit.None"
+          ]
+        },
+        {
+          "percent": 100.0,
+          "stage": "expanded-no-selection"
+        },
+        {
+          "percent": 100.0,
+          "stage": "collapsed-no-selection"
+        }
+      ],
+      "scope": "Opening and closing this dropdown without changing selection kept native List scroll at 100%; no complete cause or repair is claimed."
+    },
+    "batchCleanupFailures": [
+      "Require exactly one app-owned control: Models.Outfit.Selection (0)."
+    ],
+    "normalClosure": {
+      "evidence": {
+        "path": "TestOutput/browser-filter-awe-adoption-20261019/gui-batch/launch-actual-04/launch-state.json",
+        "bytes": 1953,
+        "sha256": "e1e560243c4e870c5421153ed5e72f70240c0a308ae62bd67df366ea5d2dff2c"
+      },
+      "status": "closed",
+      "closeReason": "app-closed",
+      "exitCode": 0,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "forcedTermination": false,
+      "launchLifecycleAccepted": true,
+      "scope": "Launch/exit/lease closure is separate from the failed GUI batch, native resource disposal and complete application acceptance."
+    },
+    "startupHelperProvenance": "Earlier startup-helper attempts remain preserved under gui-batch; launch-actual-04 and actual-adoption-01 contain the actual app/interaction evidence. Startup-helper failures are not recast as product behavior.",
+    "next": "Repair the residual native scroll movement and rerun the affected scroll, selection, checkbox and active-gallery checks against identified current source/payload. Nine later checks remain unexecuted."
   },
   "limits": [
-    "No new GUI, animation, engine, export or cross-platform acceptance",
-    "AWE61 and Shared34 remain their original executions, not new tests of this consumer",
+    "Actual GUI evidence is one passing check, one failure and nine unreached checks; no full GUI/application acceptance",
+    "Native bind-pose appearance is not portrait, idle, engine, animation, exported-file or cross-platform acceptance",
+    "AWE61 and Shared34 remain their original executions, not new portable tests of this consumer",
+    "Normal exit/process absence/lease release does not clear the failed GUI assertion or prove GPU/resource disposal",
     "No BMT source/index/pin changes; no public publication"
-  ]
+  ],
+  "newTestsExecutedScope": "No new portable/unit suite execution for the pin-only adoption; actual GUI checks are recorded separately below."
 }

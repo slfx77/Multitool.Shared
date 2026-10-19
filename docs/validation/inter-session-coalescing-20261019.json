@@ -1,0 +1,45 @@
+{
+  "recordedUtc": "2026-10-19T08:31:05.774598+00:00",
+  "scope": "Relay wake-up coalescing and current-canonical read acknowledgement; no application/pin change.",
+  "sourceFiles": {
+    "tools/scripts/inter_session.py": "2fc7d6ebcda0e3c8c7741070946b9596abe97b2b08f0d0279087edd7fdcac06f",
+    "tools/scripts/test_inter_session.py": "c42954750e0f4d90b0252357efc469962cd48f5ce15e0aec6665a26e6cec2eb4",
+    "docs/inter-session-coordination.md": "3e16ec792fabb2a4d1b7554b04ee426067a630e67aa296d0c25a55f3ae2b2812"
+  },
+  "tests": {
+    "passed": 91,
+    "failed": 0,
+    "seconds": 7.331,
+    "evidence": "Observed delegated Python execution; mocked queue/subprocess transport and temporary state only. No live test messages."
+  },
+  "review": "Root reviewed acknowledgement races, persisted pre-send intent, uncertainty/retry separation, coalescing and ownership preservation.",
+  "activation": {
+    "gracefulStop": "stopped",
+    "staleReadRejected": true,
+    "actualConcurrentPeerReleaseSha256": "b81270da4d8036426e7ff5c1cb2305b8a1a772c39c7eafdb7a7a1d0d23150e1f",
+    "currentReadAcknowledged": true,
+    "start": "started",
+    "running": true,
+    "watcher": {
+      "pid": 63716,
+      "started_at": 1792398596.4995666
+    },
+    "registrations": {
+      "foundation": {
+        "thread": "01a08538-c4a4-7721-92bd-d5723e4e69ae",
+        "delivery": "codex"
+      },
+      "bethesda": {
+        "thread": "0260887b-8cfa-44d9-9419-927f83483067",
+        "delivery": "external"
+      }
+    },
+    "foundationAcknowledgedDocumentSha256": "8f6e553d92bfe18400fec96eb1cd8e7955b08d949f58f44e860ecb299c7ec729"
+  },
+  "limits": [
+    "Existing accepted backlog cannot be retracted.",
+    "No transport idempotency key; no exactly-once claim.",
+    "Uncertain acceptance requires current read acknowledgement or explicit exact-ID reconciliation.",
+    "External role remains independently delivered."
+  ]
+}

@@ -43,6 +43,15 @@ def role_pattern():
     return "|".join(re.escape(role) for role in sorted(ROLES, key=len, reverse=True))
 DELIVERY_MODES = ("codex", "external")
 ROUTING = "peer-v1"
+OUTSTANDING = ("attempting", "queued", "uncertain")
+
+
+class QueueDeliveryNotStarted(RuntimeError):
+    """Report a transport failure known to precede starting a queue process."""
+
+
+class QueueDeliveryUncertain(RuntimeError):
+    """Report a launched queue command whose acceptance cannot be established."""
 
 
 def notification_hashes(content):
@@ -190,9 +199,14 @@ class Relay:
             yield data
             encoded = json.dumps(data, indent=2) + "\n"
             if encoded != original:
-                temporary = path.with_suffix(".tmp")
-                temporary.write_text(encoded, encoding="utf-8")
-                temporary.replace(path)
+                self._store_state(data)
+
+    def _store_state(self, data):
+        """Atomically persist under the existing state lock, including intent before delivery."""
+        path = self.state_dir / "state.json"
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(path)
 
     def register(self, role, thread, delivery="codex"):
         """Return current canonical text and baseline only the explicitly registered recipient."""
@@ -233,7 +247,8 @@ class Relay:
             recipient = data["recipients"][role]
             recipient["delivery"] = delivery
             if delivery == "external":
-                recipient.pop("error", None)
+                if recipient.get("notification", {}).get("state") not in OUTSTANDING:
+                    recipient.pop("error", None)
                 recipient.pop("retry_at", None)
             return dict(recipient)
 
@@ -288,12 +303,63 @@ class Relay:
                         temporary.unlink(missing_ok=True)
             recipient = data["recipients"][role]
             recipient.update(hash=hashes[role], document_hash=digest, acknowledged_at=self.clock())
+            if "notification" in recipient:
+                recipient["notification"].update(state="acknowledged", acknowledged_at=self.clock())
             # Reading and publishing acknowledges content, not a repaired queue transport.
             # Retain the last delivery failure until an actual queue attempt succeeds.
             recipient.pop("retry_at", None)
             if data.get("observed_hash") != digest:
                 data.update(observed_hash=digest, observed_at=self.clock())
         return digest
+
+    def acknowledge(self, thread, expected_hash):
+        """Acknowledge a registered reader's current canonical snapshot without publishing.
+
+        A stale digest or a raw save during hashing leaves acknowledgement state
+        unchanged. A later raw save remains different from this stored snapshot and
+        is pending on the next check. Other recipients and delivery history survive.
+        """
+        thread = str(uuid.UUID(thread))
+        with self.state() as data:
+            role = next((name for name, item in data["recipients"].items()
+                         if item["thread"] == thread), None)
+            if role is None:
+                raise ValueError("Only a registered root session may acknowledge")
+            content = self.document.read_bytes()
+            digest = hashlib.sha256(content).hexdigest()
+            if digest != expected_hash:
+                raise ValueError("Canonical handoff changed; reread it before acknowledging")
+            hashes = notification_hashes(content)
+            if self.document.read_bytes() != content:
+                raise ValueError("Canonical handoff changed; reread it before acknowledging")
+            recipient = data["recipients"][role]
+            recipient.update(hash=hashes[role], document_hash=digest, routing=ROUTING,
+                             acknowledged_at=self.clock())
+            if "notification" in recipient:
+                recipient["notification"].update(state="acknowledged", acknowledged_at=self.clock())
+            recipient.pop("retry_at", None)
+        return digest
+
+    def retry_delivery(self, thread, notification_id):
+        """Explicitly reconcile one uncertain intent, permitting a later latest-state attempt.
+
+        This does not send a message. An earlier uncertain command may have been
+        accepted, so an operator-requested retry can still duplicate a notification.
+        Matching the registered identity and intent prevents retiring a newer send.
+        """
+        thread = str(uuid.UUID(thread))
+        with self.state() as data:
+            recipient = next((item for item in data["recipients"].values()
+                              if item["thread"] == thread), None)
+            if recipient is None:
+                raise ValueError("Only a registered root session may reconcile delivery")
+            notification = recipient.get("notification", {})
+            if (notification.get("id") != notification_id or
+                    notification.get("state") not in ("attempting", "uncertain")):
+                raise ValueError("Retry requires the current uncertain notification ID")
+            notification.update(state="retry-requested", reconciled_at=self.clock())
+            recipient.pop("retry_at", None)
+        return notification_id
 
     def dispatch(self):
         """Queue Codex recipients only; leave external recipients' pending hashes unacknowledged."""
@@ -326,28 +392,62 @@ class Relay:
             elif now - data["observed_at"] < self.debounce:
                 result = "debouncing"
             else:
+                uncertain = retrying = coalesced = queued = False
                 for role in ROLES:
                     if role not in queue_pending:
                         continue
                     recipient = queue_pending[role]
-                    if now < recipient.get("retry_at", 0):
-                        result = "retry pending"
+                    notification = recipient.get("notification", {})
+                    if notification.get("state") in OUTSTANDING:
+                        if notification["state"] == "queued":
+                            coalesced = True
+                        else:
+                            uncertain = True
                         continue
+                    if now < recipient.get("retry_at", 0):
+                        retrying = True
+                        continue
+                    notification = {"id": uuid.uuid4().hex, "state": "attempting", "hash": hashes[role],
+                                    "document_hash": digest, "attempted_at": now}
+                    recipient["notification"] = notification
+                    # A crash after acceptance must leave a visible outstanding intent,
+                    # rather than automatically repeating a possibly accepted command.
+                    self._store_state(data)
                     message = (f"INTER-SESSION.md has a peer or shared update (sha256 {digest}). "
                                f"Read the canonical handoff at {self.document}. "
-                               f"You are the registered {role} session; use the current file contents.")
+                               f"You are the registered {role} session; use the current file contents. "
+                               f"Notification {notification['id']} coalesces later updates until you read and "
+                               "acknowledge the current canonical SHA (not an older notice SHA): "
+                               f'python "{Path(__file__).resolve()}" acknowledge --thread {recipient["thread"]} '
+                               "--expected-sha256 CURRENT_CANONICAL_SHA256")
                     try:
                         attempted = True
                         self.queue(recipient["thread"], message)
-                    except Exception as error:  # A failed queue remains pending for the next check.
+                    except QueueDeliveryNotStarted as error:
+                        notification["state"] = "not-started"
                         recipient.update(error=str(error)[:300], attempted_at=now, retry_at=now + 30)
-                        result = "retry pending"
+                        retrying = True
+                    except Exception as error:
+                        # Unknown exceptions are also uncertain: only a proven launch
+                        # failure is safe for an unattended retry.
+                        notification["state"] = "uncertain"
+                        recipient.update(error=str(error)[:300], attempted_at=now)
+                        recipient.pop("retry_at", None)
+                        uncertain = True
                     else:
+                        notification.update(state="queued", queued_at=now)
                         recipient.update(hash=hashes[role], document_hash=digest, delivered_at=now)
                         recipient.pop("error", None)
                         recipient.pop("retry_at", None)
-                        if result != "retry pending":
-                            result = "queued"
+                        queued = True
+                if uncertain:
+                    result = "delivery uncertain"
+                elif retrying:
+                    result = "retry pending"
+                elif coalesced:
+                    result = "updates coalesced"
+                elif queued:
+                    result = "queued"
             previous = data.get("last_check", {})
             if attempted or previous.get("hash") != digest or (result != "unchanged" and previous.get("result") != result):
                 data["last_check"] = {"at": now, "result": result, "hash": digest}
@@ -414,7 +514,7 @@ def queue_message(thread, message):
 
     A nonzero queue result or timeout is not retried through another installation:
     the process ran, and another queue attempt could duplicate the notification.
-    Normal relay retry policy remains responsible for those failures.
+    The relay retains uncertain intent for explicit acknowledgement or reconciliation.
     """
     launch_error = None
     for executable in codex_executables():
@@ -425,13 +525,16 @@ def queue_message(thread, message):
         except OSError as error:
             launch_error = error
             continue
+        except subprocess.TimeoutExpired as error:
+            raise QueueDeliveryUncertain("codex queue timed out; acceptance is unknown") from error
         if result.returncode:
-            raise RuntimeError(result.stderr.strip()[:300] or f"codex queue exited {result.returncode}")
+            raise QueueDeliveryUncertain(result.stderr.strip()[:300] or
+                                         f"codex queue exited {result.returncode}; acceptance is unknown")
         return
     description = "codex executable was not found on PATH or in known installed locations"
     if launch_error is not None:
         description = "No discovered codex executable could be launched: " + str(launch_error)[:200]
-    raise RuntimeError(description) from launch_error
+    raise QueueDeliveryNotStarted(description) from launch_error
 
 
 def running(state_dir):
@@ -514,6 +617,12 @@ def main():
     publication.add_argument("--input", type=Path, required=True)
     publication.add_argument("--expected-sha256", required=True)
     publication.add_argument("--thread", default=os.environ.get("CODEX_THREAD_ID"))
+    acknowledgement = commands.add_parser("acknowledge", help="Acknowledge reading the current canonical SHA")
+    acknowledgement.add_argument("--expected-sha256", required=True)
+    acknowledgement.add_argument("--thread", default=os.environ.get("CODEX_THREAD_ID"))
+    retry = commands.add_parser("retry-delivery", help="Reconcile an uncertain intent; may duplicate an accepted notice")
+    retry.add_argument("--notification-id", required=True)
+    retry.add_argument("--thread", default=os.environ.get("CODEX_THREAD_ID"))
     for command in ("start", "stop", "status", "check", "dispatch", "watch"):
         commands.add_parser(command)
     args = parser.parse_args()
@@ -531,6 +640,13 @@ def main():
             if args.input.resolve() == DOCUMENT.resolve():
                 parser.error("--input must be a draft file, not the canonical handoff")
             print(relay.publish(args.thread, args.input.read_bytes(), args.expected_sha256))
+        elif args.command in ("acknowledge", "retry-delivery"):
+            if not args.thread:
+                parser.error("--thread or CODEX_THREAD_ID is required")
+            if args.command == "acknowledge":
+                print(relay.acknowledge(args.thread, args.expected_sha256))
+            else:
+                print(relay.retry_delivery(args.thread, args.notification_id))
         elif args.command == "status":
             print(json.dumps({"document": str(DOCUMENT), "running": running(STATE_DIR), **relay.status()}, indent=2))
         elif args.command in ("check", "dispatch"):

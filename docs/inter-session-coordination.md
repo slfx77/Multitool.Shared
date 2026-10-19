@@ -36,7 +36,8 @@ python C:/dev/Multitool/Multitool.Shared/tools/scripts/inter_session.py set-deli
 ```
 
 The command requires an existing role and changes no acknowledgement hash. It
-clears obsolete Codex queue errors and retry deadlines for that recipient.
+clears retry deadlines and obsolete pre-launch errors for that recipient, while
+preserving outstanding delivery intent and any uncertain acceptance diagnostic.
 `--delivery codex` switches back without silently acknowledging pending content.
 Unknown roles and invalid modes are rejected without changing stored state.
 
@@ -79,17 +80,56 @@ Windows, missing or unlaunchable candidates fall back to per-user VS Code
 `openai.chatgpt-*/bin/windows-x86_64/codex.exe` installations, then VS Code
 Insiders, then `%LOCALAPPDATA%/OpenAI/Codex/bin/*/codex.exe`. Each installation
 family is tried newest binary first. This does not rely on the watcher's inherited
-versioned PATH surviving a Codex update. A launched command's nonzero exit or
-timeout uses the normal relay retry policy; it does not immediately send the same
-message through another installation.
+versioned PATH surviving a Codex update. Only a proven process-launch failure
+retries automatically. A launched command's nonzero exit or timeout has uncertain
+acceptance and requires acknowledgement or explicit reconciliation below.
 
 Shared text outside those sections has no identifiable author when edited
 directly, so it is relevant to both roles. Use the publication command below for these
 edits to avoid notifying the author. Only explicitly registered Codex recipients
 receive queued messages. Repeated checks of unchanged relevant content do not queue
-anything. A failed queue request remains
-eligible for retry; a successful command records queue acceptance, not proof that
-the recipient read the file.
+anything. One outstanding wake-up coalesces later relevant edits until the
+recipient acknowledges reading the current canonical contents. A successful
+command records queue acceptance, not proof that the recipient read the file.
+
+### Read acknowledgement and uncertain delivery
+
+After reading the complete current canonical file, acknowledge its actual SHA-256
+using the registered root identity, without editing the mailbox:
+
+```powershell
+python C:/dev/Multitool/Multitool.Shared/tools/scripts/inter_session.py acknowledge --thread REGISTERED_UUID --expected-sha256 HASH_OF_CURRENT_DOCUMENT_YOU_READ
+```
+
+Use the current file hash, not an older notification's snapshot hash. A stale hash
+or a concurrent save during validation is rejected. Publication also acknowledges
+the author's current read. Neither operation alters other recipients or claims
+that a previous transport failure has recovered. Subsequent peer changes remain
+eligible for a new wake-up. Existing author filtering is unchanged.
+
+Before starting a queue command, the relay atomically records one notification
+ID and intent under its existing state lock. A timeout, nonzero exit, unexpected
+transport exception, or process interruption after that point leaves visible
+`uncertain` or `attempting` intent in `status`; unattended checks do not resend it.
+Reading and acknowledging the current file safely resolves the outstanding
+wake-up. If delivery must instead be retried after inspection, reconcile the
+exact registered UUID and current uncertain notification ID:
+
+```powershell
+python C:/dev/Multitool/Multitool.Shared/tools/scripts/inter_session.py retry-delivery --thread REGISTERED_UUID --notification-id CURRENT_UNCERTAIN_NOTIFICATION_ID
+```
+
+This command sends nothing; the next normal check may deliver the latest relevant
+state. An uncertain command might already have been accepted, so explicit retry
+can duplicate it. The CLI has no delivery idempotency key: this protocol does not
+claim exactly-once delivery or retract already queued older notices. A healthy
+queued notice cannot be released with `retry-delivery`.
+
+Updating the source alone does not change an already-running watcher. Activate
+deliberately with a graceful restart, preserve existing registrations/state, then
+have each participating session read and acknowledge the current canonical file.
+Legacy receipts are retained conservatively; no outstanding intent is invented
+for historical queue receipts, and pending updates are not silently cleared.
 
 External recipients receive no Codex queue attempts. `external updates pending`
 means their relevant file content changed; it does not claim their independent
@@ -160,8 +200,8 @@ A running process does not prove delivery is working. Check recipient errors in
 `status`. Publishing the recipient's own update acknowledges the document but
 retains its last queue error and attempt time: reading the file does not establish
 that delivery works again. A later successful queue delivery clears the error.
-The deliberate `set-delivery --delivery external` command remains an exception:
-it clears obsolete Codex queue errors when disabling that transport. A historical
+The deliberate `set-delivery --delivery external` command clears obsolete
+pre-launch errors, but preserves uncertain outstanding delivery diagnostics. A historical
 error with no pending content does not cause a self-notification or extra retry.
 Older watchers without runtime executable discovery can still require `stop`,
 then `start` from the current IDE terminal after an update. This preserves

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import hashlib
+import json
 import os
 import sys
 import tempfile
@@ -62,7 +63,7 @@ class RelayTests(unittest.TestCase):
     def queue(self, thread, message):
         self.attempts.append((thread, message))
         if thread in self.failures:
-            raise RuntimeError("Simulated queue outage")
+            raise relay.QueueDeliveryNotStarted("Simulated queue outage before launch")
         self.messages.append((thread, message))
 
     def register_both(self):
@@ -114,6 +115,7 @@ class RelayTests(unittest.TestCase):
         self.now += 3
         self.relay.dispatch()
         self.assertEqual(len(self.messages), 1)
+        self.relay.acknowledge(THREADS[0], hashlib.sha256(self.document.read_bytes()).hexdigest())
         self.change("A change after both roles register.\n")
         self.now += 2
         self.relay.dispatch()
@@ -441,9 +443,251 @@ class RelayTests(unittest.TestCase):
         self.settle()
         self.assertEqual([thread for thread, _ in self.messages], [THREADS[1]])
         self.assertIn("routing", self.relay.status()["recipients"]["bethesda"])
+        self.relay.acknowledge(THREADS[1], digest)
         self.change(role_document(foundation_update="Foundation after migration"))
         self.settle()
         self.assertEqual([thread for thread, _ in self.messages], [THREADS[1], THREADS[1]])
+
+    def test_outstanding_notice_coalesces_updates_until_current_snapshot_is_acknowledged(self):
+        """One wake-up covers successive peer releases; a later release after reading wakes again."""
+        self.register_structured()
+        self.change(role_document(bethesda_update="First release"))
+        self.settle()
+        first = self.relay.status()["recipients"]["foundation"]["notification"].copy()
+        self.assertEqual(first["state"], "queued")
+        self.assertIn(first["id"], self.messages[0][1])
+        self.assertIn("acknowledge --thread " + THREADS[0], self.messages[0][1])
+        for release in ("Second release", "Third release"):
+            self.change(role_document(bethesda_update=release))
+            self.settle()
+            self.assertEqual(self.relay.dispatch(), "updates coalesced")
+        self.assertEqual(len(self.attempts), 1)
+        self.assertEqual(self.relay.status()["recipients"]["foundation"]["notification"], first)
+        before_document = self.document.read_bytes()
+        before_peer = self.relay.status()["recipients"]["bethesda"].copy()
+        current = hashlib.sha256(before_document).hexdigest()
+        self.assertNotEqual(first["document_hash"], current)
+        self.assertEqual(self.relay.acknowledge(THREADS[0], current), current)
+        after = self.relay.status()["recipients"]
+        self.assertEqual(after["foundation"]["notification"]["state"], "acknowledged")
+        self.assertEqual(after["foundation"]["document_hash"], current)
+        self.assertEqual(after["foundation"]["thread"], THREADS[0])
+        self.assertEqual(after["bethesda"], before_peer)
+        self.assertEqual(self.document.read_bytes(), before_document)
+        self.assertEqual(self.relay.dispatch(), "unchanged")
+        self.change(role_document(bethesda_update="A later actual release"))
+        self.settle()
+        self.assertEqual([thread for thread, _ in self.messages], [THREADS[0], THREADS[0]])
+        self.assertNotEqual(self.relay.status()["recipients"]["foundation"]["notification"]["id"], first["id"])
+
+    def test_acknowledge_rejects_stale_snapshot_and_unknown_identity_without_mutation(self):
+        """An old notice digest cannot stand in for reading the latest canonical document."""
+        self.register_structured()
+        old_hash = hashlib.sha256(self.document.read_bytes()).hexdigest()
+        self.change(role_document(bethesda_update="New release"))
+        self.settle()
+        state_file = self.root / "state" / "state.json"
+        before_state = state_file.read_bytes()
+        before_document = self.document.read_bytes()
+        current_hash = hashlib.sha256(before_document).hexdigest()
+        for thread, digest in ((THREADS[0], old_hash),
+                               ("44444444-4444-4444-8444-444444444444", current_hash)):
+            with self.subTest(thread=thread):
+                with self.assertRaises(ValueError):
+                    self.relay.acknowledge(thread, digest)
+                self.assertEqual(state_file.read_bytes(), before_state)
+                self.assertEqual(self.document.read_bytes(), before_document)
+        self.assertEqual(len(self.attempts), 1)
+
+    def test_acknowledge_rejects_peer_save_during_hashing_without_losing_the_release(self):
+        """A raw writer outside the relay lock must not be hidden by a concurrent read receipt."""
+        self.register_structured()
+        self.change(role_document(bethesda_update="First release"))
+        self.settle()
+        state_file = self.root / "state" / "state.json"
+        before_state = state_file.read_bytes()
+        current = hashlib.sha256(self.document.read_bytes()).hexdigest()
+        peer_content = role_document(bethesda_update="Concurrent later release").encode("utf-8")
+        original_hashes = relay.notification_hashes
+
+        def save_peer_during_hashing(content):
+            """Return real semantic hashes while simulating an uncoordinated peer save."""
+            result = original_hashes(content)
+            self.document.write_bytes(peer_content)
+            return result
+
+        with patch.object(relay, "notification_hashes", side_effect=save_peer_during_hashing):
+            with self.assertRaisesRegex(ValueError, "reread"):
+                self.relay.acknowledge(THREADS[0], current)
+        self.assertEqual(state_file.read_bytes(), before_state)
+        self.assertEqual(self.document.read_bytes(), peer_content)
+        self.relay.acknowledge(THREADS[0], hashlib.sha256(peer_content).hexdigest())
+        self.change(role_document(bethesda_update="Another release after the read"))
+        self.settle()
+        self.assertEqual([thread for thread, _ in self.messages], [THREADS[0], THREADS[0]])
+
+    def test_author_publish_acknowledges_outstanding_notice_without_self_notification(self):
+        """An owning publication is also a current read, allowing later peer releases through."""
+        self.register_structured()
+        self.change(role_document(bethesda_update="Peer release"))
+        self.settle()
+        digest = hashlib.sha256(self.document.read_bytes()).hexdigest()
+        content = role_document(foundation_update="Author read and updated",
+                                bethesda_update="Peer release").encode("utf-8")
+        self.relay.publish(THREADS[0], content, digest)
+        self.assertEqual(self.relay.status()["recipients"]["foundation"]["notification"]["state"],
+                         "acknowledged")
+        self.settle()
+        self.assertEqual([thread for thread, _ in self.messages], [THREADS[0], THREADS[1]])
+        self.change(role_document(foundation_update="Author read and updated", bethesda_update="Next peer release"))
+        self.settle()
+        self.assertEqual([thread for thread, _ in self.messages].count(THREADS[0]), 2)
+
+    def test_uncertain_acceptance_coalesces_without_retry_and_can_be_explicitly_reconciled(self):
+        """A possibly accepted command is never automatically repeated, even after later edits."""
+        self.register_structured()
+        accepted_queue = self.queue
+
+        def accept_then_timeout(thread, message):
+            """Simulate the transport accepting a message before losing its reply."""
+            accepted_queue(thread, message)
+            raise relay.QueueDeliveryUncertain("Reply lost after possible acceptance")
+
+        self.relay.queue = accept_then_timeout
+        self.change(role_document(bethesda_update="First peer release"))
+        self.settle()
+        failed = self.relay.status()["recipients"]["foundation"]
+        notification = failed["notification"].copy()
+        self.assertEqual(notification["state"], "uncertain")
+        self.assertNotIn("retry_at", failed)
+        self.assertNotIn("delivered_at", failed)
+        self.now += 300
+        self.change(role_document(bethesda_update="Latest peer release"))
+        self.settle()
+        self.assertEqual(self.relay.dispatch(), "delivery uncertain")
+        self.assertEqual(len(self.attempts), 1)
+        self.assertEqual(self.relay.status()["recipients"]["foundation"]["notification"], notification)
+        state_file = self.root / "state" / "state.json"
+        before_retry = state_file.read_bytes()
+        with self.assertRaises(ValueError):
+            self.relay.retry_delivery(THREADS[0], "an-older-notification")
+        self.assertEqual(state_file.read_bytes(), before_retry)
+        self.relay.retry_delivery(THREADS[0], notification["id"])
+        self.assertEqual(len(self.attempts), 1)
+        self.relay.queue = accepted_queue
+        self.assertEqual(self.relay.dispatch(), "queued")
+        self.assertEqual(len(self.attempts), 2)
+        self.assertIn(hashlib.sha256(self.document.read_bytes()).hexdigest(), self.messages[-1][1])
+        self.assertNotIn("error", self.relay.status()["recipients"]["foundation"])
+
+    def test_unknown_transport_error_is_uncertain_and_acknowledgement_preserves_diagnostics(self):
+        """Only proven non-launch failures retry; a current read resolves uncertain delivery safely."""
+        self.register_structured()
+
+        def unknown_failure(thread, message):
+            """Expose an unexpected callback failure without asserting whether acceptance occurred."""
+            self.attempts.append((thread, message))
+            raise RuntimeError("Unexpected transport failure")
+
+        self.relay.queue = unknown_failure
+        self.change(role_document(bethesda_update="Peer release"))
+        self.settle()
+        failed = self.relay.status()["recipients"]["foundation"]
+        self.assertEqual(failed["notification"]["state"], "uncertain")
+        self.relay.set_delivery("foundation", "external")
+        self.assertEqual(self.relay.status()["recipients"]["foundation"]["error"], failed["error"])
+        self.relay.acknowledge(THREADS[0], hashlib.sha256(self.document.read_bytes()).hexdigest())
+        resolved = self.relay.status()["recipients"]["foundation"]
+        self.assertEqual(resolved["notification"]["state"], "acknowledged")
+        self.assertEqual(resolved["error"], failed["error"])
+        self.assertEqual(resolved["attempted_at"], failed["attempted_at"])
+        self.assertEqual(resolved["delivery"], "external")
+        self.assertEqual(resolved["thread"], THREADS[0])
+        self.relay.set_delivery("foundation", "codex")
+        self.assertEqual(self.relay.dispatch(), "unchanged")
+        self.assertEqual(len(self.attempts), 1)
+
+    def test_uncertain_result_is_not_hidden_by_another_recipients_success(self):
+        """A later successful recipient must not mask a possibly accepted earlier send."""
+        self.register_structured()
+
+        def uncertain_for_foundation(thread, message):
+            """Let the second recipient succeed after the first loses its acceptance reply."""
+            self.queue(thread, message)
+            if thread == THREADS[0]:
+                raise relay.QueueDeliveryUncertain("Acceptance reply unavailable")
+
+        self.relay.queue = uncertain_for_foundation
+        self.change(role_document(shared="Shared release for both recipients"))
+        self.settle()
+        state = self.relay.status()
+        self.assertEqual(state["last_check"]["result"], "delivery uncertain")
+        self.assertEqual(state["recipients"]["foundation"]["notification"]["state"], "uncertain")
+        self.assertEqual(state["recipients"]["bethesda"]["notification"]["state"], "queued")
+        self.assertCountEqual([thread for thread, _ in self.attempts], THREADS)
+
+    def test_crash_after_persisted_intent_does_not_repeat_on_reopen(self):
+        """A process interruption cannot erase intent saved before a possibly accepted command."""
+        self.register_structured()
+        state_file = self.root / "state" / "state.json"
+
+        def interrupt_after_acceptance(thread, message):
+            """Inspect the real on-disk intent before simulating a process interruption."""
+            state = json.loads(state_file.read_text("utf-8"))
+            intent = state["recipients"]["foundation"]["notification"]
+            self.assertEqual(intent["state"], "attempting")
+            self.assertIn(intent["id"], message)
+            self.queue(thread, message)
+            raise SystemExit("Simulated watcher interruption")
+
+        self.relay.queue = interrupt_after_acceptance
+        self.change(role_document(bethesda_update="Peer release"))
+        with self.assertRaises(SystemExit):
+            self.settle()
+        self.relay = relay.Relay(self.document, self.root / "state", self.queue,
+                                 clock=lambda: self.now, debounce=2.0)
+        self.now += 300
+        self.assertEqual(self.relay.dispatch(), "delivery uncertain")
+        self.assertEqual(len(self.attempts), 1)
+        intent = self.relay.status()["recipients"]["foundation"]["notification"]
+        self.assertEqual(intent["state"], "attempting")
+        self.relay.acknowledge(THREADS[0], hashlib.sha256(self.document.read_bytes()).hexdigest())
+        self.assertEqual(self.relay.dispatch(), "unchanged")
+
+    def test_retry_requires_same_identity_and_uncertain_intent_without_mutation(self):
+        """An old intent or another recipient cannot release a healthy outstanding wake-up."""
+        self.register_structured()
+        self.change(role_document(bethesda_update="Peer release"))
+        self.settle()
+        notification = self.relay.status()["recipients"]["foundation"]["notification"]
+        state_file = self.root / "state" / "state.json"
+        before = state_file.read_bytes()
+        for thread, identity in ((THREADS[0], notification["id"]), (THREADS[0], "old-id"),
+                                 (THREADS[1], notification["id"]),
+                                 ("44444444-4444-4444-8444-444444444444", notification["id"])):
+            with self.subTest(thread=thread, identity=identity):
+                with self.assertRaises(ValueError):
+                    self.relay.retry_delivery(thread, identity)
+                self.assertEqual(state_file.read_bytes(), before)
+        self.assertEqual(len(self.attempts), 1)
+
+    def test_acknowledge_and_retry_cli_use_only_registered_temporary_state(self):
+        """Both new commands require identity and operate without invoking the transport."""
+        self.register_structured()
+        with self.relay.state() as data:
+            data["recipients"]["foundation"]["notification"] = {"id": "uncertain-fixture", "state": "uncertain"}
+        digest = hashlib.sha256(self.document.read_bytes()).hexdigest()
+        with patch.object(relay, "DOCUMENT", self.document), patch.object(relay, "STATE_DIR", self.root / "state"), \
+                patch.object(relay, "queue_message") as queue, patch.object(sys, "stdout"), \
+                patch.object(sys, "stderr"), patch.object(sys, "argv", ["inter_session.py", "retry-delivery",
+                    "--thread", THREADS[0], "--notification-id", "uncertain-fixture"]):
+            self.assertEqual(relay.main(), 0)
+            with patch.object(sys, "argv", ["inter_session.py", "acknowledge", "--thread", THREADS[0],
+                                            "--expected-sha256", digest]):
+                self.assertEqual(relay.main(), 0)
+            self.assertEqual(self.relay.status()["recipients"]["foundation"]["notification"]["state"],
+                             "acknowledged")
+            queue.assert_not_called()
 
     def test_publish_acknowledges_origin_even_for_shared_changes(self):
         for index, role in enumerate(PAIR):
@@ -695,7 +939,7 @@ class QueueMessageTests(unittest.TestCase):
         result = relay.subprocess.CompletedProcess([], 7, stdout="", stderr="session not available")
         with patch.object(relay, "codex_executables", return_value=iter(["first.exe", "second.exe"])), \
                 patch.object(relay.subprocess, "run", return_value=result) as run:
-            with self.assertRaisesRegex(RuntimeError, "session not available"):
+            with self.assertRaisesRegex(relay.QueueDeliveryUncertain, "session not available"):
                 relay.queue_message(THREADS[0], "message")
         self.assertEqual(run.call_count, 1)
 
@@ -703,8 +947,9 @@ class QueueMessageTests(unittest.TestCase):
         """An uncertain timed-out delivery remains one attempt, without launching a fallback."""
         with patch.object(relay, "codex_executables", return_value=iter(["first.exe", "second.exe"])), \
                 patch.object(relay.subprocess, "run", side_effect=relay.subprocess.TimeoutExpired("codex", 20)) as run:
-            with self.assertRaises(relay.subprocess.TimeoutExpired):
+            with self.assertRaises(relay.QueueDeliveryUncertain) as raised:
                 relay.queue_message(THREADS[0], "message")
+            self.assertIsInstance(raised.exception.__cause__, relay.subprocess.TimeoutExpired)
         self.assertEqual(run.call_count, 1)
 
     def test_discovery_or_launch_exhaustion_reports_codex_without_live_execution(self):
@@ -713,7 +958,7 @@ class QueueMessageTests(unittest.TestCase):
             with self.subTest(candidates=candidates), \
                     patch.object(relay, "codex_executables", return_value=iter(candidates)), \
                     patch.object(relay.subprocess, "run", side_effect=FileNotFoundError("removed")) as run:
-                with self.assertRaises(RuntimeError) as raised:
+                with self.assertRaises(relay.QueueDeliveryNotStarted) as raised:
                     relay.queue_message(THREADS[0], "message")
                 self.assertIn("codex", str(raised.exception).lower())
                 self.assertEqual(run.call_count, len(candidates))

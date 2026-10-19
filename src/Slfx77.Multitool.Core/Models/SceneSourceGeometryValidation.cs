@@ -70,9 +70,10 @@ internal static class SceneSourceGeometryValidation
     /// <param name="primitive">The primitive and its reader-supplied triangulation.</param>
     /// <param name="requireLegacyInterpretation">Whether only the existing portable geometry form is admitted.</param>
     /// <param name="cancellationToken">Cancellation checked throughout source index and attribute traversal.</param>
+    /// <param name="retainVertexAttributes">Whether ordinary admission retains only auxiliary vertex-domain streams.</param>
     /// <exception cref="InvalidDataException">An index, parallel domain or interpretation is unsupported.</exception>
     internal static void Validate(ScenePrimitive primitive, bool requireLegacyInterpretation,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool retainVertexAttributes = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(primitive.Purpose)) Fail("Unknown source primitive purpose.");
@@ -107,6 +108,8 @@ internal static class SceneSourceGeometryValidation
         foreach (var stream in primitive.Attributes)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (retainVertexAttributes && stream.Domain != SceneAttributeDomain.Vertex)
+                Fail("Auxiliary vertex-channel admission requires an explicit vertex domain.");
             stream.ValidateFiniteValues(cancellationToken);
             var expected = stream.Domain switch
             {
@@ -135,7 +138,7 @@ internal static class SceneSourceGeometryValidation
         }
 
         if (requireLegacyInterpretation && (primitive.Faces is not null || primitive.PointIndices is not null ||
-                                            primitive.Attributes.Count != 0 ||
+                                            (primitive.Attributes.Count != 0 && !retainVertexAttributes) ||
                                             primitive.PrimaryColorAttributeIndex is not null ||
                                             primitive.Purpose != ScenePrimitivePurpose.Render ||
                                             primitive.NormalProvenance is not null))

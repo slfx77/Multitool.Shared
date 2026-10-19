@@ -29,6 +29,8 @@ public static class SceneGlbImporter
     ///     network resources are never read. Unknown extensions and unsupported topology are explicit failures.
     ///     Admitted KHR_mesh_quantization samples expand to their declared float values while node, skin and texture
     ///     transforms remain separate; morph directions retain their delta magnitudes rather than being normalized.
+    ///     Known version-one auxiliary vertex declarations retain their actual accessor bytes, source tuple padding
+    ///     and identity metadata. Undeclared custom semantics and inconsistent declarations remain explicit failures.
     ///     SharpGLTF's synchronous schema validation is bounded by the admitted source/accessor sizes and is
     ///     followed by cancellation checks; it does not expose an interruptible validation callback.
     /// </remarks>
@@ -98,7 +100,7 @@ public static class SceneGlbImporter
         var document = new ModelDocument("glTF2", name, scenes, nodes, meshes, materials, images, samplers, animations,
             GlbJson.Int(read.Root, "scene", 0), identity, "{\"glTF\":" + read.Root.GetRawText() + "}", skins,
             cameras: cameras);
-        SceneValidation.ValidatePose(document, cancellationToken);
+        SceneValidation.ValidatePoseWithVertexAttributes(document, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return document;
     }

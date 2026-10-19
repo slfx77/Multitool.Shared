@@ -43,7 +43,7 @@ public sealed class ModelGltfGeometryTests
         Assert.Equal(ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken), result.Fidelity);
     }
 
-    /// <summary>Source topology and arbitrary named attributes are omitted explicitly, without changing primary color values.</summary>
+    /// <summary>Source topology is omitted explicitly while supported auxiliary data and primary-color handling stay separate.</summary>
     [Fact]
     public void SourceOnlyDeclarationsAreClearedWithoutClaimingPolygonCorrespondence()
     {
@@ -65,10 +65,11 @@ public sealed class ModelGltfGeometryTests
 
         Assert.Null(result.Primitive.Faces);
         Assert.Null(result.Primitive.PointIndices);
-        Assert.Empty(result.Primitive.Attributes);
+        Assert.Same(attribute, Assert.Single(result.Primitive.Attributes));
         Assert.Null(result.Primitive.PrimaryColorAttributeIndex);
         Assert.Null(result.Primitive.NormalProvenance);
-        Assert.Null(result.Primitive.ExtrasJson);
+        Assert.Contains("multitoolVertexAttributes", result.Primitive.ExtrasJson!, StringComparison.Ordinal);
+        Assert.DoesNotContain("opaque", result.Primitive.ExtrasJson!, StringComparison.Ordinal);
         Assert.Equal(ScenePrimitivePurpose.Render, result.Primitive.Purpose);
         Assert.Equal(source.Vertices, result.Primitive.Vertices);
         Assert.Equal(1, source.Faces!.FaceCount);
@@ -80,7 +81,7 @@ public sealed class ModelGltfGeometryTests
             StringComparison.Ordinal);
         Assert.Contains("unused points", Row(result.Fidelity, "geometry/source-points").Description,
             StringComparison.Ordinal);
-        Assert.Equal(ModelFidelityOutcome.Dropped, Row(result.Fidelity, "geometry/source-attributes/0").Outcome);
+        Assert.Equal(ModelFidelityOutcome.Exact, Row(result.Fidelity, "geometry/source-attributes/0").Outcome);
         Assert.Equal(ModelFidelityOutcome.Converted, Row(result.Fidelity, "geometry/source-attributes/1").Outcome);
         Assert.Equal("colors.srgb-float32", Row(result.Fidelity, "geometry/source-attributes/1").ReasonCode);
         Assert.Equal(ModelFidelityOutcome.Dropped,

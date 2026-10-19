@@ -77,7 +77,7 @@ internal static class ModelGltfLowering
             var prepared = new ModelGltfLoweringResult(derived, fidelity.Complete(token), properties, visibility, animationMap)
                 { GrannySrt = finalFactors };
             prepared = ModelGltfExclusiveMorphTimeline.Apply(source, plan.Layers, prepared, token);
-            SceneValidation.Validate(prepared.Document, token);
+            SceneValidation.ValidateWithVertexAttributes(prepared.Document, token);
             prepared.AnimationMap.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count);
             return prepared;
         }
@@ -178,9 +178,9 @@ internal static class ModelGltfLowering
                 var material = value.MaterialIndex is { } index ? (int?)plan.Draw.MaterialMap[index] : null;
                 primitives.Add(new ScenePrimitive(value.Name, value.Vertices,
                     ModelGltfWinding.Indices(value.Indices, reverse, token), material,
-                    value.ColorEncoding, value.MorphTargets, skinInfluences: value.SkinInfluences,
+                    value.ColorEncoding, value.MorphTargets, value.ExtrasJson, skinInfluences: value.SkinInfluences,
                     tangents: value.Tangents, additionalTextureCoordinates: value.AdditionalTextureCoordinates,
-                    normalMode: value.NormalMode));
+                    normalMode: value.NormalMode) { Attributes = value.Attributes });
             }
 
             result.Add(new SceneMesh(mesh.Name, primitives, morphWeights: mesh.MorphWeights));

@@ -1,0 +1,218 @@
+{
+  "schema": "shared-component-checkpoint-v1",
+  "status": "Qualified implementation checkpoint; consumer/GUI/release acceptance open",
+  "qualificationBaseHead": "e994f8732de63260f25f9e0eb30d63f49ad5153b",
+  "componentCommit": "Containing commit; resolve through Git history.",
+  "sourceScope": {
+    "files": {
+      "src/Slfx77.Multitool.Core/Models/SceneValidation.cs": "78a4fb65d57564198a108cfdea5186222f78fed91b1056a5054f71eec010c329",
+      "src/Slfx77.Multitool.Core/Models/SceneSourceGeometryValidation.cs": "e53d89074311b27fd20063a0337a8917e76bab144f3605738bc23e0bd1ee0cd3",
+      "src/Slfx77.Multitool.Media/Models/SceneGltfBuilder.cs": "40494b0f014affa80197474cfcde49dddeb1ed5ecbf05a644815163f1a9204cf",
+      "src/Slfx77.Multitool.Media/Models/SceneGltfVertexAttributes.cs": "fe7880510f1aa0eb79839a9bb2cdb66d3b8e10bf1a9ffd460b1fbdb635a2c847",
+      "src/Slfx77.Multitool.Media/Models/SceneGltfVertexAttributeDescriptor.cs": "043adc37d0e89eafbeadbd68989be4d4f995b3b11a49c6435fcbd0f31fe9626d",
+      "src/Slfx77.Multitool.Media/Models/ModelGltfGeometry.cs": "0df6fe44314f8c632eba466efa9a0c498f706d0423e799148404f565274dfb47",
+      "src/Slfx77.Multitool.Media/Models/ModelGltfLowering.cs": "1a53419607b86502db31698ce6248fcb3729974c1de273d7a2224e9f7213a3c9",
+      "src/Slfx77.Multitool.Media/Models/ModelGltfBlendPreparation.cs": "16157b8dea28d01e8001122fd8f462a09fd0b731bb008a046719c8a3439102df",
+      "src/Slfx77.Multitool.Media/Models/Import/GlbGeometryReader.cs": "a6c433439cd9bb3b5b8079c2ef3074ff57c6eea86875f77675fbc2243de33b28",
+      "src/Slfx77.Multitool.Media/Models/Import/GlbVertexAttributeReader.cs": "d55184b64c04905b9a81228d3b58116e678e5b01311ab99ccb381f4350335d7c",
+      "src/Slfx77.Multitool.Media/Models/Import/SceneGlbImporter.cs": "c139331f3d5069761c6f5ecc25b15a5d64549f2e3fcd1fc3fe0f86573b19352e",
+      "tests/Slfx77.Multitool.Core.Tests/SceneVertexAttributeValidationTests.cs": "f748e2cd68f340ab5b0136b5e94d5cb74f6edb2756021cbc68ddbfdae7b58f5f",
+      "tests/Slfx77.Multitool.Media.Tests/SceneGltfVertexAttributeTests.cs": "c6c0f9822644e69f89437e906405e7fcd9670babb5f780a278a001b157d34d54",
+      "tests/Slfx77.Multitool.Media.Tests/ModelGltfVertexAttributeTests.cs": "ec71afc6e9b82ead132c19fa80fd2131f0b4f5bcd4d01dcec781c380c5fb56d5",
+      "tests/Slfx77.Multitool.Media.Tests/SceneGlbVertexAttributeImportTests.cs": "ab1e1204bdbc12b5c83dc373e5c0778e376e84a4bf6f44a11137d1df106cc569",
+      "tests/Slfx77.Multitool.Media.Tests/ModelGltfGeometryTests.cs": "5c222299012b4ffde98b982f4deba1e8e818ae2b493311546a53fe01d8987baf",
+      "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDiagnosticControls.cs": "93ee4d485011aff34e5ecb7c228a233089d015b0f9c0cdc6dd66ece51c5b207f",
+      "src/Slfx77.Multitool.WinUI/Settings/WorkflowPathSelector.cs": "01af1d34abacf6d12171ee33ee013ab85b4c57523a0c20bc97bacdbe44f75f0b",
+      "tools/Slfx77.Multitool.ControlGallery/GalleryWindow.cs": "1fa461800021231108ded3b8dbdac9b4a7ed76e7f7d11d8b22082665cfb87af8",
+      "tools/Slfx77.Multitool.ControlGallery/GalleryStrings.cs": "c9932148a0eee1de884f8b4ad7340cea7f118908ab1c804856d44f0a4b0ff65e",
+      "src/Slfx77.Multitool.Core/Models/SceneAttributeStream.cs": "f205737db8380c9e451e451ddbb19d9095fb81a9fbeb6a3efbcb306b9617f90b"
+    },
+    "unchangedSelectedTestFiles": {
+      "tests/Slfx77.Multitool.Core.Tests/SceneSourceGeometryTests.cs": "86adfc880dd19422f1d4bce5c530f3b2a82c3598e2aac0ce0662952fcbb5be54",
+      "tests/Slfx77.Multitool.Core.Tests/SceneSourceGeometryPoseTests.cs": "e2886fa383df6ee2bbdd02539a0dffcb062e71ad5fc502121f1816673d4ab6ec",
+      "tests/Slfx77.Multitool.Media.Tests/SceneGltfBuilderTests.cs": "14c882b6e2cfb28ed706c68eb05ce7d07af6bf81424a3d47c19a05638708b3c1",
+      "tests/Slfx77.Multitool.Media.Tests/SceneGlbImporterTests.cs": "076e7e163b871f2aee92b89f2797c30c7579739751f96feead88062716137c39",
+      "tests/Slfx77.Multitool.Media.Tests/SceneGlbAdmissionTests.cs": "0017b0dccdf45865cadf45048d60f808af39146b07c25b9bb821c3d2577b5c74",
+      "tests/Slfx77.Multitool.Media.Tests/SceneGlbTriangleTopologyTests.cs": "21bcba24a7fee39d5bb5877b0ab0d449a678c64f5e99c611c11e1c4d08468cdb",
+      "tests/Slfx77.Multitool.Media.Tests/SceneSourceAdmissionTests.cs": "7b20428d983902e221b4dd8ba5b195bd6efd6a97e1e7c8922ede4d9c0fb1f7ac"
+    },
+    "committedSourceRepresentation": "Git records the repository-normalized content; raw working-byte hashes below bind the actual compiled/PDB documents. Ordinary staging must preserve those working bytes.",
+    "consumerPinsChanged": false
+  },
+  "actualResult": {
+    "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r4/qualification-result.json",
+    "sha256": "590941488ebac922f32a2da28688bbd30a6be4bae195cd993c63233df485dc39"
+  },
+  "priorFailedR3": {
+    "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r3/qualification-result.json",
+    "sha256": "22df26c7c3f5555e1d3be32a68a1637b0faf0ba83979a815aad66194ac9e95da"
+  },
+  "qualification": {
+    "schema": "shared-vertex-r4-actual-result-v1",
+    "recordedUtc": "2026-10-19T04:54:39.151763+00:00",
+    "status": "PASSED selected252/build/source-deployment qualification; consumer and GUI acceptance remain open",
+    "freeze": {
+      "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r4/qualification-freeze.json",
+      "sha256": "4615e90b7d23e48f3167dbec61ca3ffe84ebb80a71070e04d5072e1b108b4a80"
+    },
+    "head": "e994f8732de63260f25f9e0eb30d63f49ad5153b",
+    "builds": {
+      "core-build": {
+        "warnings": 212,
+        "errors": 0,
+        "scope": "Actual incremental Full-profile build; warning count is not repository-wide debt."
+      },
+      "media-build": {
+        "warnings": 10,
+        "errors": 0,
+        "scope": "Actual incremental Full-profile build; warning count is not repository-wide debt."
+      },
+      "windows": {
+        "warnings": 504,
+        "errors": 0,
+        "scope": "Actual incremental Full-profile build; warning count is not repository-wide debt."
+      }
+    },
+    "tests": {
+      "core": {
+        "tests": 51,
+        "passed": 51,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792385290847,
+        "stop": 1792385291444
+      },
+      "media": {
+        "tests": 201,
+        "passed": 201,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792385301911,
+        "stop": 1792385304303
+      }
+    },
+    "totalExecuted": 252,
+    "totalPassed": 252,
+    "failed": 0,
+    "skipped": 0,
+    "sourcePdbOccurrences": 27,
+    "pePdbPairs": 11,
+    "deploymentComparisons": 32,
+    "actualArtifacts": [
+      {
+        "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r4/core-build-execution.json",
+        "sha256": "a9538f1235863dbe240781a1430288100f8643b97eebb991d0a3dbac8a0c3aed"
+      },
+      {
+        "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r4/media-build-execution.json",
+        "sha256": "3ea022a6fe5639ce45df014f1a2d8271a302f411d25ee53a6e01027af6f13221"
+      },
+      {
+        "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r4/core-tests-execution.json",
+        "sha256": "5c1246c8b6da31c19bec6629359ff221f004bf7283bcd4f664d9f3da5158b8db"
+      },
+      {
+        "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r4/media-tests-execution.json",
+        "sha256": "2ae057c13777fb3418404c9ec612363f36704148f187d1982c13cbf9c783408a"
+      },
+      {
+        "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r4/windows-execution.json",
+        "sha256": "2538bc64816d4472d05eceda0f9b0500298979ad5758601feea9ce977e11eb37"
+      },
+      {
+        "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r4/bind-execution.json",
+        "sha256": "ca0b83cc26ecdf95d6c7d56a56feb6343957c2445af4e77fd0b8c50b08a8f433"
+      },
+      {
+        "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r4/core-cases.json",
+        "sha256": "6ecc064895bb035cebed1179104d65d9d1e4ec39fd921a4e57a98745c4972cd3"
+      },
+      {
+        "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r4/media-cases.json",
+        "sha256": "fb59e4f98abf48efd7250a34aa17568d125c3504e7fb2405bd0d53dc1873c47a"
+      },
+      {
+        "path": "TestOutput/shared-vertex-attributes-20261018/qualification-r4/source-correspondence.json",
+        "sha256": "516196eddc657a3e1d0d48d0716398b7f1f1f29a4f9dc4105b0b0186ed36f54c"
+      }
+    ],
+    "closure": {
+      "allSixPhaseOwnersTerminalAbsent": true,
+      "allBeforeAfterGuardsMatch": true,
+      "watchdogTriggered": false,
+      "secondSlotReturnedMailboxSha256": "b05c1027cd73e01e5d7538e8ab2aa9a22c9cb6c62a4968431dc636935629d13d",
+      "peerReservation": "Unchanged BMT combined normal6/4; no global SDK-absence claim."
+    },
+    "uiSourceReview": {
+      "skill": "winui-code-review",
+      "reviewedAfterWindowsBuild": true,
+      "scope": [
+        "src/Slfx77.Multitool.WinUI/Settings/WorkflowPathSelector.cs",
+        "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDiagnosticControls.cs",
+        "tools/Slfx77.Multitool.ControlGallery/GalleryWindow.cs",
+        "tools/Slfx77.Multitool.ControlGallery/GalleryStrings.cs"
+      ],
+      "blockingSourceFindings": [],
+      "checks": [
+        "Controls contain native composition/event wiring, no decoding or business operations.",
+        "Retained content slots do not recreate controls on language changes; existing shared catalog bindings replace target/property values.",
+        "Interactive controls have stable IDs and localized names; native theme/control styles, wrapping and session ownership remain.",
+        "No new XAML bindings, asynchronous void methods, UI blocking waits, external processes, path reads or file writes.",
+        "Gallery unhooks its added workflow handlers before window retirement; native diagnostics retain detailed content and severity."
+      ],
+      "narrowAnalyzerExceptions": [
+        {
+          "rule": "S1075",
+          "file": "tools/Slfx77.Multitool.ControlGallery/GalleryWindow.cs",
+          "lines": [
+            18,
+            19
+          ],
+          "reason": "Intentional synthetic Windows path text demonstrates draft/apply/reset without opening or accessing those paths. Host-specific filesystem discovery would misrepresent this constant sample.",
+          "status": "Accepted narrow development-gallery exception; no source suppression or dependency change."
+        }
+      ],
+      "remaining": "Actual keyboard/focus/UIA/theme/pseudo-localization/resize checks are unexecuted; source review is not GUI acceptance."
+    },
+    "remaining": [
+      "Consumer pin adoption and actual application use",
+      "Interactive layout/keyboard/accessibility/localization and workflow checks",
+      "Real-game visual/material/animation fidelity",
+      "Repository-wide M6 diagnostics and platform/release readiness"
+    ],
+    "diagnosticDebt": "Earlier42Core/Media changed-source warning sites remain tracked debt at their recorded baseline. R4 emitted37changed-source sites across incremental logs, including three preexisting Gallery findings and two explicit synthetic-path exceptions. No repository-wide zero-warning or Git-HEAD diagnostic-baseline claim.",
+    "consumerPinsChanged": false
+  },
+  "sourceReviews": [
+    {
+      "path": "TestOutput/shared-vertex-attributes-20261018/core-import-callable-review.json",
+      "sha256": "92b82e5cc1d7b16dc4aa4afd4143a028eeda29fdc43334009a9347f630ea1cd9"
+    },
+    {
+      "path": "TestOutput/shared-vertex-attributes-20261018/export-callable-review.json",
+      "sha256": "cf08c970bda13092d9b1bd277b290af91e8241baaffb199c84291cb71a3c0d29"
+    },
+    {
+      "path": "TestOutput/shared-vertex-attributes-20261018/native-summary-callable-review.json",
+      "sha256": "0f1a4cc5fbdce611fa05f23635a1ccae62277ce9896fa3627a45cfa042b81f21"
+    },
+    {
+      "path": "TestOutput/shared-vertex-attributes-20261018/workflow-path-callable-review.json",
+      "sha256": "312511c0f08eac11613a54c34cc4fce130b246e4ce54c67fd72942f35713e151"
+    },
+    {
+      "path": "TestOutput/shared-vertex-attributes-20261018/accessibility-repair-review.json",
+      "sha256": "586919880fc904e5bd35ee3f7150e7413b286bd867ce9aced5c0b261a97d4301"
+    },
+    {
+      "path": "TestOutput/shared-vertex-attributes-20261018/accessor-stride-repair-review.json",
+      "sha256": "47cdffb8ce4dc85f147b3b113bb6c4f7e351330043655ba70a796634464781af"
+    }
+  ]
+}

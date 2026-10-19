@@ -203,7 +203,7 @@ public sealed class SceneAttributeStream
     ///     Integer streams return after the initial cancellation check. Floating-point streams are scanned
     ///     in little-endian order with constant auxiliary storage. Tuple padding is never interpreted as a value.
     /// </remarks>
-    internal void ValidateFiniteValues(CancellationToken cancellationToken)
+    public void ValidateFiniteValues(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (ComponentType is not (SceneAttributeComponentType.Float32 or SceneAttributeComponentType.Float64))

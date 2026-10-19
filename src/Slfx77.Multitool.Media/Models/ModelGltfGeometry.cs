@@ -241,6 +241,7 @@ internal static class ModelGltfGeometry
             throw new InvalidDataException("Primitive geometry evidence exceeds the bounded fidelity row budget.");
         if (source.Vertices.Count == 0 || source.Indices.Count == 0 || source.Indices.Count % 3 != 0)
             throw new InvalidDataException("Geometry requires a nonempty vertex domain and complete triangle triples.");
+        SceneGltfVertexAttributes.ValidateIdentity(source, token);
         var rows = new List<ModelFidelityRow>();
         unsupported = null;
         lowered = null;
@@ -269,12 +270,13 @@ internal static class ModelGltfGeometry
         if (apply)
         {
             if (unsupported is not null) throw new InvalidDataException(unsupported);
-            // The constructor defaults intentionally clear all source-only geometry declarations,
-            // including PrimaryColorAttributeIndex, while preserving normalized side channels.
+            var attributes = SceneGltfVertexAttributes.Prepare(source, out var extrasJson, token);
+            // Source topology and primary-color layout remain explicit omissions; supported auxiliary
+            // streams keep their exact immutable bytes and validated source identities.
             lowered = new ScenePrimitive(source.Name, vertices ?? source.Vertices, source.Indices,
-                source.MaterialIndex, source.ColorEncoding, morphs ?? source.MorphTargets, null,
+                source.MaterialIndex, source.ColorEncoding, morphs ?? source.MorphTargets, extrasJson,
                 influences, tangents,
-                source.AdditionalTextureCoordinates, source.NormalMode);
+                source.AdditionalTextureCoordinates, source.NormalMode) { Attributes = attributes };
             token.ThrowIfCancellationRequested();
         }
 
@@ -959,6 +961,16 @@ internal static class ModelGltfGeometry
                 continue;
             }
 
+            if (SceneGltfVertexAttributes.CanEncode(source.Attributes[ordinal], source.Vertices.Count))
+            {
+                source.Attributes[ordinal].ValidateFiniteValues(token);
+                rows.Add(new ModelFidelityRow(target, $"geometry/source-attributes/{ordinal}", ModelFidelityOutcome.Exact,
+                    "geometry.source-attribute-data-preserved",
+                    "This auxiliary vertex stream's component bits, source tuple padding, storage declarations, source identity and order are preserved as a typed custom accessor. " +
+                    "Only new four-byte row alignment padding is added. This is data preservation, not implementation or proof of game lighting, material or shader behavior; COLOR_0 selection remains explicit."));
+                continue;
+            }
+
             rows.Add(new ModelFidelityRow(target, $"geometry/source-attributes/{ordinal}", ModelFidelityOutcome.Dropped,
                 "geometry.source-attribute-storage-omitted",
                 "This unselected source attribute has no standard mapping: its values, raw bytes, tuple domain, storage encoding and declarations are omitted. " +
@@ -973,10 +985,10 @@ internal static class ModelGltfGeometry
             rows.Add(new ModelFidelityRow(target, "geometry/source-normal-provenance", ModelFidelityOutcome.Metadata,
                 "geometry.normal-provenance-retained",
                 "The exact authored or derived normal provenance and smoothing recipe are retained in the source-indexed multitoolFidelity carrier. Conversion evidence separately describes the retained normal vectors."));
-        if (source.ExtrasJson is not null)
+        if (SceneGltfVertexAttributes.HasUnmappedExtras(source.ExtrasJson, token))
             rows.Add(new ModelFidelityRow(target, "geometry/source-extras", ModelFidelityOutcome.Dropped,
                 "geometry.arbitrary-extras-omitted",
-                "Arbitrary source extras are not copied into strict GLB geometry and are not treated as implementation of their possible semantics."));
+                "Arbitrary source extras are not copied into strict GLB geometry and are not treated as implementation of their possible semantics. Validated typed vertex attribute descriptors are retained separately as data identity only."));
     }
 
     /// <summary>Computes squared length in double precision without overflowing finite float32 components.</summary>

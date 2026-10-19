@@ -105,6 +105,7 @@ internal static class GlbGeometryReader
             or PrimitiveType.TRIANGLE_FAN))
             throw new NotSupportedException(
                 $"glTF {primitive.DrawPrimitiveType} topology is not represented by triangle scene primitives.");
+        var attributeDescriptors = GlbVertexAttributeReader.ReadDescriptors(json, context);
         foreach (var attribute in primitive.VertexAccessors.Keys)
         {
             context.Check();
@@ -114,7 +115,8 @@ internal static class GlbGeometryReader
                     $"Texture-coordinate semantic '{attribute}' must have a canonical nonnegative index.");
             if (attribute is not ("POSITION" or "NORMAL" or "TANGENT" or "COLOR_0") &&
                 !IsNumberedAttribute(attribute, "TEXCOORD_") &&
-                !IsNumberedAttribute(attribute, "JOINTS_") && !IsNumberedAttribute(attribute, "WEIGHTS_"))
+                !IsNumberedAttribute(attribute, "JOINTS_") && !IsNumberedAttribute(attribute, "WEIGHTS_") &&
+                !GlbVertexAttributeReader.IsDeclared(attributeDescriptors, attribute))
                 throw new NotSupportedException(
                     $"glTF vertex attribute '{attribute}' is not represented by the scene vertex contract.");
         }
@@ -152,6 +154,7 @@ internal static class GlbGeometryReader
         var tangents = primitive.GetVertexAccessor("TANGENT")?.AsVector4Array();
         var indices = primitive.IndexAccessor?.AsIndexArray();
         var count = positions.Count;
+        var attributes = GlbVertexAttributeReader.Read(primitive, attributeDescriptors, count, context);
         context.Budget.Add(checked(count * (96L + (tangents is null ? 0 : 32))));
         var triangles = GlbTriangleIndices.Create(primitive.DrawPrimitiveType, indices, count,
             context.Budget, context.CancellationToken);
@@ -177,7 +180,7 @@ internal static class GlbGeometryReader
             encoding, morphs, GlbJson.Metadata(json, primitive.LogicalIndex, context),
             ReadInfluences(primitive, count, context),
             tangents is null ? null : new SceneTangents(Copy(tangents, context)), additionalCoordinates,
-            normalAccessor is null ? SceneNormalMode.Flat : SceneNormalMode.Vertex);
+            normalAccessor is null ? SceneNormalMode.Flat : SceneNormalMode.Vertex) { Attributes = attributes };
     }
 
     /// <summary>Copies every consecutive authored UV set after UV0 without inventing missing intermediate attributes.</summary>

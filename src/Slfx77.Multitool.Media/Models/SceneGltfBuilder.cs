@@ -104,7 +104,14 @@ public static class SceneGltfBuilder
         ArgumentNullException.ThrowIfNull(document);
         if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
         ModelGltfGranny2Admission.RequireSupported(document, cancellationToken);
-        SceneValidation.Validate(document, cancellationToken);
+        SceneValidation.ValidateWithVertexAttributes(document, cancellationToken);
+        foreach (var mesh in document.Meshes)
+        {
+            foreach (var primitive in mesh.Primitives)
+            {
+                SceneGltfVertexAttributes.Validate(primitive, cancellationToken);
+            }
+        }
         ModelGltfAnimationMetadata.RequireLegacyAdmission(document, cancellationToken);
         if (intent == GltfExportIntent.Interchange &&
             document.Nodes.Any(static node => node.WorldComposition != SceneWorldComposition.Standard))
@@ -523,6 +530,7 @@ public static class SceneGltfBuilder
 
                 output.Extras = extras;
                 AddVertices(model, output, primitive, cancellationToken);
+                SceneGltfVertexAttributes.Write(model, output, primitive, cancellationToken);
                 SceneGltfSkinBuilder.AddInfluences(model, output, primitive, cancellationToken);
                 AddIndices(model, output, primitive, cancellationToken);
                 for (var target = 0; target < primitive.MorphTargets.Count; target++)

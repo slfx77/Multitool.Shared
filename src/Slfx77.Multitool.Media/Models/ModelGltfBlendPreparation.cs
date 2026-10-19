@@ -227,9 +227,9 @@ internal static class ModelGltfBlendPreparation
         return new ScenePrimitive(source.Name,
             blend is null ? source.Vertices : Colors(source, blend, baseAlpha, hasBaseTexture, token), source.Indices,
             material,
-            blend is null ? source.ColorEncoding : SceneColorEncoding.FloatingPoint, source.MorphTargets,
+            blend is null ? source.ColorEncoding : SceneColorEncoding.FloatingPoint, source.MorphTargets, source.ExtrasJson,
             skinInfluences: source.SkinInfluences, tangents: source.Tangents,
-            additionalTextureCoordinates: source.AdditionalTextureCoordinates, normalMode: source.NormalMode);
+            additionalTextureCoordinates: source.AdditionalTextureCoordinates, normalMode: source.NormalMode) { Attributes = source.Attributes };
     }
 
     /// <summary>Streams transmission tint to the primitive's owned output without retaining a second color array.</summary>

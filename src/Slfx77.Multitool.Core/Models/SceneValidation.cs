@@ -35,6 +35,22 @@ public static class SceneValidation
         ValidateCore(document, true, cancellationToken);
     }
 
+    /// <summary>Applies ordinary scene admission while retaining explicitly declared auxiliary vertex channels.</summary>
+    /// <param name="document">The complete immutable scene, including uninterpreted vertex-domain streams.</param>
+    /// <param name="cancellationToken">Cancels all existing graph, numeric and attribute checks.</param>
+    /// <remarks>
+    ///     Units, basis, topology, primary color selection, materials, skins and animation retain the ordinary
+    ///     <see cref="Validate" /> requirements. A consumer must separately admit each channel's encoding and layout;
+    ///     successful validation assigns no shader, color or material meaning to its name, semantic or values.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="InvalidDataException">An ordinary scene rule, channel count or finite-value rule fails.</exception>
+    /// <exception cref="OperationCanceledException">The supplied token is canceled.</exception>
+    public static void ValidateWithVertexAttributes(ModelDocument document, CancellationToken cancellationToken = default)
+    {
+        ValidateCore(document, true, cancellationToken, sourceInterpretation: (false, false, true));
+    }
+
     /// <summary>
     ///     Validates source structure and finite numeric domains without lowering topology, attributes or source
     ///     coordinates.
@@ -66,6 +82,22 @@ public static class SceneValidation
     public static void ValidatePose(ModelDocument document, CancellationToken cancellationToken = default)
     {
         ValidatePose(document, false, cancellationToken);
+    }
+
+    /// <summary>Retains auxiliary vertex channels under the existing pre-facing pose admission.</summary>
+    /// <param name="document">The complete immutable scene with explicit vertex-domain channels.</param>
+    /// <param name="cancellationToken">Cancels all existing pose, numeric and attribute checks.</param>
+    /// <remarks>
+    ///     This differs from <see cref="ValidatePose(ModelDocument, CancellationToken)" /> only in retaining auxiliary
+    ///     vertex streams. Existing presentation, property-track, material and skin policies are unchanged. It does not
+    ///     admit unlowered polygons, point mappings, primary color selection or a consumer's unsupported channel format.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="InvalidDataException">An existing pose or channel-domain requirement fails.</exception>
+    /// <exception cref="OperationCanceledException">The supplied token is canceled.</exception>
+    public static void ValidatePoseWithVertexAttributes(ModelDocument document, CancellationToken cancellationToken = default)
+    {
+        ValidatePoseCore(document, false, false, false, cancellationToken, retainVertexAttributes: true);
     }
 
     /// <summary>Preserves pose domains while optionally retaining source coordinates, materials and joint-local identity binds.</summary>
@@ -124,9 +156,10 @@ public static class SceneValidation
     /// <param name="retainSourceMaterials">Whether materials require structural validation without consumer interpretation.</param>
     /// <param name="cancellationToken">Cancels all existing validation stages.</param>
     /// <param name="retainSourceGeometry">Whether structurally valid auxiliary geometry remains for an explicit consumer.</param>
+    /// <param name="retainVertexAttributes">Whether only otherwise-valid auxiliary vertex channels remain for a consumer.</param>
     private static void ValidatePoseCore(ModelDocument document, bool sourceSpaceEvaluation,
         bool retainSourceCoordinates, bool retainSourceMaterials, CancellationToken cancellationToken,
-        bool retainSourceGeometry = false)
+        bool retainSourceGeometry = false, bool retainVertexAttributes = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         var properties = false;
@@ -137,7 +170,7 @@ public static class SceneValidation
         }
 
         ValidateCore(document, true, cancellationToken, properties || sourceSpaceEvaluation || retainSourceMaterials,
-            true, retainSourceCoordinates, (sourceSpaceEvaluation, retainSourceGeometry));
+            true, retainSourceCoordinates, (sourceSpaceEvaluation, retainSourceGeometry, retainVertexAttributes));
     }
 
     /// <summary>Shares structural checks while preserving stricter interpretation admission for existing consumers.</summary>
@@ -150,11 +183,11 @@ public static class SceneValidation
     ///     presentation owner.
     /// </param>
     /// <param name="retainSourceCoordinates">Whether only unit/basis interpretation guards are deferred to an explicit output owner.</param>
-    /// <param name="poseInterpretation">Independent pose-only admission for direct joint-world binds and retained auxiliary geometry.</param>
+    /// <param name="sourceInterpretation">Independent admission for joint-world binds, retained source geometry or auxiliary vertex channels.</param>
     private static void ValidateCore(ModelDocument document, bool requireLegacyInterpretation,
         CancellationToken cancellationToken,
         bool retainSourceMaterials = false, bool retainSourcePresentation = false, bool retainSourceCoordinates = false,
-        (bool AllowJointLocalIdentity, bool RetainSourceGeometry) poseInterpretation = default)
+        (bool AllowJointLocalIdentity, bool RetainSourceGeometry, bool RetainVertexAttributes) sourceInterpretation = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
@@ -178,7 +211,7 @@ public static class SceneValidation
             foreach (var primitive in mesh.Primitives)
                 ValidatePrimitive(primitive, document.Materials, targetCounts[meshIndex], requireLegacyInterpretation,
                     retainSourcePresentation && primitive.SkinInfluences?.Granny2FourWeightBytes is not null,
-                    cancellationToken, poseInterpretation.RetainSourceGeometry);
+                    cancellationToken, (sourceInterpretation.RetainSourceGeometry, sourceInterpretation.RetainVertexAttributes));
             SceneSourceGeometryValidation.ValidatePointDomains(mesh, cancellationToken);
         }
 
@@ -192,7 +225,7 @@ public static class SceneValidation
         }
 
         SceneSkinValidation.Validate(document, cancellationToken, requireLegacyInterpretation,
-            retainSourcePresentation, poseInterpretation.AllowJointLocalIdentity);
+            retainSourcePresentation, sourceInterpretation.AllowJointLocalIdentity);
         SceneAnimationValidation.Validate(document, targetCounts, cancellationToken);
         SceneMaterialLayerStackValidation.ValidateLayerTracks(document, cancellationToken);
         SceneRigidSkinValidation.Validate(document, requireLegacyInterpretation && !retainSourcePresentation,
@@ -412,14 +445,14 @@ public static class SceneValidation
     /// <param name="requireLegacyInterpretation">Whether ordinary attributes must already use legacy interpretation.</param>
     /// <param name="retainSourceNormals">Whether the declared source skin policy retains authored normal amplitude.</param>
     /// <param name="cancellationToken">Cancels vertex and attribute traversal.</param>
-    /// <param name="retainSourceGeometry">Whether structurally valid source declarations remain uninterpreted by this pose.</param>
+    /// <param name="sourceGeometry">Independent retention of source geometry or otherwise-valid auxiliary vertex channels.</param>
     private static void ValidatePrimitive(ScenePrimitive primitive, IReadOnlyList<SceneMaterial> materials,
         int targetCount,
         bool requireLegacyInterpretation, bool retainSourceNormals, CancellationToken cancellationToken,
-        bool retainSourceGeometry = false)
+        (bool RetainSourceGeometry, bool RetainVertexAttributes) sourceGeometry = default)
     {
-        SceneSourceGeometryValidation.Validate(primitive, requireLegacyInterpretation && !retainSourceGeometry,
-            cancellationToken);
+        SceneSourceGeometryValidation.Validate(primitive, requireLegacyInterpretation && !sourceGeometry.RetainSourceGeometry,
+            cancellationToken, sourceGeometry.RetainVertexAttributes);
         if (primitive.MaterialIndex is { } material)
         {
             RequireIndex(material, materials.Count, "primitive material");

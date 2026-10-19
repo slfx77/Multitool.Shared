@@ -183,14 +183,16 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
                     }
                 }
 
-                _panel.Title = title;
                 if (errors > 0) _panel.Severity = InfoBarSeverity.Error;
                 else if (warnings > 0) _panel.Severity = InfoBarSeverity.Warning;
                 else _panel.Severity = InfoBarSeverity.Informational;
                 var count = document?.Diagnostics.Count ?? 0;
                 var summary = FormatSummary(information, warnings, errors);
                 var details = _strings.GetString("SceneDiagnostics.Details");
-                _panel.Message = summary;
+                // The count is the visible summary; a separate title/message block consumes preview height.
+                // Keep the stock severity icon, action layout and adaptive wrapping.
+                _panel.Title = summary;
+                _panel.Message = "";
                 _details.Content = details;
                 _message.Text = text.ToString();
                 AutomationProperties.SetName(_panel, title);

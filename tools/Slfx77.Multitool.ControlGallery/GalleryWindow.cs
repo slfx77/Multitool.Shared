@@ -15,6 +15,8 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <summary>Composes the actual reusable shell, image, settings and playback controls in one development window.</summary>
 internal sealed class GalleryWindow : Window, IAsyncDisposable
 {
+    private const string DefaultWorkflowPath = @"C:\Synthetic samples\default.sf2";
+    private const string ChosenWorkflowPath = @"C:\Synthetic samples\chosen.sf2";
     private readonly DisplayLanguage _language = new(GalleryStrings.Create);
     private readonly ApplicationShell _shell = new();
     private readonly LocalizationController _localization;
@@ -25,7 +27,16 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly TextBlock _nativeSourceName = new();
     private readonly SourceToolbar _sourceToolbar = new() { Width = 360, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBlock _toolbarCount = new();
-    private readonly StackPanel _toolbarPage;
+    private readonly ScrollViewer _toolbarPage;
+    private readonly WorkflowPathSelector _workflowPath = new();
+    private readonly TextBox _workflowPathEditor = new() { MinWidth = 0, Text = DefaultWorkflowPath };
+    private readonly Button _workflowPathApply = new()
+    {
+        MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch,
+        HorizontalContentAlignment = HorizontalAlignment.Stretch
+    };
+    private readonly TextBlock _workflowPathApplied = new()
+        { MinWidth = 0, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
     private readonly LayoutPreview _layout;
     private readonly VideoPreview _video;
     private readonly ImageZoomPreview _imageZoom;
@@ -222,8 +233,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     }
 
     /// <summary>Mounts the real shared source toolbar with synthetic data and observable command callbacks.</summary>
-    /// <returns>A separate retained destination that leaves the actual-media demonstration unchanged.</returns>
-    private StackPanel BuildSourceToolbar()
+    /// <returns>A scrollable retained destination that leaves the actual-media demonstration unchanged.</returns>
+    private ScrollViewer BuildSourceToolbar()
     {
         var panel = new StackPanel { Spacing = 12, Padding = new Thickness(24) };
         _sourceToolbar.SetLocalization(_localization, "Gallery.Toolbar.Empty");
@@ -242,7 +253,84 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         AutomationProperties.SetAutomationId(width, "Gallery.Toolbar.Width");
         width.Click += OnToolbarWidth;
         panel.Children.Add(width);
-        return panel;
+        panel.Children.Add(BuildEditableWorkflowPath());
+        var scroll = new ScrollViewer
+        {
+            Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            HorizontalScrollMode = ScrollMode.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            IsTabStop = false
+        };
+        AutomationProperties.SetAutomationId(scroll, "Gallery.Toolbar.Page");
+        _localization.Bind(scroll, AutomationProperties.NameProperty, "Gallery.Toolbar");
+        return scroll;
+    }
+
+    /// <summary>Composes the real shared selector with retained host-owned editing and explicit commit controls.</summary>
+    /// <returns>One initially collapsed native example; all paths are synthetic text and are never opened.</returns>
+    private Expander BuildEditableWorkflowPath()
+    {
+        var applyCaption = new TextBlock { MinWidth = 0, TextWrapping = TextWrapping.Wrap };
+        _workflowPathApply.Content = applyCaption;
+        _localization.Bind(applyCaption, TextBlock.TextProperty, "Gallery.Path.Apply");
+        _localization.Bind(_workflowPathApply, AutomationProperties.NameProperty, "Gallery.Path.Apply");
+        AutomationProperties.SetAutomationId(_workflowPathApply, "Gallery.Path.Apply");
+        _localization.Bind(_workflowPathEditor, TextBox.HeaderProperty, "Gallery.Path.Label");
+        _localization.Bind(_workflowPathEditor, AutomationProperties.NameProperty, "Gallery.Path.Label");
+        AutomationProperties.SetAutomationId(_workflowPathEditor, "Gallery.Path.Editor");
+        _workflowPath.EditorContent = _workflowPathEditor;
+        _workflowPath.WorkflowActionContent = _workflowPathApply;
+        _workflowPath.ShowLabel = false; // The retained TextBox supplies its own visible and accessible label.
+        _workflowPath.StatusAutomationId = "Gallery.PathReadOnlyStatus";
+        _workflowPath.BrowseAutomationId = "Gallery.PathPickSample";
+        _workflowPath.ResetAutomationId = "Gallery.PathRestoreDefault";
+        _workflowPath.CanBrowse = true;
+        _workflowPath.CanReset = true;
+        _workflowPath.Initialize(_localization, "Gallery.Path.Selector", "Gallery.Path.Label",
+            "Gallery.Path.Browse", "Gallery.Path.Default", "Gallery.Path.Description");
+        _workflowPath.BrowseRequested += OnWorkflowPathChoose;
+        _workflowPath.ResetRequested += OnWorkflowPathDefault;
+        _workflowPathApply.Click += OnWorkflowPathApply;
+        AutomationProperties.SetAutomationId(_workflowPathApplied, "Gallery.Path.Applied");
+        SetAppliedWorkflowPath(DefaultWorkflowPath);
+
+        var content = new StackPanel { MinWidth = 0, Spacing = 8 };
+        content.Children.Add(_workflowPath);
+        content.Children.Add(_workflowPathApplied);
+        var title = new TextBlock { MinWidth = 0, TextWrapping = TextWrapping.Wrap };
+        _localization.Bind(title, TextBlock.TextProperty, "Gallery.Path.Title");
+        var example = new Expander
+        {
+            Header = title, Content = content, IsExpanded = false,
+            HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch
+        };
+        AutomationProperties.SetAutomationId(example, "Gallery.Path.Example");
+        _localization.Bind(example, AutomationProperties.NameProperty, "Gallery.Path.Title");
+        return example;
+    }
+
+    /// <summary>Changes only the draft editor, demonstrating a browse result without applying or opening any path.</summary>
+    /// <param name="sender">The retained shared selector.</param><param name="args">The native Browse notification.</param>
+    private void OnWorkflowPathChoose(object sender, RoutedEventArgs args) => _workflowPathEditor.Text = ChosenWorkflowPath;
+
+    /// <summary>Commits exactly the current draft text without trimming, path normalization or source access.</summary>
+    /// <param name="sender">The host-owned Apply button.</param><param name="args">The native click notification.</param>
+    private void OnWorkflowPathApply(object sender, RoutedEventArgs args) => SetAppliedWorkflowPath(_workflowPathEditor.Text);
+
+    /// <summary>Explicitly restores both draft and committed sample defaults without changing any real workflow.</summary>
+    /// <param name="sender">The retained shared selector.</param><param name="args">The native Reset notification.</param>
+    private void OnWorkflowPathDefault(object sender, RoutedEventArgs args)
+    {
+        _workflowPathEditor.Text = DefaultWorkflowPath;
+        SetAppliedWorkflowPath(DefaultWorkflowPath);
+    }
+
+    /// <summary>Captures applied text for live display localization while leaving the raw draft and native controls intact.</summary>
+    /// <param name="path">The exact synthetic applied value, independently retained by the window's display bindings.</param>
+    private void SetAppliedWorkflowPath(string path)
+    {
+        _localization.Bind(_workflowPathApplied, TextBlock.TextProperty, "Gallery.Path.Applied", path);
+        _localization.Bind(_workflowPathApplied, AutomationProperties.NameProperty, "Gallery.Path.Applied", path);
+        _localization.Bind(_workflowPathApplied, ToolTipService.ToolTipProperty, "Gallery.Path.Applied", path);
     }
 
     /// <summary>Records a synthetic source-command invocation while preserving the toolbar's raw source path.</summary>
@@ -434,6 +522,9 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     /// <summary>Releases synthetic playback and shared native observers exactly once.</summary>
     private async Task DisposeCoreAsync()
     {
+        _workflowPath.BrowseRequested -= OnWorkflowPathChoose;
+        _workflowPath.ResetRequested -= OnWorkflowPathDefault;
+        _workflowPathApply.Click -= OnWorkflowPathApply;
         _activityProbe.Dispose();
         _shell.Loaded -= OnLoaded;
         _shell.Navigation.SelectionChanged -= OnNavigationChanged;

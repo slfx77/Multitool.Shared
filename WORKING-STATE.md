@@ -13,12 +13,13 @@ work and [INTER-SESSION.md](INTER-SESSION.md) for live ownership and build sched
 | Component | Implementation and integration | Acceptance and next action |
 | --- | --- | --- |
 | Shared vertex attributes and workflow controls | Qualified code commit `04ba9b19`. Typed GLB accessors/import, compact diagnostic counts and retained native path editor/action slots are implemented. Application pins are unchanged. | All 252 selected tests, portable builds and Windows ControlGallery build pass. Actual 27 source/PDB occurrences, 11 PE/PDB pairs and 32 deployment comparisons match. Consumer adoption, native interaction, real-game fidelity and M6/release gates remain open. |
-| AWE Models admission | One uncommitted `ModelsTab.xaml.cs` candidate runs direct metadata, idle lookup and explicit animation inspection through the existing cancellable worker and stale-result guards. An admission identity prevents the previous catalogâ€™s animation picker from canceling replacement metadata validation. | Source-only. Windows build, direct-file/picker/replacement/shutdown interaction and local checkpoint remain next. |
-| AWE Granny 1 companion materials | Original EOM binaries prove exact `__ObjectName` registration into the same-stem OMT's named `3DMa`. The application candidate retains that identity, resolves bounded loose/archive material context and projects the proven lighting switch through native Models/Levels, registered readers and conversion. Original fields and limitations survive compatibility adaptation. | Source-only: 45 new synthetic cases are authored. Focused portable compilation/tests, Windows build and an actual updated EOM render remain pending. Lambert lighting is a limited projection; source colors, canvas choice, interpolation, scene lights and their error bounds remain open. |
+| Shared nested range cancellation | Canonical main `646e7c1c` repairs cleanup of canceled nested borrowed cursors; genuine disposal/physical-restoration failures stay observable. AWE compatibility pin `d1f72e69` contains exactly the same three source/test blobs. | Full Core test-project build 766/0, all 9 range cases pass (2 new), zero owned diagnostics; normal process/lease closed. Original AWE cancellation assertion now passes unchanged. |
+| AWE Models admission | Uncommitted worker/admission implementation passed the first Windows build. Post-build review found an obsolete direct-file marker could block a newer folder catalog; folder admission now clears it synchronously while retaining reference-owned cleanup and the pre-worker guard. | UI successor `f1bc2762` is source-reviewed but unbuilt. One Windows-only follow-up and actual picker/replacement/shutdown interaction remain. Portable code is unchanged. |
+| AWE Granny 1 companion materials | Exact registration, bounded loose/archive context, lighting switch and provenance are integrated. Reflection-disabled export disclosure and nested stream cancellation are repaired without changing failing assertions. | Candidate `0165bc9d` passes portable 549/0, all 79 focused cases (45 new), Windows 254/0 and 58 source/PDB occurrences; zero changed-file diagnostics. UI follow-up, Git checkpoint and real EOM render remain pending. Full lighting/color/canvas/interpolation/scene-light fidelity and bounds remain open. |
 | NMT VID1 selection and THPS3 alpha | Qualified code `21e57d96`; subsequent evidence-only checkpoint `500f0674`. Selected-track PCM ownership and binary Mask survive rest/morph adaptation. Qualified runtime source and Windows payload bytes remain unchanged. | Final R3 passes portable/Windows builds, all 85 tests and 29 source/PDB bindings. Fresh same-camera production capture passed: opaque black hair/foot areas are removed; producer/source/session/lease retired. Gallery cache interaction and real FFmpeg soundtrack-switch/listening remain pending. |
 | NMT GOB chunk delivery | Four source/test candidates replace whole encoded/decoded chunk arrays in streamed reads and sniffing with bounded snapshots. Per-chunk integrity still precedes destination publication; compatibility array APIs remain. GFC table parsing was already streamed. | Source-only; 16 synthetic cases are written but unexecuted. Focused format review found no blocking issue. Portable/Windows builds, affected tests and performance evidence remain pending. This does not inherit the VID1 componentâ€™s qualification or change its retained capture payload. |
 | OTV MIDI and SF2 admission | Seven uncommitted source/test files preserve original failures and success-only output flushing; header admission checks real RIFF/LIST/leaf extents before MeltySynth allocation. | Source-only. Preparation `bcc4616d` selects 60 cases plus Windows build/binding. Valid sound banks still allocate decoded samples; no complete decoded-memory bound is claimed. |
-| Bethesda | Claude owns BMT. Cycle 20 Full Windows build passed; default suite passed 24,668 of 33,431 with 8,759 opt-in skips and four failures. The A3 subset passed 147/149; corrections are queued for cycle 21. BMT now owns the desktop for its bounded GUI batch. | No all-A3 acceptance is inferred. After BMT's GUI release, Foundation's focused AWE portable test/build and Windows build go first, then BMT cycle 21. Foundation has no queued/running SDK or GUI job during the current peer window. |
+| Bethesda | Claude owns BMT. Its GUI batch has closed and the AWE build window has been returned. Cycle 21 Full Windows build/default suite is active after the four cycle-20 failures were corrected. | No new A3 pass is inferred. After peer release, one AWE Windows-only UI follow-up and bounded EOM capture precede Bucket-B if coordinated. Foundation has no SDK/native/decoder/GUI job or queue during cycle 21. |
 
 Shared component [note](docs/shared-vertex-attributes-and-workflow-controls-20261018.md)
 and [receipt](docs/validation/shared-vertex-attributes-and-workflow-controls-20261018.json)
@@ -45,15 +46,16 @@ native capture, real soundtrack-switch or broader acceptance gates.
 ## Active files and prepared checks
 
 - **AWE:** `src/AweMultitool/App/Tabs/ModelsTab.xaml.cs`, SHA-256
-  `970e2f8551d40a84709210445093dfc9fd523571544b648f61f93b08d400812c`.
+  `f1bc2762e1af676638137f3899f82341172390ac0fb084601873b235b71b0f13`.
   Existing source/selection/camera ownership is retained.
-  The earlier [source review](TestOutput/awe-direct-model-admission-20261018/animation-picker-source-callable-addendum.json) remains historical for its prior bytes. The admission-guard successor needs Windows compilation and the added retained-catalog interaction check.
+  The earlier [source review](TestOutput/awe-direct-model-admission-20261018/animation-picker-source-callable-addendum.json) remains historical for its prior bytes. The first Windows candidate passed; the source-reviewed folder-admission correction needs one Windows-only follow-up and the retained-catalog interaction check.
+  Base material qualification: `TestOutput/awe-eom-material-bridge-20261019/candidate.json` (`0165bc9d`). UI-only follow-up: `ui-followup.json` (`f0622984`).
   The companion-material candidate also changes Granny source/preparation/loader
   files, `GrannyModelSourceTextures`, the native appearance and registered reader,
   native level composition, and compatibility diagnostic/native-state forwarding.
   New `GrnOmtMaterialBinding`, `GrnOmtMaterialCatalog` and
   `GrnCompanionMaterialProjection` types keep this game interpretation in AWE.
-  Four new test classes contain 45 unexecuted synthetic cases. The appearance
+  Four new test classes contain 45 passing synthetic cases in the 79-case cohort. The appearance
   recipe advances to v3; per-request material reset prevents old same-path data
   from surviving a model reload. The static engine evidence is in
   [the EOM note](TestOutput/awe-eom-material-bridge-20261019/static-evidence.md).
@@ -76,7 +78,7 @@ native capture, real soundtrack-switch or broader acceptance gates.
   `GobChunkStreamingTests.cs`. Stored and decoded chunk snapshots use fixed
   working buffers and bounded temporary disk. Complete checksum/length validation,
   cancellation and retryable cleanup markers remain required. No candidate build
-  has replaced the qualified `21e57d96` Windows payload used by the pending capture.
+  has replaced the qualified `21e57d96` Windows payload used by the completed alpha capture.
 - **OTV:** `MidiToWavConverter.cs`, `MidiSoundBank.cs`, new
   `Sf2InputValidation.cs`, `BorrowedWriteTestStream.cs`, `MidiStreamingTests.cs`,
   new `Sf2InputValidationTests.cs` and `Sf2HeaderProbeStream.cs`.
@@ -96,7 +98,7 @@ Each receipt remains tied to its actual tested source.
 
 | Consumer | Checkout baseline | Recorded / working Shared pin |
 | --- | --- | --- |
-| AWE | `183665c2583c1474d5b13c2de20836968120c399` | `9ab174108958c8d8df2e62892100dc0f110777af` / same |
+| AWE | `183665c2583c1474d5b13c2de20836968120c399` + current application candidate | recorded `9ab174108958c8d8df2e62892100dc0f110777af` / working `d1f72e69cf918c698cc04397ad0aff0d132af9e4` (repair adoption, uncommitted) |
 | NMT | `500f0674abad22473d9072b3833a02a122e7d055` (evidence only after qualified `21e57d96`) | `9dc5490df1f82923ed7563bda6a2322c495c5a4c` / same |
 | OTV | `4a76a3299b1957a0e49c6287135b0a826abb74f1` | `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef` / same |
 | Bethesda | `71c9525b68cc6333eaa8f04d85987faf06339a36` | `d07da89683fc043bdfeb45428dff3e0bb319388a` / same |

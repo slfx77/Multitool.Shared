@@ -86,6 +86,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         Tiles.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnViewPointerNavigation), true);
         Tiles.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(OnViewPointerNavigation), true);
         Tiles.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnViewKeyNavigation), true);
+        ConfigureScrollTrace(attach: true);
         Tiles.Loaded += OnTilesLoaded;
         Tiles.Unloaded += OnTilesUnloaded;
     }
@@ -409,6 +410,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         Tiles.RemoveHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnViewPointerNavigation));
         Tiles.RemoveHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(OnViewPointerNavigation));
         Tiles.RemoveHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnViewKeyNavigation));
+        ConfigureScrollTrace(attach: false);
         Tiles.Loaded -= OnTilesLoaded;
         Tiles.Unloaded -= OnTilesUnloaded;
         DetachScrollViewer();
@@ -573,6 +575,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     {
         if (!_disposed && ReferenceEquals(sender, _scrollViewer))
         {
+            TraceScroll("native-view-changed", _scrollViewer, nativeEvent: args);
             UpdateHeaderTranslation();
         }
     }
@@ -1150,6 +1153,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
         if (_disposed || !ReferenceEquals(sender, _observedSource)) return;
+        TraceScroll("items-changed", nativeEvent: args);
         QueuePreviewFocusRestore();
         if (args.Action == NotifyCollectionChangedAction.Reset)
         {
@@ -1206,6 +1210,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         var mode = _viewMode;
         var offset = _pendingOffset ?? scroll?.VerticalOffset;
         var horizontal = _pendingHorizontalOffset ?? scroll?.HorizontalOffset ?? 0;
+        TraceScroll("scope-enter", scroll, capturedRevision: revision, requested: (offset, horizontal));
         var completed = false;
         _publishingPreservedView = true;
         try
@@ -1218,22 +1223,27 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             _publishingPreservedView = false;
             try
             {
+                TraceScroll("scope-exit", scroll, requested: (offset, horizontal));
                 if (!_disposed && Tiles.IsLoaded && offset is { } vertical && mode == _viewMode &&
                     revision == _scrollRestoreRevision && ReferenceEquals(scroll, FindScrollViewer(Tiles)))
                 {
                     RestoreScrollAfterLayout(vertical, horizontal);
                     _pendingPublicationRestore = true;
                 }
+                else TraceScroll("scope-abandoned", scroll);
             }
             catch when (!completed) { /* Preserve the original publication exception. */ }
         }
     }
 
     /// <summary>Invalidates only publication-owned scroll work while retaining an intentional reset or mode request.</summary>
-    private void InvalidatePublicationScrollRestore()
+    /// <param name="reason">The compiled caller name, used only by opt-in observations.</param>
+    private void InvalidatePublicationScrollRestore(
+        [System.Runtime.CompilerServices.CallerMemberName] string reason = "")
     {
+        TraceScroll("structural-invalidation", reason: reason);
         _scrollRestoreRevision++;
-        if (_pendingPublicationRestore) CancelScrollRestore();
+        if (_pendingPublicationRestore) CancelScrollRestore(reason);
     }
 
     /// <summary>Lets an explicit pointer gesture supersede a queued viewport restoration.</summary>
@@ -1258,11 +1268,14 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <summary>Waits for native layout before restoring an offset; no forced layout or render tick is used.</summary>
     /// <param name="offset">The vertical position retained independently for the current presentation.</param>
     /// <param name="horizontalOffset">The List table's horizontal position, or zero for Thumbnails.</param>
-    private void RestoreScrollAfterLayout(double offset, double horizontalOffset)
+    /// <param name="reason">The compiled caller name, used only by opt-in observations.</param>
+    private void RestoreScrollAfterLayout(double offset, double horizontalOffset,
+        [System.Runtime.CompilerServices.CallerMemberName] string reason = "")
     {
-        CancelScrollRestore();
+        CancelScrollRestore(reason);
         _pendingOffset = offset;
         _pendingHorizontalOffset = horizontalOffset;
+        TraceScroll("restore-queued", requested: (offset, horizontalOffset), reason: reason);
         Tiles.LayoutUpdated += OnLayoutUpdated;
     }
 
@@ -1285,13 +1298,20 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             return;
         }
         var horizontal = _viewMode == BrowserViewMode.List ? _pendingHorizontalOffset ?? 0 : 0;
+        TraceScroll("restore-ready", scroll, requested: (offset, horizontal));
         CancelScrollRestore();
-        scroll.ChangeView(Math.Min(horizontal, scroll.ScrollableWidth), Math.Min(offset, scroll.ScrollableHeight), null, true);
+        var clampedHorizontal = Math.Min(horizontal, scroll.ScrollableWidth);
+        var clampedVertical = Math.Min(offset, scroll.ScrollableHeight);
+        var changed = scroll.ChangeView(clampedHorizontal, clampedVertical, null, true);
+        TraceScroll("restore-change-view", scroll, requested: (offset, horizontal),
+            restore: (clampedVertical, clampedHorizontal, changed));
     }
 
     /// <summary>Invalidates pending work on source replacement, another mode change or disposal.</summary>
-    private void CancelScrollRestore()
+    /// <param name="reason">The compiled caller name, used only by opt-in observations.</param>
+    private void CancelScrollRestore([System.Runtime.CompilerServices.CallerMemberName] string reason = "")
     {
+        TraceScroll("restore-invalidated", reason: reason);
         _scrollRestoreRevision++;
         Tiles.LayoutUpdated -= OnLayoutUpdated;
         _pendingOffset = null;

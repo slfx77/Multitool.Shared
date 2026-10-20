@@ -1,0 +1,203 @@
+{
+  "schema": "foundation-scoped-qualification-v1",
+  "createdUtc": "2026-10-20T06:08:24+00:00",
+  "scope": "Committed NMT935 test-only diagnostic successor and four Windows root-source drivers; independent DevTools test-only CA1861 successor. Not whole-application, native, fidelity or release acceptance.",
+  "nmt": {
+    "committedSource": "935bf2f7ce4744db80f985a1fe56593ca6b4590d",
+    "sharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+    "freeze": {
+      "path": "TestOutput/nmt-prepared-playback-retirement-20261019/gui-source-r3/qualification-freeze.json",
+      "sha256": "50a5ea249107d0d9de935ee5ff708ed2a20d1d2659f48df9c027a8ed34bd5209"
+    },
+    "testBuild": {
+      "warnings": 632,
+      "errors": 0,
+      "dotnetElapsed": "00:01:53.39"
+    },
+    "testCases": 112,
+    "testMethods": 66,
+    "testSummary": {
+      "tests": 112,
+      "passed": 112,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792475774756,
+      "stop": 1792475775665
+    },
+    "testProcess": {
+      "processId": 58672,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "timedOut": false,
+      "exitCode": 0
+    },
+    "testBinding": {
+      "newPePdbPairs": 1,
+      "selectedAuthoredDocuments": 4
+    },
+    "windowsBuild": {
+      "warnings": 293,
+      "errors": 0,
+      "dotnetElapsed": "00:03:28.15"
+    },
+    "windowsBinding": {
+      "newPePdbPairs": 1,
+      "selectedAuthoredDocuments": 4,
+      "sourceOccurrences": 4,
+      "assemblySha256": "efd4a202dfe4b92c44b15884fd4273c7aca9eee7e832b6ee7970772572225db4",
+      "pdbSha256": "acfe9118daff3af45e6d0ea805bc6caa12ea0cc97465ca1b8a34b65d8f872fdf",
+      "sources": {
+        "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs": {
+          "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+          "sha256": "4f58e4d89a018f3663834639ccbd7fd1c8869f8e341e1058bcb369c2f2e75697"
+        },
+        "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": {
+          "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+          "sha256": "bc43d4ca8976c3c150bf134d082bcd05fbdb421d684ccc8e15f17bb222fe1155"
+        },
+        "src/NeversoftMultitool/App/Tabs/MeshTabScanSession.cs": {
+          "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/MeshTabScanSession.cs",
+          "sha256": "a4444d2313c1461f7b1598fdf0af666688519b6a3ed59c1f786dd54c98efcc19"
+        },
+        "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs": {
+          "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs",
+          "sha256": "4a8f8938609132c6fb76e155585179a5b5a381c8bc09d270e55062f99c5d43df"
+        }
+      }
+    },
+    "changedTestWarnings": 0,
+    "fourWindowsSourceWarnings": 0,
+    "retainedRuntime": {
+      "portablePaths": 16,
+      "windowsDependencyFiles": 6,
+      "historicalProof": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-prepared-playback-retirement-20261019\\source-correspondence-r2.json",
+        "sha256": "a77b477397070543f5ccebe6192f46de5cb120a86a1da90d8039ad7e08f99b59",
+        "qualifiedNmtSource": "785fd9c832103b7df19d64f5410dba1efc29e460",
+        "exactSharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+        "scope": "Historical runtime/source evidence; only the selected successor test/app/probe source is rebound."
+      }
+    },
+    "probeBuild": {
+      "status": "FAILED",
+      "metrics": {
+        "warnings": 0,
+        "errors": 2,
+        "dotnetElapsed": "00:00:05.06"
+      },
+      "exitCode": 1,
+      "afterGuardMatched": true,
+      "code": "WMC1006",
+      "reason": "Flattened transitive references resolve Shared WinUI and Direct3D12 libraries under absent RID-qualified producer paths.",
+      "nativeAudioNineObservations": "NOT_RUN",
+      "successorConfigurationFix": "Separate source-only project-reference correction; not qualified by this failed run."
+    },
+    "artifacts": [
+      {
+        "path": "TestOutput/nmt-prepared-playback-retirement-20261019/gui-source-r3/portable-test-build.log.json",
+        "sha256": "9e7466d6f69b870bddd0c4427ff9762570bbb3f6c4d23f6e96e0751edae262ac"
+      },
+      {
+        "path": "TestOutput/nmt-prepared-playback-retirement-20261019/gui-source-r3/case-result-r3.json",
+        "sha256": "67cb60a1ddf8bb5ae334f0936c82986d2818d5b36ed774aaa1201d0071088963"
+      },
+      {
+        "path": "TestOutput/nmt-prepared-playback-retirement-20261019/gui-source-r3/cases-r3.json",
+        "sha256": "50c81e82dbbe5124b94fdcc59719477c3b2103dc2a06016324e4df4a4ab67e9d"
+      },
+      {
+        "path": "TestOutput/nmt-prepared-playback-retirement-20261019/gui-source-r3/portable-test-source-correspondence.json",
+        "sha256": "473e5184834e213b8710a72445f777361ee0c660b400d89b7d12a609f0d5057d"
+      },
+      {
+        "path": "TestOutput/nmt-prepared-playback-retirement-20261019/gui-source-r3/windows-app-build.log.json",
+        "sha256": "f7a288afdfc12dd2590737025ec7d6b4651c819d1dbd7fc0866f0d9ad74b7888"
+      },
+      {
+        "path": "TestOutput/nmt-prepared-playback-retirement-20261019/gui-source-r3/windows-app-source-correspondence.json",
+        "sha256": "786d8f4ebced88a1baa7f1166a91ede1bcd1c5849ea53ced5face4233a475046"
+      },
+      {
+        "path": "TestOutput/nmt-prepared-playback-retirement-20261019/gui-source-r3/windows-probe-build.log.json",
+        "sha256": "1087c12f0a69e2d83c931b948a2537312bca8849754c1b0a8abc54a961c8755c"
+      },
+      {
+        "path": "TestOutput/nmt-prepared-playback-retirement-20261019/gui-source-r3/windows-probe-build.log",
+        "sha256": "1e5a2b38544c2c2952c6495e2582326f22a8428e9f90c443c2014068449ed950"
+      }
+    ]
+  },
+  "devTools": {
+    "committedSource": "eba4e40d2014e1faf390241a6739726d220f1f84",
+    "runtimeSource": "0d5268bf81cd700e5da1a80908ee587fe7efb513",
+    "freeze": {
+      "path": "TestOutput/devtools-operator-calls-20261019/test-only-r2/qualification-freeze.json",
+      "sha256": "368343a8892547653bac6ebb705207cd02314451ace062e11fe4fd2dee974af0"
+    },
+    "testBuild": {
+      "warnings": 2,
+      "errors": 0,
+      "dotnetElapsed": "00:00:07.32"
+    },
+    "changedTestWarnings": 0,
+    "testCases": 2,
+    "testMethods": 1,
+    "testSummary": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792476081409,
+      "stop": 1792476086502
+    },
+    "testProcess": {
+      "processId": 62008,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "timedOut": false,
+      "exitCode": 0
+    },
+    "binding": {
+      "pePdbPairs": 1,
+      "selectedAuthoredDocuments": 1,
+      "sourceOccurrences": 1,
+      "executedTestPayloadComparisons": 2,
+      "protectedHistoricalRuntimeFiles": 4
+    },
+    "historical56CaseProof": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\devtools-operator-calls-20261019\\source-correspondence.json",
+      "sha256": "5bdf0885b9f299aa4bcd71f5b4b69a91ae2e17743c7b5ad051d9aa487a292174"
+    },
+    "artifacts": [
+      {
+        "path": "TestOutput/devtools-operator-calls-20261019/test-only-r2/test-build.log.json",
+        "sha256": "7d185283872ce30d7579ab0899dc53ba5c4a76b7c6040bc3daca517586e0939f"
+      },
+      {
+        "path": "TestOutput/devtools-operator-calls-20261019/test-only-r2/case-result.json",
+        "sha256": "e715c3e2d7bcfa53f37f7a7d869b07d372c27528ee3d5ff59ebca489848187fc"
+      },
+      {
+        "path": "TestOutput/devtools-operator-calls-20261019/test-only-r2/cases.json",
+        "sha256": "782f7bb956538bdaa9ce69cea413a10ed612c3d730071eedaea216849514b3df"
+      },
+      {
+        "path": "TestOutput/devtools-operator-calls-20261019/test-only-r2/source-correspondence.json",
+        "sha256": "4e00fab9b2ef4856049a9ae2edace869a94197eef51107e2b18f467f2b446430"
+      }
+    ]
+  },
+  "limits": [
+    "BuildProjectReferences=false retained qualified runtime/dependency payloads; lower warning totals are scoped project counts, not repository-wide debt clearance.",
+    "Four Windows driver sources compile and bind; their actual callback, reentry, held-reader/export, replacement and shutdown behaviors remain open.",
+    "Probe failure is retained; no native audio/video/bitmap check was executed or relabeled as passing.",
+    "Gallery599d, source-only VAB metadata work, Core fixture10 and wider fidelity/platform/publish/quality/license gates are not qualified here.",
+    "No consumer pin, lock, README, inherited staged deletion, peer source or process was changed by the qualification."
+  ]
+}

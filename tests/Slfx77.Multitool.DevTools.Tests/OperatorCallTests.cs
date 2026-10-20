@@ -10,6 +10,9 @@ namespace Slfx77.Multitool.DevTools.Tests;
 /// <summary>Checks exact semantic operator edges without building fixtures or inferring runtime implementations.</summary>
 public sealed class OperatorCallTests
 {
+    private static readonly string[] SameLineOperatorMetadataNames =
+        ["op_UnaryPlus", "op_Addition", "op_Explicit"];
+
     private const string NumberSource = """
         namespace Fixture;
         public struct Number
@@ -280,7 +283,7 @@ public sealed class OperatorCallTests
         var edges = inventory.Edges.Where(edge => edge.From == Caller(inventory).Id && edge.Kind == "call").ToArray();
         if (resolved)
         {
-            var expected = new[] { "op_UnaryPlus", "op_Addition", "op_Explicit" }
+            var expected = SameLineOperatorMetadataNames
                 .Select(name => Target(inventory, name).Id).Order(StringComparer.Ordinal).ToArray();
             Assert.Equal(expected, edges.Select(edge => edge.To).Order(StringComparer.Ordinal));
             Assert.All(edges, edge => Assert.Equal("resolved", edge.Resolution));

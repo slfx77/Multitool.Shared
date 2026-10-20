@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-20T04:11:06.334586+00:00",
+  "status": "FOCUSED_QUALIFICATION_PASSED_WITH_OPEN_DIAGNOSTICS_AND_ROLLOUT",
+  "testedSource": {
+    "canonicalSharedCommit": "21ba4542eaf900f359478858c17ea5a61d17a210",
+    "implementationCommit": "0d5268bf81cd700e5da1a80908ee587fe7efb513",
+    "freeze": {
+      "path": "TestOutput/devtools-operator-calls-20261019/qualification-freeze.json",
+      "sha256": "73198665f26400a7369ac62cf1cea8dba944aa3a46a653ee23d8e43167254f22"
+    },
+    "sourceHashAuthority": "Frozen raw source hashes and accepted portable-PDB correspondence; current test-only successors are excluded."
+  },
+  "scope": "Operator-call extraction and selected language, analysis and assembly-identity regression cases; no full repository inventory run.",
+  "portableBuild": {
+    "project": "tests/Slfx77.Multitool.DevTools.Tests/Slfx77.Multitool.DevTools.Tests.csproj",
+    "framework": "net10.0",
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "maximumNodes": 1,
+    "lockedRestoreInputs": true,
+    "noRestore": true,
+    "warnings": 19,
+    "errors": 0,
+    "buildElapsed": "00:00:12.03",
+    "startedUtc": "2026-10-20T04:01:11.5937209Z",
+    "finishedUtc": "2026-10-20T04:01:25.4960989Z",
+    "receiptWallSeconds": 13.902378,
+    "receipt": {
+      "path": "TestOutput/devtools-operator-calls-20261019/portable-build.log.json",
+      "sha256": "05e394b516a74866c2abee11660bf5aecc4b2b4ba776ae867e62285b6493b54a"
+    },
+    "log": {
+      "path": "TestOutput/devtools-operator-calls-20261019/portable-build.log",
+      "sha256": "22108c1fe0bc9c014dd2dac550a9c28ddb33156dccd90cc332dc5da270da0212"
+    }
+  },
+  "tests": {
+    "cases": 56,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "methods": 28,
+    "groups": {
+      "Slfx77.Multitool.DevTools.Tests.AnalysisTests": {
+        "cases": 5,
+        "methods": 5
+      },
+      "Slfx77.Multitool.DevTools.Tests.LanguageConstructTests": {
+        "cases": 13,
+        "methods": 6
+      },
+      "Slfx77.Multitool.DevTools.Tests.OperatorCallTests": {
+        "cases": 35,
+        "methods": 15
+      },
+      "Slfx77.Multitool.DevTools.Tests.SourceAssemblyIdentityTests": {
+        "cases": 3,
+        "methods": 2
+      }
+    },
+    "startedUtc": "2026-10-20T04:01:57.6679793+00:00",
+    "finishedUtc": "2026-10-20T04:03:50.6449408+00:00",
+    "runnerWallSeconds": 112.976961,
+    "ctrfDurationMilliseconds": 107853,
+    "result": {
+      "path": "TestOutput/devtools-operator-calls-20261019/case-result.json",
+      "sha256": "07c2bca666e4e1911f2bce0051456bd59071f0b01f8840be7ec53c283a45e07f"
+    },
+    "casesReceipt": {
+      "path": "TestOutput/devtools-operator-calls-20261019/cases.json",
+      "sha256": "35f799f00d35ead4d4031bdabd27ffefaa3ee5aa666dbb75aecb647493538bfd"
+    },
+    "ownership": {
+      "processId": 30008,
+      "processCreationUtcTicks": 639280657182492678,
+      "exitCode": 0,
+      "timedOut": false,
+      "processAbsent": true,
+      "leaseReleased": true
+    }
+  },
+  "sourceCorrespondence": {
+    "accepted": true,
+    "pePdbPairs": 3,
+    "uniqueAuthoredDocuments": 7,
+    "sourceOccurrences": 9,
+    "executedPayloadFilesCompared": 4,
+    "runtimeDeploymentComparisons": 2,
+    "assembliesLoaded": false,
+    "receipt": {
+      "path": "TestOutput/devtools-operator-calls-20261019/source-correspondence.json",
+      "sha256": "5bdf0885b9f299aa4bcd71f5b4b69a91ae2e17743c7b5ad051d9aa487a292174"
+    },
+    "sourceSha256": {
+      "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "src/Slfx77.Multitool.DevTools/SourceAnalyzer.cs": "1a966121807cd51eb68cb78ac904feb1d872ae10a2ae11ee65f19fcd3b4d6e69",
+      "tests/Slfx77.Multitool.DevTools.Tests/AnalysisTests.cs": "fb0ce0a26f9609cf1b4d4f828fe30b2835875643b80ac77d9559ad96850edc63",
+      "tests/Slfx77.Multitool.DevTools.Tests/LanguageConstructTests.cs": "16c86e7756a7bc349a17c387448a4afad1db9377197fdad0d0a62e8d344b7049",
+      "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "tests/Slfx77.Multitool.DevTools.Tests/SourceAssemblyIdentityTests.cs": "8247e6325eeb4aee5c170cba1d51ca1b3b3618df6642dc9ec6384516adca4d90",
+      "tests/Slfx77.Multitool.DevTools.Tests/TemporaryRepository.cs": "452d6a952091ccc43f7740788f7be73d838a7222960df326318b7668df84b31c"
+    }
+  },
+  "semanticsProvedBySelectedCases": [
+    "Resolved, checked, lifted and implicit operator targets retain declared method identities.",
+    "Compound assignments retain operator and input/output conversion calls.",
+    "Built-in operators and nameof operands do not invent calls; dynamic and unresolved sites remain explicit.",
+    "Lambda/local-function/top-level/primary-constructor ownership and same-line call sites remain distinct.",
+    "Static-abstract runtime dispatch and same-named source/external ownership remain represented."
+  ],
+  "knownModelLimit": "For conditional &&/|| the public Roslyn operation exposes &/| but not the implicit false/true call; the extractor retains the exposed target plus an explicit unresolved truth edge rather than guessing a method by name.",
+  "diagnostics": {
+    "buildWarnings": 19,
+    "buildErrors": 0,
+    "newTestFindingsAtTestedSource": 1,
+    "newTestFindingCodes": {
+      "CA1861": 1
+    },
+    "testFinding": {
+      "path": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "line": 283,
+      "column": 28
+    },
+    "status": "OPEN_AT_TESTED_SOURCE; test-only successor is unbuilt and unexecuted.",
+    "existingWarningDebt": "The remaining reported diagnostics, including SourceAnalyzer and unrelated fixtures, are not cleared by this focused pass."
+  },
+  "batchTerminal": {
+    "path": "TestOutput/foundation-batch-20261019-terminal.json",
+    "sha256": "e973e9740126c7ec189faade6b343066b11ca215564056fa3e4f39d637ff6a8e"
+  },
+  "limits": [
+    "Only seven selected authored documents and nine source occurrences are bound; not a full dependency/source graph or every authored callable audit.",
+    "The 56 selected cases do not qualify the complete DevTools suite or application adoption.",
+    "No fresh repository inventory, complete graph, native/GUI, benchmark, platform publish or release-readiness evidence.",
+    "The deferred ten Core fixture cases were not built or executed.",
+    "Current test-only diagnostic successor changes are unbuilt and unexecuted; this receipt binds the original tested sources."
+  ]
+}

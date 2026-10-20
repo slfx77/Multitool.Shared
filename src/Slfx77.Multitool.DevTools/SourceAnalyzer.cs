@@ -518,8 +518,8 @@ public static class SourceAnalyzer
         Dictionary<ISymbol, string> localIds, Dictionary<IAssemblySymbol, string> assemblyOwners,
         SourceInventory inventory, CancellationToken cancellationToken)
     {
-        foreach (var call in ScopeDescendants(node)
-                     .Where(child => child is InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax
+        var scope = ScopeDescendants(node).ToArray();
+        foreach (var call in scope.Where(child => child is InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax
                          or ConstructorInitializerSyntax))
         {
             if (model.GetOperation(call, cancellationToken) is INameOfOperation) continue;
@@ -535,17 +535,7 @@ public static class SourceAnalyzer
                 continue;
             }
 
-            var definition = (symbol.ReducedFrom ?? symbol).OriginalDefinition;
-            var target = localIds.GetValueOrDefault(definition)
-                         ?? AssemblyOwner(symbol.ContainingAssembly, assemblyOwners) + "::" +
-                         SymbolIdentity(definition);
-            inventory.Nodes.Add(new GraphNode(target, "method", symbol.ToDisplayString()));
-            var dispatch = symbol.MethodKind == MethodKind.DelegateInvoke
-                ? "delegate-runtime-dispatch"
-                : symbol.IsVirtual || symbol.IsAbstract || symbol.ContainingType.TypeKind == TypeKind.Interface
-                    ? "declared-target-runtime-dispatch"
-                    : "resolved";
-            inventory.Edges.Add(new GraphEdge(caller, target, "call", dispatch));
+            AddResolvedCall(caller, symbol, localIds, assemblyOwners, inventory);
             if (symbol.ContainingNamespace.ToDisplayString().StartsWith("System.Reflection", StringComparison.Ordinal)
                 || symbol.ContainingType.ToDisplayString() == "System.Activator"
                 || (symbol.ContainingType.ToDisplayString() == "System.Type" &&
@@ -557,6 +547,48 @@ public static class SourceAnalyzer
                     "Reflection target depends on runtime data."));
             }
         }
+
+        var operatorScope = scope.Where(child => !IsCallable(child)).ToArray();
+        foreach (var site in OperatorCallSites.Enumerate(node, operatorScope, model, cancellationToken))
+        {
+            if (site.Symbol is { } symbol)
+            {
+                AddResolvedCall(caller, symbol, localIds, assemblyOwners, inventory);
+            }
+            else
+            {
+                var position = site.Site.GetLocation().GetLineSpan().StartLinePosition;
+                var id = caller + "::operator-unresolved:" + position.Line + ":" + position.Character;
+                inventory.Nodes.Add(new GraphNode(id, "unresolved", site.Site.ToString()));
+                inventory.Edges.Add(new GraphEdge(caller, id, "call", "unresolved", site.Limitation));
+            }
+        }
+    }
+
+    /// <summary>Uses the same exact source/external identity and runtime-dispatch policy for every resolved method.</summary>
+    /// <param name="caller">The existing authored owner, including anonymous-function work.</param>
+    /// <param name="symbol">The exact method supplied by the current semantic model.</param>
+    /// <param name="localIds">Authored method identities for this source project/framework.</param>
+    /// <param name="assemblyOwners">Current source assembly ownership as seen by this compilation.</param>
+    /// <param name="inventory">Receives the declared target without guessing runtime implementations.</param>
+    private static void AddResolvedCall(string caller, IMethodSymbol symbol, Dictionary<ISymbol, string> localIds,
+        Dictionary<IAssemblySymbol, string> assemblyOwners, SourceInventory inventory)
+    {
+        var definition = (symbol.ReducedFrom ?? symbol).OriginalDefinition;
+        var target = localIds.GetValueOrDefault(definition)
+                     ?? AssemblyOwner(symbol.ContainingAssembly, assemblyOwners) + "::" +
+                     SymbolIdentity(definition);
+        inventory.Nodes.Add(new GraphNode(target, "method", symbol.ToDisplayString()));
+        var dispatch = "resolved";
+        if (symbol.MethodKind == MethodKind.DelegateInvoke)
+        {
+            dispatch = "delegate-runtime-dispatch";
+        }
+        else if (symbol.IsVirtual || symbol.IsAbstract || symbol.ContainingType.TypeKind == TypeKind.Interface)
+        {
+            dispatch = "declared-target-runtime-dispatch";
+        }
+        inventory.Edges.Add(new GraphEdge(caller, target, "call", dispatch));
     }
 
     /// <summary>Records direct project and declared package dependencies from the evaluated MSBuild items.</summary>

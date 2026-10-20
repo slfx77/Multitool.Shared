@@ -103,6 +103,25 @@ known. Generated method bodies and possible runtime dispatch targets are not
 invented. Missing restored assets leave package declarations visible and add a
 coverage note rather than asserting a resolved transitive graph.
 
+Operator call extraction uses the same authored callable boundaries and exact
+source/external symbol ownership as ordinary calls. It records Roslyn-supplied
+unary, binary, conversion, increment/decrement and compound-assignment methods,
+including implicit and compound input/output conversions, checked overloads and
+lifted nullable operators. Anonymous functions stay with their authored owner;
+local functions remain separate, and `nameof` operands create no runtime calls.
+Built-in operations do not acquire invented method targets. Constrained static
+abstract interface operators retain their declared runtime-dependent target.
+Dynamic or unresolved operator semantics are explicit unresolved edges.
+
+The public binary operation model supplies the `&`/`|` method for user-defined
+`&&`/`||`, but does not expose its additional implicit `false`/`true` method. The
+graph records the known method and a separate unresolved truth-target edge; it
+does not infer a target by name. Direct condition truth methods exposed as unary
+operations are recorded normally. This is an operator-specific extension, not an
+inventory of every compiler-generated call, property access, disposal or runtime
+implementation. Its new focused source cases remain unexecuted until a separately
+admitted DevTools build/test pass; historical baseline counts remain historical.
+
 Layering policy declares an ordered source layering. `dependencies check` cannot
 express one - it validates central NuGet versions - so `layering` is a separate
 command reading the same inventory and graph substrate:

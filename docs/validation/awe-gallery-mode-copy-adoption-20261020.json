@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "applicationHead": "e418321cda8005b478592cbc3e897a3113ec09b6",
+  "sharedPin": "961d172d91d25cc6adff7758d39ae64e3f98d3d6",
+  "canonicalRuntime": "5b67d735a0d167321312b9b4300959f40f6ccd91",
+  "implementationAdopted": true,
+  "windowsBuildPassed": true,
+  "sourceBindingPassed": true,
+  "sourceDocumentCount": 18,
+  "guiAcceptancePassed": false,
+  "guiChecks": {
+    "passed": 2,
+    "failed": 1,
+    "unreached": 8
+  },
+  "failure": "Require one visible active gallery with SelectionPattern (0); never use an inactive list peer.",
+  "fixtureGuardAttempt": {
+    "passed": 1,
+    "failed": 1,
+    "unreached": 9,
+    "reason": "Option1 is outfit1 in the current physical folder. Actual02 supplies observed Option4 for exact outfit4; assertions unchanged."
+  },
+  "builds": [
+    {
+      "phase": "consumerWinUI",
+      "warnings": 112,
+      "errors": 0,
+      "seconds": 46.32
+    },
+    {
+      "phase": "applicationWindows",
+      "warnings": 42,
+      "errors": 0,
+      "seconds": 94.98
+    }
+  ],
+  "adoptedFileFindings": 0,
+  "launch": {
+    "appPid": 41164,
+    "exitCode": 0,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "forcedTermination": false,
+    "launchLifecycleAccepted": true,
+    "finishedUtc": "2026-10-20T16:52:58.1048421+00:00"
+  },
+  "evidence": {
+    "qualification-freeze.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\qualification-freeze.json",
+      "bytes": 34974,
+      "sha256": "3376f8942d5f26e46cf1c5799b4b0b2faebceea9ba624eb3f14e1692c888e568"
+    },
+    "winui-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\winui-build.log.json",
+      "bytes": 806,
+      "sha256": "777b724cb2662766cb0824619e511e627315fe87cd5f892bd12d00c9e6d7ef10"
+    },
+    "windows-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\windows-build.log.json",
+      "bytes": 766,
+      "sha256": "eee4adafcd4d2c535cc7a883db4a89508ce3f08f6496f78ded483fb14cca588c"
+    },
+    "source-correspondence.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\source-correspondence.json",
+      "bytes": 15235,
+      "sha256": "5d33ccc627a04a717e5a28d8bbd31f4f5a6fde214126873b958949159fd0c9e9"
+    },
+    "adoption-manifest.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\adoption-manifest.json",
+      "bytes": 860,
+      "sha256": "1da868b450f4eeebe02ab53e0e810551e244a6c3c716d4a5226417939d28d1ce"
+    },
+    "actual-01/result.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\actual-01\\result.json",
+      "bytes": 8171,
+      "sha256": "4076e58dc93d65e96b89c10bca0dba23758b5fa1ae0aaa46a750092d67d8517d"
+    },
+    "actual-02/result.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\actual-02\\result.json",
+      "bytes": 11292,
+      "sha256": "05743966afd9fdd3d840701478d07550a7ae623878783982deec9fe1e4b41673"
+    },
+    "launch-01/launch-state.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\launch-01\\launch-state.json",
+      "bytes": 3315,
+      "sha256": "54add2660e9665786c4c4735bc82e796fc58a4a466fd3b0899cfc3fe608650a7"
+    },
+    "actual-02/01-list-scroll-retained-after-outfit.png": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\actual-02\\01-list-scroll-retained-after-outfit.png",
+      "bytes": 248191,
+      "sha256": "cbdf6e05d7d01f37c183105cc5c6853710cbeff1e1c9809937b39b2d1c1a13e4"
+    },
+    "actual-02/failure-before-restoration.png": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\actual-02\\failure-before-restoration.png",
+      "bytes": 226170,
+      "sha256": "f7fa9f6376c50bda60f71a832d44976b06a9513f8f3e0b133266c12a7ef6cc99"
+    }
+  },
+  "limits": [
+    "No current mode-return result: step3 active native gallery selection interface was unavailable after export-check toggle. The earlier4/1/6 failure remains historical.",
+    "Two actual02 screenshots were inspected; back-facing source-rest model, five-warning incomplete-preview banner and zero animation clips do not establish outfit pixels, idle, shading or export fidelity.",
+    "Historical13-case receipts retain original identities; eight old binary paths were superseded before this batch and are not current proof. No portable tests or conversions repeated.",
+    "No assertion, wait, tolerance, restoration or strict11 action changed. No complete application or release acceptance."
+  ]
+}

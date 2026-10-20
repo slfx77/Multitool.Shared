@@ -43,31 +43,52 @@ public static class MediaInputRetirement
                 return cached;
             }
 
-            var failures = CollectFailures(error, preparationKeys);
-            var resources = new HashSet<object>(ReferenceEqualityComparer.Instance);
-            var owners = new List<IAsyncDisposable>();
-            foreach (var stage in ownerStages)
-            {
-                ArgumentNullException.ThrowIfNull(stage);
-                foreach (var failure in failures)
-                {
-                    foreach (var key in stage)
-                    {
-                        ArgumentNullException.ThrowIfNull(key);
-                        AddMarker(failure.Data[key], resources, owners, adaptSynchronous);
-                    }
-                }
-            }
-
-            if (owners.Count == 0)
+            var owner = CreateRetirement(error, ownerStages, preparationKeys, adaptSynchronous);
+            if (owner is null)
             {
                 return null;
             }
 
-            var owner = new MediaInputOwner([.. owners]);
             error.Data[cacheKey] = owner;
             return owner;
         }
+    }
+
+    /// <summary>Projects declared owners while an enclosing operation is still publishing its failure markers.</summary>
+    /// <param name="error">The current failure, including marked aggregate children and declared preparation links.</param>
+    /// <param name="ownerStages">Marker groups in required retirement order.</param>
+    /// <param name="preparationKeys">Declared links to earlier preparation failures.</param>
+    /// <param name="adaptSynchronous">The existing caller policy for synchronous resource adapters.</param>
+    /// <returns>A new ordered owner or null; no result is cached, disposed or installed on the failure.</returns>
+    /// <remarks>The publishing caller retains the returned owner within its completed superset. Public completed-failure
+    /// lookups still use GetRetirement, so subsequent retries share one cached owner.</remarks>
+    /// <exception cref="ArgumentNullException">A failure, collection, stage, marker key or adapter is null.</exception>
+    /// <exception cref="Exception">The adapter fails; no owner has been disposed or cached.</exception>
+    internal static IAsyncDisposable? CreateRetirement(Exception error,
+        IReadOnlyList<IReadOnlyList<string>> ownerStages, IReadOnlyList<string> preparationKeys,
+        Func<IDisposable, IAsyncDisposable> adaptSynchronous)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        ArgumentNullException.ThrowIfNull(ownerStages);
+        ArgumentNullException.ThrowIfNull(preparationKeys);
+        ArgumentNullException.ThrowIfNull(adaptSynchronous);
+        var failures = CollectFailures(error, preparationKeys);
+        var resources = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        var owners = new List<IAsyncDisposable>();
+        foreach (var stage in ownerStages)
+        {
+            ArgumentNullException.ThrowIfNull(stage);
+            foreach (var failure in failures)
+            {
+                foreach (var key in stage)
+                {
+                    ArgumentNullException.ThrowIfNull(key);
+                    AddMarker(failure.Data[key], resources, owners, adaptSynchronous);
+                }
+            }
+        }
+
+        return owners.Count == 0 ? null : new MediaInputOwner([.. owners]);
     }
 
     /// <summary>Collects the original failure, declared preparation links and aggregate children without revisiting cycles.</summary>

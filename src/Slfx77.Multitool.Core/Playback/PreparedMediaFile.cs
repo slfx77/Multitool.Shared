@@ -1,4 +1,5 @@
 using System.Buffers;
+using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Operations;
 
 namespace Slfx77.Multitool.Core.Playback;
@@ -7,6 +8,8 @@ namespace Slfx77.Multitool.Core.Playback;
 /// <remarks>
 ///     Encoded inputs remain borrowed until creation completes. Active leases retain the file after its owner retires.
 ///     This does not bound decoding.
+///     Failed preparation preserves its original exception. If cleanup also fails, retain
+///     <see cref="GetInputRetirement"/> before the source lease and retry after preparation drains.
 /// </remarks>
 public sealed class PreparedMediaFile : IAsyncDisposable
 {
@@ -14,11 +17,21 @@ public sealed class PreparedMediaFile : IAsyncDisposable
 
     private static readonly SearchValues<char> ExtensionCharacters =
         SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
+    private static readonly IReadOnlyList<IReadOnlyList<string>> RetirementStages = [[RetirementDataKey]];
+    private static readonly IReadOnlyList<IReadOnlyList<string>> StagingRetirementStages =
+        [[StagedStreamExport.OutputRetirementDataKey]];
+
+    /// <summary>Identifies failed preparation storage, ordered after any unfinished staging output.</summary>
+    public const string RetirementDataKey = "PreparedMediaFile.Retirement";
+
+    /// <summary>Identifies independent storage cleanup failure without replacing the preparation exception.</summary>
+    public const string CleanupFailureDataKey = "PreparedMediaFile.CleanupFailure";
 
     private readonly string _directory;
     private readonly object _ownership = new();
     private bool _deleted;
     private int _leases;
+    private bool _ownsFile;
     private bool _retired;
 
     /// <summary>Captures only the file and directory created by this operation.</summary>
@@ -27,6 +40,16 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         _directory = directory;
         FilePath = filePath;
     }
+
+    /// <summary>Finds retained failed preparation storage without disposing it or replaying production.</summary>
+    /// <param name="failure">The completed failure or aggregate containing marked preparation failures.</param>
+    /// <returns>A cached output-before-storage owner, or null if preparation cleanup completed.</returns>
+    /// <remarks>Call only after failure markers have been published. Retain before the original source lease and
+    /// explicitly retry after all preparation work has drained.</remarks>
+    public static IAsyncDisposable? GetInputRetirement(Exception failure) =>
+        MediaInputRetirement.GetRetirement(failure, "PreparedMediaFile.ProjectedRetirement", RetirementStages, [],
+            static owner => owner as IAsyncDisposable
+                ?? throw new InvalidOperationException("Prepared media retirement requires asynchronous disposal."));
 
     /// <summary>The exact independent file path, valid until the owner and all acquired leases are disposed.</summary>
     public string FilePath { get; }
@@ -73,32 +96,27 @@ public sealed class PreparedMediaFile : IAsyncDisposable
     {
         ValidateExtension(extension);
         cancellationToken.ThrowIfCancellationRequested();
-        var directory = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview",
-            Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, "source" + extension);
-        var created = false;
+        var storage = CreateStorage(extension);
         try
         {
-            await using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None,
-                             WriteChunkSize, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            await StagedStreamExport.WriteGeneratedAsync(storage.FilePath, async (output, token) =>
             {
-                created = true;
                 for (var offset = 0; offset < bytes.Length;)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
+                    token.ThrowIfCancellationRequested();
                     var count = Math.Min(WriteChunkSize, bytes.Length - offset);
-                    await output.WriteAsync(bytes.Slice(offset, count), cancellationToken).ConfigureAwait(false);
+                    await output.WriteAsync(bytes.Slice(offset, count), token).ConfigureAwait(false);
                     offset += count;
                 }
-            }
+            }, cancellationToken: cancellationToken).ConfigureAwait(false);
 
+            storage._ownsFile = true;
             cancellationToken.ThrowIfCancellationRequested();
-            return new PreparedMediaFile(directory, path);
+            return storage;
         }
         catch (Exception failure)
         {
-            CleanupFailedPreparation(directory, path, created, failure);
+            await CleanupFailedPreparationAsync(storage, failure).ConfigureAwait(false);
             throw;
         }
     }
@@ -115,7 +133,7 @@ public sealed class PreparedMediaFile : IAsyncDisposable
     /// <exception cref="InvalidDataException">The source exceeds its expected length or fails digest verification.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested before ownership is returned.</exception>
     /// <exception cref="IOException">File preparation or cleanup fails.</exception>
-    /// <exception cref="AggregateException">Both preparation and owned-output cleanup fail.</exception>
+    /// <exception cref="AggregateException">Staging and its exact temporary deletion both fail.</exception>
     public static async Task<PreparedMediaFile> CreateAsync(Stream borrowedSource, string extension,
         long expectedLength, string? expectedSha256 = null, CancellationToken cancellationToken = default)
     {
@@ -126,26 +144,22 @@ public sealed class PreparedMediaFile : IAsyncDisposable
             throw new ArgumentException("The source must be readable.", nameof(borrowedSource));
         if (expectedSha256 is not null) StagedStreamExport.ValidateExpectedSha256(expectedSha256);
         cancellationToken.ThrowIfCancellationRequested();
-        var directory = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview",
-            Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, "source" + extension);
-        var created = false;
+        var storage = CreateStorage(extension);
         try
         {
             if (expectedSha256 is null)
-                await StagedStreamExport.WriteAsync(borrowedSource, path, expectedLength,
+                await StagedStreamExport.WriteAsync(borrowedSource, storage.FilePath, expectedLength,
                     cancellationToken: cancellationToken).ConfigureAwait(false);
             else
-                await StagedStreamExport.WriteVerifiedAsync(borrowedSource, path, expectedLength, expectedSha256,
+                await StagedStreamExport.WriteVerifiedAsync(borrowedSource, storage.FilePath, expectedLength, expectedSha256,
                     cancellationToken: cancellationToken).ConfigureAwait(false);
-            created = true;
+            storage._ownsFile = true;
             cancellationToken.ThrowIfCancellationRequested();
-            return new PreparedMediaFile(directory, path);
+            return storage;
         }
         catch (Exception failure)
         {
-            CleanupFailedPreparation(directory, path, created, failure);
+            await CleanupFailedPreparationAsync(storage, failure).ConfigureAwait(false);
             throw;
         }
     }
@@ -165,7 +179,7 @@ public sealed class PreparedMediaFile : IAsyncDisposable
     /// <exception cref="InvalidDataException">An output write would exceed the expected length.</exception>
     /// <exception cref="OperationCanceledException">Preparation is canceled before ownership is returned.</exception>
     /// <exception cref="IOException">Preparation or cleanup fails.</exception>
-    /// <exception cref="AggregateException">Preparation and owned-output cleanup both fail.</exception>
+    /// <exception cref="AggregateException">Staging and its exact temporary deletion both fail.</exception>
     public static async Task<PreparedMediaFile> CreateAsync(Func<Stream, CancellationToken, Task> writeAsync,
         string extension, long expectedLength, CancellationToken cancellationToken = default)
     {
@@ -173,21 +187,15 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         ValidateExtension(extension);
         ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
         cancellationToken.ThrowIfCancellationRequested();
-        var directory = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview",
-            Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, "source" + extension);
-        var created = false;
+        var storage = CreateStorage(extension);
         try
         {
-            await using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None,
-                             WriteChunkSize, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            await StagedStreamExport.WriteGeneratedAsync(storage.FilePath, async (output, token) =>
             {
-                created = true;
-                using var borrowed = new PreparedMediaWriteStream(output, expectedLength, cancellationToken);
+                using var borrowed = new PreparedMediaWriteStream(output, expectedLength, token);
                 try
                 {
-                    await writeAsync(borrowed, cancellationToken).ConfigureAwait(false);
+                    await writeAsync(borrowed, token).ConfigureAwait(false);
                 }
                 finally
                 {
@@ -195,20 +203,32 @@ public sealed class PreparedMediaFile : IAsyncDisposable
                 }
 
                 borrowed.ValidateCompletion();
-                cancellationToken.ThrowIfCancellationRequested();
+                token.ThrowIfCancellationRequested();
                 if (output.Length != expectedLength)
                     throw new EndOfStreamException("The producer ended before its expected encoded length.");
-                await output.FlushAsync(cancellationToken).ConfigureAwait(false);
-            }
+            }, cancellationToken: cancellationToken).ConfigureAwait(false);
 
+            storage._ownsFile = true;
             cancellationToken.ThrowIfCancellationRequested();
-            return new PreparedMediaFile(directory, path);
+            return storage;
         }
         catch (Exception failure)
         {
-            CleanupFailedPreparation(directory, path, created, failure);
+            await CleanupFailedPreparationAsync(storage, failure).ConfigureAwait(false);
             throw;
         }
+    }
+
+    /// <summary>Creates one private directory without taking ownership of any preexisting destination file.</summary>
+    /// <param name="extension">The already validated media suffix.</param>
+    /// <returns>Storage whose file ownership begins only after staging publishes successfully.</returns>
+    /// <exception cref="IOException">The private preparation directory cannot be created.</exception>
+    private static PreparedMediaFile CreateStorage(string extension)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview",
+            Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        return new PreparedMediaFile(directory, Path.Combine(directory, "source" + extension));
     }
 
     /// <summary>Rejects path syntax before any preparation path creates storage.</summary>
@@ -223,22 +243,37 @@ public sealed class PreparedMediaFile : IAsyncDisposable
                 nameof(extension));
     }
 
-    /// <summary>Removes only successfully created output and the operation's empty directory, retaining cleanup failures.</summary>
-    /// <param name="directory">The unique directory created by this preparation.</param>
-    /// <param name="path">The intended media file inside that directory.</param>
-    /// <param name="created">Whether this operation successfully created or published the media file.</param>
-    /// <param name="failure">The original preparation failure to retain if cleanup also fails.</param>
-    /// <exception cref="AggregateException">Preparation and cleanup both failed.</exception>
-    private static void CleanupFailedPreparation(string directory, string path, bool created, Exception failure)
+    /// <summary>Retains failed output ahead of private storage, or attempts storage cleanup once.</summary>
+    /// <param name="storage">The exact file, if published, and private directory owned by this preparation.</param>
+    /// <param name="failure">The original failure, preserving any previously marked nested preparation.</param>
+    /// <returns>Completion after one eligible cleanup attempt; failed cleanup remains explicitly retryable.</returns>
+    private static async Task CleanupFailedPreparationAsync(PreparedMediaFile storage, Exception failure)
     {
+        // Include declared aggregate children without caching a graph that an outer operation may still extend.
+        var previous = MediaInputRetirement.CreateRetirement(failure, RetirementStages, [],
+            static owner => owner as IAsyncDisposable
+                ?? throw new InvalidOperationException("Prepared media retirement requires asynchronous disposal."));
+        var output = MediaInputRetirement.CreateRetirement(failure, StagingRetirementStages, [],
+            static owner => owner as IAsyncDisposable
+                ?? throw new InvalidOperationException("Staging output retirement requires asynchronous disposal."));
+        if (previous is not null || output is not null)
+        {
+            var owners = new List<IAsyncDisposable>(3);
+            if (previous is not null) owners.Add(previous);
+            if (output is not null && !ReferenceEquals(previous, output)) owners.Add(output);
+            owners.Add(storage);
+            failure.Data[RetirementDataKey] = new MediaInputOwner([.. owners]);
+            return;
+        }
+
         try
         {
-            if (created) File.Delete(path);
-            Directory.Delete(directory);
+            await storage.DisposeAsync().ConfigureAwait(false);
         }
         catch (Exception cleanupFailure)
         {
-            throw new AggregateException(failure, cleanupFailure);
+            failure.Data[CleanupFailureDataKey] = cleanupFailure;
+            failure.Data[RetirementDataKey] = storage;
         }
     }
 
@@ -265,7 +300,7 @@ public sealed class PreparedMediaFile : IAsyncDisposable
     private void DeleteRetiredFile()
     {
         if (!_retired || _leases != 0 || _deleted) return;
-        File.Delete(FilePath);
+        if (_ownsFile) File.Delete(FilePath);
         Directory.Delete(_directory);
         _deleted = true;
     }

@@ -53,8 +53,10 @@ public sealed class
             return new OriginalAssetExportResult(request.Reference, relative, destination, result.BytesWritten,
                 result.Sha256!);
         }
-        catch (EndOfStreamException error) when (error.Data[StagedStreamExport.InputRetirementDataKey] is null
+        catch (EndOfStreamException error) when ((error.Data[StagedStreamExport.InputRetirementDataKey] is null
             || error.Data[StagedStreamExport.InputCleanupFailureDataKey] is Exception)
+            && (error.Data[StagedStreamExport.OutputRetirementDataKey] is null
+                || error.Data[StagedStreamExport.OutputCleanupFailureDataKey] is Exception))
         {
             var failure = new InvalidDataException("Cabinet entry ended before its declared decoded size.", error);
             if (error.Data[StagedStreamExport.InputRetirementDataKey] is { } retirement)
@@ -64,6 +66,14 @@ public sealed class
             if (error.Data[StagedStreamExport.InputCleanupFailureDataKey] is { } cleanup)
             {
                 failure.Data[StagedStreamExport.InputCleanupFailureDataKey] = cleanup;
+            }
+            if (error.Data[StagedStreamExport.OutputRetirementDataKey] is { } outputRetirement)
+            {
+                failure.Data[StagedStreamExport.OutputRetirementDataKey] = outputRetirement;
+            }
+            if (error.Data[StagedStreamExport.OutputCleanupFailureDataKey] is { } outputCleanup)
+            {
+                failure.Data[StagedStreamExport.OutputCleanupFailureDataKey] = outputCleanup;
             }
             throw failure;
         }

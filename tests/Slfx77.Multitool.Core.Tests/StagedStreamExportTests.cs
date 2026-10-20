@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Slfx77.Multitool.Core.Operations;
+using Slfx77.Multitool.Core.Media;
 using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
@@ -364,5 +365,272 @@ public sealed class StagedStreamExportTests
         Assert.Equal(PublicationBytes.Length, result.BytesWritten);
         Assert.Equal(PublicationBytes, await File.ReadAllBytesAsync(destination, token));
         Assert.Equal(destination, Assert.Single(Directory.GetFiles(folder.Output)));
+    }
+
+    /// <summary>Close-only, producer and both cancellation failures retain the exact real output without deleting it early.</summary>
+    /// <param name="failureKind">Close-only, producer IO, foreign cancellation, or requested cancellation.</param>
+    /// <returns>Completion after explicit cursor-before-file retirement with the original failure and previous output intact.</returns>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public async Task FailedOutputCloseRetainsOriginalFailureAndExactTemporary(int failureKind)
+    {
+        using var folder = new OriginalExportTestDirectory();
+        Directory.CreateDirectory(folder.Output);
+        var destination = Path.Combine(folder.Output, "existing.bin");
+        var token = TestContext.Current.CancellationToken;
+        await File.WriteAllBytesAsync(destination, ExistingPublicationBytes, token);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        using var foreign = new CancellationTokenSource();
+        var closeFailure = new IOException("The actual output cursor could not close.");
+        await using var storage = new StagedOutputTestStorage(closeFailure, 1);
+        Exception? primary = failureKind switch
+        {
+            1 => new IOException("The original producer failed."),
+            2 => new OperationCanceledException("An independent producer was canceled.", foreign.Token),
+            3 => new OperationCanceledException("The staged producer was canceled.", cancellation.Token),
+            _ => null
+        };
+        var validated = false;
+        var failure = await Record.ExceptionAsync(() => StagedStreamExport.StageAsync(destination, true,
+            StagedStreamPublicationPolicy.Move, false, null, async (output, _, currentToken) =>
+            {
+                await output.WriteAsync(PublicationBytes, currentToken);
+                if (failureKind == 3)
+                {
+                    await cancellation.CancelAsync();
+                }
+                if (primary is not null)
+                {
+                    throw primary;
+                }
+                return PublicationBytes.LongLength;
+            }, () => validated = true, cancellation.Token, storage: storage));
+        Assert.Same(primary ?? closeFailure, failure);
+        Assert.NotNull(failure);
+        if (primary is not null)
+        {
+            Assert.Same(closeFailure, failure.Data[StagedStreamExport.OutputCleanupFailureDataKey]);
+        }
+        if (failure is OperationCanceledException canceled)
+        {
+            Assert.Equal(failureKind == 2 ? foreign.Token : cancellation.Token, canceled.CancellationToken);
+        }
+        Assert.False(validated);
+        Assert.Equal(1, storage.CloseAttempts);
+        Assert.Equal(0, storage.DeleteAttempts);
+        Assert.False(storage.Closed);
+        Assert.True(File.Exists(storage.Temporary));
+        var retirement = StagedStreamExport.GetOutputRetirement(failure);
+        Assert.NotNull(retirement);
+        Assert.Same(retirement, StagedStreamExport.GetOutputRetirement(failure));
+        Assert.NotNull(StagedStreamExport.GetInputRetirement(failure));
+        Assert.Equal(1, storage.CloseAttempts);
+        await retirement.DisposeAsync();
+        Assert.Equal(2, storage.CloseAttempts);
+        Assert.Equal(1, storage.DeleteAttempts);
+        Assert.True(storage.Closed);
+        Assert.False(File.Exists(storage.Temporary));
+        Assert.Equal(ExistingPublicationBytes, await File.ReadAllBytesAsync(destination, token));
+        Assert.Equal(destination, Assert.Single(Directory.GetFiles(folder.Output)));
+        await retirement.DisposeAsync();
+        Assert.Equal(2, storage.CloseAttempts);
+        Assert.Equal(1, storage.DeleteAttempts);
+    }
+
+    /// <summary>Successful output closure gates the unchanged input-retirement hook and publication validator.</summary>
+    /// <returns>Completion after the real exclusive output closes and the original final bytes become visible.</returns>
+    [Fact]
+    public async Task OutputCloseCompletesBeforeInputRetirementAndPublication()
+    {
+        using var folder = new OriginalExportTestDirectory();
+        var destination = Path.Combine(folder.Output, "complete.bin");
+        var token = TestContext.Current.CancellationToken;
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var storage = new StagedOutputTestStorage
+        {
+            BeforeClose = () =>
+            {
+                entered.TrySetResult();
+                return new ValueTask(release.Task);
+            }
+        };
+        var inputRetirements = 0;
+        var validated = false;
+        var execution = StagedStreamExport.StageAsync(destination, false, StagedStreamPublicationPolicy.Move,
+            false, null, async (output, _, currentToken) =>
+            {
+                await output.WriteAsync(PublicationBytes, currentToken);
+                return PublicationBytes.LongLength;
+            }, () =>
+            {
+                Assert.True(storage.Closed);
+                Assert.Equal(1, inputRetirements);
+                validated = true;
+            }, token, () =>
+            {
+                Assert.True(storage.Closed);
+                inputRetirements++;
+                return ValueTask.CompletedTask;
+            }, storage);
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), token);
+            Assert.False(execution.IsCompleted);
+            Assert.False(File.Exists(destination));
+            Assert.True(File.Exists(storage.Temporary));
+            Assert.Equal(0, inputRetirements);
+            Assert.False(validated);
+        }
+        finally
+        {
+            release.TrySetResult();
+            await execution.WaitAsync(TimeSpan.FromSeconds(10), token);
+        }
+        Assert.True(validated);
+        Assert.Equal(1, storage.CloseAttempts);
+        Assert.Equal(0, storage.DeleteAttempts);
+        Assert.Equal(PublicationBytes.LongLength, (await execution).BytesWritten);
+        Assert.Equal(PublicationBytes, await File.ReadAllBytesAsync(destination, token));
+        Assert.Equal(destination, Assert.Single(Directory.GetFiles(folder.Output)));
+    }
+
+    /// <summary>Independent deletion failure preserves the existing aggregate and exposes its raw exact-file owner.</summary>
+    /// <returns>Completion after one explicit deletion retry removes only the staged file.</returns>
+    [Fact]
+    public async Task FailedTemporaryDeletionPreservesAggregateAndFinalRawOwner()
+    {
+        using var folder = new OriginalExportTestDirectory();
+        var token = TestContext.Current.CancellationToken;
+        var destination = Path.Combine(folder.Output, "missing.bin");
+        var primary = new IOException("The producer failed before publication.");
+        var deletion = new IOException("The exact temporary could not be removed.");
+        await using var storage = new StagedOutputTestStorage(deleteFailure: deletion, deleteFailures: 1);
+        var failure = await Assert.ThrowsAsync<AggregateException>(() => StagedStreamExport.StageAsync(destination,
+            false, StagedStreamPublicationPolicy.Move, false, null, async (output, _, currentToken) =>
+            {
+                await output.WriteAsync(PublicationBytes, currentToken);
+                throw primary;
+            }, null, token, storage: storage));
+        Assert.StartsWith("Stream export and temporary cleanup both failed.", failure.Message);
+        Assert.Equal(2, failure.InnerExceptions.Count);
+        Assert.Same(primary, failure.InnerExceptions[0]);
+        Assert.Same(deletion, failure.InnerExceptions[1]);
+        Assert.IsAssignableFrom<IAsyncDisposable>(failure.Data[StagedStreamExport.OutputRetirementDataKey]);
+        Assert.True(storage.Closed);
+        Assert.Equal(1, storage.CloseAttempts);
+        Assert.Equal(1, storage.DeleteAttempts);
+        Assert.True(File.Exists(storage.Temporary));
+        var retirement = StagedStreamExport.GetOutputRetirement(failure);
+        Assert.NotNull(retirement);
+        await retirement.DisposeAsync();
+        Assert.Equal(1, storage.CloseAttempts);
+        Assert.Equal(2, storage.DeleteAttempts);
+        Assert.False(File.Exists(destination));
+        Assert.Empty(Directory.GetFiles(folder.Output));
+        await retirement.DisposeAsync();
+        Assert.Equal(2, storage.DeleteAttempts);
+    }
+
+    /// <summary>Nested staging preserves prior raw owners and both close diagnostics before outer cleanup.</summary>
+    /// <returns>Completion after the inner exact file retires before the outer cursor and file.</returns>
+    [Fact]
+    public async Task NestedOutputFailurePreservesPriorOwnerBeforeOuterStage()
+    {
+        using var folder = new OriginalExportTestDirectory();
+        var token = TestContext.Current.CancellationToken;
+        var primary = new IOException("The nested producer failed.");
+        var innerClose = new IOException("The inner cursor could not close.");
+        var outerClose = new IOException("The outer cursor could not close.");
+        await using var inner = new StagedOutputTestStorage(innerClose, 1);
+        var innerFailure = await Record.ExceptionAsync(() => StagedStreamExport.StageAsync(
+            Path.Combine(folder.Output, "inner.bin"), false, StagedStreamPublicationPolicy.Move, false, null,
+            async (output, _, currentToken) =>
+            {
+                await output.WriteAsync(PublicationBytes, currentToken);
+                throw primary;
+            }, null, token, storage: inner));
+        Assert.Same(primary, innerFailure);
+        var prior = primary.Data[StagedStreamExport.OutputRetirementDataKey];
+        StagedOutputTestStorage? outer = null;
+        await using var outerStorage = new StagedOutputTestStorage(outerClose, 1)
+        {
+            BeforeClose = () =>
+            {
+                if (outer!.CloseAttempts > 1)
+                {
+                    Assert.True(inner.Closed);
+                    Assert.Equal(1, inner.DeleteAttempts);
+                    Assert.False(File.Exists(inner.Temporary));
+                }
+                return ValueTask.CompletedTask;
+            }
+        };
+        outer = outerStorage;
+        var outerFailure = await Record.ExceptionAsync(() => StagedStreamExport.StageAsync(
+            Path.Combine(folder.Output, "outer.bin"), false, StagedStreamPublicationPolicy.Move, false, null,
+            async (output, _, currentToken) =>
+            {
+                await output.WriteAsync(PublicationBytes, currentToken);
+                throw primary;
+            }, null, token, storage: outerStorage));
+        Assert.Same(primary, outerFailure);
+        Assert.NotSame(prior, primary.Data[StagedStreamExport.OutputRetirementDataKey]);
+        var cleanup = Assert.IsType<AggregateException>(primary.Data[StagedStreamExport.OutputCleanupFailureDataKey]);
+        Assert.Same(innerClose, cleanup.InnerExceptions[0]);
+        Assert.Same(outerClose, cleanup.InnerExceptions[1]);
+        Assert.Equal(0, inner.DeleteAttempts);
+        Assert.Equal(0, outerStorage.DeleteAttempts);
+        var retirement = StagedStreamExport.GetOutputRetirement(primary);
+        Assert.NotNull(retirement);
+        await retirement.DisposeAsync();
+        Assert.Equal(2, inner.CloseAttempts);
+        Assert.Equal(2, outerStorage.CloseAttempts);
+        Assert.Equal(1, inner.DeleteAttempts);
+        Assert.Equal(1, outerStorage.DeleteAttempts);
+        Assert.Empty(Directory.GetFiles(folder.Output));
+    }
+
+    /// <summary>A later exact-file failure retries no successful close and keeps the caller's source last.</summary>
+    /// <returns>Completion after separate close and deletion retries, without publishing or replaying generation.</returns>
+    [Fact]
+    public async Task OutputRetryKeepsSourceLastAndDoesNotRepeatSuccessfulClose()
+    {
+        using var folder = new OriginalExportTestDirectory();
+        var token = TestContext.Current.CancellationToken;
+        var close = new IOException("The output first close failed.");
+        var deletion = new IOException("The first deletion after close failed.");
+        await using var storage = new StagedOutputTestStorage(close, 1, deletion, 1);
+        var failure = await Record.ExceptionAsync(() => StagedStreamExport.StageAsync(
+            Path.Combine(folder.Output, "missing.bin"), false, StagedStreamPublicationPolicy.Move, false, null,
+            async (output, _, currentToken) =>
+            {
+                await output.WriteAsync(PublicationBytes, currentToken);
+                return PublicationBytes.LongLength;
+            }, null, token, storage: storage));
+        Assert.Same(close, failure);
+        var retirement = StagedStreamExport.GetInputRetirement(failure!);
+        Assert.NotNull(retirement);
+        var source = new OriginalExportTestStream([]);
+        await using var sourceLast = new MediaInputOwner(retirement, source);
+        Assert.Same(deletion, await Record.ExceptionAsync(() => sourceLast.DisposeAsync().AsTask()));
+        Assert.Equal(2, storage.CloseAttempts);
+        Assert.True(storage.Closed);
+        Assert.Equal(1, storage.DeleteAttempts);
+        Assert.Equal(0, source.Disposals);
+        Assert.True(File.Exists(storage.Temporary));
+        await sourceLast.DisposeAsync();
+        Assert.Equal(2, storage.CloseAttempts);
+        Assert.Equal(2, storage.DeleteAttempts);
+        Assert.Equal(1, source.Disposals);
+        Assert.False(File.Exists(storage.Temporary));
+        Assert.Empty(Directory.GetFiles(folder.Output));
+        await sourceLast.DisposeAsync();
+        Assert.Equal(2, storage.CloseAttempts);
+        Assert.Equal(2, storage.DeleteAttempts);
+        Assert.Equal(1, source.Disposals);
     }
 }

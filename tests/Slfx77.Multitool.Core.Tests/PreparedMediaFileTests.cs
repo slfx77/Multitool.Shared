@@ -223,6 +223,95 @@ public sealed class PreparedMediaFileTests
         Assert.False(Directory.Exists(Path.GetDirectoryName(file.FilePath)));
     }
 
+    /// <summary>Retains failed stream preparation storage while the actual original cursor remains borrowed and readable.</summary>
+    /// <param name="cancel">Whether a real blocked source read is canceled instead of failing after its first fragment.</param>
+    /// <returns>Completion after unexpected-child refusal and explicit cleanup of the exact failed preparation directory.</returns>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task StreamFailureRetainsStorageWithoutTakingBorrowedSource(bool cancel)
+    {
+        byte[] sentinelBytes = [19, 18];
+        byte[] blockerBytes = [81, 82, 83];
+        byte[] sourceBytes = [1, 2, 3, 4];
+        await using var sentinel = await PreparedMediaFile.CreateAsync(sentinelBytes, ".wav",
+            TestContext.Current.CancellationToken);
+        var directories = MediaDirectories();
+        var readGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var originalReadFailure = new IOException("Original prepared-media cursor read failure.");
+        using var source = new OriginalExportTestStream(sourceBytes, 2, failAfterBytes: 2, readGate: readGate.Task)
+        {
+            ReadFailure = originalReadFailure
+        };
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        string? directory = null;
+        string? blocker = null;
+        IAsyncDisposable? retirement = null;
+        var pending = PreparedMediaFile.CreateAsync(source, ".ogg", 4, cancellationToken: cancellation.Token);
+        try
+        {
+            await source.ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            directory = Assert.Single(MediaDirectories().Except(directories, StringComparer.Ordinal));
+            blocker = Path.Combine(directory, "test-owned-unexpected-child");
+            await File.WriteAllBytesAsync(blocker, blockerBytes, TestContext.Current.CancellationToken);
+            if (cancel)
+            {
+                await cancellation.CancelAsync();
+            }
+            readGate.TrySetResult();
+            var failure = await Record.ExceptionAsync(() => pending);
+            Assert.NotNull(failure);
+            retirement = PreparedMediaFile.GetInputRetirement(failure);
+            if (cancel)
+            {
+                Assert.Equal(cancellation.Token, Assert.IsAssignableFrom<OperationCanceledException>(failure).CancellationToken);
+            }
+            else
+            {
+                Assert.Same(originalReadFailure, failure);
+            }
+            Assert.IsAssignableFrom<IOException>(failure.Data[PreparedMediaFile.CleanupFailureDataKey]);
+            Assert.IsAssignableFrom<IAsyncDisposable>(failure.Data[PreparedMediaFile.RetirementDataKey]);
+            Assert.NotNull(retirement);
+            Assert.Same(retirement, PreparedMediaFile.GetInputRetirement(failure));
+            Assert.Equal(blocker, Assert.Single(Directory.GetFiles(directory)));
+            Assert.Empty(Directory.GetDirectories(directory));
+            Assert.True(source.CanRead);
+            Assert.Equal(0, source.Disposals);
+            Assert.Equal(cancel ? 1 : 2, source.ReadCalls);
+            Assert.Equal(cancel ? 0L : 2L, source.Position);
+            Assert.Equal(65536, source.MaximumRequested);
+            await Assert.ThrowsAnyAsync<IOException>(() => retirement.DisposeAsync().AsTask());
+            Assert.Equal(blockerBytes, await File.ReadAllBytesAsync(blocker, TestContext.Current.CancellationToken));
+            Assert.Equal(sentinelBytes, await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
+
+            File.Delete(blocker);
+            await retirement.DisposeAsync();
+            Assert.False(Directory.Exists(directory));
+            await retirement.DisposeAsync();
+            Assert.Equal(directories, MediaDirectories());
+            Assert.True(source.CanRead);
+            Assert.Equal(0, source.Disposals);
+        }
+        finally
+        {
+            readGate.TrySetResult();
+            await Record.ExceptionAsync(() => pending);
+            if (blocker is not null && File.Exists(blocker))
+            {
+                File.Delete(blocker);
+            }
+            if (retirement is not null)
+            {
+                await retirement.DisposeAsync();
+            }
+            else if (directory is not null && Directory.Exists(directory))
+            {
+                Directory.Delete(directory);
+            }
+        }
+    }
+
     /// <summary>Snapshots only directory names so serialized tests can identify any storage leaked by a failed preparation.</summary>
     /// <returns>Ordinally ordered temporary-media directory names, without opening unrelated media payloads.</returns>
     private static string[] MediaDirectories()

@@ -655,6 +655,70 @@ public sealed class OriginalAssetExportOperationTests
         AssertNoTemporaryFiles(folder.Output);
     }
 
+    /// <summary>The actual original-export boundary preserves nested pending output across EOF translation and close-only EOF.</summary>
+    /// <param name="truncatedRead">Whether EOF is an original producer failure with independent close failure, rather than output-close-only EOF.</param>
+    /// <returns>Completion after the exact nested output closes and deletes through the final original-export marker.</returns>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NestedOutputRetirementSurvivesOriginalEofBoundary(bool truncatedRead)
+    {
+        using var folder = new OriginalExportTestDirectory();
+        var token = TestContext.Current.CancellationToken;
+        var readFailure = new EndOfStreamException("The nested source ended early.");
+        Exception closeFailure = truncatedRead
+            ? new IOException("The nested real output close failed.")
+            : new EndOfStreamException("The nested output close itself reported EOF.");
+        await using var storage = new StagedOutputTestStorage(closeFailure, 1);
+        var stagedFailure = await Record.ExceptionAsync(() => StagedStreamExport.StageAsync(
+            Path.Combine(folder.Output, "nested.bin"), false, StagedStreamPublicationPolicy.Move, false, null,
+            async (output, _, currentToken) =>
+            {
+                await output.WriteAsync(new byte[] { 1, 2 }, currentToken);
+                if (truncatedRead)
+                {
+                    throw readFailure;
+                }
+                return 2;
+            }, null, token, storage: storage));
+        Assert.Same(truncatedRead ? readFailure : closeFailure, stagedFailure);
+        Assert.NotNull(stagedFailure);
+        var pending = Assert.IsAssignableFrom<IAsyncDisposable>(stagedFailure.Data[StagedStreamExport.OutputRetirementDataKey]);
+        var input = new OriginalExportTestStream([3], failAfterBytes: 0) { ReadFailure = stagedFailure };
+        await using var source = new OriginalExportTestSource(_ => input);
+        var failure = await Record.ExceptionAsync(() => new OriginalAssetExportOperation().ExecuteAsync(
+            Request(source, folder, 1), token));
+        Assert.NotNull(failure);
+        if (truncatedRead)
+        {
+            Assert.IsType<InvalidDataException>(failure);
+            Assert.Same(stagedFailure, failure.InnerException);
+            Assert.Same(closeFailure, failure.Data[StagedStreamExport.OutputCleanupFailureDataKey]);
+        }
+        else
+        {
+            Assert.Same(stagedFailure, failure);
+            Assert.False(failure.Data.Contains(StagedStreamExport.OutputCleanupFailureDataKey));
+        }
+        Assert.Same(pending, failure.Data[StagedStreamExport.OutputRetirementDataKey]);
+        Assert.Equal(1, source.Opens);
+        Assert.Equal(0, source.Disposals);
+        Assert.Equal(1, input.DisposalAttempts);
+        Assert.Equal(1, input.Disposals);
+        Assert.Equal(1, storage.CloseAttempts);
+        Assert.Equal(0, storage.DeleteAttempts);
+        Assert.True(File.Exists(storage.Temporary));
+        Assert.False(File.Exists(Path.Combine(folder.Output, "original.bin")));
+        var retirement = StagedStreamExport.GetInputRetirement(failure);
+        Assert.NotNull(retirement);
+        Assert.Same(retirement, StagedStreamExport.GetInputRetirement(failure));
+        await retirement.DisposeAsync();
+        Assert.Equal(2, storage.CloseAttempts);
+        Assert.Equal(1, storage.DeleteAttempts);
+        Assert.Equal(0, source.Disposals);
+        Assert.Empty(Directory.GetFiles(folder.Output));
+    }
+
     /// <summary>Creates an explicitly selected fixture request with no implicit output renaming.</summary>
     /// <param name="source">The borrowed synthetic source.</param>
     /// <param name="directory">The owned fixture directory.</param>

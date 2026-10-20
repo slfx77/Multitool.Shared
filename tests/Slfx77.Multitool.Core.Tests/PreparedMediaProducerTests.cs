@@ -104,7 +104,7 @@ public sealed class PreparedMediaProducerTests
             await output.WriteAsync(new byte[] { 1, 2 }, token);
             await output.FlushAsync(token);
             var directory = Assert.Single(MediaDirectories().Except(directories, StringComparer.Ordinal));
-            var path = Path.Combine(directory, "source.wav");
+            var path = Assert.Single(Directory.GetFiles(directory));
             try
             {
                 await output.WriteAsync(new byte[] { 3, 4, 5 }, token);
@@ -161,6 +161,201 @@ public sealed class PreparedMediaProducerTests
             new CancellationToken(true)));
         Assert.Equal(0, calls);
         Assert.Equal(directories, MediaDirectories());
+    }
+
+    /// <summary>Retains failed creation storage without deleting an unexpected child or replacing the original producer failure.</summary>
+    /// <param name="cancel">Whether the producer throws its exact requested-token cancellation after writing a real fragment.</param>
+    /// <returns>Completion after explicit retry refuses the child, then removes only the operation's empty directory.</returns>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ProducerFailureRetainsUnexpectedChildAndRetryableOwnedStorage(bool cancel)
+    {
+        byte[] sentinelBytes = [9, 8, 7];
+        byte[] blockerBytes = [71, 72, 73];
+        byte[] fragment = [1, 2];
+        await using var sentinel = await PreparedMediaFile.CreateAsync(sentinelBytes, ".wav",
+            TestContext.Current.CancellationToken);
+        var directories = MediaDirectories();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        Exception original = cancel
+            ? new OperationCanceledException("Original requested producer cancellation.", cancellation.Token)
+            : new IOException("Original prepared-media producer failure.");
+        string? directory = null;
+        string? blocker = null;
+        Stream? borrowed = null;
+        IAsyncDisposable? retirement = null;
+        try
+        {
+            var pending = PreparedMediaFile.CreateAsync(async (output, token) =>
+            {
+                borrowed = output;
+                await output.WriteAsync(fragment, token);
+                await output.FlushAsync(token);
+                directory = Assert.Single(MediaDirectories().Except(directories, StringComparer.Ordinal));
+                blocker = Path.Combine(directory, "test-owned-unexpected-child");
+                await File.WriteAllBytesAsync(blocker, blockerBytes, TestContext.Current.CancellationToken);
+                if (cancel)
+                {
+                    await cancellation.CancelAsync();
+                }
+                throw original;
+            }, ".wav", 4, cancellation.Token);
+            var failure = await Record.ExceptionAsync(() => pending);
+            Assert.NotNull(failure);
+            retirement = PreparedMediaFile.GetInputRetirement(failure);
+            Assert.Same(original, failure);
+            Assert.Equal(cancel, cancellation.IsCancellationRequested);
+            if (failure is OperationCanceledException canceled)
+            {
+                Assert.Equal(cancellation.Token, canceled.CancellationToken);
+            }
+            Assert.IsAssignableFrom<IOException>(failure.Data[PreparedMediaFile.CleanupFailureDataKey]);
+            Assert.IsAssignableFrom<IAsyncDisposable>(failure.Data[PreparedMediaFile.RetirementDataKey]);
+            Assert.NotNull(retirement);
+            Assert.Same(retirement, PreparedMediaFile.GetInputRetirement(failure));
+            Assert.NotNull(directory);
+            Assert.NotNull(blocker);
+            Assert.True(Directory.Exists(directory));
+            Assert.Equal(blocker, Assert.Single(Directory.GetFiles(directory)));
+            Assert.Empty(Directory.GetDirectories(directory));
+            Assert.Equal(blockerBytes, await File.ReadAllBytesAsync(blocker, TestContext.Current.CancellationToken));
+            Assert.NotNull(borrowed);
+            Assert.False(borrowed.CanWrite);
+            Assert.Throws<ObjectDisposedException>(() => borrowed.WriteByte(3));
+            await Assert.ThrowsAnyAsync<IOException>(() => retirement.DisposeAsync().AsTask());
+            Assert.True(Directory.Exists(directory));
+            Assert.Equal(blockerBytes, await File.ReadAllBytesAsync(blocker, TestContext.Current.CancellationToken));
+            Assert.Equal(sentinelBytes, await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
+
+            File.Delete(blocker);
+            await retirement.DisposeAsync();
+            Assert.False(Directory.Exists(directory));
+            await retirement.DisposeAsync();
+            Assert.Equal(directories, MediaDirectories());
+        }
+        finally
+        {
+            if (blocker is not null && File.Exists(blocker))
+            {
+                File.Delete(blocker);
+            }
+            if (retirement is not null)
+            {
+                await retirement.DisposeAsync();
+            }
+            else if (directory is not null && Directory.Exists(directory))
+            {
+                Directory.Delete(directory);
+            }
+        }
+    }
+
+    /// <summary>Aggregate-wrapped nested storage retires before its enclosing preparation, without losing either exact owner.</summary>
+    /// <returns>Completion after an inner blocker protects the already empty outer directory until explicit ordered retry succeeds.</returns>
+    [Fact]
+    public async Task NestedAggregateRetainsInnerStorageBeforeEnclosingDirectory()
+    {
+        byte[] sentinelBytes = [29, 28];
+        byte[] blockerBytes = [91, 92];
+        byte[] fragment = [1, 2];
+        await using var sentinel = await PreparedMediaFile.CreateAsync(sentinelBytes, ".wav",
+            TestContext.Current.CancellationToken);
+        var directories = MediaDirectories();
+        var originalInner = new IOException("Original nested producer failure.");
+        AggregateException? originalOuter = null;
+        string? innerDirectory = null;
+        string? outerDirectory = null;
+        string? innerBlocker = null;
+        string? outerBlocker = null;
+        Stream? innerBorrowed = null;
+        Stream? outerBorrowed = null;
+        IAsyncDisposable? retirement = null;
+        try
+        {
+            var pending = PreparedMediaFile.CreateAsync(async (outerOutput, outerToken) =>
+            {
+                outerBorrowed = outerOutput;
+                await outerOutput.WriteAsync(fragment, outerToken);
+                await outerOutput.FlushAsync(outerToken);
+                outerDirectory = Assert.Single(MediaDirectories().Except(directories, StringComparer.Ordinal));
+                outerBlocker = Path.Combine(outerDirectory, "test-owned-outer-child");
+                await File.WriteAllBytesAsync(outerBlocker, blockerBytes, TestContext.Current.CancellationToken);
+                var beforeInner = MediaDirectories();
+                var inner = PreparedMediaFile.CreateAsync(async (innerOutput, innerToken) =>
+                {
+                    innerBorrowed = innerOutput;
+                    await innerOutput.WriteAsync(fragment, innerToken);
+                    await innerOutput.FlushAsync(innerToken);
+                    innerDirectory = Assert.Single(MediaDirectories().Except(beforeInner, StringComparer.Ordinal));
+                    innerBlocker = Path.Combine(innerDirectory, "test-owned-inner-child");
+                    await File.WriteAllBytesAsync(innerBlocker, blockerBytes, TestContext.Current.CancellationToken);
+                    throw originalInner;
+                }, ".ogg", 4, outerToken);
+                var innerFailure = await Record.ExceptionAsync(() => inner);
+                Assert.Same(originalInner, innerFailure);
+                originalOuter = new AggregateException("Original enclosing producer aggregate.", innerFailure!);
+                throw originalOuter;
+            }, ".wav", 4, TestContext.Current.CancellationToken);
+            var failure = await Record.ExceptionAsync(() => pending);
+            Assert.NotNull(failure);
+            retirement = PreparedMediaFile.GetInputRetirement(failure);
+            Assert.NotNull(originalOuter);
+            Assert.Same(originalOuter, failure);
+            Assert.Same(originalInner, Assert.Single(originalOuter.InnerExceptions));
+            Assert.IsAssignableFrom<IOException>(originalInner.Data[PreparedMediaFile.CleanupFailureDataKey]);
+            Assert.NotNull(PreparedMediaFile.GetInputRetirement(originalInner));
+            Assert.NotNull(retirement);
+            Assert.Same(retirement, PreparedMediaFile.GetInputRetirement(failure));
+            Assert.NotNull(innerDirectory);
+            Assert.NotNull(outerDirectory);
+            Assert.NotEqual(innerDirectory, outerDirectory);
+            Assert.NotNull(innerBlocker);
+            Assert.NotNull(outerBlocker);
+            Assert.Equal(innerBlocker, Assert.Single(Directory.GetFiles(innerDirectory)));
+            Assert.Equal(outerBlocker, Assert.Single(Directory.GetFiles(outerDirectory)));
+            Assert.NotNull(innerBorrowed);
+            Assert.NotNull(outerBorrowed);
+            Assert.False(innerBorrowed.CanWrite);
+            Assert.False(outerBorrowed.CanWrite);
+
+            // The empty outer directory is an observable prerequisite: it must not retire before the blocked inner owner.
+            File.Delete(outerBlocker);
+            await Assert.ThrowsAnyAsync<IOException>(() => retirement.DisposeAsync().AsTask());
+            Assert.True(Directory.Exists(outerDirectory));
+            Assert.Empty(Directory.GetFiles(outerDirectory));
+            Assert.Equal(blockerBytes, await File.ReadAllBytesAsync(innerBlocker, TestContext.Current.CancellationToken));
+            Assert.Equal(sentinelBytes, await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
+            File.Delete(innerBlocker);
+            await retirement.DisposeAsync();
+            Assert.False(Directory.Exists(innerDirectory));
+            Assert.False(Directory.Exists(outerDirectory));
+            await retirement.DisposeAsync();
+            Assert.Equal(directories, MediaDirectories());
+        }
+        finally
+        {
+            if (innerBlocker is not null && File.Exists(innerBlocker))
+            {
+                File.Delete(innerBlocker);
+            }
+            if (outerBlocker is not null && File.Exists(outerBlocker))
+            {
+                File.Delete(outerBlocker);
+            }
+            if (retirement is not null)
+            {
+                await retirement.DisposeAsync();
+            }
+            if (innerDirectory is not null && Directory.Exists(innerDirectory))
+            {
+                Directory.Delete(innerDirectory);
+            }
+            if (outerDirectory is not null && Directory.Exists(outerDirectory))
+            {
+                Directory.Delete(outerDirectory);
+            }
+        }
     }
 
     /// <summary>Snapshots directory names only so serialized tests can detect failed-preparation storage leaks.</summary>

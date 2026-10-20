@@ -9,6 +9,38 @@ public sealed class MediaInputRetirementTests
     private const string CacheKey = "test.projected-retirement";
     private static readonly IReadOnlyList<IReadOnlyList<string>> MarkerStages = [["input"], ["snapshot"]];
 
+    /// <summary>Intermediate publication retains its exact owners without caching a partial completed-failure projection.</summary>
+    /// <returns>Completion after an enlarged failure graph retires both original resources exactly once.</returns>
+    [Fact]
+    public async Task IntermediateProjectionDoesNotCacheAnIncompleteFailureGraph()
+    {
+        var history = new List<string>();
+        var first = new MediaInputLeaseTestResource("first", history);
+        var second = new MediaInputLeaseTestResource("second", history);
+        var failure = new IOException("An enclosing operation is still publishing ownership.");
+        failure.Data["input"] = first;
+
+        var partial = MediaInputRetirement.CreateRetirement(failure, MarkerStages, [],
+            _ => throw new InvalidOperationException("These resources are asynchronous."));
+        Assert.NotNull(partial);
+        Assert.Single(failure.Data);
+        Assert.Empty(history);
+        failure.Data["input"] = new MediaInputOwner(partial, second);
+        var completed = MediaInputRetirement.GetRetirement(failure, CacheKey, MarkerStages, [],
+            _ => throw new InvalidOperationException("These resources are asynchronous."));
+
+        Assert.NotNull(completed);
+        Assert.NotSame(partial, completed);
+        Assert.Same(completed, MediaInputRetirement.GetRetirement(failure, CacheKey, MarkerStages, [],
+            _ => throw new InvalidOperationException("Cached lookup must not adapt.")));
+        Assert.Empty(history);
+        await completed.DisposeAsync();
+        await completed.DisposeAsync();
+        Assert.Equal(["first", "second"], history);
+        Assert.Equal(1, first.Calls);
+        Assert.Equal(1, second.Calls);
+    }
+
     /// <summary>A required adapter is validated even when the completed failure has no recognized resources.</summary>
     [Fact]
     public void GetRetirementRejectsNullSynchronousAdapter()

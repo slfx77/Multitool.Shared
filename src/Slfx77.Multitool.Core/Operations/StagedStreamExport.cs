@@ -13,7 +13,9 @@ namespace Slfx77.Multitool.Core.Operations;
 public static class StagedStreamExport
 {
     private const int BufferSize = 65536;
-    private static readonly IReadOnlyList<IReadOnlyList<string>> InputRetirementStages = [[InputRetirementDataKey]];
+    private static readonly IReadOnlyList<IReadOnlyList<string>> InputRetirementStages =
+        [[OutputRetirementDataKey], [InputRetirementDataKey]];
+    private static readonly IReadOnlyList<IReadOnlyList<string>> OutputRetirementStages = [[OutputRetirementDataKey]];
 
     /// <summary>Identifies the exact failed owning-copy input that must retire before its caller's source lease.</summary>
     public const string InputRetirementDataKey = "StagedStreamExport.InputRetirement";
@@ -21,15 +23,31 @@ public static class StagedStreamExport
     /// <summary>Identifies an independent input-close failure while preserving the original export failure.</summary>
     public const string InputCleanupFailureDataKey = "StagedStreamExport.InputCleanupFailure";
 
-    /// <summary>Finds already failed input cleanup without releasing it or replaying the export.</summary>
+    /// <summary>Identifies unfinished output-stream-before-temporary cleanup for explicit caller retirement.</summary>
+    public const string OutputRetirementDataKey = "StagedStreamExport.OutputRetirement";
+
+    /// <summary>Identifies an independent output-close failure while preserving the original operation failure.</summary>
+    public const string OutputCleanupFailureDataKey = "StagedStreamExport.OutputCleanupFailure";
+
+    /// <summary>Finds already failed output and input cleanup without releasing either or replaying the export.</summary>
     /// <param name="failure">The completed export failure or aggregate containing its original marked failures.</param>
-    /// <returns>A cached ordered owner, or null when owning-copy input cleanup has not failed.</returns>
+    /// <returns>A cached output-before-input owner, or null when no cleanup retirement was declared.</returns>
     /// <remarks>Retain this owner before the original source lease and retry explicitly after the operation drains.
-    /// Lookup uses only this exporter's asynchronous input marker; it does not discover unrelated media owners.</remarks>
+    /// Lookup uses only this exporter's asynchronous output and input markers; it discovers no unrelated media owners.</remarks>
     public static IAsyncDisposable? GetInputRetirement(Exception failure) =>
         MediaInputRetirement.GetRetirement(failure, "StagedStreamExport.ProjectedInputRetirement",
             InputRetirementStages, [], static resource => resource as IAsyncDisposable
                 ?? throw new InvalidOperationException("An export input retirement marker must support asynchronous disposal."));
+
+    /// <summary>Finds failed staging cleanup without releasing resources or replaying the producer.</summary>
+    /// <param name="failure">The fully published staging failure or aggregate containing its marked originals.</param>
+    /// <returns>A cached stream-before-exact-temporary owner, or null when no output retirement was declared.</returns>
+    /// <remarks>Retain the result before source leases and directory cleanup, then retry only after users drain.
+    /// Lookup observes only declared asynchronous output ownership and never infers ownership from a path.</remarks>
+    public static IAsyncDisposable? GetOutputRetirement(Exception failure) =>
+        MediaInputRetirement.GetRetirement(failure, "StagedStreamExport.ProjectedOutputRetirement",
+            OutputRetirementStages, [], static resource => resource as IAsyncDisposable
+                ?? throw new InvalidOperationException("An export output retirement marker must support asynchronous disposal."));
 
     /// <summary>Owns an input cursor and closes it before publishing its complete, length-checked payload.</summary>
     /// <param name="ownedSource">The exact readable input, transferred at entry and never reopened or rewound.</param>
@@ -264,7 +282,7 @@ public static class StagedStreamExport
             validateBeforePublish, cancellationToken, retireBeforePublish).ConfigureAwait(false);
     }
 
-    /// <summary>Creates, flushes and publishes one owned temporary file, removing it on any prepublication failure.</summary>
+    /// <summary>Creates and publishes one temporary, retiring failed output before deleting its exact file.</summary>
     /// <param name="destination">The validated destination path, resolved before creating its parent directory.</param>
     /// <param name="overwrite">Whether complete content may replace an existing file.</param>
     /// <param name="publicationPolicy">The validated per-operation installation semantics; existing callers preserve destination metadata.</param>
@@ -274,15 +292,19 @@ public static class StagedStreamExport
     /// <param name="validateBeforePublish">Optional final policy check after content validation and stream closure.</param>
     /// <param name="cancellationToken">Cancellation observed before publication only.</param>
     /// <param name="retireBeforePublish">Optional owning-input cleanup, awaited before path validation and installation.</param>
+    /// <param name="storage">Optional internal operation-local output fault seam; null uses the actual filesystem.</param>
     /// <returns>The committed payload length and optional digest.</returns>
     /// <remarks>
-    ///     Producer, validation and filesystem failures retain their original exception. Cleanup failures are
-    ///     combined with an existing failure so neither is lost. Publication is the final cancellation boundary.
+    ///     Producer, validation and filesystem failures retain their original exception. A secondary output-close
+    ///     failure is attached as a diagnostic; failed close retains stream-before-temporary ownership without retry.
+    ///     Independent temporary-deletion failure retains the existing two-cause aggregate and final raw owner.
+    ///     Nested output owners retire first. Publication is the final cancellation boundary.
     /// </remarks>
-    private static async Task<StagedStreamExportResult> StageAsync(string destination, bool overwrite,
+    internal static async Task<StagedStreamExportResult> StageAsync(string destination, bool overwrite,
         StagedStreamPublicationPolicy publicationPolicy, bool computeSha256, string? expectedSha256,
         Func<Stream, IncrementalHash?, CancellationToken, Task<long>> write,
-        Action? validateBeforePublish, CancellationToken cancellationToken, Func<ValueTask>? retireBeforePublish = null)
+        Action? validateBeforePublish, CancellationToken cancellationToken, Func<ValueTask>? retireBeforePublish = null,
+        IStagedExportOutputStorage? storage = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var target = Path.GetFullPath(destination);
@@ -290,26 +312,36 @@ public static class StagedStreamExport
         Directory.CreateDirectory(directory);
         var temporary = Path.Combine(directory, ".multitool-export-" + Guid.NewGuid().ToString("N") + ".tmp");
         var ownsTemporary = false;
+        var outputCloseAttempted = false;
+        var outputClosed = false;
+        MediaInputOwner? outputOwner = null;
+        StagedExportTemporaryFile? temporaryOwner = null;
         Exception? failure = null;
         StagedStreamExportResult? result = null;
         try
         {
             using var hash = computeSha256 ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
-            long written;
-            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write,
-                             FileShare.None, 1, FileOptions.Asynchronous | FileOptions.SequentialScan))
-            {
-                ownsTemporary = true;
-                written = await write(output, hash, cancellationToken).ConfigureAwait(false);
-                await output.FlushAsync(cancellationToken).ConfigureAwait(false);
-            }
+            var output = storage is null
+                ? new FileStream(temporary, FileMode.CreateNew, FileAccess.Write,
+                    FileShare.None, 1, FileOptions.Asynchronous | FileOptions.SequentialScan)
+                : storage.OpenNew(temporary);
+            ownsTemporary = true;
+            temporaryOwner = new StagedExportTemporaryFile(temporary, storage is null ? File.Delete : storage.Delete);
+            outputOwner = new MediaInputOwner(output);
+            var written = await write(output, hash, cancellationToken).ConfigureAwait(false);
+            await output.FlushAsync(cancellationToken).ConfigureAwait(false);
+            outputCloseAttempted = true;
+            await outputOwner.DisposeAsync().ConfigureAwait(false);
+            outputClosed = true;
 
             result = new StagedStreamExportResult(written,
                 hash is null ? null : Convert.ToHexStringLower(hash.GetHashAndReset()));
             cancellationToken.ThrowIfCancellationRequested();
             if (expectedSha256 is not null &&
                 !string.Equals(result.Sha256, expectedSha256, StringComparison.OrdinalIgnoreCase))
+            {
                 throw new InvalidDataException("The source SHA-256 digest does not match its expected hash.");
+            }
             if (retireBeforePublish is not null)
             {
                 await retireBeforePublish().ConfigureAwait(false);
@@ -333,23 +365,76 @@ public static class StagedStreamExport
             failure = error;
         }
 
-        if (ownsTemporary)
+        if (outputOwner is not null && !outputCloseAttempted)
         {
             try
             {
-                File.Delete(temporary);
+                await outputOwner.DisposeAsync().ConfigureAwait(false);
+                outputClosed = true;
             }
             catch (Exception cleanupFailure)
             {
-                failure = failure is null
-                    ? cleanupFailure
-                    : new AggregateException(
-                        "Stream export and temporary cleanup both failed.", failure, cleanupFailure);
+                if (failure is null)
+                {
+                    failure = cleanupFailure;
+                }
+                else
+                {
+                    failure.Data[OutputCleanupFailureDataKey] = failure.Data[OutputCleanupFailureDataKey] is Exception prior
+                        ? new AggregateException("Output close failed at multiple staging levels.", prior, cleanupFailure)
+                        : cleanupFailure;
+                }
+            }
+        }
+        if (ownsTemporary)
+        {
+            if (outputOwner is not null && !outputClosed)
+            {
+                // Do not delete an output whose exact cursor still needs to close, even on delete-sharing filesystems.
+                RetainOutputFailure(failure!, new MediaInputOwner(outputOwner, temporaryOwner!));
+            }
+            else
+            {
+                try
+                {
+                    await temporaryOwner!.DisposeAsync().ConfigureAwait(false);
+                }
+                catch (Exception cleanupFailure)
+                {
+                    if (failure is null)
+                    {
+                        failure = cleanupFailure;
+                        RetainOutputFailure(failure, temporaryOwner!);
+                    }
+                    else
+                    {
+                        RetainOutputFailure(failure, temporaryOwner!);
+                        var outputRetirement = failure.Data[OutputRetirementDataKey];
+                        failure = new AggregateException(
+                            "Stream export and temporary cleanup both failed.", failure, cleanupFailure);
+                        failure.Data[OutputRetirementDataKey] = outputRetirement;
+                    }
+                }
             }
         }
 
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
         return result!;
+    }
+
+    /// <summary>Appends exact outer output prerequisites after any already declared nested output owner.</summary>
+    /// <param name="failure">The original failure still receiving its complete retirement markers.</param>
+    /// <param name="owner">Only this stage's unfinished stream and exact temporary, in their existing order.</param>
+    /// <remarks>Raw markers are composed directly; cached projection is valid only after all outer stages settle.</remarks>
+    private static void RetainOutputFailure(Exception failure, IAsyncDisposable owner)
+    {
+        var prior = MediaInputRetirement.CreateRetirement(failure, OutputRetirementStages, [],
+            static resource => resource as IAsyncDisposable
+                ?? throw new InvalidOperationException("An export output retirement marker must support asynchronous disposal."));
+        failure.Data[OutputRetirementDataKey] = prior is null ? owner : new MediaInputOwner(prior, owner);
     }
 
     /// <summary>Copies an exact payload through one 64 KiB buffer without closing either borrowed stream.</summary>

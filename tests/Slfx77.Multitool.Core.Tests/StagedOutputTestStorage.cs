@@ -69,6 +69,7 @@ internal sealed class StagedOutputTestStorage(Exception? closeFailure = null, in
     {
         if (Closed || _output is null)
         {
+            await base.DisposeAsync();
             return;
         }
         CloseAttempts++;
@@ -82,6 +83,7 @@ internal sealed class StagedOutputTestStorage(Exception? closeFailure = null, in
         }
         await _output.DisposeAsync();
         Closed = true;
+        await base.DisposeAsync();
         GC.SuppressFinalize(this);
     }
 

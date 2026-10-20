@@ -1,0 +1,129 @@
+{
+  "schema": "scoped-qualification-v1",
+  "createdUtc": "2026-10-20T03:00:13.204536+00:00",
+  "state": "PASS for declared R2 build/test/source-binding scope; native, GUI, analyzer and release gates remain open",
+  "freezeSha256": "1848d0b777075f8bd1ed9374ee5959f1c785c13e4a63548b374026fe03b090f2",
+  "sharedGuardedCommit": "a3eff0bb4203f328a9653b412810382f0eaf8217",
+  "sharedRuntimeCommit": "a4f4a914d1a9d365b2b69ab29bb4f6e66c75bc32",
+  "reusedCoreEvidence": {
+    "sourceCommit": "a4f4a914d1a9d365b2b69ab29bb4f6e66c75bc32",
+    "buildWarnings": 759,
+    "buildErrors": 0,
+    "buildElapsed": "00:01:43.01",
+    "tests": 144,
+    "passed": 144,
+    "failed": 0,
+    "skipped": 0,
+    "methods": 100,
+    "pePdbPairs": 3,
+    "uniqueExecutableDocuments": 17,
+    "sourceOccurrences": 24,
+    "ownedTestProcess": {
+      "processId": 70588,
+      "processCreationUtcTicks": 639280594068268025,
+      "exitCode": 0,
+      "timedOut": false,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "accepted": true
+    }
+  },
+  "coreRepeat": false,
+  "builds": {
+    "aweTests": {
+      "warnings": 22,
+      "errors": 0,
+      "elapsed": "00:01:04.03",
+      "sourceCommit": "3fa18acc12a90e83691e6a74f4cb0ff2e047f3d2",
+      "sharedPin": "3f35ea72f41c3da85a5e177b79feee786f32e930",
+      "scope": "Full/Release/isolated/node1/locked/no-restore;1GiBphysical+4GiBcommit; no native acceptance."
+    },
+    "aweWindows": {
+      "warnings": 256,
+      "errors": 0,
+      "elapsed": "00:02:57.60",
+      "sourceCommit": "3fa18acc12a90e83691e6a74f4cb0ff2e047f3d2",
+      "sharedPin": "3f35ea72f41c3da85a5e177b79feee786f32e930",
+      "scope": "Full/Release/isolated/node1/locked/no-restore;1GiBphysical+4GiBcommit; no native acceptance."
+    },
+    "nmtWindows": {
+      "warnings": 293,
+      "errors": 0,
+      "elapsed": "00:03:55.19",
+      "sourceCommit": "dfbf76283de8f76f2081507ce34a3f22c957470c",
+      "sharedPin": "0a2093e6128c780b231929c943c49313ffd60e4c",
+      "scope": "Full/Release/isolated/node1/locked/no-restore;1GiBphysical+4GiBcommit; no native acceptance."
+    }
+  },
+  "awe": {
+    "sourceCommit": "3fa18acc12a90e83691e6a74f4cb0ff2e047f3d2",
+    "sharedPin": "3f35ea72f41c3da85a5e177b79feee786f32e930",
+    "methods": 28,
+    "summary": {
+      "tests": 52,
+      "passed": 52,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792464491812,
+      "stop": 1792464493678
+    },
+    "ownedTestProcess": {
+      "processId": 32212,
+      "processCreationUtcTicks": 639280612891951438,
+      "exitCode": 0,
+      "timedOut": false,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "accepted": true
+    },
+    "pePdbPairs": 7,
+    "uniqueExecutableDocuments": 17,
+    "sourceOccurrences": 39,
+    "portableRuntimePayloads": "All 22 original Core/AWE protected payload hashes passed before and after every R2 phase; AWE test project only rebuilt with BuildProjectReferences=false"
+  },
+  "nmt": {
+    "sourceCommit": "dfbf76283de8f76f2081507ce34a3f22c957470c",
+    "sharedPin": "0a2093e6128c780b231929c943c49313ffd60e4c",
+    "pePdbPairs": 1,
+    "sourceOccurrences": 1,
+    "scope": "LevelsTab.xaml.cs in the actual Windows assembly only; no new portable tests, complete dependency binding or native observations claimed"
+  },
+  "bindingAdapter": {
+    "originalFailure": "awe/binding-launch-failure.json",
+    "cause": "Case-insensitive Phase/phase collision inherited by dot-sourced immutable parent script",
+    "repair": "Execute exact parent binding source in an isolated child scope; no source/payload/seal or parent helper edits",
+    "adapterSha256": "9a8af4ca2004338887939b50d50712fbc2bf71fe6a456d7fa10caf3339462085"
+  },
+  "window": {
+    "returnedUtc": "2026-10-20T02:57:33+00:00",
+    "state": "Returned in canonical mailbox immediately after final binding; no Foundation workload or queue remains"
+  },
+  "open": [
+    "AWE native replacement/cancellation/failed-cleanup GUI lifecycle",
+    "NMT real map tile failure/replacement/clear lifecycle",
+    "Recorded fixture CA2215, AWE CLI seam CA1068 and other scoped actionable findings",
+    "Broader quality, platform, publish and release acceptance"
+  ],
+  "historicalEvidence": "R1 51/52 teardown failure remains unchanged in docs/validation/prepared-input-retirement-20261019.json and original TestOutput; no old result relabeled",
+  "receipts": {
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/qualification-freeze.json": "1848d0b777075f8bd1ed9374ee5959f1c785c13e4a63548b374026fe03b090f2",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/reviewed-successor.json": "e083c03e17938d1cae23dea6c5f382780384135b58c55b0d117fb10367af6aed",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/preparation.DRAFT.json": "5ebfaac0c7d880882c3c057fc4d27536dcd516d51ee80f49e9c2cf721242faf1",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/run-binding-isolated.ps1": "9a8af4ca2004338887939b50d50712fbc2bf71fe6a456d7fa10caf3339462085",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/awe/binding-launch-failure.json": "01340eab6c6fef8cf16ce71b660eb70bc2f889b081d474569186ff2d33a8c2d2",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/awe/portable-build.log": "228efd3fab03d44fd215f000c687cdf85f889592dc5ec9c38698245def4695a3",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/awe/portable-build.log.json": "069f2002386c377eab48ca3c4073252f464486d74ca6d340f22260e4b97eea57",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/awe/windows-build.log": "c245520559288409de5a29bad085384b811fc5c55cfb07bdfdcc9c5960156b06",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/awe/windows-build.log.json": "cbe4ea0fbb07f5f4003ba962af75c9d0caa29a9cc039e2b5b400d7bea010d32a",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/awe/cases.json": "dad9b37fea0ca7e693b3f4ac2b740edff43b5ee0ede007a296a30f80ec6142b7",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/awe/cases.log": "f42e0657b23cb826745b24d86a6ea917be5b17337b6a52c3d179ec9b24ddfe8a",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/awe/case-result.json": "bbd01c8f1d766bd226d529223a6b3c4494174c69e3f63424579807d0c70fd635",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/awe/source-correspondence.json": "c6d5297f143522003b7e3628b25a9f81b7eba080a27c36dd3c0058005b7f54b4",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/nmt/windows-build.log": "7fc1cb0051ef2dc4d30d4a0d32dd536aa4580b49b489be9152fccca337a6aeaa",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/nmt/windows-build.log.json": "01f13b02754ec879f9f468db221f64d4e0150c8ad1a0ee0290793f0c7ac26b18",
+    "TestOutput/prepared-input-retirement-qualification-20261019/attempt-r2/nmt/source-correspondence.json": "6cbb93c0aa7e08309478ac3b2994453f8e2a28dc26d1b5cc92465778f71ba93c"
+  }
+}

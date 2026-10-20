@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-20T14:48:35.589054+00:00",
+  "scope": "AWE image-preview retirement focused portable component qualification",
+  "executedTestSourceCommit": "d767dfac7d98cad126769e00976b145566b622bf",
+  "retainedRuntimeSourceCommit": "b5e394bc584829caaafedb28e6ddf8105283e3c5",
+  "sharedPin": "3f35ea72f41c3da85a5e177b79feee786f32e930",
+  "freezeSha256": "5b43ce9dd992cc47a198b0b296db427884ca0a9f46f6f5717f2e22c0161ade50",
+  "runtimeBuild": {
+    "warnings": 11,
+    "errors": 0,
+    "sdkElapsedSeconds": 38.78,
+    "attempt": "R1",
+    "retainedUnchanged": true,
+    "sourceQualityAccepted": true
+  },
+  "testBuild": {
+    "warnings": 23,
+    "errors": 0,
+    "sdkElapsedSeconds": 47.06,
+    "attempt": "R2",
+    "retainedUnchanged": true,
+    "rawAccepted": false,
+    "rawSourceQualityAccepted": false
+  },
+  "execution": {
+    "cases": 9,
+    "methods": 6,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "reportedDurationSeconds": 1.078,
+    "exitCode": 0,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "actualPerMethod": {
+      "AweMultitool.Tests.Core.Operations.ArchivePreviewMipTests.LatestLevelSupersedesCancellationIgnoringRead": 1,
+      "AweMultitool.Tests.Core.Operations.ArchivePreviewMipTests.RetirementPreservesIndependentFailuresAndRetriesAfterHeldRead": 3,
+      "AweMultitool.Tests.Core.Operations.ArchivePreviewMipTests.TruncatedLowerMipKeepsTopAndReportsUnavailableChain": 1,
+      "AweMultitool.Tests.Core.Operations.ArchivePreviewMipTests.RetirementDrainsReadBeforeFileAndSourceRelease": 2,
+      "AweMultitool.Tests.Core.Operations.ArchivePreviewMipTests.AuthoredLevelRetainsPixelsAndOriginalBytes": 1,
+      "AweMultitool.Tests.Core.Operations.ArchivePreviewMipTests.OrdinaryImageDoesNotOfferOrAcceptMips": 1
+    }
+  },
+  "binding": {
+    "selectedAuthoredDocuments": 2,
+    "sourceOccurrences": 3,
+    "newPePdbPairs": 0,
+    "runtimeRebuilt": false,
+    "testRebuilt": false,
+    "producerDeploymentMatched": true,
+    "executionPayloadMatched": true,
+    "functionalAccepted": true,
+    "sourceIdentityAccepted": true,
+    "sourceQualityAccepted": true,
+    "overallQualificationAccepted": true
+  },
+  "sourceQuality": {
+    "disposition": "ACCEPTED_WITH_ONE_EXACT_DOCUMENTED_EXCEPTION",
+    "rawSourceQualityAccepted": false,
+    "rawDiagnosticCount": 1,
+    "actionableDiagnosticCount": 0,
+    "documentedExceptionCount": 1,
+    "exactException": {
+      "rule": "S5034",
+      "sourcePath": "tests/AweMultitool.Tests/Core/Operations/ArchivePreviewMipTests.cs",
+      "line": 234,
+      "column": 37,
+      "sourceSha256": "ecd6d2af0303aeea86158160be26cd053cffc6a14c3f9f483098972f14955762",
+      "diagnostic": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Operations\\ArchivePreviewMipTests.cs(234,37): warning S5034: Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\AweMultitool.Tests.csproj]",
+      "rationale": "DisposeAsync constructs a new ValueTask(_retirement) on every call. Each returned ValueTask is converted once with AsTask. The repeated call is a disjoint ValueTask conversion deliberately asserting the already published Task identity during pending retirement. No ValueTask instance is consumed twice; preserving this concurrency observation requires this one exact analyzer false-positive exception.",
+      "maxRawChangedDiagnostics": 1,
+      "actionableDiagnosticCount": 0,
+      "documentedExceptionCount": 1,
+      "otherChangedDiagnosticsAdmissible": false
+    }
+  },
+  "sourceHashes": {
+    "tests/AweMultitool.Tests/Core/Operations/ArchivePreviewMipTests.cs": "ecd6d2af0303aeea86158160be26cd053cffc6a14c3f9f483098972f14955762",
+    "src/AweMultitool/Core/Operations/ArchiveImagePreviewInput.cs": "d7f7f9d880d2c27363445caa77e0f6fc77a1504ed5007609be338f8c646a506e"
+  },
+  "immutableHistoricalResults": {
+    "r1TestSourceQualityAccepted": false,
+    "r1TestChangedDiagnostics": 3,
+    "r2TestSourceQualityAccepted": false,
+    "r2TestChangedDiagnostics": 1,
+    "executionReceiptAccepted": false,
+    "executionReceiptSourceIdentityAccepted": false,
+    "executionReceiptOverallQualificationAccepted": false,
+    "meaning": "Raw failed R1/R2 test quality receipts and functional-only execution receipt remain unchanged; R3 binding completes component qualification under the one exact exception."
+  },
+  "coordination": {
+    "recordedUtc": "2026-10-20T14:44:43.864229+00:00",
+    "mailboxSha256": "e774ff8702474ffdee3898a628498e14ec0328b07692a0cda0ae86a4caf63bbf",
+    "basis": "Standing user authorization and current peer-declared SDK idle; no new reservation/conflict. Already-built products only under exact reviewed S5034 exception; no new peer grant.",
+    "freshPeerReleaseGranted": false
+  },
+  "references": {
+    "qualification-r3\\qualification-freeze.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-image-retirement-failures-20261020\\qualification-r3\\qualification-freeze.json",
+      "sha256": "5b43ce9dd992cc47a198b0b296db427884ca0a9f46f6f5717f2e22c0161ade50"
+    },
+    "qualification-r3\\accepted-built-products.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-image-retirement-failures-20261020\\qualification-r3\\accepted-built-products.json",
+      "sha256": "e8e8640fad9f9205d831ef297715f47bee36207e5acceb67b9bab6f657b018ba"
+    },
+    "qualification-r3\\source-correspondence.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-image-retirement-failures-20261020\\qualification-r3\\source-correspondence.json",
+      "sha256": "d4d4f129417428a87a99c6c35e35b2e13bb00b0d6713a3d8475be0ac55314868"
+    },
+    "qualification-r3\\case-result.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-image-retirement-failures-20261020\\qualification-r3\\case-result.json",
+      "sha256": "7443c446c5daf2637d0453899249dec43b7f5753c52cc77753ebdf991a594de3"
+    },
+    "qualification-r3\\cases.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-image-retirement-failures-20261020\\qualification-r3\\cases.json",
+      "sha256": "588ccedf5f5501af5a4b36f2c0c8902184f24789155552e0b91dc26ddd344a97"
+    },
+    "qualification-r3\\cases.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-image-retirement-failures-20261020\\qualification-r3\\cases.log",
+      "sha256": "8ac26d3459f116718810974096862b711ede54a542a9f09b9ed198725ec3f4cd"
+    },
+    "qualification-r1\\portable-runtime-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-image-retirement-failures-20261020\\qualification-r1\\portable-runtime-build.log.json",
+      "sha256": "9775270c0831aa6090076accff8aadea4707a33d1eb3672f6c2768cec6ae1fc3"
+    },
+    "qualification-r1\\portable-runtime-build.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-image-retirement-failures-20261020\\qualification-r1\\portable-runtime-build.log",
+      "sha256": "4871476d059910ad62c7718eec61f2d47f4c1f9d9ae348f41e749dd54247eb3d"
+    },
+    "qualification-r1\\portable-test-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-image-retirement-failures-20261020\\qualification-r1\\portable-test-build.log.json",
+      "sha256": "f21e6b6479c7e472c3aa76984a661804e8959d85f432825b144b76e26349905b"
+    },
+    "qualification-r2\\portable-test-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-image-retirement-failures-20261020\\qualification-r2\\portable-test-build.log.json",
+      "sha256": "26d66c5091dea0006153cbc71427d42ab8c7912e09c1421aaee5378c0950d3a4"
+    },
+    "qualification-r2\\portable-test-build.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-image-retirement-failures-20261020\\qualification-r2\\portable-test-build.log",
+      "sha256": "e708a52413b4e37684bca7d99e18a7b83584d4cc0dea0a6e37819caff73adeeb"
+    }
+  },
+  "limits": [
+    "One exact documented S5034 exception; raw diagnostic count is one, not zero. Other changed diagnostics are not admitted.",
+    "R3 reuses the actual R1 runtime and R2 test products, with no rebuild or new PE/PDB pair. No new Shared/Core/Media source qualification.",
+    "No native GUI, gallery/List-return, corpus, platform, release or new consumer-pin acceptance. Existing unrelated evidence remains attached to its original source."
+  ]
+}

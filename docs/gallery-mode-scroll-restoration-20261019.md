@@ -26,3 +26,16 @@ existing native regression and adopt into the actual consumer, then rerun the
 original interaction batch before claiming that gate passes.
 
 [Scoped callable review](complexity/gallery-mode-extent-restoration-20261019.json).
+
+A further source-only correction keeps an already pending mode/reset request's
+viewport qualification and cancellation authority through immutable publication.
+Previously publication carried its offset but captured potentially provisional
+native geometry and always relabeled the request as publication-owned. A later
+structural notification could then cancel an explicit reset before layout applied
+it. Fresh publication-owned restoration retains its existing cancellation rules.
+
+Three additional observations cover publication immediately after each mode
+return, and an explicit reset followed by immutable replacement and structural
+addition. All prior checks and tolerances remain. This follow-up is unbuilt and
+unexecuted; the linked review above describes the earlier candidate, not this
+follow-up. It does not establish the cause or repair of the retained AWE failure.

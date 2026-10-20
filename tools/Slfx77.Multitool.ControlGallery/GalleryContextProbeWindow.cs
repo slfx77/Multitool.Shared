@@ -399,8 +399,16 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
             await CheckRestoredOffsetsAsync("recipe-thumbnail-replacement-retains-native-offset", 0, thumbnailY);
             Check("recipe-thumbnail-replacement-rebinds-selection", ReferenceEquals(_gallery.ItemsView.SelectedItem, replacement));
             _gallery.ViewMode = BrowserViewMode.List;
+            _gallery.PublishPreservingView(replace);
+            await CheckRestoredOffsetsAsync("recipe-pending-list-return-survives-publication", listX, listY);
             await SettleAsync();
             await CheckRestoredOffsetsAsync("recipe-replacement-retains-other-mode-position", listX, listY);
+
+            _gallery.ViewMode = BrowserViewMode.Thumbnails;
+            _gallery.PublishPreservingView(replace);
+            await CheckRestoredOffsetsAsync("recipe-pending-thumbnail-return-survives-publication", 0, thumbnailY);
+            _gallery.ViewMode = BrowserViewMode.List;
+            await SettleAsync();
 
             _gallery.PublishPreservingView(() => _gallery.ViewMode = BrowserViewMode.Thumbnails);
             await SettleAsync();
@@ -445,6 +453,18 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
             appended.Add(new GalleryContextProbeTile { DisplayName = "Appended", Kind = "New" });
             await SettleAsync();
             await CheckRestoredOffsetsAsync("recipe-structural-add-retains-intentional-reset", 0, 0);
+
+            // An immutable publication must not turn the earlier explicit reset into cancelable publication work.
+            await ScrollToAsync(true);
+            _gallery.ResetScrollPositions();
+            _gallery.PublishPreservingView(() =>
+            {
+                var previous = appended[0];
+                appended[0] = new GalleryContextProbeTile { DisplayName = previous.DisplayName, Kind = previous.Kind };
+            });
+            appended.Add(new GalleryContextProbeTile { DisplayName = "After publication", Kind = "New" });
+            await SettleAsync();
+            await CheckRestoredOffsetsAsync("recipe-publication-and-structural-add-retain-intentional-reset", 0, 0);
         }
         finally
         {

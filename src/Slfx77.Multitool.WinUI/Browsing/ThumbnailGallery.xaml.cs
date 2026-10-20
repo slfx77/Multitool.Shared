@@ -1228,9 +1228,16 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         var scroll = Tiles.IsLoaded ? FindScrollViewer(Tiles) : null;
         var revision = _scrollRestoreRevision;
         var mode = _viewMode;
+        var hadPendingRestore = _pendingOffset is not null;
+        var publicationOwnsRestore = !hadPendingRestore || _pendingPublicationRestore;
         var offset = _pendingOffset ?? scroll?.VerticalOffset;
         var horizontal = _pendingHorizontalOffset ?? scroll?.HorizontalOffset ?? 0;
-        (double Width, double Height)? viewport = scroll is null ? null : (scroll.ViewportWidth, scroll.ViewportHeight);
+        // A pending mode/reset target keeps its own geometry and cancellation authority through publication.
+        var viewport = _pendingRestoreViewport;
+        if (!hadPendingRestore)
+        {
+            viewport = scroll is null ? null : (scroll.ViewportWidth, scroll.ViewportHeight);
+        }
         TraceScroll("scope-enter", scroll, capturedRevision: revision, requested: (offset, horizontal));
         var completed = false;
         _publishingPreservedView = true;
@@ -1249,7 +1256,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
                     revision == _scrollRestoreRevision && ReferenceEquals(scroll, FindScrollViewer(Tiles)))
                 {
                     RestoreScrollAfterLayout(vertical, horizontal);
-                    _pendingPublicationRestore = true;
+                    _pendingPublicationRestore = publicationOwnsRestore;
                     _pendingRestoreViewport = viewport;
                 }
                 else TraceScroll("scope-abandoned", scroll);

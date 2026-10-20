@@ -12,9 +12,11 @@ internal sealed class RetainedAsyncDisposalAttempt
 
     /// <summary>Records a resource transferred to an existing scheduler or passive lifetime owner.</summary>
     /// <param name="owner">The exact resource retained through every failed or canceled release attempt.</param>
-    internal RetainedAsyncDisposalAttempt(IAsyncDisposable owner)
+    /// <param name="failed">Whether the transferring caller has already observed this owner's cleanup failure.</param>
+    internal RetainedAsyncDisposalAttempt(IAsyncDisposable owner, bool failed = false)
     {
         _owner = owner;
+        _failed = failed;
     }
 
     /// <summary>Gets whether an earlier release failed and still requires an explicit retry.</summary>

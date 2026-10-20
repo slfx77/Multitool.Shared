@@ -5,8 +5,9 @@ using System.Runtime.ExceptionServices;
 namespace Slfx77.Multitool.Core.Lifetime;
 
 /// <summary>Retains independent asynchronous inputs through their caller-triggered cleanup and explicit failed-cleanup retry.</summary>
-/// <remarks>Inputs are registered before use. This collection never releases an active input, schedules work, owns a clock,
-/// requests cancellation or automatically retries cleanup. Callers drain users before disposing their returned handles.
+/// <remarks>Inputs are registered before use or transferred after their caller observes failed cleanup. This collection
+/// never releases an active input, schedules work, owns a clock, requests cancellation or automatically retries cleanup.
+/// Callers drain users before disposing returned handles or transferring already failed cleanup.
 /// Ownership bookkeeping is thread-safe; disposal callbacks execute outside its lock on the invoking caller's context.</remarks>
 public sealed class RetainedAsyncDisposal
 {
@@ -43,6 +44,26 @@ public sealed class RetainedAsyncDisposal
             var lease = new RetainedAsyncDisposalLease(this, owner, attempt);
             _owners.Add(owner, attempt);
             return lease;
+        }
+    }
+
+    /// <summary>Retains one exact input whose caller has already attempted and failed cleanup, without retrying it.</summary>
+    /// <param name="owner">The exclusive original owner, already drained and retained after its failed cleanup.</param>
+    /// <exception cref="ArgumentNullException">The owner is null; ownership has not transferred.</exception>
+    /// <exception cref="ArgumentException">The same exact owner remains registered by either admission route.</exception>
+    /// <remarks>Validation precedes transfer. Registration invokes no resource callback and creates no cleanup task.
+    /// The existing explicit failed-only retry observes this owner in its next snapshot; registration during an active
+    /// retry waits for a later explicit pass. Transfer does not dispose, wrap or replace the original owner or failure.</remarks>
+    public void RetainFailed(IAsyncDisposable owner)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        lock (_gate)
+        {
+            if (_owners.ContainsKey(owner))
+            {
+                throw new ArgumentException("The input is still owned by an earlier cleanup handle.", nameof(owner));
+            }
+            _owners.Add(owner, new RetainedAsyncDisposalAttempt(owner, failed: true));
         }
     }
 

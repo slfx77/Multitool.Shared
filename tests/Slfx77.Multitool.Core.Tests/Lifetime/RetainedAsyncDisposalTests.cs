@@ -2,6 +2,7 @@
 
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.Core.Media;
 using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests.Lifetime;
@@ -455,6 +456,159 @@ public sealed class RetainedAsyncDisposalTests
         Assert.False(retained.HasPending);
         await retained.Own(resource)!.DisposeAsync();
         Assert.Equal(1, resource.Calls);
+        Assert.False(retained.HasPending);
+    }
+
+    /// <summary>An externally failed ordered owner transfers passively and retries its real cursor before its source.</summary>
+    /// <returns>Completion after one explicit retry retires the original dependency graph without replaying successful cleanup.</returns>
+    [Fact]
+    public async Task ExternallyFailedOwnerTransfersPassivelyAndRetriesSourceLast()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var retained = new RetainedAsyncDisposal();
+        var failure = new IOException("The external cursor close failed.");
+        var order = new List<string>();
+        var cursor = new RetainedAsyncDisposalTestResource(attempt =>
+        {
+            order.Add(attempt == 1 ? "cursor-failed" : "cursor");
+            return attempt == 1 ? ValueTask.FromException(failure) : ValueTask.CompletedTask;
+        });
+        var source = new RetainedAsyncDisposalTestResource(_ =>
+        {
+            order.Add("source");
+            return ValueTask.CompletedTask;
+        });
+        var owner = new MediaInputOwner(cursor, source);
+        var externalAttempt = owner.DisposeAsync().AsTask();
+        Assert.Same(failure, await Record.ExceptionAsync(() => externalAttempt.WaitAsync(Deadline, token)));
+        Assert.Equal(1, cursor.Calls);
+        Assert.Equal(0, source.Calls);
+        Assert.False(retained.HasPending);
+
+        retained.RetainFailed(owner);
+
+        Assert.True(retained.HasPending);
+        Assert.Equal(1, cursor.Calls);
+        Assert.Equal(0, source.Calls);
+        Assert.Equal(new[] { "cursor-failed" }, order);
+        await retained.RetryFailedAsync().WaitAsync(Deadline, token);
+        Assert.False(retained.HasPending);
+        Assert.Equal(2, cursor.Calls);
+        Assert.Equal(1, source.Calls);
+        Assert.Equal(new[] { "cursor-failed", "cursor", "source" }, order);
+        await retained.RetryFailedAsync().WaitAsync(Deadline, token);
+        await owner.DisposeAsync();
+        Assert.Equal(2, cursor.Calls);
+        Assert.Equal(1, source.Calls);
+        Assert.Same(failure, await Record.ExceptionAsync(() => externalAttempt));
+    }
+
+    /// <summary>Both admission routes reject the same retained identity without cleanup or replacing its original registration.</summary>
+    /// <param name="failedAdmission">Whether the externally failed resource enters the failed-only retry snapshot immediately.</param>
+    /// <returns>Completion after the valid original route releases the resource without duplicate attempts.</returns>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task FailedRetentionRejectsDuplicatesAcrossBothAdmissionRoutes(bool failedAdmission)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var failure = new IOException("The caller already observed failed cleanup.");
+        var resource = new RetainedAsyncDisposalTestResource(attempt =>
+            attempt == 1 ? ValueTask.FromException(failure) : ValueTask.CompletedTask);
+        Assert.Same(failure, await Record.ExceptionAsync(() => resource.DisposeAsync().AsTask()));
+        var retained = new RetainedAsyncDisposal();
+        IAsyncDisposable? handle = null;
+        if (failedAdmission)
+        {
+            retained.RetainFailed(resource);
+        }
+        else
+        {
+            handle = retained.Own(resource);
+        }
+
+        Assert.Equal("owner", Assert.Throws<ArgumentException>(() => retained.RetainFailed(resource)).ParamName);
+        Assert.Equal("owner", Assert.Throws<ArgumentException>(() => retained.Own(resource)).ParamName);
+        Assert.Equal(1, resource.Calls);
+        Assert.True(retained.HasPending);
+        await retained.RetryFailedAsync().WaitAsync(Deadline, token);
+        Assert.Equal(failedAdmission ? 2 : 1, resource.Calls);
+        Assert.Equal(!failedAdmission, retained.HasPending);
+        if (handle is not null)
+        {
+            await handle.DisposeAsync();
+        }
+        Assert.Equal(2, resource.Calls);
+        Assert.False(retained.HasPending);
+    }
+
+    /// <summary>Null failed ownership is rejected before the collection acquires any resource or cleanup work.</summary>
+    [Fact]
+    public void FailedRetentionRejectsNullWithoutPendingWork()
+    {
+        var retained = new RetainedAsyncDisposal();
+
+        Assert.Equal("owner", Assert.Throws<ArgumentNullException>(() => retained.RetainFailed(null!)).ParamName);
+
+        Assert.False(retained.HasPending);
+    }
+
+    /// <summary>A failure transferred during an active retry waits for the next snapshot while existing active ownership stays untouched.</summary>
+    /// <returns>Completion after two explicit retry passes and the separately requested active-resource cleanup.</returns>
+    [Fact]
+    public async Task FailedTransferDuringRetryWaitsForNextSnapshotAndLeavesActiveInputAlone()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var retained = new RetainedAsyncDisposal();
+        var failure = new IOException("External cleanup failed before transfer.");
+        var releaseRetry = Signal();
+        Task? reentrantRetry = null;
+        var active = new RetainedAsyncDisposalTestResource();
+        var activeHandle = retained.Own(active)!;
+        var added = new RetainedAsyncDisposalTestResource(attempt =>
+            attempt == 1 ? ValueTask.FromException(failure) : ValueTask.CompletedTask);
+        Assert.Same(failure, await Record.ExceptionAsync(() => added.DisposeAsync().AsTask()));
+        var first = new RetainedAsyncDisposalTestResource(attempt =>
+        {
+            if (attempt == 1)
+            {
+                return ValueTask.FromException(failure);
+            }
+            retained.RetainFailed(added);
+            reentrantRetry = retained.RetryFailedAsync();
+            return new ValueTask(releaseRetry.Task);
+        });
+        Assert.Same(failure, await Record.ExceptionAsync(() => first.DisposeAsync().AsTask()));
+        retained.RetainFailed(first);
+
+        var retry = retained.RetryFailedAsync();
+        try
+        {
+            Assert.Same(retry, retained.RetryFailedAsync());
+            Assert.Same(retry, reentrantRetry);
+            Assert.False(retry.IsCompleted);
+            Assert.Equal(2, first.Calls);
+            Assert.Equal(1, added.Calls);
+            Assert.Equal(0, active.Calls);
+            Assert.True(retained.HasPending);
+        }
+        finally
+        {
+            releaseRetry.TrySetResult();
+            await ObserveAsync(retry.WaitAsync(Deadline, token));
+        }
+        await retry.WaitAsync(Deadline, token);
+        Assert.Equal(2, first.Calls);
+        Assert.Equal(1, added.Calls);
+        Assert.Equal(0, active.Calls);
+        Assert.True(retained.HasPending);
+        await retained.RetryFailedAsync().WaitAsync(Deadline, token);
+        Assert.Equal(2, first.Calls);
+        Assert.Equal(2, added.Calls);
+        Assert.Equal(0, active.Calls);
+        Assert.True(retained.HasPending);
+        await activeHandle.DisposeAsync();
+        Assert.Equal(1, active.Calls);
         Assert.False(retained.HasPending);
     }
 

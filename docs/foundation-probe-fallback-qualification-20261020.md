@@ -1,4 +1,25 @@
-# Probe and fallback qualification â€” October 20, 2026
+# Probe and fallback qualification - October 20, 2026
+
+The latest batch identifies the native launch failure. Functional test acceptance
+remains open: both SDK builds compiled, but their focused analyzer gates rejected
+findings before tests. The stopped build window was returned at04:25 CDT.
+
+| Latest actual phase | Result | Remaining gate |
+| --- | --- | --- |
+| Shared classifier R2, source3cf15b42 | SDK324warnings/0errors,55.23s; preserved inputs match. The strict gate rejects RCS1194/S3871 on its private test fixture. |33cases/8methods and binding did not run. The narrow fixture metadata correction is source-only atd624a831. |
+| NMT probe R7, retained Windows935/exact15d | Exact graph, Full23warnings/0errors28.86s and four-document/four-occurrence source/payload binding pass. | Native71536 exits0xC000027B before Audio9, without timeout/forced termination; absent, lease released, cleanupFailures0. |
+| Native launch diagnosis | Redirected stderr identifies the unavailable `ms-appx:///NeversoftMultitool/App/Styles/TabStyles.xaml` URI at OnLaunched56. | Correct the probe resource lookup against NMT's actual root resource map, then qualify. No audio observation has passed. |
+| NMT VAB/KAT R1, source5b0f04dd/exact15d | Portable runtime SDK318warnings/0errors,2m14.20s; preserved inputs match. The strict gate rejects S3928/CA2208 for the preserved `samples` exception parameter contract and S3358 for a nested conditional. | Portable test build,154cases/76methods and binding did not run. Source corrections are separate from this failed attempt. |
+
+No test assertion, diagnostic gate or provider order was relaxed. Actual failures
+and source identities remain in the [machine-readable results](validation/foundation-probe-fallback-qualification-20261020.json).
+Its `latestWindow` contains exact hashed R2/R7/VAB-KAT receipts; earlier top-level
+fields retain the original03:01 window. The initial wrong external VAB/KAT hash
+was rejected before SDK/workload/receipt creation, then the actual seal was used.
+No application Windows/dependency rebuild, consumer pin change, repeat88/112,
+Corefixture10, new media sample or release validation occurred.
+
+## Earlier03:01 window
 
 The transitive-reference correction passes its actual graph/build/binding gates.
 Native Audio acceptance and the33 focused fallback tests remain open. All owned

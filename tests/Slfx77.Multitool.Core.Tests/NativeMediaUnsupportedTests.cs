@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Playback;
 using Slfx77.Multitool.WinUI.Playback;
@@ -18,7 +17,7 @@ public sealed class NativeMediaUnsupportedTests
     [InlineData(0xC00D3E98u, false)]
     public void UnsupportedCodesRetainStructuredFailure(uint code, bool missingCodec)
     {
-        var cause = new ExternalException("native message", unchecked((int)code));
+        var cause = new NativeHResultTestException("native message", unchecked((int)code));
         var failure = NativeMediaUnsupportedException.TryCreate(3, cause, "display");
         Assert.NotNull(failure);
         Assert.Equal(cause.HResult, failure.ExtendedErrorCode);
@@ -38,7 +37,7 @@ public sealed class NativeMediaUnsupportedTests
     [InlineData(0xC00D36B4u)]
     public void OperationalFailuresDoNotAdmitFallback(uint code)
     {
-        Assert.Null(NativeMediaUnsupportedException.TryCreate(4, new ExternalException("error", unchecked((int)code)),
+        Assert.Null(NativeMediaUnsupportedException.TryCreate(4, new NativeHResultTestException("error", unchecked((int)code)),
             "display"));
     }
 
@@ -80,7 +79,7 @@ public sealed class NativeMediaUnsupportedTests
     [InlineData(0x8007000Eu)]
     public void OperationalHResultsDoNotAdmitTrackStatusFallback(uint code)
     {
-        var original = new ExternalException("original operation failed", unchecked((int)code));
+        var original = new NativeHResultTestException("original operation failed", unchecked((int)code));
 
         Assert.Null(NativeMediaUnsupportedException.FromTrackStatus(1, original, "unsupported subtype"));
         Assert.Null(NativeMediaUnsupportedException.FromTrackStatus(2, original, "unsupported properties"));
@@ -93,7 +92,7 @@ public sealed class NativeMediaUnsupportedTests
     [InlineData(2)]
     public void UnsupportedTrackStatusesRetainStructuredFailure(int status)
     {
-        var original = new ExternalException("native media type negotiation failed", unchecked((int)0xC00D36B4));
+        var original = new NativeHResultTestException("native media type negotiation failed", unchecked((int)0xC00D36B4));
         var failure = NativeMediaUnsupportedException.FromTrackStatus(status, original, "display");
 
         Assert.NotNull(failure);
@@ -116,7 +115,7 @@ public sealed class NativeMediaUnsupportedTests
     [InlineData(true)]
     public void NestedUnsupportedErrorsDoNotReplaceTheSuppliedFailure(bool aggregate)
     {
-        var cause = new ExternalException("contextual missing codec", unchecked((int)0xC00D5212));
+        var cause = new NativeHResultTestException("contextual missing codec", unchecked((int)0xC00D5212));
         Exception original = aggregate
             ? new AggregateException("original aggregate", cause)
             : new InvalidOperationException("original operation failed", cause);
@@ -181,6 +180,18 @@ public sealed class NativeMediaUnsupportedTests
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 #pragma warning restore CA2201
+
+    /// <summary>Supplies native HRESULTs without constructing exception types reserved for runtime failures.</summary>
+    private sealed class NativeHResultTestException : Exception
+    {
+        /// <summary>Retains the exact fixture message and native code for classification and identity assertions.</summary>
+        /// <param name="message">The unchanged diagnostic text.</param>
+        /// <param name="hresult">The exact native code being classified.</param>
+        internal NativeHResultTestException(string message, int hresult) : base(message)
+        {
+            HResult = hresult;
+        }
+    }
 
     /// <summary>Records actual fallback-provider admission while declining without acquiring any decoder or external resource.</summary>
     private sealed class CountingDecliningProvider : IMediaDecoderProvider

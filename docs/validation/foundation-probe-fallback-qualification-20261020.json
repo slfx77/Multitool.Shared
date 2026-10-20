@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-20T08:10:48.213937+00:00",
+  "scope": "Actual October20 03:01 coordinated five-minute window; unchanged retained application/dependencies. Not a complete migration or Audio acceptance.",
+  "source": {
+    "nmtHead": "dfcfeb40529acec7edae83a7afb95da893cdc3bc",
+    "nmtProbeGraphSource": "7cec8e514a51f2b2791f11d4004a0f620169eeb9",
+    "executedWindowsAppSource": "935bf2f7ce4744db80f985a1fe56593ca6b4590d",
+    "nmtSharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+    "sharedClassifierSource": "ee8cd55fae9cc639ba5547bbcfc2c76acbc85288"
+  },
+  "probe": {
+    "graphAccepted": true,
+    "probeBuild": {
+      "warnings": 23,
+      "errors": 0,
+      "elapsedSeconds": 31.97,
+      "accepted": true,
+      "buildProjectReferences": false
+    },
+    "binding": {
+      "accepted": true,
+      "authoredDocuments": 4,
+      "sourceOccurrences": 4,
+      "newPePdbPairs": 1,
+      "payloadFiles": 17,
+      "assembliesLoaded": false
+    },
+    "native": {
+      "pid": 74152,
+      "signedExitCode": -1073741189,
+      "hexExitCode": "0xC000027B",
+      "accepted": false,
+      "observationsProduced": false,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "timedOut": false,
+      "forcedTermination": false,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "cleanupFailures": []
+    }
+  },
+  "classifier": {
+    "sdkBuildExitCode": 0,
+    "warnings": 328,
+    "errors": 0,
+    "elapsedSeconds": 54.36,
+    "afterGuardMatched": true,
+    "strictBuildGateAccepted": false,
+    "findingCount": 6,
+    "findings": {
+      "RCS1194": 1,
+      "CA2201": 5
+    },
+    "expectedCases": 33,
+    "testsExecuted": false,
+    "sourceBindingExecuted": false
+  },
+  "resourceReturn": "RETURNED in canonical mailbox at03:05 CDT before peer restart; no extension or repeated native attempt.",
+  "limits": [
+    "No Audio9 observation passed; diagnostic successor is source-only.",
+    "Core tests33 were not run after the warning gate rejected the build.",
+    "NMT VAB22 and ongoing KAT source are outside this workload; portable SFX88 remains its separate cfa4b084 proof.",
+    "No application rebuild, consumer pin change, Corefixture10,112/88 repetition, playback/listening, capture or release validation."
+  ],
+  "references": {
+    "TestOutput/nmt-native-audio-retirement-20261020/probe-r6/qualification-freeze.json": {
+      "sha256": "b2869a2e927e87fe19f56389de452f0c3aa78975ac9e4f39e15c2a5bdbc70e74",
+      "bytes": 27647
+    },
+    "TestOutput/nmt-native-audio-retirement-20261020/probe-r6/evaluated-reference-check.json": {
+      "sha256": "516d0ef92564c3b0e4c78de8aa20b60536cf768c9a73499a6c3ccfc4672d0a85",
+      "bytes": 1457
+    },
+    "TestOutput/nmt-native-audio-retirement-20261020/probe-r6/project-reference-paths.json": {
+      "sha256": "ab242b2d571f7fd46c737a18f7f34322ee22e4657e9459fb6bd7999b1a49ab92",
+      "bytes": 41626
+    },
+    "TestOutput/nmt-native-audio-retirement-20261020/probe-r6/windows-probe-build.log": {
+      "sha256": "2c4ef3e88cc48f681b3d7591216857ca9fc411f39e779f2e26df64b98a49159f",
+      "bytes": 14747
+    },
+    "TestOutput/nmt-native-audio-retirement-20261020/probe-r6/windows-probe-build.log.json": {
+      "sha256": "e94fbd5bdd075ec1705270d272b3eb6f3d9a2c3f8e81b7488ff220a24a99de25",
+      "bytes": 625
+    },
+    "TestOutput/nmt-native-audio-retirement-20261020/probe-r6/windows-probe-source-correspondence.json": {
+      "sha256": "e2278919b93db02506dec6edffe105685173a66d84e271bf57359e86fc2e6b15",
+      "bytes": 7061
+    },
+    "TestOutput/nmt-native-audio-retirement-20261020/probe-r6/audio-reset-native-1-exit.json": {
+      "sha256": "3603da6efcec3d62748ea66a67ddc566bebb2b39e9308cfade8cd67ef927810c",
+      "bytes": 1066
+    },
+    "TestOutput/native-media-operational-fallback-20261020/qualification-r1/qualification-freeze.json": {
+      "sha256": "453e8040a8f3ce1ffb33d5dffc9f8b06ae2239de7742bfeb7e223fa546f58e0b",
+      "bytes": 35520
+    },
+    "TestOutput/native-media-operational-fallback-20261020/qualification-r1/test-project-build.log": {
+      "sha256": "a0dcee9bdc467cb13005a057ffa86901ae4765154d350c0eb284a9b4218a48d2",
+      "bytes": 196615
+    },
+    "TestOutput/native-media-operational-fallback-20261020/qualification-r1/test-project-build.log.json": {
+      "sha256": "7b6c3b4d187df281375757c27570419c9270e43b193f8f265e216e8cb73bd20f",
+      "bytes": 4938
+    }
+  }
+}

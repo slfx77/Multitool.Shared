@@ -9,11 +9,11 @@ Only these implementation/test sources changed:
 - `src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs`
 - `tests/Slfx77.Multitool.Core.Tests/NativeMediaUnsupportedTests.cs`
 
-The [M6 receipt](complexity/native-media-operational-fallback-20261020.json) binds their exact raw hashes and callable byte/line ranges. It records four changed runtime callables and ten new test/fixture callables, including two callbacks charged to their containing test. The three original test bodies remain byte-identical to the observed HEAD and are listed as unchanged reuse.
+The [M6 receipt](complexity/native-media-operational-fallback-20261020.json) binds their exact raw hashes and callable byte/line ranges. It binds the four runtime classifier callables, test/fixture callables and analyzer correction. Original assertions and ten original cases are retained; two original bodies change only their fixture constructor type, and the third remains byte-identical.
 
 | Declared test coverage | Methods | Cases | Source state |
 | --- | ---: | ---: | --- |
-| Existing unsupported codes, operational HRESULTs and native categories | 3 | 10 | Unchanged reuse |
+| Existing unsupported codes, operational HRESULTs and native categories | 3 | 10 | Assertions retained; two fixture types corrected |
 | Operational exception types across factories | 1 | 5 | New |
 | Operational HRESULTs across both track statuses | 1 | 5 | New |
 | Genuine unsupported track context | 1 | 2 | New |
@@ -25,4 +25,8 @@ The nine boundary declarations call the existing linked `NativeWaveformDecoderFa
 
 The classifier guard has fixed O(1) type/HRESULT work and O(1) additional references; existing profile whitespace validation is O(L). Strings and original exception graphs remain referenced. Framework exception/task/assertion costs, synthetic path construction and existing fallback/lease retirement are recorded separately in M6. No performance benchmark or whole-backend resource bound is claimed.
 
-Source checks found no whitespace issues; independent inspection reported no concrete issue at the listed hashes. The test source parses without Tree-sitter errors. The runtime parser retains known `unchecked` constant-pattern grammar diagnostics, so parsing is not compiler evidence. No SDK evaluation, build, discovery, test, native/GUI execution or built-payload correspondence was performed. Qualification remains **UNBUILT/UNEXECUTED**.
+The [preserved R1 build receipt](../TestOutput/native-media-operational-fallback-20261020/qualification-r1/test-project-build.log.json) records actual SDK compilation at `ee8cd55f`: exit 0, 328 warnings, zero errors, 54.36 seconds. The strict gate rejected six scoped lines: one RCS1194 and five CA2201 findings. The 33 tests and source binding did not run.
+
+The source correction adds a class-scoped RCS1194 suppression because only classification factories may create retry-eligible failures. Classifier and constructor bodies are byte-identical. Five test fixtures now use a private controlled-HRESULT exception, retaining every message, HRESULT, identity assertion and case. [CA2201 also reserves COMException](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca2201), so it would not resolve the findings. No analyzer severity or assertions are weakened.
+
+The corrected source is **UNBUILT/UNEXECUTED**. Source parsing is not SDK/analyzer acceptance; runtime parsing retains known `unchecked` constant-pattern diagnostics. No correction build, test, native/GUI execution or built-payload correspondence was performed, and R1 receipts/freeze remain unchanged.

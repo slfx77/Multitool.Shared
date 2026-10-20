@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Retains an unsupported Windows media admission so the owner can try another registered decoder.</summary>
@@ -5,6 +7,8 @@ namespace Slfx77.Multitool.WinUI.Playback;
 ///     This identifies an unavailable native interpretation, not whether another provider supports the input.
 ///     Decoder selection and retained input ownership remain the caller's responsibility.
 /// </remarks>
+[SuppressMessage("Design", "RCS1194:Implement exception constructors",
+    Justification = "Only classification factories may create failures eligible for decoder fallback.")]
 public sealed class NativeMediaUnsupportedException : NotSupportedException
 {
     /// <summary>Captures the structured native failure without dropping the original error or its HRESULT.</summary>

@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "scope": "Existing controlled NMT Bitmap13 source-retirement lifecycle only",
+  "status": "NATIVE_FUNCTIONAL_AND_SOURCE_IDENTITY_ACCEPTED_QUALITY_OPEN",
+  "nmtHead": "2c5e1c941c92a1ace61341594e0f1c152ca3e94f",
+  "sharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+  "qualifiedWindowsAppSource": "caacf744dcae55925bceca82bfe34f846742b269",
+  "freezeSha256": "0e97ac794b07bb38cae3200186c79d978798e1ad4601a4fc307303ff55520fed",
+  "flags": {
+    "accepted": true,
+    "functionalAccepted": true,
+    "sourceIdentityAccepted": true,
+    "sourceQualityAccepted": false,
+    "overallQualificationAccepted": false,
+    "runtimeSourceQualityAccepted": false,
+    "probeSourceQualityAccepted": false
+  },
+  "probeBuild": {
+    "analyzerProfile": "Full",
+    "warnings": 21,
+    "errors": 0,
+    "elapsedSeconds": 28.25,
+    "compiled": true,
+    "accepted": true,
+    "guardsPassed": true,
+    "buildProjectReferences": false,
+    "applicationRebuilt": false,
+    "rawChangedSourceWarnings": 4,
+    "inheritedDiagnostics": 4,
+    "newOwnedDiagnostics": 0,
+    "sourceQualityAccepted": false,
+    "overallQualificationAccepted": false,
+    "changedSourceWarnings": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\AudioSourceRetirementChecks.cs(209,79): warning S3011: Make sure that this accessibility bypass is safe here. [C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.csproj]",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\AudioSourceRetirementChecks.cs(225,96): warning S3011: Make sure that this accessibility bypass is safe here. [C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.csproj]",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\ProbeApplication.xaml.cs(61,34): warning S1075: Refactor your code not to use hardcoded absolute paths or URIs. [C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.csproj]",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.cs(396,63): warning S3011: Make sure that this accessibility bypass is safe here. [C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.csproj]"
+    ]
+  },
+  "passiveBinding": {
+    "accepted": true,
+    "sourceIdentityAccepted": true,
+    "selectedAuthoredDocuments": 7,
+    "sourceOccurrences": 8,
+    "currentProbeDocuments": 6,
+    "newlyCompiledProbePePdbPairs": 1,
+    "retainedApplicationRebuilt": false,
+    "assembliesLoaded": false,
+    "scope": "Current probe6 plus unchanged Bitmap document in retained application producer/deployment; original R9 application proof remains distinct."
+  },
+  "native": {
+    "mode": "--bitmap-reset",
+    "status": "passed",
+    "actualPresentation": "NeversoftMultitool.BitmapConverterTab",
+    "fixtureBytes": 4,
+    "observations": [
+      {
+        "Name": "bitmap-actual-folder-generation-published",
+        "Passed": true
+      },
+      {
+        "Name": "bitmap-early-native-failure-precedes-source-cleanup",
+        "Passed": true
+      },
+      {
+        "Name": "bitmap-replacement-cancels-only-old-generation",
+        "Passed": true
+      },
+      {
+        "Name": "bitmap-early-failure-retains-original-source",
+        "Passed": true
+      },
+      {
+        "Name": "bitmap-first-cleanup-failure-is-not-retried-implicitly",
+        "Passed": true
+      },
+      {
+        "Name": "bitmap-explicit-reset-retries-source-last",
+        "Passed": true
+      },
+      {
+        "Name": "bitmap-next-generation-published",
+        "Passed": true
+      },
+      {
+        "Name": "bitmap-independent-input-job-admitted",
+        "Passed": true
+      },
+      {
+        "Name": "bitmap-reset-preserves-independent-active-job",
+        "Passed": true
+      },
+      {
+        "Name": "bitmap-cancelled-generation-is-not-readmitted",
+        "Passed": true
+      },
+      {
+        "Name": "bitmap-active-job-reads-original-after-reset",
+        "Passed": true
+      },
+      {
+        "Name": "bitmap-idle-job-release-retires-final-source",
+        "Passed": true
+      },
+      {
+        "Name": "fixture-unchanged",
+        "Passed": true
+      }
+    ],
+    "total": 13,
+    "passed": 13,
+    "pid": 61832,
+    "startedUtc": "2026-10-20T15:44:42.7834406+00:00",
+    "finishedUtc": "2026-10-20T15:44:46.8380680+00:00",
+    "exitCode": 0,
+    "timedOut": false,
+    "forcedTermination": false,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "stderrBytes": 0,
+    "cleanupFailures": [],
+    "applicationAssemblySha256": "40a0c650ffb2ed144daac7a5f3c678571f42e546baec53eaaae897512a3460e4",
+    "sharedAssemblySha256": "f9f2c92ac913a869d6acfbd535deda4c130d43655c53edf4896939c6d551b59f"
+  },
+  "qualityLimits": {
+    "runtimeSourceQualityAccepted": false,
+    "probeSourceQualityAccepted": false,
+    "sourceQualityAccepted": false,
+    "overallQualificationAccepted": false,
+    "inheritedProbeWarnings": 4,
+    "inheritedAudioS3011": 2,
+    "inheritedMainProbeS3011": 1,
+    "inheritedProbeApplicationS1075": 1,
+    "applicationBitmapExistingIDE0011": {
+      "code": "IDE0011",
+      "count": 1,
+      "source": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+      "line": 262,
+      "evidence": "Original R9 Windows app build log; its zero changed-driver findings concerned localization/audio scope, not Bitmap clearance."
+    },
+    "policy": "Reject every additional unique warning in all six compiled probe documents. Exact inherited source lines/diagnostics remain debt, never cleared or reported as zero quality."
+  },
+  "boundSourceHashes": {
+    "tools/validation/video-browser-retirement-probe/Program.cs": "5fa09d21da293bba0e8ad81136b66a08239f6772401599d25ac8bcee9e42de5a",
+    "tools/validation/video-browser-retirement-probe/VideoBrowserRetirementProbe.cs": "c33290fa4291b5f21dfc0b4e5cf945e4edb922fc56aa5b2fee24bcddf04d97de",
+    "tools/validation/video-browser-retirement-probe/ProbeApplication.xaml.cs": "4ec8d2098cd57cb55c10e9ad75d207ce04ac14c6e92be72abe5275b77ce02eea",
+    "tools/validation/video-browser-retirement-probe/BitmapSourceRetirementChecks.cs": "3dbb4ee9ce426d7c6714ae0c835ada01aca25e53d87b85a15c684fb2404bd1d6",
+    "tools/validation/video-browser-retirement-probe/TextureSourceExpansionChecks.cs": "c332e987bb2f8f6d435c43fbee7366604c6232517daeda8e8d48cf137214375a",
+    "tools/validation/video-browser-retirement-probe/AudioSourceRetirementChecks.cs": "18214124ad7df283552a23049edb9482b29372f228a4db06905c835320077029",
+    "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs": "5dc81d6eb450ee365bd655f3d0245b75183b730ded4c429611a44487d1b81ad0"
+  },
+  "historyPreserved": {
+    "R3": "Original native attempt exited 1 with zero observations after missing root localization context; process absent, lease released, no forced termination or cleanup failure. Not accepted.",
+    "R4": "Reference evaluation/retained guards passed; probe compilation failed CS0103 for unresolved ExploreStrings. No binding/native followed.",
+    "R5": "Original strict probe source-quality failure remains historical; its receipts are not relabeled or replaced by R6.",
+    "originalR9Application": "Retained caacf744 application products and original proof; no application/dependency rebuild in R6."
+  },
+  "receipts": [
+    {
+      "path": "TestOutput/nmt-native-bitmap-retirement-20261020/qualification-r6/qualification-freeze.json",
+      "sha256": "0e97ac794b07bb38cae3200186c79d978798e1ad4601a4fc307303ff55520fed"
+    },
+    {
+      "path": "TestOutput/nmt-native-bitmap-retirement-20261020/qualification-r6/evaluated-reference-check.json",
+      "sha256": "3699a179c1943740ae9f449521d05f669bc939f31321fdbda338ce578d7f696e"
+    },
+    {
+      "path": "TestOutput/nmt-native-bitmap-retirement-20261020/qualification-r6/project-reference-paths.json",
+      "sha256": "db7e2cc1ef32e093bca544609782e981c501aa61331fb2eb48c449926ad0faf3"
+    },
+    {
+      "path": "TestOutput/nmt-native-bitmap-retirement-20261020/qualification-r6/windows-probe-build.log.json",
+      "sha256": "a820212815a313cc1408f8f055d93e249c447cf3c9733bd207d17ec49ead5649"
+    },
+    {
+      "path": "TestOutput/nmt-native-bitmap-retirement-20261020/qualification-r6/windows-probe-build.log",
+      "sha256": "f2b2a5b8b1504e65d646659f307b2ceed54b9579603fd9d363f8525c0984dfd8"
+    },
+    {
+      "path": "TestOutput/nmt-native-bitmap-retirement-20261020/qualification-r6/windows-probe-source-correspondence.json",
+      "sha256": "c5800c04f3c592e565d205be50f9a3faf4fec99bbbc6abb633275cd154effa7a"
+    },
+    {
+      "path": "TestOutput/nmt-native-bitmap-retirement-20261020/qualification-r6/bitmap-reset-native-1.json",
+      "sha256": "1f0a47ab607db1209ef073ebd2e11f3f90508f5a01e49c6eb6427537ccf21d3d"
+    },
+    {
+      "path": "TestOutput/nmt-native-bitmap-retirement-20261020/qualification-r6/bitmap-reset-native-1-exit.json",
+      "sha256": "cf30a88ae1b1b16dda18cabaffbc54ca6a338cfefe7131240fb52f7b81f92240"
+    },
+    {
+      "path": "TestOutput/nmt-native-bitmap-retirement-20261020/qualification-r6/bitmap-reset-native-1-stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/nmt-native-bitmap-retirement-20261020/qualification-r6/bitmap-reset-native-1-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "limits": [
+    "Native accepted/functional=true and sourceIdentity=true refer only to the strict existing Bitmap13 observation contract. SourceQuality=false and overall=false remain.",
+    "Four inherited probe warnings remain: Audio S3011 x2, main probe S3011 x1, ProbeApplication S1075 x1. Existing application Bitmap IDE0011 at line 262 also remains; zero new owned warnings is not source-quality clearance.",
+    "No image decode/export, full window shutdown, Texture/image mode10, Video26/Audio9 execution, corpus/platform-general or release acceptance.",
+    "Source-result documentation does not replay/reseal historical source guards or modify source, M6, original receipts, products or pins."
+  ]
+}

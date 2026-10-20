@@ -24,3 +24,14 @@ Raw source SHA-256:
 | --- | --- |
 | src/Slfx77.Multitool.Media/Audio/WaveExporter.cs | e82cd8dc299c731acb8214cd0e9532f5acf9684f38c0175c12fe692e1e6efb6d |
 | tests/Slfx77.Multitool.Core.Tests/Pcm16LoopBlockWaveExporterTests.cs | 951634cd16e273f8b4bd765d49d005443aec74c8e9233aff2917e046f9e066f3 |
+
+
+## Actual portable qualification
+
+The source-only status above records the earlier checkpoints. Retained-product R3 now qualifies this exact portable slice at Shared `3d79c32fbeb7cee01ae9fde4e26ecf9de66f84f6`, seal `b595cbfbbb19bdc68523bad0c4f769667e4b83c9948e6cc61868b98c508a1314`: **43/43 cases across 28 methods**, zero failures/skips, in the runner's displayed **1.423 s**. The process exited normally and its lease was released. Passive binding accepted **four unique source documents / five occurrences** against the actual retained producer, deployed and executed PE/PDB pairs.
+
+R3 performed **no rebuild and produced no newly compiled PE/PDB pairs**. It reused actual R2 Media Full (**207 warnings / 0 errors / 13.64 s**, zero changed-source warnings, accepted) and Core.Tests Full (**324 warnings / 0 errors / 51.70 s**, compilation/guards passed, original source-quality false). The Media duration is the actual log's `Time Elapsed 00:00:13.64`. Binding receipt fields naming "new" pairs mean newly bound retained pairs, not fresh R3 compilation.
+
+The exact test exceptions are xUnit1051 at `Pcm16LoopBlockWaveExporterTests.cs:250:25`, protecting the old five-argument untyped `default` call over synchronous empty input, and S3877 at `331:60`, intentionally injecting an independent enumerator Dispose failure to verify first-error preservation through both cleanup attempts. Both bind unchanged test SHA-256 `951634cd16e273f8b4bd765d49d005443aec74c8e9233aff2917e046f9e066f3`. **Raw 2 / actionable 0 / exceptions 2** remains explicit: final `sourceQualityAccepted=false`, `sourceQualityAcceptedWithExceptions=true`, and `overallQualificationAccepted=true`. This does not clear total build warnings.
+
+Original R1 failure evidence and R2 test quality=false remain immutable. The preliminary R3 case receipt remains functional-only, with identity/overall/accepted false; the separate final binding receipt establishes identity and overall acceptance with the exact exceptions. Receipt references, hashes, raw flags and limits are in [the compact qualification result](validation/pcm16-loop-block-qualification-20261020.json). Core, Media.Processing and SharpGLTF remain retained dependencies. No consumer pin/adoption, N64 sampler-loop route, loop playback, native/GUI or broader release qualification is claimed. This result append does not replay the historical source guard or modify its receipts.

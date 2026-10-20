@@ -1,4 +1,6 @@
 using System.Runtime.InteropServices;
+using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Media.Playback;
 using Slfx77.Multitool.WinUI.Playback;
 using Xunit;
 
@@ -48,5 +50,156 @@ public sealed class NativeMediaUnsupportedTests
         Assert.Null(NativeMediaUnsupportedException.TryCreate(3, null, "decoder failed"));
         Assert.Null(NativeMediaUnsupportedException.TryCreate(2, null, "network failed"));
         Assert.Null(NativeMediaUnsupportedException.TryCreate(1, null, "aborted"));
+    }
+
+    /// <summary>Original operational exception types override broad native category, track and profile refusals.</summary>
+    /// <param name="kind">An existing excluded operational failure type.</param>
+    [Theory]
+    [InlineData("io")]
+    [InlineData("corrupt")]
+    [InlineData("canceled")]
+    [InlineData("denied")]
+    [InlineData("memory")]
+    public void OperationalExceptionTypesDoNotAdmitFallback(string kind)
+    {
+        var original = OperationalFailure(kind, TestContext.Current.CancellationToken);
+
+        Assert.Null(NativeMediaUnsupportedException.TryCreate(4, original, "native category"));
+        Assert.Null(NativeMediaUnsupportedException.FromTrackStatus(1, original, "unsupported subtype"));
+        Assert.Null(NativeMediaUnsupportedException.FromTrackStatus(2, original, "unsupported properties"));
+        Assert.Null(NativeMediaUnsupportedException.FromProfileConstraint("output-profile", "profile", original));
+    }
+
+    /// <summary>Existing path, permission, abort and memory HRESULT exclusions apply to both explicit unsupported track statuses.</summary>
+    /// <param name="code">An established operational HRESULT.</param>
+    [Theory]
+    [InlineData(0x80070002u)]
+    [InlineData(0x80070003u)]
+    [InlineData(0x80070005u)]
+    [InlineData(0x80004004u)]
+    [InlineData(0x8007000Eu)]
+    public void OperationalHResultsDoNotAdmitTrackStatusFallback(uint code)
+    {
+        var original = new ExternalException("original operation failed", unchecked((int)code));
+
+        Assert.Null(NativeMediaUnsupportedException.FromTrackStatus(1, original, "unsupported subtype"));
+        Assert.Null(NativeMediaUnsupportedException.FromTrackStatus(2, original, "unsupported properties"));
+    }
+
+    /// <summary>Explicit unsupported track statuses retain absent or ambiguous native context without fabricating missing-codec evidence.</summary>
+    /// <param name="status">The exact unsupported decoder status.</param>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void UnsupportedTrackStatusesRetainStructuredFailure(int status)
+    {
+        var original = new ExternalException("native media type negotiation failed", unchecked((int)0xC00D36B4));
+        var failure = NativeMediaUnsupportedException.FromTrackStatus(status, original, "display");
+
+        Assert.NotNull(failure);
+        Assert.Equal(4, failure.NativeErrorCode);
+        Assert.Equal(original.HResult, failure.ExtendedErrorCode);
+        Assert.Same(original, failure.InnerException);
+        Assert.False(failure.IsMissingCodec);
+        Assert.Null(failure.ProfileConstraint);
+        var withoutContext = NativeMediaUnsupportedException.FromTrackStatus(status, null, "display");
+        Assert.NotNull(withoutContext);
+        Assert.Equal(4, withoutContext.NativeErrorCode);
+        Assert.Null(withoutContext.ExtendedErrorCode);
+        Assert.Null(withoutContext.InnerException);
+    }
+
+    /// <summary>Contextual inner errors are not promoted into the supplied error's native classification.</summary>
+    /// <param name="aggregate">Whether the original outer error groups rather than wraps its contextual cause.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NestedUnsupportedErrorsDoNotReplaceTheSuppliedFailure(bool aggregate)
+    {
+        var cause = new ExternalException("contextual missing codec", unchecked((int)0xC00D5212));
+        Exception original = aggregate
+            ? new AggregateException("original aggregate", cause)
+            : new InvalidOperationException("original operation failed", cause);
+
+        Assert.Null(NativeMediaUnsupportedException.TryCreate(0, original, "display"));
+        Assert.Null(NativeMediaUnsupportedException.FromProfileConstraint("output-profile", "profile", original));
+        Assert.Same(cause, original.InnerException);
+    }
+
+    /// <summary>Rejected native errors retain their exact object and cancellation token across the real fallback boundary without opening a provider.</summary>
+    /// <param name="kind">An I/O, malformed-input or cancellation failure.</param>
+    /// <param name="status">Zero selects the broad native category; one and two select explicit unsupported track statuses.</param>
+    [Theory]
+    [InlineData("io", 0)]
+    [InlineData("io", 1)]
+    [InlineData("io", 2)]
+    [InlineData("corrupt", 0)]
+    [InlineData("corrupt", 1)]
+    [InlineData("corrupt", 2)]
+    [InlineData("canceled", 0)]
+    [InlineData("canceled", 1)]
+    [InlineData("canceled", 2)]
+    public async Task OperationalClassificationPreservesOriginalFailureAtFallbackBoundary(string kind, int status)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var original = OperationalFailure(kind, token);
+        await using var owner = new MediaInputOwner(new NativeMediaRetirementTestResource());
+        var provider = new CountingDecliningProvider();
+        var providers = new DecodedMediaProviderChain([provider]);
+        var input = new MediaDecoderInput(Path.Combine(Path.GetTempPath(), "native-failure.bin"), "original.media");
+        var track = new DecodedMediaTrack("native-audio", DecodedMediaKind.Audio, "AAC", true,
+            Audio: new DecodedAudioFormat(1000, 1));
+        var pending = NativeWaveformDecoderFallback.OpenAsync(input, owner, providers, track, [track],
+            async (lease, _) =>
+            {
+                await lease.DisposeAsync();
+                var unsupported = status == 0
+                    ? NativeMediaUnsupportedException.TryCreate(4, original, "native category")
+                    : NativeMediaUnsupportedException.FromTrackStatus(status, original, "unsupported track");
+                throw (Exception?)unsupported ?? original;
+            }, token).AsTask();
+
+        var failure = await Record.ExceptionAsync(() => pending);
+
+        Assert.Same(original, failure);
+        Assert.Equal(0, provider.OpenCalls);
+        if (failure is OperationCanceledException canceled) Assert.Equal(token, canceled.CancellationToken);
+    }
+
+#pragma warning disable CA2201 // Actual excluded exception types exercise the native classifier rather than substitute HRESULTs.
+    /// <summary>Creates the original operational errors already excluded by the contextual profile factory.</summary>
+    /// <param name="kind">The concrete original failure type.</param>
+    /// <param name="token">The original cancellation identity.</param>
+    /// <returns>An unchanged operational exception for classification and fallback-boundary checks.</returns>
+    private static Exception OperationalFailure(string kind, CancellationToken token) => kind switch
+    {
+        "io" => new IOException("Original input read failed."),
+        "corrupt" => new InvalidDataException("Original media is corrupt."),
+        "canceled" => new OperationCanceledException("Original native operation canceled.", token),
+        "denied" => new UnauthorizedAccessException("Original input access denied."),
+        "memory" => new OutOfMemoryException("Original native resource allocation failed."),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
+#pragma warning restore CA2201
+
+    /// <summary>Records actual fallback-provider admission while declining without acquiring any decoder or external resource.</summary>
+    private sealed class CountingDecliningProvider : IMediaDecoderProvider
+    {
+        /// <summary>Gets the stable fixture registration identity.</summary>
+        public string Id => "must-not-open";
+
+        /// <summary>Gets the number of actual fallback admissions.</summary>
+        internal int OpenCalls { get; private set; }
+
+        /// <summary>Records unexpected fallback without opening a decoder or retaining input.</summary>
+        /// <param name="input">The existing prepared input, never opened by this fixture.</param>
+        /// <param name="cancellationToken">The existing caller token.</param>
+        /// <returns>An explicit decline after recording the admission.</returns>
+        public ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input,
+            CancellationToken cancellationToken = default)
+        {
+            OpenCalls++;
+            return ValueTask.FromResult<IDecodedMediaDecoder?>(null);
+        }
     }
 }

@@ -55,10 +55,8 @@ public sealed class NativeMediaUnsupportedException : NotSupportedException
         Exception? nativeError)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(profileConstraint);
-        if (nativeError is not null &&
-            (nativeError is IOException or InvalidDataException or OperationCanceledException or
-                UnauthorizedAccessException or OutOfMemoryException ||
-             nativeError.HResult != unchecked((int)0xC00D36B4)))
+        if (IsOperationalFailure(nativeError) ||
+            nativeError is not null && nativeError.HResult != unchecked((int)0xC00D36B4))
         {
             return null;
         }
@@ -77,9 +75,8 @@ public sealed class NativeMediaUnsupportedException : NotSupportedException
     public static NativeMediaUnsupportedException? TryCreate(int nativeErrorCode, Exception? nativeError,
         string message)
     {
+        if (IsOperationalFailure(nativeError)) return null;
         var code = nativeError?.HResult;
-        if (code is unchecked((int)0x80070002) or unchecked((int)0x80070003) or
-            unchecked((int)0x80070005) or unchecked((int)0x80004004) or unchecked((int)0x8007000E)) return null;
         var unsupported =
             code is unchecked((int)0xC00D5212) or unchecked((int)0xC00D36C4) or unchecked((int)0xC00D3E98);
         if (!unsupported && (nativeErrorCode != 4 || code == unchecked((int)0xC00D36B4))) return null;
@@ -96,9 +93,18 @@ public sealed class NativeMediaUnsupportedException : NotSupportedException
         string message)
     {
         if (decoderStatus is not 1 and not 2) throw new ArgumentOutOfRangeException(nameof(decoderStatus));
-        if (nativeError is OperationCanceledException or UnauthorizedAccessException or OutOfMemoryException ||
-            nativeError?.HResult is unchecked((int)0x80070002) or unchecked((int)0x80070003) or
-                unchecked((int)0x80070005) or unchecked((int)0x80004004) or unchecked((int)0x8007000E)) return null;
+        if (IsOperationalFailure(nativeError)) return null;
         return new NativeMediaUnsupportedException(4, nativeError, message);
+    }
+
+    /// <summary>Excludes original operational failures before considering a broader native capability signal.</summary>
+    /// <param name="nativeError">The original supplied failure, without unwrapping its contextual causes.</param>
+    /// <returns>True when its established type or HRESULT must prevent codec fallback.</returns>
+    private static bool IsOperationalFailure(Exception? nativeError)
+    {
+        return nativeError is IOException or InvalidDataException or OperationCanceledException or
+                   UnauthorizedAccessException or OutOfMemoryException ||
+               nativeError?.HResult is unchecked((int)0x80070002) or unchecked((int)0x80070003) or
+                   unchecked((int)0x80070005) or unchecked((int)0x80004004) or unchecked((int)0x8007000E);
     }
 }

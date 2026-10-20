@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "status": "PORTABLE_SFX_QUALIFIED_NATIVE_AUDIO_NOT_RUN",
+  "recordedDate": "2026-10-20",
+  "source": {
+    "application": "NeversoftMultitool",
+    "commit": "cfa4b084239f0758cd28f66adc358a28e08060e4",
+    "sharedSubmoduleCommit": "15d3458e67a4feb407f10175684ff40049069606",
+    "freezeSha256": "1d21b09bab7c0576498f985e80581fdaee151540c7a9ca0c461c8c7f1206a0ab",
+    "configuration": "Release",
+    "targetFramework": "net10.0",
+    "analyzerProfile": "Full",
+    "buildProjectReferences": false,
+    "restore": "Existing guarded restored inputs; no new clean recursive restore or publish is established."
+  },
+  "builds": [
+    {
+      "phase": "portable-runtime-build",
+      "accepted": true,
+      "exitCode": 0,
+      "warnings": 315,
+      "errors": 0,
+      "changedSourceWarnings": 0,
+      "afterGuardMatched": true,
+      "buildLogElapsed": "00:02:13.02",
+      "startedUtc": "2026-10-20T07:00:58.7002844+00:00",
+      "finishedUtc": "2026-10-20T07:03:15.4850357+00:00",
+      "receipt": {
+        "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/portable-runtime-build.log.json",
+        "sha256": "386c3273daeb1d7a51e6a90756a204f5f9db6efb2abed307dfa73158a88a2529"
+      },
+      "log": {
+        "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/portable-runtime-build.log",
+        "sha256": "9f79a0abb086c7872514e503df767f38631704871de5d7a2639ea27c3fd29575"
+      }
+    },
+    {
+      "phase": "portable-test-build",
+      "accepted": true,
+      "exitCode": 0,
+      "warnings": 632,
+      "errors": 0,
+      "changedSourceWarnings": 0,
+      "afterGuardMatched": true,
+      "buildLogElapsed": "00:01:54.31",
+      "startedUtc": "2026-10-20T07:03:17.0862436+00:00",
+      "finishedUtc": "2026-10-20T07:05:16.8218920+00:00",
+      "receipt": {
+        "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/portable-test-build.log.json",
+        "sha256": "d850bcee0281debd61a59d01af2e1c47d03fbe4213721d48d39f62e9485ad662"
+      },
+      "log": {
+        "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/portable-test-build.log",
+        "sha256": "8e9c7a0f0db1162a5165ffb24f0aace3a72d0d486cddc6f4e050ea3868b938c3"
+      }
+    }
+  ],
+  "tests": {
+    "accepted": true,
+    "passed": 88,
+    "failed": 0,
+    "skipped": 0,
+    "methods": 46,
+    "classes": 7,
+    "explicitlyOmittedCorpusMethods": 10,
+    "reportedDuration": "2s 168ms",
+    "exitCode": 0,
+    "timedOut": false,
+    "processId": 20664,
+    "processCreationUtcTicks": 639280767220318279,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "startedUtc": "2026-10-20T07:05:19.1482400+00:00",
+    "finishedUtc": "2026-10-20T07:05:29.1063412+00:00",
+    "receipt": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/case-result.json",
+      "sha256": "cda8ed080189427455b8c63ccbd1d9358b91226dba15273a96db01de5d06e2f4"
+    },
+    "caseData": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/cases.json",
+      "sha256": "4065892049e162fc60746bbf09ecc156db82b1a8fa6e4235c2d55c20e2a302b5"
+    },
+    "plan": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/tests-plan.json",
+      "sha256": "e8d36d66d59c434e70fd15e53384f8f18ec89ffed5f934e70af1320b9184e02c"
+    }
+  },
+  "binding": {
+    "accepted": true,
+    "selectedAuthoredDocuments": 9,
+    "sourceOccurrences": 11,
+    "newPePdbPairs": 3,
+    "retainedSharedPePdbIdentityPairs": 8,
+    "runtimeProducerDeploymentIdentities": 5,
+    "producerDeploymentMatched": true,
+    "executionPayloadMatched": true,
+    "assembliesLoaded": false,
+    "receipt": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/source-correspondence.json",
+      "sha256": "3298acb763ddb960f846bec398efd288f95dce80b8ad1891d8247daf8084d745"
+    },
+    "newSharedSourceQualification": false
+  },
+  "preservation": {
+    "evidence": "Both accepted build receipts and the final accepted binder execute the unchanged sealed guard; see hashed guard script and freeze. These are recorded batch guarantees, not a later whole-workspace audit.",
+    "sourceFileGuards": 98,
+    "lockFileGuards": 25,
+    "restoredInputGuards": 33,
+    "protectedBinaryInputGuards": 219,
+    "binaryInventoryEntries": 130,
+    "allowedRegeneration": {
+      "portable-runtime": 11,
+      "portable-test": 17
+    },
+    "applicationIndexSemanticSha256": "cb04aa86bbbc883d06c3ceaae78bc48bf7748c11956bd7b9d6b2b0d29f3ee556",
+    "sharedSubmoduleIndexSemanticSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preservedStagedDeletes": [
+      "tools/corpus/SampleGenerator/SampleGeneratorBuildOperations.cs",
+      "tools/corpus/SampleGenerator/SampleGeneratorDiscOperations.cs",
+      "tools/corpus/SampleGenerator/SampleGeneratorTypes.cs",
+      "tools/corpus/SampleGenerator/SampleGeneratorXboxIsoOperations.cs"
+    ],
+    "committedIndexAndWorkingSharedPinMatched": true,
+    "historicalWindowsProof": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-prepared-playback-retirement-20261019\\gui-source-r3\\windows-app-source-correspondence.json",
+      "sha256": "786d8f4ebced88a1baa7f1166a91ede1bcd1c5849ea53ced5face4233a475046",
+      "head": "935bf2f7ce4744db80f985a1fe56593ca6b4590d",
+      "scope": "Historical935 Windows source binding and protected payload bytes only; no fresh Windows/native/gallery112 acceptance."
+    },
+    "guard": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/qualification-common.ps1",
+      "sha256": "b460dec983732bb46753eb4e96d4ecb82e15ac39abf97c11504410a9bec15a2c"
+    },
+    "freeze": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/qualification-freeze.json",
+      "sha256": "1d21b09bab7c0576498f985e80581fdaee151540c7a9ca0c461c8c7f1206a0ab"
+    }
+  },
+  "nativeAudio": {
+    "status": "NOT_RUN",
+    "plannedCases": 9,
+    "probeBuilt": false,
+    "nativeCasesExecuted": 0,
+    "attempts": [
+      {
+        "attempt": "probe-r4",
+        "status": "EVALUATION_REJECTED",
+        "sdkExitCode": 1,
+        "accepted": false,
+        "failure": "Reference evaluation stderr is not empty; inspect retained output.",
+        "explanation": "NETSDK1004: evaluation omitted AnalyzerProfile=Full and selected missing obj/development/project.assets.json instead of the existing restored obj/project.assets.json.",
+        "startedUtc": "2026-10-20T06:59:02.6588492+00:00",
+        "finishedUtc": "2026-10-20T06:59:06.1172802+00:00",
+        "processAbsent": true,
+        "leaseReleased": true,
+        "buildStarted": false,
+        "nativeExecutionStarted": false,
+        "receipts": {
+          "qualification-freeze.json": {
+            "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r4/qualification-freeze.json",
+            "sha256": "b20f6f7b71e091f0f70939f5a385f081390403c62ebe66efc92047e83232327f"
+          },
+          "evaluated-reference-check.json": {
+            "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r4/evaluated-reference-check.json",
+            "sha256": "fbd0f45339da46448a30dee1001204563b11d7b4058a06f5d6bd4b8b355937f5"
+          },
+          "project-reference-paths.json": {
+            "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r4/project-reference-paths.json",
+            "sha256": "fdaab48a05ed385892ebde62a2a9c600ed0ea777952a9112ebe48e53a9e2aaa0"
+          },
+          "project-reference-paths.stderr.log": {
+            "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r4/project-reference-paths.stderr.log",
+            "sha256": "e140b58fb5405607b444f639271f097a6af3791db518376802400a95e034998c"
+          }
+        }
+      },
+      {
+        "attempt": "probe-r5",
+        "status": "EVALUATION_REJECTED",
+        "sdkExitCode": 0,
+        "accepted": false,
+        "failure": "Evaluated producer target path/identity differs.",
+        "explanation": "Full analyzer profile fixed the assets path. SDK evaluation exited 0, but both RID-empty and extra win-x64 paths resolved for each Shared WinUI library, so producer-path uniqueness/identity admission failed.",
+        "startedUtc": "2026-10-20T07:00:29.1577233+00:00",
+        "finishedUtc": "2026-10-20T07:00:32.6764452+00:00",
+        "processAbsent": true,
+        "leaseReleased": true,
+        "buildStarted": false,
+        "nativeExecutionStarted": false,
+        "receipts": {
+          "qualification-freeze.json": {
+            "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r5/qualification-freeze.json",
+            "sha256": "ded1d4b334512e381ab78d0ae04cbbc40cae014200e80ca8401c03d6107e6f26"
+          },
+          "evaluated-reference-check.json": {
+            "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r5/evaluated-reference-check.json",
+            "sha256": "a81399ea6d09797f18fa699af8eac9ba430fdb5cc1ca611accb279ccb47276ae"
+          },
+          "project-reference-paths.json": {
+            "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r5/project-reference-paths.json",
+            "sha256": "62cdf2069e9f9dc47afed12485cd956e806ef87705aa394c18357f64f473ac04"
+          },
+          "project-reference-paths.stderr.log": {
+            "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r5/project-reference-paths.stderr.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      }
+    ]
+  },
+  "limits": [
+    "This qualifies the committed portable SFX parser/resolver changes and selected seven-class cohort only.",
+    "The 315 and 632 warning totals remain diagnostic debt; zero findings in the changed files does not clear repository-wide warnings.",
+    "Ten corpus-dependent methods were omitted explicitly, not counted as skipped or passed.",
+    "The unchanged Shared producer/deployment pairs establish retained payload correspondence, not fresh Shared source qualification.",
+    "Historical Windows app binding belongs to commit 935bf2f7ce4744db80f985a1fe56593ca6b4590d; no current cfa4b084 Windows build, native audio acceptance, GUI interaction, clean recursive build, or publish is established.",
+    "Streaming cue-table input and bounded VAB metadata lookup do not remove remaining VAB waveform scans or archive-bank arrays.",
+    "No new image, audio audition, or video evidence was produced by this batch."
+  ],
+  "receipts": {
+    "qualification-freeze.json": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/qualification-freeze.json",
+      "sha256": "1d21b09bab7c0576498f985e80581fdaee151540c7a9ca0c461c8c7f1206a0ab"
+    },
+    "portable-runtime-build.log.json": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/portable-runtime-build.log.json",
+      "sha256": "386c3273daeb1d7a51e6a90756a204f5f9db6efb2abed307dfa73158a88a2529"
+    },
+    "portable-test-build.log.json": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/portable-test-build.log.json",
+      "sha256": "d850bcee0281debd61a59d01af2e1c47d03fbe4213721d48d39f62e9485ad662"
+    },
+    "case-result.json": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/case-result.json",
+      "sha256": "cda8ed080189427455b8c63ccbd1d9358b91226dba15273a96db01de5d06e2f4"
+    },
+    "cases.json": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/cases.json",
+      "sha256": "4065892049e162fc60746bbf09ecc156db82b1a8fa6e4235c2d55c20e2a302b5"
+    },
+    "source-correspondence.json": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/source-correspondence.json",
+      "sha256": "3298acb763ddb960f846bec398efd288f95dce80b8ad1891d8247daf8084d745"
+    },
+    "tests-plan.json": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/tests-plan.json",
+      "sha256": "e8d36d66d59c434e70fd15e53384f8f18ec89ffed5f934e70af1320b9184e02c"
+    },
+    "qualification-common.ps1": {
+      "path": "TestOutput/nmt-sfx-cue-streaming-20261020/qualification-r1/qualification-common.ps1",
+      "sha256": "b460dec983732bb46753eb4e96d4ecb82e15ac39abf97c11504410a9bec15a2c"
+    }
+  }
+}

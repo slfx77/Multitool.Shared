@@ -562,18 +562,31 @@
   "currentStatus": {
     "sharedFallbackPortableComponentQualified": true,
     "nmtVabKatPortableComponentQualified": true,
-    "nmtAudioLifecycleQualified": false,
+    "nmtAudioLifecycleQualified": true,
     "nmtWindowsLocalizationSuccessorBuilt": true,
-    "next": "Test-only SND60/binding reusing accepted runtime, then corrected probe-only Audio9 after fresh coordinated release; no application/runtime/Core33/154 repetition.",
+    "next": "Retain controlled-lifecycle and portable component results with their limits. Two probe S3011 findings and separate Xbox qualification remain open; no Core33/154, app/runtime rebuild or new workload is implied.",
     "nmtWindowsLocalizationSourceBound": true,
-    "nmtAudioNativePassed": 2,
-    "nmtAudioNativeFailed": 1,
-    "nmtAudioNativeUnreached": 6,
+    "nmtAudioNativePassed": 9,
+    "nmtAudioNativeFailed": 0,
+    "nmtAudioNativeUnreached": 0,
     "nmtAudioDiagnosticBuilt": true,
-    "nmtAudioEveryCallbackWitnessQualified": false,
+    "nmtAudioEveryCallbackWitnessQualified": true,
     "nmtPreparedSndRuntimeBuilt": true,
-    "nmtPreparedSndTestsExecuted": false,
-    "allOwnedProcessesReturnedUtc": "2026-10-20T11:47:44.092480+00:00"
+    "nmtPreparedSndTestsExecuted": true,
+    "nmtAudioLifecycleQualificationScope": "Controlled nine-observation native lifecycle fixture only; not ordinary fresh-source admission while old cleanup fails, decoding, conversion, listening or release.",
+    "nmtAudioProbeSourceQualityAccepted": false,
+    "nmtAudioProbeExistingS3011Findings": 2,
+    "nmtPreparedSndSourceBindingAccepted": true,
+    "nmtPreparedSndPortableComponentQualified": true,
+    "nmtPreparedSndRuntimeRebuilt": false,
+    "nmtXboxPreparedPcmBuilt": false,
+    "nmtXboxPreparedPcmExecuted": false,
+    "latestCompletedBatchResourceReturn": {
+      "reportedLocal": "2026-10-20 07:30 CDT",
+      "precision": "minute; root-reported terminal/RETURNED",
+      "canonicalMailboxReference": "d13c2449",
+      "peerResumed": "Bethesda attempt8 at07:31 CDT as reported by root; no live process/queue check performed here."
+    }
   },
   "portableTestSuccessor": {
     "sourceCommit": "2d683fa3543696d701abad77d8ded3711a5839b4",
@@ -883,6 +896,294 @@
       "commit": "da98af76676793e4dbe6a1bff5d0486c72c58db8",
       "status": "UNBUILT / UNEXECUTED",
       "change": "Await the same output read with the existing cancellation token; all assertions and case declarations preserved."
+    }
+  },
+  "updatedUtc": "2026-10-20T12:41:07.306636+00:00",
+  "currentSource": {
+    "sharedHeadBeforeRecordUpdate": "4433a01a108d81bb16d3b71131806d9fc34018b6",
+    "nmtCurrentDocumentationCheckpoint": "a0a88e4c6fd05c5d62d6882e4f60c16e8fbe35c2",
+    "nmtUnbuiltXboxSourceCheckpoint": "0e783c27ccd0b66fbd1a85d7c8caa43165f9fcba",
+    "nmtQualifiedR11AndSndR2Snapshot": "da98af76676793e4dbe6a1bff5d0486c72c58db8",
+    "nmtSharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+    "meaning": "Current documentation and unbuilt Xbox checkpoints are distinct from sealed/executed da98af76. No current Windows application/runtime build is inferred; original R9 caacf744 app proof and R1 a4f3884c portable runtime proof remain retained under their actual sources."
+  },
+  "previousCurrentStatusBeforeR11AndSndR2": {
+    "sharedFallbackPortableComponentQualified": true,
+    "nmtVabKatPortableComponentQualified": true,
+    "nmtAudioLifecycleQualified": false,
+    "nmtWindowsLocalizationSuccessorBuilt": true,
+    "next": "Test-only SND60/binding reusing accepted runtime, then corrected probe-only Audio9 after fresh coordinated release; no application/runtime/Core33/154 repetition.",
+    "nmtWindowsLocalizationSourceBound": true,
+    "nmtAudioNativePassed": 2,
+    "nmtAudioNativeFailed": 1,
+    "nmtAudioNativeUnreached": 6,
+    "nmtAudioDiagnosticBuilt": true,
+    "nmtAudioEveryCallbackWitnessQualified": false,
+    "nmtPreparedSndRuntimeBuilt": true,
+    "nmtPreparedSndTestsExecuted": false,
+    "allOwnedProcessesReturnedUtc": "2026-10-20T11:47:44.092480+00:00"
+  },
+  "nativeEveryCallbackSuccessor": {
+    "source": {
+      "nmtHead": "da98af76676793e4dbe6a1bff5d0486c72c58db8",
+      "witnessCommit": "ac241325",
+      "retainedWindowsApplication": "caacf744dcae55925bceca82bfe34f846742b269",
+      "sharedPin": "15d3458e67a4feb407f10175684ff40049069606"
+    },
+    "freezeSha256": "bf253a1ab79601e01b6a810d61231e50b5dce5c024e79010a6cc6f8fa43513a7",
+    "exactGraphAccepted": true,
+    "build": {
+      "analyzerProfile": "Full",
+      "accepted": true,
+      "warnings": 23,
+      "errors": 0,
+      "elapsedSeconds": 26.08,
+      "afterGuardMatched": true,
+      "buildProjectReferences": false,
+      "applicationRebuilt": false,
+      "changedSourceWarningCount": 2,
+      "findings": {
+        "S3011": 2
+      },
+      "sourceQualityAccepted": false
+    },
+    "binding": {
+      "accepted": true,
+      "selectedAuthoredDocuments": 4,
+      "sourceOccurrences": 4,
+      "newPePdbPairs": 1,
+      "assembliesLoaded": false,
+      "sourceQualityAccepted": false
+    },
+    "native": {
+      "pid": 73800,
+      "exitCode": 0,
+      "timedOut": false,
+      "forcedTermination": false,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "accepted": true,
+      "observations": 9,
+      "passed": 9,
+      "startedUtc": "2026-10-20T12:26:39.7256260+00:00",
+      "finishedUtc": "2026-10-20T12:26:43.3840119+00:00",
+      "failure": null,
+      "cleanupFailures": [],
+      "failed": 0,
+      "unreached": 0,
+      "normalExit": true
+    },
+    "observations": [
+      {
+        "Name": "audio-actual-empty-folder-generation-published",
+        "Passed": true
+      },
+      {
+        "Name": "audio-native-reentry-witness-armed",
+        "Passed": true
+      },
+      {
+        "Name": "audio-synchronous-native-reset-reentry-joins-published-marker",
+        "Passed": true
+      },
+      {
+        "Name": "audio-real-held-lease-keeps-original-readable-after-reset",
+        "Passed": true
+      },
+      {
+        "Name": "audio-held-lease-release-retires-original",
+        "Passed": true
+      },
+      {
+        "Name": "audio-first-failed-root-not-retried-or-temp-deleted",
+        "Passed": true
+      },
+      {
+        "Name": "audio-old-failed-and-fresh-roots-attempted-independently-once",
+        "Passed": true
+      },
+      {
+        "Name": "audio-explicit-retry-closes-roots-once-before-temp-deletion",
+        "Passed": true
+      },
+      {
+        "Name": "fixture-unchanged",
+        "Passed": true
+      }
+    ],
+    "fixtureCorrectionMeaning": "Every-callback constant-storage timing/task/exception witness passes at least one synchronous native callback and exact prepublished task joining. Production reset code, nine observation names, arming, deadlines and cleanup unchanged. This is fixture correction evidence, not a demonstrated production lifecycle fix.",
+    "scope": "Actual configured audio-tab empty-folder scan, held real lease, synchronous nonthrowing native reset reentry, controlled failed roots, independent real fresh lifetime injection and explicit retry/temp retention; not decoding, conversion, or ordinary fresh-source admission while old cleanup fails.",
+    "limits": [
+      "Two S3011 reflection findings remain and source quality is false despite accepted probe build/binding/native execution.",
+      "Only configured controlled lifecycle observations are qualified, including injected fresh lifetime and explicit retry/temp retention; ordinary fresh-source admission while old cleanup fails is outside scope.",
+      "No application/runtime rebuild, current SND/Xbox Windows qualification, decoding/conversion/listening, whole application or release acceptance.",
+      "Original R9/R10 2pass/1fail/6unreached and earlier launch/localization failures remain immutable under their historical records."
+    ],
+    "references": {
+      "qualification-freeze.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r11-every-callback/qualification-freeze.json",
+        "sha256": "bf253a1ab79601e01b6a810d61231e50b5dce5c024e79010a6cc6f8fa43513a7",
+        "bytes": 53199
+      },
+      "evaluated-reference-check.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r11-every-callback/evaluated-reference-check.json",
+        "sha256": "ae91a45eb660b53e79e8fd58a4d85c3aacf3377ff7c4939ba52a2e2dbb1d7202",
+        "bytes": 2038
+      },
+      "windows-probe-build.log.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r11-every-callback/windows-probe-build.log.json",
+        "sha256": "084538bca830a345e4af2f65834a5bea2cc97b217e8905aa83e9d2702a210485",
+        "bytes": 1893
+      },
+      "windows-probe-build.log": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r11-every-callback/windows-probe-build.log",
+        "sha256": "7903a3e62c487ed791249c009b4c401a8af56b783df8819d8d97cf940252296d",
+        "bytes": 14747
+      },
+      "windows-probe-source-correspondence.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r11-every-callback/windows-probe-source-correspondence.json",
+        "sha256": "7452b1f978394d649fc230c00f5f9a25e7026901cc7fb63061f3419957683e12",
+        "bytes": 9178
+      },
+      "audio-reset-native-1.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r11-every-callback/audio-reset-native-1.json",
+        "sha256": "c38929c189b3da9e358dfba3095ee0bf1a38c9445cb8e01c5787fe950fda5b41",
+        "bytes": 1814
+      },
+      "audio-reset-native-1-exit.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r11-every-callback/audio-reset-native-1-exit.json",
+        "sha256": "ebe0e70fcebcab9c6ed465b09ed0dd2292fa83972d1b8eb55aceb03d0409c8df",
+        "bytes": 1040
+      }
+    }
+  },
+  "sndPreparedPcmSuccessor": {
+    "source": {
+      "nmtHead": "da98af76676793e4dbe6a1bff5d0486c72c58db8",
+      "retainedRuntimeHead": "a4f3884c9ed9e5dfa649c0c84a7da73bd23162e9",
+      "sharedPin": "15d3458e67a4feb407f10175684ff40049069606"
+    },
+    "freezeSha256": "0d7fc1e5bfeb5a16fb7a6532ff72784649d1b8a42bc94accda3cdcfed50af0f5",
+    "runtimeRebuilt": false,
+    "retainedRuntime": {
+      "accepted": true,
+      "warnings": 315,
+      "errors": 0,
+      "changedSourceWarningCount": 0,
+      "sourceHead": "a4f3884c9ed9e5dfa649c0c84a7da73bd23162e9",
+      "proof": {
+        "head": "a4f3884c9ed9e5dfa649c0c84a7da73bd23162e9",
+        "freeze": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-snd-prepared-bounded-pcm-20261020\\qualification-r1\\qualification-freeze.json",
+          "sha256": "60cfbf2e172b7d0ef828241fbc14713dc7ab36b3164fb9e1c1589a54827c2edf"
+        },
+        "receipt": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-snd-prepared-bounded-pcm-20261020\\qualification-r1\\portable-runtime-build.log.json",
+          "sha256": "642f83a7385898c728943f2d64e7eef90444c59caea0476bdb41e382eae9cc5a"
+        },
+        "log": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-snd-prepared-bounded-pcm-20261020\\qualification-r1\\portable-runtime-build.log",
+          "sha256": "b9c6b626e1ff8e52aa8b1785a92ae7e3b4c15a7b4eeffa101afc5e3f0dd7a835"
+        },
+        "sourceSha256": {
+          "src/NeversoftMultitool/Core/Formats/Audio/Thug2PcSndDecoder.cs": "888309e58f724bd2b79bf0740e6f7d0e1d1cdc48d6d7da1c5c9ba4ffc703bd12"
+        },
+        "meaning": "Actual accepted315/0 R1 runtime at originala4f3884c seal; exact source/products guard all future R2 test-only phases. No replacement runtime receipt or product copies."
+      },
+      "meaning": "Original actual accepted R1 runtime source/products retained without rebuild or replacement receipt."
+    },
+    "testBuild": {
+      "accepted": true,
+      "analyzerProfile": "Full",
+      "warnings": 632,
+      "errors": 0,
+      "elapsedSeconds": 114.37,
+      "changedSourceWarningCount": 0,
+      "sourceQualityAccepted": true,
+      "buildProjectReferences": false,
+      "afterGuardMatched": true
+    },
+    "tests": {
+      "cases": 60,
+      "methods": 30,
+      "newCases": 16,
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "elapsedSeconds": 2.653,
+      "durationAuthority": "cases.log displayed runner duration; CTRF summary timestamps differ.",
+      "exitCode": 0,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "omittedUnavailableCorpusCases": 9,
+      "omittedUnavailableCorpusMethods": 3,
+      "warmedCallingThreadAllocationAssertionPassed": true
+    },
+    "preliminaryCaseResult": {
+      "functionalAccepted": true,
+      "sourceIdentityAccepted": false,
+      "sourceQualityAccepted": true,
+      "overallQualificationAccepted": false,
+      "accepted": false,
+      "acceptanceScope": "Functional execution only; source identity and overall qualification await binding."
+    },
+    "binding": {
+      "selectedAuthoredDocuments": 5,
+      "sourceOccurrences": 6,
+      "qualifiedCases": 60,
+      "qualifiedMethods": 30,
+      "functionalAccepted": true,
+      "sourceIdentityAccepted": true,
+      "sourceQualityAccepted": true,
+      "overallQualificationAccepted": true,
+      "accepted": true,
+      "producerDeploymentMatched": true,
+      "executionPayloadMatched": true,
+      "assembliesLoaded": false
+    },
+    "scope": "Current test-only build and exact60case/30method attribution with five documents/six occurrences. Runtime retains actual accepted R1 a4f3884c source/products; one new test pair and two retained NMT runtime pairs use eight unchanged Shared identity pairs at exact15d. No runtime rebuild. Original R9 caacf744 Windows proof remains unrelated and unchanged. No Shared source, native/GUI, corpus, broad memory/performance, platform or release acceptance.",
+    "limits": [
+      "Original R1 test633/0 strict-quality rejection for S6966, and its cases/binding unrun history, remain immutable in sndPreparedPcmAttempt.",
+      "Preliminary case-result identity/overall=false remain as emitted; final source-correspondence supplies accepted final component result.",
+      "Warmed calling-thread allocation assertion is fixture-scoped, not measured process memory. Nine unavailable corpus cases/three methods remain omitted; no native/listening, broad performance or release acceptance.",
+      "Later guarded SND documentation edits make the sealed source-guard proof historical. No replay or relabeling as current tree identity; Xbox checkpoint remains unbuilt/unexecuted."
+    ],
+    "references": {
+      "qualification-freeze.json": {
+        "path": "TestOutput/nmt-snd-prepared-bounded-pcm-20261020/qualification-r2/qualification-freeze.json",
+        "sha256": "0d7fc1e5bfeb5a16fb7a6532ff72784649d1b8a42bc94accda3cdcfed50af0f5",
+        "bytes": 10626
+      },
+      "portable-test-build.log.json": {
+        "path": "TestOutput/nmt-snd-prepared-bounded-pcm-20261020/qualification-r2/portable-test-build.log.json",
+        "sha256": "bcad3165ab9075dc0e0f3529c2962810243bc2d9f89604832d8bc4b1ae139507",
+        "bytes": 3764
+      },
+      "portable-test-build.log": {
+        "path": "TestOutput/nmt-snd-prepared-bounded-pcm-20261020/qualification-r2/portable-test-build.log",
+        "sha256": "c9e6d14813325c1380e03fe093acaa03939cd927517fcf877d43b14d08fcb160",
+        "bytes": 510998
+      },
+      "case-result.json": {
+        "path": "TestOutput/nmt-snd-prepared-bounded-pcm-20261020/qualification-r2/case-result.json",
+        "sha256": "397a3eadf6d20efee9cdf29891865ce919416b05e451b880030865ff96f3b0c5",
+        "bytes": 9877
+      },
+      "cases.json": {
+        "path": "TestOutput/nmt-snd-prepared-bounded-pcm-20261020/qualification-r2/cases.json",
+        "sha256": "55ca26fa0ed80483524d0d05e2f1ac9a5fb414e2d4db8b015ea0b08c0ae26401",
+        "bytes": 57479
+      },
+      "cases.log": {
+        "path": "TestOutput/nmt-snd-prepared-bounded-pcm-20261020/qualification-r2/cases.log",
+        "sha256": "631dd54f56b0252d639082dbfdda6a5623bfc5a87d34a80577f9a853572ff1ce",
+        "bytes": 399
+      },
+      "source-correspondence.json": {
+        "path": "TestOutput/nmt-snd-prepared-bounded-pcm-20261020/qualification-r2/source-correspondence.json",
+        "sha256": "ffff415f27f63f5ca119220e988b717456016c314ecbb415d2381281b8100f6f",
+        "bytes": 19325
+      }
     }
   }
 }

@@ -265,6 +265,43 @@ public static class WaveExporter
     public static long WritePcm16Blocks(Stream destination, int sampleRate, int channels,
         IEnumerable<ReadOnlyMemory<short>> blocks, CancellationToken cancellationToken = default)
     {
+        return WritePcm16BlocksCore(destination, sampleRate, channels, blocks, null, null, cancellationToken);
+    }
+
+    /// <summary>Streams an exact declared PCM16 frame count with optional literal sampler-loop metadata.</summary>
+    /// <param name="destination">Borrowed writable, seekable output, appended at its current position and left open.</param>
+    /// <param name="sampleRate">Positive samples per second whose byte rate fits the PCM format fields.</param>
+    /// <param name="channels">Positive channel count whose PCM16 alignment fits the WAV field.</param>
+    /// <param name="sampleFrames">Exact nonnegative frame count, including all audio before and after the loop.</param>
+    /// <param name="blocks">One-pass complete-frame blocks, consumed synchronously before requesting the next.</param>
+    /// <param name="loop">Optional inclusive forward-loop bounds and literal repeat count; samples are not repeated.</param>
+    /// <param name="cancellationToken">Cancels admission, enumeration, bounded writes and finalization.</param>
+    /// <returns>The declared frame count after the producer ends at exactly that extent.</returns>
+    /// <exception cref="ArgumentNullException">The destination or block sequence is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The declared extent or PCM format cannot fit RIFF/WAVE.</exception>
+    /// <exception cref="ArgumentException">Loop bounds or destination capabilities are invalid.</exception>
+    /// <exception cref="InvalidDataException">A block is incomplete or the producer differs from its declared frame count.</exception>
+    /// <exception cref="OperationCanceledException">The original request is canceled.</exception>
+    /// <exception cref="IOException">The destination rejects a position query, seek, write, or flush.</exception>
+    /// <remarks>
+    ///     Declared loop/format/RIFF validation precedes enumeration and output. Actual block validity and total
+    ///     count are checked during one pass: an excess block is rejected before writing it; premature EOF leaves
+    ///     partial output. No sample collection, counting pass or loop expansion occurs. The sampler chunk is
+    ///     appended only after exact EOF, then RIFF/data lengths are patched and output position returns to the end.
+    ///     Cleanup and borrowed ownership match the unknown-length overload; the caller owns failed publication.
+    /// </remarks>
+    public static long WritePcm16Blocks(Stream destination, int sampleRate, int channels, long sampleFrames,
+        IEnumerable<ReadOnlyMemory<short>> blocks, Pcm16WaveLoop? loop,
+        CancellationToken cancellationToken = default)
+    {
+        return WritePcm16BlocksCore(destination, sampleRate, channels, blocks, sampleFrames, loop, cancellationToken);
+    }
+
+    /// <summary>Consumes both block APIs through one exact-sample loop and preserves their original cleanup policy.</summary>
+    private static long WritePcm16BlocksCore(Stream destination, int sampleRate, int channels,
+        IEnumerable<ReadOnlyMemory<short>> blocks, long? sampleFrames, Pcm16WaveLoop? loop,
+        CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(destination);
         ArgumentNullException.ThrowIfNull(blocks);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sampleRate);
@@ -274,13 +311,28 @@ public static class WaveExporter
             throw new ArgumentException("WAVE output must be writable and seekable.", nameof(destination));
         }
 
+        if (sampleFrames is { } frames)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(frames, nameof(sampleFrames));
+            ValidatePcm16Loop(loop, frames);
+        }
         var format = ValidatePcm16Layout(sampleRate, channels, ReadOnlySpan<short>.Empty, null).Format;
+        var samplerBytes = loop is null ? 0 : 68;
+        long? expectedBytes = null;
+        if (sampleFrames is { } declaredFrames)
+        {
+            if (declaredFrames > (uint.MaxValue - 36L - samplerBytes) / format.BlockAlign)
+            {
+                throw new ArgumentOutOfRangeException(nameof(sampleFrames), "PCM payload exceeds the WAV RIFF size limit.");
+            }
+            expectedBytes = declaredFrames * format.BlockAlign;
+        }
         cancellationToken.ThrowIfCancellationRequested();
         var origin = destination.Position;
         IEnumerator<ReadOnlyMemory<short>>? enumerator = null;
         BinaryWriter? writer = null;
         Exception? failure = null;
-        long sampleFrames = 0;
+        long writtenFrames = 0;
         try
         {
             enumerator = blocks.GetEnumerator();
@@ -308,9 +360,13 @@ public static class WaveExporter
                 }
 
                 var blockBytes = (long)block.Length * sizeof(short);
-                if (blockBytes > uint.MaxValue - 36L - dataBytes)
+                if (blockBytes > uint.MaxValue - 36L - samplerBytes - dataBytes)
                 {
                     throw new InvalidDataException("PCM16 output exceeds the RIFF WAVE size limit.");
+                }
+                if (expectedBytes is { } totalBytes && blockBytes > totalBytes - dataBytes)
+                {
+                    throw new InvalidDataException("The PCM16 producer exceeded the declared frame count.");
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
@@ -318,13 +374,23 @@ public static class WaveExporter
                 dataBytes += blockBytes;
             }
 
+            if (expectedBytes is { } exactBytes && dataBytes != exactBytes)
+            {
+                throw new InvalidDataException("The PCM16 producer ended before supplying the declared frame count.");
+            }
+            if (loop is { } sampleLoop)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                WritePcm16Sampler(writer, format.SampleRate, sampleLoop);
+                cancellationToken.ThrowIfCancellationRequested();
+            }
             var end = destination.Position;
-            WriteHeader(header, format, checked((uint)dataBytes), checked((uint)(36 + dataBytes)));
+            WriteHeader(header, format, checked((uint)dataBytes), checked((uint)(36 + dataBytes + samplerBytes)));
             cancellationToken.ThrowIfCancellationRequested();
             destination.Position = origin;
             writer.Write(header);
             destination.Position = end;
-            sampleFrames = dataBytes / format.BlockAlign;
+            writtenFrames = dataBytes / format.BlockAlign;
         }
         catch (Exception exception)
         {
@@ -356,7 +422,7 @@ public static class WaveExporter
             ExceptionDispatchInfo.Capture(failure).Throw();
         }
 
-        return sampleFrames;
+        return writtenFrames;
     }
 
     /// <summary>Validates exact-sample layout without touching a destination or allocating sample storage.</summary>
@@ -377,20 +443,7 @@ public static class WaveExporter
         }
 
         var sampleFrameCount = (long)samples.Length / channels;
-        if (loop is { } sampleLoop)
-        {
-            if (sampleLoop.StartSampleFrame > sampleLoop.EndSampleFrameInclusive)
-            {
-                throw new ArgumentException("WAV sample loop start exceeds its inclusive end.", nameof(loop));
-            }
-
-            if (sampleLoop.EndSampleFrameInclusive >= sampleFrameCount)
-            {
-                throw new ArgumentException(
-                    $"WAV sample loop end {sampleLoop.EndSampleFrameInclusive} is outside " +
-                    $"the {sampleFrameCount}-frame PCM payload.", nameof(loop));
-            }
-        }
+        ValidatePcm16Loop(loop, sampleFrameCount);
 
         var blockAlign = (long)channels * sizeof(short);
         if (blockAlign > ushort.MaxValue)
@@ -419,6 +472,25 @@ public static class WaveExporter
         return (format, (uint)dataSize, checked((uint)(36 + dataSize + (loop is null ? 0 : 68))));
     }
 
+    /// <summary>Checks the same literal inclusive loop bounds for array and declared-count block output.</summary>
+    private static void ValidatePcm16Loop(Pcm16WaveLoop? loop, long sampleFrameCount)
+    {
+        if (loop is { } sampleLoop)
+        {
+            if (sampleLoop.StartSampleFrame > sampleLoop.EndSampleFrameInclusive)
+            {
+                throw new ArgumentException("WAV sample loop start exceeds its inclusive end.", nameof(loop));
+            }
+
+            if (sampleLoop.EndSampleFrameInclusive >= sampleFrameCount)
+            {
+                throw new ArgumentException(
+                    $"WAV sample loop end {sampleLoop.EndSampleFrameInclusive} is outside " +
+                    $"the {sampleFrameCount}-frame PCM payload.", nameof(loop));
+            }
+        }
+    }
+
     /// <summary>Emits a validated header, exact sample words and optional sampler chunk through the shared header writer.</summary>
     /// <param name="writer">Borrowed writer whose caller controls flushing and stream ownership.</param>
     /// <param name="format">Validated literal PCM16 fields.</param>
@@ -438,11 +510,17 @@ public static class WaveExporter
             return;
         }
 
+        WritePcm16Sampler(writer, format.SampleRate, wavLoop);
+    }
+
+    /// <summary>Serializes the existing literal sampler chunk after exact PCM data, without generating loop samples.</summary>
+    private static void WritePcm16Sampler(BinaryWriter writer, uint sampleRate, Pcm16WaveLoop wavLoop)
+    {
         writer.Write("smpl"u8);
         writer.Write(60u);
         writer.Write(0u); // manufacturer
         writer.Write(0u); // product
-        writer.Write(checked((uint)Math.Floor(1_000_000_000d / format.SampleRate + 0.5d)));
+        writer.Write(checked((uint)Math.Floor(1_000_000_000d / sampleRate + 0.5d)));
         writer.Write(60u); // MIDI unity note
         writer.Write(0u); // MIDI pitch fraction
         writer.Write(0u); // SMPTE format

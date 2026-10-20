@@ -87,5 +87,117 @@
     "Static source review only; no compiler/analyzer/native result follows.",
     "All existing active-gallery context composition, keyboard targeting, Copy payload and stale-row checks remain.",
     "This does not qualify AWE List return, rendering, exports, migration completion or release readiness."
-  ]
+  ],
+  "schemaCellOwnershipRepair20261020": {
+    "createdUtc": "2026-10-20T16:18:19.148570+00:00",
+    "status": "SOURCE-ONLY / UNBUILT / UNEXECUTED. R5 native76/77 remains failed and preserved; this code is not current native acceptance.",
+    "causality": "R5 proves its target container and row are loaded/current/connected with matching root/data context; headerConnected=false is expected after Gallery.Dispose. That observation rules out the template IsLoaded guard as the cause of that run. Current IsCurrentTableItem already returns true when the gallery is disposed, so retained _gallery alone cannot reject it. This change repairs the concrete schema-lifetime dependency on re-discovering header cells through visual parent pointers after the borrowed header is detached. Native rerun remains necessary to establish the recorded failure is repaired.",
+    "scope": "Only captured actual schema-cell ownership for registered table headers, without changing the probe, source/row retirement guards, gallery context ownership, native observations or copy predicates.",
+    "callableCount": 4,
+    "sourceFiles": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+        "sourceSha256": "1984a233e362d16c4b41b1436ed51c1bcf0517d8750e0f7e2b3eb2956af4ec62",
+        "byteLength": 63652
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/HeaderRegistration.cs",
+        "sourceSha256": "e2c58562b7d101c61afbde8dd706dc480db3529a9ef2dc214f8d45eb5d2e6302",
+        "byteLength": 929,
+        "declaration": "HeaderRegistration record gains one borrowed FrameworkElement Cell parameter; existing generated record mechanics gain no authored callable body."
+      }
+    ],
+    "unchangedProbe": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs",
+      "sourceSha256": "e3d498dee6a74d51bd87746fa48ea72ae23a2259d1922371e0370ad0bbdb45fc",
+      "nativeObservations": 77,
+      "predicateChanges": false
+    },
+    "inputs": {
+      "V/H": "Header visual nodes / ancestry depth.",
+      "C": "Registered captions / current top-level schema children; child membership scans are charged explicitly.",
+      "K": "Native row cells inspected by the existing column-value lookup.",
+      "L_text": "Existing copied textual payload and caption lengths.",
+      "E_caption/E_native/E_localization": "Existing property/caption/native object/localization costs; no unsupported wall-clock bound.",
+      "S_native/S_localization": "Existing external native/localization temporary storage."
+    },
+    "reviews": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+        "sourceSha256": "1984a233e362d16c4b41b1436ed51c1bcf0517d8750e0f7e2b3eb2956af4ec62",
+        "callable": "RegisterHeaders",
+        "kind": "method",
+        "line": 288,
+        "endLine": 316,
+        "callableByteOffset": 10576,
+        "callableByteLength": 1168,
+        "callableSha256": "d3453786e19819bf1932ef6af8c6b1850f891a0b77427b0e269d1b588099b64a",
+        "bodyByteOffset": 10615,
+        "bodyByteLength": 1129,
+        "bodySha256": "237b826c1566d58e17340b70d58c0a3520e614808a283d7ff1fc3d7ae84456b5",
+        "time": "O(V + C * H + E_caption)",
+        "auxiliarySpace": "O(H + C) retained registrations, including one borrowed cell reference each",
+        "analysis": "The existing native header traversal and caption/sort registration are retained. The actual top-level schema cell is resolved while attached and retained beside its existing Button registration; no column value snapshot is stored. Stop clears the same registration list, releasing the borrowed cell. A button without an authored attached schema cell is not registered."
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+        "sourceSha256": "1984a233e362d16c4b41b1436ed51c1bcf0517d8750e0f7e2b3eb2956af4ec62",
+        "callable": "CreateColumnCopy",
+        "kind": "method",
+        "line": 1232,
+        "endLine": 1262,
+        "callableByteOffset": 52996,
+        "callableByteLength": 1963,
+        "callableSha256": "2609b1e091b20b7921786eb134511f3e3e6e0849c3ed2bac1b65edea40a4c901",
+        "bodyByteOffset": 53080,
+        "bodyByteLength": 1879,
+        "bodySha256": "9db707e466c1733ab53113e6dccbb559d3bcc885b7183c5249ebf0e490761a86",
+        "time": "O(C * (C + H + K) + L_text + E_native + E_localization)",
+        "auxiliarySpace": "O(C + L_text + S_native + S_localization)",
+        "analysis": "The current header must still logically own the captured actual cell. The registered button must be that cell or remain a descendant of it. Removed/reparented schema cells or nested buttons are rejected. Grid.GetColumn is read live, retaining column moves; header visual attachment is no longer needed for direct caller-owned header cells. The existing row/current-source/retirement predicate is unchanged and still runs before clipboard activation. Existing captions, column payloads, omission of empty/check-only columns, ordering and localization remain unchanged. Logical child membership may cost O(C) per column; this small context-menu cost is explicit rather than claimed constant."
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+        "sourceSha256": "1984a233e362d16c4b41b1436ed51c1bcf0517d8750e0f7e2b3eb2956af4ec62",
+        "callable": "RegisterHeaders.SchemaCell",
+        "kind": "lambda-expression",
+        "line": 297,
+        "endLine": 297,
+        "callableByteOffset": 10818,
+        "callableByteLength": 72,
+        "callableSha256": "7aa1306920dbcc15e89a2a47ceea088c90ae88b7c85784a28f4c73c2c837fbcd",
+        "bodyByteOffset": 10829,
+        "bodyByteLength": 61,
+        "bodySha256": "bb01b6a8e97fa91549bbbb1c7e38b53870de81c83d2be543cb665d50056c9208",
+        "time": "O(1 + E_native)",
+        "auxiliarySpace": "O(1 + S_native)",
+        "analysis": "Relocates the prior top-level schema-cell predicate to registration time. Iterative ancestor walk stops at the actual header child, capturing its object identity, never its column number."
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+        "sourceSha256": "1984a233e362d16c4b41b1436ed51c1bcf0517d8750e0f7e2b3eb2956af4ec62",
+        "callable": "CreateColumnCopy.ButtonOwnership",
+        "kind": "lambda-expression",
+        "line": 1246,
+        "endLine": 1246,
+        "callableByteOffset": 53956,
+        "callableByteLength": 48,
+        "callableSha256": "f7d4d98a7010a2bbd5da073a2b2462cecbcdbd1c82e625cc95370d0db77aaf34",
+        "bodyByteOffset": 53967,
+        "bodyByteLength": 37,
+        "bodySha256": "42327a02e9a31ceb751a77d72f611b4b9f69b4a11a6508e3bf3881f287aab393",
+        "time": "O(1 + E_native)",
+        "auxiliarySpace": "O(1 + S_native)",
+        "analysis": "Keeps nested-button ownership tied to the captured actual cell. A direct cell/button identity is admitted without requiring a now-detached visual parent. Otherwise the current parent walk must still reach that cell; no stale-schema fallback."
+      }
+    ],
+    "preserved": [
+      "The actual schema cell is borrowed; no column index, layout, row data or sort state is copied.",
+      "Current _header.Children membership and button-to-cell identity/ancestry are mandatory, rejecting removed/reparented schema entries.",
+      "Grid.Column remains a live read. Registration/list/menu order remains unchanged.",
+      "Table Stop clears the existing registration list, releasing captured cells with the other caption state.",
+      "All77 probe observations and their predicates, including disposed-gallery keyboard Copy, remain byte-identical.",
+      "No SDK, PDB, native, products, pin, index or commit action by this author."
+    ]
+  }
 }

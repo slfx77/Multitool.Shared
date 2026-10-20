@@ -294,6 +294,8 @@ internal sealed class TableState : IDisposable
 
         foreach (var button in DescendantsAndSelf(_header).OfType<Button>())
         {
+            var cell = FindAncestor(button, element => ReferenceEquals(VisualTreeHelper.GetParent(element), _header));
+            if (cell is not FrameworkElement headerCell) continue;
             var property = GetSortProperty(button);
             if (string.IsNullOrWhiteSpace(property))
             {
@@ -307,7 +309,7 @@ internal sealed class TableState : IDisposable
                 .TrimEnd()
                 .TrimEnd('▲', '▼')
                 .TrimEnd();
-            _headers.Add(new HeaderRegistration(button, label, property, owner));
+            _headers.Add(new HeaderRegistration(button, label, property, owner, headerCell));
             if (owner is not null) _languageOwners.Add(owner);
             button.Click += Header_Click;
         }
@@ -1229,6 +1231,7 @@ internal sealed class TableState : IDisposable
     /// <param name="isCurrent">The captured row's native ownership check.</param>
     private MenuFlyoutSubItem? CreateColumnCopy(Grid row, Func<bool> isCurrent)
     {
+        if (_header is null) return null;
         var menu = new MenuFlyoutSubItem { Text = _strings.GetString("Table.Copy") };
         AutomationProperties.SetAutomationId(menu, "Table.Copy.Columns");
         if (_localization is { } localization)
@@ -1236,9 +1239,12 @@ internal sealed class TableState : IDisposable
                 SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Table.Copy"));
         foreach (var header in _headers)
         {
-            var cell = FindAncestor(header.Button, element => ReferenceEquals(VisualTreeHelper.GetParent(element), _header));
-            if (cell is not FrameworkElement headerCell) continue;
-            var column = Grid.GetColumn(headerCell);
+            // The caller-owned schema can remain valid after its gallery detaches the header's visual tree.
+            // Retain the actual cell, while rejecting cells or buttons removed from that schema.
+            if (!_header.Children.Contains(header.Cell) ||
+                !ReferenceEquals(header.Button, header.Cell) &&
+                FindAncestor(header.Button, element => ReferenceEquals(element, header.Cell)) is null) continue;
+            var column = Grid.GetColumn(header.Cell);
             if (GetColumnValue(row, column, _treeView is not null, textOnly: true) is not { Length: > 0 } value) continue;
             var entry = new MenuFlyoutItem
             {

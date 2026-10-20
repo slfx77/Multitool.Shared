@@ -70,3 +70,16 @@ R4 also compiled with zero errors, then stopped on three S2971 findings before
 Gallery/native execution. The required eager snapshots are now explicit named
 locals immediately before the filtered loops. Their creation, deferred predicate
 evaluation and retirement order remain unchanged; this successor is unbuilt.
+
+R5 reached all 77 native observations: 76 passed; disposed-gallery keyboard Copy
+still failed. Its recorded row/container lifetime checks all passed, so the earlier
+template-flag correction did not repair that run. The disposed gallery already
+admits the retained table's current items; its retained reference is not the cause.
+
+The next source-only repair retains each registered header's actual schema cell
+while attached. Copy requires that cell still belong to the current header and
+its button still belong to that cell, then reads the current `Grid.Column`.
+This preserves live column moves and rejects removed/reparented schema entries
+without depending on the whole borrowed header staying visually mounted. The
+probe and all 77 predicates remain unchanged. Actual causality and acceptance
+remain pending; R5's failure is preserved in the dated table-Copy review.

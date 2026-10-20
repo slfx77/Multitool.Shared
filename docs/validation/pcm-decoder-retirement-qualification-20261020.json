@@ -1,0 +1,86 @@
+{
+  "qualifiedSource": "3574c19df604f0378293bdad130bdd34e1124801",
+  "runtimeCompiledSource": "7fa35696f3cfdedefc9f31b854595d85df5ed099",
+  "runtimeBuild": {
+    "warnings": 206,
+    "errors": 0,
+    "seconds": 13.62,
+    "affectedFindings": 0,
+    "retainedInR4": true
+  },
+  "testBuild": {
+    "warnings": 291,
+    "errors": 0,
+    "seconds": 33.16,
+    "retainedInR4": true
+  },
+  "tests": {
+    "cases": 65,
+    "methods": 36,
+    "passed": 65,
+    "failed": 0,
+    "skipped": 0,
+    "xmlAssemblySeconds": 0.47,
+    "runnerDisplayedSeconds": 1.048
+  },
+  "sourceDocuments": 5,
+  "sourceOccurrences": 8,
+  "functionalAccepted": true,
+  "sourceIdentityAccepted": true,
+  "rawTestSourceQualityAccepted": false,
+  "testExceptionCount": 11,
+  "actionableTestFindings": 0,
+  "sourceQualityAcceptedWithExceptions": true,
+  "overallScopedQualificationAccepted": true,
+  "consumerAdopted": false,
+  "nativePlaybackVerified": false,
+  "wholeApplicationAccepted": false,
+  "testExceptions": "pcm-decoder-retirement-test-exceptions-20261020.json",
+  "process": {
+    "id": 73292,
+    "exitCode": 0,
+    "absent": true,
+    "leaseReleased": true,
+    "timedOut": false
+  },
+  "evidence": {
+    "runtime-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pcm-decoder-retirement-20261020\\runtime-build.log.json",
+      "sha256": "2c7c1f44b50e78c46154fb034f062c22e1a9815e66afccc7a9215e929b2c582a"
+    },
+    "qualification-r2\\runtime-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pcm-decoder-retirement-20261020\\qualification-r2\\runtime-build.log.json",
+      "sha256": "5f4f5b0f26e2e56d65df2e0ea35f9a726b329afbbba07a9337b7cc3ca9a093af"
+    },
+    "qualification-r2\\tests-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pcm-decoder-retirement-20261020\\qualification-r2\\tests-build.log.json",
+      "sha256": "b3c015fef8a32ff2b1c2d6751c13612e01222d09c190945bfdaa2ffec5cb633b"
+    },
+    "qualification-r3\\tests-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pcm-decoder-retirement-20261020\\qualification-r3\\tests-build.log.json",
+      "sha256": "f12d116306fe2795fb9aacf9bea1d90d8e9bb39048d594dfc4af0ece9fd3d3c3"
+    },
+    "qualification-r3\\case-result.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pcm-decoder-retirement-20261020\\qualification-r3\\case-result.json",
+      "sha256": "95deaaa8ce769f1d5fb8d890aa1a9b54e2125602a0e264c29b26c16dfa401981"
+    },
+    "qualification-r4-execution-only\\case-result.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pcm-decoder-retirement-20261020\\qualification-r4-execution-only\\case-result.json",
+      "sha256": "4d09dd33afa860bcfc7632aedc6a935e31e9fee05a8210390e96a77f6f10dd2a"
+    },
+    "qualification-r4-execution-only\\source-correspondence.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pcm-decoder-retirement-20261020\\qualification-r4-execution-only\\source-correspondence.json",
+      "sha256": "296eb31fc299493ad23ebadb38067c884563c5ba2ecce919ed7fde424878eb03"
+    },
+    "qualification-r4-execution-only\\cases.xml": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pcm-decoder-retirement-20261020\\qualification-r4-execution-only\\cases.xml",
+      "sha256": "329ccd3c56dc21fcbe858913d3183eaf47f3db51c291e959d98cc69e67472759"
+    }
+  },
+  "limits": [
+    "Only portable PCM retirement and failed codec-admission prerequisite ownership are qualified; the new NMT DSP decoder has not been compiled or tested.",
+    "R1 runtime-quality rejection, R2 test-quality rejection and R3 zero-test unsupported report-option launch remain preserved. R4 executes retained runtime/test products without rebuilding.",
+    "The existing PcmStreamAudioSource sticky failure remains; retryable sources can now expose explicit cleanup recovery through PcmDecodedMediaDecoder.",
+    "No repository-wide diagnostic clearance, native playback/fallback, GUI, corpus/platform, publication or release acceptance."
+  ]
+}

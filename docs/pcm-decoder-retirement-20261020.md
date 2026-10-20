@@ -1,5 +1,9 @@
 # PCM decoder retirement — 2026-10-20
 
+Current portable qualification: source `3574c19d`, retained runtime `7fa35696`, all 65 cases / 36 methods pass with zero failures/skips. Actual source correspondence covers five executable documents / eight occurrences, including the retained Core owner. Media Full is 206 warnings / zero errors / 13.62 seconds; tests Full is 291 / zero / 33.16 seconds. Raw test quality remains false with 11 exact intentional exceptions and zero actionable findings. R4 uses the supported xUnit XML reporter and retained products, without rebuilding. Its test assembly time is 0.470 seconds; the runner displays 1.048 seconds. [Qualification result](validation/pcm-decoder-retirement-qualification-20261020.json). Consumer DSP integration and native playback remain open.
+
+Historical source/build sequence follows.
+
 The first Media Full build compiles with 207 warnings / zero errors in 21.21 seconds, but the scoped quality gate rejects the pre-existing S3267 constructor loop. Its failed receipt is retained under `TestOutput/pcm-decoder-retirement-20261020`; no test build or execution followed. The constructor now uses an equivalent ordered, short-circuit `Any` predicate. This successor remains unbuilt; native playback and consumer adoption have not run.
 
 `PcmDecodedMediaDecoder` now delegates the PCM source followed by its supplied dependent owners to the existing Core `MediaInputOwner`. The first disposal permanently closes decoder admission. Concurrent or synchronously reentrant calls share the active retirement attempt; after failure or cancellation, a later explicit disposal retries the unfinished prerequisite and its remaining dependents. Successfully retired prerequisites are not replayed. Constructor validation still completes before ownership transfer, and dependent owners still wait for successful source drain.

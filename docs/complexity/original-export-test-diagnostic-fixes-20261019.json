@@ -3,7 +3,7 @@
   "repository": "Multitool.Shared",
   "date": "2026-10-19",
   "scope": "One existing test source only:11async fixture-file calls and2captured-context drain awaits. Runtime, helper fixtures, prior M6 ledgers and all26methods/33literalcases remain unchanged.",
-  "status": "CORRECTED SOURCE CANDIDATE, UNBUILT/UNEXECUTED until later focused Core33 qualification.",
+  "status": "QUALIFIED TEST-ONLY SUCCESSOR at0cafc751: FullCore756warnings/0errors; unchanged33cases pass; zero owned-file diagnostics. Consumer/native/release acceptance remains separate.",
   "baselineHead": "a262a8f25b16d6076afedb0e1f54c80e06fcf7d2",
   "source": {
     "path": "tests/Slfx77.Multitool.Core.Tests/OriginalAssetExportOperationTests.cs",
@@ -215,5 +215,6 @@
   "acceptanceOpen": [
     "Focused Core build and all33 existing cases at corrected source.",
     "Actual source/PE/PDB correspondence and any applicable consumer/native/platform/release acceptance remain separate."
-  ]
+  ],
+  "qualification": "docs/validation/original-export-test-diagnostic-fixes-20261019.json"
 }

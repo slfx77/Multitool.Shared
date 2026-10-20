@@ -57,3 +57,11 @@ rejected its row. This fixes a source counterexample; an actual rerun must
 establish whether it repairs that recorded failure. No SDK, native run, consumer
 adoption or acceptance has been performed for this correction.
 [Scoped callable review](complexity/table-copy-row-retirement-20261020.json).
+
+The October 20 R3 WinUI build compiled with 110 warnings and no errors, but its
+component-quality gate rejected three S3267 loop findings before Gallery/native
+execution. Their source-only repair keeps each existing `ToArray()` snapshot
+before deferred `Where`, preserving order, predicates and per-item retirement.
+All 77 native observations remain unchanged. The original R3 quality rejection
+is preserved; the dated addendum in the existing scoped review records the new
+source hashes and changed callables. This successor remains unbuilt/unexecuted.

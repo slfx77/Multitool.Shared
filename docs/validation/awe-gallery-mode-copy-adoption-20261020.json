@@ -9,9 +9,9 @@
   "sourceDocumentCount": 18,
   "guiAcceptancePassed": false,
   "guiChecks": {
-    "passed": 8,
+    "passed": 7,
     "failed": 1,
-    "unreached": 2
+    "unreached": 3
   },
   "failure": "Require one visible active gallery with SelectionPattern (0); never use an inactive list peer.",
   "fixtureGuardAttempt": {
@@ -36,13 +36,13 @@
   ],
   "adoptedFileFindings": 0,
   "launch": {
-    "appPid": 27216,
+    "appPid": 41132,
     "exitCode": 0,
     "processAbsent": true,
     "leaseReleased": true,
     "forcedTermination": false,
     "launchLifecycleAccepted": true,
-    "finishedUtc": "2026-10-20T23:14:05.9773123+00:00"
+    "finishedUtc": "2026-10-20T23:44:42.4354806+00:00"
   },
   "evidence": {
     "qualification-freeze.json": {
@@ -229,17 +229,67 @@
       "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\diagnostic-launch-r3-01\\launch-state.json",
       "bytes": 1557,
       "sha256": "99ba221ccebba2623d3b858432671b001b57a9fa7d83de16b2270a7bf019a410"
+    },
+    "check-ui-diagnostic-r6.ps1": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\check-ui-diagnostic-r6.ps1",
+      "bytes": 32658,
+      "sha256": "000cd86de1d77b88c1f391f649ca8cc556531d31b5ce332440e03ad54a3a6343"
+    },
+    "diagnostic-r6-01/result.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\diagnostic-r6-01\\result.json",
+      "bytes": 30010,
+      "sha256": "35b796b682f05ed3e789c7bef70b8c53687a17f89a1779c8f206a933c4692b99"
+    },
+    "diagnostic-launch-r6-01/launch-state.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\diagnostic-launch-r6-01\\launch-state.json",
+      "bytes": 3343,
+      "sha256": "cd7e460e1ec2129c3c20464fd3bc32821510be11c834f31a57877fd5187fb4a8"
+    },
+    "diagnostic-r6-01/01-list-scroll-retained-after-outfit.png": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\diagnostic-r6-01\\01-list-scroll-retained-after-outfit.png",
+      "bytes": 161489,
+      "sha256": "28bc6871ae6ed5498f221921397a1e5bea13fbc33383a83e05a5409893259fb0"
+    },
+    "diagnostic-r6-01/02-active-gallery-selected-outfit.png": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\diagnostic-r6-01\\02-active-gallery-selected-outfit.png",
+      "bytes": 239952,
+      "sha256": "b91e81368ac6b7d120dac5708caf966da3f8ceebb25ce239b47785dc4851276e"
+    },
+    "diagnostic-r6-01/failure-before-restoration.png": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\diagnostic-r6-01\\failure-before-restoration.png",
+      "bytes": 236611,
+      "sha256": "08b21f4f33f0368deae6c2c77cc2e089ea547b390b78de79208ebcb93a26da03"
+    },
+    "diagnostic-launch-r6-01/stdout.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\diagnostic-launch-r6-01\\stdout.log",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    "diagnostic-launch-r6-01/stderr.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\diagnostic-launch-r6-01\\stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "check-ui-diagnostic-r7.ps1": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\check-ui-diagnostic-r7.ps1",
+      "bytes": 33088,
+      "sha256": "49133820f1c2ca5c4bcc5236d0e65c7f5bac8d216af57ceb7646774ac0e67009"
+    },
+    "check-ui-diagnostic-r7-wait-regression.ps1": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\check-ui-diagnostic-r7-wait-regression.ps1",
+      "bytes": 4553,
+      "sha256": "0009c737d55e1eab22a95badc803f663b6e0c09b8f98e6a2fb167b33cd753cdd"
     }
   },
   "limits": [
-    "Latest R5 is eight passes, one failure and two unreached checks; R3 eight/one/two and R4 nine/one/one remain separate actual runs. No union of passing checks establishes all eleven checks in one run.",
-    "The exact R5 call stack localizes the failed active-gallery query after the outfit wait, but the later successful candidate snapshot does not prove the first-query cause.",
-    "All three diagnostic PNG sets were viewed by the root session. R4 first screenshot is blank and does not establish first-frame readiness; R5 middle outfit evidence retains back-facing source-rest framing, five incomplete-preview warnings and zero clips.",
+    "Latest R6 is seven passes, one step08 failure and three unreached checks. R3 eight/one/two, R4 nine/one/one and R5 eight/one/two are preserved separately; no union of passes establishes all eleven checks in one run.",
+    "R6 records an unhandled active-gallery lookup inside the step08 Wait-Check callback at line373. The later ModelList selection-capable snapshot establishes recovery only, not the first-query state or cause.",
+    "Root inspected all three R6 PNGs. They show loaded base/outfit and later selected outfit4 with the independent base export check still checked; the failed step08 predicate remains failed. Back-facing framing, five incomplete-preview warnings and zero clips remain visible limitations. No geometry, animation, first-frame readiness or export-fidelity claim.",
     "Historical13-case receipts retain original identities; eight old binary paths were superseded before this batch and are not current proof. No portable tests or conversions repeated.",
-    "R4 step09 and R5 post-selection helper fixes are test-only transient-lookup handling within the same three-second wait budget. Production payload, eleven actions/assertions, scroll tolerance and restoration contract are unchanged.",
-    "Normal exit, process absence and released leases are launch-lifecycle evidence only. No overall GUI, full application or release acceptance; no native playback/listening or saved conversion-fidelity claim."
+    "R7 central callback-readiness handling retains the same three-second waits, eleven actions/assertions, scroll tolerance, fatal identity/budget guards and restoration contract. Five isolated non-GUI helper cases pass. Native R7 is unexecuted; this does not establish atomic UI state or absence of other timing failures. Production payload is unchanged.",
+    "Latest PID41132 exited zero, was absent afterward and released its lease without forced termination. This is launch-lifecycle evidence only; full eleven-check GUI, application and release acceptance remain false."
   ],
-  "diagnosticLimit": "R5 first failure is Active-Gallery > Selected-Row > Assert-Base at helper line378 after the outfit wait. The initial filtered query found zero candidates; the subsequent unfiltered diagnostic snapshot found an enabled, visible ModelList with SelectionPattern. The later snapshot establishes query recovery only; the state/cause at the first query is not proven.",
+  "diagnosticLimit": "R6 first failure is Active-Gallery > Selected-Row inside the step08 Wait-Check callback at helper line373; its lookup exception escapes the callback rather than becoming a normal not-ready result. The initial filtered query found zero candidates. A subsequent diagnostic snapshot found an enabled, visible ModelList with SelectionPattern, proving recovery only; the state/cause at the first query remains unproven.",
   "historicalGuiRuns": [
     {
       "id": "actual-02",
@@ -428,9 +478,103 @@
       "screenshotsViewedByRoot": true,
       "guiAcceptancePassed": false,
       "status": "ACTUAL_DIAGNOSTIC_RUN_COUNTS_NOT_MERGED"
+    },
+    {
+      "id": "R6",
+      "resultRef": "diagnostic-r6-01/result.json",
+      "helperRef": "check-ui-diagnostic-r6.ps1",
+      "helperSha256": "000cd86de1d77b88c1f391f649ca8cc556531d31b5ce332440e03ad54a3a6343",
+      "guiChecks": {
+        "passed": 7,
+        "failed": 1,
+        "unreached": 3
+      },
+      "failureStep": "08-second-row-preserves-export-checks",
+      "failure": "Require one visible active gallery with SelectionPattern (0); never use an inactive list peer.",
+      "activeGalleryFailureDiagnostic": {
+        "utc": "2026-10-20T23:44:24.4346003+00:00",
+        "restoring": false,
+        "filteredCandidateCount": 0,
+        "callStage": "Active-Gallery > Selected-Row > <ScriptBlock> > Wait-Check > <ScriptBlock> > Check > <ScriptBlock>",
+        "callStack": [
+          {
+            "function": "Active-Gallery",
+            "line": 188,
+            "position": "Get-PSCallStack|ForEach-Object {[ordered]@{function=$_.FunctionName;line=$_.ScriptLineNumber;position=$_.Position.Text}}"
+          },
+          {
+            "function": "Selected-Row",
+            "line": 215,
+            "position": "$items=@((Active-Gallery).GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection())"
+          },
+          {
+            "function": "<ScriptBlock>",
+            "line": 373,
+            "position": "(Has-Path (Selected-Row) $SecondModelPath) -and (Outfit-Value).id -ceq 'Models.Outfit.None'"
+          },
+          {
+            "function": "Wait-Check",
+            "line": 139,
+            "position": "& $Check"
+          },
+          {
+            "function": "<ScriptBlock>",
+            "line": 373,
+            "position": "Wait-Check {(Has-Path (Selected-Row) $SecondModelPath) -and (Outfit-Value).id -ceq 'Models.Outfit.None'} 'Second model did not select with its own default outfit.'"
+          },
+          {
+            "function": "Check",
+            "line": 328,
+            "position": "& $Body"
+          },
+          {
+            "function": "<ScriptBlock>",
+            "line": 371,
+            "position": "Check $taskNames[7] {\n  Act (Model-Row $SecondModelPath) 'select'\n  Wait-Check {(Has-Path (Selected-Row) $SecondModelPath) -and (Outfit-Value).id -ceq 'Models.Outfit.None'} 'Second model did not select with its own default outfit.'\n  if((Check-State $BaseModelPath) -ceq $taskOriginalChecks.base -or (Check-State $SecondModelPath) -cne $taskOriginalChecks.second){throw 'Preview row selection changed export checks.'}\n }"
+          }
+        ],
+        "candidates": [
+          {
+            "automationId": "ModelList",
+            "runtimeId": "42,9045546,4,128",
+            "processId": 41132,
+            "enabled": true,
+            "offscreen": false,
+            "bounds": {
+              "x": 780.0,
+              "y": 489.0,
+              "width": 318.0,
+              "height": 632.0
+            },
+            "selectionPattern": true,
+            "unavailable": {}
+          }
+        ],
+        "captureError": null
+      },
+      "launchRef": "diagnostic-launch-r6-01/launch-state.json",
+      "launch": {
+        "appPid": 41132,
+        "exitCode": 0,
+        "processAbsent": true,
+        "leaseReleased": true,
+        "forcedTermination": false,
+        "launchLifecycleAccepted": true,
+        "finishedUtc": "2026-10-20T23:44:42.4354806+00:00"
+      },
+      "elapsedSeconds": 16.7318307,
+      "screenshotRefs": [
+        "diagnostic-r6-01/01-list-scroll-retained-after-outfit.png",
+        "diagnostic-r6-01/02-active-gallery-selected-outfit.png",
+        "diagnostic-r6-01/failure-before-restoration.png"
+      ],
+      "screenshotsViewedByRoot": true,
+      "guiAcceptancePassed": false,
+      "status": "ACTUAL_DIAGNOSTIC_RUN_COUNTS_NOT_MERGED",
+      "visualLimits": "Root inspected all three PNGs. Selection/check independence is visually observed but does not replace the failed step08 predicate; no geometry/animation/first-frame readiness or conversion-fidelity claim."
     }
   ],
-  "latestGuiRun": "R5",
+  "latestGuiRun": "R6",
   "applicationAcceptancePassed": false,
   "releaseReady": false,
   "prelaunchGuardStops": [
@@ -470,6 +614,33 @@
       "waitBudgetSeconds": 3,
       "productionChanged": false,
       "actionsAssertionsAndToleranceChanged": false
+    },
+    {
+      "from": "R5",
+      "to": "R6",
+      "scope": "Test-only step09 moves the existing Assert-Base into the outfit Wait-Check predicate so both existing conditions settle within the same budget; no assertion is removed.",
+      "helperRefs": [
+        "check-ui-diagnostic-r5.ps1",
+        "check-ui-diagnostic-r6.ps1"
+      ],
+      "waitBudgetSeconds": 3,
+      "productionChanged": false,
+      "actionsAssertionsAndToleranceChanged": false
+    },
+    {
+      "from": "R6",
+      "to": "R7",
+      "scope": "Centralize callback readiness-read exception handling in existing Wait-Check and retain original failure details on timeout; remove redundant local catches. Target/process/global-budget guards outside the catch and all direct snapshots remain fatal.",
+      "helperRefs": [
+        "check-ui-diagnostic-r6.ps1",
+        "check-ui-diagnostic-r7.ps1"
+      ],
+      "waitBudgetSeconds": 3,
+      "productionChanged": false,
+      "actionsAssertionsAndToleranceChanged": false,
+      "newWaitSites": 0,
+      "nonGuiRegressionCasesPassed": 5,
+      "guiExecuted": false
     }
   ],
   "productionUnchangedAcrossDiagnosticRuns": {
@@ -486,13 +657,81 @@
     "allThreeDiagnosticPngSetsViewed": true,
     "R4": "First screenshot has a blank preview; do not claim first-frame readiness from this run.",
     "R5": "Middle screenshot shows the actual selected outfit; the source-rest model remains back-facing with the five-warning incomplete-preview banner and zero clips.",
-    "limits": "Screenshot review does not establish correct portrait orientation, idle animation, engine shading, converted animation or GLB/Blender fidelity."
+    "limits": "Screenshot review does not establish correct portrait orientation, idle animation, engine shading, converted animation or GLB/Blender fidelity.",
+    "reviewedRunIds": [
+      "R3",
+      "R4",
+      "R5",
+      "R6"
+    ],
+    "R6": "Root inspected all three captures. List and middle-thumbnail captures show loaded base plus outfit, back-facing with five incomplete-preview warnings and zero clips. Failure capture shows the actually selected outfit4 model rendered alone (32 triangles/59 bones), while the base export checkbox remains checked and the outfit dropdown is blank during detail rebuilding. This supports a limited selection/check independence observation, not the failed step08 predicate or geometry/animation/first-frame readiness/fidelity acceptance."
   },
   "preparedNextCheck": {
-    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\check-ui-diagnostic-r6.ps1",
-    "sha256": "000cd86de1d77b88c1f391f649ca8cc556531d31b5ce332440e03ad54a3a6343",
-    "status": "UNEXECUTED",
-    "change": "Assert-Base and the unchanged expected outfit identity share the existing step09 three-second readiness predicate; no separate fail-fast assertion afterward.",
-    "acceptanceClaim": false
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\check-ui-diagnostic-r7.ps1",
+    "sha256": "49133820f1c2ca5c4bcc5236d0e65c7f5bac8d216af57ceb7646774ac0e67009",
+    "status": "PREPARED_GUI_UNEXECUTED",
+    "change": "Existing Wait-Check catches only callback readiness-read exceptions within its original deadline and retains the original ErrorRecord, stack and inner exception on timeout. Target guards remain outside the catch; redundant local readiness catches are removed. No action replay, wait site, deadline, assertion, expected identity, tolerance or direct fatal snapshot changes.",
+    "nonGuiRegression": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-gallery-mode-copy-20261020\\check-ui-diagnostic-r7-wait-regression.ps1",
+      "sha256": "0009c737d55e1eab22a95badc803f663b6e0c09b8f98e6a2fb167b33cd753cdd",
+      "command": "pwsh -NoProfile -File check-ui-diagnostic-r7-wait-regression.ps1",
+      "cases": 5,
+      "passed": 5,
+      "failed": 0,
+      "guiExecuted": false,
+      "scope": "Extracts only actual R7 Wait-Check; stubs target guard and original75ms sleep. Covers transient exception/false/true, false deadline failure, timeout original-error/stack identity, initial fatal guard and later fatal guard after read failure."
+    },
+    "acceptanceClaim": false,
+    "limit": "Native R7 is unexecuted. No atomic UI state or general absence of timing failures is established."
+  },
+  "previousLatestGuiRuns": [
+    {
+      "id": "R5",
+      "guiChecks": {
+        "passed": 8,
+        "failed": 1,
+        "unreached": 2
+      },
+      "failure": "Require one visible active gallery with SelectionPattern (0); never use an inactive list peer.",
+      "launch": {
+        "appPid": 27216,
+        "exitCode": 0,
+        "processAbsent": true,
+        "leaseReleased": true,
+        "forcedTermination": false,
+        "launchLifecycleAccepted": true,
+        "finishedUtc": "2026-10-20T23:14:05.9773123+00:00"
+      },
+      "diagnosticLimit": "R5 first failure is Active-Gallery > Selected-Row > Assert-Base at helper line378 after the outfit wait. The initial filtered query found zero candidates; the subsequent unfiltered diagnostic snapshot found an enabled, visible ModelList with SelectionPattern. The later snapshot establishes query recovery only; the state/cause at the first query is not proven.",
+      "limits": [
+        "Latest R5 is eight passes, one failure and two unreached checks; R3 eight/one/two and R4 nine/one/one remain separate actual runs. No union of passing checks establishes all eleven checks in one run.",
+        "The exact R5 call stack localizes the failed active-gallery query after the outfit wait, but the later successful candidate snapshot does not prove the first-query cause.",
+        "All three diagnostic PNG sets were viewed by the root session. R4 first screenshot is blank and does not establish first-frame readiness; R5 middle outfit evidence retains back-facing source-rest framing, five incomplete-preview warnings and zero clips.",
+        "Historical13-case receipts retain original identities; eight old binary paths were superseded before this batch and are not current proof. No portable tests or conversions repeated.",
+        "R4 step09 and R5 post-selection helper fixes are test-only transient-lookup handling within the same three-second wait budget. Production payload, eleven actions/assertions, scroll tolerance and restoration contract are unchanged.",
+        "Normal exit, process absence and released leases are launch-lifecycle evidence only. No overall GUI, full application or release acceptance; no native playback/listening or saved conversion-fidelity claim."
+      ],
+      "visualReview": {
+        "reviewer": "Foundation root session",
+        "allThreeDiagnosticPngSetsViewed": true,
+        "R4": "First screenshot has a blank preview; do not claim first-frame readiness from this run.",
+        "R5": "Middle screenshot shows the actual selected outfit; the source-rest model remains back-facing with the five-warning incomplete-preview banner and zero clips.",
+        "limits": "Screenshot review does not establish correct portrait orientation, idle animation, engine shading, converted animation or GLB/Blender fidelity."
+      },
+      "resultRef": "diagnostic-r5-01/result.json",
+      "status": "PREVIOUS_LATEST_PRESERVED_NOT_MERGED"
+    }
+  ],
+  "pendingDiagnostic": {
+    "id": "R7",
+    "status": "PREPARED_NON_GUI_5_PASS_GUI_UNEXECUTED",
+    "result": null,
+    "helperRef": "check-ui-diagnostic-r7.ps1",
+    "helperSha256": "49133820f1c2ca5c4bcc5236d0e65c7f5bac8d216af57ceb7646774ac0e67009",
+    "regressionRef": "check-ui-diagnostic-r7-wait-regression.ps1",
+    "regressionSha256": "0009c737d55e1eab22a95badc803f663b6e0c09b8f98e6a2fb167b33cd753cdd",
+    "nonGuiCasesPassed": 5,
+    "guiAcceptancePassed": false,
+    "limit": "Helper-only regression passed; no new native result or eleven-check passing claim. Does not guarantee atomic UI state or remove other timing failures."
   }
 }

@@ -38,4 +38,4 @@ Three additional observations cover publication immediately after each mode
 return, and an explicit reset followed by immutable replacement and structural
 addition. All prior checks and tolerances remain. This follow-up is unbuilt and
 unexecuted; the linked review above describes the earlier candidate, not this
-follow-up. It does not establish the cause or repair of the retained AWE failure.
+[follow-up](complexity/gallery-mode-publication-intent-20261020.json). It does not establish the cause or repair of the retained AWE failure.

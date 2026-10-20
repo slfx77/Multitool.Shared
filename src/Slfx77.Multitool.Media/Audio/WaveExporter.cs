@@ -313,7 +313,10 @@ public static class WaveExporter
 
         if (sampleFrames is { } frames)
         {
-            ArgumentOutOfRangeException.ThrowIfNegative(frames, nameof(sampleFrames));
+            if (frames < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(sampleFrames));
+            }
             ValidatePcm16Loop(loop, frames);
         }
         var format = ValidatePcm16Layout(sampleRate, channels, ReadOnlySpan<short>.Empty, null).Format;

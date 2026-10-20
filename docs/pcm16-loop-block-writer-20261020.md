@@ -1,6 +1,6 @@
 # PCM16 block sampler-loop writer - source checkpoint
 
-Status: **SOURCE ONLY - UNBUILT / UNEXECUTED**. Only canonical Shared changes; pinned consumers and the active NMT qualification remain unchanged. No SDK, discovery, test, native, payload/corpus or resource workload ran.
+Status: **ANALYZER CORRECTION - CURRENT SOURCE UNBUILT / UNEXECUTED**. Historical qualification R1 compiled Media with Full analyzers: 208 warnings / 0 errors in 12.65 s and guards passed. Its source-quality gate failed on the sole new S3236 at WaveExporter.cs(316,65); the test-project build, focused 43 cases and binding did not run. That evidence remains historical and unchanged. Only canonical Shared source/note/M6 are corrected here; no workload ran for this correction.
 
 The additional WaveExporter.WritePcm16Blocks overload takes a required declared frame count before blocks and an explicit nullable Pcm16WaveLoop; only the cancellation token is optional. The original signature remains. New calls use `WritePcm16Blocks(output, rate, channels, frames, blocks, loop, token)`; use explicit null for known-count nonloop output. The six required arguments avoid adding ambiguity to existing five-argument default-token calls.
 
@@ -14,13 +14,13 @@ Working memory remains bounded serialization state plus fixed loop/count scalars
 
 The new focused source declares **20 cases / 11 methods**, all unrun. It includes independent literal stereo RIFF/smpl words and the 1024-Hz rounded period 976563 ns; reused-buffer backpressure and prefix/end-position checks; exact array byte parity with/without loops; malformed loop/count and RIFF preflight; short/long producers; late partial frames; cancellation; independent iterator/flush cleanup failures preserving the original error; writer failure/ownership; the old default-token call; and actual existing staged-owner preservation/cleanup.
 
-Future affected unchanged suites are Pcm16BlockWaveExporterTests and ExactPcm16WaveExporterTests (23 cases / 17 methods); with the new tests the source inventory totals 43 cases / 28 methods. These are declaration counts, not discovery or execution. No broad/native/corpus cohort or runner is prepared.
+Future affected unchanged suites are Pcm16BlockWaveExporterTests and ExactPcm16WaveExporterTests (23 cases / 17 methods); with the new tests the source inventory totals 43 cases / 28 methods. These are declaration counts, not discovery or execution. The prepared qualification scope remains exactly 43 cases / 28 methods; no broad/native/corpus cohort is included.
 
-Both authored C# files have zero tree-sitter ERROR/missing nodes; scoped git diff --check passes. Compilation, analyzers, tests and source/PDB binding remain unestablished. The [scoped M6](complexity/pcm16-loop-block-writer-20261020.json) records only changed/new callables, exact raw hashes/ranges and the two extraction checks.
+The correction replaces the caller-info guard with an explicit `frames < 0` comparison and `ArgumentOutOfRangeException(nameof(sampleFrames))`. It retains the public parameter name and eager rejection before loop validation, enumeration or output. Tests and assertions are unchanged. The [scoped M6](complexity/pcm16-loop-block-writer-20261020.json) refreshes the changed core callable, following ranges and raw source hash, and records the original R1 failure. Compilation, analyzer acceptance, tests and source/PDB binding for the corrected source remain unestablished.
 
 Raw source SHA-256:
 
 | Source | SHA-256 |
 | --- | --- |
-| src/Slfx77.Multitool.Media/Audio/WaveExporter.cs | 52969b03a11fcfe49e52bbe26893bd1e20603eee91711e15576eda3609a5109f |
+| src/Slfx77.Multitool.Media/Audio/WaveExporter.cs | e82cd8dc299c731acb8214cd0e9532f5acf9684f38c0175c12fe692e1e6efb6d |
 | tests/Slfx77.Multitool.Core.Tests/Pcm16LoopBlockWaveExporterTests.cs | 951634cd16e273f8b4bd765d49d005443aec74c8e9233aff2917e046f9e066f3 |

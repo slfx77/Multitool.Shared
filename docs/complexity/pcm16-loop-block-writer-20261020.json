@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "scope": "Declared-frame PCM16 block overload with literal sampler-loop metadata",
-  "status": "SOURCE_ONLY_UNBUILT_UNEXECUTED",
+  "status": "SOURCE_ONLY_ANALYZER_CORRECTION_UNBUILT_UNEXECUTED",
   "baseCommit": "f19d8d0d02d5cc93fc36de57a911c2bfc6b03974",
   "requirements": [
     "Preserve the original WritePcm16Blocks signature, nonloop bytes, complete-frame block policy, current-position header patching, first-failure cleanup and borrowed stream ownership.",
@@ -43,8 +43,8 @@
       "path": "src/Slfx77.Multitool.Media/Audio/WaveExporter.cs",
       "beforeGitBlobSha256": "75209a119d07494202cfa4ecf3493176259940d81fd0feb1f6b0cef2e04cd41a",
       "beforeWorkingTreeSha256": "c86e04010fb101482f08f65256643f7ad5feac196c133044830e7f0cd0d6b4c7",
-      "sha256": "52969b03a11fcfe49e52bbe26893bd1e20603eee91711e15576eda3609a5109f",
-      "bytes": 44596,
+      "sha256": "e82cd8dc299c731acb8214cd0e9532f5acf9684f38c0175c12fe692e1e6efb6d",
+      "bytes": 44645,
       "changedOrNewCallables": [
         {
           "name": "WaveExporter.WritePcm16Blocks",
@@ -70,18 +70,18 @@
           "name": "WaveExporter.WritePcm16BlocksCore",
           "kind": "method_declaration",
           "line": 301,
-          "endLine": 426,
+          "endLine": 429,
           "byteOffset": 21360,
-          "byteLength": 5057,
-          "sha256": "5332eabdc66547b88b5fef032ea69666ade80aea877f1a560bb386e1f28938f5",
+          "byteLength": 5106,
+          "sha256": "93bee2b591ea0f475b439efc981f5931c993d3bdd5306c4599340675f6f09ade",
           "costProfile": "streamingBlocks"
         },
         {
           "name": "WaveExporter.ValidatePcm16Layout",
           "kind": "method_declaration",
-          "line": 436,
-          "endLine": 473,
-          "byteOffset": 27229,
+          "line": 439,
+          "endLine": 476,
+          "byteOffset": 27278,
           "byteLength": 1749,
           "sha256": "3cde48d979eba172d4e9081e53337bbcc302c2b37a6ccaf36e96a77bec9687f8",
           "costProfile": "fixedMetadata"
@@ -89,9 +89,9 @@
         {
           "name": "WaveExporter.ValidatePcm16Loop",
           "kind": "method_declaration",
-          "line": 476,
-          "endLine": 492,
-          "byteOffset": 29103,
+          "line": 479,
+          "endLine": 495,
+          "byteOffset": 29152,
           "byteLength": 707,
           "sha256": "9b7d4c0e01b0f471977359606f132d39f1552964a3fd49baaedc9f7a78ffddeb",
           "costProfile": "fixedMetadata"
@@ -99,9 +99,9 @@
         {
           "name": "WaveExporter.WritePcm16Content",
           "kind": "method_declaration",
-          "line": 501,
-          "endLine": 514,
-          "byteOffset": 30446,
+          "line": 504,
+          "endLine": 517,
+          "byteOffset": 30495,
           "byteLength": 531,
           "sha256": "39af77b581d44f61c1759ca38c2ba23aaebc619f9c530226158a31795640240c",
           "costProfile": "arraySerialization"
@@ -109,9 +109,9 @@
         {
           "name": "WaveExporter.WritePcm16Sampler",
           "kind": "method_declaration",
-          "line": 517,
-          "endLine": 536,
-          "byteOffset": 31114,
+          "line": 520,
+          "endLine": 539,
+          "byteOffset": 31163,
           "byteLength": 911,
           "sha256": "c6c64126f7a07f1853b69daab73085d6537d73e3188e6b854878343a42a6db20",
           "costProfile": "fixedMetadata"
@@ -553,8 +553,8 @@
       "scope": "Syntax only"
     },
     "gitDiffCheck": "PASS",
-    "sdkBuild": "NOT_RUN",
-    "analyzers": "NOT_RUN",
+    "sdkBuild": "Historical R1 Media compilation succeeded (208 warnings / 0 errors / 12.65 s); current correction NOT_BUILT",
+    "analyzers": "Historical R1 Full source-quality gate FAILED: one new S3236 in WaveExporter.cs(316,65); current correction NOT_RUN",
     "discovery": "NOT_RUN",
     "testExecution": "NOT_RUN",
     "sourcePayloadBinding": "NOT_RUN",
@@ -566,5 +566,30 @@
     "The loop is literal smpl metadata only; audio is not repeated, retimed, normalized or transcoded. Empty PCM cannot carry a valid loop.",
     "Old unknown-length calls retain complete-frame rejection per block, header origin/end restoration, iterator disposal, borrowed output/flush and first failure preservation.",
     "All pinned consumer sources/products, NMT d16 qualification inputs, BMT Direct3D12 overlay paths, dirty locks, README, index, historical receipts and pins remain outside this slice. No consumer adoption or execution acceptance is claimed."
-  ]
+  ],
+  "qualificationR1Historical": {
+    "receipt": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r1/media-build.log.json",
+    "receiptSha256": "bef8795ea29bc01ad82d55eff70c28438aae8451a1ecdba3892868d186837163",
+    "head": "5f866476beb023ed3aea782fb124c27566e0408e",
+    "freezeSha256": "99ae4011e7dc022ee5c6ba0e40804509625a3d895269f694e9454914990b0bc1",
+    "mediaWarnings": 208,
+    "mediaErrors": 0,
+    "mediaBuildSeconds": 12.65,
+    "guardsPassed": true,
+    "sourceQualityAccepted": false,
+    "changedSourceWarningCount": 1,
+    "changedSourceWarning": "S3236 at WaveExporter.cs(316,65): explicit caller-info argument to ThrowIfNegative.",
+    "testProjectBuild": "NOT_RUN",
+    "focused43Cases": "NOT_RUN",
+    "sourceBinding": "NOT_RUN",
+    "immutableHistoricalEvidence": true
+  },
+  "analyzerCorrection": {
+    "beforeSourceSha256": "52969b03a11fcfe49e52bbe26893bd1e20603eee91711e15576eda3609a5109f",
+    "afterSourceSha256": "e82cd8dc299c731acb8214cd0e9532f5acf9684f38c0175c12fe692e1e6efb6d",
+    "callable": "WaveExporter.WritePcm16BlocksCore",
+    "change": "Use explicit frames < 0 and ArgumentOutOfRangeException(nameof(sampleFrames)); keep public parameter name and eager rejection before loop validation/enumeration/output.",
+    "currentCandidate": "UNBUILT_UNEXECUTED",
+    "testsOrAssertionsChanged": false
+  }
 }

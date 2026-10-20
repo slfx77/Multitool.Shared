@@ -637,10 +637,12 @@ public sealed class DecodedMediaProviderChainTests
         var retirement = Assert.IsType<MediaInputOwner>(failure.Data[DecodedMediaProviderChain.RetirementDataKey]);
 
         Assert.Same(inputCleanup, await Assert.ThrowsAsync<IOException>(() => retirement.DisposeAsync().AsTask()));
-        Assert.Equal(new[] { "partial", "partial", "input" }, events);
+        var expectedAfterInputFailure = new[] { "partial", "partial", "input" };
+        Assert.Equal(expectedAfterInputFailure, events);
         await retirement.DisposeAsync();
         await retirement.DisposeAsync();
-        Assert.Equal(new[] { "partial", "partial", "input", "input" }, events);
+        var expectedAfterRetry = new[] { "partial", "partial", "input", "input" };
+        Assert.Equal(expectedAfterRetry, events);
         Assert.Equal(2, partial.Attempts);
         Assert.Equal(2, input.Attempts);
     }
@@ -683,7 +685,8 @@ public sealed class DecodedMediaProviderChainTests
         Assert.IsType(original.GetType(), failure);
         if (failure is OperationCanceledException canceled) Assert.Equal(cancellation.Token, canceled.CancellationToken);
         else Assert.Same(original, failure);
-        Assert.Equal(new[] { "partial", "input" }, events);
+        var expectedRetirement = new[] { "partial", "input" };
+        Assert.Equal(expectedRetirement, events);
         Assert.Equal(1, partial.Attempts);
         Assert.Equal(1, input.Attempts);
         Assert.False(failure.Data.Contains(DecodedMediaProviderChain.CleanupFailureDataKey));

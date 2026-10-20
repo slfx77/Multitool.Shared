@@ -1,0 +1,94 @@
+{
+  "scope": "Only these exact two media test source hashes and diagnostic sites. No runtime warning exemption, suppression or assertion change.",
+  "rawSourceQualityAccepted": false,
+  "exceptions": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/DecodedMediaProviderChainTests.cs",
+      "line": 51,
+      "column": 28,
+      "rule": "S5034",
+      "sourceSha256": "83709fc63d6a55332553e876b96797ea2d39b1bf8ffdd64409b493f6b4033ec9",
+      "rationale": "Separate DisposeAsync invocations each return a new ValueTask consumed once; observing their shared Task more than once is permitted."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/DecodedMediaProviderChainTests.cs",
+      "line": 274,
+      "column": 13,
+      "rule": "S5034",
+      "sourceSha256": "83709fc63d6a55332553e876b96797ea2d39b1bf8ffdd64409b493f6b4033ec9",
+      "rationale": "Separate OpenAsync invocations are each consumed once, including the pre-canceled call."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/DecodedMediaProviderChainTests.cs",
+      "line": 525,
+      "column": 67,
+      "rule": "S5034",
+      "sourceSha256": "83709fc63d6a55332553e876b96797ea2d39b1bf8ffdd64409b493f6b4033ec9",
+      "rationale": "Failed disposal and explicit retry are separate method invocations and independently consumed ValueTasks."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PcmDecodedMediaDecoderTests.cs",
+      "line": 206,
+      "column": 13,
+      "rule": "S5034",
+      "sourceSha256": "2deea57c0b391b91703a71e478db020422d54aa6f0a639f4b052cf64a0d35cc8",
+      "rationale": "Separate video requests are each consumed once, including cancellation."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PcmDecodedMediaDecoderTests.cs",
+      "line": 234,
+      "column": 63,
+      "rule": "S5034",
+      "sourceSha256": "2deea57c0b391b91703a71e478db020422d54aa6f0a639f4b052cf64a0d35cc8",
+      "rationale": "Separate seek requests are each consumed once."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PcmDecodedMediaDecoderTests.cs",
+      "line": 255,
+      "column": 20,
+      "rule": "S5034",
+      "sourceSha256": "2deea57c0b391b91703a71e478db020422d54aa6f0a639f4b052cf64a0d35cc8",
+      "rationale": "The read ValueTask is converted once; subsequent observation uses that Task."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PcmDecodedMediaDecoderTests.cs",
+      "line": 295,
+      "column": 21,
+      "rule": "S5034",
+      "sourceSha256": "2deea57c0b391b91703a71e478db020422d54aa6f0a639f4b052cf64a0d35cc8",
+      "rationale": "Separate disposal calls wrap the same underlying sticky-failure Task; no ValueTask is consumed twice."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PcmDecodedMediaDecoderTests.cs",
+      "line": 321,
+      "column": 74,
+      "rule": "S5034",
+      "sourceSha256": "2deea57c0b391b91703a71e478db020422d54aa6f0a639f4b052cf64a0d35cc8",
+      "rationale": "Failed disposal and later retry are independent method invocations, each consumed once."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PcmDecodedMediaDecoderTests.cs",
+      "line": 401,
+      "column": 26,
+      "rule": "S5034",
+      "sourceSha256": "2deea57c0b391b91703a71e478db020422d54aa6f0a639f4b052cf64a0d35cc8",
+      "rationale": "Distinct reentrant and external disposal calls each convert once; the assertion intentionally observes one shared in-flight Task."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/DecodedMediaProviderChainTests.cs",
+      "line": 277,
+      "column": 9,
+      "rule": "S6966",
+      "sourceSha256": "83709fc63d6a55332553e876b96797ea2d39b1bf8ffdd64409b493f6b4033ec9",
+      "rationale": "Intentional synchronous pre-cancellation before opening, without changing the cancellation setup witness."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/PcmDecodedMediaDecoderTests.cs",
+      "line": 267,
+      "column": 13,
+      "rule": "S6966",
+      "sourceSha256": "2deea57c0b391b91703a71e478db020422d54aa6f0a639f4b052cf64a0d35cc8",
+      "rationale": "Intentional synchronous cancellation within the observed blocked-read retirement interval."
+    }
+  ]
+}

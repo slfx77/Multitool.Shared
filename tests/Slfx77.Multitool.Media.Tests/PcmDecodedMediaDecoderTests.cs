@@ -32,7 +32,8 @@ public sealed class PcmDecodedMediaDecoderTests
         Assert.Equal(track.Revision, actual.Revision);
         Assert.Equal(track.Platform, actual.Platform);
         Assert.Equal("ADS revision 1 / PS2", Assert.Single(actual.VerifiedCoverage!));
-        Assert.Equal(new[] { "left", "right" }, actual.Audio!.ChannelLabels);
+        var expectedChannelLabels = new[] { "left", "right" };
+        Assert.Equal(expectedChannelLabels, actual.Audio!.ChannelLabels);
         Assert.Equal(new DecodedMediaTrackSelection(null, track.Id), decoder.Selection);
         Assert.Equal(origin, decoder.Description.TimelineOrigin);
         var samples = new float[4];
@@ -61,6 +62,7 @@ public sealed class PcmDecodedMediaDecoderTests
         var owner = new PcmDecodedTestOwner("caller-lease", events);
         var track = new DecodedMediaTrack("private:A0", DecodedMediaKind.Audio, "pcm.u8", true,
             Audio: new DecodedAudioFormat(8000, 1));
+        var invalidChannelLabels = new[] { "left", "right" };
         track = invalidMetadata switch
         {
             0 => track with { Kind = DecodedMediaKind.Video },
@@ -68,7 +70,7 @@ public sealed class PcmDecodedMediaDecoderTests
             2 => track with { Audio = null },
             3 => track with { Audio = new DecodedAudioFormat(48000, 1) },
             4 => track with { Audio = new DecodedAudioFormat(8000, 2) },
-            5 => track with { Audio = new DecodedAudioFormat(8000, 1, new[] { "left", "right" }) },
+            5 => track with { Audio = new DecodedAudioFormat(8000, 1, invalidChannelLabels) },
             6 => track with { Id = " " },
             7 => track with { Codec = " " },
             8 => track with { Video = new DecodedVideoFormat(1, 1, 1, 1) },
@@ -330,7 +332,8 @@ public sealed class PcmDecodedMediaDecoderTests
 
         await decoder.DisposeAsync();
         await decoder.DisposeAsync();
-        Assert.Equal(new[] { "source", "source", "lease" }, events);
+        var expectedRetirement = new[] { "source", "source", "lease" };
+        Assert.Equal(expectedRetirement, events);
         Assert.Equal(2, attempts);
         Assert.Equal(1, owner.DisposeCalls);
         Assert.Equal(0, source.ReadCalls);
@@ -360,13 +363,15 @@ public sealed class PcmDecodedMediaDecoderTests
         var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.f32", default, first, failing, last);
 
         Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => decoder.DisposeAsync().AsTask()));
-        Assert.Equal(new[] { "source", "first-lease", "retry-lease" }, events);
+        var expectedAfterFailure = new[] { "source", "first-lease", "retry-lease" };
+        Assert.Equal(expectedAfterFailure, events);
         Assert.Equal(1, first.DisposeCalls);
         Assert.Equal(0, last.DisposeCalls);
 
         await decoder.DisposeAsync();
         await decoder.DisposeAsync();
-        Assert.Equal(new[] { "source", "first-lease", "retry-lease", "retry-lease", "last-lease" }, events);
+        var expectedAfterRetry = new[] { "source", "first-lease", "retry-lease", "retry-lease", "last-lease" };
+        Assert.Equal(expectedAfterRetry, events);
         Assert.Equal(2, attempts);
         Assert.Equal(1, first.DisposeCalls);
         Assert.Equal(1, last.DisposeCalls);
@@ -411,7 +416,8 @@ public sealed class PcmDecodedMediaDecoderTests
         }
 
         await decoder.DisposeAsync();
-        Assert.Equal(new[] { "source", "lease" }, events);
+        var expectedRetirement = new[] { "source", "lease" };
+        Assert.Equal(expectedRetirement, events);
         Assert.Equal(1, attempts);
         Assert.Equal(1, owner.DisposeCalls);
     }

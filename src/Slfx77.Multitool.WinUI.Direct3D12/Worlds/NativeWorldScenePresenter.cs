@@ -33,7 +33,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     layer sets are lowered once with the world view's policy before it is composed (every set drawn, an exclusive
 ///     group at its default-on alternative; <see cref="WorldSceneLayerLowering" />), because the native scene stack
 ///     draws no layer set and refuses a document that declares one; the lowering is recorded in
-///     <see cref="LayerLowerings" /> and noted on the scene. Its source geometry forms, source images and extras are
+///     <see cref="LayerLowerings" /> and noted in <see cref="Notes" />. Its source geometry forms, source images and extras are
 ///     lowered next (<see cref="WorldSceneSourceLowering" />: face lists, point indices, attribute streams and normal
 ///     provenance dropped, vertex normals rescaled to unit length, each source image drawn from the PNG the model carries
 ///     for it, nothing drawn changed), recorded in
@@ -53,6 +53,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     document's <see cref="WorldSceneDocument.ScreenBackground" /> is drawn first in every frame; the presenter
 ///     advances its frame counter at the source's rate only while the scene is shown and its pane active, and never
 ///     resets it (<see cref="BackgroundFrame" />).
+///     <para>
+///         Notes are not drawn over the scene (owner request, October 2026): <see cref="Notes" /> publishes them with
+///         their <see cref="WorldSceneNoteKind" />, warnings for what the viewer misses (models that could not be
+///         loaded, shared identities, a failed click) and information for what was lowered or skipped, and a host shows
+///         the warnings in its own status line, as <see cref="WorldViewerHost" /> does.
+///     </para>
 ///     <para>
 ///         Selection uses the presenter's own element domain: one occurrence per selectable placement, numbered by
 ///         <see cref="MaterializedMarkerTargets.FromElements" /> with the full 64-bit identities, scoped to the scene
@@ -100,6 +106,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         TextWrapping = TextWrapping.Wrap, Margin = new Thickness(16), Visibility = Visibility.Collapsed
     };
 
+    // No longer placed in the view: the notes are published through Notes. UpdateOverlay still writes this text.
     private readonly TextBlock _note = new()
     {
         HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, FontSize = 12,
@@ -156,7 +163,6 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _root.Children.Add(_view);
         _root.Children.Add(_loading);
         _root.Children.Add(_message);
-        _root.Children.Add(_note);
         _pointSampled = _options.PointSampledTextures;
         _hiddenLayerSets.UnionWith(_options.HiddenLayerSets);
         _pointSampling.IsOn = _pointSampled;
@@ -174,7 +180,6 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         AutomationProperties.SetAutomationId(_loading, "WorldScene.Loading");
         AutomationProperties.SetAutomationId(_message, "WorldScene.Message");
         AutomationProperties.SetLiveSetting(_message, AutomationLiveSetting.Polite);
-        AutomationProperties.SetAutomationId(_note, "WorldScene.Note");
         AutomationProperties.SetAutomationId(_settings, "WorldScene.Settings");
         AutomationProperties.SetHeadingLevel(_cameraHeading, AutomationHeadingLevel.Level3);
         AutomationProperties.SetHeadingLevel(_displayHeading, AutomationHeadingLevel.Level3);
@@ -267,6 +272,13 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     ///     when no model carried any and while nothing is shown.
     /// </summary>
     public IReadOnlyList<WorldSceneSourceLowering> SourceLowerings { get; private set; } = [];
+
+    /// <inheritdoc />
+    /// <remarks>
+    ///     A new list whenever the collected notes change, in the order they were found; empty while nothing is shown.
+    ///     A failed click adds its warning to the shown scene's notes.
+    /// </remarks>
+    public IReadOnlyList<WorldSceneNote> Notes { get; private set; } = [];
 
     /// <inheritdoc />
     public FrameworkElement View => _root;
@@ -757,7 +769,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                                             ArithmeticException or OperationCanceledException)
         {
             _notes.Add(Message("WorldScene.Failed", failure.Message));
-            UpdateOverlay();
+            Publish();
         }
     }
 
@@ -1081,12 +1093,32 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         Publish();
     }
 
-    /// <summary>Shows the current state and raises <see cref="StateChanged" />.</summary>
+    /// <summary>Publishes the notes, shows the current state and raises <see cref="StateChanged" />.</summary>
     private void Publish()
     {
+        PublishNotes();
         UpdateOverlay();
         UpdateDisplayControls();
         StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Publishes a new <see cref="Notes" /> list when the collected notes differ from the published ones.</summary>
+    private void PublishNotes()
+    {
+        if (SameNotes(Notes, _notes)) return;
+        Notes = [.. _notes.Select(static note => WorldSceneNote.Create(note.Key, note.Arguments))];
+    }
+
+    /// <summary>Compares published notes with the collected ones by key and argument values, in order.</summary>
+    /// <param name="published">The published notes.</param>
+    /// <param name="notes">The collected keys and arguments.</param>
+    /// <returns>True when both hold the same notes.</returns>
+    private static bool SameNotes(IReadOnlyList<WorldSceneNote> published,
+        List<(string Key, object?[] Arguments)> notes)
+    {
+        return published.Count == notes.Count && published.Zip(notes).All(static pair =>
+            string.Equals(pair.First.Key, pair.Second.Key, StringComparison.Ordinal) &&
+            pair.First.Arguments.SequenceEqual(pair.Second.Arguments));
     }
 
     /// <summary>Rejects a continuation of a replaced, canceled or disposed presentation.</summary>
@@ -1150,7 +1182,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         UpdateOverlay();
     }
 
-    /// <summary>Shows the loading indicator, the blocking message and the notes.</summary>
+    /// <summary>Shows the loading indicator and the blocking message; the note text is no longer placed in the view.</summary>
     private void UpdateOverlay()
     {
         _loading.IsActive = _preparing;

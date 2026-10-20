@@ -71,6 +71,12 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
     /// <summary>The entry whose scene places the layered model.</summary>
     internal const string LayeredEntryId = "keep";
 
+    /// <summary>The model key no content resolves, placed when <see cref="PlaceMissingModel" /> is set.</summary>
+    internal const string MissingKey = "missing";
+
+    /// <summary>The marker the missing model is placed on: boxes stand on markers 2 to 10, the layered model on 11.</summary>
+    internal const int MissingMarker = 12;
+
     /// <summary>The keep scene's motion options: the derived Bethesda defaults' eye height, given explicitly.</summary>
     internal static readonly CameraMotionOptions LayeredMotion = new(Vector3.UnitZ, eyeHeight: 112);
 
@@ -130,6 +136,13 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
 
     /// <summary>Gets the number of scene loads.</summary>
     internal int SceneLoads => Volatile.Read(ref _sceneLoads);
+
+    /// <summary>
+    ///     Gets or sets whether the scenes loaded from now on also place a model no content resolves
+    ///     (<see cref="MissingKey" /> on <see cref="MissingMarker" />), so the town composes 9 of its 10 placements and the
+    ///     presenter notes the missing one. Set on the UI thread before the scene loads; off by default.
+    /// </summary>
+    internal bool PlaceMissingModel { get; set; }
 
     /// <summary>Gets the fixed generation.</summary>
     public long CurrentGeneration => Generation;
@@ -297,7 +310,8 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
 
     /// <summary>
     ///     Builds an entry's scene: nine boxes on the box markers, a flat ground and a start pose; the keep's scene also
-    ///     places the layered model on <see cref="LayeredMarker" />.
+    ///     places the layered model on <see cref="LayeredMarker" />, and with <see cref="PlaceMissingModel" /> set every
+    ///     scene also places the missing model on <see cref="MissingMarker" />.
     /// </summary>
     /// <param name="entry">The entry.</param>
     /// <param name="cancellationToken">Checked before building.</param>
@@ -319,6 +333,12 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
             instances.Add(new WorldSceneInstance(MarkerId(LayeredMarker), WorldViewerProbeContent.LayeredKey,
                 PlacementTransform(LayeredMarker), new Bounds3(new Vector3(-extent, -extent, -1), new Vector3(extent)),
                 LayeredMarker % 4));
+        }
+
+        if (PlaceMissingModel)
+        {
+            instances.Add(new WorldSceneInstance(MarkerId(MissingMarker), MissingKey, PlacementTransform(MissingMarker),
+                new Bounds3(-Vector3.One, Vector3.One), MissingMarker % 4));
         }
 
         var scene = new WorldSceneDocument(Frame, Vector3.UnitZ,

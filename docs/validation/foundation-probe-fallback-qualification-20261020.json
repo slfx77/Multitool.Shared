@@ -558,5 +558,81 @@
         "pinChanged": false
       }
     }
-  ]
+  ],
+  "currentStatus": {
+    "sharedFallbackPortableComponentQualified": true,
+    "nmtVabKatPortableComponentQualified": true,
+    "nmtAudioLifecycleQualified": false,
+    "nmtWindowsLocalizationSuccessorBuilt": false,
+    "next": "Purposeful Windows application build/binding, exact graph, matching probe build/binding, then originalAudio9 in a separate coordinated window. No Core33, unchanged portable runtime or154 repetition."
+  },
+  "portableTestSuccessor": {
+    "sourceCommit": "2d683fa3543696d701abad77d8ded3711a5839b4",
+    "sharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+    "freezeSha256": "68d013ac17ef4c2da65090b647dfc89436ccc3660e7ce64e4c64ca5a7139ef74",
+    "runtimeBuildHead": "64b76699933288fe8dc20e66ae655f4c28391c98",
+    "runtimeRebuilt": false,
+    "build": {
+      "sdkExitCode": 0,
+      "warnings": 632,
+      "errors": 0,
+      "elapsedSeconds": 102.7,
+      "afterGuardMatched": true,
+      "changedSourceWarningCount": 0,
+      "functionalExecutionEligible": true,
+      "sourceQualityAccepted": true
+    },
+    "tests": {
+      "cases": 154,
+      "methods": 76,
+      "passed": 154,
+      "failed": 0,
+      "skipped": 0,
+      "elapsedSeconds": 2.829,
+      "normalExit": true,
+      "processAbsent": true,
+      "leaseReleased": true
+    },
+    "binding": {
+      "functionalAccepted": true,
+      "sourceIdentityAccepted": true,
+      "sourceQualityAccepted": true,
+      "overallQualificationAccepted": true,
+      "selectedAuthoredDocuments": 13,
+      "sourceOccurrences": 17,
+      "newPePdbPairs": 1,
+      "retainedNmtRuntimePePdbPairs": 2,
+      "retainedSharedPePdbIdentityPairs": 8,
+      "producerDeploymentMatched": true,
+      "executionPayloadMatched": true,
+      "assembliesLoaded": false
+    },
+    "scope": "Portable component qualification only: four unchanged runtime documents retain original accepted R2 runtime proof; nine current test documents bind actual154case execution. Native localization/audio, codec fidelity, whole application and release remain open.",
+    "references": {
+      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r3/qualification-freeze.json": {
+        "sha256": "68d013ac17ef4c2da65090b647dfc89436ccc3660e7ce64e4c64ca5a7139ef74",
+        "bytes": 176833
+      },
+      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r3/portable-test-build.log.json": {
+        "sha256": "d3720b8d1e1a26332cece3bc89e690371900a6354b96cea3a4e755a52c1a59c0",
+        "bytes": 3958
+      },
+      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r3/case-result.json": {
+        "sha256": "a3e82e24a720d46923e05d317121490a209e4e715d205999ac2b2c59b3841957",
+        "bytes": 21656
+      },
+      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r3/cases.json": {
+        "sha256": "154ec7d6d0a60dbf1af6d262e57f852f6cb3422baf90fe6e9fd01c7bdede93ba",
+        "bytes": 144916
+      },
+      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r3/source-correspondence.json": {
+        "sha256": "6d7dc6ca185cb1fa3bb169cee9de13e0b813c535261bba386bba48aad5587fbb",
+        "bytes": 22998
+      },
+      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r3/peer-release-extension.json": {
+        "sha256": "5fbfc94f37bf6f1c0a190e0896f8ff97ae90b990d4d4652f812a217333c2fae9",
+        "bytes": 313
+      }
+    }
+  }
 }

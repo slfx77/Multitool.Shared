@@ -563,8 +563,12 @@
     "sharedFallbackPortableComponentQualified": true,
     "nmtVabKatPortableComponentQualified": true,
     "nmtAudioLifecycleQualified": false,
-    "nmtWindowsLocalizationSuccessorBuilt": false,
-    "next": "Purposeful Windows application build/binding, exact graph, matching probe build/binding, then originalAudio9 in a separate coordinated window. No Core33, unchanged portable runtime or154 repetition."
+    "nmtWindowsLocalizationSuccessorBuilt": true,
+    "next": "Source trace and failure-only diagnostic enrichment around the unchanged compound reset-reentry assertion; identify its failed predicate before behavioral changes. Preserve all actual failure receipts; no blind retry or Core33/154/unchanged application repetition.",
+    "nmtWindowsLocalizationSourceBound": true,
+    "nmtAudioNativePassed": 2,
+    "nmtAudioNativeFailed": 1,
+    "nmtAudioNativeUnreached": 6
   },
   "portableTestSuccessor": {
     "sourceCommit": "2d683fa3543696d701abad77d8ded3711a5839b4",
@@ -632,6 +636,123 @@
       "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r3/peer-release-extension.json": {
         "sha256": "5fbfc94f37bf6f1c0a190e0896f8ff97ae90b990d4d4652f812a217333c2fae9",
         "bytes": 313
+      }
+    }
+  },
+  "windowsNativeSuccessor": {
+    "sourceCommit": "caacf744dcae55925bceca82bfe34f846742b269",
+    "implementationCommit": "2d683fa3543696d701abad77d8ded3711a5839b4",
+    "sharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+    "freezeSha256": "dd67a874cc9cb5bf6ab5e334f6890d75899868cd817b935c24e5d84bfdad4903",
+    "applicationBuild": {
+      "sdkExitCode": 0,
+      "warnings": 293,
+      "errors": 0,
+      "elapsedSeconds": 208.46,
+      "afterGuardMatched": true,
+      "changedSourceWarningCount": 0,
+      "sourceQualityAccepted": true
+    },
+    "applicationBinding": {
+      "accepted": true,
+      "sourceDocuments": 2,
+      "newPePdbPairs": 1,
+      "assembliesLoaded": false
+    },
+    "probeBuild": {
+      "sdkExitCode": 0,
+      "warnings": 23,
+      "errors": 0,
+      "elapsedSeconds": 27.31,
+      "afterGuardMatched": true,
+      "changedSourceWarningCount": 2,
+      "sourceQualityAccepted": false,
+      "changedSourceWarnings": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\AudioSourceRetirementChecks.cs(182,79): warning S3011: Make sure that this accessibility bypass is safe here. [C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\AudioSourceRetirementChecks.cs(198,96): warning S3011: Make sure that this accessibility bypass is safe here. [C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.csproj]"
+      ]
+    },
+    "probeBinding": {
+      "accepted": true,
+      "sourceDocuments": 4,
+      "newPePdbPairs": 1,
+      "assembliesLoaded": false
+    },
+    "native": {
+      "freezeSha256": "dd67a874cc9cb5bf6ab5e334f6890d75899868cd817b935c24e5d84bfdad4903",
+      "bindingSha256": "00fe6901213602642737b6aa8c0577cd1c160ad2d7adaa2602bb65b349d03723",
+      "startedUtc": "2026-10-20T10:30:08.7330073+00:00",
+      "limitSeconds": 60,
+      "normalCloseGraceSeconds": 10,
+      "killGraceSeconds": 5,
+      "pid": 53276,
+      "startUtcTicks": 639280890096966734,
+      "exitCode": 1,
+      "timedOut": false,
+      "forcedTermination": false,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "accepted": false,
+      "finishedUtc": "2026-10-20T10:30:12.8269072+00:00",
+      "failure": "Exact audio9-observation inventory did not pass completely.",
+      "cleanupFailures": [],
+      "scope": "Optional actual audio-tab nine-observation lifecycle probe only; configured native source publication, held lease, synchronous reset, failed roots/retry/temp retention. Not decoding, conversion or ordinary fresh-source admission while old cleanup fails."
+    },
+    "observations": [
+      {
+        "Name": "audio-actual-empty-folder-generation-published",
+        "Passed": true
+      },
+      {
+        "Name": "audio-native-reentry-witness-armed",
+        "Passed": true
+      },
+      {
+        "Name": "audio-synchronous-native-reset-reentry-joins-published-marker",
+        "Passed": false
+      }
+    ],
+    "passed": 2,
+    "failed": 1,
+    "unreached": 6,
+    "failure": "System.InvalidOperationException: Native video browser observation failed: audio-synchronous-native-reset-reentry-joins-published-marker\r\n   at NeversoftMultitool.Validation.VideoBrowserRetirement.VideoBrowserRetirementProbe.Check(String name, Boolean passed) in C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.cs:line 467\r\n   at NeversoftMultitool.Validation.VideoBrowserRetirement.VideoBrowserRetirementProbe.CheckAudioSynchronousResetAsync() in C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\AudioSourceRetirementChecks.cs:line 157\r\n   at NeversoftMultitool.Validation.VideoBrowserRetirement.VideoBrowserRetirementProbe.CheckAudioSourceRetirementAsync() in C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\AudioSourceRetirementChecks.cs:line 75\r\n   at NeversoftMultitool.Validation.VideoBrowserRetirement.VideoBrowserRetirementProbe.RunAsync() in C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.cs:line 151\r\n   at NeversoftMultitool.Validation.VideoBrowserRetirement.VideoBrowserRetirementProbe.OnLoaded(Object sender, RoutedEventArgs args) in C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.cs:line 91",
+    "scope": "Actual repaired localization and first source publication work in fresh native app. Compound synchronous reset-reentry assertion fails; receipt does not identify its failed conjunct. No completed Audio9, codec decoding/listening, ordinary failed-source replacement admission or release qualification.",
+    "references": {
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r9-windows-localization/qualification-freeze.json": {
+        "sha256": "dd67a874cc9cb5bf6ab5e334f6890d75899868cd817b935c24e5d84bfdad4903",
+        "bytes": 29389
+      },
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r9-windows-localization/windows-app-build.log.json": {
+        "sha256": "6b6f2672ab630e7ab7a6078d111c2bb0cefd3487734d74d89ee066a30930e8e7",
+        "bytes": 2391
+      },
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r9-windows-localization/windows-app-source-correspondence.json": {
+        "sha256": "8b31c938a7e44b81dc7c6083ec2b690ae4736fcca5113f5e47bcf243e90c8ccb",
+        "bytes": 6577
+      },
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r9-windows-localization/evaluated-reference-check.json": {
+        "sha256": "823d90d76eb1aecfd9cc7f1f249cd5a7c99b4de0795b451e0f623660cbc971d8",
+        "bytes": 1550
+      },
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r9-windows-localization/windows-probe-build.log.json": {
+        "sha256": "8c857e6064586db3d3c7b052ed5133959913744f03979a7c1da4f77eab0c3825",
+        "bytes": 1382
+      },
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r9-windows-localization/windows-probe-source-correspondence.json": {
+        "sha256": "00fe6901213602642737b6aa8c0577cd1c160ad2d7adaa2602bb65b349d03723",
+        "bytes": 8674
+      },
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r9-windows-localization/audio-reset-native-1.json": {
+        "sha256": "018cbba0af6e7fc154e77480992c6c6e92e549fac8bedeb78430327b1be1d716",
+        "bytes": 2605
+      },
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r9-windows-localization/audio-reset-native-1-exit.json": {
+        "sha256": "a9c30c3c7758e28e9e27bab612cf22baf1a20633609858b6bd2b102279a00b72",
+        "bytes": 946
+      },
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r9-windows-localization/peer-release-extension.json": {
+        "sha256": "efe92cb1751ad7cc3de068ac532c45bab9ad695a422b4a09382feba1b4c6b1f3",
+        "bytes": 288
       }
     }
   }

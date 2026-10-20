@@ -107,36 +107,124 @@
     }
   },
   "latestWindow": {
-    "recordedUtc": "2026-10-20T09:28:05.774330+00:00",
-    "scope": "Fresh K7 stopped boundary October20 04:17CDT; explicit extension to04:27, returned early04:25. No repeated old cohort or applicationWindows/dependency build.",
+    "recordedUtc": "2026-10-20T10:00:07.967546+00:00",
+    "scope": "Fresh Bethesda October20 04:43CDT release, explicit04:49 extension to04:54, RETURNED04:53 with all owned SDK/test/native processes and leases terminal.",
     "source": {
-      "sharedClassifierSource": "3cf15b420cb2303d3b26d33b263f5d11f8e6a02c",
-      "nmtHead": "5b0f04ddc04bf8e0f0c2128d983469e36e263f62",
+      "canonicalSharedQualificationHead": "0a6ab053d7c48da2a6383e27380a0385ff7b9d69",
+      "sharedLinkedImplementation": "d624a831ace9aa31fabc735da76c788b34e880ad",
+      "nmtHead": "64b76699933288fe8dc20e66ae655f4c28391c98",
       "nmtSharedPin": "15d3458e67a4feb407f10175684ff40049069606",
-      "executedWindowsAppSource": "935bf2f7ce4744db80f985a1fe56593ca6b4590d"
+      "nativeExecutedWindowsSource": "935bf2f7ce4744db80f985a1fe56593ca6b4590d"
     },
     "classifier": {
-      "sdkBuildExitCode": 0,
-      "warnings": 324,
-      "errors": 0,
-      "elapsedSeconds": 55.23,
-      "afterGuardMatched": true,
-      "strictBuildGateAccepted": false,
-      "findingCount": 2,
-      "findings": {
-        "RCS1194": 1,
-        "S3871": 1
+      "accepted": true,
+      "build": {
+        "project": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+        "framework": "net10.0",
+        "configuration": "Release",
+        "analyzerProfile": "Full",
+        "buildProjectReferences": false,
+        "sdkExitCode": 0,
+        "sdkWarnings": 322,
+        "sdkErrors": 0,
+        "sdkElapsed": "00:00:55.01",
+        "sdkElapsedSeconds": 55.01,
+        "changedSourceWarningCount": 0,
+        "afterGuardMatched": true,
+        "accepted": true
       },
-      "expectedCases": 33,
-      "testsExecuted": false,
-      "sourceBindingExecuted": false
+      "tests": {
+        "class": "Slfx77.Multitool.Core.Tests.NativeMediaUnsupportedTests",
+        "cases": 33,
+        "methods": 8,
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "duplicate": 0,
+        "otherStatus": 0,
+        "methodCountMismatches": 0,
+        "actualPerMethod": {
+          "Slfx77.Multitool.Core.Tests.NativeMediaUnsupportedTests.UnsupportedCodesRetainStructuredFailure": 3,
+          "Slfx77.Multitool.Core.Tests.NativeMediaUnsupportedTests.OperationalHResultsDoNotAdmitTrackStatusFallback": 5,
+          "Slfx77.Multitool.Core.Tests.NativeMediaUnsupportedTests.NestedUnsupportedErrorsDoNotReplaceTheSuppliedFailure": 2,
+          "Slfx77.Multitool.Core.Tests.NativeMediaUnsupportedTests.OperationalExceptionTypesDoNotAdmitFallback": 5,
+          "Slfx77.Multitool.Core.Tests.NativeMediaUnsupportedTests.OperationalClassificationPreservesOriginalFailureAtFallbackBoundary": 9,
+          "Slfx77.Multitool.Core.Tests.NativeMediaUnsupportedTests.OperationalFailuresDoNotAdmitFallback": 6,
+          "Slfx77.Multitool.Core.Tests.NativeMediaUnsupportedTests.UnsupportedTrackStatusesRetainStructuredFailure": 2,
+          "Slfx77.Multitool.Core.Tests.NativeMediaUnsupportedTests.NativeCategoryDoesNotTreatEveryFailureAsMissingCodec": 1
+        },
+        "exitCode": 0,
+        "timedOut": false,
+        "processAbsent": true,
+        "leaseReleased": true,
+        "accepted": true,
+        "actualCtrfAndReceiptAttributionMatched": true,
+        "linkedFallbackBoundaryCases": 9
+      },
+      "binding": {
+        "accepted": true,
+        "assembliesLoaded": false,
+        "sourcePdbBound": true,
+        "executionPayloadMatched": true,
+        "selectedAuthoredDocuments": 3,
+        "sourceOccurrences": 3,
+        "newTestPePdbPairs": 1,
+        "testAssembly": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0/Slfx77.Multitool.Core.Tests.dll",
+        "testAssemblySha256": "acec13e4da2446b4e4b73e7e638d27637f42e9482061b27abeaba8a197bcdf0f",
+        "testPdb": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0/Slfx77.Multitool.Core.Tests.pdb",
+        "testPdbSha256": "0646fc84ea1d82b998cb8b1182efb09c79192ab9c13ae9a1adf6887f66b3514d",
+        "testPdbGuid": "638c211d-f320-4842-aa51-96d4773a0c05",
+        "sources": {
+          "tests/Slfx77.Multitool.Core.Tests/NativeMediaUnsupportedTests.cs": {
+            "sha256": "3963e69cff1912079a9ce132d089282af100109d5f64a3b949c1cd32e08dc37c",
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/NativeMediaUnsupportedTests.cs"
+          },
+          "src/Slfx77.Multitool.WinUI/Playback/NativeWaveformDecoderFallback.cs": {
+            "sha256": "c26ac9a96243da40ac4ea39aa0cd4936c78fe07452f6e1261423adf4a122578b",
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI/Playback/NativeWaveformDecoderFallback.cs"
+          },
+          "src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs": {
+            "sha256": "9541c35d3381a5d4bf41846236789d9fd886fbe4889500239401590c27f41a6d",
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs"
+          }
+        },
+        "retainedRuntimeInputs": {
+          "Slfx77.Multitool.Core": {
+            "assemblySha256": "c82ce4fcc272862b980b9a988dd46daf9705ad59ca2a8d9eecc84a7d0b6c8695",
+            "pdbSha256": "8dac99ffa3729aacbd2476e0358802f4fc8e9c973f278d44362a3286aeca995b",
+            "pdbGuid": "81b1d85c-ba3a-4947-8687-9cc62227d17a",
+            "producerDeploymentMatched": true,
+            "provenance": "HISTORICAL_CORE144_SOURCE_BOUND_REUSE",
+            "newRuntimeSourceQualification": false
+          },
+          "Slfx77.Multitool.Media": {
+            "assemblySha256": "7d518262681b518752ba6d19ef476e8df2f2ca3e1dad3c357b6514b11785a0a4",
+            "pdbSha256": "8161e29991497e84037a7324950083316f45dbc3c242114a745f7884d2b83fcb",
+            "pdbGuid": "66473a71-2755-4bee-b624-4906ae263f7b",
+            "producerDeploymentMatched": true,
+            "provenance": "OBSERVED_INPUT; Core144 executed dependency identity, no new/current source qualification",
+            "newRuntimeSourceQualification": false
+          },
+          "Slfx77.Multitool.Media.Processing": {
+            "assemblySha256": "074e51b6cf2f00086099ec06359b76066b7f123d29884906651dac953de90999",
+            "pdbSha256": "71e8e14ebddd41b25881e2318e315b6fa1136ee057b805a0492631ed1b3e3942",
+            "pdbGuid": "7dee9ef4-b8d7-48c6-b059-54a0b9932fd4",
+            "producerDeploymentMatched": true,
+            "provenance": "OBSERVED_INPUT; Core144 executed dependency identity, no new/current source qualification",
+            "newRuntimeSourceQualification": false
+          }
+        }
+      },
+      "consumerAdopted": false,
+      "nativeFallbackQualified": false
     },
     "probe": {
       "graphAccepted": true,
       "build": {
         "warnings": 23,
         "errors": 0,
-        "elapsedSeconds": 28.86,
+        "elapsedSeconds": 23.93,
         "accepted": true,
         "buildProjectReferences": false
       },
@@ -149,132 +237,326 @@
         "assembliesLoaded": false
       },
       "native": {
-        "freezeSha256": "a8f1c20632d36177afffe76ce7f0f6b16ae4f17f91ed7097e5e9387368b50557",
-        "bindingSha256": "194bd51ef70a6c3ab32c0ccaed7eb54cf026c757de03bf079a7240291fb24309",
-        "startedUtc": "2026-10-20T09:21:15.1022668+00:00",
+        "freezeSha256": "30e8a3a18204cc1bcdfa33b58febf7bd9ea34fd8a0d2f9fdf85fd67b70ca1ff7",
+        "bindingSha256": "be4bf7b8e91b6cfd4cd9a47dc970b36de353c1fd524a677f3e10bb395cfc260d",
+        "startedUtc": "2026-10-20T09:47:14.5575635+00:00",
         "limitSeconds": 60,
         "normalCloseGraceSeconds": 10,
         "killGraceSeconds": 5,
-        "pid": 71536,
-        "startUtcTicks": 639280848761040358,
-        "exitCode": -1073741189,
+        "pid": 53212,
+        "startUtcTicks": 639280864357977821,
+        "exitCode": 1,
         "timedOut": false,
         "forcedTermination": false,
         "processAbsent": true,
         "leaseReleased": true,
         "accepted": false,
-        "finishedUtc": "2026-10-20T09:21:17.9302609+00:00",
-        "failure": "Cannot find path 'C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-audio-retirement-20261020\\probe-r7\\audio-reset-native-1.json' because it does not exist.",
+        "finishedUtc": "2026-10-20T09:47:18.3612524+00:00",
+        "failure": "Exact audio9-observation inventory did not pass completely.",
         "cleanupFailures": [],
         "scope": "Optional actual audio-tab nine-observation lifecycle probe only; configured native source publication, held lease, synchronous reset, failed roots/retry/temp retention. Not decoding, conversion or ordinary fresh-source admission while old cleanup fails."
       },
-      "stderrCause": "Cannot locate resource from 'ms-appx:///NeversoftMultitool/App/Styles/TabStyles.xaml' at ProbeApplication.OnLaunched56.",
-      "audioObservationsProduced": false
+      "observationsProduced": 0,
+      "expectedObservations": 9,
+      "lifecycleAssertionsReached": 0,
+      "failure": "Microsoft.UI.Xaml.Markup.XamlParseException: The text associated with this error code could not be found.\r\n\r\nFailed to assign to property 'NeversoftMultitool.LiveText.Keys'. [Line: 0 Position: 0]\r\n   at WinRT.ExceptionHelpers.<ThrowExceptionForHR>g__Throw|38_0(Int32 hr)\r\n   at WinRT.ExceptionHelpers.ThrowExceptionForHR(Int32 hr)\r\n   at ABI.Microsoft.UI.Xaml.IApplicationStaticsMethods.LoadComponent(IObjectReference _obj, Object component, Uri resourceLocator, ComponentResourceLocation componentResourceLocation)\r\n   at Microsoft.UI.Xaml.Application.LoadComponent(Object component, Uri resourceLocator, ComponentResourceLocation componentResourceLocation)\r\n   at NeversoftMultitool.AudioConverterTab.InitializeComponent() in C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\obj\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\App\\Tabs\\AudioConverterTab.g.i.cs:line 87\r\n   at NeversoftMultitool.AudioConverterTab..ctor() in C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioConverterTab.xaml.cs:line 80\r\n   at NeversoftMultitool.Validation.VideoBrowserRetirement.VideoBrowserRetirementProbe.CheckAudioSourceRetirementAsync() in C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\AudioSourceRetirementChecks.cs:line 32\r\n   at NeversoftMultitool.Validation.VideoBrowserRetirement.VideoBrowserRetirementProbe.RunAsync() in C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.cs:line 151\r\n   at NeversoftMultitool.Validation.VideoBrowserRetirement.VideoBrowserRetirementProbe.OnLoaded(Object sender, RoutedEventArgs args) in C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\VideoBrowserRetirementProbe.cs:line 91",
+      "meaning": "URI repair admits native window; actual AudioConverterTab construction fails in LiveText.Keys before source loading or any lifecycle assertion. No audio lifecycle defect or pass is established."
     },
     "vabKat": {
-      "sdkBuildExitCode": 0,
-      "warnings": 318,
-      "errors": 0,
-      "elapsedSeconds": 134.2,
-      "afterGuardMatched": true,
-      "strictBuildGateAccepted": false,
-      "findingCount": 3,
-      "findings": {
-        "S3928": 1,
-        "CA2208": 1,
-        "S3358": 1
+      "runtimeBuild": {
+        "sdkExitCode": 0,
+        "warnings": 315,
+        "errors": 0,
+        "elapsedSeconds": 153.61,
+        "afterGuardMatched": true,
+        "changedSourceWarningCount": 0,
+        "accepted": true
       },
-      "testBuildExecuted": false,
+      "testBuild": {
+        "sdkExitCode": 0,
+        "warnings": 662,
+        "errors": 0,
+        "elapsedSeconds": 116.64,
+        "afterGuardMatched": true,
+        "changedSourceWarningCount": 30,
+        "findings": {
+          "xUnit1051": 15,
+          "IDE0011": 15
+        },
+        "accepted": false
+      },
       "expectedCases": 154,
       "expectedMethods": 76,
       "testsExecuted": false,
-      "sourceBindingExecuted": false
+      "bindingExecuted": false
     },
-    "resourceReturn": "Fresh inventory found no owned dotnet/csc/MSBuild/NMTtest/probe/Coretest; RETURNED published04:25CDT with all leases terminal, before04:27.",
-    "preflightLimit": "One VAB/KAT invocation used a wrong external hash and was rejected before SDK/workload/receipt creation. The following invocation used the actual sealed hash.",
+    "next": "Build only corrected portable tests and run154 against retained accepted R2 runtime; separate functional eligibility, source identity, source quality and overall acceptance. Purposefully build Windows and matching probe before nativeAudio9; no Core33 or unchanged portable-runtime repeat.",
     "limits": [
-      "Native launch failure is identified, but no Audio9 acceptance or listening evidence exists.",
-      "New source corrections remain unbuilt/unexecuted; SDK success alone does not clear the failed gates.",
-      "Old R6/CoreR1 receipts and the portable SFX88 proof retain their original source coverage.",
-      "No consumer pin, protected index/lock/dependency, BMT source,26Shared-overlay path or release operation changed."
+      "33 linked portable fallback cases qualify their bound source only, not consumer adoption or nativecodec fallback.",
+      "Audio lifecycle9 and portableVAB/KAT154 remain unexecuted; compilation and window admission do not establish acceptance.",
+      "Prior failed gates/receipts retain original source scopes; no old88/112/Core144 repetition, pin/dependency/BMT/26overlay mutation or release operation."
     ],
     "references": {
-      "TestOutput/native-media-operational-fallback-20261020/qualification-r2/qualification-freeze.json": {
-        "sha256": "8ad6ab5e5b142746a476129ccf615a47205bd400ce4831795c54754ca7e62f49",
-        "bytes": 39090
+      "TestOutput/native-media-operational-fallback-20261020/qualification-r3/qualification-freeze.json": {
+        "sha256": "2a2345b8a763315827274b45124fc290c18b594ab7bc520488bd452dc2b5ff5d",
+        "bytes": 51780
       },
-      "TestOutput/native-media-operational-fallback-20261020/qualification-r2/tests-plan.json": {
-        "sha256": "880d508d83a436cf3053293832ff927426367ddb7d75eade00f257f4980b474f",
-        "bytes": 4846
+      "TestOutput/native-media-operational-fallback-20261020/qualification-r3/test-project-build.log.json": {
+        "sha256": "76d2bcd146bbb849081322a840ea65d343dfa65e1e1602dcf31cc43e122d6e63",
+        "bytes": 2383
       },
-      "TestOutput/native-media-operational-fallback-20261020/qualification-r2/test-project-build.log": {
-        "sha256": "8f0e96bf07721ba4e9aa97481a31ed8f8c5e6adc7ce71d77d73a023a0bbeb268",
-        "bytes": 193073
+      "TestOutput/native-media-operational-fallback-20261020/qualification-r3/case-result.json": {
+        "sha256": "f6e941a16254b1a20f86a9b4b48a623a29c76437d47708606955df41ffa2141a",
+        "bytes": 14106
       },
-      "TestOutput/native-media-operational-fallback-20261020/qualification-r2/test-project-build.log.json": {
-        "sha256": "cfa80f369d179595ca86003e3fdab1daf68b4581f2fe9384c3df1e60e4ffb020",
-        "bytes": 3090
+      "TestOutput/native-media-operational-fallback-20261020/qualification-r3/cases.json": {
+        "sha256": "592c57faf7849b7df059faed0eb671c87e70b1996a25474b05994c9cc66b89eb",
+        "bytes": 20310
       },
-      "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/qualification-freeze.json": {
-        "sha256": "a8f1c20632d36177afffe76ce7f0f6b16ae4f17f91ed7097e5e9387368b50557",
-        "bytes": 30188
+      "TestOutput/native-media-operational-fallback-20261020/qualification-r3/source-correspondence.json": {
+        "sha256": "44d7cc1676b78761f012ea653c476b9e87dcfd8ccb8c9f86d6b34f91398b3cb4",
+        "bytes": 7762
       },
-      "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/evaluated-reference-check.json": {
-        "sha256": "cee0b192c9083b54f6969f1c8732bbdd8e2cb3860b9cb58f7acbfd5fb64ddd6c",
+      "TestOutput/native-media-operational-fallback-20261020/qualification-r3/root-report-summary.json": {
+        "sha256": "8eb827a013cabba24a9bed3cc4eea06720ffd701b939d3ac6910b36a64eae012",
+        "bytes": 8089
+      },
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r8/qualification-freeze.json": {
+        "sha256": "30e8a3a18204cc1bcdfa33b58febf7bd9ea34fd8a0d2f9fdf85fd67b70ca1ff7",
+        "bytes": 41408
+      },
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r8/evaluated-reference-check.json": {
+        "sha256": "291ea3f20dd411918db96c7017d9c397ca9604adf7025ea38261ede72d952813",
         "bytes": 1457
       },
-      "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/windows-probe-build.log": {
-        "sha256": "a4458ec4f60d41c865274b635e7da2b49a57b9538facc127e88d53e859864c6d",
-        "bytes": 14747
-      },
-      "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/windows-probe-build.log.json": {
-        "sha256": "0ca9d76a7f9701a0b1426897e5053c719f60c5a861f2bc90f451fe0f6ad55d2f",
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r8/windows-probe-build.log.json": {
+        "sha256": "34117d7e0924ba0809282ae03537a8468f03ff77edb32368401faa28a80c8f25",
         "bytes": 625
       },
-      "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/windows-probe-source-correspondence.json": {
-        "sha256": "194bd51ef70a6c3ab32c0ccaed7eb54cf026c757de03bf079a7240291fb24309",
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r8/windows-probe-source-correspondence.json": {
+        "sha256": "be4bf7b8e91b6cfd4cd9a47dc970b36de353c1fd524a677f3e10bb395cfc260d",
         "bytes": 7061
       },
-      "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/audio-reset-native-1-exit.json": {
-        "sha256": "0eb6b40ffc01d2698ada588ce5fd0659f1271284550c480007aec7bde251a4e1",
-        "bytes": 1066
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r8/audio-reset-native-1.json": {
+        "sha256": "ac300d73dffc753ac64bb006696bc5a5129a892e83e33fe6b9c96550789fff86",
+        "bytes": 2733
       },
-      "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/audio-reset-native-1-stderr.log": {
-        "sha256": "781cc0ed5074a7c4bb8bf1de95a60b54a9050e0cfe1f2bf882d2ceeb856a53db",
-        "bytes": 1071
+      "TestOutput/nmt-native-audio-retirement-20261020/probe-r8/audio-reset-native-1-exit.json": {
+        "sha256": "6de42645b757971fb8b95993fcdb37f6532af3790dd1be7739b518a2543a4f21",
+        "bytes": 946
       },
-      "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/audio-reset-native-1-stdout.log": {
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "bytes": 0
+      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r2/qualification-freeze.json": {
+        "sha256": "580f76123f82906002aac6a578a60057307b776cfd6a284e3f989bd31fbf6331",
+        "bytes": 144350
       },
-      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r1/qualification-freeze.json": {
-        "sha256": "d8fa562b2b28df6802592481009d7cf1b2ac2363c2954ce113a1d15e8cffff37",
-        "bytes": 123939
+      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r2/portable-runtime-build.log.json": {
+        "sha256": "282feb63e587e48afab3249f86be60041fce0bc9ae1ef841284bb184cc14c34a",
+        "bytes": 2289
       },
-      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r1/tests-plan.json": {
-        "sha256": "99c2224c437f9c10108aafc17fc97f2fab55d038e2d13c8a2e080edb4c517e9b",
-        "bytes": 42507
+      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r2/portable-test-build.log.json": {
+        "sha256": "0d472fa97c3fb6e73fe3e024bcc3583136c6d7366f9a0d5e038af7eee57f29d5",
+        "bytes": 15909
       },
-      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r1/portable-runtime-build.log": {
-        "sha256": "19aa4688602b5fe6007a9d3c73baa5446a1294b241711ef8ff8071572855564b",
-        "bytes": 250364
-      },
-      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r1/portable-runtime-build.log.json": {
-        "sha256": "a73dda11b46b6edbafb599dcfafc104009eb724484d8b58ad90c8bd2f68fe198",
-        "bytes": 3609
+      "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r2/peer-release-extension.json": {
+        "sha256": "97e1c78fd3513d7ac64506adc2c44b55d0aeeb663248fcd62bfa3d4a4317fd49",
+        "bytes": 486
       }
     },
-    "sourceCorrections": {
-      "recordedUtc": "2026-10-20T09:37:06.467659+00:00",
-      "sharedFixtureCheckpoint": "d624a831ace9aa31fabc735da76c788b34e880ad",
-      "nmtResourceUriCheckpoint": "fc443ba9",
-      "nmtKatCheckpoint": "25fa6a754575ce0c9879c18df58ffd3943c5a55d",
-      "currentNmtCheckpoint": "64b76699933288fe8dc20e66ae655f4c28391c98",
-      "status": "COMMITTED_UNBUILT_UNEXECUTED",
-      "runtimeClassifierBodiesUnchanged": true,
-      "testAssertionsAnd33CaseInventoryUnchanged": true,
-      "katErrorContractAndAllocationSizesPreserved": true,
-      "pinChanged": false
+    "successorCheckpoints": {
+      "nmtCommit": "2d683fa3543696d701abad77d8ded3711a5839b4",
+      "testCorrectionCommit": "fd882258e436a6005170a05522444ce7ed01063e",
+      "sharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+      "state": "COMMITTED_SOURCE_ONLY_UNBUILT_UNEXECUTED",
+      "testChanges": "15 ordinary cancellation-token forwards and15 brace additions; assertions/cases unchanged.",
+      "localizationChanges": "Existing owner remains eager; unowned declarations use existing Shared deferred binding. Audio pane attaches its window context once; probe uses the real application catalog before mounting.",
+      "nativePayloadContainsCorrection": false,
+      "references": {
+        "../NeversoftMultitool/docs/complexity/vab-bounded-pcm-20261020.json": {
+          "sha256": "f57f4e3f11149e7718cde77aaf2cc3e49977bc51a32712c46f5935926e18f6fa",
+          "bytes": 83055
+        },
+        "../NeversoftMultitool/docs/complexity/kat-bounded-pcm-20261020.json": {
+          "sha256": "b3c8b07c5dc82ed5a823683dff524104b3eb3c4edaf2c4a8cdedbefee59517a3",
+          "bytes": 89679
+        },
+        "../NeversoftMultitool/docs/complexity/audio-localization-construction-20261020.json": {
+          "sha256": "3f064e1e76b55d27376407ba29648aad3541339dbf29764e5466ddd8d46cff32",
+          "bytes": 35596
+        }
+      }
     }
-  }
+  },
+  "previousWindows": [
+    {
+      "recordedUtc": "2026-10-20T09:28:05.774330+00:00",
+      "scope": "Fresh K7 stopped boundary October20 04:17CDT; explicit extension to04:27, returned early04:25. No repeated old cohort or applicationWindows/dependency build.",
+      "source": {
+        "sharedClassifierSource": "3cf15b420cb2303d3b26d33b263f5d11f8e6a02c",
+        "nmtHead": "5b0f04ddc04bf8e0f0c2128d983469e36e263f62",
+        "nmtSharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+        "executedWindowsAppSource": "935bf2f7ce4744db80f985a1fe56593ca6b4590d"
+      },
+      "classifier": {
+        "sdkBuildExitCode": 0,
+        "warnings": 324,
+        "errors": 0,
+        "elapsedSeconds": 55.23,
+        "afterGuardMatched": true,
+        "strictBuildGateAccepted": false,
+        "findingCount": 2,
+        "findings": {
+          "RCS1194": 1,
+          "S3871": 1
+        },
+        "expectedCases": 33,
+        "testsExecuted": false,
+        "sourceBindingExecuted": false
+      },
+      "probe": {
+        "graphAccepted": true,
+        "build": {
+          "warnings": 23,
+          "errors": 0,
+          "elapsedSeconds": 28.86,
+          "accepted": true,
+          "buildProjectReferences": false
+        },
+        "binding": {
+          "accepted": true,
+          "authoredDocuments": 4,
+          "sourceOccurrences": 4,
+          "newPePdbPairs": 1,
+          "payloadFiles": 17,
+          "assembliesLoaded": false
+        },
+        "native": {
+          "freezeSha256": "a8f1c20632d36177afffe76ce7f0f6b16ae4f17f91ed7097e5e9387368b50557",
+          "bindingSha256": "194bd51ef70a6c3ab32c0ccaed7eb54cf026c757de03bf079a7240291fb24309",
+          "startedUtc": "2026-10-20T09:21:15.1022668+00:00",
+          "limitSeconds": 60,
+          "normalCloseGraceSeconds": 10,
+          "killGraceSeconds": 5,
+          "pid": 71536,
+          "startUtcTicks": 639280848761040358,
+          "exitCode": -1073741189,
+          "timedOut": false,
+          "forcedTermination": false,
+          "processAbsent": true,
+          "leaseReleased": true,
+          "accepted": false,
+          "finishedUtc": "2026-10-20T09:21:17.9302609+00:00",
+          "failure": "Cannot find path 'C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-audio-retirement-20261020\\probe-r7\\audio-reset-native-1.json' because it does not exist.",
+          "cleanupFailures": [],
+          "scope": "Optional actual audio-tab nine-observation lifecycle probe only; configured native source publication, held lease, synchronous reset, failed roots/retry/temp retention. Not decoding, conversion or ordinary fresh-source admission while old cleanup fails."
+        },
+        "stderrCause": "Cannot locate resource from 'ms-appx:///NeversoftMultitool/App/Styles/TabStyles.xaml' at ProbeApplication.OnLaunched56.",
+        "audioObservationsProduced": false
+      },
+      "vabKat": {
+        "sdkBuildExitCode": 0,
+        "warnings": 318,
+        "errors": 0,
+        "elapsedSeconds": 134.2,
+        "afterGuardMatched": true,
+        "strictBuildGateAccepted": false,
+        "findingCount": 3,
+        "findings": {
+          "S3928": 1,
+          "CA2208": 1,
+          "S3358": 1
+        },
+        "testBuildExecuted": false,
+        "expectedCases": 154,
+        "expectedMethods": 76,
+        "testsExecuted": false,
+        "sourceBindingExecuted": false
+      },
+      "resourceReturn": "Fresh inventory found no owned dotnet/csc/MSBuild/NMTtest/probe/Coretest; RETURNED published04:25CDT with all leases terminal, before04:27.",
+      "preflightLimit": "One VAB/KAT invocation used a wrong external hash and was rejected before SDK/workload/receipt creation. The following invocation used the actual sealed hash.",
+      "limits": [
+        "Native launch failure is identified, but no Audio9 acceptance or listening evidence exists.",
+        "New source corrections remain unbuilt/unexecuted; SDK success alone does not clear the failed gates.",
+        "Old R6/CoreR1 receipts and the portable SFX88 proof retain their original source coverage.",
+        "No consumer pin, protected index/lock/dependency, BMT source,26Shared-overlay path or release operation changed."
+      ],
+      "references": {
+        "TestOutput/native-media-operational-fallback-20261020/qualification-r2/qualification-freeze.json": {
+          "sha256": "8ad6ab5e5b142746a476129ccf615a47205bd400ce4831795c54754ca7e62f49",
+          "bytes": 39090
+        },
+        "TestOutput/native-media-operational-fallback-20261020/qualification-r2/tests-plan.json": {
+          "sha256": "880d508d83a436cf3053293832ff927426367ddb7d75eade00f257f4980b474f",
+          "bytes": 4846
+        },
+        "TestOutput/native-media-operational-fallback-20261020/qualification-r2/test-project-build.log": {
+          "sha256": "8f0e96bf07721ba4e9aa97481a31ed8f8c5e6adc7ce71d77d73a023a0bbeb268",
+          "bytes": 193073
+        },
+        "TestOutput/native-media-operational-fallback-20261020/qualification-r2/test-project-build.log.json": {
+          "sha256": "cfa80f369d179595ca86003e3fdab1daf68b4581f2fe9384c3df1e60e4ffb020",
+          "bytes": 3090
+        },
+        "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/qualification-freeze.json": {
+          "sha256": "a8f1c20632d36177afffe76ce7f0f6b16ae4f17f91ed7097e5e9387368b50557",
+          "bytes": 30188
+        },
+        "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/evaluated-reference-check.json": {
+          "sha256": "cee0b192c9083b54f6969f1c8732bbdd8e2cb3860b9cb58f7acbfd5fb64ddd6c",
+          "bytes": 1457
+        },
+        "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/windows-probe-build.log": {
+          "sha256": "a4458ec4f60d41c865274b635e7da2b49a57b9538facc127e88d53e859864c6d",
+          "bytes": 14747
+        },
+        "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/windows-probe-build.log.json": {
+          "sha256": "0ca9d76a7f9701a0b1426897e5053c719f60c5a861f2bc90f451fe0f6ad55d2f",
+          "bytes": 625
+        },
+        "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/windows-probe-source-correspondence.json": {
+          "sha256": "194bd51ef70a6c3ab32c0ccaed7eb54cf026c757de03bf079a7240291fb24309",
+          "bytes": 7061
+        },
+        "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/audio-reset-native-1-exit.json": {
+          "sha256": "0eb6b40ffc01d2698ada588ce5fd0659f1271284550c480007aec7bde251a4e1",
+          "bytes": 1066
+        },
+        "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/audio-reset-native-1-stderr.log": {
+          "sha256": "781cc0ed5074a7c4bb8bf1de95a60b54a9050e0cfe1f2bf882d2ceeb856a53db",
+          "bytes": 1071
+        },
+        "TestOutput/nmt-native-audio-retirement-20261020/probe-r7/audio-reset-native-1-stdout.log": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r1/qualification-freeze.json": {
+          "sha256": "d8fa562b2b28df6802592481009d7cf1b2ac2363c2954ce113a1d15e8cffff37",
+          "bytes": 123939
+        },
+        "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r1/tests-plan.json": {
+          "sha256": "99c2224c437f9c10108aafc17fc97f2fab55d038e2d13c8a2e080edb4c517e9b",
+          "bytes": 42507
+        },
+        "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r1/portable-runtime-build.log": {
+          "sha256": "19aa4688602b5fe6007a9d3c73baa5446a1294b241711ef8ff8071572855564b",
+          "bytes": 250364
+        },
+        "TestOutput/nmt-vab-kat-bounded-pcm-20261020/qualification-r1/portable-runtime-build.log.json": {
+          "sha256": "a73dda11b46b6edbafb599dcfafc104009eb724484d8b58ad90c8bd2f68fe198",
+          "bytes": 3609
+        }
+      },
+      "sourceCorrections": {
+        "recordedUtc": "2026-10-20T09:37:06.467659+00:00",
+        "sharedFixtureCheckpoint": "d624a831ace9aa31fabc735da76c788b34e880ad",
+        "nmtResourceUriCheckpoint": "fc443ba9",
+        "nmtKatCheckpoint": "25fa6a754575ce0c9879c18df58ffd3943c5a55d",
+        "currentNmtCheckpoint": "64b76699933288fe8dc20e66ae655f4c28391c98",
+        "status": "COMMITTED_UNBUILT_UNEXECUTED",
+        "runtimeClassifierBodiesUnchanged": true,
+        "testAssertionsAnd33CaseInventoryUnchanged": true,
+        "katErrorContractAndAllocationSizesPreserved": true,
+        "pinChanged": false
+      }
+    }
+  ]
 }

@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "scope": "M6 source-only receipt for the scoped native-media operational classifier fix, followed by a class-scoped factory-only RCS1194 suppression and five reserved test-exception constructor replacements. No broader media/native audit.",
-  "status": "PRIVATE_FIXTURE_METADATA_CORRECTION_SOURCE_ONLY; current source UNBUILT/UNEXECUTED; prior R1/R2 SDK builds succeeded but strict gates rejected",
-  "recordedUtc": "2026-10-20T09:21:53.752352+00:00",
+  "scope": "M6 scoped source review and later linked portable component qualification for the native-media operational classifier fix and private HRESULT test fixture. No broader media/native audit.",
+  "status": "ACTUAL_LINKED_PORTABLE_CORE33_BUILD_TEST_SOURCE_BINDING_ACCEPTED; consumer integration and native fallback remain open",
+  "recordedUtc": "2026-10-20T10:03:09.527075+00:00",
   "consumerRepository": "C:\\dev\\Multitool\\Multitool.Shared",
   "observedHeadAtReceipt": "3cf15b420cb2303d3b26d33b263f5d11f8e6a02c",
-  "sourceState": "WORKTREE_PRIVATE_FIXTURE_METADATA_UNBUILT_UNEXECUTED",
+  "sourceState": "COMMITTED_COMPONENT_SOURCE_QUALIFIED_AT_0a6ab053_IMPLEMENTATION_d624a831",
   "sourceFiles": [
     {
       "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs",
@@ -559,55 +559,75 @@
     "sourceParsing": "Current test file has no ERROR/missing nodes; parsing is not compiler/analyzer acceptance."
   },
   "qualification": {
-    "state": "CURRENT_CORRECTION_UNBUILT/UNEXECUTED",
-    "compiled": false,
-    "discovered": false,
-    "executed": false,
-    "nativeIncidentReproduced": false,
-    "winUIQualified": false,
-    "meaning": "Current source still declares 33 cases/8 methods. Prior R1 and R2 checkpoints compiled successfully but their strict gates rejected six and two scoped findings; no 33-case test or source-binding run occurred. Current metadata correction is unbuilt/unexecuted.",
-    "priorR1": {
-      "sourceCommit": "ee8cd55fae9cc639ba5547bbcfc2c76acbc85288",
-      "receiptDirectory": "TestOutput/native-media-operational-fallback-20261020/qualification-r1",
-      "receiptHashes": {
-        "qualification-freeze.json": "453e8040a8f3ce1ffb33d5dffc9f8b06ae2239de7742bfeb7e223fa546f58e0b",
-        "test-project-build.log.json": "7b6c3b4d187df281375757c27570419c9270e43b193f8f265e216e8cb73bd20f",
-        "test-project-build.log": "a0dcee9bdc467cb13005a057ffa86901ae4765154d350c0eb284a9b4218a48d2"
-      },
+    "qualifiedSource": "0a6ab053d7c48da2a6383e27380a0385ff7b9d69",
+    "implementationCommit": "d624a831ace9aa31fabc735da76c788b34e880ad",
+    "scope": "Actual linked portable component only; not consumer integration, Windows/native callbacks, media playback or release validation.",
+    "build": {
+      "project": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "buildProjectReferences": false,
       "sdkExitCode": 0,
-      "sdkWarnings": 328,
+      "sdkWarnings": 322,
       "sdkErrors": 0,
-      "sdkElapsedSeconds": 54.36,
-      "strictAccepted": false,
-      "strictChangedSourceFindings": 6,
-      "findingRules": {
-        "RCS1194": 1,
-        "CA2201": 5
-      },
-      "testExecutionStarted": false,
-      "meaning": "Actual portable Core test-project compilation with references disabled. Six scoped diagnostic lines rejected the strict gate; tests and source binding did not run. Broader warning debt remains separate."
+      "sdkElapsed": "00:00:55.01",
+      "sdkElapsedSeconds": 55.01,
+      "changedSourceWarningCount": 0,
+      "afterGuardMatched": true,
+      "accepted": true
     },
-    "priorR2": {
-      "sourceCommit": "3cf15b420cb2303d3b26d33b263f5d11f8e6a02c",
-      "receiptDirectory": "TestOutput/native-media-operational-fallback-20261020/qualification-r2",
-      "receiptHashes": {
-        "qualification-freeze.json": "8ad6ab5e5b142746a476129ccf615a47205bd400ce4831795c54754ca7e62f49",
-        "test-project-build.log.json": "cfa80f369d179595ca86003e3fdab1daf68b4581f2fe9384c3df1e60e4ffb020",
-        "test-project-build.log": "8f0e96bf07721ba4e9aa97481a31ed8f8c5e6adc7ce71d77d73a023a0bbeb268"
+    "tests": {
+      "cases": 33,
+      "methods": 8,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "accepted": true,
+      "normalExit": true,
+      "processAbsent": true,
+      "leaseReleased": true
+    },
+    "binding": {
+      "accepted": true,
+      "sourceDocuments": 3,
+      "sourceOccurrences": 3,
+      "executedPePdbMatched": true,
+      "assembliesLoaded": false
+    },
+    "summary": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-media-operational-fallback-20261020\\qualification-r3\\root-report-summary.json",
+      "sha256": "8eb827a013cabba24a9bed3cc4eea06720ffd701b939d3ac6910b36a64eae012"
+    },
+    "references": {
+      "test-project-build.log.json": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-media-operational-fallback-20261020\\qualification-r3\\test-project-build.log.json",
+        "sha256": "76d2bcd146bbb849081322a840ea65d343dfa65e1e1602dcf31cc43e122d6e63"
       },
-      "sdkExitCode": 0,
-      "sdkWarnings": 324,
-      "sdkErrors": 0,
-      "sdkElapsedSeconds": 55.23,
-      "strictAccepted": false,
-      "strictChangedSourceFindings": 2,
-      "findingRules": {
-        "RCS1194": 1,
-        "S3871": 1
+      "test-project-build.log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-media-operational-fallback-20261020\\qualification-r3\\test-project-build.log",
+        "sha256": "73e803f4dbe95b79a23327cf0b75a53134185a5230e87399868bb67c5339b634"
       },
-      "testExecutionStarted": false,
-      "meaning": "Actual second portable Core test-project build resolved all five reserved fixtures. The private fixture introduced two constructor/public-exception diagnostics, so the strict gate rejected it before tests or source binding."
-    }
+      "case-result.json": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-media-operational-fallback-20261020\\qualification-r3\\case-result.json",
+        "sha256": "f6e941a16254b1a20f86a9b4b48a623a29c76437d47708606955df41ffa2141a"
+      },
+      "cases.json": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-media-operational-fallback-20261020\\qualification-r3\\cases.json",
+        "sha256": "592c57faf7849b7df059faed0eb671c87e70b1996a25474b05994c9cc66b89eb"
+      },
+      "cases.log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-media-operational-fallback-20261020\\qualification-r3\\cases.log",
+        "sha256": "ff88bae3cec6c81226df07b14271e8cebb03f350ec1d9cd2f6b67a157cec4114"
+      },
+      "source-correspondence.json": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-media-operational-fallback-20261020\\qualification-r3\\source-correspondence.json",
+        "sha256": "44d7cc1676b78761f012ea653c476b9e87dcfd8ccb8c9f86d6b34f91398b3cb4"
+      }
+    },
+    "sourceCallableHashesUnchangedFromMetadataCorrection": true,
+    "consumerAdopted": false,
+    "nativeFallbackQualified": false
   },
   "limits": [
     "The current fixture-metadata correction is source-only: no SDK evaluation, build, discovery, tests, native/GUI workload, staging, commit, prep edit or consumer pin update. Actual R1/R2 SDK compilations are recorded separately and their strict gates rejected six/two findings; receipts/freezes remain unchanged.",
@@ -663,5 +683,56 @@
     "externalPolicyReference": "https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca2201",
     "policyFact": "CA2201 also reserves COMException, so that substitution would not resolve the reported diagnostic.",
     "privateFixtureMetadata": "Fixture-scoped RCS1194 and S3871 suppressions document the exact-HRESULT constructor contract and private test-only scope. No body, assertion, case data, visibility or public API changes."
+  },
+  "historicalQualification": {
+    "state": "CURRENT_CORRECTION_UNBUILT/UNEXECUTED",
+    "compiled": false,
+    "discovered": false,
+    "executed": false,
+    "nativeIncidentReproduced": false,
+    "winUIQualified": false,
+    "meaning": "Current source still declares 33 cases/8 methods. Prior R1 and R2 checkpoints compiled successfully but their strict gates rejected six and two scoped findings; no 33-case test or source-binding run occurred. Current metadata correction is unbuilt/unexecuted.",
+    "priorR1": {
+      "sourceCommit": "ee8cd55fae9cc639ba5547bbcfc2c76acbc85288",
+      "receiptDirectory": "TestOutput/native-media-operational-fallback-20261020/qualification-r1",
+      "receiptHashes": {
+        "qualification-freeze.json": "453e8040a8f3ce1ffb33d5dffc9f8b06ae2239de7742bfeb7e223fa546f58e0b",
+        "test-project-build.log.json": "7b6c3b4d187df281375757c27570419c9270e43b193f8f265e216e8cb73bd20f",
+        "test-project-build.log": "a0dcee9bdc467cb13005a057ffa86901ae4765154d350c0eb284a9b4218a48d2"
+      },
+      "sdkExitCode": 0,
+      "sdkWarnings": 328,
+      "sdkErrors": 0,
+      "sdkElapsedSeconds": 54.36,
+      "strictAccepted": false,
+      "strictChangedSourceFindings": 6,
+      "findingRules": {
+        "RCS1194": 1,
+        "CA2201": 5
+      },
+      "testExecutionStarted": false,
+      "meaning": "Actual portable Core test-project compilation with references disabled. Six scoped diagnostic lines rejected the strict gate; tests and source binding did not run. Broader warning debt remains separate."
+    },
+    "priorR2": {
+      "sourceCommit": "3cf15b420cb2303d3b26d33b263f5d11f8e6a02c",
+      "receiptDirectory": "TestOutput/native-media-operational-fallback-20261020/qualification-r2",
+      "receiptHashes": {
+        "qualification-freeze.json": "8ad6ab5e5b142746a476129ccf615a47205bd400ce4831795c54754ca7e62f49",
+        "test-project-build.log.json": "cfa80f369d179595ca86003e3fdab1daf68b4581f2fe9384c3df1e60e4ffb020",
+        "test-project-build.log": "8f0e96bf07721ba4e9aa97481a31ed8f8c5e6adc7ce71d77d73a023a0bbeb268"
+      },
+      "sdkExitCode": 0,
+      "sdkWarnings": 324,
+      "sdkErrors": 0,
+      "sdkElapsedSeconds": 55.23,
+      "strictAccepted": false,
+      "strictChangedSourceFindings": 2,
+      "findingRules": {
+        "RCS1194": 1,
+        "S3871": 1
+      },
+      "testExecutionStarted": false,
+      "meaning": "Actual second portable Core test-project build resolved all five reserved fixtures. The private fixture introduced two constructor/public-exception diagnostics, so the strict gate rejected it before tests or source binding."
+    }
   }
 }

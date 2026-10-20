@@ -19,7 +19,7 @@ The [M6 receipt](complexity/native-media-operational-fallback-20261020.json) bin
 | Genuine unsupported track context | 1 | 2 | New |
 | Nested/aggregate context is not promoted | 1 | 2 | New |
 | Actual managed fallback boundary preserves original error/token and opens no provider | 1 | 9 | New |
-| Total | 8 | 33 | UNBUILT/UNEXECUTED |
+| Total | 8 | 33 | R3: 33 passed; linked portable component only |
 
 The nine boundary declarations call the existing linked `NativeWaveformDecoderFallback.OpenAsync` with a controlled opener, one track, one counting declining provider and an existing owner fixture. They create no media payload and open no input path. They are not a reproduced native incident, executed Windows callbacks or WinUI qualification.
 
@@ -31,4 +31,16 @@ The source correction adds a class-scoped RCS1194 suppression because only class
 
 The [preserved R2 build receipt](../TestOutput/native-media-operational-fallback-20261020/qualification-r2/test-project-build.log.json) records another SDK success: 324 warnings, zero errors, 55.23 seconds. The five reserved fixtures were fixed, but the strict gate rejected RCS1194 and S3871 on the new private HRESULT fixture. Tests and binding did not run.
 
-The latest correction adds only fixture-scoped suppressions: its exact message/HRESULT constructor is the test contract, and a one-class fixture must not become a public exception API. All bodies, assertions, data and 33 cases/8 methods remain identical to R2. This metadata correction is **UNBUILT/UNEXECUTED**; source parsing is not SDK/analyzer acceptance. Runtime and R1/R2 receipts/freezes remain unchanged; no retry, test, native/GUI execution or built-payload correspondence was performed.
+The latest correction adds only fixture-scoped suppressions: its exact message/HRESULT constructor is the test contract, and a one-class fixture must not become a public exception API. All bodies, assertions, data and 33 cases/8 methods remain identical to R2. At its source checkpoint this metadata correction was unbuilt/unexecuted. Runtime and R1/R2 receipts/freezes remain unchanged. The later R3 qualification below establishes only its recorded portable component scope.
+
+Actual R3 at canonical Shared `0a6ab053` / implementation `d624a831` passes the
+Full test-project build (322 warnings, zero errors,55.01s), with zero findings in
+the two component source files. All33 cases across8 exact methods pass, with zero
+failures/skips. The actual test process exited normally, is absent and released
+its lease. Passive binding matches three authored documents to the built/executed
+test PE/PDB and retains the existing producer/deployment identities. No application
+pin was moved and no actual native codec fallback is qualified by these linked tests.
+
+The [actual R3 summary](../TestOutput/native-media-operational-fallback-20261020/qualification-r3/root-report-summary.json)
+and [combined result](foundation-probe-fallback-qualification-20261020.md) preserve
+source hashes, build/test/binding receipts and the original failed attempts.

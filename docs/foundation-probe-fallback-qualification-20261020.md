@@ -11,6 +11,12 @@ findings before tests. The stopped build window was returned at04:25 CDT.
 | Native launch diagnosis | Redirected stderr identifies the unavailable `ms-appx:///NeversoftMultitool/App/Styles/TabStyles.xaml` URI at OnLaunched56. | Correct the probe resource lookup against NMT's actual root resource map, then qualify. No audio observation has passed. |
 | NMT VAB/KAT R1, source5b0f04dd/exact15d | Portable runtime SDK318warnings/0errors,2m14.20s; preserved inputs match. The strict gate rejects S3928/CA2208 for the preserved `samples` exception parameter contract and S3358 for a nested conditional. | Portable test build,154cases/76methods and binding did not run. Source corrections are separate from this failed attempt. |
 
+Subsequent source corrections are committed: Shared `d624a831` scopes the private
+test fixture findings; NMT `fc443ba9` fixes the proven URI; `25fa6a75` scopes the
+compatibility parameter diagnostics and simplifies the equivalent PCM multiplier.
+Current NMT `64b76699` retains exact Shared15d. These successors remain unbuilt
+and unexecuted; none of the failed receipts below is relabeled as a pass.
+
 No test assertion, diagnostic gate or provider order was relaxed. Actual failures
 and source identities remain in the [machine-readable results](validation/foundation-probe-fallback-qualification-20261020.json).
 Its `latestWindow` contains exact hashed R2/R7/VAB-KAT receipts; earlier top-level

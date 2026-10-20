@@ -263,6 +263,18 @@
         "sha256": "a73dda11b46b6edbafb599dcfafc104009eb724484d8b58ad90c8bd2f68fe198",
         "bytes": 3609
       }
+    },
+    "sourceCorrections": {
+      "recordedUtc": "2026-10-20T09:37:06.467659+00:00",
+      "sharedFixtureCheckpoint": "d624a831ace9aa31fabc735da76c788b34e880ad",
+      "nmtResourceUriCheckpoint": "fc443ba9",
+      "nmtKatCheckpoint": "25fa6a754575ce0c9879c18df58ffd3943c5a55d",
+      "currentNmtCheckpoint": "64b76699933288fe8dc20e66ae655f4c28391c98",
+      "status": "COMMITTED_UNBUILT_UNEXECUTED",
+      "runtimeClassifierBodiesUnchanged": true,
+      "testAssertionsAnd33CaseInventoryUnchanged": true,
+      "katErrorContractAndAllocationSizesPreserved": true,
+      "pinChanged": false
     }
   }
 }

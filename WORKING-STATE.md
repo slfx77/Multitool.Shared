@@ -10,18 +10,31 @@ work and [INTER-SESSION.md](INTER-SESSION.md) for live ownership and build sched
 
 ## Current work
 
-Latest results (October20): Shared's fallback component passes Full322/0, all33 cases/8 methods and three-document source/payload binding. NMT VAB/KAT R3 passes test-only Full632/0, all154cases/76methods and13-document/17-occurrence binding, reusing accepted R2runtime315/0. Purposeful Windows R9 now builds/binds the localization repair: app293/0 and probe23/0. The actual audio tab constructs and publishes its source; native assertions are2passed/1failed/6unreached. The synchronous reset-reentry marker assertion fails. Every owned process/lease was terminal and RETURNED05:30, before the05:31 extension ended. [Actual results and limits](docs/foundation-probe-fallback-qualification-20261020.md).
+Latest results (October 20): Shared fallback classification passes 33 focused
+cases and NMT selected VAB/KAT passes 154, with their recorded source bindings.
+R10 native audio reaches three reset callbacks, exposing the probe's incorrect
+exact-one assumption: 2 checks pass, 1 fails and 6 remain unreached. The corrected
+every-callback witness is committed at NMT `ac241325`, unbuilt/unexecuted.
 
-Qualified Shared source is `0a6ab053` with linked implementation `d624a831`; consumer adoption/native fallback remain open. NMT R3 tests bind source `2d683fa3`, reusing portable runtime built at `64b76699`, exact Shared pin `15d3458e`. R9's Windows application/probe bind current `caacf744` (implementation2d683fa3; later documentation only), superseding Windows935 for this scoped native check. No protected index, lock, dependency or Bethesda overlay changed during the batch.
+Prepared-SND runtime at NMT `a4f3884c` builds with zero component findings.
+Its test project compiles but one S6966 async-read finding stops the strict gate;
+the 60 cases and source binding have not run. The test-only correction is committed at `da98af76`, unbuilt; the accepted
+runtime will be reused. OTV's existing MIDI/SF2 candidate
+is now checkpointed at `ed3e953`, including its missing namespace import, unbuilt.
+[Actual results and limits](docs/foundation-probe-fallback-qualification-20261020.md).
 
-The test repairs at NMT `fd882258` are qualified in R3; all30 affected findings are cleared. The detached localization repair's `LiveText.cs` and `AudioConverterTab.xaml.cs` now build/bind with zero changed-driver findings. The probe builds/binds but retains two reflection diagnostics separately. Failure-only diagnostic checkpoint NMT `1c01c7af` retains the exact reset assertion and adds managed failure context; it remains unbuilt/unexecuted. The prepared R10 will build only that probe against the retained actual R9 app at `caacf744`, after Bethesda explicitly releases its reserved two-minute chain-end window. Current NMT `a4f3884c` also commits the separate prepared-SND PCM candidate; R10 does not qualify that unbuilt source. No unchanged app/Core33/154/runtime repetition is planned for R10.
-
-Shared gallery599d/revieweba4 remains unbuilt/unadopted; its actual AWE List-return failure stays open. Corefixture10 remains deferred. Earlier SFX88/AWE/platform/rendering evidence retains its recorded source and limits. Bethesda owns its S1/S2 overlays gate; no Foundation SDK/test/native/GUI/admission job or queue remains. All six milestones/TB1-TB6 and broader fidelity/quality/platform/release gates remain active.
+All Foundation processes/leases were terminal at RETURNED 06:47 CDT. Bethesda
+reports its cycle 26 rebuild started at 06:48; no Foundation workload or admission
+queue starts before a fresh release. Next: test-only SND 60/binding, then corrected
+probe-only Audio9. No unchanged runtime, app, Core33 or VAB/KAT154 repetition.
+The retained Windows app remains `caacf744`, exact Shared `15d3458e`; this is
+separate from current source and newer portable SND output. Broader application,
+fidelity, GUI, quality, licensing and platform acceptance remain open.
 
 | Component | Implementation and integration | Acceptance and next action |
 | --- | --- | --- |
-| NMT SFX cue and VAB metadata input | Physical cue tables stream through the existing grammar at `cfa4b084`; VAB metadata uses the retained `621d973b` prefix. Exact Shared15d unchanged. | Portable315/0, test632/0,88/88cases/46methods and actual9-document/11-occurrence binding pass. Probe graph/build/binding now pass; R9 native Audio has2passed/1failed/6unreached, so Audio9 remains open. [Evidence](docs/nmt-sfx-streaming-qualification-20261020.md). |
-| NMT prepared-SND bounded PCM | `a4f3884c` removes the full decoded PCM array from the public prepared-byte conversion route by reusing the existing stateful bounded writer. Exact Shared15d and public decoder/source routes are unchanged. | Source-only/unbuilt/unexecuted. Six methods/16 new cases cover byte parity, window boundaries, prepared-source bypass, output compatibility and bounded allocation. Focused portable runtime/test qualification awaits a separate coordinated window. [Scope](../NeversoftMultitool/docs/snd-prepared-bounded-pcm-20261020.md). |
+| NMT SFX cue and VAB metadata input | Qualified source `cfa4b084`; exact Shared `15d3458e` unchanged. | Portable runtime/test builds, 88 cases and 9-document/11-occurrence binding pass. R10 native Audio9 remains 2 pass / 1 fail / 6 unreached; corrected fixture needs execution. [Evidence](docs/nmt-sfx-streaming-qualification-20261020.md). |
+| NMT prepared-SND bounded PCM | `a4f3884c` removes the full decoded PCM array from prepared-byte conversion through the existing bounded writer. Public decoder/source routes and exact Shared pin remain. | R1 runtime Full315/0 passes with zero component findings; test Full633/0 is rejected for one async-read finding. Test-only correction `da98af76` is unbuilt. All 60 cases, including 16 new cases and the allocation assertion, are unexecuted. Next batch builds only tests and reuses accepted runtime. [Scope](../NeversoftMultitool/docs/snd-prepared-bounded-pcm-20261020.md). |
 | NMT bounded selected-VAB/KAT PCM | VABdfcfeb40 and KAT49c6b7fb retain bounded PCM windows, public decoders, names/rates, skip/preflight/direct-output policies and source ownership. Runtime hashes are unchanged by test repairfd882258. | R3 test-only Full632/0 clears all30 affected findings;154/154cases/76methods and13document/17occurrence source binding pass at2d683fa3. Accepted R2runtime315/0 and its original evidence are retained, not rebuilt. Mutable reread/partial-output, native playback and release limits remain explicit. [VAB scope](../NeversoftMultitool/docs/vab-bounded-pcm-20261020.md), [KAT scope](../NeversoftMultitool/docs/kat-bounded-pcm-20261020.md). |
 | Shared native codec fallback classification | Reuses existing operational type/HRESULT exclusions across category, track-status and contextual profile factories. Public APIs, provider order and top-level error policy remain. No consumer pin change. | R3 Full322/0, zero changed-source findings; all33cases/8methods pass with zero skips/failures and3document source/payload binding. Qualified0a6ab053/d624a831; consumer adoption and actual native fallback remain open. [Scope](docs/native-media-operational-fallback-20261020.md). |
 | Shared vertex attributes and workflow controls | Qualified code commit `04ba9b19`. Typed GLB accessors/import, compact diagnostic counts and retained native path editor/action slots are implemented. Application pins are unchanged. | All 252 selected tests, portable builds and Windows ControlGallery build pass. Actual 27 source/PDB occurrences, 11 PE/PDB pairs and 32 deployment comparisons match. Consumer adoption, native interaction, real-game fidelity and M6/release gates remain open. |
@@ -66,8 +79,8 @@ Shared gallery599d/revieweba4 remains unbuilt/unadopted; its actual AWE List-ret
 | NMT Bitmap source retirement | `ec574ebc` reuses pinned Shared9dc's failed-source registry; early native failures retain their pending-first-attempt queue. | R2 Windows 292/0 and actual source/PDB binding pass. IDE0011 at line 262 remains actionable and open. The separate 13-observation probe `271157be` is unbuilt/unexecuted; Video26 does not qualify Bitmap. Native reset/replacement/failure acceptance remains open. [Source](../NeversoftMultitool/src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs). |
 | NMT browser retirement | Four browser adapters `fddda032`/`8dab4156` and Video runtime `18425b74` reuse pinned Shared9dc; tool-only `be8bc3e2` supplies current probe codec registration. Evidence checkpoint `71ae0ae0`. | Four-browser Windows289/0 and four actual source documents pass. Video App build292/0 is preserved; probe-only17 NU1900/0 build42.79s and all 26 controlled native observations pass, sixteen qualified payloads unchanged. Real playback and complete outer-tab shutdown remain open. [Result](../NeversoftMultitool/docs/video-thumbnail-retirement-20261019.md). |
 | NMT shared texture alpha | Committed `f7b24458` removes the duplicate root-frame alpha scan through pinned Shared, preserving PNG bytes, priority and advisory failure policy. | Portable939/0, five cases, Windows289/0 and ten actual source bindings pass; zero component findings. Native material/GUI/pixel fidelity and broader quality/release gates remain open. |
-| OTV MIDI and SF2 admission | Seven uncommitted source/test files preserve original failures and success-only output flushing; header admission checks real RIFF/LIST/leaf extents before MeltySynth allocation. | Source-only. Preparation `bcc4616d` selects 60 cases plus Windows build/binding. Valid sound banks still allocate decoded samples; no complete decoded-memory bound is claimed. |
-| Bethesda | Peer cycle24 and screen-background slice completed; canonical `64ec2106` adds the native background pass, now parent of DevTools checkpoint `8f7112bf`. D1 must rebase its five overlapping paths. | Foundation AWE/DevTools workload is terminal and returned before Git work. Peer owns cycle25 and consumer pin adoption. Root did not touch BMT source/index/pin. |
+| OTV MIDI and SF2 admission | Committed `ed3e953` preserves producer failures/success-only flushing and validates SF2 chunk extents before MeltySynth allocation. Missing namespace import repaired; exact Shared `5fe04772` unchanged. | Unbuilt/unexecuted source checkpoint. The old 60-case draft remains historical; a successor is required before execution. Valid banks still allocate decoded samples. [Scope](../OTWINRe/docs/midi-sf2-source-reconciliation-20261020.md). |
+| Bethesda | Peer reports cycle25 committed at `acd35fa1b`, `52d5d9d3f`, `d1d7ebcca`; cycle26 quest-page chain is active. S1/S2 overlays remain unmerged after five failed gates. | Peer owns BMT and 26 Shared overlay paths. Cycle26 incremental rebuild started 06:48; use canonical mailbox for live ownership and release. Foundation has not touched its index/pin/source/processes. |
 
 Shared component [note](docs/shared-vertex-attributes-and-workflow-controls-20261018.md)
 and [receipt](docs/validation/shared-vertex-attributes-and-workflow-controls-20261018.json)
@@ -93,7 +106,7 @@ native capture, real soundtrack-switch or broader acceptance gates.
 
 ## Active files and prepared checks
 
-- **Current NMT checkpoint:** bounded-KAT source`49c6b7fb`, diagnostic-only successor`455d0419`, selected-VAB source`dfcfeb40`, exact Shared`15d3458e67a4feb407f10175684ff40049069606`; probe source`7cec8e51`. The VAB writer and22 declared cases remain UNBUILT/UNEXECUTED. Portable SFX runtime/tests are qualified at`cfa4b084` (315/0,632/0,88/88/46methods); the probe graph/build/binding passes; Audio9 remains open after a native startup exit. The earlier935 Windows293/0,112/112/66methods and four Windows driver bindings retain their actual source. README,25locks,four inherited staged deletes and unrelated source remain preserved. [SFX evidence](docs/nmt-sfx-streaming-qualification-20261020.md); [prior adoption](docs/nmt-prepared-playback-retirement-adoption-20261019.md).
+- **Current NMT work:** committed probe correction `ac241325`; production SND `a4f3884c`; exact recorded/working Shared `15d3458e67a4feb407f10175684ff40049069606`. Async test-read correction is committed at `da98af76`; qualify tests60 against accepted SND runtime. R11 is probe-only against original R9 app. Current source files: `Thug2PcSndBytePcmTests.cs`, its SND scope/M6, and the four committed native-witness paths. README,25 locks,four inherited staged deletes and unrelated source remain protected. [Actual results](docs/foundation-probe-fallback-qualification-20261020.md).
 
 - **Retained qualified checkpoints:** AWE3fa18acc/exact3f35 retains52-case/WindowsR2 and Core144. NMT935's112-case/Windows and DevTools eba's two changed theory cases passed in the [prior completed batch](docs/foundation-source-qualification-20261020.md); DevTools0d retains its historical56-case runtime proof. Their original preparation and failed probe receipts remain intact. Current SFX88 passed separately; the new Shared classifier and probe graph still need their own focused qualification. No routine repetition, implicit consumer pin update or broad application completion claim follows.
 
@@ -184,21 +197,19 @@ Each receipt remains tied to its actual tested source.
 | Consumer | Checkout baseline | Recorded / working Shared pin |
 | --- | --- | --- |
 | AWE | Current `3fa18acc12a90e83691e6a74f4cb0ff2e047f3d2`: R2 52/52 cases, test-project build 22/0, Windows 256/0, seven PE/PDB pairs / 39 occurrences. Gallery default 4 pass / 1 fail / 6 unreached remains historical at `cfe84f8`; List-return defect and GUI lifecycle/release remain open. | Recorded/working `3f35ea72f41c3da85a5e177b79feee786f32e930` / same. |
-| NMT | `dfbf76283de8f76f2081507ce34a3f22c957470c` map retirement now passes R2 Windows 293/0 and its one actual source binding. Earlier named-staging portable26 and streaming267 evidence remain tied to their original source. Native map/codecs/GUI/release remain open. | Recorded/working `0a2093e6128c780b231929c943c49313ffd60e4c` / same. |
-| OTV | `4a76a3299b1957a0e49c6287135b0a826abb74f1` | `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef` / same |
-| Bethesda | Peer-reported October19,20:04 `d56a36f2f`; cycle25 uninterrupted reservation. October19,20:16 confirms the inspector paths are released for its later overlay work. | Peer reports cycle25 build at `d0d30834`. Foundation has not inspected or moved the peer's current index/pin; use the canonical mailbox for its live state. |
+| NMT | Current `da98af76` test correction / `ac241325` fixture / `a4f3884c` SND runtime source; native Windows app proof remains `caacf744`. R10 Audio9 is 2 pass / 1 fail / 6 unreached; SND runtime build passes, tests60 unrun. Prior qualified component evidence retains its own sources. | Recorded/working `15d3458e67a4feb407f10175684ff40049069606` / same. |
+| OTV | `ed3e953287ab8f2cd38d1e1c661b8c6507650f14`, source checkpoint only. Six inherited dirty paths and25locks preserved. | `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef` / same. |
+| Bethesda | Peer-reported cycle25 commits and active cycle26 rebuild, October20 06:48 CDT. | Peer retains pin ownership; current actual pin not independently refreshed by Foundation. See canonical mailbox. |
 
 ## Owner review
 
-The [checklist and feedback page](http://127.0.0.1:8768/) has 48 requirement rows,
-22 sample cards and 31 inline image/audio/video references. Current catalog
-`cc297baf` records qualified Shared Original input and NMT named-staging results,
-with the existing actual AWE UI images on the residual-scroll card. It predates
-the unbuilt AWE export/preview and NMT map candidates. All70original item objects and13saved feedback events remain intact;
-feedback SHA is `1eaf4d9ade8b121b8f7f4ebabd83a7dcf7cf67752bf52d1c6e4e57d67ddf3b8e`.
-The controlled service handover retained the existing token; already open pages
-can continue saving feedback. A voluntary refresh reveals the current notices.
-No feedback write, browser reload or media copy occurred.
+The [checklist and feedback page](http://127.0.0.1:8768/) retains 48 requirement
+rows,22 sample cards and31 inline references (26 images,4 audio,1 diagnostic
+video). Source/results notices include R10, SND R1 and the OTV checkpoint. All70 original item objects and13 saved feedback events stay
+intact; no new visual, playback or conversion evidence is claimed by this update.
+Feedback SHA is `1eaf4d9ade8b121b8f7f4ebabd83a7dcf7cf67752bf52d1c6e4e57d67ddf3b8e`.
+The controlled handover retains the token so open pages can keep saving feedback.
+A voluntary refresh reveals current notices; no browser reload or media copy.
 
 Current AWE evidence separates outfit List100-to100 success from List-return
 100-to0 failure and six unreached checks. The inspected native images show source
@@ -207,7 +218,7 @@ portrait/idle, engine-shading or exported-file fidelity. Earlier EOM lighting,
 THPS3 alpha, GLB/Blender and audio/video samples retain their own dated coverage.
 Existing answers do not approve newly linked evidence.
 
-[Current activation receipt](TestOutput/foundation-owner-review-20261018/prepared-review-shared-input-qualified-20261019/activation.json)
+[Current activation receipt](TestOutput/foundation-owner-review-20261018/prepared-review-r10-snd-results-20261020/activation.json)
 records PID29300/catalogcc297baf and exact feedback continuity. Previous activations,
 images and receipts remain at their original paths. The append-only feedback log
 is `TestOutput/foundation-owner-review-20261018/TestOutput/owner-review-feedback/feedback.jsonl`.

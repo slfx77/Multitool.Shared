@@ -1,44 +1,35 @@
 # Probe and fallback qualification - October 20, 2026
 
-The Shared fallback component passes all33 focused tests and its source/payload
-checks. NMT selected VAB/KAT passes the corrected154-case portable cohort and
-source binding. R9 now builds and binds the Windows localization repair; native
-audio reaches its assertions and fails the reset-reentry check. The Windows window
-returned05:30 CDT, before the05:31 extension ended. Every owned process and lease
-was closed before RETURNED.
+Shared codec-fallback classification and NMT selected VAB/KAT retain their
+qualified portable results. The latest R10 native probe identifies an incorrect
+exact-one callback assumption in its fixture. Prepared-SND runtime compilation
+passes; one test-only analyzer finding stops the60-case batch before execution.
+All owned processes and leases were terminal at RETURNED06:47 CDT.
 
-| Component | Latest verified result | Remaining work |
+| Component | Actual evidence | Remaining work |
 | --- | --- | --- |
-| Shared codec-fallback classification | R3 Full build:322 warnings/0 errors,55.01s; zero changed-source findings.33/33 tests across8 methods pass, no failures/skips. Three source documents match the compiled/executed test PE/PDB; process and lease closed. | Consumer adoption and actual native fallback remain separate. Qualified source0a6ab053 contains linked implementationd624a831. |
-| NMT native audio probe | R9 Windows app Full293/0/3m28.46s, zero changed-driver findings; app2 binding passes. Exact graph, probeFull23/0/27.31s and probe4 binding pass. Localization and actual source publication work. | Native assertions:2pass/1fail/6unreached. Assertion3 `audio-synchronous-native-reset-reentry-joins-published-marker` fails; no completed Audio9 acceptance. Probe quality retains two reflection diagnostics. |
-| NMT selected VAB/KAT PCM | R3 test-only Full632/0/1m42.70s clears all30 affected findings.154/154cases across76methods pass, zero failures/skips,2.829s. Binding matches13documents/17occurrences to the actual execution payload. | Accepted R2runtime315/0/2m33.61s is retained without rebuilding. Mutable-source reread/direct-output limitations, native listening/playback and broader release acceptance remain open. |
+| Shared codec-fallback classification | R3 Full322 warnings/0errors,55.01s; zero changed-source findings,33/33cases across8methods and3-document source/payload binding. Source0a6ab053/implementationd624a831. | Consumer adoption and actual native fallback. |
+| NMT selected VAB/KAT PCM | R3 test-only Full632/0,102.70s;154/154cases across76methods, zero failures/skips and13-document/17-occurrence binding. Accepted R2runtime315/0 retained without rebuilding. | Mutable-source/direct-output limits, native playback/listening and release acceptance. |
+| NMT native audio | R10 graph, probe-only Full23/0,30.86s and4-document binding pass against retained R9appcaacf744. Native12092:2pass/1fail/6unreached, normal exit1, absent/leaseReleased/cleanupFailures0. | Corrected every-callback fixtureac241325 is unbuilt/unexecuted. Audio9 acceptance and two existing reflection warnings remain open. |
+| NMT prepared-SND PCM | R1 at a4f3884c/exact15d: runtimeFull315/0,137.32s, zero owned findings. Test project compiles633/0,101.48s, but strict quality rejects one S6966 async-read finding. |60cases/30methods and source binding did not run. Test-only correction `da98af76` is committed, unbuilt; next build/execution/binding reusing this runtime. The16new cases and allocation assertion are unexecuted. |
 
-The latest native process53276 exits1 without timeout or forced termination; it is
-absent, its lease is released and cleanupFailures is empty. Earlier R6/R7 launch
-crashes and R8's zero-observation localization failure remain preserved. R9 reaches
-the original assertions and fails the combined reentry condition; its receipt does
-not identify which individual predicate failed. Production and probe source are
-being traced before any behavioral repair or retry.
+R10 reports three callbacks; the final callback entered synchronously, returned
+the same task and recorded no exception. Its original fields overwrite earlier
+callbacks, so this does not establish every-callback correctness. The observed
+failed conjunct is the exact-one callback count. A fixture correction now keeps
+constant-storage AND accumulators and the first task/exception, requiring all
+callbacks to enter before outer return and join the exact outer task. Production
+reset code, nine observation names, arming, scenarios, deadlines and cleanup are
+unchanged. This is a test correction, not a demonstrated production lifecycle fix.
 
-The fixes are committed in NMT: `fd882258` forwards ordinary test
-cancellation and adds braces; current `2d683fa3` retains eager existing localization
-owners while deferring unowned declarations through Shared's existing API. Exact
-Shared pin `15d3458e` is unchanged. The portable test correction is qualified by R3.
-The later documentation-only checkpoint `caacf744` is the actual R9 Windows source;
-app/probe source binding confirms the localization correction is present. This
-supersedes retained Windows935 only for the recorded scoped native check.
+R9's Windows app remains the actual localization build:293/0,208.46s, zero
+changed-driver findings and2-document binding. R10 builds only the diagnostic
+probe at1c01c7af (checkpointa4f3884c); it does not rebuild or qualify the newer SND
+runtime as a Windows application. R9/R10 failures, earlier launch/localization
+failures and rejected portable builds remain historical evidence.
 
-R3 built only the changed test project and reused accepted R2runtime and its
-original receipt. Functional execution, source identity, source-quality acceptance
-and overall component qualification all pass independently. One new test PE/PDB
-pair and the retained runtime/deployment identities match; no runtime build was
-repeated. The original R2test662/0 quality rejection and unexecuted154 remain
-historical failures, superseded by this actual successor rather than relabeled.
-
-[Machine-readable results and hashed evidence](validation/foundation-probe-fallback-qualification-20261020.json)
-retain the04:43 batch in `latestWindow`, the actual05:14 test-only successor in
-`portableTestSuccessor`, the actual Windows/native result in `windowsNativeSuccessor`,
-the04:17 attempt in `previousWindows`, and original03:01 records at the top level.
-Earlier strict failures remain failures. R9 purposefully rebuilds only the Windows
-application and probe. No portable runtime/dependency rebuild, consumer pin change, old88/112/Core144 repeat,
-new media sample, broader platform check or release validation occurred.
+[Machine-readable results and hashed references](validation/foundation-probe-fallback-qualification-20261020.json)
+keep each attempt under its actual source. Current R10 is
+`nativeDiagnosticSuccessor`; SND R1 is `sndPreparedPcmAttempt`. Prior successful
+Core33 and VAB/KAT154 are not repeated. No pin/dependency changes, new media,
+whole-application completion or release acceptance follow from these checks.

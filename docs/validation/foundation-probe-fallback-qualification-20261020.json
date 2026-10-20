@@ -564,11 +564,16 @@
     "nmtVabKatPortableComponentQualified": true,
     "nmtAudioLifecycleQualified": false,
     "nmtWindowsLocalizationSuccessorBuilt": true,
-    "next": "Source trace and failure-only diagnostic enrichment around the unchanged compound reset-reentry assertion; identify its failed predicate before behavioral changes. Preserve all actual failure receipts; no blind retry or Core33/154/unchanged application repetition.",
+    "next": "Test-only SND60/binding reusing accepted runtime, then corrected probe-only Audio9 after fresh coordinated release; no application/runtime/Core33/154 repetition.",
     "nmtWindowsLocalizationSourceBound": true,
     "nmtAudioNativePassed": 2,
     "nmtAudioNativeFailed": 1,
-    "nmtAudioNativeUnreached": 6
+    "nmtAudioNativeUnreached": 6,
+    "nmtAudioDiagnosticBuilt": true,
+    "nmtAudioEveryCallbackWitnessQualified": false,
+    "nmtPreparedSndRuntimeBuilt": true,
+    "nmtPreparedSndTestsExecuted": false,
+    "allOwnedProcessesReturnedUtc": "2026-10-20T11:47:44.092480+00:00"
   },
   "portableTestSuccessor": {
     "sourceCommit": "2d683fa3543696d701abad77d8ded3711a5839b4",
@@ -754,6 +759,130 @@
         "sha256": "efe92cb1751ad7cc3de068ac532c45bab9ad695a422b4a09382feba1b4c6b1f3",
         "bytes": 288
       }
+    }
+  },
+  "nativeDiagnosticSuccessor": {
+    "recordedUtc": "2026-10-20T11:52:42.084670+00:00",
+    "source": {
+      "nmtHead": "a4f3884c9ed9e5dfa649c0c84a7da73bd23162e9",
+      "diagnosticImplementation": "1c01c7af7207db5f34b41b7a15d5611384bd7735",
+      "retainedWindowsApplication": "caacf744dcae55925bceca82bfe34f846742b269",
+      "sharedPin": "15d3458e67a4feb407f10175684ff40049069606"
+    },
+    "build": {
+      "accepted": true,
+      "warnings": 23,
+      "errors": 0,
+      "elapsedSeconds": 30.86,
+      "sourceQualityAccepted": false,
+      "existingReflectionFindings": 2,
+      "applicationRebuilt": false
+    },
+    "exactGraphAccepted": true,
+    "sourceBindingAccepted": true,
+    "sourceDocuments": 4,
+    "native": {
+      "passed": 2,
+      "failed": 1,
+      "unreached": 6,
+      "callbacks": 3,
+      "finalCallbackBeforeReturn": true,
+      "finalCallbackSameTask": true,
+      "callbackExceptionRecorded": false,
+      "everyCallbackIdentityEstablished": false,
+      "exitCode": 1,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "cleanupFailures": [],
+      "accepted": false
+    },
+    "finding": "The exact-one callback assertion failed. Earlier callbacks overwrote witness fields; the final timing/task result cannot establish every-callback correctness. No production reset defect is demonstrated.",
+    "sourceOnlySuccessor": {
+      "commit": "ac241325",
+      "status": "UNBUILT / UNEXECUTED",
+      "meaning": "Fixture requires at least one callback and accumulates timing, task identity and first exception for every callback using constant storage; production code and nine scenarios unchanged."
+    },
+    "references": {
+      "qualification-freeze.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r10-reset-diagnostics/qualification-freeze.json",
+        "sha256": "014882e3ee33e1c55625ae4cf6e7b5e1afded05884670124750f2764d1a8def5",
+        "bytes": 40602
+      },
+      "evaluated-reference-check.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r10-reset-diagnostics/evaluated-reference-check.json",
+        "sha256": "421cdbea576bceb09b7b2ad08d81147367c9d362d4da3ea2fc6cc8bfb37a4199",
+        "bytes": 2038
+      },
+      "windows-probe-build.log.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r10-reset-diagnostics/windows-probe-build.log.json",
+        "sha256": "2599fb9a7bc25cd427400408a4b8ebcaf1d7878d0ee6fb753eff48cc8ad9135a",
+        "bytes": 1893
+      },
+      "windows-probe-source-correspondence.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r10-reset-diagnostics/windows-probe-source-correspondence.json",
+        "sha256": "28976c12e719b3708aae31d5c3cc18917f27467fd80053507d9153d80f14f093",
+        "bytes": 9178
+      },
+      "audio-reset-native-1.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r10-reset-diagnostics/audio-reset-native-1.json",
+        "sha256": "ec7dd92f87a5e7b1f605829bf6c12c40b543e55cf7e32b1f93b8e2dc35e9e3a6",
+        "bytes": 3066
+      },
+      "audio-reset-native-1-exit.json": {
+        "path": "TestOutput/nmt-native-audio-retirement-20261020/probe-r10-reset-diagnostics/audio-reset-native-1-exit.json",
+        "sha256": "4fd2db09078068d6df61d307987007f859e917c5afb460c5faa9ebc02c99efaf",
+        "bytes": 946
+      }
+    }
+  },
+  "sndPreparedPcmAttempt": {
+    "source": "a4f3884c9ed9e5dfa649c0c84a7da73bd23162e9",
+    "sharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+    "runtimeBuild": {
+      "accepted": true,
+      "warnings": 315,
+      "errors": 0,
+      "elapsedSeconds": 137.32,
+      "changedSourceWarningCount": 0
+    },
+    "testBuild": {
+      "sdkExitCode": 0,
+      "accepted": false,
+      "warnings": 633,
+      "errors": 0,
+      "elapsedSeconds": 101.48,
+      "changedSourceWarningCount": 1,
+      "finding": "S6966: Await ReadAllBytesAsync instead, async prepared-operation fixture line66."
+    },
+    "expectedCases": 60,
+    "expectedMethods": 30,
+    "newCases": 16,
+    "testsExecuted": false,
+    "sourceBindingExecuted": false,
+    "allocationMeasured": false,
+    "accepted": false,
+    "next": "Correct the one test-only async read, rebuild only that test project, run60cases and bind against the accepted R1 runtime. Do not rebuild unchanged runtime or repeat154/Core33.",
+    "references": {
+      "qualification-freeze.json": {
+        "path": "TestOutput/nmt-snd-prepared-bounded-pcm-20261020/qualification-r1/qualification-freeze.json",
+        "sha256": "60cfbf2e172b7d0ef828241fbc14713dc7ab36b3164fb9e1c1589a54827c2edf",
+        "bytes": 8559
+      },
+      "portable-runtime-build.log.json": {
+        "path": "TestOutput/nmt-snd-prepared-bounded-pcm-20261020/qualification-r1/portable-runtime-build.log.json",
+        "sha256": "642f83a7385898c728943f2d64e7eef90444c59caea0476bdb41e382eae9cc5a",
+        "bytes": 2412
+      },
+      "portable-test-build.log.json": {
+        "path": "TestOutput/nmt-snd-prepared-bounded-pcm-20261020/qualification-r1/portable-test-build.log.json",
+        "sha256": "b6352cdfba99bd016d09b857b7c39cc87031c4c2355e44d914d4bb496f2f22fc",
+        "bytes": 3866
+      }
+    },
+    "sourceOnlyTestSuccessor": {
+      "commit": "da98af76676793e4dbe6a1bff5d0486c72c58db8",
+      "status": "UNBUILT / UNEXECUTED",
+      "change": "Await the same output read with the existing cancellation token; all assertions and case declarations preserved."
     }
   }
 }

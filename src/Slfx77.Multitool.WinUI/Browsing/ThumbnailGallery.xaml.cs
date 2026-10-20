@@ -997,7 +997,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         if (_disposed || sender is not INotifyCollectionChanged source || !_observedLeaves.Contains(source)) return;
         if (args.Action != NotifyCollectionChangedAction.Replace || !_publishingPreservedView)
             InvalidatePublicationScrollRestore();
-        foreach (var group in _groupMembers.Keys.ToArray().Where(group => ReferenceEquals(group.Items, sender)))
+        var groups = _groupMembers.Keys.ToArray();
+        foreach (var group in groups.Where(group => ReferenceEquals(group.Items, sender)))
             _groupMembers[group] = new HashSet<ThumbnailTile>(group.Items, ReferenceEqualityComparer.Instance);
         ReleaseAbsentGroupTiles();
         QueuePreviewFocusRestore();
@@ -1006,8 +1007,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <summary>Releases removed bitmap references while retaining any tile still visible in another group.</summary>
     private void ReleaseAbsentGroupTiles()
     {
-        foreach (var pair in _realizedContainers.ToArray()
-                     .Where(pair => !_groupMembers.Values.Any(members => members.Contains(pair.Value))))
+        var realized = _realizedContainers.ToArray();
+        foreach (var pair in realized.Where(pair => !_groupMembers.Values.Any(members => members.Contains(pair.Value))))
             RetireContainer(pair.Key, pair.Value);
     }
 
@@ -1189,7 +1190,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         foreach (var current in Tiles.ItemsSource as IEnumerable ?? Tiles.Items)
             if (current is ThumbnailTile item)
                 absent.Remove(item);
-        foreach (var pair in _realizedContainers.ToArray().Where(pair => absent.Contains(pair.Value)))
+        var realized = _realizedContainers.ToArray();
+        foreach (var pair in realized.Where(pair => absent.Contains(pair.Value)))
             RetireContainer(pair.Key, pair.Value);
     }
 

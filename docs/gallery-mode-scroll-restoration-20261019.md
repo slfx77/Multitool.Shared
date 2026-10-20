@@ -65,3 +65,8 @@ before deferred `Where`, preserving order, predicates and per-item retirement.
 All 77 native observations remain unchanged. The original R3 quality rejection
 is preserved; the dated addendum in the existing scoped review records the new
 source hashes and changed callables. This successor remains unbuilt/unexecuted.
+
+R4 also compiled with zero errors, then stopped on three S2971 findings before
+Gallery/native execution. The required eager snapshots are now explicit named
+locals immediately before the filtered loops. Their creation, deferred predicate
+evaluation and retirement order remain unchanged; this successor is unbuilt.

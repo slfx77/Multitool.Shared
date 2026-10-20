@@ -1,6 +1,6 @@
 # PCM decoder retirement — 2026-10-20
 
-Source implementation only; no build, test, native playback, or consumer adoption has run for this change.
+The first Media Full build compiles with 207 warnings / zero errors in 21.21 seconds, but the scoped quality gate rejects the pre-existing S3267 constructor loop. Its failed receipt is retained under `TestOutput/pcm-decoder-retirement-20261020`; no test build or execution followed. The constructor now uses an equivalent ordered, short-circuit `Any` predicate. This successor remains unbuilt; native playback and consumer adoption have not run.
 
 `PcmDecodedMediaDecoder` now delegates the PCM source followed by its supplied dependent owners to the existing Core `MediaInputOwner`. The first disposal permanently closes decoder admission. Concurrent or synchronously reentrant calls share the active retirement attempt; after failure or cancellation, a later explicit disposal retries the unfinished prerequisite and its remaining dependents. Successfully retired prerequisites are not replayed. Constructor validation still completes before ownership transfer, and dependent owners still wait for successful source drain.
 

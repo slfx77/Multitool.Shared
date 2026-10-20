@@ -26,12 +26,10 @@ public sealed class DecodedMediaProviderChain
         ArgumentNullException.ThrowIfNull(providers);
         _providers = providers.ToArray();
         var identities = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var provider in _providers)
-        {
-            if (provider is null || string.IsNullOrWhiteSpace(provider.Id) || !identities.Add(provider.Id))
-                throw new ArgumentException("Decoder providers require unique nonblank stable identifiers.",
-                    nameof(providers));
-        }
+        if (_providers.Any(provider =>
+                provider is null || string.IsNullOrWhiteSpace(provider.Id) || !identities.Add(provider.Id)))
+            throw new ArgumentException("Decoder providers require unique nonblank stable identifiers.",
+                nameof(providers));
     }
 
     /// <summary>Transfers input ownership on entry and returns the first decoder meeting selected-track requirements.</summary>

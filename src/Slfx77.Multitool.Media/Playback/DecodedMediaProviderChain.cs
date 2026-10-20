@@ -106,8 +106,13 @@ public sealed class DecodedMediaProviderChain
                 if (!ReferenceEquals(primary, failure)) throw primary;
                 throw;
             }
-            decoder ??= failure.Data[IMediaDecoderProvider.PartialDecoderDataKey] as IDecodedMediaDecoder;
-            var retirement = decoder is null ? inputOwner : new OwnedMediaDecoder(decoder, inputOwner);
+            var partial = failure.Data[IMediaDecoderProvider.PartialDecoderDataKey] as IAsyncDisposable;
+            decoder ??= partial as IDecodedMediaDecoder;
+            IAsyncDisposable retirement = inputOwner;
+            if (decoder is not null)
+                retirement = new OwnedMediaDecoder(decoder, inputOwner);
+            else if (partial is not null)
+                retirement = new MediaInputOwner(partial, inputOwner);
             try
             {
                 await retirement.DisposeAsync().ConfigureAwait(false);

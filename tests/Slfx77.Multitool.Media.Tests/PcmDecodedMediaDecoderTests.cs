@@ -292,7 +292,6 @@ public sealed class PcmDecodedMediaDecoderTests
         var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.u8", default, owner);
         var first = decoder.DisposeAsync().AsTask();
         var second = decoder.DisposeAsync().AsTask();
-        Assert.Same(first, second);
         Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => first));
         Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => second));
         Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => decoder.DisposeAsync().AsTask()));
@@ -300,6 +299,121 @@ public sealed class PcmDecodedMediaDecoderTests
         Assert.Equal(1, stream.DisposeAttempts);
         Assert.Equal("source", Assert.Single(events));
         Assert.True(stream.CanRead);
+    }
+
+    /// <summary>A recoverable source failure retains its leases while every decoding entry point stays closed.</summary>
+    [Fact]
+    public async Task RecoverableSourceRetirementRetriesWithoutReopeningAdmission()
+    {
+        var events = new List<string>();
+        var failure = new IOException("Expected recoverable PCM retirement failure.");
+        var attempts = 0;
+        var source = new RetirementAudioSource(() =>
+        {
+            events.Add("source");
+            return ++attempts == 1 ? ValueTask.FromException(failure) : ValueTask.CompletedTask;
+        });
+        var owner = new PcmDecodedTestOwner("lease", events);
+        var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.f32", default, owner);
+
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => decoder.DisposeAsync().AsTask()));
+        Assert.Equal("source", Assert.Single(events));
+        Assert.Equal(0, owner.DisposeCalls);
+        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+            decoder.GetAnalysisIdentityAsync(TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+            decoder.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+            decoder.ReadAudioAsync(new float[1], TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => decoder.SeekAsync(
+            new DecodedMediaSeekRequest(TimeSpan.Zero, decoder.Selection), TestContext.Current.CancellationToken).AsTask());
+
+        await decoder.DisposeAsync();
+        await decoder.DisposeAsync();
+        Assert.Equal(new[] { "source", "source", "lease" }, events);
+        Assert.Equal(2, attempts);
+        Assert.Equal(1, owner.DisposeCalls);
+        Assert.Equal(0, source.ReadCalls);
+        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+            decoder.ReadAudioAsync(new float[1], TestContext.Current.CancellationToken).AsTask());
+    }
+
+    /// <summary>A failed later lease blocks its dependents and retries without replaying the retired source or earlier lease.</summary>
+    [Fact]
+    public async Task DependentOwnerRetirementResumesAtFailedPrerequisite()
+    {
+        var events = new List<string>();
+        var source = new RetirementAudioSource(() =>
+        {
+            events.Add("source");
+            return ValueTask.CompletedTask;
+        });
+        var first = new PcmDecodedTestOwner("first-lease", events);
+        var failure = new IOException("Expected later lease retirement failure.");
+        var attempts = 0;
+        var failing = new CallbackRetirementOwner(() =>
+        {
+            events.Add("retry-lease");
+            return ++attempts == 1 ? ValueTask.FromException(failure) : ValueTask.CompletedTask;
+        });
+        var last = new PcmDecodedTestOwner("last-lease", events);
+        var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.f32", default, first, failing, last);
+
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => decoder.DisposeAsync().AsTask()));
+        Assert.Equal(new[] { "source", "first-lease", "retry-lease" }, events);
+        Assert.Equal(1, first.DisposeCalls);
+        Assert.Equal(0, last.DisposeCalls);
+
+        await decoder.DisposeAsync();
+        await decoder.DisposeAsync();
+        Assert.Equal(new[] { "source", "first-lease", "retry-lease", "retry-lease", "last-lease" }, events);
+        Assert.Equal(2, attempts);
+        Assert.Equal(1, first.DisposeCalls);
+        Assert.Equal(1, last.DisposeCalls);
+    }
+
+    /// <summary>A synchronous source callback and external callers share one pending retirement before dependent release.</summary>
+    [Fact]
+    public async Task SynchronousReentrantDisposalSharesInFlightRetirement()
+    {
+        var events = new List<string>();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var drain = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var attempts = 0;
+        PcmDecodedMediaDecoder? decoder = null;
+        Task? reentrant = null;
+        var source = new RetirementAudioSource(() =>
+        {
+            events.Add("source");
+            if (++attempts != 1)
+                return ValueTask.FromException(new InvalidOperationException("Source retirement was reentered."));
+            reentrant = decoder!.DisposeAsync().AsTask();
+            entered.SetResult();
+            return new ValueTask(drain.Task);
+        });
+        var owner = new PcmDecodedTestOwner("lease", events);
+        decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.f32", default, owner);
+        var retirement = decoder.DisposeAsync().AsTask();
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            Assert.Same(retirement, reentrant);
+            Assert.Same(retirement, decoder.DisposeAsync().AsTask());
+            Assert.False(retirement.IsCompleted);
+            Assert.Equal(1, attempts);
+            Assert.Equal(0, owner.DisposeCalls);
+            Assert.Equal("source", Assert.Single(events));
+        }
+        finally
+        {
+            drain.TrySetResult();
+            await retirement.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        }
+
+        await decoder.DisposeAsync();
+        Assert.Equal(new[] { "source", "lease" }, events);
+        Assert.Equal(1, attempts);
+        Assert.Equal(1, owner.DisposeCalls);
     }
 
     /// <summary>Integer time conversion preserves known boundary values beyond floating-point exact integer precision.</summary>
@@ -327,5 +441,45 @@ public sealed class PcmDecodedMediaDecoderTests
         Assert.Throws<ArgumentOutOfRangeException>(() => MediaSampleTime.ToFrame(TimeSpan.Zero, 0));
         Assert.Throws<OverflowException>(() => MediaSampleTime.FromFrames(long.MaxValue, 1));
         Assert.Throws<OverflowException>(() => MediaSampleTime.ToFrame(TimeSpan.MaxValue, int.MaxValue));
+    }
+
+    /// <summary>Supplies fixed PCM metadata while an independent callback controls actual source retirement.</summary>
+    /// <param name="retire">The test-owned fault, drain or synchronous callback.</param>
+    private sealed class RetirementAudioSource(Func<ValueTask> retire) : IAudioSource
+    {
+        /// <summary>The valid fixed sample rate used without reading any payload.</summary>
+        public int SampleRate => 8000;
+
+        /// <summary>The source contains one normalized sample per frame.</summary>
+        public int Channels => 1;
+
+        /// <summary>The source advertises an empty sample sequence.</summary>
+        public long? FrameCount => 0;
+
+        /// <summary>Counts any accidentally admitted read after retirement begins.</summary>
+        public int ReadCalls { get; private set; }
+
+        /// <summary>Observes decoder admission without allocating or touching any external input.</summary>
+        /// <param name="samples">The caller-owned bounded sample destination.</param>
+        /// <param name="cancellationToken">The caller's operation cancellation.</param>
+        /// <returns>The empty source's end-of-input result.</returns>
+        public ValueTask<int> ReadAsync(Memory<float> samples, CancellationToken cancellationToken = default)
+        {
+            ReadCalls++;
+            return ValueTask.FromResult(0);
+        }
+
+        /// <summary>Lets each test independently observe source-retirement ordering and failures.</summary>
+        /// <returns>The test-owned drain or fault.</returns>
+        public ValueTask DisposeAsync() => retire();
+    }
+
+    /// <summary>Lets a later prerequisite fail independently of source and earlier owner retirement.</summary>
+    /// <param name="retire">The test-owned lease-retirement callback.</param>
+    private sealed class CallbackRetirementOwner(Func<ValueTask> retire) : IAsyncDisposable
+    {
+        /// <summary>Records or fails the requested explicit prerequisite retirement.</summary>
+        /// <returns>The test-owned completion or failure.</returns>
+        public ValueTask DisposeAsync() => retire();
     }
 }

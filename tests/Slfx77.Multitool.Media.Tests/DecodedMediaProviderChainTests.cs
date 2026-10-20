@@ -581,6 +581,115 @@ public sealed class DecodedMediaProviderChainTests
         Assert.Equal(2, partial.Attempts);
     }
 
+    /// <summary>Partial file/cursor failures retain input and retry only the unfinished resource, preserving the opening error.</summary>
+    /// <param name="failureKind">Malformed input, I/O failure, or cancellation with a foreign provider token.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task PartialOwnerFailureRetainsInputAndResumesOrderedRetirement(int failureKind)
+    {
+        using var cancellation = new CancellationTokenSource();
+        Exception original = failureKind switch
+        {
+            0 => new InvalidDataException("partial cursor priming failed"),
+            1 => new IOException("partial file opening failed"),
+            2 => new OperationCanceledException(new CancellationToken(true)),
+            _ => throw new ArgumentOutOfRangeException(nameof(failureKind))
+        };
+        var events = new List<string>();
+        var cleanup = new IOException("partial cursor remains active");
+        var inputCleanup = new IOException("prepared input remains active");
+        var partial = new DecodedMediaProviderTestLifetime(attempt =>
+        {
+            events.Add("partial");
+            if (attempt == 1) throw cleanup;
+        });
+        var input = new DecodedMediaProviderTestLifetime(attempt =>
+        {
+            events.Add("input");
+            Assert.Equal(2, partial.Attempts);
+            if (attempt == 1) throw inputCleanup;
+        });
+        var provenance = new object();
+        original.Data[IMediaDecoderProvider.PartialDecoderDataKey] = partial;
+        original.Data["partial-provenance"] = provenance;
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("partial", (_, token) =>
+            {
+                Assert.Equal(cancellation.Token, token);
+                if (failureKind == 2) cancellation.Cancel();
+                throw original;
+            }),
+            new DecodedMediaProviderTestProvider("unused",
+                (_, _) => throw new InvalidOperationException("Fallback concealed a partial opening failure."))
+        ]);
+
+        var failure = await Assert.ThrowsAnyAsync<Exception>(() => chain.OpenAsync(Input(), input, cancellation.Token).AsTask());
+        Assert.IsType(original.GetType(), failure);
+        if (failure is OperationCanceledException canceled) Assert.Equal(cancellation.Token, canceled.CancellationToken);
+        else Assert.Same(original, failure);
+        Assert.Same(provenance, failure.Data["partial-provenance"]);
+        Assert.Same(partial, failure.Data[IMediaDecoderProvider.PartialDecoderDataKey]);
+        Assert.Same(cleanup, failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
+        Assert.Equal("partial", Assert.Single(events));
+        Assert.Equal(0, input.Attempts);
+        var retirement = Assert.IsType<MediaInputOwner>(failure.Data[DecodedMediaProviderChain.RetirementDataKey]);
+
+        Assert.Same(inputCleanup, await Assert.ThrowsAsync<IOException>(() => retirement.DisposeAsync().AsTask()));
+        Assert.Equal(new[] { "partial", "partial", "input" }, events);
+        await retirement.DisposeAsync();
+        await retirement.DisposeAsync();
+        Assert.Equal(new[] { "partial", "partial", "input", "input" }, events);
+        Assert.Equal(2, partial.Attempts);
+        Assert.Equal(2, input.Attempts);
+    }
+
+    /// <summary>Successful partial-resource retirement always precedes input release without concealing opening failure.</summary>
+    /// <param name="failureKind">Malformed input, I/O failure, or cancellation with a foreign provider token.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task PartialOwnerRetiresBeforeInputWhenOpeningFails(int failureKind)
+    {
+        using var cancellation = new CancellationTokenSource();
+        Exception original = failureKind switch
+        {
+            0 => new InvalidDataException("partial cursor priming failed"),
+            1 => new IOException("partial file opening failed"),
+            2 => new OperationCanceledException(new CancellationToken(true)),
+            _ => throw new ArgumentOutOfRangeException(nameof(failureKind))
+        };
+        var events = new List<string>();
+        var partial = new DecodedMediaProviderTestLifetime(_ => events.Add("partial"));
+        var input = new DecodedMediaProviderTestLifetime(_ =>
+        {
+            Assert.Equal(1, partial.Attempts);
+            events.Add("input");
+        });
+        original.Data[IMediaDecoderProvider.PartialDecoderDataKey] = partial;
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("partial", (_, _) =>
+            {
+                if (failureKind == 2) cancellation.Cancel();
+                throw original;
+            }),
+            new DecodedMediaProviderTestProvider("unused",
+                (_, _) => throw new InvalidOperationException("Fallback concealed a partial opening failure."))
+        ]);
+
+        var failure = await Assert.ThrowsAnyAsync<Exception>(() => chain.OpenAsync(Input(), input, cancellation.Token).AsTask());
+        Assert.IsType(original.GetType(), failure);
+        if (failure is OperationCanceledException canceled) Assert.Equal(cancellation.Token, canceled.CancellationToken);
+        else Assert.Same(original, failure);
+        Assert.Equal(new[] { "partial", "input" }, events);
+        Assert.Equal(1, partial.Attempts);
+        Assert.Equal(1, input.Attempts);
+        Assert.False(failure.Data.Contains(DecodedMediaProviderChain.CleanupFailureDataKey));
+        Assert.False(failure.Data.Contains(DecodedMediaProviderChain.RetirementDataKey));
+    }
+
     /// <summary>Duplicate or blank registration IDs cannot silently change fallback precedence.</summary>
     [Fact]
     public void InvalidRegistrationsAreRejected()

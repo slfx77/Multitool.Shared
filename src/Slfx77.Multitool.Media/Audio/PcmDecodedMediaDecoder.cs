@@ -7,15 +7,16 @@ namespace Slfx77.Multitool.Media.Audio;
 /// <summary>Adapts an existing normalized PCM source to coordinated decoded-media ownership and timing.</summary>
 /// <remarks>
 ///     The shared session serializes calls. Construction transfers ownership only on success; disposal releases
-///     dependent owners only after the PCM source drains successfully.
+///     dependent owners only after the PCM source drains successfully. Retirement permanently closes admission;
+///     a later explicit disposal retries only the failed prerequisite and its remaining dependents.
 /// </remarks>
 public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider
 {
-    private readonly IAsyncDisposable[] _retainedOwners;
+    private readonly MediaInputOwner _inputOwner;
     private readonly IAudioSource _source;
+    private bool _admissionClosed;
     private long _nextFrame;
     private bool _readFailed;
-    private Task? _retirement;
 
     /// <summary>Owns one independently positioned PCM cursor and its dependent source leases.</summary>
     /// <param name="source">The source at frame zero, or a seekable source with an explicit current frame.</param>
@@ -62,8 +63,8 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
             source.FrameCount is { } length ? MediaSampleTime.FromFrames(length, source.SampleRate) : null,
             seekable?.SeekKind ?? DecodedMediaSeekKind.None), new DecodedMediaSessionLimits());
         DecodedMediaDescriptionValidation.Selection(Description, Selection);
-        _retainedOwners = [.. retainedOwners];
         _source = source;
+        _inputOwner = new MediaInputOwner([source, .. retainedOwners]);
     }
 
     /// <summary>The single implemented PCM track with its original sample rate, channels and timing.</summary>
@@ -77,7 +78,7 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
     /// <returns>The retained source's identity, or null when the source cannot establish one.</returns>
     public async ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
     {
-        ObjectDisposedException.ThrowIf(_retirement is not null, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _admissionClosed), this);
         cancellationToken.ThrowIfCancellationRequested();
         var identity = _source is IAudioAnalysisIdentityProvider provider
             ? await provider.GetAnalysisIdentityAsync(cancellationToken).ConfigureAwait(false) : null;
@@ -90,7 +91,7 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
     /// <returns>No video frame.</returns>
     public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
     {
-        ObjectDisposedException.ThrowIf(_retirement is not null, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _admissionClosed), this);
         cancellationToken.ThrowIfCancellationRequested();
         return ValueTask.FromResult<VideoFrame?>(null);
     }
@@ -103,7 +104,7 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
     public async ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples,
         CancellationToken cancellationToken = default)
     {
-        ObjectDisposedException.ThrowIf(_retirement is not null, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _admissionClosed), this);
         if (_readFailed)
             throw new InvalidOperationException("The PCM cursor must be repositioned after a failed read.");
         var start = _nextFrame;
@@ -136,7 +137,7 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        ObjectDisposedException.ThrowIf(_retirement is not null, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _admissionClosed), this);
         cancellationToken.ThrowIfCancellationRequested();
         if (request.Selection != Selection)
             throw new NotSupportedException("The PCM source has one fixed audio track.");
@@ -164,10 +165,11 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
     }
 
     /// <summary>Rejects new calls and drains the PCM source before releasing dependent owners.</summary>
-    /// <returns>The same retirement task on every call, including any retained failure.</returns>
+    /// <returns>The shared active retirement attempt, or a later retry of unfinished prerequisites after failure.</returns>
     public ValueTask DisposeAsync()
     {
-        return new ValueTask(_retirement ??= RetireAsync());
+        Volatile.Write(ref _admissionClosed, true);
+        return _inputOwner.DisposeAsync();
     }
 
     /// <summary>Creates the existing single-track metadata for callers without an original occurrence descriptor.</summary>
@@ -182,13 +184,5 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysi
         ArgumentException.ThrowIfNullOrWhiteSpace(codec);
         return new DecodedMediaTrack(trackId, DecodedMediaKind.Audio, codec, true,
             NativeIndex: 0, Audio: new DecodedAudioFormat(source.SampleRate, source.Channels));
-    }
-
-    /// <summary>Releases prerequisites only after the source proves its decoder work has retired.</summary>
-    /// <returns>Completion of source and lease retirement, stopping before dependent release on a failure.</returns>
-    private async Task RetireAsync()
-    {
-        await _source.DisposeAsync().ConfigureAwait(false);
-        foreach (var owner in _retainedOwners) await owner.DisposeAsync().ConfigureAwait(false);
     }
 }

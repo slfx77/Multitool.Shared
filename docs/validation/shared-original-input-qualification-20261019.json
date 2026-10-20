@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "component": "Shared Original export input retirement and named media-input staging",
+  "date": "2026-10-19",
+  "recordedUtc": "2026-10-20T00:16:03.646734+00:00",
+  "sourceHead": "0d0d0b5367a4c94793ebb44b272fc0f05ce53915",
+  "implementationCommits": {
+    "originalExport": "0ff29a91a467821d41427df6e787130cabac3760",
+    "namedInput": "7882515fcbb32915a591745eceefebdb2d180b04"
+  },
+  "state": {
+    "sourceReview": "reviewed",
+    "focusedQualification": "passed",
+    "consumerIntegration": "pending",
+    "broaderAcceptance": "open"
+  },
+  "sourceSha256": {
+    "src/Slfx77.Multitool.Core/Operations/OriginalAssetExportOperation.cs": "6c8ef9319a1290e4535cea7fefc16f3cbe37544dc26f469b6b697b290b2d8133",
+    "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs": "5fd1a80548883b9b2f0142f47a69876841abfa78d0585f891afc37d5747f0d26",
+    "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessInputFileStorage.cs": "5a51d906d724f77fa61e3417a226d2841c0a91ba478bda3020ac42fdbb33c3af",
+    "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessInputFile.cs": "82ab20ba1c6eb66784d2b9c194601c19f081c92c4b59b0de8e097a75709e9e53",
+    "tests/Slfx77.Multitool.Core.Tests/OriginalExportTestStream.cs": "a839aea6f0eb00acb596a1ea9cacbe1f158b30a5d05b9ffce82b8b7e35e15995",
+    "tests/Slfx77.Multitool.Core.Tests/OriginalAssetExportOperationTests.cs": "5719d268474add28829a875a81c37c5ba4179ab9ffb96bdd1909f7f4ed48920b",
+    "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs": "8cbabf6f9734c5a9627b5ec1dd2438c45dcd7fa5d834e16d7e45d70ade18b4c7"
+  },
+  "executedFreezeSha256": "5ca6da7ed81f16a646b25d9c54737501aebf67508a10acaec3332a03d7c2f449",
+  "coreBuildExecutedFreezeSha256": "38842170bb30b25528dc4adb10570179e47ba7e0db7fe325f553cb00dcbfc9a2",
+  "builds": {
+    "core": {
+      "warnings": 769,
+      "errors": 0,
+      "compilerElapsed": "00:01:47.85",
+      "reusedExistingBuild": true,
+      "executedUnderParentFreeze": true,
+      "equivalenceVerified": true,
+      "unchangedSourceConfigFiles": 29,
+      "unchangedLocks": 5,
+      "scope": "Full Release net10.0 isolated/node1 locked/no-restore; no second Core build claimed."
+    },
+    "media": {
+      "warnings": 291,
+      "errors": 0,
+      "compilerElapsed": "00:00:35.40",
+      "reusedExistingBuild": false,
+      "scope": "Full Release net10.0 isolated/node1 locked/no-restore under the R2 freeze."
+    }
+  },
+  "tests": {
+    "host": "Windows",
+    "target": "net10.0",
+    "methods": 49,
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "core": {
+      "methods": 26,
+      "passed": 33,
+      "processId": 71176,
+      "exitCode": 0,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "timedOut": false
+    },
+    "media": {
+      "methods": 23,
+      "passed": 81,
+      "processId": 71688,
+      "exitCode": 0,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "timedOut": false
+    },
+    "retainedControls": "Existing owned 180-second child watchdog, async output drains, 1 GiB physical / 4 GiB current-commit admission and literal per-method CTRF attribution."
+  },
+  "correspondence": {
+    "pePdbPairs": 11,
+    "sourceDocuments": 7,
+    "sourceOccurrences": 15,
+    "testDeploymentMatched": true,
+    "executedPayloadsMatched": true,
+    "guardedPayloadFilesPerSuite": 8,
+    "processingProducerAndTestDeploymentIncluded": true,
+    "coreBuildSourceEquivalenceVerified": true,
+    "scope": "Seven named component/fixture documents only; not all repository or dependency source."
+  },
+  "preservedFailedAttempt": {
+    "freezeSha256": "38842170bb30b25528dc4adb10570179e47ba7e0db7fe325f553cb00dcbfc9a2",
+    "processId": 67316,
+    "exitCode": 5,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "timedOut": false,
+    "testsExecuted": false,
+    "reason": "Built xUnit 3.2.2 rejected --report-xunit-ctrf and --report-xunit-ctrf-filename before tests. R2 changed only those exact option names to --report-ctrf and --report-ctrf-filename and expanded the passive payload inventory; compiled inputs were unchanged."
+  },
+  "diagnostics": {
+    "componentRuntimeFindings": 0,
+    "mediaProcessInputFileTestFindings": 0,
+    "coreOriginalExportTestFindingsOpen": 13,
+    "coreOriginalExportTestFindingsByRule": {
+      "S6966": 11,
+      "xUnit1030": 2
+    },
+    "coreOriginalExportTestLocations": [
+      {
+        "line": 71,
+        "column": 46,
+        "id": "S6966"
+      },
+      {
+        "line": 137,
+        "column": 9,
+        "id": "S6966"
+      },
+      {
+        "line": 141,
+        "column": 30,
+        "id": "S6966"
+      },
+      {
+        "line": 160,
+        "column": 49,
+        "id": "S6966"
+      },
+      {
+        "line": 162,
+        "column": 54,
+        "id": "S6966"
+      },
+      {
+        "line": 194,
+        "column": 9,
+        "id": "S6966"
+      },
+      {
+        "line": 197,
+        "column": 34,
+        "id": "S6966"
+      },
+      {
+        "line": 230,
+        "column": 42,
+        "id": "S6966"
+      },
+      {
+        "line": 274,
+        "column": 50,
+        "id": "S6966"
+      },
+      {
+        "line": 283,
+        "column": 60,
+        "id": "xUnit1030"
+      },
+      {
+        "line": 395,
+        "column": 35,
+        "id": "xUnit1030"
+      },
+      {
+        "line": 505,
+        "column": 9,
+        "id": "S6966"
+      },
+      {
+        "line": 529,
+        "column": 45,
+        "id": "S6966"
+      }
+    ],
+    "scope": "Deduplicated source-location/rule findings from the actual Core build log. No suppression, waiver, remediation, repository-wide zero-warning claim or classification as wholly inherited debt."
+  },
+  "limitations": [
+    "Canonical Shared component qualification only; AWE/NMT adoption, exact consumer pins and source-last consumer integration remain pending.",
+    "No native/GUI, decoder/playback, rendering, real-codec fidelity, performance, platform publish or release acceptance is claimed.",
+    "The 13 actionable Original export test warnings and repository-wide quality obligations remain open.",
+    "No existing failed attempt or receipt is replaced, and Core build reuse remains explicitly distinct from a new build."
+  ],
+  "receipts": {
+    "TestOutput/shared-original-input-qualification-20261019/qualification-freeze.json": {
+      "bytes": 5332,
+      "sha256": "38842170bb30b25528dc4adb10570179e47ba7e0db7fe325f553cb00dcbfc9a2"
+    },
+    "TestOutput/shared-original-input-qualification-20261019/core-build.log.json": {
+      "bytes": 452,
+      "sha256": "5b2d04e6cbdcbb8509429ea1f15cabc16885a08bd9f55fd11593e5a9fe912025"
+    },
+    "TestOutput/shared-original-input-qualification-20261019/core-build.log": {
+      "bytes": 449655,
+      "sha256": "7ddfd85ac02854c92c8b683ea7fe085e52af19cda710e8bc41ee6adce0ef9f36"
+    },
+    "TestOutput/shared-original-input-qualification-20261019/core/case-result.json": {
+      "bytes": 4360,
+      "sha256": "8b5fe816ef081ab3f26ddab7c387903712f29a47d5f4ec35e57808df5dabc90b"
+    },
+    "TestOutput/shared-original-input-qualification-20261019/core/cases.log": {
+      "bytes": 13830,
+      "sha256": "36d9e3fdec5e70904e2890a2608dafa77b270ea034aa3c2eb837823d26f60b97"
+    },
+    "TestOutput/shared-original-input-qualification-20261019/attempt-r2/qualification-freeze.json": {
+      "bytes": 5902,
+      "sha256": "5ca6da7ed81f16a646b25d9c54737501aebf67508a10acaec3332a03d7c2f449"
+    },
+    "TestOutput/shared-original-input-qualification-20261019/attempt-r2/core-build.log.json": {
+      "bytes": 1142,
+      "sha256": "72fdd89ae9eea91f1dc16f292bb280584c3cb7fac5d7be2a092eb82ffd16c082"
+    },
+    "TestOutput/shared-original-input-qualification-20261019/attempt-r2/media-build.log.json": {
+      "bytes": 454,
+      "sha256": "6e96e41ff47211de7a3e8196827b1de4c7874cfbe94b00577a79af5a754ac9f9"
+    },
+    "TestOutput/shared-original-input-qualification-20261019/attempt-r2/media-build.log": {
+      "bytes": 201992,
+      "sha256": "96a68b75e4d7f6d3c303b237785bb77088badb5d848d578554800d39756b97c4"
+    },
+    "TestOutput/shared-original-input-qualification-20261019/attempt-r2/core/case-result.json": {
+      "bytes": 7731,
+      "sha256": "d8716dca7042aee4490659a73fb19e37d8af262a7cdcd2a2686124929ddb7642"
+    },
+    "TestOutput/shared-original-input-qualification-20261019/attempt-r2/media/case-result.json": {
+      "bytes": 7429,
+      "sha256": "bed6da2af234aab5dceb91c96f27cc5d466ed92a34381ee48007e64ea02b0ac1"
+    },
+    "TestOutput/shared-original-input-qualification-20261019/attempt-r2/source-correspondence.json": {
+      "bytes": 13273,
+      "sha256": "ec3276cb066b05e95894471cebe199ee0c6d1c0527118e8ec2d84a191d9833e8"
+    }
+  }
+}

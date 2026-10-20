@@ -68,7 +68,7 @@ public sealed class OriginalAssetExportOperationTests
             Request(source, folder, 3, "\u00a0"), TestContext.Current.CancellationToken);
         Assert.Equal("\u00a0", result.RelativePath);
         Assert.Equal(Path.Combine(folder.Output, "\u00a0"), result.OutputPath);
-        Assert.Equal(new byte[] { 1, 2, 3 }, File.ReadAllBytes(result.OutputPath));
+        Assert.Equal(new byte[] { 1, 2, 3 }, await File.ReadAllBytesAsync(result.OutputPath, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Both truncated and excess source data are refused without publishing a partial final file.</summary>
@@ -134,11 +134,11 @@ public sealed class OriginalAssetExportOperationTests
         await using var source = new OriginalExportTestSource(_ => stream);
         Directory.CreateDirectory(folder.Output);
         var previous = Path.Combine(folder.Output, "previous.bin");
-        File.WriteAllText(previous, "keep");
+        await File.WriteAllTextAsync(previous, "keep", TestContext.Current.CancellationToken);
         var failure = await Assert.ThrowsAsync<IOException>(() => new OriginalAssetExportOperation().ExecuteAsync(
             Request(source, folder, 4), TestContext.Current.CancellationToken));
         Assert.Equal("Synthetic source failure.", failure.Message);
-        Assert.Equal("keep", File.ReadAllText(previous));
+        Assert.Equal("keep", await File.ReadAllTextAsync(previous, TestContext.Current.CancellationToken));
         Assert.Single(Directory.GetFiles(folder.Output));
         Assert.Equal(1, stream.Disposals);
     }
@@ -157,9 +157,9 @@ public sealed class OriginalAssetExportOperationTests
             TestContext.Current.CancellationToken);
         await Assert.ThrowsAsync<InvalidDataException>(() => operation.ExecuteAsync(
             Request(source, folder, 3, "second.bin"), TestContext.Current.CancellationToken));
-        Assert.Equal(new byte[] { 11, 22, 33 }, File.ReadAllBytes(completed.OutputPath));
+        Assert.Equal(new byte[] { 11, 22, 33 }, await File.ReadAllBytesAsync(completed.OutputPath, TestContext.Current.CancellationToken));
         Assert.Equal(completed.Sha256,
-            Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(completed.OutputPath))));
+            Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(completed.OutputPath, TestContext.Current.CancellationToken))));
         Assert.Single(Directory.GetFiles(folder.Output));
         Assert.Equal(2, source.Opens);
         Assert.Equal(0, source.Disposals);
@@ -191,10 +191,10 @@ public sealed class OriginalAssetExportOperationTests
             new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
         Directory.CreateDirectory(folder.Output);
         var previous = Path.Combine(folder.Output, "ORIGINAL.BIN");
-        File.WriteAllText(previous, "existing");
+        await File.WriteAllTextAsync(previous, "existing", TestContext.Current.CancellationToken);
         await Assert.ThrowsAsync<IOException>(() => new OriginalAssetExportOperation().ExecuteAsync(
             Request(source, folder, 3), TestContext.Current.CancellationToken));
-        Assert.Equal("existing", File.ReadAllText(previous));
+        Assert.Equal("existing", await File.ReadAllTextAsync(previous, TestContext.Current.CancellationToken));
         Assert.Equal(0, source.Opens);
         Assert.Single(Directory.GetFiles(folder.Output));
     }
@@ -227,7 +227,7 @@ public sealed class OriginalAssetExportOperationTests
         };
         await Assert.ThrowsAsync<IOException>(() =>
             new OriginalAssetExportOperation().ExecuteAsync(request, TestContext.Current.CancellationToken));
-        Assert.Equal("competing output", File.ReadAllText(target));
+        Assert.Equal("competing output", await File.ReadAllTextAsync(target, TestContext.Current.CancellationToken));
         Assert.Single(Directory.GetFiles(folder.Output));
         Assert.Equal(1, stream.Disposals);
     }
@@ -271,7 +271,7 @@ public sealed class OriginalAssetExportOperationTests
             Assert.Equal(0, source.Disposals);
             gate.SetResult();
             var result = await running;
-            Assert.Equal(new byte[] { 1, 2, 3 }, File.ReadAllBytes(result.OutputPath));
+            Assert.Equal(new byte[] { 1, 2, 3 }, await File.ReadAllBytesAsync(result.OutputPath, TestContext.Current.CancellationToken));
             Assert.Equal(0, source.Disposals);
             Assert.Equal(0, replacement.Opens);
         }
@@ -280,7 +280,7 @@ public sealed class OriginalAssetExportOperationTests
             gate.TrySetResult();
             // Drain the owned operation before releasing its source even if an assertion failed.
             // Its success is checked above; cleanup must preserve the original assertion failure.
-            if (running is not null) await ((Task)running).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            if (running is not null) await ((Task)running).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
             await lease.DisposeAsync();
         }
 
@@ -392,7 +392,7 @@ public sealed class OriginalAssetExportOperationTests
         finally
         {
             release.TrySetResult();
-            await ((Task)running).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            await ((Task)running).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
         }
     }
 
@@ -502,7 +502,7 @@ public sealed class OriginalAssetExportOperationTests
         using var folder = new OriginalExportTestDirectory();
         Directory.CreateDirectory(folder.Output);
         var previous = Path.Combine(folder.Output, "previous.bin");
-        File.WriteAllBytes(previous, [77]);
+        await File.WriteAllBytesAsync(previous, new byte[] { 77 }, TestContext.Current.CancellationToken);
         using var cancellation = new CancellationTokenSource();
         var closeFailure = new IOException("Canceled input still needs explicit close.");
         var stream = new OriginalExportTestStream([1, 2, 3], 1)
@@ -526,7 +526,7 @@ public sealed class OriginalAssetExportOperationTests
             Assert.Equal(1, stream.ReadCalls);
             Assert.Equal(1, stream.DisposalAttempts);
             Assert.Equal(0, stream.Disposals);
-            Assert.Equal(new byte[] { 77 }, File.ReadAllBytes(previous));
+            Assert.Equal(new byte[] { 77 }, await File.ReadAllBytesAsync(previous, TestContext.Current.CancellationToken));
             Assert.Equal(previous, Assert.Single(Directory.GetFiles(folder.Output)));
             await retained.DisposeAsync();
             Assert.Equal(2, stream.DisposalAttempts);

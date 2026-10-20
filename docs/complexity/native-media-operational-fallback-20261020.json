@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "scope": "M6 source-only receipt for the scoped native-media operational classifier fix, followed by a class-scoped factory-only RCS1194 suppression and five reserved test-exception constructor replacements. No broader media/native audit.",
-  "status": "ANALYZER_CORRECTION_SOURCE_ONLY; current source UNBUILT/UNEXECUTED; prior R1 SDK compilation succeeded but strict six-finding gate rejected",
-  "recordedUtc": "2026-10-20T08:11:57.504528+00:00",
+  "status": "PRIVATE_FIXTURE_METADATA_CORRECTION_SOURCE_ONLY; current source UNBUILT/UNEXECUTED; prior R1/R2 SDK builds succeeded but strict gates rejected",
+  "recordedUtc": "2026-10-20T09:21:53.752352+00:00",
   "consumerRepository": "C:\\dev\\Multitool\\Multitool.Shared",
-  "observedHeadAtReceipt": "ee8cd55fae9cc639ba5547bbcfc2c76acbc85288",
-  "sourceState": "WORKTREE_ANALYZER_CORRECTION_UNBUILT_UNEXECUTED",
+  "observedHeadAtReceipt": "3cf15b420cb2303d3b26d33b263f5d11f8e6a02c",
+  "sourceState": "WORKTREE_PRIVATE_FIXTURE_METADATA_UNBUILT_UNEXECUTED",
   "sourceFiles": [
     {
       "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs",
@@ -16,10 +16,11 @@
     },
     {
       "path": "tests/Slfx77.Multitool.Core.Tests/NativeMediaUnsupportedTests.cs",
-      "rawSha256": "8c8b2983dac8e09f187235b13f4817779b0a2a2ba2e5012c0232be19ae0a1560",
-      "lfSha256": "8c8b2983dac8e09f187235b13f4817779b0a2a2ba2e5012c0232be19ae0a1560",
+      "rawSha256": "3963e69cff1912079a9ce132d089282af100109d5f64a3b949c1cd32e08dc37c",
+      "lfSha256": "3963e69cff1912079a9ce132d089282af100109d5f64a3b949c1cd32e08dc37c",
       "baselineWorkingRawSha256": "ee5d7f32d9980147cbfa608225438ff6ea93bc62d51b9418701708e6367d3d51",
-      "analyzerCorrectionBaseRawSha256": "ce2160cc6771903e7b8498b388641cc2abcf791e08ddfd6ded110f20c251ea37"
+      "analyzerCorrectionBaseRawSha256": "ce2160cc6771903e7b8498b388641cc2abcf791e08ddfd6ded110f20c251ea37",
+      "privateFixtureMetadataBaseRawSha256": "8c8b2983dac8e09f187235b13f4817779b0a2a2ba2e5012c0232be19ae0a1560"
     }
   ],
   "hashDefinition": "SHA256 over exact source-file bytes. rawCallable starts at the declaration first token (excluding XML, attributes and leading indentation) through its final token, excluding trailing newline. rawBody includes block braces or the arrow-expression clause; expression-body semicolons are outside rawBody. Lambda rawCallable covers its full exact expression. All ranges use zero-based byte offsets/lengths and one-based inclusive line bounds; original internal line endings are retained.",
@@ -152,17 +153,17 @@
       "kind": "method",
       "change": "new",
       "rawCallable": {
-        "byteOffset": 2910,
+        "byteOffset": 2949,
         "byteLength": 595,
-        "startLine": 62,
-        "endLine": 70,
+        "startLine": 63,
+        "endLine": 71,
         "sha256": "0ee488b25d244146c0289cc43a45202bdfec324678ae82f1d9337b04a311344e"
       },
       "rawBody": {
-        "byteOffset": 2983,
+        "byteOffset": 3022,
         "byteLength": 522,
-        "startLine": 63,
-        "endLine": 70,
+        "startLine": 64,
+        "endLine": 71,
         "sha256": "d06e138f9c77d075f8501c40e49352f9aefbbd4cae2de01f77d7ec9dfdb52209"
       },
       "time": "O(1) fixed fixture selection, finite classification calls and assertions; exception/framework costs remain external.",
@@ -176,17 +177,17 @@
       "kind": "method",
       "change": "new",
       "rawCallable": {
-        "byteOffset": 3886,
+        "byteOffset": 3925,
         "byteLength": 405,
-        "startLine": 80,
-        "endLine": 86,
+        "startLine": 81,
+        "endLine": 87,
         "sha256": "180117cac4d82f1fc81998e9e895a7317e987946c9e59cd424b5263307f9d570"
       },
       "rawBody": {
-        "byteOffset": 3962,
+        "byteOffset": 4001,
         "byteLength": 329,
-        "startLine": 81,
-        "endLine": 86,
+        "startLine": 82,
+        "endLine": 87,
         "sha256": "241349e991d82e96879fd6e73254e5841c2e2c9f8989d9d7124e893e47ddbc4e"
       },
       "time": "O(1) fixed fixture selection, finite classification calls and assertions; exception/framework costs remain external.",
@@ -200,17 +201,17 @@
       "kind": "method",
       "change": "new",
       "rawCallable": {
-        "byteOffset": 4574,
+        "byteOffset": 4613,
         "byteLength": 913,
-        "startLine": 93,
-        "endLine": 109,
+        "startLine": 94,
+        "endLine": 110,
         "sha256": "d8507024296f8801812353130bcedd4bcde14a877137e50ff7c7b6f351abf718"
       },
       "rawBody": {
-        "byteOffset": 4650,
+        "byteOffset": 4689,
         "byteLength": 837,
-        "startLine": 94,
-        "endLine": 109,
+        "startLine": 95,
+        "endLine": 110,
         "sha256": "9bb224988f9b9285a22df643aa0c1971809190bde4835a193b5a05512f9ea6bf"
       },
       "time": "O(1) fixed fixture selection, finite classification calls and assertions; exception/framework costs remain external.",
@@ -224,17 +225,17 @@
       "kind": "method",
       "change": "new",
       "rawCallable": {
-        "byteOffset": 5790,
+        "byteOffset": 5829,
         "byteLength": 644,
-        "startLine": 116,
-        "endLine": 126,
+        "startLine": 117,
+        "endLine": 127,
         "sha256": "1f30cc0b18ab1ad3377a01106206cf140f53a94ea37a74dac0c68fa9d57ad7d3"
       },
       "rawBody": {
-        "byteOffset": 5876,
+        "byteOffset": 5915,
         "byteLength": 558,
-        "startLine": 117,
-        "endLine": 126,
+        "startLine": 118,
+        "endLine": 127,
         "sha256": "3d4568ce34fe551e3cf21b9ceea6a94c9b60d15c2bd4812be3e6ccd3de65e202"
       },
       "time": "O(1) fixed fixture selection, finite classification calls and assertions; exception/framework costs remain external.",
@@ -248,17 +249,17 @@
       "kind": "method",
       "change": "new",
       "rawCallable": {
-        "byteOffset": 7098,
+        "byteOffset": 7137,
         "byteLength": 1517,
-        "startLine": 141,
-        "endLine": 166,
+        "startLine": 142,
+        "endLine": 167,
         "sha256": "5d738305fe9c9747afff0a8743821c67db2924afeee8e363ab75df72540ee2d9"
       },
       "rawBody": {
-        "byteOffset": 7213,
+        "byteOffset": 7252,
         "byteLength": 1402,
-        "startLine": 142,
-        "endLine": 166,
+        "startLine": 143,
+        "endLine": 167,
         "sha256": "9c397cb9d7264965d0a601f694188293011fe3c18d7c88b7a73f14575fdc8e83"
       },
       "time": "O(P) prepared-path construction plus actual existing fallback admission/lease retirement and async/assertion framework costs; one catalog track and at most one configured provider. Expected provider calls are zero.",
@@ -272,17 +273,17 @@
       "kind": "expression-bodied method",
       "change": "new",
       "rawCallable": {
-        "byteOffset": 9124,
+        "byteOffset": 9163,
         "byteLength": 594,
-        "startLine": 173,
-        "endLine": 181,
+        "startLine": 174,
+        "endLine": 182,
         "sha256": "cc62a8a7da94c07a8f0d778db9942e70cb9a24e9d94fd3f75037edc64aafa4f8"
       },
       "rawBody": {
-        "byteOffset": 9206,
+        "byteOffset": 9245,
         "byteLength": 511,
-        "startLine": 173,
-        "endLine": 181,
+        "startLine": 174,
+        "endLine": 182,
         "sha256": "3cfeee5c2b87aa912daeefc42d467c1862d1e8fac3e1900d254f53e2a21764e9"
       },
       "time": "O(1) fixed fixture selection, finite classification calls and assertions; exception/framework costs remain external.",
@@ -295,17 +296,17 @@
       "kind": "method",
       "change": "new",
       "rawCallable": {
-        "byteOffset": 11216,
+        "byteOffset": 11667,
         "byteLength": 251,
-        "startLine": 209,
-        "endLine": 214,
+        "startLine": 214,
+        "endLine": 219,
         "sha256": "666a19cb64aeca975d3e792f79170318c9189746b98f0f812aefe8119e6c8d90"
       },
       "rawBody": {
-        "byteOffset": 11361,
+        "byteOffset": 11812,
         "byteLength": 106,
-        "startLine": 211,
-        "endLine": 214,
+        "startLine": 216,
+        "endLine": 219,
         "sha256": "a1ec55820cf82a524520c3d03ef77748dd5992775655ef544248a8a519b40d1a"
       },
       "time": "O(1) one counter increment and a completed null ValueTask.",
@@ -318,17 +319,17 @@
       "kind": "lambda",
       "change": "new",
       "rawCallable": {
-        "byteOffset": 7927,
+        "byteOffset": 7966,
         "byteLength": 402,
-        "startLine": 152,
-        "endLine": 159,
+        "startLine": 153,
+        "endLine": 160,
         "sha256": "b88a0d84df4a5775ad63d699b8f6c66318e9174aa5df883dc51795a8d8444ec9"
       },
       "rawBody": {
-        "byteOffset": 7959,
+        "byteOffset": 7998,
         "byteLength": 370,
-        "startLine": 153,
-        "endLine": 159,
+        "startLine": 154,
+        "endLine": 160,
         "sha256": "bb081e7f79be37d9d5e883b9d988d3caf5cfccf60b02c6d705d832a0f87c9acb"
       },
       "time": "Existing lease disposal plus O(1) native-error classification and original-error throw; cleanup/scheduling are external.",
@@ -342,17 +343,17 @@
       "kind": "lambda",
       "change": "new",
       "rawCallable": {
-        "byteOffset": 8399,
+        "byteOffset": 8438,
         "byteLength": 13,
-        "startLine": 161,
-        "endLine": 161,
+        "startLine": 162,
+        "endLine": 162,
         "sha256": "cac79a22f1868e755cf2056cc238041a39a8f8bccc233586609a341f54b33df9"
       },
       "rawBody": {
-        "byteOffset": 8405,
+        "byteOffset": 8444,
         "byteLength": 7,
-        "startLine": 161,
-        "endLine": 161,
+        "startLine": 162,
+        "endLine": 162,
         "sha256": "62a2fed3d6e08c44835fce71f02210b1ddabfb066e39edf1e6c261988f824dd3"
       },
       "time": "O(1) returns the already-created pending Task.",
@@ -366,17 +367,17 @@
       "kind": "expression-bodied property getter",
       "change": "new",
       "rawCallable": {
-        "byteOffset": 10673,
+        "byteOffset": 11124,
         "byteLength": 36,
-        "startLine": 200,
-        "endLine": 200,
+        "startLine": 205,
+        "endLine": 205,
         "sha256": "6d774174f8e9bcaf61fa905c2b91e8e1b6f7f8b3da4d57d395e0a926cf726019"
       },
       "rawBody": {
-        "byteOffset": 10690,
+        "byteOffset": 11141,
         "byteLength": 18,
-        "startLine": 200,
-        "endLine": 200,
+        "startLine": 205,
+        "endLine": 205,
         "sha256": "d7b1247dfcc4540ba6c9c42c41cc48a8e1950ec37dfde02ffb657b9e6c0408b1"
       },
       "time": "O(1) returns one fixed string literal.",
@@ -389,17 +390,17 @@
       "kind": "method",
       "change": "existing test fixture type correction; assertions and literal data retained",
       "rawCallable": {
-        "byteOffset": 790,
+        "byteOffset": 829,
         "byteLength": 530,
-        "startLine": 18,
-        "endLine": 27,
+        "startLine": 19,
+        "endLine": 28,
         "sha256": "b597c9fe6f70845a56c41bdca9d415171d34a29503380c4315335fe58da5c2bb"
       },
       "rawBody": {
-        "byteOffset": 876,
+        "byteOffset": 915,
         "byteLength": 444,
-        "startLine": 19,
-        "endLine": 27,
+        "startLine": 20,
+        "endLine": 28,
         "sha256": "4949f0ae6166b0220b3374f23aeef7473735e50e7343234233ca14a62e07888e"
       },
       "time": "Existing fixed small classification/assertion work; reused without a new implementation review.",
@@ -414,17 +415,17 @@
       "kind": "method",
       "change": "existing test fixture type correction; assertions and literal data retained",
       "rawCallable": {
-        "byteOffset": 1744,
+        "byteOffset": 1783,
         "byteLength": 225,
-        "startLine": 38,
-        "endLine": 42,
+        "startLine": 39,
+        "endLine": 43,
         "sha256": "61d3d5841619bdae25abd9e24a196117e9575e3155758f2bc629d74da4c74d30"
       },
       "rawBody": {
-        "byteOffset": 1809,
+        "byteOffset": 1848,
         "byteLength": 160,
-        "startLine": 39,
-        "endLine": 42,
+        "startLine": 40,
+        "endLine": 43,
         "sha256": "ac1c1610767813603c68ae1f18fc0ac74041ef3c70dec785605a50228f3dc7d1"
       },
       "time": "Existing fixed small classification/assertion work; reused without a new implementation review.",
@@ -442,17 +443,17 @@
       "auxiliarySpace": "O(1) exception state and existing message reference.",
       "inputsAndExternalCosts": "Base Exception construction is framework work. This private fixture follows the existing NativeMediaPolicyTestException pattern; it is not one of the runtime-reserved exception types and does not add a public API.",
       "rawCallable": {
-        "byteOffset": 10229,
+        "byteOffset": 10680,
         "byteLength": 131,
-        "startLine": 190,
-        "endLine": 193,
+        "startLine": 195,
+        "endLine": 198,
         "sha256": "7d493b35026be867b7035a73ab1f39984fa3516484ba519d5d5401d2296ce9e2"
       },
       "rawBody": {
-        "byteOffset": 10318,
+        "byteOffset": 10769,
         "byteLength": 42,
-        "startLine": 191,
-        "endLine": 193,
+        "startLine": 196,
+        "endLine": 198,
         "sha256": "b32e75c64afbda7e0101bd393e9a8a115d12478082ae1f42178725f6efc68bb8"
       }
     }
@@ -464,17 +465,17 @@
       "kind": "method",
       "change": "unchanged reuse",
       "rawCallable": {
-        "byteOffset": 2116,
+        "byteOffset": 2155,
         "byteLength": 435,
-        "startLine": 46,
-        "endLine": 52,
+        "startLine": 47,
+        "endLine": 53,
         "sha256": "44773ed38dc8435927c7c31e27f4440503b711d19657ca6883fc30a7cf147fab"
       },
       "rawBody": {
-        "byteOffset": 2187,
+        "byteOffset": 2226,
         "byteLength": 364,
-        "startLine": 47,
-        "endLine": 52,
+        "startLine": 48,
+        "endLine": 53,
         "sha256": "bc62ff8c44810b3f11da4512c385eccdee5ebd71066a5a92f578f4a26c705eef"
       },
       "time": "Existing fixed small classification/assertion work; reused without a new implementation review.",
@@ -552,7 +553,10 @@
     "originalFixtureTypeCorrectedTestBodyCount": 2,
     "priorIndependentSourceReview": "The initial fix was independently reviewed at raw source hashes 73f11d93/ce2160cc. This narrow correction is source-inspected; current SDK/analyzer acceptance is pending.",
     "treeSitter": "Current test file has no ERROR/missing nodes. Runtime parsing retains known unchecked constant-pattern missing-token diagnostics; source parsing is not compiler acceptance.",
-    "scope": "No current correction build/test/discovery/native workload was run. R1 receipts/freeze are preserved unchanged."
+    "scope": "Current correction changes only the test fixture metadata/import and scoped docs. Runtime bytes and all R1/R2 receipts/freezes are untouched; no SDK/test/discovery/native workload was run.",
+    "privateFixtureMetadataOnlyRawRoundTripToR2": true,
+    "allTestAndFixtureBodiesByteIdenticalToR2": true,
+    "sourceParsing": "Current test file has no ERROR/missing nodes; parsing is not compiler/analyzer acceptance."
   },
   "qualification": {
     "state": "CURRENT_CORRECTION_UNBUILT/UNEXECUTED",
@@ -561,7 +565,7 @@
     "executed": false,
     "nativeIncidentReproduced": false,
     "winUIQualified": false,
-    "meaning": "Current source still declares 33 cases/8 methods. Prior checkpoint compiled; strict changed-source acceptance failed and no 33-case run occurred. No current-source or native/WinUI acceptance is claimed.",
+    "meaning": "Current source still declares 33 cases/8 methods. Prior R1 and R2 checkpoints compiled successfully but their strict gates rejected six and two scoped findings; no 33-case test or source-binding run occurred. Current metadata correction is unbuilt/unexecuted.",
     "priorR1": {
       "sourceCommit": "ee8cd55fae9cc639ba5547bbcfc2c76acbc85288",
       "receiptDirectory": "TestOutput/native-media-operational-fallback-20261020/qualification-r1",
@@ -582,10 +586,31 @@
       },
       "testExecutionStarted": false,
       "meaning": "Actual portable Core test-project compilation with references disabled. Six scoped diagnostic lines rejected the strict gate; tests and source binding did not run. Broader warning debt remains separate."
+    },
+    "priorR2": {
+      "sourceCommit": "3cf15b420cb2303d3b26d33b263f5d11f8e6a02c",
+      "receiptDirectory": "TestOutput/native-media-operational-fallback-20261020/qualification-r2",
+      "receiptHashes": {
+        "qualification-freeze.json": "8ad6ab5e5b142746a476129ccf615a47205bd400ce4831795c54754ca7e62f49",
+        "test-project-build.log.json": "cfa80f369d179595ca86003e3fdab1daf68b4581f2fe9384c3df1e60e4ffb020",
+        "test-project-build.log": "8f0e96bf07721ba4e9aa97481a31ed8f8c5e6adc7ce71d77d73a023a0bbeb268"
+      },
+      "sdkExitCode": 0,
+      "sdkWarnings": 324,
+      "sdkErrors": 0,
+      "sdkElapsedSeconds": 55.23,
+      "strictAccepted": false,
+      "strictChangedSourceFindings": 2,
+      "findingRules": {
+        "RCS1194": 1,
+        "S3871": 1
+      },
+      "testExecutionStarted": false,
+      "meaning": "Actual second portable Core test-project build resolved all five reserved fixtures. The private fixture introduced two constructor/public-exception diagnostics, so the strict gate rejected it before tests or source binding."
     }
   },
   "limits": [
-    "The current correction is source-only: no SDK evaluation, build, discovery, tests, native/GUI workload, staging, commit or consumer pin update. Prior R1 compilation is recorded separately and was rejected by the six-line strict gate; its frozen receipts remain unchanged.",
+    "The current fixture-metadata correction is source-only: no SDK evaluation, build, discovery, tests, native/GUI workload, staging, commit, prep edit or consumer pin update. Actual R1/R2 SDK compilations are recorded separately and their strict gates rejected six/two findings; receipts/freezes remain unchanged.",
     "The nine boundary cases call an existing linked managed fallback implementation with a controlled opener; they are authored source, not executed Windows callbacks or WinUI qualification.",
     "No recursive error classification is added. Existing supplied-error type/HRESULT semantics are retained for nested and aggregate context; exception Data and child graphs are not traversed.",
     "Whole media payload, codec availability, native track selection, sample/seek/shutdown ownership, provider implementations and application adoption are not newly qualified by this classifier receipt.",
@@ -604,12 +629,39 @@
         "sha256": "41e77318c72b5dab4b6f771b2ba8f66b9dd4381fda785d7cba8ae8a268a37ffc"
       },
       "justification": "Private construction is an admission invariant: public ordinary exception constructors would permit unclassified retry-eligible failures. No constructor or classifier body changes."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/NativeMediaUnsupportedTests.cs",
+      "kind": "private test-fixture-scoped SuppressMessage",
+      "rule": "RCS1194",
+      "rawAttribute": {
+        "byteOffset": 9914,
+        "byteLength": 211,
+        "startLine": 186,
+        "endLine": 187,
+        "sha256": "9031ecd485a52c1db03f72534acf55fe15f89d2718a2dcaf7acf2f5f22740f53"
+      },
+      "justification": "The private fixture deliberately requires exact message/HRESULT inputs; ordinary exception constructors are outside the test contract."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/NativeMediaUnsupportedTests.cs",
+      "kind": "private test-fixture-scoped SuppressMessage",
+      "rule": "S3871",
+      "rawAttribute": {
+        "byteOffset": 10130,
+        "byteLength": 191,
+        "startLine": 188,
+        "endLine": 189,
+        "sha256": "a3e0ad751d227f2c9634e6580aee249b4588ed871a4824091171a3a96467bcff"
+      },
+      "justification": "The fixture exists solely inside one test class and must not be promoted into the public exception API."
     }
   ],
   "analyzerCorrection": {
     "runtime": "Class-scoped SuppressMessage for factory-only construction; all classifier/constructor bodies byte-identical to R1 source.",
     "tests": "Five reserved ExternalException constructions replaced by private NativeHResultTestException, matching the existing native-policy fixture approach. Same messages/HResults/error references/assertions/literal cases; no new test case.",
     "externalPolicyReference": "https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca2201",
-    "policyFact": "CA2201 also reserves COMException, so that substitution would not resolve the reported diagnostic."
+    "policyFact": "CA2201 also reserves COMException, so that substitution would not resolve the reported diagnostic.",
+    "privateFixtureMetadata": "Fixture-scoped RCS1194 and S3871 suppressions document the exact-HRESULT constructor contract and private test-only scope. No body, assertion, case data, visibility or public API changes."
   }
 }

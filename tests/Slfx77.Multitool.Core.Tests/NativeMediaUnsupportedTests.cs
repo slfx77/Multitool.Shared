@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Playback;
 using Slfx77.Multitool.WinUI.Playback;
@@ -182,6 +183,10 @@ public sealed class NativeMediaUnsupportedTests
 #pragma warning restore CA2201
 
     /// <summary>Supplies native HRESULTs without constructing exception types reserved for runtime failures.</summary>
+    [SuppressMessage("Design", "RCS1194:Implement exception constructors",
+        Justification = "This private fixture requires an exact message and HRESULT; ordinary constructors are outside its test contract.")]
+    [SuppressMessage("Design", "S3871:Exception types should be public",
+        Justification = "This exception is an implementation detail of one test class and must not become a public API.")]
     private sealed class NativeHResultTestException : Exception
     {
         /// <summary>Retains the exact fixture message and native code for classification and identity assertions.</summary>

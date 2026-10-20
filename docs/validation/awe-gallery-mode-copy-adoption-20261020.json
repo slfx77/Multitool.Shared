@@ -97,9 +97,10 @@
     }
   },
   "limits": [
-    "No current mode-return result: step3 active native gallery selection interface was unavailable after export-check toggle. The earlier4/1/6 failure remains historical.",
+    "No current mode-return result: step3 checkbox/selection workflow could not obtain an active gallery selection interface. Multiple calls occur within that check; the receipt does not identify the failing call or establish a cause. The earlier4/1/6 failure remains historical.",
     "Two actual02 screenshots were inspected; back-facing source-rest model, five-warning incomplete-preview banner and zero animation clips do not establish outfit pixels, idle, shading or export fidelity.",
     "Historical13-case receipts retain original identities; eight old binary paths were superseded before this batch and are not current proof. No portable tests or conversions repeated.",
     "No assertion, wait, tolerance, restoration or strict11 action changed. No complete application or release acceptance."
-  ]
+  ],
+  "diagnosticLimit": "The production checkbox path does not replace the GridView/source/template/selection mode/visibility/enabled state. Successful restoration shows the query recovered. A source-prepared diagnostic copy records first-failure call stack and unfiltered candidates, with no new waits, predicates or GUI run."
 }

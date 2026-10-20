@@ -1176,10 +1176,13 @@ internal sealed class TableState : IDisposable
         var rowContext = row?.DataContext;
         bool IsCurrent()
         {
+            // Native remounts can retain a connected template root whose IsLoaded flag is false.
+            // The loaded current container, row ancestry and shared XamlRoot establish its lifetime.
             if (!_started || IsUpdating || !ReferenceEquals(_listView, view) || !container.IsLoaded ||
                 !ReferenceEquals(view.ItemFromContainer(container), item) ||
                 !ReferenceEquals(view.ContainerFromItem(item), container) ||
-                (row is not null && (!row.IsLoaded || !ReferenceEquals(row.DataContext, rowContext) ||
+                (row is not null && (row.XamlRoot is null || !ReferenceEquals(row.XamlRoot, container.XamlRoot) ||
+                    !ReferenceEquals(row.DataContext, rowContext) ||
                     !ReferenceEquals(FindAncestor(row, element => element is SelectorItem or TreeViewItem), container)))) return false;
             if (tree is not null)
                 return node is not null && ReferenceEquals(_treeView, tree) &&

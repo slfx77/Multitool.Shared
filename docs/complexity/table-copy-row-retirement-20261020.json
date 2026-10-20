@@ -1,0 +1,91 @@
+{
+  "schema": "callable-review-v1",
+  "repository": "Multitool.Shared",
+  "createdUtc": "2026-10-20T15:13:38.745439+00:00",
+  "sourceCheckpoint": "32faf13e949b9fea04721b83cc618e49170f20c9",
+  "scope": "Only the table Copy template-root lifetime correction and existing disposal-assertion failure detail. Mode restoration and all preexisting assertions are retained.",
+  "status": "SOURCE-ONLY / UNBUILT / UNEXECUTED. No SDK, native run, consumer adoption, GUI acceptance or historical-cause claim.",
+  "callableCount": 3,
+  "methodology": {
+    "ranges": "Zero-based raw UTF-8 byte offsets and lengths, without newline normalization; signature indentation through closing brace. Lines are 1-based. Nested local function is separately reviewed. Unchanged nested lambdas are not newly authored or claimed as newly reviewed.",
+    "causality": "Existing TableState.UpdateGalleryLayout explicitly admits connected native template roots with IsLoaded=false. The former Copy validator rejected that state. The historical native failure records reached=True/menus=0 only; an actual rerun is required to determine whether this correction repairs that run."
+  },
+  "inputs": {
+    "V": "Native visual descendants inspected while locating one marked schema row.",
+    "H": "Native visual ancestry depth.",
+    "N": "Current source rows checked by existing ownership predicates.",
+    "E_native/S_native": "Native property, container mapping and event work / temporary native storage. External framework costs are not assigned an unsupported asymptotic bound.",
+    "T_container/S_container": "Existing bounded native container realization helper work / peak temporary storage.",
+    "T_gesture/S_gesture": "Existing asynchronous context gesture, popup settling and close helper work / peak temporary storage.",
+    "T_state/S_state": "Existing retained selection/check-state snapshot work / storage.",
+    "E_receipt/L_detail": "Existing receipt I/O cost / added invariant diagnostic string length."
+  },
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+      "sourceSha256": "f450592bf83b05bf45db317e8bc0944d75a9131e462a4e193ee8537158255be1",
+      "byteLength": 63161
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs",
+      "sourceSha256": "e3d498dee6a74d51bd87746fa48ea72ae23a2259d1922371e0370ad0bbdb45fc",
+      "byteLength": 85342
+    }
+  ],
+  "preservedAcceptance": {
+    "nonphysicalObservationCount": 77,
+    "newObservations": 0,
+    "unchangedDisposalPredicateNormalizedUtf8Sha256": "1863f6d47e9aa4cad184bddaa95f8d49880c1062deadd928319acf9d7d0066b2",
+    "thresholdsOrPredicatesRelaxed": false,
+    "previousActualResult": "70/71 checks passed at the prior source; disposed-gallery-returns-keyboard-table-copy failed. That result remains historical and unchanged."
+  },
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+      "sourceSha256": "f450592bf83b05bf45db317e8bc0944d75a9131e462a4e193ee8537158255be1",
+      "line": 1146,
+      "endLine": 1198,
+      "callableByteOffset": 47210,
+      "callableByteLength": 3686,
+      "callableSha256": "35d343b21aec6062d73bc576a06045c948ff53ddd1234575387a64cacc7f5700",
+      "callable": "ResolveCopyTarget",
+      "kind": "method",
+      "time": "O(V + H + N + E_native)",
+      "auxiliarySpace": "O(H + S_native) plus one O(1) captured identity closure",
+      "analysis": "Existing visual descendant and ancestor searches inspect at most V nodes of depth H; current-source membership may scan N rows. Native container mapping and XamlRoot/property access retain external E_native/S_native costs. The changed check adds constant XamlRoot observations and reuses the existing loaded container, exact ancestry, captured data context and identity proof. It removes no source, recycling, update, text-editor, tree-node or retirement admission. Deferred copy activation reruns the captured validator."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+      "sourceSha256": "f450592bf83b05bf45db317e8bc0944d75a9131e462a4e193ee8537158255be1",
+      "line": 1177,
+      "endLine": 1196,
+      "callableByteOffset": 49210,
+      "callableByteLength": 1615,
+      "callableSha256": "129ee308d31fbf0c1f38a8e936119edf5dc51513f98cc00187f66f68975d424c",
+      "callable": "ResolveCopyTarget.IsCurrent",
+      "kind": "local-function",
+      "time": "O(H + N + E_native)",
+      "auxiliarySpace": "O(1 + S_native)",
+      "analysis": "Iterative parent traversal and existing source membership scan remain authoritative. A current loaded container is required. A schema row additionally needs a nonnull matching XamlRoot, unchanged data context, and exact owning container ancestry. Thus a false template IsLoaded flag alone no longer rejects a mounted row; detached, recycled, changed-source and stopped-owner cases still reject. Existing gallery membership and tree-node ownership branches are unchanged."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs",
+      "sourceSha256": "e3d498dee6a74d51bd87746fa48ea72ae23a2259d1922371e0370ad0bbdb45fc",
+      "line": 962,
+      "endLine": 983,
+      "callableByteOffset": 55482,
+      "callableByteLength": 1781,
+      "callableSha256": "9784360b5e1b5a85ebc8035f05c4eda433fc9025969938ddf35afe21a94c3afa",
+      "callable": "RunDisposalCasesAsync",
+      "kind": "method",
+      "time": "O(H + T_container + T_gesture + T_state + E_native + E_receipt)",
+      "auxiliarySpace": "O(S_container + S_gesture + S_state + S_native + L_detail)",
+      "analysis": "The same retirement, caller-owned template restoration, late subscriber, gesture and exact Copy/state predicates run in the same order. Added failure detail reads the existing template root and invokes existing bounded fixture container/ancestry helpers; H is visual depth and L_detail is the short diagnostic string. Existing asynchronous deadlines, scheduler and popup work are external costs, not constant wall-clock guarantees. Physical mode retains its existing optional second assertion. No observation or retry was added."
+    }
+  ],
+  "limits": [
+    "Static source review only; no compiler/analyzer/native result follows.",
+    "All existing active-gallery context composition, keyboard targeting, Copy payload and stale-row checks remain.",
+    "This does not qualify AWE List return, rendering, exports, migration completion or release readiness."
+  ]
+}

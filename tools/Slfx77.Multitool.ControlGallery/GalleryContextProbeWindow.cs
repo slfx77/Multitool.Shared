@@ -970,10 +970,12 @@ internal sealed class GalleryContextProbeWindow : Window, IAsyncDisposable
         _gallery.ItemContextRequested += OnItemContextRequested;
         var state = State();
         var gesture = await GestureAsync(() => ShowContextMenuAsync(target), true);
+        var row = target.ContentTemplateRoot as Grid;
         Check("disposed-gallery-returns-keyboard-table-copy",
             gesture.Raised == 0 && gesture.Menus == 1 && gesture.Handled && gesture.Keyboard &&
             gesture.Items.Count == 1 && IsKeyboardCopy(gesture.Items[0], _current[1]) && State() == state,
-            string.Create(CultureInfo.InvariantCulture, $"reached={gesture.Reached}; menus={gesture.Menus}"));
+            string.Create(CultureInfo.InvariantCulture,
+                $"reached={gesture.Reached}; menus={gesture.Menus}; containerLoaded={target.IsLoaded}; containerCurrent={IsCurrentNativeContainerRetained(_current[1])}; rowLoaded={row?.IsLoaded}; rowConnected={row is not null && HasVisualAncestor(row, target)}; rowRootCurrent={row?.XamlRoot is { } root && ReferenceEquals(root, target.XamlRoot)}; rowDataContextCurrent={row is not null && ReferenceEquals(row.DataContext, _current[1])}; headerConnected={HasVisualAncestor(_header, _root)}"));
         if (!_physicalInput || !OwnsForeground()) return;
         gesture = await GestureAsync(() => RightClickAsync(target), true);
         Check("disposed-gallery-returns-table-copy-only", gesture.Raised == 0 && gesture.Menus == 1 &&

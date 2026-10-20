@@ -39,3 +39,21 @@ return, and an explicit reset followed by immutable replacement and structural
 addition. All prior checks and tolerances remain. This follow-up is unbuilt and
 unexecuted; the linked review above describes the earlier candidate, not this
 [follow-up](complexity/gallery-mode-publication-intent-20261020.json). It does not establish the cause or repair of the retained AWE failure.
+
+The separate table Copy failure has a source-only guard correction. Native
+remounts can leave a connected row template's `IsLoaded` flag false, as the
+existing table-layout path already accounts for. Copy now uses the loaded,
+current item container and the row's connected ancestry and matching `XamlRoot`
+instead of that template flag. Source membership, item/container identity,
+captured data context and retirement checks remain required, including when a
+retired gallery leaves its borrowed native table active. Active galleries keep
+their original single-menu composition and keyboard behavior.
+
+The existing `disposed-gallery-returns-keyboard-table-copy` assertion and the
+77-observation nonphysical cohort remain unchanged; only that assertion's
+failure detail now records the native container, row and header attachment
+state. The earlier `reached=True; menus=0` receipt did not identify which guard
+rejected its row. This fixes a source counterexample; an actual rerun must
+establish whether it repairs that recorded failure. No SDK, native run, consumer
+adoption or acceptance has been performed for this correction.
+[Scoped callable review](complexity/table-copy-row-retirement-20261020.json).

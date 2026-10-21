@@ -256,5 +256,16 @@ containing type. Missing signature types remain unresolved edges.
 Delegate declarations do not create authored `Invoke` implementation methods.
 Calls through a delegate retain the existing `delegate-runtime-dispatch` edge;
 the tool does not infer callback implementations. No graph schema or projection
-format changes. Three reduced fixture cases are authored but **unbuilt and
-unexecuted**; no fresh repository graph or whole-program review is claimed.
+format changes. Runtime Full and Tests Full now compile with 16 and 2 warnings,
+zero errors and zero findings in the changed code. Actual PE/PDB correspondence
+binds six source documents in seven producer/deployment occurrences.
+
+The 21-case / 14-method focused acceptance is still **incomplete**. After a runner
+report-option correction, two attempts reached 14 and 18 passing progress
+observations before their 180/360-second watchdogs. Neither produced a complete
+passing case report. An isolated read-only query of the exact retained fixture
+completed normally in 21.65 seconds. These observations do not establish the cause
+of the cohort delay. Preserve the qualified builds and raw failures; diagnose
+fixture evaluation at a later quiet boundary before another complete run.
+[Current evidence](validation/devtools-delegate-types-20261020.json). No fresh
+repository graph or whole-program review is claimed.

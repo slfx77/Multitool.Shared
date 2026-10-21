@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "component": "Authored delegate type ownership",
+  "updatedUtc": "2026-10-21T04:12:06.317613+00:00",
+  "status": "BUILDS_AND_SOURCE_CORRESPONDENCE_PASS_FOCUSED_ACCEPTANCE_INCOMPLETE",
+  "sourceCheckpoint": "62d599e8",
+  "qualifiedWorkingSnapshotHead": "a85fe865cf4101166b5bd4ae178c9a8e0d4fa5ef",
+  "sourceChangedDuringQualification": false,
+  "input": {
+    "path": "TestOutput/devtools-delegate-types-20261020/manual-inputs.json",
+    "sha256": "60f83224a6862c58d80be580bc2174602e4c35db0df16abfc47aee4ae5de29ca"
+  },
+  "implementation": {
+    "authoredDelegatesInventoried": true,
+    "signatureDependenciesAttributedToDelegate": true,
+    "nestedSignatureDoesNotContaminateParent": true,
+    "generatedAuthoredInvokeNotInvented": true,
+    "runtimeDelegateDispatchRemainsUnresolved": true,
+    "graphSchemaUnchanged": true
+  },
+  "builds": {
+    "runtime": {
+      "exitCode": 0,
+      "warnings": 16,
+      "errors": 0,
+      "affectedFindings": 0,
+      "receipt": "TestOutput/devtools-delegate-types-20261020/actual-r1/runtime-receipt.json",
+      "sha256": "7332b09259aab66769bf00daefc209e6824172fecd4de9c0bac9bc9ce4967c31"
+    },
+    "tests": {
+      "exitCode": 0,
+      "warnings": 2,
+      "errors": 0,
+      "affectedFindings": 0,
+      "receipt": "TestOutput/devtools-delegate-types-20261020/actual-r1/tests-receipt.json",
+      "sha256": "e1ff7033ed10b1f3d77f6c75fa70f657c06c5408b28ba18f7262efa845b83a80"
+    }
+  },
+  "passiveSourceCorrespondence": {
+    "documents": 6,
+    "occurrences": 7,
+    "producerDeploymentAndTestPayloadsMatch": true,
+    "receipt": "TestOutput/devtools-delegate-types-20261020/actual-r1/source-correspondence.json",
+    "sha256": "c4a3eff88cbd6c755199df68bb5691922a2adc58940a86e7c7959cef0212b0eb"
+  },
+  "focusedTests": {
+    "expectedCases": 21,
+    "expectedMethods": 14,
+    "qualified": false,
+    "attempts": [
+      {
+        "receipt": "TestOutput/devtools-delegate-types-20261020/actual-r1/case-result.json",
+        "sha256": "4ea149a4cf922086d2c6dd3c03df07b82c6abcb642c860eda42f65f06bd8bed6",
+        "exitCode": 5,
+        "timedOut": false,
+        "passingProgressObservations": 0,
+        "completeCaseReport": false,
+        "processAbsent": true,
+        "leaseReleased": true
+      },
+      {
+        "receipt": "TestOutput/devtools-delegate-types-20261020/actual-r1/cases-r2/case-result.json",
+        "sha256": "2d93ff5e403c0c5780592970d5d4e1bc943215c7f7963cf6f7c73d675b3ec7c8",
+        "exitCode": -1,
+        "timedOut": true,
+        "passingProgressObservations": 14,
+        "completeCaseReport": false,
+        "processAbsent": true,
+        "leaseReleased": true
+      },
+      {
+        "receipt": "TestOutput/devtools-delegate-types-20261020/actual-r1/cases-r3/case-result.json",
+        "sha256": "5e79e27aa59004f7b061f8871110a0dba51af8e2ebbcb58fab9603500f6a7764",
+        "exitCode": -1,
+        "timedOut": true,
+        "passingProgressObservations": 18,
+        "completeCaseReport": false,
+        "processAbsent": true,
+        "leaseReleased": true
+      }
+    ],
+    "reason": "First invocation rejected prepared reporter flag names; corrected invocations reached 14 and 18 passing progress observations but hit 180/360 second watchdogs. These are incomplete runs, not passing case reports.",
+    "isolatedEvaluationRepro": {
+      "exitCode": 0,
+      "durationSeconds": 21.65,
+      "fixtureSourceUnchanged": true,
+      "receipt": "TestOutput/devtools-delegate-types-20261020/actual-r1/evaluation-repro.json",
+      "sha256": "db97ba9f9c0ed0c63d1ad689300af6d190ddf9b2c826b0238667c4d37cc99574"
+    },
+    "nextAction": "Diagnose slow fixture MSBuild evaluation at a later quiet machine boundary before any further full-cohort rerun. Reuse unchanged qualified builds if source/input/payload guards match."
+  },
+  "limits": [
+    "No complete 21-case acceptance or full graph regeneration is claimed.",
+    "No GUI, native rendering, consumer pin or dependency change occurred.",
+    "Existing out-of-scope analyzer debt remains; scoped zero findings do not clear it."
+  ]
+}

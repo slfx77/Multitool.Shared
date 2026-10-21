@@ -25,20 +25,32 @@ internal static class MsBuildReader
     };
 
     /// <summary>Evaluates every declared framework of a managed project.</summary>
+    /// <remarks>
+    ///     An exact sole TargetFramework uses the ordinary initial project evaluation. Re-querying with a global
+    ///     TargetFramework can change early imports or property groups, so those two evaluations are not generally
+    ///     interchangeable. A TargetFrameworks declaration always retains pinned inner evaluations, even for one entry.
+    /// </remarks>
     public static async Task<IReadOnlyList<EvaluatedProject>> ReadAsync(string path,
         CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         using var initial = await EvaluateAsync(path, null, cancellationToken);
         var properties = initial.RootElement.GetProperty("Properties");
-        var frameworks = String(properties, "TargetFrameworks");
-        if (string.IsNullOrWhiteSpace(frameworks)) frameworks = String(properties, "TargetFramework");
+        var declaredFrameworks = String(properties, "TargetFrameworks");
+        var initialFramework = String(properties, "TargetFramework");
+        var frameworks = (string.IsNullOrWhiteSpace(declaredFrameworks) ? initialFramework : declaredFrameworks)
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        // A single-target evaluation already contains its complete conditional items. A TargetFrameworks outer
+        // evaluation still needs each pinned inner query, even when that list happens to contain only one target.
+        var reuseInitial = string.IsNullOrWhiteSpace(declaredFrameworks) && frameworks.Length == 1
+            && string.Equals(initialFramework, frameworks[0], StringComparison.Ordinal);
 
         var result = new List<EvaluatedProject>();
-        foreach (var framework in frameworks.Split(';',
-                     StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var framework in frameworks)
         {
-            using var evaluation = await EvaluateAsync(path, framework, cancellationToken);
-            var root = evaluation.RootElement;
+            cancellationToken.ThrowIfCancellationRequested();
+            using var evaluation = reuseInitial ? null : await EvaluateAsync(path, framework, cancellationToken);
+            var root = (evaluation ?? initial).RootElement;
             var projectDirectory = Path.GetDirectoryName(path)!;
             var compile = Items(root, "Compile").Select(item => ItemPath(item, projectDirectory)).ToArray();
             var references = Items(root, "ProjectReference").Select(item => ReadReference(item, projectDirectory))
@@ -73,6 +85,7 @@ internal static class MsBuildReader
                 { AssemblyIdentity = ReadAssemblyIdentity(evaluated, projectDirectory) });
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         return result;
     }
 

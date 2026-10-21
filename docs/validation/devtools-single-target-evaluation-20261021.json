@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 1,
+  "component": "DevTools ordinary single-target MSBuild evaluation",
+  "updatedUtc": "2026-10-21T07:47:55.599248+00:00",
+  "status": "QUALIFIED_COMPOSED_DEVTOOLS_SOURCE_SLICE",
+  "qualified": true,
+  "sourceSnapshot": {
+    "manifest": "TestOutput/devtools-single-target-20261021/source-r3.json",
+    "sha256": "25f53287403e3f5674f16cb4607f22a4a2ea46158bb0112396329db0d6f0c62e",
+    "recordedSourceHead": "be9da30e01f7e8e0f43a427e65d9925c69de8563",
+    "headProvenance": "Existing recorded base be9da30e plus exact working-file hashes; no new Git query or source commit is claimed here.",
+    "currentFileHashesVerified": true,
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.DevTools/MsBuildReader.cs",
+        "bytes": 15398,
+        "sha256": "43f6b575a0bb49bf9928848683c33997fb7f426ab5dcb879a2d9ffe0f952d444"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.DevTools.Tests/MsBuildReaderTests.cs",
+        "bytes": 8828,
+        "sha256": "d3e35b68e78ce78bd63e470c5c20f90db57875c50e237ca286345c9b241bba3c"
+      }
+    ]
+  },
+  "implementation": {
+    "changedProductionCallable": "MsBuildReader.ReadAsync(string path, CancellationToken cancellationToken)",
+    "reuseInitialWhen": [
+      "TargetFrameworks is blank or whitespace",
+      "Existing split/trim rules select exactly one token",
+      "That token equals the initially evaluated TargetFramework using Ordinal comparison"
+    ],
+    "reusedData": "Complete initial Properties and Items feed the existing Compile, ProjectReference, package/version and constant projections.",
+    "targetFrameworksBehavior": "Every declared TargetFrameworks token retains its globally pinned inner evaluation, including a one-entry TargetFrameworks list.",
+    "semanticBoundary": "An initial local TargetFramework can differ from a re-query that sets global -p:TargetFramework before early imports/property groups. Reuse deliberately follows ordinary default single-target evaluation; universal equivalence to historical graph outputs is not claimed.",
+    "cliNamesAndOptionsUnchanged": true,
+    "jsonFieldContractUnchanged": true,
+    "cancellation": "ReadAsync checks the caller token before initial evaluation, before each selected result and immediately before returning; synchronous item materialization is not cancelled at every item.",
+    "externalEvaluationPolicy": "Unchanged EvaluateAsync starts one dotnet msbuild read-only query per call, then arms its linked two-minute cancellation timer. On cancellation it requests Kill(true) if the parent has not exited and rethrows; it does not explicitly prove post-kill terminal exit or completed drain. Startup, arbitrary imported project evaluation, OS scheduling, pipe I/O and JSON parsing have no finite elapsed-time guarantee here."
+  },
+  "builds": {
+    "runtime": {
+      "status": "BUILD_SUCCEEDED",
+      "analyzerProfile": "Full",
+      "configuration": "Release",
+      "targetFramework": "net10.0",
+      "exitCode": 0,
+      "exitCodeProvenance": "Root reported terminal 0; successful completed build summary independently read back.",
+      "warnings": 16,
+      "errors": 0,
+      "reportedElapsed": "00:00:26.02",
+      "reportedElapsedSeconds": 26.02,
+      "log": {
+        "path": "TestOutput/devtools-single-target-20261021/runtime-build.log",
+        "sha256": "3ca705a397f6c1d6595caae526473aa34843e5895d3372012424b524b0e5befa"
+      }
+    },
+    "testsCurrentR3": {
+      "status": "BUILD_SUCCEEDED",
+      "analyzerProfile": "Full",
+      "configuration": "Release",
+      "targetFramework": "net10.0",
+      "exitCode": 0,
+      "exitCodeProvenance": "Root reported terminal 0; successful completed build summary independently read back.",
+      "warnings": 2,
+      "errors": 0,
+      "reportedElapsed": "00:00:16.36",
+      "reportedElapsedSeconds": 16.36,
+      "log": {
+        "path": "TestOutput/devtools-single-target-20261021/tests-build-r3.log",
+        "sha256": "32162bd877e760fb52ae3d42c399d27fa42b31c2e131ae2dcc09d6d7284cf203"
+      }
+    },
+    "priorTestBuilds": [
+      {
+        "revision": "R1",
+        "status": "BUILD_SUCCEEDED",
+        "analyzerProfile": "Full",
+        "configuration": "Release",
+        "targetFramework": "net10.0",
+        "exitCode": 0,
+        "exitCodeProvenance": "Root reported terminal 0; successful completed build summary independently read back.",
+        "warnings": 2,
+        "errors": 0,
+        "reportedElapsed": "00:00:21.17",
+        "reportedElapsedSeconds": 21.17,
+        "log": {
+          "path": "TestOutput/devtools-single-target-20261021/tests-build.log",
+          "sha256": "48652a9c1204673569f403b91b53fc41eb7296fbe7a21f41fc0e3968751082eb"
+        }
+      },
+      {
+        "revision": "R2",
+        "status": "BUILD_SUCCEEDED",
+        "analyzerProfile": "Full",
+        "configuration": "Release",
+        "targetFramework": "net10.0",
+        "exitCode": 0,
+        "exitCodeProvenance": "Root reported terminal 0; successful completed build summary independently read back.",
+        "warnings": 2,
+        "errors": 0,
+        "reportedElapsed": "00:00:23.51",
+        "reportedElapsedSeconds": 23.51,
+        "log": {
+          "path": "TestOutput/devtools-single-target-20261021/tests-build-r2.log",
+          "sha256": "8ee6be72030e9472445e58813d15567c6b4c62c4bb71657fb216463396e47442"
+        }
+      }
+    ],
+    "runtimeRebuiltForFixtureRepairs": false,
+    "buildTimesArePerformanceComparisons": false
+  },
+  "focusedTests": {
+    "cohortManifest": {
+      "path": "TestOutput/devtools-single-target-20261021/cohort.json",
+      "sha256": "53bde481482dd609f9ecfd1c7283a6903f7ed58a0ea79e16b140f3cbcb8b7b71"
+    },
+    "new": {
+      "status": "PASS_R3_CURRENT_TEST_PE",
+      "expectedCases": 3,
+      "expectedMethods": 2,
+      "reportedCases": 3,
+      "reportedMethods": 2,
+      "caseCounts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "receipt": {
+        "path": "TestOutput/devtools-single-target-20261021/new-results-r3/result.json",
+        "sha256": "a8bff1928c956af9351a58f2151677716670990e877da558ecad2a9d2fac1300"
+      },
+      "caseReport": {
+        "path": "TestOutput/devtools-single-target-20261021/new-results-r3/cases.xml",
+        "sha256": "d192cbb364abf91c9f9423125c66c8ac7bc50782fb711fa2511c1a095b8981d1"
+      },
+      "exitCode": 0,
+      "timedOut": false,
+      "terminal": true,
+      "processAbsent": true,
+      "absenceScope": "Exact owned apphost instance; descendant absence is not separately certified.",
+      "outputDrained": true,
+      "leaseReleased": true,
+      "watchdogSeconds": 360,
+      "cleanupGraceSeconds": 10,
+      "testAssemblySha256": "21CF6B0CD43FAF2DFF61687B566717BDADA07794316D44AACE84DED78ABE5687",
+      "startedUtc": "2026-10-21T07:41:48.9819625Z",
+      "finishedUtc": "2026-10-21T07:42:02.6873666Z",
+      "rerunScope": "Only the new 3 cases after the two fixture corrections; no original-cohort or runtime rerun."
+    },
+    "original": {
+      "status": "PASS_RETAINED_R1_TEST_PE",
+      "expectedCases": 21,
+      "expectedMethods": 14,
+      "reportedCases": 21,
+      "reportedMethods": 14,
+      "caseCounts": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "receipt": {
+        "path": "TestOutput/devtools-single-target-20261021/original-results/result.json",
+        "sha256": "0e2a272b6715ea85baa9a779e054cca8d8aca620fc0b53b1e030b2bb0f7be9ab"
+      },
+      "caseReport": {
+        "path": "TestOutput/devtools-single-target-20261021/original-results/cases.xml",
+        "sha256": "68918a8823322595919e2ae0631d306cabee28cd29b04328519900bbab017f68"
+      },
+      "exitCode": 0,
+      "timedOut": false,
+      "terminal": true,
+      "processAbsent": true,
+      "absenceScope": "Exact owned apphost instance; descendant absence is not separately certified.",
+      "outputDrained": true,
+      "leaseReleased": true,
+      "watchdogSeconds": 360,
+      "cleanupGraceSeconds": 10,
+      "testAssemblySha256": "6A89536D3FA0512A4CA0FCA3697CB959E3580FC83DA00537B91D9629AEB62A62",
+      "startedUtc": "2026-10-21T07:28:16.5394219Z",
+      "finishedUtc": "2026-10-21T07:33:08.1129229Z",
+      "rerunAfterFixtureRepairs": false,
+      "phaseElapsedSeconds": 291.573501,
+      "phaseElapsedScope": "Includes admission and cleanup; not pure test execution time or a speedup comparison.",
+      "filters": [
+        "--filter-method",
+        "Slfx77.Multitool.DevTools.Tests.DelegateTypeGraphTests.NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch",
+        "Slfx77.Multitool.DevTools.Tests.DelegateTypeGraphTests.NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent",
+        "Slfx77.Multitool.DevTools.Tests.DelegateTypeGraphTests.MissingDelegateSignatureTypesRemainUnresolved",
+        "Slfx77.Multitool.DevTools.Tests.LanguageConstructTests.NameOfRetainsArgumentTypeWithoutInventingRuntimeCall",
+        "Slfx77.Multitool.DevTools.Tests.LanguageConstructTests.NamedMethodIsAnActualCall",
+        "Slfx77.Multitool.DevTools.Tests.LanguageConstructTests.NotNullConstraintIsNotATypeReference",
+        "Slfx77.Multitool.DevTools.Tests.LanguageConstructTests.ContextualTypeNamesRemainDependencyTargets",
+        "Slfx77.Multitool.DevTools.Tests.LanguageConstructTests.MissingArgumentAndConstraintTypesRemainUnresolved",
+        "Slfx77.Multitool.DevTools.Tests.LanguageConstructTests.MissingEscapedCallsAndReflectionRemainVisible",
+        "Slfx77.Multitool.DevTools.Tests.LayeringChecksTests.TheLayeringNamesEveryUpwardDependencyAndNoDownwardOne",
+        "Slfx77.Multitool.DevTools.Tests.LayeringChecksTests.ACrossingIntoAPartialTypeNamesEveryDeclaringFile",
+        "Slfx77.Multitool.DevTools.Tests.LayeringChecksTests.ADependencyWithNoCallSiteIsStillJudged",
+        "Slfx77.Multitool.DevTools.Tests.LayeringChecksTests.ATypeDeclarationCarriesItsOwnFile",
+        "Slfx77.Multitool.DevTools.Tests.SemanticProjectTests.ProjectReferencesResolveCurrentSourcesWithoutBuildOrRestore"
+      ]
+    },
+    "executedPolicy": {
+      "parallel": "none",
+      "maxThreads": 1,
+      "explicit": "off",
+      "watchdogSecondsPerPhase": 360,
+      "cleanupGraceSeconds": 10,
+      "requestedPriority": "BelowNormal",
+      "minFreeGB": 1,
+      "minCommitHeadroomGB": 4
+    },
+    "gateAuthority": "Complete phase result.json plus case XML and source/PDB composition. The R3 successor suppresses task output and gates on the receipt passed property being Boolean true."
+  },
+  "historicalEvidence": {
+    "receipt": "docs/validation/devtools-delegate-types-20261020.json",
+    "sha256": "3bc465460c3c0141acf56ba64d0d13d0f302de08d10f2afa115370b0c7046c80",
+    "sourceCheckpoint": "62d599e8",
+    "qualifiedWorkingSnapshotHead": "a85fe865cf4101166b5bd4ae178c9a8e0d4fa5ef",
+    "appliesToCurrentSourceQualification": false,
+    "attempts": [
+      {
+        "receipt": "TestOutput/devtools-delegate-types-20261020/actual-r1/cases-r2/case-result.json",
+        "sha256": "2d93ff5e403c0c5780592970d5d4e1bc943215c7f7963cf6f7c73d675b3ec7c8",
+        "watchdogSeconds": 180,
+        "timedOut": true,
+        "passingProgressObservations": 14,
+        "completeCaseReport": false,
+        "qualified": false
+      },
+      {
+        "receipt": "TestOutput/devtools-delegate-types-20261020/actual-r1/cases-r3/case-result.json",
+        "sha256": "5e79e27aa59004f7b061f8871110a0dba51af8e2ebbcb58fab9603500f6a7764",
+        "watchdogSeconds": 360,
+        "timedOut": true,
+        "passingProgressObservations": 18,
+        "completeCaseReport": false,
+        "qualified": false
+      }
+    ],
+    "interpretation": "Historical 14/18 passing progress observations are incomplete 21-case runs, not acceptance of this source. The duplicate query is evidenced avoidable work; it is not established as the sole watchdog cause and no measured speedup is claimed."
+  },
+  "complexityReview": {
+    "path": "docs/complexity/devtools-single-target-evaluation-20261021.json",
+    "sha256": "f9c77ab9142066f9e727d565a35d864d505d20590b8545dd860a4509f6c82bb2",
+    "schema": "callable-review-v1",
+    "entryCount": 4,
+    "status": "SCOPED_SOURCE_REVIEW_ONLY",
+    "provenance": {
+      "copiedFrom": "TestOutput/devtools-single-target-20261021/callable-review-r3.json",
+      "originalSha256": "f9c77ab9142066f9e727d565a35d864d505d20590b8545dd860a4509f6c82bb2",
+      "byteForByteCopy": true,
+      "entryAlterations": false
+    },
+    "priorReviews": [
+      {
+        "path": "TestOutput/devtools-single-target-20261021/callable-review.json",
+        "sha256": "e1b810bd533287aed845304d8cfa9d98aad393eb4829330b487d2db60fb62f07"
+      },
+      {
+        "path": "TestOutput/devtools-single-target-20261021/callable-review-r2.json",
+        "sha256": "b7e84c8ab056d411b39b47d2d24d9b85209de8dd5f6781deb027c13dc8a9230c"
+      }
+    ]
+  },
+  "limits": [
+    "The qualification composes original21 on the R1 test PE with new3 on R3; it is not one combined current-PE24-case run.",
+    "Ordinary default single-target evaluation is a deliberate semantic repair; global TargetFramework pinning can change early imports/property groups. Universal historical graph equivalence is not claimed.",
+    "CLI names/options and JSON fields are unchanged, separately from the evaluation semantic boundary.",
+    "Historical 180/360-second watchdog failures remain distinct; no sole watchdog cause, measured speedup or latency guarantee is asserted.",
+    "Existing runtime16/test2 warnings remain; scoped zero actionable changed-line diagnostics do not clear other warnings.",
+    "No complete graph regeneration, all-M6/repository-wide quality completion, consumer adoption or native/GUI qualification is claimed.",
+    "Process absence claims cover the exact owned apphost; descendants were not separately certified by a Job Object.",
+    "This final handoff work performed no SDK/test/runtime/helper/Git/source changes."
+  ],
+  "changedLineDiagnostics": {
+    "productionAndR1": {
+      "path": "TestOutput/devtools-single-target-20261021/diagnostics.json",
+      "sha256": "c4613d24207cc3fc4075f2185e126326b07eff3984e40bed99950f7b4f7028c7"
+    },
+    "testsR2": {
+      "path": "TestOutput/devtools-single-target-20261021/tests-r2-diagnostics.json",
+      "sha256": "885d41b8b996b9dda7c01c9abea1b91a23fb441ec9858b26c0b5b023b8bbbf69"
+    },
+    "testsCurrentR3": {
+      "path": "TestOutput/devtools-single-target-20261021/tests-r3-diagnostics.json",
+      "sha256": "e68079365ee627d28e858263c48cbec53a16157c91ae5f3777858a71bb61d9b5"
+    },
+    "actionableChangedLineCount": 0,
+    "openUnchangedMemberWarnings": [
+      {
+        "path": "src/Slfx77.Multitool.DevTools/MsBuildReader.cs",
+        "line": 96,
+        "code": "S4036",
+        "member": "EvaluateAsync",
+        "status": "OPEN_OUTSIDE_CHANGED_REGION"
+      },
+      {
+        "path": "src/Slfx77.Multitool.DevTools/MsBuildReader.cs",
+        "line": 188,
+        "code": "S3358",
+        "member": "ReadAssemblyIdentity",
+        "status": "OPEN_OUTSIDE_CHANGED_REGION"
+      }
+    ],
+    "otherSourceDiagnosticsNotReviewed": true,
+    "suppressionOrExceptionAdded": false
+  },
+  "qualificationScope": "Current production runtime plus the corrected R3 new fixture, composed from two separately accepted phase results. This is not one combined 24-case run on the current test PE.",
+  "sourceCorrespondence": {
+    "runtime": {
+      "path": "TestOutput/devtools-single-target-20261021/runtime-binding.json",
+      "sha256": "25a2bae347fa29e022e2f47674a81b537cde26c4a821f826fcf2086069fc6afe",
+      "assemblySha256": "F10E7E77E26CAC0E7F28B30A4B3ADEA23F533635E9C9C9D963C9783779741C56",
+      "pdbSha256": "75BC16BD1D7127D76323C80CECEF9010BFBB199A1DA20623B0C4BF97AF05C5B4",
+      "physicalVerifiedDocuments": 42,
+      "virtualGeneratedDocuments": 0
+    },
+    "testsOriginalR1": {
+      "path": "TestOutput/devtools-single-target-20261021/tests-binding.json",
+      "sha256": "fa39daac9dfa896aac4ed0aea250d81aabc5e3c868793dc30475e17c89e675f1",
+      "assemblySha256": "6A89536D3FA0512A4CA0FCA3697CB959E3580FC83DA00537B91D9629AEB62A62",
+      "pdbSha256": "64F5B7656E8C3AA7897B18E4FAE5B230F966C57D60AE20C57F1BB62F0F1BDE1D",
+      "physicalVerifiedDocuments": 19,
+      "virtualGeneratedDocuments": 0
+    },
+    "testsCurrentR3": {
+      "path": "TestOutput/devtools-single-target-20261021/tests-binding-r3.json",
+      "sha256": "e59e8ffbd88f414c970a5ce0751ab810fb7e2f48aae98e7724574cbb2cc754a2",
+      "assemblySha256": "21CF6B0CD43FAF2DFF61687B566717BDADA07794316D44AACE84DED78ABE5687",
+      "pdbSha256": "6898D48041275584B4017CEF61617C783EA41A20BC68913787E721981E4FB80D",
+      "physicalVerifiedDocuments": 19,
+      "virtualGeneratedDocuments": 0
+    },
+    "runtimeDeploymentCopy": {
+      "path": "TestOutput/devtools-single-target-20261021/test-runtime-copy-r3.json",
+      "sha256": "e549815f9f18a769fb6ef2751e4fb35121090604ae0f35831c4e567238eaf63a",
+      "matches": true,
+      "runtimeSha256": "F10E7E77E26CAC0E7F28B30A4B3ADEA23F533635E9C9C9D963C9783779741C56"
+    },
+    "composition": {
+      "path": "TestOutput/devtools-single-target-20261021/qualification-composition-r3.json",
+      "sha256": "6a82b1c42d0858d15488756c5384f9f62c1a8938b1af7bde8cbcdefdaeed7f48",
+      "changedTestDocuments": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\MsBuildReaderTests.cs"
+      ],
+      "unchangedTestSourceDocuments": 18,
+      "comparisonOfRecordedPdbDocumentHashesVerified": true,
+      "original21RetainedWithoutRerun": true,
+      "notOneCurrentPe24CaseRun": true
+    }
+  },
+  "supersededNewFixtureAttempts": [
+    {
+      "revision": "R1",
+      "status": "SUPERSEDED_FIXTURE_FAILURE",
+      "expectedCases": 3,
+      "expectedMethods": 2,
+      "reportedCases": 3,
+      "reportedMethods": 2,
+      "caseCounts": {
+        "passed": 1,
+        "failed": 2,
+        "skipped": 0
+      },
+      "receipt": {
+        "path": "TestOutput/devtools-single-target-20261021/new-results/result.json",
+        "sha256": "4d0c72bd2a3db22db389ef504119620d8f0c389ed349622a66cdc54859410664"
+      },
+      "caseReport": {
+        "path": "TestOutput/devtools-single-target-20261021/new-results/cases.xml",
+        "sha256": "cc2a878aed331a4631ed12cc033c457588234f1980d2fd05f4ec9018858cfdc4"
+      },
+      "exitCode": 2,
+      "timedOut": false,
+      "terminal": true,
+      "processAbsent": true,
+      "absenceScope": "Exact owned apphost instance; descendant absence is not separately certified.",
+      "outputDrained": true,
+      "leaseReleased": true,
+      "watchdogSeconds": 360,
+      "cleanupGraceSeconds": 10,
+      "testAssemblySha256": "6A89536D3FA0512A4CA0FCA3697CB959E3580FC83DA00537B91D9629AEB62A62",
+      "startedUtc": "2026-10-21T07:26:57.2133362Z",
+      "finishedUtc": "2026-10-21T07:28:16.5312686Z",
+      "reason": "Fixture matched MethodRecord.Project against ProjectRecord.Id; the contract uses project.Path plus separate Framework."
+    },
+    {
+      "revision": "R2",
+      "status": "SUPERSEDED_FIXTURE_FAILURE",
+      "expectedCases": 3,
+      "expectedMethods": 2,
+      "reportedCases": 3,
+      "reportedMethods": 2,
+      "caseCounts": {
+        "passed": 1,
+        "failed": 2,
+        "skipped": 0
+      },
+      "receipt": {
+        "path": "TestOutput/devtools-single-target-20261021/new-results-r2/result.json",
+        "sha256": "91900feecb2ceb80f55f1fcf7ab7f9bf8e44b7bfdfe91063582f3d35902e71af"
+      },
+      "caseReport": {
+        "path": "TestOutput/devtools-single-target-20261021/new-results-r2/cases.xml",
+        "sha256": "235a4af9b941a37bb7a48a6c2f3dd1f3806a3b4ee65a10d0c920fb09493e9c78"
+      },
+      "exitCode": 2,
+      "timedOut": false,
+      "terminal": true,
+      "processAbsent": true,
+      "absenceScope": "Exact owned apphost instance; descendant absence is not separately certified.",
+      "outputDrained": true,
+      "leaseReleased": true,
+      "watchdogSeconds": 360,
+      "cleanupGraceSeconds": 10,
+      "testAssemblySha256": "E7BECFE3980B207F167F8EDFD26C5B944B8F213165113DA4B0EC519DFBE57E10",
+      "startedUtc": "2026-10-21T07:35:09.0247514Z",
+      "finishedUtc": "2026-10-21T07:36:49.4628678Z",
+      "reason": "Fixture expected one project-reference edge; the contract retains declared plus excluded-from-compilation edges for ReferenceOutputAssembly=false."
+    }
+  ],
+  "runnerGateHistory": {
+    "originalHelper": {
+      "path": "TestOutput/devtools-single-target-20261021/run-cases.ps1",
+      "sha256": "a70c54e90c22c7e9e1bdb61d07f3aad9b4091af68f75a262d7eef53dce568d0a"
+    },
+    "r3StrictHelper": {
+      "path": "TestOutput/devtools-single-target-20261021/run-new-r3.ps1",
+      "sha256": "2a8d90d09c60b67029aa33299375588df959471031183cc6720fb3472fee8819"
+    },
+    "r1WrapperOverallExitCodeOwnerReported": 0,
+    "r1WrapperZeroIsWholeGateProof": false,
+    "r1Problem": "Unassigned GetAwaiter().GetResult() could emit VoidTaskResult into the function success pipeline; a multi-object array containing a final false converted to true and allowed original21 to continue after new3 failed.",
+    "r3Repair": "Assign GetResult output to null, discard function output, and explicitly require the terminal receipt passed value to be Boolean true. Only the new3 phase runs."
+  },
+  "sourceRevisionHistory": [
+    {
+      "path": "TestOutput/devtools-single-target-20261021/source.json",
+      "sha256": "611136bff0485299c175963b4987af8f26de91002487b4b8f98efcc6fecb7e73"
+    },
+    {
+      "path": "TestOutput/devtools-single-target-20261021/source-r2.json",
+      "sha256": "09c91bac35e9f58fc6212b52c5c9a22d8fad86562afa1a22354efaf20e3b98dc"
+    },
+    {
+      "path": "TestOutput/devtools-single-target-20261021/source-r3.json",
+      "sha256": "25f53287403e3f5674f16cb4607f22a4a2ea46158bb0112396329db0d6f0c62e"
+    }
+  ]
+}

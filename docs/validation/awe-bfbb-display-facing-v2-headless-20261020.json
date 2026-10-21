@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "scope": "AWE exact SpongeBob display-facing v2 candidate: headless builds, focused cases and source correspondence only",
+  "baselineHead": "bf9246a9aaa4c314e6ed00d5842f4843363ed1b1",
+  "sourceCommit": null,
+  "sharedPin": "961d172d91d25cc6adff7758d39ae64e3f98d3d6",
+  "status": "HEADLESS_QUALIFIED_NATIVE_PENDING",
+  "inputs": {
+    "path": "TestOutput/awe-bfbb-display-facing-20261020/qualification-v2-background-r1/inputs.json",
+    "sha256": "d2347827d2fe3f4d4c4af61f7cf718400b3c8639bb74485e9507342866348c0f"
+  },
+  "changedSourceSha256": {
+    "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Helpers\\ModelThumbnailSource.cs": "f7d5682e8fd70410408925bc372f2bbc54d89ab01b102113004498e0b8eb0312",
+    "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\Core\\Operations\\ArchiveModelThumbnailIdentity.cs": "7733d87019233e1e22caed7e4eb436bf2d3ba9a791c9bf17d0b22072066b1e88",
+    "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\Core\\Formats\\Mesh\\Conversion\\ModelSourceFacing.cs": "a4d8310838fa4c43b03bc28a89ae426d882205d29d6a5e6e00d811671f9d72be",
+    "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Mesh\\ModelSourceFacingTests.cs": "0055db4a6682303734fdf21cd2dd73f64040a22e98686796da8bd3f2bf055516"
+  },
+  "scopedCallableReview": {
+    "path": "../AweMultitool/docs/complexity/bfbb-display-facing-v2-20261020.json",
+    "sha256": "02900d83aa0cea5c83c9452dcbdc7e6c06082464ebd9160af2b7b1bc9298126f"
+  },
+  "builds": {
+    "runtime": {
+      "receipt": {
+        "path": "TestOutput/awe-bfbb-display-facing-20261020/qualification-v2-background-r1/runtime-build.log.json",
+        "sha256": "fd5143f94f440af4a4a365461548387e0d94bb6564dbc1a4a143ccc6ca915f70"
+      },
+      "warnings": 11,
+      "errors": 0,
+      "actionableFindings": 0,
+      "framework": "net10.0"
+    },
+    "tests": {
+      "receipt": {
+        "path": "TestOutput/awe-bfbb-display-facing-20261020/qualification-v2-background-r1/tests-build.log.json",
+        "sha256": "c337464e14ff10014ba04f366a9b6b50f257946f311a3b6a259d98e85ac6c372"
+      },
+      "warnings": 23,
+      "errors": 0,
+      "actionableFindings": 0,
+      "framework": "net10.0"
+    },
+    "windows": {
+      "receipt": {
+        "path": "TestOutput/awe-bfbb-display-facing-20261020/qualification-v2-background-r1/windows-build.log.json",
+        "sha256": "2135b9721c50502980cf9aff9301feb08b4d5e4531520eff3575b355939dc962"
+      },
+      "warnings": 42,
+      "errors": 0,
+      "actionableFindings": 0,
+      "framework": "net10.0-windows10.0.26100.0"
+    }
+  },
+  "tests": {
+    "receipt": {
+      "path": "TestOutput/awe-bfbb-display-facing-20261020/qualification-v2-background-r1/case-result.json",
+      "sha256": "4ae4637f4686e71ba9e8d2002d3fa4879d75c7c3e14b0f99efcf93f45ba3d0e4"
+    },
+    "cases": 51,
+    "passed": 51,
+    "failed": 0,
+    "skipped": 0,
+    "methods": 21,
+    "exitCode": 0,
+    "processAbsent": true,
+    "leaseReleased": true
+  },
+  "bindings": {
+    "portable": {
+      "receipt": {
+        "path": "TestOutput/awe-bfbb-display-facing-20261020/qualification-v2-background-r1/portable-source-correspondence.json",
+        "sha256": "f3375bfaae90e177c1df8a60ca45932950b599024a7740e573e4925f6beff8ee"
+      },
+      "documents": 12,
+      "occurrences": 18,
+      "sourceIdentityAccepted": true
+    },
+    "windows": {
+      "receipt": {
+        "path": "TestOutput/awe-bfbb-display-facing-20261020/qualification-v2-background-r1/windows-source-correspondence.json",
+        "sha256": "b55e6412c3539299c16b5758d97ad45c6c2faa68c2b70c11bb726971ab669afa"
+      },
+      "documents": 9,
+      "occurrences": 18,
+      "sourceIdentityAccepted": true
+    }
+  },
+  "native": {
+    "status": "NOT_EXECUTED",
+    "ready": false,
+    "gameProcessLastObserved": {
+      "id": 34028,
+      "name": "CONTROLResonant",
+      "observedUtc": "2026-10-21T03:44:14.6423867+00:00",
+      "creationUtc": "2026-10-21T01:07:57.8290186Z"
+    },
+    "preparedManifest": {
+      "path": "TestOutput/awe-bfbb-display-facing-20261020/qualification-v2-background-r1/native/manifest.draft.json",
+      "sha256": "026721633c0bbaa735ec3a908b61ac6761de23b2da08b6d3fb396bedf2c8fc3e"
+    },
+    "newAfterImages": false,
+    "earlierPartialEvidence": "TestOutput/awe-bfbb-display-facing-20261020/qualification-r3/native/actual-01/result.json"
+  },
+  "limits": [
+    "All source, HEAD and index remain frozen and uncommitted for the existing native launch guard; ordinary checkpoint follows actual native proof.",
+    "Numeric cases and source correspondence do not prove thumbnail/base-viewer orientation. Earlier three R3 captures remain partial before evidence.",
+    "No parser, geometry, export policy, other model-facing default, dependency version or Shared pin is changed.",
+    "Whole-application, animation/export fidelity, platform/published-binary and release acceptance remain open."
+  ]
+}

@@ -63,6 +63,14 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         "WorldScene.Viewport"
     ];
 
+    private static readonly IStringCatalog English = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
+
+    private static readonly object?[] LayerNoteArguments = [4, 3, 1, 0];
+
+    private static readonly object?[] SourceNoteArguments = [1, 4, 1, 1];
+
+    private static readonly object?[] MissingNoteArguments = [1, 10];
+
     private readonly Direct3D12Graphics _graphics = new();
     private readonly WorldViewerHost _host = new();
     private readonly WindowLifetime _lifetime;
@@ -176,6 +184,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             await CheckLayerSetsAsync();
             await CheckGroundCompositionAsync();
             await CheckStartPoseAsync();
+            await CheckSceneWarningsAsync();
             CheckAutomation();
             await WorldViewerProbeSampling.CheckAsync(_host, _trace);
             await WorldViewerProbeShapeStress.CheckAsync(_host, _trace, _source.ShapeListNamed);
@@ -497,12 +506,18 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             !nodes[WorldViewerProbeContent.LayeredVariantBNode].Visible &&
             nodes[WorldViewerProbeContent.LayeredVariantBNode].MeshIndex is null &&
             nodes[WorldViewerProbeContent.LayeredBodyNode].Visible);
-        var note = Find<TextBlock>(_host, "WorldScene.Note");
-        _trace.Check("layer-lowering-noted-on-scene",
-            note is { Visibility: Visibility.Visible } &&
-            note.Text.Contains("4 source layer sets were lowered", StringComparison.Ordinal) &&
-            note.Text.Contains("3 drawn in full, 1 non-default alternatives hidden", StringComparison.Ordinal),
-            Format($"note={note?.Text}"));
+        var layerNote = presenter.Notes.FirstOrDefault(static candidate => candidate.Key == "WorldScene.LayersLowered");
+        var layerText = layerNote?.Render(English) ?? "";
+        _trace.Check("layer-lowering-in-notes",
+            layerNote is { Kind: WorldSceneNoteKind.Information } && layerNote.Arguments.SequenceEqual(LayerNoteArguments) &&
+            layerText.Contains("4 source layer sets were lowered", StringComparison.Ordinal) &&
+            layerText.Contains("3 drawn in full, 1 non-default alternatives hidden", StringComparison.Ordinal),
+            Format($"note={layerText}"));
+        _trace.Check("notes-not-drawn-over-scene", Find<TextBlock>(_host, "WorldScene.Note") is null);
+        _trace.Check("information-notes-not-in-status",
+            status.Text.Length == 0 && presenter.Notes.Count == 2 &&
+            presenter.Notes.All(static candidate => candidate.Kind == WorldSceneNoteKind.Information),
+            Format($"status={status.Text}; notes={presenter.Notes.Count}"));
 
         var source = presenter.SourceLowerings.Count == 1 ? presenter.SourceLowerings[0] : null;
         _trace.Check("source-forms-lowered",
@@ -516,13 +531,15 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             source.Document.ExtrasJson is null,
             Format(
                 $"lowerings={presenter.SourceLowerings.Count}; primitives={source?.LoweredPrimitiveCount}; normals={source?.RenormalizedNormalCount}; images={source?.LoweredImageCount}; samplers={source?.MergedSamplerCount}; extras={source?.ExtrasCharacterCount}"));
-        _trace.Check("source-lowering-noted-on-scene",
-            note is { Visibility: Visibility.Visible } &&
-            note.Text.Contains("Source forms were lowered to what is drawn: 1 primitives", StringComparison.Ordinal) &&
-            note.Text.Contains("4 vertex normals rescaled to unit length", StringComparison.Ordinal) &&
-            note.Text.Contains(", 1 images (drawn from the PNG each model carries)", StringComparison.Ordinal) &&
-            note.Text.Contains("and 1 samplers (merged into an earlier sampler of equal value)", StringComparison.Ordinal),
-            Format($"note={note?.Text}"));
+        var sourceNote = presenter.Notes.FirstOrDefault(static candidate => candidate.Key == "WorldScene.SourcesLowered");
+        var sourceText = sourceNote?.Render(English) ?? "";
+        _trace.Check("source-lowering-in-notes",
+            sourceNote is { Kind: WorldSceneNoteKind.Information } && sourceNote.Arguments.SequenceEqual(SourceNoteArguments) &&
+            sourceText.Contains("Source forms were lowered to what is drawn: 1 primitives", StringComparison.Ordinal) &&
+            sourceText.Contains("4 vertex normals rescaled to unit length", StringComparison.Ordinal) &&
+            sourceText.Contains(", 1 images (drawn from the PNG each model carries)", StringComparison.Ordinal) &&
+            sourceText.Contains("and 1 samplers (merged into an earlier sampler of equal value)", StringComparison.Ordinal),
+            Format($"note={sourceText}"));
 
         var terrain = await ReadScenePixelAsync(presenter,
             WorldViewerProbeSource.LayeredScenePoint(new Vector3(0, WorldViewerProbeContent.GroundExtent - 2, -1)));
@@ -568,20 +585,22 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             Format($"terrain={terrain?.IsChecked}; alternativeListed={alternative is not null}; emptyListed={empty is not null}; filtering={filtering?.IsOn}"));
 
         var camera = presenter.CaptureCamera() ?? throw new InvalidOperationException("The 3D camera is unbound.");
+        var notesBefore = presenter.Notes;
         var off = await presenter.SetLayerSetVisibleAsync(terrainId, false);
         var offReady = await WaitForRecompositionAsync(presenter, camera.Pose.Position);
         var lowering = presenter.LayerLowerings.Count == 1 ? presenter.LayerLowerings[0] : null;
         var turnedOff = Find<CheckBox>(_host, "WorldScene.Layer." + terrainId);
-        var note = Find<TextBlock>(_host, "WorldScene.Note");
+        var layerText = presenter.Notes.FirstOrDefault(static candidate => candidate.Key == "WorldScene.LayersLowered")
+            ?.Render(English) ?? "";
         _trace.Check("terrain-turned-off-recomposes-and-keeps-camera",
             off && offReady && lowering is { ViewerHiddenSetCount: 1, HiddenSetCount: 2 } &&
             lowering.Sets[0].IsViewerHidden && !lowering.Sets[0].IsDrawn &&
             !lowering.Document.Nodes[WorldViewerProbeContent.LayeredGroundNode].Visible &&
             presenter.HiddenLayerSets.Contains(terrainId) && turnedOff is { IsChecked: false } &&
-            note is not null &&
-            note.Text.Contains("2 drawn in full, 1 non-default alternatives hidden, 1 turned off under Layers",
+            !ReferenceEquals(presenter.Notes, notesBefore) &&
+            layerText.Contains("2 drawn in full, 1 non-default alternatives hidden, 1 turned off under Layers",
                 StringComparison.Ordinal),
-            Format($"off={off}; ready={offReady}; viewerHidden={lowering?.ViewerHiddenSetCount}; eye={presenter.CaptureCamera()?.Pose.Position}; note={note?.Text}"));
+            Format($"off={off}; ready={offReady}; viewerHidden={lowering?.ViewerHiddenSetCount}; eye={presenter.CaptureCamera()?.Pose.Position}; note={layerText}"));
         var ground = WorldViewerProbeSource.LayeredScenePoint(new Vector3(0, WorldViewerProbeContent.GroundExtent - 2, -1));
         var withoutGround = await ReadScenePixelAsync(presenter, ground);
         _trace.Check("turned-off-terrain-is-not-drawn", withoutGround is not null && !Dominant(withoutGround, 1),
@@ -776,6 +795,55 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             Format($"eye={_host.Scene?.CaptureCamera()?.Pose.Position}"));
         var returned = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Map2D", viewMode));
         _trace.Check("start-pose-stage-returns-to-map", returned && _host.Mode == WorldViewerMode.Map2D,
+            Format($"returned={returned}; mode={_host.Mode}"));
+    }
+
+    /// <summary>
+    ///     With a model no content resolves placed in the town, the 3D status line shows the presenter's warning note and
+    ///     the 2D status line stays empty; without it the town's 3D status is empty and its notes hold no warning (the
+    ///     control).
+    /// </summary>
+    /// <returns>The stage.</returns>
+    private async Task CheckSceneWarningsAsync()
+    {
+        var status = Require<TextBlock>("World.Status");
+        var viewMode = Require<ComboBox>("World.ViewMode");
+        var display = SharedStrings.Create(_localization.Language.Culture, _localization.Language.IsPseudoLocalized);
+        _source.PlaceMissingModel = true;
+        try
+        {
+            var opened = await _host.SelectEntryAsync("plain") && await _host.SelectEntryAsync("town");
+            var switched = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Scene3D", viewMode));
+            var shown = await WaitUntilAsync(() => _host.Scene is { IsReady: true } scene &&
+                scene.Notes.FirstOrDefault(static candidate => candidate.Kind == WorldSceneNoteKind.Warning) is { } shownWarning &&
+                status.Text == shownWarning.Render(display));
+            var warning = _host.Scene?.Notes.FirstOrDefault(static candidate => candidate.Kind == WorldSceneNoteKind.Warning);
+            _trace.Check("missing-model-warning-in-3d-status",
+                opened && switched && shown && warning is { Key: "WorldScene.MissingModels" } &&
+                warning.Arguments.SequenceEqual(MissingNoteArguments) &&
+                warning.Render(English) == "1 of 10 placed models could not be loaded.",
+                Format($"status={status.Text}; notes={_host.Scene?.Notes.Count}"));
+            var back = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Map2D", viewMode));
+            _trace.Check("scene-warning-not-in-2d-status",
+                back && _host.Mode == WorldViewerMode.Map2D && status.Text.Length == 0, Format($"status={status.Text}"));
+        }
+        finally
+        {
+            _source.PlaceMissingModel = false;
+        }
+
+        var reopened = await _host.SelectEntryAsync("plain") && await _host.SelectEntryAsync("town");
+        var again = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Scene3D", viewMode));
+        // The host hides its loading ring in the same step that settles the 3D status line after the scene loads.
+        var loading = Require<ProgressRing>("World.Loading");
+        var ready = await WaitUntilAsync(() => _host.Scene is { IsReady: true } &&
+                                               loading.Visibility == Visibility.Collapsed);
+        _trace.Check("town-without-missing-models-has-empty-3d-status",
+            reopened && again && ready && status.Text.Length == 0 &&
+            _host.Scene?.Notes.Any(static candidate => candidate.Kind == WorldSceneNoteKind.Warning) == false,
+            Format($"status={status.Text}; notes={_host.Scene?.Notes.Count}"));
+        var returned = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Map2D", viewMode));
+        _trace.Check("scene-warning-stage-returns-to-map", returned && _host.Mode == WorldViewerMode.Map2D,
             Format($"returned={returned}; mode={_host.Mode}"));
     }
 

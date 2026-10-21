@@ -30,7 +30,10 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 ///     needed, and the selection follows by element identity. A pick in either view raises
 ///     <see cref="SelectionChanged" /> and brings the Inspection tab forward. The adapter is called on the thread pool;
 ///     everything else runs on the UI thread. The 3D view comes from <see cref="SetScenePresenterFactory" />; without a
-///     factory the host is 2D only. Dispose with <see cref="DisposeAsync" /> before the window's graphics retire.
+///     factory the host is 2D only. The 3D view's status line shows the presenter's first warning note
+///     (<see cref="IWorldScenePresenter.Notes" />), such as models that could not be loaded, while no load failure or panel
+///     error of the host owns the line; information notes are never shown and nothing is drawn over the scene. Dispose
+///     with <see cref="DisposeAsync" /> before the window's graphics retire.
 /// </remarks>
 [GeneratedWinRTExposedType]
 public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
@@ -111,6 +114,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private Func<WorldScenePresentation, IWorldScenePresenter?>? _sceneFactory;
     private WorldScenePresentation? _scenePresentation;
     private bool _sceneRequested;
+    private (string Key, object?[] Arguments)? _sceneWarning;
     private bool _showCatalog = true;
     private IWorldDocumentSource? _source;
     private CancellationTokenSource? _sourceCancellation;
@@ -653,6 +657,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             }
 
             SetViewStatus(WorldCapabilities.Scene3D, null);
+            _sceneWarning = null;
+            ShowSceneWarnings(presenter);
             ApplySceneFocus();
             return true;
         }
@@ -815,6 +821,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     {
         if (_disposed || !ReferenceEquals(sender, _scene) || _scene is not { } scene) return;
         if (scene.IsReady) ApplySceneFocus();
+        // Not while a scene is being prepared or recomposed, so the line does not flicker.
+        if (!scene.IsPreparing) ShowSceneWarnings(scene);
     }
 
     /// <summary>Presents the 3D selection in the inspection card and publishes it.</summary>
@@ -1007,6 +1015,33 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         RenderStatus();
     }
 
+    /// <summary>
+    ///     Shows the presenter's first warning note in the 3D view's status line, or clears the warning this host put
+    ///     there, unless another 3D status (a load failure, a panel's error) owns the line.
+    /// </summary>
+    /// <param name="scene">The adopted presenter.</param>
+    /// <remarks>Information notes are never shown. The same warning shown again changes nothing.</remarks>
+    private void ShowSceneWarnings(IWorldScenePresenter scene)
+    {
+        if (_viewStatuses.TryGetValue(WorldCapabilities.Scene3D, out var current) &&
+            (_sceneWarning is not { } shown || !string.Equals(current.Key, shown.Key, StringComparison.Ordinal) ||
+             !ReferenceEquals(current.Arguments, shown.Arguments))) return;
+        var warning = scene.Notes.FirstOrDefault(static note => note.Kind == WorldSceneNoteKind.Warning);
+        if (warning is null)
+        {
+            if (_sceneWarning is null) return;
+            _sceneWarning = null;
+            SetViewStatus(WorldCapabilities.Scene3D, null);
+            return;
+        }
+
+        if (_sceneWarning is { } previous && string.Equals(previous.Key, warning.Key, StringComparison.Ordinal) &&
+            previous.Arguments.SequenceEqual(warning.Arguments)) return;
+        object?[] arguments = [.. warning.Arguments];
+        _sceneWarning = (warning.Key, arguments);
+        SetViewStatus(WorldCapabilities.Scene3D, warning.Key, arguments);
+    }
+
     /// <summary>Renders the source status or the currently visible view's status in the current language.</summary>
     private void RenderStatus()
     {
@@ -1148,6 +1183,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             _scenePresentation = null;
             _sceneRequested = false;
             _viewStatuses.Clear();
+            _sceneWarning = null;
             _markers = null;
             _inspectionContent = null;
             _panels.Clear();

@@ -718,6 +718,13 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   placeholder.
 - The host is `IAsyncDisposable`: it owns the presenters its factory returns and awaits
   their native retirement.
+- Scene warnings (October 19, 2026, an owner request: "way too much verbose information at the
+  top of the renderer"): the 3D view's status line (`World.Status`) shows the presenter's first
+  `WorldSceneNoteKind.Warning` note (`IWorldScenePresenter.Notes`, a default member that is empty
+  for a presenter that publishes none), such as "1 of 10 placed models could not be loaded.",
+  while no other 3D status owns the line: a load failure or a panel's error keeps the line, and
+  the warning returns once the line is free. Information notes are never shown. The line is the
+  existing one-row trimmed status with the full text as its tooltip, so nothing covers the scene.
 
 ### Default 3D presenter (`WinUI.Direct3D12/Worlds/NativeWorldScenePresenter`)
 
@@ -726,6 +733,17 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   model key once. Scenes over 4,096 placements, scenes that only stream cells and scenes
   with nothing to show are refused with a visible message; billboards, lights, water and
   streamed cells beside placed instances are noted, not drawn.
+- Notes (October 19, 2026, the same request): the presenter no longer draws its notes over the
+  3D view (the `WorldScene.Note` text is gone). It publishes them as `Notes`, a new
+  `Core/Worlds/WorldSceneNote` list whenever they change and empty after a clear, each with its
+  resource key, arguments and kind (`WorldSceneNote.KindOf`): Warning for models that could not
+  be loaded, shared identities and a failed click (`WorldScene.MissingModels`,
+  `WorldScene.Duplicates`, `WorldScene.Failed`), Information for lowered layer sets and source
+  forms and the kinds the default view skips (`WorldScene.LayersLowered`,
+  `WorldScene.SourcesLowered`, `WorldScene.Skipped`); any other key is a Warning, so a note added
+  later stays visible until it is classified. A failed click now raises `StateChanged`.
+  `WorldViewerHost` shows the first warning in its status line; a consumer that places the
+  presenter's view itself (NMT's level preview) shows no note unless it reads `Notes`.
 - Each key loads once through the scene's `IWorldSceneContentProvider`; `ModelSceneComposer`
   composes the placements into one `ModelDocument` sharing every model's geometry (D2). The
   composed scene opens in `NativeSceneView` through its public members, with
@@ -748,7 +766,7 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   with "Source layer sets require explicit model-writer lowering before legacy scene
   interpretation"). The presenter records the lowering per model in `LayerLowerings` (set ids,
   labels, member counts, default states, exclusive groups and each decision) and notes "N source
-  layer sets were lowered" on the scene. This is interim: the GLB writers keep their own
+  layer sets were lowered" in `Notes`. This is interim: the GLB writers keep their own
   `ModelLayerSelection` policy (the defaults, or one scene per alternative, which no world view
   wants), and the world policy goes with this presenter when the consumer's renderer replaces it
   (S4.3). No Scenes file or validation changed. A viewer may also turn sets off by identity
@@ -762,7 +780,7 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   `scene.ceilings`, whose switch would change nothing; the world viewer probe's layered model
   carries such a set and requires it unlisted),
   and `HiddenLayerSets` holds the sets turned off; `NativeWorldScenePresenterOptions.HiddenLayerSets`
-  sets the initial choice. The note on the scene counts the sets turned off separately.
+  sets the initial choice. The layer note counts the sets turned off separately.
 - Faithful texture filtering (follow-up, October 9, 2026, an owner request): the classic
   software renderers drew textures unfiltered, so the settings panel offers a switch that
   presents every texture point sampled at full resolution (`Core/Worlds/WorldSceneTextureFiltering`:
@@ -797,7 +815,7 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   model, mesh and primitive, what it cannot lower exactly: a primary color stream, a non-render
   purpose, a zero vertex normal, and a rescale with morph targets or tangents. The presenter
   records each lowered model in `SourceLowerings` and notes "Source forms were lowered to what is
-  drawn" on the scene. Nothing drawn changes, and no Scenes file or validation changed; like the
+  drawn" in `Notes`. Nothing drawn changes, and no Scenes file or validation changed; like the
   layer policy, it goes with this presenter when the consumer's renderer replaces it.
 - Source images are lowered in the same pass (follow-up, October 9, 2026), because the native
   texture preparation copies only legacy PNG content (`SceneTexturePixels` -> `SceneImage.CopyContent`:

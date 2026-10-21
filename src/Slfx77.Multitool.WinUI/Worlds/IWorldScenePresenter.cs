@@ -55,6 +55,15 @@ public interface IWorldScenePresenter : IAsyncDisposable
     /// <summary>Gets the selected element's occurrence in <see cref="Elements" />' domain, or null.</summary>
     InspectionTarget? SelectedTarget { get; }
 
+    /// <summary>Gets the notes on the shown scene, in the order they were found; empty for a presenter that publishes none.</summary>
+    /// <remarks>
+    ///     A new list whenever the notes change, reported by <see cref="StateChanged" />. Notes are never drawn over the
+    ///     scene (owner request, October 2026): <see cref="WorldViewerHost" /> shows the first
+    ///     <see cref="WorldSceneNoteKind.Warning" /> in its status line and no information note; a consumer may log
+    ///     them. The default member publishes none, so an implementer that has no notes need not change.
+    /// </remarks>
+    IReadOnlyList<WorldSceneNote> Notes => [];
+
     /// <summary>Prepares and shows a scene, replacing the current one.</summary>
     /// <param name="presentation">The entry's scene.</param>
     /// <param name="cancellationToken">The presentation's lifetime: cancellation abandons it.</param>
@@ -97,6 +106,9 @@ public interface IWorldScenePresenter : IAsyncDisposable
     /// <summary>Raised after a user pick or a clear in the presenter changed the selection; not for host calls.</summary>
     event EventHandler? SelectionChanged;
 
-    /// <summary>Raised after <see cref="IsReady" />, <see cref="IsPreparing" /> or <see cref="Failure" /> changed.</summary>
+    /// <summary>
+    ///     Raised after <see cref="IsReady" />, <see cref="IsPreparing" />, <see cref="Failure" /> or <see cref="Notes" />
+    ///     changed.
+    /// </summary>
     event EventHandler? StateChanged;
 }

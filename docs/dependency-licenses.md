@@ -1,16 +1,25 @@
 # Package license evidence
 
-The current inventory records 104 exact package versions from 20 application
-and shared lock files. It reads restored NuGet metadata and records its SHA-256,
-declared license expression or file, repository revision, and every project /
-target-framework use. Twenty-four declarations require further review because
-they use a license file, a legacy URL, or unavailable metadata. These are
-declarations from packages, not completed ownership or distribution reviews.
+The October 20 local refresh records 104 exact package versions from 49 lock
+files in the canonical Shared, AWE, Neversoft, Bethesda and Oregon Trail
+checkouts. Restored metadata is available for every version: 79 license
+expressions, 21 license-file declarations with recorded file hashes, and four
+legacy-URL declarations. The 25 non-expression declarations remain a review
+queue; a declaration or available text does not complete ownership or
+distribution review. [Capture receipt](validation/dependency-license-declarations-20261020.json),
+[exact review queue](../TestOutput/dependency-license-declarations-20261020/review-queue.json).
+
+The capture hashes actual working lock bytes, including uncommitted Shared
+lock changes, and verifies they remain unchanged after the read. It does not
+claim those bytes equal committed source, recursively inventory every consumer's
+separately pinned Shared tree, or identify what a publish directory distributes.
+The earlier 20-lock/104-version capture and its 24-item review queue remain
+historical evidence for their original source.
 
 Reproduce the report from the shared repository:
 
 ```powershell
-python tools/validation/dependency-license-inventory.py --root . --root .worktrees/Xbox360MemoryCarver --root .worktrees/NeversoftMultitool --root .worktrees/JimmyPCTool --root .worktrees/OTWINRe --output TestOutput/dependency-licenses.json
+python tools/validation/dependency-license-inventory.py --root C:/dev/Multitool/Multitool.Shared --root C:/dev/Multitool/AweMultitool --root C:/dev/Multitool/NeversoftMultitool --root C:/dev/Multitool/BethesdaMultitool --root C:/dev/Multitool/OTWINRe --output TestOutput/dependency-license-declarations-20261020/inventory.json
 ```
 
 The report keeps test, analyzer, build-tool, and runtime uses visible. Lock-file

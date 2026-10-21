@@ -423,9 +423,10 @@ public static class SourceAnalyzer
         Dictionary<IAssemblySymbol, string> assemblyOwners, SourceInventory inventory,
         CancellationToken cancellationToken)
     {
-        foreach (var declaration in syntax.DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
+        foreach (var declaration in syntax.DescendantNodes()
+                     .Where(child => child is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax))
         {
-            if (model.GetDeclaredSymbol(declaration, cancellationToken) is not { } type) continue;
+            if (model.GetDeclaredSymbol(declaration, cancellationToken) is not INamedTypeSymbol type) continue;
 
             var typeId = projectId + "::type:" + type.ToDisplayString();
             inventory.Nodes.Add(new GraphNode(typeId, "type", type.ToDisplayString()));
@@ -454,7 +455,8 @@ public static class SourceAnalyzer
                 }
 
             referenced.AddRange(declaration
-                .DescendantNodes(child => child == declaration || child is not BaseTypeDeclarationSyntax)
+                .DescendantNodes(child => child == declaration ||
+                    child is not (BaseTypeDeclarationSyntax or DelegateDeclarationSyntax))
                 .OfType<TypeSyntax>().Where(typeSyntax => !IsLanguageOnlySyntax(typeSyntax, model, cancellationToken))
                 .Select(typeSyntax => model.GetTypeInfo(typeSyntax, cancellationToken).Type));
             foreach (var dependency in referenced.Where(typeSymbol => typeSymbol is not null)

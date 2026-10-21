@@ -243,3 +243,18 @@ argument error edge but exposed an overly specific test label expectation;
 the final assertion preserves Roslyn's actual error symbol. Exact source,
 binary and PDB receipts are under `TestOutput/pending-semantic-language/`.
 The subsequent real scene graph comparison is a separate acceptance step.
+
+## Authored delegate type ownership (source candidate)
+
+The October 20 source candidate includes namespace-level and nested delegate
+declarations in the existing type graph. Their source-path ownership, return,
+parameter, generic argument and supported constraint dependencies use the same
+type identities and resolved/unresolved rules as other authored types. A nested
+delegate's signature traversal no longer assigns its dependencies to the
+containing type. Missing signature types remain unresolved edges.
+
+Delegate declarations do not create authored `Invoke` implementation methods.
+Calls through a delegate retain the existing `delegate-runtime-dispatch` edge;
+the tool does not infer callback implementations. No graph schema or projection
+format changes. Three reduced fixture cases are authored but **unbuilt and
+unexecuted**; no fresh repository graph or whole-program review is claimed.

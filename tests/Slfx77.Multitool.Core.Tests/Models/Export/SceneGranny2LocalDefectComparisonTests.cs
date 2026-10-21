@@ -269,6 +269,11 @@ public sealed class SceneGranny2LocalDefectComparisonTests
         var diagnostics = new SceneHierarchyPointAxisAttribution[3];
 
         Assert.True(comparison.TryContractNative(pose, 1, point, null, errors, cuts, diagnostics, token));
+        var withoutDiagnostics = original.ToArray();
+        var withoutDiagnosticCuts = new int[3];
+        Assert.True(comparison.TryContractNative(pose, 1, point, null, withoutDiagnostics, withoutDiagnosticCuts, [], token));
+        Assert.Equal(withoutDiagnostics, errors);
+        Assert.Equal(withoutDiagnosticCuts, cuts);
 
         var sourceWorld = frames[1].ComposeWorld(frames[0].ComposeWorld(Matrix4x4.Identity, token), token);
         var source = Apply(Vector3.Zero, sourceWorld);
@@ -292,7 +297,17 @@ public sealed class SceneGranny2LocalDefectComparisonTests
                 Assert.True(diagnostics[axis].HasSignedDifference);
                 Assert.Equal(Math.Max(Math.Abs(diagnostics[axis].SignedDifferenceLow),
                     Math.Abs(diagnostics[axis].SignedDifferenceHigh)), diagnostics[axis].Tail);
+                var operands = diagnostics[axis].CutOperands;
+                Assert.True(operands.Available);
+                var combined = operands.SignedPrefix + operands.SignedCut;
+                Assert.Equal(diagnostics[axis].SignedDifferenceLow, combined.Low);
+                Assert.Equal(diagnostics[axis].SignedDifferenceHigh, combined.High);
+                Assert.Equal(hierarchy[0].DestinationRuntimeWorld.Components[12 + axis], operands.Row3.Runtime);
+                Assert.Equal(hierarchy[0].ReferenceWorld.Components[12 + axis], operands.Row3.Reference);
+                Assert.Equal(hierarchy[0].DestinationErrors[12 + axis], operands.Row3.ComponentError);
+                Assert.Equal(Bound.Exact(1), operands.Row3.Point);
             }
+            else Assert.False(diagnostics[axis].CutOperands.Available);
         }
     }
 

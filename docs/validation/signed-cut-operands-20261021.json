@@ -1,0 +1,220 @@
+{
+  "schema": "signed-cut-operands-scoped-qualification-v1",
+  "recordedUtc": "2026-10-21T10:06:09.239077+00:00",
+  "headBeforeCheckpoint": "f2a7bfb61d5189116bacdb2eb55eca47e1adb00d",
+  "scope": "Diagnose winning SignedCut and NativeSignedPrefixCut runtime-minus-reference boxes through the existing optional native-position attribution path. No correlation, mathematical contraction, tolerance, work-limit, CLI result schema or fidelity-policy change.",
+  "sourceManifest": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\manifest-r3.json",
+    "sha256": "a36712e99e5456de7d9b6e6fb5a360e8f99f1a45ba733aa429e873d84c82b70c",
+    "sources": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointAxisAttribution.cs",
+        "sourceSha256": "4570c1f6e97682f78b4acd2d374e0fc7543b03612d54a2d09f12284eabef75e2",
+        "role": "production"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+        "sourceSha256": "11e8b2333465e058cf4c348aaed5fcea0b0b0c934d4d540cf95c7b66049aac94",
+        "role": "production"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointCutOperands.cs",
+        "sourceSha256": "4f12eac79a39d52fa1c11dae2c74601e8feeb523dc80d9d294d45d2eed595447",
+        "role": "production"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointCutRow.cs",
+        "sourceSha256": "b232a1d979a5d136cf6645b12970bdc3f93e936384e9e720f42eb925dc62df64",
+        "role": "production"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+        "sourceSha256": "2882a5d1574f7f82a0d40e2ee27b6ddb3cff9440126f52f0b829bff829661319",
+        "role": "production"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchySignedDestinationCutTests.cs",
+        "sourceSha256": "6eb1bcbf146d8134d417a15e535f54d3cf287c39b032e8095827168d60ad9314",
+        "role": "test"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2LocalDefectComparisonTests.cs",
+        "sourceSha256": "e2ef0601bdbbedd11d0ed4134cae252bfd59dad452d5eb50983ea01954d66d5b",
+        "role": "test"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RestPositionTests.cs",
+        "sourceSha256": "282830cbe56b797227d656b6de8a0922c55e207e62ac9473df1afc8048e98b83",
+        "role": "test"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+        "sourceSha256": "0c1d908e0d4195620a663df6fb42c9743dd055a9c6c47aca44b157a04f363c9e",
+        "role": "test"
+      }
+    ]
+  },
+  "review": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\complexity\\signed-cut-operands-20261021.json",
+    "sha256": "0d2ce48a3f070d4059341297a0efabcaa9cd6b005a7f8b847f639d85a325310e"
+  },
+  "builds": {
+    "core": {
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\core-build.json",
+      "sha256": "50fa9890914aa2ee04166a01a0bca9db462180a4afaf7d37231473850ced3793",
+      "warnings": 187,
+      "errors": 0,
+      "completeConsoleCaptured": false
+    },
+    "media": {
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\media-build.json",
+      "sha256": "57e0a15b0a9bc866e9904918d36d2bc815482c8e0f7311225f0414154d2abcb7",
+      "warnings": 206,
+      "errors": 0,
+      "completeConsoleCaptured": true
+    },
+    "core-tests": {
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\core-tests-build-r3.json",
+      "sha256": "c0d004ea4612e42d8bc6a74e3a8da87dbb720b5a3eb5055af5662abd194c1e8b",
+      "warnings": 324,
+      "errors": 0,
+      "completeConsoleCaptured": true
+    },
+    "media-tests": {
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\media-tests-build-r2.json",
+      "sha256": "d52ece4218b73b1310fbacd19e748d3e9c171a3536934ec5f6a3e09c8ddd8f9e",
+      "warnings": 291,
+      "errors": 0,
+      "completeConsoleCaptured": true
+    }
+  },
+  "bindings": {
+    "core": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\core-binding.json",
+      "sha256": "91c7d683cec8dceff0400e12dc63f876a99d9c2409233da8ef77d10313b19b3b",
+      "assemblySha256": "e4f9df32f6e40302a9b6b64788c18ef67cf78c93505fbecdef7aac6aa5672607",
+      "pdbSha256": "c044e68f59a97d1b17e6e32fd55ef5401a93b53f08fd78bde2eadcea282c5308",
+      "physicalDocuments": 923,
+      "virtualGeneratedDocuments": 365
+    },
+    "media": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\media-binding.json",
+      "sha256": "c26b159e2ff5d9bf00136661bf8a7308a3729856757ab2458eed0bd549fb40e7",
+      "assemblySha256": "93433095c1fa4caeb92229c7796d6f152db5f0afba05c67c3309021699795ea6",
+      "pdbSha256": "a6999cec79415f53d03a62498cc97107db442afffdd433b97d3c00fdb7313664",
+      "physicalDocuments": 421,
+      "virtualGeneratedDocuments": 0
+    },
+    "core-tests": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\core-tests-binding-r3.json",
+      "sha256": "54db955342305db1ed6fe88a9077d66a46e2bfd3970d49d3f962ff229229e001",
+      "assemblySha256": "752b3eceb4f801ead12f63c1779508029f90ccb5056dcd463f734d5ad4ba8e5e",
+      "pdbSha256": "62790df4934d1b58bf588f23d3ee68df629f3ebd01018d229cec9c11fc953791",
+      "physicalDocuments": 687,
+      "virtualGeneratedDocuments": 0
+    },
+    "media-tests": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\media-tests-binding-r2.json",
+      "sha256": "8652a42e361b887dc0ab36a8ff1801248aaa2cec329edf2b5fc231197451575e",
+      "assemblySha256": "dd07bc980efa819a452253adf663daf3d3b718b3c3edeea710f205ef0efb4bbf",
+      "pdbSha256": "7464e525539d304f4b31633e539e304f03acf2f36c21815d879affa0a49997a8",
+      "physicalDocuments": 414,
+      "virtualGeneratedDocuments": 0
+    }
+  },
+  "ownedSourceCoverage": {
+    "files": 9,
+    "occurrences": 9,
+    "byFile": {
+      "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointAxisAttribution.cs": [
+        "core"
+      ],
+      "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs": [
+        "core"
+      ],
+      "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointCutOperands.cs": [
+        "core"
+      ],
+      "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointCutRow.cs": [
+        "core"
+      ],
+      "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs": [
+        "media"
+      ],
+      "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchySignedDestinationCutTests.cs": [
+        "core-tests"
+      ],
+      "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2LocalDefectComparisonTests.cs": [
+        "core-tests"
+      ],
+      "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RestPositionTests.cs": [
+        "media-tests"
+      ],
+      "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs": [
+        "media-tests"
+      ]
+    }
+  },
+  "focused": {
+    "cases": 14,
+    "methods": 11,
+    "failed": 0,
+    "skipped": 0,
+    "phases": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\actual-r2\\core\\result.json",
+        "sha256": "6e99b38c2fa907987ff97043af4d1d664f38d73adae37eaf17687a62e6430d63",
+        "cases": 12,
+        "methods": 9,
+        "exitCode": 0,
+        "timedOut": false,
+        "terminal": true,
+        "outputDrained": true,
+        "leaseReleased": true
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\actual-r2\\media\\result.json",
+        "sha256": "ca7776f8b1068b7eeafa1103891e30537586c43000147fe0d76bab7ac11ea364",
+        "cases": 2,
+        "methods": 2,
+        "exitCode": 0,
+        "timedOut": false,
+        "terminal": true,
+        "outputDrained": true,
+        "leaseReleased": true
+      }
+    ],
+    "batchReceipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\signed-cut-operands-20261021\\actual-r2\\result.json",
+    "sha256": "b13a218a737ff7ecc9515db871882001bca6f3f15c819df86749927452707940"
+  },
+  "history": [
+    "Initial Media.Tests Full298/0 reported seven CA1861 expected-array findings. Only expected-array reuse changed for accepted R2Full291/0; runtimes and CoreTests were protected.",
+    "Initial Core12 executed11Pass/1Fail. The new assertion incorrectly required signed operands for the existing leafZ DestinationPath winner. Exact-kind test-only correction passed CoreTestsFull324/0 and corrected14/11. Original bounds/work/arithmetic were unchanged.",
+    "Root outer invocation reported a false failure after the successful corrected batch by consulting stale LASTEXITCODE. Actual native child exits, XML counts, terminal phase receipts and batch passed=true establish14/11. No test was repeated for that wrapper error."
+  ],
+  "quality": {
+    "coreAffectedDiagnosticClearance": null,
+    "coreReason": "Initial in-process Out-Host console output was incompletely captured. Core Full187/0 is observed; no current zero-owned-warning claim is made.",
+    "mediaAndChangedTestsFindings": [],
+    "inheritedDebtOpen": true,
+    "initialBuildPrioritiesRecorded": false,
+    "lastInitialMediaTestsPriorityCorrected": true,
+    "correctedTestBuildsAndRunsBelowNormal": true
+  },
+  "gates": {
+    "scopedBuildsPassed": true,
+    "sourceCorrespondence": true,
+    "focusedTestsPassed": true,
+    "completeCoreDiagnosticGate": false,
+    "readerDiagnosticQueryRun": false,
+    "positionFidelityAccepted": false,
+    "consumerPinsUpdated": false,
+    "completeMilestone6": false,
+    "releaseReady": false
+  },
+  "limits": [
+    "Optional diagnostic fields copy existing intervals only; no proof arithmetic, strict winner/tie behavior, tolerance, work budget or public CLI result-schema change.",
+    "Current canonical Media build includes the separately held D1 source candidate; this is source-composed component evidence, not a clean recursive committed release build.",
+    "The earlier Reporter bound0.0005241229090158421 still exceeds0.0005. No new reader query or full conversion has run."
+  ]
+}

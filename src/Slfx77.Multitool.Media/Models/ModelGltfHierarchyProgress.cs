@@ -350,8 +350,38 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["hasSignedDifference"] = available && axis.HasSignedDifference,
             ["signedDifference"] = available && axis.HasSignedDifference
                 ? new[] { axis.SignedDifferenceLow, axis.SignedDifferenceHigh } : null,
+            ["cutOperands"] = available && axis.CutOperands.Available ? CutOperandsSnapshot(axis.CutOperands) : null,
             ["largestLocalRoundoff"] = available ? axis.LargestLocalRoundoff : null,
             ["largestLocalRoundoffDepth"] = available ? axis.LargestLocalRoundoffDepth : null
+        };
+    }
+
+    /// <summary>Copies four winning-cut operand rows only while constructing the optional terminal snapshot.</summary>
+    /// <param name="operands">Value-only copies from the already selected signed cut.</param>
+    /// <returns>Four two-endpoint rows per point/runtime/reference matrix, component bounds and the two signed dots.</returns>
+    private static Dictionary<string, object?> CutOperandsSnapshot(SceneHierarchyPointCutOperands operands)
+    {
+        ReadOnlySpan<SceneHierarchyPointCutRow> rows =
+            [operands.Row0, operands.Row1, operands.Row2, operands.Row3];
+        var point = new double[4][];
+        var runtime = new double[4][];
+        var reference = new double[4][];
+        var componentError = new double[4];
+        for (var row = 0; row < rows.Length; row++)
+        {
+            point[row] = [rows[row].Point.Low, rows[row].Point.High];
+            runtime[row] = [rows[row].Runtime.Low, rows[row].Runtime.High];
+            reference[row] = [rows[row].Reference.Low, rows[row].Reference.High];
+            componentError[row] = rows[row].ComponentError;
+        }
+        return new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["signedPrefix"] = new[] { operands.SignedPrefix.Low, operands.SignedPrefix.High },
+            ["signedCut"] = new[] { operands.SignedCut.Low, operands.SignedCut.High },
+            ["point"] = point,
+            ["runtime"] = runtime,
+            ["reference"] = reference,
+            ["componentError"] = componentError
         };
     }
 

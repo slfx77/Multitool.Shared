@@ -11,6 +11,9 @@ namespace Slfx77.Multitool.Core.Tests;
 public sealed class SceneHierarchySignedDestinationCutTests
 {
     private static readonly int[] IndependentCutDepths = [2, 1, 0];
+    private static readonly SceneHierarchyPointBoundKind[] IndependentCutKinds =
+    [SceneHierarchyPointBoundKind.SignedCut, SceneHierarchyPointBoundKind.SignedCut,
+        SceneHierarchyPointBoundKind.DestinationPath];
 
     /// <summary>The production hierarchy attaches complete actual images whose opposing component deviations cancel for a point.</summary>
     [Fact]
@@ -70,7 +73,7 @@ public sealed class SceneHierarchySignedDestinationCutTests
         Assert.InRange(errors[2], 0, 1e-12);
     }
 
-    /// <summary>Independent signed cuts win each axis while every strict-descendant contribution remains outside cancellation.</summary>
+    /// <summary>Signed and direct destination-path cuts retain independent axis winners and all strict-descendant contributions.</summary>
     [Fact]
     public void SignedCutsKeepDescendantPrefixAndIndependentAxisWinners()
     {
@@ -83,6 +86,12 @@ public sealed class SceneHierarchySignedDestinationCutTests
         var cuts = new int[3];
         var diagnostics = new SceneHierarchyPointAxisAttribution[3];
         Assert.True(recurrence.TryEnclose(Point(), null, errors, cuts, diagnostics, TestContext.Current.CancellationToken));
+        var withoutDiagnostics = new double[3];
+        var withoutDiagnosticCuts = new int[3];
+        Assert.True(recurrence.TryEnclose(Point(), null, withoutDiagnostics, withoutDiagnosticCuts,
+            TestContext.Current.CancellationToken));
+        Assert.Equal(withoutDiagnostics, errors);
+        Assert.Equal(withoutDiagnosticCuts, cuts);
         Assert.InRange(errors[0], 3, 3.000000000001);
         Assert.InRange(errors[1], 3, 3.000000000001);
         Assert.InRange(errors[2], 1, 1.000000000001);
@@ -93,6 +102,39 @@ public sealed class SceneHierarchySignedDestinationCutTests
         Assert.Equal(0d, diagnostics[0].DescendantRoundoff);
         Assert.Equal(-1, diagnostics[0].LargestLocalRoundoffDepth);
         Assert.Equal(3, leaf.DestinationPointComparisonWork);
+        SceneHierarchyNodeError[] winners = [root, middle, leaf];
+        var middlePoint = new Bound[4];
+        var rootPoint = new Bound[4];
+        Assert.True(SceneHierarchyPointComparison.TransformPoint(Point(), reference, middlePoint));
+        Assert.True(SceneHierarchyPointComparison.TransformPoint(middlePoint, reference, rootPoint));
+        Bound[][] winningPoints = [rootPoint, middlePoint, Point()];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var expectedKind = IndependentCutKinds[axis];
+            var actualKind = diagnostics[axis].Kind;
+            Assert.True(actualKind == expectedKind, $"Axis {axis}: expected {expectedKind}, got {actualKind}.");
+            var operands = diagnostics[axis].CutOperands;
+            if (expectedKind == SceneHierarchyPointBoundKind.DestinationPath)
+            {
+                // The leaf path wins Z before unqualified local rounding disables later path candidates.
+                Assert.False(operands.Available, $"Axis {axis}: {actualKind} must not retain signed-cut operands.");
+                continue;
+            }
+            Assert.True(operands.Available, $"Axis {axis}: {actualKind} must retain all signed-cut operand rows.");
+            Assert.Equal(0d, operands.SignedPrefix.Low);
+            Assert.Equal(0d, operands.SignedPrefix.High);
+            Assert.Equal(diagnostics[axis].SignedDifferenceLow, operands.SignedCut.Low);
+            Assert.Equal(diagnostics[axis].SignedDifferenceHigh, operands.SignedCut.High);
+            SceneHierarchyPointCutRow[] rows = [operands.Row0, operands.Row1, operands.Row2, operands.Row3];
+            for (var row = 0; row < rows.Length; row++)
+            {
+                var lane = row * 4 + axis;
+                Assert.Equal(winningPoints[axis][row], rows[row].Point);
+                Assert.Equal(winners[axis].DestinationRuntimeWorld.Components[lane], rows[row].Runtime);
+                Assert.Equal(reference.Components[lane], rows[row].Reference);
+                Assert.Equal(winners[axis].DestinationErrors[lane], rows[row].ComponentError);
+            }
+        }
         // All three admitted world boxes include this same stored execution; descendants may be identity copies.
         var actual = CancellationMatrix() * Matrix4x4.Identity * Matrix4x4.Identity;
         Assert.Equal(new Vector3(1, 1, 0), Vector3.Transform(new Vector3(1, 1, 0), actual));

@@ -433,8 +433,10 @@ internal sealed class SceneHierarchyPointComparison
         Span<double> prefixRoundoff = stackalloc double[3];
         Span<double> best = stackalloc double[3];
         Span<int> bestSteps = stackalloc int[3];
-        Span<SceneHierarchyPointAxisAttribution> prefixDiagnostics = stackalloc SceneHierarchyPointAxisAttribution[3];
-        Span<SceneHierarchyPointAxisAttribution> bestDiagnostics = stackalloc SceneHierarchyPointAxisAttribution[3];
+        Span<SceneHierarchyPointAxisAttribution> prefixDiagnostics = diagnostics.IsEmpty
+            ? Span<SceneHierarchyPointAxisAttribution>.Empty : stackalloc SceneHierarchyPointAxisAttribution[3];
+        Span<SceneHierarchyPointAxisAttribution> bestDiagnostics = diagnostics.IsEmpty
+            ? Span<SceneHierarchyPointAxisAttribution>.Empty : stackalloc SceneHierarchyPointAxisAttribution[3];
         prefix.Clear();
         signedPrefix.Clear();
         prefixRoundoff.Clear();
@@ -479,8 +481,9 @@ internal sealed class SceneHierarchyPointComparison
                     if (!double.IsFinite(full) || full >= best[axis]) continue;
                     best[axis] = full;
                     bestSteps[axis] = -1;
-                    bestDiagnostics[axis] = Describe(prefixDiagnostics[axis],
-                        SceneHierarchyPointBoundKind.SignedLocalTraversal, -1, full, 0);
+                    if (!bestDiagnostics.IsEmpty)
+                        bestDiagnostics[axis] = Describe(prefixDiagnostics[axis],
+                            SceneHierarchyPointBoundKind.SignedLocalTraversal, -1, full, 0);
                 }
                 break;
             }
@@ -560,7 +563,7 @@ internal sealed class SceneHierarchyPointComparison
                 var loss = SceneHierarchyArithmetic.Product(point[row].Magnitude(),
                     SceneHierarchyArithmetic.Sum(_localContributions[row * 4 + axis], source));
                 rounding = SceneHierarchyArithmetic.Sum(rounding, loss);
-                if (loss > diagnostics[axis].LargestLocalRoundoff)
+                if (!diagnostics.IsEmpty && loss > diagnostics[axis].LargestLocalRoundoff)
                     diagnostics[axis] = diagnostics[axis] with { LargestLocalRoundoff = loss, LargestLocalRoundoffDepth = step };
             }
             prefix[axis] = SceneHierarchyArithmetic.Sum(prefix[axis],
@@ -568,10 +571,11 @@ internal sealed class SceneHierarchyPointComparison
             if (!double.IsFinite(prefix[axis])) return false;
             signedPrefix[axis] += difference[axis];
             prefixRoundoff[axis] = SceneHierarchyArithmetic.Sum(prefixRoundoff[axis], rounding);
-            diagnostics[axis] = diagnostics[axis] with
-            {
-                DescendantRoundoff = SceneHierarchyArithmetic.Sum(diagnostics[axis].DescendantRoundoff, rounding)
-            };
+            if (!diagnostics.IsEmpty)
+                diagnostics[axis] = diagnostics[axis] with
+                {
+                    DescendantRoundoff = SceneHierarchyArithmetic.Sum(diagnostics[axis].DescendantRoundoff, rounding)
+                };
         }
         return true;
     }
@@ -1107,6 +1111,7 @@ internal sealed class SceneHierarchyPointComparison
             var tail = 0d;
             var kind = SceneHierarchyPointBoundKind.ComponentCut;
             Bound? signedDifference = null;
+            Bound cutDifference = default;
             for (var row = 0; row < 4; row++)
             {
                 var loss = SceneHierarchyArithmetic.Product(point[row].Magnitude(), comparison[row * 4 + axis]);
@@ -1116,6 +1121,7 @@ internal sealed class SceneHierarchyPointComparison
             if (_completedDestinationRuntime is { } runtime)
             {
                 var signedTail = SignedCut(point, runtime, comparison, axis, out var difference);
+                if (!bestDiagnostics.IsEmpty) cutDifference = difference;
                 var signedCandidate = SceneHierarchyArithmetic.Sum(prefix[axis], signedTail);
                 if (!bestDiagnostics.IsEmpty && signedCandidate < candidate)
                 {
@@ -1143,7 +1149,17 @@ internal sealed class SceneHierarchyPointComparison
             best[axis] = candidate;
             bestSteps[axis] = step;
             if (!bestDiagnostics.IsEmpty)
-                bestDiagnostics[axis] = Describe(prefixDiagnostics[axis], kind, step, diagnosticPrefix, tail, signedDifference);
+            {
+                var selected = Describe(prefixDiagnostics[axis], kind, step, diagnosticPrefix, tail, signedDifference);
+                if (_completedDestinationRuntime is { } completedRuntime &&
+                    kind is SceneHierarchyPointBoundKind.SignedCut or SceneHierarchyPointBoundKind.NativeSignedPrefixCut)
+                    selected = selected with
+                    {
+                        CutOperands = CaptureSignedCutOperands(point, completedRuntime, comparison, axis, cutDifference,
+                            kind == SceneHierarchyPointBoundKind.NativeSignedPrefixCut ? signedPrefix[axis] : Bound.Exact(0))
+                    };
+                bestDiagnostics[axis] = selected;
+            }
         }
     }
 
@@ -1162,7 +1178,28 @@ internal sealed class SceneHierarchyPointComparison
         Tail = tail,
         HasSignedDifference = difference.HasValue,
         SignedDifferenceLow = difference?.Low ?? 0,
-        SignedDifferenceHigh = difference?.High ?? 0
+        SignedDifferenceHigh = difference?.High ?? 0,
+        CutOperands = default
+    };
+
+    /// <summary>Copies only a strictly winning signed cut's existing operands without performing proof arithmetic.</summary>
+    /// <param name="point">The same four descendant coefficients supplied to the completed cut.</param>
+    /// <param name="runtime">The cut's admitted actual destination-world owner.</param>
+    /// <param name="comparison">Its original sixteen symmetric component bounds.</param>
+    /// <param name="axis">The winning comparison-space column.</param>
+    /// <param name="signedCut">The already evaluated signed ancestor dot before prefix combination.</param>
+    /// <param name="signedPrefix">The already evaluated native signed prefix, or exact zero for an ordinary signed cut.</param>
+    /// <returns>Fixed value fields with no owner references, heap allocation or additional charged proof work.</returns>
+    private SceneHierarchyPointCutOperands CaptureSignedCutOperands(ReadOnlySpan<Bound> point,
+        SceneAffineMatrixEnvelope runtime, ReadOnlySpan<double> comparison, int axis, Bound signedCut, Bound signedPrefix) => new()
+    {
+        Available = true,
+        SignedPrefix = signedPrefix,
+        SignedCut = signedCut,
+        Row0 = new(point[0], runtime.Components[axis], _destinationReference!.Components[axis], comparison[axis]),
+        Row1 = new(point[1], runtime.Components[4 + axis], _destinationReference.Components[4 + axis], comparison[4 + axis]),
+        Row2 = new(point[2], runtime.Components[8 + axis], _destinationReference.Components[8 + axis], comparison[8 + axis]),
+        Row3 = new(point[3], runtime.Components[12 + axis], _destinationReference.Components[12 + axis], comparison[12 + axis])
     };
 
     /// <summary>Contracts complete signed component deviations before taking their final magnitude.</summary>

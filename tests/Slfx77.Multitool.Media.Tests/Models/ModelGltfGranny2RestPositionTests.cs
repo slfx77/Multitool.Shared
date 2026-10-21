@@ -280,6 +280,12 @@ public sealed class ModelGltfGranny2RestPositionTests
         progress.VisitVertex(0);
         var first = owner.Enclose(Slots, SplitBytes, SplitWeights, point, 0, progress, token);
         Assert.Equal(29, charged);
+        var withoutDiagnosticWork = 0;
+        var (withoutDiagnostics, _, _, _) = Fixture(0, count => withoutDiagnosticWork += count, token);
+        var plainFirst = withoutDiagnostics.Enclose(Slots, SplitBytes, SplitWeights, point, 0, token);
+        Assert.Equal(plainFirst, first);
+        Assert.Equal(plainFirst <= .0005, first <= .0005);
+        Assert.Equal(charged, withoutDiagnosticWork);
         var firstData = PositionData(progress);
         Assert.Equal(first, firstData["refinedBound"]);
         Assert.True(Assert.IsType<double>(firstData["originalBound"]) > first);
@@ -317,8 +323,10 @@ public sealed class ModelGltfGranny2RestPositionTests
         var otherPoint = point + Vector3.UnitX;
         var next = owner.Enclose(Slots, SplitBytes, SplitWeights, otherPoint, 0, progress, token);
         Assert.Equal(54, charged);
-        var (fresh, _, _, _) = Fixture(0, _ => { }, token);
-        Assert.Equal(fresh.Enclose(Slots, SplitBytes, SplitWeights, otherPoint, 0, token), next);
+        var plainNext = withoutDiagnostics.Enclose(Slots, SplitBytes, SplitWeights, otherPoint, 0, token);
+        Assert.Equal(plainNext, next);
+        Assert.Equal(plainNext <= .0005, next <= .0005);
+        Assert.Equal(charged, withoutDiagnosticWork);
         var nextData = PositionData(progress);
         var nextSource = Assert.IsType<double[][]>(nextData["sourceReference"]);
         var nextPoint = SceneGranny2SkinMath.TransformPosition(otherPoint, Slots, SplitBytes, stored, token);

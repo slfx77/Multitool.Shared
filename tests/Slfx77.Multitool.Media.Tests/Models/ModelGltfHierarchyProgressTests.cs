@@ -14,6 +14,12 @@ public sealed class ModelGltfHierarchyProgressTests
     private static readonly double[] AttributedOriginal = [.3, .4, .5];
     private static readonly bool[] AttributedWins = [true, false, true];
     private static readonly int[] AttributedSources = [2, 1, 0];
+    private static readonly double[] AttributedSignedCut = [.125, .25];
+    private static readonly double[] AttributedCutUnitPoint = [1, 1];
+    private static readonly double[] AttributedCutZeroPoint = [0, 0];
+    private static readonly double[] AttributedCutRuntimeFirstRow = [2, 3];
+    private static readonly double[] AttributedCutRuntimeTranslation = [.5, .75];
+    private static readonly double[] AttributedCutReferenceTranslation = [.5, .5];
     private static readonly float[] RefusedWindow = [.25f, .5f];
     private static readonly float[] RetryWindow = [.5f, .75f];
 
@@ -599,6 +605,14 @@ public sealed class ModelGltfHierarchyProgressTests
         var source = new[] { Bound.Exact(1), Bound.Exact(2), Bound.Exact(3) };
         progress.NativePositionOriginal(source, .8);
         for (var axis = 0; axis < source.Length; axis++) progress.NativePositionAxis(axis, Bound.Exact(.5), .5, .125);
+        var cutOperands = new SceneHierarchyPointCutOperands
+        {
+            Available = true, SignedPrefix = Bound.FromBounds(-.25, .125), SignedCut = Bound.FromBounds(.125, .25),
+            Row0 = new(Bound.Exact(1), Bound.FromBounds(2, 3), Bound.Exact(2), 1),
+            Row1 = new(Bound.Exact(-1), Bound.FromBounds(1, 2), Bound.Exact(1), 1),
+            Row2 = new(Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), 0),
+            Row3 = new(Bound.Exact(1), Bound.FromBounds(.5, .75), Bound.Exact(.5), .25)
+        };
         var attribution = new SceneSkinDestinationAttribution
         {
             RefinementRan = true, InfluenceCount = 4, ActiveCount = 1, HasSingleUnitInfluence = true,
@@ -614,7 +628,11 @@ public sealed class ModelGltfHierarchyProgressTests
                     Prefix = .125, Tail = .25, DescendantRoundoff = .125,
                     HasSignedDifference = true, SignedDifferenceLow = -.125, SignedDifferenceHigh = .25,
                     LargestLocalRoundoff = .0625, LargestLocalRoundoffDepth = 1
-                }, default, default)
+                }, new SceneHierarchyPointAxisAttribution
+                {
+                    Kind = SceneHierarchyPointBoundKind.NativeSignedPrefixCut, CutDepth = 2,
+                    CutOperands = cutOperands
+                }, default)
         };
         progress.NativePositionCompleted(.6, .6, attribution);
         var failure = new NotSupportedException("attributed point");
@@ -642,10 +660,30 @@ public sealed class ModelGltfHierarchyProgressTests
         var signed = Assert.IsType<double[]>(hierarchy[0]["signedDifference"]);
         Assert.Equal(-.125, signed[0]);
         Assert.Equal(.25, signed[1]);
-        Assert.Equal("None", hierarchy[1]["kind"]);
-        Assert.Null(hierarchy[1]["prefix"]);
-        Assert.Null(hierarchy[1]["cutDepth"]);
-        Assert.Null(hierarchy[1]["signedDifference"]);
+        Assert.Null(hierarchy[0]["cutOperands"]);
+        Assert.Equal("NativeSignedPrefixCut", hierarchy[1]["kind"]);
+        var cut = Assert.IsType<Dictionary<string, object?>>(hierarchy[1]["cutOperands"]);
+        Assert.Equal(new[] { -.25, .125 }, Assert.IsType<double[]>(cut["signedPrefix"]));
+        Assert.Equal(AttributedSignedCut, Assert.IsType<double[]>(cut["signedCut"]));
+        var cutPoint = Assert.IsType<double[][]>(cut["point"]);
+        var cutRuntime = Assert.IsType<double[][]>(cut["runtime"]);
+        var cutReference = Assert.IsType<double[][]>(cut["reference"]);
+        Assert.Equal(4, cutPoint.Length);
+        Assert.Equal(4, cutRuntime.Length);
+        Assert.Equal(4, cutReference.Length);
+        Assert.Equal(AttributedCutUnitPoint, cutPoint[0]);
+        Assert.Equal(new[] { -1d, -1d }, cutPoint[1]);
+        Assert.Equal(AttributedCutZeroPoint, cutPoint[2]);
+        Assert.Equal(AttributedCutUnitPoint, cutPoint[3]);
+        Assert.Equal(AttributedCutRuntimeFirstRow, cutRuntime[0]);
+        Assert.Equal(AttributedCutRuntimeTranslation, cutRuntime[3]);
+        Assert.Equal(AttributedCutReferenceTranslation, cutReference[3]);
+        Assert.Equal(new[] { 1, 1, 0, .25 }, Assert.IsType<double[]>(cut["componentError"]));
+        Assert.Equal("None", hierarchy[2]["kind"]);
+        Assert.Null(hierarchy[2]["prefix"]);
+        Assert.Null(hierarchy[2]["cutDepth"]);
+        Assert.Null(hierarchy[2]["signedDifference"]);
+        Assert.Null(hierarchy[2]["cutOperands"]);
 
         progress.VisitVertex(156);
         progress.NativePositionOriginal(source, .9);

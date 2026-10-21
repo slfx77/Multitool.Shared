@@ -38,6 +38,10 @@ public readonly record struct SceneHierarchyPointAxisAttribution
     /// <summary>The signed interval's upper endpoint when HasSignedDifference is true; otherwise zero.</summary>
     public double SignedDifferenceHigh { get; init; }
 
+    /// <summary>Fixed operand copies for a winning signed ancestor cut; unavailable for other proof kinds.
+    /// These values describe independent intervals and establish no correlation between their operands.</summary>
+    public SceneHierarchyPointCutOperands CutOperands { get; init; }
+
     /// <summary>The largest single row charge |q|R among the prefix's separately qualified local rounding terms.</summary>
     public double LargestLocalRoundoff { get; init; }
 

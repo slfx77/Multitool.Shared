@@ -139,7 +139,7 @@ native capture, real soundtrack-switch or broader acceptance gates.
 - **Next GUI gate:** qualify the negative-Z v2 source before a fresh SB thumbnail/base-viewer visual comparison; the passing original R7 interaction batch does not close facing correctness. Preserve the11 actions/assertions and timing bounds. Native/listening/conversion fidelity and whole-application gates remain separate; no new GUI run is launched by this update.
 - **Active AWE work:** `ModelSourceFacing.cs`, `ModelSourceFacingTests.cs`, `ModelThumbnailSource.cs` and `ArchiveModelThumbnailIdentity.cs`; source-only correction and incremental callable review. Proposed cohort51cases/21methods retains all prior cases and adds the real outer-identity replacement regression plus malformed selection identities. Actual R3/native evidence remains immutable; no new successful capture is claimed.
 - **Prepared AWE execution:** final input `55da2d51` passes its source-preparation guard for51cases/21methods without invoking an SDK or GUI. The current nine-route common checklist remains integrated; source checks found no additional missing common extraction. Facing, domain/fidelity, application acceptance and release work remain open.
-- **Active NMT work:** frozen N64 source input paths are `N64RomAudioCatalog.cs`, `N64RomAudioSession.cs` and new `N64RomAudioSourceInputTests.cs`, plus candidate/M6 records. The separate frozen SFX source batch covers `AudioConverterTabOperations.cs`, `SfxSourceExtractor.cs`, `SfxCueSheetBatchExporter.cs`, `SfxExtractor.cs`, `VabExtractor.cs` and new `SfxSourceBatchTests.cs`. Prepare one joined116case/75method batch at `TestOutput/nmt-rom-and-cue-source-batch-20261020`; its helpers remain ready=false until root finishes the source-bound review and seals inputs. Do not launch while the game or peer work occupies the machine. Retain all inherited staging and other dirty work.
+- **Active NMT work:** frozen N64 source input paths are `N64RomAudioCatalog.cs`, `N64RomAudioSession.cs` and new `N64RomAudioSourceInputTests.cs`, plus candidate/M6 records. The separate frozen SFX source batch covers `AudioConverterTabOperations.cs`, `SfxSourceExtractor.cs`, `SfxCueSheetBatchExporter.cs`, `SfxExtractor.cs`, `VabExtractor.cs` and new `SfxSourceBatchTests.cs`. Joined input `b2c19337` at `TestOutput/nmt-rom-and-cue-source-batch-20261020/inputs.json` passes the source-preparation guard only; the independently enumerated cohort is116cases/75methods, still unexecuted. Historical draft inputs remain ready=false. Do not launch while the game or peer work occupies the machine. Retain all inherited staging and other dirty work.
 - **Workload window:** peer20:23CDT RELEASED its waiting gate because the owner is playing CONTROL Resonant. Root confirmed that game is still running and starts no SDK/GUI/admission queue while it runs. Prepare the scoped follow-up only; a fresh coordinated build window and separate native window follow source freeze and desktop availability.
 - **Working rules:** the user's 11:08 desktop authorization remains valid until revoked; batch native checks with current canonical coordination. Use the maintained coordinator and explicit scope; no routine payload copies, WSL startup, dependency upgrade or unchanged cohort reruns.
 
@@ -233,29 +233,30 @@ Each receipt remains tied to its actual tested source.
 
 | Consumer | Checkout baseline | Recorded / working Shared pin |
 | --- | --- | --- |
-| AWE | Currente418321c: gallery/Copy adopted; own WinUI112/0, Windows42/0 and18 actual source documents pass. Latest actual R6GUI7pass/1fail/3unreached; R7 helper5/5 passes, GUIunexecuted. Original diagnostic runs,4/1/6 and image-retirement9/6 retain separate sources/results. | Recorded / working961d172d91d25cc6adff7758d39ae64e3f98d3d6 / same. |
-| NMT | Current metadata `4f2eda40`: GAX19/12 and PSS19/12 retain separate runtime/tests/Windows/binding qualifications; exact Shared unchanged. Earlier palette/cue and DSP native observations retain their recorded sources. The three-file N64 batch candidate is source-frozen/unbuilt; broader acceptance remains open. | Recorded / working `e98f885cb9a4e659680d50d58382bb49a8f2eaca` / same. |
+| AWE | Current checkpoint `bf9246a9`: R3 runtime11/0, Tests23/0, Windows42/0 and all46cases/20methods pass. Actual original R7 native11/11 passes and closes normally, but the inspected SB tile/base viewer still face backward. Four frozen v2 source paths and prepared input55da2d51 await builds/tests/native comparison; proposed51/21 are unexecuted. Earlier failures remain historical. | Recorded / working `961d172d91d25cc6adff7758d39ae64e3f98d3d6` / same. |
+| NMT | Current metadata `0d1cacca`, N64 batch code `7e4ca6a3`: all34/14 and runtime313/0, Tests643/0, Windows293/0 pass. GAX/PSS, palette/cue and DSP native evidence retain their separate sources. Nine frozen ROM-input/SFX-source paths remain uncommitted/unbuilt; prepared joined116/75 is not a test result. Broader acceptance remains open. | Recorded / working `e98f885cb9a4e659680d50d58382bb49a8f2eaca` / same. |
 | OTV | Current metadata `1df9473048e2743876295f23a91f68ee115d5e61`, qualified source `0bc801b69f4ffa7653b71f88747afe4d961eb7c6`: all 60/32 pass, Windows 21/0 and 13 actual source occurrences bind. Synthetic CLI WAV inspection passes. Inherited work and locks remain preserved. | Recorded / working `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef` / same. |
-| Bethesda | Live reservations and ownership remain in canonical INTER-SESSION.md; the S2 headless reservation deferred the AWE launch. | Peer worktree, pins and claimed Shared paths remain peer-owned. No BMT checkout or payload audit is implied. |
+| Bethesda | Live reservations and ownership remain in canonical INTER-SESSION.md. The latest peer20:23CDT release stopped its waiting notes gate while CONTROL Resonant runs; no fresh reservation is inferred. | Peer worktree, pins and claimed Shared paths remain peer-owned. No BMT checkout or payload audit is implied. |
 
 ## Owner review
 
 The [checklist and feedback page](http://127.0.0.1:8768/) separates 48 requirement
-rows from 25 sample cards, with 35 inline references (28 images, 6 audio samples
-and one diagnostic video). The latest two cards show actual NMT native DSP
-controls and the synthetic OTV MIDI/SF2 public CLI result. Earlier samples keep
-their original source/date and limitations. All 71 earlier item objects and all
+rows from 26 sample cards, with 38 inline references (31 images, 6 audio samples
+and one diagnostic video). The latest card shows three actual partial AWE R7
+captures alongside the earlier NMT native DSP controls and synthetic OTV MIDI/SF2
+public CLI result. Earlier samples keep their original source/date and limitations.
+The partial AWE card preserves all 73 earlier item objects and all
 13 saved feedback events are preserved; new evidence requires separate feedback.
 No milestone is complete across all applications, and card counts are not a
 completion percentage. No media payload copies or forced browser reload.
 Feedback SHA remains `1eaf4d9ade8b121b8f7f4ebabd83a7dcf7cf67752bf52d1c6e4e57d67ddf3b8e`.
 The controlled service handover retains open-page feedback continuity.
 
-Current AWE evidence is2passed/1failed/8unreached after adoption: outfit replacement retains100% List scroll, the active-gallery selection query fails within the checkbox/selection check, with the exact failing call/cause unlocated. The old4/1/6 List-return failure remains historical. Two fresh captures show the actual back-facing source-rest mesh, five warnings and zero animation clips; these do not establish portrait/idle, engine shading or saved-file fidelity. Earlier EOM lighting,
+Actual AWE R7 evidence passes all eleven original interaction checks and preserves List scroll, selection and outfit changes. The three inspected captures show the composed viewer front/right but retain a backward SB tile and backward base viewer. The frozen negative-Z v2 correction has no new after-image yet. Earlier2/1/8,4/1/6 and R6 7/1/3 results remain separate historical failures. These rest-pose images do not establish animation, engine shading or saved-file fidelity. Earlier EOM lighting,
 THPS3 alpha, GLB/Blender and audio/video samples retain their own dated coverage.
 Existing answers do not approve newly linked evidence.
 
-[Current activation receipt](TestOutput/foundation-owner-review-20261018/prepared-review-native-midi-20261020/activation.json)
+[Latest activation receipt](TestOutput/awe-bfbb-display-facing-20261020/review-card-preparation/partial-card-activation.json)
 records the new service identity, exact catalog hash and feedback continuity after activation. Previous activations,
 images and receipts remain at their original paths. The append-only feedback log
 is `TestOutput/foundation-owner-review-20261018/TestOutput/owner-review-feedback/feedback.jsonl`.

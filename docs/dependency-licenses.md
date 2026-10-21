@@ -9,6 +9,12 @@ queue; a declaration or available text does not complete ownership or
 distribution review. [Capture receipt](validation/dependency-license-declarations-20261020.json),
 [exact review queue](../TestOutput/dependency-license-declarations-20261020/review-queue.json).
 
+Local inspection of the four legacy-URL packages found no packaged license
+text establishing their exact terms. The Win2D build revision and the packages'
+copyright and URL fields are metadata, not substitutes for those terms. All four
+remain unresolved; no dependency pin or notice changed.
+[Local declaration review](../TestOutput/dependency-license-declarations-20261020/declaration-review.json).
+
 The capture hashes actual working lock bytes, including uncommitted Shared
 lock changes, and verifies they remain unchanged after the read. It does not
 claim those bytes equal committed source, recursively inventory every consumer's

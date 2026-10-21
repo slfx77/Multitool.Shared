@@ -39,6 +39,14 @@
     "count": 25
   },
   "lockfiles": 49,
+  "legacyDeclarationReview": {
+    "path": "TestOutput/dependency-license-declarations-20261020/declaration-review.json",
+    "sha256": "acbe1ef872929259f9d9ecd72402baf3eafdea68e103fee2d8d96ba438b2bdd4",
+    "reviewed": 4,
+    "resolved": 0,
+    "unresolved": 4,
+    "scope": "Existing local nuspec and package archive contents only; no exact license expression or distribution terms established"
+  },
   "lockfilesByRoot": {
     "Multitool.Shared": 21,
     "AweMultitool": 3,

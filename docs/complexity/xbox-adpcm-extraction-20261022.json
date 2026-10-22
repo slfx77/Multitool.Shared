@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-22",
+  "state": "FOCUSED_PORTABLE_BUILD_AND_TEST_PASSED_CONSUMER_ADOPTION_PENDING",
+  "baselineSharedHead": "37fc4476579c3498da3db0e82e5922261e4bf5ce",
+  "stagedManifestSha256": "583357fd3f5bfcebcf6562040b3db7692a4f0e1d3a93d374cd51404da451fb1d",
+  "scope": [
+    "Shared allocation-free Xbox IMA ADPCM block codec, bounded seekable audio source, and existing-interface provider",
+    "Existing WAVE parser reused for an explicit Xbox-only short-data method; ordinary ReadAsync and exact copying stay strict"
+  ],
+  "api": {
+    "codec": "Slfx77.Multitool.Media.Audio.XboxImaAdpcm: FormatTag=0x0069, BlockAlignPerChannel=36, SamplesPerBlock=64; int DecodeBlocks(ReadOnlySpan<byte> data, int channels, Span<short> destination, long firstBlockIndex=0, CancellationToken cancellationToken=default); void ValidateHeaders(ReadOnlySpan<byte> data, int channels, long firstBlockIndex=0, CancellationToken cancellationToken=default).",
+    "provider": "XboxImaAdpcmMediaDecoderProvider(bool allowShortDataChunk=false) : IMediaDecoderProvider; Id=shared-xbox-ima-adpcm. Caller chooses registration order after Windows/optional FFmpeg; no process discovery or launch.",
+    "reader": "WaveContainerReader.ReadXboxAdpcmAsync(Stream borrowedSource, bool allowShortDataChunk=false, long? expectedLength=null, CancellationToken cancellationToken=default). Non-Xbox tag at first data throws NotSupportedException; recognized malformed geometry/framing throws InvalidDataException/InvalidWaveContainerException, source I/O and cancellation retain their types.",
+    "metadata": "WaveContainerInfo retains literal base fmt fields; new DeclaredDataLength, DeclaredRiffLength, IsDataTruncated, FormatExtraSize and SamplesPerBlock. DataLength is actual available first-data bytes; in ordinary strict mode it still equals the declaration. XboxImaAdpcmAudioSource.Container retains that exact object, CompleteDataBytes and DroppedPartialBlockBytes expose whole-block truncation.",
+    "source": "XboxImaAdpcmAudioSource(Stream stream, WaveContainerInfo container, long riffOrigin=0, bool leaveOpen=false) : ISeekableAudioSource; adapts through existing PcmDecodedMediaDecoder, supports exact arbitrary-frame seeks, owns stream only after construction succeeds, serializes reads/seeks/retryable disposal."
+  },
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/NOTICE.md",
+      "baselineSha256": "c4e8fb9c444bf382767de0b2c24a5e050104fdf8fda3a25082d77a1ee2270d3a",
+      "sha256": "f5adc6d4ff398c83dc4d8fb06c76f498a75f376d8d37e2a7ab1a46a4ecda543c",
+      "bytes": 3679
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/WaveContainerInfo.cs",
+      "baselineSha256": "db21af612e2edc042107fce36148ee1e999d611c93835e5e35a1aaa3f20d272a",
+      "sha256": "3498787d3ba6b12188d94260a7b6b8b21c8630b02a14d5492bfa0f553f69d74c",
+      "bytes": 4592
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/WaveContainerReader.cs",
+      "baselineSha256": "8f3614f799c2e313434e74be432256b562850e99e913f7384450c4695df09a5c",
+      "sha256": "ad11a6b1bf3cbf38f9eda8b870a6e92572510777827024904b6a52bb0280c054",
+      "bytes": 27498
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/XboxImaAdpcm.cs",
+      "baselineSha256": null,
+      "sha256": "3f953633fae26bc157f1b46d3d8173c8222ec8369f999e4666b8a363be7209bd",
+      "bytes": 7076
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/XboxImaAdpcmAudioSource.cs",
+      "baselineSha256": null,
+      "sha256": "d8a0744e7a2b1bef5fffef751e52debd67df2c397774ca635074892147e3d672",
+      "bytes": 8504
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/XboxImaAdpcmMediaDecoderProvider.cs",
+      "baselineSha256": null,
+      "sha256": "f7f1a0ae1e875f9d1d4aebe2f192339ba927daa6c591acfb32d3c5ce75572141",
+      "bytes": 3781
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Audio/XboxImaAdpcmFixtures.cs",
+      "baselineSha256": null,
+      "sha256": "f96b5bc470eaa238adb9f54279b6ab1982f3142d6c4c0017e9cea54cf473a476",
+      "bytes": 4279
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Audio/XboxImaAdpcmMediaDecoderTests.cs",
+      "baselineSha256": null,
+      "sha256": "02bdd7b37e721b9f14ec7317d3fea219fb2a4a242d9484b2826b9363caf7b453",
+      "bytes": 15645
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Audio/XboxImaAdpcmTests.cs",
+      "baselineSha256": null,
+      "sha256": "499740387c49cd4c65a938f85e65e1a52f0af917dedcd182bda8edfebe7ac7b0",
+      "bytes": 4141
+    }
+  ],
+  "behavior": {
+    "mono": "Retains NMT header predictor followed by the first 63 low-first nibbles, multiply-form delta, int16 predictor saturation and step-index clamp. A block emits 64 frames per channel; the final high nibble is ignored.",
+    "stereo": "Both four-byte channel headers precede payload; payload alternates four-byte channel words. Output is frame-interleaved with left/right order preserved.",
+    "malformed": "Complete headers validate in block/channel order. Initial index>88 or nonzero reserved byte is invalid; absolute block/channel diagnostic identity is retained. Incomplete final encoded block is ignored without padding or header validation.",
+    "shortData": "Explicit mode only for tag 0x0069. A data declaration beyond actual EOF is clamped to available bytes. Its paired RIFF declaration may exceed EOF only when data is genuinely short and the RIFF endpoint does not exceed the declared data endpoint plus ordinary word padding. Pre-data framing, expectedLength, complete-data RIFF validation, source bounds and stability, cancellation and borrowed-cursor restoration remain strict.",
+    "ownership": "Provider returns null for unrecognized magic/other WAVE codec, not for recognized Xbox corruption. Provider preserves a partial owner under IMediaDecoderProvider.PartialDecoderDataKey when cleanup fails. Source marks canceled/failed reads unavailable until explicit successful seek; frame position publishes only on success. Failed source disposal closes admission and can be retried."
+  },
+  "provenance": {
+    "license": "Root 0BSD applies to the extracted owned codec and newly authored maintained source and tests under the existing owner authorization. No separately imported implementation was identified in this bounded source/history review; genuine third-party dependencies and notices remain untouched. Audio/NOTICE.md records the exact scope. This is not exhaustive authorship proof or an application-wide licensing claim.",
+    "policy": "Shared/docs/owned-source-licensing.md inspected, particularly existing owner authorization and bounded import review requirements.",
+    "donor": "NMT src/NeversoftMultitool/Core/Formats/Audio/XboxImaAdpcm.cs",
+    "donorSha256": "b350d5138824a0b0547e372a360ee0c4a2aa0dbcf6a9527e80a68489b1193c6a",
+    "introCommit": "070cddae98ff4669b928e54af5c0900069350b51",
+    "reviewedPathCommits": [
+      "070cddae98ff4669b928e54af5c0900069350b51",
+      "3c7103a307324eb978d97094d03522dfc5f31e0e",
+      "209b1b4a929505b208417ab7aff1cdcc1ab28cc7",
+      "a8b0a0906441fccca108cd03dc6cda027c5e9615",
+      "69cb456d5c35723d5b2c320c420d75fb7ab05247",
+      "0e783c27ccd0b66fbd1a85d7c8caa43165f9fcba"
+    ],
+    "oracleMeaning": "FFmpeg/vgmstream references in donor comments describe output comparisons, not copied source. Retained BMT scripts are independent IMA/file-layout hypotheses; their source is not mechanically copied. No game audio, decompiled game code, third-party codec source or binary is packaged."
+  },
+  "evidence": {
+    "inventory": "BMT/TestOutput/console-reuse-inventory-20261022/VERIFIED.md: audio rows and I4 Xbox ADPCM row inspected; 5,868 mono files, 2 stereo files and 46 short data chunks are retained peer measurements, not qualification of this package.",
+    "stereo": "BMT/TestOutput/re-console-builds-20261022/morrowind-xbox/scripts/xadpcm.py:82-91 and out/adpcm_stereo.out.txt:1-2; both real stereo files have L==R and match corresponding FFmpeg channels. Synthetic staged tests distinguish lanes, so equal real channels cannot hide a swap.",
+    "mono": "Current NMT mono kernel and retained BMT adpcm_oracles.py inspected; this work keeps predictor-first63 and multiply-form behavior, without claiming a fresh oracle decode.",
+    "readOnlyHeaderConfirmation": {
+      "path": "BMT/Sample/Builds/The Elder Scrolls III - Morrowind (2002-5-18, Xbox - Final)/a/f/Hlo_AF120.wav",
+      "actualFileBytes": 59988,
+      "declaredRiffEnd": 60976,
+      "dataOffset": 48,
+      "declaredDataBytes": 60928,
+      "actualDataBytes": 59940,
+      "headerHex": "5249464628EE000057415645666D74201400000069000100007D00005046000024000400020040006461746100EE0000",
+      "meaning": "Read-only 48-byte header plus file length verified; no audio decode or package execution."
+    }
+  },
+  "costs": [
+    {
+      "callable": "XboxImaAdpcm.ValidateHeaders",
+      "time": "O(B * C), where B is complete blocks and C is one or two channels",
+      "auxSpace": "O(1); static 89-entry step table and eight-entry index table",
+      "assumptions": "Borrowed stable data; ignores the partial tail; no decoded allocation."
+    },
+    {
+      "callable": "XboxImaAdpcm.DecodeBlocks",
+      "time": "O(B * C * 64), including the complete-header prepass",
+      "auxSpace": "O(1) beyond caller-owned output",
+      "assumptions": "Destination holds all complete blocks; cancellation checked at most 128 sample conversions apart; final padding ignored."
+    },
+    {
+      "callable": "WaveContainerReader.ReadAsync / ReadXboxAdpcmAsync / ReadWithPolicyAsync / ReadContainerAsync",
+      "time": "Verified seekable input: O(H) chunk traversal plus bounded EOF reads and skips. Forward-only or unsupported Length: O(N) complete input drain.",
+      "auxSpace": "16 bytes for verified seekable input; 64 KiB for draining; constant metadata",
+      "assumptions": "Stable, exclusively borrowed source; restores the original cursor when seekable. Explicit Xbox extension capture reads at most two extra ushort fields. Existing length and stability helpers are reused."
+    },
+    {
+      "callable": "WaveContainerInfo constructor and added property getters",
+      "time": "O(1)",
+      "auxSpace": "O(1) additional scalar metadata",
+      "assumptions": "No arbitrary fmt extension or complete payload array."
+    },
+    {
+      "callable": "XboxImaAdpcmAudioSource constructor / metadata getters",
+      "time": "O(1)",
+      "auxSpace": "At most 72 encoded bytes, 128 PCM16 samples, and fixed owner/gate/scalar state",
+      "assumptions": "Already verified Xbox container and independent readable seekable cursor. Impossible bounds and absolute-origin overflow are rejected before accepting stream ownership or allocating block buffers."
+    },
+    {
+      "callable": "XboxImaAdpcmAudioSource.ReadAsync",
+      "time": "O(C * 64) maximum per call, plus one read of at most 72 bytes on a cache miss",
+      "auxSpace": "O(1) fixed owned buffers; output is caller owned",
+      "assumptions": "At most one block per call; may return fewer frames than the destination can hold. Failed or canceled reads require an explicit seek."
+    },
+    {
+      "callable": "XboxImaAdpcmAudioSource.SeekAsync",
+      "time": "O(1) after serialized gate admission",
+      "auxSpace": "O(1)",
+      "assumptions": "Logically repositions and invalidates the cache; the next read loads one block. The valid range includes EOF."
+    },
+    {
+      "callable": "XboxImaAdpcmAudioSource.DisposeAsync",
+      "time": "Waits for at most the current bounded read, then performs one underlying DisposeAsync per unfinished attempt",
+      "auxSpace": "O(1)",
+      "assumptions": "No unbounded owned worker. Underlying I/O and disposal completion time are external; a failed prerequisite is retryable."
+    },
+    {
+      "callable": "XboxImaAdpcmMediaDecoderProvider.TryOpenAsync / Id",
+      "time": "O(H) verified seekable container admission plus a 12-byte magic probe; Id is O(1)",
+      "auxSpace": "O(1) fixed container and source buffers, plus one independent file handle",
+      "assumptions": "Immutable caller-retained prepared file. Individual block headers are validated lazily during reads. No output file or process dependency."
+    },
+    {
+      "callable": "NMT XboxImaAdpcm.Decode overloads / ValidateHeaders",
+      "time": "O(B * C * 64) decode; O(B * C) validation",
+      "auxSpace": "O(B * C * 64) returned short array, as required by the existing API; validation uses O(1) space",
+      "assumptions": "Preserves preallocation header admission; Shared decode performs a second header pass. Existing XboxPcmDecoder still controls conversion windows, container admission and output policy."
+    }
+  ],
+  "independentSourceReview": "Source-clear: mono preservation, corrected asymmetric stereo, public metadata bounds, provider classification, seek/cancellation/retirement and generic WAVE strictness reviewed; all14package hashes match. No execution.",
+  "testOnlyFollowup": "R2 test compilation stopped before execution on 11 diagnostics in the two Xbox test classes. Assertion lambdas now await ValueTask operations once, ordinary calls use the xUnit cancellation token, and deliberate cancellation uses linked tokens while retaining explicit cancellation timing and exact caller-token assertions. All 28 cases, 19 methods and assertions remain. No production or staged-package change and no SDK invocation; Tests-only R3 remains pending.",
+  "testSources": [
+    "Shared/tests/Slfx77.Multitool.Media.Tests/Audio/XboxImaAdpcmTests.cs",
+    "Shared/tests/Slfx77.Multitool.Media.Tests/Audio/XboxImaAdpcmMediaDecoderTests.cs"
+  ],
+  "remainingGates": [
+    "Adopt into canonical Shared only after R6 source reservation/qualification releases; then compile/analyze/run staged synthetic suites and existing WAVE/PCM/provider suites under normal admission.",
+    "Reproduce retained mono game hashes and stereo FFmpeg parity with the new C# implementation; physical headers and synthetic code are not this gate.",
+    "Update NMT consumer Shared pin only in an authorized later adoption; current adapter cannot compile against a Shared revision without the new codec.",
+    "NMT GUI registration remains open at src/NeversoftMultitool/App/MainWindow.xaml.cs:54-57. NMT RiffWaveReader documents that 2,660 of 2,752 THUG2 .pcm RIFF sizes are off by two even with complete data. Shared short-data mode deliberately does not broaden to that legacy RIFF policy. A future NMT container adapter can feed its existing interpretation to the shared kernel and decoded owner.",
+    "BMT registers the public provider with allowShortDataChunk: true after Windows and optional FFmpeg. BMT source integration, GUI verification and export acceptance are separate gates."
+  ],
+  "limits": [
+    "Focused Media Full206warnings/0errors and Tests Full291/0; zero diagnostics in affected source files.",
+    "All122cases/55methods pass, including54new cases and68ordinary-WAVE/pass-through regressions.",
+    "No consumer pin/adoption, native playback, listening, renderer, corpus, platform publish or application-wide acceptance is claimed.",
+    "Existing global analyzer/dependency warning debt remains.",
+    "Original staged package hashes identify source preparation; the explicit provider/test analyzer followups are recorded separately."
+  ],
+  "analyzerRepair": {
+    "warning": "S1854 on original owner=source alias assignment",
+    "change": "Use the existing owner slot as the decoder constructor argument, preserving exceptional cleanup and removing the apparently unused alias assignment.",
+    "decoderMathChanged": false,
+    "priorResultPreserved": "C:/dev/Multitool/Multitool.Shared/TestOutput/shared-console-kernels-20261022"
+  },
+  "qualification": "docs/validation/shared-console-kernels-20261022.json",
+  "executedScope": "Xbox audio28cases/19methods plus68ordinary-WAVE/pass-through regression cases",
+  "currentSourceHashesVerified": true
+}

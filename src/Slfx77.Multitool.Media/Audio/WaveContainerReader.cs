@@ -34,8 +34,28 @@ public static class WaveContainerReader
     ///     When length is unsupported it drains instead, then restores the seekable cursor. Forward-only input
     ///     is consumed through EOF with one 64 KiB buffer and no Length or Position queries. No chunk limit is added.
     /// </remarks>
-    public static async Task<WaveContainerInfo> ReadAsync(Stream borrowedSource, long? expectedLength = null,
+    public static Task<WaveContainerInfo> ReadAsync(Stream borrowedSource, long? expectedLength = null,
         CancellationToken cancellationToken = default)
+        => ReadWithPolicyAsync(borrowedSource, expectedLength, false, false, cancellationToken);
+
+    /// <summary>Inspects Xbox ADPCM with an explicit, optional short first-data compatibility policy.</summary>
+    /// <param name="borrowedSource">Readable input at its RIFF header, borrowed and restored when seekable.</param>
+    /// <param name="allowShortDataChunk">Allows only tag 0x0069 first data to end at actual EOF before its declaration.</param>
+    /// <param name="expectedLength">Optional exact source bytes; mismatches remain errors in compatibility mode.</param>
+    /// <param name="cancellationToken">Cancels the same bounded traversal and final verification as ordinary inspection.</param>
+    /// <returns>Literal declarations beside verified available extents; no incomplete blocks are synthesized.</returns>
+    /// <exception cref="NotSupportedException">The last format before first data is not Xbox ADPCM.</exception>
+    /// <remarks>All pre-data framing remains strict. Only a genuinely short data payload permits a RIFF endpoint
+    /// beyond EOF, and that endpoint must not exceed the declared data endpoint plus its ordinary word padding.
+    /// Complete data with an overlong RIFF declaration remains an error. Ordinary ReadAsync and exact copying
+    /// always retain their existing strict admission.</remarks>
+    public static Task<WaveContainerInfo> ReadXboxAdpcmAsync(Stream borrowedSource, bool allowShortDataChunk = false,
+        long? expectedLength = null, CancellationToken cancellationToken = default) =>
+        ReadWithPolicyAsync(borrowedSource, expectedLength, true, allowShortDataChunk, cancellationToken);
+
+    /// <summary>Shares source borrowing and cursor restoration across strict and explicit Xbox inspection.</summary>
+    private static async Task<WaveContainerInfo> ReadWithPolicyAsync(Stream borrowedSource, long? expectedLength,
+        bool xboxAdpcmOnly, bool allowShortDataChunk, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(borrowedSource);
@@ -48,7 +68,8 @@ public static class WaveContainerReader
         try
         {
             var bounds = CaptureBounds(borrowedSource, start);
-            return await ReadContainerAsync(borrowedSource, null, expectedLength, bounds, cancellationToken)
+            return await ReadContainerAsync(borrowedSource, null, expectedLength, bounds, cancellationToken,
+                    xboxAdpcmOnly, allowShortDataChunk)
                 .ConfigureAwait(false);
         }
         finally
@@ -95,9 +116,12 @@ public static class WaveContainerReader
     /// <param name="expectedLength">The optional caller-captured complete byte length.</param>
     /// <param name="bounds">Verified seekable bounds only for metadata inspection; copies always drain.</param>
     /// <param name="token">Cancels each header, payload fragment, skip and validation.</param>
+    /// <param name="xboxAdpcmOnly">Requires tag 0x0069 and captures its small format extension when present.</param>
+    /// <param name="allowShortDataChunk">Explicitly permits only an EOF-short Xbox first-data payload.</param>
     /// <returns>Literal format fields and verified first-data and complete-source extents.</returns>
     private static async Task<WaveContainerInfo> ReadContainerAsync(Stream source, Stream? output,
-        long? expectedLength, (long Start, long Length)? bounds, CancellationToken token)
+        long? expectedLength, (long Start, long Length)? bounds, CancellationToken token,
+        bool xboxAdpcmOnly = false, bool allowShortDataChunk = false)
     {
         var buffer = new byte[bounds.HasValue ? 16 : StreamBufferBytes];
         var total = await ReadRequiredAsync(source, output, buffer.AsMemory(0, 12), 0, expectedLength, token)
@@ -106,6 +130,8 @@ public static class WaveContainerReader
             throw new InvalidWaveContainerException("The input does not contain a RIFF/WAVE header.");
         var riffEnd = (long)BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(4, 4)) + 8;
         (ushort Tag, ushort Channels, int Rate, int ByteRate, ushort Align, ushort Bits) format = default;
+        ushort? extraSize = null;
+        ushort? samplesPerBlock = null;
 
         while (true)
         {
@@ -116,6 +142,24 @@ public static class WaveContainerReader
             var size = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(4, 4));
             if (isData)
             {
+                if (xboxAdpcmOnly && format.Tag != XboxImaAdpcm.FormatTag)
+                    throw new NotSupportedException("The WAVE source does not declare Xbox ADPCM.");
+                if (allowShortDataChunk && format.Tag == XboxImaAdpcm.FormatTag)
+                {
+                    var availableOffset = total;
+                    total = await CompleteSourceAsync(source, output, buffer, total, expectedLength, bounds, token)
+                        .ConfigureAwait(false);
+                    var available = Math.Min((long)size, total - availableOffset);
+                    ValidateFirstData(format.Tag > 0 && format.Channels > 0 && format.Rate > 0 && format.Align > 0,
+                        (uint)available, availableOffset, riffEnd);
+                    var shortData = available < size;
+                    if (riffEnd > total && (!shortData || riffEnd > availableOffset + size + (size & 1)))
+                        throw new InvalidWaveContainerException("The declared RIFF extent exceeds actual EOF.");
+                    token.ThrowIfCancellationRequested();
+                    return new WaveContainerInfo(format.Tag, format.Channels, format.Rate, format.ByteRate,
+                        format.Align, format.Bits, (availableOffset, available, total), size, riffEnd,
+                        extraSize, samplesPerBlock);
+                }
                 ValidateFirstData(format.Tag > 0 && format.Channels > 0 && format.Rate > 0 && format.Align > 0,
                     size, total, riffEnd);
                 var dataOffset = total;
@@ -127,7 +171,7 @@ public static class WaveContainerReader
                     throw new InvalidWaveContainerException("The declared RIFF extent exceeds actual EOF.");
                 token.ThrowIfCancellationRequested();
                 return new WaveContainerInfo(format.Tag, format.Channels, format.Rate, format.ByteRate,
-                    format.Align, format.Bits, (dataOffset, size, total));
+                    format.Align, format.Bits, (dataOffset, size, total), size, riffEnd, extraSize, samplesPerBlock);
             }
 
             if (isFormat)
@@ -137,7 +181,28 @@ public static class WaveContainerReader
                 total = await ReadRequiredAsync(source, output, buffer.AsMemory(0, 16), total, expectedLength, token)
                     .ConfigureAwait(false);
                 format = ReadFormat(buffer);
-                total = await TransferRequiredAsync(source, output, buffer, (size - 16, total), expectedLength, bounds, token)
+                extraSize = null;
+                samplesPerBlock = null;
+                var consumedFormatBytes = 16U;
+                if (xboxAdpcmOnly && format.Tag == XboxImaAdpcm.FormatTag && size == 17)
+                    throw new InvalidWaveContainerException("The Xbox ADPCM format extension is truncated.");
+                if (xboxAdpcmOnly && format.Tag == XboxImaAdpcm.FormatTag && size >= 18)
+                {
+                    total = await ReadRequiredAsync(source, output, buffer.AsMemory(0, 2), total, expectedLength, token)
+                        .ConfigureAwait(false);
+                    extraSize = BinaryPrimitives.ReadUInt16LittleEndian(buffer);
+                    consumedFormatBytes = 18;
+                    if (extraSize.Value > size - 18)
+                        throw new InvalidWaveContainerException("The Xbox ADPCM format extension is truncated.");
+                    if (extraSize.Value >= 2)
+                    {
+                        total = await ReadRequiredAsync(source, output, buffer.AsMemory(0, 2), total, expectedLength, token)
+                            .ConfigureAwait(false);
+                        samplesPerBlock = BinaryPrimitives.ReadUInt16LittleEndian(buffer);
+                        consumedFormatBytes = 20;
+                    }
+                }
+                total = await TransferRequiredAsync(source, output, buffer, (size - consumedFormatBytes, total), expectedLength, bounds, token)
                     .ConfigureAwait(false);
             }
             else

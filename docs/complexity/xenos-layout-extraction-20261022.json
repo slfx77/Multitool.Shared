@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "state": "FOCUSED_PORTABLE_BUILD_AND_TEST_PASSED_CONSUMER_ADOPTION_PENDING",
+  "date": "2026-10-22",
+  "baselineSharedHead": "37fc4476579c3498da3db0e82e5922261e4bf5ce",
+  "scope": "Single Xenos element-unit address/untile kernel; NMT consumers remain staged until deliberate pin adoption.",
+  "stagedManifestSha256": "180f4044da9458da5b11e023389004a22cbdbf14782fc259651a0386f379dfab",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/XenosTextureLayout.cs",
+      "sha256": "6fe0df2296da8e80bc4c35e52ef9ba89d5bb82ff98f1e747b0215a22405d0f3b",
+      "bytes": 8593
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/XenosTextureLayout.NOTICE.md",
+      "sha256": "8cd0437c7e9a74d055033f382822e91e2f484e684d2644fad232daf055cce7cb",
+      "bytes": 3181
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/XenosTextureLayoutTests.cs",
+      "sha256": "da88085d13ef5e5b541d2afaa46de7be8b2d5011110c5f8ffa6b2faadf02f859",
+      "bytes": 5445
+    }
+  ],
+  "provenance": [
+    {
+      "role": "Owned RE functional rule",
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-batch-20261022\\x360-textures\\xenos.py",
+      "sha256": "f045eeab9e5714173a9830376b93c10022aa41b6d4c9b6ebcde98b97920233df"
+    },
+    {
+      "role": "Game XGraphics evidence - not redistributed",
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\tools\\GhidraProject\\texture_upload_decompiled_xenon.txt",
+      "sha256": "7f3a68fe31f2d85275b725fb1f5ab7b383caa27383842466c224c937a76bb327"
+    }
+  ],
+  "publicApi": [
+    "Slfx77.Multitool.Media.Images.XenosTextureLayout.TiledElementIndex(int x, int y, int rowPitchElements, int bytesPerElement) -> int",
+    "Slfx77.Multitool.Media.Images.XenosTextureLayout.Untile(ReadOnlySpan<byte> source, Span<byte> destination, int widthElements, int heightElements, int sourceRowPitchElements, int bytesPerElement, int destinationRowPitchBytes, int sourceOriginX = 0, int sourceOriginY = 0) -> void"
+  ],
+  "callableCosts": [
+    {
+      "callable": "XenosTextureLayout.TiledElementIndex",
+      "inputs": "x,y,rowPitchElements,bytesPerElement",
+      "time": "O(1)",
+      "space": "O(1); no allocation",
+      "bounds": "Nonnegative coordinates, x<positive supplied pitch, element bytes1/2/4/8/16. Pitch is rounded32, checked64bit intermediates and32bit element result."
+    },
+    {
+      "callable": "XenosTextureLayout.Untile",
+      "inputs": "Borrowed disjoint source/destination spans, rectangle/row pitches, element bytes and source origins",
+      "time": "O(width*height); two address passes plus <=16bytes copied per element",
+      "space": "O(1); no allocation",
+      "bounds": "Checked crop and destination extent, every sampled source range preflighted before mutation; caller retains format, padding, endian, mip, bias and wrap policies."
+    },
+    {
+      "callable": "XenosTextureLayout.GetLog2ElementBytes",
+      "inputs": "bytesPerElement",
+      "time": "O(1)",
+      "space": "O(1)",
+      "bounds": "Exact supported power-of-two sizes, otherwise ArgumentOutOfRangeException."
+    },
+    {
+      "callable": "XenosTextureLayout.TiledElementIndexCore",
+      "inputs": "Validated coordinates, pitchTiles and log2ElementBytes",
+      "time": "O(1)",
+      "space": "O(1)",
+      "bounds": "Checked64bit arithmetic and32bit result. All public callers validate units and coordinates."
+    }
+  ],
+  "independentSourceReview": "No blocking source defect. Math matches game-derived functional rule; NMT delta retains wrap, bias, aliases, swapping, failure text and copy loops. Historical donor corpus results explicitly labeled; not new Shared qualification.",
+  "tests": "26Xenos cases/7methods passed in the focused122-case batch; staged NMT adapter tests remain unexecuted.",
+  "consumerState": "NMT2delegatefiles and test remain outside canonicalNMT, exact e98pin unchanged. BMT adapters remain peer-staged.",
+  "limits": [
+    "Focused Media Full206warnings/0errors and Tests Full291/0; zero diagnostics in affected source files.",
+    "All122cases/55methods pass, including54new cases and68ordinary-WAVE/pass-through regressions.",
+    "No consumer pin/adoption, native playback, listening, renderer, corpus, platform publish or application-wide acceptance is claimed.",
+    "Existing global analyzer/dependency warning debt remains.",
+    "Original staged package hashes identify source preparation; the explicit provider/test analyzer followups are recorded separately."
+  ],
+  "qualification": "docs/validation/shared-console-kernels-20261022.json",
+  "executedScope": "Xenos26cases/7methods",
+  "currentSourceHashesVerified": true
+}

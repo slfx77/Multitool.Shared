@@ -11,11 +11,30 @@ declarations remain unresolved. This does not complete ownership or distribution
 review. [Capture receipt](validation/dependency-license-declarations-20261020.json),
 [exact review queue](../TestOutput/dependency-license-declarations-20261020/review-queue.json).
 
-Local inspection of the four legacy-URL packages found no packaged license
-text establishing their exact terms. The Win2D build revision and the packages'
-copyright and URL fields are metadata, not substitutes for those terms. All four
-remain unresolved; no dependency pin or notice changed.
-[Local declaration review](../TestOutput/dependency-license-declarations-20261020/declaration-review.json).
+The original local-only inspection found no packaged license text for the four
+legacy-URL declarations. Its evidence remains in the
+[local declaration review](../TestOutput/dependency-license-declarations-20261020/declaration-review.json).
+The October 22 [publisher-source follow-up](validation/dependency-license-source-followup-20261022.json)
+revalidates those four exact nuspecs and records these additional findings:
+
+- Pfim's `v0.11.2` tag resolves to commit `7b9be96bfdd1191b7916cd63ab0004d9958fa4eb`.
+  Its project declares version `0.11.2` and the same license URL as the captured
+  nuspec; its [immutable license text](https://raw.githubusercontent.com/nickbabcock/Pfim/7b9be96bfdd1191b7916cd63ab0004d9958fa4eb/LICENSE.txt)
+  is MIT. This establishes release-source terms, without claiming a reproducible
+  package build or completed notice inclusion in NMT's publish artifacts.
+- Both captured Windows SDK BuildTools versions declare the same Microsoft URL.
+  Its current redirect supplies an RTF with EULA ID
+  `WIN10SDK.RTM.AUG_2018_en-US`. The exact document and redirect are recorded;
+  historical URL contents, applicable REDIST/Utilities lists, payload eligibility
+  and final distribution review remain open.
+- Win2D's declared EULA URL redirects to unrelated web-development documentation.
+  Its recorded build commit was not available through the public repository's
+  exact-commit lookup. Its exact binary-package terms remain unresolved; current
+  branch source terms are not substituted for them.
+
+The follow-up retains less than 280 KiB of source evidence. It changes no package
+pins, implementation, notices or previous receipts, and clears no application
+distribution gate.
 
 The companion verifies all 25 nuspec hashes and 21 license-file hashes against
 the capture, without network access or package changes. It classifies those

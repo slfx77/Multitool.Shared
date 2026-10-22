@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-22T01:57:37.368Z",
+  "status": "SHARED_CONSTRUCTOR_COMPILED_CONSUMER_AND_VISUAL_ACCEPTANCE_PENDING",
+  "requirement": "Shared native media waveform seek presentation; owner feedback sample-nmt-dsp-native-20261020",
+  "source": {
+    "path": "src/Slfx77.Multitool.WinUI/Playback/NativeAudioWaveform.cs",
+    "sha256": "c2d0dcc5504a11dec05c8567ff48c7340a6288008ae8603c1d357763ec5e80cd"
+  },
+  "callable": "NativeAudioWaveform(Func<bool> isActive)",
+  "inputs": [
+    "Existing owner activity delegate",
+    "Current stock Slider template/theme and waveform plot height"
+  ],
+  "change": "Remove forced SliderHorizontalHeight96 override; center the unchanged stock slider in the waveform plot, including taller multichannel plots.",
+  "timeBound": "O(1) added property assignment. Existing constructor/control/template costs are unchanged external costs.",
+  "spaceBound": "O(1); no new controls, timers, event handlers or media buffers.",
+  "unchanged": [
+    "Stock template, UI Automation and keyboard/touch behavior",
+    "Existing playback session, clock, seeking and drag cancellation",
+    "Horizontal thumb-width alignment and waveform channel geometry",
+    "Theme and High Contrast brushes"
+  ],
+  "reviewScope": "Only the changed constructor. This is not a renewed whole-file callable review.",
+  "tests": "No implementation-mirroring test added for this reversible two-line layout correction.",
+  "openGates": [
+    "Exact Shared commit adoption and NMT Full Windows compilation; keep unchanged portable decoder results at their source.",
+    "Actual native waveform/seekbar vertical alignment with mono and multichannel envelopes",
+    "Keyboard/touch/high-contrast/DPI interaction",
+    "Exact Shared commit adoption and NMT consumer validation"
+  ],
+  "consumerPinChanged": false,
+  "SDKOrNativeExecuted": true,
+  "qualification": {
+    "recordedUtc": "2026-10-22T22:47:55.953750+00:00",
+    "resultPath": "TestOutput/waveform-seek-center-20261022/shared-r1/qualification-scoped.json",
+    "resultSha256": "2a341974c5e2c4626923a6c1e8e2ad42ada959e22f3e845e50cd919016df32ec",
+    "profile": "Full",
+    "warnings": 539,
+    "errors": 0,
+    "changedLineWarnings": 0,
+    "unchangedWholeFileWarnings": 4,
+    "sourceAndPdbMatch": true,
+    "normalClosure": true,
+    "noRepeatedSuccessfulCompilerRun": true,
+    "libraryScope": "Shared WinUI library; Win2D AnyCPU warning remains existing debt. Actual consumer uses its existing x64 Windows target."
+  },
+  "codeReview": {
+    "scope": "Changed constructor only, after compilation.",
+    "findings": [],
+    "notes": [
+      "Same Grid overlay and stock Slider/template/UI Automation object.",
+      "Native keyboard/touch, theme brushes, timeline handlers and disposal unchanged.",
+      "No new model state, timer, buffer, redraw path or playback logic."
+    ]
+  },
+  "historicalReporterFailure": "run-shared.py incorrectly treated four unchanged whole-file warnings as new constructor findings. Original failed report retained; successful compiler/PDB job was not repeated."
+}

@@ -43,8 +43,8 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
         _drawing = new NativeWaveformDrawing(this);
         _plot.Children.Add(_drawing.View);
         _plot.Children.Add(_position);
-        // Only the waveform's native slider uses the full plot height. Its SDK template and keyboard peer remain intact.
-        _position.Resources["SliderHorizontalHeight"] = 96d;
+        // Center the stock slider within the waveform, including taller multichannel plots.
+        _position.VerticalAlignment = VerticalAlignment.Center;
         var panel = new StackPanel { Spacing = 4, Margin = new Thickness(12, 0, 12, 0) };
         panel.Children.Add(_plot);
         var captions = new Grid { ColumnSpacing = 8 };

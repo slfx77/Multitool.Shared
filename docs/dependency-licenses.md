@@ -4,9 +4,11 @@ The October 20 local refresh records 104 exact package versions from 49 lock
 files in the canonical Shared, AWE, Neversoft, Bethesda and Oregon Trail
 checkouts. Restored metadata is available for every version: 79 license
 expressions, 21 license-file declarations with recorded file hashes, and four
-legacy-URL declarations. The 25 non-expression declarations remain a review
-queue; a declaration or available text does not complete ownership or
-distribution review. [Capture receipt](validation/dependency-license-declarations-20261020.json),
+legacy-URL declarations. The original 25-item review queue is preserved. The
+October 21 [local-text classification](validation/dependency-license-local-classification-20261021.json)
+identifies the 21 file declarations across nine distinct texts; four legacy-URL
+declarations remain unresolved. This does not complete ownership or distribution
+review. [Capture receipt](validation/dependency-license-declarations-20261020.json),
 [exact review queue](../TestOutput/dependency-license-declarations-20261020/review-queue.json).
 
 Local inspection of the four legacy-URL packages found no packaged license
@@ -14,6 +16,29 @@ text establishing their exact terms. The Win2D build revision and the packages'
 copyright and URL fields are metadata, not substitutes for those terms. All four
 remain unresolved; no dependency pin or notice changed.
 [Local declaration review](../TestOutput/dependency-license-declarations-20261020/declaration-review.json).
+
+The companion verifies all 25 nuspec hashes and 21 license-file hashes against
+the capture, without network access or package changes. It classifies those
+historical versions, rather than refreshing current locks. `LicenseRef` labels
+below name exact custom texts in this report; they are not new package
+declarations or claims of standard SPDX recognition. Exact package versions,
+local paths, hashes and relevant text lines are recorded in the companion.
+
+| Captured package group | Local-text identification | Conditions and remaining review |
+| --- | --- | --- |
+| MeltySynth 2.4.1; Whisper.net 1.9.0 | MIT | Retain copyright and permission notices. MeltySynth includes C# Synth, TinySoundFont/SFZero and MeltySynth attributions. Separate banks, models and native payloads are not cleared. |
+| WebView2 SDK 1.0.3719.77 / 1.0.3967.48 | BSD-3-Clause | Preserve notices, conditions and disclaimer in source/binary materials; no endorsement without permission. Separate WebView2 Runtime terms are not established by this SDK text. |
+| WindowsAppSDK family: ten package versions | `LicenseRef-Microsoft-Windows-App-SDK-EULA` | Custom Microsoft terms, including Windows application scope, qualifying distributable files, protective flowdown, notices and restrictions. Actual file eligibility and incorporated terms remain open. |
+| Windows.AI.MachineLearning; WindowsAppSDK.ML | Two distinct Microsoft ML EULA `LicenseRef` texts | Similar application/distribution conditions, with execution-provider licenses expressly incorporated by URL. Those external terms were not fetched or cleared. |
+| Windows.SDK.BuildTools.MSIX 1.7.251221100 | `LicenseRef-Microsoft-Windows-10-SDK-EULA-2018` | Captured Windows 10 SDK EULA. REDIST/Utilities locations are blank; applicable lists, feature conditions, redistribution eligibility and benchmark restrictions need review. |
+| ImageSharp 3.1.12 | `LicenseRef-Six-Labors-Split-1.0` | Apache-2.0 applies only to listed qualifying uses; other uses require commercial terms. No eligibility branch is selected here, so no unconditional Apache classification is made. |
+| SonarAnalyzer.CSharp: three versions | `LicenseRef-SONAR-Source-Available-1.0` | All three captured texts are identical. Grants restrict competitive and specified AI uses; Program distribution requires source availability, the agreement and preserved notices. Workflow applicability remains open; no MIT/LGPL classification is inferred. |
+| Win2D, two SDK BuildTools versions, Pfim | Unresolved | The sealed prior local review found no exact packaged terms. Legacy URLs and metadata do not establish a license. |
+
+Thus four package versions have standard SPDX classifications supported by local
+text, 17 have identified custom or conditional terms, and four remain unresolved.
+None of these results clears source ownership, relicensing, actual publish
+contents, license compatibility or a whole application distribution.
 
 The capture hashes actual working lock bytes, including uncommitted Shared
 lock changes, and verifies they remain unchanged after the read. It does not

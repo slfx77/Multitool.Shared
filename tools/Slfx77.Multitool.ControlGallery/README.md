@@ -1,5 +1,41 @@
 # Control gallery
 
+## D1 scene-filtering candidate controls
+
+The `--world-viewer-probe` route also invokes `WorldViewerProbeSceneSampling` in the D1 candidate.
+It uses the real offscreen Direct3D 12 scene renderer and records checker and cutout pixels with
+failing Declared-policy controls, an inset-border comparison, exact point-magnification pixels,
+authored-tail preservation, differing mask cutoffs, original-level-zero coverage, sixteen-bit
+preservation, retained-pixel/native-budget fallback, queued capture report association, and
+failure/cancellation recovery. Captures are written beside the trace under fresh names. The
+world-presenter portion checks the separate distant-filtering control, recomposition and camera
+restoration, unchanged composed samplers, and a null report when Declared is restored.
+Its ownership controls deliberately hold a provider that ignores request cancellation, verify
+replacement/Clear/Dispose wait for release, and reenter a display setter from StateChanged while
+checking the requested new scene identity. This tests the public API independently of disabled
+preparation-time UI controls; missing models keep these controls out of native scene preparation.
+
+On the already mounted presenter, a two-texel precision fallback separately checks the completed,
+current limitation Warning in Notes and the actual host status, its StateChanged publication,
+removal when distant filtering is off or the presenter is cleared, and a clean replacement. The
+held source does not publish a new limitation before presentation; S2 may retain an older status
+while preparing to avoid flicker. This stage adds six trace assertions and four presented requests
+on the existing viewport, with no extra capture calls, PNGs or process launches.
+
+These are authored controls, not an executed receipt. They require a current source-bound Gallery
+build, owned Windows desktop admission, a fresh output directory and an external timeout. They use
+automation peers/public members and native offscreen readbacks, not physical input. Existing
+physical interaction gates remain separate. D1 supports trilinear N=1 only; oblique anisotropy,
+N=2/4/8/16 and added frame-time acceptance are deferred. The complete world-viewer route also runs
+the existing map and aggregate tile probes, so its duration is greater than this slice's two-minute
+sampling timeout.
+
+Only Help and Statistics may overlay the rendered scene; buttons remain outside the scene
+viewport. Presenter notes are not scene overlays. This integration does not implement either
+proposed S1 overlay version or add or rearrange controls.
+
+## Existing gallery operation
+
 This Windows development app directly references the shared projects and demonstrates the actual `ApplicationShell`, `ThemeLanguageSettings`, `ImagePreviewControl` and `NativeMediaPreview`. It requires no game corpus. Standard playback uses a generated 90-second silent PCM WAVE through Windows MediaPlayer and stock WinUI transport controls. The generated 96×96 RGBA fixture exercises transparency and pixel filtering. A separate, initially collapsed external-backend demonstration uses a synthetic clock.
 
 Build through the repository's serialized build wrapper:

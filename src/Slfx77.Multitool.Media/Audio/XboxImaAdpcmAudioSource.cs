@@ -6,7 +6,7 @@ namespace Slfx77.Multitool.Media.Audio;
 /// <summary>Owns an independent seekable Xbox ADPCM cursor with one encoded block and one PCM block.</summary>
 /// <remarks>Construction borrows the stream until success. Reads, seeks and retryable disposal are serialized.
 /// Malformed or canceled reads require a successful seek before further reads. Container inspection belongs to
-/// WaveContainerReader; this source accepts its already verified source-relative bounds without recapturing input.</remarks>
+/// WaveContainerReader or the application adapter; this source does not inspect or recapture a container.</remarks>
 public sealed class XboxImaAdpcmAudioSource : ISeekableAudioSource
 {
     private readonly Stream _stream;
@@ -20,6 +20,29 @@ public sealed class XboxImaAdpcmAudioSource : ISeekableAudioSource
     private bool _readFailed;
     private bool _retiring;
     private bool _retired;
+
+    /// <summary>Accepts an application-identified Xbox ADPCM range within a readable seekable stream.</summary>
+    /// <remarks>The adapter supplies the codec identity, range, channel count and sample rate; no RIFF header is
+    /// inspected. Container metadata is synthesized with absolute stream offsets, the actual stream length,
+    /// average byte rate zero and no RIFF-size or format-extension declarations. The original position is not
+    /// changed during construction. The stream remains borrowed until construction succeeds, then the source
+    /// owns disposal unless leaveOpen is true.</remarks>
+    /// <param name="stream">Independent cursor containing the complete caller-identified range.</param>
+    /// <param name="dataOffset">Absolute byte offset of the first encoded block in the stream.</param>
+    /// <param name="dataLength">Available encoded bytes, including any incomplete final block to ignore.</param>
+    /// <param name="channels">One mono channel or two stereo channels.</param>
+    /// <param name="sampleRate">Positive sample rate supplied by the adapter.</param>
+    /// <param name="leaveOpen">Whether the caller retains stream disposal ownership after success.</param>
+    /// <exception cref="ArgumentNullException">The stream is null.</exception>
+    /// <exception cref="ArgumentException">The stream is not readable and seekable or reports a negative length.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The format arguments or absolute data range are invalid.</exception>
+    /// <exception cref="InvalidDataException">The range contains no complete Xbox ADPCM block.</exception>
+    /// <exception cref="OverflowException">The complete-block frame count exceeds Int64.</exception>
+    public XboxImaAdpcmAudioSource(Stream stream, long dataOffset, long dataLength, int channels, int sampleRate,
+        bool leaveOpen = false)
+        : this(stream, CreateRangeContainer(stream, dataOffset, dataLength, channels, sampleRate), leaveOpen: leaveOpen)
+    {
+    }
 
     /// <summary>Accepts a readable seekable stream and verified Xbox WAVE metadata.</summary>
     /// <param name="stream">Independent cursor whose original RIFF begins at riffOrigin.</param>
@@ -55,7 +78,44 @@ public sealed class XboxImaAdpcmAudioSource : ISeekableAudioSource
         _leaveOpen = leaveOpen;
     }
 
-    /// <summary>The original format fields, declared extents and verified available data extent.</summary>
+    /// <summary>Admits an adapter's absolute range before the existing constructor takes stream ownership.</summary>
+    private static WaveContainerInfo CreateRangeContainer(Stream stream, long dataOffset, long dataLength,
+        int channels, int sampleRate)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        if (!stream.CanRead || !stream.CanSeek)
+        {
+            throw new ArgumentException("Xbox ADPCM requires an independent readable seekable cursor.", nameof(stream));
+        }
+        if (channels is not (1 or 2))
+        {
+            throw new ArgumentOutOfRangeException(nameof(channels), "Xbox ADPCM requires one or two channels.");
+        }
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sampleRate);
+        ArgumentOutOfRangeException.ThrowIfNegative(dataOffset);
+        ArgumentOutOfRangeException.ThrowIfNegative(dataLength);
+        if (dataOffset > long.MaxValue - dataLength)
+        {
+            throw new ArgumentOutOfRangeException(nameof(dataLength), "The absolute Xbox ADPCM range overflows.");
+        }
+        var totalLength = stream.Length;
+        if (totalLength < 0)
+        {
+            throw new ArgumentException("The Xbox ADPCM cursor reports a negative length.", nameof(stream));
+        }
+        if (dataOffset > totalLength)
+        {
+            throw new ArgumentOutOfRangeException(nameof(dataOffset), "The Xbox ADPCM range starts beyond the stream.");
+        }
+        if (dataLength > totalLength - dataOffset)
+        {
+            throw new ArgumentOutOfRangeException(nameof(dataLength), "The Xbox ADPCM range exceeds the stream.");
+        }
+        return new WaveContainerInfo(XboxImaAdpcm.FormatTag, (ushort)channels, sampleRate, 0,
+            (ushort)(XboxImaAdpcm.BlockAlignPerChannel * channels), 4, (dataOffset, dataLength, totalLength));
+    }
+
+    /// <summary>Original inspected WAVE metadata, or synthesized adapter metadata with verified absolute stream bounds.</summary>
     public WaveContainerInfo Container { get; }
     /// <summary>Available bytes in complete decoded blocks; the rest are deliberately ignored.</summary>
     public long CompleteDataBytes => Container.DataLength - DroppedPartialBlockBytes;

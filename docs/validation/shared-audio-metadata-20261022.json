@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-22T20:52:42.399Z",
+  "status": "PASSED_FOCUSED_PORTABLE_AUDIO_API_SCOPE",
+  "headAtExecution": "277bc9185a900cd636d103d9e313f65e178505ad",
+  "scope": "Adapter-supplied bounded Xbox ADPCM ranges and first declared ASF audio base metadata using existing decoder/container infrastructure.",
+  "sources": {
+    "src/Slfx77.Multitool.Media/Audio/XboxImaAdpcmAudioSource.cs": "516741175ac49ee95d73ba545c5f15f73f228bd0fef3eef42bcac09fdbfa6574",
+    "src/Slfx77.Multitool.Media/Audio/AsfAudioContainerInfo.cs": "fe9f8192bba407987e36bea5d86da18709ebe410c93d1b1d7fae96790d1a9bc2",
+    "src/Slfx77.Multitool.Media/Audio/AsfAudioContainerReader.cs": "15727c7399a31e12767c1bce14753b4421cfc62c61670455925a0d6335b835dd",
+    "src/Slfx77.Multitool.Media/Audio/AsfAudioStreamFormat.cs": "009702475ef5e1aa28c6d542a3e83d6c8a345bd38618ef207946f0cb038324a8",
+    "tests/Slfx77.Multitool.Media.Tests/Audio/XboxImaAdpcmRangeSourceTests.cs": "2db944ba7affd92e97b5a46a3f2259dc0139abdd58cc155d46bd7b3c8fe1af27",
+    "tests/Slfx77.Multitool.Media.Tests/Audio/XboxImaAdpcmMediaDecoderTests.cs": "02bdd7b37e721b9f14ec7317d3fea219fb2a4a242d9484b2826b9363caf7b453",
+    "tests/Slfx77.Multitool.Media.Tests/AsfAudioContainerReaderTests.cs": "900e915e4df59c2aea1eda652d94e0bd6fdc10a052b08d2e4abf834cf2708b53",
+    "tests/Slfx77.Multitool.Media.Tests/AsfAudioStreamFormatTests.cs": "cd4b4eda2664192025515e198c40b68826b12026884633403b5f3917ccca0a09"
+  },
+  "builds": {
+    "media": {
+      "attempt": "R2",
+      "profile": "Full",
+      "warnings": 206,
+      "errors": 0,
+      "elapsed": "00:01:04.57",
+      "affectedSourceDiagnostics": 0
+    },
+    "tests": {
+      "attempt": "R2",
+      "profile": "Full",
+      "warnings": 291,
+      "errors": 0,
+      "elapsed": "00:01:19.89",
+      "affectedSourceDiagnostics": 0
+    },
+    "dependencies": "Three normalR1 graph dependency DLL/PDB pairs retained unchanged inR2; no repeated Core/Processing/SharpGLTF compilation."
+  },
+  "tests": {
+    "attempt": "R3",
+    "passed": 118,
+    "failed": 0,
+    "skipped": 0,
+    "methods": 47,
+    "classes": [
+      {
+        "name": "Slfx77.Multitool.Media.Tests.XboxImaAdpcmRangeSourceTests",
+        "cases": 25,
+        "methods": 11
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.XboxImaAdpcmMediaDecoderTests",
+        "cases": 21,
+        "methods": 14
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.AsfAudioContainerReaderTests",
+        "cases": 66,
+        "methods": 19
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.AsfAudioStreamFormatTests",
+        "cases": 6,
+        "methods": 3
+      }
+    ],
+    "newCases": 31,
+    "newMethods": 14,
+    "report": "CTRF",
+    "testLeaseReleased": true
+  },
+  "binding": {
+    "requiredSources": true,
+    "allAuthoredPdbDocumentsMatch": true,
+    "portablePdbPeGuidMatches": true,
+    "fourProducerDeployedPairsMatch": true,
+    "entireExecutedPayloadUnchanged": true
+  },
+  "closure": {
+    "finishedUtc": "2026-10-22T20:51:53.688081+00:00",
+    "elapsedSeconds": 6.60079170006793,
+    "exitCode": 0,
+    "timedOut": false,
+    "cleanupFailure": null,
+    "outputClosed": true,
+    "normal": true
+  },
+  "priorAttempts": [
+    {
+      "attempt": "R1",
+      "outcome": "Normal FullMedia graph438/0; one affectedS4136 stopped before Tests. Exacthelper relocated, no behavior changes."
+    },
+    {
+      "attempt": "R2",
+      "outcome": "Both builds, diagnostics and source/PDB/deployment gates passed; XMLreportflags copied fromNMT were unavailable inShared runner, exit5 before tests. Test-onlyR3 corrected report to existingCTRF. No rebuild or assertion changes."
+    }
+  ],
+  "receipts": {
+    "TestOutput/shared-audio-metadata-20261022/qualification-r1/media-build-result.json": "80ee6553d28ceab8f78c7916b95dfeaafafae433cda83b3ae2e90dd6a756b4ff",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r1/whole-batch-result.json": "e81a1ffa9f5c5351dfa36b4d1f10cf75159bbc2f14f41fcc353fbcfdbac38c55",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r1/media-build-source-diagnostics.json": "7c62c54dbe15719c731a16269cda2810da8138ab99195afe740fe17c5c314580",
+    "TestOutput/shared-audio-metadata-20261022/r1-overload-order-repair.json": "8486c26bc62aa92ed22c8a0be13e1508117acea970eadac895f512482cf7309a",
+    "TestOutput/shared-audio-metadata-20261022/controls-r2/qualification-plan.json": "2cac69ddc410605a39ebc66a7e523e5d5e88ccd6006d94150bc01dd056ee4388",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r2/media-build-result.json": "02db03fe96be992f4aa6052edd8401834ddfc21c0d1a90010b734f7044a614a9",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r2/tests-build-result.json": "f324b1241603d8fd501b0032a103ec92e19f8e1b5e797f665d3a9a6a33de932e",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r2/media-build-source-diagnostics.json": "c8fbc26f56dd06f22a398f7888aed59d2a2591e75b440a1794fbe986187a2d44",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r2/tests-build-source-diagnostics.json": "c8fbc26f56dd06f22a398f7888aed59d2a2591e75b440a1794fbe986187a2d44",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r2/media-build-bindings.json": "5dc7c4ed21275e76b96b8753287fca04e50442e14b10ce326e7675de24c95c69",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r2/tests-build-bindings.json": "3f8272e87d01a3e6c07ee2d3430abcf9ec7b7db9a973c62ff5e3175dfd123cdb",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r2/executed-payload.json": "1db86bba7a8494136d31500c29bfaa594c590ae29932513fb8abc200002e8f98",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r2/tests-result.json": "35b7a29544d2bc5c08316ff5a05c4798856c22a06c2dea83c2968b7fcc1ea9fd",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r2/whole-batch-result.json": "1eda57e5ed20d1f031e8f62aad2e55a74ea197f20c22f389c950d36d7e92de1b",
+    "TestOutput/shared-audio-metadata-20261022/controls-r3/qualification-plan.json": "719efef1b04bf3297dee3bf60066e8b948f585de29472e9ec2080d1bed3347ff",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r3/qualification.json": "c1db09d4d40add4f3f6e67bca36ef1cf2fbd9ddba248c0ee0c3bb4f72637474d",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r3/cases.json": "71373c7f18e8cdbef42572f503ae612fedfa135b1d33395cd03576440551551b",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r3/whole-batch-result.json": "f62d21bf78ef206fc9600b2eb140124001bc23afc96434afab89e0ab933d66d2",
+    "TestOutput/shared-audio-metadata-20261022/qualification-r3/test-admission-result.json": "fb9527e81a6cf4161dcd199cddec92b29f2be89071230b297ee77b5f401b3825"
+  },
+  "limits": [
+    "PortableAPI qualification only. No application pin/registration, native playback, installedWindowscodec, listening, GUI, real-game/stereo corpus, otherplatform or release claim.",
+    "ASF metadata retains literal unsigned fields and headerorder; codec-private extensions and playbackselection are not introduced.",
+    "Range metadata is asserted by the application adapter; strict existingWAVE recognition and lifetime behavior are unchanged.",
+    "Unrelated canonicalD1 source compiled unchanged, including image helper; this audio scope does not qualify its GUI/rendering behavior. Existing analyzer/repository debt remains."
+  ]
+}

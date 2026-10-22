@@ -35,7 +35,7 @@ public static class AsfAudioContainerReader
     /// <param name="borrowedSource">Readable source at its ASF header; it is never closed here.</param>
     /// <param name="expectedLength">Optional captured bytes from the current ASF origin through EOF.</param>
     /// <param name="cancellationToken">Cancels headers, bounded draining, skips and final EOF admission.</param>
-    /// <returns>Immutable duration and total extent, or null for an ordinary malformed or non-audio container.</returns>
+    /// <returns>Immutable duration, total extent and first audio format, or null for an ordinary malformed or non-audio container.</returns>
     /// <exception cref="ArgumentNullException">The input is null.</exception>
     /// <exception cref="ArgumentException">The input is unreadable.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Expected length is negative.</exception>
@@ -179,7 +179,7 @@ public static class AsfAudioContainerReader
             return null;
         }
         token.ThrowIfCancellationRequested();
-        return new AsfAudioContainerInfo(properties.Duration, actualLength);
+        return new AsfAudioContainerInfo(properties.Duration, actualLength, properties.FirstAudioStream);
     }
 
     /// <summary>Reads exactly the declared subobjects while retaining the latest file identity and positive timing.</summary>
@@ -190,8 +190,8 @@ public static class AsfAudioContainerReader
     /// <param name="expectedLength">The optional captured complete length.</param>
     /// <param name="bounds">Verified seekable geometry when available.</param>
     /// <param name="token">Cancels headers and body traversal.</param>
-    /// <returns>Exact header endpoint, latest packet count and retained positive duration, or null.</returns>
-    private static async Task<(long Total, ulong PacketCount, double? Duration)?> ReadHeaderObjectsAsync(Stream source,
+    /// <returns>Exact header endpoint, latest packet count, retained positive duration and first audio format, or null.</returns>
+    private static async Task<(long Total, ulong PacketCount, double? Duration, AsfAudioStreamFormat FirstAudioStream)?> ReadHeaderObjectsAsync(Stream source,
         byte[] buffer, byte[] fileId, (int Size, uint Count) header, long? expectedLength,
         (long Start, long Length)? bounds, CancellationToken token)
     {
@@ -199,7 +199,7 @@ public static class AsfAudioContainerReader
         ulong packets = 0;
         double? duration = null;
         var hasFile = false;
-        var hasAudio = false;
+        AsfAudioStreamFormat? firstAudioStream = null;
         for (var index = 0U; index < header.Count; index++)
         {
             token.ThrowIfCancellationRequested();
@@ -249,7 +249,7 @@ public static class AsfAudioContainerReader
                     return null;
                 }
                 total = fields.Total;
-                hasAudio |= fields.Audio;
+                firstAudioStream ??= fields.Audio;
             }
 
             if (await MoveRequiredAsync(source, buffer, (offset + size - total, total), expectedLength, bounds, token)
@@ -260,7 +260,8 @@ public static class AsfAudioContainerReader
             total = objectEnd;
         }
 
-        return total == header.Size && hasFile && hasAudio ? (total, packets, duration) : null;
+        return total == header.Size && hasFile && firstAudioStream.HasValue
+            ? (total, packets, duration, firstAudioStream.Value) : null;
     }
 
     /// <summary>Bounds-checks stream properties and validates only the legacy positive audio fields.</summary>
@@ -270,8 +271,8 @@ public static class AsfAudioContainerReader
     /// <param name="expectedLength">The optional captured complete length.</param>
     /// <param name="bounds">Verified seekable geometry when available.</param>
     /// <param name="token">Cancels fixed-field reads.</param>
-    /// <returns>The updated relative cursor and audio declaration flag, or null for an invalid stream object.</returns>
-    private static async Task<(long Total, bool Audio)?> ReadStreamObjectAsync(Stream source, byte[] buffer,
+    /// <returns>The updated cursor and literal audio fields (null for a non-audio stream), or null for an invalid object.</returns>
+    private static async Task<(long Total, AsfAudioStreamFormat? Audio)?> ReadStreamObjectAsync(Stream source, byte[] buffer,
         (long Offset, int Size, long Total) objectRange, long? expectedLength,
         (long Start, long Length)? bounds, CancellationToken token)
     {
@@ -292,6 +293,7 @@ public static class AsfAudioContainerReader
             return null;
         }
         var isAudio = buffer.AsSpan(24, 16).SequenceEqual(AudioMediaGuid);
+        AsfAudioStreamFormat? audio = null;
         if (isAudio)
         {
             if (typeBytes < 16)
@@ -308,13 +310,21 @@ public static class AsfAudioContainerReader
             {
                 return null;
             }
+            audio = new AsfAudioStreamFormat(
+                BinaryPrimitives.ReadUInt16LittleEndian(buffer.AsSpan(72)),
+                BinaryPrimitives.ReadUInt16LittleEndian(buffer.AsSpan(78)),
+                BinaryPrimitives.ReadUInt16LittleEndian(buffer.AsSpan(80)),
+                BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(82)),
+                BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(86)),
+                BinaryPrimitives.ReadUInt16LittleEndian(buffer.AsSpan(90)),
+                BinaryPrimitives.ReadUInt16LittleEndian(buffer.AsSpan(92)));
         }
 
         if (bounds is { } known)
         {
             CheckStableBounds(source, known, expectedLength);
         }
-        return (total, isAudio);
+        return (total, audio);
     }
 
     /// <summary>Checks the original audio-admission fields without inferring a codec or PCM frame shape.</summary>

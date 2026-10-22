@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-22",
+  "state": "PASSED_FOCUSED_PORTABLE_API_SCOPE_NOT_CONSUMER_QUALIFIED",
+  "baselineSharedHead": "bab1bf0b8888cc498b9f6fd77d560c5d998a7fbf",
+  "consumerQualified": false,
+  "scope": [
+    "One public stream-range overload and private metadata-admission helper on the existing XboxImaAdpcmAudioSource",
+    "One focused synthetic test class and its in-memory stream observer",
+    "No WaveContainerReader, WaveContainerInfo, codec, provider, existing source lifetime body, consumer source or submodule changes"
+  ],
+  "api": {
+    "signature": "XboxImaAdpcmAudioSource(Stream stream, long dataOffset, long dataLength, int channels, int sampleRate, bool leaveOpen=false)",
+    "metadataProvenance": "The application adapter identifies the codec and supplies absolute stream offset, available byte length, channel count and sample rate. The overload does not inspect RIFF, discover a format, or relax any container parser.",
+    "synthesizedContainer": "FormatTag=0x0069, Channels=caller value 1 or 2, SampleRate=caller positive int, BlockAlign=36*Channels, BitsPerSample=4, AvgBytesPerSecond=0 (unknown), DataOffset=absolute caller offset, DataLength=DeclaredDataLength=caller available length, TotalLength=one Stream.Length result. DeclaredRiffLength, FormatExtraSize and SamplesPerBlock declarations are null; IsDataTruncated is false for this synthetic range metadata.",
+    "admission": "Reject null/non-readable/non-seekable input, invalid channels/rate, negative offset/length, Int64 endpoint overflow, negative reported stream length and ranges outside Stream.Length. The reused constructor rejects ranges without one complete block and checked decoded-frame overflow.",
+    "ownership": "The stream remains borrowed throughout all failed construction paths. After success the existing source owns disposal unless leaveOpen=true. Construction does not read encoded bytes or assign stream.Position.",
+    "reusedBehavior": "The original WaveContainerInfo overload body, per-instance buffers, exact frame seeks, cached block decode, incomplete-tail accounting, read-failure recovery and serialized retryable disposal remain unchanged. Complete encoded headers are still validated lazily by the existing block decoder during reads."
+  },
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/XboxImaAdpcmAudioSource.cs",
+      "action": "add-overload-and-helper-update-api-documentation",
+      "sha256": "516741175ac49ee95d73ba545c5f15f73f228bd0fef3eef42bcac09fdbfa6574",
+      "bytes": 12395
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Audio/XboxImaAdpcmRangeSourceTests.cs",
+      "action": "add-focused-test-class",
+      "sha256": "2db944ba7affd92e97b5a46a3f2259dc0139abdd58cc155d46bd7b3c8fe1af27",
+      "bytes": 15531
+    }
+  ],
+  "callableInventory": {
+    "newProductionCallables": 2,
+    "unchangedProductionGetterWithExpandedDocumentation": 1,
+    "newTestMethods": 11,
+    "newTestSupportDeclarations": 20,
+    "testSupportCounting": "The primary constructor, eleven property declarations and eight method declarations; property entries cover their scalar accessors."
+  },
+  "costs": [
+    {
+      "callables": [
+        "XboxImaAdpcmAudioSource(Stream,long,long,int,int,bool)",
+        "XboxImaAdpcmAudioSource.CreateRangeContainer(Stream,long,long,int,int)"
+      ],
+      "inputs": "Borrowed independent stream; absolute Int64 offset and available length; channels C restricted to 1 or 2; positive Int32 sample rate; leaveOpen policy.",
+      "time": "O(1) arithmetic and stream capability checks, one Length query and one metadata allocation. Delegated constructor admission and fixed-size zero initialization are O(C), with C<=2 and therefore constant.",
+      "auxSpace": "One fixed WaveContainerInfo plus the existing per-instance gate/scalars and arrays: 36*C encoded bytes and 64*C PCM16 samples; at C=2 this is 72 encoded bytes and 256 PCM bytes, excluding array/object headers. No allocation proportional to offset, range length, virtual stream length or frame count.",
+      "outputSpace": "One existing seekable source instance retaining the borrowed cursor on success; no decoded output allocation during construction.",
+      "externalCosts": "CanRead/CanSeek and Length are virtual stream properties and may fail or have implementation-dependent latency. No stream Read, Position assignment, filesystem enumeration, container parsing or process operation is performed.",
+      "assumptions": "The stream truthfully reports its length, remains stable and is an independent cursor. Explicit checked endpoint admission precedes Length; the existing checked frame-count assignment precedes stream ownership. A failure leaves the caller responsible for the stream."
+    },
+    {
+      "callables": [
+        "XboxImaAdpcmAudioSource.Container.get"
+      ],
+      "inputs": "A successfully constructed source from either existing inspected-WAVE admission or the new application range admission.",
+      "time": "O(1)",
+      "auxSpace": "O(1); returns the retained metadata reference without copying.",
+      "outputSpace": "No new allocation.",
+      "externalCosts": "None.",
+      "assumptions": "Only documentation changed. The new range overload synthesizes metadata; it does not claim that RIFF fields were inspected. The existing overload still retains its original container object unchanged."
+    },
+    {
+      "callables": [
+        "XboxImaAdpcmRangeSourceTests.NonRiffRangeKeepsItsOwnBoundsMetadataAndExactFrameSeeks(int)"
+      ],
+      "inputs": "Two explicit channel cases, 1 and 2. A seven-byte non-RIFF prefix, two independently authored ramp blocks, three hostile partial bytes and one complete hostile suffix block; maximum carrier size 226 bytes.",
+      "time": "O(64*C) fixed ramp assertions and decode work for three block loads. Encoded reads total at most 3*72 bytes, fragmented to at most five bytes per observer read; EOF adds no read. Metadata assertions and logical seeks are constant.",
+      "auxSpace": "Fixed block/payload/carrier arrays, at most 140 output floats and six sought floats, plus one source and observer; no storage scales with a corpus or an arbitrary file length.",
+      "outputSpace": "Test-local arrays only.",
+      "externalCosts": "No filesystem, external decoder, process or native dependency. The xUnit token is forwarded to each source read/seek.",
+      "assumptions": "Fixture predictors +1000/-1000 and literal 0x11/0x99 payloads independently imply +/-2 ramps. The second block changes predictors to +2000/-3000; frame 75 therefore begins at +2022/-3022. The observer rejects prefix/suffix range escape and records per-block request bounds."
+    },
+    {
+      "callables": [
+        "XboxImaAdpcmRangeSourceTests.SuccessfulRangeUsesRequestedStreamOwnership(bool)"
+      ],
+      "inputs": "Two leaveOpen cases and one 36-byte mono literal block.",
+      "time": "O(1) construction, two idempotent source disposal calls and one rejected post-retirement read.",
+      "auxSpace": "Fixed source buffers, one in-memory observer and one float used by the rejected read.",
+      "outputSpace": "No decoded data is produced.",
+      "externalCosts": "No real handle or filesystem disposal; the observer records ownership calls synchronously. The xUnit token is used on the post-retirement read.",
+      "assumptions": "Assertions run before the test's own final stream cleanup. Exactly one source close is required when leaveOpen=false; no source close is allowed when true. Existing close-retry behavior is not reimplemented."
+    },
+    {
+      "callables": [
+        "XboxImaAdpcmRangeSourceTests.InvalidFormatArgumentsKeepStreamBorrowed(int,int)",
+        "XboxImaAdpcmRangeSourceTests.MissingStreamCapabilitiesKeepStreamBorrowed(bool,bool)",
+        "XboxImaAdpcmRangeSourceTests.InvalidAbsoluteRangesKeepStreamBorrowed(long,long,string)",
+        "XboxImaAdpcmRangeSourceTests.RangesWithoutCompleteBlocksKeepStreamBorrowed(int)",
+        "XboxImaAdpcmRangeSourceTests.FrameCountOverflowKeepsStreamBorrowed()",
+        "XboxImaAdpcmRangeSourceTests.LengthFailureKeepsOriginalErrorAndStreamBorrowed()",
+        "XboxImaAdpcmRangeSourceTests.NegativeStreamLengthKeepsStreamBorrowed()",
+        "XboxImaAdpcmRangeSourceTests.NullStreamIsRejected()"
+      ],
+      "inputs": "Twenty bounded static cases: invalid channels/rates (5), missing capabilities (3), invalid absolute ranges (6), no complete block (2), late frame-count overflow (1), Length IOException (1), negative reported length (1), null cursor (1). Each non-null carrier contains only 36 bytes; a virtual Int64 length is scalar metadata.",
+      "time": "O(1) per case. No encoded read occurs; argument failures before geometry admission do not query Length. A failing Length getter is called once and retains the original exception object.",
+      "auxSpace": "Fixed observer/36-byte carrier and exception/assertion state. Late frame-count overflow can allocate only the existing constant source buffers before failure; no giant backing array is created.",
+      "outputSpace": "No decoded output or file artifacts.",
+      "externalCosts": "None; synthetic exceptions and virtual lengths are generated by the in-memory observer.",
+      "assumptions": "The stream remains undisposed and at its original position after every failed constructor. The tests preserve the existing InvalidDataException for no complete block and checked OverflowException for a mono frame count beyond Int64."
+    },
+    {
+      "callables": [
+        "XboxImaAdpcmRangeSourceTests.LargeAbsoluteOffsetAndPositiveRateRemainSupported()"
+      ],
+      "inputs": "One 36-byte mono block mapped at Int32.MaxValue+41, with sampleRate=Int32.MaxValue.",
+      "time": "O(64) bounded mono decode plus eight observer reads at most five bytes each; logical seek is O(1).",
+      "auxSpace": "A 36-byte backing array, one float, fixed source buffers and scalar virtual origin/length; no allocation proportional to the >2 GiB origin.",
+      "outputSpace": "One normalized sample.",
+      "externalCosts": "No sparse file or actual large stream is created; all mapping is in memory. Read/seek receive the xUnit token.",
+      "assumptions": "The known final predictor is 1000+63*2=1126. Unknown average byte rate stays zero, avoiding rate multiplication or accidental Int32 offset narrowing."
+    },
+    {
+      "callables": [
+        "XboxImaAdpcmRangeSourceTests.RangeTestStream(byte[],long,long,long,bool,bool,long?)",
+        "RangeTestStream.DisposeCalls",
+        "RangeTestStream.ReadCalls",
+        "RangeTestStream.LengthQueries",
+        "RangeTestStream.MaximumReadRequest",
+        "RangeTestStream.MaximumReadEnd",
+        "RangeTestStream.LengthFailure",
+        "RangeTestStream.CanRead",
+        "RangeTestStream.CanSeek",
+        "RangeTestStream.CanWrite",
+        "RangeTestStream.Length",
+        "RangeTestStream.Position"
+      ],
+      "inputs": "Borrowed small test bytes and scalar mapped origin, permitted range, capability switches, optional reported length and optional synthetic Length IOException.",
+      "time": "O(1) constructor and property accesses; Length records one query and either returns a scalar/checked sum or throws the configured exception.",
+      "auxSpace": "O(1) observer state retaining the existing test byte-array reference; no byte copying in construction or properties.",
+      "outputSpace": "Scalar observations only.",
+      "externalCosts": "None; no native handles or actual sparse storage.",
+      "assumptions": "Test-only helper. Mapped bytes and permitted read bounds are explicit; the virtual extreme length exercises constructor arithmetic without allocating a correspondingly large payload."
+    },
+    {
+      "callables": [
+        "RangeTestStream.Read(byte[],int,int)",
+        "RangeTestStream.Read(Span<byte>)",
+        "RangeTestStream.ReadAsync(Memory<byte>,CancellationToken)"
+      ],
+      "inputs": "Caller output buffer and the observer's current virtual position.",
+      "time": "O(k) copying for k<=5 bytes, plus constant range checks and counters. ReadAsync performs one token check and returns a completed ValueTask; no worker is launched.",
+      "auxSpace": "O(1); writes into caller memory directly.",
+      "outputSpace": "At most five borrowed carrier bytes copied per call.",
+      "externalCosts": "None; attempts crossing the declared allowed range or unmapped bytes throw IOException.",
+      "assumptions": "The enclosing source must request only its admitted complete blocks. Fragmentation deliberately exercises ReadExactlyAsync rather than relying on single-read completion."
+    },
+    {
+      "callables": [
+        "RangeTestStream.Seek(long,SeekOrigin)",
+        "RangeTestStream.Flush()",
+        "RangeTestStream.SetLength(long)",
+        "RangeTestStream.Write(byte[],int,int)",
+        "RangeTestStream.Dispose(bool)"
+      ],
+      "inputs": "Scalar seek/length/disposal arguments or unsupported write arguments.",
+      "time": "O(1): checked position arithmetic, no-op Flush, unsupported mutation exceptions, or one disposal counter/state update followed by base disposal.",
+      "auxSpace": "O(1)",
+      "outputSpace": "No new data storage.",
+      "externalCosts": "None; the helper owns no OS resource.",
+      "assumptions": "These implementations support a minimal deterministic read-only test stream; no production stream or new audio source implementation is introduced."
+    }
+  ],
+  "unchangedDelegatedCosts": {
+    "constructor": "The existing XboxImaAdpcmAudioSource(Stream,WaveContainerInfo,...) overload retains its original geometry validation, complete-block calculation, checked FrameCount, fixed buffers and final stream-ownership assignment.",
+    "read": "Existing ReadAsync decodes at most one block: O(64*C) CPU and one ReadExactlyAsync of 36*C bytes on a cache miss. Caller output memory is borrowed; underlying I/O completion time is external.",
+    "seek": "Existing SeekAsync logically repositions exactly and invalidates the block cache in O(1), after cancelable serialized admission.",
+    "dispose": "Existing DisposeAsync drains serialized active work, closes admission and attempts the owned stream's asynchronous disposal once per unfinished attempt. External I/O/disposal latency is not a fixed algorithmic bound; failed close remains retryable."
+  },
+  "staticTests": {
+    "class": "Slfx77.Multitool.Media.Tests.XboxImaAdpcmRangeSourceTests",
+    "methods": 11,
+    "facts": 5,
+    "theories": 6,
+    "inlineDataRows": 20,
+    "cases": 25,
+    "corpusCases": 0,
+    "filesystemCases": 0,
+    "meaning": "Source inventory of25newrange cases/11methods; these all passed in the exact118case/47method R3affected run, alongside existingXbox/ASF and newASFmetadata coverage.",
+    "executed": true
+  },
+  "sourceReview": {
+    "independentReview": "No concrete correctness/compiler issue found in the narrow source review. Old constructor/read/seek/disposal bodies are unchanged. Literal ramp expectations, five-byte fragment bounds, large offsets, synthesized null declarations and failed-construction borrowing were checked independently.",
+    "whitespace": "Tracked production diff passed git diff --check; no SDK tooling was invoked.",
+    "execution": "R2 normalFullMedia/Tests and source/PDB/deployment binding passed. R3test-only uses existingSharedCTRFflags; exact118/47passed, zeroFail/Skip, lease/output closed. OriginalR1S4136 andR2unsupportedXMLflag failures preserved.",
+    "preCompileStyleRepair": "Added braces to six new production admission branches and the multiline test-stream bounds branch, plus helper summary documentation. Conditions, assertions, source lifetime and method/case counts unchanged.",
+    "r1FindingAndRepair": "Full Media438/0 compiled normally, one affectedS4136 due to helper splitting overloads stopped before Tests. Exact helper moved after both constructors in51674117 without body changes. R2Media206/0 now passes affected diagnostics; Tests still running, no execution claim yet."
+  },
+  "limits": [
+    "Adapter metadata is a caller assertion of codec/range/rate/channels, not RIFF inspection or format recognition.",
+    "Actual bounds mean one truthful Stream.Length result; no immutable input snapshot or separate physical-file probe is made.",
+    "Complete-block headers remain lazily validated during reads; incomplete tails are reported and ignored without padding.",
+    "No Wave parser relaxation, parallel decoder/source, provider registration, consumer pin adoption or NMT file change occurred.",
+    "Qualification covers these portableAPIcases; no application pin, native playback, listening, corpus/platform or release acceptance."
+  ],
+  "qualification": {
+    "record": "docs/validation/shared-audio-metadata-20261022.json",
+    "freshFocusedCases": 118,
+    "freshFocusedMethods": 47,
+    "rangeCases": 25,
+    "rangeMethods": 11,
+    "mediaFull": {
+      "warnings": 206,
+      "errors": 0
+    },
+    "testsFull": {
+      "warnings": 291,
+      "errors": 0
+    },
+    "affectedSourceDiagnostics": 0,
+    "consumerQualified": false
+  }
+}

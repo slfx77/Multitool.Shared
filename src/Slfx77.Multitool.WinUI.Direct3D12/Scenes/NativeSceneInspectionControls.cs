@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models;
@@ -45,6 +46,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     private bool _forceRefresh;
     private long _generation;
     private bool _lastCanFrameSelection;
+    private bool _lastDetailsOpen;
     private bool _lastFollowsAuthoredCamera;
     private NativeSceneInspectionSnapshot? _lastInspection;
     private LocalizationController? _localization;
@@ -54,20 +56,16 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         Justification = "Pending state survives reentrant refresh calls; a local would discard the queued update.")]
     private bool _refreshPending;
     private long _request;
+    private bool _showsAuthoredCameraPrompt = true;
+    private bool _showsIdlePrompt = true;
     private CancellationToken _sourceCancellation;
     private CancellationTokenRegistration _sourceRetired;
     private IStringCatalog _strings = SharedStrings.Create();
     private NativeSceneView? _view;
 
-    /// <summary>Creates retained native commands and an AWE-style card without opening graphics or a source.</summary>
-    [SuppressMessage("Major Code Smell", "S1075:URIs should not be hardcoded",
-        Justification = "The ms-appx URI identifies the packaged shared theme, independent of user filesystem paths.")]
+    /// <summary>Creates retained native commands and a plain one-line row without opening graphics or a source.</summary>
     public NativeSceneInspectionControls()
     {
-        Resources.MergedDictionaries.Add(new ResourceDictionary
-        {
-            Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml")
-        });
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
         commands.Children.Add(_back);
         commands.Children.Add(_clear);
@@ -112,13 +110,9 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         summary.Children.Add(SummaryText);
         Grid.SetColumn(_detailsButton, 1);
         summary.Children.Add(_detailsButton);
-        // The compact row has the same minimum height before and after a pick.
-        // Full evidence opens outside layout so it cannot resize its authorizing viewport.
-        Content = new Border
-        {
-            Style = (Style)Resources["MultitoolCardBorderStyle"], MinHeight = 48,
-            Padding = new Thickness(8), Child = summary
-        };
+        // The compact row has the same minimum height before and after a pick, without a card around it
+        // (owner request, October 2026). Full evidence opens outside layout so it cannot resize its authorizing viewport.
+        Content = new Border { MinHeight = 32, Child = summary };
         _activity = new PresentationActivity(this, _detailsFlyout.Hide);
         AutomationProperties.SetAutomationId(SummaryText, "SceneInspection.Selection");
         AutomationProperties.SetAutomationId(_detailsScroll, "SceneInspection.Details");
@@ -134,6 +128,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         AutomationProperties.SetAutomationId(_evidence, "SceneInspection.Evidence");
         AutomationProperties.SetAutomationId(_error, "SceneInspection.Error");
         _detailsButton.Click += OnDetailsClick;
+        _detailsFlyout.Closed += OnDetailsClosed;
         _back.Click += OnBack;
         _clear.Click += OnClear;
         _frame.Click += OnFrame;
@@ -150,6 +145,62 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         IsTextSelectionEnabled = true, VerticalAlignment = VerticalAlignment.Center
     };
 
+    /// <summary>
+    ///     Gets or sets whether the row shows its prompt and its details command while nothing is selected; true by
+    ///     default.
+    /// </summary>
+    /// <remarks>
+    ///     False leaves the idle row empty at its usual height: no prompt text, and the details command reserved
+    ///     (invisible, disabled and outside the control view) until there is a selection, selection history or an
+    ///     inspection failure. The command stays presented while its flyout is open, so the flyout's focus can return
+    ///     to it; once the flyout has closed it is reserved, and a command that holds keyboard focus then gives it to
+    ///     the view's mounted viewport first. NativeScenePreview sets it false because its controls help strip shows
+    ///     the prompt.
+    /// </remarks>
+    internal bool ShowsIdlePrompt
+    {
+        get => _showsIdlePrompt;
+        set
+        {
+            VerifyAlive();
+            if (_showsIdlePrompt == value)
+            {
+                return;
+            }
+
+            _showsIdlePrompt = value;
+            RefreshState(true);
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets whether the row shows the authored-camera prompt while an authored camera is followed and
+    ///     nothing is selected, also when <see cref="ShowsIdlePrompt" /> is false; true by default.
+    /// </summary>
+    /// <remarks>
+    ///     NativeScenePreview sets it false while its controls help strip, which shows the same prompt, is shown, so
+    ///     the notice that the camera follows the file stays on screen when that strip is hidden. Only stored once the
+    ///     control is disposed.
+    /// </remarks>
+    internal bool ShowsAuthoredCameraPrompt
+    {
+        get => _showsAuthoredCameraPrompt;
+        set
+        {
+            VerifyAccess();
+            if (_showsAuthoredCameraPrompt == value)
+            {
+                return;
+            }
+
+            _showsAuthoredCameraPrompt = value;
+            if (!_disposed)
+            {
+                RefreshState(true);
+            }
+        }
+    }
+
     /// <summary>Detaches native and display observers before the presenter retires the borrowed view.</summary>
     public void Dispose()
     {
@@ -164,6 +215,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         {
             Loaded -= OnLoaded;
             _detailsButton.Click -= OnDetailsClick;
+            _detailsFlyout.Closed -= OnDetailsClosed;
             _activity.Dispose();
             _back.Click -= OnBack;
             _clear.Click -= OnClear;
@@ -265,6 +317,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         _sourceCancellation = default;
         _lastInspection = null;
         _lastCanFrameSelection = false;
+        _lastDetailsOpen = false;
         _lastFollowsAuthoredCamera = false;
         _failure = null;
         _detailsFlyout.Hide();
@@ -329,11 +382,13 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         var inspection = current ? _view!.Inspection : null;
         var followsAuthoredCamera = current && _view!.Snapshot.AuthoredCameraNodeIndex.HasValue;
         var canFrameSelection = current && !followsAuthoredCamera && IsCameraCurrent();
+        var detailsOpen = current && _detailsFlyout.IsOpen;
         if (!force && Equals(inspection, _lastInspection) && followsAuthoredCamera == _lastFollowsAuthoredCamera &&
-            canFrameSelection == _lastCanFrameSelection) return;
+            canFrameSelection == _lastCanFrameSelection && detailsOpen == _lastDetailsOpen) return;
         _lastInspection = inspection;
         _lastFollowsAuthoredCamera = followsAuthoredCamera;
         _lastCanFrameSelection = canFrameSelection;
+        _lastDetailsOpen = detailsOpen;
         var document = _document;
         var sceneIndex = current ? _view!.Snapshot.SceneIndex : null;
         var request = _request;
@@ -342,11 +397,21 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         var canNavigate = _navigateSource is not null;
         var prompt = strings.GetString(followsAuthoredCamera
             ? "SceneInspection.AuthoredCameraPrompt" : "SceneInspection.Prompt");
-        _detailsButton.IsEnabled = current;
-        if (!current) _detailsFlyout.Hide();
         var selected = inspection?.SelectedTarget is not null && inspection.SelectedNodeIndex is { } node &&
                        document is not null && (uint)node < (uint)document.Nodes.Count &&
                        ReferenceEquals(inspection.Domain?.CatalogIdentity, document);
+        // An open flyout keeps its command presented, so the flyout's focus can return to it as it closes.
+        var presented = ShowsIdlePrompt || selected || inspection?.HistoryCount > 0 || failure is not null ||
+                        detailsOpen;
+        if (current && !presented && _detailsButton.FocusState != FocusState.Unfocused)
+        {
+            // A disabled command cannot keep keyboard focus: the mounted viewport above the row takes it first.
+            (_view!.Content as Control)?.Focus(FocusState.Programmatic);
+        }
+
+        _detailsButton.IsEnabled = current && presented;
+        PresentDetailsButton(presented);
+        if (!current) _detailsFlyout.Hide();
         _back.IsEnabled = current && inspection?.HistoryCount > 0;
         _clear.IsEnabled = current && (selected || inspection?.HistoryCount > 0);
         // Empty selection guidance needs the full width, including with long localized captions.
@@ -380,7 +445,8 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         }
         else
         {
-            SummaryText.Text = prompt;
+            var showsPrompt = ShowsIdlePrompt || (followsAuthoredCamera && ShowsAuthoredCameraPrompt);
+            SummaryText.Text = showsPrompt ? prompt : "";
             _identity.Text = "";
             _provenance.Text = "";
             _evidence.Text = "";
@@ -388,7 +454,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
 
         _guidance.Text = prompt;
         _guidance.Visibility = selected ? Visibility.Collapsed : Visibility.Visible;
-        ToolTipService.SetToolTip(SummaryText, SummaryText.Text);
+        ToolTipService.SetToolTip(SummaryText, SummaryText.Text.Length == 0 ? null : SummaryText.Text);
         AutomationProperties.SetName(SummaryText, SummaryText.Text);
         _identity.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
         _provenance.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
@@ -398,6 +464,26 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         ToolTipService.SetToolTip(_provenance, _provenance.Text);
         _error.Text = failure is null ? "" : strings.Format("SceneInspection.Error", failure);
         _error.Visibility = failure is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>
+    ///     Presents the details command, or reserves its place: invisible, not hit-testable and outside the control and
+    ///     content views, so the row keeps its height while nothing is selected and a pick never resizes the viewport.
+    /// </summary>
+    /// <param name="presented">Whether the command is presented.</param>
+    /// <remarks>The caller disables a reserved command, which also takes it out of the tab order.</remarks>
+    private void PresentDetailsButton(bool presented)
+    {
+        _detailsButton.Opacity = presented ? 1 : 0;
+        _detailsButton.IsHitTestVisible = presented;
+        if (presented)
+        {
+            _detailsButton.ClearValue(AutomationProperties.AccessibilityViewProperty);
+        }
+        else
+        {
+            AutomationProperties.SetAccessibilityView(_detailsButton, AccessibilityView.Raw);
+        }
     }
 
     /// <summary>Opens bounded inspection evidence without changing selection, camera, playback or viewport layout.</summary>
@@ -424,6 +510,23 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
 
         if (!_disposed && generation == _generation && IsCurrent() && _activity.IsActive)
             _detailsFlyout.ShowAt(_detailsButton);
+    }
+
+    /// <summary>
+    ///     Publishes the row again once the details flyout has closed and returned focus, so a command kept presented
+    ///     for the open flyout is reserved when nothing is left to inspect.
+    /// </summary>
+    /// <param name="sender">The details flyout.</param>
+    /// <param name="args">Unused.</param>
+    private void OnDetailsClosed(object? sender, object args)
+    {
+        if (!_disposed && !DispatcherQueue.TryEnqueue(RefreshAfterDetails)) RefreshState(true);
+    }
+
+    /// <summary>Publishes the row after a closed details flyout, unless the control was disposed meanwhile.</summary>
+    private void RefreshAfterDetails()
+    {
+        if (!_disposed) RefreshState(true);
     }
 
     /// <summary>Delegates one real selection command and reports failures without replacing the source or navigation owner.</summary>

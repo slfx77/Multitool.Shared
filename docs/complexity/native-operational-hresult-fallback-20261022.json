@@ -1,0 +1,43 @@
+{
+  "schema": "scoped-complexity-addendum-v1",
+  "state": "FOCUSED_BUILD_TEST_AND_SOURCE_BINDING_PASSED",
+  "scope": "Existing native media unsupported-codec classification; no provider, playback or ownership framework changes",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs",
+      "beforeSha256": "9541c35d3381a5d4bf41846236789d9fd886fbe4889500239401590c27f41a6d",
+      "sha256": "67f99c14c5f2041d7d3b23cdac5523e584d7ccf35e775dec1203e42069595984"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/NativeMediaUnsupportedTests.cs",
+      "beforeSha256": "3963e69cff1912079a9ce132d089282af100109d5f64a3b949c1cd32e08dc37c",
+      "sha256": "e8dcf0383342ab3e2fdde652158166ac6fa7f96a1d749ef192fde491fadab6b5"
+    }
+  ],
+  "callable": "NativeMediaUnsupportedException.IsOperationalFailure",
+  "deliberateRepair": {
+    "before": "A short HRESULT list let broad SourceNotSupported or unsupported-track status reinterpret other operating-system failures as codec fallback eligibility.",
+    "after": "Preserve concrete operational exception exclusions and E_ABORT; reject every failed FACILITY_WIN32 HRESULT using the documented severity and 13-bit facility extraction.",
+    "sdkSource": "C:/Program Files (x86)/Windows Kits/10/Include/10.0.26100.0/shared/winerror.h",
+    "sdkDefinitions": "FAILED(hr) tests the sign; HRESULT_FACILITY(hr) is (hr >> 16) & 0x1FFF; FACILITY_WIN32 is 7. HRESULT_FROM_WIN32 composes failing Win32 errors in that facility.",
+    "preservedCapabilitySignals": "Existing Media Foundation unsupported HRESULTs, missing-codec classification, source category 4 without extended error, and explicit unsupported-track metadata retain their prior behavior.",
+    "ownership": "No decoder/input lifetime or cleanup path changes. An excluded original failure propagates through the existing boundary without opening FFmpeg or an application provider."
+  },
+  "cost": {
+    "time": "O(1), one local HRESULT plus a sign comparison and constant-width shift/mask comparison.",
+    "space": "O(1), no new allocation, I/O, process, source read, lock or decoder work.",
+    "reviewLimit": "Source-only analysis, not measured performance, analyzer qualification or installed-Windows-codec acceptance. Prior M6 reviews and receipts remain specific to their recorded hashes."
+  },
+  "portableRegressions": {
+    "newCases": 25,
+    "newTestMethods": 2,
+    "classCases": 58,
+    "classTestMethods": 10,
+    "failureBoundaryCases": "Seven documented read/sharing/locking/disk-full/file-corrupt/invalid-data/CRC HRESULTs across broad category and both unsupported-track statuses: original exception/HRESULT preserved, provider opens remain zero.",
+    "maskBoundaryCases": "Neighboring facilities 6 and 8, success severity with facility 7, and NT-mapped facility 0x1007 remain eligible under their explicit native capability signals.",
+    "existingPositiveCoverage": "Unchanged unsupported-MF cases and NativeWaveformDecoderFallbackTests.CleanNativeRefusalUsesOrderedProvidersAndExactOriginalAudioTimeline retain the missing-codec-to-FFmpeg/application route.",
+    "executedForTheseHashes": true
+  },
+  "limits": "Focused Core.Tests Full and71cases/20methods plus retained WinUI compilation/source binding pass; no installed-codec/native playback, GUI, consumer pin or full application/release acceptance is newly qualified.",
+  "qualification": "docs/validation/native-operational-fallback-20261022.json"
+}

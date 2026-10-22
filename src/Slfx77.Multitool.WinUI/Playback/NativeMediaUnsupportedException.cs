@@ -74,7 +74,8 @@ public sealed class NativeMediaUnsupportedException : NotSupportedException
     /// <returns>An unsupported failure eligible for another decoder, or null when fallback is not justified.</returns>
     /// <remarks>
     ///     Constants are defined in Windows SDK mferror.h. DecodingError alone and MF_E_INVALIDMEDIATYPE
-    ///     do not prove missing codec support. Missing paths, access denial, cancellation and memory exhaustion do not retry.
+    ///     do not prove missing codec support. Failing Win32 operating-system HRESULTs, cancellation and memory
+    ///     exhaustion do not retry, even when a broader native category reports unsupported media.
     /// </remarks>
     public static NativeMediaUnsupportedException? TryCreate(int nativeErrorCode, Exception? nativeError,
         string message)
@@ -104,11 +105,14 @@ public sealed class NativeMediaUnsupportedException : NotSupportedException
     /// <summary>Excludes original operational failures before considering a broader native capability signal.</summary>
     /// <param name="nativeError">The original supplied failure, without unwrapping its contextual causes.</param>
     /// <returns>True when its established type or HRESULT must prevent codec fallback.</returns>
+    /// <remarks>Windows SDK winerror.h defines failure by the sign bit and HRESULT_FACILITY with mask 0x1FFF.
+    /// A failed FACILITY_WIN32 (7) result describes an operating-system failure, not missing media support.</remarks>
     private static bool IsOperationalFailure(Exception? nativeError)
     {
+        var code = nativeError?.HResult ?? 0;
         return nativeError is IOException or InvalidDataException or OperationCanceledException or
                    UnauthorizedAccessException or OutOfMemoryException ||
-               nativeError?.HResult is unchecked((int)0x80070002) or unchecked((int)0x80070003) or
-                   unchecked((int)0x80070005) or unchecked((int)0x80004004) or unchecked((int)0x8007000E);
+               code == unchecked((int)0x80004004) ||
+               code < 0 && ((code >> 16) & 0x1FFF) == 7;
     }
 }

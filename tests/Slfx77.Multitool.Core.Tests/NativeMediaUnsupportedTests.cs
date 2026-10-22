@@ -166,6 +166,85 @@ public sealed class NativeMediaUnsupportedTests
         if (failure is OperationCanceledException canceled) Assert.Equal(token, canceled.CancellationToken);
     }
 
+    /// <summary>Win32 input failures remain the original errors at the actual native-to-provider boundary.</summary>
+    /// <param name="code">A documented read, sharing, locking, space, corrupt-file, invalid-data or CRC failure.</param>
+    /// <param name="status">Zero selects the broad native category; one and two select explicit unsupported track statuses.</param>
+    [Theory]
+    [InlineData(0x8007001Eu, 0)]
+    [InlineData(0x8007001Eu, 1)]
+    [InlineData(0x8007001Eu, 2)]
+    [InlineData(0x80070020u, 0)]
+    [InlineData(0x80070020u, 1)]
+    [InlineData(0x80070020u, 2)]
+    [InlineData(0x80070021u, 0)]
+    [InlineData(0x80070021u, 1)]
+    [InlineData(0x80070021u, 2)]
+    [InlineData(0x80070070u, 0)]
+    [InlineData(0x80070070u, 1)]
+    [InlineData(0x80070070u, 2)]
+    [InlineData(0x80070570u, 0)]
+    [InlineData(0x80070570u, 1)]
+    [InlineData(0x80070570u, 2)]
+    [InlineData(0x8007000Du, 0)]
+    [InlineData(0x8007000Du, 1)]
+    [InlineData(0x8007000Du, 2)]
+    [InlineData(0x80070017u, 0)]
+    [InlineData(0x80070017u, 1)]
+    [InlineData(0x80070017u, 2)]
+    public async Task Win32FailuresPreserveOriginalErrorWithoutOpeningProviders(uint code, int status)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var original = new NativeHResultTestException("Original Windows input operation failed.", unchecked((int)code));
+        await using var owner = new MediaInputOwner(new NativeMediaRetirementTestResource());
+        var provider = new CountingDecliningProvider();
+        var providers = new DecodedMediaProviderChain([provider]);
+        var input = new MediaDecoderInput(Path.Combine(Path.GetTempPath(), "win32-failure.bin"), "original.media");
+        var track = new DecodedMediaTrack("native-audio", DecodedMediaKind.Audio, "AAC", true,
+            Audio: new DecodedAudioFormat(1000, 1));
+        var pending = NativeWaveformDecoderFallback.OpenAsync(input, owner, providers, track, [track],
+            async (lease, _) =>
+            {
+                await lease.DisposeAsync();
+                var unsupported = status == 0
+                    ? NativeMediaUnsupportedException.TryCreate(4, original, "native category")
+                    : NativeMediaUnsupportedException.FromTrackStatus(status, original, "unsupported track");
+                throw (Exception?)unsupported ?? original;
+            }, token).AsTask();
+
+        var failure = await Record.ExceptionAsync(() => pending);
+
+        Assert.NotNull(failure);
+        Assert.Same(original, failure);
+        Assert.Equal(unchecked((int)code), failure.HResult);
+        Assert.Equal(0, provider.OpenCalls);
+    }
+
+    /// <summary>Only failed Win32-facility errors are excluded by the family check, without swallowing adjacent facilities or success.</summary>
+    /// <param name="code">A neighboring facility, success-severity value or distinct NT-mapped facility.</param>
+    [Theory]
+    [InlineData(0x80060020u)]
+    [InlineData(0x80080020u)]
+    [InlineData(0x00070020u)]
+    [InlineData(0x90070020u)]
+    public void Win32FamilyMaskRetainsOtherNativeCapabilitySignals(uint code)
+    {
+        var original = new NativeHResultTestException("Distinct severity or facility.", unchecked((int)code));
+        NativeMediaUnsupportedException?[] failures =
+        [
+            NativeMediaUnsupportedException.TryCreate(4, original, "native category"),
+            NativeMediaUnsupportedException.FromTrackStatus(1, original, "unsupported subtype"),
+            NativeMediaUnsupportedException.FromTrackStatus(2, original, "unsupported properties")
+        ];
+
+        Assert.All(failures, failure =>
+        {
+            Assert.NotNull(failure);
+            Assert.Same(original, failure.InnerException);
+            Assert.Equal(original.HResult, failure.ExtendedErrorCode);
+            Assert.False(failure.IsMissingCodec);
+        });
+    }
+
 #pragma warning disable CA2201 // Actual excluded exception types exercise the native classifier rather than substitute HRESULTs.
     /// <summary>Creates the original operational errors already excluded by the contextual profile factory.</summary>
     /// <param name="kind">The concrete original failure type.</param>

@@ -10,6 +10,25 @@ uses the registered decoded-provider chain after a clean unsupported admission;
 the optional FFmpeg provider discovers installed tools only when invoked.
 Applications bring codecs through the existing interfaces below.
 
+`XboxImaAdpcmAudioSource` also accepts an application-identified absolute stream
+range (`Stream`, offset, available length, channels and sample rate). Applications
+retain container recognition and compatibility policy; Shared verifies the range
+against the seekable stream and reuses its bounded block decoding, exact frame
+seeking and retryable retirement. Construction reads no payload and leaves the
+cursor position unchanged. The stream stays borrowed on construction failure;
+successful construction transfers disposal ownership unless `leaveOpen` is set.
+Synthesized metadata records no RIFF-size or format-extension declarations.
+
+`AsfAudioContainerReader.ReadAsync` exposes `FirstAudioStream` after complete
+container admission. It retains the first audio declaration's raw flags, seven-bit
+stream number and six unsigned base WAVE fields from bytes already inspected.
+Header order is preserved, later declarations are still validated, and private
+codec extensions remain opaque. This metadata does not establish decoder
+availability or choose a playback track. Applications can reuse it instead of
+walking the same header again. The [focused audio API qualification](validation/shared-audio-metadata-20261022.json)
+records the portable range, ownership and ASF regressions; consumer and native
+playback acceptance remain separate.
+
 Waveform analysis opens its own native PCM cursor. If Windows can play the input
 but explicitly cannot supply the requested PCM profile, analysis may use the same
 ordered decoded providers after native cleanup completes. Complete audio catalogs

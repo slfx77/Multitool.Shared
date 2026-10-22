@@ -22,9 +22,13 @@ MEMORY_FIXTURE = r"""
         $script:MemoryCounters = [pscustomobject]@{
             AvailableBytes = 16GB; CommittedBytes = 8GB; CommitLimit = 64GB
         }
+        $script:OriginalWindowsMemoryCounters = (Get-Command Get-MultitoolWindowsMemoryCounters).ScriptBlock
+        function script:Get-MultitoolWindowsMemoryCounters { return $script:MemoryCounters }
+        function script:Get-MultitoolWindowsPerformanceInformation {
+            throw 'Synthetic memory fixtures must not invoke the native reader'
+        }
         function script:Get-CimInstance {
             param($ClassName, $Filter, $ErrorAction)
-            if ($ClassName -eq 'Win32_PerfFormattedData_PerfOS_Memory') { return $script:MemoryCounters }
             if ($ClassName -eq 'Win32_Process') { return }
             throw "Unexpected native query: $ClassName"
         }
@@ -437,9 +441,7 @@ class BuildCoordinationTests(unittest.TestCase):
         result = self.invoke("""
             & (Get-Module Multitool.Build) {
                 $script:MemoryReads=0
-                function script:Get-CimInstance {
-                    param($ClassName,$ErrorAction)
-                    if ($ClassName -ne 'Win32_PerfFormattedData_PerfOS_Memory') { throw 'Unexpected native query' }
+                function script:Get-MultitoolWindowsMemoryCounters {
                     $script:MemoryReads++
                     $available=if ($script:MemoryReads -eq 1) { 16GB } else { 1GB }
                     return [pscustomobject]@{AvailableBytes=$available;CommittedBytes=29GB;CommitLimit=32GB}
@@ -455,6 +457,100 @@ class BuildCoordinationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("physical available 1 GiB (minimum 1 GiB)", result.stdout)
         self.assertIn("commit headroom 3 GiB (minimum 3 GiB)", result.stdout)
+
+    def test_native_page_counters_scale_current_capacity_without_cim(self):
+        """Production conversion uses the returned page size and current capacity, including zero exhaustion."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                function script:Get-MultitoolWindowsMemoryCounters { & $script:OriginalWindowsMemoryCounters }
+                function script:Get-MultitoolWindowsPerformanceInformation { return $script:NativePages }
+                function script:Get-CimInstance { throw 'Memory observation must not use CIM' }
+                $pageSize=[uint64]65536
+                $script:NativePages=[pscustomobject]@{
+                    PageSize=[UIntPtr]::new($pageSize)
+                    PhysicalTotal=[UIntPtr]::new([uint64](32GB/$pageSize))
+                    PhysicalAvailable=[UIntPtr]::new([uint64](1GB/$pageSize))
+                    CommitTotal=[UIntPtr]::new([uint64](28GB/$pageSize))
+                    CommitLimit=[UIntPtr]::new([uint64](32GB/$pageSize))
+                    ConfiguredPagefileMaximumBytes=128GB
+                }
+                $memory=Get-MultitoolBuildMemory
+                if ($memory.FreeGB -ne 1 -or $memory.CommittedGB -ne 28 -or $memory.CommitLimitGB -ne 32 -or
+                    $memory.CommitHeadroomGB -ne 4) { throw 'Native page scaling or current commit accounting changed' }
+                $script:NativePages.PhysicalAvailable=[UIntPtr]::Zero
+                $script:NativePages.CommitTotal=$script:NativePages.CommitLimit
+                $memory=Get-MultitoolBuildMemory
+                if ($memory.FreeGB -ne 0 -or $memory.CommitHeadroomGB -ne 0 -or $memory.CommitLimitGB -ne 32) {
+                    throw 'Exhaustion was rejected or configured growth was substituted for current capacity'
+                }
+                $script:NativePages.CommitTotal=[UIntPtr]::Zero
+                if ((Get-MultitoolBuildMemory).CommittedGB -ne 0) { throw 'Zero commitment is valid' }
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_native_page_counter_validation_is_exact_and_fail_closed(self):
+        """Reject inconsistent, fractional, nonfinite and overflowing pages before byte conversion."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                $good=@{PageSize=4096;PhysicalTotal=4;PhysicalAvailable=1;CommitTotal=2;CommitLimit=8}
+                $changes=@(
+                    @{PageSize=0}, @{PageSize=-1}, @{PageSize=[double]::NaN}, @{PageSize=[double]::PositiveInfinity},
+                    @{PageSize=[decimal][long]::MaxValue+1}, @{PhysicalTotal=0}, @{PhysicalAvailable=5},
+                    @{PhysicalAvailable=-1}, @{PhysicalAvailable=1.5}, @{CommitTotal=9}, @{CommitLimit=0},
+                    @{CommitTotal=$null}, @{CommitTotal='not a number'}, @{CommitLimit=[uint64]::MaxValue},
+                    @{PhysicalTotal=[uint64]::MaxValue}, @{PageSize=1;CommitLimit=[decimal][long]::MaxValue+1}
+                )
+                foreach ($change in $changes) {
+                    $pages=$good.Clone()
+                    foreach ($entry in $change.GetEnumerator()) { $pages[$entry.Key]=$entry.Value }
+                    try { ConvertFrom-MultitoolWindowsPerformanceInformation ([pscustomobject]$pages); throw 'Invalid native pages accepted' }
+                    catch { if ($_.Exception.Message -notlike 'Invalid memory snapshot:*') { throw } }
+                }
+                $missing=$good.Clone();$missing.Remove('CommitTotal')
+                foreach ($pages in @($null,[pscustomobject]$missing,@([pscustomobject]$good,[pscustomobject]$good))) {
+                    try { ConvertFrom-MultitoolWindowsPerformanceInformation $pages; throw 'Incomplete native observation accepted' }
+                    catch { if ($_.Exception.Message -notlike 'Invalid memory snapshot:*') { throw } }
+                }
+                $limit=[decimal][long]::MaxValue
+                $bytes=ConvertFrom-MultitoolWindowsPerformanceInformation ([pscustomobject]@{
+                    PageSize=1;PhysicalTotal=$limit;PhysicalAvailable=$limit;CommitTotal=$limit;CommitLimit=$limit
+                })
+                if ($bytes.AvailableBytes -cne [long]::MaxValue -or $bytes.CommittedBytes -cne [long]::MaxValue -or
+                    $bytes.CommitLimit -cne [long]::MaxValue) { throw 'Valid exact byte boundary was rounded' }
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_native_memory_failure_releases_lease_without_provider_fallback(self):
+        """A failed OS observation releases partial ownership and cannot silently use another capacity source."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                function script:Get-MultitoolWindowsMemoryCounters { & $script:OriginalWindowsMemoryCounters }
+                function script:Get-MultitoolWindowsPerformanceInformation {
+                    throw [ComponentModel.Win32Exception]::new(5,'Synthetic native memory failure')
+                }
+                function script:Get-CimInstance { throw 'Memory failure must not fall back to CIM' }
+                $script:OriginalExit=(Get-Command Exit-MultitoolBuildSlot).ScriptBlock
+                $script:ReleasedLeases=[Collections.Generic.List[object]]::new()
+                function script:Exit-MultitoolBuildSlot {
+                    param($Lease)
+                    & $script:OriginalExit $Lease
+                    $script:ReleasedLeases.Add($Lease)
+                }
+                try {
+                    Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1
+                    throw 'Failed native memory was accepted'
+                } catch { if ($_.Exception.Message -notlike '*Synthetic native memory failure*') { throw } }
+                if ($script:ReleasedLeases.Count -ne 1 -or -not $script:ReleasedLeases[0].Released -or
+                    -not $script:ReleasedLeases[0].Checkout.SafeWaitHandle.IsClosed) { throw 'Native failure leaked checkout ownership' }
+                $script:MemoryCounters=[pscustomobject]@{AvailableBytes=2GB;CommittedBytes=8GB;CommitLimit=32GB}
+                function script:Get-MultitoolWindowsMemoryCounters { return $script:MemoryCounters }
+                $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1
+                Exit-MultitoolBuildSlot $lease
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_invalid_windows_memory_snapshot_releases_checkout(self):
         """Invalid or unavailable counters fail closed and dispose the partially acquired lease."""
@@ -506,6 +602,7 @@ class BuildCoordinationTests(unittest.TestCase):
             & (Get-Module Multitool.Build) {
                 Set-Variable IsWindows -Value $false -Scope Script
                 function script:Get-CimInstance { throw 'Non-Windows admission queried Windows' }
+                function script:Get-MultitoolWindowsMemoryCounters { throw 'Non-Windows admission invoked native Windows memory' }
                 function script:Get-MultitoolFreeMemoryGB { return 3.0 }
                 try {
                     Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 0.2

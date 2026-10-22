@@ -1,0 +1,122 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Incremental Windows native build-memory observation only: three new private PowerShell helpers, the embedded native Capture/PInvoke, changed Get-MultitoolBuildMemory reader selection, three new tests and changed existing test seams/bodies. Unchanged admission, thresholds, mutex ownership, compiler discovery, invocation and non-Windows reader internals are dependencies, not a new broad review. Historical callable reviews remain unchanged.",
+  "hashDefinition": "SHA-256 of each exact complete current source file, relative to canonical Multitool.Shared; any edit invalidates all review entries for that path. Embedded C# and PowerShell bodies are bound by their enclosing file hash.",
+  "sourceFiles": [
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sourceSha256": "1a130bcafde0003662664771b70b7669b513690c4b535549fbf04a7be1ad5d0c",
+      "byteLength": 32248
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "sourceSha256": "06c1d83d3ab48fadb297a7ff37ca51513748be29694fe3fe22848d0d7f8c1e6c",
+      "byteLength": 53580
+    }
+  ],
+  "costVariables": {
+    "S_C": "S is the number of materialized observations, normally one; C is the total numeric/property representation length converted or diagnosed. The native struct has fixed-width primitive fields, so production S=1 and C is bounded. Tests can inject malformed or multiple values.",
+    "M": "Bytes/lines read from the retained /proc/meminfo fallback. That unchanged non-Windows implementation has O(M) read/filter storage and filesystem duration.",
+    "L_O": "L is test script, argument, path and environment character count; O is captured stdout/stderr size. Captured diagnostics are not subject to a byte cap in the existing test harness.",
+    "K_E": "K is the synthetic observation-case count; E is the number of override entries per case. The new malformed-page test fixes K=16 overrides, three incomplete observations and one exact boundary; E is at most two. Fixture maps contain five fields.",
+    "H_compile_H_os": "H_compile/S_compile are external Add-Type compilation/type-loading time/storage on first native-helper use in a PowerShell host. H_os/S_os are K32GetPerformanceInfo, marshalling, OS scheduling and exception-construction costs. Neither has a hard per-call deadline here or a finite input-derived elapsed-time bound.",
+    "H_test_H_admit": "H_test/S_test include existing PowerShell subprocess startup/import, framework assertions and real filesystem/mutex operations; H_admit/S_admit denote the inherited admission/retirement work, including polling and native handle operations. Test subprocess timeout and admission polling deadlines are operational policies, not guarantees that every external operation can be interrupted. Child-process memory is separate from Python auxiliary storage."
+  },
+  "qualification": {
+    "review": "Source-only incremental callable analysis and exact source hashes. This author executed no builds, tests, module import, Add-Type or native memory observation for the review.",
+    "parentReportedExecution": "Parent reports all 28 affected tests passed in 39.292 seconds at these unchanged hashes, and one fresh native observation completed in 2.252 seconds with 2.1315 GiB physical availability and 24.0414 GiB current commit headroom. These are individual observations, not a latency guarantee or an independent benchmark.",
+    "limits": "The earlier stalled launcher was observed, but its exact blocked frame was not. Replacing the old unbounded memory-provider call does not establish that CIM caused that stall. Lazy Add-Type and the native OS call still have external duration; a whole-launcher startup/watchdog bound is a separate responsibility. No repository-wide M6, platform, analyzer-debt or performance-completion claim."
+  },
+  "files": [
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sourceSha256": "1a130bcafde0003662664771b70b7669b513690c4b535549fbf04a7be1ad5d0c",
+      "callable": "Get-MultitoolWindowsPerformanceInformation() [27-81]",
+      "time": "O(1) local type lookup/dispatch + H_os; first use additionally H_compile",
+      "auxiliarySpace": "O(1) local state and fixed result + S_os; first use additionally S_compile and the retained loaded helper type",
+      "assumptionsAndExternalCosts": "The fixed embedded helper is lazily compiled only on this path, so import, non-Windows and mocked counter paths do not invoke Add-Type or Windows APIs. Ordinary serialized host use reuses the loaded type. No project binary, WSL or CIM memory provider is required. Type lookup, compilation, native dispatch and their errors propagate; no fallback capacity or internal per-call timeout is invented.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sourceSha256": "1a130bcafde0003662664771b70b7669b513690c4b535549fbf04a7be1ad5d0c",
+      "callable": "WindowsMemoryV1.Capture() [66-75] and GetPerformanceInfo(out PerformanceInformation,uint) PInvoke [61-64]",
+      "time": "O(1) managed size/layout checks + H_os",
+      "auxiliarySpace": "O(1) fixed ABI struct and return value + S_os/exception storage",
+      "assumptionsAndExternalCosts": "Sequential default packing, uint Size, ten UIntPtr counters and three uint counts match the existing maintained WindowsPerformanceInformation layout: 104 bytes on 64-bit and 56 bytes on 32-bit. Passes the actual Marshal.SizeOf result, marshals BOOL explicitly, searches System32 and checks the returned Size. API false captures its Win32 error; incomplete observations throw. The OS call is synchronous and is not interrupted by admission's between-operation deadline checks.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sourceSha256": "1a130bcafde0003662664771b70b7669b513690c4b535549fbf04a7be1ad5d0c",
+      "callable": "ConvertFrom-MultitoolWindowsPerformanceInformation($Information) [83-122]",
+      "time": "O(S + C); O(1) for the actual single fixed-width native observation",
+      "auxiliarySpace": "O(S + C) materialization/conversion scratch plus five-entry map; O(1) for the native observation",
+      "assumptionsAndExternalCosts": "Assumes the native primitive struct or trusted synthetic primitive properties; arbitrary user-defined conversion/property code is not assigned constant cost. Materializes S before rejecting any count other than one. Five fields are required; UIntPtr uses ToUInt64, finite detection uses double, and exact integer/overflow checks use decimal. Positive page size/total physical/current limit and available<=total/commit<=limit precede scaling; division bounds both total products by exact Int64.MaxValue before multiplication. Zero availability/commit/headroom remain valid. Uses only current returned PageSize/CommitLimit, never configured future pagefile capacity.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sourceSha256": "1a130bcafde0003662664771b70b7669b513690c4b535549fbf04a7be1ad5d0c",
+      "callable": "Get-MultitoolWindowsMemoryCounters() [124-127]",
+      "time": "O(S + C) + H_os and first-use H_compile",
+      "auxiliarySpace": "O(S + C) + S_os and first-use S_compile/type storage",
+      "assumptionsAndExternalCosts": "One existing-module private seam composes native capture and exact conversion. Does not cache capacity, launch another host or catch an observation failure into a fallback. Tests restore its original ScriptBlock when exercising conversion and otherwise replace it with bounded byte counters.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sourceSha256": "1a130bcafde0003662664771b70b7669b513690c4b535549fbf04a7be1ad5d0c",
+      "callable": "Get-MultitoolBuildMemory() [129-169]: native reader selection and retained validation/materialization",
+      "time": "Windows O(S + C) + native-reader costs above; retained non-Windows O(M) + filesystem duration",
+      "auxiliarySpace": "Windows O(S + C) + native-reader storage above; retained non-Windows O(M)",
+      "assumptionsAndExternalCosts": "Only the Windows byte-counter source changes. Retains one-observation/three-counter finite/nonnegative checks and committed<=positive current limit, then returns the existing four double-valued GiB fields. Physical availability and commit headroom remain distinct; thresholds/exports/lease fields are unchanged. Non-Windows still uses the existing physical reader and leaves all commit fields null. No new claim of exact double precision at extreme Int64 values is made; exact validation/scaling happens in the new converter before the existing GiB projection.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "sourceSha256": "06c1d83d3ab48fadb297a7ff37ca51513748be29694fe3fe22848d0d7f8c1e6c",
+      "callable": "MEMORY_FIXTURE module block [18-36], script:Get-MultitoolWindowsMemoryCounters, script:Get-MultitoolWindowsPerformanceInformation and script:Get-CimInstance",
+      "time": "O(L) fixture installation; O(1) fixed mock dispatch/return or bounded diagnostic, plus host/module binding H_test",
+      "auxiliarySpace": "O(L) script/type bindings and fixed three-field counter map; separate host S_test",
+      "assumptionsAndExternalCosts": "Preserves the production-pool identity assertion and UUID Local test mutex namespace. Saves the real byte-reader ScriptBlock, supplies synthetic counters and traps accidental raw native calls. Win32_Process discovery remains the sole permitted empty CIM mock; memory/other CIM queries throw. Existing invoke/worker harness bodies are not changed or re-audited, but now consume this seam. Tests do not acquire the production mutex pool or need Add-Type/native memory sampling.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "sourceSha256": "06c1d83d3ab48fadb297a7ff37ca51513748be29694fe3fe22848d0d7f8c1e6c",
+      "callable": "BuildCoordinationTests.test_native_page_counters_scale_current_capacity_without_cim() and embedded original-reader/raw-page/CIM mocks [461-490]",
+      "time": "O(L + O) + three fixed reader/converter calls + H_test",
+      "auxiliarySpace": "O(L + O) Python capture plus fixed native-page/byte maps and separate S_test",
+      "assumptionsAndExternalCosts": "Exercises the original byte-reader wrapper and real converter while mocking only the raw observation. UIntPtr counters with a 65536-byte page distinguish scaling from a fixed 4096 assumption; checks 1/28/32/4 GiB values, ignores fake configured 128 GiB growth, and verifies valid zero exhaustion/zero commitment. CIM is trapped and no actual Add-Type/native call occurs. One unchanged invoke subprocess has its existing 15-second operational timeout and no output-byte cap.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "sourceSha256": "06c1d83d3ab48fadb297a7ff37ca51513748be29694fe3fe22848d0d7f8c1e6c",
+      "callable": "BuildCoordinationTests.test_native_page_counter_validation_is_exact_and_fail_closed() and embedded case/override loops [492-523]",
+      "time": "O(L + O + K*(5 + E + C)) + H_test; fixed authored matrix",
+      "auxiliarySpace": "O(L + O + K*E + C) matrix/maps/capture plus separate S_test",
+      "assumptionsAndExternalCosts": "Sixteen override cases cover nonfinite/fractional/negative/missing/inconsistent/overflow conditions; three more observations cover null, a missing field and multiple snapshots. Fixed five-field maps are cloned, at most two override entries applied, and only the converter is invoked. The final page-size-one Int64.MaxValue case independently detects double-rounded boundary handling. Exception filters rethrow unrelated failures; no source-text oracle, native sampling or admission retry is added.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "sourceSha256": "06c1d83d3ab48fadb297a7ff37ca51513748be29694fe3fe22848d0d7f8c1e6c",
+      "callable": "BuildCoordinationTests.test_native_memory_failure_releases_lease_without_provider_fallback() and embedded reader/CIM/Exit mocks [525-553]",
+      "time": "O(L + O) + two inherited admission attempts/retirements H_admit + H_test",
+      "auxiliarySpace": "O(L + O) capture plus fixed observations, two retained lease references/handles S_admit and separate S_test",
+      "assumptionsAndExternalCosts": "Restores the real byte wrapper and injects a Win32Exception at raw observation; forbids CIM fallback. Exit spy delegates to real retirement before recording a lease. Verifies the one failure lease is Released with closed checkout handle, restores valid byte counters, then reacquires/releases the same checkout. Each admission supplies TimeoutSeconds=1, but synchronous native/mutex operations are not hard bounded by that polling deadline. The injected failure and success use no real memory API/SDK and no automatic failure retry.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "sourceSha256": "06c1d83d3ab48fadb297a7ff37ca51513748be29694fe3fe22848d0d7f8c1e6c",
+      "callable": "Changed test_invocation_remeasures_physical_memory_and_forwards_thresholds() and script:Get-MultitoolWindowsMemoryCounters [439-459]; changed test_non_windows_admission_retains_four_gib_physical_default() and new native-counter trap [599-618]",
+      "time": "O(L + O) + existing invocation/admission H_test/H_admit; memory mocks O(1), inherited fake-dotnet argument scan O(argument count)",
+      "auxiliarySpace": "O(L + O) captured text/arguments plus fixed memory/lease state and separate S_test/S_admit",
+      "assumptionsAndExternalCosts": "Remeasurement moves its existing two-value memory sequence to the byte-reader seam, retaining slot-held node-count and threshold assertions and fake SDK. Simulated non-Windows adds a native-counter trap alongside its existing CIM trap, preserving physical-only default refusal and explicit-floor success with null commit fields. No non-Windows implementation or previous invalid-byte/threshold/mutex cases are replaced. Existing poll/sleep/cleanup and subprocess deadlines retain their external-operation limitations.",
+      "status": "reviewed"
+    }
+  ]
+}

@@ -16,9 +16,14 @@ memory capacity. Windows defaults require **1 GiB of available physical RAM and
 One deadline covers admission. Interrupted mutex owners are recoverable; no
 persistent semaphore permits can be lost.
 
-Windows reads `AvailableBytes`, `CommittedBytes` and `CommitLimit` together from
-`Win32_PerfFormattedData_PerfOS_Memory` through native CIM. Commit headroom is
-`CommitLimit - CommittedBytes`. The current commit limit already incorporates
+Windows reads `PhysicalAvailable`, `PhysicalTotal`, `CommitTotal`, `CommitLimit`
+and `PageSize` together through System32 `kernel32!K32GetPerformanceInfo`, using
+the same native layout as `SystemAvailableMemory.CaptureCapacity`. A small,
+lazy process-local `Add-Type` helper supplies this observation without loading a
+built project binary or invoking a CIM provider. Pointer-sized page counts are
+validated and scaled by the returned page size with exact overflow checks before
+conversion to GiB. Commit headroom is `CommitLimit - CommitTotal`, scaled to bytes.
+The current commit limit already incorporates
 physical memory and allocated pagefiles; physical RAM is not added again. Windows
 distinguishes this current capacity from potential pagefile expansion. Configured
 pagefile maximums and unused virtual address space are not admission capacity.
@@ -38,6 +43,15 @@ without an available slot explicitly says the counters were not sampled.
 These are admission snapshots, not reservations against later allocations by
 other applications. Memory measurement does not launch WSL or change pagefiles,
 system settings or another process.
+
+The first Windows observation compiles the small interop helper in-process;
+later observations reuse it. Helper initialization and the native OS call still
+have external duration. The coordinator checks its admission deadline between
+operations; a caller needing a hard whole-startup bound must own a separate
+parent watchdog. One launcher was observed stalled for 309 seconds before its
+worker or outputs existed, despite a 120-second admission timeout. Its blocked
+frame was not observed. The former synchronous CIM memory query had no per-call
+bound, but that fact does not prove it caused the observed stall.
 
 Checkout locks protect the addressed physical checkout's output tree. Do not run
 a submodule's wrapper independently while a containing application is building,
@@ -132,6 +146,11 @@ processes, so tests do not occupy or wait on real build slots. Production caller
 retain the existing fixed global pool. Coverage includes low physical RAM with sufficient commit capacity, abundant
 RAM with insufficient commit capacity, invalid counter snapshots, explicit floors,
 slot-held remeasurement, non-Windows physical-only defaults and one-node selection.
+The native conversion checks use synthetic page observations, including a different
+page size, zero exhaustion, pointer-sized counters, inconsistent/overflowing values,
+and exact signed-byte boundaries. Reader failure must release the partially acquired
+lease without a provider or physical-only fallback. These mocks do not validate an
+actual Windows API call or its duration.
 Selected-framework forwarding to a fake SDK, observational dry runs and rejection
 of narrowed explicit restores before admission remain covered. These checks do not replace
 actual consumer solution/direct-project builds and published-payload validation.

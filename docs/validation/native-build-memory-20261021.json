@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "scope": "In-process Windows build-admission memory reader; no renderer or consumer qualification.",
+  "startedUtc": "2026-10-21T23:39:25.801019+00:00",
+  "finishedUtc": "2026-10-21T23:40:07.767428+00:00",
+  "sourceFiles": {
+    "tools/scripts/Multitool.Build.psm1": "1a130bcafde0003662664771b70b7669b513690c4b535549fbf04a7be1ad5d0c",
+    "tools/tests/test_build_coordination.py": "06c1d83d3ab48fadb297a7ff37ca51513748be29694fe3fe22848d0d7f8c1e6c",
+    "docs/build-coordination.md": "df2879425157777db0f0f092ac33950622b63df244d5b4732699239d9d3181a1"
+  },
+  "tests": {
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "elapsedSeconds": 39.70931629999541,
+    "includes": [
+      "native page scaling/current capacity",
+      "malformed/overflow/inconsistent observations fail closed",
+      "native failure releases partial lease without provider fallback",
+      "existing mutex/admission/invocation cases"
+    ]
+  },
+  "nativeObservation": {
+    "FreeGB": 2.1315383911132812,
+    "CommittedGB": 71.7060317993164,
+    "CommitLimitGB": 95.74740219116211,
+    "CommitHeadroomGB": 24.041370391845703
+  },
+  "nativeObservationSeconds": 2.252278900006786,
+  "evidence": {
+    "result.json": {
+      "path": "TestOutput/d1-native-successor-20261021/memory-qualification/result.json",
+      "sha256": "2f8849fee495717314beec434afbf6900da50f0ad6ad2ef9aff8b270f0d1f82a"
+    },
+    "tests.stdout.log": {
+      "path": "TestOutput/d1-native-successor-20261021/memory-qualification/tests.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tests.stderr.log": {
+      "path": "TestOutput/d1-native-successor-20261021/memory-qualification/tests.stderr.log",
+      "sha256": "1a1e37312351cefd5675a3c8e82a13dc67e4f11fe880f7262444b051e91e6478"
+    },
+    "native.stdout.log": {
+      "path": "TestOutput/d1-native-successor-20261021/memory-qualification/native.stdout.log",
+      "sha256": "a219d1351a9534c1b94caac4da90976872acdf3df13e143f1b424d4dd1aa74a2"
+    },
+    "native.stderr.log": {
+      "path": "TestOutput/d1-native-successor-20261021/memory-qualification/native.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "callableReview": {
+    "path": "docs/complexity/native-build-memory-20261021.json",
+    "sha256": "901a72dbd11d2a45c748b16b83cf768e4da51585486f252fd95fa36e4fd0bbba"
+  },
+  "sdkInvoked": false,
+  "currentThresholdsPreserved": true,
+  "mutexPoolPreserved": true,
+  "nonWindowsPreserved": true,
+  "historicalStallCauseProven": false,
+  "hardPerCallLatencyGuaranteed": false,
+  "rendererAcceptance": false,
+  "passed": true
+}

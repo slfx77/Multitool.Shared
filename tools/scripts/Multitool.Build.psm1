@@ -24,6 +24,108 @@ function Get-MultitoolFreeMemoryGB {
     throw 'Available physical memory cannot be measured on this host.'
 }
 
+function Get-MultitoolWindowsPerformanceInformation {
+    <# .SYNOPSIS Reads the native page counters in-process, without a provider or built project dependency. #>
+    if (-not ('Slfx77.Multitool.BuildTools.WindowsMemoryV1' -as [type])) {
+        # Keep import and non-Windows/mock paths free of compilation and native calls.
+        # Layout and scaling follow Media.Processing/Processes/SystemAvailableMemory.cs.
+        Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.IO;
+using System.Runtime.InteropServices;
+
+namespace Slfx77.Multitool.BuildTools
+{
+    public static class WindowsMemoryV1
+    {
+        [StructLayout(LayoutKind.Sequential)]
+        public struct PerformanceInformation
+        {
+            public uint Size;
+            public UIntPtr CommitTotal;
+            public UIntPtr CommitLimit;
+            public UIntPtr CommitPeak;
+            public UIntPtr PhysicalTotal;
+            public UIntPtr PhysicalAvailable;
+            public UIntPtr SystemCache;
+            public UIntPtr KernelTotal;
+            public UIntPtr KernelPaged;
+            public UIntPtr KernelNonpaged;
+            public UIntPtr PageSize;
+            public uint HandleCount;
+            public uint ProcessCount;
+            public uint ThreadCount;
+        }
+
+        [DllImport("kernel32.dll", EntryPoint = "K32GetPerformanceInfo", ExactSpelling = true, SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetPerformanceInfo(out PerformanceInformation information, uint size);
+
+        public static PerformanceInformation Capture()
+        {
+            uint size = (uint)Marshal.SizeOf<PerformanceInformation>();
+            PerformanceInformation information;
+            if (!GetPerformanceInfo(out information, size))
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not read current Windows memory capacity.");
+            if (information.Size != size)
+                throw new IOException("Invalid memory snapshot: Windows returned an incomplete performance observation.");
+            return information;
+        }
+    }
+}
+'@ -ErrorAction Stop
+    }
+    return [Slfx77.Multitool.BuildTools.WindowsMemoryV1]::Capture()
+}
+
+function ConvertFrom-MultitoolWindowsPerformanceInformation {
+    <# .SYNOPSIS Validates native page counters before exact, checked byte scaling. #>
+    param($Information)
+    $snapshots = @($Information)
+    if ($snapshots.Count -ne 1 -or $null -eq $snapshots[0]) {
+        throw 'Invalid memory snapshot: expected one Windows performance observation.'
+    }
+    $pages = @{}
+    foreach ($name in 'PageSize', 'PhysicalTotal', 'PhysicalAvailable', 'CommitTotal', 'CommitLimit') {
+        $property = $snapshots[0].PSObject.Properties[$name]
+        if ($null -eq $property -or $null -eq $property.Value) {
+            throw "Invalid memory snapshot: $name is missing."
+        }
+        try {
+            $raw = $property.Value
+            if ($raw -is [UIntPtr]) { $raw = $raw.ToUInt64() }
+            $finite = [double]$raw
+            $value = [decimal]$raw
+        }
+        catch { throw "Invalid memory snapshot: $name is not a numeric page counter." }
+        if (-not [double]::IsFinite($finite) -or $value -lt 0 -or $value -ne [decimal]::Truncate($value)) {
+            throw "Invalid memory snapshot: $name must be a finite nonnegative integer."
+        }
+        $pages[$name] = $value
+    }
+    # Decimal comparisons preserve Int64.MaxValue exactly, unlike its rounded double representation.
+    $maximumBytes = [decimal][long]::MaxValue
+    if ($pages.PageSize -le 0 -or $pages.PageSize -gt $maximumBytes -or
+        $pages.PhysicalTotal -le 0 -or $pages.CommitLimit -le 0 -or
+        $pages.PhysicalAvailable -gt $pages.PhysicalTotal -or $pages.CommitTotal -gt $pages.CommitLimit -or
+        $pages.PhysicalTotal -gt $maximumBytes / $pages.PageSize -or
+        $pages.CommitLimit -gt $maximumBytes / $pages.PageSize) {
+        throw 'Invalid memory snapshot: Windows page counters are inconsistent or overflow supported byte counts.'
+    }
+    return [pscustomobject]@{
+        AvailableBytes = [long]($pages.PhysicalAvailable * $pages.PageSize)
+        CommittedBytes = [long]($pages.CommitTotal * $pages.PageSize)
+        CommitLimit = [long]($pages.CommitLimit * $pages.PageSize)
+    }
+}
+
+function Get-MultitoolWindowsMemoryCounters {
+    <# .SYNOPSIS Supplies validated byte counters; tests replace this private seam without invoking native code. #>
+    return ConvertFrom-MultitoolWindowsPerformanceInformation (Get-MultitoolWindowsPerformanceInformation)
+}
+
 function Get-MultitoolBuildMemory {
     <#
     .SYNOPSIS Reads physical availability and current Windows commit capacity without starting another host.
@@ -38,7 +140,7 @@ function Get-MultitoolBuildMemory {
         }
         return [pscustomobject]@{ FreeGB = $free; CommittedGB = $null; CommitLimitGB = $null; CommitHeadroomGB = $null }
     }
-    $snapshots = @(Get-CimInstance -ClassName Win32_PerfFormattedData_PerfOS_Memory -ErrorAction Stop)
+    $snapshots = @(Get-MultitoolWindowsMemoryCounters)
     if ($snapshots.Count -ne 1 -or $null -eq $snapshots[0]) {
         throw 'Invalid memory snapshot: expected one Windows memory-counter instance.'
     }

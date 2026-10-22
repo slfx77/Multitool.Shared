@@ -28,6 +28,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private readonly NativeSceneInspectionControls? _inspectionControls;
     private readonly NativeSceneMapCoordinator? _mapCoordinator;
     private readonly Action<NativeSceneInspectionSnapshot>? _navigateSource;
+    private readonly NativeSceneOverlayStage? _overlay;
     private readonly NativeSceneRenderControls? _renderControls;
     private readonly NativeSceneSelectionControls? _sceneControls;
     private readonly HashSet<Task> _sceneTasks = [];
@@ -124,6 +125,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _cameraControls = cameraControls;
         _renderControls = renderControls;
         _diagnosticControls = preview?.DiagnosticControls;
+        _overlay = preview?.Overlay;
         _trace = trace;
         _view.Configure(graphics);
         _view.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
@@ -134,6 +136,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _cameraControls.SetLocalization(_window.Localization);
         _renderControls?.SetLocalization(_window.Localization);
         _diagnosticControls?.SetLocalization(_window.Localization);
+        _overlay?.SetLocalization(_window.Localization);
         _renderControls?.SetWindowServices(_window);
         _input = new NativeSceneCameraInput(view, new NativeSceneCameraInputOptions(Vector3.UnitY,
             Math.PI / 12, 11 * Math.PI / 12, 2 * Math.PI, 0.8, 4, true, -Vector3.UnitZ));
@@ -294,6 +297,15 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         if (admitted is null) return false;
 
         var sceneDocument = admitted.Document;
+        // Counted off the UI thread for the statistics strip; a scene choice counts its own roots.
+        SceneDrawStatistics? statistics = null;
+        if (_overlay is not null)
+        {
+            statistics = await Task.Run(() => SceneDrawStatistics.Measure(sceneDocument, admitted.SceneIndex,
+                cancellationToken), cancellationToken);
+            RequireCurrent(operation, cancellationToken);
+        }
+
         var candidate = await _view.PrepareReplacementAsync(
             token => AcquireAsync(sceneDocument, admitted.SceneIndex, snapshot, admitted.DrawRouteFactory, token),
             new NativeScenePreparationOptions(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024),
@@ -319,6 +331,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             if (selectingScene) operation = ++_operation;
             ResetFailureObservation();
             _diagnosticControls?.ClearBinding();
+            _overlay?.ClearStatistics();
             _mapCoordinator?.ClearBinding();
             _inspectionControls?.ClearBinding();
             _cameraControls.ClearBinding();
@@ -382,6 +395,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             RequireCurrent(operation, cancellationToken);
             _diagnosticControls?.Bind(sceneDocument, cancellationToken);
             RequireCurrent(operation, cancellationToken);
+            if (_overlay is { } overlay && statistics is { } drawn) overlay.BindStatistics(sceneDocument.Name, drawn);
             _presentation = admitted;
             _sceneControls?.Bind(admitted);
             RequireCurrent(operation, cancellationToken);
@@ -769,6 +783,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         ResetFailureObservation();
         _layoutCompletion?.TrySetCanceled();
         _diagnosticControls?.ClearBinding();
+        _overlay?.ClearStatistics();
         _mapCoordinator?.ClearBinding();
         _input.ClearBinding();
         _inspectionControls?.ClearBinding();
@@ -846,7 +861,12 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="args">The committed native state notification.</param>
     private void OnStateChanged(object? sender, EventArgs args)
     {
-        if (!_disposed && !_view.Snapshot.IsSourceCurrent) _diagnosticControls?.ClearBinding();
+        if (!_disposed && !_view.Snapshot.IsSourceCurrent)
+        {
+            _diagnosticControls?.ClearBinding();
+            _overlay?.ClearStatistics();
+        }
+
         try
         {
             RefreshLegacyInspection();
@@ -1047,6 +1067,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         }
 
         ObserveControlRetirement(() => _diagnosticControls?.Dispose());
+        ObserveControlRetirement(() => _overlay?.Retire());
         ObserveControlRetirement(() => _mapCoordinator?.Dispose());
         ObserveControlRetirement(() => _inspectionControls?.Dispose());
         ObserveControlRetirement(_cameraControls.Dispose);

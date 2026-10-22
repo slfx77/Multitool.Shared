@@ -67,3 +67,87 @@ records source hashes and costs for the five changed/added methods.
 
 This component does not establish clean recursive builds, release readiness,
 game rendering parity, or completion of the AWE migration.
+
+## Overlay strips (October 21, 2026)
+
+At the owner's request (October 14, 18 and 21: the statistics over the top of the 3D
+view and the text explaining the controls over its bottom, each on a slightly
+darkened background, hideable and shown by default; "The controls shouldn't be an
+overlay over the render at all"; a ^ or V to expand a strip that would need more
+than one line), `NativeScenePreview` keeps the layout above and places its viewport
+in one internal panel, `NativeSceneOverlayStage`, which lays two one-line strips
+over the viewport's edges.
+
+- The command panel above the viewport gains the Overlays button
+  (`SceneOverlay.Options`) after the render commands. Its menu shows or hides each
+  strip ("Show statistics", "Show controls help"); H toggles both while the viewport
+  or a strip's chevron has keyboard focus, with the capture shortcut's admission
+  (not a repeat, the window in the foreground, no Control, Alt or Shift). The state
+  is `ShowStatistics` and `ShowControlsHelp` (default true);
+  `OverlayVisibilityChanged` reports every change once; Shared never persists it.
+  In map mode the button is hidden with the camera and render commands and neither
+  strip shows.
+- The Statistics strip lies over the top of the viewport: the document name, trimmed
+  first, and `SceneStatistics.Values`, the nodes, triangles and distinct textures
+  the adopted scene draws at rest (`Core/Presentation/SceneDrawStatistics`, counted
+  off the UI thread before preparation; a scene choice counts its own roots).
+- The controls help strip lies over the bottom of the viewport:
+  `SceneInspection.Prompt`, the text the inspection row showed before, or
+  `SceneInspection.AuthoredCameraPrompt` while an authored camera is followed. The
+  same text is the help text of the view and of its mounted viewport, the control
+  that takes keyboard focus. It names the camera's mouse actions; when they change,
+  the prompt changes with them. While the strip is hidden, the inspection row below
+  the viewport says when an authored camera is followed. Status and error lines
+  stay outside the viewport.
+- Both strips use `MultitoolSceneOverlayStripStyle` (60% black, the window color in
+  high contrast) with dark-theme text and show one line. A strip overflows when its
+  text's natural one-line width exceeds the strip's width less 16 DIP of padding
+  (`Core/Presentation/SceneOverlayStripLayout`); its text then makes room for a
+  chevron at its trailing end (24 DIP, or one text line if taller, plus a 4 DIP gap)
+  and is cut: the document name trims first and is left out when narrower than the
+  chevron, and counts that still fit stay whole, so the chevron shows exactly when
+  the text is cut. While the text fits, each segment is laid out with the line's
+  spare width beside it, so no rounding can show an ellipsis there. The chevron
+  (top: U+E70D, U+E70E when expanded; bottom: U+E70E, U+E70D when expanded) is a
+  button named "Expand ..." or "Collapse ..." that shows every line, up to 40% of
+  the viewport's height and never less than one line, and collapses the strip
+  again; it stays at the strip's fixed edge, and its tooltip names its action and
+  repeats the strip's whole text, which the line or the height limit may cut. In a
+  viewport under about 115 DIP high the limit leaves one line, so a press only
+  records the expansion for a larger viewport. A strip that fits shows no chevron
+  and keeps its text at full width. Expansion is per strip and preview, collapsed
+  at first and never persisted. The cap is each strip's height constraint, so it
+  follows the viewport's height, also in a host that measures the preview without
+  a height or width limit, where the stage corrects it once from its arranged size,
+  whether that grew or shrank.
+- Only the chevrons take input over the viewport: the strips' text and background
+  are not hit-testable, so a drag that starts on them turns the camera and a click
+  picks the part beneath. Tab and the reading order follow the screen: the commands,
+  the Statistics chevron, the viewport, the help chevron, then the rows below; strip
+  text has no tab stop. A chevron that disappears while it has focus hands focus to
+  the viewport first, while the viewport is shown; map mode, entered from the view
+  mode selector, collapses the viewport with the strips and leaves focus to WinUI.
+- The stage measures as the viewport (as the map in map mode), so no strip,
+  expansion or toggle changes the viewport's size or the camera aspect. Captures
+  read the native frame without the strips.
+- The inspection row below the viewport keeps its height but stays empty until there
+  is something to inspect: `NativeScenePreview` sets the internal
+  `NativeSceneInspectionControls.ShowsIdlePrompt` false, and the row's details
+  button keeps its place while hidden, so a pick never resizes the viewport. The
+  button stays shown while its flyout is open; once the flyout has closed with
+  nothing left to inspect it hides again, handing keyboard focus to the viewport
+  first. `DiagnosticControls` is bound, localized and disposed by the presenter but
+  not placed; a host that wants the notes summary places it.
+- New automation identities under the preview's prefix: `.Statistics`,
+  `.Statistics.Caption`, `.Statistics.Values`, `.Statistics.Expand`,
+  `.ControlsHelp`, `.ControlsHelp.Text`, `.ControlsHelp.Expand`, `.Overlays`,
+  `.Overlays.Statistics` and `.Overlays.ControlsHelp`. Every earlier identity is
+  unchanged.
+
+The ControlGallery's `--native-scene-selection-probe` checks this layout (see its
+README). Pointer input, H and Enter or Space through physical keys, right-to-left,
+fractional display scales and large text scales remain gaps, and so does an
+ExpandCollapse pattern on the chevrons: screen readers learn the state from the
+switched name, as with the map legend and the collapsible panels. The [callable
+review](complexity/scene-preview-overlays-20261019.json) is written from the
+qualified tree after the gate.

@@ -10,14 +10,17 @@
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="CardBackgroundBrush" Color="#80202020" />
             <SolidColorBrush x:Key="CardBorderBrush" Color="#30FFFFFF" />
+            <SolidColorBrush x:Key="MultitoolSceneOverlayScrimBrush" Color="#99000000" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
             <SolidColorBrush x:Key="CardBackgroundBrush" Color="#40FFFFFF" />
             <SolidColorBrush x:Key="CardBorderBrush" Color="#20000000" />
+            <SolidColorBrush x:Key="MultitoolSceneOverlayScrimBrush" Color="#99000000" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
             <SolidColorBrush x:Key="CardBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="CardBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="MultitoolSceneOverlayScrimBrush" Color="{ThemeResource SystemColorWindowColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
     <Style x:Key="MultitoolCardBorderStyle" TargetType="Border">
@@ -25,6 +28,10 @@
         <Setter Property="BorderBrush" Value="{ThemeResource CardBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <!-- Scene preview overlay strips: 60% black under dark-theme text, the window color in high contrast. -->
+    <Style x:Key="MultitoolSceneOverlayStripStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource MultitoolSceneOverlayScrimBrush}" />
     </Style>
     <Style x:Key="CardBorderStyle" TargetType="Border" BasedOn="{StaticResource MultitoolCardBorderStyle}" />
 </ResourceDictionary>

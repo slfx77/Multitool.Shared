@@ -119,8 +119,13 @@ graph records the known method and a separate unresolved truth-target edge; it
 does not infer a target by name. Direct condition truth methods exposed as unary
 operations are recorded normally. This is an operator-specific extension, not an
 inventory of every compiler-generated call, property access, disposal or runtime
-implementation. Its new focused source cases remain unexecuted until a separately
-admitted DevTools build/test pass; historical baseline counts remain historical.
+implementation. The [operator qualification](../../docs/devtools-operator-call-test-diagnostics-20261019.md)
+records 56 passing cases across 28 methods for the original runtime and test
+source. The later [test-only qualification](../../docs/foundation-source-qualification-20261020.md)
+passes both cases in the changed method with no finding in that test file,
+retaining the protected runtime. These are separate recorded phases, not a new
+whole-suite result. Repository-wide graph regeneration and quality remain open;
+the September baseline counts retain their original source and limitations.
 
 Layering policy declares an ordered source layering. `dependencies check` cannot
 express one - it validates central NuGet versions - so `layering` is a separate

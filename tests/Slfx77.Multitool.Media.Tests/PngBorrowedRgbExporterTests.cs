@@ -167,7 +167,7 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
         using var currentOutput = new MemoryStream();
         var token = TestContext.Current.CancellationToken;
 
-        await Raw8PngEncoder.EncodeRgbAsync(3, 2, storage.AsMemory(5, pixels.Length), currentOutput, token);
+        await RawPngEncoder.EncodeRgbAsync(3, 2, storage.AsMemory(5, pixels.Length), currentOutput, token);
         using var legacyOutput = new MemoryStream();
         using (var legacy = Image.WrapMemory<Rgb24>(storage.AsMemory(5, pixels.Length), 3, 2))
         {
@@ -204,7 +204,7 @@ public sealed class PngBorrowedRgbExporterTests : IDisposable
         var legacyBytes = legacyOutput.ToArray();
         using var currentOutput = new MemoryStream();
         started = Stopwatch.GetTimestamp();
-        await Raw8PngEncoder.EncodeRgbAsync(width, height, pixels, currentOutput, token);
+        await RawPngEncoder.EncodeRgbAsync(width, height, pixels, currentOutput, token);
         var newMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         var currentBytes = currentOutput.ToArray();
 

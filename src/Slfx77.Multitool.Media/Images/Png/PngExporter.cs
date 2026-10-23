@@ -1,4 +1,6 @@
+using System.Buffers;
 using System.Buffers.Binary;
+using System.Runtime.InteropServices;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
@@ -8,13 +10,14 @@ using Slfx77.Multitool.Media.IO;
 
 namespace Slfx77.Multitool.Media.Images;
 
-/// <summary>Shares managed raw-RGB24/RGBA8 PNG encoding and the applications' existing image normalization helpers.</summary>
+/// <summary>Shares managed raw PNG encoding and the applications' existing image normalization helpers.</summary>
 /// <remarks>
 ///     Normalized inputs remain borrowed until encoding completes and their memory is never mutated or disposed.
 ///     RGB24/RGBA8 use two row buffers, bounded IDAT storage and external zlib workspace; they preserve exact straight pixels,
 ///     including RGB under zero alpha, while compressed PNG bytes may differ from the previous encoder.
-///     RGBA16 and complete ImageSharp image/normalization paths retain their existing encoder, metadata/frame policies
-///     and compressed-IDAT workspace. File publication still uses a sibling temporary file. Explicit memory-returning
+///     Ordinary-array RGBA16 also uses bounded rows; every memory-manager source retains the existing full-copy encoder.
+///     Complete ImageSharp images/normalization retain existing metadata/frame policies and compressed-IDAT workspace.
+///     File publication still uses a sibling temporary file. Explicit memory-returning
 ///     APIs additionally retain a complete encoded PNG; no total process-memory or encoded-byte parity claim is made.
 /// </remarks>
 public static class PngExporter
@@ -98,7 +101,7 @@ public static class PngExporter
         var pixels = rgbPixels.AsMemory(0, checked(width * height * 3));
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         Task.Run(() => StagedStreamExport.WriteGeneratedAsync(outputPath,
-            (output, token) => Raw8PngEncoder.EncodeRgbAsync(width, height, pixels, output, token),
+            (output, token) => RawPngEncoder.EncodeRgbAsync(width, height, pixels, output, token),
             overwrite: true, cancellationToken: CancellationToken.None), CancellationToken.None).GetAwaiter().GetResult();
     }
 
@@ -120,8 +123,9 @@ public static class PngExporter
     /// <exception cref="ArgumentNullException">The image is null.</exception>
     /// <exception cref="OperationCanceledException">Cancellation prevents a completed result from being returned.</exception>
     /// <remarks>
-    ///     Uses one encoder worker, one owned Rgba64 image and the complete encoded output buffer.
-    ///     ImageSharp's compressed-IDAT workspace is an additional external allocation.
+    ///     Ordinary arrays/slices use two rows, bounded IDAT storage and external zlib workspace. Every memory-manager
+    ///     source retains one owned Rgba64 image and ImageSharp's compressed-IDAT workspace. This memory-returning API
+    ///     additionally retains the complete encoded output buffer and its returned array copy.
     /// </remarks>
     public static byte[] Encode(Rgba16Image image, CancellationToken cancellationToken = default)
     {
@@ -206,7 +210,7 @@ public static class PngExporter
         if (!destination.CanWrite)
             throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
         cancellationToken.ThrowIfCancellationRequested();
-        await Raw8PngEncoder.EncodeAsync(image, destination, cancellationToken).ConfigureAwait(false);
+        await RawPngEncoder.EncodeAsync(image, destination, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -220,8 +224,9 @@ public static class PngExporter
     /// <exception cref="IOException">The destination cannot accept encoded bytes.</exception>
     /// <exception cref="OperationCanceledException">Copying or encoding is canceled.</exception>
     /// <remarks>
-    ///     Call from a processing worker: copying is synchronous and the encoder is limited to one worker.
-    ///     One complete Rgba64 image is retained in addition to ImageSharp's compressed-IDAT workspace.
+    ///     Call from a processing worker. Ordinary arrays/slices use two rows, bounded IDAT and external zlib workspace.
+    ///     Every memory-manager source retains the existing complete Rgba64 copy and ImageSharp encoder, so all borrowed
+    ///     source reads still complete before output begins. No manager is admitted merely because it can expose an array.
     /// </remarks>
     public static async Task WriteAsync(Rgba16Image image, Stream destination,
         CancellationToken cancellationToken = default)
@@ -231,6 +236,16 @@ public static class PngExporter
         if (!destination.CanWrite)
             throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
         cancellationToken.ThrowIfCancellationRequested();
+        // TryGetArray alone can unwrap a custom manager whose GetSpan may fault on a later row.
+        // Exclude every manager first, retaining its exact copy-before-output behavior below.
+        if (!MemoryMarshal.TryGetMemoryManager<byte, MemoryManager<byte>>(image.Pixels, out _) &&
+            MemoryMarshal.TryGetArray(image.Pixels, out var storage))
+        {
+            await RawPngEncoder.EncodeRgba16Async(image, storage, destination, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            return;
+        }
+
         var configuration = Configuration.Default.Clone();
         configuration.MaxDegreeOfParallelism = 1;
         using var pixels = new Image<Rgba64>(configuration, image.Width, image.Height);

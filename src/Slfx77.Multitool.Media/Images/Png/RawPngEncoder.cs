@@ -6,15 +6,15 @@ using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Images;
 
-/// <summary>Encodes borrowed RGB24 and RGBA8 pixels with a managed Paeth PNG row filter and the existing bounded-IDAT kernel.</summary>
+/// <summary>Encodes borrowed RGB24, RGBA8 and ordinary-array RGBA16 pixels with Paeth and the bounded-IDAT kernel.</summary>
 /// <remarks>
 ///     Adapted from BethesdaMultitool Core/Imaging/TruecolorPngStreamWriter's straight-byte/chunk kernel.
 ///     Retains the former normalized raw wrapper's Paeth/Optimal policy and generated default physical density;
 ///     no image decoding, authored-metadata processing or color transformation.
 ///     Two row buffers, one at-most-one-MiB IDAT buffer and zlib workspace are retained. The caller owns pixels/output.
-///     PNG bytes may differ from the previous ImageSharp encoding; decoded pixels and PNG RGB8/RGBA8 semantics do not.
+///     PNG bytes may differ from the previous ImageSharp encoding; decoded samples retain their exact channel precision.
 /// </remarks>
-internal static class Raw8PngEncoder
+internal static class RawPngEncoder
 {
     private const int MaximumChunkBytes = 1024 * 1024;
     private const int CancellationBlockBytes = 16384;
@@ -58,7 +58,24 @@ internal static class Raw8PngEncoder
         return EncodeCoreAsync(width, height, pixels, 3, destination, cancellationToken);
     }
 
-    /// <summary>Uses the same Paeth/Optimal, default-density and borrowed-output policy for the two fixed raw layouts.</summary>
+    /// <summary>Writes proven ordinary-array little-endian RGBA16 as PNG big-endian samples without a whole-image copy.</summary>
+    /// <param name="image">Validated dimensions and stable little-endian RGBA16 description.</param>
+    /// <param name="pixels">Exact ordinary-array slice admitted before this call; no memory-manager owner is borrowed.</param>
+    /// <param name="destination">Writable borrowed output; a failure may leave partial PNG bytes.</param>
+    /// <param name="cancellationToken">Cancellation during bounded filtering, compression and physical output.</param>
+    /// <returns>Completion after the complete RGBA16 PNG has been written.</returns>
+    internal static Task EncodeRgba16Async(Rgba16Image image, ArraySegment<byte> pixels, Stream destination,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        if (pixels.Array is null || pixels.Count != image.Pixels.Length)
+        {
+            throw new ArgumentException("The RGBA16 array slice does not match the image description.", nameof(pixels));
+        }
+        return EncodeCoreAsync(image.Width, image.Height, pixels.AsMemory(), 8, destination, cancellationToken);
+    }
+
+    /// <summary>Uses the same Paeth/Optimal, default-density and borrowed-output policy for the three fixed raw layouts.</summary>
     private static async Task EncodeCoreAsync(int width, int height, ReadOnlyMemory<byte> pixels, int bytesPerPixel,
         Stream destination, CancellationToken cancellationToken)
     {
@@ -72,7 +89,7 @@ internal static class Raw8PngEncoder
         var header = new byte[13];
         BinaryPrimitives.WriteInt32BigEndian(header, width);
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), height);
-        header[8] = 8;
+        header[8] = bytesPerPixel == 8 ? (byte)16 : (byte)8;
         header[9] = bytesPerPixel == 3 ? (byte)2 : (byte)6;
         await WriteOutputAsync(destination, Signature, cancellationToken).ConfigureAwait(false);
         await WriteChunkAsync(destination, Ihdr, header, cancellationToken).ConfigureAwait(false);
@@ -87,8 +104,15 @@ internal static class Raw8PngEncoder
             compressor = new ZLibStream(chunks, CompressionLevel.Optimal, leaveOpen: true);
             for (var row = 0; row < height; row++)
             {
-                PrepareRow(pixels.Slice(checked(row * rowBytes), rowBytes), previous, filtered, bytesPerPixel,
-                    cancellationToken);
+                var source = pixels.Slice(checked(row * rowBytes), rowBytes);
+                if (bytesPerPixel == 8)
+                {
+                    PrepareRgba16Row(source, previous, filtered, cancellationToken);
+                }
+                else
+                {
+                    PrepareRow(source, previous, filtered, bytesPerPixel, cancellationToken);
+                }
                 await compressor.WriteAsync(filtered, cancellationToken).ConfigureAwait(false);
             }
 
@@ -143,6 +167,39 @@ internal static class Raw8PngEncoder
             offset += count;
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Filters big-endian RGBA16 bytes directly from little-endian source words with an eight-byte pixel stride.</summary>
+    private static void PrepareRgba16Row(ReadOnlyMemory<byte> source, byte[] previous, byte[] filtered,
+        CancellationToken cancellationToken)
+    {
+        var pixels = source.Span;
+        filtered[0] = 4;
+        for (var offset = 0; offset < pixels.Length; offset++)
+        {
+            // Preserve the public RGBA16 boundary of at most 1024 pixels between cancellation checks.
+            if ((offset & 8191) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            var sample = pixels[offset ^ 1];
+            var left = offset < 8 ? 0 : pixels[(offset - 8) ^ 1];
+            var above = previous[offset];
+            var upperLeft = offset < 8 ? 0 : previous[offset - 8];
+            filtered[offset + 1] = unchecked((byte)(sample - PaethPredictor(left, above, upperLeft)));
+        }
+
+        // Retain every old upper-left byte until the complete row has been filtered.
+        for (var offset = 0; offset < pixels.Length; offset += 2)
+        {
+            if ((offset & 8191) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            previous[offset] = pixels[offset + 1];
+            previous[offset + 1] = pixels[offset];
+        }
         cancellationToken.ThrowIfCancellationRequested();
     }
 

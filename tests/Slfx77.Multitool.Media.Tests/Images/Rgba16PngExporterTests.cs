@@ -1,5 +1,10 @@
+using System.Buffers;
 using System.Buffers.Binary;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
+using System.Text;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Images;
@@ -194,5 +199,270 @@ public sealed class Rgba16PngExporterTests
         Assert.False(memory.IsDisposed);
         Assert.True(destination.CanWrite);
         Assert.Equal(0, destination.Length);
+    }
+
+    /// <summary>Ordinary array slices preserve exact words, PNG byte order, Paeth edges and the former encoder's default state.</summary>
+    /// <param name="width">Two literal pixels or a wide row crossing the bounded filtering and copy intervals.</param>
+    /// <returns>Completion after independent PNG16 and old-encoder comparisons.</returns>
+    [Theory]
+    [InlineData(2)]
+    [InlineData(2051)]
+    public async Task OrdinaryArraySlicesRetainWordsPaethAndLegacyDefaults(int width)
+    {
+        const int height = 2;
+        ushort[] values;
+        if (width == 2)
+        {
+            values = [0x0202, 0x0902, 0x1234, 0, 0x0300, 0x0b00, 0x8001, 0x8001,
+                0x0003, 0x0603, 0x1235, 0, 0x0a14, 0x1e28, 0x8002, 0xffff];
+        }
+        else
+        {
+            values = new ushort[checked(width * height * 4)];
+            for (var index = 0; index < values.Length; index++)
+            {
+                values[index] = unchecked((ushort)(index * 257 + 0x1234));
+                if ((index & 3) == 3 && index / 4 % 7 == 0)
+                {
+                    values[index] = 0;
+                }
+            }
+        }
+        var storage = Enumerable.Repeat((byte)203, checked(values.Length * 2 + 12)).ToArray();
+        for (var index = 0; index < values.Length; index++)
+        {
+            BinaryPrimitives.WriteUInt16LittleEndian(storage.AsSpan(5 + index * 2), values[index]);
+        }
+        var original = storage.ToArray();
+        var image = new Rgba16Image(width, height, storage.AsMemory(5, values.Length * 2));
+        var token = TestContext.Current.CancellationToken;
+        using var output = new MemoryStream();
+        await PngExporter.WriteAsync(image, output, token);
+
+        // Reproduce the former public route independently from literal channel words, not the new byte transform.
+        var configuration = Configuration.Default.Clone();
+        configuration.MaxDegreeOfParallelism = 1;
+        using var legacyImage = new Image<Rgba64>(configuration, width, height);
+        legacyImage.ProcessPixelRows(accessor =>
+        {
+            for (var y = 0; y < height; y++)
+            {
+                var row = accessor.GetRowSpan(y);
+                for (var x = 0; x < width; x++)
+                {
+                    var index = (y * width + x) * 4;
+                    row[x] = new Rgba64(values[index], values[index + 1], values[index + 2], values[index + 3]);
+                }
+            }
+        });
+        using var legacyOutput = new MemoryStream();
+        await legacyImage.SaveAsPngAsync(legacyOutput, new PngEncoder
+        {
+            ColorType = PngColorType.RgbWithAlpha,
+            BitDepth = PngBitDepth.Bit16,
+            TransparentColorMode = PngTransparentColorMode.Preserve
+        }, token);
+
+        var encoded = output.ToArray();
+        var legacy = ReadPng16(legacyOutput.ToArray(), width, height);
+        var actual = ReadPng16(encoded, width, height);
+        Assert.Equal(legacy.Ancillary.Select(chunk => chunk.Type), actual.Ancillary.Select(chunk => chunk.Type));
+        for (var index = 0; index < legacy.Ancillary.Length; index++)
+        {
+            Assert.Equal(legacy.Ancillary[index].Data, actual.Ancillary[index].Data);
+        }
+        var density = Assert.Single(actual.Ancillary);
+        Assert.Equal("pHYs", density.Type);
+        byte[] expectedDensity = [0, 0, 14, 196, 0, 0, 14, 196, 1];
+        Assert.Equal(expectedDensity, density.Data);
+        if (width == 2)
+        {
+            byte[] filtered = [4, 2, 2, 9, 2, 18, 52, 0, 0, 1, 254, 2, 254, 110, 205, 128, 1,
+                4, 254, 1, 253, 1, 0, 1, 0, 0, 10, 20, 21, 40, 0, 1, 127, 254];
+            Assert.Equal(filtered, actual.Filtered);
+        }
+        using var decoded = Image.Load<Rgba64>(encoded);
+        using var legacyDecoded = Image.Load<Rgba64>(legacyOutput.ToArray());
+        Assert.Equal(width, decoded.Width);
+        Assert.Equal(height, decoded.Height);
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var index = (y * width + x) * 4;
+                Assert.Equal(new Rgba64(values[index], values[index + 1], values[index + 2], values[index + 3]),
+                    decoded[x, y]);
+            }
+        }
+        Assert.Equal(legacyDecoded.Metadata.HorizontalResolution, decoded.Metadata.HorizontalResolution);
+        Assert.Equal(legacyDecoded.Metadata.VerticalResolution, decoded.Metadata.VerticalResolution);
+        Assert.Equal(legacyDecoded.Metadata.ResolutionUnits, decoded.Metadata.ResolutionUnits);
+        Assert.Equal(legacyDecoded.Metadata.GetPngMetadata().Gamma, decoded.Metadata.GetPngMetadata().Gamma);
+        Assert.Equal(legacyDecoded.Metadata.IccProfile?.ToByteArray(), decoded.Metadata.IccProfile?.ToByteArray());
+        Assert.Equal(legacyDecoded.Metadata.ExifProfile?.ToByteArray(), decoded.Metadata.ExifProfile?.ToByteArray());
+        Assert.Equal(original, storage);
+        Assert.True(output.CanWrite);
+    }
+
+    /// <summary>Every manager retains the complete source-copy gate, even when it can expose its backing array.</summary>
+    /// <param name="exposeArray">Whether the manager explicitly supports array projection.</param>
+    /// <param name="cancel">Whether the second source-row access cancels instead of throwing the original fault.</param>
+    /// <returns>Completion after the exact failure and an untouched output/owner are observed.</returns>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task SecondRowManagerFailurePreservesEmptyDestinationAndExactFailure(bool exposeArray, bool cancel)
+    {
+        byte[] source = [0x34, 0x12, 0x78, 0x56, 0xbc, 0x9a, 0, 0,
+            0x35, 0x12, 0x79, 0x56, 0xbd, 0x9a, 1, 0x80];
+        var original = source.ToArray();
+        using var memory = new LateReadMemory(source, exposeArray);
+        var image = new Rgba16Image(1, 2, memory.Memory);
+        Assert.Equal(exposeArray, MemoryMarshal.TryGetArray(image.Pixels, out var projected));
+        if (exposeArray)
+        {
+            Assert.Same(source, projected.Array);
+        }
+        var projections = memory.ArrayProjectionCount;
+        var reads = memory.ReadCount;
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var failure = new InvalidOperationException("Synthetic second-row RGBA16 read failure.");
+        memory.FailAtRead = reads + 2;
+        memory.Failure = failure;
+        if (cancel)
+        {
+            memory.CancelOnFailure = cancellation;
+        }
+        using var destination = new MemoryStream();
+        if (cancel)
+        {
+            var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                PngExporter.WriteAsync(image, destination, cancellation.Token));
+            Assert.Equal(cancellation.Token, error.CancellationToken);
+        }
+        else
+        {
+            Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                PngExporter.WriteAsync(image, destination, cancellation.Token)));
+        }
+        Assert.Equal(reads + 2, memory.ReadCount);
+        Assert.Equal(projections, memory.ArrayProjectionCount);
+        Assert.Equal(0, memory.PinCount);
+        Assert.False(memory.IsDisposed);
+        Assert.True(destination.CanWrite);
+        Assert.Equal(0, destination.Length);
+        Assert.Equal(original, source);
+    }
+
+    /// <summary>Reads actual PNG16 framing and filtered bytes without sharing the production word-swap or Paeth logic.</summary>
+    private static Png16Readback ReadPng16(byte[] png, int width, int height)
+    {
+        Assert.True(PngExporter.IsPng(png));
+        using var compressed = new MemoryStream();
+        var ancillary = new List<(string Type, byte[] Data)>();
+        var ended = false;
+        for (var offset = 8; offset < png.Length;)
+        {
+            Assert.InRange(png.Length - offset, 12, int.MaxValue);
+            var length = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(offset, 4));
+            Assert.InRange(length, 0, png.Length - offset - 12);
+            var type = Encoding.ASCII.GetString(png, offset + 4, 4);
+            var data = png.AsSpan(offset + 8, length);
+            switch (type)
+            {
+                case "IHDR":
+                    Assert.Equal(8, offset);
+                    Assert.Equal(13, length);
+                    Assert.Equal(width, BinaryPrimitives.ReadInt32BigEndian(data));
+                    Assert.Equal(height, BinaryPrimitives.ReadInt32BigEndian(data[4..]));
+                    Assert.Equal((byte)16, data[8]);
+                    Assert.Equal((byte)6, data[9]);
+                    Assert.Equal((byte)0, data[10]);
+                    Assert.Equal((byte)0, data[11]);
+                    Assert.Equal((byte)0, data[12]);
+                    break;
+                case "IDAT":
+                    Assert.InRange(length, 1, 1048576);
+                    compressed.Write(data);
+                    break;
+                case "IEND":
+                    Assert.Equal(0, length);
+                    Assert.Equal(png.Length, offset + 12);
+                    ended = true;
+                    break;
+                default:
+                    Assert.True((png[offset + 4] & 32) != 0);
+                    ancillary.Add((type, data.ToArray()));
+                    break;
+            }
+            offset += length + 12;
+        }
+        Assert.True(ended);
+        var filtered = new byte[checked((width * 8 + 1) * height)];
+        compressed.Position = 0;
+        using var inflater = new ZLibStream(compressed, CompressionMode.Decompress, leaveOpen: true);
+        inflater.ReadExactly(filtered);
+        Assert.Equal(-1, inflater.ReadByte());
+        return new Png16Readback(filtered, ancillary.ToArray());
+    }
+
+    /// <summary>Retains only bounded fixture framing observations.</summary>
+    private sealed record Png16Readback(byte[] Filtered, (string Type, byte[] Data)[] Ancillary);
+
+    /// <summary>Provides an explicit array projection while independently faulting a later actual span read.</summary>
+    /// <param name="pixels">The small caller-owned fixture.</param>
+    /// <param name="exposeArray">Whether TryGetArray is supported.</param>
+    private sealed class LateReadMemory(byte[] pixels, bool exposeArray) : MemoryManager<byte>
+    {
+        internal int ReadCount { get; private set; }
+        internal int ArrayProjectionCount { get; private set; }
+        internal int PinCount { get; private set; }
+        internal int FailAtRead { get; set; }
+        internal Exception? Failure { get; set; }
+        internal CancellationTokenSource? CancelOnFailure { get; set; }
+        internal bool IsDisposed { get; private set; }
+
+        public override Span<byte> GetSpan()
+        {
+            ObjectDisposedException.ThrowIf(IsDisposed, this);
+            ReadCount++;
+            if (ReadCount == FailAtRead)
+            {
+                if (CancelOnFailure is not null)
+                {
+                    CancelOnFailure.Cancel();
+                }
+                else
+                {
+                    throw Failure ?? new InvalidOperationException("The fixture did not supply its expected read fault.");
+                }
+            }
+            return pixels;
+        }
+
+        protected override bool TryGetArray(out ArraySegment<byte> segment)
+        {
+            ArrayProjectionCount++;
+            segment = exposeArray ? new ArraySegment<byte>(pixels) : default;
+            return exposeArray;
+        }
+
+        public override MemoryHandle Pin(int elementIndex = 0)
+        {
+            PinCount++;
+            throw new NotSupportedException("This fixture never provides native pins.");
+        }
+
+        public override void Unpin()
+        {
+            // Pin rejects all requests.
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            IsDisposed = true;
+        }
     }
 }

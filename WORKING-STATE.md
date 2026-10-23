@@ -29,7 +29,7 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | OTV NE audit metadata | Committed19e489a: bounded metadata streams reuse the existing NE resource grammar; whole-image audit buffering and duplicate resource/name parser removed. | Canonical OTVmain19e489a/exact clean Shared5fe04772; seven code/test paths, cost record and qualification receipt committed. README and other inherited work preserved. | Full portable/audit/Tests/Windows5/5/6/20warnings,0errors,0affected findings. All99cases/62methods pass, including24newcases/15methods; source/PDB/deployment and five retained dependency pairs match. Original-input lifetime now qualifies at6f04b40 below; GUI/corpus/platform/release gates remain open. |
 | OTV audit original-input lifetime | Committed6f04b40: one admitted original feeds existing metadata/capture and borrowed exports; original read errors survive close failures and multiple failed owners retain ordered retries. | Canonical OTVmain6f04b403a322edc2f552bd4ce08d1c6034bf0356/exactcleanShared5fe04772; eight code/test paths, cost and qualification receipt committed. README/other inherited work preserved. | All160cases/103methods pass,29new/16methods. Full portable/audit/Tests/Windows5/5/6/20warnings,0errors/affected findings; nine bindings, executed deployment and retained products match. SDK RETURNED22:39CDT; GUI/corpus/platform/quality/release gates stay open. |
 | BMT DMP whole-job terminal status | Six source/test files and cost record committed unchanged by Bethesda as 2b15ac0fd. Captions wait for conversion plus optional packing; typed cancellation and busy/stale-progress repairs retained. | Peer cycle28 consumer integration is committed. Bethesda now owns cycle29 and its bab1 kernel adoption; do not move that checkout/pin. | Peer reports cycle28 Full/default suite34273pass and Bucket-B/capture gates pass; root verified the exact seven-path DMP commit. Actual success/cancel/failure/optional-packing converter UI acceptance stays open. |
-| Shared declared texture views (D1) | Five rendering source/test files remain: callback-scoped prepared binding and separate native witness. Waveform centering is extracted as4d4f00b4 above. | No consumer pin changed for this candidate. | UNBUILT: 72 cases / 25 methods and eight-panel native image pending; source plan 6df08f36. Kernel and earlier frozen evidence do not qualify these sources. |
+| Shared declared texture views (D1) | Ten-file ordinary-view candidate now includes joint texture descriptor/byte admission: optional alias pressure reduces display chains instead of refusing a fitting declared graph. No consumer pin change. | Source remains uncommitted in canonical Shared; waveform4d4f00b4 stays separately qualified. Seven retained dependency pairs match1941physical source documents. | UNBUILT/UNEXECUTED:91cases/37methods,13new descriptor cases/6methods; prepared plan12b3f778 supersedes source-only6df08f36. Three affected Full builds plus current native checks remain; controls are not yet armed. Four peer-held catalog edits need coordination/Core rebuild. GUI/consumer/platform/release stay open. |
 | OTV owned-code 0BSD and canonical main | Root0BSD license committed1a04fea, preserving recorded third-party obligations and removing an unverified complete-inventory claim. | Main fast-forwarded59commits from94cd669d to1a04fea and switched at the same tree; reconciliation7513482 is retained by current runtime checkpoint6f04b40. | All33protected input/control hashes,10retained PE/PDB products and local changes preserved. No59-commit blanket acceptance, rebuild, GUI, public push or release claim. Third-party/dependency distribution gates remain open. |
 | NMT owned-code 0BSD policy | Committed d998b3ac: existing0BSD root license proposal landed; project-owned Blender importer SPDX and local notice reconciled. | Canonical NMTd998b3ac follows qualified runtimeee9e03bd; exact Shared4d4f00b4 unchanged. Python AST is identical and no C# changes occurred. | Root working-license bytes, complete Blender GPL notice tail and3vendor-license/notice files preserved. No build/test/Blender repeat for comment/license changes. Imported/dependency/distribution clearance and platform/release gates remain open. |
 | Dependency license source evidence | Committed673911d4 records Pfim0.11.2 MIT at its exact publisher release commit and the current Microsoft SDK EULA reference for both captured BuildTools versions. | Source/docs only; consumer pins, runtime code and notices unchanged. | All4captured nuspecs and retained evidence hashes match. Win2D exact binary terms, historical mutable URL terms, notice/payload eligibility and actual publish acceptance remain open;0application distribution gates cleared. |
@@ -192,12 +192,39 @@ closed03:39:31UTC within the original03:48:13 deadline. SDK RETURNED22:39CDT;
 Bethesda may resume cycle29 subject to its own admission. No Foundation SDK,
 native, GUI or corpus job is running/queued. Ten scoped files are committed;
 README/CLAUDE/three other inherited files, locks, pins and all BMT work survive.
-Next: review remaining application workflow/quality gaps and prepare the next
-coherent slice; fresh SDK boundaries must be coordinated. Desktop remains closed
+Next: finish/review bounded controls for the D1 view/admission candidate below;
+fresh SDK/native boundaries must be coordinated. Desktop remains closed
 until the recorded Friday03:00-10:00CDT window and current coordination. All six
 milestones/TB1-TB6 and wider fidelity/GUI/platform/quality/release gates remain.
 
+D1 descriptor-cap continuation is SOURCE ONLY on canonical Shared. The existing
+mip selector now checks an exact descriptor predicate together with packed-byte
+cost. Resource admission builds descriptor totals in the same cheapest-prefix
+order; optional chains can reduce to zero, while a declared graph that already
+exceeds either cap still fails. Color/data alias charges share one portable
+SceneTexturePlan property. Original caps, declared pixels, filtering defaults,
+source identities, native owners and loss/limitation reporting remain unchanged.
+
+Thirteen new cases/six methods cover exact cap, unlimited bytes, joint budgets,
+nonmonotonic predicate acceptance, original cancellation and shared/separate role
+charges. Static inventory totals91ordinarycases/37methods, not an executed pass.
+Ten focused paths remain uncommitted. Prepared plan12b3f7788fc6a3c32bfba4e7a88f7d10a1f59be9e39e99fa7e34937c3183c353
+under TestOutput/d1-declared-view-admission-20261022 has2337frozen source/config
+inputs and14retained PE/PDB products. Seven dependency bindings match1941physical
+source documents; these retained products do not qualify the changed renderer.
+Controls remain unprepared/unarmed, no new build/test/GPU/GUI job has run, and
+Bethesda101928 remains live in its cycle29 window. A future request must prepare
+bounded controls, reconcile the documentation-only HEAD checkpoint and obtain a
+fresh release. Existing 52-call/34-PNG helper plus the separate eight-panel witness
+are still planned, not newly executed. Peer-held en-US still lacks three D1 keys
+and needs one help-text correction; coordinate those four edits and the affected
+Core resource rebuild before integration. No application pin moves in this slice.
+
 ## Current evidence
+
+- [D1 descriptor-budget source review](docs/complexity/d1-descriptor-budget-admission-20261022.json):
+  joint descriptor/byte admission, portable alias charges and13new cases are
+  implemented but UNBUILT/UNEXECUTED. No new native/render or consumer acceptance.
 
 - [Managed project declaration graph](docs/validation/project-dependency-graph-20261022.json):
   83source-hashed projects and113literal edges across canonical Shared/AWE/NMT/

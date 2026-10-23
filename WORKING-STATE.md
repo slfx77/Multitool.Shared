@@ -24,6 +24,7 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | Shared Xbox encoded-range source | Committed in canonical 55aa9d7e: checked absolute stream range reuses the existing bounded decoder, seeks and retryable lifetime. RIFF APIs unchanged. | Available at an exact Shared commit; NMT committed playback checkpoint5725b5c7 consumes it at exact55aa9d7e. | Range 25 cases / 11 methods passed within 118 cases / 47 methods; Full Media 206 warnings / 0 errors and Tests 291/0, zero affected findings, source/PDB/deployment match. Application/GUI/platform acceptance remains open. |
 | Shared ASF audio base metadata | Committed in canonical 55aa9d7e. FirstAudioStream exposes original flags, number and six unsigned base fields from the existing admission walk. | BMT runtime `c994a2709` now records exact Shared `4821b836` and replaces the duplicate first-audio walk. Its eight focused ASF cases pass in the 197-case adoption batch; later private extensions remain application-owned. | Existing and new ASF regressions: 72 cases / 22 methods pass within the same 118/47 run. First-header order, read bounds and later validation retained; private extensions and codec availability remain outside this metadata. |
 | NMT Shared raw8 pin adoption | Runtime `caa536d9` commits exact Shared8ff08964 and accurate memory remarks. Existing PNG/bitmap callers adopt bounded raw8 encoding; no parallel adapter or package is introduced. | Recorded and clean working pins match. All227 inherited entries and README/guidance remain; TestsFull includes37 inherited modified Csharp files. | Three Full targets847/644/499warnings,0errors;35cases/22methods pass with16producer binding occurrences/43normal deployments. Root/peer reviewed two required exact-comparison S1244 rows; rawpassedfalse/consumerfalse/pendingtrue preserved. Allowners/HOLD returned20:33:18UTC. No clean-head Tests, native/GUI/fidelity/performance/platform/release acceptance. [Qualification](../NeversoftMultitool/docs/validation/raw8-shared-adoption-20261023.json). |
+| NMT loose NDS discovery | Runtime `67282c8d` routes SWAV/STRM/HWAS discovery through existing header-only metadata probing, preserving labels, cancellation and retirement owners. | Main `2c03125a`, exact clean Shared `8ff08964`; four scoped source/test paths plus existing handoff/validation, all 227 inherited entries preserved. | Current 50 cases / 18 methods combine 47 retained and three fresh cases, with the original fixture failure retained. Runtime Full builds report 313/293 warnings and Tests Full reports 644, with zero errors or affected findings. Three bindings / 43 normal deployment paths match. Metadata admission does not qualify unread payloads, PCM, GUI/listening, performance or release. [Qualification](../NeversoftMultitool/docs/validation/nds-audio-discovery-20261023.json). |
 | NMT legacy Xbox playback adapter | Committed in canonical NMT 5725b5c7: legacy RIFF reader feeds Shared range/PCM decoder; default codec-chain registration and original PCM staging connect playback and waveform thumbnails. | Initial playback checkpoint used exact55aa9d7e; prior waveform/PVR checkpointee9e03bd uses exact clean4d4f00b4. README, four prior staged deletions and unrelated changes are preserved. | Runtime Full313/0, Tests Full644/0 and Windows Full496/0 pass with zero affected findings and source/PDB/deployment binding. All50 ordinary cases /29methods plus one explicit original CarBrakeSqueal PCM oracle pass. Actual one-file GUI waveform and Play-to-Pause-to-Play observation pass; owner rejected above-waveform seek alignment. Named current mono centered pixels and independent halfseek now pass under the waveform row below. Listening, multichannel and broader GUI/release gates remain open. |
 | Shared waveform seekbar alignment | Canonical Shared4d4f00b4 commits stock-slider centering over the waveform and its scoped cost record. The old above-waveform capture remains rejected. | Committed NMTcb95e97f records exact clean Shared4d4f00b4; actual deployed WinUI matches. | Shared Full539warnings/0errors,0changed-constructor findings; NMT app-only Full293/0,7required source occurrences/two producers plus8retained dependency pairs pass. R1 timeout remains failed. Current AWE mono centered pixels, halfseek and paused navigation now pass at d96115d8/a8c1b056; NMT R5 now passes actual mono centered pixels, sharedhalfseek500 corroborated by independentnativefraction0.5, and selected pausednavigationreturn0; two PNGs286228bytes and normal app/CLI/reader/lease/HOLD retirement. Earlier zero-check selector attempt remains historical. Multichannel/listening/broader interaction remain open. [Current GUI evidence](docs/validation/nmt-current-gui-20261023.json). |
 | NMT BON material-count admission | Committed ee9e03bd: impossible v1/v3/v4 counts fail before list allocation, output or callbacks; valid grammar stays intact. | Canonical NMTee9e03bd/exact clean Shared4d4f00b4; source/PDB and deployed portable products match. | Fresh portable Full313/0 and Tests Full644/0; all98cases/73methods pass, including17new BON cases/5methods. Source-identical Windows gate retained without rebuild. GUI/corpus/release acceptance remains open. |
@@ -33,6 +34,7 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | NMT transactional text publication | Runtime 8fc33865 commits twelve source/test paths using existing Shared staging and cleanup owners. Strict UTF-8, both source checks, cancellation, bounded encoding and retry before input remain explicit. | Document checkpoint 75184f53 follows runtime 8fc33865 at exact recorded/working Shared 4d4f00b4. The later 3534e797 Python checkpoint changes none of those runtime files; README and four staged deletions stay preserved. | Current portable/Tests/Windows Full 313/644/293 warnings, 0 errors and no changed-hunk findings; 24 source occurrences and normal deployed pairs qualify. All 34 distinct cases / 28 methods pass via 32 retained plus two fresh cases, 36 actual executions. Historical R1 S6966/645 warnings/passed=false remains. Both owner/log/lease/HOLD windows returned normally. No new GUI/corpus/fidelity/platform/release acceptance. [Qualification](../NeversoftMultitool/docs/validation/text-publication-shared-20261023.json). |
 | NMT previous common implementation | Deck/palettes 1cc1b19c, streamed JAMDAT b46f05ac, bounded physical audio 7abf83ca and ordered video retirement 4f91cc84 are committed. | Canonical main e0504108d429a96e17310e57e34fd0b5f96339c2 is the handoff; qualified runtime 4f91cc84 used exact Shared e98f885c. | Runtime/Tests/Windows Full 313/644/293 warnings, 0 errors and 0 findings in 24 changed files. 26 fresh cases / 11 methods plus 455 source-matched retained cases / 224 methods form 481/235 aggregate, not one fresh run. Actual native THPS3 GBA deck image passes. GUI/cache, listening, animation/export and release gates remain open. |
 | NMT console-kernel adoption | Shared Xenos address and Xbox ADPCM delegates, corrected stereo fixtures and adapter-policy tests committed in a31bf5ea70c35e6206aea048cbff63c7c1d4eeed. Superseded local kernel/address implementations removed after parity. | Committed checkpoint a31bf5ea used exact bab1bf0b; the newer playback checkpoint above pins 55aa9d7e. Four prior staged deletions and README7084c361 remain unchanged; all unrelated work is preserved. | Fresh Tests Full644/0, all212ordinarycases/120methods pass, WindowsFull496/0, zero affected diagnostics and source/PDB/deployment binding. Normal853.7second closure, no timeout/kill/cleanup failure. Original R1 remains failed/historical. The later playback checkpoint above adds Xbox registration; broader GUI, corpus, listening and release stay open. |
+| OTV SF2 metadata cancellation | Runtime `85dace72` adds cancellation checks during existing metadata preparation; complete buffers, original ASCII/layout and PCM ownership are preserved. | Main `03debab6`, exact clean Shared `22a374b7`; two source/test paths and existing handoff/validation, 179 inherited entries preserved. | All 15 cases / six methods and four predecessor byte goldens pass; the private rename required no rerun. Runtime Full builds report 5/20 warnings with zero errors or writer findings. Retain compiled Tests Full six warnings and its unchanged PE/PDB. Three bindings / 35 deployments and normal retirement pass. Internal scratch cancellation is observed; public token wiring is source-reviewed. GUI/listening/performance/release remain open. [Qualification](../OTWINRe/docs/validation/sf2-metadata-cancellation-20261023.json). |
 | OTV cache-admission cancellation | Runtime `a3a80215` preserves the existing cache/conversion/publication body and allows a waiting caller to cancel independently of the producer. Four new cases cover contention and cross-thread retry. | Two source/test paths are committed; original179 dirty entries/README and exact Shared22a374b7 remain. This is preserved-working-tree component qualification. | Three Full targets5/6/20warnings,0errors/affected/changed-hunk findings;8cases/6methods pass,3bindings/30deployments. Allowners/HOLD returned20:42:47UTC, rawconsumerfalse preserved. No measured latency/fairness, complete SF2+metadata transaction, cleanwholeHEAD, GUI/listening/performance/platform/release claim. [Qualification and cost](../OTWINRe/docs/validation/soundfont-cache-admission-20261023.json). |
 | OTV NE audit metadata | Committed19e489a: bounded metadata streams reuse the existing NE resource grammar; whole-image audit buffering and duplicate resource/name parser removed. | Canonical OTVmain19e489a/exact clean Shared5fe04772; seven code/test paths, cost record and qualification receipt committed. README and other inherited work preserved. | Full portable/audit/Tests/Windows5/5/6/20warnings,0errors,0affected findings. All99cases/62methods pass, including24newcases/15methods; source/PDB/deployment and five retained dependency pairs match. Original-input lifetime now qualifies at6f04b40 below; GUI/corpus/platform/release gates remain open. |
 | OTV audit original-input lifetime | Committed6f04b40: one admitted original feeds existing metadata/capture and borrowed exports; original read errors survive close failures and multiple failed owners retain ordered retries. | Canonical OTVmain6f04b403a322edc2f552bd4ce08d1c6034bf0356/exactcleanShared5fe04772; eight code/test paths, cost and qualification receipt committed. README/other inherited work preserved. | All160cases/103methods pass,29new/16methods. Full portable/audit/Tests/Windows5/5/6/20warnings,0errors/affected findings; nine bindings, executed deployment and retained products match. SDK RETURNED22:39CDT; GUI/corpus/platform/quality/release gates stay open. |
@@ -55,49 +57,19 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 
 ## Active files and next actions
 
-- **SDK ownership:** No SDK/native/GUI workload remains owned by Foundation.
-  OTV cache-admission qualification returned normally20:42:47.6148688UTC:
-  portable/Tests/Windows Full5/6/20warnings,0errors/affected/changed-hunk findings,
-  all8cases/6methods pass,3current source/PDB bindings and30normal deployments.
-  All11 recorded child owners/outputreaders, rootlogs, preflight/test leases and
-  matchingHOLD returned without timeout/kill/cleanup failure. Runtimea3a80215
-  commits only the cache and its tests; all179 inherited entries and exact22a374
-  remain. RawconsumerQualified=false is preserved. NMT's preceding window returned
-  normally20:33:18UTC, all35cases/22methods pass,3Full builds and currentbindings/
-  deployments. Two exact S1244 rows were separately root/peer reviewed; rawpassed
-  false/consumerfalse/diagnosticPendingtrue remain unchanged. Runtimecaa536d9 and
-  doc7cccd7a0 are committed, with all227 inherited entries preserved. No execution
-  remains queued for either component; no native/GUI/corpus/release acceptance
-  follows. Any later workload needs its own fresh coordinated grant with Normal,
-  fixed2slots/1physical4CURRENTcommit, locked-no-restore and unchanged margins.
-  Prior RGBA16 array R1
-  returned normally October23 at20:05:54UTC: two portable Full builds206/291
-  warnings/zeroerrors/zerochanged-hunkfindings; all71cases/43methods pass with
-  current428/422source bindings and16normal deployment/NOTICE counterparts.
-  Runtime9594ac43 commits the five logical code/test/notice paths. Every owner,
-  reader, log, phase lease and own HOLD returned; no timeout/kill/cleanup failure.
-  Raw consumerQualified=false is preserved; no consumer or package removal is
-  claimed. The historical RGB24 Tests-only R2
-  returned normally October23 at19:39:21UTC: four affected RGB cases/two methods,
-  FullTests291warnings/zeroerrors/zerochanged-hunkfindings and current binding.
-  R1 Media206/0 and61 unchanged cases are retained; composition is65distinct
-  cases/41methods across69executions. Runtime8ff08964 commits the four logical
-  paths including the internal rename. RawR1false/one testCA1861 is preserved;
-  its equivalent singleton assertion was repaired before R2. Every owner,
-  reader, log, lease and matching own HOLD returned normally, no timeout/kill.
-  Initial rawRGBA8 runtime707bdc88/docac601874 retain their separate historical
-  61case/39method qualification. Package/consumer pins stay unchanged. BMT Tests-only R2
-  returned normally October23 at18:17:08UTC; all22cases/11methods pass and
-  Full Tests1994/0 has no changed-hunk findings. Production outputs remain
-  from passing R1 Full546/759, raw R1failures and rawconsumerQualified=false
-  are preserved. Runtime3c117102/docmain373180c2/exact8647 are committed.
-  OTV two open checks and actual stereo pixels returned normally at 18:04:58 UTC.
-  Reporter one-host build, fresh 36-source/five-pair/12-parameter binding and one
-  reduced query returned normally at 18:34:01 UTC; terminal operands were captured.
-  Exact offline arithmetic refutes translation dominance. Bound/admission stay
-  unchanged and declined; no full-conversion acceptance. No further query queued.
-  Any new execution retains Normal/fixed2slots/1physical4CURRENTcommit, one-node,
-  compilerparallelfalse, locked-no-restore and unchanged nested margins.
+- **SDK ownership:** No SDK, native or GUI workload remains owned or queued.
+  NMT NDS owners and HOLD returned normally at 21:37:42 UTC; OTV SF2 returned
+  at 21:49:59 UTC. NMT's current 50 cases / 18 methods combine 47 unchanged
+  cases with three corrected cases; the original fixture failure remains recorded.
+  OTV retains 15 cases / six methods and four predecessor byte goldens. The
+  private helper rename required no test rerun. Both components have no remaining
+  affected-source findings. OTV's unchanged Tests producer retains its R1 Full
+  six-warning record; R2's incremental deployment does not clear analyzer debt.
+  Existing receipts remain linked in the component validations and dated handoffs.
+  Later work needs a fresh coordinated grant: Normal priority, two fixed slots,
+  1 GiB physical and 4 GiB current commit headroom, one build node, compiler
+  parallelism disabled, locked inputs without restore, and 60/240/120/30 margins.
+  Root remains the sole activator; peer and human work stays preserved.
 - **NMT:** runtimecaa536d9 commits exact recorded/clean working Shared8ff08964
   plus ImageWriter memory remarks, following main125bb0d6's27-path standalone
   retirement and Python checkpoint3534e797/docscabb86cb. All227 inherited entries,
@@ -118,6 +90,21 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
   Native/custom-route/GUI/listening/fidelity, quality/platform/release gates remain
   distinct and open. Docmain7cccd7a0 updates the existing handoff and scoped
   validation, preserving every earlier dated section byte-for-byte.
+  NDS discovery runtime `67282c8d` and document main `2c03125a` commit four
+  source/test paths and the existing handoff/qualification. SWAV/STRM/HWAS scanning
+  reuses the existing metadata reader, preserving labels, original cancellation
+  token and retryable retirement ownership. All 50 current cases / 18 methods pass:
+  47 retained R1 cases and three fresh R2 cases. The 53 historical executions
+  include two overlaps and the original HWAS fixture failure. Only the fixture
+  header was corrected; parser validation stayed exact. Current portable/Windows
+  Full builds report 313/293 warnings and Tests Full reports 644, with zero errors
+  or affected findings. Three bindings cover 5,531 source occurrences and 43 normal
+  deployments. All 227 outside entries, index, README and clean pin8ff remain.
+  Tests still compiles 37 inherited modified C# files; no clean HEAD claim. Header-only
+  admission removes incidental array-size/unread-payload I/O coverage, not PCM
+  limits. Representative 512-580 logical bytes do not bound all headers or OS prefetch.
+  Source, cost and acceptance limits are recorded in
+  [NDS discovery qualification](../NeversoftMultitool/docs/validation/nds-audio-discovery-20261023.json).
 - **OTV:** ten source/test retirement adaptations and exact Shared `22a374b7`
   passed four Full targets and 142 distinct cases/95methods by composed results:
   141 retained passing cases plus two corrected method variants, one overlap.
@@ -143,6 +130,24 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
   This qualifies the preserved working-tree component; no cleanwholeHEAD, measured
   cancellation latency, complete SF2+metadata transaction, native/GUI/listening/
   performance/release claim. Docmain71caae0 updates the existing handoff and scoped qualification/cost review, preserving the earlier dated suffix.
+  SF2 metadata cancellation runtime `85dace72` and document main `03debab6`
+  commit two source/test paths and the existing handoff/qualification. Original
+  request tokens reach INFO/PDTA model traversals, records and bounded scratch
+  writes. Complete metadata still precedes public output; full ASCII.GetBytes and
+  ToArray allocations, PCM/model ownership and encoding policy stay unchanged.
+  R1 passed 15 cases / six methods, including four predecessor byte goldens.
+  R2 changes only a private helper identifier; exact reverse reconstruction proves
+  unchanged bodies, parameters and all other bytes. No cases rerun. Current runtime
+  Full builds report 5/20 warnings with zero errors or findings in the writer.
+  The compiled Tests Full six-warning record remains from R1, including inherited
+  xUnit1051. Its unchanged PE/PDB had only an incremental five-warning deployment
+  pass in R2. Three current bindings cover 329 occurrences and 35 normal deployments.
+  The old S4136 rows and raw pass remain historical. All 179 outside entries, index,
+  README and exact clean pin22a374 remain; no clean whole HEAD,
+  empirical public mid-preparation injection, bounded total metadata memory, measured
+  cancellation latency, GUI/listening/performance/platform/release claim.
+  [SF2 qualification](../OTWINRe/docs/validation/sf2-metadata-cancellation-20261023.json)
+  separates retained tests, fresh producers and unchanged resource seals.
 - **Shared:** authored anisotropy/export/cache identity is committed as
   `4821b836a68d686455f34cc1e48e5a06d060213f`:192distinct managed cases/56methods
   compose R1/R2 evidence;279total executions include repeats. The HLSL-only R3

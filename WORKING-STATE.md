@@ -19,6 +19,7 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | Shared Windows codec fallback | Failed Win32 operational HRESULTs preserve the original error; capability refusal retains fallback. Committed 37fc4476. | No consumer pin changed for this repair alone. | All 71 cases / 20 methods and source binding pass. WinUI Full 107 warnings / 0 errors, Core.Tests Full 324/0; zero changed-source warnings. Installed-codec/native/GUI and consumer acceptance remain open. |
 | Shared normalized RGBA8 PNG encoding | Initial runtime `707bdc88` replaces the borrowed `DecodedImage` writer and its existing delegates with a bounded managed Paeth/Optimal encoder. Exact pixels, transparent RGB, default physical density, cancellation and existing staged publication are preserved. | Canonical source is committed; RGB24 subsequently advances in the row below. ImageSharp 3.1.12, complete Image, RGBA16, normalization/decoding and all consumer pins remain. | Initial two portable Full builds pass with 206/291 warnings, zero errors and zero changed-hunk findings; all 61 cases / 39 methods pass with source/PDB/normal deployment/notice bindings. R1's 14 new analyzer findings remain recorded and were repaired before the passing follow-up; 61 distinct cases had 122 total passing executions. Five synthetic size comparisons range from minus12 to plus181 bytes; no throughput or total-process-memory claim. All owners/readers/leases/HOLD returned normally at19:09:16UTC. Current shared-kernel regression evidence is recorded below; wider dependency/consumer/platform/release gates stay open. [Handoff](docs/rgba8-png-encoder.md). |
 | Shared RGB24 PNG encoding | Runtime `8ff08964` routes the existing RGB24 prefix through the same private raw8 kernel, with stride3/color2 and no alpha expansion. Validation order, synchronous worker boundary, staged overwrite, borrowed pixels and RGBA8 policy are preserved; the internal helper is now Raw8PngEncoder. | Canonical main contains the four logical code/test/notice changes including the internal rename. No consumer pin or dependency changed. NMT's actual BitmapFile RGB route needs only deliberate pin adoption. | R1 Media Full206/0/current source binding and 61 unchanged passing cases compose with R2 Tests Full291/0/no affected or changed-hunk findings and four fresh RGB cases. Current scope is 65 distinct cases/41methods across69executions; rawR1false for one test CA1861 and rawR2consumerQualified=false remain preserved. All owners/readers/leases/HOLD returned normally19:39:21UTC. Three exact old/new byte sizes are1366/1171,1071542/1071362 and571/619; pixel/default-metadata parity passes, no speed/size-superiority claim. Consumer/native/GUI, remaining ImageSharp removal, quality/platform/release remain open. [Qualification](docs/validation/rgb8-png-encoder-20261023.json). |
+| Shared ordinary-array RGBA16 PNG encoding | Runtime `9594ac43` emits exact 16-bit PNG samples through bounded row buffers for ordinary arrays and slices. Every memory-manager input retains its byte-exact copy-before-output fallback, including later-row faults and cancellation. | Canonical code, tests and notice are committed; the internal helper is now RawPngEncoder. NMT’s separate working `8ff08964` candidate excludes this change. ImageSharp 3.1.12 remains required. | Two portable Full builds pass with 206/291 warnings, zero errors and zero changed-hunk findings; all 71 cases / 43 methods pass. Current source/PDB bindings cover 428/422 files and 16 normal deployment/notice counterparts. All owners, readers, leases and matching HOLD returned normally at 20:05:54 UTC. No 16-bit performance, total-memory, consumer, native/GUI, package-removal or release claim. [Qualification](docs/validation/rgba16-array-png-encoder-20261023.json). |
 | Shared Xbox ADPCM and Xenos APIs | 15 scoped implementation/test/provenance/cost/result paths committed as bab1bf0b8888cc498b9f6fd77d560c5d998a7fbf. Bounded codec/source/provider, corrected stereo word ordering, explicit Xbox short-data parsing and element-unit tiled addressing/untile are implemented. Ordinary WAVE stays strict; application format/endian/mip policy stays outside the layout kernel. | APIs are available at an exact canonical commit. Canonical dirty-built binaries are not copied into consumers. | Media Full 206 warnings / 0 errors, Media.Tests Full 291/0; all 122 cases / 55 methods pass with zero affected-source warnings. Portable API qualification only; real-game oracle/listening/native/GUI/corpus/platform/release acceptance remains open. |
 | Shared Xbox encoded-range source | Committed in canonical 55aa9d7e: checked absolute stream range reuses the existing bounded decoder, seeks and retryable lifetime. RIFF APIs unchanged. | Available at an exact Shared commit; NMT committed playback checkpoint5725b5c7 consumes it at exact55aa9d7e. | Range 25 cases / 11 methods passed within 118 cases / 47 methods; Full Media 206 warnings / 0 errors and Tests 291/0, zero affected findings, source/PDB/deployment match. Application/GUI/platform acceptance remains open. |
 | Shared ASF audio base metadata | Committed in canonical 55aa9d7e. FirstAudioStream exposes original flags, number and six unsigned base fields from the existing admission walk. | BMT runtime `c994a2709` now records exact Shared `4821b836` and replaces the duplicate first-audio walk. Its eight focused ASF cases pass in the 197-case adoption batch; later private extensions remain application-owned. | Existing and new ASF regressions: 72 cases / 22 methods pass within the same 118/47 run. First-header order, read bounds and later validation retained; private extensions and codec availability remain outside this metadata. |
@@ -52,7 +53,14 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 
 ## Active files and next actions
 
-- **SDK ownership:** No root SDK/native/GUI grant is active. RGB24 Tests-only R2
+- **SDK ownership:** No root SDK/native/GUI grant is active. RGBA16 array R1
+  returned normally October23 at20:05:54UTC: two portable Full builds206/291
+  warnings/zeroerrors/zerochanged-hunkfindings; all71cases/43methods pass with
+  current428/422source bindings and16normal deployment/NOTICE counterparts.
+  Runtime9594ac43 commits the five logical code/test/notice paths. Every owner,
+  reader, log, phase lease and own HOLD returned; no timeout/kill/cleanup failure.
+  Raw consumerQualified=false is preserved; no consumer or package removal is
+  claimed. The historical RGB24 Tests-only R2
   returned normally October23 at19:39:21UTC: four affected RGB cases/two methods,
   FullTests291warnings/zeroerrors/zerochanged-hunkfindings and current binding.
   R1 Media206/0 and61 unchanged cases are retained; composition is65distinct
@@ -74,10 +82,13 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
   Any new execution retains Normal/fixed2slots/1physical4CURRENTcommit, one-node,
   compilerparallelfalse, locked-no-restore and unchanged nested margins.
 - **NMT:** main125bb0d6 adds the27-path standalone-generator retirement after
-  the64-path Python checkpoint3534e797/docscabb86cb, at unchanged Shared4d4f00b4.
+  the64-path Python checkpoint3534e797/docscabb86cb. Recorded Shared remains
+  4d4f00b4; the clean working submodule deliberately moved to8ff08964 as an
+  uncommitted adoption candidate. All227 inherited status entries, README and
+  index are preserved; the pin and four-line ImageWriter memory remark make229.
   The22 synthetic methods retain their exact prior scope. Four inherited staged
   deletions are deliberately committed with the other17 obsolete standalone paths;
-  227 status entries remain and the index is empty. Other mixed opcode/golden/
+  The index remains empty. Other mixed opcode/golden/
   assertion/research work remains unqualified. Earlier managed runtime8fc33865
   retains its scoped Full313/644/293 and34distinctcases/28methods; no rerun or
   consumer qualification follows from tools/docs/Git-only changes. GUI/listening,
@@ -86,7 +97,9 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
   covering PNG/bitmap output, plus current portable/Tests/Windows producer graphs.
   No caller repair is required on inspected routes. The full pin also changes
   default distant filtering and world overlays; native/custom-route/GUI checks
-  remain distinct. This is source assessment only: no pin moved or gate executed.
+  remain distinct. Locked-asset and graph inspection found no concrete gap;
+  all18references resolve inside the pinned subtree, independently of canonical
+  RGBA16 work. Consumer builds/tests remain unexecuted; no adoption is accepted.
 - **OTV:** ten source/test retirement adaptations and exact Shared `22a374b7`
   passed four Full targets and 142 distinct cases/95methods by composed results:
   141 retained passing cases plus two corrected method variants, one overlap.
@@ -114,11 +127,14 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
   actual BAR pixels accept placement and Overlays hide/restore; expanded help,
   themes, focus, picking, source replacement and wider acceptance remain open.
   Normalized RGBA8 runtime707bdc88 and RGB24 runtime8ff08964 have portable
-  qualification; complete Image/RGBA16 and decoding remain on existing paths.
-  A next source-only RGBA16 design admits proven ordinary arrays/slices while
-  retaining the existing fallback for every MemoryManager, preserving later-row
-  read failures before output. It remains unimplemented and unqualified.
-  No consumer pin moves or complete ImageSharp removal follows. Reporter remains
+  qualification; complete Image and decoding remain on existing paths.
+  The RGBA16 ordinary-array/slice fast path is committed as runtime9594ac43,
+  retaining the byte-exact fallback for every MemoryManager and its later-row
+  read failures before output. Two Full builds206/291warnings/zeroerrors and
+  all71cases/43methods pass with no changed-hunk findings. Source bindings,
+  normal deployments and owner return qualify this portable component only.
+  ImageSharp remains required; no16-bit performance or consumer claim follows.
+  NMT's separate working8ff pin excludes this candidate. Reporter remains
   declined at0.0005241229090158421 against0.0005; the October23 diagnostic refuted
   translation dominance and established no tighter bound. A proposed two-edge
   identity cannot be evaluated from retained final boxes without its original
@@ -137,28 +153,32 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
   explicitly allowed UI automation while away at 11:08 and said this authorization
   survives compaction; it remains valid unless revoked. Any run still requires
   fresh bounded admission/coordination. Earlier NMT mono owners returned normally.
-- **Report:** prepared evidence and per-item feedback remain preserved; service
-  restart is the one pending approval action described below. Continue other work.
+- **Report:** the owner approved restarting only the Foundation review server.
+  The refreshed page is live on127.0.0.1:8768, process55652, after identity-checked
+  replacement of the original88264. All88 feedback events are unchanged; image,
+  audio and video delivery and the connected page were verified read-only.
 
 Historical scheduling, evidence and source-specific active-file notes are retained
 in [the October 23 working history](WORKING-HISTORY-20261023.md).
 
 ## Owner review
 
-The refreshed [checklist and item feedback page](http://127.0.0.1:8768/) is prepared
-with all 85 existing item baselines preserved and one prepared anisotropy card:
+The refreshed [checklist and item feedback page](http://127.0.0.1:8768/) is live
+with all 85 existing item baselines preserved and one added anisotropy card:
 48 requirements and 38 sample cards, 150 exact sample aliases and 65 inline
-examples (57 images, seven audio clips and one video). This is shadow metadata;
-its current-work binding must be refreshed before approved activation.
+examples (57 images, seven audio clips and one video). The October23 snapshot
+records current checkpoints; this linked work record may advance afterward.
 Current dispositions are overlays; older answers do not approve newer evidence.
 Resolved reviewed items are hidden while their feedback and history remain.
 The 88-event feedback ledger is unchanged, SHA-256
 `5ac9839675ad1490ab95a5a91a5f1120fbe3dd26e5c6ae6a4cd9078a0f6c3fdf`.
 
-Activation remains pending: the existing server returns HTTP409 because its
-startup catalog differs. Automatic approval review rejected its earlier restart;
-explicit owner approval is pending. No alternate writer, process stop or feedback
-mutation is used. Prepared metadata is not claimed to be a live refreshed page.
+The owner's explicit approval resolved the earlier automatic-review rejection.
+Only the existing Foundation service was restarted; no alternate writer was
+created and no feedback was submitted, edited or replayed. A follow-up restart
+corrected one stale Oregon Trail remaining-work sentence while retaining the
+page token. All86 items and150 aliases are served; the88-event ledger remains
+byte-exact. [Activation receipt](TestOutput/foundation-owner-review-20261018/prepared-review-current-heads-20261023-r6/approved-restart.json).
 
 Current AWE native and actual GUI captures are linked in the current matrix and
 [GUI receipt](docs/validation/awe-current-gui-20261023.json): mono centered waveform,

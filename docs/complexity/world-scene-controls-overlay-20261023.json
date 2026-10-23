@@ -124,12 +124,30 @@
     "End-to-end source load, rendering time, memory, throughput and source replacement/retirement on the consumer"
   ],
   "limits": [
-    "Managed component qualification only; no BMT consumer pin/build or actual Maps/BAR UI acceptance.",
+    "For the earlier managed component batch only: no BMT consumer pin/build or actual Maps/BAR UI acceptance follows from that batch.",
     "No native/GPU/GUI or new image captures, theme/high-contrast/text-scale, focus, picking or source-replacement acceptance in this batch.",
     "No new rendering-fidelity, performance/allocation, corpus, whole-milestone or release claim. Older192 anisotropy cases were not rerun or recounted."
   ],
   "runtimeDelivery": {
     "path": "TestOutput/bmt-world-overlay-proposal-20261023/runtime-delivery-r1.json",
     "sha256": "de6d11fa29d6c09caddf5eeb37db15eced8fcf4947e9d96bacd78ebb9810ec3a"
+  },
+  "actualScopedGuiObservation": {
+    "receipt": "docs/validation/bmt-world-controls-overlay-gui-20261023.json",
+    "rootScopedReview": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\root-visual-review-r1.json",
+      "sha256": "dec670ecf0f551bfa5081102912ecaa2f65b1dda382e5a3599caf2feeba35dd2",
+      "bytes": 2278
+    },
+    "ownedLaunches": 1,
+    "batchElapsedSeconds": 23.5740632,
+    "actualWindowPngs": 2,
+    "distinctPngHashes": 1,
+    "totalPngBytes": 676990,
+    "rootPlacementAccepted": true,
+    "overlaysHideRestoreObserved": true,
+    "normalOwnerReturn": true,
+    "newPerformanceMeasurement": false,
+    "limit": "Operational UI batch duration/capture size only. No frame time, UI allocation, load performance or general focus/theme/source replacement acceptance; source callable bounds above remain source review."
   }
 }

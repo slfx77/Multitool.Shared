@@ -16,8 +16,16 @@ R1's test launch used unsupported report flags and ran zero cases; its raw worke
 
 Runtime commit `8647b296d90e1f022026b6c94dcc35140080f30f` contains exactly the six qualified source paths. The commit preserved their qualified bytes; no rebuild or consumer adoption was inferred from the commit.
 
+## Actual BAR placement check
+
+The subsequent owned GUI batch on 2026-10-23 displayed the original BoS PS2 BAR in BMT Maps Scene3D with Shared runtime `8647b296`. Root viewed both actual window captures and accepted the help strip at the bottom inside the viewport, absence of a separate legacy Notes pane, and observed Overlays hide/restore. The two PNGs have identical bytes and represent the restored same visible state, not two independent scene samples.
+
+This is separate scope adjudication over the immutable actual result: its raw visual-acceptance flags remain false and its capture-review fields remain pending. The SDK result at capture also remains failed only for its eight known HMI/test quality findings; those were explicitly admitted for this BAR UI test and were not cleared. This run preceded the later HMI/actor repairs.
+
+The [BAR GUI receipt](validation/bmt-world-controls-overlay-gui-20261023.json) references actual images, source/product/PDB and root return records. Expanded-help wrapping, theme/high contrast, focus/keyboard movement, picking, source replacement and whole-scene fidelity remain open. Owner feedback and whole GUI/consumer/release acceptance are not closed by this check.
+
 ## Remaining acceptance
 
-BMT consumer adoption/build and actual BoS PS2 BAR Scene3D pixels remain open. Review the bottom strip/no-notes appearance, chevron/menu focus, theme/high contrast, text scaling, localization, picking and source replacement/retirement after adoption. No current BAR PNG, native UI, rendering-fidelity, allocation/performance, corpus, complete-program or release acceptance is claimed. Owner feedback item `sample-bmt-inspection` remains open.
+The scoped BAR placement and hide/restore check above is accepted by root. Expanded-help wrapping, chevron/menu focus, theme/high contrast, text scaling, localization, picking and source replacement/retirement still require their own observations. Consumer quality/delivery, rendering fidelity, allocation/performance, corpus, complete-program and release acceptance remain separate gates. Owner feedback item `sample-bmt-inspection` remains open.
 
 The [validation receipt](validation/world-scene-controls-overlay-20261023.json) contains exact source, build, catalog, XML and owner records. The [cost review](complexity/world-scene-controls-overlay-20261023.json) records added work and unmeasured UI costs. Original receipts remain under `TestOutput/bmt-world-overlay-proposal-20261023`.

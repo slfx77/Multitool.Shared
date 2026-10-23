@@ -1,0 +1,155 @@
+{
+  "schema": "rgba8-png-encoder-complexity-v1",
+  "status": "actual-R2-scoped-observations",
+  "runtimeCommit": "707bdc88af1400ece8e4876674f67840bd99ebb0",
+  "variables": {
+    "W": "positive width",
+    "H": "positive height",
+    "P": "W*H",
+    "R": "4W row bytes",
+    "C": "clamp(4P,1024,1048576) IDAT payload capacity",
+    "N": "actual compressed zlib bytes",
+    "K": "ceil(N/C) nonempty IDAT chunks"
+  },
+  "retainedScratch": "2R+1+C payload bytes for previous/filter/IDAT arrays, plus objects,framing/async overhead,sharedCRCtable and external BCL zlib workspace. Caller retains4P input bytes. Rows grow with width.",
+  "memoryReturningApi": "Encode retains existing MemoryStream capacity plus its complete ToArray copy; streaming/file paths introduce no complete encoded output buffer in this kernel.",
+  "work": "O(P) scalar Paeth and row copying plus O(N+K) CRC/framing and external data-dependent compression. PNG extent N+66+12K. One zlib stream,Optimal for every size.",
+  "smallImagePolicy": "IDAT capacity clamp(4P,1024,1048576); no unconditional one-MiB charge for tiny mips.",
+  "cancellationAndFailure": "Bounded row/CRC checks and physical writes retain operation cancellation. Outer catch aborts footer/IDAT writes before disposal,then bare-rethrows primary; unexpected cleanup fault aggregates both. Borrowed owners remain open.",
+  "namedCallerCoverage": {
+    "inequality": "For positive W,H and P=W*H, R=4W<=4P, C<=1048576, so the new encoder byte-array payload2R+1+C<=8P+1+1MiB.",
+    "coverage": "ModelGltfBlendPixels.RequiredWorkingBytes retains32P+6*MaximumPngBytes+8MiB. The normal merge in ModelGltfImageWorkspace retains32P+(optional scalar bytes)+6*MaximumPngBytes+8MiB before its raw8 Encode. The existing pixel/fixed terms cover the new two-row+IDAT array payload in isolation; no allowance change proposed.",
+    "outputAdmission": "Both named raw8 callers still enforce MaximumPngBytes after actual encoding; those checks are unchanged and cannot be bypassed or widened by this proposal.",
+    "limit": "Static new-array payload coverage only; external zlib/process peaks and total concurrent retained state are not measured."
+  },
+  "actualComparisonScope": {
+    "epoch": "R2 repaired/current source",
+    "observations": 5,
+    "order": "One old-wrapper encode then new encode for each bounded synthetic pattern",
+    "pixelAndMetadataEqualityRequired": true,
+    "storedPngFiles": 0,
+    "timingThreshold": null,
+    "limits": "Single ordered samples include JIT/cache/order effects. Output-stream creation,ToArray and readback assertions are outside both clocks; wrapper construction/disposal inside the clocks remains included. No speedup/throughput acceptance."
+  },
+  "actualComparisonRows": [
+    {
+      "pattern": "repeated",
+      "width": 513,
+      "height": 8,
+      "oldBytes": 147,
+      "newBytes": 157,
+      "oldMilliseconds": 5.798,
+      "newMilliseconds": 0.165
+    },
+    {
+      "pattern": "transparent",
+      "width": 127,
+      "height": 65,
+      "oldBytes": 853,
+      "newBytes": 844,
+      "oldMilliseconds": 0.984,
+      "newMilliseconds": 0.591
+    },
+    {
+      "pattern": "gradient2d",
+      "width": 257,
+      "height": 129,
+      "oldBytes": 1243,
+      "newBytes": 1311,
+      "oldMilliseconds": 2.876,
+      "newMilliseconds": 1.338
+    },
+    {
+      "pattern": "noise",
+      "width": 257,
+      "height": 129,
+      "oldBytes": 132894,
+      "newBytes": 132882,
+      "oldMilliseconds": 9.691,
+      "newMilliseconds": 6.353
+    },
+    {
+      "pattern": "wide-changing",
+      "width": 8193,
+      "height": 4,
+      "oldBytes": 917,
+      "newBytes": 1098,
+      "oldMilliseconds": 0.853,
+      "newMilliseconds": 0.455
+    }
+  ],
+  "comparisonInterpretation": {
+    "largerOutputs": 3,
+    "smallerOutputs": 2,
+    "oldNewSizesReproduceR1": true,
+    "allSizeParity": false,
+    "strictMaximumPngBytesChanged": false
+  },
+  "actualOperationalPhaseCosts": [
+    {
+      "mode": "Build",
+      "index": 0,
+      "elapsedSeconds": 38.873925800086
+    },
+    {
+      "mode": "Bind",
+      "index": 0,
+      "elapsedSeconds": 0.8098410000093281
+    },
+    {
+      "mode": "Build",
+      "index": 1,
+      "elapsedSeconds": 69.26947679999284
+    },
+    {
+      "mode": "Bind",
+      "index": 1,
+      "elapsedSeconds": 0.8781339999986812
+    },
+    {
+      "mode": "Tests",
+      "index": 0,
+      "elapsedSeconds": 6.2369793999241665
+    }
+  ],
+  "operationalCostScope": "R2 owned-phase wall-clock observations include wrapper/admission/binding work; they are not end-user or rendering throughput.",
+  "normalReturn": {
+    "finishedUtc": "2026-10-23T19:09:16.1706261+00:00",
+    "allOwnersReadersAndTestLeaseReturned": true,
+    "matchingHoldRemoved": true,
+    "timeoutKillOrCleanupFailure": false
+  },
+  "historicalQuality": "R1 all61cases passed but rawpassed=false/diagnosticReviewPending=true with14newfindings; preserved unchanged. R2Full reports206/291warnings and0errors/0changed-hunk findings.",
+  "limits": [
+    "No process-wide allocation/peak measurement or all-size performance certification.",
+    "Other ImageSharp uses/version3.1.12,packages/locks and consumer pins remain; no advisory clearance.",
+    "No consumer,Windows/native/GUI/corpus or release claim."
+  ],
+  "evidence": {
+    "actualR2": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\actual-r2\\qualification.json",
+      "bytes": 22835,
+      "sha256": "a8d13c07dfa489e11fcf2f86c3e0c0d076e2e9a6703f94d2b1fa7323685303ed"
+    },
+    "xml": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\actual-r2\\png-cases.xml",
+      "bytes": 38477,
+      "sha256": "e20c1bc7612c2dbfdb426def3314c3137326e1d0599cc6119997ef408f3d109d"
+    },
+    "independentReconciliation": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\actual-r2-independent-reconciliation.json",
+      "bytes": 7142,
+      "sha256": "0e212a46fc3fb0fd77548078f98f42de93de260dd314f5804bd6a98ac871ee25"
+    },
+    "runtimeDelivery": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\runtime-delivery.json",
+      "bytes": 2396,
+      "sha256": "2ef36ecdfa7c4b84f4ca1a052dd990d852a5c66ce18003b88f8ab667cf71817e"
+    },
+    "R1History": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\actual-r1\\qualification.json",
+      "bytes": 31722,
+      "sha256": "1f81fdbdedaccc5b72e68acbe32a872fab8e7e6683d30e77c2ff664378d27a49"
+    }
+  }
+}

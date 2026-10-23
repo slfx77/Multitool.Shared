@@ -1,0 +1,178 @@
+{
+  "schema": "rgba8-png-encoder-qualification-v1",
+  "status": "qualified-portable-managed-component",
+  "runtimeCommit": "707bdc88af1400ece8e4876674f67840bd99ebb0",
+  "implementation": {
+    "internalEntry": "Rgba8PngEncoder.EncodeAsync",
+    "policy": "Paeth,Optimal at all sizes,straight RGBA8,default pHYs3780x3780pixels/metre",
+    "sourceFiles": {
+      "src/Slfx77.Multitool.Media/Images/Png/PngExporter.cs": "73f03afd80cf832686765ca65aeace9215b1969b611709bd8ff09a1a752959a6",
+      "src/Slfx77.Multitool.Media/Images/Png/Rgba8PngEncoder.cs": "54e9c6e7cc108c709291ed6a2cf78c9cde999d7aeae23d32e29f11ec6e3fbd15",
+      "src/Slfx77.Multitool.Media/Images/Png/NOTICE.md": "940bbe4d793146d203356fdabd2906bbe2514033438cbefd536f28bb669ccf3c",
+      "tests/Slfx77.Multitool.Media.Tests/Rgba8PngEncoderTests.cs": "edaa4ca49a8d098616f9093e58a11362a9f17320776fdbe58d248e7d7ece7b20"
+    },
+    "failurePath": "Catch aborts IDAT before compressor disposal, then bare-rethrows primary; unexpected cleanup failure aggregates primary and cleanup. Normal successful disposal is unchanged."
+  },
+  "managedAcceptance": {
+    "qualified": true,
+    "scope": "Canonical Media raw-RGBA8 component plus focused overload preservation",
+    "configuration": "Release/Full net10.0",
+    "builds": {
+      "media": {
+        "warnings": 206,
+        "errors": 0,
+        "changedHunkDiagnostics": []
+      },
+      "media-tests": {
+        "warnings": 291,
+        "errors": 0,
+        "changedHunkDiagnostics": []
+      }
+    },
+    "bindings": {
+      "media": {
+        "assemblySha256": "648a0105eb5bd68e6e81cbd7cb53510f006b6e37fe6cb6967722c3fed194fe1f",
+        "pdbSha256": "7cb092515890309e6cb8765126a9545843c25f49a1fa745a814b211db625c4a2",
+        "pdbReceiptSha256": "06ef0fa399249a425b03cddfdecf2db8af4ddf5e29b75dad7f225dfef3d5c938",
+        "verifiedSourceFiles": 428,
+        "requiredSourceDocuments": 2
+      },
+      "media-tests": {
+        "assemblySha256": "22fbd8a23453e3b3bb1ca0630215efeeb5f679edaddab7c000aaedb9d8859b32",
+        "pdbSha256": "b8c3c963a74cc09e43b3d814e90e9e93339ba0efaafbc529b1aeffa733100775",
+        "pdbReceiptSha256": "29626495507b34f36e887334bfa5ae6ae6a3c3c175d21054b0601f9bd7e111ad",
+        "verifiedSourceFiles": 422,
+        "requiredSourceDocuments": 5
+      }
+    },
+    "normalDeploymentCounterparts": 16,
+    "noticeSourceEqualityGates": 2,
+    "cases": 61,
+    "methods": 39,
+    "pass": 61,
+    "fail": 0,
+    "skip": 0,
+    "classes": {
+      "PngBorrowedImageExporterTests": {
+        "cases": 16,
+        "methods": 12
+      },
+      "Rgba8PngEncoderTests": {
+        "cases": 13,
+        "methods": 6
+      },
+      "PngBorrowedRgbExporterTests": {
+        "cases": 9,
+        "methods": 6
+      },
+      "Images.Rgba16PngExporterTests": {
+        "cases": 16,
+        "methods": 9
+      },
+      "PngExporterTests": {
+        "cases": 7,
+        "methods": 6
+      }
+    },
+    "compactComparisonRows": 5,
+    "timingAcceptance": false,
+    "baselineDebt": "One unchanged PngExporter S6966 affected-file row remains outside changed lines; this is not zero-warning or repository-debt clearance."
+  },
+  "rawR2Flags": {
+    "passed": true,
+    "consumerQualified": false,
+    "diagnosticReviewPending": false,
+    "safeToRelease": true,
+    "failure": null
+  },
+  "ownership": {
+    "finishedUtc": "2026-10-23T19:09:16.1706261+00:00",
+    "rootThread": 19,
+    "allEightOwnedRecordsTerminalAndLogsClosed": true,
+    "controllerTerminal": true,
+    "readersDrained": true,
+    "testLeaseReturned": true,
+    "matchingHoldRemoved": true,
+    "timedOut": false,
+    "killedOwnedTree": false,
+    "cleanupFailures": []
+  },
+  "R1History": {
+    "passed": false,
+    "consumerQualified": false,
+    "diagnosticReviewPending": true,
+    "safeToRelease": true,
+    "failure": null,
+    "cases": 61,
+    "methods": 39,
+    "allPassed": true,
+    "warnings": {
+      "media": 216,
+      "media-tests": 295
+    },
+    "errors": 0,
+    "newDiagnosticRows": 14,
+    "normalReturnUtc": "2026-10-23T18:57:13.6892207+00:00",
+    "rawFlagsPreserved": true,
+    "repair": "Reviewed three-path analyzer repair, followed by the same61-case R2 scope; no test expansion."
+  },
+  "deliveryScope": "Tests ran against canonical working-source bytes before this exact runtime commit; runtime delivery preserves every tested byte and outside dirty state. No separate clean-checkout rerun occurred.",
+  "consumerAndDependencyState": {
+    "consumerQualified": false,
+    "consumerPinsChanged": false,
+    "windowsProducerOrConsumerBuildExecuted": false,
+    "nativeExecuted": false,
+    "guiExecuted": false,
+    "corpusExecuted": false,
+    "ImageSharpVersion": "3.1.12",
+    "packageRemoved": false,
+    "advisoriesCleared": false
+  },
+  "limits": [
+    "Named synthetic component/overload scope only; not whole-image fidelity or release acceptance.",
+    "Unexpected internal compressor-cleanup doublefault aggregation was source-reviewed, not separately fault-injected.",
+    "Five compact ordered observations do not prove all-size output parity, throughput or process peaks."
+  ],
+  "evidence": {
+    "actualR2": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\actual-r2\\qualification.json",
+      "bytes": 22835,
+      "sha256": "a8d13c07dfa489e11fcf2f86c3e0c0d076e2e9a6703f94d2b1fa7323685303ed"
+    },
+    "xml": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\actual-r2\\png-cases.xml",
+      "bytes": 38477,
+      "sha256": "e20c1bc7612c2dbfdb426def3314c3137326e1d0599cc6119997ef408f3d109d"
+    },
+    "independentReconciliation": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\actual-r2-independent-reconciliation.json",
+      "bytes": 7142,
+      "sha256": "0e212a46fc3fb0fd77548078f98f42de93de260dd314f5804bd6a98ac871ee25"
+    },
+    "runtimeDelivery": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\runtime-delivery.json",
+      "bytes": 2396,
+      "sha256": "2ef36ecdfa7c4b84f4ca1a052dd990d852a5c66ce18003b88f8ab667cf71817e"
+    },
+    "R1History": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\actual-r1\\qualification.json",
+      "bytes": 31722,
+      "sha256": "1f81fdbdedaccc5b72e68acbe32a872fab8e7e6683d30e77c2ff664378d27a49"
+    },
+    "repairApplication": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\application-r2.json",
+      "bytes": 4417,
+      "sha256": "0a13c39ab0702b4c94402c8a88092b56f8e9b31b5b93b02761087b108d227b4a"
+    },
+    "activationReturn": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\activation-r2\\result.json",
+      "bytes": 202,
+      "sha256": "e6fc911f01dce0cffab60a544e7222f490687dfe56bb56d0486c8dc47d608abc"
+    },
+    "supervisorReturn": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\supervisor-r2\\result.json",
+      "bytes": 595,
+      "sha256": "0925c3e96e864db1173572e6febdc56e4ff8e435e8f468eccc686f83ef815525"
+    }
+  }
+}

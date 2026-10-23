@@ -119,7 +119,8 @@ at-most15minute OTV metadata batch is requested at the next convenient boundary:
 OTV preparation is TestOutput/ne-audit-metadata-20261022/controls-r1/plan.json
 (SHA75c4f815bf7cfc22eb0187ef43780249d8eca609fb1a6b0c8c087927ac961a20),
 readyForExecution=false:33frozen source/control files and5retained dependency pairs.
-The maintained admission and fresh peer RELEASED are still required.
+The maintained admission and a fresh peer release or direct owner allocation
+are still required.
 OTV was on migration/foundation-pin with main59commits behind. Main now
 fast-forwards to the existing migration tip, then7513482 records the exact local
 reconciliation. Branch history, exact5fe04772 and pending source/test bytes stay
@@ -161,6 +162,20 @@ automatically changed. The one owner-review page retains feedback and closed car
 http://127.0.0.1:8768/#sample-nmt-xbox-shared-cli-20261022 . That sample remains
 CLI evidence; the provider oracle and scoped GUI observations are separate. Owner seekbar feedback stays open.
 D1 rendering, advanced fidelity, broader acceptance and release remain open.
+
+Execution coordination block revalidated October22 at20:24CDT. Bethesda last
+posted19:34 for the now completed NMT batch; no OTV release or reply to the
+20:00owner-status question has arrived. Its controller82040 remains live
+(started13:57); no SDK/test workload is observed. Relay63716 is live. The prior
+NMT grant is consumed and expired; source-only plans are not authority to reuse it.
+NMT qualification, original-code licensing, OTV main reconciliation and ten
+worktree retirements are complete at their recorded scopes. The next prepared
+step is unchanged: OTV99cases/62methods,4serial Full builds, source/PDB/deployment
+binding,33frozen inputs and5retained dependency pairs; plan75c4f815 remains
+readyForExecution=false. Run once after Bethesda releases the slot or the owner
+confirms it is paused/finished and allocates the idle window. Do not ask again
+after either authorization arrives. All six milestones/TB1-TB6 and outstanding
+fidelity, GUI, platform, quality and release obligations remain open.
 
 ## Current evidence
 

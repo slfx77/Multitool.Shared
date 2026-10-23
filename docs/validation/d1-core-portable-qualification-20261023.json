@@ -1,0 +1,306 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-23T08:02:26.034417+00:00",
+  "status": "CORE_RESOURCE_AND_PORTABLE_POLICY_COMPONENT_QUALIFIED",
+  "sourceHead": "2936cf245b0377251ad34be9e4ceb7afa1932312",
+  "productSourceRemainsUncommitted": true,
+  "scope": "Current Core resource bytes and portable D1 view/descriptor policies only. Native SceneTextureResources, NativeSceneDrawContext, Gallery witness/presenter and consumer acceptance remain open.",
+  "plan": {
+    "path": "TestOutput/d1-declared-view-admission-20261022/controls-core-portable-r3/plan.json",
+    "bytes": 489116,
+    "sha256": "603279e33622fafa9898e08e220244478bc08a786074ed3472a82b5990a11b49"
+  },
+  "previousExecutedPlan": {
+    "path": "TestOutput/d1-declared-view-admission-20261022/controls-core-portable-r2/plan.json",
+    "bytes": 486057,
+    "sha256": "ea79795f21d6574fdf285ee8f82ccaaa36d9935a6243e67b97ecf33f9769112c"
+  },
+  "retainedBuildResult": {
+    "path": "TestOutput/d1-declared-view-admission-20261022/qualification-core-portable-r2/qualification.json",
+    "bytes": 4673,
+    "sha256": "bad04832561960f0ef9e738f0a9a8d871be772c206a31af72ab8c45d74ca5977"
+  },
+  "testResult": {
+    "path": "TestOutput/d1-declared-view-admission-20261022/qualification-core-portable-r3/qualification.json",
+    "bytes": 2923,
+    "sha256": "f5434420a06bb268a0620fc391d145665f38e9a4dadee9c4dc85b2b78da13bce"
+  },
+  "returned": {
+    "path": "TestOutput/d1-declared-view-admission-20261022/returned-r3.json",
+    "bytes": 992,
+    "sha256": "0c7cec7c3ecacaaffcd95b7187738bb1ef886e6de00ab0eb6522e9b4adf93f3c"
+  },
+  "frozenSourceAndControlInputs": 2356,
+  "retainedDependencyAndCurrentProducerFiles": 16,
+  "guardedDeploymentFiles": 10,
+  "focusedSources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "bytes": 23632,
+      "sha256": "6b90b479dfcdaf0a246aca0e0c8574187f332d2bfed081d36bb0e0d0fdc50e20"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "bytes": 64996,
+      "sha256": "b29a9fe7eba7bceb0680cb80966da5ac2446c137f095d0e5deee05d821bc8a22"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+      "bytes": 17446,
+      "sha256": "3da7e5dff962b4a3242ed06530515e334dbabe4d4a2bb0f46a0ad7ea36d8b7de"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "bytes": 9664,
+      "sha256": "3c10e5ed94f213b1fc5ec9082e68914badf10d3c599906f1cad212d6a0882e13"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "bytes": 71294,
+      "sha256": "20f8c87af8251e24a82e1b033997273552e3d42d92e372c81b3cec5f1c78155b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplayMipAdmission.cs",
+      "bytes": 5917,
+      "sha256": "a66bfe15c6619513f42e2c46e732bee9f5d7add219e2cf6081ee792263ebbe6a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexturePlan.cs",
+      "bytes": 3566,
+      "sha256": "1ebd270aac1c24da5e001ab339c8f168f201b006ef672750600ceed8e6c9f5a7"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFilteringReport.cs",
+      "bytes": 6088,
+      "sha256": "afde273f6826590f194aeb8929758a12fa3b50c50c19cbb381f38d1ab2b41d84"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplayMipAdmissionTests.cs",
+      "bytes": 7292,
+      "sha256": "27ef4151f5a35eac0b313f9281f3179d56ba108a1a09700bd45423109b411f1f"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneTextureComponentPlanTests.cs",
+      "bytes": 7726,
+      "sha256": "fd317695fd08b9c0597ad2996e142f06241e94a8f9bf261c0f0b4c063742cd42"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Resources/en-US.json",
+      "bytes": 36636,
+      "sha256": "74bd35a94d1b8f23aaf21a55ad69692f59f9cf5a73e5bbbf8b5e3df30c821dbe"
+    }
+  ],
+  "builds": [
+    {
+      "name": "core-resource-full",
+      "analyzerProfile": "Full",
+      "warnings": 187,
+      "errors": 0,
+      "elapsedCompilerTime": "00:01:01.36",
+      "sourceDocumentsVerified": 928,
+      "virtualGeneratedDocuments": 365,
+      "assemblySha256": "48865018f86004f8a06b6a9fd4ad64d59532ef3d392c866e57f634e3d410546c",
+      "pdbSha256": "2a46e92d312a80247969276d88969254a163ec7418efa7d89abc3f0888b5ad35",
+      "embeddedCatalogSha256": "74bd35a94d1b8f23aaf21a55ad69692f59f9cf5a73e5bbbf8b5e3df30c821dbe",
+      "log": {
+        "path": "TestOutput/d1-declared-view-admission-20261022/qualification-core-portable-r2/core-resource-full.log",
+        "bytes": 109753,
+        "sha256": "2a6d20348d2c92366f48d231c6fae2e50a064d98c2a65aabcf2f6d50e9272603"
+      }
+    },
+    {
+      "name": "portable-tests-full",
+      "analyzerProfile": "Full",
+      "warnings": 57,
+      "errors": 0,
+      "elapsedCompilerTime": "00:00:25.34",
+      "sourceDocumentsVerified": 152,
+      "assemblySha256": "89cdc4a9dabb0a0390a54617da7e170ba2c0971ec4ecc6e74f6b5ca445c2388f",
+      "pdbSha256": "79020a2a1ce4c4cdd18b29f24f389059932dba40624749866623874826698d72",
+      "requiredSources": [
+        {
+          "sha256": "3C10E5ED94F213B1FC5EC9082E68914BADF10D3C599906F1CAD212D6A0882E13",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\Scenes\\SceneDisplaySamplerTests.cs"
+        },
+        {
+          "sha256": "FD317695FD08B9C0597AD2996E142F06241E94A8F9BF261C0F0B4C063742CD42",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\Scenes\\SceneTextureComponentPlanTests.cs"
+        },
+        {
+          "sha256": "97D2BFADC356FCCA28758F15A2E983E99706A72348F077D253B52467D7DE26FC",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\Scenes\\SceneDisplayFilteringGpuTests.cs"
+        },
+        {
+          "sha256": "27EF4151F5A35EAC0B313F9281F3179D56BA108A1A09700BD45423109B411F1F",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\Scenes\\SceneDisplayMipAdmissionTests.cs"
+        },
+        {
+          "sha256": "6B90B479DFCDAF0A246ACA0E0C8574187F332D2BFED081D36BB0E0D0FDC50E20",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneDisplaySampler.cs"
+        },
+        {
+          "sha256": "A66BFE15C6619513F42E2C46E732BEE9F5D7ADD219E2CF6081EE792263EBBE6A",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneDisplayMipAdmission.cs"
+        },
+        {
+          "sha256": "1EBD270AAC1C24DA5E001AB339C8F168F201B006EF672750600CEED8E6C9F5A7",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneTexturePlan.cs"
+        },
+        {
+          "sha256": "AFDE273F6826590F194AEB8929758A12FA3B50C50C19CBB381F38D1AB2B41D84",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneDisplayFilteringReport.cs"
+        }
+      ],
+      "log": {
+        "path": "TestOutput/d1-declared-view-admission-20261022/qualification-core-portable-r2/portable-tests-full.log",
+        "bytes": 39300,
+        "sha256": "772f68f29a3b05d01f29008357c4d7b7b450155d6b7b46f0d26616bf3468d939"
+      }
+    }
+  ],
+  "diagnostics": {
+    "unreviewedChangedSourceFindings": 0,
+    "reviewedChangedSourceFindings": [
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneDisplaySampler.cs(298,87): warning S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj]"
+    ],
+    "review": {
+      "rule": "S1244",
+      "source": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "line": 298,
+      "sha256": "6b90b479dfcdaf0a246aca0e0c8574187f332d2bfed081d36bb0e0d0fdc50e20",
+      "disposition": "Intentional exact comparison. Coverage certification assumes exactly unit vertex alpha; accepting an epsilon neighborhood could report coverage for texels that are not equivalent under multiplication. Nonunit/invalid alpha retains Plain classification. Existing NonunitMaskVertexAlphaDoesNotClaimCoverage cases0,.5,.75 exercise conservative refusal. No source change, tolerance relaxation or suppression."
+    },
+    "repositoryDiagnosticDebtCleared": false,
+    "noSuppressionOrToleranceChanged": true
+  },
+  "tests": {
+    "passed": 91,
+    "failed": 0,
+    "skipped": 0,
+    "methods": 37,
+    "newCases": 13,
+    "newMethods": 6,
+    "methodCases": {
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplaySamplerTests.DeclaredKeepsIndependentFilters": 12,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplaySamplerTests.TrilinearRetainsMagnificationAndWrap": 3,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplaySamplerTests.VisibleMipCountUsesEffectivePolicyAndDeclaredMipFilter": 4,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplaySamplerTests.VisibleMipCountRejectsUnavailableLevels": 2,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplaySamplerTests.OnlyImplementedTrilinearPolicyIsAdmitted": 4,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplaySamplerTests.ComponentViewRetainsSourceFiltersWithoutSamplerLodClamp": 9,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplaySamplerTests.ComponentSamplerSharesOnlyCompleteDeclaredDescription": 10,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneTextureComponentPlanTests.LevelZeroAliasesRespectSeparateAndSharedRoleChains": 6,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneTextureComponentPlanTests.OriginalPrimarySharesWithoutAnExtraResource": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneTextureComponentPlanTests.OriginalDataSharesWhenColorWasRewritten": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneTextureComponentPlanTests.BothRewrittenBasesRetainAndChargeOriginalComponents": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneTextureComponentPlanTests.EqualContentWithoutIdentityDoesNotShare": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneTextureComponentPlanTests.OneUnchangedResourceServesAllViews": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneTextureComponentPlanTests.PreflightCannotSubstituteComponentIdentity": 3,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneTextureComponentPlanTests.ForeignDimensionsAreRejectedBeforePreflight": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneTextureComponentPlanTests.MissingOriginalOrPreflightIsRejected": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayFilteringGpuTests.NonunitMaskVertexAlphaDoesNotClaimCoverage": 3,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayFilteringGpuTests.NegativeMaterialAtZeroCutoffCannotUseMonotoneCoverage": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayFilteringGpuTests.OutOfUnitAlphaUsesRemainPlainAndPreserveShownRgb": 3,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayFilteringGpuTests.DifferentMaskCutoffsKeepEveryPotentiallyShownBaseTexel": 2,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayFilteringGpuTests.MixedUsesRemainPlain": 3,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayFilteringGpuTests.EffectiveCutoffUsesTheShaderProduct": 2,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayFilteringGpuTests.FloatAndRgbaSharingOneSamplerDoNotBlockAnIndependentSampler": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayFilteringGpuTests.MixedSamplerUseIsExplicitlyPartial": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayFilteringGpuTests.EqualSamplerValuesDoNotMergePrecisionIdentity": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayFilteringGpuTests.AFloatClearcoatNormalBlocksTheSharedBaseSampler": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayMipAdmissionTests.DescriptorCapFallsBackWithoutRefusingDeclaredGraph": 3,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayMipAdmissionTests.MemoryAndDescriptorBudgetsConstrainTheSamePrefix": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayMipAdmissionTests.DeclaredDescriptorFailureCannotBeReportedAsAnAdmittedEmptyGraph": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayMipAdmissionTests.NonmonotonicDescriptorChecksRetainOnlyAnObservedFit": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayMipAdmissionTests.DescriptorProbeCancellationIsNotConvertedIntoBudgetFallback": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayMipAdmissionTests.OrderingUsesCostThenSourceOrdinal": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayMipAdmissionTests.FullGraphUsesExactPackedChargeInsteadOfAdditiveEstimate": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayMipAdmissionTests.PackedStagingBoundaryFallsBackToTheVerifiedDeclaredGraph": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayMipAdmissionTests.NonmonotonicTotalsNeverPublishAnUnverifiedFit": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayMipAdmissionTests.DeclaredFailureRemainsAnExplicitFailure": 1,
+      "Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.SceneDisplayMipAdmissionTests.InvalidOrderIsRefused": 1
+    },
+    "xml": {
+      "path": "TestOutput/d1-declared-view-admission-20261022/qualification-core-portable-r3/cases.xml",
+      "bytes": 61781,
+      "sha256": "7b8e08a3cb9ddba073ac3e0a2152b69b440fbe5e55eb53c35f5efff1d3f503c7"
+    },
+    "log": {
+      "path": "TestOutput/d1-declared-view-admission-20261022/qualification-core-portable-r3/focused-tests.log",
+      "bytes": 531,
+      "sha256": "9ba07cc22326a65b81b776ab64695d542c8b21c10aa6718f1972d8676ac3de64"
+    },
+    "portableOnlyEvenWhenClassNameContainsGpu": true
+  },
+  "retainedBuildsNotRepeated": true,
+  "phaseCallers": {
+    "count": 7,
+    "allTerminal": true,
+    "allOutputsClosed": true,
+    "timeouts": 0,
+    "cleanupFailures": 0,
+    "testLeaseReleased": true,
+    "ownBoundaryHoldRemovedAfterMatchingHash": true
+  },
+  "scheduling": {
+    "ownerReportedPeerPaused": true,
+    "peerExistingBuildAllowedToFinish": true,
+    "peerControllerUsedExistingBoundaryHold": true,
+    "runningPeerProcessStopped": false,
+    "deadlineUtc": "2026-10-23T08:16:25.361479+00:00",
+    "finishedUtc": "2026-10-23T08:00:54.125178+00:00",
+    "returnedUtc": "2026-10-23T08:01:39.208861+00:00",
+    "normalPriority": true,
+    "serialIsolated": true,
+    "maxNodes": 1,
+    "compilerParallel": false,
+    "physicalFloorGiB": 1,
+    "currentCommitHeadroomFloorGiB": 4,
+    "noRestore": true,
+    "locked": true,
+    "buildProjectReferences": false
+  },
+  "historicalAttempts": [
+    {
+      "attempt": "R1",
+      "status": "INTERRUPTED_WITHOUT_TERMINAL_BUILD_RESULT",
+      "evidence": {
+        "path": "TestOutput/d1-declared-view-admission-20261022/interrupted-core-portable-r1.json",
+        "bytes": 1013,
+        "sha256": "1941ea6baef3ae48b8f911824a576cef96d926bbbfcf073ef10106e2250097d6"
+      },
+      "passInferred": false
+    },
+    {
+      "attempt": "R2",
+      "status": "BOTH_BUILDS_AND_BINDINGS_PASSED_TESTS_NOT_STARTED",
+      "reason": "One intentional S1244 required source review before tests. R3 retained these successful phases."
+    },
+    {
+      "attempt": "R3",
+      "status": "SOURCE_IDENTICAL_BINDINGS_AND_ALL_SELECTED_TESTS_PASSED",
+      "noBuildRepeated": true,
+      "noDeadlineExtended": true
+    }
+  ],
+  "sourceReview": {
+    "skill": "winui-code-review",
+    "files": "Joint admission implementation, role-alias property, portable sampler/classifier/test paths and catalog. No new XAML or binding expression in this slice.",
+    "issuesFound": [
+      "Intentional exact unit-alpha comparison reviewed as above."
+    ],
+    "lifetime": "No new GPU resource or ownership object introduced by descriptor-prefix admission. Cancellation is retained in image/candidate loops and original exception identity propagates.",
+    "budget": "Exact descriptor prefix is checked before optional byte/native footprint probes; original caps and declared fallback are preserved. This does not prove the full native implementation until the renderer/native gates run.",
+    "sourceOnlyReviewIsNotNativeAcceptance": true
+  },
+  "next": [
+    "Build current Windows renderer and ControlGallery; source/PDB and deployed native producers must match.",
+    "Run existing windowless native itinerary plus the ordinary-view8panel witness with its own live capture owner and normal cleanup.",
+    "Review and commit the complete coherent D1 integration with catalog and required new files; do not commit an incomplete subset.",
+    "Consumer adoption and original GUI/presenter interaction, fidelity, quality, platform and release gates remain open."
+  ],
+  "noConsumerPinChanged": true,
+  "nativeExecuted": false,
+  "guiExecuted": false,
+  "releaseReady": false,
+  "allMilestonesRemainOpenAcrossApplications": true
+}

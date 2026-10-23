@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-23T03:25:26.396740+00:00",
+  "scope": "Working-file managed ProjectReference declaration graph across five canonical roots and only explicitly reachable pinned sources. No MSBuild evaluation or application qualification.",
+  "checkpoints": [
+    {
+      "name": "Shared",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared",
+      "head": "fb99c7a76710627e24df44bd71542c39cb6361c6",
+      "branch": "main"
+    },
+    {
+      "name": "AWE",
+      "path": "C:\\dev\\Multitool\\AweMultitool",
+      "head": "db037d2117948856ec5154b36819ce3ba88c79c1",
+      "branch": "main",
+      "recordedSharedGitlink": "160000 commit 961d172d91d25cc6adff7758d39ae64e3f98d3d6\tshared/Multitool.Shared",
+      "workingSharedHead": "961d172d91d25cc6adff7758d39ae64e3f98d3d6"
+    },
+    {
+      "name": "NMT",
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "head": "d998b3ac6a966fe731274b39b3de84bdcca6f3fe",
+      "branch": "main",
+      "recordedSharedGitlink": "160000 commit 4d4f00b424c1f79152168516f29eab363f6f5585\tshared/Multitool.Shared",
+      "workingSharedHead": "4d4f00b424c1f79152168516f29eab363f6f5585"
+    },
+    {
+      "name": "BMT",
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool",
+      "head": "251977b359aaabaa2bf37722cfe3ebcf2e69468f",
+      "branch": "main",
+      "recordedSharedGitlink": "160000 commit 20e91061d5bca55e3a59834f6917142c7e5145b5\tshared/Multitool.Shared",
+      "workingSharedHead": "bab1bf0b8888cc498b9f6fd77d560c5d998a7fbf"
+    },
+    {
+      "name": "OTV",
+      "path": "C:\\dev\\Multitool\\OTWINRe",
+      "head": "19e489a2be5a1922275c284f4f41b156e66a6242",
+      "branch": "main",
+      "recordedSharedGitlink": "160000 commit 5fe04772fa18a6a6456fd4b0d5e114654bf9fdef\tshared/Multitool.Shared",
+      "workingSharedHead": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef"
+    }
+  ],
+  "counts": {
+    "projectFiles": 83,
+    "projectFilesByRoot": {
+      "AWE": 12,
+      "BMT": 26,
+      "NMT": 14,
+      "OTV": 9,
+      "Shared": 22
+    },
+    "projectReferenceDeclarations": 114,
+    "literalIncludeTargets": 113,
+    "otherDeclarations": {
+      "metadata-edit-not-an-include": 1
+    },
+    "conditionalLiteralIncludes": 7,
+    "explicitImportDeclarations": 0,
+    "missingLiteralTargets": 0
+  },
+  "tests": {
+    "command": [
+      "python",
+      "tools/validation/test_project_dependency_graph.py",
+      "-v"
+    ],
+    "passed": 6,
+    "failed": 0,
+    "elapsedSeconds": 4.776,
+    "consoleLogSaved": false,
+    "evidence": "Observed successful tool invocation; no repeat solely to create a saved console log.",
+    "coverage": [
+      "Namespaced XML; ancestor/item conditions and metadata.",
+      "Outside-root and missing targets; unresolved MSBuild expressions.",
+      "Include versus Update/Remove and unevaluated imports.",
+      "Reachable ignored pinned sources without scanning unreferenced project files.",
+      "When/Otherwise and compound expression boundaries.",
+      "Determinism, exact source hashes and escaped DOT identifiers."
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "TestOutput/project-dependency-graph-20261022/projects.json",
+      "bytes": 98243,
+      "sha256": "563e75c4780422c264f788de6888b2e1e09106c6151954cd1e2704be7aa8e004"
+    },
+    {
+      "path": "TestOutput/project-dependency-graph-20261022/projects.dot",
+      "bytes": 25415,
+      "sha256": "89be1d1d5e0240e2f254a58aac5772847fd199bee50a815c3b059337c76ec61a"
+    }
+  ],
+  "sourceBindings": [
+    {
+      "path": "tools/validation/project-dependency-graph.py",
+      "bytes": 8388,
+      "sha256": "b95627688eb4db1fea4c52f822f97a0dd0f2356a52ca12edb24a91c20f7cda6a"
+    },
+    {
+      "path": "tools/validation/test_project_dependency_graph.py",
+      "bytes": 6570,
+      "sha256": "0e63f069f769859040b451853d239f555f8776a3f0160342cdffcf1ce8159a41"
+    }
+  ],
+  "limits": [
+    "Conditions, imports, Remove/Update edits, generated items and property/item expressions are not evaluated.",
+    "Literal-target edges are declarations, not proof of an active framework-specific build dependency.",
+    "NuGet dependency resolution, source ownership, callable graphs and runtime behavior remain separate.",
+    "This graph does not identify active conditional edges or process imported Directory.Build files, NuGet transitive dependencies, native projects or callable relationships.",
+    "Root Git checkpoints provide context; the83project-file SHA256 hashes identify the actual working source, including modified project files. No claim of equality to committed bytes.",
+    "No SDK, app/native/GUI/corpus job, package restore or WSL startup. Existing OTV160case source candidate remains unbuilt and unmodified."
+  ],
+  "reproduce": [
+    "python",
+    "tools/validation/project-dependency-graph.py",
+    "--root",
+    "Shared=C:\\dev\\Multitool\\Multitool.Shared",
+    "--root",
+    "AWE=C:\\dev\\Multitool\\AweMultitool",
+    "--root",
+    "NMT=C:\\dev\\Multitool\\NeversoftMultitool",
+    "--root",
+    "BMT=C:\\dev\\Multitool\\BethesdaMultitool",
+    "--root",
+    "OTV=C:\\dev\\Multitool\\OTWINRe",
+    "--output",
+    "NEW_DIRECTORY/projects.json",
+    "--dot",
+    "NEW_DIRECTORY/projects.dot"
+  ],
+  "independentCheck": {
+    "path": "TestOutput/project-dependency-graph-20261022/independent-xml-check.json",
+    "bytes": 157,
+    "sha256": "6d1631a3103613c4a28a3ea202c0537bc349a1754e0ded48c3c9aa62bd80db56",
+    "result": {
+      "source": "PowerShell System.Xml independent parser",
+      "projectFiles": 83,
+      "projectReferences": 114,
+      "includeItems": 113,
+      "passed": true
+    }
+  },
+  "summary": {
+    "path": "TestOutput/project-dependency-graph-20261022/summary.json",
+    "sha256": "bd629359e21d2adfe036c324565b1defe822656d43410f10256f85de23245c46"
+  },
+  "completeMilestoneSixClaimed": false,
+  "nextGates": [
+    "Evaluate framework/condition/import-specific project graphs at relevant SDK build boundaries.",
+    "Callable dependency graphs, duplication analysis, diagnostic remediation, measured performance and distribution/publish obligations remain open.",
+    "The OTV160case pending source candidate is independent and still requires its coordinated SDK window."
+  ]
+}

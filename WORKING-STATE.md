@@ -33,6 +33,7 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | OTV owned-code 0BSD and canonical main | Root0BSD license committed1a04fea, preserving recorded third-party obligations and removing an unverified complete-inventory claim. | Main fast-forwarded59commits from94cd669d to1a04fea and switched at the same tree; reconciliation7513482 is retained by current runtime checkpoint19e489a. | All33protected input/control hashes,10retained PE/PDB products and local changes preserved. No59-commit blanket acceptance, rebuild, GUI, public push or release claim. Third-party/dependency distribution gates remain open. |
 | NMT owned-code 0BSD policy | Committed d998b3ac: existing0BSD root license proposal landed; project-owned Blender importer SPDX and local notice reconciled. | Canonical NMTd998b3ac follows qualified runtimeee9e03bd; exact Shared4d4f00b4 unchanged. Python AST is identical and no C# changes occurred. | Root working-license bytes, complete Blender GPL notice tail and3vendor-license/notice files preserved. No build/test/Blender repeat for comment/license changes. Imported/dependency/distribution clearance and platform/release gates remain open. |
 | Dependency license source evidence | Committed673911d4 records Pfim0.11.2 MIT at its exact publisher release commit and the current Microsoft SDK EULA reference for both captured BuildTools versions. | Source/docs only; consumer pins, runtime code and notices unchanged. | All4captured nuspecs and retained evidence hashes match. Win2D exact binary terms, historical mutable URL terms, notice/payload eligibility and actual publish acceptance remain open;0application distribution gates cleared. |
+| Managed project declaration graph | New read-only graph tool captures literal includes, conditions/branches, metadata edits and exact XML hashes. | Five canonical roots plus reachable pinned copies:83project files,113literal Include targets, one metadata edit; current consumer pins recorded. No app or pin changes. | Six Python semantic tests pass; independent System.Xml confirms114declarations/113Includes. Every literal target resolves. Conditions/imports/evaluated graphs, callable graphs and wider M6/release gates remain open. |
 | Foundation worktree retirement | Ten completed merged working copies retired from canonical Shared .worktrees; source branches and Git history retained. | Current checkouts, pins, pending source, index and active input hashes preserved. Registered Shared worktrees reduced from 66 to 56. | 69.31 MiB of logical source/cache files removed; physical disk recovery not measured. Peer, external and evidence-bearing worktrees excluded. No SDK/test/GUI work; OTV slot remains pending. |
 | Rendering/conversion and rollout | Existing rendering, animation, export and review work retained. Bethesda remains the rendering reference; AWE remains the visual-design reference. | Advanced fidelity proceeds independently of unrelated migration. OTV and unrelated consumer pins stay unchanged in this slice. | Reporter bounds, remaining fidelity, GUI/platform/publish checks, diagnostics, callable reviews, graphs, measured bottlenecks, duplicate retirement and licensing obligations remain open as recorded in the plan. |
 
@@ -193,6 +194,12 @@ coordination. All six milestones/TB1-TB6 and wider fidelity/GUI/platform/quality
 release gates remain in scope.
 
 ## Current evidence
+
+- [Managed project declaration graph](docs/validation/project-dependency-graph-20261022.json):
+  83source-hashed projects and113literal edges across canonical Shared/AWE/NMT/
+  BMT/OTV plus reachable pinned copies. Six tool tests and independent XML counts
+  pass. DOT/JSON source artifacts total123658bytes. This is a declaration map;
+  framework/import evaluation, callable graphs and broader quality remain open.
 
 - [OTV audit input-lifetime source preparation](../OTWINRe/docs/complexity/ne-audit-source-lifetime-20261022.json):
   eight source/test files and29new cases are UNBUILT/UNEXECUTED; no new

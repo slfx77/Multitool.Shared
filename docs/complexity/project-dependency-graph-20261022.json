@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-23T03:28:03.621598+00:00",
+  "scope": "Original Python project-declaration graph tool and six lightweight semantic tests. No runtime/app/pin change.",
+  "sourceBindings": [
+    {
+      "path": "tools/validation/project-dependency-graph.py",
+      "bytes": 8388,
+      "sha256": "b95627688eb4db1fea4c52f822f97a0dd0f2356a52ca12edb24a91c20f7cda6a"
+    },
+    {
+      "path": "tools/validation/test_project_dependency_graph.py",
+      "bytes": 6570,
+      "sha256": "0e63f069f769859040b451853d239f555f8776a3f0160342cdffcf1ce8159a41"
+    }
+  ],
+  "qualification": "docs/validation/project-dependency-graph-20261022.json",
+  "profiles": [
+    {
+      "callables": [
+        "catalog",
+        "owner",
+        "declarations",
+        "inventory",
+        "dot",
+        "main"
+      ],
+      "inputs": "F tracked/nonignored names across supplied roots; P explicitly admitted/reachable managed project files; B XML bytes; R reference declarations/metadata; H XML nesting depth; K named roots (five here).",
+      "time": "Git catalog O(F), XML parse/hash O(B), recursive declaration propagation up to O(H*R), closure O(P+R) path visits, root matching O((P+R)*KlogK), and deterministic output sorting O(PlogP+RlogR) with path/metadata string costs. Sources are rehashed after capture.",
+      "space": "O(F) transient catalog paths, O(P+R) graph metadata plus raw attribute/condition strings and transient XML trees; no executable, package, media or source payload copies.",
+      "externalCosts": "Local read-only git ls-files and filesystem/XML reads. MSBuild, imports, NuGet resolution and framework conditions are never executed or guessed. DOT serialization costs scale with node/edge labels."
+    },
+    {
+      "callables": [
+        "ProjectDependencyGraphTests.setUp",
+        "ProjectDependencyGraphTests.write",
+        "ProjectDependencyGraphTests.graph",
+        "test_conditions_namespaces_and_metadata_are_preserved",
+        "test_expressions_missing_targets_and_external_paths_remain_unresolved",
+        "test_edits_and_imports_are_not_fabricated_as_project_edges",
+        "test_literal_closure_reaches_ignored_pinned_sources_without_scanning_them",
+        "test_otherwise_and_compound_expressions_remain_conditional_or_unevaluated",
+        "test_reports_are_deterministic_hashed_and_dot_escaped"
+      ],
+      "time": "Six fixed cases; tiny local Git initializations and bounded literal XML. Actual observed6pass in4.776seconds after branch/expression correction.",
+      "space": "Small test-owned temporary directories below Shared TestOutput, with resolved owned-path admission before cleanup; stdlib parser/JSON metadata only. No clone or payload copy.",
+      "externalCosts": "Read-only fixture Git catalog calls and standard TemporaryDirectory cleanup. Callback/lambda work remains included in parent estimates."
+    }
+  ],
+  "retainedGraphBytes": 123658,
+  "testsPassed": 6,
+  "runtimeSdkNativeOrGuiExecuted": false,
+  "remaining": "A source declaration graph does not replace evaluated build graphs, callable review, runtime acceptance or any whole milestone."
+}

@@ -289,10 +289,8 @@ public sealed class SceneGranny2LocalDefectComparisonTests
             Assert.InRange(diagnostics[axis].DescendantRoundoff, 0, errors[axis]);
             Assert.InRange(Math.Abs(destination[axis] - source[axis]), 0, errors[axis]);
             Assert.Equal(stopAtRoot ? 1 : -1, cuts[axis]);
-            if (stopAtRoot)
-                Assert.True(diagnostics[axis].Kind is SceneHierarchyPointBoundKind.NativeSignedPrefixCut or
-                    SceneHierarchyPointBoundKind.NativeJointEdgeCut);
-            else Assert.Equal(SceneHierarchyPointBoundKind.SignedLocalTraversal, diagnostics[axis].Kind);
+            Assert.Equal(stopAtRoot ? SceneHierarchyPointBoundKind.NativeSignedPrefixCut :
+                SceneHierarchyPointBoundKind.SignedLocalTraversal, diagnostics[axis].Kind);
             if (stopAtRoot)
             {
                 Assert.Equal(diagnostics[axis].DescendantRoundoff, diagnostics[axis].Prefix);
@@ -300,21 +298,14 @@ public sealed class SceneGranny2LocalDefectComparisonTests
                 Assert.Equal(Math.Max(Math.Abs(diagnostics[axis].SignedDifferenceLow),
                     Math.Abs(diagnostics[axis].SignedDifferenceHigh)), diagnostics[axis].Tail);
                 var operands = diagnostics[axis].CutOperands;
-                if (diagnostics[axis].Kind == SceneHierarchyPointBoundKind.NativeJointEdgeCut)
-                {
-                    Assert.False(operands.Available);
-                }
-                else
-                {
-                    Assert.True(operands.Available);
-                    var combined = operands.SignedPrefix + operands.SignedCut;
-                    Assert.Equal(diagnostics[axis].SignedDifferenceLow, combined.Low);
-                    Assert.Equal(diagnostics[axis].SignedDifferenceHigh, combined.High);
-                    Assert.Equal(hierarchy[0].DestinationRuntimeWorld.Components[12 + axis], operands.Row3.Runtime);
-                    Assert.Equal(hierarchy[0].ReferenceWorld.Components[12 + axis], operands.Row3.Reference);
-                    Assert.Equal(hierarchy[0].DestinationErrors[12 + axis], operands.Row3.ComponentError);
-                    Assert.Equal(Bound.Exact(1), operands.Row3.Point);
-                }
+                Assert.True(operands.Available);
+                var combined = operands.SignedPrefix + operands.SignedCut;
+                Assert.Equal(diagnostics[axis].SignedDifferenceLow, combined.Low);
+                Assert.Equal(diagnostics[axis].SignedDifferenceHigh, combined.High);
+                Assert.Equal(hierarchy[0].DestinationRuntimeWorld.Components[12 + axis], operands.Row3.Runtime);
+                Assert.Equal(hierarchy[0].ReferenceWorld.Components[12 + axis], operands.Row3.Reference);
+                Assert.Equal(hierarchy[0].DestinationErrors[12 + axis], operands.Row3.ComponentError);
+                Assert.Equal(Bound.Exact(1), operands.Row3.Point);
             }
             else Assert.False(diagnostics[axis].CutOperands.Available);
         }
@@ -433,225 +424,6 @@ public sealed class SceneGranny2LocalDefectComparisonTests
             if (depth == 257) Assert.Null(hierarchy[^1].DestinationPointComparison);
             else Assert.NotNull(hierarchy[^1].DestinationPointComparison);
         }
-    }
-
-    /// <summary>The joint parent cut beats the complete old matrix/path/native-cut baseline without dropping translation or an older prefix.</summary>
-    /// <param name="precedingEdge">Adds an independently nonzero older signed prefix before the fused edge.</param>
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void JointLastEdgeCutImprovesCompleteBaseline(bool precedingEdge)
-    {
-        var token = TestContext.Current.CancellationToken;
-        var (pose, hierarchy) = JointEdgeFixture(precedingEdge);
-        var node = hierarchy.Count - 1;
-        var comparison = Assert.IsType<SceneHierarchyPointComparison>(hierarchy[node].DestinationPointComparison);
-        Bound[] point = [Bound.FromBounds(1, 2), Bound.Exact(0), Bound.Exact(0), Bound.Exact(1)];
-        var nativeImage = new Bound[4];
-        Assert.True(SceneGranny2WorldPointImages.TryEnclose(pose, node, point.AsSpan(0, 3), nativeImage, null, token));
-        var original = new double[3];
-        Assert.True(comparison.TryEnclose(point, null, original, [], [], nativeImage.AsSpan(0, 3), token));
-        var errors = original.ToArray();
-        var cuts = new int[3];
-        var diagnostics = new SceneHierarchyPointAxisAttribution[3];
-
-        Assert.True(comparison.TryContractNative(pose, node, point, null, errors, cuts, diagnostics, token));
-
-        // With the unsupported root, the complete OLD native minimum is 45/16 (or 199/64 with
-        // the preceding edge), before nonnegative world losses. The widened child image cut has
-        // the same or a larger maximum; direct source-image subtraction is also wider. The old
-        // one-edge centered/quaternion refinements do not narrow this scalar affine interval.
-        var oldCompleteFloor = precedingEdge ? 199d / 64 : 45d / 16;
-        var jointCeiling = precedingEdge ? 45d / 16 : 81d / 32;
-        Assert.True(original[0] >= oldCompleteFloor);
-        Assert.InRange(errors[0], 0, jointCeiling + 1d / 1024);
-        Assert.True(errors[0] < oldCompleteFloor - 1d / 8);
-        Assert.Equal(precedingEdge ? 2 : 1, cuts[0]);
-        Assert.Equal(SceneHierarchyPointBoundKind.NativeJointEdgeCut, diagnostics[0].Kind);
-        Assert.False(diagnostics[0].CutOperands.Available);
-        Assert.True(diagnostics[0].DescendantRoundoff > 0);
-        Assert.Equal(diagnostics[0].DescendantRoundoff, diagnostics[0].Prefix);
-        Assert.Equal(diagnostics[0].Tail, Math.Max(Math.Abs(diagnostics[0].SignedDifferenceLow),
-            Math.Abs(diagnostics[0].SignedDifferenceHigh)));
-        ReadOnlySpan<double> points = [1d, 1.5d, 2d];
-        ReadOnlySpan<double> scales = [7d / 8, 15d / 16, 1d];
-        foreach (var x in points)
-            foreach (var scale in scales)
-            {
-                // Dyadic values/products are exact binary64; the native source is (x+.25)*scale.
-                // Dropping the prior prefix underestimates the preceding-edge maximum 89/32.
-                var written = 2 * x + (precedingEdge ? .75 : .5);
-                var source = (x + .25) * scale;
-                Assert.InRange(Math.Abs(written - source), 0, errors[0]);
-            }
-    }
-
-    /// <summary>A sound preexisting complete bound tighter than this optional candidate remains unchanged.</summary>
-    [Fact]
-    public void WiderJointCutCannotReplaceCompleteInputMinimum()
-    {
-        var (pose, hierarchy) = JointEdgeFixture(false);
-        var comparison = Assert.IsType<SceneHierarchyPointComparison>(hierarchy[^1].DestinationPointComparison);
-        Bound[] point = [Bound.FromBounds(1, 2), Bound.Exact(0), Bound.Exact(0), Bound.Exact(1)];
-        // Exact monotonic dyadic source/destination arithmetic proves 81/32 for this fixture.
-        // The optional interval result adds nonnegative world losses, so it must preserve this bound.
-        double[] errors = [81d / 32, 0, 0];
-        var before = errors.ToArray();
-        int[] cuts = [7, 8, 9];
-        var previousCuts = cuts.ToArray();
-        SceneHierarchyPointAxisAttribution[] diagnostics = [new() { Prefix = 11 }, new(), new()];
-        var previousDiagnostics = diagnostics.ToArray();
-
-        Assert.False(comparison.TryContractNative(pose, 1, point, null, errors, cuts, diagnostics,
-            TestContext.Current.CancellationToken));
-
-        Assert.Equal(before, errors);
-        Assert.Equal(previousCuts, cuts);
-        Assert.Equal(previousDiagnostics, diagnostics);
-    }
-
-    /// <summary>Every independent dyadic corner of the full affine residual is enclosed, including all four translation rows.</summary>
-    [Fact]
-    public void JointEdgeCutContainsIndependentDyadicCorners()
-    {
-        var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity).Components.ToArray();
-        var written = identity.ToArray();
-        var native = identity.ToArray();
-        var runtime = identity.ToArray();
-        var reference = identity.ToArray();
-        Bound[] point = [Bound.FromBounds(-1, 2), Bound.FromBounds(-2, 1), Bound.Exact(.5), Bound.Exact(1)];
-        written[1] = Bound.FromBounds(-.5, .25);
-        native[4] = Bound.FromBounds(-.25, .5);
-        runtime[6] = Bound.FromBounds(-.5, .5);
-        reference[2] = Bound.FromBounds(-.25, .25);
-        written[13] = Bound.FromBounds(.25, .5);
-        native[14] = Bound.FromBounds(-.5, -.25);
-        runtime[12] = Bound.Exact(.75);
-        reference[13] = Bound.Exact(-.75);
-        var result = new Bound[3];
-        Assert.True(SceneHierarchyPointComparison.TryEncloseJointNativeEdgeCut(point,
-            new SceneAffineMatrixEnvelope(written), native, new SceneAffineMatrixEnvelope(runtime),
-            new SceneAffineMatrixEnvelope(reference), result, TestContext.Current.CancellationToken));
-
-        // Exactly eight independent variables, each occurring to degree at most one: all extrema
-        // of this multi-affine polynomial lie at corners. This is not a general sampled proof.
-        for (var mask = 0; mask < 256; mask++)
-        {
-            double[] p = [Endpoint(point[0], mask, 0), Endpoint(point[1], mask, 1), .5, 1];
-            var l = written.Select(static value => value.Low).ToArray();
-            var n = native.Select(static value => value.Low).ToArray();
-            var r = runtime.Select(static value => value.Low).ToArray();
-            var c = reference.Select(static value => value.Low).ToArray();
-            l[1] = Endpoint(written[1], mask, 2);
-            n[4] = Endpoint(native[4], mask, 3);
-            r[6] = Endpoint(runtime[6], mask, 4);
-            c[2] = Endpoint(reference[2], mask, 5);
-            l[13] = Endpoint(written[13], mask, 6);
-            n[14] = Endpoint(native[14], mask, 7);
-            // Independently associate full four-lane point products; every dyadic result is exact here.
-            var pl = DyadicPointProduct(p, l);
-            var pn = DyadicPointProduct(p, n);
-            var destination = DyadicPointProduct(pl, r);
-            var source = DyadicPointProduct(pn, c);
-            for (var axis = 0; axis < 3; axis++)
-                Assert.InRange(destination[axis] - source[axis], result[axis].Low, result[axis].High);
-        }
-    }
-
-    /// <summary>Malformed shape, nonfinite/nonaffine native inputs and cancellation cannot publish partial output.</summary>
-    [Fact]
-    public void JointEdgeCutFailurePreservesAllLanes()
-    {
-        var token = TestContext.Current.CancellationToken;
-        var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
-        var native = identity.Components.ToArray();
-        Bound[] point = [Bound.Exact(1), Bound.Exact(2), Bound.Exact(3), Bound.Exact(1)];
-        Bound[] result = [Bound.Exact(11), Bound.Exact(12), Bound.Exact(13)];
-        var before = result.ToArray();
-        native[0] = Bound.Exact(double.NaN);
-        Assert.False(SceneHierarchyPointComparison.TryEncloseJointNativeEdgeCut(point, identity, native,
-            identity, identity, result, token));
-        Assert.Equal(before, result);
-        native[0] = Bound.Exact(1);
-        native[3] = Bound.Exact(.25);
-        Assert.False(SceneHierarchyPointComparison.TryEncloseJointNativeEdgeCut(point, identity, native,
-            identity, identity, result, token));
-        Assert.Equal(before, result);
-        native[3] = Bound.Exact(0);
-        Assert.Throws<ArgumentException>(() => SceneHierarchyPointComparison.TryEncloseJointNativeEdgeCut(
-            point, identity, new Bound[15], identity, identity, result, token));
-        Assert.Equal(before, result);
-        var canceled = new CancellationToken(true);
-        var failure = Assert.Throws<OperationCanceledException>(() => SceneHierarchyPointComparison.TryEncloseJointNativeEdgeCut(
-            point, identity, native, identity, identity, result, canceled));
-        Assert.Equal(canceled, failure.CancellationToken);
-        Assert.Equal(before, result);
-    }
-
-    /// <summary>Creates a supported native leaf over an explicitly unsupported scale/shear root and valid widened worlds.</summary>
-    /// <param name="precedingEdge">Whether an additional leaf introduces an older positive signed prefix.</param>
-    /// <returns>The same pose/source owners and completed written hierarchy used by the actual query.</returns>
-    private static (SceneSourcePoseEnclosure Pose, IReadOnlyList<SceneHierarchyNodeError> Hierarchy)
-        JointEdgeFixture(bool precedingEdge)
-    {
-        var token = TestContext.Current.CancellationToken;
-        var rootFrame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.ScaleShear,
-            SceneGranny2Precision.Pc53);
-        var leafFrame = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(.25f, 0, 0), Quaternion.Identity,
-            Matrix4x4.Identity), SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc53);
-        var frames = new List<SceneGranny2FrameBounds>
-        {
-            SceneGranny2FrameBounds.FromFrame(rootFrame, token), SceneGranny2FrameBounds.FromFrame(leafFrame, token)
-        };
-        var rootLanes = frames[0].Lanes.ToArray();
-        rootLanes[7] = Bound.FromBounds(7d / 8, 1);
-        frames[0] = new SceneGranny2FrameBounds(rootLanes, rootFrame.Components, rootFrame.Precision);
-        var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity).Components.ToArray();
-        root[0] = Bound.FromBounds(7d / 8, 1);
-        var leaf = root.ToArray();
-        leaf[0] = Bound.FromBounds(3d / 4, 9d / 8);
-        leaf[12] = Bound.FromBounds(3d / 16, 9d / 32);
-        var worlds = new List<SceneAffineMatrixEnvelope> { new(root), new(leaf) };
-        var writtenLeaf = Matrix4x4.CreateScale(2, 1, 1);
-        writtenLeaf.M41 = .5f;
-        var destination = new List<SceneHierarchyDestinationNode>
-        {
-            new(null, [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)]),
-            new(0, [SceneAffineMatrixEnvelope.FromMatrix(writtenLeaf)])
-        };
-        SceneNode[] nodes = [new("root", rootFrame, [1]), new("leaf", leafFrame)];
-        if (precedingEdge)
-        {
-            var tipFrame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None,
-                SceneGranny2Precision.Pc53);
-            frames.Add(SceneGranny2FrameBounds.FromFrame(tipFrame, token));
-            var tip = leaf.ToArray();
-            tip[0] = Bound.FromBounds(.5, 1.5);
-            tip[12] = Bound.FromBounds(.125, .375);
-            worlds.Add(new SceneAffineMatrixEnvelope(tip));
-            destination.Add(new SceneHierarchyDestinationNode(1,
-                [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateTranslation(.125f, 0, 0))]));
-            nodes = [new("root", rootFrame, [1]), new("leaf", leafFrame, [2]), new("tip", tipFrame)];
-        }
-        var document = new ModelDocument("granny2", "joint last-edge cut", [new SceneDefinition("scene", [0])], nodes, []);
-        var locals = frames.Select(frame => SceneGranny2TransformBounds.BuildLocalComposite(frame, token)).ToArray();
-        var parents = precedingEdge ? new[] { -1, 0, 1 } : new[] { -1, 0 };
-        var pose = new SceneSourcePoseEnclosure(document, null, 0, 1, locals, worlds.ToArray(), [],
-            frames.ToArray(), parents);
-        return (pose, SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, destination, null, token));
-    }
-
-    /// <summary>Selects one exact dyadic corner endpoint.</summary>
-    private static double Endpoint(Bound interval, int mask, int bit) =>
-        (mask & (1 << bit)) == 0 ? interval.Low : interval.High;
-
-    /// <summary>Evaluates a tiny full affine point product with exact dyadic coefficients, independently of interval code.</summary>
-    private static double[] DyadicPointProduct(double[] point, double[] matrix)
-    {
-        var result = new double[4];
-        for (var axis = 0; axis < 4; axis++)
-            for (var row = 0; row < 4; row++) result[axis] += point[row] * matrix[row * 4 + axis];
-        return result;
     }
 
     /// <summary>Creates two opposing translation defects, retaining actual native frames and nonzero stored-world arithmetic.</summary>

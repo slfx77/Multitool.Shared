@@ -15,21 +15,23 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 
 | Component | Implementation | Consumer integration | Acceptance and next action |
 | --- | --- | --- | --- |
-| AWE common workflows and portrait orientation | Current Shared adoption and nine scalar JSON metadata repairs pass; capture-era oracle lookup is restored without changing the 67 frozen GLBs. | Canonical main `904ae0b6` adds only the committed common-workflow handoff to qualified runtime `d96115d8`, consuming exact recorded and working Shared `a8c1b056685f29e8dfcc7379baa23f87bd3bae6d`. All 16 compatibility runtime blobs are preserved. | Current Full runtime 11 warnings / 0 errors, Windows 42/0 and Tests 23/0; 287 scoped case executions pass, with 18 source/product bindings and 3,375 physical PDB documents qualified. Two current 512-square native production frames pass actual pixel review: default viewer front/image-left and cold full-model rest portrait front/image-right, 69,179 PNG bytes total; all owners/logs/lease retired. No anatomy/gaze/idle claim. Actual current AWE mono waveform centering/halfseek/navigation and BFBB default-viewer/gallery facing now pass named GUI/pixel checks; three PNGs total 612,255 bytes and all three temporary app processes close normally. Multichannel/NMT/OTV waveform, cache provenance, restored cameras, fidelity, remaining routes, quality, platforms and release readiness remain open. [Qualification](docs/validation/awe-shared-refresh-qualification-20261023.json). [Current native evidence](docs/validation/awe-current-native-20261023.json). [Named GUI evidence](docs/validation/awe-current-gui-20261023.json). |
+| AWE common workflows and portrait orientation | Current Shared adoption and nine scalar JSON metadata repairs pass; capture-era oracle lookup is restored without changing the 67 frozen GLBs. | Canonical main `904ae0b6` adds only the committed common-workflow handoff to qualified runtime `d96115d8`, consuming exact recorded and working Shared `a8c1b056685f29e8dfcc7379baa23f87bd3bae6d`. All 16 compatibility runtime blobs are preserved. | Current Full runtime 11 warnings / 0 errors, Windows 42/0 and Tests 23/0; 287 scoped case executions pass, with 18 source/product bindings and 3,375 physical PDB documents qualified. Two current 512-square native production frames pass actual pixel review: default viewer front/image-left and cold full-model rest portrait front/image-right, 69,179 PNG bytes total; all owners/logs/lease retired. No anatomy/gaze/idle claim. Actual current AWE mono waveform centering/halfseek/navigation and BFBB default-viewer/gallery facing now pass named GUI/pixel checks; three PNGs total 612,255 bytes and all three temporary app processes close normally. Multichannel/OTV waveform, cache provenance, restored cameras, fidelity, remaining routes, quality, platforms and release readiness remain open. [Qualification](docs/validation/awe-shared-refresh-qualification-20261023.json). [Current native evidence](docs/validation/awe-current-native-20261023.json). [Named GUI evidence](docs/validation/awe-current-gui-20261023.json). |
 | Shared Windows codec fallback | Failed Win32 operational HRESULTs preserve the original error; capability refusal retains fallback. Committed 37fc4476. | No consumer pin changed for this repair alone. | All 71 cases / 20 methods and source binding pass. WinUI Full 107 warnings / 0 errors, Core.Tests Full 324/0; zero changed-source warnings. Installed-codec/native/GUI and consumer acceptance remain open. |
 | Shared Xbox ADPCM and Xenos APIs | 15 scoped implementation/test/provenance/cost/result paths committed as bab1bf0b8888cc498b9f6fd77d560c5d998a7fbf. Bounded codec/source/provider, corrected stereo word ordering, explicit Xbox short-data parsing and element-unit tiled addressing/untile are implemented. Ordinary WAVE stays strict; application format/endian/mip policy stays outside the layout kernel. | APIs are available at an exact canonical commit. Canonical dirty-built binaries are not copied into consumers. | Media Full 206 warnings / 0 errors, Media.Tests Full 291/0; all 122 cases / 55 methods pass with zero affected-source warnings. Portable API qualification only; real-game oracle/listening/native/GUI/corpus/platform/release acceptance remains open. |
 | Shared Xbox encoded-range source | Committed in canonical 55aa9d7e: checked absolute stream range reuses the existing bounded decoder, seeks and retryable lifetime. RIFF APIs unchanged. | Available at an exact Shared commit; NMT committed playback checkpoint5725b5c7 consumes it at exact55aa9d7e. | Range 25 cases / 11 methods passed within 118 cases / 47 methods; Full Media 206 warnings / 0 errors and Tests 291/0, zero affected findings, source/PDB/deployment match. Application/GUI/platform acceptance remains open. |
 | Shared ASF audio base metadata | Committed in canonical 55aa9d7e. FirstAudioStream exposes original flags, number and six unsigned base fields from the existing admission walk. | No BMT pin or parser removal yet; peer will adopt at a later cycle. | Existing and new ASF regressions: 72 cases / 22 methods pass within the same 118/47 run. First-header order, read bounds and later validation retained; private extensions and codec availability remain outside this metadata. |
 | NMT legacy Xbox playback adapter | Committed in canonical NMT 5725b5c7: legacy RIFF reader feeds Shared range/PCM decoder; default codec-chain registration and original PCM staging connect playback and waveform thumbnails. | Initial playback checkpoint used exact55aa9d7e; current waveform/PVR checkpointee9e03bd uses exact clean4d4f00b4. README, four prior staged deletions and unrelated changes are preserved. | Runtime Full313/0, Tests Full644/0 and Windows Full496/0 pass with zero affected findings and source/PDB/deployment binding. All50 ordinary cases /29methods plus one explicit original CarBrakeSqueal PCM oracle pass. Actual one-file GUI waveform and Play-to-Pause-to-Play observation pass; owner rejected above-waveform seek alignment. Centered pixels, seeking/listening and broader GUI/release gates remain open. |
-| Shared waveform seekbar alignment | Canonical Shared4d4f00b4 commits stock-slider centering over the waveform and its scoped cost record. The old above-waveform capture remains rejected. | Committed NMTcb95e97f records exact clean Shared4d4f00b4; actual deployed WinUI matches. | Shared Full539warnings/0errors,0changed-constructor findings; NMT app-only Full293/0,7required source occurrences/two producers plus8retained dependency pairs pass. R1 timeout remains failed. Current AWE mono centered pixels, halfseek and paused navigation now pass at d96115d8/a8c1b056; NMT current GUI attempt stopped before its Audio list was reached, with zero accepted checks/images and normal owner/lease/HOLD return; centered NMT pixels, multichannel and broader interaction remain open. [Attempt and next action](docs/validation/nmt-current-gui-attempt-20261023.json). |
+| Shared waveform seekbar alignment | Canonical Shared4d4f00b4 commits stock-slider centering over the waveform and its scoped cost record. The old above-waveform capture remains rejected. | Committed NMTcb95e97f records exact clean Shared4d4f00b4; actual deployed WinUI matches. | Shared Full539warnings/0errors,0changed-constructor findings; NMT app-only Full293/0,7required source occurrences/two producers plus8retained dependency pairs pass. R1 timeout remains failed. Current AWE mono centered pixels, halfseek and paused navigation now pass at d96115d8/a8c1b056; NMT R5 now passes actual mono centered pixels, sharedhalfseek500 corroborated by independentnativefraction0.5, and selected pausednavigationreturn0; two PNGs286228bytes and normal app/CLI/reader/lease/HOLD retirement. Earlier zero-check selector attempt remains historical. Multichannel/listening/broader interaction remain open. [Current GUI evidence](docs/validation/nmt-current-gui-20261023.json). |
 | NMT BON material-count admission | Committed ee9e03bd: impossible v1/v3/v4 counts fail before list allocation, output or callbacks; valid grammar stays intact. | Canonical NMTee9e03bd/exact clean Shared4d4f00b4; source/PDB and deployed portable products match. | Fresh portable Full313/0 and Tests Full644/0; all98cases/73methods pass, including17new BON cases/5methods. Source-identical Windows gate retained without rebuild. GUI/corpus/release acceptance remains open. |
 | NMT PVR VQ decoder workspace | Committed ee9e03bd: reused stack scratch and a flat codebook remove per-block/jagged arrays without changing pixel/mip/read policy. | Exact Shared4d4f00b4; source/PDB and executed deployment match. README/four inherited staged deletions preserved. | All98cases/73methods pass, including6new PVR cases/3methods. Measured256-square base:131096bytes allocated/131072output (24overhead); full mip:177232/174760 (2472overhead). Full surfaces/PNG workspace remain; GUI/corpus/platform/release gates stay open. |
 | NMT texture scan live localization | Committed c2e9757c: six complete scan messages retain resource keys and original source-name/count/error arguments through the existing scoped status owner. Scanners, authority, cancellation and retirement are unchanged. | Canonical NMT main c2e9757c8e7a85bd6a82fde46641e581ad49dacd / exact clean Shared4d4f00b4; four scoped paths committed, README/four inherited staged deletions and unrelated work preserved. | Portable/Windows Full313/293warnings,0errors,0changed-file findings; current PDBs1978/2123physical documents and exact48488byte embedded catalogs match. All four phase callers and519.63sec outer retired normally. No tests repeated; live language changes during scans, native/GUI and wider application/quality/platform/release remain open. [Qualification](../NeversoftMultitool/docs/validation/texture-scan-localization-20261023.json). |
+| NMT Video live status localization | Committed `5718b657`: four complete messages retain resource keys and original filename/count/raw-error arguments through captured Shared workflow authority. | Canonical main `b60d5190` adds only the refreshed common-workflow handoff; qualified runtime `5718b657` uses exact recorded/working clean Shared `4d4f00b4`. README, four inherited staged deletions and unrelated work are preserved. | Two app-only Full builds portable313/Windows293warnings,0errors/changed-hunk findings; current PDBs1978/2123physical documents and exact48744byte embedded catalogs match. No tests repeated for this presentation change. Five pre-existing Video warnings remain debt. Named actual mono centered-waveform/halfseek/navigation acceptance now passes separately; live localization and broader fidelity/platform/release remain open. [Qualification](../NeversoftMultitool/docs/validation/video-status-localization-20261023.json). |
 | NMT previous common implementation | Deck/palettes 1cc1b19c, streamed JAMDAT b46f05ac, bounded physical audio 7abf83ca and ordered video retirement 4f91cc84 are committed. | Canonical main e0504108d429a96e17310e57e34fd0b5f96339c2 is the handoff; qualified runtime 4f91cc84 used exact Shared e98f885c. | Runtime/Tests/Windows Full 313/644/293 warnings, 0 errors and 0 findings in 24 changed files. 26 fresh cases / 11 methods plus 455 source-matched retained cases / 224 methods form 481/235 aggregate, not one fresh run. Actual native THPS3 GBA deck image passes. GUI/cache, listening, animation/export and release gates remain open. |
 | NMT console-kernel adoption | Shared Xenos address and Xbox ADPCM delegates, corrected stereo fixtures and adapter-policy tests committed in a31bf5ea70c35e6206aea048cbff63c7c1d4eeed. Superseded local kernel/address implementations removed after parity. | Committed checkpoint a31bf5ea used exact bab1bf0b; the newer playback checkpoint above pins 55aa9d7e. Four prior staged deletions and README7084c361 remain unchanged; all unrelated work is preserved. | Fresh Tests Full644/0, all212ordinarycases/120methods pass, WindowsFull496/0, zero affected diagnostics and source/PDB/deployment binding. Normal853.7second closure, no timeout/kill/cleanup failure. Original R1 remains failed/historical. The later playback checkpoint above adds Xbox registration; broader GUI, corpus, listening and release stay open. |
 | OTV NE audit metadata | Committed19e489a: bounded metadata streams reuse the existing NE resource grammar; whole-image audit buffering and duplicate resource/name parser removed. | Canonical OTVmain19e489a/exact clean Shared5fe04772; seven code/test paths, cost record and qualification receipt committed. README and other inherited work preserved. | Full portable/audit/Tests/Windows5/5/6/20warnings,0errors,0affected findings. All99cases/62methods pass, including24newcases/15methods; source/PDB/deployment and five retained dependency pairs match. Original-input lifetime now qualifies at6f04b40 below; GUI/corpus/platform/release gates remain open. |
 | OTV audit original-input lifetime | Committed6f04b40: one admitted original feeds existing metadata/capture and borrowed exports; original read errors survive close failures and multiple failed owners retain ordered retries. | Canonical OTVmain6f04b403a322edc2f552bd4ce08d1c6034bf0356/exactcleanShared5fe04772; eight code/test paths, cost and qualification receipt committed. README/other inherited work preserved. | All160cases/103methods pass,29new/16methods. Full portable/audit/Tests/Windows5/5/6/20warnings,0errors/affected findings; nine bindings, executed deployment and retained products match. SDK RETURNED22:39CDT; GUI/corpus/platform/quality/release gates stay open. |
-| BMT DMP whole-job terminal status | Six source/test files and cost record committed unchanged by Bethesda as 2b15ac0fd. Captions wait for conversion plus optional packing; typed cancellation and busy/stale-progress repairs retained. | Peer cycle28 consumer integration is committed. Owner reports Bethesda stopped; its unattended cycle30 controller/test continues and is preserved. Do not move that active checkout/pin. | Peer reports cycle28 Full/default suite34273pass and Bucket-B/capture gates pass; root verified the exact seven-path DMP commit. Actual success/cancel/failure/optional-packing converter UI acceptance stays open. |
+| OTV Shared failure-retirement integration | Committed `1ee5d012`: staged output/prepared storage retires before original cursor, group directory and source leases, including wrapped failures, early OpenRead errors and cancellation. | Canonical OTVmain `2c34a4e7` adds only the common-workflow handoff to runtime `1ee5d012`, recording exact clean Shared `22a374b7c464490f2f3b8395f37a1b083f869485`; ten source/test paths, cost, qualification and gitlink committed. README/five inherited files preserved. | Four Full targets437/5/6/121warnings,0errors/changed-hunk findings; corrected Tests-onlyFull6/0. All142distinctcases/95methods qualify through141retainedpasses+2freshvariants-1overlap. Original fixture failure and refused unstarted successor retained;144total executions include1historicalfailure. Nine current bindings and16retained producer files match. No broad rerun. GUI/listening/corpus/platform/quality/release remain open. [Qualification](../OTWINRe/docs/validation/retirement-adapters-qualification-20261023.json). |
+| BMT DMP whole-job terminal status | Six source/test files and cost record committed unchanged by Bethesda as 2b15ac0fd. Captions wait for conversion plus optional packing; typed cancellation and busy/stale-progress repairs retained. | Peer cycle28 consumer integration is committed. Owner reports Bethesda stopped; the observed cycle30 test groups finished naturally. Preserve its controller, checkout, pin and outputs. | Peer reports cycle28 Full/default suite34273pass and Bucket-B/capture gates pass; root verified the exact seven-path DMP commit. Actual success/cancel/failure/optional-packing converter UI acceptance stays open. |
 | Shared display filtering and ordinary texture views (D1) | Coherent36delivery paths plus3native coexistence repairs, including four approved catalog edits, original-component views and joint descriptor/byte admission. | Canonical source/native component checkpoint; no application pin changed. Generic preparation remains Declared; presenter/consumer interaction remains open. | Core/portableTests/renderer/Gallery Full187/57/107/288warnings,0errors; all91cases/37methods pass. Native worker1173checks/0failures,35PNGs7813bytes; eight-panel and independent255/188/225readbacks pass. Raw outer34count rejection retained; independent result reconciliation accepts worker/retirement. GUI, growth/fault coverage, consumers and wider gates remain open. |
 | OTV owned-code 0BSD and canonical main | Root0BSD license committed1a04fea, preserving recorded third-party obligations and removing an unverified complete-inventory claim. | Main fast-forwarded59commits from94cd669d to1a04fea and switched at the same tree; reconciliation7513482 is retained by current runtime checkpoint6f04b40. | All33protected input/control hashes,10retained PE/PDB products and local changes preserved. No59-commit blanket acceptance, rebuild, GUI, public push or release claim. Third-party/dependency distribution gates remain open. |
 | NMT owned-code 0BSD policy | Committed d998b3ac: existing0BSD root license proposal landed; project-owned Blender importer SPDX and local notice reconciled. | Canonical NMTd998b3ac follows qualified runtimeee9e03bd; exact Shared4d4f00b4 unchanged. Python AST is identical and no C# changes occurred. | Root working-license bytes, complete Blender GPL notice tail and3vendor-license/notice files preserved. No build/test/Blender repeat for comment/license changes. Imported/dependency/distribution clearance and platform/release gates remain open. |
@@ -38,7 +40,39 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | Foundation worktree retirement | Ten completed merged working copies retired from canonical Shared .worktrees; source branches and Git history retained. | Current checkouts, pins, pending source, index and active input hashes preserved. Registered Shared worktrees reduced from 66 to 56. | 69.31 MiB of logical source/cache files removed; physical disk recovery not measured. Peer, external and evidence-bearing worktrees excluded. No SDK/test/GUI work was part of this cleanup. |
 | Rendering/conversion and rollout | Existing rendering, animation, export and review work retained. Bethesda remains the rendering reference; AWE remains the visual-design reference. | Advanced fidelity proceeds independently of unrelated migration. OTV and unrelated consumer pins stay unchanged in this slice. | Reporter bounds, remaining fidelity, GUI/platform/publish checks, diagnostics, callable reviews, graphs, measured bottlenecks, duplicate retirement and licensing obligations remain open as recorded in the plan. |
 
-## Scheduling and next implementation
+## Active files and next actions
+
+- **SDK ownership:** both NMT app builds and OTV's corrected Tests-only successor
+  are terminal. All callers/logs and test leases returned; matching supported HOLD
+  files were removed. No SDK/native/GUI work is running at this checkpoint.
+- **NMT:** current main `b60d5190` is documentation over qualified runtime
+  `5718b657` / exact Shared `4d4f00b4`. Four retained Video messages are localized;
+  portable/Windows Full313/293warnings, zero errors and changed-hunk findings.
+  README, four inherited staged deletions and unrelated changes are preserved.
+  Fresh R5 actual mono centered pixels, independent native halfseek and selected
+  paused navigation return pass; two PNGs286228bytes. All owners/lease/HOLD returned.
+  Stereo/listening, other routes and wider acceptance remain open.
+- **OTV:** ten source/test retirement adaptations and exact Shared `22a374b7`
+  passed four Full targets and 142 distinct cases/95methods by composed results:
+  141 retained passing cases plus two corrected method variants, one overlap.
+  The original fixture failure and refused unstarted successor remain. Runtime/pin
+  checkpoint `1ee5d012` is committed; README and inherited work remain unchanged.
+  Doc-only handoff `2c34a4e7` records the applicable common routes and remaining
+  adapter/fidelity/acceptance limits.
+- **Shared:** D1 component checkpoint `0040d123` is qualified within its named
+  scope. Investigate authored/display anisotropy through existing sampler paths;
+  preserve independent point magnification and declared component views.
+- **Bethesda:** the owner reports its external session stopped for usage. No task
+  reservation is inferred active; its checkout, index, pin, controller and outputs
+  remain untouched. Existing qualified cycle receipts retain their own scope.
+- **Desktop:** the owner window through October23 10:00CDT and persistent away
+  authorization remain valid unless revoked. Re-admit a bounded exclusive GUI
+  window for the next meaningful batch; the current NMTmono window returned
+  normally in20seconds without any build.
+- **Report:** prepared evidence and per-item feedback remain preserved; service
+  restart is the one pending approval action described below. Continue other work.
+
+## Historical scheduling receipts (superseded by the current matrix)
 
 Canonical Shared 55aa9d7e2b1f9fe9996d15f410e719a2fe53bb26 commits only the nine
 range/ASF API, test, cost and qualification paths. All 118 cases / 47 methods
@@ -252,7 +286,7 @@ thread and remains pending; do not retry stopping it or replace it with another
 client/server as a workaround. Native files/qualification are directly reviewable;
 this is a report-service activation gap, not a source/native qualification failure.
 
-## Current evidence
+## Historical evidence summaries
 
 - [Current D1 Windows/native qualification](docs/validation/d1-windows-native-qualification-20261023.json):
   coherent source packet; current four builds/91cases plus1173native checks/35tinyPNGs.
@@ -525,7 +559,7 @@ character outfit. The preceding DFF/discovery checkpoint `fec7e08e` retains its 
 evidence and unchanged R7 Windows reuse; it does not replace the current component's
 native capture, real soundtrack-switch or broader acceptance gates.
 
-## Active files and next checks
+## Historical active-file notes (source-specific, not current actions)
 
 - **Shared:** DevTools `0ee07c5d` closes the single-target evaluation and original21 cohort component gates through separately accepted new3 R3 and original21 R1 phases. No benchmark speedup, current repository graph, whole-program M6 or release claim. D1 follows merged S2; only its catalog strings remain peer-held, with the new sampler qualification recorded above.
 - **AWE:** canonical `main` is clean at `6a6b39a7` / exact Shared `961d172d`. Registered Granny aliases share authored-anatomy preparation; fresh BFBB viewer cameras face screen-left while accepted right-facing thumbnails and retained cameras stay unchanged. Runtime / Tests / Windows Full pass with 11 / 23 / 42 warnings, zero errors and no changed-file findings; all 65 cases / 26 methods pass. Twelve source/test files / 18 compiled occurrences bind. Previous right-facing production thumbnails remain their separate visual evidence. The new offscreen viewer capture was excluded before work by active CONTROL; default-viewer, GUI/gallery/cache and broader anatomy/idle/gaze acceptance remain open. [Qualification](../AweMultitool/docs/registered-portraits-viewer-left-20261021.md).
@@ -626,54 +660,45 @@ and 25 source locks remain protected. OTV's original six inherited paths, index,
 pin and locks remain protected. Routine progress creates no payload copies,
 backup generations, clones or worktrees.
 
-## Consumer checkpoints
+## Retained consumer snapshot before the current narrow commits
 
 These observed source and pin identities do not refresh older test evidence.
 Each receipt remains tied to its actual tested source.
 
 | Consumer | Checkout baseline | Recorded / working Shared pin |
 | --- | --- | --- |
-| AWE | Canonical main `904ae0b6` (documentation only; qualified runtime `d96115d8`): Shared adoption, nine export-metadata scalar repairs and the capture-era oracle lookup repair are committed. Full runtime/Tests/Windows builds pass with 11/23/42 warnings and zero errors; 287 scoped case executions, 18 source/product bindings and 3,375 physical PDB documents are qualified. Two current 512-square native production frames pass actual pixel review: default viewer front/image-left and cold full-model rest portrait front/image-right, 69,179 PNG bytes total; all owners/logs/lease retired. No anatomy/gaze/idle claim. Actual current AWE mono waveform centering/halfseek/navigation and BFBB default-viewer/gallery facing now pass named GUI/pixel checks; three PNGs total 612,255 bytes and all three temporary app processes close normally. Multichannel/NMT/OTV waveform, cache provenance, restored cameras, fidelity, remaining routes, quality, platforms and release readiness remain open; historical receipts retain their recorded scope. | Recorded / working `a8c1b056685f29e8dfcc7379baa23f87bd3bae6d` / same. |
+| AWE | Canonical main `904ae0b6` (documentation only; qualified runtime `d96115d8`): Shared adoption, nine export-metadata scalar repairs and the capture-era oracle lookup repair are committed. Full runtime/Tests/Windows builds pass with 11/23/42 warnings and zero errors; 287 scoped case executions, 18 source/product bindings and 3,375 physical PDB documents are qualified. Two current 512-square native production frames pass actual pixel review: default viewer front/image-left and cold full-model rest portrait front/image-right, 69,179 PNG bytes total; all owners/logs/lease retired. No anatomy/gaze/idle claim. Actual current AWE mono waveform centering/halfseek/navigation and BFBB default-viewer/gallery facing now pass named GUI/pixel checks; three PNGs total 612,255 bytes and all three temporary app processes close normally. Multichannel/OTV waveform, cache provenance, restored cameras, fidelity, remaining routes, quality, platforms and release readiness remain open; historical receipts retain their recorded scope. | Recorded / working `a8c1b056685f29e8dfcc7379baa23f87bd3bae6d` / same. |
 | NMT | Current main `c2e9757c`: six complete Texture scan messages retain resource keys and source/count/error arguments. Scoped portable/Windows Full313/293warnings,0errors and0changed-file findings; source/PDB and exact48,488-byte embedded catalogs match. No tests repeated. Earlier console, playback, BON/PVR and481/235 aggregate common qualifications retain their separate sources; fresh centered mono GUI, live language switching, broader fidelity/platform/release remain open. Original README/staged deletions and unrelated work are preserved. | Recorded / working `4d4f00b424c1f79152168516f29eab363f6f5585` / same. |
 | OTV | Latest qualified checkpoint `6f04b403a322edc2f552bd4ce08d1c6034bf0356`: original-input lifetime/NE audit and owned-code0BSD policy. All160cases/103methods pass,29new/16methods; four Full portable/audit/Tests/Windows targets5/5/6/20warnings,0errors/affected findings, nine bindings and executed deployment match. Earlier60/32 MIDI/SF2 and synthetic CLI WAV evidence retains its original source. Newer adapter work is not yet qualified; inherited work remains preserved. GUI/listening/corpus/platform/release stay open. | Qualified pin `5fe04772fa18a6a6456fd4b0d5e114654bf9fdef`; current recorded pin remains that value, while working `22a374b7` is an unqualified retirement-adapter candidate. No adoption commit yet. |
 | Bethesda | External session stopped; no active S1 catalog/task ownership remains. S2 and coherent Shared D1 are committed. Preserve the existing unattended cycle/controller and its source/pin/output until its natural boundary; this table update does not take over or qualify that work. | Retained recorded `bab1bf0b` / working `42bf84b3` observation; no new BMT checkout/payload audit or pin change. |
 
 ## Owner review
 
-The [October 21 checklist and feedback page](http://127.0.0.1:8768/) now gives
-current implementation, consumer integration and acceptance dispositions for all
-48 requirement rows, alongside all six milestones and the original requirement
-IDs/TB1-TB6. Application summaries reflect the current canonical commits/pins.
-NMT retained archive ownership and Shared DevTools are qualified components; D1
-native and AWE GUI/default-viewer/gallery/cache acceptance remain open. The two
-new cold production thumbnails pass separate native visual review. No milestone is complete across
-all applications, and these unequal requirement buckets are not a completion
-percentage or a reliable ETA.
+The refreshed [checklist and item feedback page](http://127.0.0.1:8768/) is prepared
+with all 83 prior item baselines preserved plus one new NMT card: 48 requirements
+and 36 sample cards, 142 exact sample aliases and 61 inline examples (53 images,
+seven audio clips and one video).
+Current dispositions are overlays; older answers do not approve newer evidence.
+Resolved reviewed items are hidden while their feedback and history remain.
+The 88-event feedback ledger is unchanged, SHA-256
+`5ac9839675ad1490ab95a5a91a5f1120fbe3dd26e5c6ae6a4cd9078a0f6c3fdf`.
 
-The page retains the original26cards and adds two production-thumbnail comparisons:
-28cards/42references (35images,6audio,1diagnosticvideo). New512-square images are actual
-cold production captures; older samples retain source/date. No GUI proof or media
-copy is inferred. All74originalitems/93aliases and13savedfeedbackevents remain;
-current catalog has76items/107aliases.
-The video compares source animation with an unverified diagnostic GLB and does
-not establish certified animated conversion. The v1 SpongeBob captures retain
-the backward thumbnail/base-viewer defect; no v2 GUI after-image exists. A later
-windowless manual-camera batch produced two valid current-payload PNGs, but both
-show the back. Its visual expectation failed; these images are not yet linked as
-front-facing evidence or default-view acceptance.
+Activation remains pending: the existing server returns HTTP409 because its
+startup catalog differs. Automatic approval review rejected its earlier restart;
+explicit owner approval is pending. No alternate writer, process stop or feedback
+mutation is used. Prepared metadata is not claimed to be a live refreshed page.
 
-All 74 baseline item objects, all 87 earlier sample aliases and all 13 saved
-feedback events remain unchanged. Six source/evidence aliases were added (93
-now); the current dispositions are separate from the old feedback baseline.
-Existing answers do not approve newly linked evidence. Feedback SHA remains
-`1eaf4d9ade8b121b8f7f4ebabd83a7dcf7cf67752bf52d1c6e4e57d67ddf3b8e`.
-No feedback write, forced browser reload or payload copy occurred.
-
-The [activation receipt](TestOutput/foundation-owner-review-20261018/prepared-review-current-status-20261021/activation.json)
-records the exact localhost service handover, current catalog hash, counts and
-feedback continuity. Previous activations, media and receipts remain at their
-original paths. The append-only feedback log is
-`TestOutput/foundation-owner-review-20261018/TestOutput/owner-review-feedback/feedback.jsonl`.
+Current AWE native and actual GUI captures are linked in the current matrix and
+[GUI receipt](docs/validation/awe-current-gui-20261023.json): mono centered waveform,
+halfseek, navigation and BFBB front-facing viewer/gallery have named evidence.
+The old backward-facing captures and failed attempts retain their historical scope.
+NMT's current R5 mono check passes root pixel review and independent native halfseek;
+two PNGs286228bytes. Its earlier zero-check selector attempt remains historical.
+See the [NMT GUI receipt](docs/validation/nmt-current-gui-20261023.json).
+The diagnostic video compares source playback to an unverified GLB approximation;
+it does not qualify complete animated GLB or Blender conversion. No milestone is
+complete across all applications, and these unequal buckets provide no reliable
+completion percentage or ETA.
 
 ## Remaining program work
 

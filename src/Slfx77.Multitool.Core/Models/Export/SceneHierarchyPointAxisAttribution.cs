@@ -18,18 +18,18 @@ public readonly record struct SceneHierarchyPointAxisAttribution
     public int CutDepth { get; init; }
 
     /// <summary>The charged descendant prefix, or the entire bound for an original or signed-local traversal.
-    /// For NativeSignedPrefixCut, only the independent strict-descendant world-rounding allowance.</summary>
+    /// For NativeSignedPrefixCut and NativeJointEdgeCut, only the independent strict-descendant world-rounding allowance.</summary>
     public double Prefix { get; init; }
 
     /// <summary>The remaining cut magnitude, or zero for an original or signed-local full traversal.
-    /// For NativeSignedPrefixCut, the magnitude of the combined signed descendant defects and ancestor cut.</summary>
+    /// For NativeSignedPrefixCut and NativeJointEdgeCut, the magnitude of the complete signed residual before separate rounding.</summary>
     public double Tail { get; init; }
 
     /// <summary>The sum of separately qualified local rounding through strict descendants, or all visited locals at a full root.</summary>
     public double DescendantRoundoff { get; init; }
 
     /// <summary>Whether the winning signed cut or destination path retained a finite signed difference interval.
-    /// NativeSignedPrefixCut retains the combined signed descendant defects and ancestor cut, excluding separate rounding.</summary>
+    /// NativeSignedPrefixCut and NativeJointEdgeCut retain their complete signed residual, excluding separate rounding.</summary>
     public bool HasSignedDifference { get; init; }
 
     /// <summary>The signed interval's lower endpoint when HasSignedDifference is true; otherwise zero.</summary>
@@ -39,7 +39,8 @@ public readonly record struct SceneHierarchyPointAxisAttribution
     public double SignedDifferenceHigh { get; init; }
 
     /// <summary>Fixed operand copies for a winning signed ancestor cut; unavailable for other proof kinds.
-    /// These values describe independent intervals and establish no correlation between their operands.</summary>
+    /// These values describe independent intervals and establish no correlation between their operands.
+    /// NativeJointEdgeCut leaves this unavailable: these ordinary rows cannot reconstruct p*(L*R-N*C).</summary>
     public SceneHierarchyPointCutOperands CutOperands { get; init; }
 
     /// <summary>The largest single row charge |q|R among the prefix's separately qualified local rounding terms.</summary>

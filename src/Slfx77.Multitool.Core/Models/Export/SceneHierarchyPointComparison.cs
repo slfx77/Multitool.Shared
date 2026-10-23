@@ -431,6 +431,9 @@ internal sealed class SceneHierarchyPointComparison
         Span<double> prefix = stackalloc double[3];
         Span<Bound> signedPrefix = stackalloc Bound[3];
         Span<double> prefixRoundoff = stackalloc double[3];
+        Span<Bound> precedingSignedPrefix = stackalloc Bound[3];
+        Span<Bound> pendingJointCut = stackalloc Bound[3];
+        Span<double> jointBounds = stackalloc double[3];
         Span<double> best = stackalloc double[3];
         Span<int> bestSteps = stackalloc int[3];
         Span<SceneHierarchyPointAxisAttribution> prefixDiagnostics = diagnostics.IsEmpty
@@ -446,6 +449,7 @@ internal sealed class SceneHierarchyPointComparison
         bestDiagnostics.Clear();
         point.CopyTo(current);
         var cursor = this;
+        var hasPendingJointCut = false;
         for (var step = 0; step < MaximumDepth; step++)
         {
             token.ThrowIfCancellationRequested();
@@ -453,11 +457,45 @@ internal sealed class SceneHierarchyPointComparison
                 !ReferenceEquals(cursor._sourceDocumentWorld, pose.WorldMatrices[node])) return false;
             cursor.RefineCompletedCut(current, prefix, best, bestSteps, step, prefixDiagnostics, bestDiagnostics,
                 signedPrefix, prefixRoundoff);
+            // Consume only after the old cut and this parent's original provenance checks, preserving old exact ties.
+            if (hasPendingJointCut && cursor._completedMatrixComparison is { } comparison &&
+                cursor._completedDestinationRuntime is { } parentRuntime)
+            {
+                var complete = true;
+                for (var axis = 0; axis < 3; axis++)
+                {
+                    var tail = cursor.SignedCut(current, parentRuntime, comparison, axis, out var cut);
+                    if (!double.IsFinite(tail)) { complete = false; break; }
+                    var oldResidual = signedPrefix[axis] + cut;
+                    var low = Math.Max(oldResidual.Low, pendingJointCut[axis].Low);
+                    var high = Math.Min(oldResidual.High, pendingJointCut[axis].High);
+                    if (!double.IsFinite(low) || !double.IsFinite(high) || low > high)
+                    { complete = false; break; }
+                    pendingJointCut[axis] = Bound.FromBounds(low, high);
+                    jointBounds[axis] = SceneHierarchyArithmetic.Sum(prefixRoundoff[axis], pendingJointCut[axis].Magnitude());
+                    if (!double.IsFinite(jointBounds[axis])) { complete = false; break; }
+                }
+                if (complete)
+                {
+                    for (var axis = 0; axis < 3; axis++)
+                    {
+                        if (jointBounds[axis] >= best[axis]) continue;
+                        best[axis] = jointBounds[axis];
+                        bestSteps[axis] = step;
+                        if (!bestDiagnostics.IsEmpty)
+                            bestDiagnostics[axis] = Describe(prefixDiagnostics[axis],
+                                SceneHierarchyPointBoundKind.NativeJointEdgeCut, step, prefixRoundoff[axis],
+                                pendingJointCut[axis].Magnitude(), pendingJointCut[axis]);
+                    }
+                }
+            }
+            hasPendingJointCut = false;
             var parent = pose.GetParentIndex(node);
             if (parent < 0 ? cursor._parent is not null : cursor._parent is null ||
                 !ReferenceEquals(cursor._parent._sourceDocumentWorld, pose.WorldMatrices[parent])) return false;
             if (!cursor._destinationLocalRoundoff ||
                 !SceneGranny2WorldPointImages.TryPrepareLocal(pose, node, nativeLocal, nativeRoundoff, token)) break;
+            signedPrefix.CopyTo(precedingSignedPrefix);
             if (!cursor.AccumulateNative(current, nativeLocal, nativeRoundoff, prefix, prefixDiagnostics, step,
                     pose.NativeFrames[node]!, signedPrefix, prefixRoundoff, token) ||
                 !TransformPoint(current, cursor._sourceLocal, next)) break;
@@ -486,6 +524,19 @@ internal sealed class SceneHierarchyPointComparison
                             SceneHierarchyPointBoundKind.SignedLocalTraversal, -1, full, 0);
                 }
                 break;
+            }
+            // For this exact parent C/R, p(L-N)C + (pL)(R-C) = p(LR-NC).
+            // Keep the prior prefix and charge the already updated, unchanged world-rounding prefix at consumption.
+            if (cursor._parent is { _destinationReference: { } reference, _completedDestinationRuntime: { } runtime } &&
+                TryEncloseJointNativeEdgeCut(current, cursor._sourceLocal, nativeLocal, runtime, reference,
+                    pendingJointCut, token))
+            {
+                hasPendingJointCut = true;
+                for (var axis = 0; axis < 3; axis++)
+                {
+                    pendingJointCut[axis] = precedingSignedPrefix[axis] + pendingJointCut[axis];
+                    hasPendingJointCut &= Finite(pendingJointCut[axis]);
+                }
             }
             next.CopyTo(current);
             cursor = cursor._parent!;
@@ -923,6 +974,86 @@ internal sealed class SceneHierarchyPointComparison
             var high = Math.Min(original[axis].High, regrouped.High);
             if (low > high) return false;
             completed[axis] = Bound.FromBounds(low, high);
+        }
+        token.ThrowIfCancellationRequested();
+        completed.CopyTo(result);
+        return true;
+    }
+
+    /// <summary>Encloses one complete exact-real last-edge/parent-cut residual before their common reference is boxed twice.</summary>
+    /// <param name="point">Four finite current point coefficients, with exact homogeneous one.</param>
+    /// <param name="written">The same admitted written local that advances this point.</param>
+    /// <param name="native">Sixteen admitted native local coefficients, including their exact affine border.</param>
+    /// <param name="runtime">The next parent's completed actual destination-world owner.</param>
+    /// <param name="reference">That exact parent's destination-reference owner used by this local defect and its cut.</param>
+    /// <param name="result">Three private spatial lanes, unchanged unless every candidate lane completes.</param>
+    /// <param name="token">Cancels each output axis and atomic publication.</param>
+    /// <returns>Whether p*(L*R-N*C) completed finitely; no execution-rounding allowance is included.</returns>
+    /// <exception cref="ArgumentException">The point, native matrix or result has an unsupported shape.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation preserves all result lanes.</exception>
+    /// <remarks>The caller establishes immutable owner identity and original finite admission. For every realized
+    /// tuple, p*(L-N)*C+(p*L)*(R-C)=p*(L*R-N*C). No source/written clock or relation between R and C is inferred.
+    /// All four affine rows participate, including local and parent translations; only the residual homogeneous
+    /// lane is structurally zero. The caller adds its preceding signed prefix and unchanged world losses, then
+    /// keeps every old complete minimum. Work and scratch are constant; this value helper supplies no provenance.</remarks>
+    internal static bool TryEncloseJointNativeEdgeCut(ReadOnlySpan<Bound> point, SceneAffineMatrixEnvelope written,
+        ReadOnlySpan<Bound> native, SceneAffineMatrixEnvelope runtime, SceneAffineMatrixEnvelope reference,
+        Span<Bound> result, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(written);
+        ArgumentNullException.ThrowIfNull(runtime);
+        ArgumentNullException.ThrowIfNull(reference);
+        if (point.Length != 4 || native.Length != 16 || result.Length != 3)
+            throw new ArgumentException("A joint native edge requires four point, sixteen native and three result lanes.");
+        if (!AllFinite(point) || !AllFinite(native) || !point[3].Low.Equals(1d) || !point[3].High.Equals(1d)) return false;
+        for (var row = 0; row < 4; row++)
+        {
+            var border = native[row * 4 + 3];
+            var expected = row == 3 ? 1d : 0d;
+            if (!border.Low.Equals(expected) || !border.High.Equals(expected)) return false;
+        }
+        Span<Bound> completed = stackalloc Bound[3];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            token.ThrowIfCancellationRequested();
+            var sum = Bound.Exact(0);
+            var initialized = false;
+            for (var row = 0; row < 4; row++)
+            {
+                if (point[row].Magnitude().Equals(0d)) continue;
+                var destination = Bound.Exact(0);
+                var source = Bound.Exact(0);
+                var hasDestination = false;
+                var hasSource = false;
+                for (var lane = 0; lane < 4; lane++)
+                {
+                    var left = written.Components[row * 4 + lane];
+                    var right = runtime.Components[lane * 4 + axis];
+                    if (!left.Magnitude().Equals(0d) && !right.Magnitude().Equals(0d))
+                    {
+                        var term = left * right;
+                        destination = hasDestination ? destination + term : term;
+                        hasDestination = true;
+                    }
+                    left = native[row * 4 + lane];
+                    right = reference.Components[lane * 4 + axis];
+                    if (!left.Magnitude().Equals(0d) && !right.Magnitude().Equals(0d))
+                    {
+                        var term = left * right;
+                        source = hasSource ? source + term : term;
+                        hasSource = true;
+                    }
+                }
+                var coefficient = destination - source;
+                if (!Finite(coefficient)) return false;
+                if (coefficient.Magnitude().Equals(0d)) continue;
+                var contracted = point[row] * coefficient;
+                sum = initialized ? sum + contracted : contracted;
+                initialized = true;
+            }
+            if (!Finite(sum)) return false;
+            completed[axis] = sum;
         }
         token.ThrowIfCancellationRequested();
         completed.CopyTo(result);

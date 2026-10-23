@@ -21,5 +21,8 @@ public enum SceneHierarchyPointBoundKind
     DestinationRoot,
     /// <summary>Signed native descendant defects and a completed signed ancestor cut were combined before magnitude,
     /// with descendant world rounding separate.</summary>
-    NativeSignedPrefixCut
+    NativeSignedPrefixCut,
+    /// <summary>A complete last native edge and its parent cut were contracted jointly, with the preceding signed
+    /// prefix and all descendant world rounding retained. Ordinary signed-cut operand capture is unavailable.</summary>
+    NativeJointEdgeCut
 }

@@ -128,6 +128,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private readonly Grid _root = new();
     private readonly StackPanel _settings = new() { Spacing = 8 };
     private readonly NativeSceneView _view = new();
+    private readonly NativeSceneOverlayStage _overlay;
     private NativeSceneAppearance? _appearance;
     private DispatcherQueueTimer? _backgroundTimer;
     private bool _bound;
@@ -149,6 +150,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private bool _pointSampled;
     private bool _filterDistant;
     private bool _preparing;
+    private bool _presentationActive = true;
     private CancellationToken _presentationToken;
     private WorldScenePresentation? _requestedPresentation;
     private bool _ready;
@@ -170,7 +172,12 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _view.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
         _view.HorizontalAlignment = HorizontalAlignment.Stretch;
         _view.VerticalAlignment = VerticalAlignment.Stretch;
-        _root.Children.Add(_view);
+        _overlay = new NativeSceneOverlayStage(_view, SetOverlayVisibility);
+        _overlay.SetPresentationActive(false);
+        // Worlds currently expose no adopted draw-statistics snapshot. Do not invent counts or a second query.
+        _overlay.SetVisibility(new SceneOverlayVisibility(false, true));
+        _overlay.StatisticsItem.Visibility = Visibility.Collapsed;
+        _root.Children.Add(_overlay);
         _root.Children.Add(_loading);
         _root.Children.Add(_message);
         _pointSampled = _options.PointSampledTextures;
@@ -180,6 +187,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _distantFiltering.IsOn = _filterDistant;
         _settings.Children.Add(_cameraHeading);
         _settings.Children.Add(_cameraControls);
+        _settings.Children.Add(_overlay.OptionsButton);
         _settings.Children.Add(_displayHeading);
         _settings.Children.Add(_pointSampling);
         _settings.Children.Add(_distantFiltering);
@@ -201,6 +209,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         AutomationProperties.SetAutomationId(_pointSampling, "WorldScene.PointSampling");
         AutomationProperties.SetAutomationId(_distantFiltering, "WorldScene.DistantFiltering");
         AutomationProperties.SetAutomationId(_layers, "WorldScene.Layers");
+        AutomationProperties.SetAutomationId(_overlay.ControlsHelpStrip, "WorldScene.ControlsHelp");
+        AutomationProperties.SetAutomationId(_overlay.ControlsHelpText, "WorldScene.ControlsHelp.Text");
+        AutomationProperties.SetAutomationId(_overlay.ControlsHelpStrip.Chevron, "WorldScene.ControlsHelp.Expand");
+        AutomationProperties.SetAutomationId(_overlay.OptionsButton, "WorldScene.Overlays");
+        AutomationProperties.SetAutomationId(_overlay.ControlsHelpItem, "WorldScene.Overlays.ControlsHelp");
         RefreshText();
         UpdateDisplayControls();
     }
@@ -353,6 +366,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             _bound = false;
             _ready = false;
             _preparing = false;
+            _overlay.SetPresentationActive(false);
             SelectionChanged = null;
             StateChanged = null;
         }
@@ -631,8 +645,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     public void SetPresentationActive(bool active)
     {
         if (_disposed) return;
+        _presentationActive = active;
         _cameraControls.SetPresentationActive(active);
         _view.SetPresentationActive(active);
+        UpdateControlsHelp();
         _backgroundCounter.SetActive(active);
         UpdateBackgroundTimer();
     }
@@ -761,6 +777,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
         var input = new NativeSceneCameraInput(_view, options);
         input.ClickRequested += OnClick;
+        input.StateChanged += OnCameraInputStateChanged;
         _input = input;
         _inputUp = options.WorldUp;
         return input;
@@ -771,6 +788,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         if (_input is not { } input) return;
         input.ClickRequested -= OnClick;
+        input.StateChanged -= OnCameraInputStateChanged;
         _retiredInputs.Add(() =>
         {
             input.Dispose();
@@ -855,6 +873,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private void OnViewStateChanged(object? sender, EventArgs args)
     {
         if (_disposed || !_bound) return;
+        UpdateControlsHelp();
         if (_view.Snapshot is { State: NativeSceneViewState.Faulted, Failure: { } failure } &&
             !ReferenceEquals(failure, _failure))
         {
@@ -1246,6 +1265,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _localization = owner;
         owner.Language.Changed += OnLanguageChanged;
         _cameraControls.SetLocalization(owner);
+        _overlay.SetLocalization(owner);
         RefreshText();
     }
 
@@ -1287,6 +1307,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <summary>Shows the loading indicator and the blocking message; the note text is no longer placed in the view.</summary>
     private void UpdateOverlay()
     {
+        UpdateControlsHelp();
         _loading.IsActive = _preparing;
         _loading.Visibility = _preparing ? Visibility.Visible : Visibility.Collapsed;
         if (_preparing) _message.Text = _strings.GetString("WorldScene.Loading");
@@ -1294,6 +1315,34 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _message.Visibility = _message.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _note.Text = string.Join("\n", _notes.Select(Render));
         _note.Visibility = _note.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Shows only controls admitted by the exact existing camera and selectable placement domain.</summary>
+    private void UpdateControlsHelp()
+    {
+        var input = _input;
+        var current = !_disposed && _presentationActive && _bound && _ready && _failure is null &&
+                      !_token.IsCancellationRequested && input is { IsBound: true };
+        if (current)
+            _overlay.SetControlsHelp(NativeSceneControlsHelp.ResourceKey(input!.Mode,
+                input.AuthoredCameraNodeIndex.HasValue, _composition?.Map?.SelectableElementIds.Count > 0));
+        _overlay.SetPresentationActive(current);
+        if (_overlay.OptionsButton.IsEnabled != current) _overlay.OptionsButton.IsEnabled = current;
+    }
+
+    /// <summary>Updates the shared help after a camera command without issuing another command or querying a frame.</summary>
+    /// <param name="sender">The existing camera input.</param>
+    /// <param name="args">Unused.</param>
+    private void OnCameraInputStateChanged(object? sender, EventArgs args)
+    {
+        UpdateControlsHelp();
+    }
+
+    /// <summary>Applies the existing overlay menu's visibility choice without changing camera or renderer state.</summary>
+    /// <param name="visibility">The requested strip visibility.</param>
+    private void SetOverlayVisibility(SceneOverlayVisibility visibility)
+    {
+        _overlay.SetVisibility(visibility);
     }
 
     /// <summary>Pairs a message key with its arguments.</summary>
@@ -1346,6 +1395,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _backgroundCounter.Clear();
         _models = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
         _restore = null;
+        _overlay.Retire();
         _view.StateChanged -= OnViewStateChanged;
         if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
         _localization = null;

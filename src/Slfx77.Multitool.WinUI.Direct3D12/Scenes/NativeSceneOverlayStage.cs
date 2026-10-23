@@ -56,38 +56,42 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// </remarks>
 internal sealed class NativeSceneOverlayStage : Panel
 {
-    /// <summary>The help while the camera is free.</summary>
-    private const string FreeCameraHelpKey = "SceneInspection.Prompt";
-
-    /// <summary>The help while an authored camera is followed.</summary>
-    private const string AuthoredCameraHelpKey = "SceneInspection.AuthoredCameraPrompt";
-
-    private readonly MapPreviewControl _map;
+    private readonly MapPreviewControl? _map;
     private readonly NativeSceneView _view;
     private Size? _arranged;
     private Size _available;
     private Size _basis;
     private string? _helpKey;
+    private string? _presenterHelpKey;
     private LocalizationController? _helpOwner;
     private LocalizationController? _localization;
     private bool _mapMode;
+    private bool _presentationActive = true;
     private bool _retired;
     private SceneOverlayVisibility _visibility = SceneOverlayVisibility.Default;
+
+    /// <summary>Places an existing native viewport between the strips without creating an unused map.</summary>
+    /// <param name="view">The native viewport.</param>
+    /// <param name="requested">Receives the strip state the Overlays menu asks for.</param>
+    /// <exception cref="ArgumentNullException">The view or callback is null.</exception>
+    internal NativeSceneOverlayStage(NativeSceneView view, Action<SceneOverlayVisibility> requested)
+        : this(view, null, requested)
+    {
+    }
 
     /// <summary>
     ///     Places the preview's existing viewport and map between the two strips; no source or device is opened.
     /// </summary>
     /// <param name="view">The native viewport.</param>
-    /// <param name="map">The derived map, shown instead of the viewport in map mode.</param>
+    /// <param name="map">The derived map, or null for a native-only presenter.</param>
     /// <param name="requested">Receives the strip state the Overlays menu asks for.</param>
-    /// <exception cref="ArgumentNullException">An argument is null.</exception>
+    /// <exception cref="ArgumentNullException">The view or callback is null.</exception>
     [SuppressMessage("Major Code Smell", "S1075:URIs should not be hardcoded",
         Justification = "The ms-appx URI identifies the packaged shared theme, independent of user filesystem paths.")]
-    internal NativeSceneOverlayStage(NativeSceneView view, MapPreviewControl map,
+    internal NativeSceneOverlayStage(NativeSceneView view, MapPreviewControl? map,
         Action<SceneOverlayVisibility> requested)
     {
         ArgumentNullException.ThrowIfNull(view);
-        ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(requested);
         Resources.MergedDictionaries.Add(new ResourceDictionary
         {
@@ -109,7 +113,7 @@ internal sealed class NativeSceneOverlayStage : Panel
 
         Children.Add(StatisticsStrip);
         Children.Add(view);
-        Children.Add(map);
+        if (map is not null) Children.Add(map);
         Children.Add(ControlsHelpStrip);
         ControlsHelpText.RegisterPropertyChangedCallback(TextBlock.TextProperty, OnHelpTextChanged);
         view.RegisterPropertyChangedCallback(ContentControl.ContentProperty, OnViewContentChanged);
@@ -233,6 +237,8 @@ internal sealed class NativeSceneOverlayStage : Panel
     /// <param name="mapMode">Whether the map is shown instead of the viewport.</param>
     internal void SetMapMode(bool mapMode)
     {
+        if (mapMode && _map is null)
+            throw new InvalidOperationException("This native-only overlay stage has no map.");
         if (_mapMode == mapMode)
         {
             return;
@@ -241,6 +247,26 @@ internal sealed class NativeSceneOverlayStage : Panel
         _mapMode = mapMode;
         ApplyState();
         InvalidateMeasure();
+    }
+
+    /// <summary>Shows the owning presenter's truthful help instead of the model preview's default prompt.</summary>
+    /// <param name="resourceKey">A shared catalog key, or null to restore the automatic model-preview help.</param>
+    internal void SetControlsHelp(string? resourceKey)
+    {
+        if (resourceKey is not null) ArgumentException.ThrowIfNullOrWhiteSpace(resourceKey);
+        if (string.Equals(_presenterHelpKey, resourceKey, StringComparison.Ordinal)) return;
+        _presenterHelpKey = resourceKey;
+        ApplyState();
+    }
+
+    /// <summary>Hides the strips and dismisses their menu while the owning source or pane is not presenting.</summary>
+    /// <param name="active">Whether the exact current source is actively presented.</param>
+    internal void SetPresentationActive(bool active)
+    {
+        if (_presentationActive == active) return;
+        _presentationActive = active;
+        if (!active) OptionsButton.Flyout?.Hide();
+        ApplyState();
     }
 
     /// <summary>Shows or hides the strips.</summary>
@@ -257,8 +283,8 @@ internal sealed class NativeSceneOverlayStage : Panel
     protected override Size MeasureOverride(Size availableSize)
     {
         _view.Measure(availableSize);
-        _map.Measure(availableSize);
-        var desired = _mapMode ? _map.DesiredSize : _view.DesiredSize;
+        _map?.Measure(availableSize);
+        var desired = _mapMode && _map is not null ? _map.DesiredSize : _view.DesiredSize;
         _available = availableSize;
         _basis = new Size(SceneOverlayStripLayout.LayoutBasis(availableSize.Width, _arranged?.Width, desired.Width),
             SceneOverlayStripLayout.LayoutBasis(availableSize.Height, _arranged?.Height, desired.Height));
@@ -278,7 +304,7 @@ internal sealed class NativeSceneOverlayStage : Panel
     {
         var whole = new Rect(0, 0, finalSize.Width, finalSize.Height);
         _view.Arrange(whole);
-        _map.Arrange(whole);
+        _map?.Arrange(whole);
         var top = Math.Min(StatisticsStrip.LayoutHeight, finalSize.Height);
         StatisticsStrip.Arrange(new Rect(0, 0, finalSize.Width, top));
         var bottom = Math.Min(ControlsHelpStrip.LayoutHeight, finalSize.Height);
@@ -300,10 +326,14 @@ internal sealed class NativeSceneOverlayStage : Panel
     /// </summary>
     private void ApplyState()
     {
-        var snapshot = _view.Snapshot;
-        var key = snapshot.IsSourceCurrent && snapshot.AuthoredCameraNodeIndex.HasValue
-            ? AuthoredCameraHelpKey
-            : FreeCameraHelpKey;
+        var key = _presenterHelpKey;
+        if (key is null)
+        {
+            var snapshot = _view.Snapshot;
+            key = NativeSceneControlsHelp.DefaultResourceKey(
+                snapshot.IsSourceCurrent && snapshot.AuthoredCameraNodeIndex.HasValue);
+        }
+
         var rebind = !string.Equals(key, _helpKey, StringComparison.Ordinal) ||
                      !ReferenceEquals(_helpOwner, _localization);
         if (rebind && !_retired)
@@ -313,8 +343,10 @@ internal sealed class NativeSceneOverlayStage : Panel
             Display(_localization, ControlsHelpText, TextBlock.TextProperty, key);
         }
 
-        ApplyStripVisibility(StatisticsStrip, _visibility.ShowStatistics && !_mapMode && Statistics.HasStatistics);
-        ApplyStripVisibility(ControlsHelpStrip, _visibility.ShowControlsHelp && !_mapMode && ViewportShown);
+        ApplyStripVisibility(StatisticsStrip,
+            _presentationActive && _visibility.ShowStatistics && !_mapMode && Statistics.HasStatistics);
+        ApplyStripVisibility(ControlsHelpStrip,
+            _presentationActive && _visibility.ShowControlsHelp && !_mapMode && ViewportShown);
         if (StatisticsItem.IsChecked != _visibility.ShowStatistics ||
             ControlsHelpItem.IsChecked != _visibility.ShowControlsHelp)
         {

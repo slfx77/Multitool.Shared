@@ -43,10 +43,12 @@ internal readonly struct SceneShaderConstants
     /// <param name="transmissionFactor">Fraction of dielectric diffuse energy transmitted through the thin surface.</param>
     /// <param name="clearcoat">Coat factor, roughness, independent normal XY scale and normal basis mode.</param>
     /// <param name="viewDepthOffset">Admitted perspective scale/offset/projection terms or orthographic offset.</param>
+    /// <param name="pointMagnificationMask">Per-role nearest magnification for admitted native anisotropic samplers.</param>
     internal SceneShaderConstants(Matrix4x4 viewProjection, Vector4 baseColor,
         Vector4 lightDirectionAndIntensity, Vector4 ambientColor, Vector4 flags, Vector4 maps = default,
         Vector4 pbr = default, Vector4 view = default, Vector4 emission = default, Vector3? specularColor = null,
-        float transmissionFactor = 0, Vector4 clearcoat = default, Vector4 viewDepthOffset = default)
+        float transmissionFactor = 0, Vector4 clearcoat = default, Vector4 viewDepthOffset = default,
+        uint pointMagnificationMask = 0)
     {
         ViewProjection = viewProjection;
         BaseColor = baseColor;
@@ -60,7 +62,7 @@ internal readonly struct SceneShaderConstants
         Emission = emission;
         SpecularColorGB = new Vector2(color.Y, color.Z);
         TransmissionFactor = transmissionFactor;
-        Padding = 0;
+        Padding = pointMagnificationMask;
         Clearcoat = clearcoat;
         ViewDepthOffset = viewDepthOffset;
     }
@@ -161,8 +163,8 @@ internal readonly struct SceneShaderConstants
     /// <summary>Thin-surface transmission factor at byte offset 200; independent of alpha coverage.</summary>
     internal readonly float TransmissionFactor;
 
-    /// <summary>Zero alignment lane completing the final HLSL constant vector.</summary>
-    internal readonly float Padding;
+    /// <summary>Eleven-role independent point-magnification mask at byte offset 204; no extra root DWORD.</summary>
+    internal readonly uint Padding;
 
     /// <summary>Coat factor, roughness, normal scale and basis mode at byte offset 208.</summary>
     internal readonly Vector4 Clearcoat;

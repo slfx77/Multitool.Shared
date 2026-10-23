@@ -28,6 +28,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpNativeStateJsonConverter),
         typeof(ModelDumpAssetReferenceJsonConverter),
         typeof(ModelDumpDisplayTransformJsonConverter),
+        typeof(ModelDumpSamplerJsonConverter),
         typeof(ModelDumpDocumentTextJsonConverter),
         typeof(ModelDumpVector2JsonConverter),
         typeof(ModelDumpVector3JsonConverter),
@@ -114,6 +115,8 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(ScenePaletteRule))]
 [JsonSerializable(typeof(ScenePaletteTable))]
 [JsonSerializable(typeof(SceneSampler))]
+[JsonSerializable(typeof(SceneTextureWrap))]
+[JsonSerializable(typeof(SceneTextureFilter))]
 [JsonSerializable(typeof(SceneAnimation))]
 [JsonSerializable(typeof(SceneAnimationSourcePolicy))]
 [JsonSerializable(typeof(SceneAnimationTrackSourcePolicy))]

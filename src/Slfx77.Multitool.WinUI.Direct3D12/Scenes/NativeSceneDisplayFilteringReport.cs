@@ -9,7 +9,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///         generated chains fit its budget and publishes <see cref="IsTextureAdmissionComplete" />, the final
 ///         <see cref="FilteredImageCount" />, <see cref="TextureBudgetImageCount" />, <see cref="ExtraTextureBytes" /> and
 ///         <see cref="ExtraStagingBytes" />. Under <see cref="NativeSceneDisplayFiltering.Declared" /> only the policy,
-///         <see cref="ImageCount" /> and the completed admission are set.
+///         <see cref="ImageCount" />, authored anisotropy/effective maxima and the completed admission are set.
 ///     </para>
 ///     <para>
 ///         The chain counts distinguish complete declared chains, generated chains, sixteen-bit images and budget
@@ -92,6 +92,19 @@ public sealed record NativeSceneDisplayFilteringReport(NativeSceneDisplayFilteri
     /// <summary>Gets fallback images with an admitted display chain also used through an independent filtered sampler.</summary>
     /// <remarks>A subset of SamplerFallbackImageCount, never counted as fully filtered.</remarks>
     public int PartiallyFilteredImageCount { get; init; }
+
+    /// <summary>Gets declared source maxima by sampler identity; a present null value means the source stored no maximum.</summary>
+    public IReadOnlyDictionary<int, int?> RequestedAuthoredAnisotropy { get; init; } = new Dictionary<int, int?>();
+
+    /// <summary>Gets the actual native maximum for each filtered sampler identity; one is trilinear, absent is ordinary declared.</summary>
+    /// <remarks>An unspecified authored maximum resolves to sixteen without claiming that sixteen was authored.</remarks>
+    public IReadOnlyDictionary<int, int> EffectiveMaximumAnisotropy { get; init; } = new Dictionary<int, int>();
+
+    /// <summary>Gets display-only point sampler identities retained at N=1 because the shader or typed format lacks gather.</summary>
+    public int PointMagnificationFallbackSamplerCount { get; init; }
+
+    /// <summary>Gets the subset retained at N=1 for existing application shaders without a point-gather contract.</summary>
+    public int CustomShaderPointFallbackSamplerCount { get; init; }
 
     /// <summary>Gets images left at declared levels by either preparation budget.</summary>
     public int BudgetImageCount => PixelBudgetImageCount + TextureBudgetImageCount;

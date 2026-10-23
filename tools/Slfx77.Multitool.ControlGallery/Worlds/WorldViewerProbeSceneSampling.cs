@@ -167,7 +167,127 @@ internal static class WorldViewerProbeSceneSampling
         trace.Check("scene-distance-failure-pre-cancellation-return-no-stale-report", failed && canceled && !acquired &&
             !recovered.DisplayFiltering.Filtering.FiltersDistance && recovered.Image.Pixels.Span.SequenceEqual(off.Image.Pixels.Span));
         await WorldViewerProbeSceneComponents.CheckAsync(trace, capture, token);
-        trace.Skip("scene-distance-anisotropy-acceptance", "D1 implements N=1 only; oblique reference, N=2/4/8/16 and frame-cost gates remain pending.");
+        trace.Skip("scene-distance-anisotropy-acceptance", "Run the separately bounded anisotropy gate; the historical D1 itinerary does not qualify it.");
+    }
+
+    /// <summary>Runs only the new anisotropy readbacks in a fresh bounded capture owner, without repeating the older D1 itinerary.</summary>
+    /// <param name="trace">The current new receipt; two new point-reference PNGs are bounded evidence.</param>
+    /// <returns>Completion only after the capture and every source/native owner retire.</returns>
+    internal static async Task CheckAnisotropyAsync(WorldViewerProbeTrace trace)
+    {
+        using var lifetime = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        await using var capture = new NativeSceneCapture();
+        await CheckAnisotropyAsync(trace, capture, lifetime.Token);
+    }
+
+    /// <summary>Compares actual native anisotropic point fetches against independent hardware point and linear-magnification controls.</summary>
+    /// <remarks>These are new source-prepared gates, not a claim that a native capture has run. Full world/frame-cost acceptance stays separate.</remarks>
+    private static async Task CheckAnisotropyAsync(WorldViewerProbeTrace trace, NativeSceneCapture capture,
+        CancellationToken token)
+    {
+        var rgba = new byte[4 * 4 * 4];
+        for (var y = 0; y < 4; y++)
+        {
+            for (var x = 0; x < 4; x++)
+            {
+                var offset = (y * 4 + x) * 4;
+                rgba[offset] = (byte)(x * 61 + 7);
+                rgba[offset + 1] = (byte)(y * 59 + 11);
+                rgba[offset + 2] = (byte)((x + 3 * y) * 17 + 13);
+                rgba[offset + 3] = (byte)(((x + y) & 1) == 0 ? 255 : 64);
+            }
+        }
+        var image = new SceneImage("independent RGBA texels", PngExporter.WritePngToMemory(4, 4, rgba));
+        SceneTextureWrap[] wraps = [SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat];
+        foreach (var u in wraps)
+        {
+            foreach (var v in wraps)
+            {
+                foreach (var neighborhood in new[] { -1, 0, 1 })
+                {
+                    var source = new SceneSampler(u, v, SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
+                    // Negative tiles, texel centers/boundaries and both nearby sides of hardware footprint ties.
+                    // The lattice crosses exact binary ties; its shifted copies discriminate member-selection precision.
+                    var origin = -2.125f + neighborhood / 65536f;
+                    var document = Document("point-addressing", image, SceneAlphaMode.Mask, identityTransform: true,
+                        sampler: source, uvExtent: new Vector2(6), uvOrigin: new Vector2(origin));
+                    var point = await capture.CaptureAsync(_ => Task.FromResult(Input(document)), AnisotropyRequest(1), token);
+                    var actual = await capture.CaptureWithReportAsync(_ => Task.FromResult(Input(document)), AnisotropyRequest(16), token);
+                    trace.Check($"scene-anisotropy-point-address-{u}-{v}-{neighborhood}", point.Pixels.Span.SequenceEqual(actual.Image.Pixels.Span) &&
+                        actual.DisplayFiltering.EffectiveMaximumAnisotropy.TryGetValue(0, out var effective) && effective == 16 &&
+                        actual.DisplayFiltering.PointMagnificationFallbackSamplerCount == 0,
+                        JsonSerializer.Serialize(actual.DisplayFiltering));
+                    if (u == SceneTextureWrap.Repeat && v == SceneTextureWrap.Repeat && neighborhood == 0)
+                    {
+                        await SaveAsync(trace, "anisotropy-point-reference", point, token);
+                        await SaveAsync(trace, "anisotropy-point-actual", actual.Image, token);
+                    }
+                }
+            }
+        }
+
+        var checker = Image(8, false);
+        foreach (var span in new[] { 7.984375f, 8f, 8.015625f })
+        {
+            var nearest = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat,
+                SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
+            var document = Document("threshold", checker, SceneAlphaMode.Opaque, identityTransform: true,
+                sampler: nearest, uvExtent: new Vector2(span), uvOrigin: new Vector2(.03125f));
+            var actual = await capture.CaptureAsync(_ => Task.FromResult(Input(document)), AnisotropyRequest(16), token);
+            var reference = span <= 8f ? document : Document("linear-minification-control", checker,
+                SceneAlphaMode.Opaque, identityTransform: true, sampler: nearest with { MagFilter = SceneTextureFilter.Linear },
+                uvExtent: new Vector2(span), uvOrigin: new Vector2(.03125f));
+            var oracle = await capture.CaptureAsync(_ => Task.FromResult(Input(reference)),
+                AnisotropyRequest(span <= 8f ? 1 : 16), token);
+            trace.Check($"scene-anisotropy-footprint-{span}", actual.Pixels.Span.SequenceEqual(oracle.Pixels.Span),
+                "Unclamped base footprint just below/at/above one; hardware N=1 point or ordinary linear-magnification anisotropic control.");
+        }
+        foreach (var maximum in new[] { 2, 4, 8, 16 })
+        {
+            var pointSampler = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.MirroredRepeat,
+                SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
+            var pointDocument = Document("mixed-footprint", checker, SceneAlphaMode.Opaque, identityTransform: true,
+                sampler: pointSampler, uvExtent: new Vector2(16, .25f));
+            var linearDocument = Document("mixed-footprint-hardware-control", checker, SceneAlphaMode.Opaque,
+                identityTransform: true, sampler: pointSampler with { MagFilter = SceneTextureFilter.Linear },
+                uvExtent: new Vector2(16, .25f));
+            var actual = await capture.CaptureWithReportAsync(_ => Task.FromResult(Input(pointDocument)), AnisotropyRequest(maximum), token);
+            var oracle = await capture.CaptureAsync(_ => Task.FromResult(Input(linearDocument)), AnisotropyRequest(maximum), token);
+            trace.Check($"scene-anisotropy-mixed-axis-{maximum}", actual.Image.Pixels.Span.SequenceEqual(oracle.Pixels.Span) &&
+                actual.DisplayFiltering.EffectiveMaximumAnisotropy.TryGetValue(0, out var effective) && effective == maximum,
+                "The long axis minifies while the short axis magnifies; never select point using anisotropy-adjusted LOD.");
+        }
+        var precise = Document("anisotropy-precision-fallback", PrecisionImage(token), SceneAlphaMode.Opaque);
+        var preciseReference = await capture.CaptureAsync(_ => Task.FromResult(Input(precise)), Request(false), token);
+        var preciseActual = await capture.CaptureWithReportAsync(_ => Task.FromResult(Input(precise)), AnisotropyRequest(16), token);
+        trace.Check("scene-anisotropy-high-precision-keeps-declared", preciseActual.DisplayFiltering.FloatImageCount == 1 &&
+            preciseActual.DisplayFiltering.DeclaredSamplerCount == 1 &&
+            !preciseActual.DisplayFiltering.EffectiveMaximumAnisotropy.ContainsKey(0) &&
+            preciseActual.Image.Pixels.Span.SequenceEqual(preciseReference.Pixels.Span),
+            JsonSerializer.Serialize(preciseActual.DisplayFiltering));
+        var authored = Document("authored-unspecified", checker, SceneAlphaMode.Opaque, identityTransform: true,
+            sampler: new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat,
+                SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Linear)
+                { Anisotropy = new SceneTextureAnisotropy() });
+        var authoredActual = await capture.CaptureWithReportAsync(_ => Task.FromResult(Input(authored)), Request(false), token);
+        trace.Check("scene-anisotropy-unspecified-source-is-not-authored-sixteen",
+            authoredActual.DisplayFiltering.RequestedAuthoredAnisotropy.TryGetValue(0, out var sourceMaximum) && sourceMaximum is null &&
+            authoredActual.DisplayFiltering.EffectiveMaximumAnisotropy.TryGetValue(0, out var nativeMaximum) && nativeMaximum == 16,
+            JsonSerializer.Serialize(authoredActual.DisplayFiltering));
+        trace.Skip("scene-anisotropy-world-frame-cost", "Default-shader component gates do not establish game-world/frame-cost acceptance or custom point-anisotropy parity.");
+    }
+
+    /// <summary>Requests only the existing single-sample bounded capture with an explicit implemented display maximum.</summary>
+    private static NativeSceneCaptureRequest AnisotropyRequest(int maximum)
+    {
+        var request = Request(true);
+        return new NativeSceneCaptureRequest(request.Width, request.Height, request.Appearance)
+        {
+            Limits = request.Limits,
+            Preparation = new NativeScenePreparationOptions(request.Preparation.MaximumSampleBytes,
+                request.Preparation.MaximumEncodedImageBytes, request.Preparation.MaximumPixelBytes)
+                { DisplayFiltering = NativeSceneDisplayFiltering.FilteredDistance(maximum) }
+        };
     }
 
     /// <summary>Exercises the public presenter's ownership and synchronous state-change reentrancy without a model/GPU load.</summary>
@@ -573,22 +693,25 @@ internal static class WorldViewerProbeSceneSampling
 
     /// <summary>Authors a quad per material and keeps every primitive's full UV domain.</summary>
     private static ModelDocument Document(string id, SceneImage image, SceneAlphaMode alpha, bool mipSampler = false,
-        SceneMaterial[]? materials = null, float lowUv = 0, float highUv = 1, bool identityTransform = false)
+        SceneMaterial[]? materials = null, float lowUv = 0, float highUv = 1, bool identityTransform = false,
+        SceneSampler? sampler = null, Vector2? uvExtent = null, Vector2? uvOrigin = null)
     {
         var binding = new SceneTextureBinding(0, 0)
             { Transform = identityTransform ? SceneTextureTransform.Identity : null };
         materials ??= [new SceneMaterial(id, Vector4.One, binding, alphaMode: alpha, doubleSided: true)];
+        var low = uvOrigin ?? new Vector2(lowUv);
+        var high = low + (uvExtent ?? new Vector2(highUv - lowUv));
         SceneVertex[] vertices =
         [
-            new(new Vector3(-1, -1, 0), Vector3.UnitZ, Vector4.One, new Vector2(lowUv, highUv)),
-            new(new Vector3(1, -1, 0), Vector3.UnitZ, Vector4.One, new Vector2(highUv, highUv)),
-            new(new Vector3(1, 1, 0), Vector3.UnitZ, Vector4.One, new Vector2(highUv, lowUv)),
-            new(new Vector3(-1, 1, 0), Vector3.UnitZ, Vector4.One, new Vector2(lowUv, lowUv))
+            new(new Vector3(-1, -1, 0), Vector3.UnitZ, Vector4.One, new Vector2(low.X, high.Y)),
+            new(new Vector3(1, -1, 0), Vector3.UnitZ, Vector4.One, high),
+            new(new Vector3(1, 1, 0), Vector3.UnitZ, Vector4.One, new Vector2(high.X, low.Y)),
+            new(new Vector3(-1, 1, 0), Vector3.UnitZ, Vector4.One, low)
         ];
         var primitives = materials.Select((_, index) => new ScenePrimitive(id, vertices, [0, 1, 2, 0, 2, 3], index));
         return new ModelDocument("display probe", id, [new SceneDefinition(id, [0])],
             [new SceneNode(id, Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh(id, primitives)], materials, [image],
-            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat,
+            [sampler ?? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat,
                 mipSampler ? SceneTextureFilter.LinearMipmapLinear : SceneTextureFilter.Nearest, SceneTextureFilter.Nearest)]);
     }
 

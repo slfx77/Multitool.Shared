@@ -136,6 +136,16 @@ public readonly ref struct NativeSceneDrawContext
     /// <summary>Gets original indexed triangles; their primitive ordinals remain the inspection identities.</summary>
     public IndexBufferView IndexBufferView { get { VerifyActive(); return _geometry.GetIndexView(_instanceIndex); } }
 
+    /// <summary>Gets the actually admitted native maximum for an exact prepared binding; zero means ordinary declared filtering.</summary>
+    /// <param name="binding">An original image/sampler identity, or null for the white fallback.</param>
+    /// <returns>The effective maximum, distinct from any nullable authored source maximum.</returns>
+    /// <remarks>Existing application shaders retain N=1 for display-only point magnification; authored unsupported point sampling refuses preparation.</remarks>
+    public int GetTextureMaximumAnisotropy(SceneTextureBinding? binding)
+    {
+        VerifyActive();
+        return _state.Textures.GetMaximumAnisotropy(binding);
+    }
+
     /// <summary>Binds Shared's existing prepared texture/sampler tables to the application's active root signature.</summary>
     /// <param name="textureRootParameter">Root table containing NativeSceneMaterialLayout.TextureCount contiguous SRVs.</param>
     /// <param name="samplerRootParameter">Distinct root table containing NativeSceneMaterialLayout.SamplerCount samplers.</param>

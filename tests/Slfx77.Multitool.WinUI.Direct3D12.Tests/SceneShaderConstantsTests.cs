@@ -13,7 +13,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 ///     offsets, and the root signature is configured from the DWORD count independently. Nothing
 ///     connects any of those to the struct itself. A field added or reordered changes the layout
 ///     while the root signature keeps the old size, and the GPU then reads a matrix out of whatever
-///     follows it — a wrong picture on a device, which a portable suite cannot see, from arithmetic
+///     follows it â€” a wrong picture on a device, which a portable suite cannot see, from arithmetic
 ///     a portable suite can check exactly.
 /// </remarks>
 public sealed class SceneShaderConstantsTests
@@ -72,8 +72,18 @@ public sealed class SceneShaderConstantsTests
         Assert.Equal(1, Constants().AmbientColor.W);
         Assert.Equal(Vector2.One, Constants().SpecularColorGB);
         Assert.Equal(0f, Constants().TransmissionFactor);
-        Assert.Equal(0f, Constants().Padding);
+        Assert.Equal(0u, Constants().Padding);
         Assert.Equal(Vector4.Zero, Constants().Clearcoat);
+    }
+
+    /// <summary>The eleven-role mask uses only the former alignment DWORD and retains every role bit.</summary>
+    [Fact]
+    public void PointMagnificationMaskRetainsAllElevenRolesWithoutGrowingRootConstants()
+    {
+        var constants = new SceneShaderConstants(Matrix4x4.Identity, Vector4.One, Vector4.UnitX,
+            Vector4.Zero, Vector4.Zero, pointMagnificationMask: 0x7ffu);
+        Assert.Equal(0x7ffu, constants.Padding);
+        Assert.Equal(240, Unsafe.SizeOf<SceneShaderConstants>());
     }
 
     /// <summary>Every field matches the HLSL register layout.</summary>
@@ -103,7 +113,7 @@ public sealed class SceneShaderConstantsTests
             ref Unsafe.As<float, byte>(ref Unsafe.AsRef(in constants.TransmissionFactor))));
         Assert.Equal(204, (int)Unsafe.ByteOffset(
             ref Unsafe.AsRef(in Unsafe.As<SceneShaderConstants, byte>(ref Unsafe.AsRef(in constants))),
-            ref Unsafe.As<float, byte>(ref Unsafe.AsRef(in constants.Padding))));
+            ref Unsafe.As<uint, byte>(ref Unsafe.AsRef(in constants.Padding))));
     }
 
     /// <summary>The row-vector transform remains byte-identical.</summary>
@@ -149,7 +159,7 @@ public sealed class SceneShaderConstantsTests
         Assert.Equal(new Vector4(0.2f, 0.4f, 0.6f, 15), constants.Emission);
         Assert.Equal(new Vector2(0.25f, 2), constants.SpecularColorGB);
         Assert.Equal(0.625f, constants.TransmissionFactor);
-        Assert.Equal(0f, constants.Padding);
+        Assert.Equal(0u, constants.Padding);
     }
 
     /// <summary>Normal-map mode distinguishes an absent map, an authored basis and a derivative basis.</summary>

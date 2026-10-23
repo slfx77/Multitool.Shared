@@ -289,10 +289,37 @@ public static class SceneGltfBuilder
                 item["minFilter"] = (int)MinFilter(sampler.MinFilter);
             if (sampler.MagFilter != SceneTextureFilter.Automatic)
                 item["magFilter"] = (int)MagFilter(sampler.MagFilter);
+            AddSamplerAnisotropy(item, sampler);
             samplers.Add(item);
         }
 
         return samplers;
+    }
+
+    /// <summary>Retains raw-builder intent without presenting sampler metadata as supported filtering or certification.</summary>
+    /// <param name="item">The sampler whose standard fields are already fixed; existing extras are preserved.</param>
+    /// <param name="sampler">The original declared request, not a renderer's effective cap.</param>
+    private static void AddSamplerAnisotropy(JsonObject item, SceneSampler sampler)
+    {
+        if (sampler.Anisotropy is not { } anisotropy) return;
+        var extras = item["extras"] as JsonObject;
+        if (extras is null)
+        {
+            if (item["extras"] is not null)
+                throw new InvalidDataException("Sampler extras must be an object before retaining anisotropy intent.");
+            extras = new JsonObject();
+            item["extras"] = extras;
+        }
+        if (extras.ContainsKey("multitoolAnisotropy"))
+            throw new InvalidDataException("Sampler extras already contain the reserved multitoolAnisotropy member.");
+        extras["multitoolAnisotropy"] = new JsonObject
+        {
+            ["maximum"] = anisotropy.Maximum is { } maximum ? JsonValue.Create(maximum) : null,
+            ["projection"] = JsonValue.Create("StandardSamplerOnly"),
+            ["appearanceLoss"] = JsonValue.Create("Unbounded"),
+            ["renderedFidelityQualified"] = JsonValue.Create(false),
+            ["roundTripFidelityQualified"] = JsonValue.Create(false)
+        };
     }
 
     /// <summary>Shares byte-identical encoded storage while preserving every image and independent sampling identity.</summary>

@@ -83,16 +83,73 @@ public sealed class SceneDisplaySamplerTests
             SceneDisplaySampler.VisibleMipCount(source, NativeSceneDisplayFiltering.FilteredDistance(1), available));
     }
 
-    /// <summary>Unimplemented anisotropy is refused instead of silently changing point magnification.</summary>
+    /// <summary>Unsupported numeric policies are refused before native allocation.</summary>
     [Theory]
     [InlineData(0)]
-    [InlineData(2)]
-    [InlineData(16)]
+    [InlineData(17)]
     [InlineData(int.MaxValue)]
-    public void OnlyImplementedTrilinearPolicyIsAdmitted(int anisotropy)
+    public void OutOfRangeDistancePolicyIsRefused(int anisotropy)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => NativeSceneDisplayFiltering.FilteredDistance(anisotropy));
     }
+    /// <summary>Hardware anisotropy changes minification while the explicit shader mask preserves nearest magnification.</summary>
+    [Theory]
+    [InlineData(2)]
+    [InlineData(4)]
+    [InlineData(8)]
+    [InlineData(16)]
+    public void AnisotropicDescriptorAndPointRequirementAreExplicit(int maximum)
+    {
+        var source = new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat,
+            SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
+        var policy = NativeSceneDisplayFiltering.FilteredDistance(maximum);
+        var description = SceneDisplaySampler.Create(source, policy);
+        Assert.Equal(Filter.Anisotropic, description.Filter);
+        Assert.Equal((uint)maximum, description.MaxAnisotropy);
+        Assert.Equal(TextureAddressMode.Clamp, description.AddressU);
+        Assert.Equal(TextureAddressMode.Mirror, description.AddressV);
+        Assert.Equal(float.MaxValue, description.MaxLOD);
+        Assert.True(SceneDisplaySampler.RequiresPointMagnification(source, policy));
+        Assert.False(SceneDisplaySampler.RequiresPointMagnification(source with { MagFilter = SceneTextureFilter.Linear }, policy));
+    }
+
+    /// <summary>Unspecified source intent resolves natively without overwriting or fabricating its authored maximum.</summary>
+    [Fact]
+    public void DeclaredAnisotropyRetainsNullableSourceAndIndependentViews()
+    {
+        var source = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat,
+            SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Linear)
+            { Anisotropy = new SceneTextureAnisotropy() };
+        Assert.Equal(16, SceneDisplaySampler.ResolveMaximumAnisotropy(source, NativeSceneDisplayFiltering.Declared));
+        Assert.Null(source.Anisotropy.Value.Maximum);
+        Assert.Equal(Filter.Anisotropic, SceneDisplaySampler.CreateComponentView(source).Filter);
+        Assert.Equal(4, SceneDisplaySampler.VisibleMipCount(source, NativeSceneDisplayFiltering.Declared, 4));
+        var exact = source with { Anisotropy = new SceneTextureAnisotropy(2) };
+        Assert.Equal(2u, SceneDisplaySampler.Create(exact, NativeSceneDisplayFiltering.Declared).MaxAnisotropy);
+        Assert.Throws<NotSupportedException>(() => SceneDisplaySampler.Create(
+            source with { Anisotropy = new SceneTextureAnisotropy(17) }, NativeSceneDisplayFiltering.Declared));
+    }
+
+    /// <summary>Missing typed gather or custom-shader support cannot silently replace authored nearest magnification.</summary>
+    [Fact]
+    public void MissingPointCapabilityFallsBackOnlyForDisplayOverride()
+    {
+        var source = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge,
+            SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Nearest);
+        var requested = NativeSceneDisplayFiltering.FilteredDistance(16);
+        var admitted = SceneDisplaySampler.AdmitPointMagnification(source, requested, false);
+        Assert.Equal(1, admitted.MaximumAnisotropy);
+        Assert.Equal(Filter.MinLinearMagPointMipLinear, SceneDisplaySampler.Create(source, admitted).Filter);
+        Assert.Same(requested, SceneDisplaySampler.AdmitPointMagnification(source, requested, true));
+        Assert.Throws<NotSupportedException>(() => SceneDisplaySampler.AdmitPointMagnification(
+            source with { Anisotropy = new SceneTextureAnisotropy(4) }, requested, false));
+        Assert.Throws<NotSupportedException>(() => SceneDisplaySampler.AdmitPointMagnification(
+            source with { Anisotropy = new SceneTextureAnisotropy(16) }, NativeSceneDisplayFiltering.Recommended, false));
+        Assert.Same(NativeSceneDisplayFiltering.Declared, SceneDisplaySampler.AdmitPointMagnification(
+            source, NativeSceneDisplayFiltering.Declared, false));
+        Assert.Equal(1, NativeSceneDisplayFiltering.Recommended.MaximumAnisotropy);
+    }
+
     /// <summary>The component view retains every native filter bit and wrap while its view alone limits mip access.</summary>
     [Theory]
     [InlineData(SceneTextureFilter.Nearest, SceneTextureFilter.Nearest, Filter.MinMagMipPoint)]

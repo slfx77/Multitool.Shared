@@ -11,8 +11,12 @@ public readonly record struct SceneSampler(
     SceneTextureFilter MinFilter = SceneTextureFilter.Automatic,
     SceneTextureFilter MagFilter = SceneTextureFilter.Automatic)
 {
-    /// <summary>Whether minification explicitly requires mip levels; Automatic retains its existing level-zero policy.</summary>
-    public bool UsesMipmaps => MinFilter is SceneTextureFilter.NearestMipmapNearest or
+    /// <summary>Gets the authored anisotropic trilinear request, or null for the independent ordinary filters.</summary>
+    /// <remarks>MinFilter must be Automatic or LinearMipmapLinear; an explicit conflicting source filter is invalid.</remarks>
+    public SceneTextureAnisotropy? Anisotropy { get; init; }
+
+    /// <summary>Whether declared anisotropy or minification requires mips; ordinary Automatic remains level zero.</summary>
+    public bool UsesMipmaps => Anisotropy is not null || MinFilter is SceneTextureFilter.NearestMipmapNearest or
         SceneTextureFilter.LinearMipmapNearest or SceneTextureFilter.NearestMipmapLinear or
         SceneTextureFilter.LinearMipmapLinear;
 }

@@ -37,7 +37,7 @@ public static class WorldSceneTextureFiltering
         {
             pointed[index] = samplers[index] with
             {
-                MinFilter = SceneTextureFilter.Nearest, MagFilter = SceneTextureFilter.Nearest
+                MinFilter = SceneTextureFilter.Nearest, MagFilter = SceneTextureFilter.Nearest, Anisotropy = null
             };
         }
 
@@ -55,6 +55,6 @@ public static class WorldSceneTextureFiltering
     /// <returns>True when both filters are <see cref="SceneTextureFilter.Nearest" />.</returns>
     public static bool IsPointSampled(SceneSampler sampler)
     {
-        return sampler is { MinFilter: SceneTextureFilter.Nearest, MagFilter: SceneTextureFilter.Nearest };
+        return sampler is { MinFilter: SceneTextureFilter.Nearest, MagFilter: SceneTextureFilter.Nearest, Anisotropy: null };
     }
 }

@@ -66,6 +66,12 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     private readonly Dictionary<int, (ShaderDescriptorRange Texture, ShaderDescriptorRange Sampler)>
         _materialDescriptors = [];
 
+    private readonly Dictionary<int, NativeSceneDisplayFiltering> _samplerPolicies = [];
+    private readonly Dictionary<int, uint> _materialPointMagnificationMasks = [];
+    private readonly Dictionary<int, int?> _requestedAnisotropy = [];
+    private readonly Dictionary<int, int> _effectiveAnisotropy = [];
+    private int _pointGatherFallbackSamplerCount;
+    private int _customPointFallbackSamplerCount;
     private readonly RetiredResourceDisposal _resources = new();
     private readonly Dictionary<int, ShaderDescriptorRange> _samplerDescriptors = [];
     private readonly Dictionary<int, ShaderDescriptorRange> _componentSamplerDescriptors = [];
@@ -133,6 +139,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         _componentSamplerDescriptors.Clear();
         _materialDescriptors.Clear();
         _imageViews.Clear();
+        _samplerPolicies.Clear();
+        _materialPointMagnificationMasks.Clear();
+        _requestedAnisotropy.Clear();
+        _effectiveAnisotropy.Clear();
         AllocationBytes = 0;
         _textureAllocationBytes = 0;
     }
@@ -189,6 +199,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         var samplers = ReferencedSamplers(cancellationToken);
         var textureCount = checked(pixels.Images.Count + 1);
         var materials = ReferencedMaterials(cancellationToken);
+        InitializeSamplerPolicies(samplers, cancellationToken);
         var imageDescriptorCount = prepareBaseColorComponentViews ? 3 : 2;
         var materialTextureStart = checked(textureCount * imageDescriptorCount);
         var samplerTables = new HashSet<(int, int, int, int, int, int, int, int, int, int, int)>();
@@ -217,7 +228,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 cancellationToken.ThrowIfCancellationRequested();
                 var source = index < 0 ? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
                     : pixels.Pose.Document.Samplers[index];
-                if (SceneDisplaySampler.NeedsDeclaredComponentSampler(source, pixels.FilteringForSampler(index)))
+                if (SceneDisplaySampler.NeedsDeclaredComponentSampler(source, FilteringForSampler(index)))
                     componentSamplers.Add(index);
             }
         }
@@ -255,7 +266,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         {
             cancellationToken.ThrowIfCancellationRequested();
             var source = pixels.Pose.Document.Samplers[index];
-            if (!pixels.FilteringForSampler(index).FiltersDistance && !source.UsesMipmaps) needsLevelZeroViews = true;
+            if (!FilteringForSampler(index).FiltersDistance && !source.UsesMipmaps) needsLevelZeroViews = true;
         }
         var admission = AdmitDisplayChains(white, declared, display, candidates, maximumAllocationBytes,
             textureDescriptorCount, needsLevelZeroViews, cancellationToken);
@@ -304,7 +315,10 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         cancellationToken.ThrowIfCancellationRequested();
         pixels.PublishTextureAdmission(admission.Admitted.Select(ordinal => declared[ordinal].Primary.ImageIndex).ToHashSet(),
             admission.Declared is { } declaredTotals ? Difference(textureTotal, declaredTotals.Texture) : 0,
-            admission.Declared is { } stagingTotals ? Difference(uploadTotal, stagingTotals.Upload) : 0);
+            admission.Declared is { } stagingTotals ? Difference(uploadTotal, stagingTotals.Upload) : 0,
+            new System.Collections.ObjectModel.ReadOnlyDictionary<int, int?>(new Dictionary<int, int?>(_requestedAnisotropy)),
+            new System.Collections.ObjectModel.ReadOnlyDictionary<int, int>(new Dictionary<int, int>(_effectiveAnisotropy)),
+            _pointGatherFallbackSamplerCount, _customPointFallbackSamplerCount);
         AllocationBytes = total;
         _uploadAllocationBytes = uploadTotal;
         _textureAllocationBytes = textureTotal;
@@ -345,7 +359,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
 
         InitializeLevelZeroImageViews(needsLevelZeroViews, cancellationToken);
         var defaultSampler = SceneDisplaySampler.Create(new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
-            pixels.FilteringForSampler(-1));
+            FilteringForSampler(-1));
         var defaultSamplerDescriptor = _samplerHeap!.Allocate();
         _samplerDescriptors.Add(-1, defaultSamplerDescriptor);
         device.Device.CreateSampler(ref defaultSampler, defaultSamplerDescriptor.Cpu());
@@ -355,7 +369,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         {
             cancellationToken.ThrowIfCancellationRequested();
             var sourceSampler = SceneDisplaySampler.Create(pixels.Pose.Document.Samplers[sourceIndex],
-                pixels.FilteringForSampler(sourceIndex));
+                FilteringForSampler(sourceIndex));
             var descriptor = _samplerHeap.Allocate();
             _samplerDescriptors.Add(sourceIndex, descriptor);
             device.Device.CreateSampler(ref sourceSampler, descriptor.Cpu());
@@ -510,6 +524,62 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         _componentSamplerDescriptors.Add(index, descriptor);
     }
 
+    /// <summary>Uses the graph-admitted policy; precision fallback is never widened by format admission.</summary>
+    private NativeSceneDisplayFiltering FilteringForSampler(int index) =>
+        _samplerPolicies.TryGetValue(index, out var admitted) ? admitted : pixels.FilteringForSampler(index);
+
+    /// <summary>Resolves nullable authored intent and validates the actual reachable typed formats before creating samplers.</summary>
+    /// <remarks>
+    /// SceneRenderer passes prepareBaseColorComponentViews for every application draw route, not only component users.
+    /// Existing application shaders have no point-gather contract: their display-only point requests stay N=1 and
+    /// authored point anisotropy is refused. GetBinding can pair any prepared image/sampler, so all reachable typed
+    /// formats participate in admission. Format queries allocate no texture, descriptor, queue or copied payload.
+    /// </remarks>
+    private void InitializeSamplerPolicies(IEnumerable<int> samplers, CancellationToken cancellationToken)
+    {
+        var indices = samplers.Prepend(-1).ToArray();
+        var needsPoint = indices.Any(index => SceneDisplaySampler.RequiresPointMagnification(SourceSampler(index),
+            pixels.FilteringForSampler(index)));
+        var gather = !prepareBaseColorComponentViews;
+        if (needsPoint && gather)
+        {
+            // White and ordinary image views expose both formats; float views exist only when actually prepared.
+            var colorGather = SupportsGather(Format.R8G8B8A8_UNorm_SRgb);
+            var dataGather = SupportsGather(Format.R8G8B8A8_UNorm);
+            gather = colorGather && dataGather;
+            if (pixels.Images.Values.Any(static image => image.IsLinearFloat))
+            {
+                var floatGather = SupportsGather(Format.R32G32B32A32_Float);
+                gather = gather && floatGather;
+            }
+        }
+        foreach (var index in indices)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var source = SourceSampler(index);
+            var requested = pixels.FilteringForSampler(index);
+            var effective = SceneDisplaySampler.AdmitPointMagnification(source, requested, gather);
+            _samplerPolicies.Add(index, effective);
+            if (source.Anisotropy is { } authored) _requestedAnisotropy.Add(index, authored.Maximum);
+            var maximum = SceneDisplaySampler.ResolveMaximumAnisotropy(source, effective);
+            if (maximum > 0) _effectiveAnisotropy.Add(index, maximum);
+            if (!ReferenceEquals(requested, effective))
+            {
+                _pointGatherFallbackSamplerCount++;
+                if (prepareBaseColorComponentViews) _customPointFallbackSamplerCount++;
+            }
+        }
+    }
+
+    /// <summary>Checks gather independently of filtering for the exact SRV format, including all RGBA component selectors.</summary>
+    private bool SupportsGather(Format format) =>
+        device.Device.CheckFormatSupport(format, out var support, out _) &&
+        (support & FormatSupport1.ShaderGather) != 0;
+
+    /// <summary>Returns the exact original sampler or the existing white fallback declaration.</summary>
+    private SceneSampler SourceSampler(int index) => index < 0
+        ? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat) : pixels.Pose.Document.Samplers[index];
+
     /// <summary>Requires filtered float32 texture and mip support before allocating a high-precision resource graph.</summary>
     /// <exception cref="NotSupportedException">The format query fails or a required sampling capability is absent.</exception>
     private void ValidateFloatTextureSupport()
@@ -581,7 +651,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             : new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat);
         var views = _imageViews[imageIndex];
         var availableMips = linear ? views.DataMips : views.ColorMips;
-        var visibleMips = SceneDisplaySampler.VisibleMipCount(sourceSampler, pixels.FilteringForSampler(samplerIndex),
+        var visibleMips = SceneDisplaySampler.VisibleMipCount(sourceSampler, FilteringForSampler(samplerIndex),
             availableMips);
         var textureHandle = texture.Gpu(linear ? 1 : 0);
         if (visibleMips != availableMips)
@@ -606,6 +676,23 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             throw new ArgumentException("The material is outside the prepared selected source domain.",
                 nameof(materialIndex));
         return (slots.Texture.Gpu(), slots.Sampler.Gpu());
+    }
+
+    /// <summary>Gets the stock shader's exact eleven-role independent point-magnification mask without changing its ABI.</summary>
+    internal uint GetPointMagnificationMask(int? materialIndex)
+    {
+        VerifyReady();
+        if (materialIndex < 0 || !_materialPointMagnificationMasks.TryGetValue(materialIndex ?? -1, out var mask))
+            throw new ArgumentException("The material is outside the prepared selected source domain.", nameof(materialIndex));
+        return mask;
+    }
+
+    /// <summary>Gets the admitted hardware maximum for one already prepared exact source binding.</summary>
+    internal int GetMaximumAnisotropy(SceneTextureBinding? binding)
+    {
+        _ = GetBinding(binding);
+        var index = binding?.SamplerIndex ?? -1;
+        return SceneDisplaySampler.ResolveMaximumAnisotropy(SourceSampler(index), FilteringForSampler(index));
     }
 
     /// <summary>Borrows one prepared base-color level without sRGB decoding or generated mip interpretation.</summary>
@@ -753,6 +840,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             }
 
             _materialDescriptors.Add(materialIndex, (textureSlots, samplerSlots!));
+            uint pointMask = 0;
             for (var role = 0; role < MaterialRoleCount; role++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -761,7 +849,9 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 var linear = role is 1 or 2 or 3 or 4 or 7 or 8 or 9 or 10;
                 var sourceSampler = binding is { } source ? pixels.Pose.Document.Samplers[source.SamplerIndex]
                     : new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat);
-                var effectivePolicy = pixels.FilteringForSampler(binding?.SamplerIndex ?? -1);
+                var effectivePolicy = FilteringForSampler(binding?.SamplerIndex ?? -1);
+                if (SceneDisplaySampler.RequiresPointMagnification(sourceSampler, effectivePolicy))
+                    pointMask |= 1u << role;
                 var visibleMips = SceneDisplaySampler.VisibleMipCount(sourceSampler, effectivePolicy,
                     linear ? views.DataMips : views.ColorMips);
                 CreateTextureView(linear ? views.Data : views.Color, textureSlots.Cpu(role),
@@ -770,6 +860,7 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                 var description = SceneDisplaySampler.Create(sourceSampler, effectivePolicy);
                 device.Device.CreateSampler(ref description, samplerSlots!.Cpu(role));
             }
+            _materialPointMagnificationMasks.Add(materialIndex, pointMask);
         }
     }
 

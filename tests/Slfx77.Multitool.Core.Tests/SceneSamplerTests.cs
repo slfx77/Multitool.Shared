@@ -77,6 +77,60 @@ public sealed class SceneSamplerTests
             SceneValidation.Validate(Document(sampler), TestContext.Current.CancellationToken));
     }
 
+    /// <summary>Absence, requested-unspecified, and positive source maxima remain distinct sampler values.</summary>
+    [Fact]
+    public void AuthoredAnisotropyRetainsNullableIntentAndSamplerIdentity()
+    {
+        var ordinary = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge);
+        var unspecified = ordinary with { Anisotropy = new SceneTextureAnisotropy() };
+        var bounded = ordinary with { Anisotropy = new SceneTextureAnisotropy(4) };
+        Assert.Null(ordinary.Anisotropy);
+        Assert.Null(unspecified.Anisotropy.Value.Maximum);
+        Assert.Equal(4, bounded.Anisotropy.Value.Maximum);
+        Assert.NotEqual(ordinary, unspecified);
+        Assert.NotEqual(unspecified, bounded);
+        Assert.True(unspecified.UsesMipmaps);
+        Assert.True(bounded.UsesMipmaps);
+        SceneValidation.Validate(Document(unspecified), TestContext.Current.CancellationToken);
+        SceneValidation.Validate(Document(bounded), TestContext.Current.CancellationToken);
+        var pointed = Slfx77.Multitool.Core.Worlds.WorldSceneTextureFiltering.PointSample(Document(bounded),
+            TestContext.Current.CancellationToken);
+        Assert.Null(pointed.Samplers[0].Anisotropy);
+        Assert.False(pointed.Samplers[0].UsesMipmaps);
+        Assert.Equal(SceneTextureWrap.ClampToEdge, pointed.Samplers[0].WrapV);
+    }
+
+    /// <summary>A declared cap is positive; renderer limits do not narrow the portable source domain.</summary>
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(-1, false)]
+    [InlineData(1, true)]
+    [InlineData(16, true)]
+    [InlineData(65535, true)]
+    public void AuthoredAnisotropyMaximumHasAPortablePositiveDomain(int maximum, bool valid)
+    {
+        var sampler = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
+            { Anisotropy = new SceneTextureAnisotropy(maximum) };
+        if (valid) SceneValidation.Validate(Document(sampler), TestContext.Current.CancellationToken);
+        else Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(Document(sampler), TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>An explicit nearest, nonmip bilinear or other mip filter cannot be silently replaced by anisotropy.</summary>
+    [Theory]
+    [InlineData(SceneTextureFilter.Nearest)]
+    [InlineData(SceneTextureFilter.Linear)]
+    [InlineData(SceneTextureFilter.NearestMipmapNearest)]
+    [InlineData(SceneTextureFilter.NearestMipmapLinear)]
+    [InlineData(SceneTextureFilter.LinearMipmapNearest)]
+    public void ContradictoryAuthoredMinificationIsRefused(SceneTextureFilter minimum)
+    {
+        var sampler = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, minimum)
+            { Anisotropy = new SceneTextureAnisotropy(4) };
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(Document(sampler), TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Creates a valid empty scene so sampler validation cannot depend on a used material.</summary>
     private static ModelDocument Document(SceneSampler sampler)
     {

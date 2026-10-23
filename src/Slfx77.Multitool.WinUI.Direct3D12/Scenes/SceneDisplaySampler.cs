@@ -9,15 +9,15 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     <para>
 ///         <see cref="NativeSceneDisplayFiltering.Declared" /> preserves the renderer's independent filter mapping:
 ///         minification, magnification and mip filtering map independently to point or linear, Automatic is linear, LOD
-///         stays at level 0 through the view unless the declared minification filter requests mipmaps, and no anisotropy
-///         is used. MaxLOD stays unbounded so it cannot suppress the declared minification filter.
+///         stays at level 0 through the view unless the declared minification filter requests mipmaps, and source anisotropy
+///         is retained where declared. MaxLOD stays unbounded so it cannot suppress the declared minification filter.
 ///     </para>
 ///     <para>
 ///         Distance filtering admits every level the image's view holds (MaxLOD unbounded; the view's level count bounds
 ///         it, so an image left without a chain stays at level 0 through the same sampler), filters minification linearly
 ///         within and between levels with no LOD bias, and keeps the declared wraps and magnification: a Nearest
 ///         magnification selects MIN_LINEAR_MAG_POINT_MIP_LINEAR, which the hardware applies at LOD 0 and below, so the
-///         same texel is shown up close as before. Only trilinear filtering is implemented. Sampler identities used by
+///         same texel is shown up close as before. Anisotropic point magnification requires the admitted shader gather helper. Sampler identities used by
 ///         high-precision images keep declared display sampling for every binding sharing that identity. Component-view
 ///         samplers are considered separately. Portable: linked by the headless test project.
 ///     </para>
@@ -39,24 +39,68 @@ internal static class SceneDisplaySampler
     internal static SamplerDescription Create(SceneSampler source, NativeSceneDisplayFiltering policy)
     {
         ArgumentNullException.ThrowIfNull(policy);
-        if (!policy.FiltersDistance)
-        {
-            return CreateDeclared(source);
-        }
+        var maximum = ResolveMaximumAnisotropy(source, policy);
+        if (maximum == 0) return CreateDeclared(source);
+        return CreateFiltered(source, maximum);
+    }
 
+    /// <summary>Resolves source intent separately from the optional display override; absent authored caps use native sixteen.</summary>
+    /// <param name="source">Unchanged authored sampler.</param>
+    /// <param name="policy">Effective display policy after precision/format admission.</param>
+    /// <returns>Zero for ordinary declared filters, one for trilinear, otherwise the native anisotropy maximum.</returns>
+    /// <exception cref="NotSupportedException">The positive authored maximum exceeds the implemented native cap.</exception>
+    internal static int ResolveMaximumAnisotropy(SceneSampler source, NativeSceneDisplayFiltering policy)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        if (source.Anisotropy is not null && source.MinFilter is not
+            (SceneTextureFilter.Automatic or SceneTextureFilter.LinearMipmapLinear))
+            throw new ArgumentException("Authored anisotropy contradicts the declared minification filter.", nameof(source));
+        if (source.Anisotropy is { Maximum: <= 0 }) throw new ArgumentOutOfRangeException(nameof(source));
+        if (source.Anisotropy is { Maximum: > NativeSceneDisplayFiltering.MaximumSupportedAnisotropy })
+            throw new NotSupportedException("The authored anisotropy maximum exceeds the native cap; it was not clamped.");
+        if (policy.FiltersDistance) return policy.MaximumAnisotropy;
+        return source.Anisotropy is { } authored
+            ? authored.Maximum ?? NativeSceneDisplayFiltering.MaximumSupportedAnisotropy : 0;
+    }
+
+    /// <summary>Whether the native anisotropic descriptor needs the shader's independent nearest-magnification path.</summary>
+    internal static bool RequiresPointMagnification(SceneSampler source, NativeSceneDisplayFiltering policy) =>
+        source.MagFilter == SceneTextureFilter.Nearest && ResolveMaximumAnisotropy(source, policy) > 1;
+
+    /// <summary>Admits the exact shader/format capability, retaining display-only trilinear fallback without degrading authored sampling.</summary>
+    /// <param name="source">Original sampler and nullable authored maximum.</param>
+    /// <param name="policy">Precision-adjusted requested policy.</param>
+    /// <param name="pointGatherSupported">All reachable typed formats and the active shader implement point magnification.</param>
+    /// <returns>The requested policy, or N=1 for an unsupported display-only point request.</returns>
+    /// <exception cref="NotSupportedException">Authored anisotropic point magnification is unsupported by this shader/format.</exception>
+    internal static NativeSceneDisplayFiltering AdmitPointMagnification(SceneSampler source,
+        NativeSceneDisplayFiltering policy, bool pointGatherSupported)
+    {
+        // A display override must not conceal authored sampling that the active custom shader cannot preserve.
+        var authoredMaximum = ResolveMaximumAnisotropy(source, NativeSceneDisplayFiltering.Declared);
+        if (!pointGatherSupported && source.MagFilter == SceneTextureFilter.Nearest && authoredMaximum > 1)
+            throw new NotSupportedException("The active shader or typed texture format cannot preserve authored anisotropic point magnification.");
+        if (!RequiresPointMagnification(source, policy) || pointGatherSupported) return policy;
+        return NativeSceneDisplayFiltering.FilteredDistance(1);
+    }
+
+    /// <summary>Creates one hardware descriptor; point magnification above one is provided by the admitted shader helper.</summary>
+    private static SamplerDescription CreateFiltered(SceneSampler source, int maximum)
+    {
         RequireMinification(source.MinFilter, nameof(source));
-        var pointMagnification = source.MagFilter switch
+        var point = source.MagFilter switch
         {
             SceneTextureFilter.Automatic or SceneTextureFilter.Linear => false,
             SceneTextureFilter.Nearest => true,
             _ => throw new ArgumentOutOfRangeException(nameof(source))
         };
-        var filter = pointMagnification ? Filter.MinLinearMagPointMipLinear : Filter.MinMagMipLinear;
+        var filter = point ? Filter.MinLinearMagPointMipLinear : Filter.MinMagMipLinear;
+        if (maximum > 1) filter = Filter.Anisotropic;
         return new SamplerDescription
         {
-            Filter = filter, AddressU = AddressMode(source.WrapU), AddressV = AddressMode(source.WrapV),
-            AddressW = TextureAddressMode.Clamp, MipLODBias = 0,
-            MaxAnisotropy = 1,
+            Filter = filter,
+            AddressU = AddressMode(source.WrapU), AddressV = AddressMode(source.WrapV),
+            AddressW = TextureAddressMode.Clamp, MipLODBias = 0, MaxAnisotropy = (uint)maximum,
             ComparisonFunction = ComparisonFunction.Never, MinLOD = 0, MaxLOD = float.MaxValue
         };
     }
@@ -172,6 +216,8 @@ internal static class SceneDisplaySampler
     /// <exception cref="ArgumentOutOfRangeException">A filter or wrap value is invalid.</exception>
     private static SamplerDescription CreateDeclared(SceneSampler source)
     {
+        if (source.Anisotropy is not null)
+            return CreateFiltered(source, ResolveMaximumAnisotropy(source, NativeSceneDisplayFiltering.Declared));
         var minLinear = source.MinFilter switch
         {
             SceneTextureFilter.Automatic or SceneTextureFilter.Linear or

@@ -343,6 +343,11 @@ public static class SceneValidation
             if (sampler.MagFilter is not (SceneTextureFilter.Automatic or SceneTextureFilter.Nearest
                 or SceneTextureFilter.Linear))
                 Fail("Magnification cannot use mip-level filtering.");
+            if (sampler.Anisotropy is { Maximum: <= 0 })
+                Fail("An authored anisotropy maximum must be positive when provided.");
+            if (sampler.Anisotropy is not null && sampler.MinFilter is not
+                (SceneTextureFilter.Automatic or SceneTextureFilter.LinearMipmapLinear))
+                Fail("Authored anisotropy requires an unspecified or matching trilinear minification filter.");
         }
 
         for (var materialIndex = 0; materialIndex < document.Materials.Count; materialIndex++)

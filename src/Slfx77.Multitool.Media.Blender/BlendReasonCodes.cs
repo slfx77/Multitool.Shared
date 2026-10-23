@@ -196,6 +196,9 @@ internal static class BlendReasonCodes
     /// <summary>Mixed or mip-specific filters are retained as sampler metadata; the image node has one interpolation.</summary>
     public const string SamplerFilterMetadata = "sampler-filter-metadata";
 
+    /// <summary>Authored anisotropy survives as metadata without a qualified native image-node projection.</summary>
+    public const string SamplerAnisotropyMetadata = "sampler-anisotropy-metadata";
+
     /// <summary>The exact source material values and layers are carried verbatim as a custom property.</summary>
     public const string MaterialSource = "material-source";
 

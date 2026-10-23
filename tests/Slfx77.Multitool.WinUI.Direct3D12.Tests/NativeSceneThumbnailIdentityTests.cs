@@ -5,6 +5,7 @@ using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
 
@@ -191,12 +192,73 @@ public sealed class NativeSceneThumbnailIdentityTests
             Create(SourceKey("same custom framing recipe"), equivalent));
     }
 
-    /// <summary>CPU, GPU, target and readback admission limits do not alter the identity of successfully rendered pixels.</summary>
+    /// <summary>Allocation limits do not alter successful declared captures, which never select optional display mips.</summary>
     [Fact]
     public void BudgetOnlyChangesRetainIdentity()
     {
         var key = SourceKey("same source");
         Assert.Equal(Create(key, Request()), Create(key, Request(changeBudgets: true)));
+    }
+
+    /// <summary>Declared, trilinear and explicit anisotropic display policies identify different successful pixels.</summary>
+    [Fact]
+    public void DisplayFilteringPolicyChangesIdentityWithoutObjectIdentity()
+    {
+        var source = SourceKey("same display input");
+        var policies = new[]
+        {
+            NativeSceneDisplayFiltering.Declared,
+            NativeSceneDisplayFiltering.FilteredDistance(1),
+            NativeSceneDisplayFiltering.FilteredDistance(2),
+            NativeSceneDisplayFiltering.FilteredDistance(16)
+        };
+        Assert.Equal(policies.Length, policies.Select(policy => Create(source, Request(filtering: policy)))
+            .Distinct().Count());
+        Assert.Equal(Create(source, Request(filtering: NativeSceneDisplayFiltering.Recommended)),
+            Create(source, Request(filtering: NativeSceneDisplayFiltering.FilteredDistance(1))));
+    }
+
+    /// <summary>Only filtered recipes include the two budgets that can leave successful optional mip levels unprepared.</summary>
+    /// <param name="maximum">Trilinear or anisotropic display filtering.</param>
+    /// <param name="pixelBudget">Whether only retained CPU pixels, rather than aligned GPU textures, differ.</param>
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(1, false)]
+    [InlineData(16, true)]
+    [InlineData(16, false)]
+    public void FilteredMipBudgetChangesIdentity(int maximum, bool pixelBudget)
+    {
+        var filtering = NativeSceneDisplayFiltering.FilteredDistance(maximum);
+        var source = SourceKey("same filtered source");
+        var changed = pixelBudget
+            ? Request(filtering: filtering, pixelBytes: 256L * 1024 * 1024 - 1)
+            : Request(filtering: filtering, textureBytes: 512UL * 1024 * 1024 - 1);
+        Assert.NotEqual(Create(source, Request(filtering: filtering)), Create(source, changed));
+    }
+
+    /// <summary>Remaining CPU, geometry, target and readback limits only admit or refuse filtered captures.</summary>
+    /// <param name="maximum">Trilinear or anisotropic display filtering.</param>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(16)]
+    public void FilteredAdmissionOnlyBudgetsRetainIdentity(int maximum)
+    {
+        var filtering = NativeSceneDisplayFiltering.FilteredDistance(maximum);
+        var source = SourceKey("same filtered source");
+        Assert.Equal(Create(source, Request(filtering: filtering)),
+            Create(source, Request(filtering: filtering, changeBudgets: true,
+                pixelBytes: 256L * 1024 * 1024, textureBytes: 512UL * 1024 * 1024)));
+    }
+
+    /// <summary>The exact normal conditioning policy can change successful lighting even without display mip filtering.</summary>
+    [Fact]
+    public void NormalConditioningThresholdChangesIdentity()
+    {
+        var source = SourceKey("same conditioned source");
+        const double threshold = SceneNormalEvaluator.DefaultMinimumReciprocalCondition;
+        Assert.Equal(Create(source, Request()), Create(source, Request(minimumReciprocalCondition: threshold)));
+        Assert.NotEqual(Create(source, Request()),
+            Create(source, Request(minimumReciprocalCondition: Math.BitIncrement(threshold))));
     }
 
     /// <summary>The largest admitted ordered layer list persists; adding a layer disables persistence without truncation.</summary>
@@ -232,9 +294,12 @@ public sealed class NativeSceneThumbnailIdentityTests
         Assert.Equal(cancellation.Token, failure.CancellationToken);
     }
 
-    /// <summary>An actual persisted v1 entry remains readable by its old key and is a miss for the revised native recipe.</summary>
-    [Fact]
-    public void LegacyNativeEntryDoesNotAliasRevisedCaptureIdentity()
+    /// <summary>Actual persisted v1 and frozen v8 entries remain readable by their old keys and miss the revised recipe.</summary>
+    /// <param name="revision">The historical key revision stored before current capture preparation.</param>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(8)]
+    public void LegacyNativeEntryDoesNotAliasRevisedCaptureIdentity(int revision)
     {
         var ownedRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-native-thumbnail-identity-tests"));
         var root = Path.Combine(ownedRoot, Guid.NewGuid().ToString("N"));
@@ -242,9 +307,9 @@ public sealed class NativeSceneThumbnailIdentityTests
             throw new InvalidOperationException("The thumbnail cache fixture escaped its owned temporary root.");
         try
         {
-            var request = Request(1, 1);
-            var source = SourceKey("source/occurrence/recipe");
-            var oldKey = LegacyKey(source, request);
+            var request = revision == 8 ? FrozenV8Request() : Request(1, 1);
+            var source = SourceKey(revision == 8 ? "native-v8-frozen" : "source/occurrence/recipe");
+            var oldKey = LegacyKey(source, request, revision);
             var current = Create(source, request);
             Assert.NotEqual(oldKey, current);
             Assert.NotEqual(source, current);
@@ -277,7 +342,11 @@ public sealed class NativeSceneThumbnailIdentityTests
     /// <param name="frameCamera">Optional adapter-owned camera callback.</param>
     /// <param name="measureBounds">Optional adapter-owned bounds callback.</param>
     /// <param name="frameFromRest">Whether framing uses authored rest geometry.</param>
-    /// <param name="changeBudgets">Whether only allocation limits differ.</param>
+    /// <param name="changeBudgets">Whether allocation limits differ, independently of the two optional overrides.</param>
+    /// <param name="filtering">Optional display filtering; null retains declared sampling.</param>
+    /// <param name="pixelBytes">Optional retained-pixel limit, which can select filtered display mip levels.</param>
+    /// <param name="textureBytes">Optional texture limit, which can select filtered display mip levels.</param>
+    /// <param name="minimumReciprocalCondition">Exact normal conditioning policy, which can change successful lighting.</param>
     /// <returns>The validated request whose callbacks must not run during hashing.</returns>
     private static NativeSceneCaptureRequest Request(int width = 96, int height = 128,
         NativeSceneAppearance? appearance = null,
@@ -285,19 +354,27 @@ public sealed class NativeSceneThumbnailIdentityTests
         bool loop = true, IReadOnlyList<SceneAnimationLayer>? layers = null,
         Func<Bounds3?, float, CameraFrame>? frameCamera = null,
         Func<ScenePoseWorkspace, CancellationToken, Bounds3?>? measureBounds = null,
-        bool frameFromRest = false, bool changeBudgets = false)
+        bool frameFromRest = false, bool changeBudgets = false,
+        NativeSceneDisplayFiltering? filtering = null, long? pixelBytes = null, ulong? textureBytes = null,
+        double minimumReciprocalCondition = SceneNormalEvaluator.DefaultMinimumReciprocalCondition)
     {
         return new NativeSceneCaptureRequest(width, height, appearance ?? Appearance())
         {
             BackgroundAlpha = backgroundAlpha, IgnoreOutputAlpha = ignoreOutputAlpha, ClipIndex = clipIndex,
             TimeSeconds = time, LoopClip = loop, AnimationLayers = layers, FrameCamera = frameCamera,
             MeasureBounds = measureBounds, FrameFromRestPose = frameFromRest,
-            Preparation = changeBudgets
-                ? new NativeScenePreparationOptions(12345, 678, 90123)
-                : new NativeScenePreparationOptions(256 * 1024 * 1024, 16 * 1024 * 1024, 256 * 1024 * 1024),
-            Limits = changeBudgets
-                ? new NativeSceneLimits(1, 2, 3, 4)
-                : new NativeSceneLimits(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024),
+            Preparation = new NativeScenePreparationOptions(
+                changeBudgets ? 12345 : 256L * 1024 * 1024,
+                changeBudgets ? 678 : 16 * 1024 * 1024,
+                pixelBytes ?? (changeBudgets ? 90123 : 256L * 1024 * 1024), minimumReciprocalCondition)
+            {
+                DisplayFiltering = filtering ?? NativeSceneDisplayFiltering.Declared
+            },
+            Limits = new NativeSceneLimits(changeBudgets ? 1 : 256UL * 1024 * 1024,
+                textureBytes ?? (changeBudgets ? 2 : 512UL * 1024 * 1024),
+                changeBudgets ? 3 : 256UL * 1024 * 1024, changeBudgets ? 4 : 8UL * 1024 * 1024,
+                changeBudgets ? 5 : 512L * 1024 * 1024, changeBudgets ? 6 : 256UL * 1024 * 1024,
+                changeBudgets ? 7 : 320UL * 1024 * 1024),
             MaximumTargetBytes = changeBudgets ? 12345 : 256L * 1024 * 1024,
             MaximumReadbackBytes = changeBudgets ? 67890 : 512L * 1024 * 1024
         };
@@ -358,12 +435,38 @@ public sealed class NativeSceneThumbnailIdentityTests
             NativeSceneThumbnailIdentity.Create(key, request, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Reproduces the exact previous producer framing so a real persisted entry exercises the revision boundary.</summary>
+    /// <summary>Defines the simple exact camera and lighting whose historical v8 byte vector is frozen below.</summary>
+    /// <returns>A capture with positive-zero basis components and no authored projection or animation layers.</returns>
+    private static NativeSceneCaptureRequest FrozenV8Request()
+    {
+        var camera = CameraPose.FromBasis(Vector3.Zero, new Vector3(0, 0, -1), Vector3.UnitX, Vector3.UnitY);
+        var appearance = new NativeSceneAppearance(camera, CameraLens.Orthographic(2, .25f, 10),
+            Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero, false);
+        return new NativeSceneCaptureRequest(1, 1, appearance);
+    }
+
+    /// <summary>Preserves historical key bytes so actual persisted entries exercise the renderer revision boundary.</summary>
     /// <param name="key">The caller digest.</param>
     /// <param name="request">The old width/height inputs.</param>
-    /// <returns>The previous v1 producer key.</returns>
-    private static ThumbnailCacheKey LegacyKey(ThumbnailCacheKey key, NativeSceneCaptureRequest request)
+    /// <param name="revision">Version one framing or the independently encoded frozen version eight vector.</param>
+    /// <returns>The previous producer key.</returns>
+    private static ThumbnailCacheKey LegacyKey(ThumbnailCacheKey key, NativeSceneCaptureRequest request, int revision)
     {
+        if (revision == 8)
+        {
+            // Frozen from v8 at bf94049b: BinaryWriter strings, exact float basis/lens/lighting, then capture scalars.
+            // This constant is independent of the current encoder and deliberately contains none of its new fields.
+            var frozen = Convert.FromHexString(
+                "207368617265642D6E61746976652D7363656E652D7468756D626E61696C2D7638403164623734643433626264643630" +
+                "666232373538326461646339393136663538386563633464633966306261303930393936313066646262626364623937" +
+                "343201000000010000000000000000000000000000000000000000000000000080BF0000803F00000000000000000000" +
+                "00000000803F0000000000000000400000803E0000204100000000000000000000000000000000000000000000803F00" +
+                "00803F000000000000000000000000000000803F00FFFFFFFF000000000000000001000000FFFFFFFF");
+            var result = new ThumbnailCacheKey(frozen);
+            Assert.Equal("a23225bccf064ce89caef078fd8f7fd0416c6ceac5da2cf0d11b5de6df0aee31", result.Digest);
+            return result;
+        }
+
         using var identity = new MemoryStream();
         using (var writer = new BinaryWriter(identity, Encoding.UTF8, true))
         {

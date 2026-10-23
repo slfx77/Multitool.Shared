@@ -438,6 +438,10 @@ internal static class BlendAdmission
             var (outcome, reason, text) = ClassifyFilter(sampler);
             rows.Add(Row(target, "filter", outcome, reason,
                 F($"Minification {sampler.MinFilter}, magnification {sampler.MagFilter}: {text}")));
+            if (sampler.Anisotropy is { } anisotropy)
+                rows.Add(Row(target, "filter/anisotropy", ModelFidelityOutcome.Metadata,
+                    BlendReasonCodes.SamplerAnisotropyMetadata,
+                    F($"Authored anisotropy maximum {anisotropy.Maximum?.ToString(CultureInfo.InvariantCulture) ?? "unspecified"} is retained in mt_samplers and the original source snapshot. The image-node projection does not apply this request. Appearance loss is unbounded; rendered fidelity remains unqualified.")));
         }
     }
 

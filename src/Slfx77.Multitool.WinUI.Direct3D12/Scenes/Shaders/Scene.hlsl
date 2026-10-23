@@ -42,7 +42,7 @@ cbuffer SceneConstants : register(b0)
     // Ordinary shading: linear specular green/blue. Inspection: X retains original instance+1 bits.
     float2 SpecularColorGB;
     float TransmissionFactor;
-    float ConstantPadding;
+    uint PointMagnificationMask;
     // X/Y: coat strength/roughness, Z: independent normal XY scale, W: normal basis (0/1/2).
     float4 Clearcoat;
     // Perspective: scale, additive forward distance, A, B for A+B/d. Orthographic: Y is normalized offset.
@@ -399,9 +399,51 @@ float4 InterpolatedVertexColor(PixelInput input)
     return float4(input.Color.rgb, input.NonOpaqueVertex == 0.0f ? 1.0f : input.Color.a);
 }
 
+// gather4 uses only the sampler addressing modes and the view's top mip, never its filtering.
+// Component order is lower-left, lower-right, upper-right, upper-left. Gathering a quarter texel
+// inside the selected nearest texel's footprint keeps fixed .w away from a hardware footprint tie.
+// All four RGBA selectors are admitted against the actual typed SRV format before this path is enabled.
+float4 SampleTextureRole(Texture2D<float4> image, SamplerState samplerState, float2 uv, uint role)
+{
+    // FXC conservatively warns about the early-return helper's result; use one initialized merge.
+    // Each branch still performs only its selected sampling path, with no extra texture fetch.
+    float4 result = 0.0f;
+    // This branch is uniform for the complete draw and preserves the old sampling path when absent.
+    [branch] if ((PointMagnificationMask & (1u << role)) == 0)
+    {
+        result = image.Sample(samplerState, uv);
+    }
+    else
+    {
+        uint width, height;
+        image.GetDimensions(width, height);
+        float2 size = float2(width, height);
+        // Use the original, transformed UV derivatives before varying alpha rejection. An anisotropically
+        // reduced/clamped mip LOD would misclassify a footprint that minifies along only one axis.
+        float2 dx = ddx(uv);
+        float2 dy = ddy(uv);
+        float2 tx = dx * size;
+        float2 ty = dy * size;
+        [branch] if (max(dot(tx, tx), dot(ty, ty)) <= 1.0f)
+        {
+            float2 gatherUv = (floor(uv * size) + 0.75f) / size;
+            float4 red = image.GatherRed(samplerState, gatherUv);
+            float4 green = image.GatherGreen(samplerState, gatherUv);
+            float4 blue = image.GatherBlue(samplerState, gatherUv);
+            float4 alpha = image.GatherAlpha(samplerState, gatherUv);
+            result = float4(red.w, green.w, blue.w, alpha.w);
+        }
+        else
+        {
+            result = image.SampleGrad(samplerState, uv, dx, dy);
+        }
+    }
+    return result;
+}
+
 float4 SampleBaseSurface(PixelInput input)
 {
-    return BaseColor * InterpolatedVertexColor(input) * BaseTexture.Sample(BaseSampler, input.TexCoord);
+    return BaseColor * InterpolatedVertexColor(input) * SampleTextureRole(BaseTexture, BaseSampler, input.TexCoord, 0u);
 }
 
 // Keep opaque alpha independent of stored values and preserve the exact inclusive mask cutoff.
@@ -547,21 +589,21 @@ float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out fl
     [branch] if (Clearcoat.w == 2.0f)
         DerivativeNormalBasis(input, input.ClearcoatNormalTexCoord, coatTangent, coatBitangent);
     [branch] if (Clearcoat.w != 0.0f)
-        coatMapped = ClearcoatNormalTexture.Sample(ClearcoatNormalSampler, input.ClearcoatNormalTexCoord).rgb * 2.0f - 1.0f;
-    [branch] if (Maps.x != 0.0f) mapped = NormalTexture.Sample(NormalSampler, input.NormalTexCoord).rgb * 2.0f - 1.0f;
-    [branch] if (Maps.z != 0.0f) occlusion = OcclusionTexture.Sample(OcclusionSampler, input.OcclusionTexCoord).r;
+        coatMapped = SampleTextureRole(ClearcoatNormalTexture, ClearcoatNormalSampler, input.ClearcoatNormalTexCoord, 10u).rgb * 2.0f - 1.0f;
+    [branch] if (Maps.x != 0.0f) mapped = SampleTextureRole(NormalTexture, NormalSampler, input.NormalTexCoord, 1u).rgb * 2.0f - 1.0f;
+    [branch] if (Maps.z != 0.0f) occlusion = SampleTextureRole(OcclusionTexture, OcclusionSampler, input.OcclusionTexCoord, 2u).r;
     [branch] if ((extraMaps & 1) != 0)
     {
-        float4 packed = MetallicRoughnessTexture.Sample(MetallicRoughnessSampler, input.MetallicRoughnessTexCoord);
+        float4 packed = SampleTextureRole(MetallicRoughnessTexture, MetallicRoughnessSampler, input.MetallicRoughnessTexCoord, 3u);
         roughness *= packed.g;
         metallic *= packed.b;
     }
-    [branch] if ((extraMaps & 2) != 0) specularStrength *= SpecularTexture.Sample(SpecularSampler, input.SpecularTexCoord).a;
-    [branch] if ((extraMaps & 4) != 0) emission *= EmissiveTexture.Sample(EmissiveSampler, input.EmissiveTexCoord).rgb;
-    [branch] if ((extraMaps & 8) != 0) specularColor *= SpecularColorTexture.Sample(SpecularColorSampler, input.SpecularColorTexCoord).rgb;
-    [branch] if ((extraMaps & 16) != 0) transmission *= TransmissionTexture.Sample(TransmissionSampler, input.TransmissionTexCoord).r;
-    [branch] if ((extraMaps & 32) != 0) coat *= ClearcoatTexture.Sample(ClearcoatSampler, input.ClearcoatTexCoord).r;
-    [branch] if ((extraMaps & 64) != 0) coatRoughness *= ClearcoatRoughnessTexture.Sample(ClearcoatRoughnessSampler, input.ClearcoatRoughnessTexCoord).g;
+    [branch] if ((extraMaps & 2) != 0) specularStrength *= SampleTextureRole(SpecularTexture, SpecularSampler, input.SpecularTexCoord, 4u).a;
+    [branch] if ((extraMaps & 4) != 0) emission *= SampleTextureRole(EmissiveTexture, EmissiveSampler, input.EmissiveTexCoord, 5u).rgb;
+    [branch] if ((extraMaps & 8) != 0) specularColor *= SampleTextureRole(SpecularColorTexture, SpecularColorSampler, input.SpecularColorTexCoord, 6u).rgb;
+    [branch] if ((extraMaps & 16) != 0) transmission *= SampleTextureRole(TransmissionTexture, TransmissionSampler, input.TransmissionTexCoord, 7u).r;
+    [branch] if ((extraMaps & 32) != 0) coat *= SampleTextureRole(ClearcoatTexture, ClearcoatSampler, input.ClearcoatTexCoord, 8u).r;
+    [branch] if ((extraMaps & 64) != 0) coatRoughness *= SampleTextureRole(ClearcoatRoughnessTexture, ClearcoatRoughnessSampler, input.ClearcoatRoughnessTexCoord, 9u).g;
     maskCoverage = 1.0f;
 #if SCENE_SAMPLE_COUNT > 1
     [branch] if (Flags.x == 1.0f)

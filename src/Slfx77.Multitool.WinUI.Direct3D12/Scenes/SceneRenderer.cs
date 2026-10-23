@@ -1007,7 +1007,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 ? new Vector3(0, BitConverter.UInt32BitsToSingle(checked((uint)instanceIndex + 1)), 0)
                 : sampledMaterial.SpecularColor, material?.TransmissionFactor ?? 0,
             SceneShaderConstants.CreateClearcoatFlags(material, primitive),
-            SceneViewDepthOffsetParameters.Create(material?.RenderState?.ViewDepthOffset, _parameters.Camera));
+            SceneViewDepthOffsetParameters.Create(material?.RenderState?.ViewDepthOffset, _parameters.Camera),
+            _textures!.GetPointMagnificationMask(primitive.MaterialIndex));
         commands.SetPipelineState(inspection
             ? _pipeline!.GetInspectionPipeline(material?.DoubleSided == true, winding, _parameters.Wireframe,
                 material?.RenderState?.ViewDepthOffset is not null)

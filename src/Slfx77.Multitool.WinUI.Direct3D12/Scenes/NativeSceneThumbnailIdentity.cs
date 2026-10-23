@@ -8,7 +8,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>
 ///     Adapters still identify selected scenes, source/companion bytes, appearance resolution and
 ///     custom framing semantics. Delegate identity, localized labels and session generations are never hashed.
-///     Allocation limits govern admission rather than pixels and therefore do not invalidate cached artwork.
+///     Normal conditioning and display filtering can change successful pixels. Distance-filtered recipes also
+///     include retained-pixel and texture limits because those budgets can select optional display mip levels.
+///     Other allocation limits only govern admission and do not invalidate successfully rendered artwork.
 /// </remarks>
 internal static class NativeSceneThumbnailIdentity
 {
@@ -18,7 +20,7 @@ internal static class NativeSceneThumbnailIdentity
     ///     four-sample edges and derivative-smoothed cutouts when supported.
     ///     Renderer changes invalidate all consumers here; they do not depend on application recipe revisions.
     /// </remarks>
-    private const string RendererRevision = "shared-native-scene-thumbnail-v8";
+    private const string RendererRevision = "shared-native-scene-thumbnail-v9";
 
     /// <summary>Leaves bounded space for the source digest, revision and fixed scalar capture state.</summary>
     private const int FixedAllowance = 512;
@@ -85,6 +87,14 @@ internal static class NativeSceneThumbnailIdentity
             writer.Write(request.FrameCamera is not null);
             writer.Write(request.MeasureBounds is not null);
             writer.Write(request.FrameFromRestPose);
+            writer.Write(request.Preparation.MinimumReciprocalCondition);
+            var filtering = request.Preparation.DisplayFiltering;
+            writer.Write(filtering.MaximumAnisotropy);
+            if (filtering.FiltersDistance)
+            {
+                writer.Write(request.Preparation.MaximumPixelBytes);
+                writer.Write(request.Limits.TextureBytes);
+            }
             writer.Write(layers?.Count ?? -1);
             if (layers is not null)
                 for (var index = 0; index < layers.Count; index++)

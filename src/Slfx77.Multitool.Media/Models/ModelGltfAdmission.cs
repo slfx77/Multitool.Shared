@@ -225,6 +225,7 @@ internal static class ModelGltfAdmission
         if (hierarchy is not null)
             foreach (var row in hierarchy.Rows(options, token)) yield return row;
         foreach (var row in ModelGltfCarriers.Plan(source, token)) yield return row;
+        foreach (var row in ModelGltfSamplerFidelity.Rows(source, token)) yield return row;
         foreach (var row in ModelGltfCameras.Plan(source, coordinates.RoundedFactor, limitations, token))
             yield return row;
         foreach (var row in SceneBillboardSourceScaleFidelity.CreateRows(source, token)) yield return row;

@@ -89,7 +89,12 @@ internal static class BlenderPackageManifestBuilder
             cancellationToken.ThrowIfCancellationRequested();
             samplers.Add(new BlenderPackageSamplerManifest(Name(sampler.WrapU), Name(sampler.WrapV),
                 Name(sampler.MinFilter),
-                Name(sampler.MagFilter), sampler.UsesMipmaps));
+                Name(sampler.MagFilter), sampler.UsesMipmaps)
+            {
+                Anisotropy = sampler.Anisotropy is { } anisotropy
+                    ? new BlenderPackageAnisotropyManifest(anisotropy.Maximum)
+                    : null
+            });
         }
 
         var skins = new List<BlenderPackageSkinManifest>(document.Skins.Count);

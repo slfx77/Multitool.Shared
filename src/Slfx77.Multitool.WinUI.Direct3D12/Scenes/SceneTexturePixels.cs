@@ -128,11 +128,18 @@ internal sealed class SceneTexturePixels
     /// <param name="admittedImages">The source image identities whose display chains the graph holds.</param>
     /// <param name="extraTextureBytes">The default-texture bytes those chains add.</param>
     /// <param name="extraStagingBytes">The staging-page bytes those chains add.</param>
+    /// <param name="requestedAnisotropy">Original authored requests, retaining unspecified numerical caps.</param>
+    /// <param name="effectiveAnisotropy">Admitted native maxima after precision, format and shader checks.</param>
+    /// <param name="pointGatherFallbackSamplers">Display-only point requests retaining trilinear sampling.</param>
+    /// <param name="customPointFallbackSamplers">Those display fallbacks caused by a custom draw route.</param>
     /// <remarks>
     ///     A later graph over the same images (a recreated device) publishes again; the last admission is reported. The
     ///     report is replaced whole, so a reader on another thread sees one admission or the other.
     /// </remarks>
-    internal void PublishTextureAdmission(IReadOnlySet<int> admittedImages, ulong extraTextureBytes, ulong extraStagingBytes)
+    internal void PublishTextureAdmission(IReadOnlySet<int> admittedImages, ulong extraTextureBytes, ulong extraStagingBytes,
+        IReadOnlyDictionary<int, int?>? requestedAnisotropy = null,
+        IReadOnlyDictionary<int, int>? effectiveAnisotropy = null, int pointGatherFallbackSamplers = 0,
+        int customPointFallbackSamplers = 0)
     {
         var prepared = Volatile.Read(ref _displayFilteringReport);
         var generated = _displayChains.Count;
@@ -142,7 +149,11 @@ internal sealed class SceneTexturePixels
             PartiallyFilteredImageCount = admittedImages.Count(_precisionFallback.PartialImages.Contains),
             TextureBudgetImageCount = generated - admittedImages.Count,
             ExtraTextureBytes = extraTextureBytes, ExtraStagingBytes = extraStagingBytes,
-            IsTextureAdmissionComplete = true
+            IsTextureAdmissionComplete = true,
+            RequestedAuthoredAnisotropy = requestedAnisotropy ?? new Dictionary<int, int?>(),
+            EffectiveMaximumAnisotropy = effectiveAnisotropy ?? new Dictionary<int, int>(),
+            PointMagnificationFallbackSamplerCount = pointGatherFallbackSamplers,
+            CustomShaderPointFallbackSamplerCount = customPointFallbackSamplers
         });
     }
 

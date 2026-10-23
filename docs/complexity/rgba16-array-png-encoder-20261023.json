@@ -18,7 +18,7 @@
   "work": "O(8P) byte filtering/word swaps and previous-row writes,plus O(N+K) CRC/framing and external data-dependent Optimal compression/writes. PNG extent N+66+12K.",
   "cancellationAndFailure": "Array conversion checks at most1024pixels apart,plus existing bounded CRC/output checks. Abort prevents compressor cleanup footer/IDAT writes after primary failure; original rethrow/double-fault aggregation stays. Managers complete all borrowed row reads before output as before.",
   "widthLimit": "Two rows are width-dependent;16W can exceed the old8P full-copy payload for very short images. Removing the whole-image intermediate is not a universal memory/peak reduction claim.",
-  "namedCallerCoverage": "New row+IDAT array payload alone<=16P+1+1MiB. Existing ModelGltfImages64P+8MiB and RgbaDdsMipChain payload*8 coefficients dominate that contribution; no budget/MaximumPngBytes threshold changed. External zlib and concurrent process peaks are unmeasured.",
+  "namedCallerCoverage": "New row+IDAT array payload alone<=16P+1+1MiB. Existing ModelGltfImages64P+8MiB covers that contribution. RgbaDdsMipChain coverage uses its complete payload*8 plus count*65536 allowance: the per-level term also covers minimum1024-byte IDAT storage for tiny images, which the coefficient alone need not cover. No budget/MaximumPngBytes threshold changed. External zlib and concurrent process peaks are unmeasured.",
   "actualOperationalPhaseCosts": [
     {
       "mode": "Build",

@@ -1,0 +1,124 @@
+{
+  "schema": "awe-shared-refresh-candidate-v1",
+  "recordedUtc": "2026-10-23T09:18:53.769397+00:00",
+  "status": "REVIEWED_CANDIDATE_NO_CONSUMER_BUILD_OR_NATIVE_EXECUTION",
+  "applicationHead": "db037d2117948856ec5154b36819ce3ba88c79c1",
+  "recordedSharedPin": "961d172d91d25cc6adff7758d39ae64e3f98d3d6",
+  "workingSharedPin": "a8c1b056685f29e8dfcc7379baa23f87bd3bae6d",
+  "pinCommitted": false,
+  "applicationSourceModified": false,
+  "newTestsAdded": false,
+  "preservedCompatibilityRuntimeFiles": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Browsing/BrowserFilterCollection.cs",
+      "gitBlob": "ba1660bacd1debdec0286b24c37f74de08c00b2b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Browsing/BrowserFilterController.cs",
+      "gitBlob": "c61375c0a40c452723255b27224630bc67a2ffae"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/IO/BorrowedReadOnlyRangeStream.cs",
+      "gitBlob": "490ff590e95b556cb2330d45d14a30f435dd6129"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Lifetime/RetainedAsyncDisposal.cs",
+      "gitBlob": "2787d04e62a2df39b16935137210322c6a20e892"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Lifetime/RetainedAsyncDisposalAttempt.cs",
+      "gitBlob": "8038e9ae9898f683d6a9fd974dac367ab8077672"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Media/MediaInputRetirement.cs",
+      "gitBlob": "5b981b5b3abcc6b578dd668f919768c2877fd915"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/IStagedExportOutputStorage.cs",
+      "gitBlob": "8ae94f0e7e23e268862a5ad0ef5104e0cf8243f9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OriginalAssetExportOperation.cs",
+      "gitBlob": "31ff828e257f34a6bd1e4e04fdbe6c19589f9821"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/StagedExportTemporaryFile.cs",
+      "gitBlob": "007f999a4087825821fafe7e481c60f388449941"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs",
+      "gitBlob": "a72a98fe36d205740b2bdd04da5ad0fb95714a47"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Playback/PreparedMediaFile.cs",
+      "gitBlob": "f38ca1bae7450fa469ecfb6e3850f365d4aacdd9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs",
+      "gitBlob": "0df073cf69f4e40b6967a5427a452471f643f578"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.ScrollTrace.cs",
+      "gitBlob": "2518fb90325205ff7414f0a85c5a08295c4c7cc8"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs",
+      "gitBlob": "8bad201b75fad22858ba66ff2ac4cf428b2f953d"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/HeaderRegistration.cs",
+      "gitBlob": "18c9a463b007a9a6acad049cdbf4de4b6f65b953"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+      "gitBlob": "757c024a2eeb754e58f01a5d1a3bb650af9eb1f6"
+    }
+  ],
+  "review": "Independent source/API, test-control and scoped WinUI reviews found no required AWE adapter repair. All16old compatibility runtime files match canonical target exactly. Generic native and portrait preparation remains Declared.",
+  "preparedSdk": {
+    "planPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\plan.json",
+    "planSha256": "504af88c395f6a5f8e5182c0be5ad1c41b9279426c03dcc42b6816333f69165a",
+    "sourceInputs": 4971,
+    "builds": [
+      "portable runtime full dependency graph",
+      "portable Tests full dependency graph",
+      "Windows full dependency graph"
+    ],
+    "syntheticClasses": 16,
+    "retainedBfbbCases": 65,
+    "retainedBfbbMethods": 26,
+    "policy": "Release/Full/Normal/isolated/one node/compiler parallel false/locked/no-restore;1physicalGiB/4currentcommitGiB"
+  },
+  "boundaryOutcome": {
+    "startedUtc": "2026-10-23T09:02:18.9647299Z",
+    "waitingForNaturalBoundary": true,
+    "activated": false,
+    "finishedUtc": "2026-10-23T09:17:20.4933456Z",
+    "passed": false,
+    "failure": "System.Management.Automation.RuntimeException: Natural idle boundary was not reached within 15 minutes; no SDK batch started",
+    "holdRemoved": true
+  },
+  "sdkProcessesStarted": 0,
+  "testsExecuted": 0,
+  "newNativeFrames": 0,
+  "guiStarted": false,
+  "nativePreparation": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\native-prepared\\plan.template.json",
+    "ready": false,
+    "expectedCaptures": [
+      "registered BFBB default viewer512",
+      "cold production base portrait512"
+    ],
+    "actualCurrentBuildPrerequisitesPending": true
+  },
+  "acceptanceOpen": [
+    "Actual consumer builds and focused tests",
+    "Current native pixels and owner retirement",
+    "GUI/overlays/inspection/waveform",
+    "Gallery/cache/restored cameras",
+    "Animated export fidelity",
+    "Application/platform/release"
+  ],
+  "nextAction": "Wait for an actual natural peer boundary, publish a fresh bounded window and execute the unchanged prepared SDK batch ONCE. Do not rerun the expired boundary wrapper or infer a build failure/pass from its scheduling timeout. Seal native products only after actual build/test/PDB success.",
+  "reviewService": "Current update remains prepared; controlled Foundation-server restart consent pending after automatic approval review rejection. No alternate kill or parallel writer."
+}

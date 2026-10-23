@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-23T02:25:00.177892+00:00",
+  "scope": "Bounded primary-source clarification for the already captured Microsoft.Graphics.Win2D1.4.0. No fresh package or lock inventory.",
+  "priorReceipt": {
+    "path": "docs/validation/dependency-license-source-followup-20261022.json",
+    "sha256": "33e3d7a8eaa606e91c857c2c3ac5a37a50791ac37c9ac78e40d4cc08a80ffb47"
+  },
+  "requests": [
+    {
+      "requestedUrl": "https://api.github.com/repos/microsoft/Win2D/git/blobs/84bc5d40c30b73ba742b50fa0d23baddcd611d98",
+      "status": 200,
+      "observedUtc": "2026-10-23T02:24:04.326576+00:00",
+      "gitBlobSha1": "84bc5d40c30b73ba742b50fa0d23baddcd611d98",
+      "path": "TestOutput/win2d-license-scope-20261022/CHANGELOG.md",
+      "bytes": 53743,
+      "sha256": "2b4e9ace14465ff4f5e70840af21a824f7948a8b5153571eb52dddd552c5e59a"
+    },
+    {
+      "requestedUrl": "https://api.github.com/repos/microsoft/Win2D/git/blobs/11d5533d2e27c0e730f6568c98c9c49c154df8aa",
+      "status": 200,
+      "observedUtc": "2026-10-23T02:24:04.237940+00:00",
+      "gitBlobSha1": "11d5533d2e27c0e730f6568c98c9c49c154df8aa",
+      "path": "TestOutput/win2d-license-scope-20261022/LICENSE.txt",
+      "bytes": 1116,
+      "sha256": "c3ba493105fa52657c4c60d9b1680da7c01b188a8665d7a823c2a187fd259808"
+    }
+  ],
+  "requestManifest": {
+    "path": "TestOutput/win2d-license-scope-20261022/requests.json",
+    "sha256": "4d3a68839d71ac7eee68631760b1e085e1e3a7b3fbbc61d2d146959f66bcff47"
+  },
+  "publisherSourceFindings": [
+    "The publisher changelog identifies Win2D-WinUI1.4.0 dated March10,2026 and separately records the historical0.0.23 switch to MIT on July22,2015.",
+    "The publisher source LICENSE.txt is MIT. Both retained files match their immutable Git blob SHA-1 identities as well as recorded SHA-256.",
+    "This is positive source-license evidence, rather than proof that no terms exist. It does not recover the missing exact package-build commit or replace the binary package EULA declaration."
+  ],
+  "exactCachedPackage": {
+    "id": "Microsoft.Graphics.Win2D",
+    "version": "1.4.0",
+    "nuspecSha256": "cfe013f8ecd73f4e426b8f5f020d8ce2107f450a31e5faff3a0a08768ded07ca",
+    "gitHashFileSha256": "48180405855874e2b37644a23034624b42cfc530173007c3d99a4c4ab930c010",
+    "declaredBuildCommit": "57e06e2c24703526f500035129251d063881a44d",
+    "legacyUrl": "http://www.microsoft.com/web/webpi/eula/eula_win2d_10012014.htm",
+    "packagedLicenseTextFound": false
+  },
+  "binaryPackageTermsStatus": "UNRESOLVED_DECLARATION_VERSUS_PUBLISHER_SOURCE_SCOPE",
+  "remaining": [
+    "Establish which terms apply to the exact distributed1.4.0 binary package; its stale URL declaration conflicts with the publisher source MIT evidence.",
+    "Actual notice inclusion, applicable bundled payloads and distribution review remain separate. No application release gate is cleared."
+  ],
+  "sdkTestsNativeGuiOrWslStarted": false,
+  "packagesPinsRuntimeSourcesAndNoticesChanged": false,
+  "sourceOwnershipOrLegalClearanceClaimed": false
+}

@@ -32,6 +32,13 @@ revalidates those four exact nuspecs and records these additional findings:
   exact-commit lookup. Its exact binary-package terms remain unresolved; current
   branch source terms are not substituted for them.
 
+The [additional Win2D source check](validation/win2d-source-license-scope-20261022.json)
+retains the publisher changelog and MIT source license by immutable Git blob
+identity. The changelog identifies WinUI1.4.0 and the historical switch to MIT.
+This establishes positive source-license evidence; the remaining question is
+the exact binary package declaration and applicable terms. It does not replace
+the package EULA declaration or establish binary/source equivalence.
+
 The follow-up retains less than 280 KiB of source evidence. It changes no package
 pins, implementation, notices or previous receipts, and clears no application
 distribution gate.

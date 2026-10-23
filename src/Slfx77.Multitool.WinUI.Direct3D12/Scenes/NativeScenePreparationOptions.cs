@@ -7,9 +7,13 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     These are payload limits, not a process or GPU budget. Sample counts retain the component
 ///     exclusions for managed headers, source/evaluator storage and borrowed data. PNG admission/BCL/native
 ///     codec scratch storage is separate; encoded copies are limited per referenced source image.
+///     <see cref="DisplayFiltering" /> is a display-only policy carried with the budgets; its default keeps every
+///     texture exactly as its sampler declares.
 /// </remarks>
 public sealed class NativeScenePreparationOptions
 {
+    private readonly NativeSceneDisplayFiltering _displayFiltering = NativeSceneDisplayFiltering.Declared;
+
     /// <summary>Validates the complete sample-pair budget and the unchanged native PNG/normal preparation policies.</summary>
     /// <param name="maximumSampleBytes">Nonnegative combined payload allowance for both complete pose/normal pairs.</param>
     /// <param name="maximumEncodedImageBytes">Positive limit for each copied referenced PNG.</param>
@@ -46,4 +50,21 @@ public sealed class NativeScenePreparationOptions
 
     /// <summary>Gets the explicit normal admission policy used for every sample in the prepared source.</summary>
     public double MinimumReciprocalCondition { get; }
+
+    /// <summary>
+    ///     Gets the display-only texture filtering of the prepared scene; default
+    ///     <see cref="NativeSceneDisplayFiltering.Declared" />, which samples every texture as its sampler declares.
+    /// </summary>
+    /// <remarks>
+    ///     <see cref="NativeSceneDisplayFiltering.FilteredDistance" /> builds display mip chains within
+    ///     <see cref="MaximumPixelBytes" /> after every declared image has been charged. Optional retained-payload
+    ///     budget exhaustion keeps declared levels instead of refusing the scene. Transient allocation or cancellation
+    ///     can still fail preparation. It never changes the document.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The value is null.</exception>
+    public NativeSceneDisplayFiltering DisplayFiltering
+    {
+        get => _displayFiltering;
+        init => _displayFiltering = value ?? throw new ArgumentNullException(nameof(DisplayFiltering));
+    }
 }

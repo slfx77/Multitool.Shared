@@ -28,6 +28,7 @@ public readonly ref struct NativeSceneDrawContext
     private readonly NativeScenePrimitiveDrawRoute _route;
     private readonly int _instanceIndex;
     private readonly NativeSceneDrawState _state;
+    private readonly ulong _screenBackgroundAllocationBytes;
 
     /// <summary>Borrows one exact native draw and its currently published CPU sample.</summary>
     /// <param name="frame">Active recorder context; every public borrow verifies this callback.</param>
@@ -37,9 +38,10 @@ public readonly ref struct NativeSceneDrawContext
     /// <param name="route">Snapshotted binding declarations for this exact source primitive.</param>
     /// <param name="instanceIndex">Original pose-instance ordinal.</param>
     /// <param name="state">Coherent corrected camera, material and pass values.</param>
+    /// <param name="screenBackgroundAllocationBytes">Actual initialized background texture and upload-bank bytes.</param>
     internal NativeSceneDrawContext(in Direct3D12FrameContext frame, ScenePoseWorkspace pose,
         SceneGeometryBuffers geometry, SceneAttributeBuffers attributes, NativeScenePrimitiveDrawRoute route,
-        int instanceIndex, in NativeSceneDrawState state)
+        int instanceIndex, in NativeSceneDrawState state, ulong screenBackgroundAllocationBytes)
     {
         _frame = frame;
         _pose = pose;
@@ -48,6 +50,27 @@ public readonly ref struct NativeSceneDrawContext
         _route = route;
         _instanceIndex = instanceIndex;
         _state = state;
+        _screenBackgroundAllocationBytes = screenBackgroundAllocationBytes;
+    }
+
+    /// <summary>Copies initialized texture allocation facts only within this active draw callback.</summary>
+    internal SceneTextureResources.AllocationSnapshot TextureAllocationSnapshot
+    {
+        get
+        {
+            VerifyActive();
+            return _state.Textures.GetAllocationSnapshot();
+        }
+    }
+
+    /// <summary>Copies the actual background allocation scalar only within this active draw callback.</summary>
+    internal ulong ScreenBackgroundAllocationBytes
+    {
+        get
+        {
+            VerifyActive();
+            return _screenBackgroundAllocationBytes;
+        }
     }
 
     /// <summary>Gets the active borrowed recorder context; its target is the host submission target.</summary>
@@ -136,6 +159,36 @@ public readonly ref struct NativeSceneDrawContext
         _state.Textures.Bind(commands);
         commands.SetGraphicsRootDescriptorTable(textureRootParameter, binding.Texture);
         commands.SetGraphicsRootDescriptorTable(samplerRootParameter, binding.Sampler);
+    }
+
+    /// <summary>Binds one ordinary prepared color or data view and source sampler to application roots.</summary>
+    /// <param name="textureRootParameter">Root table containing one texture SRV.</param>
+    /// <param name="samplerRootParameter">Distinct root table containing one sampler.</param>
+    /// <param name="binding">Prepared nonnegative image and sampler indices, or null for the white/default fallback.</param>
+    /// <param name="linear">True for linear data; false for sRGB color. Prepared float views retain their float format.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A root ordinal exceeds Direct3D12's maximum root-word count.</exception>
+    /// <exception cref="ArgumentException">Both roots are equal, or the binding names negative or unprepared indices.</exception>
+    /// <remarks>
+    /// Set the application's root signature first. Any independently prepared image and sampler from this selected
+    /// scene may be paired; this does not prepare additional source identities. The effective sampler policy selects
+    /// the role's visible mip levels. Null uses the existing one-level white image and default sampler.
+    /// This binds the same Shared-owned descriptor heaps as the material tables and allocates or uploads nothing.
+    /// Do not combine these roots with another texture or sampler heap. Resources remain borrowed only through this
+    /// active callback; no descriptor handle or owner is exposed.
+    /// </remarks>
+    public void BindTextureAndSampler(uint textureRootParameter, uint samplerRootParameter,
+        SceneTextureBinding? binding, bool linear = false)
+    {
+        var commands = _frame.CommandList;
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(textureRootParameter, 64u);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(samplerRootParameter, 64u);
+        if (textureRootParameter == samplerRootParameter)
+            throw new ArgumentException("Texture and sampler tables require distinct root parameters.",
+                nameof(samplerRootParameter));
+        var selected = _state.Textures.GetBinding(binding, linear);
+        _state.Textures.Bind(commands);
+        commands.SetGraphicsRootDescriptorTable(textureRootParameter, selected.Texture);
+        commands.SetGraphicsRootDescriptorTable(samplerRootParameter, selected.Sampler);
     }
 
     /// <summary>Binds one prepared base-color level's raw components and its existing sampler to application roots.</summary>

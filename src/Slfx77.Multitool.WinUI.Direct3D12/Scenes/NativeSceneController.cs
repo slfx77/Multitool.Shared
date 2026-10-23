@@ -107,6 +107,8 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 AnimationTimeline = playback?.Timeline,
                 IsSourceCurrent = request is not null && IsCurrent(request),
                 Wireframe = playback?.Appearance.Wireframe == true,
+                DisplayFiltering = prepared?.Pixels.DisplayFiltering.FiltersDistance == true
+                    ? prepared.Pixels.DisplayFilteringReport : null,
                 AuthoredCameraNodeIndex = playback?.AuthoredCameraNodeIndex
             };
         }

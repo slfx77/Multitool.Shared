@@ -38,6 +38,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private readonly bool _hasCameraAffectedNormals;
     private ScenePresentationNormals? _presentationNormals;
     private readonly RetiredResourceDisposal _resources = new();
+    private readonly RetiredResourceDisposal _textureResources = new();
     private readonly SceneSampleWorkspace? _samples;
     private readonly int _thread = Environment.CurrentManagedThreadId;
     private Direct3D12Device? _device;
@@ -390,9 +391,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _selectionOverlay = new SceneSelectionOverlay(device);
         _resources.Add(_selectionOverlay, "scene selection outline");
         _selectionOverlay.Initialize();
-        _textures = new SceneTextureResources(device, _pixels, _drawRoute is not null, _hasScreenBackground);
-        _resources.Add(_textures, "scene textures");
-        _textures.Initialize(_budget.TextureBytes, default);
+        _resources.Add(_textureResources, "scene texture graphs");
+        InitializeTextures(_budget.TextureBytes, default);
         _pipeline = new ScenePipelineResources(device, SampleCount);
         _resources.Add(_pipeline, "scene pipelines");
         _pipeline.Initialize();
@@ -413,9 +413,52 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             return;
         }
 
-        _screenBackground = new SceneScreenBackgroundPass(device, SampleCount);
+        _screenBackground = new SceneScreenBackgroundPass(device, SampleCount, AdmitScreenBackground);
         _resources.Add(_screenBackground, "scene screen background");
         _screenBackground.Initialize();
+    }
+
+    /// <summary>Owns each texture graph before its fallible initialization, under one reusable retirement owner.</summary>
+    /// <param name="maximumBytes">The complete graph's aligned texture and staging allowance.</param>
+    /// <param name="cancellationToken">Cancellation during graph preflight, allocation and row copies.</param>
+    private void InitializeTextures(ulong maximumBytes, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var textures = new SceneTextureResources(_device!, _pixels, _drawRoute is not null, _hasScreenBackground);
+        _textureResources.Add(textures, "scene textures");
+        _textures = textures;
+        textures.Initialize(maximumBytes, cancellationToken);
+    }
+
+    /// <summary>Gives the required background capacity priority over optional display mip chains.</summary>
+    /// <param name="backgroundBytes">The exact aligned background texture and two upload-bank allocation.</param>
+    /// <param name="cancellationToken">Cancellation before retirement and throughout replacement graph preparation.</param>
+    /// <returns>The current graph, or its owned replacement admitted within the remaining budget.</returns>
+    /// <remarks>
+    ///     The pass has retired its old image before this call, so replacement never overlaps old background storage.
+    ///     A graph that already fits is retained; a failed replacement remains owned and faults the frame.
+    /// </remarks>
+    private SceneTextureResources AdmitScreenBackground(ulong backgroundBytes, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (backgroundBytes > _budget.TextureBytes)
+            throw new InvalidOperationException("The screen background exceeds the scene texture budget.");
+        var maximumBytes = _budget.TextureBytes - backgroundBytes;
+        if (_textures!.AllocationBytes <= maximumBytes) return _textures;
+
+        _device!.PrepareResourceUpdates();
+        cancellationToken.ThrowIfCancellationRequested();
+        _textureResources.Dispose();
+        // A completed fence can still leave failed staging releases owned by the device. Do not spend their bytes again.
+        if (_textures.UploadAllocationBytes != 0)
+            throw new InvalidOperationException("Retired scene texture staging must be released before readmitting display mipmaps.");
+        _textures = null;
+        cancellationToken.ThrowIfCancellationRequested();
+        InitializeTextures(maximumBytes, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        _screenBackground!.RebindDescriptor(_textures!);
+        _opaqueSnapshot?.RebindDescriptors(_textures!);
+        return _textures!;
     }
 
     /// <summary>Submits the ordinary scene draws and a target copy without presenting a window or advancing viewport counters.</summary>
@@ -695,7 +738,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                     native.CurrentTarget().Buffer, SampleCount > 1 ? _targets.ColorResource : null);
             }
 
-            PrepareScreenBackground(native);
+            PrepareScreenBackground(native, cancellationToken);
             _recording!.RecordTarget(native, in frame,
                 (Renderer: this, Target: native, Readback: readback, Token: cancellationToken),
                 static (in context, state) =>
@@ -777,13 +820,14 @@ internal sealed class SceneRenderer : INativeViewportRenderer
 
     /// <summary>Stages this frame's screen background image before recording; a scene without a source does nothing.</summary>
     /// <param name="native">The frame's target, whose pixel size the request carries.</param>
+    /// <param name="cancellationToken">Cancellation around source callbacks, allocation and scene graph readmission.</param>
     /// <exception cref="InvalidOperationException">The parameters lost the renderer's source or camera frame.</exception>
     /// <remarks>
     ///     The request carries the target's size, the parameters' camera frame and <see cref="BackgroundFrame" />. The pass
-    ///     is charged to the texture budget the scene's own textures leave. Any failure faults the frame like every other
-    ///     staging failure, before a command is recorded.
+    ///     capacity is reserved before optional scene mip chains. Any failure faults the frame like every other staging
+    ///     failure, before a command is recorded.
     /// </remarks>
-    private void PrepareScreenBackground(IDirect3D12RenderTarget native)
+    private void PrepareScreenBackground(IDirect3D12RenderTarget native, CancellationToken cancellationToken)
     {
         if (_screenBackground is not { } background)
         {
@@ -797,8 +841,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                      throw new InvalidOperationException("A screen background requires an explicit camera frame.");
         var request = new ScreenBackgroundRequest(checked((int)native.PixelWidth), checked((int)native.PixelHeight),
             camera, BackgroundFrame);
-        var used = _textures!.AllocationBytes;
-        background.Prepare(source, in request, _textures, _budget.TextureBytes > used ? _budget.TextureBytes - used : 0);
+        background.Prepare(source, in request, _budget.TextureBytes, cancellationToken);
     }
 
     /// <summary>Records the staged screen background after the clear and restores the scene's bindings.</summary>
@@ -939,7 +982,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 InspectionFaces = inspectionFaces, SampleCount = inspection ? 1 : SampleCount
             };
             var draw = new NativeSceneDrawContext(in context, _pose, _geometry!, _attributeBuffers!,
-                route, instanceIndex, in state);
+                route, instanceIndex, in state, ScreenBackgroundAllocationBytes);
             if (inspection) _drawRoute!.RecordInspection(in draw);
             else _drawRoute!.RecordColor(in draw);
             VerifySamples();

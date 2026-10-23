@@ -60,6 +60,18 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureResources.cs" Link="Scenes/NativeSceneCaptureResources.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraInputOptions.cs" Link="Scenes/NativeSceneCameraInputOptions.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePreparationOptions.cs" Link="Scenes/NativeScenePreparationOptions.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFiltering.cs" Link="Scenes/NativeSceneDisplayFiltering.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFilteringReport.cs" Link="Scenes/NativeSceneDisplayFilteringReport.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureResult.cs" Link="Scenes/NativeSceneCaptureResult.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs" Link="Scenes/SceneDisplaySampler.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexelWindows.cs" Link="Scenes/SceneTexelWindows.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplayMipAdmission.cs" Link="Scenes/SceneDisplayMipAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexturePlan.cs" Link="Scenes/SceneTexturePlan.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureAllocation.cs" Link="Scenes/SceneTextureAllocation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureLevel.cs" Link="Scenes/SceneTextureLevel.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureMipAllocation.cs" Link="Scenes/SceneTextureMipAllocation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenterOptions.cs" Link="Worlds/NativeWorldScenePresenterOptions.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneCompositionOwner.cs" Link="Worlds/WorldSceneCompositionOwner.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMaterialAdmission.cs" Link="Scenes/NativeSceneMaterialAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawOrderAdmission.cs" Link="Scenes/NativeSceneDrawOrderAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs" Link="Scenes/NativeSceneInput.cs" />

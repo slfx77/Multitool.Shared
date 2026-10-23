@@ -164,6 +164,25 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device, uint sampleCo
         PrepareSource(source, samplesSource);
     }
 
+    /// <summary>Restores retained snapshot views when the scene replaces its shader-visible texture heap.</summary>
+    /// <param name="textures">The replacement initialized texture graph.</param>
+    /// <remarks>Resource bindings and render-target views are unchanged; old GPU use must already be retired.</remarks>
+    internal void RebindDescriptors(SceneTextureResources textures)
+    {
+        device.VerifyResourceUpdateAccess();
+        ObjectDisposedException.ThrowIf(_stopping, this);
+        if (_color is null) return;
+        WriteView(textures, 0, 0, _mips);
+        for (uint mip = 0; mip < _mips; mip++) WriteView(textures, checked((int)mip + 1), mip, 1);
+        if (_samples is not null)
+            device.Device.CreateShaderResourceView(_samples, new ShaderResourceViewDescription
+            {
+                Format = Format.B8G8R8A8_UNorm_SRgb,
+                ViewDimension = ShaderResourceViewDimension.Texture2DMultisampled,
+                Shader4ComponentMapping = 5768
+            }, textures.GetOpaqueCpuDescriptor(SceneTextureResources.OpaqueSamplesDescriptor));
+    }
+
     /// <summary>Checks sample-copy compatibility before allocation or command recording.</summary>
     /// <param name="source">Borrowed original scene color, absent only in single-sample mode.</param>
     /// <param name="width">Admitted physical snapshot width.</param>

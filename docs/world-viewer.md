@@ -783,17 +783,39 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   sets the initial choice. The layer note counts the sets turned off separately.
 - Faithful texture filtering (follow-up, October 9, 2026, an owner request): the classic
   software renderers drew textures unfiltered, so the settings panel offers a switch that
-  presents every texture point sampled at full resolution (`Core/Worlds/WorldSceneTextureFiltering`:
+  presents texture magnification point sampled (`Core/Worlds/WorldSceneTextureFiltering`:
   every sampler's minification and magnification become Nearest, which the native renderer maps
-  to point sampling at mip level 0; wraps, sampler order and bindings are kept). It runs per model
+  to point sampling at mip level 0 with the Declared preparation policy; the separate distant
+  filtering policy can filter minification while keeping point magnification. Wraps, sampler order
+  and bindings are kept). It runs per model
   after the layer lowering and before the source lowering, so samplers that become equal merge.
   Draw distance and lighting are not touched. `PointSampledTextures` reports it and
   `NativeWorldScenePresenterOptions.PointSampledTextures` sets the initial choice.
-- A display change (a layer switch, the filtering switch, or `SetLayerSetVisibleAsync` and
-  `SetPointSampledTexturesAsync`) recomposes the shown scene from the models already loaded for
+- Distant texture filtering (D1 candidate, October 16, 2026) is a separate, default-on switch
+  (`WorldScene.DistantFiltering`, `FilterDistantTextures`, `SetFilterDistantTexturesAsync`). It
+  explicitly selects the native trilinear display policy while the generic preparation default
+  remains Declared. It does not modify the composed document's samplers or exports. Once the current
+  scene has presented, a completed report with budget, precision or sampler fallback adds the concise
+  `WorldScene.DistantFilteringStatus` Warning to `Notes`; it is never drawn over the scene. Changes
+  to this note raise `StateChanged`, so the host refreshes its warning status. Detailed counts stay
+  in `NativeSceneViewSnapshot.DisplayFiltering`; preparation alone does not claim a shown result.
+  Disabling the switch restores
+  declared preparation and a null snapshot report. Point magnification remains independently
+  controlled. The common texture component has portable and windowless native qualification;
+  presenter/host interaction and consumer acceptance remain open. Anisotropy is deferred.
+- A display change (a layer switch, either filtering switch, or `SetLayerSetVisibleAsync`,
+  `SetPointSampledTexturesAsync` and `SetFilterDistantTexturesAsync`) recomposes the shown scene from the models already loaded for
   it (nothing is loaded again), presents it, and then restores the camera, its mode and the
   selection. The display settings are disabled while a scene is preparing and stay with the
   presenter for later scenes.
+- Presentation lifetime (D1 successor): the presenter uses one retained latest-operation owner
+  for the complete presentation and clear, including source reads, layout and native adoption.
+  A replacement cancels prior work and waits for its drain before another composer starts. A source
+  provider that ignores cancellation is awaited, never abandoned. Requested scene identity stays
+  separate from the previously shown scene so reentrant display settings cannot restore the wrong
+  source. Clear and Dispose wait for owned work before returning retirement success; shutdown
+  callback failures remain reported on retry. The public API is serialized even while its ordinary
+  UI toggles are disabled during preparation.
 - Source geometry forms and extras are lowered next, once per distinct model and after its layer
   sets (`Core/Worlds/WorldSceneSourceLowering`, October 9, 2026), because the native scene stack's
   pose admission refuses them ("Source geometry requires explicit lowering before legacy scene

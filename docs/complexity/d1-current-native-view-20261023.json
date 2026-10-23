@@ -1,0 +1,98 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Current ordinary-view/descriptor delta and corrected native fixture; older unchanged D1 methods retain their own historical review. Not a program-wide M6 clearance.",
+  "hashDefinition": "SHA-256 of exact current canonical source bytes.",
+  "reviewedUtc": "2026-10-23T08:35:09.369165+00:00",
+  "rows": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "sourceSha256": "6b90b479dfcdaf0a246aca0e0c8574187f332d2bfed081d36bb0e0d0fdc50e20",
+      "callable": "CreateDeclared / VisibleMipCount / CreateComponentView",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "limits": "Fixed enum/descriptor operations. SRVs expose one level for nonmip bindings; complete sampler descriptions retain independent min/mag/wrap semantics. No driver call in these policies.",
+      "reviewed": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexturePlan.cs",
+      "sourceSha256": "1ebd270aac1c24da5e001ab339c8f168f201b006ef672750600ceed8e6c9f5a7",
+      "callable": "LevelZeroViewCount",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "limits": "At most one alias per color/data role; sharing a resource does not merge distinct role descriptors.",
+      "reviewed": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplayMipAdmission.cs",
+      "sourceSha256": "a66bfe15c6619513f42e2c46e732bee9f5d7add219e2cf6081ee792263ebbe6a",
+      "callable": "Order / CountAdmitted",
+      "time": "O(C log C) ordering; O(C) validation plus O(log C) exact-prefix probes",
+      "auxiliarySpace": "O(C) ordering/validation; callbacks own their existing cost",
+      "limits": "Descriptor predicates short-circuit rejected optional prefixes before packed-byte/native probes. Accepted prefix is checked exactly; nonmonotone packing does not imply maximum cardinality. Original callback errors/cancellation propagate.",
+      "reviewed": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "b29a9fe7eba7bceb0680cb80966da5ac2446c137f095d0e5deee05d821bc8a22",
+      "callable": "AdmitDisplayChains descriptor-prefix extension",
+      "time": "O(I+C) prefix accounting in addition to existing ordering and graph probes",
+      "auxiliarySpace": "C+1 integers only when level-zero aliases are needed",
+      "limits": "I is the admitted image count and C optional chain candidates. Original declared descriptor graph must fit. No new GPU texture, staging bank, source acquisition or ownership object is introduced by alias admission.",
+      "reviewed": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "b29a9fe7eba7bceb0680cb80966da5ac2446c137f095d0e5deee05d821bc8a22",
+      "callable": "InitializeLevelZeroImageViews",
+      "time": "O(I) view creation plus existing driver work",
+      "auxiliarySpace": "At most two role descriptors per multi-level image; one resource is shared",
+      "limits": "Cancellation checked per image. One-level role views reuse existing slots. Native descriptor creation time is external; no hard driver-time claim.",
+      "reviewed": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "b29a9fe7eba7bceb0680cb80966da5ac2446c137f095d0e5deee05d821bc8a22",
+      "callable": "GetBinding / material-role view choice",
+      "time": "Expected O(1) lookup per call",
+      "auxiliarySpace": "O(1) per call",
+      "limits": "Any prepared nonnegative image/sampler pair is supported, including unauthored cross-pairs; role and mip policy select the admitted view. No per-frame resource creation.",
+      "reviewed": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+      "sourceSha256": "3da7e5dff962b4a3242ed06530515e334dbabe4d4a2bb0f46a0ad7ea36d8b7de",
+      "callable": "Ordinary color/data binding access",
+      "time": "Expected O(1)",
+      "auxiliarySpace": "O(1)",
+      "limits": "Delegates to the existing current-frame texture owner; does not transfer a resource or extend its lifetime.",
+      "reviewed": true
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "040ee0479e31ff2d3462037483eeb556a9925c01c4593d26d0440f902dcb3ae7",
+      "callable": "CheckDeclaredMipViewsAsync / DeclaredMipViewsDocument",
+      "time": "Fixed two images/eight panels plus one native capture",
+      "auxiliarySpace": "Fixed64x64 output plus existing capture/preparation resources",
+      "limits": "Fixture declares Lambert for occlusion roles; the production unlit+lighting-input refusal remains intact. One separate live owner retires before the established sampling helper. Eight exact expected colors are unchanged.",
+      "reviewed": true
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "040ee0479e31ff2d3462037483eeb556a9925c01c4593d26d0440f902dcb3ae7",
+      "callable": "Route constructor lighting profile check / Dispose fault",
+      "time": "O(1) profile checks and fixed eight-route construction; native release cost external",
+      "auxiliarySpace": "Fixed fixture tables/route state",
+      "limits": "Only the declared-mip output admits the Lambert fixture. All other fixtures retain opaque-unlit/no-lighting-map requirements. Intentional first Dispose exception preserves its identity and retry ordering; the native worker proved the terminal cleanup path.",
+      "reviewed": true
+    }
+  ],
+  "executionEvidence": "docs/validation/d1-windows-native-qualification-20261023.json",
+  "unchangedProductionCaps": {
+    "textureDescriptors": 1000000,
+    "samplerDescriptors": 2048
+  },
+  "nativeOutputBytes": 7813,
+  "nativeOutputPngs": 35,
+  "noPerformanceSpeedupClaim": true,
+  "programM6Complete": false
+}

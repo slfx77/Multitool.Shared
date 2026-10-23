@@ -15,6 +15,25 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class NativeScenePreparationOptionsTests
 {
+    /// <summary>Existing generic callers retain Declared; the world presenter explicitly chooses its own default.</summary>
+    [Fact]
+    public void DisplayPolicyIsOptInForGenericPreparationAndOnForWorldPresenter()
+    {
+        Assert.Same(NativeSceneDisplayFiltering.Declared, Options().DisplayFiltering);
+        Assert.False(Options().DisplayFiltering.FiltersDistance);
+        var world = new Slfx77.Multitool.WinUI.Direct3D12.Worlds.NativeWorldScenePresenterOptions();
+        Assert.True(world.FilterDistantTextures);
+        Assert.False(world.PointSampledTextures);
+        var filtered = new NativeScenePreparationOptions(11, 22, 33)
+            { DisplayFiltering = NativeSceneDisplayFiltering.Recommended };
+        Assert.Equal(1, filtered.DisplayFiltering.MaximumAnisotropy);
+        Assert.Equal(11, filtered.MaximumSampleBytes);
+        Assert.Equal(22, filtered.MaximumEncodedImageBytes);
+        Assert.Equal(33, filtered.MaximumPixelBytes);
+        Assert.Throws<ArgumentNullException>(() => new NativeScenePreparationOptions(1, 1, 1)
+            { DisplayFiltering = null! });
+    }
+
     private static NativeScenePreparationOptions Options(
         long sampleBytes = 1024, int encodedImageBytes = 512, long pixelBytes = 2048)
     {

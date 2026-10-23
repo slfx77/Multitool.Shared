@@ -29,7 +29,7 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | OTV NE audit metadata | Committed19e489a: bounded metadata streams reuse the existing NE resource grammar; whole-image audit buffering and duplicate resource/name parser removed. | Canonical OTVmain19e489a/exact clean Shared5fe04772; seven code/test paths, cost record and qualification receipt committed. README and other inherited work preserved. | Full portable/audit/Tests/Windows5/5/6/20warnings,0errors,0affected findings. All99cases/62methods pass, including24newcases/15methods; source/PDB/deployment and five retained dependency pairs match. Original-input lifetime now qualifies at6f04b40 below; GUI/corpus/platform/release gates remain open. |
 | OTV audit original-input lifetime | Committed6f04b40: one admitted original feeds existing metadata/capture and borrowed exports; original read errors survive close failures and multiple failed owners retain ordered retries. | Canonical OTVmain6f04b403a322edc2f552bd4ce08d1c6034bf0356/exactcleanShared5fe04772; eight code/test paths, cost and qualification receipt committed. README/other inherited work preserved. | All160cases/103methods pass,29new/16methods. Full portable/audit/Tests/Windows5/5/6/20warnings,0errors/affected findings; nine bindings, executed deployment and retained products match. SDK RETURNED22:39CDT; GUI/corpus/platform/quality/release gates stay open. |
 | BMT DMP whole-job terminal status | Six source/test files and cost record committed unchanged by Bethesda as 2b15ac0fd. Captions wait for conversion plus optional packing; typed cancellation and busy/stale-progress repairs retained. | Peer cycle28 consumer integration is committed. Bethesda now owns cycle29 and its bab1 kernel adoption; do not move that checkout/pin. | Peer reports cycle28 Full/default suite34273pass and Bucket-B/capture gates pass; root verified the exact seven-path DMP commit. Actual success/cancel/failure/optional-packing converter UI acceptance stays open. |
-| Shared declared texture views (D1) | Eleven focused paths include joint descriptor/byte admission and exactly four approved catalog edits; native integration remains uncommitted. | Current Core and portable policy producers are qualified; no consumer pin changed. Waveform4d4f00b4 stays separately qualified. | Core Full187warnings/0errors, portableTests Full57/0 and all91cases/37methods pass,13new/6methods. Compiled catalog74bd35a9 exactly matches source. One intentional S1244 reviewed; no suppression/tolerance change. Seven callers terminal/closed; lease and owned boundary HOLD released. Renderer/Gallery/native/presenter/consumer/GUI and wider acceptance remain open. |
+| Shared display filtering and ordinary texture views (D1) | Coherent36delivery paths plus3native coexistence repairs, including four approved catalog edits, original-component views and joint descriptor/byte admission. | Canonical source/native component checkpoint; no application pin changed. Generic preparation remains Declared; presenter/consumer interaction remains open. | Core/portableTests/renderer/Gallery Full187/57/107/288warnings,0errors; all91cases/37methods pass. Native worker1173checks/0failures,35PNGs7813bytes; eight-panel and independent255/188/225readbacks pass. Raw outer34count rejection retained; independent result reconciliation accepts worker/retirement. GUI, growth/fault coverage, consumers and wider gates remain open. |
 | OTV owned-code 0BSD and canonical main | Root0BSD license committed1a04fea, preserving recorded third-party obligations and removing an unverified complete-inventory claim. | Main fast-forwarded59commits from94cd669d to1a04fea and switched at the same tree; reconciliation7513482 is retained by current runtime checkpoint6f04b40. | All33protected input/control hashes,10retained PE/PDB products and local changes preserved. No59-commit blanket acceptance, rebuild, GUI, public push or release claim. Third-party/dependency distribution gates remain open. |
 | NMT owned-code 0BSD policy | Committed d998b3ac: existing0BSD root license proposal landed; project-owned Blender importer SPDX and local notice reconciled. | Canonical NMTd998b3ac follows qualified runtimeee9e03bd; exact Shared4d4f00b4 unchanged. Python AST is identical and no C# changes occurred. | Root working-license bytes, complete Blender GPL notice tail and3vendor-license/notice files preserved. No build/test/Blender repeat for comment/license changes. Imported/dependency/distribution clearance and platform/release gates remain open. |
 | Dependency license source evidence | Committed673911d4 records Pfim0.11.2 MIT at its exact publisher release commit and the current Microsoft SDK EULA reference for both captured BuildTools versions. | Source/docs only; consumer pins, runtime code and notices unchanged. | All4captured nuspecs and retained evidence hashes match. Win2D exact binary terms, historical mutable URL terms, notice/payload eligibility and actual publish acceptance remain open;0application distribution gates cleared. |
@@ -197,72 +197,64 @@ fresh SDK/native boundaries must be coordinated. Desktop remains closed
 until the recorded Friday03:00-10:00CDT window and current coordination. All six
 milestones/TB1-TB6 and wider fidelity/GUI/platform/quality/release gates remain.
 
-D1 native integration remains uncommitted on canonical Shared; its current Core
-and portable policy component is qualified below. The existing
-mip selector now checks an exact descriptor predicate together with packed-byte
-cost. Resource admission builds descriptor totals in the same cheapest-prefix
-order; optional chains can reduce to zero, while a declared graph that already
-exceeds either cap still fails. Color/data alias charges share one portable
-SceneTexturePlan property. Original caps, declared pixels, filtering defaults,
-source identities, native owners and loss/limitation reporting remain unchanged.
+D1 now has one coherent canonical implementation checkpoint: all36original delivery
+paths plus3native coexistence repairs, including the exact four released catalog
+edits. Ordinary/material color and data bindings expose the correct declared
+mip domain through their SRVs, including unauthored prepared image/sampler pairs.
+Optional display chains fit both actual byte footprints and descriptor capacity;
+a fitting declared graph is retained. Source pixels, sampler filters/wraps,
+UVs, budgets, defaults, production material admission and native owners are unchanged.
+The new diagnostic fixture declares Lambert for its occlusion role, preserving the
+production refusal of lighting inputs on unlit surfaces.
 
-Thirteen new cases/six methods cover exact cap, unlimited bytes, joint budgets,
-nonmonotonic predicate acceptance, original cancellation and shared/separate role
-charges. Actual current portable execution passes91ordinarycases/37methods,
-including those13newcases/sixmethods, with0failures/skips.
-Eleven focused paths remain uncommitted, including the four approved en-US edits.
-Bethesda released only that catalog at23:05CDT, acknowledged at c54b16f4; all three
-new labels and the help correction match held-resource-additions626f2f9e exactly.
-Core resource and portable qualification is PASSED at sourceHead2936cf24.
-R2 sealed ea79795f21d6574fdf285ee8f82ccaaa36d9935a6243e67b97ecf33f9769112c
-built Core Full187warnings/0errors and portable rendererTests Full57/0. Both
-source/PDB bindings passed:928Core physical/365virtual generated documents and
-152portable physical documents. The compiled en-US resource exactly equals
-source74bd35a94d1b8f23aaf21a55ad69692f59f9cf5a73e5bbbf8b5e3df30c821dbe.
-No whole-repository diagnostic-debt clearance is claimed.
+Current Core/portableTests/renderer/correctedGallery Full builds pass with
+187/57/107/288warnings and0errors. All91ordinarycases/37methods pass,13new/sixmethods.
+Core's compiled en-US resource equals source74bd35a9. Source/PDB bindings verify
+928/152/148/166physical documents respectively (Core365,renderer3,Gallery12virtual).
+One exact-unit-alpha S1244 and one fixture-only first-Dispose S3877 remain intentional,
+source-bound findings. These are not suppressions or whole-repository debt clearance.
+Only corrected Gallery was rebuilt after its actual fixture-admission failure;
+successful Core/renderer/portable builds and91tests were retained without repetition.
 
-R2 stopped BEFORE tests for review of one S1244 on SceneDisplaySampler.cs:298.
-alpha.Equals(1f) intentionally certifies exactly unit mask alpha; an epsilon
-neighborhood would weaken the coverage guarantee. The reviewed finding stays
-reported. No source change, suppression or tolerance relaxation was made.
-R3 sealed603279e33622fafa9898e08e220244478bc08a786074ed3472a82b5990a11b49
-retained both successful builds without recompilation, rebound both producers,
-checked all10deployed files/16retained product files/2356source-control inputs,
-and ran all91ordinarycases/37methods:91passed,0failed/skipped. It finished
-08:00:54UTC before the SAME original08:16:25 deadline. Allseven R2/R3 phase
-callers terminated normally with closed outputs,0timeouts/cleanup failures;
-test admission lease released. SDK RETURNED03:01CDT, October23.
+Actual native R8 worker passes all1173checks,0failures,1176trace rows and returns
+35PNGs totaling7813bytes. The new eight-panel witness uses and retires its own live
+capture owner before the unchanged52-call helper. Eight exact rawRGBA panel values
+and point255/stock188/linear225 were independently read back. Original pixels,
+tolerances,120second source token and900second outer ceiling stay unchanged.
+Million-texture and anisotropy cases remain skipped. Native/trace/process/log
+owners and the live outer lease retired normally, without a kill.
 
-The owner reported Bethesda paused for usage. Its live cycle30 Full build was
-allowed to finish0errors/29:54; only its documented boundary HOLD was used to
-prevent the next suite from overlapping. After this batch, only Foundation's
-matching owned HOLD marker was removed. No peer process stopped, no peer source,
-pin, lock or output changed. No Foundation SDK/native/GUI/corpus job remains.
+Raw outer/supervisor remain REJECTED: the outer still expected34PNGs after the
+sealed plan correctly declared35. The successful worker and all returned files,
+trace, loaded/current2364source/374product seals and eleven pixels were independently
+reconciled without rerendering. The rejected wrappers are preserved as a reporting
+defect. Earlier R7 invalid-unlit fixture rejection and incomplete R1 are historical,
+not passes. Current scoped evidence is docs/validation/d1-windows-native-qualification-20261023.json.
 
-Original R1 sealed2370aa29 remains INTERRUPTED without a full compiler summary,
-terminal receipt or test results; tool session72795 disappeared after the session
-stop and its04:49:43UTC reservation expired. No R1 pass is inferred. R2's review
-stop is retained, not relabeled as a test pass. Current evidence is the exact
-R2 compiler/binding results plus R3 source-identical execution above.
-
-Old12b3f778/source6df08f36 preparations and unarmed full34b2a054 controls remain
-historical; they do not qualify changed resources/code. Retain successful unchanged
-phases and review compiler findings before tests. Later renderer/Gallery Full and
-the current native itinerary (existing52calls/34PNGs plus separate8panel witness)
-remain required, alongside coherent D1 integration, consumers, GUI, platform,
-fidelity, quality and release acceptance. No application pin moves in this slice.
+SDK/GPU RETURNED03:28CDT, October23. Only Foundation's exact matching temporary
+cycle30 boundary HOLD was removed; no running peer process was stopped and no peer
+source/pin/output changed. No Foundation SDK/native/GUI/corpus job remains queued.
+Next: original presenter/host/Gallery UI, broader constrained-growth/fault/multisample
+coverage and deliberate consumer adoption. Advanced animation/export fidelity,
+all-platform publishes, licensing and wider M6/release remain open. No complete
+cross-application milestone is claimed. Historical receipts and the retained AWE
+suffix below keep their original source/failures; they are not competing current plans.
 
 ## Current evidence
+
+- [Current D1 Windows/native qualification](docs/validation/d1-windows-native-qualification-20261023.json):
+  coherent source packet; current four builds/91cases plus1173native checks/35tinyPNGs.
+  Raw wrapper-count rejection, independent reconciliation and remaining gates are explicit.
 
 - [D1 current Core and portable qualification](docs/validation/d1-core-portable-qualification-20261023.json):
   both Full builds, compiled catalog/source equality and91cases/37methods pass.
   No successful build repeated; one exact-unit-alpha S1244 is reviewed, not suppressed.
-  Renderer/Gallery/current native/presenter/consumer/GUI and release remain open.
+  The subsequent Windows/native result is above; presenter/consumer/GUI and release stay open.
 
 - [D1 catalog/control preparation](docs/validation/d1-catalog-controls-preparation-20261022.json):
   exact approved four-key edit; bounded Core/portable callers parse and refuse
   unarmed execution at preparation time. Current Core/91tests qualify above;
-  renderer/Gallery/native integration remains open.
+  current renderer/Gallery/native component evidence is above; wider integration remains open.
 
 - [D1 descriptor-budget source review](docs/complexity/d1-descriptor-budget-admission-20261022.json):
   joint descriptor/byte admission, portable alias charges and13new cases are

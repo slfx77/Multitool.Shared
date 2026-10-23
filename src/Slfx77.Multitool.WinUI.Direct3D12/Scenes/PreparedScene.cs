@@ -168,7 +168,7 @@ internal sealed class PreparedScene : IAsyncDisposable
                 .ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             var pixels = await SceneTexturePixels.PrepareAsync(prepared.Samples.Pose,
-                options.MaximumEncodedImageBytes, options.MaximumPixelBytes, cancellationToken).ConfigureAwait(false);
+                options.MaximumEncodedImageBytes, options.MaximumPixelBytes, options.DisplayFiltering, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             return new PreparedScene(input, prepared.Evaluator, prepared.Samples, pixels,
                 measurePreviewBounds, prepared.PreviewBounds);

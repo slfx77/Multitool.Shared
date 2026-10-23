@@ -37,7 +37,6 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     private NativeSceneCleanupException? _failedPreparation;
     private NativeSceneCaptureResources? _pending;
     private volatile bool _stopping;
-
     /// <summary>Starts the owner's render thread; no native device is created until the first capture.</summary>
     public NativeSceneCapture()
     {
@@ -109,6 +108,32 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     public async Task<DecodedImage> CaptureAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
         NativeSceneCaptureRequest request, CancellationToken cancellationToken = default)
     {
+        var result = await CaptureCoreAsync(acquire, request, cancellationToken).ConfigureAwait(false);
+        return result.Image;
+    }
+
+    /// <summary>Captures pixels and immutable display-filtering facts from the same serialized attempt.</summary>
+    /// <param name="acquire">Creates a fresh owned input.</param>
+    /// <param name="request">Output, camera, policy and budgets.</param>
+    /// <param name="cancellationToken">Cancellation during preparation, sampling, staging and readback.</param>
+    /// <returns>The owned image and its exact admission report after successful retirement.</returns>
+    /// <remarks>Queued captures cannot replace this report; a failed or canceled attempt returns neither value.</remarks>
+    public Task<NativeSceneCaptureResult> CaptureWithReportAsync(
+        Func<CancellationToken, Task<NativeSceneInput>> acquire, NativeSceneCaptureRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        return CaptureCoreAsync(acquire, request, cancellationToken);
+    }
+
+    /// <summary>Owns one complete capture attempt and its report under the existing serialization gate.</summary>
+    /// <param name="acquire">Creates the owned source input.</param>
+    /// <param name="request">The exact capture request.</param>
+    /// <param name="cancellationToken">The attempt lifetime.</param>
+    /// <returns>Pixels and matching report only after successful native and source retirement.</returns>
+    private async Task<NativeSceneCaptureResult> CaptureCoreAsync(
+        Func<CancellationToken, Task<NativeSceneInput>> acquire, NativeSceneCaptureRequest request,
+        CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(acquire);
         ArgumentNullException.ThrowIfNull(request);
         ObjectDisposedException.ThrowIf(_stopping, this);
@@ -135,6 +160,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
             _pending = resources;
             Exception? failure = null;
             DecodedImage? image = null;
+            NativeSceneDisplayFilteringReport? filtering = null;
             try
             {
                 var bgra = await InvokeAsync(() => RenderNative(prepared, request, resources, cancellationToken))
@@ -143,6 +169,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
                     ? NativeSceneCapturePixels.ToOpaqueRgbaInPlace(bgra, request.Width, request.Height,
                         cancellationToken)
                     : NativeSceneCapturePixels.ToStraightRgba(bgra, request.Width, request.Height));
+                filtering = prepared.Pixels.DisplayFilteringReport;
             }
             catch (Exception exception)
             {
@@ -160,7 +187,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
             }
 
             if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
-            return image!;
+            return new NativeSceneCaptureResult(image!, filtering!);
         }
         finally
         {

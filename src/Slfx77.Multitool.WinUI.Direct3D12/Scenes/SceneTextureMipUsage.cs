@@ -17,5 +17,11 @@ internal enum SceneTextureMipUsage
     ColorImage = 4,
 
     /// <summary>The image is used as linear data even when its sampler has no mip filtering.</summary>
-    DataImage = 8
+    DataImage = 8,
+
+    /// <summary>
+    ///     A drawn material binds the image under a distance-filtering display policy: each of its roles without a
+    ///     complete chain receives a display chain when the retained-pixel budget admits it.
+    /// </summary>
+    Display = 16
 }

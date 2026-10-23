@@ -51,8 +51,13 @@ submission, presentation loop or timer is introduced. `Direct3D12Device.VerifyRe
 thread, and the added `SceneUploadBuffer.Resource` property lends the initialized resource without
 transferring its lifetime.
 
-Minification, magnification and mip filtering independently map to nearest/linear native choices.
-Automatic uses linear spatial filtering; LOD stays at zero unless the source sampler requests mipmaps.
+With the default `NativeSceneDisplayFiltering.Declared` preparation policy, minification,
+magnification and mip filtering independently map to nearest/linear native choices.
+Automatic uses linear spatial filtering; a binding exposes only level zero unless its source sampler requests mipmaps.
+The SRV restricts visible levels while the sampler retains its independent minification and magnification choices.
+The same prepared image may therefore have both nonmip and authored-mip bindings, including an image/sampler pair
+requested by an application draw route that does not occur in a source material. Color and data roles retain their
+own view descriptors even when they share one resource.
 U/V wrap modes retain Repeat, ClampToEdge or MirroredRepeat. No anisotropy is synthesized. Prepared
 color/data mip chains retain their distinct interpretation and exact source identities. RGBA8 color
 views decode sRGB while data views preserve UNORM values; float32 textures retain their prepared linear
@@ -63,3 +68,72 @@ and sampler identities, all filter/wrap choices, first-frame upload and later-fr
 byte/descriptor rejection, cancellation during preparation and partial recording retirement. A normal
 compile and source review establish API/ownership consistency; they do not replace actual texture pixel
 or resource-lifetime gates in the renderer.
+
+## Display mip chains (D1 candidate, October 16, 2026)
+
+`NativeScenePreparationOptions.DisplayFiltering` remains `Declared` for existing callers.
+`Recommended` explicitly requests trilinear distance filtering (`FilteredDistance(1)`); values
+2 through 16 are refused in this slice. The world presenter chooses `Recommended` by default and
+offers a separate distant-filtering switch. Sampler wraps and declared magnification remain intact,
+including point magnification. Source images, authored mips, samplers, materials and UVs are not
+modified. An existing authored prefix is retained exactly and only its missing tail is generated.
+
+RGBA8 color is reduced in linear light. Pure blended/additive uses weight color by alpha; pure
+cutouts also retain the original level-zero passing fraction, using the first drawn material in
+material-index order when cutoffs differ. Hidden-color fill uses the minimum passing threshold
+across every cutout use, so a texel visible to a lower-cutoff material is not recolored. Mixed
+opaque/alpha, mask/blend, animated-alpha and other visible color uses use plain reduction. Data
+roles always use plain reduction. These choices are reported, including multiple-cutoff use.
+Mask vertex alpha other than exactly one, or material alpha outside [0,1], also selects plain
+reduction. Blended/additive vertex alpha must stay within [0,1]. The native source path can display
+texels or coverage that a vertex-one cutoff would misclassify; source admission is unchanged.
+
+Conservative UV windows may replace only texels outside every drawn use. The upper endpoint is
+`floor(maximumUV * size)`, clamped consistently; an exact Repeat endpoint also includes wrapped
+texel zero. The older `ceil(maximumUV * size) - 1` equation could exclude an addressed edge texel:
+UV 63/64 on a 64-texel image can sample texel 63. A transform, animated coordinates or an ambiguous
+wrap prevents narrowing. Completing an authored tail does not rewrite its prefix or perform an
+unused window fill. The original level-zero coverage target is measured before window filling.
+
+High-precision images retain their declared pixel levels and sampler policy. Any sampler identity
+used by a selected high-precision image stays declared for all bindings sharing that identity;
+independent sampler identities can still filter RGBA8 images. No descriptor is added. The report
+separately counts affected sampler identities, RGBA8 material-role bindings, affected images and
+partially filtered images. Partial images are never counted as fully filtered; these fallback
+counts overlap the budget and chain counts.
+
+Optional chains fit the existing retained-pixel allowance and the actual native texture/upload
+allocation allowance. Native admission evaluates exact packed upload-page and texture allocations;
+its conservative cost-ordered prefix search does not promise the largest possible subset. The same
+prefix must also fit the shader-visible descriptor cap, including color/data level-zero aliases.
+Descriptor pressure reduces optional chains rather than rejecting an otherwise fitting declared graph.
+A rejected optional chain keeps declared levels. The declared graph must still fit its existing budgets.
+The retained-pixel allowance is not a total transient-memory cap: RGBA copies, boolean arrays,
+frontier/ring list capacities, histograms and temporary alpha/tie buffers are separate. Long helper
+scans check cancellation at bounded intervals, including coverage and window inference.
+
+`NativeSceneViewSnapshot.DisplayFiltering` is an immutable completed-admission snapshot for a
+filtered scene and is null on the unchanged Declared path. `CaptureWithReportAsync` returns a
+`NativeSceneCaptureResult` containing the image and the exact same attempt's report, after the
+existing native/source retirement succeeds. Queued captures cannot replace those facts. Existing
+`CaptureAsync` retains its image-only contract; failed or canceled attempts return no result.
+
+The candidate's portable tests and native gallery controls are authored but unexecuted at staging.
+The gallery checks real checker/cutout readbacks with failing off controls, inset border rejection,
+point magnification, authored tails, original coverage targets, precision preservation, budget
+fallback and queued report association. Full analyzer builds, portable cases and native receipts
+remain required. Oblique anisotropy, N=2/4/8/16 and timing acceptance belong to the next slice.
+
+
+## Application component views with display mipmaps
+
+Application draw routes retain their original prepared base-color level zero and declared sampler when distant
+filtering is enabled. Built-in material views retain the requested display chains. The component SRV exposes one
+UNORM level for RGBA8 or the original prepared float components, without an sRGB view conversion.
+
+An unchanged primary or data level is shared by exact prepared-object identity. When both display bases differ,
+one original-level resource is added for that selected base-color image. Its adapter allocation and copy footprint
+participate in the same optional-chain admission, packed staging pages, upload order and GPU retirement as the
+other resources. A rejected optional chain returns to the unchanged declared graph. Sampler descriptions that
+match completely share a descriptor; differing descriptions reserve a separate declared component sampler inside
+the existing 2,048-descriptor cap. Only selected base-color identities require these extra resources or samplers.

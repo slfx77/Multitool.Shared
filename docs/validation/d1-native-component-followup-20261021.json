@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-22T01:39:08.226Z",
+  "status": "NATIVE_R6_HELPER_PASSED_MANAGED_COHORT_AND_OVERALL_D1_OPEN",
+  "scope": "Current D1 follow-up; historical R5 evidence is not qualification of the newer four-file sampler candidate.",
+  "canonicalCheckpoint": "f726ca8d338324cb5b53fc5d50a6404ac94cf424",
+  "s2MergedAt": "994fc31dbe42fc247e958fcd0fb95eff8d40b62c",
+  "integration": {
+    "sourceCommitted": false,
+    "deliveryPathsApplied": 35,
+    "deliveryPathsTotal": 36,
+    "additionalNativeRepairPaths": 3,
+    "heldPeerPaths": [
+      "src/Slfx77.Multitool.Core/Resources/en-US.json"
+    ],
+    "heldStringEdits": 4,
+    "allFourReleasedOverlapsApplied": true,
+    "consumerPinsChanged": false,
+    "genericPreparation": "Declared",
+    "trilinearAnisotropy": 1,
+    "anisotropicFilteringImplemented": false
+  },
+  "historicalR5": {
+    "executionSourceHead": "994fc31dbe42fc247e958fcd0fb95eff8d40b62c",
+    "sourceAndProductFreeze": {
+      "path": "TestOutput/d1-native-successor-20261021/plan.execution-r5.json",
+      "sha256": "54fa59beed15154944d7a934f9d8ba4f6aade18d5d1ef76d333b65d229f19b1d"
+    },
+    "sourceFileCount": 40,
+    "productCount": 19,
+    "sourceAndProductsRemainHistorical": true,
+    "currentCandidateQualifiedByThisRun": false,
+    "selectedMethod": "WorldViewerProbeSceneSampling.CheckAsync",
+    "invocations": 1,
+    "plannedCaptureCalls": 52,
+    "plannedPngs": 34,
+    "sourceTokenSeconds": 120,
+    "checks": 399,
+    "passedChecks": 397,
+    "failedChecks": 2,
+    "traceRows": 400,
+    "actualPngs": 16,
+    "failures": [
+      "component-minification-point",
+      "windowless-run"
+    ],
+    "pixels": {
+      "customPoint": {
+        "coordinate": [
+          12,
+          28
+        ],
+        "actualSrgb": 225,
+        "expectedSrgb": 255,
+        "passed": false
+      },
+      "stockFiltered": {
+        "coordinate": [
+          44,
+          28
+        ],
+        "actualSrgb": 188,
+        "expectedSrgb": 188,
+        "passed": true
+      }
+    },
+    "unreached": [
+      "later linear-control capture",
+      "background-growth itinerary",
+      "native-retirement acceptance"
+    ],
+    "taskTerminal": true,
+    "traceDisposed": true,
+    "processAbsent": true,
+    "logsSettled": true,
+    "outerLeaseReleased": true,
+    "killAttempted": false,
+    "nativeRetirementProved": false,
+    "fullNativeAcceptance": false,
+    "receipts": [
+      {
+        "path": "TestOutput/d1-native-successor-20261021/outputs-r5/capture-result.json",
+        "sha256": "5bac88882f91a3bae3a70637c3a70b31dee4e41011a0fbb70adc67a31431d016"
+      },
+      {
+        "path": "TestOutput/d1-native-successor-20261021/outputs-r5/worker-result.json",
+        "sha256": "b3d82679239504a8b200aba3e87d448143418483d5b67ba4ab38deb41e9e6fc8"
+      },
+      {
+        "path": "TestOutput/d1-native-successor-20261021/outputs-r5/sampling.jsonl",
+        "sha256": "da51ae11390bf01d05408a07512818d6841b52494c0f7fa2ee778f90a026ee6e"
+      },
+      {
+        "path": "TestOutput/d1-native-successor-20261021/supervisor-r5-result.json",
+        "sha256": "1668040dec80b41bf96deb7b01a1048ab705cf26cb9e7a9a9e658c7173739adb"
+      },
+      {
+        "path": "TestOutput/d1-native-successor-20261021/root-visual-review-r5-failure.json",
+        "sha256": "0625a6a9c3ab002d14634c87e26c212ca69081cc9e75eab0aeb3ddd84753bce9"
+      }
+    ]
+  },
+  "componentCorrection": {
+    "implemented": true,
+    "qualificationStatus": "BUILDS_BINDINGS_AND_NATIVE_HELPER_PASSED_MANAGED_COHORT_OPEN",
+    "files": [
+      "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs"
+    ],
+    "behavior": "Component samplers retain source filter/wrap fields, allow unbounded MaxLOD and use the existing one-level SRV. Admission and native creation compare the complete descriptor.",
+    "gallerySamplerExpectationTargets": {
+      "floatTransport": 26,
+      "declaredBudget": 38,
+      "backgroundDeclaredBudget": 38
+    },
+    "galleryExpectationsReconciliationPendingAtRecordStart": false,
+    "portableCohortTarget": {
+      "cases": 66,
+      "methods": 23,
+      "samplerCases": 38,
+      "samplerMethods": 5
+    },
+    "requiredQualification": [
+      "renderer Full build",
+      "portable test Full build and affected 66/23 cohort",
+      "Gallery Full build",
+      "unchanged full native sampling itinerary"
+    ],
+    "ordinaryDeclaredMixedNonmipBindingsOpen": true,
+    "globalOrdinarySamplerUnclamp": false,
+    "uvsChanged": false,
+    "pixelExpectationsChanged": false,
+    "tolerancesChanged": false,
+    "captureOrTimeLimitsChanged": false,
+    "sourceFreeze": {
+      "path": "TestOutput/d1-component-sampler-fix-20261021/source-freeze.json",
+      "sha256": "e4ec7fb019f254a81da3b80a429d1c7bcec6cb5399af5fa4f498d98f9e08a2f8"
+    },
+    "builds": {
+      "renderer": {
+        "warnings": 107,
+        "errors": 0,
+        "receipt": "TestOutput/d1-component-sampler-fix-20261021/renderer-build.json",
+        "compilerElapsed": "00:10:53.67"
+      },
+      "portableTests": {
+        "warnings": 57,
+        "errors": 0,
+        "receipt": "TestOutput/d1-component-sampler-fix-20261021/tests-build.json",
+        "compilerElapsed": "00:10:00.13"
+      },
+      "gallery": {
+        "state": "PASSED",
+        "warnings": 291,
+        "errors": 0,
+        "receipt": "TestOutput/d1-component-sampler-fix-20261021/gallery-build.json",
+        "compilerElapsed": "00:38:08.80",
+        "performanceSummaryRequested": true,
+        "timings": {
+          "cscMilliseconds": 948260,
+          "cscCalls": 2,
+          "xamlPrecompileMilliseconds": 732954,
+          "coreCompileMilliseconds": 215426
+        },
+        "sourceAndResourceStable": true
+      }
+    },
+    "managedCohort": {
+      "accepted": false,
+      "casesPassed": null,
+      "casesFailed": null,
+      "expectedCases": 66,
+      "expectedMethods": 23,
+      "timeoutSeconds": 180,
+      "receipt": "TestOutput/d1-component-sampler-fix-20261021/tests-result.json",
+      "processAbsent": true,
+      "streamsSettled": true,
+      "leaseReleased": true,
+      "helpDiagnostics": [
+        "TestOutput/d1-component-sampler-fix-20261021/apphost-help.json",
+        "TestOutput/d1-component-sampler-fix-20261021/console-help.json"
+      ],
+      "laterDefaultHelpAbsence": "TestOutput/d1-component-sampler-fix-20261021/apphost-help-later-absence.json",
+      "blockedFrame": "UNLOCALIZED; empty output does not identify a test body or host phase"
+    },
+    "sourceBoundExceptions": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+        "sourceSha256": "f462deff867f233a1466fb8f773de8ef1250fd1aae2237b8d279d47e537a8a3b",
+        "line": 284,
+        "column": 87,
+        "code": "S1244",
+        "expression": "alpha.Equals(1f)",
+        "justification": "Cutout coverage is only safe at exactly unit vertex alpha. A nearby value changes the alpha test; non-finite alpha remains rejected by the adjacent finite check. Introducing an epsilon would admit unsupported coverage cases.",
+        "invalidation": "Any source edit invalidates this exception until exact source/line/contract is rechecked.",
+        "recheckedContractUnchanged": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexelWindows.cs",
+        "sourceSha256": "103e1048fe25a0abf2d8337dcba8e5d3bedc5c8761379d0751eb0b39f92ade7b",
+        "line": 181,
+        "column": 29,
+        "code": "S1244",
+        "expression": "high.Equals(interval + 1)",
+        "justification": "The exact right endpoint wraps to zero; adjacent representable coordinates keep their own texels. The method rejects non-finite bounds first. An epsilon would widen or shift the sampled window incorrectly.",
+        "invalidation": "Any source edit invalidates this exception until exact source/line/contract is rechecked."
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+        "sourceSha256": "3c9822085378c04faf752ab926b342667f740be8c7cc3652874547f33d7a9af3",
+        "line": 814,
+        "column": 78,
+        "code": "S3877",
+        "expression": "throw _ownership.Injected",
+        "justification": "Deliberate synchronous first-attempt IDisposable failure before pipeline/native release. Returning normally or changing timing would erase the native-before-source retained-cleanup retry witness. Second disposal attempt succeeds; exact injected exception identity is asserted.",
+        "invalidation": "Source changes invalidate this exact exception.",
+        "recheckedContractUnchanged": true,
+        "currentBuildConfirmationPending": false,
+        "currentBuildLog": "TestOutput/d1-component-sampler-fix-20261021/gallery-build.log"
+      }
+    ],
+    "currentChangedRendererFindings": {
+      "actionable": 0,
+      "intentionalExactComparison": 1,
+      "inheritedNestedTernary": 1,
+      "testFileFindings": 0,
+      "gallery": "PENDING_BUILD"
+    },
+    "nativeR6Scope": "Completed exact existing data helper once. This qualifies only its preserved cases and scoped owner retirement, not managed cohort, ordinary Declared mixed nonmip bindings, GUI, consumers, anisotropy or million-texture acceptance.",
+    "currentBuildBindings": {
+      "path": "TestOutput/d1-component-sampler-fix-20261021/post-build-binding/qualification.json",
+      "sha256": "509782c0344e21117091e7432543ac07a7554034f53617ac5b7e041eda22ab7e",
+      "passed": true,
+      "freshProducers": 3,
+      "changedPhysicalCoverageOccurrences": 5,
+      "sourceGuardPaths": 40,
+      "deployedCopyMatches": 16,
+      "copiesPerformed": 0
+    }
+  },
+  "retainedQualification": {
+    "componentCases": 140,
+    "componentMethods": 62,
+    "unchangedCohortRepeated": false,
+    "integrationFullBuildWarnings": {
+      "Core": 187,
+      "WinUI": 107,
+      "Renderer": 107,
+      "Gallery": 291
+    },
+    "integrationFullBuildErrors": 0,
+    "newCandidateQualifiedByRetainedBuilds": false,
+    "compiledPresenterHostAssertionsUnexecuted": 6
+  },
+  "memoryTool": {
+    "commit": "f726ca8d338324cb5b53fc5d50a6404ac94cf424",
+    "evidence": {
+      "path": "docs/validation/native-build-memory-20261021.json",
+      "sha256": "a2b3dd1eeb042c95cba51ee91a605b9a761a4109a570e83ac0602731a1e21a4c"
+    },
+    "testsPassed": 28,
+    "unittestSeconds": 39.292,
+    "actualK32Observation": true,
+    "currentThresholdsPreserved": true,
+    "implicitWslStartup": false,
+    "r2StallCauseProven": false,
+    "rendererAcceptance": false
+  },
+  "reviewPage": {
+    "url": "http://127.0.0.1:8768/",
+    "items": 77,
+    "requirements": 48,
+    "sampleCards": 29,
+    "sampleAliases": 111,
+    "savedFeedbackEventFloor": 13,
+    "actualFailedR5Images": 3,
+    "overviewMetadataRefresh": "SEPARATE_PREPARATION"
+  },
+  "remainingGates": [
+    "peer-held catalog strings",
+    "candidate build/test/native qualification",
+    "ordinary Declared mixed nonmip bindings",
+    "presenter/host/Gallery interaction",
+    "actual application consumers and pins",
+    "growth/fault/1x and 4x native coverage",
+    "platform validation",
+    "whole-program M6",
+    "release readiness"
+  ],
+  "historicalCanonicalReceipt": {
+    "path": "docs/validation/d1-canonical-integration-20261021.json",
+    "sha256": "e3d12b8458113198e9af5e03ac3235004aa1d03824fc22cc6c7ba487db7e0549"
+  },
+  "historicalReceiptsRewritten": false,
+  "consumerAcceptance": false,
+  "guiAcceptance": false,
+  "releaseReady": false,
+  "offlineWaitTrace": {
+    "path": "TestOutput/d1-canonical-integration-20261021/s2-integration/gallery-r3-wait-r2.nettrace",
+    "profilerSamples": 41124,
+    "methodRundownRecords": 1138,
+    "ilToNativeMaps": 1003,
+    "readerReportedLostEvents": 43450,
+    "blockingManagedFrameEstablished": false,
+    "newCaptures": 0,
+    "newConversionFiles": 0,
+    "scope": "Existing trace only. Loaded-method rundown names do not identify the blocking operation. No exposed stack/wait/contention events; bounded analysis stopped."
+  },
+  "lastCompletedBuild": {
+    "phase": "Gallery Full",
+    "execSession": 58694,
+    "dotnetProcessId": 91372,
+    "dotnetStartedUtc": "2026-10-22T00:52:26.6751310Z",
+    "latestObservedChild": {
+      "processName": "XamlCompiler",
+      "processId": 80864,
+      "startedUtc": "2026-10-22T01:16:29.2649183Z"
+    },
+    "sourceFreezeSha256": "e4ec7fb019f254a81da3b80a429d1c7bcec6cb5399af5fa4f498d98f9e08a2f8",
+    "sdkDeadlineMinutes": null,
+    "observedAtUtc": "2026-10-22T01:18:22.050Z",
+    "pending": "Terminal build receipt, then the prepared three-producer source and 16-copy binding.",
+    "state": "TERMINAL_EXIT_0",
+    "completedUtc": "2026-10-22T01:31:02.2062026+00:00"
+  },
+  "nativeR6": {
+    "plan": {
+      "path": "TestOutput/d1-component-sampler-fix-20261021/native-r6/plan.execution-r6.json",
+      "sha256": "8e0d4ad71c07f42405d262497ddc907ab5474aee29c88a6f5c4fe8afdb79f7cf"
+    },
+    "supervisor": {
+      "path": "TestOutput/d1-component-sampler-fix-20261021/native-r6/supervisor-r6-result.json",
+      "sha256": "952f275820085ff3226d13322b6de311acf94dfb116164134ab3c15c7f11efbc",
+      "accepted": true,
+      "elapsedSeconds": 137.6979948,
+      "normalOuterReleaseProved": true,
+      "nativeRetirementProved": true,
+      "processAbsent": true,
+      "logsSettled": true,
+      "killAttempted": false,
+      "exitCode": 0
+    },
+    "outerReceipt": {
+      "path": "TestOutput/d1-component-sampler-fix-20261021/native-r6/outputs-r6/capture-result.json",
+      "sha256": "0a36fda9595d477b35b29481254c7efadf575b0a277d3411f66a3defd6073df3"
+    },
+    "workerReceipt": {
+      "path": "TestOutput/d1-component-sampler-fix-20261021/native-r6/outputs-r6/worker-result.json",
+      "sha256": "ddefe62c5f52bb73fe28f55693d99b6c4f3ed2cb6e2aa262bbb771c686caf26e"
+    },
+    "trace": {
+      "path": "TestOutput/d1-component-sampler-fix-20261021/native-r6/outputs-r6/sampling.jsonl",
+      "sha256": "89afc393fe428a2aa2e8b1321cd08a64da87e327197dec66b7a886f1a791644a",
+      "rows": 1160,
+      "checks": 1157,
+      "failures": 0,
+      "invocations": 1,
+      "traceDisposed": true
+    },
+    "pngCount": 34,
+    "pngBytes": 7615,
+    "skips": [
+      "component-million-texture-scene",
+      "scene-distance-anisotropy-acceptance"
+    ],
+    "rootVisualInspection": {
+      "actualPngsViewed": 4,
+      "beforeAfterPointPixels": {
+        "coordinate": [
+          12,
+          28
+        ],
+        "before": [
+          225,
+          225,
+          225,
+          255
+        ],
+        "after": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "linearControl": [
+          225,
+          225,
+          225,
+          255
+        ],
+        "stockUnchanged": [
+          188,
+          188,
+          188,
+          255
+        ],
+        "rhoMarkerUnchanged": [
+          0,
+          255,
+          0,
+          255
+        ]
+      },
+      "independentReadToolChunk": "fe82a4",
+      "originalPixelsAndUvPhasePreserved": true
+    },
+    "nativeHelperAccepted": true,
+    "currentManagedCohortAccepted": false,
+    "wholeD1Accepted": false,
+    "consumerAcceptance": false,
+    "guiAcceptance": false
+  },
+  "lastNativeDiagnostic": {
+    "execSession": 88466,
+    "planPath": "TestOutput/d1-component-sampler-fix-20261021/native-r6/plan.execution-r6.json",
+    "planSha256": "8e0d4ad71c07f42405d262497ddc907ab5474aee29c88a6f5c4fe8afdb79f7cf",
+    "state": "TERMINAL_EXIT_0",
+    "currentManagedCohortAccepted": false,
+    "overallIntegrationAccepted": false
+  }
+}

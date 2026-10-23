@@ -67,6 +67,10 @@ public sealed record NativeSceneViewSnapshot(
     /// <summary>Gets the current appearance's triangle-edge mode without exposing a mutable renderer.</summary>
     public bool Wireframe { get; init; }
 
+    /// <summary>Gets the prepared display-filtering facts, including native admission once the graph initializes.</summary>
+    /// <remarks>Null before preparation; a report does not itself prove a presented frame or native acceptance.</remarks>
+    public NativeSceneDisplayFilteringReport? DisplayFiltering { get; init; }
+
     /// <summary>Gets the original authored camera-placement node, or null for the retained free camera.</summary>
     public int? AuthoredCameraNodeIndex { get; init; }
 }

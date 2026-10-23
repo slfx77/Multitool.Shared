@@ -42,10 +42,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     constants for Bethesda units), the document's own collision for walking (else the shown geometry, composed with
 ///     the document's ground collision when it declares one: <see cref="WalkCollision" />), and the document's start
 ///     pose (else a view of the whole scene). <see cref="NativeSceneCameraControls" /> head the settings
-///     panel, followed by the display settings: faithful texture filtering, which presents every texture point sampled at
-///     full resolution as the classic software renderers drew it (<see cref="WorldSceneTextureFiltering" />), and, when
-///     the scene's models declare layer sets, one switch per set without alternatives (a dungeon's ceilings, for
-///     example), turned off through the layer lowering's hidden sets. A display change recomposes the shown scene from
+///     panel, followed by independent display settings: faithful texture filtering keeps nearby texture magnification
+///     point sampled (<see cref="WorldSceneTextureFiltering" />), while distant filtering requests display mipmaps for
+///     minification (<see cref="FilterDistantTextures" />). With distant filtering off, faithful filtering retains the
+///     classic full-resolution point sampling. When the scene's models declare layer sets, one switch per set without
+///     alternatives (a dungeon's ceilings, for example) turns them off through the layer lowering's hidden sets. A display
+///     change recomposes the shown scene from
 ///     the models already loaded and restores the camera, its mode and the selection once the new scene presents. All
 ///     of them are used through their public members only. Scenes over 4,096 placements, scenes that only
 ///     stream cells and scenes with nothing to show are refused with a visible message until chunk streaming arrives
@@ -79,8 +81,12 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private static readonly NativeSceneLimits Limits =
         new(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024);
 
-    private static readonly NativeScenePreparationOptions Preparation =
+    private static readonly NativeScenePreparationOptions DeclaredPreparation =
         new(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024);
+
+    private static readonly NativeScenePreparationOptions FilteredPreparation =
+        new(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024)
+        { DisplayFiltering = NativeSceneDisplayFiltering.Recommended };
 
     private readonly WorldSceneBackgroundCounter _backgroundCounter = new();
     private readonly NativeSceneCameraControls _cameraControls = new();
@@ -116,6 +122,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private readonly List<(string Key, object?[] Arguments)> _notes = [];
     private readonly NativeWorldScenePresenterOptions _options;
     private readonly ToggleSwitch _pointSampling = new();
+    private readonly ToggleSwitch _distantFiltering = new();
+    private readonly WorldSceneCompositionOwner _compositionOwner = new();
     private readonly RetiredResourceDisposal _retiredInputs = new();
     private readonly Grid _root = new();
     private readonly StackPanel _settings = new() { Spacing = 8 };
@@ -139,8 +147,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private long _operation;
     private CameraMotionMode _pendingMode;
     private bool _pointSampled;
+    private bool _filterDistant;
     private bool _preparing;
     private CancellationToken _presentationToken;
+    private WorldScenePresentation? _requestedPresentation;
     private bool _ready;
     private (CameraNavigationState? Camera, CameraMotionMode Mode, ulong? Selected)? _restore;
     private ulong? _selected;
@@ -164,15 +174,19 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _root.Children.Add(_loading);
         _root.Children.Add(_message);
         _pointSampled = _options.PointSampledTextures;
+        _filterDistant = _options.FilterDistantTextures;
         _hiddenLayerSets.UnionWith(_options.HiddenLayerSets);
         _pointSampling.IsOn = _pointSampled;
+        _distantFiltering.IsOn = _filterDistant;
         _settings.Children.Add(_cameraHeading);
         _settings.Children.Add(_cameraControls);
         _settings.Children.Add(_displayHeading);
         _settings.Children.Add(_pointSampling);
+        _settings.Children.Add(_distantFiltering);
         _settings.Children.Add(_layersHeading);
         _settings.Children.Add(_layers);
         _pointSampling.Toggled += OnPointSamplingToggled;
+        _distantFiltering.Toggled += OnDistantFilteringToggled;
         _root.Loaded += OnLoaded;
         _view.StateChanged += OnViewStateChanged;
         AutomationProperties.SetAutomationId(_root, "WorldScene");
@@ -185,6 +199,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         AutomationProperties.SetHeadingLevel(_displayHeading, AutomationHeadingLevel.Level3);
         AutomationProperties.SetHeadingLevel(_layersHeading, AutomationHeadingLevel.Level4);
         AutomationProperties.SetAutomationId(_pointSampling, "WorldScene.PointSampling");
+        AutomationProperties.SetAutomationId(_distantFiltering, "WorldScene.DistantFiltering");
         AutomationProperties.SetAutomationId(_layers, "WorldScene.Layers");
         RefreshText();
         UpdateDisplayControls();
@@ -249,6 +264,9 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
     /// <summary>Gets whether textures are presented point sampled at full resolution (faithful texture filtering).</summary>
     public bool PointSampledTextures => _pointSampled;
+
+    /// <summary>Gets whether the presenter requests display mipmaps for distant textures.</summary>
+    public bool FilterDistantTextures => _filterDistant;
 
     /// <summary>
     ///     Gets the frame counter the shown scene's screen background draws at, or null while no shown scene declares one.
@@ -352,14 +370,17 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         // A new presentation loads its models afresh; a display change recomposes from the ones loaded here.
         _models = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
         _restore = null;
+        _requestedPresentation = presentation;
+        _presentationToken = cancellationToken;
         return await PresentAsync(presentation, cancellationToken);
     }
 
     /// <summary>
-    ///     Turns faithful texture filtering on or off: textures point sampled at full resolution, as the classic software
-    ///     renderers drew them, or as their samplers declare. The shown scene is recomposed and keeps its camera.
+    ///     Turns faithful texture magnification on or off: hard texels up close, as the classic software renderers drew
+    ///     them, or as their samplers declare. Distant filtering controls minification independently; with it off,
+    ///     faithful filtering retains full-resolution point sampling. The shown scene is recomposed and keeps its camera.
     /// </summary>
-    /// <param name="pointSampled">Whether textures are point sampled.</param>
+    /// <param name="pointSampled">Whether texture magnification is point sampled.</param>
     /// <returns>
     ///     True when the shown scene now presents the setting, or nothing changed; false when no scene is shown (the
     ///     setting applies to the next one) or the recomposed scene could not be shown.
@@ -370,6 +391,19 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_pointSampled == pointSampled) return true;
         _pointSampled = pointSampled;
+        UpdateDisplayControls();
+        return await RecomposeAsync();
+    }
+
+    /// <summary>Changes display minification, keeping the shown scene's camera and cached source models.</summary>
+    /// <param name="filter">Whether to request display mipmaps.</param>
+    /// <returns>Whether the shown scene presents the setting; false also means it applies to the next scene.</returns>
+    /// <exception cref="ObjectDisposedException">The presenter was disposed.</exception>
+    public async Task<bool> SetFilterDistantTexturesAsync(bool filter)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_filterDistant == filter) return true;
+        _filterDistant = filter;
         UpdateDisplayControls();
         return await RecomposeAsync();
     }
@@ -400,10 +434,45 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private async Task<bool> PresentAsync(WorldScenePresentation presentation, CancellationToken cancellationToken)
     {
         var operation = ++_operation;
-        Reset(presentation, true);
-        _presentationToken = cancellationToken;
+        var models = _models;
+        // Admission is registered before Reset/Publish can reenter a public setter or dispose this presenter.
         try
         {
+            return await _compositionOwner.PresentAsync(
+                token => PresentCoreAsync(presentation, models, operation, token), cancellationToken);
+        }
+        catch (Exception failure)
+        {
+            if (IsStale(operation)) return false;
+            // Admission/cancellation callback failures can occur before PresentCore starts. Keep the existing
+            // visible failure/false-result contract; the owner still retains callback failures for shutdown.
+            _bound = false;
+            _ready = false;
+            _preparing = false;
+            _notes.Clear();
+            _backgroundCounter.Clear();
+            UpdateBackgroundTimer();
+            _failure = failure;
+            _messageText = Message("WorldScene.Failed", failure.Message);
+            Publish();
+            return false;
+        }
+    }
+
+    /// <summary>Runs the complete presentation under owned cancellation and the single preparation slot.</summary>
+    /// <param name="presentation">The requested scene, independent of the previously shown presentation.</param>
+    /// <param name="models">The exact request's reusable source-model cache.</param>
+    /// <param name="operation">The operation identity registered before callbacks.</param>
+    /// <param name="cancellationToken">The retained selection token, linked to the external presentation lifetime.</param>
+    /// <returns>Whether this operation adopted its scene before cancellation or supersession.</returns>
+    private async Task<bool> PresentCoreAsync(WorldScenePresentation presentation,
+        ConcurrentDictionary<string, ModelDocument?> models, long operation, CancellationToken cancellationToken)
+    {
+        try
+        {
+            RequireCurrent(operation, cancellationToken);
+            Reset(presentation, true);
+            RequireCurrent(operation, cancellationToken);
             var document = presentation.Document;
             var plan = WorldSceneCompositionPlan.Create(document, _options.ExcludedStates,
                 _options.MaximumPlacements, cancellationToken);
@@ -413,7 +482,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             // The composition runs off the UI thread: it takes a snapshot of the display settings.
             HashSet<string>? hidden = _hiddenLayerSets.Count == 0 ? null : new(_hiddenLayerSets, StringComparer.Ordinal);
             var pointSampled = _pointSampled;
-            var models = _models;
+            var preparation = _filterDistant ? FilteredPreparation : DeclaredPreparation;
             var composition = await Task.Run(
                 () => WorldSceneModelComposer.ComposeAsync(presentation, plan, content, hidden, pointSampled, models,
                     cancellationToken),
@@ -446,7 +515,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             var composed = map.Document;
             // World cameras, placements and collision already share these exact source-coordinate numbers.
             var replaced = await _view.ReplaceAsync(
-                _ => Task.FromResult(NativeSceneInput.CreateInSourceCoordinates(composed, composed.DefaultSceneIndex)), Preparation,
+                _ => Task.FromResult(NativeSceneInput.CreateInSourceCoordinates(composed, composed.DefaultSceneIndex)), preparation,
                 appearance, Limits, cancellationToken);
             RequireCurrent(operation, cancellationToken);
             if (!replaced)
@@ -542,13 +611,20 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     public async Task ClearAsync()
     {
         if (_disposed) return;
-        ++_operation;
-        Reset(null, false);
+        var operation = ++_operation;
+        _requestedPresentation = null;
+        _presentationToken = CancellationToken.None;
         _models = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
         _restore = null;
-        _cameraControls.ClearBinding();
-        _input?.ClearBinding();
-        await _view.ClearAsync();
+        await _compositionOwner.ClearAsync(token =>
+        {
+            RequireCurrent(operation, token);
+            Reset(null, false);
+            RequireCurrent(operation, token);
+            _cameraControls.ClearBinding();
+            _input?.ClearBinding();
+            return Task.CompletedTask;
+        }, _view.ClearAsync);
     }
 
     /// <inheritdoc />
@@ -792,6 +868,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         }
 
         if (!_ready && TryCompleteReady()) Publish();
+        else if (PublishNotes()) StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Applies the initial movement mode once the bound scene has presented, and marks the presenter ready.</summary>
@@ -892,7 +969,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <returns>Whether the recomposed scene is shown; false when no scene is shown or preparing.</returns>
     private async Task<bool> RecomposeAsync()
     {
-        if (_disposed || Presentation is not { } presentation || (!_bound && !_preparing)) return false;
+        if (_disposed || _requestedPresentation is not { } presentation) return false;
         var token = _presentationToken;
         if (token.IsCancellationRequested) return false;
         if (_bound) _restore = (CaptureCamera(), _input?.Mode ?? _options.InitialMode, _selected);
@@ -946,6 +1023,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             var enabled = !_disposed && !_preparing;
             _pointSampling.IsOn = _pointSampled;
             _pointSampling.IsEnabled = enabled;
+            _distantFiltering.IsOn = _filterDistant;
+            _distantFiltering.IsEnabled = enabled;
             foreach (var toggle in _layers.Children.OfType<CheckBox>())
             {
                 toggle.IsChecked = toggle.Tag is string id && !_hiddenLayerSets.Contains(id);
@@ -969,6 +1048,15 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         if (_updatingDisplay || _disposed) return;
         _ = SetPointSampledTexturesAsync(_pointSampling.IsOn);
+    }
+
+    /// <summary>Applies the distance filtering switch.</summary>
+    /// <param name="sender">The switch.</param>
+    /// <param name="args">Unused.</param>
+    private void OnDistantFilteringToggled(object sender, RoutedEventArgs args)
+    {
+        if (_updatingDisplay || _disposed) return;
+        _ = SetFilterDistantTexturesAsync(_distantFiltering.IsOn);
     }
 
     /// <summary>Applies a layer set's switch.</summary>
@@ -1086,7 +1174,6 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         SourceLowerings = [];
         WalkBody = null;
         GroundCoveredNodeCount = 0;
-        _presentationToken = CancellationToken.None;
         _backgroundCounter.Clear();
         UpdateBackgroundTimer();
         if (presentation is null) BuildLayerToggles();
@@ -1102,11 +1189,20 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Publishes a new <see cref="Notes" /> list when the collected notes differ from the published ones.</summary>
-    private void PublishNotes()
+    /// <summary>Publishes collected notes and any current shown scene's completed display-filtering limitation.</summary>
+    /// <returns>True when the published notes changed.</returns>
+    private bool PublishNotes()
     {
-        if (SameNotes(Notes, _notes)) return;
-        Notes = [.. _notes.Select(static note => WorldSceneNote.Create(note.Key, note.Arguments))];
+        var notes = _notes.ToList();
+        var snapshot = _view.Snapshot;
+        if (_bound && _ready && _failure is null &&
+            snapshot is { IsSourceCurrent: true, DisplayFiltering: { IsTextureAdmissionComplete: true } filtering } &&
+            ReferenceEquals(snapshot.Document, _composition?.Map?.Document) && filtering.Filtering.FiltersDistance &&
+            (filtering.BudgetImageCount > 0 || filtering.FloatImageCount > 0 || filtering.SamplerFallbackImageCount > 0))
+            notes.Add(Message("WorldScene.DistantFilteringStatus"));
+        if (SameNotes(Notes, notes)) return false;
+        Notes = [.. notes.Select(static note => WorldSceneNote.Create(note.Key, note.Arguments))];
+        return true;
     }
 
     /// <summary>Compares published notes with the collected ones by key and argument values, in order.</summary>
@@ -1175,6 +1271,12 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         AutomationProperties.SetName(_pointSampling, pointSampling);
         AutomationProperties.SetHelpText(_pointSampling, pointSamplingHelp);
         ToolTipService.SetToolTip(_pointSampling, pointSamplingHelp);
+        var distant = _strings.GetString("WorldScene.DistantFiltering");
+        var distantHelp = _strings.GetString("WorldScene.DistantFilteringHelp");
+        _distantFiltering.Header = distant;
+        AutomationProperties.SetName(_distantFiltering, distant);
+        AutomationProperties.SetHelpText(_distantFiltering, distantHelp);
+        ToolTipService.SetToolTip(_distantFiltering, distantHelp);
         _layersHeading.Text = _strings.GetString("WorldScene.Layers");
         AutomationProperties.SetName(_layers, _layersHeading.Text);
         AutomationProperties.SetName(_view, _strings.GetString("WorldScene.Viewport"));
@@ -1218,8 +1320,22 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private async Task DisposeCoreAsync()
     {
         List<Exception> failures = [];
+        try
+        {
+            // Close admission and drain composition, layout and native-adoption continuations before releasing
+            // their borrowed source or touching final native retirement. Noncooperative providers are not abandoned.
+            await _compositionOwner.DisposeAsync();
+        }
+        catch (Exception failure)
+        {
+            // LatestOnlyJob reports callback failures after drainage and retains that historical failure on retry.
+            failures.Add(failure);
+        }
+        _requestedPresentation = null;
+        _presentationToken = CancellationToken.None;
         _root.Loaded -= OnLoaded;
         _pointSampling.Toggled -= OnPointSamplingToggled;
+        _distantFiltering.Toggled -= OnDistantFilteringToggled;
         if (_backgroundTimer is { } backgroundTimer)
         {
             backgroundTimer.Tick -= OnBackgroundTick;

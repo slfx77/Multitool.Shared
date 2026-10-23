@@ -88,11 +88,15 @@ public sealed class NativeWorldScenePresenterOptions
     }
 
     /// <summary>
-    ///     Gets whether scenes open with faithful texture filtering: every texture point sampled at full resolution, as
-    ///     the classic software renderers drew them; false by default (textures sampled as their samplers declare). The
+    ///     Gets whether scenes open with faithful magnification: hard texels up close, as the classic software renderers
+    ///     drew them; false by default. Distant textures follow FilterDistantTextures. The
     ///     presenter's display settings change it while a scene is shown.
     /// </summary>
     public bool PointSampledTextures { get; init; }
+
+    /// <summary>Gets whether scenes initially filter distant textures with display mipmaps; true by default.</summary>
+    /// <remarks>This is a viewer setting; generic scene preparation and capture remain Declared by default.</remarks>
+    public bool FilterDistantTextures { get; init; } = true;
 
     /// <summary>
     ///     Gets the identities of the layer sets scenes open with turned off (for example a dungeon's ceilings); empty by

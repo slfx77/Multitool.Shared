@@ -189,6 +189,8 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             await WorldViewerProbeSampling.CheckAsync(_host, _trace);
             await WorldViewerProbeShapeStress.CheckAsync(_host, _trace, _source.ShapeListNamed);
             await WorldViewerProbeTiles.CheckAsync(_host, _trace);
+            await WorldViewerProbeSceneSampling.CheckAsync(_trace);
+            await WorldViewerProbeSceneSampling.CheckPresenterOwnershipAsync(_graphics, _trace);
             stages = true;
         }
         catch (Exception failure)
@@ -553,6 +555,10 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             Format($"pixel={Describe(hidden)}"));
 
         await CheckDisplaySettingsAsync(presenter);
+        var display = SharedStrings.Create(_localization.Language.Culture, _localization.Language.IsPseudoLocalized);
+        await WorldViewerProbeSceneSampling.CheckPresenterFilteringNotesAsync(presenter, _trace,
+            note => status.Text == (note?.Render(display) ?? ""));
+        await WorldViewerProbeSceneSampling.CheckPresenterNativeClearAsync(presenter, _trace);
 
         var back = await SelectComboItemAsync(viewMode, Require<ComboBoxItem>("World.ViewMode.Map2D", viewMode));
         _trace.Check("layered-scene-returns-to-map", back && _host.Mode == WorldViewerMode.Map2D,
@@ -577,6 +583,10 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var alternative = Find<CheckBox>(_host, "WorldScene.Layer." + WorldViewerProbeContent.VariantASetId);
         var empty = Find<CheckBox>(_host, "WorldScene.Layer." + WorldViewerProbeContent.EmptySetId);
         var filtering = Find<ToggleSwitch>(_host, "WorldScene.PointSampling");
+        var distant = Find<ToggleSwitch>(_host, "WorldScene.DistantFiltering");
+        _trace.Check("distant-filtering-default-is-listed-and-named", distant is { IsOn: true, IsEnabled: true } &&
+            !string.IsNullOrWhiteSpace(AutomationProperties.GetName(distant)) &&
+            presenter.SceneView.Snapshot.DisplayFiltering?.Filtering.FiltersDistance == true);
         _trace.Check("display-settings-listed-and-named",
             terrain is { IsChecked: true, IsEnabled: true } && alternative is null && empty is null &&
             filtering is { IsOn: false, IsEnabled: true } &&
@@ -634,6 +644,18 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         _trace.Check("faithful-filtering-off-restores-authored-filters",
             smooth && smoothReady && !presenter.PointSampledTextures && restored.SequenceEqual(authored),
             Format($"smooth={smooth}; ready={smoothReady}; shown={string.Join(',', restored.Select(static sampler => sampler.MinFilter + "/" + sampler.MagFilter))}"));
+
+        camera = presenter.CaptureCamera() ?? throw new InvalidOperationException("The 3D camera is unbound.");
+        var distanceOff = await presenter.SetFilterDistantTexturesAsync(false);
+        var distanceOffReady = await WaitForRecompositionAsync(presenter, camera.Pose.Position);
+        _trace.Check("distant-filtering-off-retains-camera-and-declared-samplers", distanceOff && distanceOffReady &&
+            !presenter.FilterDistantTextures && presenter.SceneView.Snapshot.DisplayFiltering is null &&
+            presenter.SceneView.Snapshot.Document?.Samplers.SequenceEqual(authored) == true);
+        var distanceOn = await presenter.SetFilterDistantTexturesAsync(true);
+        var distanceOnReady = await WaitForRecompositionAsync(presenter, camera.Pose.Position);
+        _trace.Check("distant-filtering-on-restores-policy-without-document-mutation", distanceOn && distanceOnReady &&
+            presenter.FilterDistantTextures && presenter.SceneView.Snapshot.DisplayFiltering?.Filtering.FiltersDistance == true &&
+            presenter.SceneView.Snapshot.Document?.Samplers.SequenceEqual(authored) == true);
     }
 
     /// <summary>Waits until a display change's recomposed scene has presented and its camera is back where it was.</summary>

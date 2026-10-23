@@ -21,9 +21,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     <para>
 ///         The texture's view lives in the descriptor the scene's texture graph reserved for it, so drawing never
 ///         changes descriptor heaps. Texture and banks only grow, in whole 64-texel columns and 16-row bands and by at
-///         least a quarter, and are charged to the texture budget the scene's own textures leave. Growing waits for
-///         every submitted GPU use before it releases the old resources and rewrites the view. GPU retirement precedes
-///         disposal, as for every renderer child.
+///         least a quarter. Their exact allocation is reserved before optional scene mip chains. Growing waits for every
+///         submitted GPU use before it releases the old resources and rewrites the view. GPU retirement precedes disposal,
+///         as for every renderer child.
 ///     </para>
 /// </remarks>
 internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionParticipant
@@ -38,6 +38,7 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
     private readonly RetiredResourceDisposal _pipelineResources = new();
     private readonly ulong[] _rowBytes = new ulong[1];
     private readonly uint[] _rows = new uint[1];
+    private readonly Func<ulong, CancellationToken, SceneTextureResources> _admitTextures;
     private readonly uint _sampleCount;
     private readonly SceneScreenBackgroundUploadState _state = new();
     private int _capacityHeight;
@@ -56,11 +57,14 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
     /// <summary>Retains the device and sample count; no native resource is created yet.</summary>
     /// <param name="device">The renderer's borrowed device, on its owning thread.</param>
     /// <param name="sampleCount">The renderer's admitted color and depth sample count, one or four.</param>
+    /// <param name="admitTextures">Reserves the exact background allocation before creating its replacement storage.</param>
     /// <exception cref="ArgumentNullException">The device is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The sample count is neither one nor four.</exception>
-    internal SceneScreenBackgroundPass(Direct3D12Device device, uint sampleCount)
+    internal SceneScreenBackgroundPass(Direct3D12Device device, uint sampleCount,
+        Func<ulong, CancellationToken, SceneTextureResources> admitTextures)
     {
         ArgumentNullException.ThrowIfNull(device);
+        ArgumentNullException.ThrowIfNull(admitTextures);
         if (sampleCount is not (1 or 4))
         {
             throw new ArgumentOutOfRangeException(nameof(sampleCount));
@@ -68,6 +72,7 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
 
         _device = device;
         _sampleCount = sampleCount;
+        _admitTextures = admitTextures;
         _bankUses = [new SceneBufferUse(device), new SceneBufferUse(device)];
         _pipelineResources.Add(ReleasePipelines, "screen background pipeline");
     }
@@ -136,34 +141,37 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
     /// <summary>Asks the source for this frame's image and stages its upload before the frame is recorded.</summary>
     /// <param name="source">The scene's borrowed source.</param>
     /// <param name="request">The target size, camera frame and background frame of the frame being staged.</param>
-    /// <param name="textures">The scene's texture graph holding the reserved view.</param>
-    /// <param name="maximumBytes">The texture budget the scene's own textures leave.</param>
+    /// <param name="maximumBytes">The complete scene texture budget, including this pass's required capacity.</param>
+    /// <param name="cancellationToken">Cancellation around source callbacks and throughout capacity preparation.</param>
     /// <exception cref="InvalidOperationException">
-    ///     The source describes an image outside the limits, the image exceeds the remaining texture budget, the
+    ///     The source describes an image outside the limits, the image exceeds the scene texture budget, the
     ///     adapter returns an unexpected copy layout, or the pass is not initialized. The source's own exceptions
     ///     propagate unchanged. The caller faults its frame either way.
     /// </exception>
-    internal void Prepare(IScreenBackgroundSource source, in ScreenBackgroundRequest request,
-        SceneTextureResources textures, ulong maximumBytes)
+    internal void Prepare(IScreenBackgroundSource source, in ScreenBackgroundRequest request, ulong maximumBytes,
+        CancellationToken cancellationToken)
     {
         VerifyReady();
         ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(textures);
         _prepared = false;
+        cancellationToken.ThrowIfCancellationRequested();
         var image = source.Describe(in request);
+        cancellationToken.ThrowIfCancellationRequested();
         if (!image.IsValid)
         {
             throw new InvalidOperationException(
                 $"The screen background source {source.GetType().FullName} described an image without a valid size.");
         }
 
-        EnsureCapacity(image, source, textures, maximumBytes);
+        EnsureCapacity(image, maximumBytes, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
         var bank = _state.Stage(image);
         if (bank >= 0)
         {
-            Fill(source, in request, image, bank);
+            Fill(source, in request, image, bank, cancellationToken);
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         _drawn = image;
         _prepared = true;
     }
@@ -205,12 +213,11 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
 
     /// <summary>Replaces the texture, banks and staging with larger ones when the image does not fit the capacity.</summary>
     /// <param name="image">The described image.</param>
-    /// <param name="source">The source, named in a budget failure.</param>
-    /// <param name="textures">The texture graph whose reserved view is rewritten.</param>
-    /// <param name="maximumBytes">The texture budget the scene's own textures leave.</param>
-    private void EnsureCapacity(ScreenBackgroundImage image, IScreenBackgroundSource source,
-        SceneTextureResources textures, ulong maximumBytes)
+    /// <param name="maximumBytes">The complete scene texture allowance checked before retiring existing capacity.</param>
+    /// <param name="cancellationToken">Cancellation before retirement, readmission and each allocation.</param>
+    private void EnsureCapacity(ScreenBackgroundImage image, ulong maximumBytes, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (_texture is not null && image.Width <= _capacityWidth && image.Height <= _capacityHeight)
         {
             return;
@@ -233,13 +240,11 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
         var bankBytes = SceneUploadBuffer.GetAllocationSize(_device, bankLength);
         var total = checked(textureBytes + 2 * bankBytes);
         if (total > maximumBytes)
-        {
-            throw new InvalidOperationException(
-                $"The screen background of {source.GetType().FullName} exceeds the texture budget the scene leaves.");
-        }
-
+            throw new InvalidOperationException("The screen background exceeds the scene texture budget.");
+        cancellationToken.ThrowIfCancellationRequested();
         // The old texture, view and banks may still be read by submitted frames: retire them first.
         _device.PrepareResourceUpdates();
+        cancellationToken.ThrowIfCancellationRequested();
         _imageResources.Dispose();
         _imageResources = new RetiredResourceDisposal();
         _texture = null;
@@ -249,17 +254,49 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
         _capacityHeight = 0;
         AllocationBytes = 0;
         _state.Forget();
+        cancellationToken.ThrowIfCancellationRequested();
+        // The old image is gone before optional scene mips are re-admitted, so every allocation fits at peak too.
+        var textures = _admitTextures(total, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
         var texture = _device.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
             HeapFlags.None, description, ResourceStates.PixelShaderResource);
         _imageResources.Add(texture, "screen background texture");
+        cancellationToken.ThrowIfCancellationRequested();
         for (var bank = 0; bank < _banks.Length; bank++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var upload = new SceneUploadBuffer(_device);
             _imageResources.Add(upload, "screen background upload bank");
             upload.Initialize(bankLength);
             _banks[bank] = upload;
+            cancellationToken.ThrowIfCancellationRequested();
         }
 
+        WriteDescriptor(texture, textures);
+        cancellationToken.ThrowIfCancellationRequested();
+        _staging = new uint[width * height];
+        cancellationToken.ThrowIfCancellationRequested();
+        _texture = texture;
+        _capacityWidth = width;
+        _capacityHeight = height;
+        AllocationBytes = total;
+    }
+
+    /// <summary>Restores the retained background view when the scene replaces its shader-visible heap.</summary>
+    /// <param name="textures">The replacement initialized texture graph.</param>
+    /// <remarks>The renderer proves old GPU use retired before replacing the graph.</remarks>
+    internal void RebindDescriptor(SceneTextureResources textures)
+    {
+        VerifyReady();
+        _device.VerifyResourceUpdateAccess();
+        if (_texture is { } texture) WriteDescriptor(texture, textures);
+    }
+
+    /// <summary>Writes the current image's view into the graph's reserved screen background slot.</summary>
+    /// <param name="texture">The owned image storage.</param>
+    /// <param name="textures">The initialized graph holding the reserved view.</param>
+    private void WriteDescriptor(ID3D12Resource texture, SceneTextureResources textures)
+    {
         _device.Device.CreateShaderResourceView(texture, new ShaderResourceViewDescription
         {
             Format = SceneScreenBackgroundPipeline.TextureFormat,
@@ -267,11 +304,6 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
             Shader4ComponentMapping = DefaultShaderComponentMapping,
             Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
         }, textures.GetScreenBackgroundCpuDescriptor());
-        _staging = new uint[width * height];
-        _texture = texture;
-        _capacityWidth = width;
-        _capacityHeight = height;
-        AllocationBytes = total;
     }
 
     /// <summary>Has the source write the image into managed rows at the copy pitch, then copies them into a bank.</summary>
@@ -279,10 +311,12 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
     /// <param name="request">The request the image was described for.</param>
     /// <param name="image">The described image.</param>
     /// <param name="bank">The bank the state chose, which the last submitted copy did not read.</param>
+    /// <param name="cancellationToken">Cancellation around the native wait, source callback and mapped copy.</param>
     /// <exception cref="InvalidOperationException">The adapter's copy layout differs from the admitted capacity.</exception>
     private void Fill(IScreenBackgroundSource source, in ScreenBackgroundRequest request, ScreenBackgroundImage image,
-        int bank)
+        int bank, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var upload = _banks[bank]!;
         var description = ResourceDescription.Texture2D(SceneScreenBackgroundPipeline.TextureFormat,
             (uint)image.Width, (uint)image.Height, 1, 1);
@@ -300,9 +334,13 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
         // The managed rows already sit at the copy pitch, so one write moves the whole image into the bank.
         var stride = checked((int)(rowPitch / sizeof(uint)));
         var rows = _staging.AsSpan(0, checked((image.Height - 1) * stride + image.Width));
+        cancellationToken.ThrowIfCancellationRequested();
         _bankUses[bank].PrepareWrite(_device);
+        cancellationToken.ThrowIfCancellationRequested();
         source.Fill(in request, in image, new ScreenBackgroundPixels(rows, image.Width, image.Height, stride));
+        cancellationToken.ThrowIfCancellationRequested();
         upload.Write<uint>(rows, 0, _bankUses[bank]);
+        cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>Rejects use before initialization, after retirement, or off the device's thread.</summary>

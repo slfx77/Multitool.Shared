@@ -8,10 +8,10 @@ using Slfx77.Multitool.Media.IO;
 
 namespace Slfx77.Multitool.Media.Images;
 
-/// <summary>Shares managed raw-RGBA8 PNG encoding and the applications' existing image normalization helpers.</summary>
+/// <summary>Shares managed raw-RGB24/RGBA8 PNG encoding and the applications' existing image normalization helpers.</summary>
 /// <remarks>
 ///     Normalized inputs remain borrowed until encoding completes and their memory is never mutated or disposed.
-///     RGBA8 uses two row buffers, bounded IDAT storage and external zlib workspace; it preserves exact straight pixels,
+///     RGB24/RGBA8 use two row buffers, bounded IDAT storage and external zlib workspace; they preserve exact straight pixels,
 ///     including RGB under zero alpha, while compressed PNG bytes may differ from the previous encoder.
 ///     RGBA16 and complete ImageSharp image/normalization paths retain their existing encoder, metadata/frame policies
 ///     and compressed-IDAT workspace. File publication still uses a sibling temporary file. Explicit memory-returning
@@ -85,9 +85,10 @@ public static class PngExporter
     /// <exception cref="AggregateException">Both encoding or publication and removal of the owned temporary file fail.</exception>
     /// <remarks>
     ///     The caller keeps pixels stable until this synchronous, noncancelable call returns. One worker borrows the
-    ///     RGB24 prefix without copying or expanding it to RGBA, using ImageSharp's default RGB PNG encoding policy.
-    ///     Encoder work and asynchronous writes run away from a UI synchronization context. ImageSharp still retains
-    ///     compressed-IDAT workspace; this wrapper does not retain another complete encoded PNG.
+    ///     RGB24 prefix without copying or expanding it to RGBA, using managed Paeth/Optimal RGB8 encoding and
+    ///     the former default physical density. Encoder work and asynchronous writes run away from a UI context.
+    ///     Two RGB row buffers, bounded IDAT storage and external zlib workspace are retained; no complete PNG
+    ///     buffer or total process-memory bound is introduced. Compressed bytes and size may differ.
     /// </remarks>
     public static void WritePngRgb(string outputPath, int width, int height, byte[] rgbPixels)
     {
@@ -96,11 +97,9 @@ public static class PngExporter
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         var pixels = rgbPixels.AsMemory(0, checked(width * height * 3));
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
-        Task.Run(() => StagedStreamExport.WriteGeneratedAsync(outputPath, async (output, token) =>
-        {
-            using var image = Image.WrapMemory<Rgb24>(pixels, width, height);
-            await image.SaveAsPngAsync(output, token).ConfigureAwait(false);
-        }, overwrite: true, cancellationToken: CancellationToken.None), CancellationToken.None).GetAwaiter().GetResult();
+        Task.Run(() => StagedStreamExport.WriteGeneratedAsync(outputPath,
+            (output, token) => Raw8PngEncoder.EncodeRgbAsync(width, height, pixels, output, token),
+            overwrite: true, cancellationToken: CancellationToken.None), CancellationToken.None).GetAwaiter().GetResult();
     }
 
     /// <summary>Encodes borrowed normalized pixels to a complete owned PNG byte array.</summary>
@@ -207,7 +206,7 @@ public static class PngExporter
         if (!destination.CanWrite)
             throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
         cancellationToken.ThrowIfCancellationRequested();
-        await Rgba8PngEncoder.EncodeAsync(image, destination, cancellationToken).ConfigureAwait(false);
+        await Raw8PngEncoder.EncodeAsync(image, destination, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
     }
 

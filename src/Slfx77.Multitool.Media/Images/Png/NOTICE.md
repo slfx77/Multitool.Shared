@@ -6,7 +6,7 @@ implementation, source SHA-256
 The shared helper is covered by this repository's 0BSD license. The original
 application source and history remain the provenance record.
 
-The raw RGBA8 `DecodedImage` encoder adapts the application-owned BMT
+The raw RGB24 encoder and RGBA8 `DecodedImage` encoder adapt the application-owned BMT
 `Core/Imaging/TruecolorPngStreamWriter.cs` row/chunk kernel and the reflected
 CRC polynomial already used by its `Core/Formats/Zip/PkZipParser.cs`. These
 helpers fall under BMT's root 0BSD license; the original files and history

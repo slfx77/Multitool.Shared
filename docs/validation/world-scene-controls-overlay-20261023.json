@@ -1,0 +1,385 @@
+{
+  "schema": "world-scene-controls-overlay-validation-v1",
+  "recordedUtc": "2026-10-23T15:51:32.645558+00:00",
+  "status": "SCOPED_MANAGED_COMPONENT_PASSED_CONSUMER_AND_GUI_OPEN",
+  "runtimeCommit": "8647b296d90e1f022026b6c94dcc35140080f30f",
+  "runtimeCommitState": "COMMITTED_EXACT_SIX_QUALIFIED_SOURCE_PATHS",
+  "baselineCommit": "303645b59467634bf6fd0cc1064229f08f129085",
+  "ownerReviewItem": "sample-bmt-inspection",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneOverlayStage.cs",
+      "bytes": 21066,
+      "sha256": "3b18502dbf2b59d68986d0d781a410a3b698082364afa26b23dd84ca15bd26a5"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs",
+      "bytes": 71747,
+      "sha256": "61d61bd3f77e9d862114b94b99cf4fe5c8c0fc0551622dc29432af59d4f2cb4e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Resources/en-US.json",
+      "bytes": 37740,
+      "sha256": "63df80588786a01f337816a4f8eb738d270e37086b0fdaa9fc0b12b1abad033a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneControlsHelp.cs",
+      "bytes": 2361,
+      "sha256": "86806723ed4629633522f3b89222d3ffde4f2a3ba871794feb5969a57166388b"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneControlsHelpTests.cs",
+      "bytes": 3289,
+      "sha256": "af4155f55875dbb4afaa73b8516523d6f0f1621ccaefc5d4eb647edd35431d20"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj",
+      "bytes": 12119,
+      "sha256": "9195b43a22fea011cdca5b5ed6ab4050843c48c385340c6d1b60d083a33a8470"
+    }
+  ],
+  "evidence": {
+    "sourceInventory": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/source-inventory.json",
+      "sha256": "a633e39cb4a652be3e8324b96cedde0ed34975b9554324592b896e319a9cd1b0"
+    },
+    "r1ExecutionPlan": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/activation-r1/plan.execution.json",
+      "sha256": "9ce8738ff9c03c44607447bd797ee1a72d508f9e2e2bb5f7182fd31660877e73"
+    },
+    "r1Qualification": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/qualification.json",
+      "sha256": "8e638d9cbf21250d7df2be9a4446b38a92c19e788a3b4f81433817336ea63c98"
+    },
+    "r1Supervisor": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/supervisor-r1/result.json",
+      "sha256": "8b2008b30b10c5149cc55cca89ca4f97335f4d98b9b79b010dfd86a1011b7e23"
+    },
+    "r1Activation": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/activation-r1/result.json",
+      "sha256": "80ff526c5f03df592e32f2957c8ed44452d8c9b79ee0d1f6ec91c03cfefca7ee"
+    },
+    "r1UnsupportedUsage": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/overlay-core-cases.log",
+      "sha256": "7c09b60921834b69c4f2c62b1140f6c31d13e77a02c8dab8b02e63b6ac2e6d9a"
+    },
+    "r1FailedTestPhase": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/overlay-core-cases-result.json",
+      "sha256": "f90f3076741d47e8402427b55452e59091bb4b71ec2f4680766f8a9ae3cc17b3"
+    },
+    "r1TestAdmission": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/overlay-core-cases-admission.json",
+      "sha256": "d9f637660f7e29e6e4cd080ad9a685a17117c157291ed80850c87649e57e42fe"
+    },
+    "r2Supervisor": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/supervisor-r2/result.json",
+      "sha256": "8292f2f66eb3d056a864d60e92f24826f869f60ddc286b3d427f97fb03d45fe7"
+    },
+    "r2Activation": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/activation-r2/result.json",
+      "sha256": "8dff1d79be0331744e23df1aabbf818a8c93cee5bda1daa2f6e59d39804cff8b"
+    },
+    "r2RootObservedReturn": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/r2-prelaunch-return.json",
+      "sha256": "ec2c6d49b2606aa75d108bc5bc6eff4ee6b10aac06457f5ea52d70e1a9926cd0"
+    },
+    "r3ExecutionPlan": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/activation-r3/plan.execution.json",
+      "sha256": "602e1755175d2438d435a8ee3468a845d4d885bfac1a154984922ad85fda12e4"
+    },
+    "r3Grant": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/activation-r3/root-grant.json",
+      "sha256": "ac45ddd45b1c19102bb931d1a2ebd007e307ee58abb913c79640bf86e525944f"
+    },
+    "r3Qualification": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r3/qualification.json",
+      "sha256": "b0a28a44d908df4fcab942113bc1eebdf59f2bff57098696db864107d29c2a4d"
+    },
+    "r3Supervisor": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/supervisor-r3/result.json",
+      "sha256": "db02b8764fc9982d25aa01f99eaf844823c8b1fe14203648a99e9b900bb88e69"
+    },
+    "r3Activation": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/activation-r3/result.json",
+      "sha256": "7c9019fe35ce356c43b57d42c3cfef736931cb8e77a845d2585e1ecf95a76947"
+    },
+    "runtimeDelivery": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/runtime-delivery-r1.json",
+      "sha256": "de6d11fa29d6c09caddf5eeb37db15eced8fcf4947e9d96bacd78ebb9810ec3a"
+    }
+  },
+  "configuration": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "priority": "Normal",
+    "nodes": 1,
+    "buildProjectReferences": false,
+    "restore": false,
+    "minimumPhysicalGiB": 1,
+    "minimumCurrentCommitHeadroomGiB": 4,
+    "maintainedSlotLimit": 2
+  },
+  "builds": [
+    {
+      "name": "core",
+      "warnings": 187,
+      "errors": 0,
+      "affectedFileDiagnostics": [],
+      "changedHunkDiagnostics": [],
+      "buildElapsedSeconds": 70.98805909999646,
+      "bindingElapsedSeconds": 11.451486599980853,
+      "binding": {
+        "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/core-binding.json",
+        "sha256": "0052ec56612def52515098907ccf3787084a7097de8f2618d133815e635a1a54"
+      },
+      "pdb": {
+        "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/core-pdb.json",
+        "sha256": "0b2a3a7cf8ad6a9449a4c6d4331f12eefe23baa0eb96aa2ace9771df3e2ca5c1"
+      },
+      "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "assemblySha256": "8e7e4168e02c21e466f107456270c70f0c622c3bd78bc613ce7cb4bc39cf2563",
+      "pdbSha256": "42702ba7b66af892bd018859ea2819d1ff1a877aa0860b3dd59a6d2122600923",
+      "verifiedPhysicalSourceDocuments": 930,
+      "virtualGeneratedDocuments": 367,
+      "requiredSources": [],
+      "embeddedCatalog": {
+        "sha256": "63df80588786a01f337816a4f8eb738d270e37086b0fdaa9fc0b12b1abad033a",
+        "bytes": 37740,
+        "name": "Slfx77.Multitool.Core.Resources.en-US.json"
+      }
+    },
+    {
+      "name": "core-tests",
+      "warnings": 324,
+      "errors": 0,
+      "affectedFileDiagnostics": [],
+      "changedHunkDiagnostics": [],
+      "buildElapsedSeconds": 94.0431381999515,
+      "bindingElapsedSeconds": 10.615970199927688,
+      "binding": {
+        "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/core-tests-binding.json",
+        "sha256": "53f2318a1e3a66f011f0ebdd5d589004b0893077e31f374b725abeb4add7f556"
+      },
+      "pdb": {
+        "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/core-tests-pdb.json",
+        "sha256": "6ec592c6a9bb8933097ace0c75c00fa4cc212fa2d6c9fc05d6cf2909f270e237"
+      },
+      "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+      "assemblySha256": "27bd05cfd3e44568221de8b1eb60ced0065c1f23981aefd7ad3b56a2be0a0264",
+      "pdbSha256": "87b0b0a81fc34670e8915705cbbadefe9da3675b8e7b877cdad1810456b03dbb",
+      "verifiedPhysicalSourceDocuments": 692,
+      "virtualGeneratedDocuments": 0,
+      "requiredSources": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Presentation\\SceneOverlayStripLayoutTests.cs",
+          "sha256": "5865299A70CDBFF926873CECBFA492073052147E94865CDDE0D8B136ED0CC7FB"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Presentation\\SceneOverlayVisibilityTests.cs",
+          "sha256": "CC8AC3556E0CF7A26136D93816AC86CF3D4C547DE9608A420A3136B16440D662"
+        }
+      ],
+      "embeddedCatalog": null
+    },
+    {
+      "name": "native-policy-tests",
+      "warnings": 57,
+      "errors": 0,
+      "affectedFileDiagnostics": [],
+      "changedHunkDiagnostics": [],
+      "buildElapsedSeconds": 28.32138350000605,
+      "bindingElapsedSeconds": 2.4896111000562087,
+      "binding": {
+        "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/native-policy-tests-binding.json",
+        "sha256": "ac1f04262a4b2b6e53393db8bc99be6823493373de43b71072fc90052e8a14c9"
+      },
+      "pdb": {
+        "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/native-policy-tests-pdb.json",
+        "sha256": "c7bb7aafb4c05a8982cfd4e9aabbf6accac773b0a9dbdeb08ab0115a75e44bb3"
+      },
+      "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Tests.dll",
+      "assemblySha256": "f81e0029720b4c238a782a27716ca2b6fa938bb709a6e3efac5b3a3cc6adbf21",
+      "pdbSha256": "1695874539bf3cdf1a921bb6e2dfb5302b74b3f179b5db6003f0a9c3be599646",
+      "verifiedPhysicalSourceDocuments": 154,
+      "virtualGeneratedDocuments": 0,
+      "requiredSources": [
+        {
+          "sha256": "86806723ED4629633522F3B89222D3FFDE4F2A3BA871794FEB5969A57166388B",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneControlsHelp.cs"
+        },
+        {
+          "sha256": "AF4155F55875DBB4AFAA73B8516523D6F0F1621CCAEFC5D4EB647EDD35431D20",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\NativeSceneControlsHelpTests.cs"
+        }
+      ],
+      "embeddedCatalog": null
+    },
+    {
+      "name": "renderer",
+      "warnings": 108,
+      "errors": 0,
+      "affectedFileDiagnostics": [],
+      "changedHunkDiagnostics": [],
+      "buildElapsedSeconds": 36.39951610006392,
+      "bindingElapsedSeconds": 1.981968600070104,
+      "binding": {
+        "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/renderer-binding.json",
+        "sha256": "16109722006615998a9b26c4d96ade5133fdc365a5737f2c59744aff7c3e8929"
+      },
+      "pdb": {
+        "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/renderer-pdb.json",
+        "sha256": "81db028fd387c52201bc67106978835a316f3afa042a30f448600f92b7bdd401"
+      },
+      "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "assemblySha256": "30e43fd586d10eb8fd261a0cbcc1141daf8511e3ed2660361fb761334502c15a",
+      "pdbSha256": "18d88904766f3bfb56c9d6d34fd0f593373282289e1ee2dd596776cd4c147369",
+      "verifiedPhysicalSourceDocuments": 149,
+      "virtualGeneratedDocuments": 3,
+      "requiredSources": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneOverlayStage.cs",
+          "sha256": "3B18502DBF2B59D68986D0D781A410A3B698082364AFA26B23DD84CA15BD26A5"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneControlsHelp.cs",
+          "sha256": "86806723ED4629633522F3B89222D3FFDE4F2A3BA871794FEB5969A57166388B"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs",
+          "sha256": "61D61BD3F77E9D862114B94B99CF4FE5C8C0FC0551622DC29432AF59D4F2CB4E"
+        }
+      ],
+      "embeddedCatalog": null
+    }
+  ],
+  "bindingScope": "Four fresh source/PE/PDB bindings; physical document counts are per producer and are not summed as distinct files.",
+  "catalog": {
+    "sha256": "63df80588786a01f337816a4f8eb738d270e37086b0fdaa9fc0b12b1abad033a",
+    "bytes": 37740,
+    "name": "Slfx77.Multitool.Core.Resources.en-US.json"
+  },
+  "normalDeployment": {
+    "retainedCounterparts": 31,
+    "allFileListBackedAndProducerEqual": true,
+    "proof": {
+      "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r1/qualification.json",
+      "sha256": "8e638d9cbf21250d7df2be9a4446b38a92c19e788a3b4f81433817336ea63c98"
+    },
+    "currentRetainedFilesSealedInR3": 50,
+    "newlyFrozenPriNotHistoricallyQualified": true
+  },
+  "tests": [
+    {
+      "name": "overlay-core-cases",
+      "cases": 51,
+      "methods": 15,
+      "result": "Pass",
+      "xml": {
+        "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r3/overlay-core-cases.xml",
+        "sha256": "937e18d6374c53a644fc233ad96339d742a300edac572ce1ea7bd35d565fa3ed"
+      },
+      "methodCases": {
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayVisibilityTests.ToggleHidesBothOnlyWhenBothAreShown": 4,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayVisibilityTests.TwoTogglesReturnToTheInitialState": 1,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayVisibilityTests.DefaultShowsBothStrips": 1,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.CollapsedWidthsTrimTheLeadFirst": 5,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.RemeasureOnlyWhenAnUnboundedSizeMoved": 5,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.OverflowIsStrictAgainstTheFreeWidth": 4,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.FreeTextWidthLeavesOnlyThePadding": 3,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.ExpandedLeadLinesUseWhatTheTrailLeaves": 8,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.FittingLeadKeepsTheSpareWidth": 3,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.LayoutBasisPrefersTheFiniteConstraint": 3,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.OneLineHeightIsTheTextLineOrTheChevron": 3,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.ChevronPointsWhereTheStripMoves": 4,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.ExpandedLinesFillTheLimitAndLeaveTheCaptionOne": 1,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.TrimmedTextWidthMakesRoomForTheChevron": 3,
+        "Slfx77.Multitool.Core.Tests.Presentation.SceneOverlayStripLayoutTests.NaturalWidthAddsSpacingOnlyBetweenTwoSegments": 3
+      }
+    },
+    {
+      "name": "overlay-help-cases",
+      "cases": 15,
+      "methods": 3,
+      "result": "Pass",
+      "xml": {
+        "path": "TestOutput/bmt-world-overlay-proposal-20261023/actual-r3/overlay-help-cases.xml",
+        "sha256": "685e7f6282f8810fbd7442db460e3ceae772d68a0c92f8c66f7fdd4de96bd0da"
+      },
+      "methodCases": {
+        "Slfx77.Multitool.WinUI.Direct3D12.Tests.NativeSceneControlsHelpTests.AdmittedCapabilitiesSelectExistingCompleteHelp": 12,
+        "Slfx77.Multitool.WinUI.Direct3D12.Tests.NativeSceneControlsHelpTests.OrdinaryPreviewHelpRemainsCompatible": 2,
+        "Slfx77.Multitool.WinUI.Direct3D12.Tests.NativeSceneControlsHelpTests.UndefinedMotionModeDoesNotAdvertiseControls": 1
+      }
+    }
+  ],
+  "totalPassingCaseExecutions": 66,
+  "totalUniqueMethods": 18,
+  "newHelpPolicyCases": 15,
+  "existingLayoutAndVisibilityCases": 51,
+  "additionalAnisotropyExecutions": 0,
+  "attempts": [
+    {
+      "attempt": "R1",
+      "buildsPassed": 4,
+      "actualCases": 0,
+      "testPhaseExitCode": 1,
+      "testChildExitCode": 5,
+      "reason": "Unsupported --report-xunit-xml and --report-xunit-xml-filename; no XML/cases; second test process unstarted.",
+      "rawWorkerPassed": false,
+      "rawWorkerSafeToRelease": false,
+      "observedOuterSafeToRelease": true,
+      "rawFailurePreserved": true
+    },
+    {
+      "attempt": "R2",
+      "actualCases": 0,
+      "workerOrTestLaunched": false,
+      "reason": "Strict UTF8 log decoding refused before output directory/worker/test creation. Raw Windows usage log remains byte-identical.",
+      "rawSupervisorSafeToRelease": false,
+      "rawActivationSafeToRelease": false,
+      "separateRootReceiptSafeForNextWork": true,
+      "rootReceipt": {
+        "path": "TestOutput/bmt-world-overlay-proposal-20261023/r2-prelaunch-return.json",
+        "sha256": "ec2c6d49b2606aa75d108bc5bc6eff4ee6b10aac06457f5ea52d70e1a9926cd0"
+      },
+      "rawFailurePreserved": true
+    },
+    {
+      "attempt": "R3",
+      "builds": 0,
+      "rebindings": 0,
+      "actualPassingCases": 66,
+      "methods": 18,
+      "guardRepair": "read_bytes and exact ASCII flag membership; no decoding/re-encoding of the raw log.",
+      "passed": true,
+      "safeToRelease": true,
+      "matchingHoldRemoved": true,
+      "noTimeoutOrKillOrCleanupFailure": true,
+      "finishedUtc": "2026-10-23T15:45:37.2166033+00:00"
+    }
+  ],
+  "retirement": {
+    "r1BuildAndBindOwnersReturned": true,
+    "r2ControllerAndReadersDisposed": true,
+    "r2NoChildrenOrSdkObserved": true,
+    "r2SlotReacquiredAndReleased": true,
+    "r2MatchingHoldRemoved": true,
+    "r3Phases": 2,
+    "r3PhaseOwnersTerminalAndOutputClosed": true,
+    "r3ControllerTerminal": true,
+    "r3ReadersDrained": true,
+    "r3MatchingHoldRemoved": true,
+    "rootThread": 19
+  },
+  "acceptance": {
+    "consumer": "OPEN at this component checkpoint: prior BMT consumer qualification targets Shared4821; the working Shared8647 pin is prepared while recorded4821 and consumer builds remain pending. Runtime8647 is committed; working-pin preparation is not consumer qualification.",
+    "gui": "OPEN: actual BoS PS2 BAR Scene3D bottom-help/no-notes pixels, menu/focus/theme/localization/picking/source retirement.",
+    "ownerFeedbackClosed": false,
+    "actualPngs": []
+  },
+  "limits": [
+    "Managed component qualification only; no BMT consumer pin/build or actual Maps/BAR UI acceptance.",
+    "No native/GPU/GUI or new image captures, theme/high-contrast/text-scale, focus, picking or source-replacement acceptance in this batch.",
+    "No new rendering-fidelity, performance/allocation, corpus, whole-milestone or release claim. Older192 anisotropy cases were not rerun or recounted."
+  ]
+}

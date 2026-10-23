@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-23T04:23:08.537460+00:00",
+  "status": "PREPARATION_AND_CONTROL_CHECKS_ONLY_PRODUCT_UNBUILT",
+  "scope": "Core catalog continuation and bounded Core/portable qualification controls. Not an executed component, native, consumer or GUI qualification.",
+  "head": "4d0c2f97f235ac473855bebb840958d97273a2f1",
+  "catalog": {
+    "source": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Resources\\en-US.json",
+    "sourceSha256": "74bd35a94d1b8f23aaf21a55ad69692f59f9cf5a73e5bbbf8b5e3df30c821dbe",
+    "bytes": 36636,
+    "previousSourceSha256": "09aeb3211c8de3cca08713a728e8ea8edf6250be24849549ac5d19f4cce52afc",
+    "approvedEdits": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\d1-canonical-integration-20261021\\held-resource-additions.json",
+      "sha256": "626f2f9e0313111d105728858e1412b0eefb775d17a9a850fbeb40da1b921421"
+    },
+    "exactChangedKeys": [
+      "WorldScene.DistantFiltering",
+      "WorldScene.DistantFilteringHelp",
+      "WorldScene.DistantFilteringStatus",
+      "WorldScene.PointSamplingHelp"
+    ],
+    "allOtherValuesAndLineEndingsPreserved": true,
+    "peerReleaseCanonicalSha256": "c54b16f4d701866ca5c3e9cb6000f68835046e5973ddd2f4e15d855c30109c85",
+    "correctedPeerReleaseTime": "2026-10-22T23:05:00-05:00",
+    "compiledNewCatalog": false
+  },
+  "controls": {
+    "plan": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\d1-declared-view-admission-20261022\\controls-core-portable-r1\\plan.json",
+    "planSha256": "f7748920f324a1cafb31571c93c2b06d701b8ec89b8004929d28cda657b53bba",
+    "readyForExecution": false,
+    "sources": 2352,
+    "retainedDependencyFiles": 12,
+    "deployedPortableFiles": 10,
+    "maximumRequestedMinutes": 20,
+    "builds": [
+      "core-resource-full",
+      "portable-tests-full"
+    ],
+    "casesPrepared": 91,
+    "methodsPrepared": 37,
+    "newCasesPrepared": 13,
+    "newMethodsPrepared": 6,
+    "workerBytesIdenticalToReviewedFullControls": true,
+    "priorControlChecks": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\d1-declared-view-admission-20261022\\controls-preparation.json",
+      "sha256": "8a25bee95a6400f8c4a8dc940ce2339ebe2901270262e922bd10d5488b630696"
+    },
+    "sourceAndIndexMustBeReconciledAtSealingAfterDocumentationCheckpoint": true
+  },
+  "actualControlEvidence": {
+    "pythonAstParsed": true,
+    "powershellParserErrors": 0,
+    "fullAndPortableUnarmedCallersRefusedBeforeOutputCreation": true,
+    "metadataOnlyPeCatalogInspectorExercised": true,
+    "oldCoreEmbeddedCatalogMatchedOldSourceSha256": "09aeb3211c8de3cca08713a728e8ea8edf6250be24849549ac5d19f4cce52afc",
+    "newSourceDoesNotQualifyOldCoreResource": true,
+    "assemblyLoadedOrExecuted": false,
+    "sdkOrProductTestsOrNativeOrGuiStarted": false
+  },
+  "qualityScope": {
+    "catalogEdits": "Four static owned labels only; no callable runtime change, package, lock, culture selection or fallback-policy change. Existing approved texts reused verbatim.",
+    "inspectionCost": "PE metadata read plus one exact embedded-resource byte comparison against current source length/hash; bounded to the existing Core image and36KiB catalog. It does not invoke Core or native code.",
+    "workerScope": "Existing maintained serial Full build admission and bounded owned-process supervisor reused; source/config/product/index/head guards, complete log closure, affected warnings review, exact case-method counts and deployment checks."
+  },
+  "remainingGates": [
+    "Fresh peer RELEASED for this at-most20minute two-target batch, maintained admission and exact source/HEAD/index sealing.",
+    "Core Full/source-PDB/embedded catalog equality, portable Tests Full/source-PDB and10deployed product files; no unchanged dependency rebuild.",
+    "Review changed-source diagnostics after both builds, then actual91cases/37methods, no skip/failure, terminal owned process/log closure and lease return.",
+    "Retain successful source-identical phases; later renderer/Gallery Full and current windowless native pixel/cleanup checks remain required.",
+    "Coherent D1 integration, application pins/GUI/platform/fidelity/quality/release gates remain open."
+  ]
+}

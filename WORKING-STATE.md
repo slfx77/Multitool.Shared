@@ -26,10 +26,10 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | NMT PVR VQ decoder workspace | Committed ee9e03bd: reused stack scratch and a flat codebook remove per-block/jagged arrays without changing pixel/mip/read policy. | Exact Shared4d4f00b4; source/PDB and executed deployment match. README/four inherited staged deletions preserved. | All98cases/73methods pass, including6new PVR cases/3methods. Measured256-square base:131096bytes allocated/131072output (24overhead); full mip:177232/174760 (2472overhead). Full surfaces/PNG workspace remain; GUI/corpus/platform/release gates stay open. |
 | NMT previous common implementation | Deck/palettes 1cc1b19c, streamed JAMDAT b46f05ac, bounded physical audio 7abf83ca and ordered video retirement 4f91cc84 are committed. | Canonical main e0504108d429a96e17310e57e34fd0b5f96339c2 is the handoff; qualified runtime 4f91cc84 used exact Shared e98f885c. | Runtime/Tests/Windows Full 313/644/293 warnings, 0 errors and 0 findings in 24 changed files. 26 fresh cases / 11 methods plus 455 source-matched retained cases / 224 methods form 481/235 aggregate, not one fresh run. Actual native THPS3 GBA deck image passes. GUI/cache, listening, animation/export and release gates remain open. |
 | NMT console-kernel adoption | Shared Xenos address and Xbox ADPCM delegates, corrected stereo fixtures and adapter-policy tests committed in a31bf5ea70c35e6206aea048cbff63c7c1d4eeed. Superseded local kernel/address implementations removed after parity. | Committed checkpoint a31bf5ea used exact bab1bf0b; the newer playback checkpoint above pins 55aa9d7e. Four prior staged deletions and README7084c361 remain unchanged; all unrelated work is preserved. | Fresh Tests Full644/0, all212ordinarycases/120methods pass, WindowsFull496/0, zero affected diagnostics and source/PDB/deployment binding. Normal853.7second closure, no timeout/kill/cleanup failure. Original R1 remains failed/historical. The later playback checkpoint above adds Xbox registration; broader GUI, corpus, listening and release stay open. |
-| OTV NE audit metadata | SOURCE ONLY: bounded streams reuse existing NE grammar instead of complete-image buffering and duplicate resource/name parsing. | Canonical main7513482/exact Shared5fe04772;7source/test paths plus scoped cost record remain uncommitted. Earlier migration branch preserved at1a04fea. | UNBUILT/UNEXECUTED:99case/62method batch includes24newcases/15methods for sparse metadata, identities, bounds, borrowing and actual CLI output. The21:19CDT window was returned unused while the owner game runs; plan75c4f815 remains prepared for a later coordinated boundary. Later audit reopening remains open. |
+| OTV NE audit metadata | Committed19e489a: bounded metadata streams reuse the existing NE resource grammar; whole-image audit buffering and duplicate resource/name parser removed. | Canonical OTVmain19e489a/exact clean Shared5fe04772; seven code/test paths, cost record and qualification receipt committed. README and other inherited work preserved. | Full portable/audit/Tests/Windows5/5/6/20warnings,0errors,0affected findings. All99cases/62methods pass, including24newcases/15methods; source/PDB/deployment and five retained dependency pairs match. Later audit reopening, GUI/corpus/platform/release gates remain open. |
 | BMT DMP whole-job terminal status | Six source/test files and cost record committed unchanged by Bethesda as 2b15ac0fd. Captions wait for conversion plus optional packing; typed cancellation and busy/stale-progress repairs retained. | Peer cycle28 consumer integration is committed. Bethesda now owns cycle29 and its bab1 kernel adoption; do not move that checkout/pin. | Peer reports cycle28 Full/default suite34273pass and Bucket-B/capture gates pass; root verified the exact seven-path DMP commit. Actual success/cancel/failure/optional-packing converter UI acceptance stays open. |
 | Shared declared texture views (D1) | Five rendering source/test files remain: callback-scoped prepared binding and separate native witness. Waveform centering is extracted as4d4f00b4 above. | No consumer pin changed for this candidate. | UNBUILT: 72 cases / 25 methods and eight-panel native image pending; source plan 6df08f36. Kernel and earlier frozen evidence do not qualify these sources. |
-| OTV owned-code 0BSD and canonical main | Root0BSD license committed1a04fea, preserving recorded third-party obligations and removing an unverified complete-inventory claim. | Main fast-forwarded59commits from94cd669d to1a04fea and switched at the same tree; reconciliation7513482 is now the canonical main tip. | All33protected input/control hashes,10retained PE/PDB products and local changes preserved. No59-commit blanket acceptance, rebuild, GUI, public push or release claim. Third-party/dependency distribution gates remain open. |
+| OTV owned-code 0BSD and canonical main | Root0BSD license committed1a04fea, preserving recorded third-party obligations and removing an unverified complete-inventory claim. | Main fast-forwarded59commits from94cd669d to1a04fea and switched at the same tree; reconciliation7513482 is retained by current runtime checkpoint19e489a. | All33protected input/control hashes,10retained PE/PDB products and local changes preserved. No59-commit blanket acceptance, rebuild, GUI, public push or release claim. Third-party/dependency distribution gates remain open. |
 | NMT owned-code 0BSD policy | Committed d998b3ac: existing0BSD root license proposal landed; project-owned Blender importer SPDX and local notice reconciled. | Canonical NMTd998b3ac follows qualified runtimeee9e03bd; exact Shared4d4f00b4 unchanged. Python AST is identical and no C# changes occurred. | Root working-license bytes, complete Blender GPL notice tail and3vendor-license/notice files preserved. No build/test/Blender repeat for comment/license changes. Imported/dependency/distribution clearance and platform/release gates remain open. |
 | Dependency license source evidence | Committed673911d4 records Pfim0.11.2 MIT at its exact publisher release commit and the current Microsoft SDK EULA reference for both captured BuildTools versions. | Source/docs only; consumer pins, runtime code and notices unchanged. | All4captured nuspecs and retained evidence hashes match. Win2D exact binary terms, historical mutable URL terms, notice/payload eligibility and actual publish acceptance remain open;0application distribution gates cleared. |
 | Foundation worktree retirement | Ten completed merged working copies retired from canonical Shared .worktrees; source branches and Git history retained. | Current checkouts, pins, pending source, index and active input hashes preserved. Registered Shared worktrees reduced from 66 to 56. | 69.31 MiB of logical source/cache files removed; physical disk recovery not measured. Peer, external and evidence-bearing worktrees excluded. No SDK/test/GUI work; OTV slot remains pending. |
@@ -112,29 +112,32 @@ benchmark or total-process memory claim. All18retained PE/PDB hashes match;
 source-identical Windows qualification is retained without repeating dependencies.
 Sealed plan0ad36d79 closed normally at00:48:10Z October23; all five callers exited0,
 outputs closed, no timeout/cleanup failure, test lease released. SDK window
-RETURNED19:49CDT, October22. Bethesda may resume cycle29; its modeling watchdog
-result remains incomplete. No SDK/native/GUI/OTV job queued. A separate later
-at-most15minute OTV metadata batch is requested at the next convenient boundary:
-99cases/62methods,24newcases/15methods, relevant app/audit/Tests/Windows builds.
-OTV preparation is TestOutput/ne-audit-metadata-20261022/controls-r1/plan.json
-(SHA75c4f815bf7cfc22eb0187ef43780249d8eca609fb1a6b0c8c087927ac961a20),
-readyForExecution=false:33frozen source/control files and5retained dependency pairs.
-The21:19CDT release8f0dde4f was acknowledged, then returned unused while the
-owner game remains active. A later peer boundary and maintained admission are required.
-OTV was on migration/foundation-pin with main59commits behind. Main now
-fast-forwards to the existing migration tip, then7513482 records the exact local
-reconciliation. Branch history, exact5fe04772 and pending source/test bytes stay
-unchanged.1a04fea lands the previously prepared owned-code0BSD policy only;
-genuine imported obligations remain. No mass acceptance of historical commits
-is implied. The99case candidate still awaits compilation and actual execution.
-Preparation review uses OTV locked xUnit3.2.2/MTP1.9.1 report options and exact
-normalized source paths for diagnostics, rather than NMT4 runner flags or basename
-matching. Bethesda21:19CDT explicitly RELEASED the at-most15minute OTV batch.
-Its controller remains held; the prior NMT window is not reused. CONTROLResonant
-94584 started21:12 and is active, so the prepared exclusion guard prevents builds
-or tests. No qualification directory or execution timer has started. The unused
-window is RETURNED; Bethesda may resume within its own owner/memory restrictions.
-README, four staged deletions, D1 rendering and peer checkout/pins remain unchanged.
+RETURNED19:49CDT, October22; NMT source/runtime products remain qualified.
+
+OTV NE metadata is now committed on canonical main19e489a2be5a1922275c284f4f41b156e66a6242,
+retaining exact recorded/clean Shared5fe04772. Sealed planc9ff7a9c ran once after
+fresh peer release00bb03bb and owner allocation, with maintained1GiB physical/
+4GiB current commit headroom admission. It closed normally02:41:38UTC in230.3seconds.
+Portable Full5warnings/0errors, audit5/0, Tests6/0 and Windows20/0; zero changed-source
+findings. All99ordinarycases/62methods pass,0failed/skipped, including24newcases/
+15methods. All14phase callers are terminal with closed output, no timeout/cleanup
+failure; test lease released. Nine source/PDB producer bindings, required source
+occurrences, actual test deployment and all10retained dependency files match.
+No dependency rebuild, GUI/native/corpus job or repeated successful suite.
+SDK window RETURNED promptly; no Foundation SDK/native/GUI job remains.
+
+The nine-path OTV checkpoint preserves README, CLAUDE, three other inherited
+documentation/script files, root license, locks and package versions. The original
+1df9473 source-only packet, prepared75c4f815 plan and source hashes remain historical
+evidence. The cost record appends the executed result without relabeling preparation.
+Bounded metadata tests use an8GiB logical sparse fixture backed by288header bytes;
+512/128byte read-budget assertions pass, not a universal memory/corpus measurement.
+The actual CLI fixtures verify resource/segment CSVs and deliberate zero-table/
+truncated-header repairs. Later manifest/string/image steps still reopen/capture
+the source: complete audit source ownership is the next implementation gap.
+Qualification: ../OTWINRe/docs/validation/ne-audit-metadata-qualification-20261022.json.
+Broader GUI, real corpus, platform publish, diagnostic, licensing and release
+acceptance remain open. No BMT checkout, pin or controller changed.
 
 Actual waveform layout acceptance is still OPEN: no GUI/native process launched
 in either SDK batch. The old capture remains rejected. The next recorded owner
@@ -164,19 +167,20 @@ http://127.0.0.1:8768/#sample-nmt-xbox-shared-cli-20261022 . That sample remains
 CLI evidence; the provider oracle and scoped GUI observations are separate. Owner seekbar feedback stays open.
 D1 rendering, advanced fidelity, broader acceptance and release remain open.
 
-OTV execution update October22 at21:27CDT: release8f0dde4f was read and
-acknowledged, clearing the former unanswered-mailbox block. CONTROLResonant94584
-remains active, so no SDK/test/native/GUI job or timed execution window started.
-The unused peer window is RETURNED to avoid an unmonitored hold. The exact
-75c4f815 preparation stays readyForExecution=false:99cases/62methods, four serial
-Full builds,33frozen inputs and five retained dependency pairs. Use a later
-coordinated boundary once the game is gone and maintained admission passes.
-Then seal the plan, run once, retain successful producers and RETURN after
-terminal cleanup. No runtime or application acceptance is added by the new
-Win2D primary-source evidence. All six milestones/TB1-TB6 and remaining fidelity,
-GUI/platform/quality/release gates remain open.
+Current next implementation: close the separately recorded OTV audit source
+reopening/lifetime gap using existing resource ownership and stream APIs. Preserve
+resource-language identity, CSV/CLI behavior and bounded payload policy. Qualify
+only the changed component at a fresh coordinated boundary; retain this passed
+metadata batch. Desktop remains closed until the recorded Friday03:00-10:00CDT
+window and current coordination. All six milestones/TB1-TB6, advanced fidelity,
+GUI/platform/quality/release obligations remain in scope.
 
 ## Current evidence
+
+- [OTV NE audit metadata qualification](../OTWINRe/docs/validation/ne-audit-metadata-qualification-20261022.json):
+  committed19e489a, all99cases/62methods pass; four Full builds, zero affected
+  diagnostics, source/PDB/deployment and retained dependency bindings. No GUI or
+  complete audit lifetime/release acceptance is implied.
 
 - [Win2D source-license scope](docs/validation/win2d-source-license-scope-20261022.json):
   publisher changelog and MIT source text captured by immutable blob identity.

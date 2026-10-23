@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated October 22, 2026. All six milestones, original requirement identifiers,
+Updated October 23, 2026. All six milestones, original requirement identifiers,
 TB1-TB6 and accepted additions remain in scope. Implementation, consumer integration
 and acceptance are separate; no milestone is complete across all four applications.
 
@@ -29,7 +29,7 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | OTV NE audit metadata | Committed19e489a: bounded metadata streams reuse the existing NE resource grammar; whole-image audit buffering and duplicate resource/name parser removed. | Canonical OTVmain19e489a/exact clean Shared5fe04772; seven code/test paths, cost record and qualification receipt committed. README and other inherited work preserved. | Full portable/audit/Tests/Windows5/5/6/20warnings,0errors,0affected findings. All99cases/62methods pass, including24newcases/15methods; source/PDB/deployment and five retained dependency pairs match. Original-input lifetime now qualifies at6f04b40 below; GUI/corpus/platform/release gates remain open. |
 | OTV audit original-input lifetime | Committed6f04b40: one admitted original feeds existing metadata/capture and borrowed exports; original read errors survive close failures and multiple failed owners retain ordered retries. | Canonical OTVmain6f04b403a322edc2f552bd4ce08d1c6034bf0356/exactcleanShared5fe04772; eight code/test paths, cost and qualification receipt committed. README/other inherited work preserved. | All160cases/103methods pass,29new/16methods. Full portable/audit/Tests/Windows5/5/6/20warnings,0errors/affected findings; nine bindings, executed deployment and retained products match. SDK RETURNED22:39CDT; GUI/corpus/platform/quality/release gates stay open. |
 | BMT DMP whole-job terminal status | Six source/test files and cost record committed unchanged by Bethesda as 2b15ac0fd. Captions wait for conversion plus optional packing; typed cancellation and busy/stale-progress repairs retained. | Peer cycle28 consumer integration is committed. Bethesda now owns cycle29 and its bab1 kernel adoption; do not move that checkout/pin. | Peer reports cycle28 Full/default suite34273pass and Bucket-B/capture gates pass; root verified the exact seven-path DMP commit. Actual success/cancel/failure/optional-packing converter UI acceptance stays open. |
-| Shared declared texture views (D1) | Eleven focused paths now include joint descriptor/byte admission and the exact four approved catalog edits. No consumer pin change. | Source remains uncommitted in canonical Shared; waveform4d4f00b4 stays separately qualified. Peer released en-US23:05; source74bd35a9 is not yet embedded in a rebuilt Core. | UNBUILT/UNEXECUTED:91cases/37methods,13new/6methods. PreparedCore+portable planf7748920 has2352frozeninputs/12retained files; at-most20minute next-boundary request supersedes unrun15minute51017c75. Renderer/Gallery/native checks and wider acceptance remain open. |
+| Shared declared texture views (D1) | Eleven focused paths now include joint descriptor/byte admission and the exact four approved catalog edits. No consumer pin change. | Source remains uncommitted in canonical Shared; waveform4d4f00b4 stays separately qualified. Peer released en-US23:05; source74bd35a9 is not yet embedded in a rebuilt Core. | UNQUALIFIED:91cases/37methods,13new/6methods remain unexecuted. Sealed2370aa29 was interrupted before a complete compiler summary; no successful phase is inferred. New prepared5695ee63/2354inputs/12retained files awaits a fresh20minute cycle30 boundary. Renderer/Gallery/native checks and wider acceptance remain open. |
 | OTV owned-code 0BSD and canonical main | Root0BSD license committed1a04fea, preserving recorded third-party obligations and removing an unverified complete-inventory claim. | Main fast-forwarded59commits from94cd669d to1a04fea and switched at the same tree; reconciliation7513482 is retained by current runtime checkpoint6f04b40. | All33protected input/control hashes,10retained PE/PDB products and local changes preserved. No59-commit blanket acceptance, rebuild, GUI, public push or release claim. Third-party/dependency distribution gates remain open. |
 | NMT owned-code 0BSD policy | Committed d998b3ac: existing0BSD root license proposal landed; project-owned Blender importer SPDX and local notice reconciled. | Canonical NMTd998b3ac follows qualified runtimeee9e03bd; exact Shared4d4f00b4 unchanged. Python AST is identical and no C# changes occurred. | Root working-license bytes, complete Blender GPL notice tail and3vendor-license/notice files preserved. No build/test/Blender repeat for comment/license changes. Imported/dependency/distribution clearance and platform/release gates remain open. |
 | Dependency license source evidence | Committed673911d4 records Pfim0.11.2 MIT at its exact publisher release commit and the current Microsoft SDK EULA reference for both captured BuildTools versions. | Source/docs only; consumer pins, runtime code and notices unchanged. | All4captured nuspecs and retained evidence hashes match. Win2D exact binary terms, historical mutable URL terms, notice/payload eligibility and actual publish acceptance remain open;0application distribution gates cleared. |
@@ -215,19 +215,30 @@ Source74bd35a94d1b8f23aaf21a55ad69692f59f9cf5a73e5bbbf8b5e3df30c821dbe
 must be embedded by a new Core build. The old Core still contains the old catalog;
 metadata-only PE readback proved its old source09aeb321 match, without loading it.
 
-Current prepared controls-core-portable-r1/plan.json SHA
-f7748920f324a1cafb31571c93c2b06d701b8ec89b8004929d28cda657b53bba
+Current prepared controls-core-portable-r2/plan.json SHA
+5695ee63394608cde6f8ba34f93dc3da826caf7b714d97165f933e3107c0d281
 under TestOutput/d1-declared-view-admission-20261022 permits TWO Full targets:
 Core resource producer, then portable rendererTests plus91cases/37methods.
-2352source/config/control inputs,12retained dependency files and10portable
+2354source/config/control inputs,12retained dependency files and10portable
 deployment files are guarded. Normal serial Full, locked/no-restore/reference
-rebuild disabled,1GiBphysical/4GiBcurrentcommit floors. Both control syntaxes
-and actual unarmed refusal are checked; Core's compiled catalog must match source
-bytes. readyForExecution=false, no SDK/test/GPU/GUI job has started. The pending
-at-most20minute boundary supersedes UNRUN15minute portable-only51017c75; no prior
-grant is reused. Bethesda101928 remains live on its archive census; HOLD is set
-for its natural boundary, with no interruption. Read its explicit release and
-recheck current admission/HEAD/index/source hashes before sealing this batch.
+rebuild disabled,1GiBphysical/4GiBcurrentcommit floors. R2 control code is byte
+identical to reviewed R1; the only two added frozen inputs are the new control
+paths. Core's compiled catalog must equal current source bytes. No SDK job is
+running or queued; readyForExecution=false. Request a fresh at-most20minute
+cycle30 boundary; no old grant is reused.
+
+The previous batch was interrupted by the session stop. Preparedf7748920 became
+sealed2370aa29 at23:29CDT, with deadline04:49:43UTC. Its retained output has one
+start record and a500-byte command/admission log, no complete compiler summary,
+terminal receipt, qualification or case results. Tool session72795 no longer
+exists. The interruption is not a build/test pass and is not relabeled as a
+compiler failure. Recovery is recorded in interrupted-core-portable-r1.json.
+Both affected builds still need qualification, so neither proposed run repeats a
+successful phase. BMT reported no SDK workload at00:09, resumed cycle29 at00:10,
+then reserved cycle30 at01:57. Foundation read/acknowledged current8531ddef at
+02:49 and requested the next natural boundary. Current dotnet51460 is untouched;
+no peer file/pin/HOLD/controller/process changed. Recheck explicit RELEASED,
+current admission/HEAD/index and frozen source/products before sealing R2.
 
 Old12b3f778/source6df08f36 preparations and unarmed full34b2a054 controls remain
 historical; they do not qualify changed resources/code. Retain successful unchanged

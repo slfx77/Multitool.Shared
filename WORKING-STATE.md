@@ -32,6 +32,7 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | OTV audit original-input lifetime | Committed6f04b40: one admitted original feeds existing metadata/capture and borrowed exports; original read errors survive close failures and multiple failed owners retain ordered retries. | Canonical OTVmain6f04b403a322edc2f552bd4ce08d1c6034bf0356/exactcleanShared5fe04772; eight code/test paths, cost and qualification receipt committed. README/other inherited work preserved. | All160cases/103methods pass,29new/16methods. Full portable/audit/Tests/Windows5/5/6/20warnings,0errors/affected findings; nine bindings, executed deployment and retained products match. SDK RETURNED22:39CDT; GUI/corpus/platform/quality/release gates stay open. |
 | OTV Shared failure-retirement integration | Committed `1ee5d012`: staged output/prepared storage retires before original cursor, group directory and source leases, including wrapped failures, early OpenRead errors and cancellation. | Canonical OTVmain `2c34a4e7` adds only the common-workflow handoff to runtime `1ee5d012`, recording exact clean Shared `22a374b7c464490f2f3b8395f37a1b083f869485`; ten source/test paths, cost, qualification and gitlink committed. README/five inherited files preserved. | Four Full targets437/5/6/121warnings,0errors/changed-hunk findings; corrected Tests-onlyFull6/0. All142distinctcases/95methods qualify through141retainedpasses+2freshvariants-1overlap. Original fixture failure and refused unstarted successor retained;144total executions include1historicalfailure. Nine current bindings and16retained producer files match. No broad rerun. GUI/listening/corpus/platform/quality/release remain open. [Qualification](../OTWINRe/docs/validation/retirement-adapters-qualification-20261023.json). Actual mono centered waveform/halfseek and Assets deselection navigation pass separately; native picker replacement/defaultchecks and actual stereo visible centering/approximate-half state now pass within their named scopes. A transient UIA Position query prevented the structured stereo row and old-source handle witness. Normal owners/lease/HOLD returned. [Named partial GUI evidence](docs/validation/otv-current-gui-20261023.json). |
 | BMT DMP whole-job terminal status | Six source/test files and cost record committed unchanged by Bethesda as 2b15ac0fd. Captions wait for conversion plus optional packing; typed cancellation and busy/stale-progress repairs retained. | Peer cycle28 consumer integration is committed. Owner reports Bethesda stopped; the observed cycle30 test groups finished naturally. Preserve its controller, checkout, pin and outputs. | Peer reports cycle28 Full/default suite34273pass and Bucket-B/capture gates pass; root verified the exact seven-path DMP commit. Actual success/cancel/failure/optional-packing converter UI acceptance stays open. |
+| BMT NIF/LAND/disc/export adoption and ASF adapter | Four inherited/reviewed runtime groups remain in the canonical main checkout. Captured terrain is preserved during PNAM culling, export staging/retirement uses existing Shared owners, NIF retains authored anisotropy, and the ASF adapter now uses admitted Shared first-audio metadata. | Main `5fc308d0`, recorded Shared `bab1bf0b`, deliberate clean working Shared `4821b836`; changes remain uncommitted. Inherited README/CLAUDE/AGENTS and raw index are preserved. | R1 portable Full1086/0 in9:05 and Tests Full1991/0 in4:12 plus source/PDB bindings passed for their recorded source; zero focused cases ran. Windows was incomplete when the20minute outer watchdog interrupted its owned tree; original failure/false flags/missing records remain. Separate actual process/log/reader/slot reconciliation returned ownership and matching HOLD at14:00UTC. Three later source-only NIF/ASF changes invalidate the old application/test products as current proof. Fresh45minute197case/155method continuation is disabled pending current source seal/review; unchanged dependency evidence remains reusable. GUI/corpus/fidelity/platform/quality/release stay open. |
 | Shared authored anisotropy and thumbnail identity | Committed canonical `4821b836`: existing sampler/native path, independent GLB/Blender bounded-loss reports and source metadata; thumbnail v9 includes display filtering, normal policy and successful optional-mip budget identity. | Exact committed API is available; no consumer pin is recorded for this change yet. Four BMT NIF adapter files and its LAND/export candidates await the selected exact4821 adoption batch. | Current192distinct cases/56methods pass by composed R1/R2 receipts (279total executions). R3 rebuilt only three affected shader/deployment producers; strict native gate36checks/0failures passes. Two64pxPNGs,988bytes each, are byte-identical and independently viewed. All owners/readers/leases/HOLD returned normally; prior native compiler failure and raw warning debt remain recorded. All-role materials, world/frame cost, custom-point route, export appearance, consumers/platform/release remain open. [Qualification](docs/validation/authored-anisotropy-20261023.json). |
 | Shared display filtering and ordinary texture views (D1) | Coherent36delivery paths plus3native coexistence repairs, including four approved catalog edits, original-component views and joint descriptor/byte admission. | Canonical source/native component checkpoint; no application pin changed. Generic preparation remains Declared; presenter/consumer interaction remains open. | Core/portableTests/renderer/Gallery Full187/57/107/288warnings,0errors; all91cases/37methods pass. Native worker1173checks/0failures,35PNGs7813bytes; eight-panel and independent255/188/225readbacks pass. Raw outer34count rejection retained; independent result reconciliation accepts worker/retirement. GUI, growth/fault coverage, consumers and wider gates remain open. |
 | OTV owned-code 0BSD and canonical main | Root0BSD license committed1a04fea, preserving recorded third-party obligations and removing an unverified complete-inventory claim. | Main fast-forwarded59commits from94cd669d to1a04fea and switched at the same tree; reconciliation7513482 is retained by current runtime checkpoint6f04b40. | All33protected input/control hashes,10retained PE/PDB products and local changes preserved. No59-commit blanket acceptance, rebuild, GUI, public push or release claim. Third-party/dependency distribution gates remain open. |
@@ -43,9 +44,12 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 
 ## Active files and next actions
 
-- **SDK ownership:** both NMT app builds and OTV's corrected Tests-only successor
-  are terminal. All callers/logs and test leases returned; matching supported HOLD
-  files were removed. No SDK/native/GUI work is running at this checkpoint.
+- **SDK ownership:** BMT R1 portable and Tests builds/bindings passed, but its
+  original20minute watchdog interrupted the incomplete Windows phase before final
+  child records. No test cases ran. Original failure evidence stays unchanged.
+  Actual root reconciliation14:00:46UTC proved known processes absent, retrieved
+  and disposed completed readers, closed logs, reacquired/released the maintained
+  slot, and removed only the matching scheduling HOLD. No SDK/native/GUI is active.
 - **NMT:** current main `b60d5190` is documentation over qualified runtime
   `5718b657` / exact Shared `4d4f00b4`. Four retained Video messages are localized;
   portable/Windows Full313/293warnings, zero errors and changed-hunk findings.
@@ -73,14 +77,18 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
   no tests repeated. Native36checks pass and two64pxPNGs match byte-for-byte.
   All owners/readers/leases/HOLD returned normally. Original failure, raw warning
   debt and broader material/world/performance/export-appearance limits remain.
-- **Bethesda:** the owner reports its external session stopped for usage. Preserve
-  its inherited checkout/index/README/controller/outputs. Five captured-terrain
-  repair files, eight common export staging/retirement files and four NIF sampler
-  adapter files are source-reviewed candidates. Exact Shared `4821b836` is selected;
-  the five-build/189case147method batch remains disabled pending deliberate clean
-  working-pin adoption, source seal and fresh root admission. The locked-assets
-  review found no metadata blocker across15projects/361packageentries. No BMT
-  build/test/application acceptance or adoption commit is claimed yet.
+- **Bethesda:** the owner reports its external session stopped for usage. Main
+  checkout/index/README/controller/outputs are preserved; exact clean working
+  Shared4821 is selected over recordedbab1. Four runtime groups are source-reviewed:
+  LAND36files including the five dump-preservation repairs, disc11, NIF4 and export8.
+  R1 portable1086/0 and Tests1991/0 builds/PDB checks passed before its window failed;
+  these are historical source-specific build proofs, with zero focused tests run.
+  Root has since removed the actual NIF nested-conditional diagnostic and applied
+  the reviewed two-file ASF metadata adapter with two new regressions. The fresh
+  scope is197cases/155methods, including eight ASF cases. Its source/asset/control
+  seal and45minute continuation remain disabled until reviewed; no new qualification
+  or application commit is claimed. Fixed two-slot pool and1physical/4current-commit
+  floors remain unchanged. Existing successful dependency work will be retained.
 - **Desktop:** the owner window through October23 10:00CDT and persistent away
   authorization remain valid unless revoked. Re-admit a bounded exclusive GUI
   window for the next meaningful batch; the current NMTmono window returned

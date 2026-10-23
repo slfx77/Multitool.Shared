@@ -29,6 +29,7 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | OTV NE audit metadata | SOURCE ONLY: the audit uses bounded streams and the existing application NE grammar instead of a whole-image array and duplicate name/resource parser. A separate NeResourceMetadata value type preserves all declared occurrences and flags; segment interpretation stays original. | Canonical OTV1df9473/exact clean Shared5fe04772 unchanged;7source/test paths and one scoped cost record are uncommitted. | UNBUILT/UNEXECUTED:24new cases/15methods cover8GiB sparse metadata, names/duplicates, shifts/flags, deferred payload errors, cancellation/borrowed lifetime and actual CLI CSVs. Zero resource pointer/truncated audit-header repairs explicit. Later audit input reopening remains open. NMT qualification stays first; no OTV job queued. |
 | BMT DMP whole-job terminal status | Six source/test files and cost record committed unchanged by Bethesda as 2b15ac0fd. Captions wait for conversion plus optional packing; typed cancellation and busy/stale-progress repairs retained. | Peer cycle28 consumer integration is committed. Bethesda now owns cycle29 and its bab1 kernel adoption; do not move that checkout/pin. | Peer reports cycle28 Full/default suite34273pass and Bucket-B/capture gates pass; root verified the exact seven-path DMP commit. Actual success/cancel/failure/optional-packing converter UI acceptance stays open. |
 | Shared declared texture views (D1) | Five rendering source/test files remain: callback-scoped prepared binding and separate native witness. Waveform centering is extracted as4d4f00b4 above. | No consumer pin changed for this candidate. | UNBUILT: 72 cases / 25 methods and eight-panel native image pending; source plan 6df08f36. Kernel and earlier frozen evidence do not qualify these sources. |
+| NMT owned-code 0BSD policy | Committed d998b3ac: existing0BSD root license proposal landed; project-owned Blender importer SPDX and local notice reconciled. | Canonical NMTd998b3ac follows qualified runtimeee9e03bd; exact Shared4d4f00b4 unchanged. Python AST is identical and no C# changes occurred. | Root working-license bytes, complete Blender GPL notice tail and3vendor-license/notice files preserved. No build/test/Blender repeat for comment/license changes. Imported/dependency/distribution clearance and platform/release gates remain open. |
 | Dependency license source evidence | Committed673911d4 records Pfim0.11.2 MIT at its exact publisher release commit and the current Microsoft SDK EULA reference for both captured BuildTools versions. | Source/docs only; consumer pins, runtime code and notices unchanged. | All4captured nuspecs and retained evidence hashes match. Win2D exact binary terms, historical mutable URL terms, notice/payload eligibility and actual publish acceptance remain open;0application distribution gates cleared. |
 | Rendering/conversion and rollout | Existing rendering, animation, export and review work retained. Bethesda remains the rendering reference; AWE remains the visual-design reference. | Advanced fidelity proceeds independently of unrelated migration. OTV and unrelated consumer pins stay unchanged in this slice. | Reporter bounds, remaining fidelity, GUI/platform/publish checks, diagnostics, callable reviews, graphs, measured bottlenecks, duplicate retirement and licensing obligations remain open as recorded in the plan. |
 
@@ -113,6 +114,16 @@ RETURNED19:49CDT, October22. Bethesda may resume cycle29; its modeling watchdog
 result remains incomplete. No SDK/native/GUI/OTV job queued. A separate later
 at-most15minute OTV metadata batch is requested at the next convenient boundary:
 99cases/62methods,24newcases/15methods, relevant app/audit/Tests/Windows builds.
+OTV preparation is TestOutput/ne-audit-metadata-20261022/controls-r1/plan.json
+(SHA2e99d1ed6ba955b6edda91c41cbae21716c41db23e425db742d640e278212cf7),
+readyForExecution=false:32frozen source/control files and5retained dependency pairs.
+The maintained admission and fresh peer RELEASED are still required.
+Preparation review uses OTV locked xUnit3.2.2/MTP1.9.1 report options and exact
+normalized source paths for diagnostics, rather than NMT4 runner flags or basename
+matching. At20:00CDT, Bethesda controller82040 remains live/held; no SDK/test
+workload or separate external mailbox watcher was observed. Its last peer ack is
+19:34; owner status clarification is pending. No new build starts without that
+coordination; the prior NMT window is not reused.
 README, four staged deletions, D1 rendering and peer checkout/pins remain unchanged.
 
 Actual waveform layout acceptance is still OPEN: no GUI/native process launched
@@ -144,6 +155,10 @@ CLI evidence; the provider oracle and scoped GUI observations are separate. Owne
 D1 rendering, advanced fidelity, broader acceptance and release remain open.
 
 ## Current evidence
+
+- [NMT owned-code license checkpoint](../NeversoftMultitool/docs/validation/owned-license-checkpoint-20261022.json):
+  committedd998b3ac; root0BSD and owned helper notices agree, Python AST unchanged,
+  Blender GPL/vendor licenses preserved. This does not clear distribution gates.
 
 - [NMT PVR/BON qualified component](../NeversoftMultitool/docs/validation/pvr-bon-qualification-20261022.json):
   committedee9e03bd; all98cases/73methods pass, fresh portable/Tests Full and

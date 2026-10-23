@@ -1,0 +1,45 @@
+{
+  "status": "CURRENT_NATIVE_PRODUCTION_ROUTE_AND_ROOT_PIXEL_REVIEW_PASS",
+  "applicationCommit": "d96115d8913dad0ffe0d8d4cab68cd2a8cac1db1",
+  "sharedPin": "a8c1b056685f29e8dfcc7379baa23f87bd3bae6d",
+  "images": [
+    {
+      "case": "viewer",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\native-main-prepared\\outputs\\viewer\\viewer-left.png",
+      "sha256": "08a338d9179ab3983c8fc702dadfc4abcedadcc3e328d72141f925a8721a0c77",
+      "bytes": 31544,
+      "dimensions": [
+        512,
+        512
+      ],
+      "observed": "Visible face and authored rest geometry; front points toward screen-left in default viewer framing."
+    },
+    {
+      "case": "portrait",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\native-main-prepared\\outputs\\portrait\\base.png",
+      "sha256": "f92891075a87aefa4fb4ff36cd76f8b70da3469ba08d3924993122d478b3f593",
+      "bytes": 37635,
+      "dimensions": [
+        512,
+        512
+      ],
+      "observed": "Visible face toward screen-right, full-body rest fallback. No inferred anatomy, authored gaze or idle animation."
+    }
+  ],
+  "supervisorSha256": "73a47dec32894aa8453a6a5f282dabe4d80507e7406b6cd4349c724aebe8bfe1",
+  "nativeResultSha256": "858c293fe3aa4fe9b2d57c874d4a712c2ed7c627e6e901760edcb3da6a6c3805",
+  "planSha256": "90b069dbc8c0c3c837efd0c80542ffd71986b0efec5dd1a8e4cd4c5f8431ab92",
+  "allOwnersRetired": true,
+  "logsDrained": true,
+  "leaseReleased": true,
+  "matchingHoldRemoved": true,
+  "visualInspectionPassed": true,
+  "guiAccepted": false,
+  "persistentCacheAccepted": false,
+  "animationExportAccepted": false,
+  "limits": [
+    "Exactly two original BFBB model routes; no corpus-wide appearance claim.",
+    "Full-model rest character portrait fallback; no anatomy, gaze or idle animation inference.",
+    "Live gallery/cache, restored-camera semantics, interaction, conversion fidelity, application/platform/release remain open."
+  ]
+}

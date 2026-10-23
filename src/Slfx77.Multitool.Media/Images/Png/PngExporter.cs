@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Runtime.InteropServices;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
@@ -9,15 +8,14 @@ using Slfx77.Multitool.Media.IO;
 
 namespace Slfx77.Multitool.Media.Images;
 
-/// <summary>Shares ImageSharp PNG encoding and the applications' image normalization helpers.</summary>
+/// <summary>Shares managed raw-RGBA8 PNG encoding and the applications' existing image normalization helpers.</summary>
 /// <remarks>
-///     Normalized inputs remain borrowed until encoding completes. Encoding never mutates or
-///     disposes their pixel memory. RGBA8 encoding borrows the original buffer; RGBA16 encoding owns one
-///     complete Rgba64 image to interpret little-endian samples independently of machine byte order. File output writes to
-///     a
-///     sibling temporary file without allocating another complete PNG in this wrapper. ImageSharp 3.1.12
-///     still buffers compressed IDAT data internally, so total encoder memory is not bounded by row width.
-///     The explicit memory-returning APIs additionally retain a complete encoded PNG.
+///     Normalized inputs remain borrowed until encoding completes and their memory is never mutated or disposed.
+///     RGBA8 uses two row buffers, bounded IDAT storage and external zlib workspace; it preserves exact straight pixels,
+///     including RGB under zero alpha, while compressed PNG bytes may differ from the previous encoder.
+///     RGBA16 and complete ImageSharp image/normalization paths retain their existing encoder, metadata/frame policies
+///     and compressed-IDAT workspace. File publication still uses a sibling temporary file. Explicit memory-returning
+///     APIs additionally retain a complete encoded PNG; no total process-memory or encoded-byte parity claim is made.
 /// </remarks>
 public static class PngExporter
 {
@@ -199,7 +197,7 @@ public static class PngExporter
     /// <summary>Streams encoded PNG chunks without taking ownership of the destination or input pixels.</summary>
     /// <param name="image">Borrowed normalized pixels that must remain stable until completion.</param>
     /// <param name="destination">A writable caller-owned stream; failures may leave a partial stream payload.</param>
-    /// <param name="cancellationToken">Cancellation checked by ImageSharp while encoding and writing.</param>
+    /// <param name="cancellationToken">Cancellation checked during bounded row/checksum work and physical writes.</param>
     /// <returns>Completion after encoding; the caller retains the open destination.</returns>
     public static async Task WriteAsync(DecodedImage image, Stream destination,
         CancellationToken cancellationToken = default)
@@ -209,10 +207,7 @@ public static class PngExporter
         if (!destination.CanWrite)
             throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
         cancellationToken.ThrowIfCancellationRequested();
-        // The wrapper exposes ImageSharp's required mutable view only inside this read-only encoding
-        // operation. It borrows the memory and is never passed to a pixel-processing API.
-        using var wrapped = Image.WrapMemory<Rgba32>(MemoryMarshal.AsMemory(image.Pixels), image.Width, image.Height);
-        await wrapped.SaveAsPngAsync(destination, cancellationToken).ConfigureAwait(false);
+        await Rgba8PngEncoder.EncodeAsync(image, destination, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
     }
 

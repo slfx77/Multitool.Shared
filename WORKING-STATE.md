@@ -197,7 +197,8 @@ fresh SDK/native boundaries must be coordinated. Desktop remains closed
 until the recorded Friday03:00-10:00CDT window and current coordination. All six
 milestones/TB1-TB6 and wider fidelity/GUI/platform/quality/release gates remain.
 
-D1 now has one coherent canonical implementation checkpoint: all36original delivery
+D1 is committed as0040d1235c0c6ce395e35dfaac2604afdd1cc4f6 (48scoped paths).
+It now has one coherent canonical implementation checkpoint: all36original delivery
 paths plus3native coexistence repairs, including the exact four released catalog
 edits. Ordinary/material color and data bindings expose the correct declared
 mip domain through their SRVs, including unauthored prepared image/sampler pairs.
@@ -239,6 +240,16 @@ coverage and deliberate consumer adoption. Advanced animation/export fidelity,
 all-platform publishes, licensing and wider M6/release remain open. No complete
 cross-application milestone is claimed. Historical receipts and the retained AWE
 suffix below keep their original source/failures; they are not competing current plans.
+
+The local review update is PREPARED but not served yet. Its new mip-view feedback
+item and125sample aliases preserve all88saved feedback events and the approvedR6
+item. The obsoleteR5failure is history-only. Existing review-serverPID88264 now
+returns409because its catalog changed. Automatic approval review rejected stopping
+that exact Foundation server with "blocked by policy" (no further reason). The
+service has no reload endpoint. Explicit restart consent was requested in this
+thread and remains pending; do not retry stopping it or replace it with another
+client/server as a workaround. Native files/qualification are directly reviewable;
+this is a report-service activation gap, not a source/native qualification failure.
 
 ## Current evidence
 

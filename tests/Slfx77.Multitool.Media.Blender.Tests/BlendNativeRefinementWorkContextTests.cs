@@ -113,13 +113,17 @@ public sealed class BlendNativeRefinementWorkContextTests
         var failure = Assert.Throws<NotSupportedException>(() => BlendNativeHierarchyRefinement.VisitPhase(owner, 0,
             (_, _, _, _) =>
             {
-                owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems - 1);
+                // The one [0, 1] native timeline costs one track, two binary-search visits and
+                // two neighbor visits before .5 is selected. Leave those five units plus the
+                // original single admitted source-query unit so this still targets point failure.
+                owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems - 6);
                 return false;
             }, static _ => { }, errors, ref accepted, token));
 
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
         Assert.Equal("PointEnclosure", Value<string>(failure, "Stage"));
         Assert.Equal(1, Value<int>(failure, "Work.PointEnclosure"));
+        Assert.Equal(6, Value<int>(failure, "Work.AggregationOther"));
         Assert.Equal(0, Value<int>(failure, "WorkItemsRemaining"));
         Assert.Equal(BitConverter.SingleToInt32Bits(.5f), Value<int>(failure, "PointBits"));
         Assert.Equal(0, accepted);
@@ -215,6 +219,71 @@ public sealed class BlendNativeRefinementWorkContextTests
         Assert.Equal(37, Value<int>(actual, "AttemptCount"));
         Assert.Equal("preserved", actual.Data["fixture"]);
         Assert.Equal(3, actual.Data.Count);
+    }
+
+    /// <summary>The caught hierarchy failure names its rejected covering window, while resource and cancellation failures still propagate.</summary>
+    /// <param name="kind">Selects unsupported, arithmetic, resource or cancellation failure at the existing query-work seam.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void EnclosureFailureRetentionPreservesSubdivisionAndImmediateFailures(int kind)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var owner = Prepare();
+        Exception expected = kind switch
+        {
+            0 => new NotSupportedException(new string('x', 2048)),
+            1 => new ArithmeticException("Fixture interval arithmetic."),
+            2 => SceneBoundResourceFailure.Create("Fixture query resource refusal."),
+            _ => new OperationCanceledException(token)
+        };
+        var armed = false;
+        var source = owner.Source;
+        var phase = BlendNativeHierarchyPhase.Prepare(ScenePoseEvaluator.CreateSourceSpace(source, token),
+            BlendNativeHierarchyLayout.Create(source, [0], token), 0, new BlendGrannySrtPreparation(), 1,
+            count => { owner.ChargeWork(count); if (armed) throw expected; }, 0, token);
+        var context = new BlendNativeRefinementWorkContext(owner, 0);
+        context.BeginAttempt();
+        context.SetInterval(.25f, .75f, 0, 0);
+        context.Enter(BlendNativeRefinementWorkContext.Stage.IntervalEnclosure);
+        armed = true;
+        Exception? caught = null;
+        BlendNativeHierarchyWindow? window = null;
+        var propagated = Record.Exception(() => window = BlendNativeHierarchyPreparation.TryEnclose(
+            phase, .25f, .75f, out caught, token));
+        Assert.Null(window);
+        if (kind >= 2)
+        {
+            Assert.Same(expected, propagated);
+            Assert.Null(caught);
+            return;
+        }
+        Assert.Null(propagated);
+        Assert.Same(expected, caught);
+        context.SetEnclosureFailure(caught!);
+        var rejectedWork = owner.WorkItems;
+        // Later work can fail in a different interval. It must not replace the actual rejection's coordinates.
+        context.SetInterval(.5f, .625f, 0, 0);
+        owner.ChargeWork(7);
+        var primary = SceneBoundResourceFailure.Create("Fixture later terminal failure.");
+        var before = owner.WorkItems;
+        Assert.False(context.RecordFailure(primary));
+        Assert.Equal(before, owner.WorkItems);
+        const string prefix = BlendNativeRefinementWorkContext.Prefix + "LastEnclosureFailure.";
+        Assert.Equal(0, primary.Data[prefix + "PhaseIndex"]);
+        Assert.Equal(BitConverter.SingleToInt32Bits(.25f), primary.Data[prefix + "IntervalFirstBits"]);
+        Assert.Equal(BitConverter.SingleToInt32Bits(.75f), primary.Data[prefix + "IntervalLastBits"]);
+        Assert.Equal(0L, primary.Data[prefix + "NativeRevision"]);
+        Assert.Equal(rejectedWork, primary.Data[prefix + "WorkItems"]);
+        Assert.Equal(expected.GetType().FullName, primary.Data[prefix + "ExceptionType"]);
+        Assert.Equal(kind == 0 ? new string('x', 1024) : expected.Message, primary.Data[prefix + "ExceptionMessage"]);
+        Assert.Equal(BitConverter.SingleToInt32Bits(.5f), Value<int>(primary, "IntervalFirstBits"));
+        context.BeginAttempt();
+        var next = SceneBoundResourceFailure.Create("Fixture next attempt.");
+        Assert.False(context.RecordFailure(next));
+        Assert.False(next.Data.Contains(prefix + "PhaseIndex"));
     }
 
     /// <summary>Builds one immutable constant native track with an unsampled interior and a complete original clip.</summary>

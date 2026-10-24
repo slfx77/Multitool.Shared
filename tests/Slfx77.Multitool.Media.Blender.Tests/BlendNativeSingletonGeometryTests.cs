@@ -134,6 +134,138 @@ public sealed class BlendNativeSingletonGeometryTests
         Assert.False(failure.Data.Contains(BlendNativeSceneGeometry.RejectionDataPrefix + "PhaseIndex"));
     }
 
+    /// <summary>The latest actual covering refusal survives a later cap failure without becoming the terminal interval.</summary>
+    /// <param name="normal">Selects a genuine normal reversal instead of the existing partial-weight position failure.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PersistentWorkFailureRetainsLatestRejectedCoveringWindow(bool normal)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (owner, geometry) = Prepare(Source(rejectGeometry: !normal), reverseNormals: normal);
+        var phase = owner.PreparePhase(0, token);
+        var first = phase.Enclose(.25f, .5f, token);
+        var last = phase.Enclose(.5f, .75f, token);
+        var point = phase.Enclose(.75f, .75f, token);
+        var rejectedWork = 0;
+        NotSupportedException? primary = null;
+        BlendNativeSceneGeometryResult? published = null;
+        var failure = Assert.Throws<NotSupportedException>(() => published = geometry.Analyze((accept, begin) =>
+        {
+            begin(0);
+            Assert.False(accept(0, .25f, .5f, first));
+            Assert.False(accept(0, .5f, .75f, last));
+            rejectedWork = owner.WorkItems;
+            Assert.False(accept(0, .75f, .75f, point));
+            owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems);
+            try { owner.ChargeWork(1); }
+            catch (NotSupportedException error) { primary = error; throw; }
+            throw new InvalidOperationException("The unchanged persistent allowance must refuse another item.");
+        }, token));
+
+        Assert.Null(published);
+        Assert.Same(primary, failure);
+        Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
+        Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems, owner.WorkItems);
+        var prefix = BlendNativeSceneGeometry.WindowRejectionDataPrefix;
+        Assert.Equal(0, failure.Data[prefix + "PhaseIndex"]);
+        Assert.Equal(BitConverter.SingleToInt32Bits(.5f), failure.Data[prefix + "IntervalFirstBits"]);
+        Assert.Equal(BitConverter.SingleToInt32Bits(.75f), failure.Data[prefix + "IntervalLastBits"]);
+        Assert.Equal(0L, failure.Data[prefix + "NativeRevision"]);
+        Assert.Equal(rejectedWork, failure.Data[prefix + "WorkItems"]);
+        Assert.Equal(normal ? "normal" : "position", failure.Data[prefix + "Kind"]);
+        Assert.Equal(1, failure.Data[prefix + "Node"]);
+        Assert.Equal(0, failure.Data[prefix + "Mesh"]);
+        Assert.Equal(0, failure.Data[prefix + "Primitive"]);
+        Assert.Equal(0, failure.Data[prefix + "Skin"]);
+        Assert.Equal(normal ? 0 : 2, failure.Data[prefix + "Vertex"]);
+        var bound = Assert.IsType<double>(failure.Data[prefix + "Bound"]);
+        var limit = normal ? BlendFidelityBounds.AngleMaximumDegrees : BlendFidelityBounds.PositionMaximumMeters;
+        Assert.True(double.IsFinite(bound) && bound > limit);
+        Assert.Equal(limit, failure.Data[prefix + "Limit"]);
+        Assert.False(failure.Data.Contains(prefix + "ExceptionType"));
+        Assert.Equal(.75f, failure.Data[BlendNativeSceneGeometry.RejectionDataPrefix + "Seconds"]);
+    }
+
+    /// <summary>A new attempt cannot mislabel an older covering refusal as evidence for its new candidate.</summary>
+    [Fact]
+    public void NewAttemptClearsRejectedCoveringWindow()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (owner, geometry) = Prepare(Source(rejectGeometry: true));
+        var window = owner.PreparePhase(0, token).Enclose(.25f, .5f, token);
+        var primary = SceneBoundResourceFailure.Create("Fixture next-attempt refusal.");
+        var work = 0;
+        var failure = Assert.Throws<NotSupportedException>(() => geometry.Analyze((accept, begin) =>
+        {
+            begin(0);
+            Assert.False(accept(0, .25f, .5f, window));
+            begin(0);
+            work = owner.WorkItems;
+            throw primary;
+        }, token));
+        Assert.Same(primary, failure);
+        Assert.Equal(work, owner.WorkItems);
+        Assert.False(failure.Data.Contains(BlendNativeSceneGeometry.WindowRejectionDataPrefix + "PhaseIndex"));
+    }
+
+    /// <summary>Cancellation after a covering refusal remains cancellation and incurs no diagnostic work charge.</summary>
+    [Fact]
+    public void RejectedCoveringWindowPreservesCancellationAndWork()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (owner, geometry) = Prepare(Source(rejectGeometry: true));
+        var window = owner.PreparePhase(0, token).Enclose(.25f, .5f, token);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var primary = new OperationCanceledException(cancellation.Token);
+        var work = 0;
+        var failure = Assert.Throws<OperationCanceledException>(() => geometry.Analyze((accept, begin) =>
+        {
+            begin(0);
+            Assert.False(accept(0, .25f, .5f, window));
+            work = owner.WorkItems;
+            cancellation.Cancel();
+            throw primary;
+        }, cancellation.Token));
+        Assert.Same(primary, failure);
+        Assert.Equal(work, owner.WorkItems);
+        Assert.False(failure.Data.Contains(BlendNativeSceneGeometry.WindowRejectionDataPrefix + "PhaseIndex"));
+    }
+
+    /// <summary>An already caught interval exception remains distinguishable from a finite position or normal refusal.</summary>
+    [Fact]
+    public void PersistentWorkFailureRetainsCaughtGeometryIntervalException()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var armed = false;
+        var expected = new NotSupportedException("Fixture interval geometry premise unavailable.");
+        var (owner, geometry) = Prepare(Source(), onBindingWork: _ => { if (armed) throw expected; });
+        var window = owner.PreparePhase(0, token).Enclose(.25f, .5f, token);
+        var primary = SceneBoundResourceFailure.Create("Fixture later resource refusal.");
+        var rejectedWork = 0;
+        var failure = Assert.Throws<NotSupportedException>(() => geometry.Analyze((accept, begin) =>
+        {
+            begin(0);
+            armed = true;
+            Assert.False(accept(0, .25f, .5f, window));
+            rejectedWork = owner.WorkItems;
+            throw primary;
+        }, token));
+        Assert.Same(primary, failure);
+        Assert.Equal(rejectedWork, owner.WorkItems);
+        var prefix = BlendNativeSceneGeometry.WindowRejectionDataPrefix;
+        Assert.Equal("exception", failure.Data[prefix + "Kind"]);
+        Assert.Equal(0, failure.Data[prefix + "PhaseIndex"]);
+        Assert.Equal(BitConverter.SingleToInt32Bits(.25f), failure.Data[prefix + "IntervalFirstBits"]);
+        Assert.Equal(BitConverter.SingleToInt32Bits(.5f), failure.Data[prefix + "IntervalLastBits"]);
+        Assert.Equal(0L, failure.Data[prefix + "NativeRevision"]);
+        Assert.Equal(rejectedWork, failure.Data[prefix + "WorkItems"]);
+        Assert.Equal(expected.GetType().FullName, failure.Data[prefix + "ExceptionType"]);
+        Assert.Equal(expected.Message, failure.Data[prefix + "ExceptionMessage"]);
+        Assert.False(failure.Data.Contains(prefix + "Bound"));
+        Assert.False(failure.Data.Contains(prefix + "Vertex"));
+    }
+
     /// <summary>An accepted refinable point traverses all placements; complete phase publication retains every vertex and normal.</summary>
     [Fact]
     public void AcceptedRefinableSingletonRetainsCompleteGeometry()
@@ -222,14 +354,17 @@ public sealed class BlendNativeSingletonGeometryTests
 
     /// <summary>Retains real source/hierarchy owners and explicitly supplied identity static armature factors.</summary>
     private static (BlendNativeHierarchyPreparation Owner, BlendNativeSceneGeometry Geometry)
-        Prepare(ModelDocument source, double scale = 1)
+        Prepare(ModelDocument source, double scale = 1, bool reverseNormals = false, Action<int>? onBindingWork = null)
     {
         var token = TestContext.Current.CancellationToken;
         var layout = BlendNativeHierarchyLayout.Create(source, Root, token);
         var owner = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token),
             layout, new BlendGrannySrtPreparation(), scale, token);
-        var factors = BlendArmatureStaticBounds.Create(source, 0, scale, Identity, Identity, token);
-        var binding = BlendArmatureSceneBinding.Prepare(layout, factors, token, owner.ChargeWork);
+        var helpers = reverseNormals
+            ? new[] { SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateScale(-1, 1, 1)) } : Identity;
+        var factors = BlendArmatureStaticBounds.Create(source, 0, scale, Identity, helpers, token);
+        var binding = BlendArmatureSceneBinding.Prepare(layout, factors, token,
+            count => { owner.ChargeWork(count); onBindingWork?.Invoke(count); });
         var admission = BlendNativeSceneGeometryAdmission.Measure(owner, token);
         return (owner, BlendNativeSceneGeometry.Prepare(owner, [binding], admission, token));
     }

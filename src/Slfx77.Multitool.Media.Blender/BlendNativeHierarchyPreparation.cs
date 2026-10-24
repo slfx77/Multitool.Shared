@@ -516,17 +516,28 @@ internal sealed class BlendNativeHierarchyPreparation
     /// <summary>Separates potentially tighter interval queries from resource exhaustion and caller failures.</summary>
     internal static BlendNativeHierarchyWindow? TryEnclose(BlendNativeHierarchyPhase phase, float first, float last,
         CancellationToken token)
+        => TryEnclose(phase, first, last, out _, token);
+
+    /// <summary>Returns the same enclosure or its already caught subdividable failure, without repeating the query.</summary>
+    /// <param name="phase">The current exact native candidate.</param><param name="first">Inclusive stored start.</param>
+    /// <param name="last">Inclusive stored stop.</param><param name="failure">The original subdividable exception, or null.</param>
+    /// <param name="token">Preserves cancellation and work failures as immediate exceptions.</param>
+    internal static BlendNativeHierarchyWindow? TryEnclose(BlendNativeHierarchyPhase phase, float first, float last,
+        out Exception? failure, CancellationToken token)
     {
+        failure = null;
         try
         {
             return phase.Enclose(first, last, token);
         }
         catch (NotSupportedException exception) when (!SceneBoundResourceFailure.IsResourceFailure(exception))
         {
+            failure = exception;
             return null;
         }
         catch (ArithmeticException exception) when (exception is not OverflowException)
         {
+            failure = exception;
             return null;
         }
     }

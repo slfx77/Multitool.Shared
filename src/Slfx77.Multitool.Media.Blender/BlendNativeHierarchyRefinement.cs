@@ -89,7 +89,10 @@ internal static class BlendNativeHierarchyRefinement
             }
             owner.ChargeWork(1);
             work.Enter(BlendNativeRefinementWorkContext.Stage.IntervalEnclosure);
-            var window = BlendNativeHierarchyPreparation.TryEnclose(phase, interval.First, interval.Last, token);
+            var window = BlendNativeHierarchyPreparation.TryEnclose(phase, interval.First, interval.Last,
+                out var enclosureFailure, token);
+            if (enclosureFailure is not null && interval.First < interval.Last)
+                work.SetEnclosureFailure(enclosureFailure);
             work.Enter(BlendNativeRefinementWorkContext.Stage.GeometryCallback);
             if (window is not null && Accept(owner, phase, revision, acceptWindow, window, token))
             {

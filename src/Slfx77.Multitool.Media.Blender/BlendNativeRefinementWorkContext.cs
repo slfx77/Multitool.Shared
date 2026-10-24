@@ -25,6 +25,7 @@ internal sealed class BlendNativeRefinementWorkContext
     private float _point;
     private int _pending;
     private int _requested;
+    private EnclosureFailure? _lastEnclosureFailure;
 
     /// <summary>Names stable, disjoint categories of the existing persistent work allowance.</summary>
     internal enum Stage
@@ -60,6 +61,30 @@ internal sealed class BlendNativeRefinementWorkContext
         _point = 0;
         _pending = 0;
         _requested = 0;
+        _lastEnclosureFailure = null;
+    }
+
+    /// <summary>Retains the actual declined covering interval, independently of a later work-exhaustion interval.</summary>
+    /// <param name="failure">The already caught subdividable enclosure failure; no query is repeated.</param>
+    internal void SetEnclosureFailure(Exception failure)
+    {
+        _lastEnclosureFailure = new EnclosureFailure(_first, _last, _owner.NativeRevision, _owner.WorkItems,
+            failure.GetType().FullName ?? failure.GetType().Name, BoundedMessage(failure));
+    }
+
+    /// <summary>Bounds diagnostic text within the existing fixed coordinator/query reservation.</summary>
+    internal static string BoundedMessage(Exception failure)
+    {
+        try
+        {
+            var message = failure.Message;
+            return message.Length <= 1024 ? message : message[..1024];
+        }
+        catch
+        {
+            // Optional text must not change the handling of the already caught exception.
+            return "Exception message unavailable.";
+        }
     }
 
     /// <summary>Attributes only newly admitted owner work to the preceding stage before selecting the next stage.</summary>
@@ -140,7 +165,22 @@ internal sealed class BlendNativeRefinementWorkContext
         data[Prefix + "PointBits"] = BitConverter.SingleToInt32Bits(_point);
         data[Prefix + "PendingCount"] = _pending;
         data[Prefix + "RequestedCount"] = _requested;
+        if (_lastEnclosureFailure is { } rejected)
+        {
+            const string rejectionPrefix = Prefix + "LastEnclosureFailure.";
+            data[rejectionPrefix + "PhaseIndex"] = _phase ?? -1;
+            data[rejectionPrefix + "IntervalFirstBits"] = BitConverter.SingleToInt32Bits(rejected.First);
+            data[rejectionPrefix + "IntervalLastBits"] = BitConverter.SingleToInt32Bits(rejected.Last);
+            data[rejectionPrefix + "NativeRevision"] = rejected.NativeRevision;
+            data[rejectionPrefix + "WorkItems"] = rejected.WorkItems;
+            data[rejectionPrefix + "ExceptionType"] = rejected.Type;
+            data[rejectionPrefix + "ExceptionMessage"] = rejected.Message;
+        }
         data[Prefix + "SnapshotVersion"] = 1;
         return false;
     }
+
+    /// <summary>One current-attempt failure, with bounded text and no retained exception, pose, palette or source.</summary>
+    private readonly record struct EnclosureFailure(float First, float Last, long NativeRevision, int WorkItems,
+        string Type, string Message);
 }

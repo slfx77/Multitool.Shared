@@ -15,6 +15,8 @@ internal sealed class BlendNativeSceneGeometry
 {
     /// <summary>Scalar context for the first finite point refusal preceding a persistent work failure.</summary>
     internal const string RejectionDataPrefix = BlendNativeRefinementWorkContext.Prefix + "FirstRejectedPoint.";
+    /// <summary>The actual last declined geometry interval in the current native candidate attempt.</summary>
+    internal const string WindowRejectionDataPrefix = BlendNativeRefinementWorkContext.Prefix + "LastRejectedWindow.";
     private readonly BlendNativeHierarchyPreparation _owner;
     private readonly IReadOnlyList<BlendArmatureSceneBinding>? _armatures;
     private readonly Placement[] _placements;
@@ -87,6 +89,7 @@ internal sealed class BlendNativeSceneGeometry
             throw new NotSupportedException("Complete native geometry requires a finite scaled position limit.");
         RejectedSingleton? firstRejected = null;
         RejectedSingleton? firstResourceRejected = null;
+        RejectedWindow? lastRejectedWindow = null;
         BlendNativeHierarchyResult hierarchy;
         try
         {
@@ -102,6 +105,14 @@ internal sealed class BlendNativeSceneGeometry
                         out positionContext, out var rejection, token);
                     if (candidate is null)
                     {
+                        if (first < last && rejection is { } intervalRejection)
+                            lastRejectedWindow = WindowIdentity(index, first, last) with
+                            {
+                                IsNormal = intervalRejection.IsNormal,
+                                Bound = intervalRejection.Bound,
+                                Limit = intervalRejection.Limit,
+                                Position = positionContext
+                            };
                         if (firstResourceRejected is null && index is { } rejectedClip && rejection is not null &&
                             BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last))
                             firstResourceRejected = new RejectedSingleton(rejectedClip, BitConverter.SingleToInt32Bits(first),
@@ -112,14 +123,27 @@ internal sealed class BlendNativeSceneGeometry
                 }
                 catch (NotSupportedException error) when (first < last && !SceneBoundResourceFailure.IsResourceFailure(error))
                 {
+                    lastRejectedWindow = WindowException(index, first, last, error);
                     return false;
                 }
                 catch (ArithmeticException error) when (first < last && error is not OverflowException)
                 {
+                    lastRejectedWindow = WindowException(index, first, last, error);
                     return false;
                 }
                 if (measured.Position > positionLimit || measured.Angle > BlendFidelityBounds.AngleMaximumDegrees)
                 {
+                    if (first < last)
+                    {
+                        var normal = measured.Position <= positionLimit;
+                        lastRejectedWindow = WindowIdentity(index, first, last) with
+                        {
+                            IsNormal = normal,
+                            Bound = normal ? measured.Angle : measured.Position,
+                            Limit = normal ? BlendFidelityBounds.AngleMaximumDegrees : positionLimit,
+                            Position = normal ? null : positionContext
+                        };
+                    }
                     if (index is null)
                         throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                             $"Native Blender rest geometry exceeds its fixed bounds: position {measured.Position:R} m (limit {positionLimit:R} m), normal direction {measured.Angle:R} degrees (limit {BlendFidelityBounds.AngleMaximumDegrees:R} degrees). Rest has no animation keys to refine.") + Describe(positionContext));
@@ -140,6 +164,7 @@ internal sealed class BlendNativeSceneGeometry
                 _owner.ChargeWork(1);
                 phases[index is { } clip ? clip + 1 : 0] = default;
                 firstRejected = null;
+                lastRejectedWindow = null;
             });
         }
         catch (NotSupportedException failure) when (firstRejected is { } rejected && Matches(failure, rejected))
@@ -152,6 +177,12 @@ internal sealed class BlendNativeSceneGeometry
             firstResourceRejected is { } rejected && RecordPointFailure(failure, rejected, positionLimit))
         {
             // The diagnostic filter declines; the original resource failure and stack propagate unchanged.
+            throw;
+        }
+        catch (NotSupportedException failure) when (SceneBoundResourceFailure.IsResourceFailure(failure) &&
+            lastRejectedWindow is { } rejected && RecordWindowFailure(failure, rejected))
+        {
+            // The filter declines, preserving the original failure even if diagnostic Data rejects a write.
             throw;
         }
 
@@ -279,6 +310,66 @@ internal sealed class BlendNativeSceneGeometry
     /// the first resource-failure context survives those resets and names its original candidate revision.</summary>
     private readonly record struct RejectedSingleton(int Phase, int TimeBits, Accumulator Measured, PositionContext? Position,
         BlendNativeGeometryRejection? Rejection, long NativeRevision);
+
+    /// <summary>One rejected current-attempt covering window; no source, palette or exception object is retained.</summary>
+    /// <remarks>The fixed values and at most 1024 message characters fit the existing 16 KiB query reservation.
+    /// Position operands can precede optional relational tightening; Bound alone is the final admission result.</remarks>
+    private readonly record struct RejectedWindow(int Phase, int FirstBits, int LastBits, long NativeRevision, int WorkItems)
+    {
+        internal bool? IsNormal { get; init; }
+        internal double Bound { get; init; }
+        internal double Limit { get; init; }
+        internal PositionContext? Position { get; init; }
+        internal string? ExceptionType { get; init; }
+        internal string? ExceptionMessage { get; init; }
+    }
+
+    /// <summary>Copies the exact rejected interval and current candidate identity without evaluating geometry.</summary>
+    private RejectedWindow WindowIdentity(int? phase, float first, float last) =>
+        new(phase ?? -1, BitConverter.SingleToInt32Bits(first), BitConverter.SingleToInt32Bits(last),
+            _owner.NativeRevision, _owner.WorkItems);
+
+    /// <summary>Copies only bounded text from an already caught subdividable geometry exception.</summary>
+    private RejectedWindow WindowException(int? phase, float first, float last, Exception failure) =>
+        WindowIdentity(phase, first, last) with
+        {
+            ExceptionType = failure.GetType().FullName ?? failure.GetType().Name,
+            ExceptionMessage = BlendNativeRefinementWorkContext.BoundedMessage(failure)
+        };
+
+    /// <summary>Records the actual covering-window refusal, distinct from the terminal operation that exhausts work.</summary>
+    /// <returns>False, preserving the exact original resource failure and its stack.</returns>
+    private static bool RecordWindowFailure(Exception failure, RejectedWindow rejected)
+    {
+        var data = failure.Data;
+        if (data.Contains(WindowRejectionDataPrefix + "PhaseIndex")) return false;
+        data[WindowRejectionDataPrefix + "PhaseIndex"] = rejected.Phase;
+        data[WindowRejectionDataPrefix + "IntervalFirstBits"] = rejected.FirstBits;
+        data[WindowRejectionDataPrefix + "IntervalLastBits"] = rejected.LastBits;
+        data[WindowRejectionDataPrefix + "NativeRevision"] = rejected.NativeRevision;
+        data[WindowRejectionDataPrefix + "WorkItems"] = rejected.WorkItems;
+        data[WindowRejectionDataPrefix + "Kind"] = rejected.IsNormal is { } normal
+            ? normal ? "normal" : "position" : "exception";
+        if (rejected.IsNormal is not null)
+        {
+            data[WindowRejectionDataPrefix + "Bound"] = rejected.Bound;
+            data[WindowRejectionDataPrefix + "Limit"] = rejected.Limit;
+        }
+        else
+        {
+            data[WindowRejectionDataPrefix + "ExceptionType"] = rejected.ExceptionType;
+            data[WindowRejectionDataPrefix + "ExceptionMessage"] = rejected.ExceptionMessage;
+        }
+        if (rejected.Position is { } context)
+        {
+            data[WindowRejectionDataPrefix + "Node"] = context.Node;
+            data[WindowRejectionDataPrefix + "Mesh"] = context.Mesh;
+            data[WindowRejectionDataPrefix + "Primitive"] = context.Primitive;
+            data[WindowRejectionDataPrefix + "Skin"] = context.Skin ?? -1;
+            data[WindowRejectionDataPrefix + "Vertex"] = context.Diagnostic.Vertex;
+        }
+        return false;
+    }
 
     /// <summary>Attaches only already measured scalar context, without wrapping the resource failure or evaluating another vertex.</summary>
     /// <returns>False so the exception filter preserves the original failure; a rejected Data write also leaves it untouched.</returns>

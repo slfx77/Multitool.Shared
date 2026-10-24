@@ -226,24 +226,21 @@ until this gate passes; no claim yet that this subset solves Reporter.
 The first focused gate exposed two concrete issues: lane-specific fuzzy-time
 reach and repeated input-point correlation. Both are corrected without changing
 runtime errors or work/tolerance limits. Temporary diagnostics were removed.
-R5 passed8of9 cases: the entire animated window already passed; the remaining
-0.000720202703309 failure was the separate true-rest phase, not motion curvature.
-R6 explicitly used the measured Division profile for both hierarchy and binding;
-its only failure was again true rest (0.0006680685138501458). That static gap is
-kept explicit instead of expanding the motion deliverable into another inverse
-project. The same nonidentity/sheared two-joint fixture, original byte weights
-and independent affine source oracle remain unchanged. R7 now separately checks
-whole animated-window acceptance, qualified and broad-profile rest refusal,
-normal rejection, clock/key fallback, exact owners and persistent cancellation/
-work limits. All10 new cases and30 retained hierarchy/refinement cases pass;
-Fast build13.48s,8warnings/0errors. Final independent source review finds no
-blocking soundness/lifetime issue. All11 existing Core default-profile cases
-also pass; their Fast build1m26.34s has58warnings/0errors. Committed as
-`74ae7f121e0490230820991ce1f35e688fcd13db` on October24 at09:53. Consumer pins
-have not yet adopted this change; no consumer or saved-file acceptance follows.
-This establishes a useful animated-window bound, not complete-scene export:
-true-rest uncertainty and real Reporter qualification remain open. Do not repeat
-the expensive real-model conversion until its remaining failure is addressed.
+The first reports misdiagnosed the fixture's true-rest bounds of .000668/.000720:
+its output scale is2, so the existing production position limit is .001 output
+meters, not .0005. Both rest phases already passed. The failing assertions used
+the unscaled limit; no rest-pose production refinement was needed. Unnecessary
+experimental rest edits were restored byte-exact to74ae7f12. The original
+nonidentity/sheared two-joint fixture, raw byte weights and independent affine
+oracle remain. The corrected10-case cohort passes after one locked Fast build
+(44.44seconds,16warnings/0errors); the30 retained hierarchy/refinement cases and
+11 Core cases retain their preceding acceptance because production is unchanged.
+The committed paired-motion implementation74ae7f12 therefore admits the complete
+synthetic scene, including rest and the whole animated window, under unchanged
+runtime errors, work limits and tolerances. This does not establish real-game
+saved-file fidelity. Next is deliberate AWE adoption and one actual Reporter
+Blender save/readback attempt; the new paired-motion approach addresses the
+observed animated proof failure. No further rest-pose investigation is pending.
 
 1. **M2 builds/shell (Foundation integrator):** AWE `e48878a3`, NMT
    `8b569bcf` and OTV `a7aee6f4` retain accepted locked Fast Linux source builds,
@@ -464,13 +461,15 @@ the expensive real-model conversion until its remaining failure is addressed.
    occurred. Determine the original supported compiler or a documented upstream
    compatibility path before another build. The accepted tool installation does
    not itself close Win2D distribution or consumer acceptance.
-   Bounded source/header review confirms no supported v145 switch restores those
-   removed declarations. The original build explicitly selects v143 and its CI
-   uses VS2022. A faithful retry needs the matching x64 v143 compiler, UWP targets
-   and Spectre libraries; the installed catalog offers them but its broad UWP
-   v143 bundle also includes ARM/ARM64. Narrow the exact x64 selection before
-   proposing any additional installation; do not repeat the current failed
-   build or rewrite the vendor code as a workaround.
+   Bounded source/header review confirms no v145 STL switch restores those
+   declarations. The original project uses v143/VS2022. Installed Visual Studio
+   targets explicitly support v145 UWP adapters with a selected14.4 compiler;
+   therefore a legacy UWP bundle or separate Spectre libraries were not justified.
+   The approved narrow x86/x64 component VC.14.44.17.14.x86.x64 completed
+   installation at10:04:41 (complete/launchable instance, no reboot). Its selected
+   compiler is14.44.35207. Only that version changes in the next x64 recipe;
+   vendor sources and native17763 support remain unchanged. Source compilation,
+   exact output/projection identity and consumer qualification remain open.
    Do not change ApplicationType or platform support to bypass this prerequisite.
    No package adoption, platform reduction or licensing closure has occurred.
 

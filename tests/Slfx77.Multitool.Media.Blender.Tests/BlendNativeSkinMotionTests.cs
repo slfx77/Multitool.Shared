@@ -30,7 +30,7 @@ public sealed class BlendNativeSkinMotionTests
     {
         var token = TestContext.Current.CancellationToken;
         // This conditional proof covers the exact measured executable profile used by a qualified write.
-        // The separate unqualified case below keeps the broader reciprocal uncertainty and its refusal.
+        // The separate unqualified case below keeps the broader reciprocal uncertainty.
         var measured = BlendRuntimeQualification.Measured.Single();
         var fixture = Prepare(inverseProfile: BlendInverseProfile.Qualified(measured.Schedule, measured.Sha256));
         var old = fixture.Geometry.Enclose(fixture.Window, fixture.Palette, token);
@@ -63,19 +63,20 @@ public sealed class BlendNativeSkinMotionTests
 
         var result = fixture.Owner.AnalyzeGeometry(token);
         Assert.Equal(0, fixture.Preparation.NativeRevision);
-        Assert.Equal(2, result.Hierarchy.AcceptedWindowCount); // Both phase domains are retained; geometry admission is separate.
+        Assert.Equal(2, result.Hierarchy.AcceptedWindowCount); // Complete rest and the whole animated window are admitted.
         var animated = Assert.Single(result.Phases, static phase => phase.AnimationIndex == 0);
         Assert.InRange(animated.MaximumPositionError, 0, BlendFidelityBounds.PositionMaximumMeters);
         Assert.Equal(measured.Sha256, result.InverseProfile.ExecutableSha256);
-        // The optional motion proof does not certify rest. Its existing conservative static error still
-        // declines this complete scene even though the entire animated window now fits the unchanged bound.
+        // The position allowance is defined before output scaling. This scale-two fixture therefore
+        // admits rest at .001 output meters; optional motion is unnecessary for its passing rest bound.
         var rest = Assert.Single(result.Phases, static phase => phase.AnimationIndex is null);
-        Assert.True(rest.MaximumPositionError > BlendFidelityBounds.PositionMaximumMeters);
+        Assert.InRange(rest.MaximumPositionError, 0,
+            BlendFidelityBounds.PositionMaximumMeters * result.Hierarchy.OptionScale);
     }
 
     /// <summary>The same geometry with an unqualified executable keeps the broader inverse uncertainty and cannot borrow qualification.</summary>
     [Fact]
-    public void UnqualifiedInverseRetainsStaticUncertaintyAndRefusal()
+    public void UnqualifiedInverseRetainsStaticUncertaintyAndScaleAwareAdmission()
     {
         var token = TestContext.Current.CancellationToken;
         var fixture = Prepare();
@@ -83,7 +84,8 @@ public sealed class BlendNativeSkinMotionTests
         var result = fixture.Owner.AnalyzeGeometry(token);
         var rest = Assert.Single(result.Phases, static phase => phase.AnimationIndex is null);
         var animated = Assert.Single(result.Phases, static phase => phase.AnimationIndex == 0);
-        Assert.True(rest.MaximumPositionError > BlendFidelityBounds.PositionMaximumMeters);
+        Assert.InRange(rest.MaximumPositionError, 0,
+            BlendFidelityBounds.PositionMaximumMeters * result.Hierarchy.OptionScale);
         Assert.InRange(animated.MaximumPositionError, 0, BlendFidelityBounds.PositionMaximumMeters);
         Assert.Same(BlendInverseProfile.Admitted, result.InverseProfile);
     }

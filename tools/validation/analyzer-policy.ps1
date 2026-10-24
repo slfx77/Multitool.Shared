@@ -204,7 +204,7 @@ public sealed class ThrowingAnalyzer : DiagnosticAnalyzer
 '@
     $fixtureProject = Join-Path $fixtureDirectory 'AnalyzerPolicyFixture.csproj'
     Write-FixtureFile $fixtureProject @'
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" InitialTargets="FixtureConsumerInitial">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
@@ -216,6 +216,18 @@ public sealed class ThrowingAnalyzer : DiagnosticAnalyzer
   <ItemGroup Condition="'$(InjectThrowingAnalyzer)' == 'true'">
     <Analyzer Include="../ThrowingAnalyzer/bin/Release/net10.0/ThrowingAnalyzer.dll" />
   </ItemGroup>
+  <Target Name="FixtureConsumerInitial">
+    <Message Importance="high" Text="FIXTURE_CONSUMER_INITIAL_TARGET" />
+  </Target>
+  <!-- Windows App SDK gathers this same SDK output group during ordinary builds. -->
+  <Target Name="FixtureCollectPublishInputs" AfterTargets="Build"
+          Condition="'$(FixtureCollectPublishInputs)' == 'true'" DependsOnTargets="ComputeFilesToPublish">
+    <Message Importance="high" Text="FIXTURE_PUBLISH_INPUTS_COLLECTED" />
+  </Target>
+  <Target Name="FixtureRejectCompilation" BeforeTargets="CoreCompile"
+          Condition="'$(FixtureRejectCompilation)' == 'true'">
+    <Error Text="FIXTURE_UNEXPECTED_DISTRIBUTION_COMPILATION" />
+  </Target>
 </Project>
 '@
     $fixtureSource = Join-Path $fixtureDirectory 'Program.cs'
@@ -250,10 +262,14 @@ public sealed class ThrowingAnalyzer : DiagnosticAnalyzer
     $fullBefore = @('IntermediateOutputPath', 'OutputPath' | ForEach-Object {
         Get-FixtureArtifact (Join-Path $fixtureDirectory "$($fullPaths.$_)/AnalyzerPolicyFixture.dll")
     })
-    Confirm-Command (Invoke-FixtureDotnet 'build-Development' (@('build', $fixtureProject, '-p:AnalyzerProfile=Development') + $buildOptions)) $true
-    $fastSuccess = Invoke-FixtureDotnet 'Fast-skips-throwing-analyzer' (@('build', $fixtureProject, '-p:AnalyzerProfile=Fast', '-p:InjectThrowingAnalyzer=true') + $buildOptions)
+    $developmentSuccess = Invoke-FixtureDotnet 'build-Development' (@('build', $fixtureProject, '-p:AnalyzerProfile=Development', '-p:FixtureCollectPublishInputs=true') + $buildOptions)
+    Confirm-Command $developmentSuccess $true
+    Confirm-Check 'Development ordinary build collects publish inputs' ($developmentSuccess.Output.Contains('FIXTURE_PUBLISH_INPUTS_COLLECTED')) $developmentSuccess.LogPath
+    $fastSuccess = Invoke-FixtureDotnet 'Fast-skips-throwing-analyzer' (@('build', $fixtureProject, '-p:AnalyzerProfile=Fast', '-p:InjectThrowingAnalyzer=true', '-p:FixtureCollectPublishInputs=true') + $buildOptions)
     Confirm-Command $fastSuccess $true
     Confirm-Check 'Fast emits no analyzer failure' ($fastSuccess.Output -notmatch '\bAD0001\b') $fastSuccess.LogPath
+    Confirm-Check 'Fast ordinary build collects publish inputs' ($fastSuccess.Output.Contains('FIXTURE_PUBLISH_INPUTS_COLLECTED')) $fastSuccess.LogPath
+    Confirm-Check 'Imported policy preserves consumer initial targets' ($developmentSuccess.Output.Contains('FIXTURE_CONSUMER_INITIAL_TARGET') -and $fastSuccess.Output.Contains('FIXTURE_CONSUMER_INITIAL_TARGET')) "$($developmentSuccess.LogPath); $($fastSuccess.LogPath)"
 
     foreach ($profile in 'Development', 'Fast') {
         $outputAssembly = Join-Path $fixtureDirectory "$($receipt.ProfileEvaluations[$profile].OutputPath)/AnalyzerPolicyFixture.dll"
@@ -346,14 +362,39 @@ public sealed class ThrowingAnalyzer : DiagnosticAnalyzer
     }
     foreach ($action in 'publish', 'pack') {
         foreach ($profile in 'Development', 'Fast') {
-            $blocked = Invoke-FixtureDotnet "$profile-blocks-$action" @($action, $fixtureProject, '--no-build', '--no-restore', '-c', 'Release', '--nologo', '-v:minimal', "-p:AnalyzerProfile=$profile")
-            Confirm-Command $blocked $false 'Publishing and packing require AnalyzerProfile=Full'
+            foreach ($noBuild in $true, $false) {
+                $name = if ($noBuild) { "$profile-blocks-$action" } else { "$profile-blocks-$action-before-build" }
+                $refusedDirectory = Join-Path $fixtureRoot "distribution/refused/$name"
+                $arguments = @($action, $fixtureProject, '--no-restore', '-c', 'Release', '--nologo', '-v:minimal',
+                    "-p:AnalyzerProfile=$profile", '-p:FixtureRejectCompilation=true', '-o', $refusedDirectory,
+                    "-p:NuspecOutputPath=$refusedDirectory")
+                if ($noBuild) { $arguments += '--no-build' }
+                $blocked = Invoke-FixtureDotnet $name $arguments
+                Confirm-Command $blocked $false 'Publishing and packing require AnalyzerProfile=Full'
+                $artifacts = @(Get-ChildItem -LiteralPath $refusedDirectory -Recurse -File -ErrorAction SilentlyContinue)
+                Confirm-Check "$name leaves no distribution artifacts" ($artifacts.Count -eq 0) $refusedDirectory
+            }
         }
         $distributionDirectory = Join-Path $fixtureRoot "distribution/$action"
         $allowed = Invoke-FixtureDotnet "Full-allows-$action" @($action, $fixtureProject, '--no-build', '--no-restore', '-c', 'Release', '--nologo', '-v:minimal', '-p:AnalyzerProfile=Full', '-o', $distributionDirectory)
         Confirm-Command $allowed $true
         $expectedFile = if ($action -eq 'pack') { 'Multitool.AnalyzerPolicyFixture.1.0.0.nupkg' } else { 'AnalyzerPolicyFixture.dll' }
         Confirm-Check "Full $action produces fixture artifact" (Test-Path -LiteralPath (Join-Path $distributionDirectory $expectedFile) -PathType Leaf) $distributionDirectory
+    }
+    # Direct target invocation does not supply the CLI intent flags. Its actual
+    # dependency graph must still refuse before writing publish or package output.
+    foreach ($target in 'Publish', 'Pack', 'GenerateNuspec') {
+        foreach ($profile in 'Development', 'Fast') {
+            $name = "$profile-blocks-direct-$target-no-build"
+            $refusedDirectory = Join-Path $fixtureRoot "distribution/refused/$name"
+            $blocked = Invoke-FixtureDotnet $name @('msbuild', $fixtureProject, '-nologo', '-v:minimal',
+                "-t:$target", '-p:NoBuild=true', '-p:Configuration=Release', "-p:AnalyzerProfile=$profile",
+                '-p:_IsPublishing=false', '-p:_IsPacking=false', "-p:PublishDir=$refusedDirectory/",
+                "-p:PackageOutputPath=$refusedDirectory", "-p:NuspecOutputPath=$refusedDirectory")
+            Confirm-Command $blocked $false 'Publishing and packing require AnalyzerProfile=Full'
+            $artifacts = @(Get-ChildItem -LiteralPath $refusedDirectory -Recurse -File -ErrorAction SilentlyContinue)
+            Confirm-Check "$name leaves no distribution artifacts" ($artifacts.Count -eq 0) $refusedDirectory
+        }
     }
 
     # One positive/negative compilation per existing Roslynator version proves actual

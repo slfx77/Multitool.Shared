@@ -1,4 +1,4 @@
-<Project>
+<Project InitialTargets="InitializeMultitoolDistributionGuards">
   <!-- Import early from Directory.Build.props, before NuGet chooses its intermediate path.
        Third-party projects with their own Directory.Build.props remain independent. -->
   <PropertyGroup>
@@ -63,7 +63,26 @@
            Text="Full requires AOT analysis when AOT is enabled." />
   </Target>
 
-  <Target Name="RequireMultitoolFullAnalysisForDistribution" BeforeTargets="PrepareForPublish;GenerateNuspec"
+  <!-- Initialize after SDK/NuGet imports have assigned these dependency lists. Windows
+       App SDK also calls ComputeFilesToPublish/PrepareForPublish during ordinary builds;
+       those shared preparation targets do not establish distribution intent. Prepend to
+       the actual distribution graphs instead, before they prepare or write artifacts.
+       The no-build list captured _CorePublishTargets during evaluation, so guard both. -->
+  <Target Name="InitializeMultitoolDistributionGuards">
+    <PropertyGroup>
+      <_CorePublishTargets>RequireMultitoolFullAnalysisForDistribution;$(_CorePublishTargets)</_CorePublishTargets>
+      <_PublishNoBuildAlternativeDependsOn>RequireMultitoolFullAnalysisForDistribution;$(_PublishNoBuildAlternativeDependsOn)</_PublishNoBuildAlternativeDependsOn>
+      <PackDependsOn>RequireMultitoolFullAnalysisForDistribution;$(PackDependsOn)</PackDependsOn>
+      <GenerateNuspecDependsOn>RequireMultitoolFullAnalysisForDistribution;$(GenerateNuspecDependsOn)</GenerateNuspecDependsOn>
+    </PropertyGroup>
+    <!-- The CLI supplies these intent flags, including no-build commands. Reject explicitly
+         unchecked distribution before compilation, without treating SelfContained or
+         PublishSingleFile as evidence that an ordinary build is publishing. -->
+    <CallTarget Targets="RequireMultitoolFullAnalysisForDistribution"
+                Condition="'$(_IsPublishing)' == 'true' or '$(_IsPacking)' == 'true'" />
+  </Target>
+
+  <Target Name="RequireMultitoolFullAnalysisForDistribution" BeforeTargets="GenerateNuspec"
           DependsOnTargets="ValidateMultitoolAnalyzerProfile">
     <Error Condition="'$(_MultitoolAnalyzerProfile)' != 'full'"
            Text="Publishing and packing require AnalyzerProfile=Full. Build the Full profile before using --no-build." />

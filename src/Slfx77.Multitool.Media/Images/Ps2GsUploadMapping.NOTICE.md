@@ -57,3 +57,25 @@ Game eligibility and THAW executable-derived gates, caches, upload-format
 selection and payload copying remain in NMT. The historical imported kernels
 remain available in Git; their tables and conversion routines are no longer the
 current Shared implementation.
+
+## Separate NMT addressing assessment — October 24, 2026
+
+A bounded review of NMT's `Ps2GsVram.cs`, `Ps2GsVram.PixelFormats.cs`,
+`Ps2GsVram.WritePixel.cs` and `Ps2GsVramTables.cs` distinguishes the hardware
+maps from implementation provenance. The eight maps (992 entries) can be
+reconstructed from the GS manual: p. 164 for the 32-bit block/column maps,
+p. 165 for the distinct 16-bit and 16S block maps, pp. 166–167 for 8-bit maps,
+and pp. 168–169 for 4-bit maps. The comparison used the manual's page-numbered
+text transcription; it was not a new PDF-pixel inspection.
+
+The paired color/depth grids on pp. 164–165 establish a page-relative block
+XOR of `0x18`, hence word XOR `0x600`, without changing the 16-bit half selector.
+They do not independently establish NMT's existing final-address XOR for an
+arbitrary unaligned base pointer. That behavior is preserved, not newly qualified.
+
+The scoped comparison found no nontrivial PCSX2 implementation structure in
+those four files beyond the maps and scalar rule: NMT's owned storage, rectangular
+loops, bounds behavior and halfword masking differ from the reference offset
+helpers and pointer stores. This finding does not prove original authorship or
+resolve distribution terms. Keep the PCSX2 reference, license identification and
+historical import notices above; other interpreter code is outside this finding.

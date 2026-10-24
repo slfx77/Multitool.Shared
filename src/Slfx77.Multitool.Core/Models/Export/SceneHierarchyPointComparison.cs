@@ -444,6 +444,10 @@ internal sealed class SceneHierarchyPointComparison
         bestSteps.Fill(-1);
         prefixDiagnostics.Fill(new SceneHierarchyPointAxisAttribution { LargestLocalRoundoffDepth = -1 });
         bestDiagnostics.Clear();
+        Span<Bound> precedingPoint = stackalloc Bound[4];
+        Span<Bound> precedingNative = stackalloc Bound[16];
+        Span<Bound> precedingPrefix = stackalloc Bound[3];
+        scoped NativePredecessorCapture predecessor = default;
         point.CopyTo(current);
         var cursor = this;
         for (var step = 0; step < MaximumDepth; step++)
@@ -452,12 +456,28 @@ internal sealed class SceneHierarchyPointComparison
             if (!ReferenceEquals(cursor._output, output) ||
                 !ReferenceEquals(cursor._sourceDocumentWorld, pose.WorldMatrices[node])) return false;
             cursor.RefineCompletedCut(current, prefix, best, bestSteps, step, prefixDiagnostics, bestDiagnostics,
-                signedPrefix, prefixRoundoff);
+                signedPrefix, prefixRoundoff, predecessor);
             var parent = pose.GetParentIndex(node);
             if (parent < 0 ? cursor._parent is not null : cursor._parent is null ||
                 !ReferenceEquals(cursor._parent._sourceDocumentWorld, pose.WorldMatrices[parent])) return false;
             if (!cursor._destinationLocalRoundoff ||
                 !SceneGranny2WorldPointImages.TryPrepareLocal(pose, node, nativeLocal, nativeRoundoff, token)) break;
+            predecessor = default;
+            if (!diagnostics.IsEmpty && cursor._parent is
+                { _destinationReference: { } reference, _completedDestinationRuntime: { } runtime } owner)
+            {
+                current.CopyTo(precedingPoint);
+                nativeLocal.CopyTo(precedingNative);
+                signedPrefix.CopyTo(precedingPrefix);
+                predecessor = new NativePredecessorCapture(precedingPoint, precedingNative, precedingPrefix)
+                {
+                    Pose = pose, Node = node, ParentNode = parent, Depth = step, Parent = owner,
+                    Output = output, Frame = pose.NativeFrames[node], Written = cursor._sourceLocal,
+                    Runtime = runtime, Reference = reference,
+                    HasWrittenPointEvidence = cursor._writtenPointEvidence is not null,
+                    HasWrittenFactorEvidence = cursor._writtenFactorPointEvidence is not null
+                };
+            }
             if (!cursor.AccumulateNative(current, nativeLocal, nativeRoundoff, prefix, prefixDiagnostics, step,
                     pose.NativeFrames[node]!, signedPrefix, prefixRoundoff, token) ||
                 !TransformPoint(current, cursor._sourceLocal, next)) break;
@@ -1088,6 +1108,7 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="bestDiagnostics">Empty, or private descriptions for the same complete cut minima.</param>
     /// <param name="signedPrefix">Empty, or native strict-descendant defects summed in the same final axes as the signed cut.</param>
     /// <param name="prefixRoundoff">Empty, or only those descendants' unchanged independent source and destination world losses.</param>
+    /// <param name="predecessor">Optional value-capture context for the immediately preceding native edge; never used by proof arithmetic.</param>
     /// <remarks>The current node's complete matrix comparison already includes its local, ancestor and output-root
     /// losses. Each cut is evaluated before its local charge, and is published only if the original traversal succeeds.
     /// The original signed cut charges the complete unsigned descendant prefix. A separately qualified native
@@ -1101,7 +1122,7 @@ internal sealed class SceneHierarchyPointComparison
     private void RefineCompletedCut(ReadOnlySpan<Bound> point, ReadOnlySpan<double> prefix, Span<double> best,
         Span<int> bestSteps, int step, ReadOnlySpan<SceneHierarchyPointAxisAttribution> prefixDiagnostics,
         Span<SceneHierarchyPointAxisAttribution> bestDiagnostics, ReadOnlySpan<Bound> signedPrefix = default,
-        ReadOnlySpan<double> prefixRoundoff = default)
+        ReadOnlySpan<double> prefixRoundoff = default, NativePredecessorCapture predecessor = default)
     {
         if (_completedMatrixComparison is not { } comparison) return;
         for (var axis = 0; axis < 3; axis++)
@@ -1156,7 +1177,8 @@ internal sealed class SceneHierarchyPointComparison
                     selected = selected with
                     {
                         CutOperands = CaptureSignedCutOperands(point, completedRuntime, comparison, axis, cutDifference,
-                            kind == SceneHierarchyPointBoundKind.NativeSignedPrefixCut ? signedPrefix[axis] : Bound.Exact(0))
+                            kind == SceneHierarchyPointBoundKind.NativeSignedPrefixCut ? signedPrefix[axis] : Bound.Exact(0),
+                            kind == SceneHierarchyPointBoundKind.NativeSignedPrefixCut ? predecessor : default)
                     };
                 bestDiagnostics[axis] = selected;
             }
@@ -1189,11 +1211,14 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="axis">The winning comparison-space column.</param>
     /// <param name="signedCut">The already evaluated signed ancestor dot before prefix combination.</param>
     /// <param name="signedPrefix">The already evaluated native signed prefix, or exact zero for an ordinary signed cut.</param>
+    /// <param name="predecessor">The same traversal's preceding edge, copied only if exact owner checks still hold.</param>
     /// <returns>Fixed value fields with no owner references, heap allocation or additional charged proof work.</returns>
     private SceneHierarchyPointCutOperands CaptureSignedCutOperands(ReadOnlySpan<Bound> point,
-        SceneAffineMatrixEnvelope runtime, ReadOnlySpan<double> comparison, int axis, Bound signedCut, Bound signedPrefix) => new()
+        SceneAffineMatrixEnvelope runtime, ReadOnlySpan<double> comparison, int axis, Bound signedCut, Bound signedPrefix,
+        NativePredecessorCapture predecessor) => new()
     {
         Available = true,
+        NativePredecessor = predecessor.Capture(this, axis),
         SignedPrefix = signedPrefix,
         SignedCut = signedCut,
         Row0 = new(point[0], runtime.Components[axis], _destinationReference!.Components[axis], comparison[axis]),
@@ -1201,6 +1226,61 @@ internal sealed class SceneHierarchyPointComparison
         Row2 = new(point[2], runtime.Components[8 + axis], _destinationReference.Components[8 + axis], comparison[8 + axis]),
         Row3 = new(point[3], runtime.Components[12 + axis], _destinationReference.Components[12 + axis], comparison[12 + axis])
     };
+
+    /// <summary>Borrows only the previous visit's fixed scratch until the next cut copies a winning diagnostic.</summary>
+    private readonly ref struct NativePredecessorCapture
+    {
+        /// <summary>Bounds all borrowed lanes to the caller's existing fixed stack scratch.</summary>
+        public NativePredecessorCapture(ReadOnlySpan<Bound> point, ReadOnlySpan<Bound> native,
+            ReadOnlySpan<Bound> signedPrefix)
+        {
+            Point = point;
+            Native = native;
+            SignedPrefix = signedPrefix;
+        }
+
+        public SceneSourcePoseEnclosure? Pose { get; init; }
+        public int Node { get; init; }
+        public int ParentNode { get; init; }
+        public int Depth { get; init; }
+        public SceneHierarchyPointComparison? Parent { get; init; }
+        public SceneHierarchyOutputTransform? Output { get; init; }
+        public SceneGranny2FrameBounds? Frame { get; init; }
+        public SceneAffineMatrixEnvelope? Written { get; init; }
+        public SceneAffineMatrixEnvelope? Runtime { get; init; }
+        public SceneAffineMatrixEnvelope? Reference { get; init; }
+        public ReadOnlySpan<Bound> Point { get; }
+        public ReadOnlySpan<Bound> Native { get; }
+        public ReadOnlySpan<Bound> SignedPrefix { get; }
+        public bool HasWrittenPointEvidence { get; init; }
+        public bool HasWrittenFactorEvidence { get; init; }
+
+        public SceneHierarchyPointNativePredecessor Capture(SceneHierarchyPointComparison cut, int axis)
+        {
+            if (Pose is not { } pose || Frame is null || Written is null || Runtime is null || Reference is null ||
+                Point.Length != 4 || Native.Length != 16 || SignedPrefix.Length != 3 ||
+                !ReferenceEquals(Parent, cut) || !ReferenceEquals(Output, cut._output) ||
+                pose.GetParentIndex(Node) != ParentNode || !ReferenceEquals(Frame, pose.NativeFrames[Node]) ||
+                !ReferenceEquals(cut._sourceDocumentWorld, pose.WorldMatrices[ParentNode]) ||
+                !ReferenceEquals(Runtime, cut._completedDestinationRuntime) ||
+                !ReferenceEquals(Reference, cut._destinationReference)) return default;
+            return new SceneHierarchyPointNativePredecessor
+            {
+                Available = true, Node = Node, ParentNode = ParentNode, Depth = Depth,
+                AnimationIndex = pose.AnimationIndex ?? -1, StartSeconds = pose.StartSeconds, StopSeconds = pose.StopSeconds,
+                HasOutputTransform = Output is not null, FramePrecision = Frame.Precision, FrameComponents = Frame.Components,
+                FrameRotationSigns = Frame.RotationSigns, HasNormalizedRotationEvidence = Frame.NormalizedRotationEvidence is not null,
+                HasWrittenPointEvidence = HasWrittenPointEvidence, HasWrittenFactorEvidence = HasWrittenFactorEvidence,
+                SignedPrefixBefore = SignedPrefix[axis],
+                Row0 = Row(0, axis), Row1 = Row(1, axis), Row2 = Row(2, axis), Row3 = Row(3, axis)
+            };
+        }
+
+        private SceneHierarchyPointNativePredecessorRow Row(int row, int axis) => new(Point[row],
+            Written!.Components[row * 4], Written.Components[row * 4 + 1], Written.Components[row * 4 + 2], Written.Components[row * 4 + 3],
+            Native[row * 4], Native[row * 4 + 1], Native[row * 4 + 2], Native[row * 4 + 3],
+            Runtime!.Components[row * 4 + axis], Reference!.Components[row * 4 + axis]);
+    }
 
     /// <summary>Contracts complete signed component deviations before taking their final magnitude.</summary>
     /// <param name="point">Point intervals after all strict-descendant local contractions.</param>

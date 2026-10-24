@@ -376,6 +376,7 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         }
         return new Dictionary<string, object?>(StringComparer.Ordinal)
         {
+            ["nativePredecessor"] = NativePredecessorSnapshot(operands.NativePredecessor),
             ["signedPrefix"] = new[] { operands.SignedPrefix.Low, operands.SignedPrefix.High },
             ["signedCut"] = new[] { operands.SignedCut.Low, operands.SignedCut.High },
             ["point"] = point,
@@ -384,6 +385,37 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
             ["componentError"] = componentError
         };
     }
+
+    /// <summary>Copies only the selected edge's values and original source-owner labels; no owner escapes.</summary>
+    private static object? NativePredecessorSnapshot(SceneHierarchyPointNativePredecessor value)
+    {
+        if (!value.Available) return null;
+        ReadOnlySpan<SceneHierarchyPointNativePredecessorRow> rows = [value.Row0, value.Row1, value.Row2, value.Row3];
+        var point = new double[4][];
+        var written = new double[4][][];
+        var native = new double[4][][];
+        var runtime = new double[4][];
+        var reference = new double[4][];
+        for (var row = 0; row < rows.Length; row++)
+        {
+            var item = rows[row];
+            point[row] = [item.Point.Low, item.Point.High];
+            written[row] = [Pair(item.Written0), Pair(item.Written1), Pair(item.Written2), Pair(item.Written3)];
+            native[row] = [Pair(item.Native0), Pair(item.Native1), Pair(item.Native2), Pair(item.Native3)];
+            runtime[row] = Pair(item.Runtime);
+            reference[row] = Pair(item.Reference);
+        }
+        return new
+        {
+            value.Node, value.ParentNode, value.Depth, value.AnimationIndex, value.StartSeconds, value.StopSeconds,
+            value.HasOutputTransform, value.FramePrecision, value.FrameComponents, value.FrameRotationSigns,
+            value.HasNormalizedRotationEvidence, value.HasWrittenPointEvidence, value.HasWrittenFactorEvidence,
+            signedPrefixBefore = Pair(value.SignedPrefixBefore), point, written, native, runtime, reference,
+            scope = "Same admitted pose/frame/parent/output owners; repeated operands only, no inferred source/written clock correlation."
+        };
+    }
+
+    private static double[] Pair(Bound value) => [value.Low, value.High];
 
     /// <summary>Counts only a complete admitted window after its maxima have been retained.</summary>
     internal void Accepted()

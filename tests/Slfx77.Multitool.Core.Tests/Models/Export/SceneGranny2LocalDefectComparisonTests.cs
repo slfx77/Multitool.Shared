@@ -311,6 +311,53 @@ public sealed class SceneGranny2LocalDefectComparisonTests
         }
     }
 
+    /// <summary>The selected cut copies its previous edge before mutation, not the post-edge point or a mesh-node guess.</summary>
+    [Fact]
+    public void NativeCutCapturesExactPreviousEdgeWithoutChangingBound()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (pose, _, hierarchy, _) = OpposingDefects(true);
+        var comparison = Assert.IsType<SceneHierarchyPointComparison>(hierarchy[1].DestinationPointComparison);
+        Bound[] point = [Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), Bound.Exact(1)];
+        var errors = new double[3];
+        Assert.True(comparison.TryEnclose(point, null, errors, token));
+        var withoutDiagnostics = errors.ToArray();
+        Assert.True(comparison.TryContractNative(pose, 1, point, null, withoutDiagnostics, [], [], token));
+        var cuts = new int[3];
+        var diagnostics = new SceneHierarchyPointAxisAttribution[3];
+        Assert.True(comparison.TryContractNative(pose, 1, point, null, errors, cuts, diagnostics, token));
+        Assert.Equal(withoutDiagnostics, errors);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var cut = diagnostics[axis].CutOperands;
+            var previous = cut.NativePredecessor;
+            Assert.True(previous.Available);
+            Assert.Equal(1, previous.Node);
+            Assert.Equal(0, previous.ParentNode);
+            Assert.Equal(cuts[axis] - 1, previous.Depth);
+            Assert.Equal(-1, previous.AnimationIndex);
+            Assert.Equal(0f, previous.StartSeconds);
+            Assert.Equal(1f, previous.StopSeconds);
+            Assert.False(previous.HasOutputTransform);
+            Assert.Equal(SceneGranny2Precision.Pc24, previous.FramePrecision);
+            Assert.Equal(SceneGranny2TransformComponents.Translation, previous.FrameComponents);
+            Assert.Equal(Bound.Exact(0), previous.SignedPrefixBefore);
+            Assert.Equal(Bound.Exact(0), previous.Row0.Point);
+            Assert.Equal(Bound.Exact(0), previous.Row1.Point);
+            Assert.Equal(Bound.Exact(0), previous.Row2.Point);
+            Assert.Equal(Bound.Exact(1), previous.Row3.Point);
+            Assert.Equal(Bound.Exact(-.5), previous.Row3.Written0);
+            Assert.Equal(Bound.Exact(-.5), previous.Row3.Written1);
+            Assert.Equal(Bound.Exact(-.5), previous.Row3.Written2);
+            Assert.InRange(.5, previous.Row3.Native0.Low, previous.Row3.Native0.High);
+            Assert.Equal(Bound.Exact(1), previous.Row3.Written3);
+            Assert.Equal(Bound.Exact(1), previous.Row3.Native3);
+            Assert.Equal(hierarchy[0].DestinationRuntimeWorld.Components[12 + axis], previous.Row3.Runtime);
+            Assert.Equal(hierarchy[0].ReferenceWorld.Components[12 + axis], previous.Row3.Reference);
+            Assert.NotEqual(previous.Row0.Point, cut.Row0.Point);
+        }
+    }
+
     /// <summary>A real destination-root translation survives the cancellation of matching native local factors.</summary>
     /// <param name="precision">The unchanged source arithmetic policy.</param>
     [Theory]

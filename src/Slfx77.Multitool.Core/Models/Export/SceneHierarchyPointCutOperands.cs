@@ -10,6 +10,9 @@ public readonly record struct SceneHierarchyPointCutOperands
     /// <summary>Whether the selected signed ancestor cut supplied all four operand rows.</summary>
     public bool Available { get; init; }
 
+    /// <summary>The immediately preceding admitted native edge, only for a native signed-prefix cut.</summary>
+    public SceneHierarchyPointNativePredecessor NativePredecessor { get; init; }
+
     /// <summary>The signed strict-descendant defect before combination, or exact zero for an ordinary signed cut.</summary>
     public SceneClockInterval SignedPrefix { get; init; }
 

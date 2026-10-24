@@ -99,8 +99,9 @@ if ($Phase -ceq 'Pack') {
     if ($NuGetExe) {
         & $NuGetExe pack $nuspecPath -OutputDirectory $packageRoot -NonInteractive
     } else {
+        $projectionAssets = Join-Path $source 'obj\winrt.projection\anycpu\release'
         & $DotNetExe $SdkMSBuild (Join-Path $PSScriptRoot 'pack-nuspec.proj') -t:PackNuspec -nologo -v:minimal -m:1 -nr:false `
-            "-p:NuspecFile=$nuspecPath" "-p:NuspecBasePath=$packageRoot" "-p:PackageOutputPath=$packageRoot"
+            "-p:NuspecFile=$nuspecPath" "-p:NuspecBasePath=$packageRoot" "-p:PackageOutputPath=$packageRoot" "-p:RestoreOutputPath=$projectionAssets"
     }
     if ($LASTEXITCODE -ne 0) { throw "NuGet pack failed with exit $LASTEXITCODE" }
     $package = Join-Path $packageRoot "Microsoft.Graphics.Win2D.$Version.nupkg"

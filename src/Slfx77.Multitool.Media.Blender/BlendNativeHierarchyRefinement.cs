@@ -100,7 +100,12 @@ internal static class BlendNativeHierarchyRefinement
             }
 
             var adjacent = MathF.BitIncrement(interval.First) >= interval.Last;
-            var point = adjacent ? interval.First : (float)(((double)interval.First + interval.Last) * .5);
+            // Prefer an already emitted native key after parent rejection. Arbitrary dyadic splits can
+            // repeatedly straddle the same stored chord boundary and keep the paired motion proof unavailable.
+            // The original singleton check still detects an irreducible failure at an existing source key.
+            work.Enter(BlendNativeRefinementWorkContext.Stage.AggregationOther);
+            var point = adjacent ? interval.First : phase.FindNativeKeySplit(interval.First, interval.Last, token) ??
+                (float)(((double)interval.First + interval.Last) * .5);
             // Singleton execution failures propagate; subdividing time cannot repair undefined source execution.
             work.SetPoint(point);
             var probe = phase.Enclose(point, point, token);

@@ -114,7 +114,7 @@ public sealed class BlendNativeHierarchyRefinementTests
         Assert.NotSame(probes[0].SourcePose, probes[1].SourcePose);
         Assert.NotSame(probes[0].Hierarchy, probes[1].Hierarchy);
         Assert.Equal(1, preparation.NativeRevision);
-        Assert.Equal(4, result.AcceptedWindowCount);
+        Assert.Equal(3, result.AcceptedWindowCount);
         Assert.Contains(.75f, preparation.GetGranny2(curve, token).Samples.Times);
         result.RequireCurrentPreparation(preparation);
 
@@ -188,9 +188,9 @@ public sealed class BlendNativeHierarchyRefinementTests
         Assert.InRange(owner.WorkItems, workBeforeRetry + 1, MaximumWork - 1);
         Assert.Equal(1, result.NativeRevision);
         Assert.Equal(2, result.PhaseCount);
-        Assert.Equal(9, result.AcceptedWindowCount);
+        Assert.Equal(13, result.AcceptedWindowCount);
         var finalWindows = covering[0].OrderBy(static window => window.SourcePose.StartSeconds).ToArray();
-        Assert.Equal(8, finalWindows.Length);
+        Assert.Equal(12, finalWindows.Length);
         Assert.Equal(0, finalWindows[0].SourcePose.StartSeconds);
         Assert.Equal(1, finalWindows[^1].SourcePose.StopSeconds);
         for (var index = 1; index < finalWindows.Length; index++)
@@ -313,7 +313,7 @@ public sealed class BlendNativeHierarchyRefinementTests
         Assert.Equal(2, clipAttempt);
         Assert.Equal(5, result.PhaseCount);
         Assert.Equal(covering.Values.Sum(static windows => windows.Count), result.AcceptedWindowCount);
-        Assert.Equal(8, covering[0].Count);
+        Assert.Equal(10, covering[0].Count);
         var finalClip = covering[0].OrderBy(static window => window.SourcePose.StartSeconds).ToArray();
         Assert.Equal(0, finalClip[0].SourcePose.StartSeconds);
         Assert.Equal(1, finalClip[^1].SourcePose.StopSeconds);
@@ -407,9 +407,9 @@ public sealed class BlendNativeHierarchyRefinementTests
         Assert.Collection(firstClipRevisions, revision => Assert.Equal(0, revision), revision => Assert.Equal(1, revision));
         Assert.Equal(3, result.PhaseCount);
         Assert.Single(covering[-1]);
-        Assert.Equal(8, covering[0].Count);
-        Assert.Equal(8, covering[1].Count);
-        Assert.Equal(17, result.AcceptedWindowCount);
+        Assert.Equal(10, covering[0].Count);
+        Assert.Equal(10, covering[1].Count);
+        Assert.Equal(21, result.AcceptedWindowCount);
         var maxima = new double[source.Nodes.Count];
         foreach (var window in covering.Values.SelectMany(static windows => windows)) Include(maxima, window);
         Assert.Equal(maxima, result.MaximumAbsoluteComponentErrors);

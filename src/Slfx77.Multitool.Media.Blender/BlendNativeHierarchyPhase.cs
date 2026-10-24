@@ -370,6 +370,60 @@ internal sealed class BlendNativeHierarchyPhase
         return false;
     }
 
+    /// <summary>Finds an existing native sample nearest the midpoint of an already validated output window.</summary>
+    /// <param name="first">Inclusive stored playback start.</param>
+    /// <param name="last">Inclusive stored playback end.</param>
+    /// <param name="token">Cancels each charged track and binary-search visit.</param>
+    /// <returns>A strictly interior stored native key, or null when arithmetic bisection is still required.</returns>
+    /// <remarks>Searches only immutable original-sample timelines belonging to this exact candidate revision.
+    /// These are output seconds after source clock mapping. No union or new sample is allocated, and destination-only
+    /// discontinuities, fuzzy lookup reach and STEP policies remain obligations of the existing window proof.
+    /// Work is O(tracks times log keys), with constant auxiliary storage. Equidistant keys choose the earlier time.</remarks>
+    internal float? FindNativeKeySplit(float first, float last, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_preparation is null || _preparation.NativeRevision != _nativeRevision)
+            throw new InvalidOperationException("Native keys changed after this subdivision phase was prepared.");
+        if (MathF.BitIncrement(first) >= last) return null;
+        var midpoint = ((double)first + last) * .5;
+        float? selected = null;
+        var distance = double.PositiveInfinity;
+        foreach (var times in _nativeSampleTimes)
+        {
+            Spend(1, token);
+            token.ThrowIfCancellationRequested();
+            var lower = 0;
+            var upper = times.Count;
+            while (lower < upper)
+            {
+                Spend(1, token);
+                token.ThrowIfCancellationRequested();
+                var middle = lower + (upper - lower) / 2;
+                if (times[middle] < midpoint) lower = middle + 1;
+                else upper = middle;
+            }
+            // Only the keys immediately around the midpoint can be the nearest strictly interior key.
+            for (var index = Math.Max(0, lower - 1); index <= lower && index < times.Count; index++)
+            {
+                Spend(1, token);
+                token.ThrowIfCancellationRequested();
+                var seconds = times[index];
+                if (seconds <= first || seconds >= last) continue;
+                var candidateDistance = Math.Abs((double)seconds - midpoint);
+                if (candidateDistance < distance || candidateDistance.Equals(distance) &&
+                    (selected is null || seconds < selected.Value))
+                {
+                    selected = seconds;
+                    distance = candidateDistance;
+                }
+            }
+        }
+        token.ThrowIfCancellationRequested();
+        if (_preparation.NativeRevision != _nativeRevision)
+            throw new InvalidOperationException("Native keys changed during subdivision selection.");
+        return selected;
+    }
+
     /// <summary>Admits source policies before destination conversion and retains exact native candidate arrays by original node.</summary>
     private void PrepareClip(SceneAnimation clip, BlendGrannySrtPreparation preparation,
         Dictionary<int, BlendNumericDestinationResult?[]> channels, CancellationToken token)

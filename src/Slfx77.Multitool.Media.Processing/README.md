@@ -10,11 +10,18 @@ EOF or the parent exits. Quiet execution has no deadline unless the caller sets
 `MediaProcessOptions.ExecutionLimits`.
 
 For bounded conversion, set `ExecutionLimits = new MediaProcessExecutionLimits(...)`.
-The defaults are ten minutes, a 4 GiB memory ceiling, a 2 GiB available-memory
+The defaults are ten minutes, a 4 GiB memory ceiling, a 2 GiB available-capacity
 reserve, and five-second observations. Admission requires at least
-`max(4 GiB, ceiling + reserve)` available physical memory, so the default requires
-6 GiB. Lowering or disabling the ceiling cannot lower the 4 GiB admission floor.
+`max(4 GiB, ceiling + reserve)` available capacity, so the default requires 6 GiB.
+On Windows this means validated current commit headroom, with physical availability
+retained as telemetry rather than a separate floor for these pageable workloads.
+Other platforms retain physical-memory admission. Current commit headroom excludes
+possible future pagefile growth; an observation does not reserve that capacity.
+Lowering or disabling the ceiling cannot lower the 4 GiB capacity admission floor.
 Admission fails before launch; it does not wait or bypass the requirement.
+SDK build admission is documented separately in
+[build coordination](../../docs/build-coordination.md), including its optional
+explicit physical-memory floor.
 
 Windows processes are assigned immediately after launch to a job with aggregate
 and per-process committed-memory limits and kill-on-close ownership. Assignment
@@ -24,7 +31,9 @@ the job. Cleanup closes the job even when the parent has exited. Non-Windows
 platforms use sampled parent memory and the existing live-process-tree cleanup;
 this does not provide a job-equivalent descendant ceiling or orphan ownership.
 
-The watchdog observes physical availability and parent private/resident memory.
+The watchdog observes current commit headroom on Windows, physical availability,
+and parent private/resident memory. It enforces the capacity reserve using the
+same platform policy as admission, independently of the process/job ceiling.
 Unknown measurements fail explicitly, except that unavailable macOS private bytes
 remain null and resident memory supplies the process threshold. A successful
 `MediaProcessResult.MemoryUsage` retains observations and the Windows job peak.
@@ -46,9 +55,11 @@ the tool's actual runtime version and its output. No executable is bundled here.
 The model batch executor in Core uses `Models.ModelProcessMemoryObserver.CreateGate()`
 from this assembly for real observations. It reuses `ProcessMemorySnapshot.Capture`
 for the current application process; it does not create another OS-memory reader.
-The gate admits each item at `max(4 GiB, 8 * sourceBytes + companionBytes + 2 GiB)`,
-polls every five seconds for up to one minute, and cancels running work below
-2 GiB available. Applications declare source lengths and companion allowances
+The gate admits each item at `max(4 GiB, 8 * sourceBytes + companionBytes + 2 GiB)`
+available capacity, polls every five seconds for up to one minute, and cancels
+running work below the 2 GiB capacity reserve. It uses current commit headroom on
+Windows and physical availability elsewhere, like the external-process policy.
+Applications declare source lengths and companion allowances
 with provenance; an unknown length is not implicitly zero. External writers
 still apply their own process/job limits in addition to this application gate.
 

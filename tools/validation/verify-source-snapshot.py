@@ -13,6 +13,11 @@ URL = "https://github.com/slfx77/Multitool.Shared.git"
 PUBLIC_SOURCE = "https://api.nuget.org/v3/index.json"
 APPLICATIONS = {"awt", "bmt", "nmt", "otv"}
 PREFIX = "slfx77.multitool."
+WIN2D_VERSION = "1.4.0-multitool.source.x64.20261024.2"
+WIN2D_PACKAGE = "Microsoft.Graphics.Win2D." + WIN2D_VERSION + ".nupkg"
+WIN2D_SHA256 = "141dadd080ab8f31eb9b27ee65e42531bc2ed3626209e047132644c797842f70"
+WIN2D_CONTENT_HASH = "Gh86RJXCiMDp+1K5ChcPXE9TJfW97viL/dnondwWBm3m2g8HWN/Pjr7fwJJo9zQld52CGB1O3U3p2pIJd8bN2g=="
+WIN2D_FEED = "third_party/Win2D/packages"
 
 
 def relative_name(value: str) -> str:
@@ -57,6 +62,58 @@ def external_path(manifest: dict, name: str, fixture: bool = False) -> Path:
         if not result.is_dir():
             raise ValueError(f"External corpus is missing: {name}")
     return result
+
+
+def validate_config(path: Path, expected_sources: dict, expected_mappings: dict, require_source_clear: bool = True) -> None:
+    """Check exact mappings; the generated explicit restore config must additionally clear inherited sources."""
+    if not path.is_file():
+        raise ValueError(f"Missing captured package source mapping: {path}")
+    config = ET.parse(path).getroot()
+    sources, mappings = config.find("packageSources"), config.find("packageSourceMapping")
+    actual_sources = {} if sources is None else {item.get("key"): item.get("value") for item in sources.findall("add")}
+    actual_mappings = {} if mappings is None else {item.get("key"): [pattern.get("pattern") for pattern in item.findall("package")] for item in mappings.findall("packageSource")}
+    if (sources is None or (require_source_clear and sources.find("clear") is None)
+            or mappings is None or mappings.find("clear") is None
+            or len(sources.findall("add")) != len(expected_sources)
+            or len(mappings.findall("packageSource")) != len(expected_mappings)
+            or actual_sources != expected_sources or actual_mappings != expected_mappings
+            or config.find("disabledPackageSources") is not None):
+        raise ValueError(f"Invalid exact-ID package source mapping: {path}")
+
+
+def local_sources(root: Path, sources: dict) -> dict[str, str]:
+    """Allow only the approved committed Win2D payload, with exact-ID mappings in its captured configs."""
+    feeds = {}
+    for label, source in sources.items():
+        if label not in APPLICATIONS | {"shared"}:
+            continue
+        prefix = SUBMODULE + "/" if label in APPLICATIONS else ""
+        captured = {entry["path"]: entry for entry in source["files"]}
+        feed = prefix + WIN2D_FEED
+        package = feed + "/" + WIN2D_PACKAGE
+        configs = [(prefix + "NuGet.Config", WIN2D_FEED)]
+        if prefix:
+            configs.append(("NuGet.Config", SUBMODULE + "/" + WIN2D_FEED))
+        requested = package in captured or any(name.startswith(feed + "/") for name in captured)
+        for name, _ in configs:
+            if name in captured and "multitool-win2d" in (root / label / name).read_text(encoding="utf-8-sig"):
+                requested = True
+        if not requested:
+            continue
+        entry = captured.get(package, {})
+        if not entry.get("gitBlob") or entry.get("sha256") != WIN2D_SHA256 or not (root / label / package).is_file() or file_hash(root / label / package) != WIN2D_SHA256:
+            raise ValueError(f"Approved committed Win2D package is missing or changed: {label}/{package}")
+        if any(name.startswith(feed + "/") and name.lower().endswith(".nupkg") and name != package for name in captured):
+            raise ValueError(f"Unexpected local package in captured Win2D feed: {label}")
+        for name, expected_path in configs:
+            if name not in captured:
+                raise ValueError(f"Missing captured Win2D source mapping: {label}/{name}")
+            validate_config(root / label / name,
+                            {"multitool-win2d": expected_path, "nuget.org": PUBLIC_SOURCE},
+                            {"multitool-win2d": ["Microsoft.Graphics.Win2D"], "nuget.org": ["*"]},
+                            require_source_clear=label == "shared" or name != "NuGet.Config")
+        feeds["win2d-" + label] = str((root / label / feed).resolve())
+    return feeds
 
 
 def inspect_sources(root: Path, label: str, source: dict) -> dict:
@@ -107,7 +164,7 @@ def inspect_sources(root: Path, label: str, source: dict) -> dict:
 
 
 def inspect_assets(root: Path, project_name: str, sources: dict) -> dict:
-    """Validate one restored graph uses captured project files and only the public NuGet source."""
+    """Validate one restored graph uses captured projects and only public/approved committed package sources."""
     project_name = relative_name(project_name)
     label, separator, relative = project_name.partition("/")
     if not separator or label not in sources or relative not in {entry["path"] for entry in sources[label]["files"]}:
@@ -118,12 +175,21 @@ def inspect_assets(root: Path, project_name: str, sources: dict) -> dict:
         raise ValueError(f"Restored graph is missing: {project_name}")
     assets = json.loads(assets_path.read_text(encoding="utf-8-sig"))
     feed_sources = assets.get("project", {}).get("restore", {}).get("sources", {})
-    if set(feed_sources) != {PUBLIC_SOURCE}:
+    feeds = local_sources(root, sources)
+    validate_config(root / "NuGet.Config", {**feeds, "nuget": PUBLIC_SOURCE},
+                    {**{key: ["Microsoft.Graphics.Win2D"] for key in feeds}, "nuget": ["*"]})
+    if set(feed_sources) != {PUBLIC_SOURCE, *feeds.values()}:
         raise ValueError(f"Restored graph uses unexpected package sources: {project_name}: {list(feed_sources)}")
     shared, all_projects = [], []
     directory = (root / label).resolve()
     captured = {entry["path"] for entry in sources[label]["files"]}
     for key, value in assets.get("libraries", {}).items():
+        if key.lower().startswith("microsoft.graphics.win2d/") and feeds and (
+            key != "Microsoft.Graphics.Win2D/" + WIN2D_VERSION or value.get("type") != "package" or value.get("sha512") != WIN2D_CONTENT_HASH
+        ):
+            raise ValueError(f"Restored Win2D package identity changed: {project_name}: {key}")
+        if key.lower().startswith("microsoft.graphics.win2d/") and not feeds and "multitool.source" in key:
+            raise ValueError(f"Restored Win2D source package has no captured approved feed: {project_name}")
         is_shared = key.lower().startswith(PREFIX)
         if is_shared and value.get("type") != "project":
             raise ValueError(f"Restored shared dependency is not source: {project_name}: {key}")
@@ -166,12 +232,13 @@ def verify(root: Path, required_projects: tuple[str, ...] = ()) -> dict:
             if not revision.get("sourceClean") or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", revision.get("commit", "")):
                 raise ValueError("Root shared source must name a clean committed revision.")
         receipts[label] = inspect_sources(root, label, source)
-    return {"dependencyMode": "source-only", "label": manifest["label"], "sources": receipts,
+    feeds = local_sources(root, manifest["sources"])
+    return {"dependencyMode": "source-only", "label": manifest["label"], "sources": receipts, "localPackageSources": feeds,
             "restoredGraphs": [inspect_assets(root, name, manifest["sources"]) for name in required_projects]}
 
 
 def prepare(root: Path) -> dict:
-    """Install a public-only restore config and explicit corpus links after verifying captured source."""
+    """Install exact public/approved-package mappings and explicit corpus links after verifying captured source."""
     receipt = verify(root)
     manifest = json.loads((root / "source-manifest.json").read_text(encoding="utf-8-sig"))
     for label in manifest.get("externalCorpora", {}):
@@ -183,11 +250,17 @@ def prepare(root: Path) -> dict:
         destination.symlink_to(external_path(manifest, label), target_is_directory=True)
     for name in manifest.get("externalFixtures", {}):
         external_path(manifest, name, fixture=True)
-    (root / "NuGet.Config").write_text(
-        '<?xml version="1.0" encoding="utf-8"?>\n<configuration>\n'
-        '  <packageSources><clear /><add key="nuget" value="' + PUBLIC_SOURCE + '" /></packageSources>\n'
-        '  <packageSourceMapping><clear /><packageSource key="nuget"><package pattern="*" /></packageSource></packageSourceMapping>\n'
-        '</configuration>\n', encoding="utf-8", newline="\n")
+    config = ET.Element("configuration")
+    package_sources, mappings = ET.SubElement(config, "packageSources"), ET.SubElement(config, "packageSourceMapping")
+    ET.SubElement(package_sources, "clear")
+    ET.SubElement(mappings, "clear")
+    for key, value in receipt["localPackageSources"].items():
+        ET.SubElement(package_sources, "add", key=key, value=value)
+        ET.SubElement(ET.SubElement(mappings, "packageSource", key=key), "package", pattern="Microsoft.Graphics.Win2D")
+    ET.SubElement(package_sources, "add", key="nuget", value=PUBLIC_SOURCE)
+    ET.SubElement(ET.SubElement(mappings, "packageSource", key="nuget"), "package", pattern="*")
+    ET.indent(config)
+    ET.ElementTree(config).write(root / "NuGet.Config", encoding="utf-8", xml_declaration=True)
     receipt["externalCorpora"] = manifest.get("externalCorpora", {})
     receipt["externalFixtures"] = manifest.get("externalFixtures", {})
     return receipt

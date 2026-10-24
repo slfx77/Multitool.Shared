@@ -15,6 +15,11 @@ from pathlib import Path, PurePosixPath
 SHARED_SUBMODULE = "shared/Multitool.Shared"
 SHARED_URL = "https://github.com/slfx77/Multitool.Shared.git"
 EXCLUDED_ROOTS = {"sample", "corpus", "testoutput", "artifacts", ".worktrees", ".git"}
+VALIDATION_HELPERS = ("bmt-published-smoke.py", "awt-archive-smoke.py", "actor-published-smoke.py",
+                      "tri-published-smoke.py", "neutral-published-smoke.py", "verify-source-snapshot.py")
+TOOLING_FILES = ("tools/workspace.py", "tools/validation/prepare-linux-acceptance.py",
+                 "tools/validation/linux-acceptance.sh", "tools/validation/run-linux-acceptance.ps1",
+                 *("tools/validation/" + name for name in VALIDATION_HELPERS))
 
 
 def git(repository: Path, *arguments: str) -> bytes:
@@ -46,6 +51,26 @@ def clean_commit(repository: Path) -> dict:
     if git(repository, "status", "--porcelain=v1", "--untracked-files=all"):
         raise ValueError(f"Pinned shared source has uncommitted changes: {repository}")
     return {"commit": commit, "tree": git(repository, "rev-parse", f"{commit}^{{tree}}").decode().strip(), "sourceClean": True}
+
+
+def committed_tooling(repository: Path) -> dict:
+    """Admit only unchanged committed validation tools, independently of unrelated root product edits."""
+    commit = git(repository, "rev-parse", "HEAD").decode().strip()
+    if git(repository, "status", "--porcelain=v1", "--untracked-files=all", "--", *TOOLING_FILES):
+        raise ValueError("Validation tooling has uncommitted changes.")
+    files = []
+    for name in TOOLING_FILES:
+        reject_linked_path(repository, name)
+        records = git(repository, "ls-tree", "-z", commit, "--", name).split(b"\0")
+        if len(records) != 2 or not records[0]:
+            raise ValueError(f"Validation tool is not one committed regular file: {name}")
+        metadata, _ = records[0].split(b"\t", 1)
+        mode, kind, oid = metadata.decode().split()
+        if kind != "blob" or mode not in {"100644", "100755"}:
+            raise ValueError(f"Validation tool is not a committed regular file: {name}")
+        files.append({"path": name, "gitBlob": oid, "sha256": hashlib.sha256(git(repository, "cat-file", "blob", oid)).hexdigest()})
+    return {"commit": commit, "tree": git(repository, "rev-parse", f"{commit}^{{tree}}").decode().strip(),
+            "snapshotKind": "committed-validation-tools", "files": files}
 
 
 def shared_submodule(repository: Path) -> dict | None:
@@ -219,10 +244,10 @@ def main() -> None:
         raise ValueError("Source-only snapshots cannot select the historical package-only consumer.")
     root = Path(__file__).resolve().parents[2]
     repositories = repository_paths(root, args.apps, args.repository, args.consumer_only)
+    tooling_revision = committed_tooling(root) if args.source_only else {"baseCommit": git(root, "rev-parse", "HEAD").decode().strip()}
     spec = importlib.util.spec_from_file_location("workspace", root / "tools/workspace.py")
     workspace = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(workspace)
-    tooling_revision = clean_commit(root) if args.source_only else {"baseCommit": git(root, "rev-parse", "HEAD").decode().strip()}
     output = root / "TestOutput/linux-acceptance" / args.label
     output.mkdir(parents=True, exist_ok=False)
     manifest = {"label": args.label, "createdUtc": datetime.now(timezone.utc).isoformat(), "sources": {}, "packages": [],
@@ -264,21 +289,21 @@ def main() -> None:
         if not args.source_only:
             manifest["sources"]["consumer"] = {"repository": str(consumer_root), "files": consumer_entries}
         validation_entries = []
-        for name in ["bmt-published-smoke.py", "awt-archive-smoke.py", "actor-published-smoke.py", "tri-published-smoke.py", "neutral-published-smoke.py", "verify-source-snapshot.py"]:
+        for name in VALIDATION_HELPERS:
             source = root / "tools/validation" / name
-            data = source.read_bytes()
+            data = git(root, "show", tooling_revision["commit"] + ":tools/validation/" + name) if args.source_only else source.read_bytes()
             item = tarfile.TarInfo(f"validation/{name}")
             item.size = len(data)
             item.mode = 0o644
             archive.addfile(item, io.BytesIO(data))
             digest = hashlib.sha256(data).hexdigest()
-            if workspace.digest(source) != digest:
+            if not args.source_only and workspace.digest(source) != digest:
                 raise RuntimeError(f"Validation helper changed during snapshot: {source}")
             validation_entries.append({"path": name, "sha256": digest})
         manifest["sources"]["validation"] = {"repository": str(root / "tools/validation"), "files": validation_entries}
     manifest["archiveSha256"] = workspace.digest(output / "source.tar")
-    if args.source_only and clean_commit(root) != tooling_revision:
-        raise RuntimeError("Root Shared source changed during snapshot.")
+    if args.source_only and committed_tooling(root) != tooling_revision:
+        raise RuntimeError("Validation tooling changed during snapshot.")
     (output / "source-manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(json.dumps({"label": args.label, "archive": str(output / "source.tar"),
                       "sha256": manifest["archiveSha256"],

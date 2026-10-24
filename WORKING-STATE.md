@@ -86,7 +86,7 @@ has not been reconstructed. A dash means no closure date yet.
 | --- | --- | --- | --- |
 | Shared | `ca98182f` (analyzer replacement; rejected-interval diagnostics `dff9e73f`; coarse source admission `7c4a2606`; exact native constants `923f9d77`; source acquisition `7fad9298`; key-aligned refinement `44deb32a`; SDK pack `f85e5f6b`; point diagnostic `05d8ca3a`; Win2D recipe `e74aaba1`) | Canonical repository | Eight inherited dirty paths below preserved. New PS2 composition has 30 passing cases/12 methods and a locked Fast build; NMT adoption passes all 59 affected cases. Canonical locked Full solution, ControlGallery and Selection builds pass. Consumer adoption and diagnostic remediation remain open. |
 | AWE | `40979f44e108f4fe6d52d066028694a9f949f139` (source guidance; runtime `e90eb1831`) (policy `e48878a3`; runtime `d96115d8`) | `baa3fb561296ee32251f328c2cb7c3d5a88c4614` | Current committed adoption passes locked Fast portable/Tests1m45.89s,55warnings/0errors and Windows2m26.74s,18/0. Earlier12 PNG/model cases retain their preceding scope. Reporter Blender retryr4 fails11.996s before saving in source-key refinement merge at the persistent work cap. Actual animated output stays open. Current f9079a2 locked Linux source build/help passes2m09.69s,59warnings/0errors; five earlier archive CLI checks remain scoped to e48878a3. All nine common destinations adopted. Prior 287 scoped cases and three Full builds retain their recorded scope; current named mono-waveform/halfseek/navigation and BFBB viewer/gallery facing accepted. |
-| NMT | `08c3fee3ec8878c8aa8a4a90207f2f4c4e0819d6` (MDEC attribution/delivery; runtime `10f0ac03`) (DOM `5e2a2fb8`) (manifest `72081a77`) (legacy metadata `952015f3`; N64 `e6406acd`; animation `8b569bcf`; original-source repair `b4516227`) | `3f7611bbb3c421b0699738dcc93e7d977720279b` | Seven Explore panes and three tools adopted. Generated metadata: animation exporters13 cases/11 methods, four N64 exporters12 cases, six legacy inspection serializers10 cases, model manifest/GLB metadata9 cases. Each coherent group passes its locked Fast Tests/portable/Windows batch. Four Microsoft notices match current Windows output bytes. Current5e2a2fb8 Linux locked source build/help passes2m03.11s,5warnings/0errors after a process-cap retry; three earlier animation-inspection commands retain their recorded scope. Actual trimmed publication remains open. Original-source/KVAG repair retains28 cases and original Nokia79/16/456/1463060 assertions. All47 inherited test/golden files restored byte-exact; all204 inherited entries preserved. Restored oracle changes are not accepted. |
+| NMT | `5283d4634e06e5f988bb3934c53ca0f7622994dc` (analyzer adoption; prior attribution `08c3fee3`) (MDEC attribution/delivery; runtime `10f0ac03`) (DOM `5e2a2fb8`) (manifest `72081a77`) (legacy metadata `952015f3`; N64 `e6406acd`; animation `8b569bcf`; original-source repair `b4516227`) | `ca98182f559ea01c95bd79989c3e7d8fa4738f11` | Current Full portable/Tests, retirement-probe and Windows builds pass, plus all18 affected conversion cases. Seven Explore panes and three tools adopted. Generated metadata: animation exporters13 cases/11 methods, four N64 exporters12 cases, six legacy inspection serializers10 cases, model manifest/GLB metadata9 cases. Each coherent group passes its locked Fast Tests/portable/Windows batch. Four Microsoft notices match current Windows output bytes. Current5e2a2fb8 Linux locked source build/help passes2m03.11s,5warnings/0errors after a process-cap retry; three earlier animation-inspection commands retain their recorded scope. Actual trimmed publication remains open. Original-source/KVAG repair retains28 cases and original Nokia79/16/456/1463060 assertions. All47 inherited test/golden files restored byte-exact; all204 inherited entries preserved. Restored oracle changes are not accepted. |
 | BMT | `cb33b11f7` (FNV INI/Euler proof; target/product `2bbdc19ed`; direct-NPC templates `b3992036e`; generated inventory/outfit `5c6ff6545`; nested authored inventory `d0ce3eb47`; statistics `cbc462fcc`; actor details `33aa0c79b`; head proof `2dad011ba`; DialogueViews `23463af76`; authored speech `ce89e6d15`; clock `ebe0165c9`) (baked binding `51961cec9`; actor composition `bedc8b99c`; actor sources `39556ea72`; decoder `8e79af2df`) | `8647b296d90e1f022026b6c94dcc35140080f30f` | Mesh-independent authored Skyrim details at33aa0c79b pass59cases and portable/Windows builds; DNAM authored skills/statistics atcbc462fcc pass44cases including original Lydia and portable/Windows builds; nested source-bound inventory atd0ce3eb47 passes80cases and portable/Windows builds. Captured seeded inventory/default-outfit preview/export at5c6ff6545 passes114cases and portable/Windows builds; Direct-NPC Stats/Inventory inheritance at b3992036e passes133cases/92methods and locked Fast portable/Tests plus Windows builds; native acceptance remains open. Authored DialogueViews table geometry/source retirement at23463af76 passes27 cases and portable/Windows builds; exact legacy styling and native visual acceptance remain open. Original Skyrim complete-actor composition/skin rendering pass66 cases; baked expression binding passes26 distinct cases including actual Lydia and retained Boone. Original-clock and same-FUZ ownership at ebe0165c9 pass54cases and portable/Windows builds; Authored carriers and conditional selected-voice speech preparation at ce89e6d15 pass82 cases plus portable/Windows builds; native playback/listening remains open. Portable/Tests and Windows Fast builds pass; native visual acceptance remains open. Earlier decoder24, INFO/FUZ30, actor-source62 and FO3/FNV67 cases retain their recorded scopes. Four Microsoft package notices match actual Windows output; publishing is unqualified. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; pin unchanged. |
 | OTV | `e29ae1c8de9053e1397cb8cc0b4a3780e179599a` (policy build `60479e7a`) (policy `a7aee6f4`; runtime `4dccdefd`) | `22a374b7c464490f2f3b8395f37a1b083f869485` | Pinned Shared build policy is now imported; locked Fast Linux source build/help/capabilities pass (1m20s,54 warnings/0 errors), plus affected Windows build (1m43s,17/0). Seven supported common routes adopted. Bank fingerprint 12 cases/9 methods; final publication 20 cases/13 methods retain their recorded acceptance. Four inherited docs/tooling/release paths remain preserved. |
 
@@ -142,38 +142,62 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 ## Active work and next actions
 
-**October24, current integration batch:** AWE's exact Shared `ca98182f` locked Full
-portable/Tests build passes4m30.03s (16,021warnings/0errors) and Windows passes
-4m07.69s (7,826/0). The explicit saved Blender fixture has not passed: two early
-checks assumed the superseded sampled-TRS/shear representation. The single test
-file now asserts the original native curve and exact native shear; its unchanged
-saved-file deformation oracle still needs the final test-only continuation.
-NMT's locked Full portable/Tests build passes8m25.47s (12,863warnings/0errors),
-and all18 affected cases pass, including independently reopening an actual static
-Blender file. Its Full retirement-probe build passes8m46.27s (4,593warnings/0errors);
-the final Windows stage is running under owned launcher PID101208, log
-`TestOutput/deadline-platform-20261024/analyzer-nmt-full-batch-r1.stdout.log`.
-Do not launch a duplicate batch. The two principal lock graphs remove
-only Sonar; the probe lock also adds the already-present application-to-Blender
-project reference, without changing any external package version or hash.
-All four consumer working gitlinks are `ca98182f`; these remain uncommitted
-pending their respective adoption gates. BMT/OTV have not started their batch.
+**October24, current integration batch (15:06 CDT):** NMT analyzer adoption is
+committed at `5283d4634e06e5f988bb3934c53ca0f7622994dc`, with exact Shared
+`ca98182f559ea01c95bd79989c3e7d8fa4738f11`. Locked Full portable/Tests passes
+8m25.47s (12,863warnings/0errors), retirement probe8m46.27s (4,593/0), and
+Windows10m21.30s (954/0). All18 affected conversion cases pass10.676s, including
+independently reopening an actual static Blender file. The two principal locks
+remove only Sonar; the probe also adds its already-present application-to-Blender
+project reference, preserving every external version/hash. All204 inherited
+entries remain untouched. GUI, native probe, publishing and audit availability
+are not accepted by this batch; NU1900 warnings remain explicit.
 
-The M4 reference-comparison candidate is source-reviewed in eight paths, with13
-new cases and a41-case affected cohort prepared. It retains native coordinate
-resets, independent arithmetic losses, ownership gates and the original fallback.
-It is uncompiled and unqualified; the exact rejected vertex149 must pass before
-any complete Reporter retry. The M6 source review found one concrete stale-result
-cleanup leak in `OwnedPreparation<T>`: failed disposal dropped the owner before
-shutdown. The repair reuses existing retained-cleanup ownership and now includes
-the actual media public retry and scene cleanup handoff. Focused concurrency,
-explicit retry and unrelated-shutdown-failure cases are source-reviewed: six paths,
-47 portable cases/41 methods. The actual native public-retry probe is unrun.
-After NMT, run the prepared AWE test-only r3 continuation, then the existing
-`qualify-blender-reference-r1.ps1` and `qualify-preparation-cleanup-r1.ps1` batches
-in that same deadline output directory, serially. No current runtime pass is
-claimed for those Shared candidates. Batch these Shared
-changes before BMT/OTV adoption when qualified to avoid immediate repeated builds.
+AWE's exact Shared `ca98182f` locked Full portable/Tests passes4m30.03s
+(16,021warnings/0errors) and Windows4m07.69s (7,826/0). Its corrected test-only
+compile passes1m36.40s (2,460/0). The explicit saved Blender case now reaches
+conversion after its stale sampled-TRS/shear assertions were corrected, but r3
+was stopped by the existing process memory watchdog:468,766,720bytes physical
+available,1,073,741,824required;21,220,073,472bytes current commit headroom.
+This is a resource refusal, not a deformation result. The unchanged seven-time,
+all-vertex0.008m saved-file oracle remains open. When capacity improves, rerun
+only that compiled case with a new receipt; no further build is needed. AWE's
+seven owned paths remain uncommitted; BMT/OTV have not started their batch.
+Their working gitlinks remain `ca98182f`, pending coherent adoption.
+
+The M4 eight-path reference-comparison candidate compiled1m11.87s with16warnings
+and0errors. The initial41-case run passed36 and failed5 in2.078s; no actual
+vertex replay ran. Independent review located overstrong new fixture premises:
+the existing hierarchy proof retains independent time ranges, so a broad moving
+window contributes its full1m interval even when signed post-transform algebra
+is exact. Production code is unchanged. The corrected five cases preserve every
+numerical admission/normal limit and independent source sample; the two .25/.01m
+algebra cases now use a literal constant common translation, and the broad-window
+cases explicitly retain existing same-time fallback. Corrected test SHA256
+`8c02adba2d534b1a1829ae10404b19a1c3ed27baa2ea2222c2218776ea2da192` is reviewed.
+Only these five need a test-only continuation; the other36 passes retain scope.
+Actual rejected vertex149 must then show strict improvement and the reference
+comparison marker before any feature commit or full Reporter retry. Decision
+checkpoint16:03CDT remains; unchanged tolerances/cap and no claimed runtime gain.
+
+The M6 discarded-result cleanup repair reuses retained-cleanup ownership and
+includes the actual media public retry and scene handoff. Six paths are reviewed;
+47 portable cases/41 methods and ControlGallery compilation are prepared in
+`qualify-preparation-cleanup-r1.ps1`. The actual native probe remains unrun.
+The approved Win2D package is now copied byte-exact to the stable repository-feed
+candidate, with exact central version/source mapping and published MIT/provenance
+items. Independent source/archive review passes; no lock, consumer pin or runtime
+acceptance follows yet. Consumer-root feed configurations are being prepared.
+The first four-lock restore attempt did not start SDK work: build admission
+expired at0.68GiB physical versus1GiB required (16GiB commit headroom). Native
+Windows recheck at15:03 showed0.583GiB physical available. No SDK/test workload
+is active. The owner has been asked to free memory; continue source work while
+capacity is unavailable, without repeating unchanged admission attempts.
+Consumer configs are frozen in AWE/NMT/BMT/OTWINRe (564bytes each, SHA256
+`14ef0376276de35095d21b34b8ba93330d1d0a61787e8b46cbe719846cbcb27c`).
+Once capacity changes, serialize package locks, corrected M4 five-case/replay
+continuation and the prepared cleanup batch. Batch qualified Shared changes
+before BMT/OTV adoption to avoid repeated rebuilds.
 
 At most **two feature deliverables plus one quality/licensing track** may be active.
 The current features are bounded M4 animation qualification and M5 native
@@ -228,9 +252,10 @@ reporter-runtime-images-r1.*, preceding reporter-coarse-admission-r1.* and
 reporter-retained-candidate-r1.stdout.log in the existing deadline output folder.
 Changed fixture continuation built15.44s (8warnings/0errors). No animated export
 acceptance follows. Canonical Full baseline passed for the solution, ControlGallery
-and Selection after the policy fixture and17-lock restoration passed. The SDK
-slot now runs NMT adoption at exact Shared ca98182f; the AWE test-only
-saved-file continuation follows its already-passing Full builds.
+and Selection after the policy fixture and17-lock restoration passed. NMT adoption is committed at5283d463 with all affected Full builds/tests passed.
+AWE saved-file r3 reached conversion but was refused for physical-memory pressure;
+the compiled case awaits capacity. M4 compiled with36/41passing; five fixture-only
+corrections are reviewed. SDK work is now held for physical-memory capacity.
 Consumer acceptance is pending; this controlled fixture does not qualify Reporter. Do not reinvestigate the resolved2second
 point or closed predecessor/raw-input hypotheses.
 
@@ -264,8 +289,9 @@ point or closed predecessor/raw-input hypotheses.
    rather than blindly repeat the known-insufficient1GiB compiler cap.
    A temporary4GiB WSL limit for a scheduled batch has been requested from the
    owner; current2GiB setting remains unchanged. Full/publishing remains held
-   until the prepared Sonar replacement is qualified and integrated into each
-   exact consumer graph; no affected application Full pass is credited yet.
+   until the Sonar replacement is integrated into each exact consumer graph.
+   Current AWE/NMT Full build passes are recorded above; BMT/OTV and publishing
+   remain pending.
    Shell/localization interaction acceptance waits for desktop availability.
 2. **M5 full-actor dialogue (Foundation):** FO3/FNV INFO/speaker/original LIP,
    complete actor/equipment preparation and audio-position-driven native facial
@@ -581,8 +607,11 @@ point or closed predecessor/raw-input hypotheses.
    four entries are normal NuGet archive metadata. NuGet also generates its
    standard deprecated-license URL compatibility field. Existing upstream
    framework-group/common-target layout warnings NU5128/NU5129 and missing package
-   readme are retained, not suppressed. No upload, feed/cache change or consumer
-   adoption occurred. The exact package and inspection receipt are in
+   readme are retained, not suppressed. No upload occurred. A later source-only
+   adoption candidate now retains this exact archive in `third_party/Win2D/packages`,
+   selects it with an exact version/feed mapping and includes MIT/provenance
+   delivery. Source review passes; cache restoration, consumer locks/pins and
+   native/published acceptance remain open. The original package/inspection receipt are in
    `TestOutput/deadline-win2d-source-20261024/packages-local/1.4.0-multitool.source.x64.20261024.2`.
    `f85e5f6b` introduced the offline SDK packaging fallback; the corrected direct
    task has now run, while the full promoted clean-source wrapper remains unqualified.

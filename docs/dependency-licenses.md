@@ -121,6 +121,43 @@ Other extracted scopes and application roots still require their recorded
 ownership/distribution reviews before changing their existing terms. An absence
 of package dependencies alone does not establish source ownership.
 
+## Exact Windows binary-package checks
+
+The pinned `Microsoft.Graphics.Win2D` 1.4.0 package still declares the legacy
+EULA URL. Its restored nuspec and `Win2d.githash.txt` match the hashes in the
+[existing source check](validation/win2d-source-license-scope-20261022.json).
+Neither the restored package nor its cached NuGet archive contains a standalone
+license or notice file. The publisher's MIT source license remains positive evidence for
+that source scope; it does not replace the unresolved exact binary declaration.
+
+`Microsoft.WindowsAppSDK` 2.4.0 contains two separate distribution-relevant
+texts. Its nuspec and license hashes still match the
+[local classification](validation/dependency-license-local-classification-20261021.json):
+
+| Exact package file | Bytes | SHA-256 |
+| --- | --- | --- |
+| `license.txt` | 12637 | `5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501` |
+| `NOTICE.txt` | 340893 | `572b43d41dea717dae7dc5de69acb20a74df025e8f5a3c0aa6f7bca02615e23c` |
+
+The agreement's section 3(a)(i) identifies files placed with the application by
+the Windows App SDK NuGet package as distributable, for both framework-dependent
+and self-contained deployments. Section 3(b) also imposes primary-functionality,
+downstream protective-terms and indemnity conditions; section 4(c) prohibits
+removing or modifying supplier notices. The separate `NOTICE.txt` contains
+third-party texts with their own notice conditions. A root 0BSD declaration or
+a successful publish does not establish those conditions have been satisfied.
+
+The remaining release check is to identify the actual Microsoft and incorporated
+third-party files delivered in each candidate, preserve their applicable notices
+and record the downstream terms disposition. The package-wide notice text is
+available locally; this read does not establish that every component named in it
+ships in an application, or that an existing publish already includes the needed
+materials. The SDK BuildTools 10.0.26100.4654 package still supplies only its
+legacy license URL and no packaged license or REDIST list. Its build-only use
+does not establish that any particular tool is redistributed. File eligibility
+must be checked if such a tool enters a release. No package term, application
+license, version, final-artifact finding or pending Sonar decision changes here.
+
 ## External development tools
 
 These tools are separate from the NuGet inventory and application distributions.

@@ -34,6 +34,10 @@ internal sealed class BlendNativeHierarchyPhase
     private readonly List<IReadOnlyList<float>> _nativeSampleTimes = [];
     private SceneOrdinaryTrsSourceBounds? _ordinarySource;
     private int _ordinaryQueryCurveVisits;
+    private long _motionReservationBytes;
+    private bool _motionReserved;
+    private BlendGrannySrtPreparation? _preparation;
+    private long _nativeRevision;
 
     /// <summary>Allocates bounded phase metadata only after exact ownership and source-domain admission.</summary>
     [SuppressMessage("Sonar", "S107", Justification = "Includes the exact phase context plus independently retained coordinator and cache memory before allocation.")]
@@ -50,6 +54,7 @@ internal sealed class BlendNativeHierarchyPhase
         OptionScale = optionScale;
         _output = BlendRootPrecision.Context(evaluator.Document, optionScale, evaluatedRoot);
         var count = Source.Nodes.Count;
+        _motionReservationBytes = checked(262_144L + count * 16_384L);
         // Includes one live query's world, palette and comparison arrays as well as retained phase metadata.
         // Includes an optional eight-interval source quaternion alternative array plus its owner fields/header.
         RetainedBytes = CurveWorkingBytes + count * (7168L + 192L);
@@ -62,6 +67,7 @@ internal sealed class BlendNativeHierarchyPhase
         {
             token.ThrowIfCancellationRequested();
             RetainedBytes = checked(RetainedBytes + skin.JointNodeIndices.Count * 1024L);
+            _motionReservationBytes = checked(_motionReservationBytes + skin.JointNodeIndices.Count * 16_384L);
             if (_retainWholePhaseSource)
             {
                 sourceRetentionBytes = checked(sourceRetentionBytes + skin.JointNodeIndices.Count * 1024L);
@@ -185,6 +191,8 @@ internal sealed class BlendNativeHierarchyPhase
             phase.WholePhaseSource = wholePhaseSource;
         }
         token.ThrowIfCancellationRequested();
+        phase._preparation = preparation;
+        phase._nativeRevision = preparation.NativeRevision;
         return phase;
     }
 
@@ -231,8 +239,75 @@ internal sealed class BlendNativeHierarchyPhase
         token.ThrowIfCancellationRequested();
         return new BlendNativeHierarchyWindow(_layout, source, hierarchy, _output, OptionScale)
         {
-            HasAbsentNativeSample = absent
+            HasAbsentNativeSample = absent,
+            MotionOwner = this
         };
+    }
+
+    /// <summary>Rejects foreign windows and old destination generations before optional motion access.</summary>
+    internal void RequireMotionWindow(BlendNativeHierarchyWindow window)
+    {
+        if (!ReferenceEquals(window.MotionOwner, this) || !ReferenceEquals(window.Layout, _layout) ||
+            !ReferenceEquals(window.SourcePose.Document, Source) || window.SourcePose.AnimationIndex != AnimationIndex ||
+            !ReferenceEquals(window.Output, _output))
+            throw new ArgumentException("Matrix motion requires its exact original phase/window owner.", nameof(window));
+        if (_preparation is null || _preparation.NativeRevision != _nativeRevision)
+            throw new InvalidOperationException("Native keys changed after this matrix-motion window was prepared.");
+    }
+
+    /// <summary>Adapts only admitted static/LINEAR matrix factors to the existing same-time native motion proof.</summary>
+    internal SceneGranny2MotionComparison? TryCreateMotion(BlendNativeHierarchyWindow window, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        RequireMotionWindow(window);
+        var first = window.SourcePose.StartSeconds;
+        var last = window.SourcePose.StopSeconds;
+        if (first >= last || AnimationIndex is not { } index) return null;
+        var clip = Source.Animations[index];
+        if (clip.Clock is not null || clip.TransformTracks.Any(static track => track.State != SceneAnimationChannelState.NotDriven) ||
+            clip.EulerRotationTracks.Count != 0 || clip.TransformBases.Count != 0 ||
+            clip.MatrixTracks.Any(static track => track.Granny2Srt is null || track.Clock is not null)) return null;
+        // Includes all three source/world/palette phases, actual destination factors, per-skin witnesses
+        // and simultaneous composition scratch while the original range proof stays alive.
+        if (!_motionReserved)
+        {
+            RequireMemory(checked(_preparation!.RetainedBytes + _motionReservationBytes));
+            RetainedBytes = checked(RetainedBytes + _motionReservationBytes);
+            _motionReserved = true;
+        }
+        else
+        {
+            RequireMemory(_preparation!.RetainedBytes);
+        }
+        Spend(Source.Nodes.Count, token);
+        var nodes = new SceneHierarchyDestinationNode[Source.Nodes.Count];
+        var indices = new int[nodes.Length];
+        Action<int> charge = count => Spend(count, token);
+        var identity = SceneTrsLocalMotion.CreateConstant(Identity, first, last, token);
+        for (var node = 0; node < nodes.Length; node++)
+        {
+            token.ThrowIfCancellationRequested();
+            indices[node] = node;
+            if (_layout.IsDirectMatrix(node))
+            {
+                var local = _matrices.TryGetValue(node, out var curve)
+                    ? curve.TryCreateMotion(first, last, charge, token)
+                    : SceneTrsLocalMotion.CreateConstant(_rest[node], first, last, token);
+                if (local is null) return null;
+                var runtime = curve is null ? _rest[node] : curve.Enclose(first, last, token, charge);
+                nodes[node] = new SceneHierarchyDestinationNode(_parents[node], [Identity, runtime], [identity, local]);
+            }
+            else
+            {
+                var ordinary = _ordinary[node]!;
+                var runtime = ordinary.Enclose(first, last, token);
+                nodes[node] = new SceneHierarchyDestinationNode(_parents[node], [runtime, ordinary.ParentInverse],
+                    [SceneTrsLocalMotion.CreateConstant(runtime, first, last, token),
+                        SceneTrsLocalMotion.CreateConstant(ordinary.ParentInverse, first, last, token)]);
+            }
+        }
+        return SceneGranny2MotionComparison.TryCreateBlender(window.SourcePose, indices, nodes, _output,
+            Math.Max(1, MaximumWork - WorkItems), charge, token);
     }
 
     /// <summary>Reuses only the immutable source side of a repeated whole-clip query, never destination evidence.</summary>

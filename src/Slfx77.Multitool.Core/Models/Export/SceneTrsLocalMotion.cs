@@ -4,9 +4,10 @@ using Node = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Owns same-time reference derivatives and independent runtime errors for one written ordinary local.</summary>
+/// <summary>Owns same-time matrix reference derivatives and independent runtime errors for one written local.</summary>
 /// <remarks>The playback parameter is output seconds. The caller first admits the complete immutable written
-/// node and channels under the pinned .NET 10/SharpGLTF Float32 TRS profile. This optional certificate neither
+/// node and channels under the factory's explicit profile (ordinary TRS, a static matrix or admitted matrix lanes).
+/// The ordinary TRS factory retains the pinned .NET 10/SharpGLTF profile. This optional certificate neither
 /// replaces that admission nor establishes correspondence with a source animation. Its three phases retain
 /// one interpolation branch; unavailable evidence leaves the caller's original proof unchanged.</remarks>
 public sealed class SceneTrsLocalMotion
@@ -59,6 +60,60 @@ public sealed class SceneTrsLocalMotion
                 SceneClockInterval.Exact(0), 0);
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneTrsLocalMotion(first, last, [values, values, values]);
+    }
+
+    /// <summary>Retains the smooth reference of one admitted matrix-lane chord, with its independent execution losses.</summary>
+    /// <param name="left">Sixteen stored matrix lanes at the chord's first key.</param>
+    /// <param name="right">Sixteen stored matrix lanes at its last key.</param>
+    /// <param name="keyFirst">The finite first stored key.</param><param name="keyLast">The strictly later stored key.</param>
+    /// <param name="first">The inclusive output-window start inside that chord.</param>
+    /// <param name="last">The inclusive output-window end inside that chord.</param>
+    /// <param name="executionErrors">Sixteen independently proved arithmetic and lookup-displacement bounds.</param>
+    /// <param name="cancellationToken">Cancels validation and publication.</param>
+    /// <returns>Opaque full/start/end matrix motion, without interpreting the lanes as TRS.</returns>
+    /// <remarks>The caller proves the actual matrix-lane profile and branch coverage, including fuzzy lookup and
+    /// time conversion. Errors cover those operations separately; no derivative is taken through a store or lookup.
+    /// All sixteen lanes are retained. This factory makes no source/target correspondence claim.</remarks>
+    public static SceneTrsLocalMotion CreateLinearMatrix(IReadOnlyList<float> left, IReadOnlyList<float> right,
+        float keyFirst, float keyLast, float first, float last, IReadOnlyList<double> executionErrors,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        ArgumentNullException.ThrowIfNull(executionErrors);
+        cancellationToken.ThrowIfCancellationRequested();
+        ValidateWindow(first, last);
+        if (!float.IsFinite(keyFirst) || !float.IsFinite(keyLast) || keyFirst < 0 || keyLast <= keyFirst ||
+            first < keyFirst || last > keyLast || left.Count != 16 || right.Count != 16 || executionErrors.Count != 16)
+        {
+            throw new ArgumentException("Matrix motion requires sixteen lanes on one complete increasing chord.");
+        }
+        var phases = new Node[3][];
+        var duration = SceneClockInterval.Exact(keyLast) - SceneClockInterval.Exact(keyFirst);
+        for (var phase = 0; phase < phases.Length; phase++)
+        {
+            phases[phase] = new Node[16];
+            var start = phase == 2 ? last : first;
+            var stop = phase == 1 ? first : last;
+            var time = SceneClockInterval.FromBounds(start, stop) - SceneClockInterval.Exact(keyFirst);
+            for (var lane = 0; lane < 16; lane++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!float.IsFinite(left[lane]) || !float.IsFinite(right[lane]) ||
+                    !double.IsFinite(executionErrors[lane]) || executionErrors[lane] < 0)
+                {
+                    throw new ArgumentException("Matrix motion lanes and their losses must be finite.");
+                }
+                var slope = left[lane].Equals(right[lane]) ? SceneClockInterval.Exact(0) :
+                    (SceneClockInterval.Exact(right[lane]) - SceneClockInterval.Exact(left[lane])) / duration;
+                var value = slope.Magnitude().Equals(0d) ? SceneClockInterval.Exact(left[lane]) :
+                    SceneClockInterval.Exact(left[lane]) + slope * time;
+                phases[phase][lane] = new Node(value, slope, SceneClockInterval.Exact(0), executionErrors[lane]);
+                phases[phase][lane].RequireFinite();
+            }
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneTrsLocalMotion(first, last, phases);
     }
 
     /// <summary>Attempts a complete derivative certificate on a previously admitted written LINEAR or STEP branch.</summary>

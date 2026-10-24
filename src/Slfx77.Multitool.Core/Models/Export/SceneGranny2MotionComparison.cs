@@ -18,11 +18,13 @@ public sealed class SceneGranny2MotionComparison
     private readonly Action<int> _chargeWork;
     private readonly long _retainedBytes;
     private int _remainingWork;
+    private long _blenderRetainedBytes;
+    private readonly bool _blenderWorlds;
 
     /// <summary>Owns complete phase arrays and borrows the exact admitted source and output context.</summary>
     private SceneGranny2MotionComparison(SceneSourcePoseTaylor source, Dictionary<int, int> indices,
         Scalar[][][] worlds, SceneHierarchyOutputTransform? output, int remainingWork, Action<int> chargeWork,
-        long retainedBytes)
+        long retainedBytes, bool blenderWorlds)
     {
         _source = source;
         _indices = indices;
@@ -31,6 +33,7 @@ public sealed class SceneGranny2MotionComparison
         _remainingWork = remainingWork;
         _chargeWork = chargeWork;
         _retainedBytes = retainedBytes;
+        _blenderWorlds = blenderWorlds;
     }
 
     /// <summary>Prepares optional motion only after the original source and written hierarchy proof has succeeded.</summary>
@@ -48,6 +51,25 @@ public sealed class SceneGranny2MotionComparison
         IReadOnlyList<int> sourceNodes, IReadOnlyList<SceneHierarchyDestinationNode> destination,
         SceneHierarchyOutputTransform? output, int maximumWorkItems, Action<int> chargeWork,
         CancellationToken cancellationToken = default)
+        => TryCreateCore(source, sourceNodes, destination, output, maximumWorkItems, chargeWork, false, cancellationToken);
+
+    /// <summary>Retains the same native source jets with Blender's full sixteen-lane SSE-pair world schedule.</summary>
+    /// <param name="source">Exact admitted native source/window.</param><param name="sourceNodes">Original node mapping.</param>
+    /// <param name="destination">Actual Blender factors and separately admitted matrix-lane motion.</param>
+    /// <param name="output">The same output/root owner.</param><param name="maximumWorkItems">Unspent existing work allowance.</param>
+    /// <param name="chargeWork">Persistent accounting before work.</param><param name="cancellationToken">Cancels atomic preparation.</param>
+    /// <returns>Optional Blender motion, with no ordinary TRS/GLB execution-profile substitution.</returns>
+    public static SceneGranny2MotionComparison? TryCreateBlender(SceneSourcePoseEnclosure source,
+        IReadOnlyList<int> sourceNodes, IReadOnlyList<SceneHierarchyDestinationNode> destination,
+        SceneHierarchyOutputTransform? output, int maximumWorkItems, Action<int> chargeWork,
+        CancellationToken cancellationToken = default)
+        => TryCreateCore(source, sourceNodes, destination, output, maximumWorkItems, chargeWork, true, cancellationToken);
+
+    /// <summary>Shares native-source admission and memory/work accounting while selecting only destination execution.</summary>
+    private static SceneGranny2MotionComparison? TryCreateCore(SceneSourcePoseEnclosure source,
+        IReadOnlyList<int> sourceNodes, IReadOnlyList<SceneHierarchyDestinationNode> destination,
+        SceneHierarchyOutputTransform? output, int maximumWorkItems, Action<int> chargeWork, bool blenderWorlds,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(sourceNodes);
@@ -116,10 +138,10 @@ public sealed class SceneGranny2MotionComparison
             }
             var worlds = new Scalar[3][][];
             for (var phase = 0; phase < worlds.Length; phase++)
-                worlds[phase] = Compose(destination, phase, output, cancellationToken);
+                worlds[phase] = Compose(destination, phase, output, blenderWorlds, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             return new SceneGranny2MotionComparison(native, indices, worlds, output, remaining, chargeWork,
-                native.RetainedBytes + destinationBytes);
+                native.RetainedBytes + destinationBytes, blenderWorlds);
         }
         catch (NotSupportedException failure) when (!SceneBoundResourceFailure.IsResourceFailure(failure)) { return null; }
         catch (ArithmeticException) { return null; }
@@ -161,6 +183,8 @@ public sealed class SceneGranny2MotionComparison
         ArgumentNullException.ThrowIfNull(writtenJointNodes);
         ArgumentNullException.ThrowIfNull(writtenInverseBinds);
         cancellationToken.ThrowIfCancellationRequested();
+        if (_blenderWorlds)
+            throw new InvalidOperationException("Blender motion requires its actual constraint and modifier preparation.");
         if ((uint)sourceSkin >= (uint)_source.Source.Document.Skins.Count) throw new ArgumentOutOfRangeException(nameof(sourceSkin));
         var definition = _source.Source.Document.Skins[sourceSkin];
         if (writtenJointNodes.Count != definition.JointNodeIndices.Count || writtenInverseBinds.Count != writtenJointNodes.Count)
@@ -217,16 +241,91 @@ public sealed class SceneGranny2MotionComparison
         catch (ArithmeticException) { return null; }
     }
 
+    /// <summary>Prepares the actual Blender helper, constraint and modifier factors for the same native source window.</summary>
+    /// <param name="sourceSkin">The original skin identity.</param><param name="jointNodes">Original palette-ordered joint nodes.</param>
+    /// <param name="helpers">Full sixteen-lane stored helper parent inverses.</param>
+    /// <param name="inverseRests">Full stored inverse bone-rest matrices.</param>
+    /// <param name="armatureWorldInverse">The independently evaluated static armature-world inverse.</param>
+    /// <param name="targetToArmature">Actual modifier input transform.</param>
+    /// <param name="armatureToTarget">Actual modifier output transform.</param><param name="meshWorld">Actual final mesh-object world.</param>
+    /// <param name="token">Cancels bounded preparation and publication.</param>
+    /// <returns>A same-time Blender position witness, or null when optional finite arithmetic is unavailable.</returns>
+    /// <remarks>Static inverses are supplied by their existing qualified owner, never recomputed or canceled.
+    /// Products retain all sixteen lanes and the Blender SSE pair schedule. This does not qualify normals.</remarks>
+    public SceneGranny2SkinMotion? TryPrepareBlenderSkin(int sourceSkin, IReadOnlyList<int> jointNodes,
+        IReadOnlyList<IReadOnlyList<SceneClockInterval>> helpers,
+        IReadOnlyList<IReadOnlyList<SceneClockInterval>> inverseRests,
+        IReadOnlyList<SceneClockInterval> armatureWorldInverse, IReadOnlyList<SceneClockInterval> targetToArmature,
+        IReadOnlyList<SceneClockInterval> armatureToTarget, IReadOnlyList<SceneClockInterval> meshWorld,
+        CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(jointNodes);
+        ArgumentNullException.ThrowIfNull(helpers);
+        ArgumentNullException.ThrowIfNull(inverseRests);
+        token.ThrowIfCancellationRequested();
+        if (!_blenderWorlds)
+            throw new InvalidOperationException("Blender skin motion requires Blender world composition.");
+        if ((uint)sourceSkin >= (uint)_source.Source.Document.Skins.Count)
+            throw new ArgumentOutOfRangeException(nameof(sourceSkin));
+        var definition = _source.Source.Document.Skins[sourceSkin];
+        if (jointNodes.Count != definition.JointNodeIndices.Count || helpers.Count != jointNodes.Count ||
+            inverseRests.Count != jointNodes.Count)
+            throw new ArgumentException("Blender motion must retain the complete original palette domain.");
+        var bytes = checked(32_768L + jointNodes.Count * (6L * 16 * 56 + 512));
+        if (_retainedBytes + _blenderRetainedBytes + bytes > SceneGranny2AnimationSampling.MaximumWorkingBytes)
+            throw SceneBoundResourceFailure.Create("Blender motion palettes exceed the working allowance.");
+        var work = checked(1 + jointNodes.Count * 16);
+        if (work > _remainingWork)
+            throw SceneBoundResourceFailure.Create("Blender motion palettes exceed the remaining work allowance.");
+        _remainingWork -= work;
+        _chargeWork(work);
+        token.ThrowIfCancellationRequested();
+        try
+        {
+            var inverseWorld = SceneGranny2SkinMotion.BlenderConstant(armatureWorldInverse);
+            var identity = SceneHierarchyArithmetic.Identity();
+            var original = new Scalar[3][];
+            var written = new Scalar[3][];
+            for (var phase = 0; phase < 3; phase++)
+            {
+                original[phase] = new Scalar[checked(jointNodes.Count * 16)];
+                written[phase] = new Scalar[original[phase].Length];
+                for (var joint = 0; joint < jointNodes.Count; joint++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (jointNodes[joint] != definition.JointNodeIndices[joint] || !_indices.TryGetValue(jointNodes[joint], out var index))
+                        throw new ArgumentException("Blender motion joints must retain their original source identities.");
+                    _source.Skin(sourceSkin, joint, phase).CopyTo(original[phase].AsSpan(joint * 16, 16));
+                    var helper = SceneGranny2SkinMotion.BlenderConstant(helpers[joint]);
+                    var rest = SceneGranny2SkinMotion.BlenderConstant(inverseRests[joint]);
+                    // ChildWorld = Identity * (helperParentInverse * original destination world).
+                    var child = SceneGranny2SkinMotion.BlenderProduct(identity,
+                        SceneGranny2SkinMotion.BlenderProduct(helper, _worlds[phase][index], token), token);
+                    var pose = SceneGranny2SkinMotion.BlenderProduct(child, inverseWorld, token);
+                    SceneGranny2SkinMotion.BlenderProduct(rest, pose, token).CopyTo(written[phase], joint * 16);
+                }
+            }
+            var result = new SceneGranny2SkinMotion(_source.Source, sourceSkin, original, written, _output,
+                targetToArmature, armatureToTarget, meshWorld, token);
+            token.ThrowIfCancellationRequested();
+            _blenderRetainedBytes += bytes;
+            return result;
+        }
+        catch (NotSupportedException failure) when (!SceneBoundResourceFailure.IsResourceFailure(failure)) { return null; }
+        catch (ArithmeticException) { return null; }
+    }
+
     /// <summary>Propagates completed runtime images beside the original hierarchy, including the actual output root once.</summary>
     /// <param name="nodes">Matching admitted factor images and motion owners in child-to-parent factor order.</param>
     /// <param name="phase">The full output-time window or one of its endpoints.</param>
     /// <param name="output">The separately admitted coordinate root, outside the local factor images.</param>
+    /// <param name="blenderWorlds">Uses full sixteen-lane Blender SSE-pair products instead of the ordinary destination profile.</param>
     /// <param name="token">Cancels traversal, per-factor contraction and composition.</param>
     /// <returns>Complete world graphs retaining the original ideal values and derivatives.</returns>
     /// <remarks>One phase-local image array preserves operand bounds for child products. It is retired before
     /// composing the next phase; the returned scalar graphs retain all inherited and newly introduced errors.</remarks>
     private static Scalar[][] Compose(IReadOnlyList<SceneHierarchyDestinationNode> nodes, int phase,
-        SceneHierarchyOutputTransform? output, CancellationToken token)
+        SceneHierarchyOutputTransform? output, bool blenderWorlds, CancellationToken token)
     {
         var worlds = new Scalar[nodes.Count][];
         var runtimeWorlds = new SceneAffineMatrixEnvelope[nodes.Count];
@@ -258,7 +357,7 @@ public sealed class SceneGranny2MotionComparison
                 if (node.ParentIndex is { } parent)
                 {
                     result = worlds[parent];
-                    runtime = runtimeWorlds[parent];
+                    if (!blenderWorlds) runtime = runtimeWorlds[parent];
                 }
                 else if (output is not null)
                 {
@@ -269,17 +368,21 @@ public sealed class SceneGranny2MotionComparison
                 {
                     var local = node.Motion[factor].Phase(phase).ToArray();
                     var localRuntime = node.DestinationFactors[factor];
+                    // The factor image belongs to its own admitted profile in either mode. It never
+                    // licenses substituting ordinary affine composition for Blender's computed lanes.
                     SceneMotionRuntimeImages.ContractErrors(local, localRuntime, token);
                     if (result is null)
                     {
                         result = local;
-                        runtime = SceneHierarchyArithmetic.RuntimeEnvelope(local, localRuntime);
+                        if (!blenderWorlds) runtime = SceneHierarchyArithmetic.RuntimeEnvelope(local, localRuntime);
                     }
+                    else if (blenderWorlds)
+                        result = SceneGranny2SkinMotion.BlenderProduct(local, result, token);
                     else
                         result = SceneHierarchyArithmetic.FloatProduct(local, result, localRuntime, runtime!, out runtime);
                 }
                 worlds[index] = result!;
-                runtimeWorlds[index] = runtime!;
+                if (!blenderWorlds) runtimeWorlds[index] = runtime!;
                 state[index] = 2;
             }
         }

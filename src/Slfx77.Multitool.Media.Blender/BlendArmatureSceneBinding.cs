@@ -198,6 +198,29 @@ internal sealed class BlendArmatureSceneBinding
         return palette.WithPointBounds(points, _chargeWork, token).WithModifierContraction(_chargeWork, token);
     }
 
+    /// <summary>Extends only this query's completed range proof with the same actual Blender skin/space factors.</summary>
+    internal SceneGranny2SkinMotion? TryPrepareMotion(BlendNativeHierarchyWindow window, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(window.Layout, Layout) || !ReferenceEquals(window.SourcePose.Document, StaticBounds.Source))
+            throw new ArgumentException("Blender motion requires this exact source and layout.", nameof(window));
+        var motion = window.TryPrepareMotion(token);
+        if (motion is null) return null;
+        _chargeWork?.Invoke(checked(1 + _helpers.Length * 2));
+        token.ThrowIfCancellationRequested();
+        var helpers = new IReadOnlyList<SceneClockInterval>[_helpers.Length];
+        var inverseRests = new IReadOnlyList<SceneClockInterval>[_helpers.Length];
+        for (var joint = 0; joint < helpers.Length; joint++)
+        {
+            token.ThrowIfCancellationRequested();
+            helpers[joint] = _helpers[joint].Components;
+            inverseRests[joint] = _inverseBoneRests[joint].Components;
+        }
+        return motion.TryPrepareBlenderSkin(StaticBounds.SkinIndex, StaticBounds.JointNodeIndices,
+            helpers, inverseRests, _armatureWorldInverse.Components, _targetToArmature.Components,
+            _armatureToTarget.Components, MeshWorld.Components, token);
+    }
+
     /// <summary>Compares original raw Granny normal execution with the saved native graph over one complete window.</summary>
     /// <param name="window">The exact current original source and Blender hierarchy window.</param>
     /// <param name="palette">The runtime palette obtained once from Enclose for this same binding and window.</param>

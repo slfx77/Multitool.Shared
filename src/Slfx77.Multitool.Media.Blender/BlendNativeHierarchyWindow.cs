@@ -20,4 +20,26 @@ internal sealed record BlendNativeHierarchyWindow(BlendNativeHierarchyLayout Lay
     /// possible; accepted geometry still requires complete coverage. This does not promise that another
     /// sample will repair the bound. Rest and fully sampled points retain complete terminal diagnostics.</summary>
     internal bool HasAbsentNativeSample { get; init; }
+
+    /// <summary>The exact current phase that can prepare optional same-time matrix motion for this window.</summary>
+    internal BlendNativeHierarchyPhase? MotionOwner { get; init; }
+    private SceneGranny2MotionComparison? _motion;
+    private bool _motionAttempted;
+    private readonly SceneSourcePoseEnclosure _originalMotionSource = SourcePose;
+
+    /// <summary>Owns at most one optional motion proof within this query; nothing survives its window or native revision.</summary>
+    internal SceneGranny2MotionComparison? TryPrepareMotion(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(SourcePose, _originalMotionSource))
+            throw new ArgumentException("A motion window cannot replace its exact source pose, even within the same document.");
+        if (MotionOwner is null) return null;
+        MotionOwner.RequireMotionWindow(this);
+        if (_motionAttempted) return _motion;
+        var result = MotionOwner.TryCreateMotion(this, token);
+        token.ThrowIfCancellationRequested();
+        _motion = result;
+        _motionAttempted = true;
+        return result;
+    }
 }

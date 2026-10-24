@@ -21,6 +21,8 @@ internal sealed class BlendArmatureDestinationPalette
     private readonly Action<int>? _chargeWork;
     private readonly BlendArmatureInputPointBounds? _inputPointBounds;
     private readonly bool _modifierContraction;
+    private SceneGranny2SkinMotion? _motion;
+    private bool _motionAttempted;
 
     /// <summary>Retains a completely validated, privately owned palette array and its object-space factors.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification = "Retains exact phase owners and the independent optional point and modifier contractions.")]
@@ -176,6 +178,39 @@ internal sealed class BlendArmatureDestinationPalette
     {
         if (!ReferenceEquals(_binding, binding) || !ReferenceEquals(_window, window))
             throw new ArgumentException("A normal comparison requires the palette from its exact binding and hierarchy window.");
+    }
+
+    /// <summary>Attempts same-output-time residual motion only after the complete original position proof exceeds admission.</summary>
+    /// <remarks>The optional owner lives inside this one palette/window. No result crosses a native revision.
+    /// Accounting precedes optional arithmetic, so cancellation and persistent work refusal cannot become fallback.</remarks>
+    internal double RefineSameTime(SceneSourcePoseEnclosure source, int skin, ReadOnlySpan<int> indices,
+        ReadOnlySpan<byte> bytes, ReadOnlySpan<BlendNativeSkinGroup> groups, System.Numerics.Vector3 originalPosition,
+        System.Numerics.Vector3 writtenPosition, double bound, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_binding is null || _window is null) return bound;
+        if (!ReferenceEquals(source, _window.SourcePose) || skin != _binding.StaticBounds.SkinIndex)
+            throw new ArgumentException("Same-time motion requires the exact original palette window.");
+        _window.MotionOwner?.RequireMotionWindow(_window);
+        if (!_motionAttempted)
+        {
+            var result = _binding.TryPrepareMotion(_window, token);
+            token.ThrowIfCancellationRequested();
+            _motion = result;
+            _motionAttempted = true;
+        }
+        if (_motion is null) return bound;
+        _chargeWork?.Invoke(checked(3 * (4 + groups.Length)));
+        token.ThrowIfCancellationRequested();
+        Span<int> joints = stackalloc int[4];
+        Span<float> weights = stackalloc float[4];
+        for (var group = 0; group < groups.Length; group++)
+        {
+            joints[group] = groups[group].Joint;
+            weights[group] = groups[group].Weight;
+        }
+        return _motion.RefineBlender(source, skin, indices, bytes, joints[..groups.Length], weights[..groups.Length],
+            originalPosition, writtenPosition, bound, token);
     }
 
     /// <summary>Copies and validates already established runtime channel and object-space ranges.</summary>

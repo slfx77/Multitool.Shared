@@ -137,6 +137,11 @@ internal static class BlendNativeSkinPositionBounds
         }
         var norm = EncloseDestination(vertex, emittedPosition, groups[..count], source, destinationPalette,
             idealSourceOutput, destinationMeshWorld, result, true, out var context, token);
+        if (positionLimit is { } admission && norm > admission && sourcePose is not null)
+        {
+            norm = destinationPalette.RefineSameTime(sourcePose, sourceSkinIndex, joints, bytes, groups[..count],
+                sourcePosition, emittedPosition, norm, token);
+        }
         token.ThrowIfCancellationRequested();
         result.CopyTo(differences);
         diagnostic = context;

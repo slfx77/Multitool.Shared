@@ -54,4 +54,96 @@ internal sealed class BlendMatrixDestinationResult
     /// Work is O(log keys + 16 times intersecting keys), with fixed-size owned scratch.</remarks>
     internal SceneAffineMatrixEnvelope Enclose(float first, float last, CancellationToken token, Action<int>? chargeWork = null) =>
         BlendMatrixDestinationWindow.Enclose(this, first, last, token, chargeWork);
+
+    /// <summary>Retains one actual matrix F-curve chord and separately charges all native time/lookup displacement.</summary>
+    /// <remarks>Nominal output seconds remain the smooth parameter. Expanded lookup reach may cross continuous
+    /// neighboring LINEAR spans or endpoint holds; reached lane slopes enclose that displacement under the existing global cap.
+    /// Any reachable STEP span, or a nominal window crossing a key, retains the existing range proof.</remarks>
+    internal SceneTrsLocalMotion? TryCreateMotion(float first, float last, Action<int> chargeWork, CancellationToken token)
+    {
+        var errors = TryEncloseMotionErrors(first, last, chargeWork, token, out var lower);
+        if (errors is null) return null;
+        chargeWork(16);
+        token.ThrowIfCancellationRequested();
+        var left = new float[16];
+        var right = new float[16];
+        for (var lane = 0; lane < 16; lane++)
+        {
+            left[lane] = Values[lower * 16 + lane];
+            right[lane] = Values[(lower + 1) * 16 + lane];
+        }
+        return SceneTrsLocalMotion.CreateLinearMatrix(left, right, Times[lower], Times[lower + 1],
+            first, last, errors, token);
+    }
+
+    /// <summary>Encloses actual destination execution error around one smooth nominal chord.</summary>
+    /// <param name="first">Common output-second start of the nominal window.</param>
+    /// <param name="last">Common output-second end inside the same LINEAR chord.</param>
+    /// <param name="chargeWork">Persistent work admission for searches and reached spans.</param>
+    /// <param name="token">Cancels search and fixed-size error preparation.</param>
+    /// <param name="lower">The nominal chord's left key when preparation succeeds.</param>
+    /// <returns>Sixteen separately enclosed native and time-displacement errors, or no smooth witness.</returns>
+    /// <remarks>Every LINEAR span touched by the expanded time reach contributes its lane slope. Endpoint holds
+    /// have zero slope. Native arithmetic error and the original global displacement cap remain unchanged.</remarks>
+    internal double[]? TryEncloseMotionErrors(float first, float last, Action<int> chargeWork, CancellationToken token,
+        out int lower)
+    {
+        token.ThrowIfCancellationRequested();
+        lower = 0;
+        if (first >= last || Times.Count < 2 || first < Times[0] || last > Times[^1]) return null;
+        var upper = Times.Count - 1;
+        while (lower + 1 < upper)
+        {
+            chargeWork(1);
+            token.ThrowIfCancellationRequested();
+            var middle = lower + (upper - lower) / 2;
+            if (Times[middle] <= first) lower = middle;
+            else upper = middle;
+        }
+        if (last > Times[lower + 1] || SegmentInterpolations[lower] != SceneInterpolation.Linear) return null;
+        var reach = SceneClockInterval.Exact(MaximumPlaybackTimeErrorSeconds);
+        var reachableFirst = (SceneClockInterval.Exact(first) - reach).Low;
+        var reachableLast = (SceneClockInterval.Exact(last) + reach).High;
+        var slopes = new double[16];
+        var reachableKey = lower;
+        while (reachableKey > 0)
+        {
+            chargeWork(1);
+            token.ThrowIfCancellationRequested();
+            if (Times[reachableKey] < reachableFirst) break;
+            reachableKey--;
+        }
+        for (var key = reachableKey; key < SegmentInterpolations.Count; key++)
+        {
+            chargeWork(1);
+            token.ThrowIfCancellationRequested();
+            if (Times[key] > reachableLast) break;
+            if (Times[key + 1] < reachableFirst) continue;
+            if (SegmentInterpolations[key] != SceneInterpolation.Linear) return null;
+            var duration = SceneClockInterval.Exact(Times[key + 1]) - SceneClockInterval.Exact(Times[key]);
+            for (var lane = 0; lane < 16; lane++)
+            {
+                var a = Values[key * 16 + lane];
+                var b = Values[(key + 1) * 16 + lane];
+                if (a.Equals(b)) continue;
+                var slope = ((SceneClockInterval.Exact(b) - SceneClockInterval.Exact(a)) / duration).Magnitude();
+                slopes[lane] = Math.Max(slopes[lane], slope);
+            }
+        }
+        chargeWork(16);
+        token.ThrowIfCancellationRequested();
+        var errors = new double[16];
+        for (var lane = 0; lane < 16; lane++)
+        {
+            // The affine wrapper already proved constant structural controls and exact discarded borders.
+            // A continuous lane varies by at most its maximum reached slope times the complete time reach.
+            // Constant lanes incur no timing loss merely because another matrix lane moves. The original
+            // global variation certificate is retained as an independent no-larger cap, not replaced.
+            var displacement = slopes[lane].Equals(0d) ? 0 : (SceneClockInterval.Exact(slopes[lane]) * reach).High;
+            var snap = Math.Min(displacement, SnapAbsoluteError);
+            errors[lane] = (lane & 3) == 3 || snap.Equals(0d) && NativeErrors[lane].Equals(0d) ? 0 :
+                (SceneClockInterval.Exact(NativeErrors[lane]) + SceneClockInterval.Exact(snap)).High;
+        }
+        return errors;
+    }
 }

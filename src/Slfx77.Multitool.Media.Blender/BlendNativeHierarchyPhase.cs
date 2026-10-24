@@ -23,6 +23,7 @@ internal sealed class BlendNativeHierarchyPhase
     private readonly SceneHierarchyOutputTransform _output;
     private readonly Action<int>? _chargeWork;
     private readonly long _retainedContextBytes;
+    private readonly bool _retainWholePhaseSource;
     private readonly int?[] _parents;
     private readonly SceneAffineMatrixEnvelope[] _rest;
     private readonly BlendOrdinaryLocalDestinationBounds?[] _ordinary;
@@ -38,12 +39,13 @@ internal sealed class BlendNativeHierarchyPhase
     [SuppressMessage("Sonar", "S107", Justification = "Includes the exact phase context plus independently retained coordinator and cache memory before allocation.")]
     private BlendNativeHierarchyPhase(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
         int? animationIndex, double optionScale, Action<int>? chargeWork, long retainedContextBytes, long cacheBytes,
-        SceneAffineMatrixEnvelope? evaluatedRoot, CancellationToken token)
+        SceneAffineMatrixEnvelope? evaluatedRoot, bool retainWholePhaseSource, CancellationToken token)
     {
         _evaluator = evaluator;
         _layout = layout;
         _chargeWork = chargeWork;
         _retainedContextBytes = retainedContextBytes;
+        _retainWholePhaseSource = retainWholePhaseSource && animationIndex.HasValue;
         AnimationIndex = animationIndex;
         OptionScale = optionScale;
         _output = BlendRootPrecision.Context(evaluator.Document, optionScale, evaluatedRoot);
@@ -51,12 +53,21 @@ internal sealed class BlendNativeHierarchyPhase
         // Includes one live query's world, palette and comparison arrays as well as retained phase metadata.
         // Includes an optional eight-interval source quaternion alternative array plus its owner fields/header.
         RetainedBytes = CurveWorkingBytes + count * (7168L + 192L);
+        // A retained source enclosure owns locals, worlds, native frames and palettes, with fixed-size
+        // evidence per node/joint. Reserve another complete per-node/per-joint query block before
+        // allocating this phase, including while the preceding attempt's source enclosure is alive.
+        var sourceRetentionBytes = _retainWholePhaseSource ? 4096L + count * (7168L + 192L) : 0;
         Spend(Source.Skins.Count, token);
         foreach (var skin in Source.Skins)
         {
             token.ThrowIfCancellationRequested();
             RetainedBytes = checked(RetainedBytes + skin.JointNodeIndices.Count * 1024L);
+            if (_retainWholePhaseSource)
+            {
+                sourceRetentionBytes = checked(sourceRetentionBytes + skin.JointNodeIndices.Count * 1024L);
+            }
         }
+        RetainedBytes = checked(RetainedBytes + sourceRetentionBytes);
         RequireMemory(cacheBytes);
         Spend(count, token);
         _parents = new int?[count];
@@ -82,6 +93,8 @@ internal sealed class BlendNativeHierarchyPhase
     internal int WorkItems { get; private set; }
     /// <summary>Conservative live-buffer charge including one query, excluding borrowed immutable source buffers.</summary>
     internal long RetainedBytes { get; private set; }
+    /// <summary>The one completed whole-clip source enclosure, independent of destination key revisions.</summary>
+    internal SceneSourcePoseEnclosure? WholePhaseSource { get; private set; }
 
     /// <summary>Prepares exact source associations, native controls and independently evaluated ordinary destination components.</summary>
     /// <param name="evaluator">A source-space evaluator retaining the exact original document.</param>
@@ -118,6 +131,24 @@ internal sealed class BlendNativeHierarchyPhase
     internal static BlendNativeHierarchyPhase Prepare(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
         int? animationIndex, BlendGrannySrtPreparation preparation, double optionScale, Action<int>? chargeWork,
         long retainedContextBytes, SceneAffineMatrixEnvelope? evaluatedRoot, CancellationToken token)
+        => PrepareCore(evaluator, layout, animationIndex, preparation, optionScale, chargeWork, retainedContextBytes,
+            evaluatedRoot, false, null, token);
+
+    /// <summary>Reserves and retains only a whole-clip source proof while destination keys are refined.</summary>
+    [SuppressMessage("Sonar", "S107", Justification = "Adds the same phase's immutable source proof to its existing source, root and memory/work owners.")]
+    internal static BlendNativeHierarchyPhase Prepare(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
+        int? animationIndex, BlendGrannySrtPreparation preparation, double optionScale, Action<int>? chargeWork,
+        long retainedContextBytes, SceneAffineMatrixEnvelope? evaluatedRoot,
+        SceneSourcePoseEnclosure? wholePhaseSource, CancellationToken token)
+        => PrepareCore(evaluator, layout, animationIndex, preparation, optionScale, chargeWork, retainedContextBytes,
+            evaluatedRoot, true, wholePhaseSource, token);
+
+    /// <summary>Prepares fresh destination evidence with an optional independently owned source enclosure.</summary>
+    [SuppressMessage("Sonar", "S107", Justification = "Keeps source retention inside the existing complete phase preparation and allocation checks.")]
+    private static BlendNativeHierarchyPhase PrepareCore(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
+        int? animationIndex, BlendGrannySrtPreparation preparation, double optionScale, Action<int>? chargeWork,
+        long retainedContextBytes, SceneAffineMatrixEnvelope? evaluatedRoot, bool retainWholePhaseSource,
+        SceneSourcePoseEnclosure? wholePhaseSource, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(evaluator);
         ArgumentNullException.ThrowIfNull(layout);
@@ -128,7 +159,7 @@ internal sealed class BlendNativeHierarchyPhase
         if (animationIndex is { } index && (index < 0 || index >= evaluator.Document.Animations.Count))
             throw new ArgumentOutOfRangeException(nameof(animationIndex));
         var phase = new BlendNativeHierarchyPhase(evaluator, layout, animationIndex, optionScale, chargeWork,
-            retainedContextBytes, preparation.RetainedBytes, evaluatedRoot, token);
+            retainedContextBytes, preparation.RetainedBytes, evaluatedRoot, retainWholePhaseSource, token);
         var channels = new Dictionary<int, BlendNumericDestinationResult?[]>();
         if (animationIndex is { } selected)
             phase.PrepareClip(evaluator.Document.Animations[selected], preparation, channels, token);
@@ -141,6 +172,18 @@ internal sealed class BlendNativeHierarchyPhase
                 curves?[0], curves?[1], curves?[2], phase.PlaybackDurationSeconds, token);
         }
         phase.RequireMemory(preparation.RetainedBytes);
+        if (wholePhaseSource is not null)
+        {
+            if (!phase._retainWholePhaseSource || !ReferenceEquals(wholePhaseSource.Document, phase.Source) ||
+                wholePhaseSource.AnimationIndex != animationIndex ||
+                BitConverter.SingleToInt32Bits(wholePhaseSource.StartSeconds) != 0 ||
+                BitConverter.SingleToInt32Bits(wholePhaseSource.StopSeconds) !=
+                    BitConverter.SingleToInt32Bits(phase.PlaybackDurationSeconds))
+            {
+                throw new ArgumentException("A retained source enclosure must belong to this exact source, clip and whole playback window.", nameof(wholePhaseSource));
+            }
+            phase.WholePhaseSource = wholePhaseSource;
+        }
         token.ThrowIfCancellationRequested();
         return phase;
     }
@@ -162,9 +205,7 @@ internal sealed class BlendNativeHierarchyPhase
             throw new ArgumentOutOfRangeException(nameof(last));
         Spend(checked(Source.Nodes.Count + _ordinaryQueryCurveVisits), token);
         Action<int> chargeQueryWork = count => Spend(count, token);
-        var source = SceneSourcePoseBounds.Enclose(_evaluator, AnimationIndex, first, last,
-            (node, start, stop) => SourceLocal(node, start, stop, token),
-            Math.Max(1, MaximumWork - WorkItems), chargeQueryWork, token);
+        var source = EncloseSource(first, last, chargeQueryWork, token);
         var nodes = new SceneHierarchyDestinationNode[Source.Nodes.Count];
         for (var node = 0; node < nodes.Length; node++)
         {
@@ -192,6 +233,31 @@ internal sealed class BlendNativeHierarchyPhase
         {
             HasAbsentNativeSample = absent
         };
+    }
+
+    /// <summary>Reuses only the immutable source side of a repeated whole-clip query, never destination evidence.</summary>
+    private SceneSourcePoseEnclosure EncloseSource(float first, float last, Action<int> chargeQueryWork,
+        CancellationToken token)
+    {
+        var wholePhase = _retainWholePhaseSource && BitConverter.SingleToInt32Bits(first) == 0 &&
+            BitConverter.SingleToInt32Bits(last) == BitConverter.SingleToInt32Bits(PlaybackDurationSeconds);
+        if (wholePhase)
+        {
+            Spend(1, token);
+            if (WholePhaseSource is { } retained)
+            {
+                return retained;
+            }
+        }
+        var source = SceneSourcePoseBounds.Enclose(_evaluator, AnimationIndex, first, last,
+            (node, start, stop) => SourceLocal(node, start, stop, token),
+            Math.Max(1, MaximumWork - WorkItems), chargeQueryWork, token);
+        token.ThrowIfCancellationRequested();
+        if (wholePhase)
+        {
+            WholePhaseSource = source;
+        }
+        return source;
     }
 
     /// <summary>Finds whether a singleton can request an additional original sample without rescanning

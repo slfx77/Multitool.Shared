@@ -381,6 +381,16 @@ internal sealed class BlendNativeHierarchyPreparation
             ChargeWork, _retainedContextBytes, _evaluatedRoot, token);
     }
 
+    /// <summary>Reserves a single whole-phase source enclosure before constructing fresh destination evidence.</summary>
+    internal BlendNativeHierarchyPhase PreparePhase(int? animationIndex, SceneSourcePoseEnclosure? wholePhaseSource,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ChargeWork(1);
+        return BlendNativeHierarchyPhase.Prepare(_evaluator, Layout, animationIndex, _preparation, OptionScale,
+            ChargeWork, _retainedContextBytes, _evaluatedRoot, wholePhaseSource, token);
+    }
+
     /// <summary>Adds a bounded batch of failed stored output times to the original native tracks.</summary>
     /// <param name="animationIndex">The exact original clip; rest has no refinable native keys.</param>
     /// <param name="seconds">Failed singletons inside the clip's unchanged complete playback extent.</param>

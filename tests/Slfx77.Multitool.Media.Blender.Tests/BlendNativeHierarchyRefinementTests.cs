@@ -55,6 +55,80 @@ public sealed class BlendNativeHierarchyRefinementTests
         result.RequireCurrentPreparation(preparation);
     }
 
+    /// <summary>Native-key retries reuse one complete source proof while rebuilding destination evidence and smaller source windows.</summary>
+    [Fact]
+    [SuppressMessage("Sonar", "S1244", Justification = "Exact dyadic endpoints identify the whole clip and the missing source sample being refined.")]
+    public void NativeRefinementRetainsOnlyWholePhaseSourceEnclosure()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Document();
+        var (owner, evaluator, preparation) = Prepare(source);
+        var curve = Assert.Single(BlendAnimationCurves.Enumerate(source.Animations[0]));
+        Assert.DoesNotContain(.75f, preparation.GetGranny2(curve, token).Samples.Times);
+        var attempts = 0;
+        var wholeWindows = new List<BlendNativeHierarchyWindow>();
+        var probes = new List<BlendNativeHierarchyWindow>();
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateClip(pose, 0, .75f, token);
+
+        var result = owner.AnalyzeRefined((index, first, last, window) =>
+        {
+            CheckSource(evaluator, window);
+            if (index is null)
+            {
+                return true;
+            }
+            if (first == 0 && last == 1)
+            {
+                wholeWindows.Add(window);
+                return false;
+            }
+            if (first == .5f && last == 1)
+            {
+                return false;
+            }
+            if (first == .75f && last == .75f)
+            {
+                probes.Add(window);
+                if (attempts == 1)
+                {
+                    Assert.True(Outside(window.Hierarchy[0].DestinationRuntimeWorld, pose.WorldMatrices.Span[0]));
+                    return false;
+                }
+                Contains(window.Hierarchy[0].DestinationRuntimeWorld, pose.WorldMatrices.Span[0]);
+            }
+            return true;
+        }, index =>
+        {
+            if (index == 0)
+            {
+                attempts++;
+            }
+        }, token);
+
+        Assert.Equal(2, attempts);
+        Assert.Equal(2, wholeWindows.Count);
+        Assert.Same(wholeWindows[0].SourcePose, wholeWindows[1].SourcePose);
+        Assert.NotSame(wholeWindows[0].Hierarchy, wholeWindows[1].Hierarchy);
+        Assert.Equal(2, probes.Count);
+        Assert.NotSame(probes[0].SourcePose, probes[1].SourcePose);
+        Assert.NotSame(probes[0].Hierarchy, probes[1].Hierarchy);
+        Assert.Equal(1, preparation.NativeRevision);
+        Assert.Equal(4, result.AcceptedWindowCount);
+        Assert.Contains(.75f, preparation.GetGranny2(curve, token).Samples.Times);
+        result.RequireCurrentPreparation(preparation);
+
+        // A later analysis on the same owner starts with no retained phase entry.
+        owner.AnalyzeRefined((index, _, _, window) =>
+        {
+            if (index == 0)
+            {
+                Assert.NotSame(wholeWindows[0].SourcePose, window.SourcePose);
+            }
+            return true;
+        }, static _ => { }, token);
+    }
+
     /// <summary>Useful native keys are applied before an expensive sibling can consume the remaining scene allowance.</summary>
     [Fact]
     [SuppressMessage("Sonar", "S1244", Justification = "Exact dyadic endpoints select the missing key and the sibling whose callback charges actual work.")]

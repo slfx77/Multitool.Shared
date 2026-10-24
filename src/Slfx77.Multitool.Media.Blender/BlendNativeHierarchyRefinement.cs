@@ -28,6 +28,9 @@ internal static class BlendNativeHierarchyRefinement
         Action<int?> beginPhase, double[] errors, ref int accepted, CancellationToken token)
     {
         var work = new BlendNativeRefinementWorkContext(owner, index);
+        // This one entry lives only for this original phase. Destination candidates and all accepted
+        // hierarchy/geometry aggregates are still rebuilt after every native-key revision.
+        SceneSourcePoseEnclosure? wholePhaseSource = null;
         try
         {
             while (true)
@@ -38,11 +41,12 @@ internal static class BlendNativeHierarchyRefinement
                 beginPhase(index);
                 token.ThrowIfCancellationRequested();
                 owner.RequireNativeRevision(revision);
-                var phase = owner.PreparePhase(index, token);
+                var phase = owner.PreparePhase(index, wholePhaseSource, token);
                 owner.RequireNativeRevision(revision);
                 work.Enter(BlendNativeRefinementWorkContext.Stage.AggregationOther);
                 var maxima = new double[errors.Length];
                 var attempt = VisitAttempt(owner, phase, revision, acceptWindow, maxima, work, token);
+                wholePhaseSource = phase.WholePhaseSource;
                 if (attempt is null) continue;
                 work.Enter(BlendNativeRefinementWorkContext.Stage.AggregationOther);
                 owner.ChargeWork(errors.Length);

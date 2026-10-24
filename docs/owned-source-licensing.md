@@ -646,14 +646,26 @@ not resolve PS2 GS/THUG/PCSX2 provenance or relicense either application wholesa
 ### PS2 upload mapping transfer - October 14, 2026
 
 The owner authorized transferring the existing THUG-derived mapping kernels into
-Shared. `Images/Ps2GsPageMappingBuilder.cs` and `Ps2GsVramMappingBuilder.cs` retain
-imported provenance and are excluded from root 0BSD. The new facade and authored
+Shared. The transferred `Images/Ps2GsPageMappingBuilder.cs` and `Ps2GsVramMappingBuilder.cs`
+were excluded from root 0BSD. The new facade and authored
 tests use 0BSD. Exact committed donors and the local original's hash are in
 [the scoped notice](../src/Slfx77.Multitool.Media/Images/Ps2GsUploadMapping.NOTICE.md).
 No original license grant was found in the inspected local files; distribution
-terms remain an explicit open item. The pending NMT root-license edit is not
+terms for those historical implementations remain unresolved. The pending NMT root-license edit is not
 used as evidence. PCSX2-influenced address/Z code and BMT's independent BoS
 implementation are outside this transfer.
+
+October 23 replacement: the two mapping builders and `Ps2Gs16Addressing.cs` now
+compose hardware addresses from Sony GS User's Manual v6.0 diagrams, replacing
+the imported lookup-table/page/block routines. Their existing API packing,
+truncation and failure contracts remain. Both scoped notices now distinguish
+this implementation from its preserved historical donors. The completed scoped
+source review found no imported lookup table or conversion kernel remaining;
+retained arithmetic expresses documented hardware units and API packing/failure
+behavior. Newly authored implementation and documentation use root 0BSD under
+the owner's authorization. The notice records the review basis; this is not a
+clean-room assertion or relicensing of historical imports. Consumer pins still
+using those imports and the separate NMT PCSX2-influenced scope remain open.
 
 
 ### Packed sixteen-bit DDS serialization

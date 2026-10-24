@@ -1,463 +1,170 @@
-// Imported implementation from NMT's THUG texturemem.cpp port.
-// This file is excluded from the repository root 0BSD license.
-// Original THUG permission terms have not been identified.
-// See Ps2GsUploadMapping.NOTICE.md for exact provenance and unresolved terms.
+// SPDX-License-Identifier: 0BSD
+// Hardware-address composition from Sony GS User's Manual v6.0 (April 2002),
+// sections 8.1-8.3.4 (pp. 161-169) and 8.6 (pp. 172-175).
+// Historical donor provenance remains in Ps2GsUploadMapping.NOTICE.md.
+// The authored replacement uses root 0BSD; historical imports are not relicensed.
 
 namespace Slfx77.Multitool.Media.Images;
 
-/// <summary>Retains the imported page and block mapping kernels without application dimension-selection policy.</summary>
+/// <summary>Composes indexed and CT32 addresses in the same GS page while preserving the public upload packing.</summary>
 internal static class Ps2GsPageMappingBuilder
 {
-    /// <summary>Builds the inherited 8-bit-to-32-bit upload-position map without applying dimension eligibility.</summary>
-    /// <param name="width">The caller-selected logical image width in 8-bit pixels; arithmetic is unchanged from the donor.</param>
-    /// <param name="height">The caller-selected logical image height in pixels; no power-of-two or range check is added.</param>
-    /// <returns>A new width-times-height array mapping upload byte indices to linear byte indices; unwritten entries remain zero.</returns>
-    /// <remarks>
-    /// For supported dimensions, time is proportional to the pixel count and visited fixed-size pages;
-    /// live output and scratch storage are proportional to the pixel count plus fixed page storage.
-    /// Invalid dimensions retain the donor's integer arithmetic and underlying allocation or indexing failures.
-    /// No source pixels, game eligibility, caches or mutable mapping arrays are retained.
-    /// </remarks>
-    internal static int[] BuildConv8To32Mapping(int width, int height)
+    /// <summary>Maps indexed bytes through GS memory into the existing CT32 upload rectangle.</summary>
+    /// <param name="width">The original logical image width.</param>
+    /// <param name="height">The original logical image height.</param>
+    /// <returns>New upload-position-to-source-byte labels, with zero in unfilled slots.</returns>
+    /// <remarks>Legacy page packing, unchecked dimension arithmetic and truncation remain boundary behavior.</remarks>
+    internal static int[] BuildConv8To32Mapping(int width, int height) => BuildPageMapping(width, height, false);
+
+    /// <summary>Maps indexed nibbles through GS memory into the existing CT32 upload rectangle.</summary>
+    /// <param name="width">The original logical image width.</param>
+    /// <param name="height">The original logical image height.</param>
+    /// <returns>New upload-position-to-source-nibble labels, with zero in unfilled slots.</returns>
+    /// <remarks>Legacy page packing, unchecked dimension arithmetic and truncation remain boundary behavior.</remarks>
+    internal static int[] BuildConv4To32Mapping(int width, int height) => BuildPageMapping(width, height, true);
+
+    /// <summary>Projects the historical source and upload rectangles through a fixed GS page of position labels.</summary>
+    private static int[] BuildPageMapping(int width, int height, bool fourBit)
     {
-        const int psmt8PageW = 128;
-        const int psmt8PageH = 64;
-        const int psmct32PageW = 64;
-        const int psmct32PageH = 32;
+        const int inputPageWidth = 128;
+        var inputPageHeight = fourBit ? 128 : 64;
+        var uploadLanes = fourBit ? 8 : 4;
+        var uploadRowLength = 64 * uploadLanes;
+        var pagesAcross = (width - 1) / inputPageWidth + 1;
+        var pagesDown = (height - 1) / inputPageHeight + 1;
 
-        var nPageW = (width - 1) / psmt8PageW + 1;
-        var nPageH = (height - 1) / psmt8PageH + 1;
-
-        int nInputWidthByte;
-        int nOutputWidthByte;
-        int nInputHeight;
-        int nOutputHeight;
-        if (nPageW == 1)
+        // These rectangles are the former API's packing contract, including the transposed
+        // T4 subpage rectangle and floor division of incomplete upload rows. They are not a
+        // new hardware eligibility rule and must not be rounded up to cover missing pixels.
+        var sourceRowLength = pagesAcross == 1 ? width : inputPageWidth;
+        var sourceRows = pagesDown == 1 ? height : inputPageHeight;
+        int destinationRowLength;
+        int destinationRows;
+        if (fourBit)
         {
-            nInputWidthByte = width;
-            nOutputWidthByte = width * 2;
+            destinationRowLength = pagesDown == 1 ? height * 4 : uploadRowLength;
+            destinationRows = pagesAcross == 1 ? width / 4 : 32;
         }
         else
         {
-            nInputWidthByte = psmt8PageW;
-            nOutputWidthByte = psmct32PageW * 4;
+            destinationRowLength = pagesAcross == 1 ? width * 2 : uploadRowLength;
+            destinationRows = pagesDown == 1 ? height / 2 : 32;
         }
+        var destinationPageRows = fourBit ? 32 : destinationRows;
+        var mapping = new int[width * height];
 
-        if (nPageH == 1)
+        for (var pageY = 0; pageY < pagesDown; pageY++)
         {
-            nInputHeight = height;
-            nOutputHeight = height / 2;
-        }
-        else
-        {
-            nInputHeight = psmt8PageH;
-            nOutputHeight = psmct32PageH;
-        }
-
-        var identity = new int[width * height];
-        for (var i = 0; i < identity.Length; i++)
-        {
-            identity[i] = i;
-        }
-
-        var output = new int[width * height];
-
-        for (var pi = 0; pi < nPageH; pi++)
-        {
-            for (var pj = 0; pj < nPageW; pj++)
+            for (var pageX = 0; pageX < pagesAcross; pageX++)
             {
-                var inputPage = new int[psmt8PageW * psmt8PageH];
-                for (var k = 0; k < nInputHeight; k++)
-                {
-                    var srcStart = nInputWidthByte * psmt8PageH * nPageW * pi
-                                   + nInputWidthByte * pj
-                                   + k * nInputWidthByte * nPageW;
-                    for (var c = 0; c < nInputWidthByte; c++)
-                    {
-                        var srcIdx = srcStart + c;
-                        if (srcIdx < identity.Length)
-                        {
-                            inputPage[k * psmt8PageW + c] = identity[srcIdx];
-                        }
-                    }
-                }
-
-                var outputPage = PageConv8To32(inputPage);
-
-                for (var k = 0; k < nOutputHeight; k++)
-                {
-                    var dstStart = nOutputWidthByte * nOutputHeight * nPageW * pi
-                                   + nOutputWidthByte * pj
-                                   + k * nOutputWidthByte * nPageW;
-                    for (var c = 0; c < nOutputWidthByte; c++)
-                    {
-                        var dstIdx = dstStart + c;
-                        if (dstIdx < output.Length)
-                        {
-                            output[dstIdx] = outputPage[k * psmct32PageW * 4 + c];
-                        }
-                    }
-                }
+                var page = new int[inputPageWidth * inputPageHeight];
+                var sourceStart = sourceRowLength * inputPageHeight * pagesAcross * pageY + sourceRowLength * pageX;
+                FillIndexedPage(page, mapping.Length, sourceRows, sourceRowLength,
+                    sourceRowLength * pagesAcross, sourceStart, fourBit);
+                var destinationStart = destinationRowLength * destinationPageRows * pagesAcross * pageY +
+                                       destinationRowLength * pageX;
+                ReadUploadPage(page, mapping, destinationRows, destinationRowLength,
+                    destinationRowLength * pagesAcross, destinationStart, uploadLanes);
             }
         }
 
-        return output;
+        return mapping;
     }
 
-    /// <summary>Builds the inherited 4-bit-to-32-bit upload-position map without applying dimension eligibility.</summary>
-    /// <param name="width">The caller-selected logical image width in 4-bit pixels; arithmetic is unchanged from the donor.</param>
-    /// <param name="height">The caller-selected logical image height in pixels; no power-of-two or range check is added.</param>
-    /// <returns>A new width-times-height array mapping upload nibble indices to linear nibble indices; unwritten entries remain zero.</returns>
-    /// <remarks>
-    /// For supported dimensions, time is proportional to the pixel count and visited fixed-size pages;
-    /// live output and scratch storage are proportional to the pixel count plus fixed page storage.
-    /// Invalid dimensions retain the donor's integer arithmetic and underlying allocation or indexing failures.
-    /// No source pixels, game eligibility, caches or mutable mapping arrays are retained.
-    /// </remarks>
-    internal static int[] BuildConv4To32Mapping(int width, int height)
+    /// <summary>Writes source position labels through indexed addresses, retaining incomplete-page zero fill.</summary>
+    private static void FillIndexedPage(int[] page, int sourceLength, int rows, int columns,
+        int rowStride, int firstSource, bool fourBit)
     {
-        const int psmt4PageW = 128;
-        const int psmt4PageH = 128;
-        const int psmct32PageH = 32;
-        const int psmct32PageWNibbles = 512;
-
-        var nPageW = (width - 1) / psmt4PageW + 1;
-        var nPageH = (height - 1) / psmt4PageH + 1;
-
-        int nInputWidth;
-        int nOutputWidth;
-        int nInputHeight;
-        int nOutputHeight;
-        if (nPageW == 1)
+        for (var row = 0; row < rows; row++)
         {
-            nInputWidth = width;
-            nOutputHeight = width / 4;
-        }
-        else
-        {
-            nInputWidth = psmt4PageW;
-            nOutputHeight = psmct32PageH;
-        }
-
-        if (nPageH == 1)
-        {
-            nInputHeight = height;
-            nOutputWidth = height * 4;
-        }
-        else
-        {
-            nInputHeight = psmt4PageH;
-            nOutputWidth = psmct32PageWNibbles;
-        }
-
-        var totalNibbles = width * height;
-        var identity = new int[totalNibbles];
-        for (var i = 0; i < identity.Length; i++)
-        {
-            identity[i] = i;
-        }
-
-        var output = new int[totalNibbles];
-
-        for (var pi = 0; pi < nPageH; pi++)
-        {
-            for (var pj = 0; pj < nPageW; pj++)
+            var sourceStart = firstSource + row * rowStride;
+            for (var column = 0; column < columns; column++)
             {
-                var inputPage = new int[psmt4PageW * psmt4PageH];
-                for (var k = 0; k < nInputHeight; k++)
+                var sourceIndex = sourceStart + column;
+                if (sourceIndex < sourceLength)
                 {
-                    var srcStart = nInputWidth * psmt4PageH * nPageW * pi
-                                   + nInputWidth * pj
-                                   + k * nInputWidth * nPageW;
-                    for (var c = 0; c < nInputWidth; c++)
+                    // Preserve the former identity-array and fixed-page index failures.
+                    var linearPageIndex = row * 128 + column;
+                    if (sourceIndex < 0 || (uint)linearPageIndex >= (uint)page.Length)
                     {
-                        var srcIdx = srcStart + c;
-                        if (srcIdx < identity.Length)
-                        {
-                            inputPage[k * psmt4PageW + c] = identity[srcIdx];
-                        }
+                        throw new IndexOutOfRangeException();
                     }
-                }
 
-                var outputPage = PageConv4To32(inputPage);
-
-                for (var k = 0; k < nOutputHeight; k++)
-                {
-                    var dstStart = nOutputWidth * psmct32PageH * nPageW * pi
-                                   + nOutputWidth * pj
-                                   + k * nOutputWidth * nPageW;
-                    for (var c = 0; c < nOutputWidth; c++)
-                    {
-                        var dstIdx = dstStart + c;
-                        if (dstIdx < output.Length)
-                        {
-                            output[dstIdx] = outputPage[k * psmct32PageWNibbles + c];
-                        }
-                    }
+                    var address = fourBit
+                        ? Indexed4NibbleOffset(column, row)
+                        : Indexed8ByteOffset(column, row);
+                    page[address] = sourceIndex;
                 }
             }
         }
-
-        return output;
     }
 
-    /// <summary>Reorders one fixed 8-bit page of position labels into the inherited 32-bit upload layout.</summary>
-    /// <param name="inputPage">The source labels in linear page order, normally 8192 entries; missing tail entries retain zero padding.</param>
-    /// <returns>A newly owned 8192-entry upload-order page of labels.</returns>
-    /// <remarks>Fixed page dimensions make time and scratch storage constant. Existing guarded reads, zero padding and array-allocation failures are preserved.</remarks>
-    private static int[] PageConv8To32(int[] inputPage)
+    /// <summary>Reads the selected CT32 transfer rectangle from the same physical page.</summary>
+    private static void ReadUploadPage(int[] page, int[] mapping, int rows, int columns,
+        int rowStride, int firstDestination, int lanes)
     {
-        const int psmt8BlockW = 16;
-        const int psmt8BlockH = 16;
-        const int psmct32BlockW = 8;
-        const int psmct32BlockH = 8;
-        const int inputPageLineSize = 128;
-        const int outputPageLineSize = 256;
-        const int nWidth = 8;
-        const int nHeight = 4;
-
-        int[] blockTable8 =
-        [
-            0, 1, 4, 5, 16, 17, 20, 21, 2, 3, 6, 7, 18, 19, 22, 23, 8, 9, 12, 13, 24, 25, 28, 29, 10, 11, 14, 15, 26,
-            27, 30, 31
-        ];
-        int[] blockTable32 =
-        [
-            0, 1, 4, 5, 16, 17, 20, 21, 2, 3, 6, 7, 18, 19, 22, 23, 8, 9, 12, 13, 24, 25, 28, 29, 10, 11, 14, 15, 26,
-            27, 30, 31
-        ];
-
-        var index32H = new int[32];
-        var index32V = new int[32];
-        var idx = 0;
-        for (var i = 0; i < 4; i++)
+        for (var row = 0; row < rows; row++)
         {
-            for (var j = 0; j < 8; j++)
+            var destinationStart = firstDestination + row * rowStride;
+            for (var column = 0; column < columns; column++)
             {
-                index32H[blockTable32[idx]] = j;
-                index32V[blockTable32[idx]] = i;
-                idx++;
-            }
-        }
-
-        var outputPage = new int[outputPageLineSize * psmct32BlockH * 4];
-
-        for (var bi = 0; bi < nHeight; bi++)
-        {
-            for (var bj = 0; bj < nWidth; bj++)
-            {
-                var inputBlock = new int[256];
-                for (var k = 0; k < psmt8BlockH; k++)
+                var destinationIndex = destinationStart + column;
+                if (destinationIndex < mapping.Length)
                 {
-                    var srcOff = psmt8BlockH * bi * inputPageLineSize + bj * psmt8BlockW + k * inputPageLineSize;
-                    for (var c = 0; c < psmt8BlockW; c++)
+                    var linearPageIndex = row * 64 * lanes + column;
+                    if ((uint)linearPageIndex >= (uint)page.Length)
                     {
-                        if (srcOff + c < inputPage.Length)
-                        {
-                            inputBlock[k * psmt8BlockW + c] = inputPage[srcOff + c];
-                        }
+                        throw new IndexOutOfRangeException();
                     }
-                }
 
-                var inBlockNb = blockTable8[bi * nWidth + bj];
-                var outputBlock = BlockConv8To32(inputBlock);
-
-                var outBaseRow = psmct32BlockH * index32V[inBlockNb];
-                var outBaseCol = index32H[inBlockNb] * psmct32BlockW * 4;
-                for (var k = 0; k < psmct32BlockH; k++)
-                {
-                    for (var c = 0; c < psmct32BlockW * 4; c++)
-                    {
-                        var outOff = (outBaseRow + k) * outputPageLineSize + outBaseCol + c;
-                        if (outOff < outputPage.Length)
-                        {
-                            outputPage[outOff] = outputBlock[k * psmct32BlockW * 4 + c];
-                        }
-                    }
+                    var word = Color32WordOffset(column / lanes, row);
+                    mapping[destinationIndex] = page[word * lanes + column % lanes];
                 }
             }
         }
-
-        return outputPage;
     }
 
-    /// <summary>Applies the inherited 8-bit-to-32-bit block lookup permutation to position labels.</summary>
-    /// <param name="input">At least 256 labels in the source block order; extra labels are ignored.</param>
-    /// <returns>A newly owned 256-entry array in upload block order.</returns>
-    /// <exception cref="IndexOutOfRangeException">The input contains fewer than 256 entries.</exception>
-    /// <remarks>Uses fixed-size lookup and output arrays, so time and storage are constant. Allocation failures propagate unchanged.</remarks>
-    private static int[] BlockConv8To32(int[] input)
+    /// <summary>Addresses a CT32 word within its 64 by 32 page (manual section 8.3.1, p. 164).</summary>
+    private static int Color32WordOffset(int x, int y)
     {
-        int[] lut =
-        [
-            0, 36, 8, 44, 1, 37, 9, 45, 2, 38, 10, 46, 3, 39, 11, 47,
-            4, 32, 12, 40, 5, 33, 13, 41, 6, 34, 14, 42, 7, 35, 15, 43,
-            16, 52, 24, 60, 17, 53, 25, 61, 18, 54, 26, 62, 19, 55, 27, 63,
-            20, 48, 28, 56, 21, 49, 29, 57, 22, 50, 30, 58, 23, 51, 31, 59,
-            4, 32, 12, 40, 5, 33, 13, 41, 6, 34, 14, 42, 7, 35, 15, 43,
-            0, 36, 8, 44, 1, 37, 9, 45, 2, 38, 10, 46, 3, 39, 11, 47,
-            20, 48, 28, 56, 21, 49, 29, 57, 22, 50, 30, 58, 23, 51, 31, 59,
-            16, 52, 24, 60, 17, 53, 25, 61, 18, 54, 26, 62, 19, 55, 27, 63
-        ];
-
-        var output = new int[256];
-        var index1 = 0;
-        for (var k = 0; k < 4; k++)
-        {
-            var index0 = k % 2 * 64;
-            var inputBase = k * 64;
-            for (var i = 0; i < 16; i++)
-            {
-                for (var j = 0; j < 4; j++)
-                {
-                    output[index1++] = input[inputBase + lut[index0++]];
-                }
-            }
-        }
-
-        return output;
+        var block = InterleaveBlock32(x / 8, y / 8);
+        var column = y % 8 / 2;
+        var word = (x & 1) | ((x & 6) << 1) | ((y & 1) << 1);
+        return block * 64 + column * 16 + word;
     }
 
-    /// <summary>Reorders one fixed 4-bit page of position labels into the inherited 32-bit upload layout.</summary>
-    /// <param name="inputPage">The source labels in linear page order, normally 16384 entries; missing tail entries retain zero padding.</param>
-    /// <returns>A newly owned 16384-entry upload-order page of labels.</returns>
-    /// <remarks>Fixed page dimensions make time and scratch storage constant. Existing guarded reads, zero padding and array-allocation failures are preserved.</remarks>
-    private static int[] PageConv4To32(int[] inputPage)
+    /// <summary>Addresses an indexed byte within its 128 by 64 page (section 8.3.3, pp. 166-167).</summary>
+    private static int Indexed8ByteOffset(int x, int y)
     {
-        const int psmt4BlockW = 32;
-        const int psmt4BlockH = 16;
-        const int psmct32BlockW = 8;
-        const int psmct32BlockH = 8;
-        const int inputPageLineNibbles = 128;
-        const int outputPageLineNibbles = 512;
-        const int nWidth = 4;
-        const int nHeight = 8;
-        const int outputBlockRowNibbles = psmct32BlockW * 4 * 2;
-
-        int[] blockTable4 =
-        [
-            0, 2, 8, 10, 1, 3, 9, 11, 4, 6, 12, 14, 5, 7, 13, 15, 16, 18, 24, 26, 17, 19, 25, 27, 20, 22, 28, 30, 21,
-            23, 29, 31
-        ];
-        int[] blockTable32 =
-        [
-            0, 1, 4, 5, 16, 17, 20, 21, 2, 3, 6, 7, 18, 19, 22, 23, 8, 9, 12, 13, 24, 25, 28, 29, 10, 11, 14, 15, 26,
-            27, 30, 31
-        ];
-
-        var index32H = new int[32];
-        var index32V = new int[32];
-        var idx = 0;
-        for (var i = 0; i < 4; i++)
-        {
-            for (var j = 0; j < 8; j++)
-            {
-                index32H[blockTable32[idx]] = j;
-                index32V[blockTable32[idx]] = i;
-                idx++;
-            }
-        }
-
-        var outputPage = new int[outputPageLineNibbles * psmct32BlockH * 4];
-
-        for (var bi = 0; bi < nHeight; bi++)
-        {
-            for (var bj = 0; bj < nWidth; bj++)
-            {
-                var inputBlock = new int[512];
-                for (var k = 0; k < psmt4BlockH; k++)
-                {
-                    var srcOff = (psmt4BlockH * bi + k) * inputPageLineNibbles + bj * psmt4BlockW;
-                    for (var c = 0; c < psmt4BlockW; c++)
-                    {
-                        if (srcOff + c < inputPage.Length)
-                        {
-                            inputBlock[k * psmt4BlockW + c] = inputPage[srcOff + c];
-                        }
-                    }
-                }
-
-                var inBlockNb = blockTable4[bi * nWidth + bj];
-                var outputBlock = BlockConv4To32(inputBlock);
-
-                var outBaseRow = psmct32BlockH * index32V[inBlockNb];
-                var outBaseCol = index32H[inBlockNb] * outputBlockRowNibbles;
-                for (var k = 0; k < psmct32BlockH; k++)
-                {
-                    for (var c = 0; c < outputBlockRowNibbles; c++)
-                    {
-                        var outOff = (outBaseRow + k) * outputPageLineNibbles + outBaseCol + c;
-                        if (outOff < outputPage.Length)
-                        {
-                            outputPage[outOff] = outputBlock[k * outputBlockRowNibbles + c];
-                        }
-                    }
-                }
-            }
-        }
-
-        return outputPage;
+        var block = InterleaveBlock32(x / 16, y / 16);
+        var column = y % 16 / 4;
+        var word = IndexedColumnWord(x, y);
+        var lane = ((x >> 3) & 1) * 2 + ((y >> 1) & 1);
+        return block * 256 + column * 64 + word * 4 + lane;
     }
 
-    /// <summary>Applies the inherited 4-bit-to-32-bit block lookup permutation to position labels.</summary>
-    /// <param name="input">At least 512 labels in the source block order; extra labels are ignored.</param>
-    /// <returns>A newly owned 512-entry array in upload block order.</returns>
-    /// <exception cref="IndexOutOfRangeException">The input contains fewer than 512 entries.</exception>
-    /// <remarks>Uses fixed-size lookup and output arrays, so time and storage are constant. Allocation failures propagate unchanged.</remarks>
-    private static int[] BlockConv4To32(int[] input)
+    /// <summary>Addresses an indexed nibble within its 128 by 128 page (section 8.3.4, pp. 168-169).</summary>
+    internal static int Indexed4NibbleOffset(int x, int y)
     {
-        int[] lut =
-        [
-            0, 68, 8, 76, 16, 84, 24, 92,
-            1, 69, 9, 77, 17, 85, 25, 93,
-            2, 70, 10, 78, 18, 86, 26, 94,
-            3, 71, 11, 79, 19, 87, 27, 95,
-            4, 64, 12, 72, 20, 80, 28, 88,
-            5, 65, 13, 73, 21, 81, 29, 89,
-            6, 66, 14, 74, 22, 82, 30, 90,
-            7, 67, 15, 75, 23, 83, 31, 91,
-            32, 100, 40, 108, 48, 116, 56, 124,
-            33, 101, 41, 109, 49, 117, 57, 125,
-            34, 102, 42, 110, 50, 118, 58, 126,
-            35, 103, 43, 111, 51, 119, 59, 127,
-            36, 96, 44, 104, 52, 112, 60, 120,
-            37, 97, 45, 105, 53, 113, 61, 121,
-            38, 98, 46, 106, 54, 114, 62, 122,
-            39, 99, 47, 107, 55, 115, 63, 123,
-            4, 64, 12, 72, 20, 80, 28, 88,
-            5, 65, 13, 73, 21, 81, 29, 89,
-            6, 66, 14, 74, 22, 82, 30, 90,
-            7, 67, 15, 75, 23, 83, 31, 91,
-            0, 68, 8, 76, 16, 84, 24, 92,
-            1, 69, 9, 77, 17, 85, 25, 93,
-            2, 70, 10, 78, 18, 86, 26, 94,
-            3, 71, 11, 79, 19, 87, 27, 95,
-            36, 96, 44, 104, 52, 112, 60, 120,
-            37, 97, 45, 105, 53, 113, 61, 121,
-            38, 98, 46, 106, 54, 114, 62, 122,
-            39, 99, 47, 107, 55, 115, 63, 123,
-            32, 100, 40, 108, 48, 116, 56, 124,
-            33, 101, 41, 109, 49, 117, 57, 125,
-            34, 102, 42, 110, 50, 118, 58, 126,
-            35, 103, 43, 111, 51, 119, 59, 127
-        ];
+        var block = Standard16Block(x / 32, y / 16);
+        var column = y % 16 / 4;
+        var word = IndexedColumnWord(x, y);
+        var lane = ((x >> 3) & 3) * 2 + ((y >> 1) & 1);
+        return block * 512 + column * 128 + word * 8 + lane;
+    }
 
-        var output = new int[512];
-        var outIdx = 0;
-        for (var k = 0; k < 4; k++)
-        {
-            var index0 = k % 2 * 128;
-            var inputBase = k * 128;
-            for (var i = 0; i < 16; i++)
-            {
-                for (var j = 0; j < 4; j++)
-                {
-                    output[outIdx++] = input[inputBase + lut[index0++]];
-                    output[outIdx++] = input[inputBase + lut[index0++]];
-                }
-            }
-        }
+    /// <summary>Interleaves the page's eight by four block coordinates for CT32 and T8.</summary>
+    private static int InterleaveBlock32(int x, int y) =>
+        (x & 1) | ((y & 1) << 1) | ((x & 2) << 1) | ((y & 2) << 2) | ((x & 4) << 2);
 
-        return output;
+    /// <summary>Interleaves the four by eight standard CT16/T4 block coordinates (pp. 165 and 168).</summary>
+    internal static int Standard16Block(int x, int y) =>
+        (y & 1) | ((x & 1) << 1) | ((y & 2) << 1) | ((x & 2) << 2) | ((y & 4) << 2);
+
+    /// <summary>Composes the indexed column word, including its alternating-column XOR (pp. 167 and 169).</summary>
+    private static int IndexedColumnWord(int x, int y)
+    {
+        var word = (x & 1) | ((x & 6) << 1) | ((y & 1) << 1);
+        return word ^ ((((y >> 1) ^ (y >> 2)) & 1) << 3);
     }
 }

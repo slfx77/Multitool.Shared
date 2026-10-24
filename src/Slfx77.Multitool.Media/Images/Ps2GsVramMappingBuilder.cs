@@ -1,187 +1,67 @@
-// Imported implementation from NMT's THUG texturemem.cpp port.
-// This file is excluded from the repository root 0BSD license.
-// Original THUG permission terms have not been identified.
-// See Ps2GsUploadMapping.NOTICE.md for exact provenance and unresolved terms.
+// SPDX-License-Identifier: 0BSD
+// Hardware-address composition from Sony GS User's Manual v6.0 (April 2002),
+// sections 8.1-8.3.4 (pp. 161-169). Historical donor provenance remains in
+// Ps2GsUploadMapping.NOTICE.md. Root 0BSD covers the authored replacement only.
 
 namespace Slfx77.Multitool.Media.Images;
 
-/// <summary>Retains the imported indexed-4 to 16-bit mapping simulation and its private address tables.</summary>
+/// <summary>Composes T4 and CT16 addresses through the existing padded GS label-storage extent.</summary>
 internal static class Ps2GsVramMappingBuilder
 {
-    private static readonly int[] Block4 =
-    [
-        0, 2, 8, 10,
-        1, 3, 9, 11,
-        4, 6, 12, 14,
-        5, 7, 13, 15,
-        16, 18, 24, 26,
-        17, 19, 25, 27,
-        20, 22, 28, 30,
-        21, 23, 29, 31
-    ];
-
-    private static readonly int[,] ColumnWord4 =
-    {
-        {
-            0, 1, 4, 5, 8, 9, 12, 13, 0, 1, 4, 5, 8, 9, 12, 13,
-            0, 1, 4, 5, 8, 9, 12, 13, 0, 1, 4, 5, 8, 9, 12, 13,
-            2, 3, 6, 7, 10, 11, 14, 15, 2, 3, 6, 7, 10, 11, 14, 15,
-            2, 3, 6, 7, 10, 11, 14, 15, 2, 3, 6, 7, 10, 11, 14, 15,
-            8, 9, 12, 13, 0, 1, 4, 5, 8, 9, 12, 13, 0, 1, 4, 5,
-            8, 9, 12, 13, 0, 1, 4, 5, 8, 9, 12, 13, 0, 1, 4, 5,
-            10, 11, 14, 15, 2, 3, 6, 7, 10, 11, 14, 15, 2, 3, 6, 7,
-            10, 11, 14, 15, 2, 3, 6, 7, 10, 11, 14, 15, 2, 3, 6, 7
-        },
-        {
-            8, 9, 12, 13, 0, 1, 4, 5, 8, 9, 12, 13, 0, 1, 4, 5,
-            8, 9, 12, 13, 0, 1, 4, 5, 8, 9, 12, 13, 0, 1, 4, 5,
-            10, 11, 14, 15, 2, 3, 6, 7, 10, 11, 14, 15, 2, 3, 6, 7,
-            10, 11, 14, 15, 2, 3, 6, 7, 10, 11, 14, 15, 2, 3, 6, 7,
-            0, 1, 4, 5, 8, 9, 12, 13, 0, 1, 4, 5, 8, 9, 12, 13,
-            0, 1, 4, 5, 8, 9, 12, 13, 0, 1, 4, 5, 8, 9, 12, 13,
-            2, 3, 6, 7, 10, 11, 14, 15, 2, 3, 6, 7, 10, 11, 14, 15,
-            2, 3, 6, 7, 10, 11, 14, 15, 2, 3, 6, 7, 10, 11, 14, 15
-        }
-    };
-
-    private static readonly int[] ColumnByte4 =
-    [
-        0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 6, 6, 6, 6, 6, 6, 6, 6,
-        0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 6, 6, 6, 6, 6, 6, 6, 6,
-        1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 5, 5, 5, 5, 5, 5, 5, 5, 7, 7, 7, 7, 7, 7, 7, 7,
-        1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 5, 5, 5, 5, 5, 5, 5, 5, 7, 7, 7, 7, 7, 7, 7, 7
-    ];
-
-    private static readonly int[] Block16 =
-    [
-        0, 2, 8, 10,
-        1, 3, 9, 11,
-        4, 6, 12, 14,
-        5, 7, 13, 15,
-        16, 18, 24, 26,
-        17, 19, 25, 27,
-        20, 22, 28, 30,
-        21, 23, 29, 31
-    ];
-
-    private static readonly int[] ColumnWord16 =
-    [
-        0, 1, 4, 5, 8, 9, 12, 13, 0, 1, 4, 5, 8, 9, 12, 13,
-        2, 3, 6, 7, 10, 11, 14, 15, 2, 3, 6, 7, 10, 11, 14, 15
-    ];
-
-    private static readonly int[] ColumnHalf16 =
-    [
-        0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1,
-        0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1
-    ];
-
-    /// <summary>Builds the inherited 4-bit-to-16-bit upload-position map through padded emulated VRAM.</summary>
-    /// <param name="width">The caller-selected logical 4-bit image width; the output upload width remains width divided by two.</param>
-    /// <param name="height">The caller-selected logical image height; the output upload height remains height divided by two.</param>
-    /// <returns>A newly owned width-times-height array mapping upload nibble indices to linear nibble indices; unmapped entries remain minus one.</returns>
-    /// <remarks>
-    /// Time and storage are proportional to the pixel count plus the padded emulated VRAM extent.
-    /// Dimension products, page calculations, integer truncation, bounds checks and minus-one initialization
-    /// are preserved from the donor. Invalid dimensions retain underlying allocation and indexing failures.
-    /// This method applies no eligibility gate, owns no cache and does not retain its returned array.
-    /// </remarks>
+    /// <summary>Builds a T4-to-CT16 upload map while retaining the former packing and missing-nibble policy.</summary>
+    /// <param name="width">The caller-selected indexed width; upload width remains width divided by two.</param>
+    /// <param name="height">The caller-selected height; upload height remains height divided by two.</param>
+    /// <returns>Fresh upload-nibble-to-source-nibble labels, with minus one for unwritten positions.</returns>
+    /// <remarks>Legacy pitches, padded extent, unchecked arithmetic and allocation/indexing failures remain unchanged.</remarks>
     internal static int[] BuildConv4To16Mapping(int width, int height)
     {
         var totalNibbles = width * height;
+        var indexedPages = Math.Max(width, 128) / 128 * (Math.Max(height, 128) / 128);
+        var colorPages = Math.Max(width / 2, 64) / 64 * (Math.Max(height / 2, 64) / 64);
+        var storage = new int[Math.Max(indexedPages * 32, colorPages * 32) * 64 * 8];
+        Array.Fill(storage, -1);
 
-        var min4W = Math.Max(width, 128);
-        var min4H = Math.Max(height, 128);
-        var min16W = Math.Max(width / 2, 64);
-        var min16H = Math.Max(height / 2, 64);
-
-        var pages4 = min4W / 128 * (min4H / 128);
-        var pages16 = min16W / 64 * (min16H / 64);
-        var blocksNeeded = Math.Max(pages4 * 32, pages16 * 32);
-        var wordsNeeded = blocksNeeded * 64;
-
-        var vramNibbles = new int[wordsNeeded * 8];
-        Array.Fill(vramNibbles, -1);
-
-        var psmt4Tbw = Math.Max(width / 128, 1) * 2;
-        var psmct16Tbw = Math.Max(width / 2 / 128, 1) * 2;
-
-        var linearPosition = 0;
+        // Preserve the former caller-visible pitch truncation: the indexed width is in
+        // 128-texel pages; the CT16 transfer pitch is still the selected 64-pixel-unit value.
+        var indexedPitch = Math.Max(width / 128, 1);
+        var colorPitch = Math.Max(width / 2 / 128, 1) * 2;
+        var sourceIndex = 0;
         for (var y = 0; y < height; y++)
         {
-            var pageY = y / 128;
-            var py = y - pageY * 128;
-            var blockY = py / 16;
-            var by = py - blockY * 16;
-            var column = by / 4;
-            var cy = by - column * 4;
-
             for (var x = 0; x < width; x++)
             {
-                var pageX = x / 128;
-                var dbwShifted = psmt4Tbw >> 1;
-                var page = pageX + pageY * dbwShifted;
-
-                var px = x - pageX * 128;
-                var blockX = px / 32;
-                var block = Block4[blockX + blockY * 4];
-
-                var bx = px - blockX * 32;
-                var cw = ColumnWord4[column & 1, bx + cy * 32];
-                var cb = ColumnByte4[bx + cy * 32];
-
-                var gsIndex = page * 2048 + block * 64 + column * 16 + cw;
-                var vramNibbleIndex = gsIndex * 8 + (cb >> 1) * 2 + (cb & 1);
-
-                if (vramNibbleIndex < vramNibbles.Length)
+                var page = x / 128 + y / 128 * indexedPitch;
+                var address = page * 16384 + Ps2GsPageMappingBuilder.Indexed4NibbleOffset(x % 128, y % 128);
+                if (address < storage.Length)
                 {
-                    vramNibbles[vramNibbleIndex] = linearPosition;
+                    storage[address] = sourceIndex;
                 }
 
-                linearPosition++;
+                sourceIndex++;
             }
         }
 
-        var outputWidth = width / 2;
-        var outputHeight = height / 2;
         var mapping = new int[totalNibbles];
         Array.Fill(mapping, -1);
-        var outputNibblePosition = 0;
-
-        for (var y = 0; y < outputHeight; y++)
+        var destination = 0;
+        for (var y = 0; y < height / 2; y++)
         {
-            var pageY = y / 64;
-            var py = y - pageY * 64;
-            var blockY = py / 8;
-            var by = py - blockY * 8;
-            var column = by / 2;
-            var cy = by - column * 2;
-
-            for (var x = 0; x < outputWidth; x++)
+            for (var x = 0; x < width / 2; x++)
             {
-                var pageX = x / 64;
-                var page = pageX + pageY * psmct16Tbw;
-
-                var px = x - pageX * 64;
-                var blockX = px / 16;
-                var block = Block16[blockX + blockY * 4];
-
-                var bx = px - blockX * 16;
-                var cw = ColumnWord16[bx + cy * 16];
-                var ch = ColumnHalf16[bx + cy * 16];
-
-                var gsIndex = page * 2048 + block * 64 + column * 16 + cw;
-                var baseNibble = gsIndex * 8 + ch * 4;
-
-                for (var nib = 0; nib < 4 && outputNibblePosition < mapping.Length; nib++)
+                var page = x / 64 + y / 64 * colorPitch;
+                var block = Ps2GsPageMappingBuilder.Standard16Block(x % 64 / 16, y % 64 / 8);
+                var column = y % 8 / 2;
+                var word = page * 2048 + block * 64 + column * 16 + Ps2Gs16Addressing.ColumnWord(x, y);
+                var firstNibble = word * 8 + ((x >> 3) & 1) * 4;
+                for (var lane = 0; lane < 4 && destination < mapping.Length; lane++)
                 {
-                    var nibbleAddress = baseNibble + nib;
-                    if (nibbleAddress < vramNibbles.Length)
+                    var address = firstNibble + lane;
+                    if (address < storage.Length)
                     {
-                        mapping[outputNibblePosition] = vramNibbles[nibbleAddress];
+                        mapping[destination] = storage[address];
                     }
 
-                    outputNibblePosition++;
+                    destination++;
                 }
             }
         }

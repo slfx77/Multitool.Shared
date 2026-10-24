@@ -7,15 +7,93 @@ namespace Slfx77.Multitool.Media.Tests;
 
 /// <summary>Checks extracted PS2 upload-index mappings against bounded literal source checkpoints and ownership rules.</summary>
 /// <remarks>
-/// Checkpoints were traced from the pre-extraction NeversoftMultitool page/block and VRAM lane tables.
-/// These tests establish source compatibility, not independent hardware or engine fidelity. They do
-/// not reproduce the mapping algorithms or infer application eligibility from successful construction.
+/// The retained compatibility checkpoints were traced from the pre-extraction NeversoftMultitool kernels.
+/// Separate Sony-manual literals check the hardware column layout and address composition independently.
+/// Neither group establishes hardware execution or engine fidelity, reproduces the production algorithm,
+/// or infers application eligibility from successful construction.
 /// </remarks>
 public sealed class Ps2GsUploadMappingTests
 {
     private static readonly int[] ExpectedOdd8To32 = [0, 0, 0, 0, 1, 0, 0, 0, 0];
     private static readonly int[] ExpectedOdd4To32 = [0, 0, 0, 0, 0, 0, 0, 0, 0];
     private static readonly int[] ExpectedOdd4To16 = [0, -1, -1, -1, -1, -1, -1, -1, -1];
+
+    // Sony GS User's Manual v6.0 (April 2002), section 8.3.2, pp. 165-166.
+    private static readonly int[] StandardColor16Blocks =
+    [
+        0, 2, 8, 10, 1, 3, 9, 11, 4, 6, 12, 14, 5, 7, 13, 15,
+        16, 18, 24, 26, 17, 19, 25, 27, 20, 22, 28, 30, 21, 23, 29, 31
+    ];
+    private static readonly int[] SignedColor16Blocks =
+    [
+        0, 2, 16, 18, 1, 3, 17, 19, 8, 10, 24, 26, 9, 11, 25, 27,
+        4, 6, 20, 22, 5, 7, 21, 23, 12, 14, 28, 30, 13, 15, 29, 31
+    ];
+    private static readonly int[] FirstBlock = [0];
+    private static readonly (int Word, int Half)[] ExpectedColor16Column =
+    [
+        (0, 0), (1, 0), (4, 0), (5, 0), (8, 0), (9, 0), (12, 0), (13, 0),
+        (0, 1), (1, 1), (4, 1), (5, 1), (8, 1), (9, 1), (12, 1), (13, 1),
+        (2, 0), (3, 0), (6, 0), (7, 0), (10, 0), (11, 0), (14, 0), (15, 0),
+        (2, 1), (3, 1), (6, 1), (7, 1), (10, 1), (11, 1), (14, 1), (15, 1)
+    ];
+
+    // Section 8.6.2, p. 174: CT32 words A-P, each read from low byte to high byte.
+    private static readonly int[] ExpectedIndexed8TransferColumn =
+    [
+        0, 36, 8, 44, 1, 37, 9, 45, 2, 38, 10, 46, 3, 39, 11, 47,
+        4, 32, 12, 40, 5, 33, 13, 41, 6, 34, 14, 42, 7, 35, 15, 43,
+        16, 52, 24, 60, 17, 53, 25, 61, 18, 54, 26, 62, 19, 55, 27, 63,
+        20, 48, 28, 56, 21, 49, 29, 57, 22, 50, 30, 58, 23, 51, 31, 59
+    ];
+
+    /// <summary>Checks every word and halfword lane against the manual's complete sixteen-by-two CT16 column.</summary>
+    [Fact]
+    public void Color16ColumnMatchesSonyWordAndHalfwordDiagram()
+    {
+        for (var index = 0; index < ExpectedColor16Column.Length; index++)
+        {
+            var actual = Ps2Gs16Addressing.GetWordAddress(0, 1, index % 16, index / 16, FirstBlock);
+            Assert.Equal(ExpectedColor16Column[index], actual);
+        }
+    }
+
+    /// <summary>Checks independently specified block, page, base-pointer and pitch positions for both caller-selected layouts.</summary>
+    /// <param name="signedLayout">Selects the manual's alternate CT16S block arrangement.</param>
+    /// <param name="x">The literal horizontal pixel position.</param>
+    /// <param name="y">The literal vertical pixel position.</param>
+    /// <param name="word">The expected word including base pointer three and buffer pitch five.</param>
+    /// <param name="half">The expected halfword.</param>
+    [Theory]
+    [InlineData(false, 32, 0, 704, 0)]
+    [InlineData(true, 32, 0, 1216, 0)]
+    [InlineData(false, 0, 16, 448, 0)]
+    [InlineData(true, 0, 16, 704, 0)]
+    [InlineData(false, 64, 0, 2240, 0)]
+    [InlineData(true, 0, 64, 10432, 0)]
+    [InlineData(false, 63, 63, 2239, 1)]
+    public void Color16AddressesMatchSonyPageAndBlockLiterals(bool signedLayout, int x, int y, int word, int half)
+    {
+        var blocks = signedLayout ? SignedColor16Blocks : StandardColor16Blocks;
+        Assert.Equal((word, half), Ps2Gs16Addressing.GetWordAddress(3, 5, x, y, blocks));
+    }
+
+    /// <summary>Preserves block-index failure before column validation and the former negative-column failure class.</summary>
+    [Fact]
+    public void Color16InvalidBlockAndColumnDomainsRetainIndexFailures()
+    {
+        Assert.Throws<IndexOutOfRangeException>(() => Ps2Gs16Addressing.GetWordAddress(0, 1, 0, 0, Array.Empty<int>()));
+        Assert.Throws<IndexOutOfRangeException>(() => Ps2Gs16Addressing.GetWordAddress(0, 1, 16, 0, FirstBlock));
+        Assert.Throws<IndexOutOfRangeException>(() => Ps2Gs16Addressing.GetWordAddress(0, 1, -1, 0, FirstBlock));
+        Assert.Throws<IndexOutOfRangeException>(() => Ps2Gs16Addressing.GetWordAddress(0, 1, 0, -1, FirstBlock));
+    }
+
+    /// <summary>Checks the manual's complete T8-to-CT32 column transfer independently of retained donor checkpoints.</summary>
+    [Fact]
+    public void Indexed8TransferColumnMatchesSonyLiteralByteOrder()
+    {
+        Assert.Equal(ExpectedIndexed8TransferColumn, Ps2GsUploadMapping.BuildConv8To32Mapping(16, 4));
+    }
 
     /// <summary>Eight-bit page mappings retain byte-lane, block and final-row checkpoints across representative layouts.</summary>
     /// <param name="width">The source width in indexed pixels.</param>

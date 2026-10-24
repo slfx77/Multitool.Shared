@@ -1,6 +1,29 @@
 # PS2 16-bit GS address-kernel provenance
 
-`Ps2Gs16Addressing.cs` retains NMT's imported THUG-derived PSMCT16 address calculation and two 16-bit column tables. It is excluded from the repository root 0BSD grant. No original THUG permission grant has been identified; the existing imported-source licensing/distribution review remains open. Owner authorization to transfer the THUG port does not relicense imported terms.
+## Current implementation — October 23, 2026
+
+`Ps2Gs16Addressing.cs` now calculates the word and halfword bits directly from
+Sony's *GS User's Manual*, v6.0 (April 2002), section 8.3.2 (pp. 165-166).
+The two imported column lookup tables have been removed. The caller's block
+order, unchecked address arithmetic and index-failure ordering remain part of
+the existing public contract. The focused tests include the manual's complete
+column diagram and page/block/base/pitch literals. The manual archive is linked
+in [the upload-mapping notice](Ps2GsUploadMapping.NOTICE.md).
+
+The scoped source review found only documented page/block/word units and the
+caller-selected block-order contract retained in the address arithmetic; no
+imported column table or conversion kernel remains. The authored replacement
+and its documentation use root 0BSD under the owner's authorization. The review
+basis and functional-behavior distinction are recorded in the upload notice.
+Historical provenance remains below; this is not a clean-room claim or a grant
+of permissions by Sony or THUG's authors, and does not relicense the old imports.
+
+## Historical implementation
+
+Before the October 23 replacement, this file retained NMT's imported THUG-derived
+PSMCT16 address calculation and two column tables. No original THUG permission
+grant has been identified. Owner authorization to transfer the port did not
+relicense imported terms.
 
 The managed donor is NeversoftMultitool checkpoint `273acb45f5bbf11e0e396266b5427a69e089ed7e`:
 

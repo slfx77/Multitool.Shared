@@ -1,10 +1,33 @@
 # PS2 upload mapping provenance
 
-`Ps2GsPageMappingBuilder.cs` and `Ps2GsVramMappingBuilder.cs` retain imported
-mapping-kernel provenance and are excluded from the repository's root 0BSD grant.
-The newly authored `Ps2GsUploadMapping.cs` facade and extraction tests use 0BSD.
+## Current implementation — October 23, 2026
 
-The builders adapt committed NeversoftMultitool source at
+`Ps2GsPageMappingBuilder.cs` and `Ps2GsVramMappingBuilder.cs` now compose GS
+addresses instead of executing the imported lookup-table/page/block kernels.
+The addressing basis is Sony's *GS User's Manual*, v6.0 (April 2002), sections
+8.1-8.3.4 (pp. 161-169) and 8.6 (pp. 172-175), available in this
+[manual archive](https://github.com/DarrenRainey/PS2-Programming-Docs/blob/master/GS_Users_Manual.pdf).
+The public rectangle packing, truncated pitches, failure behavior and unwritten
+slot values remain compatible. Separate hardware-diagram literals supplement
+the retained donor-compatibility tests.
+
+The scoped source review found no remaining imported lookup table, conversion
+routine or block-permutation kernel. Retained expressions describe hardware
+units and the public rectangle/pitch/failure contract; allocation and traversal
+now serve the newly authored address composition. The authored replacements,
+facade, documentation and tests use root 0BSD under the owner's authorization.
+This source disposition distinguishes implementation expression from functional
+behavior, consistent with the Copyright Office's
+[computer-program guidance](https://www.copyright.gov/circs/circ61.pdf).
+
+Historical provenance below is preserved. This is not a clean-room claim,
+permission from the hardware manual, or relicensing of the old imports.
+Consumers still pinned to the old implementation require their own qualified
+pin update. Separate NMT addressing/interpreter code remains outside this review.
+
+## Historical implementation
+
+Before the October 23 replacement, the builders adapted NeversoftMultitool source at
 `45b9c9310ccf2ac79294b2972c0102c5343d6a31`:
 
 - `src/NeversoftMultitool/Core/Formats/Texture/Ps2/Ps2TexSwizzle.cs`, SHA-256 `f412acd18f0e65aed60a139e1d2bd2ed6cfdbe5f88e6a7db866d2238f48e768b`.
@@ -31,5 +54,6 @@ separate NMT area remains unresolved. Bethesda's separately derived Brotherhood
 of Steel mapping stays independent.
 
 Game eligibility and THAW executable-derived gates, caches, upload-format
-selection and payload copying remain in NMT. Imported kernels preserve their
-original arithmetic, tables, allocation behavior and unfilled slots.
+selection and payload copying remain in NMT. The historical imported kernels
+remain available in Git; their tables and conversion routines are no longer the
+current Shared implementation.

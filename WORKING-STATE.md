@@ -142,6 +142,33 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 ## Active work and next actions
 
+**October24, current integration batch:** AWE's exact Shared `ca98182f` locked Full
+portable/Tests build passes4m30.03s (16,021warnings/0errors) and Windows passes
+4m07.69s (7,826/0). The explicit saved Blender fixture has not passed: two early
+checks assumed the superseded sampled-TRS/shear representation. The single test
+file now asserts the original native curve and exact native shear; its unchanged
+saved-file deformation oracle still needs the final test-only continuation.
+NMT's locked Full portable/Tests build passes8m25.47s (12,863warnings/0errors),
+and all18 affected cases pass, including independently reopening an actual static
+Blender file. Its Full retirement-probe/Windows stages are running. The two
+principal lock graphs remove
+only Sonar; the probe lock also adds the already-present application-to-Blender
+project reference, without changing any external package version or hash.
+All four consumer working gitlinks are `ca98182f`; these remain uncommitted
+pending their respective adoption gates. BMT/OTV have not started their batch.
+
+The M4 reference-comparison candidate is source-reviewed in eight paths, with13
+new cases and a41-case affected cohort prepared. It retains native coordinate
+resets, independent arithmetic losses, ownership gates and the original fallback.
+It is uncompiled and unqualified; the exact rejected vertex149 must pass before
+any complete Reporter retry. The M6 source review found one concrete stale-result
+cleanup leak in `OwnedPreparation<T>`: failed disposal dropped the owner before
+shutdown. The repair reuses existing retained-cleanup ownership and now includes
+the actual media public retry and scene cleanup handoff. Focused concurrency,
+explicit retry and unrelated-shutdown-failure cases are under source review; no
+runtime pass is claimed. Batch these Shared
+changes before BMT/OTV adoption when qualified to avoid immediate repeated builds.
+
 At most **two feature deliverables plus one quality/licensing track** may be active.
 The current features are bounded M4 animation qualification and M5 native
 DialogueViews styling after the committed direct-NPC Skyrim inheritance workflow.
@@ -196,8 +223,8 @@ reporter-retained-candidate-r1.stdout.log in the existing deadline output folder
 Changed fixture continuation built15.44s (8warnings/0errors). No animated export
 acceptance follows. Canonical Full baseline passed for the solution, ControlGallery
 and Selection after the policy fixture and17-lock restoration passed. The SDK
-slot now runs AWE adoption at exact Shared ca98182f, including owned locks, Full
-portable/Tests, one saved Blender fixture readback and Windows compilation.
+slot now runs NMT adoption at exact Shared ca98182f; the AWE test-only
+saved-file continuation follows its already-passing Full builds.
 Consumer acceptance is pending; this controlled fixture does not qualify Reporter. Do not reinvestigate the resolved2second
 point or closed predecessor/raw-input hypotheses.
 
@@ -535,18 +562,30 @@ point or closed predecessor/raw-input hypotheses.
    manifest of19 verified inputs, without payload copies. The explicit r4
    retrospective binding reuses qualified binaries and reconstructs the exact
    source Git tree; the promoted build wrapper itself has not been executed.
-   Local package execution approval is pending under the owner's separate-package
-   rule. No nupkg, upload, feed/cache change or consumer adoption occurred.
-   `f85e5f6b` adds an offline packaging fallback using the installed .NET10.0.401
-   SDK PackTask; PowerShell/XML parsing and independent source review pass.
-   No new tool download is needed; the package task has not been executed.
+   The owner explicitly approved this exact local package on October24.
+   `5ffbae38` fixes two missing standalone SDK task inputs exposed by execution:
+   the SDK symbol-format default and the existing source projection assets path.
+   It performs no restore or build; independent source/installed-task review
+   confirms the frozen nuspec still supplies all payloads and dependencies.
+   Approved local packaging now passes. Package1.4.0-multitool.source.x64.20261024.2
+   is1,369,578bytes, SHA256
+   `141dadd080ab8f31eb9b27ee65e42531bc2ed3626209e047132644c797842f70`.
+   Archive inspection passes all19 prepared file hashes, source commit, original
+   MIT license, frozen dependency metadata and x64-only payload; the only other
+   four entries are normal NuGet archive metadata. NuGet also generates its
+   standard deprecated-license URL compatibility field. Existing upstream
+   framework-group/common-target layout warnings NU5128/NU5129 and missing package
+   readme are retained, not suppressed. No upload, feed/cache change or consumer
+   adoption occurred. The exact package and inspection receipt are in
+   `TestOutput/deadline-win2d-source-20261024/packages-local/1.4.0-multitool.source.x64.20261024.2`.
+   `f85e5f6b` introduced the offline SDK packaging fallback; the corrected direct
+   task has now run, while the full promoted clean-source wrapper remains unqualified.
    `7fad9298` adds the pinned source-acquisition entrypoint and separate instructions
    for a fresh checkout. Source review and PowerShell parsing pass; it is unexecuted
    and does not establish clean-checkout qualification. No duplicate source was
    downloaded. The19 previously prepared package input files remain byte-exact;
    existing package approval/version/preparation remain unchanged.
-   Next is approved local packaging, archive inspection and deliberate consumer
-   qualification. Source acquisition on a clean checkout and final release
+   Next is deliberate consumer qualification of this exact local package. Source acquisition on a clean checkout and final release
    obligations remain open. Bounded inputs/results remain under
    `TestOutput/deadline-win2d-source-20261024`.
 

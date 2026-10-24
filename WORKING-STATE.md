@@ -1,7 +1,7 @@
 # Shared Foundation completion record
 
-Updated October 23, 2026 (America/Chicago). **Target November 1; hard deadline
-November 14. Whole milestones accepted: 0 of 6.** This is the one authoritative
+Updated October 24, 2026 (America/Chicago). **Target November 1; hard deadline
+November 14. Whole milestones accepted: 1 of 6 (M1, October 24).** This is the one authoritative
 current checklist. The owner approved the deadline plan on October 23; earlier
 sequencing and status tables are historical references, not competing backlogs.
 
@@ -16,7 +16,7 @@ packages and releases remain separately authorized.
 
 | Milestone | Target closure | Latest planned closure | Current state |
 | --- | --- | --- | --- |
-| M1 Preservation and reconciliation | Oct 25 | Oct 26 | Open: inherited source groups and final requirement/pin dispositions |
+| M1 Preservation and reconciliation | Oct 25 | Oct 26 | Accepted October 24: owned checkpoints, exact pins, requirement dispositions and preserved unrelated work |
 | M2 Builds and shell | Oct 26 | Oct 28 | Open: consolidated shell acceptance and current locked platform checkpoints |
 | M3 Browsing, media and operations | Oct 28 | Oct 31 | Open: application journeys and named remaining behavior |
 | M4 Native viewers and conversion | Oct 30 | Nov 7 | Open: production adapters, rendering parity and independent animated outputs |
@@ -44,7 +44,7 @@ The row number is a scheduling reference; parenthesized IDs preserve the origina
 The six milestone names above are completion gates, not a renumbering of old IDs.
 Implementation / consumer integration / acceptance are distinct. `Partial` means
 some applicable scope remains; `Named` means only recorded cases are accepted.
-All rows remain open until their stated criteria pass. These 24 unequal groups
+Rows close only when their stated criteria pass. These 24 unequal groups
 are not a completion percentage. Every row is owned by Foundation (`F`); `F-Q`
 is its quality/licensing track. Foundation is the sole integrator for Shared and
 consumer pins. Bethesda is stopped per the owner; do not assume a peer is working.
@@ -55,7 +55,7 @@ has not been reconstructed. A dash means no closure date yet.
 
 | # / requirement | Owner | Implementation / integration / acceptance | Remaining action and acceptance criterion | Planned target / latest | Actual start / finish | Blocker or risk |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1. M1 source reconciliation (M0.1-0.3, M1.4) | F | Partial / Partial / Named | Checkpoint migration-owned source/test groups; identify unrelated preserved work; settle exact pins and every requirement disposition. Clean-source claims must exclude dirty-test ambiguity. | Oct 25 / Oct 26 | Oct 23 / - | NMT 204 entries; OTV four historical docs/tooling/release paths; test oracle changes need disposition |
+| 1. M1 source reconciliation (M0.1-0.3, M1.4) | F | Implemented / Reconciled / Accepted Oct 24 | Migration-owned checkpoints and deliberate consumer pins recorded; all original IDs/TB1-6 have a disposition. NMT original-oracle repair passes 28 cases with 47 inherited files restored byte-exact; remaining 204 entries are explicitly preserve-only or unrelated. Existing preservation/CLI/source-lifetime baselines retain their recorded scope. | Oct 25 / Oct 26 | Oct 23 / Oct 24 | Closed; later source changes require affected regression checks, not wholesale reopening |
 | 2. M2 reproducible integration (M3.1-3.4, R1) | F | Implemented / Partial / Named | Current recursive locked Windows/Linux source builds and Windows publishes from recorded inputs, with no sibling dependency. Preserve CLI defaults, schemas and exit behavior. | Oct 26 / Oct 28 | Inherited / - | Reconciled inputs; serialized build window; explicit Linux batch |
 | 3. M2 shell/settings/localization (M1.1, M4.1-4.2) | F | Partial / Partial / Named | Accept source/history/load-order, pickers, window isolation, keyboard, themes, DPI and pseudo-localized layout; finish applicable en-US extraction and invariant machine output. | Oct 26 / Oct 28 | Inherited / - | Desktop availability; remaining string extraction |
 | 4. M3 AWE common journeys (M3.1, M3.5, TB6) | F | Implemented / Integrated / Named | One consolidated pass: browsing, nested OMT selection, checked conversions and partial results, cancellation, replacement/shutdown, independent Recovery and Game setup. Repair demonstrated failures only. | Oct 28 / Oct 31 | Inherited / - | Consolidated interaction acceptance |
@@ -72,22 +72,22 @@ has not been reconstructed. A dash means no closure date yet.
 | 15. M4 portraits (TB4, M4.3) | F | Partial / Partial / Named | Resolve full-actor idle composition, including equipment, before a head-and-shoulders crop; finish cache identity and gallery acceptance. Actors face right, gaze toward viewer only where controls are verified; props isometric front bottom-left. A head-only render or facing check does not close this requirement. | Oct 30 / Nov 7 | Inherited / - | Remaining verified actor profiles and bindings |
 | 16. M5 records/actors/inventory (M4.3) | F | Implemented / Integrated / Named | Accept authored/inherited/leveled provenance, winning source, repeatable seeded generation, consistent statistics/equipment/preview and reference navigation. Preserve honest unknown standalone provenance. | Oct 30 / Nov 7 | Inherited / - | Current consolidated domain acceptance |
 | 17. M5 voice bindings/export (M4.4-4.5) | F | Partial / Integrated / Named | Accept original named FO3/FNV/AWE bindings, missing/ambiguous matches, originals/export and source replacement. Complete required recorded bindings; no speculative game-layout expansion. | Oct 30 / Nov 7 | Inherited / - | Named binding and export acceptance |
-| 18. M5 FO3/FNV immersion (M5.1, G-DIALOGUE) | F | Partial / Partial / Named | Selected INFO/speaker/original LIP and full-actor native facial integration committed at 23e346319; 66 synthetic cases plus real FNV Boone preparation pass. Portable/Tests and Windows Fast builds pass. Accept actual face/body/audio playback, pause/seek/reset, player/source replacement and retirement; finish verified head/gesture semantics. | Oct 30 / Nov 7 | Oct 23 / - | Head channels30-32 remain raw/unapplied; engine scaling and transform consumer require proof; native/GUI/listening and FO3 real-actor acceptance open |
-| 19. M5 Skyrim FUZ/animation (M5.2) | F | Partial / Partial / Named | Complete container-to-codec-to-LIP-to-actor/animation wiring; qualify supported revisions, malformed inputs and end-to-end originals. Reuse the existing strict FUZ reader. | Oct 30 / Nov 7 | Inherited / - | Remaining transport/actor bindings |
+| 18. M5 FO3/FNV immersion (M5.1, G-DIALOGUE) | F | Partial / Partial / Named | Selected INFO/speaker/original LIP and full-actor native facial integration committed at 23e346319; 66 synthetic cases plus real FNV Boone preparation pass. Portable/Tests and Windows Fast builds pass. Accept actual face/body/audio playback, pause/seek/reset, player/source replacement and retirement; finish verified head/gesture semantics. | Oct 30 / Nov 7 | Oct 23 / - | Head channels 30-32 remain raw/unapplied: engine scaling/rotation math proved, actual node/base composition unproved; native/GUI/listening and FO3 real-actor acceptance open |
+| 19. M5 Skyrim FUZ/animation (M5.2) | F | Partial / Partial / Named | Selected Skyrim INFO/FUZ audio is bound at 89040db5d; strict container/member identity, original exports and raw-LIP inspection retain source ownership. Two Fast builds and 30 cases pass. Complete verified LIP channel/time decoding and exact HDPT/NIF/TRI actor binding, then actual codec/native playback and replacement acceptance. | Oct 30 / Nov 7 | Oct 24 / - | Raw Skyrim LIP is not yet a supported facial profile; real XWMA/listening and actor mapping remain open |
 | 20. M5 DialogueViews (M5.3) | F | Partial / Integrated / Named | Resolve remaining styling/layout; accept folder/ZIP sidecars, stale references, source reset and original table/text geometry through existing native presentation. | Oct 30 / Nov 7 | Inherited / - | Exact current table styling disposition |
 | 21. M6 diagnostics/layering/duplicates (M2.3-2.4, M6.4, M6.6) | F-Q | Partial / Partial / Named | Refresh actionable diagnostics and allowed crossings, repair defects, apply authored type/partial rules, remove superseded copies after parity. Incremental zero-warning builds do not clear historical debt. | Nov 1 / Nov 12 | Inherited / - | Exact analyzer workflow terms; current repository-wide assessment |
 | 22. M6 documentation/callables/graphs/performance (M6.1-3, M6.5) | F-Q | Partial / Partial / Named | Finish current authored-method/XML documentation and cost reviews, evaluated dependency/call graphs with exclusions, and required measured bottlenecks using correctness-preserving baselines. | Nov 1 / Nov 12 | Inherited / - | Scope of unreviewed authored code; avoid unrelated optimizations |
-| 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three Shared PS2 mapping kernels replaced at 3f7611bb with authored 0BSD hardware-address composition; 30 cases pass and historical provenance remains. Qualify consumer adoption, resolve remaining imported/dependency terms and verify actual distributed notices/payload eligibility. | Nov 1 / Nov 12 | Oct 23 / - | Older consumer pins, separate NMT addressing provenance, Sonar workflow terms, exact binary/package disposition |
+| 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Older consumer pins; remaining imported/provenance boundaries; Sonar workflow terms; exact binary/package disposition |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
 ## Current committed sources and preserved work
 
 | Repository | Main checkpoint | Exact recorded Shared pin | State / evidence boundary |
 | --- | --- | --- | --- |
-| Shared | `3f7611bbb3c421b0699738dcc93e7d977720279b` (runtime; checklist checkpoint before this update `98c7e698`) | Canonical repository | Eight inherited dirty paths below preserved. New PS2 hardware composition has 30 passing cases/12 methods and a locked Fast build; consumer adoption and Full quality remain open. |
+| Shared | `3f7611bbb3c421b0699738dcc93e7d977720279b` (runtime); provenance `be741def90e4fd7551ac7c04f9b8df07c5ad2497` | Canonical repository | Eight inherited dirty paths below preserved. New PS2 composition has 30 passing cases/12 methods and a locked Fast build; NMT adoption passes all 59 affected cases. Other consumer adoption and Full quality remain open. |
 | AWE | `904ae0b6ed2476b6ab01aaa8d4667ea71445941f` (runtime `d96115d8`) | `a8c1b056685f29e8dfcc7379baa23f87bd3bae6d` | Clean; all nine common destinations adopted. 287 scoped cases and three Full builds pass for recorded source. Current named mono-waveform/halfseek/navigation and BFBB viewer/gallery facing accepted. |
-| NMT | `2e020527bcf51cfdd8b5586f9e5805b87214d6a5` (runtime `57cff391`) | `8ff08964ca3803db2b8aff764122e804557354af` | Seven Explore panes and three tools adopted. PSX palette 34 cases/17 methods and portable/Tests/Windows Full builds pass. Nine inherited GBC test/golden paths now match existing runtime coverage after 30 cases/28 methods and a locked Fast Tests/portable build passed. Remaining 204 inherited entries preserved, empty index; working-tree Tests still includes 32 other modified sources. |
-| BMT | `23e346319fd2ec0473d296f18dd73a4faccb21ac` | `8647b296d90e1f022026b6c94dcc35140080f30f` | Selected dialogue/full-actor facial integration committed after 67 distinct passing cases/48 methods, including real FNV preparation, and locked Fast portable/Tests/Windows compilation. Native interaction/head-motion acceptance remains open. Only inherited README.md, CLAUDE.md and untracked AGENTS.md remain dirty; pin unchanged. |
+| NMT | `b45162270e21ce75ecfcf47abf992810ce4029c0` (PS2 pin/locators `6167922e`; palette `57cff391`) | `3f7611bbb3c421b0699738dcc93e7d977720279b` | Seven Explore panes and three tools adopted. Pin checkpoint retains 59 PS2 and one THUG pass. Exact original-package/member repair plus KVAG cancellation passes 28 cases/15 methods and locked Fast Tests/portable/Windows builds; original Nokia79/16/456/1463060 assertions retained. All 47 inherited test/golden files restored byte-exact after qualification; all 204 inherited entries preserved, empty index. Those restored oracle changes are not accepted. |
+| BMT | `89040db5dde018279177a94cc54e9b6261141679` | `8647b296d90e1f022026b6c94dcc35140080f30f` | Selected Skyrim INFO/FUZ audio binding passes 30 cases / 20 methods and locked Fast portable/Tests/Windows builds. Earlier full-actor FO3/FNV integration at 23e346319 retains its 67-case acceptance. Skyrim facial/native/listening and FO3/FNV head-motion acceptance remain open. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; pin unchanged. |
 | OTV | `ca0a5df4e142c97dcda80b8eb0dc0cb23ae2fa8e` (runtime `4dccdefd`) | `22a374b7c464490f2f3b8395f37a1b083f869485` | Seven supported common routes adopted. Bank fingerprint 12 cases/9 methods; final publication 20 cases/13 methods and affected builds pass. Four inherited docs/tooling/release paths remain; all local TestOutput files preserved and ignored, no remaining runtime/test source edit. |
 
 Pins are deliberate and need not all equal Shared HEAD. Each future bump belongs
@@ -143,18 +143,21 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 At most **two feature deliverables plus one quality/licensing track** may be active:
 
-1. **M1 reconciliation (Foundation integrator):** the completed NMT PSX palette
-   batch is now committed unchanged; its handoff is updated. The inherited release
-   guard is committed after 50 local Git-only cases passed. Six inherited NMT
-   locator changes and OTV's corpus guidance/output exclusion are also committed.
-   Eleven test-file locator hunks are now committed separately from inherited
-   oracle edits. Nine inherited GBC test/golden files now match existing runtime
-   coverage and pass 30 focused cases; historical docs and unrelated GBC/SafeDisc
-   research remain explicitly preserved.
-   Next settle the remaining migration-owned disposition and exact platform
-   candidate inputs; do not open unrelated GBC/SafeDisc feature scope or the
-   parked DDS/PNG refactor. This is still within the October 24 reconciliation cap.
-2. **M5 FO3/FNV playback (Foundation):** selected INFO/speaker/original LIP,
+1. **M2 builds/shell (Foundation integrator):** M1 closed October 24 after the
+   original-oracle candidate `b4516227` passed both locked Fast builds and all 28
+   distinct cases/15 methods. Nokia ran separately with explicit-test selection
+   after the initial invocation retained 27 passes and did not execute that one
+   case; no rebuild or repetition of the 27 passes. Original expected 79 locations,
+   16 tones, 456 notes and 1,463,060 frames remain. Exact restoration of 47 inherited
+   files and all 204 preserved entries is recorded in the existing
+   `TestOutput/deadline-gbc-20261023/original-repair-qualification-shelf.json`.
+   Only the verified own stash was dropped. Current tests with restored inherited
+   oracle edits are not the accepted candidate. Next prepare one serialized,
+   explicitly scheduled Windows publish/Linux CLI source-and-published-execution
+   batch for the four recorded consumers; continue shell/localization acceptance
+   when desktop access permits. Do not repeat completed M1 reconciliation or
+   open unrelated GBC/SafeDisc feature scope.
+2. **M5 dialogue playback (Foundation):** selected INFO/speaker/original LIP,
    full actor/equipment composition, and audio-position-driven native facial
    playback are committed at `23e346319`. Original NIF/TRI identity, complete
    shaped V+K, vertex/topology bindings and actual rigid mouth/eye transforms
@@ -166,20 +169,83 @@ At most **two feature deliverables plus one quality/licensing track** may be act
    synchronization is still unaccepted. Next batch actual play/pause/seek,
    speaker/voice/source replacement, hidden-pane and shutdown checks when the
    desktop is available. The explicit 60Hz preview policy is disclosed. Head
-   channels30-32 and verified gestures remain unfinished. Local research proves
-   raw channel names/order and an engine Scatter settings step, but not settings
-   identities/scaling/units/clamping, target bone/pivot/axes or transform order.
-   Referenced private research receipts are absent. Next bounded investigation:
-   recover that exact engine operation and final-three-channel consumer; do not
-   guess Euler angles or rotate individual face meshes. This investigation is
-   independent of the already compiled facial integration.
-3. **M6 quality/licensing:** Shared's three-file PS2 replacement is committed and
-   scoped ownership documented; qualify affected consumer adoption as a batch.
-   Review the separate remaining NMT addressing extent and exact analyzer workflow
-   terms early. Prepare the current repository-wide diagnostic assessment after
-   terms and inputs are settled; no substitute-analyzer equivalence is assumed.
+   channels 30-32 and verified gestures remain unfinished. The October 24 bounded
+   engine investigation recovered the July FNV Scatter at `8230E1F0`: Audio INI
+   `fDialogueHeadPitchExaggeration`, `fDialogueHeadRollExaggeration` and
+   `fDialogueHeadYawExaggeration` multiply channels 30/31/32, with defaults 2.0.
+   `GetModifierValuesAsRotation` at `8244DEA8` reads modifiers 14/15/16, maps the
+   positive-FLT_MAX sentinel to zero, clamps to +/-pi/2 after interpolation, and
+   calls `NiQuaternion::FromEulerAnglesXYZ` with yaw/roll/pitch. The verified
+   half-angle signs are minus/plus/minus; its matrix is
+   `Rz(-pitch) * Ry(roll) * Rx(-yaw)`. FO3's helper at `5EBC80` agrees.
+   The actual consuming node and composition with animated base rotation remain
+   unproved after bounded July/August FNV and FO3 searches. Original MrNewVegas
+   and Boone LIPs contain nonzero head channels, so this is omitted motion, not
+   an empty-track exemption. Stop that search at this decision checkpoint; retain
+   the explicit unsupported status and advance the verified Skyrim profile. Do not
+   add an unused conversion API or guessed head transform. Exact consumer proof
+   remains a prerequisite within M5, due by November 7; no scope waiver.
+   Skyrim response-to-FUZ audio is now committed at `89040db5d`: 30 cases / 20
+   methods pass, plus locked Fast Tests/portable (37 warnings/0 errors,3m19s)
+   and Windows (39/0,5m15s). The first runner call rejected version-mismatched
+   options before tests; the corrected invocation reused those binaries. Original
+   FUZ export and raw embedded LIP are retained. The bounded Skyrim source review
+   took about five working minutes and independently verified TESV1.1.21.0
+   executable/map timestamp51E657AD, image base00400000. Executable SHA256
+   `311e71737b597ddc02a8d26d83bb5b0b2896c9041a69f580e1b4de875c4bb8bd`;
+   map `fed7f0b964ea752fe677f4c413c37c97b5cad21541755c69c701a66423b288b2`.
+   LoadFromStream004BB7C0/Scatter004BBB20 establish revision1 LE, compression
+   mask0x1, zero+ushort runs, rows/start frame, optional phoneme count under0x8,
+   and17 modifiers under0x4 (forced when0x8 absent). Named tables0158F1A0/0158F158
+   independently match the existing16phoneme/17modifier names. ApplyToNode004BBF60
+   submits float32 1/30s rows; lead=max(-start,0)/30, initial neutral=min(lead,0.2),
+   caller tail0.2. SpeakSoundFunction007BA5B4-5DF delays audio by truncated
+   float32((lead+fSpeechDelay)*1000) milliseconds. No product change is credited
+   for this source evidence. A read-only witness from the already pinned original
+   `malecommoneraccented/dgintimidatequest__0003ff66_1.fuz` proves the size rule:
+   FUZ 26,080 bytes, SHA256 `704cdd1ce8c86e621d41772ba2cfda3019c620ec55177df52046c42360e471ba`;
+   LIP at offset 12, length 5,140, SHA256 `49420e013ca9c56a43b0880892cc1e05ccd3b5e8a9f4ccabec73f36740a368fa`.
+   Header revision 1 / declared 17,980 / flags 0x0D expands to 17,964 bytes, exactly
+   declaredSize-16. Rows 136 / start -4 / stored phoneme count 16 give
+   `12 + 136 * 33 * 4 = 17,964`, no tail; all 4,488 weights finite. Expanded hash
+   `0b661f1fd6f848f5b94bb02eeec6a9eb52a273cbb5f5bfae7277aa75636c7c4f`;
+   first-row Aah/Eee/I bits are 3977C773/39F7C773/39D1D8C6. No extracted payload
+   copy was created. Next extend the existing bounded decoder with an explicit
+   verified 0x0D/16-phoneme Skyrim profile and its 12-byte body header, retaining
+   the strict size rule. Add independent literal expectations and malformed-input
+   checks before any actor admission. This witness covers original Skyrim only.
+   Variable phoneme counts, SSE parity, actor queue/head-consumer parity and exact
+   HDPT/NIF/TRI morph binding remain open; HDPT currently retains only EDID/MODL
+   and places those meshes into OtherHeadMeshes. Do not merely remove the game gate.
+3. **M6 quality/licensing:** Shared's three-file PS2 replacement is adopted by NMT
+   at `6167922e` with the exact `3f7611bb` pin and all 59 affected PS2 cases passing.
+   The separate NMT eight-map/992-entry hardware-address review is recorded in
+   `be741def`; arbitrary-base final XOR and imported obligations remain open.
+   Existing Full diagnostics have now been assessed without recompiling. NMT has
+   38 unique IL2026 sites in 17 files (compiler summaries print each twice),
+   including six sites in three animation JSON sidecar exporters. Its portable
+   CLI enables trimming; fixed DTO metadata and a real trimmed CLI execution
+   are the next coherent quality slice, not a blanket warning suppression.
+   No trimmed-output failure is claimed before execution. The demonstrated KVAG
+   lost-token call is repaired at `b4516227`; existing 10 focused KVAG cases pass.
+   This is source-verified token forwarding, not a new deterministic mid-call
+   cancellation witness.
+   BMT's older cycle-30 Full report has 4,032 warnings; recent speech builds use
+   Fast analysis and do not replace that baseline. AWE, NMT and OTV retain their
+   recorded Full findings; no zero-warning whole-program claim follows.
+   The current 83-project/114-reference graph is declaration-only, not MSBuild-
+   evaluated; the 18-method callable register is not all-authored-code coverage.
+   Exact Sonar workflow terms still need disposition; no substitute-analyzer
+   equivalence is assumed. ImageSharp stays at the owner's requested version.
 
-No SDK workload remains reserved after the October 23 serial batches below.
+No SDK workload remains reserved after the October 24 serial batches. NMT repair
+Tests/portable: 2m00s,12 warnings/0 errors; Windows: 3m06s,17/0. The tested index
+tree is `486e601c48fc87b1c75331636252f92376c50dde`, now commit `b4516227`.
+All 28 distinct cases pass with no accepted skips. Ordinary logs and the two XML
+results remain under `NeversoftMultitool/TestOutput/deadline-gbc-20261023`.
+NuGet vulnerability-service lookup was unavailable; a successful locked build
+does not establish a current vulnerability audit. No Full, GUI or Linux acceptance
+is inferred from these Fast builds.
 The earlier NMT R2 completed
 October 23 at 22:00:48 CDT, with all 11 children and recorded resource owners
 retired. The failed R1 timeout remains historical and supplies no qualification
@@ -243,7 +309,9 @@ whole-consumer acceptance. No runtime edit, pin change, GUI or Linux run occurre
 - **Licensing:** Shared's current three PS2 kernels are authored hardware-address
   replacements, with donor history retained and scoped 0BSD disposition in the
   notices. Older consumer pins still contain the historical implementation and
-  need qualified adoption; NMT's separate PCSX2-cited extent needs review. Obtain
+  need qualified adoption. NMT now adopts the authored replacements; its separate
+  eight-map/992-entry review is recorded with the arbitrary-base XOR/provenance
+  limits intact. Obtain
   applicable permission or replace remaining affected implementation with parity;
   owner 0BSD cannot relabel imports. Exact Sonar terms need workflow/permission
   disposition or an assessed replacement; do not assume older installed versions
@@ -306,6 +374,24 @@ server restart, media copy or forced browser reload is needed for this record.
 - CorpusTool remains available for fixtures/disc reuse. Its redesign, OTV
   reconstruction and PS3 repacking remain excluded. Never contact tcrf.net or
   its subdomains. No routine backup clones or duplicate payload collections.
+
+## October 24 working checkpoint
+
+**1/6 milestones closed; five remain.** M1 accepted at NMT `b4516227` after
+source/pin/requirement reconciliation, preserved original-oracle qualification
+and byte-exact restoration. Delivered in this batch: BMT Skyrim response/FUZ
+audio binding (`89040db5d`,30 cases) and NMT exact-original fixture/KVAG repair
+(`b4516227`,28 distinct cases). Both have affected portable/Tests and Windows
+builds. Existing user feedback and media evidence are retained; no new live/audio
+acceptance is claimed. The SDK window is returned, with no child workload left.
+
+Active delivery moves to M2 platform/shell closure alongside the bounded M5
+Skyrim profile/actor work; M6 trimming/terms remains the third track. November 1
+is still not a reliable forecast. Reporter fidelity, remaining actor/native
+bindings, licensing disposition and final Windows/Linux acceptance threaten it;
+none has been waived. November 14 remains the hard deadline. Build waiting is
+reported as waiting, not implementation effort; no historical per-milestone
+working duration has been invented.
 
 ## October 23 working-day checkpoint
 

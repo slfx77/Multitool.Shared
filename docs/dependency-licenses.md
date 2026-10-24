@@ -20,6 +20,28 @@ relicensed by this change. Consumer pins/locks, clean-checkout restore, native
 activation and published notice inspection remain open; archive inspection and
 source-license provenance do not complete those gates.
 
+## Current ImageSharp 3.1.12 grant
+
+The project's current open-source use selects **Apache-2.0** under the first
+qualifying-use branch of ImageSharp 3.1.12's packaged license. Shared and the
+four application roots declare 0BSD; Media also retains MIT for its applicable
+imports. This decision uses those software licenses, without a revenue or
+transitive-dependency eligibility claim. It does not require an upgrade or a
+commercial key for this use.
+
+The restored 3.1.12 `LICENSE` still has SHA-256
+`fdb7f24db8a6838eba1477242d2457bf6db2f3682b7cb3a16824e9f2f07936c2`;
+the publisher's [versioned license](https://github.com/SixLabors/ImageSharp/blob/v3.1.12/LICENSE)
+states the same qualifying branch. The existing [PNG notice](../src/Slfx77.Multitool.Media/Images/Png/NOTICE.md)
+already records the selected grant and Six Labors attribution, with the
+[Apache terms](../src/Slfx77.Multitool.Media/Images/Png/LICENSE.ImageSharp.txt)
+included by Media's scoped build/publish copy rule.
+
+This resolves the license-applicability question for the current use. The
+recorded security advisories and verification of notices in each final published
+application remain open. Historical conditional-license captures below retain
+their original scope.
+
 ## Historical package captures
 
 The October 20 local refresh records 104 exact package versions from 49 lock

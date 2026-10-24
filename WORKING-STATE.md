@@ -719,10 +719,12 @@ vulnerability-audit clearance. No inherited corpus-oracle changes were accepted.
   applicable permission or replace remaining affected implementation with parity;
   owner 0BSD cannot relabel imports. Sonar is replaced in canonical Shared by
   assessed SDK/Roslynator rules at ca98182f; exact consumer adoption and the
-  explicitly non-equivalent manual review obligations remain open. ImageSharp 3.1.12 contains an
-  open-source/source-available license branch: document actual applicability and
-  preserve notices, without importing later paid-key requirements. Keep the
-  owner's pin. Pfim MIT and other established grants are not missing-permission
+  explicitly non-equivalent manual review obligations remain open. ImageSharp 3.1.12's
+  current open-source use selects the Apache-2.0 grant, as already recorded in
+  the PNG notice and now reconciled in docs/dependency-licenses.md against the
+  exact packaged and publisher-versioned license. No paid key or upgrade is
+  required for that use. Its security advisories and final notice-delivery
+  checks remain open; keep the owner's pin. Pfim MIT and other established grants are not missing-permission
   work. Exact Win2D binary declarations, Microsoft distributed-file terms and
   LGPL-derived Bink and NMT MDEC IDCT obligations remain final-artifact checks.
   Repaired attribution does not close matching binary/source delivery.

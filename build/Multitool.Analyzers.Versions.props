@@ -1,7 +1,6 @@
 <Project>
   <!-- Import from Directory.Packages.props so applications and Shared use one analyzer release. -->
   <ItemGroup Label="Multitool analyzer versions">
-    <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.35.0.4138" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.0" />
   </ItemGroup>
 </Project>

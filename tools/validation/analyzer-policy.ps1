@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS Exercises analyzer profiles using isolated SDK projects and an analyzer that really throws.
 .DESCRIPTION
-Requires an installed .NET 10 SDK, its cached ILLink package and cached Roslyn 5.0 assemblies.
+Requires an installed .NET 10 SDK, its cached ILLink package, cached Roslyn 5.0 assemblies,
+and the existing Roslynator 5.0.0/4.12.10 packages for the owned consumer configurations.
 All generated projects, outputs, logs and the JSON receipt stay under Shared/TestOutput.
 No production project is built, packed or published. Run after reserving a build slot.
 #>
@@ -34,6 +35,7 @@ $receipt = [ordered]@{
     ProfileEvaluations = [ordered]@{}
     CacheReuse = $null
     LockedRestore = $null
+    QualityCoverage = [Collections.Generic.List[object]]::new()
     Checks = [Collections.Generic.List[object]]::new()
     Commands = [Collections.Generic.List[object]]::new()
     Passed = $false
@@ -139,6 +141,7 @@ try {
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
     <NuGetAudit>false</NuGetAudit>
+    <MultitoolEnableAnalyzerPackages Condition="'`$(FixtureQualityCoverage)' == 'true'">true</MultitoolEnableAnalyzerPackages>
   </PropertyGroup>
   <PropertyGroup Condition="'`$(FixtureRequestPackagingAnalysis)' == 'true'">
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
@@ -153,7 +156,7 @@ try {
     Write-FixtureFile (Join-Path $fixtureRoot 'Directory.Build.targets') '<Project />'
     Write-FixtureFile (Join-Path $fixtureRoot 'Directory.Packages.props') '<Project />'
     Write-FixtureFile (Join-Path $fixtureRoot '.editorconfig') "root = true`n"
-    # No external packages are required. Keep restore local and deterministic.
+    # All package inputs must already be cached. Keep restore local and deterministic.
     Write-FixtureFile (Join-Path $fixtureRoot 'NuGet.Config') '<configuration><packageSources><clear /></packageSources></configuration>'
     Write-FixtureFile (Join-Path $analyzerDirectory 'Directory.Build.props') @'
 <Project>
@@ -351,6 +354,177 @@ public sealed class ThrowingAnalyzer : DiagnosticAnalyzer
         Confirm-Command $allowed $true
         $expectedFile = if ($action -eq 'pack') { 'Multitool.AnalyzerPolicyFixture.1.0.0.nupkg' } else { 'AnalyzerPolicyFixture.dll' }
         Confirm-Check "Full $action produces fixture artifact" (Test-Path -LiteralPath (Join-Path $distributionDirectory $expectedFile) -PathType Leaf) $distributionDirectory
+    }
+
+    # One positive/negative compilation per existing Roslynator version proves actual
+    # diagnostics, rather than just the spelling of configuration keys. No Sonar
+    # analyzer is loaded or used as an oracle. Manual review obligations remain open.
+    $coverageRules = @('CA1849', 'CA1062', 'CA2000', 'CA2213', 'CA1508', 'CA2016', 'IDE0011', 'IDE0055', 'IDE1006', 'RCS1238')
+    foreach ($roslynatorVersion in '5.0.0', '4.12.10') {
+        $packagePath = Join-Path $NuGetPackages "roslynator.analyzers/$roslynatorVersion/roslynator.analyzers.nuspec"
+        Confirm-Check "Roslynator $roslynatorVersion is cached" (Test-Path -LiteralPath $packagePath -PathType Leaf) $packagePath
+        $coverageDirectory = Join-Path $fixtureRoot "QualityCoverage-$roslynatorVersion"
+        [IO.Directory]::CreateDirectory($coverageDirectory) | Out-Null
+        $coverageProject = Join-Path $coverageDirectory 'QualityCoverage.csproj'
+        Write-FixtureFile $coverageProject @"
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup><PackageReference Update="Roslynator.Analyzers" Version="$roslynatorVersion" /></ItemGroup>
+</Project>
+"@
+        Write-FixtureFile (Join-Path $coverageDirectory 'Positive.cs') @'
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace QualityCoverage.Positive;
+
+public sealed class bad_type
+{
+    public static string Dereference(object value) => value.ToString();
+
+    public static async Task BlockAsync(Task pending)
+    {
+        pending.Wait();
+        await Task.Yield();
+    }
+
+    public static void Leak()
+    {
+        var owned = new DisposableResource();
+        owned.Touch();
+    }
+
+    public static bool DeadCondition(int value)
+    {
+        if (value != 0)
+        {
+            return true;
+        }
+        return value != 0;
+    }
+
+    public static Task IgnoreCancellationAsync(CancellationToken cancellationToken) => Task.Delay(1);
+
+    public static int AmbiguousScope(bool value)
+    {
+        if (value)
+            return 1;
+            return 2;
+    }
+
+    public static int NestedConditional(bool first, bool second)
+    {
+        return first?1:second?2:3;
+    }
+}
+
+public sealed class LeakingOwner : IDisposable
+{
+    private readonly DisposableResource _owned = new DisposableResource();
+
+    public void Dispose()
+    {
+    }
+
+    public void Touch() => _owned.Touch();
+}
+
+internal sealed class DisposableResource : IDisposable
+{
+    public void Touch()
+    {
+    }
+
+    public void Dispose()
+    {
+    }
+}
+'@
+        Write-FixtureFile (Join-Path $coverageDirectory 'Negative.cs') @'
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace QualityCoverage.Negative;
+
+public sealed class ValidType
+{
+    public static string Dereference(object value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return value.ToString();
+    }
+
+    public static async Task AwaitAsync(Task pending)
+    {
+        ArgumentNullException.ThrowIfNull(pending);
+        await pending.ConfigureAwait(false);
+    }
+
+    public static void DisposeLocal()
+    {
+        using var owned = new DisposableResource();
+        owned.Touch();
+    }
+
+    public static bool LiveCondition(int value) => value != 0;
+
+    public static Task ForwardCancellationAsync(CancellationToken cancellationToken) => Task.Delay(1, cancellationToken);
+
+    public static int ExplicitScope(bool value)
+    {
+        if (value)
+        {
+            return 1;
+        }
+
+        return 2;
+    }
+
+    public static int SimpleConditional(bool first) => first ? 1 : 2;
+}
+
+public sealed class DisposingOwner : IDisposable
+{
+    private readonly DisposableResource _owned = new DisposableResource();
+
+    public void Dispose() => _owned.Dispose();
+
+    public void Touch() => _owned.Touch();
+}
+
+internal sealed class DisposableResource : IDisposable
+{
+    public void Touch()
+    {
+    }
+
+    public void Dispose()
+    {
+    }
+}
+'@
+        $coverageProperties = @('-p:AnalyzerProfile=Full', '-p:FixtureQualityCoverage=true')
+        $coverageEvaluation = Invoke-FixtureDotnet "quality-$roslynatorVersion-inputs" (@('msbuild', $coverageProject, '-nologo', '-getItem:PackageReference,GlobalAnalyzerConfigFiles') + $coverageProperties)
+        Confirm-Command $coverageEvaluation $true
+        $coverageItems = ($coverageEvaluation.Output | ConvertFrom-Json).Items
+        $packageIds = @($coverageItems.PackageReference | ForEach-Object { $_.Identity })
+        Confirm-Check "quality-$roslynatorVersion excludes Sonar" ($packageIds -notcontains 'SonarAnalyzer.CSharp' -and $packageIds -contains 'Roslynator.Analyzers') ($packageIds -join '; ')
+        $roslynatorItems = @($coverageItems.PackageReference | Where-Object { $_.Identity -eq 'Roslynator.Analyzers' })
+        Confirm-Check "quality-$roslynatorVersion selects the exact package version" ($roslynatorItems.Count -eq 1 -and $roslynatorItems[0].Version -eq $roslynatorVersion) $coverageEvaluation.LogPath
+        $configPath = Join-Path $sharedRoot 'build/Multitool.Quality.globalconfig'
+        $configPaths = @($coverageItems.GlobalAnalyzerConfigFiles | ForEach-Object { [IO.Path]::GetFullPath($_.Identity) })
+        Confirm-Check "quality-$roslynatorVersion imports canonical baseline" ($configPaths -contains [IO.Path]::GetFullPath($configPath)) ($configPaths -join '; ')
+        $coverageResult = Invoke-FixtureDotnet "quality-$roslynatorVersion-positive-and-negative" (@('build', $coverageProject, '--packages', $NuGetPackages) + $coverageProperties + $buildOptions)
+        Confirm-Command $coverageResult $true
+        foreach ($rule in $coverageRules) {
+            $positivePattern = 'Positive\.cs\(\d+,\d+\): warning ' + $rule + '\b'
+            $negativePattern = 'Negative\.cs\(\d+,\d+\): warning ' + $rule + '\b'
+            Confirm-Check "quality-$roslynatorVersion detects $rule" ($coverageResult.Output -match $positivePattern) $coverageResult.LogPath
+            Confirm-Check "quality-$roslynatorVersion accepts corrected $rule" ($coverageResult.Output -notmatch $negativePattern) $coverageResult.LogPath
+        }
+        $receipt.QualityCoverage.Add([pscustomobject]@{ RoslynatorVersion = $roslynatorVersion; Rules = $coverageRules; LogPath = $coverageResult.LogPath; ConfigSha256 = (Get-FileHash -LiteralPath $configPath -Algorithm SHA256).Hash })
     }
     $receipt.Passed = $true
 }

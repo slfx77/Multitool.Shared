@@ -59,11 +59,53 @@ build graph. It does not select the analyzer profile. Use both `-Full` and
 
 Analyzer package versions are centralized in
 [Multitool.Analyzers.Versions.props](../build/Multitool.Analyzers.Versions.props).
-The current pins are `SonarAnalyzer.CSharp` **10.35.0.4138** and
-`Roslynator.Analyzers` **5.0.0**. Owned Shared projects import both; applications
-choose their package scope through `MultitoolEnableAnalyzerPackages`. Third-party
+The canonical pin is `Roslynator.Analyzers` **5.0.0**. Applications choose their
+owned-project scope through `MultitoolEnableAnalyzerPackages`; an application
+may retain its own existing Roslynator version (OTV uses **4.12.10**). Third-party
 projects with independent build props keep their own policy. SDK analyzers are
-provided by the selected .NET SDK.
+provided by the selected .NET SDK. Sonar is removed from this policy because the
+installed SSAL license does not establish permission for the agent-driven
+analysis/remediation workflow; see the [publisher's license](https://www.sonarsource.com/license/ssal/).
+This is a tooling replacement, not a reduction of the required quality review.
+
+The imported [quality baseline](../build/Multitool.Quality.globalconfig) applies
+to the same owned-project scope in builds and IDE analysis. Local `.editorconfig`
+dispositions take precedence. The baseline supplements SDK Recommended analysis
+with `CA1849`, `CA1062`, `CA2000`, `CA2213` and `CA1508`, and explicitly retains
+`CA2016` cancellation-parameter forwarding. It enables `IDE0011`/`IDE0055` for
+scope/formatting, `RCS1238` for nested conditional expressions, and `IDE1006` with
+an explicit PascalCase type rule. `CA1502` and `CA1506` remain review suggestions.
+No blanket severity suppression or automatic rewriting follows from this change.
+
+These rules are not an assertion of Sonar equivalence. The following obligations
+remain part of the source/callable review and must receive a recorded disposition:
+
+| Obligation | Required disposition beyond the replacement diagnostics |
+|---|---|
+| Exact floating-point comparisons (formerly S1244) | Distinguish exact format sentinels from approximate numerical comparisons; preserve malformed-input rejection and fidelity tolerances. |
+| Loop-counter correctness (S127) | Review writes to induction variables, progress and exit bounds, including parser loops that intentionally advance by variable record sizes. |
+| Loop simplification (S3267) | Review clarity and iteration cost; retain performance-sensitive loops where justified. RCS1077 optimizes existing LINQ and is not an equivalent detector. |
+| Cognitive complexity (S3776) | Review nesting and readability in the existing callable review. CA1502 counts control-flow paths and does not establish cognitive-complexity coverage. |
+| Coupling (S1200) | Use CA1506 and dependency review with their documented thresholds; retain justified parser/orchestrator structure. |
+| Commented-out code (S125) | Remove abandoned implementation where found; preserve equations, examples and identifier references in explanatory comments. |
+| Regex execution bounds | Review regex creation and execution sites for finite timeouts or justified bounded/non-backtracking input behavior. |
+| Retained cancellation and resource ownership | Review tokens held in fields, source retirement and asynchronous ownership; CA2016 covers method parameters and disposal rules do not prove the full lifecycle. |
+| Assertions and test intent | Review tests without direct assertions through their helpers/expected exceptions; a passing or merely discovered test does not establish an assertion. |
+
+Preserve justified exclusions for published DTO/schema members, domain identifiers,
+test-driven garbage collection and separately maintained dependencies. Equivalent
+syntax checks still need positive and corrected examples; non-equivalent source
+review must not be marked complete by those examples.
+
+Integration requires a canonical Shared checkpoint, exact consumer pin updates,
+and regenerated affected lock graphs. AWE and OTV also remove their direct Sonar
+references. Do not run Full against a partially integrated graph or treat old
+assets as proof that IDE analysis is using the new policy. After integration,
+inspect restored analyzer inputs and take one meaningful Full baseline across
+the affected applications and Shared, including default SDK/Roslynator findings.
+Absence of the six explicitly configured NMT rules' former messages is not a
+whole-repository quality result. The baseline, remaining source reviews and final
+publish qualification stay open until their actual acceptance criteria pass.
 
 `AD0001` and `AD0002` are errors so analyzer failures cannot count as a successful
 checked build. Development and Full reject the supported properties that disable
@@ -118,7 +160,8 @@ scheduling independently of the compiler's `/parallel` flag and MSBuild nodes.
 
 The [policy regression fixture](../tools/validation/analyzer-policy.ps1) builds
 only generated projects under ignored Shared `TestOutput`. It requires an
-installed .NET 10 SDK and cached Roslyn 5.0 reference assemblies. Run it after
+installed .NET 10 SDK, cached Roslyn 5.0 reference assemblies and the existing
+Roslynator 5.0.0/4.12.10 packages. Run it after
 coordinating a free build slot; the locked-restore fixture also requires that
 SDK's ILLink tool package in the NuGet cache:
 
@@ -135,3 +178,10 @@ The cache check compares the Full intermediate and output assemblies' timestamps
 and SHA-256 hashes. It checks
 policy behavior without building application projects or adding cases to their
 unit-test suites.
+
+The same fixture compiles paired defective/corrected source examples once for
+each existing Roslynator version. It requires actual positive diagnostics and
+absence of those diagnostics in the corrected examples for the ten explicit
+warning rules above. It checks the imported canonical global configuration and
+absence of a Sonar package reference. This validates the prepared policy, not
+the application's default-analyzer baseline or the manual obligations listed above.

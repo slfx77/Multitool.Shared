@@ -167,8 +167,13 @@ public sealed class BlendSkinNormalWindowTests
         charged = 0;
         rejectTail = true;
 
-        Assert.Null(geometry.EncloseWithinBounds(window, palette, rejectNormal ? double.MaxValue : .1, angleLimit, token));
+        Assert.Null(geometry.EncloseWithinBounds(window, palette, rejectNormal ? double.MaxValue : .1, angleLimit,
+            out var rejection, token));
         Assert.Equal(1, charged);
+        var refused = Assert.IsType<BlendNativeGeometryRejection>(rejection);
+        Assert.Equal(rejectNormal, refused.IsNormal);
+        Assert.Equal(0, refused.Position.Vertex);
+        Assert.True(double.IsFinite(refused.Bound) && refused.Bound > refused.Limit);
         charged = 0;
         Assert.Same(tailFailure, Record.Exception(() => geometry.Enclose(window, palette, token)));
         rejectTail = false;

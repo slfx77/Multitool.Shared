@@ -13,6 +13,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// or production source-admission claim follows from completing this measurement.</remarks>
 internal sealed class BlendNativeSceneGeometry
 {
+    /// <summary>Scalar context for the first finite point refusal preceding a persistent work failure.</summary>
+    internal const string RejectionDataPrefix = BlendNativeRefinementWorkContext.Prefix + "FirstRejectedPoint.";
     private readonly BlendNativeHierarchyPreparation _owner;
     private readonly IReadOnlyList<BlendArmatureSceneBinding>? _armatures;
     private readonly Placement[] _placements;
@@ -84,6 +86,7 @@ internal sealed class BlendNativeSceneGeometry
         if (!double.IsFinite(positionLimit) || positionLimit < 0)
             throw new NotSupportedException("Complete native geometry requires a finite scaled position limit.");
         RejectedSingleton? firstRejected = null;
+        RejectedSingleton? firstResourceRejected = null;
         BlendNativeHierarchyResult hierarchy;
         try
         {
@@ -96,8 +99,15 @@ internal sealed class BlendNativeSceneGeometry
                 {
                     var candidate = Measure(window, palettes, positionLimit,
                         first < last || window.HasAbsentNativeSample,
-                        out positionContext, token);
-                    if (candidate is null) return false;
+                        out positionContext, out var rejection, token);
+                    if (candidate is null)
+                    {
+                        if (firstResourceRejected is null && index is { } rejectedClip && rejection is not null &&
+                            BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last))
+                            firstResourceRejected = new RejectedSingleton(rejectedClip, BitConverter.SingleToInt32Bits(first),
+                                default, positionContext, rejection, _owner.NativeRevision);
+                        return false;
+                    }
                     measured = candidate.Value;
                 }
                 catch (NotSupportedException error) when (first < last && !SceneBoundResourceFailure.IsResourceFailure(error))
@@ -114,7 +124,11 @@ internal sealed class BlendNativeSceneGeometry
                         throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                             $"Native Blender rest geometry exceeds its fixed bounds: position {measured.Position:R} m (limit {positionLimit:R} m), normal direction {measured.Angle:R} degrees (limit {BlendFidelityBounds.AngleMaximumDegrees:R} degrees). Rest has no animation keys to refine.") + Describe(positionContext));
                     if (firstRejected is null && BitConverter.SingleToInt32Bits(first) == BitConverter.SingleToInt32Bits(last))
-                        firstRejected = new RejectedSingleton(index.Value, BitConverter.SingleToInt32Bits(first), measured, positionContext);
+                    {
+                        firstRejected = new RejectedSingleton(index.Value, BitConverter.SingleToInt32Bits(first), measured,
+                            positionContext, null, _owner.NativeRevision);
+                        firstResourceRejected ??= firstRejected;
+                    }
                     return false;
                 }
                 ref var phase = ref phases[index is { } clip ? clip + 1 : 0];
@@ -133,6 +147,12 @@ internal sealed class BlendNativeSceneGeometry
             token.ThrowIfCancellationRequested();
             throw new NotSupportedException(failure.Message + string.Create(CultureInfo.InvariantCulture,
                 $" Native Blender geometry at original phase {rejected.Phase}, singleton {BitConverter.Int32BitsToSingle(rejected.TimeBits):R} seconds exceeds its fixed bounds: position {rejected.Measured.Position:R} m (limit {positionLimit:R} m), normal direction {rejected.Measured.Angle:R} degrees (limit {BlendFidelityBounds.AngleMaximumDegrees:R} degrees).") + Describe(rejected.Position), failure);
+        }
+        catch (NotSupportedException failure) when (SceneBoundResourceFailure.IsResourceFailure(failure) &&
+            firstResourceRejected is { } rejected && RecordPointFailure(failure, rejected, positionLimit))
+        {
+            // The diagnostic filter declines; the original resource failure and stack propagate unchanged.
+            throw;
         }
 
         token.ThrowIfCancellationRequested();
@@ -158,14 +178,17 @@ internal sealed class BlendNativeSceneGeometry
     /// <param name="palettes">Reusable per-skin slots cleared even on early rejection or failure.</param>
     /// <param name="positionLimit">The finite scaled position allowance used to avoid unnecessary contractions.</param>
     /// <param name="canRejectEarly">Whether a failed window can decline before measuring the complete diagnostic maximum.</param>
-    /// <param name="positionContext">The maximum's context for complete measurements; null for declined windows.</param>
+    /// <param name="positionContext">The maximum's context, or the already measured rejecting vertex for a declined window.</param>
+    /// <param name="rejection">The first finite excessive bound on an early refusal; never complete geometry evidence.</param>
     /// <param name="token">Cancels placement and vertex traversal without publishing partial evidence.</param>
     /// <returns>Complete geometry maxima, or null when a refinable window already exceeds a bound.</returns>
     private Accumulator? Measure(BlendNativeHierarchyWindow window, BlendArmatureDestinationPalette?[] palettes,
-        double positionLimit, bool canRejectEarly, out PositionContext? positionContext, CancellationToken token)
+        double positionLimit, bool canRejectEarly, out PositionContext? positionContext,
+        out BlendNativeGeometryRejection? rejection, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         positionContext = null;
+        rejection = null;
         // Prepay cleanup so cancellation or a query failure cannot retain the previous window's palette.
         _owner.ChargeWork(palettes.Length);
         try
@@ -183,15 +206,21 @@ internal sealed class BlendNativeSceneGeometry
                     var palette = palettes[skin] ??= _armatures![skin].Enclose(window, token);
                     geometry = canRejectEarly
                         ? placement.Raw!.EncloseWithinBounds(window, palette, positionLimit,
-                            BlendFidelityBounds.AngleMaximumDegrees, token)
+                            BlendFidelityBounds.AngleMaximumDegrees, out rejection, token)
                         : placement.Raw!.EncloseForAdmission(window, palette, positionLimit, token);
                 }
                 else
                     geometry = canRejectEarly
                         ? BlendNativePlacementGeometry.EncloseWithinBounds(window, placement.Node, placement.Primitive,
-                            _owner.ChargeWork, positionLimit, BlendFidelityBounds.AngleMaximumDegrees, token)
+                            _owner.ChargeWork, positionLimit, BlendFidelityBounds.AngleMaximumDegrees, out rejection, token)
                         : BlendNativePlacementGeometry.Enclose(window, placement.Node, placement.Primitive, _owner.ChargeWork, token);
-                if (geometry is null) return null;
+                if (geometry is null)
+                {
+                    if (rejection is { } refused)
+                        positionContext = new PositionContext(placement.Node, _owner.Source.Nodes[placement.Node].MeshIndex!.Value,
+                            placement.Primitive, placement.Skin, refused.Position);
+                    return null;
+                }
                 RequireFinite(geometry);
                 vertices = checked(vertices + geometry.VertexCount);
                 if (geometry.PositionDiagnostic is { } diagnostic &&
@@ -246,8 +275,36 @@ internal sealed class BlendNativeSceneGeometry
         BlendNativePositionDiagnostic Diagnostic);
 
     /// <summary>Retains one already measured failed singleton without retaining a pose, palette or source array.
-    /// The fixed value fits the existing 16 KiB geometry query reservation and is reset before every phase attempt.</summary>
-    private readonly record struct RejectedSingleton(int Phase, int TimeBits, Accumulator Measured, PositionContext? Position);
+    /// The fixed value fits the existing 16 KiB geometry query reservation. The terminal slot resets per attempt;
+    /// the first resource-failure context survives those resets and names its original candidate revision.</summary>
+    private readonly record struct RejectedSingleton(int Phase, int TimeBits, Accumulator Measured, PositionContext? Position,
+        BlendNativeGeometryRejection? Rejection, long NativeRevision);
+
+    /// <summary>Attaches only already measured scalar context, without wrapping the resource failure or evaluating another vertex.</summary>
+    /// <returns>False so the exception filter preserves the original failure; a rejected Data write also leaves it untouched.</returns>
+    private static bool RecordPointFailure(Exception failure, RejectedSingleton rejected, double positionLimit)
+    {
+        var data = failure.Data;
+        if (data.Contains(RejectionDataPrefix + "PhaseIndex")) return false;
+        var normal = rejected.Rejection?.IsNormal ?? (rejected.Measured.Position <= positionLimit);
+        data[RejectionDataPrefix + "PhaseIndex"] = rejected.Phase;
+        data[RejectionDataPrefix + "TimeBits"] = rejected.TimeBits;
+        data[RejectionDataPrefix + "Seconds"] = BitConverter.Int32BitsToSingle(rejected.TimeBits);
+        data[RejectionDataPrefix + "NativeRevision"] = rejected.NativeRevision;
+        data[RejectionDataPrefix + "Kind"] = normal ? "normal" : "position";
+        data[RejectionDataPrefix + "Bound"] = rejected.Rejection?.Bound ?? (normal ? rejected.Measured.Angle : rejected.Measured.Position);
+        data[RejectionDataPrefix + "Limit"] = rejected.Rejection?.Limit ?? (normal ? BlendFidelityBounds.AngleMaximumDegrees : positionLimit);
+        // A complete normal maximum does not identify its vertex. Never label its unrelated position maximum as that vertex.
+        if (rejected.Position is { } context && (rejected.Rejection is not null || !normal))
+        {
+            data[RejectionDataPrefix + "Node"] = context.Node;
+            data[RejectionDataPrefix + "Mesh"] = context.Mesh;
+            data[RejectionDataPrefix + "Primitive"] = context.Primitive;
+            data[RejectionDataPrefix + "Skin"] = context.Skin ?? -1;
+            data[RejectionDataPrefix + "Vertex"] = context.Diagnostic.Vertex;
+        }
+        return false;
+    }
 
     /// <summary>Attaches evidence only to an irreducible terminal refusal naming the exact original phase and stored instant.</summary>
     private static bool Matches(NotSupportedException failure, RejectedSingleton rejected) =>

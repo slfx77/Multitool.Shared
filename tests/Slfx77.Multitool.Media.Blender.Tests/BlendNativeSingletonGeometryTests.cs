@@ -56,6 +56,84 @@ public sealed class BlendNativeSingletonGeometryTests
         Assert.Equal(0, owner.NativeRevision);
     }
 
+    /// <summary>The first finite point refusal survives a later budget failure without replacing its identity or doing more geometry work.</summary>
+    [Fact]
+    public void PersistentWorkFailureRetainsFirstFinitePointRejection()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (owner, geometry) = Prepare(Source(rejectGeometry: true));
+        var window = owner.PreparePhase(0, token).Enclose(.25f, .25f, token);
+        Assert.True(window.HasAbsentNativeSample);
+        NotSupportedException? primary = null;
+        BlendNativeSceneGeometryResult? published = null;
+
+        var failure = Assert.Throws<NotSupportedException>(() => published = geometry.Analyze((accept, begin) =>
+        {
+            begin(0);
+            Assert.False(accept(0, .25f, .25f, window));
+            // A new phase attempt resets provisional acceptance, not the first already observed refusal.
+            begin(0);
+            owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems);
+            try { owner.ChargeWork(1); }
+            catch (NotSupportedException error)
+            {
+                primary = error;
+                error.Data["retained-fixture-value"] = 17;
+                throw;
+            }
+            throw new InvalidOperationException("The unchanged persistent work allowance must refuse another item.");
+        }, token));
+
+        Assert.Null(published);
+        Assert.Same(primary, failure);
+        Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
+        Assert.Equal("Complete Blender hierarchy preparation exhausted its persistent work allowance.", failure.Message);
+        Assert.Equal(17, failure.Data["retained-fixture-value"]);
+        Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems, owner.WorkItems);
+        Assert.Equal(0, owner.NativeRevision);
+        var prefix = BlendNativeSceneGeometry.RejectionDataPrefix;
+        Assert.Equal(0, failure.Data[prefix + "PhaseIndex"]);
+        Assert.Equal(BitConverter.SingleToInt32Bits(.25f), failure.Data[prefix + "TimeBits"]);
+        Assert.Equal(.25f, failure.Data[prefix + "Seconds"]);
+        Assert.Equal(0L, failure.Data[prefix + "NativeRevision"]);
+        Assert.Equal("position", failure.Data[prefix + "Kind"]);
+        Assert.Equal(1, failure.Data[prefix + "Node"]);
+        Assert.Equal(0, failure.Data[prefix + "Mesh"]);
+        Assert.Equal(0, failure.Data[prefix + "Primitive"]);
+        Assert.Equal(0, failure.Data[prefix + "Skin"]);
+        Assert.Equal(2, failure.Data[prefix + "Vertex"]);
+        var bound = Assert.IsType<double>(failure.Data[prefix + "Bound"]);
+        Assert.True(double.IsFinite(bound) && bound > BlendFidelityBounds.PositionMaximumMeters);
+        Assert.Equal(BlendFidelityBounds.PositionMaximumMeters, failure.Data[prefix + "Limit"]);
+    }
+
+    /// <summary>Remembering a refused point does not turn later cancellation into a resource refusal or charge more work.</summary>
+    [Fact]
+    public void RejectedPointPreservesLaterCancellationAndWork()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (owner, geometry) = Prepare(Source(rejectGeometry: true));
+        var window = owner.PreparePhase(0, token).Enclose(.25f, .25f, token);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var primary = new OperationCanceledException(cancellation.Token);
+        var rejectedWork = 0;
+        BlendNativeSceneGeometryResult? published = null;
+        var failure = Assert.Throws<OperationCanceledException>(() => published = geometry.Analyze((accept, begin) =>
+        {
+            begin(0);
+            Assert.False(accept(0, .25f, .25f, window));
+            rejectedWork = owner.WorkItems;
+            cancellation.Cancel();
+            throw primary;
+        }, cancellation.Token));
+        Assert.Null(published);
+        Assert.Same(primary, failure);
+        Assert.Equal(cancellation.Token, failure.CancellationToken);
+        Assert.Equal(rejectedWork, owner.WorkItems);
+        Assert.Equal(0, owner.NativeRevision);
+        Assert.False(failure.Data.Contains(BlendNativeSceneGeometry.RejectionDataPrefix + "PhaseIndex"));
+    }
+
     /// <summary>An accepted refinable point traverses all placements; complete phase publication retains every vertex and normal.</summary>
     [Fact]
     public void AcceptedRefinableSingletonRetainsCompleteGeometry()

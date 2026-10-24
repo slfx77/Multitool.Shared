@@ -51,8 +51,12 @@ public sealed class BlendNativePlacementGeometryAdmissionTests
         charged = 0;
         Assert.Null(BlendNativePlacementGeometry.EncloseWithinBounds(window, 0, 0, Charge,
             rejectNormal ? double.MaxValue : firstPosition.MaximumEuclideanDisplacement / 2,
-            rejectNormal ? complete.MaximumNormalErrorDegrees / 2 : 180, token));
+            rejectNormal ? complete.MaximumNormalErrorDegrees / 2 : 180, out var rejection, token));
         Assert.Equal(limit, charged);
+        var refused = Assert.IsType<BlendNativeGeometryRejection>(rejection);
+        Assert.Equal(rejectNormal, refused.IsNormal);
+        Assert.Equal(0, refused.Position.Vertex);
+        Assert.True(double.IsFinite(refused.Bound) && refused.Bound > refused.Limit);
         charged = 0;
         Assert.Same(tailFailure, Record.Exception(() => BlendNativePlacementGeometry.Enclose(window, 0, 0, Charge, token)));
     }

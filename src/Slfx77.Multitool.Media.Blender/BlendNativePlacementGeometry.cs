@@ -28,7 +28,7 @@ internal static class BlendNativePlacementGeometry
     /// <exception cref="NotSupportedException">Geometry requires skinning, reconstructed normals, morphs or point remapping.</exception>
     internal static BlendNativeSkinGeometryWindow Enclose(BlendNativeHierarchyWindow window, int nodeIndex,
         int primitiveIndex, Action<int> chargeWork, CancellationToken token) =>
-        EncloseCore(window, nodeIndex, primitiveIndex, chargeWork, double.PositiveInfinity, double.PositiveInfinity, token)!;
+        EncloseCore(window, nodeIndex, primitiveIndex, chargeWork, double.PositiveInfinity, double.PositiveInfinity, out _, token)!;
 
     /// <summary>Rejects after the first finite excessive bound; accepted results cover every original vertex and normal.</summary>
     /// <param name="window">The complete source/destination hierarchy for a common original phase interval.</param>
@@ -42,19 +42,33 @@ internal static class BlendNativePlacementGeometry
     /// <exception cref="ArgumentOutOfRangeException">An allowance is outside its finite domain.</exception>
     internal static BlendNativeSkinGeometryWindow? EncloseWithinBounds(BlendNativeHierarchyWindow window, int nodeIndex,
         int primitiveIndex, Action<int> chargeWork, double positionLimit, double angleLimit, CancellationToken token)
+        => EncloseWithinBounds(window, nodeIndex, primitiveIndex, chargeWork, positionLimit, angleLimit, out _, token);
+
+    /// <summary>Retains the existing first finite refusal without evaluating any additional vertex or normal.</summary>
+    /// <param name="window">The exact original hierarchy window.</param><param name="nodeIndex">Original placement.</param>
+    /// <param name="primitiveIndex">Original primitive.</param><param name="chargeWork">The unchanged persistent work owner.</param>
+    /// <param name="positionLimit">The position allowance.</param><param name="angleLimit">The normal allowance.</param>
+    /// <param name="rejection">The already measured first refusal, or null on acceptance.</param>
+    /// <param name="token">Cancels the same query work before publication.</param><returns>Complete accepted maxima or null.</returns>
+    internal static BlendNativeSkinGeometryWindow? EncloseWithinBounds(BlendNativeHierarchyWindow window, int nodeIndex,
+        int primitiveIndex, Action<int> chargeWork, double positionLimit, double angleLimit,
+        out BlendNativeGeometryRejection? rejection, CancellationToken token)
     {
+        rejection = null;
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(positionLimit) || positionLimit < 0)
             throw new ArgumentOutOfRangeException(nameof(positionLimit));
         if (!double.IsFinite(angleLimit) || angleLimit < 0 || angleLimit > 180)
             throw new ArgumentOutOfRangeException(nameof(angleLimit));
-        return EncloseCore(window, nodeIndex, primitiveIndex, chargeWork, positionLimit, angleLimit, token);
+        return EncloseCore(window, nodeIndex, primitiveIndex, chargeWork, positionLimit, angleLimit, out rejection, token);
     }
 
     /// <summary>Shares exact ownership, arithmetic and work accounting between complete and bounded queries.</summary>
     private static BlendNativeSkinGeometryWindow? EncloseCore(BlendNativeHierarchyWindow window, int nodeIndex,
-        int primitiveIndex, Action<int> chargeWork, double positionLimit, double angleLimit, CancellationToken token)
+        int primitiveIndex, Action<int> chargeWork, double positionLimit, double angleLimit,
+        out BlendNativeGeometryRejection? rejection, CancellationToken token)
     {
+        rejection = null;
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(chargeWork);
         token.ThrowIfCancellationRequested();
@@ -88,7 +102,12 @@ internal static class BlendNativePlacementGeometry
             if (!double.IsFinite(point.MaximumEuclideanDisplacement))
                 throw new NotSupportedException(NonfiniteBoundsMessage);
             token.ThrowIfCancellationRequested();
-            if (point.MaximumEuclideanDisplacement > positionLimit) return null;
+            if (point.MaximumEuclideanDisplacement > positionLimit)
+            {
+                rejection = new BlendNativeGeometryRejection(false, point.MaximumEuclideanDisplacement, positionLimit,
+                    BlendNativePositionDiagnostic.FromRigid(vertexIndex, point));
+                return null;
+            }
             if (positionDiagnostic is null || point.MaximumEuclideanDisplacement > position)
                 positionDiagnostic = BlendNativePositionDiagnostic.FromRigid(vertexIndex, point);
             position = Math.Max(position, point.MaximumEuclideanDisplacement);
@@ -102,7 +121,12 @@ internal static class BlendNativePlacementGeometry
             if (!double.IsFinite(direction.Normal.MaximumErrorDegrees))
                 throw new NotSupportedException(NonfiniteBoundsMessage);
             token.ThrowIfCancellationRequested();
-            if (direction.Normal.MaximumErrorDegrees > angleLimit) return null;
+            if (direction.Normal.MaximumErrorDegrees > angleLimit)
+            {
+                rejection = new BlendNativeGeometryRejection(true, direction.Normal.MaximumErrorDegrees, angleLimit,
+                    BlendNativePositionDiagnostic.FromRigid(vertexIndex, point));
+                return null;
+            }
             angle = Math.Max(angle, direction.Normal.MaximumErrorDegrees);
         }
         token.ThrowIfCancellationRequested();

@@ -83,7 +83,7 @@ internal sealed class BlendNativeSkinGeometry
     /// <exception cref="ArithmeticException">Original source execution cannot be enclosed as defined finite values.</exception>
     internal BlendNativeSkinGeometryWindow Enclose(BlendNativeHierarchyWindow window,
         BlendArmatureDestinationPalette palette, CancellationToken token) =>
-        EncloseCore(window, palette, null, double.PositiveInfinity, double.PositiveInfinity, token)!;
+        EncloseCore(window, palette, null, double.PositiveInfinity, double.PositiveInfinity, out _, token)!;
 
     /// <summary>Measures every vertex and normal, tightening positions only when their coarse bound exceeds the allowance.</summary>
     /// <remarks>All excessive positions retain the original full contraction and maximum context. Unlike a bounded
@@ -94,7 +94,7 @@ internal sealed class BlendNativeSkinGeometry
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(positionLimit) || positionLimit < 0)
             throw new ArgumentOutOfRangeException(nameof(positionLimit));
-        return EncloseCore(window, palette, positionLimit, double.PositiveInfinity, double.PositiveInfinity, token)!;
+        return EncloseCore(window, palette, positionLimit, double.PositiveInfinity, double.PositiveInfinity, out _, token)!;
     }
 
     /// <summary>Rejects after the first finite excessive bound; accepted results still cover every original vertex.</summary>
@@ -107,20 +107,32 @@ internal sealed class BlendNativeSkinGeometry
     /// <exception cref="ArgumentOutOfRangeException">An allowance is outside its finite domain.</exception>
     internal BlendNativeSkinGeometryWindow? EncloseWithinBounds(BlendNativeHierarchyWindow window,
         BlendArmatureDestinationPalette palette, double positionLimit, double angleLimit, CancellationToken token)
+        => EncloseWithinBounds(window, palette, positionLimit, angleLimit, out _, token);
+
+    /// <summary>Retains only the existing first refusal's operands while preserving bounded traversal and null rejection.</summary>
+    /// <param name="window">The exact source/destination window.</param><param name="palette">Its prepared palette.</param>
+    /// <param name="positionLimit">The unchanged position allowance.</param><param name="angleLimit">The unchanged normal allowance.</param>
+    /// <param name="rejection">Already measured finite refusal, or null on acceptance; never complete primitive evidence.</param>
+    /// <param name="token">Cancels the same query work before publication.</param><returns>Complete accepted maxima or null.</returns>
+    internal BlendNativeSkinGeometryWindow? EncloseWithinBounds(BlendNativeHierarchyWindow window,
+        BlendArmatureDestinationPalette palette, double positionLimit, double angleLimit,
+        out BlendNativeGeometryRejection? rejection, CancellationToken token)
     {
+        rejection = null;
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(positionLimit) || positionLimit < 0)
             throw new ArgumentOutOfRangeException(nameof(positionLimit));
         if (!double.IsFinite(angleLimit) || angleLimit < 0 || angleLimit > 180)
             throw new ArgumentOutOfRangeException(nameof(angleLimit));
-        return EncloseCore(window, palette, positionLimit, positionLimit, angleLimit, token);
+        return EncloseCore(window, palette, positionLimit, positionLimit, angleLimit, out rejection, token);
     }
 
     /// <summary>Shares exact ownership, arithmetic and work accounting between complete and bounded queries.</summary>
     private BlendNativeSkinGeometryWindow? EncloseCore(BlendNativeHierarchyWindow window,
         BlendArmatureDestinationPalette palette, double? contractionLimit, double positionLimit, double angleLimit,
-        CancellationToken token)
+        out BlendNativeGeometryRejection? rejection, CancellationToken token)
     {
+        rejection = null;
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(palette);
         token.ThrowIfCancellationRequested();
@@ -150,7 +162,11 @@ internal sealed class BlendNativeSkinGeometry
             if (!double.IsFinite(vertexPosition))
                 throw new NotSupportedException(NonfiniteBoundsMessage);
             token.ThrowIfCancellationRequested();
-            if (vertexPosition > positionLimit) return null;
+            if (vertexPosition > positionLimit)
+            {
+                rejection = new BlendNativeGeometryRejection(false, vertexPosition, positionLimit, diagnostic);
+                return null;
+            }
             if (positionDiagnostic is null || vertexPosition > position) positionDiagnostic = diagnostic;
             position = Math.Max(position, vertexPosition);
             var normal = _binding.EncloseNormal(window, palette, _node, _primitiveIndex, vertex, token);
@@ -158,7 +174,11 @@ internal sealed class BlendNativeSkinGeometry
             if (!double.IsFinite(normal.MaximumErrorDegrees) || !double.IsFinite(vertexLength))
                 throw new NotSupportedException(NonfiniteBoundsMessage);
             token.ThrowIfCancellationRequested();
-            if (normal.MaximumErrorDegrees > angleLimit) return null;
+            if (normal.MaximumErrorDegrees > angleLimit)
+            {
+                rejection = new BlendNativeGeometryRejection(true, normal.MaximumErrorDegrees, angleLimit, diagnostic);
+                return null;
+            }
             angle = Math.Max(angle, normal.MaximumErrorDegrees);
             length = Math.Max(length, vertexLength);
             if (normal.BothZero) zero++;

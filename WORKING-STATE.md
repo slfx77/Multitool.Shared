@@ -72,22 +72,22 @@ has not been reconstructed. A dash means no closure date yet.
 | 15. M4 portraits (TB4, M4.3) | F | Partial / Partial / Named | Resolve full-actor idle composition, including equipment, before a head-and-shoulders crop; finish cache identity and gallery acceptance. Actors face right, gaze toward viewer only where controls are verified; props isometric front bottom-left. A head-only render or facing check does not close this requirement. | Oct 30 / Nov 7 | Inherited / - | Remaining verified actor profiles and bindings |
 | 16. M5 records/actors/inventory (M4.3) | F | Implemented / Integrated / Named | Accept authored/inherited/leveled provenance, winning source, repeatable seeded generation, consistent statistics/equipment/preview and reference navigation. Preserve honest unknown standalone provenance. | Oct 30 / Nov 7 | Inherited / - | Current consolidated domain acceptance |
 | 17. M5 voice bindings/export (M4.4-4.5) | F | Partial / Integrated / Named | Accept original named FO3/FNV/AWE bindings, missing/ambiguous matches, originals/export and source replacement. Complete required recorded bindings; no speculative game-layout expansion. | Oct 30 / Nov 7 | Inherited / - | Named binding and export acceptance |
-| 18. M5 FO3/FNV immersion (M5.1, G-DIALOGUE) | F | Partial / Partial / Named | Connect existing audio clock, LIP/TRI and rig sampling to one native actor face/body playback controller. Verify real bindings/deformation, pause/seek/reset and retirement. Separate audio and LIP inspectors do not satisfy immersion. | Oct 30 / Nov 7 | Oct 23 / - | Concrete GUI integration dependencies under bounded review |
+| 18. M5 FO3/FNV immersion (M5.1, G-DIALOGUE) | F | Partial / Partial / Named | Source-bound audio-position sampling, original ordered GMST capture and exact geometry binding are committed at 7174b03fe; 46 synthetic cases pass. Next connect selected INFO/speaker/voice/LIP preparation and native pre-skin deformation to the existing audio owner. Accept real face/body playback, pause/seek/reset and retirement. | Oct 30 / Nov 7 | Oct 23 / - | Native skin scratch, retained source bindings, combined presentation, head/gesture semantics remain open |
 | 19. M5 Skyrim FUZ/animation (M5.2) | F | Partial / Partial / Named | Complete container-to-codec-to-LIP-to-actor/animation wiring; qualify supported revisions, malformed inputs and end-to-end originals. Reuse the existing strict FUZ reader. | Oct 30 / Nov 7 | Inherited / - | Remaining transport/actor bindings |
 | 20. M5 DialogueViews (M5.3) | F | Partial / Integrated / Named | Resolve remaining styling/layout; accept folder/ZIP sidecars, stale references, source reset and original table/text geometry through existing native presentation. | Oct 30 / Nov 7 | Inherited / - | Exact current table styling disposition |
 | 21. M6 diagnostics/layering/duplicates (M2.3-2.4, M6.4, M6.6) | F-Q | Partial / Partial / Named | Refresh actionable diagnostics and allowed crossings, repair defects, apply authored type/partial rules, remove superseded copies after parity. Incremental zero-warning builds do not clear historical debt. | Nov 1 / Nov 12 | Inherited / - | Exact analyzer workflow terms; current repository-wide assessment |
 | 22. M6 documentation/callables/graphs/performance (M6.1-3, M6.5) | F-Q | Partial / Partial / Named | Finish current authored-method/XML documentation and cost reviews, evaluated dependency/call graphs with exclusions, and required measured bottlenecks using correctness-preserving baselines. | Nov 1 / Nov 12 | Inherited / - | Scope of unreviewed authored code; avoid unrelated optimizations |
-| 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Resolve exact imported/dependency terms; apply 0BSD only to eligible owned code; retain genuine obligations and verify actual distributed notices/payload eligibility. | Nov 1 / Nov 12 | Oct 23 / - | THUG/PCSX2 provenance, Sonar workflow terms, exact binary/package disposition |
+| 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three Shared PS2 mapping kernels replaced at 3f7611bb with authored 0BSD hardware-address composition; 30 cases pass and historical provenance remains. Qualify consumer adoption, resolve remaining imported/dependency terms and verify actual distributed notices/payload eligibility. | Nov 1 / Nov 12 | Oct 23 / - | Older consumer pins, separate NMT addressing provenance, Sonar workflow terms, exact binary/package disposition |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
 ## Current committed sources and preserved work
 
 | Repository | Main checkpoint | Exact recorded Shared pin | State / evidence boundary |
 | --- | --- | --- | --- |
-| Shared | `65102c97018e568f52c4d8fe4ee5e71ebe7bb58d` before this record-only revision | Canonical repository | Eight inherited dirty paths below; no blanket staging. Current source contains retained renderer/media/animation work. |
+| Shared | `3f7611bbb3c421b0699738dcc93e7d977720279b` (PS2 replacement; deadline/checklist checkpoint `19b99cb2`) | Canonical repository | Eight inherited dirty paths below preserved. New PS2 hardware composition has 30 passing cases/12 methods and a locked Fast build; consumer adoption and Full quality remain open. |
 | AWE | `904ae0b6ed2476b6ab01aaa8d4667ea71445941f` (runtime `d96115d8`) | `a8c1b056685f29e8dfcc7379baa23f87bd3bae6d` | Clean; all nine common destinations adopted. 287 scoped cases and three Full builds pass for recorded source. Current named mono-waveform/halfseek/navigation and BFBB viewer/gallery facing accepted. |
-| NMT | `76280c1571618214056a13635193e74ed90adedc` (runtime `57cff391`) | `8ff08964ca3803db2b8aff764122e804557354af` | Seven Explore panes and three tools adopted. PSX palette 34 cases/17 methods and portable/Tests/Windows Full builds pass; 213 inherited entries preserved, empty index. Working-tree Tests includes 36 inherited modified sources. |
-| BMT | `373180c2acfd6296772c67ce0ca17bcb26973455` | `8647b296d90e1f022026b6c94dcc35140080f30f` | Preserved dirty README.md, CLAUDE.md and untracked AGENTS.md; no peer work overwritten. Current pin supersedes old mailbox checkpoint. |
+| NMT | `5f6dfd2797add5cb7ff381ce6e56ff0723d73d77` (runtime `57cff391`) | `8ff08964ca3803db2b8aff764122e804557354af` | Seven Explore panes and three tools adopted. PSX palette 34 cases/17 methods and portable/Tests/Windows Full builds pass; 213 inherited entries preserved, empty index. Working-tree Tests includes 36 inherited modified sources. |
+| BMT | `7174b03fe5faad59455890fb5684783956fe452e` | `8647b296d90e1f022026b6c94dcc35140080f30f` | Core speech runtime committed after 46 cases/31 methods and locked Fast build. Live native dialogue remains open. Only inherited README.md, CLAUDE.md and untracked AGENTS.md remain dirty; pin unchanged. |
 | OTV | `ca0a5df4e142c97dcda80b8eb0dc0cb23ae2fa8e` (runtime `4dccdefd`) | `22a374b7c464490f2f3b8395f37a1b083f869485` | Seven supported common routes adopted. Bank fingerprint 12 cases/9 methods; final publication 20 cases/13 methods and affected builds pass. Four inherited docs/tooling/release paths remain; all local TestOutput files preserved and ignored, no remaining runtime/test source edit. |
 
 Pins are deliberate and need not all equal Shared HEAD. Each future bump belongs
@@ -98,7 +98,10 @@ Shared inherited dirty files: `INTER-SESSION.md`, `docs/bethesda-session-handoff
 `docs/validation/nmt-spu-source-streaming-20261018.json`,
 `docs/validation/signed-cut-operands-20261021.json`, and the locks in WinUI,
 WinUI.Direct3D12 and NativeRendering.Sample. Preserve peer mailbox sections and
-these mixed/unrelated inputs. Current-record edits are explicitly scoped separately.
+these mixed/unrelated inputs. The two validation JSONs and three locks are
+line-ending-only changes against HEAD: JSON values and LF-normalized bytes match.
+No dependency version change is inferred; raw working bytes remain preserved.
+Current-record edits are explicitly scoped separately.
 
 NMT's 36 modified test sources and 20 golden JSONs are substantive, not an EOL-only
 migration. Samples remove independent exact corpus counts/hashes or replace them
@@ -110,7 +113,15 @@ root README. Six completed locator/comment-only tool changes are now committed
 in `76280c15`, with Python/PowerShell/JSON parsing and source review, without
 executing corpus tools. The other three tools are a destructive-output cleanup
 proposal, an expanded GUI smoke helper and a profiler package change; keep them
-out of the locator checkpoint. SafeDisc remains CorpusTool-owned.
+out of the locator checkpoint. Eleven test-file locator hunks are committed in
+`5f6dfd27`, using the existing mobile package resolver and preserving the PSP
+oracle path namespace. All original assertions, methods, counts and hash literals
+remain in the checkpoint. Every working-file byte was preserved by partial
+staging; the remaining oracle changes are still uncommitted and are not qualified
+by this source-only reconciliation. No corpus rerun or SDK build was claimed.
+SafeDisc remains CorpusTool-owned and its forwarding migration is preserved as
+unrelated work; GBC research and corpus-expansion goldens likewise have a named
+disposition, not permission for automatic staging or assertion removal.
 
 Root README remains excluded from ordinary commits under the stable-release
 policy. OTV's corpus guidance and `/TestOutput/` exclusion are committed in
@@ -130,24 +141,38 @@ At most **two feature deliverables plus one quality/licensing track** may be act
    batch is now committed unchanged; its handoff is updated. The inherited release
    guard is committed after 50 local Git-only cases passed. Six inherited NMT
    locator changes and OTV's corpus guidance/output exclusion are also committed.
-   Next reconcile the test-oracle/locator split and classify historical docs;
-   do not open the unrelated GBC/SafeDisc feature scope or parked DDS/PNG refactor.
-2. **M5 FO3/FNV playback (Foundation):** the first bounded source review is complete.
-   Implement the BMT-local join of source-bound speaker/LIP/ordered GMST preparation,
-   pre-skin facial positions in the existing dynamic vertex path, and one controller
-   driven by `NativeMediaSession.Player.PlaybackSession.Position`. Rebind on player
-   replacement; stop restores rest. Retain exact head-shape/destination mapping and
-   a verified body clip. Current generic morphing rejects skinned/multipart scenes
-   and cannot simply be reused. Three unapplied head-rotation channels and automatic
-   dialogue-body gesture binding remain explicit dependencies; a CPU sampling demo
-   does not close them. Initial scope needs no Shared API or pin change. Use the
-   four-working-hour decision limit before broadening or changing approach.
-3. **M6 quality/licensing:** resolve imported mapping provenance and analyzer
-   workflow terms early; prepare the first current repository-wide diagnostic
-   assessment after its terms and inputs are settled. Do not defer discovery to
-   the final week or invent new analyzer-equivalence claims.
+   Eleven test-file locator hunks are now committed separately from inherited
+   oracle edits; historical docs and GBC/SafeDisc work are explicitly preserved.
+   Next settle the remaining migration-owned disposition and exact platform
+   candidate inputs; do not open unrelated GBC/SafeDisc feature scope or the
+   parked DDS/PNG refactor. This is still within the October 24 reconciliation cap.
+2. **M5 FO3/FNV playback (Foundation):** core sampling/preparation is committed
+   at `7174b03fe`. Original ordered GMST evidence is captured before winner
+   filtering/rebasing; missing or ambiguous inventories refuse timing. Audio-position
+   sampling supports pause/seek/reset, rig and source-generation guards, exact
+   NIF hash/locator, shape-to-data ownership, mapped rest and oriented topology.
+   Next application-sized patch: pass selected INFO/speaker and its load-order view
+   from `SingleFileTab.DialogueAudio` into `DialogueAudioControl`'s existing source
+   lifetime; reuse its unique LIP companion and bounded original read. Prepare
+   speech alongside the same NPC appearance/equipment composition. Preserve the
+   proved source-shape binding through `BethesdaViewerSceneDecoder12`, which
+   currently drops it. `BethesdaViewerAnimatedPose12` can already publish dynamic
+   vertex buffers atomically, but its skin scratch reads cached rest streams:
+   feed current pre-skin positions/normals/tangents before existing DQS/LBS and
+   stitching. Use the existing native audio position, rebind on player replacement
+   and detach/reset before source retirement. Audio and actor view need a combined
+   host arrangement. Three head-rotation channels, verified body gestures and
+   actual native/UI playback remain open. No new Shared framework is required.
+   Test nonidentity skinning, duplicate mapping, normals/tangents and retirement
+   as part of that coherent patch, then perform the actual GUI acceptance.
+3. **M6 quality/licensing:** Shared's three-file PS2 replacement is committed and
+   scoped ownership documented; qualify affected consumer adoption as a batch.
+   Review the separate remaining NMT addressing extent and exact analyzer workflow
+   terms early. Prepare the current repository-wide diagnostic assessment after
+   terms and inputs are settled; no substitute-analyzer equivalence is assumed.
 
-No SDK workload remains reserved for the finished NMT batch. Its R2 completed
+No SDK workload remains reserved after the two October 23 serial batches below.
+The earlier NMT R2 completed
 October 23 at 22:00:48 CDT, with all 11 children and recorded resource owners
 retired. The failed R1 timeout remains historical and supplies no qualification
 credit. Evidence is in the existing NMT
@@ -155,6 +180,18 @@ credit. Evidence is in the existing NMT
 `actual-r2-independent-assessment.json`. No extra persistent-terminal proof was
 created: automatic approval review blocked that separate terminal command;
 ordinary Git checkpoints used the completed recorded results. No SDK rerun.
+
+New coherent qualification: BMT locked Fast test-project build passed in 4m05s
+with 45 warnings, zero errors and no changed-file warnings. Its six-class
+synthetic run passed 46/46 cases across 31 methods (25 new cases/10 methods).
+Shared locked Fast Media.Tests build passed in 1m10s with 57 warnings, zero errors
+and no changed-file warnings; PS2 mapping passed 30/30 cases across 12 methods.
+Both runs used one build node, serial compiler and the existing physical/commit
+admission. Logs/XML are in BMT `TestOutput/deadline-speech-20261023` and Shared
+`TestOutput/ps2-gs-hardware-mapping-20261023`. NuGet vulnerability-service warnings
+mean no fresh vulnerability-audit clearance. Fast does not qualify Full analyzers,
+Windows GUI, native runtime, actual game playback, Linux or consumer pin adoption.
+No additional GUI, WSL, broad suite or repeat compile was performed.
 
 ## Early deadline risks and decisions
 
@@ -170,10 +207,11 @@ ordinary Git checkpoints used the completed recorded results. No SDK rerun.
   finished immersive viewer. FO3/FNV, Skyrim wiring and required production
   adapter parity are real remaining feature work. The October 25 assessment
   must estimate these from concrete dependencies, not historical feature counts.
-- **Licensing:** Shared PS2 mapping builders and `Ps2Gs16Addressing` retain
-  THUG-derived provenance with no identified grant; NMT's separate PCSX2-cited
-  extent needs review. Obtain
-  applicable permission or independently replace affected code with parity;
+- **Licensing:** Shared's current three PS2 kernels are authored hardware-address
+  replacements, with donor history retained and scoped 0BSD disposition in the
+  notices. Older consumer pins still contain the historical implementation and
+  need qualified adoption; NMT's separate PCSX2-cited extent needs review. Obtain
+  applicable permission or replace remaining affected implementation with parity;
   owner 0BSD cannot relabel imports. Exact Sonar terms need workflow/permission
   disposition or an assessed replacement; do not assume older installed versions
   or alternative analyzers are equivalent. ImageSharp 3.1.12 contains an
@@ -238,22 +276,33 @@ server restart, media copy or forced browser reload is needed for this record.
 
 ## October 23 working-day checkpoint
 
-**Milestones closed: 0/6. One feature integration and three source-reconciliation
-checkpoints delivered.** NMT PSX palette integration committed `57cff391` using
+**Milestones closed: 0/6. Delivered: one consumer feature, four source-reconciliation
+checkpoints, the necessary speech runtime portion, and the Shared PS2 replacement.**
+NMT PSX palette integration committed `57cff391` using
 34 passing cases and the completed three-build batch; release README guard
 committed `f266b369` after 50 local Git-only tests (147 seconds); inherited locator
 tools committed `76280c15`; OTV corpus guidance/output exclusion committed
-`ca0a5df`. These are not four completed milestones or four new runtime features.
-No additional SDK compile or GUI run was started for these commits. All remaining
-inherited entries, root README bytes and OTV output files were preserved. The
+`ca0a5df`; eleven test locator hunks committed `5f6dfd27`, preserving the original
+independent assertions and all working-file bytes. Those five checkpoints reused
+their existing evidence without additional SDK or GUI runs. BMT speech runtime
+committed `7174b03fe` after 46 tests; Shared PS2 replacement committed `3f7611bb`
+after 30 tests, using the two serial compiler batches recorded above. These are
+partial deliveries, not completed milestones. All remaining inherited entries,
+root README bytes and OTV output files were preserved. The
 finite backlog and deadline record replace the previous microcomponent
 current-status table; history remains in Git.
 
 Remaining: M1 inherited-source dispositions; consolidated application acceptance;
 M4/M5 fidelity/domain features; required quality/licensing and Windows/Linux
-closure. Active effort in this resumed batch was integration, bounded source
-review and reconciliation, not waiting on SDK admission. Exact historical labor
-hours are not reconstructed from elapsed session time. Early risks are listed
+closure. Remaining NMT oracle changes are explicitly preserve-only: PG package
+coverage drops 76 to 63, P8 88 to 52; MIDI locations drop 954 to 678 despite the
+same 51 distinct streams; one audio PCM regression and exact CAS/WGT/QB/PRE/COL
+checks were removed. These are separate corpus-policy changes, not Shared
+adoption, and are not staged or credited. The next NMT integrated candidate must
+retain independent HEAD coverage or record an explicit corpus-baseline decision.
+Active effort was implementation, bounded review, reconciliation and the recorded
+compiler/tests; there was no memory-admission wait. Exact historical labor hours
+are not reconstructed from elapsed session time. Early risks are listed
 above; no deadline or scope waiver has been applied.
 
 ## Traceability

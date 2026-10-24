@@ -50,7 +50,7 @@ game's reference, terrain or collision types. It does not claim pixel occlusion.
 
 This provenance notice is configured for Core build, publish and package output
 under `notices/Slfx77.Multitool.Core/Inspection`. Core's package license expression
-is `0BSD`. Historical build and package evidence retains the MIT notice and
+is `0BSD AND MIT`. Historical build and package evidence retains the MIT notice and
 license bytes distributed by those earlier checkpoints; this change does not
 rewrite that evidence or claim validation of a newly built package.
 

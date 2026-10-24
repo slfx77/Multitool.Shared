@@ -74,7 +74,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 17. M5 voice bindings/export (M4.4-4.5) | F | Partial / Integrated / Named | Accept original named FO3/FNV/AWE bindings, missing/ambiguous matches, originals/export and source replacement. Complete required recorded bindings; no speculative game-layout expansion. | Oct 30 / Nov 7 | Inherited / - | Named binding and export acceptance |
 | 18. M5 FO3/FNV immersion (M5.1, G-DIALOGUE) | F | Partial / Partial / Named | Selected INFO/speaker/original LIP and full-actor native facial integration committed at 23e346319; 66 synthetic cases plus real FNV Boone preparation pass. Portable/Tests and Windows Fast builds pass. Accept actual face/body/audio playback, pause/seek/reset, player/source replacement and retirement; finish verified head/gesture semantics. | Oct 30 / Nov 7 | Oct 23 / - | Head channels 30-32 remain raw/unapplied: engine scaling/rotation math proved, actual node/base composition unproved; native/GUI/listening and FO3 real-actor acceptance open |
 | 19. M5 Skyrim FUZ/animation (M5.2) | F | Partial / Partial / Named | Selected INFO/FUZ audio at 89040db5d and verified original-Skyrim LIP decoding at 8e79af2df are committed. Decoder passes 24 cases, including independent original voice-file samples, plus locked Fast portable/Tests and Windows builds. Clock/same-FUZ integration at ebe0165c9 passes54 cases and portable/Windows builds. Authored HDPT carriers and conditional matching-voice preparation at ce89e6d15 pass82 cases and portable/Windows builds; complete codec/native playback and replacement acceptance. Baked face binding at51961cec9 passes26 distinct cases and portable/Windows builds. | Oct 30 / Nov 7 | Oct 24 / - | Actor preparation, actual audio alignment/XWMA/listening and SSE parity remain unaccepted |
-| 20. M5 DialogueViews (M5.3) | F | Partial / Integrated / Named | Resolve remaining styling/layout; accept folder/ZIP sidecars, stale references, source reset and original table/text geometry through existing native presentation. | Oct 30 / Nov 7 | Inherited / - | Exact current table styling disposition |
+| 20. M5 DialogueViews (M5.3) | F | Partial / Integrated / Named | Authored table/cell geometry, spans, text, source cancellation and stale publication guards at23463af76 pass27 cases, including an original MIT-authored CK sidecar and folder/ZIP replacement. Portable and Windows builds pass. Accept native presentation and remaining exact legacy styling/layout. | Oct 30 / Nov 7 | Oct 24 / - | Native visual acceptance and retained unsupported style flags |
 | 21. M6 diagnostics/layering/duplicates (M2.3-2.4, M6.4, M6.6) | F-Q | Partial / Partial / Named | Refresh actionable diagnostics and allowed crossings, repair defects, apply authored type/partial rules, remove superseded copies after parity. Incremental zero-warning builds do not clear historical debt. | Nov 1 / Nov 12 | Inherited / - | Exact analyzer workflow terms; current repository-wide assessment |
 | 22. M6 documentation/callables/graphs/performance (M6.1-3, M6.5) | F-Q | Partial / Partial / Named | Finish current authored-method/XML documentation and cost reviews, evaluated dependency/call graphs with exclusions, and required measured bottlenecks using correctness-preserving baselines. | Nov 1 / Nov 12 | Inherited / - | Scope of unreviewed authored code; avoid unrelated optimizations |
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Older consumer pins; remaining imported/provenance boundaries; Sonar workflow terms; exact binary/package disposition |
@@ -84,10 +84,10 @@ has not been reconstructed. A dash means no closure date yet.
 
 | Repository | Main checkpoint | Exact recorded Shared pin | State / evidence boundary |
 | --- | --- | --- | --- |
-| Shared | `74ae7f121e0490230820991ce1f35e688fcd13db` (Blender motion); retention `c21e3776`; PS2 `3f7611bb`; provenance `be741def` | Canonical repository | Eight inherited dirty paths below preserved. New PS2 composition has 30 passing cases/12 methods and a locked Fast build; NMT adoption passes all 59 affected cases. Other consumer adoption and Full quality remain open. |
-| AWE | `f9079a2feae33707d0f9c71bfbed4fc8f1b5ee18` (policy `e48878a3`; runtime `d96115d8`) | `c21e377640db0f9d29c33716b310bb903419cef3` | Latest Shared adoption passes locked Fast portable/Tests1m52s,55warnings/0errors and Windows2m23s,18/0, plus12 PNG/model consumer cases. Reporter Blender still fails before saving at the persistent work cap. Current f9079a2 locked Linux source build/help passes2m09.69s,59warnings/0errors; five earlier archive CLI checks remain scoped to e48878a3. All nine common destinations adopted. Prior 287 scoped cases and three Full builds retain their recorded scope; current named mono-waveform/halfseek/navigation and BFBB viewer/gallery facing accepted. |
+| Shared | `05d8ca3a9a11791fe0ddf269e30d8c4fc5878f3e` (point diagnostic; Win2D recipe `e74aaba1`; headless probe `2e5713d9`; full-playback bounds `baa3fb56`) | Canonical repository | Eight inherited dirty paths below preserved. New PS2 composition has 30 passing cases/12 methods and a locked Fast build; NMT adoption passes all 59 affected cases. Other consumer adoption and Full quality remain open. |
+| AWE | `e90eb1831bdc623669e7001f2ef4fbf1ff0a1bcd` (policy `e48878a3`; runtime `d96115d8`) | `baa3fb561296ee32251f328c2cb7c3d5a88c4614` | Current committed adoption passes locked Fast portable/Tests1m45.89s,55warnings/0errors and Windows2m26.74s,18/0. Earlier12 PNG/model cases retain their preceding scope. Reporter Blender retryr4 fails11.996s before saving in source-key refinement merge at the persistent work cap. Actual animated output stays open. Current f9079a2 locked Linux source build/help passes2m09.69s,59warnings/0errors; five earlier archive CLI checks remain scoped to e48878a3. All nine common destinations adopted. Prior 287 scoped cases and three Full builds retain their recorded scope; current named mono-waveform/halfseek/navigation and BFBB viewer/gallery facing accepted. |
 | NMT | `10f0ac03bfac727e90671a89977a51b8519ed722` (DOM `5e2a2fb8`) (manifest `72081a77`) (legacy metadata `952015f3`; N64 `e6406acd`; animation `8b569bcf`; original-source repair `b4516227`) | `3f7611bbb3c421b0699738dcc93e7d977720279b` | Seven Explore panes and three tools adopted. Generated metadata: animation exporters13 cases/11 methods, four N64 exporters12 cases, six legacy inspection serializers10 cases, model manifest/GLB metadata9 cases. Each coherent group passes its locked Fast Tests/portable/Windows batch. Four Microsoft notices match current Windows output bytes. Current5e2a2fb8 Linux locked source build/help passes2m03.11s,5warnings/0errors after a process-cap retry; three earlier animation-inspection commands retain their recorded scope. Actual trimmed publication remains open. Original-source/KVAG repair retains28 cases and original Nokia79/16/456/1463060 assertions. All47 inherited test/golden files restored byte-exact; all204 inherited entries preserved. Restored oracle changes are not accepted. |
-| BMT | `ce89e6d15ca70e31614a84f8b6973c646f5c48fa` (authored speech; clock `ebe0165c9`) (baked binding `51961cec9`; actor composition `bedc8b99c`; actor sources `39556ea72`; decoder `8e79af2df`) | `8647b296d90e1f022026b6c94dcc35140080f30f` | Original Skyrim complete-actor composition/skin rendering pass66 cases; baked expression binding passes26 distinct cases including actual Lydia and retained Boone. Original-clock and same-FUZ ownership at ebe0165c9 pass54cases and portable/Windows builds; Authored carriers and conditional selected-voice speech preparation at ce89e6d15 pass82 cases plus portable/Windows builds; native playback/listening remains open. Portable/Tests and Windows Fast builds pass; native visual acceptance remains open. Earlier decoder24, INFO/FUZ30, actor-source62 and FO3/FNV67 cases retain their recorded scopes. Four Microsoft package notices match actual Windows output; publishing is unqualified. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; pin unchanged. |
+| BMT | `2dad011ba6a7e87efab8c902c0114410076f68b5` (head proof; DialogueViews `23463af76`; authored speech `ce89e6d15`; clock `ebe0165c9`) (baked binding `51961cec9`; actor composition `bedc8b99c`; actor sources `39556ea72`; decoder `8e79af2df`) | `8647b296d90e1f022026b6c94dcc35140080f30f` | Authored DialogueViews table geometry/source retirement at23463af76 passes27 cases and portable/Windows builds; exact legacy styling and native visual acceptance remain open. Original Skyrim complete-actor composition/skin rendering pass66 cases; baked expression binding passes26 distinct cases including actual Lydia and retained Boone. Original-clock and same-FUZ ownership at ebe0165c9 pass54cases and portable/Windows builds; Authored carriers and conditional selected-voice speech preparation at ce89e6d15 pass82 cases plus portable/Windows builds; native playback/listening remains open. Portable/Tests and Windows Fast builds pass; native visual acceptance remains open. Earlier decoder24, INFO/FUZ30, actor-source62 and FO3/FNV67 cases retain their recorded scopes. Four Microsoft package notices match actual Windows output; publishing is unqualified. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; pin unchanged. |
 | OTV | `e29ae1c8de9053e1397cb8cc0b4a3780e179599a` (policy build `60479e7a`) (policy `a7aee6f4`; runtime `4dccdefd`) | `22a374b7c464490f2f3b8395f37a1b083f869485` | Pinned Shared build policy is now imported; locked Fast Linux source build/help/capabilities pass (1m20s,54 warnings/0 errors), plus affected Windows build (1m43s,17/0). Seven supported common routes adopted. Bank fingerprint 12 cases/9 methods; final publication 20 cases/13 methods retain their recorded acceptance. Four inherited docs/tooling/release paths remain preserved. |
 
 Pins are deliberate and need not all equal Shared HEAD. Each future bump belongs
@@ -142,8 +142,8 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 ## Active work and next actions
 
 At most **two feature deliverables plus one quality/licensing track** may be active.
-The current features are bounded M4 animation qualification and M5 full-actor
-integration. M2 platform runs below are the integrator's serialized validation of
+The current features are bounded M4 animation qualification and M5 semantic actor
+inspection. M2 platform runs below are the integrator's serialized validation of
 those candidates, not a third feature investigation.
 
 **M4 current decision:** capture-only checkpoint `765905fe` retains the
@@ -238,9 +238,43 @@ oracle remain. The corrected10-case cohort passes after one locked Fast build
 The committed paired-motion implementation74ae7f12 therefore admits the complete
 synthetic scene, including rest and the whole animated window, under unchanged
 runtime errors, work limits and tolerances. This does not establish real-game
-saved-file fidelity. Next is deliberate AWE adoption and one actual Reporter
-Blender save/readback attempt; the new paired-motion approach addresses the
-observed animated proof failure. No further rest-pose investigation is pending.
+saved-file fidelity. AWE adopted this candidate in0b6b2ab; its coherent portable/Tests
+and Windows Fast builds pass. The real Reporter retryr3 still fails before saving
+at16.921s: repeated numeric destination chord enclosure exhausts the unchanged
+1,048,576-work cap before the improved paired comparison can qualify it.
+No further rest-pose investigation is pending.
+
+**October24 at10:27:** Shared`baa3fb561296ee32251f328c2cb7c3d5a88c4614`
+reuses each immutable candidate's existing complete runtime hull only for exact
+full-playback queries. Partial intervals, fuzzy keys, source proofs, cancellation,
+runtime-error bounds and work/tolerance limits remain unchanged. Full queries
+cost16 scalar copies, or12 affine lanes, independent of key count. One locked
+Fast build passes48.85s (16warnings/0errors); all89 numeric/matrix/fuzzy-window/
+complete-motion/refinement/phase cases pass2.704s,0skips. This is scoped synthetic
+evidence. AWE`e90eb183` adopts this pin after portable/Tests1m45.89s
+(55warnings/0errors) and Windows2m26.74s (18/0). Actual Reporter retryr4 fails
+11.996s before saving: the same persistent cap now exhausts in source-key
+MergeRefinement, rather than destination IncludeChord. No unchanged rerun is
+queued. Source-first diagnosis must establish whether the paired path applies
+to this actual graph and why it still refines; no further blind cache/allocation
+project. The changed-approach decision remains due by12:03CDT (eight hours
+from04:03), with independent M5/M6 work continuing. Real animated GLB and
+Blender remain independently unqualified.
+
+**October24 at11:00:** diagnostic-only checkpoint `05d8ca3a` retains the first
+already computed rejected singleton on the original resource exception, with no
+extra geometry traversal, changed budget or altered cancellation/exception identity.
+The locked Fast build passes50.11s (16warnings/0errors); all13 affected cases
+pass2.052s. One no-export preparation with canonical Shared and the existing AWE
+r4 reader reproduces the failure: phase0,12attempts,revision494, work1,048,576,
+source-key MergeRefinement at0.001953125..0.0029296875seconds. The first historical
+point refusal is phase0,time2seconds,revision0,node42/mesh0/primitive0/skin0/vertex0,
+position bound0.002078545369762019m versus0.0005m. This is a conservative bound,
+not a measured pose error or proof that this early refusal causes the terminal
+failure. Next: reduce that point against the paired path to distinguish actual
+mismatch from enclosure inflation before changing production. No file was saved,
+no consumer pin/build was repeated, and the12:03 decision checkpoint remains.
+Logs: `TestOutput/deadline-platform-20261024/reporter-first-refusal-r1.*`.
 
 1. **M2 builds/shell (Foundation integrator):** AWE `e48878a3`, NMT
    `8b569bcf` and OTV `a7aee6f4` retain accepted locked Fast Linux source builds,
@@ -347,6 +381,22 @@ observed animated proof failure. No further rest-pose investigation is pending.
    preparation now admits only a matching authored voice and fully supported
    timeline/carrier set; this is not native playback or listening acceptance.
    Native playback/listening, SSE parity and audio alignment/XWMA remain open.
+   **Delivered October24 at11:00:** `23463af76` preserves the observed original
+   CK table/caption/row/cell geometry, spans and inert styled runs in the native
+   DialogueViews control, with bounded parsing and stale picker/load/reference
+   guards. An original MIT-author sidecar, folder/ZIP ownership, cancellation,
+   malformed spans and retained reader cases pass27 distinct cases in3.689s.
+   Locked Fast Tests/portable4m50.37s (86warnings/0errors) pass. Windows first
+   caught a missing FontWeights namespace; the GUI-only import repair passes
+   Windows4m57.92s (36warnings/0errors), without rerunning unchanged portable tests.
+   Post-build WinUI/source review passed; authored diagram colors/layout remain
+   source data. Exact legacy styling and actual native visual acceptance stay open.
+   `2dad011ba` separately records proved TESV head attachment/model-space pose math;
+   active controller head-index initialization remains unproved and refused.
+   Next bounded M5 delivery: original Skyrim schema actor details without mesh
+   archives. The browser already lists these records, but ActorInspector indexes
+   only typed NPCs, returning empty details. Reuse existing NpcProfile/schema and
+   source ownership; preserve Fallout generation and honest unknown fields.
 3. **M6 quality/licensing:** Shared's three-file PS2 replacement is adopted by NMT
    at `6167922e` with the exact `3f7611bb` pin and all 59 affected PS2 cases passing.
    The separate NMT eight-map/992-entry hardware-address review is recorded in
@@ -426,52 +476,45 @@ observed animated proof failure. No further rest-pose investigation is pending.
    `a6e36a00aa2163aa2468f183c9c7c8f32f024d76850a4241803a8c47c3eba737`.
    Four inherited entries and the exact Shared pin remain unchanged; publication
    acceptance stays open.
-   Win2D binary terms remain open. Microsoft public1.4.0 package source
-   (`25680382dd2136779e10ea6084f0c5ba437ae288`, build/nuget/build-nupkg.cmd12-17,37-47)
-   deliberately distinguishes signed prebuilt agreement from local MIT-source
-   builds. Installed package fields match the signed branch. This establishes
-   why the MIT repository text is insufficient, not a grant for that binary.
-   The exact signed build57e06e2c is unavailable in the public repository.
-   The bounded source-build feasibility assessment has acquired one exact
-   official source tree:1,174 files/9,732,992 bytes, each verified against the Git
-   tree. The3,137,808-byte archive was removed after verification. Installed
-   v145/SDK26100 can be selected while preserving the17763 native minimum;
-   The application projects target x64; ARM64 is not a delivery requirement.
-   The first production restore
-   obtained native dependencies but the projection failed NU1008 because this
-   isolated checkout inherited Shared central package management. Isolating that
-   ancestor policy and resuming only projection restore passed in6.34s. The first
-   x64 build then stopped before compilation with MSB8020: the installed v145
-   Windows Store C++ application toolset is absent. The installed VS18 catalog
-   identifies Microsoft.VisualStudio.ComponentGroup.UWP.VC as the missing C++
-   UWP tools bundle. It also includes ARM64/ARM64EC tools, which were broader
-   than the x64 prerequisite; the earlier claim that ARM64 was required was
-   incorrect and was corrected to the owner on October24. The owner approved
-   installation on October24. The quiet launch exited5007 because elevation is
-   required; the first elevation request was canceled by Windows. After the
-   owner reported no visible prompt, the authorized retry completed at09:48.
-   Installer exit0, final setup completion, complete/launchable VS instance and
-   actual Windows Store v145 x64 toolset files are verified. No reboot is required.
-   The next source-build feasibility run is x64 only; no ARM64 application,
-   publication or validation scope is added.
-   That x64 run now reaches native compilation, but the official1.4.0 source
-   uses stdext checked-array iterator APIs removed from installed v145's STL
-   (ComArray.h207 and ScopedBitmapMappedPixelAccess.h27). No output is qualified;
-   no source rewrite, further toolchain installation or package adoption has
-   occurred. Determine the original supported compiler or a documented upstream
-   compatibility path before another build. The accepted tool installation does
-   not itself close Win2D distribution or consumer acceptance.
-   Bounded source/header review confirms no v145 STL switch restores those
-   declarations. The original project uses v143/VS2022. Installed Visual Studio
-   targets explicitly support v145 UWP adapters with a selected14.4 compiler;
-   therefore a legacy UWP bundle or separate Spectre libraries were not justified.
-   The approved narrow x86/x64 component VC.14.44.17.14.x86.x64 completed
-   installation at10:04:41 (complete/launchable instance, no reboot). Its selected
-   compiler is14.44.35207. Only that version changes in the next x64 recipe;
-   vendor sources and native17763 support remain unchanged. Source compilation,
-   exact output/projection identity and consumer qualification remain open.
-   Do not change ApplicationType or platform support to bypass this prerequisite.
-   No package adoption, platform reduction or licensing closure has occurred.
+   **Win2D source replacement, October24 at10:35:** the adopted signed1.4.0
+   package's binary terms remain open. Official public source commit
+   `25680382dd2136779e10ea6084f0c5ba437ae288` distinguishes signed prebuilt
+   agreement from local MIT-source builds; signed build57e06e2c is not publicly
+   available. One source tree (1,174files/9,732,992bytes) was Git-blob-verified;
+   its download archive was removed. The owner approved tool installation.
+   The initial UWP.VC bundle unnecessarily included ARM components; applications
+   and this replacement remain x64 only. Installation completed09:48 and the
+   narrow x86/x64 VC14.44 component completed10:04:41; no reboot was required.
+   The proven r4 recipe uses VC14.44.35207 with installed v145UWP adapters and
+   SDK26100, preserving native17763. No vendor-source compatibility rewrite or
+   platform reduction was needed. Projection restore/build isolates ancestor
+   central-package policy and retains original upstream dependencies.
+   Native DLL1,723,904bytes SHA256a10bc76d532499b83c5c52c109cfb6941cc44ef282bd42baa3e436a4464ee4cf;
+   managed Interop1,183,232bytes SHA256e22d92beb727d4447e955187b9955b2c520b8ba5ddece46e1ca847b70e19079a;
+   WinMD272,384bytes SHA2560f980d0c9d9efa63de26b9b3d4871953cc03cabdf9b24d8bd371b0d5b3b00ec4.
+   Native PE is AMD64 with the required WinRT activation entry points.
+   The existing ControlGallery now has an explicit headless route before any
+   Window construction, reusing its bounded sampling and upload-ownership checks.
+   One locked Fast build passes3m03.13s (79warnings/0errors). With the source
+   WinMD and the two exact source DLLs, all19 actual offscreen rendering/upload
+   checks pass, with completion and native-resource retirement. Both generated
+   gallery DLLs were restored afterward from the existing package; NuGet caches,
+   application outputs and runtime dependency graphs were not changed. This
+   establishes source-build/runtime feasibility, not full application acceptance.
+   `e74aaba1` commits the five durable source build/package recipe, projection
+   adapter and provenance/notice files under `third_party/Win2D`. Owned recipe
+   code is0BSD; original MIT and dependency obligations stay separate. Prepare
+   produced only the local version1.4.0-multitool.source.x64.20261024.2 nuspec and
+   manifest of19 verified inputs, without payload copies. The explicit r4
+   retrospective binding reuses qualified binaries and reconstructs the exact
+   source Git tree; the promoted build wrapper itself has not been executed.
+   Local package execution approval is pending under the owner's separate-package
+   rule. No nupkg, upload, feed/cache change or consumer adoption occurred.
+   Next is approved local packaging, archive inspection and deliberate consumer
+   qualification. Source acquisition on a clean checkout and final release
+   obligations remain open. Bounded inputs/results remain under
+   `TestOutput/deadline-win2d-source-20261024`.
+
 
 Historical qualification details remain in the ordinary logs/XML under
 `TestOutput/deadline-platform-20261024`, BMT `TestOutput/deadline-speech-20261023`,
@@ -584,16 +627,20 @@ open after its explicit1.5GiB compiler-cap retry failed. Detailed acceptance sta
 source table and active rows; these deliveries do not close M2-M6.
 
 The current two features are M4 real animated-export qualification and M5
-complete Skyrim speech integration. The M6 track closes known trimming defects
-and dependency terms. Canonical Blender source retention is committed with30
-passing cases; AWE pin adoption passes, but the real Reporter Blender retry
-still exhausts its persistent proof-work allowance before writing. The bounded
-M4 changed approach is a paired source-versus-Blender motion bound. BMT clock/
-FUZ plumbing is committed and qualified; exact HDPT name-to-geometry proof now
-permits the next carrier binding implementation. NMT's final two recorded JSON
-DOM sites are committed and tested (`5e2a2fb8`); Full/trimmed qualification
-remains open. Win2D source-build preparation is isolated; no dependency or
-platform support change has occurred.
+semantic actor inspection after the committed DialogueViews table slice. The M6
+track is the Win2D source replacement and required dependency disposition.
+Shared's complete-motion synthetic proof passes; AWE's latest real Reporter retry
+still failed before writing. A bounded diagnostic now identifies an original
+rejected point for reduction; no unchanged consumer retry is queued.
+BMT speech/HDPT/baked binding work retains its recorded acceptance. Nonzero head
+motion remains blocked on proving the controller's selected skeleton index,
+not its Euler scaling or NIF coordinate convention. An authentic author-supplied
+Creation Kit table fixture supports the committed27-case layout batch; exact style
+and native presentation acceptance remain open. The original Win2D source builds
+native x64 and the managed projection and passes19 actual offscreen checks;
+its durable recipe is committed, with local packaging approval pending and
+consumer qualification open. No platform support change
+or public operation has occurred.
 
 November1 remains an aggressive target, not a reliable forecast. Reporter proof
 limits, remaining actor/native bindings, licensing disposition and final platform/

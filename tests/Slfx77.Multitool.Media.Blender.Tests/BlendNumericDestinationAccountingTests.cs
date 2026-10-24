@@ -41,20 +41,39 @@ public sealed class BlendNumericDestinationAccountingTests
         }
     }
 
-    /// <summary>Full windows account for their contained keys, endpoint lanes and native-error lanes.</summary>
+    /// <summary>Repeated full-playback queries reuse owned complete bounds with work independent of the key count.</summary>
     [Fact]
-    public void FullWindowWorkScalesWithVisitedKeysAndRetainsBounds()
+    public void FullWindowWorkIsIndependentOfKeyCountAndRetainsCompleteBounds()
     {
         var token = TestContext.Current.CancellationToken;
         foreach (var keyCount in KeyCounts)
         {
             var result = Prepare(keyCount);
             var charged = 0;
-            var expected = result.Enclose(0, result.PlaybackDurationSeconds, token);
             var actual = result.Enclose(0, result.PlaybackDurationSeconds, token, count => charged += count);
-            Assert.Equal(expected, actual);
-            Assert.InRange(charged, keyCount + 3 * Components, keyCount + 3 * Components + 26);
+            Assert.Equal(result.RuntimeEnvelope, actual);
+            Assert.Equal(Components, charged);
+            charged = 0;
+            Assert.Equal(actual, result.Enclose(0, result.PlaybackDurationSeconds, token, count => charged += count));
+            Assert.Equal(Components, charged);
         }
+    }
+
+    /// <summary>One stored endpoint bit outside the complete-range identity retains the local chord query.</summary>
+    /// <param name="changeFirst">Moves the start inward instead of the end.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NearFullWindowsDoNotReuseTheCompleteEnvelope(bool changeFirst)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var result = Prepare(64);
+        var first = changeFirst ? float.Epsilon : 0;
+        var last = changeFirst ? result.PlaybackDurationSeconds : MathF.BitDecrement(result.PlaybackDurationSeconds);
+        var charged = 0;
+        var actual = result.Enclose(first, last, token, count => charged += count);
+        Assert.Equal(result.Enclose(first, last, token), actual);
+        Assert.True(charged > Components);
     }
 
     /// <summary>A callback refusal or cancellation on the final admitted unit prevents publication and preserves identity.</summary>

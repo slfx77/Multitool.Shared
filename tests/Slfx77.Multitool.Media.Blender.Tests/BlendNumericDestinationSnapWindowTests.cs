@@ -179,6 +179,36 @@ public sealed class BlendNumericDestinationSnapWindowTests
         AssertNativeSchedules(result, 0, 2, window);
     }
 
+    /// <summary>Complete cached bounds retain mixed STEP jumps, dense fuzzy key choices and both constant extrapolation holds.</summary>
+    [Fact]
+    public void FullPlaybackBoundsRetainMixedDenseKeysAndHeldTails()
+    {
+        var token = TestContext.Current.CancellationToken;
+        float[] times = [.25f, .999997f, .999998f, 1, 1.000002f, 1.000003f, 2];
+        float[] values = [1234567, -30, 11, 9, 20, -10, -3456789];
+        SceneInterpolation[] segments = [SceneInterpolation.Linear, SceneInterpolation.Step, SceneInterpolation.Linear,
+            SceneInterpolation.Step, SceneInterpolation.Linear, SceneInterpolation.Step];
+        var result = BlendNumericDestinationCertificate.Prepare(times, values, 1, SceneInterpolation.Linear, segments, token, 4);
+        var window = result.Enclose(0, 4, token);
+        foreach (var value in values) Assert.InRange((double)value, window[0].Low, window[0].High);
+        AssertNativeSchedules(result, 0, 4, window);
+        AssertNativeSchedules(result, .999996f, 1.000004f, window);
+        foreach (var boundary in times)
+            AssertNativeSchedules(result, MathF.BitDecrement(boundary), MathF.BitIncrement(boundary), window);
+        var prefix = Assert.Single(result.Enclose(0, .125f, token));
+        var tail = Assert.Single(result.Enclose(3, 4, token));
+        Assert.InRange((double)values[0], prefix.Low, prefix.High);
+        Assert.InRange((double)values[^1], tail.Low, tail.High);
+        Assert.True(prefix.Low > window[0].Low);
+        Assert.True(tail.High < window[0].High);
+
+        // Each completed candidate owns its controls and envelope. A replacement cannot alter this result.
+        values[3] = 7654321;
+        var replacement = BlendNumericDestinationCertificate.Prepare(times, values, 1, SceneInterpolation.Linear, segments, token, 4);
+        Assert.True(replacement.Enclose(0, 4, token)[0].High > window[0].High);
+        Assert.Equal(window, result.Enclose(0, 4, token));
+    }
+
     /// <summary>Checks independent Float32 fuzzy lookup and both native LINEAR operation orders across the complete test range.</summary>
     /// <param name="result">Immutable numeric keys and segment policies.</param><param name="first">Inclusive test-domain start.</param>
     /// <param name="last">Inclusive test-domain stop.</param><param name="window">The complete range being checked.</param>

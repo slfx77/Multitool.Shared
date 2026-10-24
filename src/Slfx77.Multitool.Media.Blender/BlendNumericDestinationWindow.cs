@@ -22,6 +22,7 @@ internal static class BlendNumericDestinationWindow
     /// interval. Otherwise its original complete chord and native-error enclosure remains unchanged.
     /// Work units are one per binary-search step, one per key visit (including a terminating upper-bound probe,
     /// covering at most sixteen component lanes), one per scalar chord endpoint evaluation, and one per native-error
+    /// lane. Exact full-playback queries reuse the immutable complete runtime hull, charging one copy per retained
     /// lane. Charges precede those operations; callback failures propagate unchanged and spent work is never reset.</remarks>
     internal static IReadOnlyList<SceneClockInterval> Enclose(BlendNumericDestinationResult result, float first, float last,
         CancellationToken token, Action<int>? chargeWork = null)
@@ -34,8 +35,9 @@ internal static class BlendNumericDestinationWindow
     /// <param name="chargeWork">Persistent admission before each operation that remains necessary.</param>
     /// <returns>The same nonstructural bounds with exact zero, zero, zero and one border lanes.</returns>
     /// <remarks>Only lanes 3, 7, 11 and 15 are omitted. Their numeric bounds were discarded by the affine
-    /// wrapper previously. Key search and visit charges remain unchanged; a chord query avoids eight
-    /// discarded scalar endpoint evaluations and four discarded native-error loads. No source proof is skipped.</remarks>
+    /// wrapper previously. Partial-range key search and visit charges remain unchanged; a chord query avoids eight
+    /// discarded scalar endpoint evaluations and four discarded native-error loads. Complete-range reuse avoids four
+    /// discarded envelope copies. No source proof is skipped.</remarks>
     internal static SceneAffineMatrixEnvelope EncloseAffine(BlendMatrixDestinationResult result, float first, float last,
         CancellationToken token, Action<int>? chargeWork = null) =>
         BlendMatrixDestinationCertificate.Affine(EncloseCore(result.Numeric, first, last, true, chargeWork, token), token);
@@ -65,6 +67,21 @@ internal static class BlendNumericDestinationWindow
                 token.ThrowIfCancellationRequested();
                 return Array.AsReadOnly(lanes);
             }
+        }
+        if (BitConverter.SingleToInt32Bits(first) == 0 &&
+            BitConverter.SingleToInt32Bits(last) == BitConverter.SingleToInt32Bits(result.PlaybackDurationSeconds))
+        {
+            // This candidate already encloses every stored key, LINEAR/STEP span, endpoint hold and native error.
+            // Fuzzy lookup can select only those same stored keys. Reuse only the exact complete playback range;
+            // refined candidates own a new envelope, while singleton and certain-key queries remain tighter above.
+            for (var lane = 0; lane < lanes.Length; lane++)
+            {
+                if (affine && (lane & 3) == 3) continue;
+                Charge(chargeWork, token);
+                lanes[lane] = result.RuntimeEnvelope[lane];
+            }
+            token.ThrowIfCancellationRequested();
+            return Array.AsReadOnly(lanes);
         }
         IncludeChord(result, (SceneClockInterval.Exact(first) - reach).Low, (SceneClockInterval.Exact(last) + reach).High,
             lanes, false, affine, chargeWork, token);

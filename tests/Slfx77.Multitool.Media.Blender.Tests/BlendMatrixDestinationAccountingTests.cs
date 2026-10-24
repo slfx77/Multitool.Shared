@@ -144,7 +144,7 @@ public sealed class BlendMatrixDestinationAccountingTests
     /// <returns>Stored endpoints and the exact number of discarded border operations avoided.</returns>
     private static (float First, float Last, int Saved) Window(int query) => query switch
     {
-        0 => (0, 3, 12),
+        0 => (0, 3, 4),
         1 => (.25f, .75f, 12),
         2 => (1, 1, 0),
         3 => (.5f, .5f, 12),

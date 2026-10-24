@@ -70,7 +70,8 @@ internal sealed class BlendNumericDestinationResult
     /// <returns>Native LINEAR/STEP values including frame rounding, fuzzy search and arithmetic loss.</returns>
     /// <remarks>The window is expanded by the full playback time bound before enclosing emitted chords and STEP
     /// jumps. Source correspondence and continuous-versus-stored source-time semantics remain caller obligations.
-    /// Work is O(log keys + components times intersecting keys), with fixed-size owned scratch.</remarks>
+    /// Exact full-playback queries reuse the owned runtime hull in O(components); partial windows take
+    /// O(log keys + components times intersecting keys). Both use fixed-size owned scratch.</remarks>
     internal IReadOnlyList<SceneClockInterval> Enclose(float first, float last, CancellationToken token,
         Action<int>? chargeWork = null) =>
         BlendNumericDestinationWindow.Enclose(this, first, last, token, chargeWork);

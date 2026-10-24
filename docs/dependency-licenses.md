@@ -191,12 +191,37 @@ removing or modifying supplier notices. The separate `NOTICE.txt` contains
 third-party texts with their own notice conditions. A root 0BSD declaration or
 a successful publish does not establish those conditions have been satisfied.
 
+The four applications' existing `LICENSES/nuget` trees contain byte-identical
+copies of those two App SDK files and the runtime package
+`Microsoft.Windows.AI.MachineLearning` 2.1.74's `license.txt` and
+`ThirdPartyNotices.txt`, with existing output/publish copy items. The runtime
+license has SHA-256
+`66395f8cb219087fae2bd025010bd9076b736c14f03b48f20295471c0c376814`;
+its notices have SHA-256
+`fb0af774b4d7cffc5b9d046f2aaeade2f37df2f80abf8033c95dfffcc77a8866`.
+The separate `Microsoft.WindowsAppSDK.ML` 2.1.74 package has identical
+third-party notices but a distinct license text; the runtime license is not a
+substitute for that package's terms.
+
+The preserved notices identify Eigen under MPL 2.0 and include Microsoft's
+source-request instructions: `https://3rdpartysource.microsoft.com` in the App
+SDK notice (`http://3rdpartysource.microsoft.com` in the ML notice), or a US $5
+check or money order sent with the requested product/component/version details
+to Source Code Compliance Team, Microsoft Corporation, One Microsoft Way,
+Redmond, WA 98052, USA. This records the upstream instructions already delivered
+with the notice texts; it does not verify that the corresponding covered source
+can be obtained for the actual shipped components. MPL 2.0 section 3.2 requires
+source availability and recipient instructions for covered executable forms;
+it does not require a duplicate source archive beside every application.
+
 The remaining release check is to identify the actual Microsoft and incorporated
-third-party files delivered in each candidate, preserve their applicable notices
-and record the downstream terms disposition. The package-wide notice text is
-available locally; this read does not establish that every component named in it
-ships in an application, or that an existing publish already includes the needed
-materials. The SDK BuildTools 10.0.26100.4654 package still supplies only its
+third-party files delivered in each final published candidate, match them to the
+package payloads, verify delivery of their applicable notices and source-access
+instructions, establish corresponding covered-source access where required, and
+record the downstream terms disposition. The package-wide notice text does not
+establish that every component named in it ships in an application; the existing
+notice copies alone do not close final-output or source-access acceptance. The
+SDK BuildTools 10.0.26100.4654 package still supplies only its
 legacy license URL and no packaged license or REDIST list. Its build-only use
 does not establish that any particular tool is redistributed. File eligibility
 must be checked if such a tool enters a release. No package term, application

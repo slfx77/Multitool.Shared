@@ -150,8 +150,10 @@ file now asserts the original native curve and exact native shear; its unchanged
 saved-file deformation oracle still needs the final test-only continuation.
 NMT's locked Full portable/Tests build passes8m25.47s (12,863warnings/0errors),
 and all18 affected cases pass, including independently reopening an actual static
-Blender file. Its Full retirement-probe/Windows stages are running. The two
-principal lock graphs remove
+Blender file. Its Full retirement-probe build passes8m46.27s (4,593warnings/0errors);
+the final Windows stage is running under owned launcher PID101208, log
+`TestOutput/deadline-platform-20261024/analyzer-nmt-full-batch-r1.stdout.log`.
+Do not launch a duplicate batch. The two principal lock graphs remove
 only Sonar; the probe lock also adds the already-present application-to-Blender
 project reference, without changing any external package version or hash.
 All four consumer working gitlinks are `ca98182f`; these remain uncommitted
@@ -165,8 +167,12 @@ any complete Reporter retry. The M6 source review found one concrete stale-resul
 cleanup leak in `OwnedPreparation<T>`: failed disposal dropped the owner before
 shutdown. The repair reuses existing retained-cleanup ownership and now includes
 the actual media public retry and scene cleanup handoff. Focused concurrency,
-explicit retry and unrelated-shutdown-failure cases are under source review; no
-runtime pass is claimed. Batch these Shared
+explicit retry and unrelated-shutdown-failure cases are source-reviewed: six paths,
+47 portable cases/41 methods. The actual native public-retry probe is unrun.
+After NMT, run the prepared AWE test-only r3 continuation, then the existing
+`qualify-blender-reference-r1.ps1` and `qualify-preparation-cleanup-r1.ps1` batches
+in that same deadline output directory, serially. No current runtime pass is
+claimed for those Shared candidates. Batch these Shared
 changes before BMT/OTV adoption when qualified to avoid immediate repeated builds.
 
 At most **two feature deliverables plus one quality/licensing track** may be active.

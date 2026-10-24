@@ -7,6 +7,22 @@
   "license": "MIT",
   "originalLicensePath": "LICENSE.txt",
   "originalLicenseSha256": "c3ba493105fa52657c4c60d9b1680da7c01b188a8665d7a823c2a187fd259808",
+  "package": {
+    "id": "Microsoft.Graphics.Win2D",
+    "version": "1.4.0-multitool.source.x64.20261024.2",
+    "path": "packages/Microsoft.Graphics.Win2D.1.4.0-multitool.source.x64.20261024.2.nupkg",
+    "bytes": 1369578,
+    "sha256": "141dadd080ab8f31eb9b27ee65e42531bc2ed3626209e047132644c797842f70",
+    "architecture": "x64",
+    "recipeCommit": "5ffbae38",
+    "payloadCount": 19,
+    "metadataCount": 4,
+    "archiveInspectionPassed": true,
+    "consumerAcceptance": false,
+    "embeddedDocumentsAreImmutablePreparationSnapshots": true,
+    "embeddedNoticeSha256": "f6d74ed9167c29b15b2b7e1089247477264035eee8b69f7c693dbe72d602a42a",
+    "embeddedProvenanceSha256": "659af86ffa435ab1a346414f45240fb58a21f8ce674cfd4d7e4cc165c45e2baa"
+  },
   "acquisition": {
     "receipt": "TestOutput/deadline-win2d-source-20261024/acquisition.json",
     "sourceDirectory": "TestOutput/deadline-win2d-source-20261024/source",

@@ -11,17 +11,61 @@ adapter are provided under 0BSD; see the repository root [LICENSE](../../LICENSE
 Those separate terms do not change the upstream Win2D MIT license.
 
 The single authoritative acquired source remains under
-`TestOutput/deadline-win2d-source-20261024/source`; this directory vendors no source
-or binary payload. The recipe consumes that verified acquired source and its
-receipt; source acquisition on a fresh checkout is not yet automated. This is a
-durable local build/package candidate; clean-checkout distribution readiness
-remains open. `UPSTREAM.json` identifies its original acquisition receipt,
+`TestOutput/deadline-win2d-source-20261024/source`; this directory does not vendor
+that source tree. It retains one approved immutable package under `packages/`,
+so consumer restoration need not depend on that ignored workspace or a rebuilt
+package. The recipe consumes the verified acquired source and its receipt. The
+[fresh-checkout acquisition entrypoint](ACQUISITION.md) is source-reviewed but
+unexecuted; clean-checkout consumer and source-rebuild qualification remain open.
+`UPSTREAM.json` identifies the package identity, original acquisition receipt,
 commit, tree, license hash, proven r4 recipe and historical output hashes. The
 receipt records all 1,174 original files matching official Git blobs. The
 retrospective r4 binding independently reconstructs their exact pinned Git tree,
 excluding only generated root `bin`, `obj` and `packages` directories. Revalidate
 original-file integrity before a release. Do not infer source identity from the
 enclosing Shared Git HEAD.
+
+## Immutable package adoption
+
+The selected package is
+`packages/Microsoft.Graphics.Win2D.1.4.0-multitool.source.x64.20261024.2.nupkg`,
+1,369,578 bytes, SHA-256
+`141dadd080ab8f31eb9b27ee65e42531bc2ed3626209e047132644c797842f70`.
+It was created using recipe commit `5ffbae38` and independently archive-checked:
+all 19 payload hashes and four generated metadata entries matched the prepared
+inputs and declared dependencies; the original MIT license is byte-exact. This
+is an independent source build, not an official Microsoft signed binary release.
+
+Shared's root `NuGet.Config` maps the exact `Microsoft.Graphics.Win2D` package ID
+to this repository feed, and the central version is an exact range. Adopting
+applications need their own root configuration pointing to
+`shared/Multitool.Shared/third_party/Win2D/packages` with the same exact-ID
+mapping. Their other packages retain nuget.org as their source. This does not
+change user/global NuGet settings. Consumer pins, regenerated committed locks,
+locked builds and clean-checkout restoration still require integrator acceptance.
+
+The WinUI project copies the package's original MIT license and embedded
+provenance into `notices/Win2D` in build/publish output, outside single-file
+bundles. The package's embedded `NOTICE.md` and `UPSTREAM.json` are immutable
+snapshots from preparation; their pending-packaging/acquisition statements do
+not describe this later adoption candidate. Preserve those original documents
+alongside the current map-renderer notice. Their hashes are recorded separately
+in this repository's `UPSTREAM.json`; do not rewrite the approved archive when
+updating repository documentation.
+
+The supplied native payload is x64 only. All four GUI applications and the
+ControlGallery declare x64 Windows execution. Shared libraries and the public
+native-renderer sample retain their existing x86/x64/ARM64 restore-graph
+declarations; this candidate neither removes those declarations nor qualifies
+x86/ARM64 deployment. That wider graph needs explicit disposition before any
+non-x64 adoption. Other dependency versions and platform contracts are unchanged.
+
+Preserve this exact archive for repeatable consumer restores. A source rebuild
+has not been shown to produce identical package bytes and cannot replace this
+version under its existing lock-file content hash. Any future rebuilt package
+requires a new version and deliberate adoption. The package retains upstream
+NU5128/NU5129 layout warnings and the missing-readme warning; archive inspection
+does not imply runtime acceptance or general distribution readiness.
 
 The successful r4 build used x64 native production projects, VC 14.44.35207 with
 the v145 UWP targets, Windows SDK 10.0.26100.0/minimum 10.0.17763.0, .NET SDK
@@ -63,17 +107,21 @@ Choose an unused version and pass a successful build receipt or the explicit
 retrospective r4 binding. `Prepare` writes a derived nuspec and input-hash manifest
 under `package-preparation/<version>` without copying payloads or creating a
 package. `Pack` independently writes under `packages-local/<version>` and requires
-an explicit existing `NuGetExe`; it never downloads tools. Each output directory
+an explicit existing `NuGetExe`, or `DotNetExe` plus SDK `MSBuild.dll`; it never
+downloads tools. The SDK route reads the existing projection assets directory
+without restoring or adding dependencies to the prepared nuspec. Each output directory
 is immutable, so use a new version after a failed or completed attempt.
 
-The source-only `Prepare` phase has been executed and its 19 inputs verified.
-The current preparation is `1.4.0-multitool.source.x64.20261024.2`; the commands
-below show its inputs. Package archive creation and consumer use remain unqualified.
+`Prepare` and `Pack` have completed for
+`1.4.0-multitool.source.x64.20261024.2`; archive inspection passed as recorded
+above. Consumer use remains unqualified. The commands below illustrate a future
+new version; do not rerun the completed version or overwrite its archive.
 
 ```powershell
-pwsh -NoProfile -File "$recipe\pack-source.ps1" -Phase Prepare -SourceRoot "$workspace\source" -BuildOutputRoot $workspace -Version '1.4.0-multitool.source.x64.20261024.2' -BuildReceipt "$workspace\source-build-retrospective-r4.json"
+$newVersion = '<unused 1.4.0-multitool.source.x64.YYYYMMDD.N version>'
+pwsh -NoProfile -File "$recipe\pack-source.ps1" -Phase Prepare -SourceRoot "$workspace\source" -BuildOutputRoot $workspace -Version $newVersion -BuildReceipt "$workspace\source-build-retrospective-r4.json"
 # Only after package execution is separately authorized:
-pwsh -NoProfile -File "$recipe\pack-source.ps1" -Phase Pack -SourceRoot "$workspace\source" -BuildOutputRoot $workspace -Version '1.4.0-multitool.source.x64.20261024.2' -BuildReceipt "$workspace\source-build-retrospective-r4.json" -NuGetExe '<existing absolute path to nuget.exe>'
+pwsh -NoProfile -File "$recipe\pack-source.ps1" -Phase Pack -SourceRoot "$workspace\source" -BuildOutputRoot $workspace -Version $newVersion -BuildReceipt "$workspace\source-build-retrospective-r4.json" -DotNetExe 'C:\Program Files\dotnet\dotnet.exe' -SdkMSBuild 'C:\Program Files\dotnet\sdk\10.0.401\MSBuild.dll'
 ```
 
 The derived nuspec retains `Microsoft.Graphics.Win2D` as its package ID solely for
@@ -93,6 +141,7 @@ license does not relicense those components or Microsoft's separately distribute
 signed Win2D binaries. The package retains its original WinUI package dependency;
 it does not bundle those dependency payloads.
 
-Package archive inspection, consumer restore/activation, source-graph adoption,
-remaining architecture/runtime acceptance and any publication are separate gates.
-Neither this recipe nor the earlier offscreen source-DLL checks closes them.
+Package archive inspection is complete for the immutable package above. Consumer
+restore/activation, source-graph adoption, remaining architecture/runtime
+acceptance and any publication are separate gates. Neither this recipe nor the
+earlier offscreen source-DLL checks closes them.

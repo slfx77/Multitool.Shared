@@ -1,5 +1,27 @@
 # Package license evidence
 
+## Win2D source-package adoption candidate, October 24
+
+Canonical Shared now selects the independently built x64 package
+`Microsoft.Graphics.Win2D` `1.4.0-multitool.source.x64.20261024.2`. The approved
+archive is retained unchanged in the repository feed with SHA-256
+`141dadd080ab8f31eb9b27ee65e42531bc2ed3626209e047132644c797842f70`.
+Its native/managed payloads derive from source commit
+`25680382dd2136779e10ea6084f0c5ba437ae288`; the original MIT `LICENSE.txt` is
+included byte-for-byte. The WinUI project propagates that license and package
+provenance documents to build/publish output. The embedded documents retain
+their historical preparation wording; see the current
+[adoption notice](../third_party/Win2D/NOTICE.md) for their explicit disposition.
+
+This changes the selected dependency, not the terms of Microsoft's earlier
+signed `1.4.0` package. The historical records below remain valid for those
+captured versions. No Windows App SDK, SDK BuildTools or other dependency is
+relicensed by this change. Consumer pins/locks, clean-checkout restore, native
+activation and published notice inspection remain open; archive inspection and
+source-license provenance do not complete those gates.
+
+## Historical package captures
+
 The October 20 local refresh records 104 exact package versions from 49 lock
 files in the canonical Shared, AWE, Neversoft, Bethesda and Oregon Trail
 checkouts. Restored metadata is available for every version: 79 license
@@ -123,7 +145,7 @@ of package dependencies alone does not establish source ownership.
 
 ## Exact Windows binary-package checks
 
-The pinned `Microsoft.Graphics.Win2D` 1.4.0 package still declares the legacy
+The historically captured `Microsoft.Graphics.Win2D` 1.4.0 package declares the legacy
 EULA URL. Its restored nuspec and `Win2d.githash.txt` match the hashes in the
 [existing source check](validation/win2d-source-license-scope-20261022.json).
 Neither the restored package nor its cached NuGet archive contains a standalone

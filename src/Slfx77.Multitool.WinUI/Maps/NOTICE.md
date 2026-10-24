@@ -1,48 +1,45 @@
 # Win2D dependency notice
 
-The native map renderer uses the `Microsoft.Graphics.Win2D` NuGet package,
-version `1.4.0`, published by Microsoft. Copyright Microsoft Corporation. All
-rights reserved. Shared-authored map presentation code remains covered by the
-repository's applicable source license; that license does not replace the
-dependency's terms.
+The native map renderer selects `Microsoft.Graphics.Win2D`
+`1.4.0-multitool.source.x64.20261024.2`, an independent x64 build of Microsoft
+Win2D source commit `25680382dd2136779e10ea6084f0c5ba437ae288`. Copyright (c)
+Microsoft Corporation. All rights reserved. The acquired source is MIT licensed;
+its byte-exact license accompanies the application at
+`notices/Win2D/LICENSE.MIT.txt`. Shared-authored map presentation code retains its
+own repository license.
 
 ## Package terms
 
-The package's `microsoft.graphics.win2d.nuspec` declares
-`requireLicenseAcceptance=true` and identifies the
-[Microsoft Win2D binary license](https://www.microsoft.com/web/webpi/eula/eula_win2d_10012014.htm).
-The [NuGet license page for version 1.4.0](https://www.nuget.org/packages/Microsoft.Graphics.Win2D/1.4.0/License)
-identifies the same URL. The published package contains no license-text file.
+This is not Microsoft's signed binary package `1.4.0`. That earlier package's
+legacy EULA declaration remains unresolved historical evidence; its binaries
+are not relicensed or mixed into this source-built package. Windows App SDK,
+WinUI, Windows SDK and other dependencies retain their separate terms.
 
-That URL currently redirects to an unrelated Microsoft Learn page. The upstream
-[broken-license-link report](https://github.com/microsoft/Win2D/issues/997)
-also records this problem. The actual binary license text and its redistribution
-conditions remain unresolved distribution evidence. This notice supplies
-attribution and the declared license reference; it does not claim to supply the
-missing terms or establish release readiness.
-
-The [Win2D source repository's MIT license](https://github.com/microsoft/Win2D/blob/winappsdk/main/LICENSE.txt)
-is a separate source-license record. It is not substituted for the license
-identified by the consumed binary package. No Win2D source is copied into this
-directory, and the package binaries are not relicensed as 0BSD or MIT here.
+The package archive SHA-256 is
+`141dadd080ab8f31eb9b27ee65e42531bc2ed3626209e047132644c797842f70`.
+The application also carries its original `NOTICE.md` and `UPSTREAM.json` as
+`NOTICE.source-package.md` and `UPSTREAM.source-package.json` in `notices/Win2D`.
+Those immutable embedded documents describe the preparation state before the
+archive was created. Their statements about pending packing/acquisition are
+historical snapshots, not the current adoption status. Current source-build and
+adoption instructions live in the repository's `third_party/Win2D/NOTICE.md`.
 
 ## Native deployment
 
-The versioned package's
-`build/net6.0-windows10.0.19041.0/Microsoft.Graphics.Win2D.targets` selects a CPU
-architecture from the runtime identifier first, then the build platform. The
-package supplies `Microsoft.Graphics.Canvas.dll` under `runtimes/win-x64/native`,
-`runtimes/win-x86/native`, and `runtimes/win-arm64/native`.
+This package supplies only the x64 native DLL. The four applications currently
+declare Windows `win-x64`/`PlatformTarget=x64`. The Shared libraries and public
+native-renderer sample retain their existing multi-RID restore declarations;
+these have not been narrowed or newly qualified for this package. Explicit
+x86/ARM64 deployment is not supplied by this candidate and requires a separate
+architecture disposition before adoption outside the existing x64 applications.
 
-Applications must publish with the intended architecture or runtime identifier
-and retain the corresponding native DLL and required WinRT activation metadata.
-An `AnyCPU` build without an applicable runtime identifier emits `WIN2D0001`;
-suppressing that warning does not arrange native deployment. The package targets
-register `Microsoft.Graphics.Canvas.winmd` for MSIX tooling, and their comments
-assign the native publish copy to NuGet.
+Applications must retain `Microsoft.Graphics.Canvas.dll` and the required WinRT
+activation metadata. The unchanged package targets select architecture from the
+runtime identifier first, then the build platform. An `AnyCPU` build without an
+applicable runtime identifier emits `WIN2D0001`; suppressing it does not arrange
+native deployment. The package keeps its existing
+`Microsoft.WindowsAppSDK.WinUI` dependency, version `1.8.260204000` or later.
 
-The package declares a dependency on `Microsoft.WindowsAppSDK.WinUI` version
-`1.8.260204000` or later. Its supplied common platform check requires Windows SDK
-`10.0.19041.0` or later. These are package build/dependency requirements, not
-evidence that every supported application runtime or publication layout has been
-validated.
+Archive inspection has passed. Locked consumer restore/build, actual activation,
+published notice/native payload inspection and clean-checkout qualification
+remain separate acceptance gates; this notice does not claim them completed.

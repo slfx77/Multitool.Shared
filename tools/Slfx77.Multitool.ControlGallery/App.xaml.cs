@@ -70,12 +70,24 @@ public sealed partial class App : Application, IAsyncDisposable
         }
     }
 
-    /// <summary>Opens one gallery window using generated fixtures and the platform's WAV playback support.</summary>
+    /// <summary>Runs an explicit headless check or opens one gallery window using generated fixtures.</summary>
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         try
         {
             var arguments = Environment.GetCommandLineArgs();
+            if (arguments.Length > 1 && arguments[1] == "--headless-win2d-probe")
+            {
+                if (arguments.Length != 3)
+                {
+                    Console.Error.WriteLine("Usage: --headless-win2d-probe <new-report.jsonl>");
+                    Environment.ExitCode = 1;
+                    Exit();
+                    return;
+                }
+                _headlessRun = RunHeadlessWin2DAsync(arguments[2]);
+                return;
+            }
             if (arguments.Length > 1 && arguments[1] is "--headless-media-admission" or "--headless-media-final-decline")
             {
                 if (arguments.Length != 4)
@@ -196,6 +208,41 @@ public sealed partial class App : Application, IAsyncDisposable
         {
             Console.Error.WriteLine(error);
             throw;
+        }
+    }
+
+    /// <summary>Runs only the existing bounded offscreen sampling and bitmap ownership checks, then exits.</summary>
+    /// <param name="reportPath">A new JSON-lines receipt in an existing directory.</param>
+    /// <returns>Completion after native resources retire and the receipt closes, without creating a window.</returns>
+    private async Task RunHeadlessWin2DAsync(string reportPath)
+    {
+        // Publish _headlessRun before native work or report creation can reenter application retirement.
+        await Task.Yield();
+        try
+        {
+            using var trace = new Worlds.WorldViewerProbeTrace(reportPath);
+            var completed = false;
+            try
+            {
+                await Worlds.WorldViewerProbeSampling.CheckOffscreenAsync(trace);
+                Worlds.WorldViewerProbeTiles.CheckUploadPoisonReuse(trace);
+                completed = true;
+            }
+            catch (Exception error)
+            {
+                trace.Fail("headless-win2d", error);
+            }
+            trace.Complete(completed, released: completed);
+            Environment.ExitCode = completed && trace.Failures == 0 && trace.WriteFailures == 0 ? 0 : 1;
+        }
+        catch (Exception error)
+        {
+            Environment.ExitCode = 1;
+            Console.Error.WriteLine(error);
+        }
+        finally
+        {
+            Exit();
         }
     }
 

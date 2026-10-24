@@ -190,6 +190,17 @@ internal static class WorldViewerProbeSampling
     /// <returns>The stage.</returns>
     internal static async Task CheckAsync(WorldViewerHost host, WorldViewerProbeTrace trace)
     {
+        var (near, far) = await CheckOffscreenAsync(trace);
+        await CheckFrameCostAsync(trace, near, far);
+        await CheckControlAsync(host, trace);
+    }
+
+    /// <summary>Checks the bounded offscreen sampling table without creating a control or running frame timings.</summary>
+    /// <param name="trace">The existing probe receipt.</param>
+    /// <returns>The selected near and far shrink modes after the measurement's native resources retire.</returns>
+    internal static async Task<(MapRasterInterpolation Near, MapRasterInterpolation Far)> CheckOffscreenAsync(
+        WorldViewerProbeTrace trace)
+    {
         var table = await Task.Run(MeasureTable);
         foreach (var row in table)
             trace.Check(Invariant($"sampling-check-{Name(row.Mode)}-{row.Scale}x"), true,
@@ -203,8 +214,7 @@ internal static class WorldViewerProbeSampling
         trace.Check("far-shrink-mode-is-pinned", far.Passes && far.Mode == MapRasterSampling.FarShrink,
             Invariant(
                 $"selected={far.Mode}; worst={far.Worst:0.00}; passes={far.Passes}; pinned={MapRasterSampling.FarShrink}"));
-        await CheckFrameCostAsync(trace, near.Mode, far.Mode);
-        await CheckControlAsync(host, trace);
+        return (near.Mode, far.Mode);
     }
 
     /// <summary>Times the largest raster under the selected shrink modes against NearestNeighbor.</summary>

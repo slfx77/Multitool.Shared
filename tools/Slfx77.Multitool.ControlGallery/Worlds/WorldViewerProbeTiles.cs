@@ -708,7 +708,8 @@ internal static class WorldViewerProbeTiles
     }
 
     /// <summary>Proves the native upload has copied exact logical bytes before a managed rental is reused.</summary>
-    private static void CheckUploadPoisonReuse(WorldViewerProbeTrace trace)
+    /// <param name="trace">The existing probe receipt.</param>
+    internal static void CheckUploadPoisonReuse(WorldViewerProbeTrace trace)
     {
         using var pool = new MapTileBufferPool(32, 2);
         using var buffers = pool.OpenRequest();
@@ -717,7 +718,8 @@ internal static class WorldViewerProbeTiles
         expected.AsSpan().CopyTo(owner.Memory.Span);
         var source = new MapRasterTileLease(owner, 2, 1, new MapRectangle(0, 0, 2, 1), MapRasterAlpha.Opaque);
         using var upload = MapTileUploadLease.Prepare(source.Raster, source, pool, buffers.Scratch, default);
-        using var bitmap = CanvasBitmap.CreateFromBytes(CanvasDevice.GetSharedDevice(), upload.Pixels!, 2, 1,
+        using var device = new CanvasDevice();
+        using var bitmap = CanvasBitmap.CreateFromBytes(device, upload.Pixels!, 2, 1,
             DirectXPixelFormat.R8G8B8A8UIntNormalized, 96, CanvasAlphaMode.Premultiplied);
         upload.Dispose();
         using var reused = buffers.Source.Rent(expected.Length);

@@ -30,6 +30,84 @@ internal static class NativeMediaLateFallbackProbe
         await RunScenarioAsync(host, path, "recover", false, false, check, token);
         await RunScenarioAsync(host, path, "depart", true, false, check, token);
         await RunScenarioAsync(host, path, "cancel", true, true, check, token);
+        await RunDiscardedCleanupRetryAsync(path, check, token);
+    }
+
+    /// <summary>Exercises public shutdown retry for a late unadopted real input with one declared cleanup fault.</summary>
+    /// <param name="path">The existing unchanged tone fixture retained through a real read handle.</param>
+    /// <param name="check">The enclosing native probe's assertion and receipt writer.</param>
+    /// <param name="token">The bounded opt-in probe lifetime.</param>
+    private static async Task RunDiscardedCleanupRetryAsync(string path, Action<string, bool, JsonObject?> check,
+        CancellationToken token)
+    {
+        using var preview = new NativeMediaPreview { IsAudioOnly = true, Volume = 0 };
+        var session = new NativeMediaSession(preview);
+        var owner = new NativeMediaProbeInputOwner(path);
+        var marker = new IOException("Declared unadopted-input cleanup failure; no operating-system fault is claimed.");
+        var failing = new NativeMediaFinalDeclineProbeFailureOwner(owner, marker);
+        PreparedMediaInput? local = null;
+        var factoryCalls = 0;
+        var returned = new TaskCompletionSource<PreparedMediaInput>(TaskCreationOptions.RunContinuationsAsynchronously);
+        try
+        {
+            local = PreparedMediaInput.FromFile(path, failing);
+            var preparing = session.ReplaceAsync(_ =>
+            {
+                factoryCalls++;
+                return returned.Task;
+            }, cancellationToken: token);
+            check("late-native-unadopted-factory-entered", factoryCalls == 1, null);
+            var shutdown = session.DisposeAsync().AsTask();
+            returned.SetResult(local);
+            local = null;
+            await ((Task)preparing).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext |
+                                                 ConfigureAwaitOptions.SuppressThrowing);
+            await shutdown.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext |
+                                          ConfigureAwaitOptions.SuppressThrowing);
+            check("late-native-unadopted-cleanup-retained", preparing.IsFaulted && shutdown.IsFaulted &&
+                preparing.Exception!.Flatten().InnerExceptions.Contains(marker) &&
+                shutdown.Exception!.Flatten().InnerExceptions.Contains(marker) && failing.Attempts == 1 &&
+                owner.Disposals == 0 && session.Player is null && IsHeld(path),
+                new JsonObject { ["injectedCleanupFailure"] = true, ["realNativeFailureObserved"] = false });
+
+            await session.RetryInputCleanupAsync().WaitAsync(token);
+            check("late-native-unadopted-public-retry", failing.Attempts == 2 && owner.Disposals == 1 &&
+                factoryCalls == 1 && session.Player is null && shutdown.IsFaulted &&
+                ReferenceEquals(shutdown, session.DisposeAsync().AsTask()), null);
+            await session.RetryInputCleanupAsync().WaitAsync(token);
+            check("late-native-unadopted-no-cleanup-replay", failing.Attempts == 2 && owner.Disposals == 1, null);
+            using var exclusive = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            check("late-native-unadopted-file-reopens", exclusive.Length > 0, null);
+        }
+        finally
+        {
+            var shutdown = session.DisposeAsync().AsTask();
+            try
+            {
+                if (local is not null && factoryCalls != 0)
+                {
+                    // A failed assertion must still settle the admitted factory before draining shutdown.
+                    returned.TrySetResult(local);
+                    local = null;
+                }
+                else
+                {
+                    returned.TrySetCanceled();
+                }
+                if (local is not null)
+                {
+                    try { await local.DisposeAsync(); }
+                    catch (AggregateException error) when (error.Flatten().InnerExceptions.Contains(marker))
+                    {
+                        await local.DisposeAsync();
+                    }
+                }
+                await shutdown.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext |
+                                              ConfigureAwaitOptions.SuppressThrowing);
+                await session.RetryInputCleanupAsync();
+            }
+            finally { await owner.DisposeAsync(); }
+        }
     }
 
     /// <summary>Runs one real native session with an explicit gate around a counted actual FFmpeg provider.</summary>

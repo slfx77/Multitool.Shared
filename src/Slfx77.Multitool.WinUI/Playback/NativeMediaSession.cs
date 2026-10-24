@@ -125,9 +125,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <returns>A shared active attempt that succeeds only after every current shutdown prerequisite is safely retired.</returns>
     /// <remarks>
     ///     Call on the preview dispatcher after <see cref="DisposeAsync" /> has started. The original shutdown task
-    ///     and its failure stay unchanged. This does not replay playback, stop, detachment, native closure, request
-    ///     draining, or failed decoded/analysis teardown. Such failures remain blocking. Only unfinished native-file
-    ///     owners whose native source already closed can retry. Cleanup callbacks must not await their own retry pass.
+    ///     and its failure stay unchanged. This does not replay adopted playback, stop, detachment, native closure,
+    ///     request draining, or failed adopted decoded/analysis teardown. Such failures remain blocking. Unadopted prepared
+    ///     inputs retry through their preparation owner; adopted native-file prerequisites retry only after their
+    ///     native source closed. Cleanup callbacks must not await their own retry pass.
     /// </remarks>
     /// <exception cref="InvalidOperationException">Shutdown has not started or the caller is on another dispatcher.</exception>
     public Task RetryInputCleanupAsync()
@@ -158,7 +159,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         {
             await shutdown.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext |
                                             ConfigureAwaitOptions.SuppressThrowing);
-            await Task.WhenAll(_preparationRetirement, _retired.RetryInputCleanupAsync());
+            await Task.WhenAll(_preparation.DisposeAsync().AsTask(), _retired.RetryInputCleanupAsync());
             completion.TrySetResult();
         }
         catch (Exception error)
@@ -1322,12 +1323,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
         CancellationToken sourceLifetime)
     {
         var replacementVersion = _version + 1;
-        PreparedMediaInput? prepared = null;
         Exception? failure = null;
         try
         {
             var adopted =
-                await ReplaceCoreAsync(async token => { return prepared = await request.PrepareAsync(token); }, false,
+                await ReplaceCoreAsync(token => request.PrepareAsync(token), false,
                     false, sourceLifetime);
             if (adopted && replacementVersion == _version && Player is { } replacement)
             {
@@ -1345,13 +1345,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
         finally
         {
-            // A stale returned result is disposed by OwnedPreparation, outside the factory wrapper.
-            // Retain even canceled cleanup, whose exception can coincide with source cancellation.
-            if (!ReferenceEquals(prepared, _input) && prepared?.Retirement is { } retirement &&
-                (retirement.IsFaulted || retirement.IsCanceled))
-                _retired.AddFailed((Exception?)retirement.Exception ??
-                                   new OperationCanceledException("Fallback input retirement did not complete."),
-                    prepared);
+            // OwnedPreparation exclusively retains any returned result whose stale cleanup failed.
+            // Adding that input here would duplicate its owner and permanently cache the initial failure.
             try
             {
                 await request.DisposeAsync();

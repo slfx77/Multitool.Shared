@@ -14,7 +14,7 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
 {
     private readonly CancellationTokenSource _cancellation;
     private readonly NativeSceneInputRetirement _inputRetirement = new();
-    private readonly OwnedPreparation<PreparedScene> _preparation = new();
+    private readonly OwnedPreparation<PreparedScene> _preparation;
     private readonly int _thread = Environment.CurrentManagedThreadId;
     private readonly CancellationToken _token;
     private bool _cancellationDisposed;
@@ -34,6 +34,9 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
         Identity = identity;
         _cancellation = CancellationTokenSource.CreateLinkedTokenSource(sourceCancellation);
         _token = _cancellation.Token;
+        // PreparedScene disposal delegates only to its typed input release. Transfer that failure
+        // to the existing input holder so preparation and request retirement cannot both retry it.
+        _preparation = new OwnedPreparation<PreparedScene>((_, failure) => RetainCleanupFailure(failure));
     }
 
     /// <summary>Gets the exact identity within the owning control's request domain.</summary>

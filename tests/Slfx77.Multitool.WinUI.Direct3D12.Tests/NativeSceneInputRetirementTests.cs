@@ -1,5 +1,6 @@
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Playback;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
 
@@ -8,6 +9,45 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// <summary>Checks request-owned input retirement using actual inputs, ordered media owners and final leases.</summary>
 public sealed class NativeSceneInputRetirementTests
 {
+    /// <summary>Returned-result cleanup transfers to the typed scene holder, without a second retry by preparation.</summary>
+    [Fact]
+    public async Task StaleResultHandoffRetriesEachInputOnlyOncePerExplicitRetirement()
+    {
+        var history = new List<string>();
+        var failure = new IOException("Prepared input remains busy.");
+        var prerequisite = new NativeSceneInputRetryOwner("prepared", history,
+            attempt => attempt <= 2 ? ValueTask.FromException(failure) : ValueTask.CompletedTask);
+        var source = new NativeSceneInputRetryOwner("source", history);
+        var input = Input(new MediaInputOwner(prerequisite, source));
+        input.Claim();
+        var retirement = new NativeSceneInputRetirement();
+        var preparation = new OwnedPreparation<NativeSceneInputRetryOwner>((_, error) => retirement.Retain(error));
+        // PreparedScene uses this exact claimant release, which is portable independently of its sample/image work.
+        var result = new NativeSceneInputRetryOwner("result", history, _ => input.ReleaseAsync());
+        var returned = new TaskCompletionSource<NativeSceneInputRetryOwner>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = preparation.RunAsync(_ => returned.Task, _ => throw new InvalidOperationException("Must not adopt."),
+            TestContext.Current.CancellationToken);
+        var drainage = preparation.DisposeAsync().AsTask();
+        returned.SetResult(result);
+        var original = await Assert.ThrowsAsync<NativeSceneCleanupException>(() => pending);
+        Assert.Same(original, await Assert.ThrowsAsync<NativeSceneCleanupException>(() => drainage));
+        Assert.Same(original, Assert.Single(retirement.SnapshotFailures()));
+        Assert.Equal(1, prerequisite.Calls);
+
+        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        Assert.Equal(2, prerequisite.Calls);
+        Assert.Equal(0, source.Calls);
+        Assert.True(retirement.HasPendingInputs);
+        Assert.Same(drainage, preparation.DisposeAsync().AsTask());
+        Assert.Equal(1, result.Calls);
+        await retirement.ReleasePendingAsync(preparationDrained: true, nativeRetired: true);
+        Assert.Equal(3, prerequisite.Calls);
+        Assert.Equal(1, source.Calls);
+        Assert.Equal(1, result.Calls);
+        Assert.False(retirement.HasPendingInputs);
+        Assert.True(NativeSceneInputRetirement.IsResolvedFailure(original));
+    }
+
     /// <summary>Either missing lifecycle proof refuses input release before any retry can reach its owner.</summary>
     /// <param name="preparationDrained">Whether the caller proves complete preparation drainage.</param>
     /// <param name="nativeRetired">Whether the caller proves complete native retirement.</param>

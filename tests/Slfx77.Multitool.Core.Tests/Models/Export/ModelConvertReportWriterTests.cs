@@ -134,7 +134,7 @@ public sealed class ModelConvertReportWriterTests
         Assert.Equal("windows-current-commit", host.GetProperty("policyId").GetString());
         Assert.Equal(4 * gib, host.GetProperty("estimate").GetProperty("requiredAvailableBytes").GetInt64());
         Assert.Equal(gib, host.GetProperty("minimumAvailableBytes").GetInt64());
-        Assert.Equal(gib, host.GetProperty("requiredPhysicalBytes").GetInt64());
+        Assert.Equal(0L, host.GetProperty("requiredPhysicalBytes").GetInt64());
         Assert.Equal(4 * gib, host.GetProperty("requiredCommitBytes").GetInt64());
         Assert.Equal(3 * gib, host.GetProperty("minimumAvailableCommitBytes").GetInt64());
         Assert.Equal(5 * gib, host.GetProperty("admissionCapacity").GetProperty("availableCommitBytes").GetInt64());
@@ -147,7 +147,7 @@ public sealed class ModelConvertReportWriterTests
         Assert.Equal("windows-current-commit", external.GetProperty("policyId").GetString());
         Assert.Equal(gib, external.GetProperty("minimumAvailableBytes").GetInt64());
         Assert.Equal(2 * gib, external.GetProperty("minimumAvailableCommitBytes").GetInt64());
-        Assert.Equal(gib, external.GetProperty("requiredPhysicalBytes").GetInt64());
+        Assert.Equal(0L, external.GetProperty("requiredPhysicalBytes").GetInt64());
         Assert.Equal(4 * gib, external.GetProperty("requiredCommitBytes").GetInt64());
         Assert.Equal(4 * gib, external.GetProperty("requiredAvailableCapacityBytes").GetInt64());
         Assert.Equal(10 * gib, external.GetProperty("lastCapacity").GetProperty("committedBytes").GetInt64());

@@ -246,7 +246,7 @@ public sealed class ModelBlendWriterTests : IDisposable
         Assert.Same(lastCapacity, result.WriterMemory.LastCapacity);
         Assert.Equal(8 * gib, result.WriterMemory.MinimumAvailableCommitBytes);
         Assert.Equal(6 * gib, result.WriterMemory.RequiredAvailableCapacityBytes);
-        Assert.Equal(gib, result.WriterMemory.RequiredPhysicalBytes);
+        Assert.Equal(0L, result.WriterMemory.RequiredPhysicalBytes);
         Assert.Equal(6 * gib, result.WriterMemory.RequiredCommitBytes);
         Assert.Equal("windows-current-commit", result.WriterMemory.PolicyId);
         Assert.False(File.Exists(packagePath));

@@ -11,8 +11,10 @@ No sibling repository or private package feed is required.
 The installed build wrappers and the Windows launchers for Linux acceptance and
 Bethesda tests use the same two-slot mutex pool. Each invocation first acquires exclusive
 access to its normalized checkout path, then a machine slot and sufficient current
-memory capacity. Windows defaults require **1 GiB of available physical RAM and
-4 GiB of commit headroom**. Other hosts retain the 4 GiB physical-memory default.
+memory capacity. Windows defaults require **4 GiB of current commit headroom**.
+Available physical RAM remains measured and controls automatic compiler concurrency;
+it is not a separate admission veto for pageable SDK work. Other hosts retain the
+4 GiB physical-memory default.
 One deadline covers admission. Interrupted mutex owners are recoverable; no
 persistent semaphore permits can be lost.
 
@@ -30,7 +32,7 @@ pagefile maximums and unused virtual address space are not admission capacity.
 See Microsoft's [current commit-limit definition](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-performance_information)
 and [pagefile configuration definition](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-pagefilesetting).
 
-`-MinFreeGB` remains an explicit physical-memory floor; `-MinCommitHeadroomGB`
+`-MinFreeGB` remains an explicit physical-memory floor (Windows default 0); `-MinCommitHeadroomGB`
 sets the Windows commit-headroom floor (default 4). Both use GiB despite the
 existing `GB` parameter suffix. The commit option has no effect on non-Windows
 hosts, where no commit capacity is inferred. Missing, nonfinite, negative or
@@ -43,6 +45,15 @@ without an available slot explicitly says the counters were not sampled.
 These are admission snapshots, not reservations against later allocations by
 other applications. Memory measurement does not launch WSL or change pagefiles,
 system settings or another process.
+
+The former fixed 1 GiB Windows physical floor could admit a build and then block
+its next phase merely because loading the host consumed resident pages, despite
+ample commit capacity. This distinction follows Windows' [pageable allocation
+semantics](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc):
+committed storage and resident pages are separate quantities. Lower physical
+availability can still increase paging and elapsed time. Keep workloads serial
+when RAM is scarce; commit headroom never increases automatic node counts. This
+policy does not establish capacity for GPU memory or explicitly nonpageable work.
 
 The first Windows observation compiles the small interop helper in-process;
 later observations reuse it. Helper initialization and the native OS call still

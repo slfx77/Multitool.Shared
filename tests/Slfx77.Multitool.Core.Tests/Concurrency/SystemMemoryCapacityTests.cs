@@ -10,24 +10,27 @@ public sealed class SystemMemoryCapacityTests
 {
     private const long GiB = 1024L * 1024 * 1024;
 
-    /// <summary>Windows requires both its fixed physical floor and the complete current commit requirement, including equality.</summary>
+    /// <summary>Pageable Windows admission retains the complete commit requirement regardless of resident availability.</summary>
+    /// <param name="physical">Measured immediately reusable physical bytes, including zero.</param>
     /// <param name="required">The unchanged operation capacity requirement.</param>
     [Theory]
-    [InlineData(1L)]
-    [InlineData(8 * GiB)]
-    public void WindowsAdmissionRequiresPhysicalFloorAndCurrentCommitHeadroom(long required)
+    [InlineData(0L, 1L)]
+    [InlineData(0L, 8 * GiB)]
+    [InlineData(767180800L, 4 * GiB)]
+    [InlineData(GiB, 1L)]
+    [InlineData(GiB, 8 * GiB)]
+    public void WindowsAdmissionRequiresCurrentCommitWithoutAResidentVeto(long physical, long required)
     {
-        var exact = new SystemMemoryCapacity(GiB, 3 * GiB, 3 * GiB + required);
-        var physicalShortage = new SystemMemoryCapacity(GiB - 1, 3 * GiB, 3 * GiB + required);
-        var commitShortage = new SystemMemoryCapacity(GiB, 3 * GiB, 3 * GiB + required - 1);
+        var exact = new SystemMemoryCapacity(physical, 3 * GiB, 3 * GiB + required);
+        var commitShortage = new SystemMemoryCapacity(physical, 3 * GiB, 3 * GiB + required - 1);
 
-        Assert.Equal(GiB, SystemMemoryCapacity.WindowsMinimumPhysicalBytes);
+        Assert.Equal(0L, SystemMemoryCapacity.WindowsMinimumPhysicalBytes);
         Assert.True(exact.UsesCommitHeadroom);
         Assert.Equal("windows-current-commit", exact.PolicyId);
-        Assert.Equal(GiB, exact.GetRequiredPhysicalBytes(required));
+        Assert.Equal(0L, exact.GetRequiredPhysicalBytes(required));
+        Assert.Equal(physical, exact.AvailablePhysicalBytes);
         Assert.Equal(required, exact.AvailableCommitBytes);
         Assert.True(exact.MeetsRequirement(required));
-        Assert.False(physicalShortage.MeetsRequirement(required));
         Assert.False(commitShortage.MeetsRequirement(required));
     }
 
@@ -50,9 +53,9 @@ public sealed class SystemMemoryCapacityTests
         Assert.False(new SystemMemoryCapacity(GiB).MeetsRequirement(required));
     }
 
-    /// <summary>Measured zero commit or physical availability remains exhaustion, distinct from unused commit observations.</summary>
+    /// <summary>Zero commit or physical-only capacity remains exhaustion; zero Windows resident availability stays telemetry.</summary>
     [Fact]
-    public void KnownZeroCapacityCannotBecomeUnknownOrPermissive()
+    public void KnownZeroCapacityRetainsItsMeasuredPolicy()
     {
         var exhaustedCommit = new SystemMemoryCapacity(GiB, 8 * GiB, 8 * GiB);
         var physicalOnly = new SystemMemoryCapacity(GiB);
@@ -65,7 +68,9 @@ public sealed class SystemMemoryCapacityTests
         Assert.True(physicalOnly.MeetsRequirement(1));
         Assert.Equal(0L, exhaustedPhysical.AvailablePhysicalBytes);
         Assert.False(exhaustedPhysical.MeetsRequirement(1));
-        Assert.False(new SystemMemoryCapacity(0, 0, long.MaxValue).MeetsRequirement(1));
+        var pageable = new SystemMemoryCapacity(0, 0, long.MaxValue);
+        Assert.Equal(0L, pageable.AvailablePhysicalBytes);
+        Assert.True(pageable.MeetsRequirement(1));
     }
 
     /// <summary>Missing or inconsistent Windows byte counters cannot create a usable observation.</summary>

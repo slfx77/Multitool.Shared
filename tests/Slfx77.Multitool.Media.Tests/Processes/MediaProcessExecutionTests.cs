@@ -30,10 +30,14 @@ public sealed class MediaProcessExecutionTests
     }
 
     /// <summary>Windows admission uses measured commit headroom while preserving the full process cap and reserve.</summary>
-    [Fact]
-    public async Task WindowsAdmissionRetainsThresholdsAndCapacityEvidenceWithoutLaunchingAProcess()
+    /// <param name="physicalBytes">Observed resident availability, retained without an independent admission veto.</param>
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(767180800L)]
+    [InlineData(Gibibyte)]
+    public async Task WindowsAdmissionRetainsThresholdsAndCapacityEvidenceWithoutLaunchingAProcess(long physicalBytes)
     {
-        var capacity = new SystemMemoryCapacity(Gibibyte, 4 * Gibibyte, 10 * Gibibyte);
+        var capacity = new SystemMemoryCapacity(physicalBytes, 4 * Gibibyte, 10 * Gibibyte);
         var limits = new MediaProcessExecutionLimits();
         await using var execution = new MediaProcessExecution(limits, "capacity fixture", () => capacity,
             TestContext.Current.CancellationToken);
@@ -42,7 +46,8 @@ public sealed class MediaProcessExecutionTests
         Assert.Same(capacity, memory.AdmissionCapacity);
         Assert.Same(capacity, memory.LastCapacity);
         Assert.Equal(capacity.PolicyId, memory.PolicyId);
-        Assert.Equal(Gibibyte, memory.RequiredPhysicalBytes);
+        Assert.Equal(0L, memory.RequiredPhysicalBytes);
+        Assert.Equal(physicalBytes, memory.AdmissionCapacity!.AvailablePhysicalBytes);
         Assert.Equal(6 * Gibibyte, memory.RequiredCommitBytes);
         Assert.Equal(6 * Gibibyte, memory.RequiredAvailableCapacityBytes);
         Assert.Equal(6 * Gibibyte, memory.MinimumAvailableCommitBytes);
@@ -55,13 +60,13 @@ public sealed class MediaProcessExecutionTests
         Assert.Null(memory.PeakJobMemoryBytes);
     }
 
-    /// <summary>Neither abundant commit capacity nor abundant physical memory can replace the other Windows threshold.</summary>
+    /// <summary>Resident availability cannot substitute for the unchanged Windows commit requirement.</summary>
     /// <param name="physicalBytes">Available resident capacity.</param>
     /// <param name="committedBytes">Current system commitment under a ten-GiB limit.</param>
     [Theory]
-    [InlineData(Gibibyte - 1, 0L)]
+    [InlineData(0L, 4 * Gibibyte + 1)]
     [InlineData(10 * Gibibyte, 4 * Gibibyte + 1)]
-    public void WindowsAdmissionRejectsEitherCapacityShortage(long physicalBytes, long committedBytes)
+    public void WindowsAdmissionRejectsCommitShortageRegardlessOfPhysicalMemory(long physicalBytes, long committedBytes)
     {
         var capacity = new SystemMemoryCapacity(physicalBytes, committedBytes, 10 * Gibibyte);
         Assert.Throws<ProcessMemoryLimitException>(() => new MediaProcessExecution(new MediaProcessExecutionLimits(),

@@ -189,7 +189,7 @@ function Enter-MultitoolBuildSlot {
     param(
         [Parameter(Mandatory)][string]$RepoRoot,
         [ValidateRange(0.01, 86400)][double]$TimeoutSeconds = 5400,
-        [ValidateRange(0, 1024)][double]$MinFreeGB = $(if ($IsWindows) { 1 } else { 4 }),
+        [ValidateRange(0, 1024)][double]$MinFreeGB = $(if ($IsWindows) { 0 } else { 4 }),
         [ValidateRange(0, 1024)][double]$MinCommitHeadroomGB = 4
     )
     $key = Get-MultitoolBuildKey $RepoRoot
@@ -519,7 +519,7 @@ function Invoke-MultitoolBuild {
         [ValidateRange(0, 64)][int]$MaxNodes = 0,
         [ValidateSet(2)][int]$MaxConcurrentBuilds = 2,
         [ValidateRange(0, 1024)][double]$CompilerHeapCapGB = 0,
-        [ValidateRange(0, 1024)][double]$MinFreeGB = $(if ($IsWindows) { 1 } else { 4 }),
+        [ValidateRange(0, 1024)][double]$MinFreeGB = $(if ($IsWindows) { 0 } else { 4 }),
         [ValidateRange(0, 1024)][double]$MinCommitHeadroomGB = 4,
         [switch]$Full, [switch]$Isolated, [switch]$Shared,
         [ValidateRange(0, 1024)][double]$ServerBudgetGB = 2,

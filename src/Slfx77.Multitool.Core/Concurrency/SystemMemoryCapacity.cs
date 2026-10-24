@@ -4,11 +4,15 @@ namespace Slfx77.Multitool.Core.Concurrency;
 
 /// <summary>Retains measured system capacity and its explicit portable admission policy.</summary>
 /// <remarks>Observations do not reserve memory. Windows capacity uses the current commit limit,
-/// not configured pagefile growth; physical-only observations retain their original interpretation.</remarks>
+/// not configured pagefile growth. Pageable model preparation and bounded media processes do not require
+/// their committed pages to remain resident; physical availability is retained as telemetry, not a second
+/// capacity veto. This policy does not admit GPU allocations, locked pages or other nonpageable memory.
+/// Physical-only observations retain their original interpretation.</remarks>
 public sealed record SystemMemoryCapacity
 {
-    /// <summary>The resident-memory floor retained when Windows can use current commit headroom.</summary>
-    public const long WindowsMinimumPhysicalBytes = 1024L * 1024 * 1024;
+    /// <summary>No independent resident-memory floor is imposed on validated Windows pageable capacity.</summary>
+    /// <remarks>The existing member remains available; physical-only workloads still require their complete estimate.</remarks>
+    public const long WindowsMinimumPhysicalBytes = 0;
 
     /// <summary>Creates an explicitly physical-only observation, including a known zero.</summary>
     /// <param name="availablePhysicalBytes">Measured reusable physical bytes.</param>
@@ -36,7 +40,7 @@ public sealed record SystemMemoryCapacity
         AvailableCommitBytes = commitLimitBytes - committedBytes;
     }
 
-    /// <summary>Available physical bytes; zero is measured exhaustion.</summary>
+    /// <summary>Immediately reusable physical bytes; a measured zero does not imply exhausted Windows commit capacity.</summary>
     public long AvailablePhysicalBytes { get; }
 
     /// <summary>Whether validated Windows commit counters select commit-aware admission.</summary>
@@ -67,7 +71,7 @@ public sealed record SystemMemoryCapacity
 
     /// <summary>Returns the physical threshold without reinterpreting the operation's capacity requirement.</summary>
     /// <param name="requiredAvailableBytes">Positive required capacity.</param>
-    /// <returns>The Windows physical floor, or the original physical-only requirement.</returns>
+    /// <returns>Zero for validated Windows pageable capacity, or the original physical-only requirement.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The requirement is nonpositive.</exception>
     public long GetRequiredPhysicalBytes(long requiredAvailableBytes)
     {

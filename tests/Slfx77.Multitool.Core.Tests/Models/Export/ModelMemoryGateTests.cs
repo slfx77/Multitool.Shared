@@ -59,15 +59,15 @@ public sealed class ModelMemoryGateTests
         Assert.False(sample.Capacity.MeetsRequirement(Estimate().RequiredAvailableBytes));
     }
 
-    /// <summary>Windows admission accepts exact physical and current-commit boundaries for the unchanged estimate.</summary>
+    /// <summary>Windows admission accepts exact current commit for the unchanged estimate with no free resident pages.</summary>
     /// <param name="sourceBytes">Source bytes determining the unchanged expanded requirement.</param>
     [Theory]
     [InlineData(0)]
     [InlineData(GiB)]
-    public async Task WindowsAdmissionUsesExactCommitAndPhysicalBoundaries(long sourceBytes)
+    public async Task WindowsAdmissionUsesExactCommitWithoutAResidentVeto(long sourceBytes)
     {
         var estimate = new ModelMemoryEstimate(sourceBytes, 0, "Measured synthetic source.");
-        var capacity = new SystemMemoryCapacity(GiB, 8 * GiB, 8 * GiB + estimate.RequiredAvailableBytes);
+        var capacity = new SystemMemoryCapacity(0L, 8 * GiB, 8 * GiB + estimate.RequiredAvailableBytes);
         var gate = new ModelMemoryGate(() => new ModelMemorySample(capacity, 100, 200));
         var result = await gate.RunAsync(estimate, _ => Task.FromResult("converted"), TestContext.Current.CancellationToken);
         Assert.True(result.Admitted);
@@ -77,22 +77,21 @@ public sealed class ModelMemoryGateTests
         Assert.Same(capacity, result.Usage.AdmissionCapacity);
         Assert.Same(capacity, result.Usage.LastCapacity);
         Assert.Equal("windows-current-commit", result.Usage.PolicyId);
-        Assert.Equal(GiB, result.Usage.MinimumAvailableBytes);
-        Assert.Equal(GiB, result.Usage.RequiredPhysicalBytes);
+        Assert.Equal(0L, result.Usage.MinimumAvailableBytes);
+        Assert.Equal(0L, result.Usage.RequiredPhysicalBytes);
         Assert.Equal(estimate.RequiredAvailableBytes, result.Usage.RequiredCommitBytes);
         Assert.Equal(estimate.RequiredAvailableBytes, result.Usage.MinimumAvailableCommitBytes);
     }
 
-    /// <summary>Abundant commit cannot replace the physical floor, and abundant RAM cannot replace current commit.</summary>
-    /// <param name="physicalPressure">Selects the independently insufficient capacity counter.</param>
+    /// <summary>Low or abundant RAM cannot replace the unchanged current-commit admission requirement.</summary>
+    /// <param name="physicalBytes">Resident availability independent of the insufficient current commitment.</param>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task WindowsAdmissionRefusesEitherInsufficientCapacity(bool physicalPressure)
+    [InlineData(0L)]
+    [InlineData(8 * GiB)]
+    public async Task WindowsAdmissionRefusesInsufficientCommit(long physicalBytes)
     {
         var clock = new ModelMemoryTimeProvider();
-        var capacity = new SystemMemoryCapacity(physicalPressure ? GiB - 1 : 8 * GiB, 8 * GiB,
-            8 * GiB + (physicalPressure ? 8 * GiB : 4 * GiB - 1));
+        var capacity = new SystemMemoryCapacity(physicalBytes, 8 * GiB, 12 * GiB - 1);
         var gate = new ModelMemoryGate(() => new ModelMemorySample(capacity), clock);
         var run = gate.RunAsync<string>(Estimate(), _ => throw new InvalidOperationException("Input must stay unopened."),
             TestContext.Current.CancellationToken);
@@ -112,17 +111,16 @@ public sealed class ModelMemoryGateTests
         Assert.Equal(TimeSpan.FromSeconds(60), result.Usage.AdmissionWait);
     }
 
-    /// <summary>Each Windows capacity constraint independently cancels and drains a running operation.</summary>
-    /// <param name="physicalPressure">Selects physical rather than commit reserve pressure.</param>
+    /// <summary>Windows commit pressure cancels and drains running work regardless of resident availability.</summary>
+    /// <param name="physicalBytes">Resident availability independent of the insufficient commit reserve.</param>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task WindowsWatchdogStopsOnEitherCapacityConstraint(bool physicalPressure)
+    [InlineData(0L)]
+    [InlineData(4 * GiB)]
+    public async Task WindowsWatchdogStopsOnCommitPressure(long physicalBytes)
     {
         var clock = new ModelMemoryTimeProvider();
         var admission = new SystemMemoryCapacity(4 * GiB, 8 * GiB, 16 * GiB);
-        var pressure = new SystemMemoryCapacity(physicalPressure ? GiB - 1 : 4 * GiB, 8 * GiB,
-            8 * GiB + (physicalPressure ? 8 * GiB : 2 * GiB - 1));
+        var pressure = new SystemMemoryCapacity(physicalBytes, 8 * GiB, 10 * GiB - 1);
         var sample = new ModelMemorySample(admission);
         var started = Signal();
         var gate = new ModelMemoryGate(() => Volatile.Read(ref sample), clock);
@@ -148,9 +146,9 @@ public sealed class ModelMemoryGateTests
         Assert.Equal(pressure.AvailableCommitBytes, result.Usage.MinimumAvailableCommitBytes);
     }
 
-    /// <summary>The Windows execution reserve accepts equality without reinstating the larger admission requirement.</summary>
+    /// <summary>The Windows execution reserve accepts equality even when available resident memory falls to zero.</summary>
     [Fact]
-    public async Task WindowsExecutionRetainsExactReserveAndPhysicalFloor()
+    public async Task WindowsExecutionRetainsExactReserveWhileResidentAvailabilityFalls()
     {
         var clock = new ModelMemoryTimeProvider();
         var sample = new ModelMemorySample(new SystemMemoryCapacity(GiB, 8 * GiB, 12 * GiB));
@@ -158,7 +156,7 @@ public sealed class ModelMemoryGateTests
         var gate = new ModelMemoryGate(() => Volatile.Read(ref sample), clock);
         var run = gate.RunAsync(Estimate(), _ => finish.Task, TestContext.Current.CancellationToken);
         await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
-        Volatile.Write(ref sample, new ModelMemorySample(new SystemMemoryCapacity(GiB, 10 * GiB, 12 * GiB)));
+        Volatile.Write(ref sample, new ModelMemorySample(new SystemMemoryCapacity(0L, 10 * GiB, 12 * GiB)));
         clock.Advance(TimeSpan.FromSeconds(5));
         await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
         finish.TrySetResult("done");
@@ -166,7 +164,7 @@ public sealed class ModelMemoryGateTests
         Assert.Equal("done", result.Result);
         Assert.False(result.MemoryPressure);
         Assert.Null(result.Failure);
-        Assert.Equal(GiB, result.Usage.MinimumAvailableBytes);
+        Assert.Equal(0L, result.Usage.MinimumAvailableBytes);
         Assert.Equal(2 * GiB, result.Usage.MinimumAvailableCommitBytes);
         Assert.Equal(4 * GiB, result.Usage.AdmissionCapacity!.AvailableCommitBytes);
         Assert.Equal(2 * GiB, result.Usage.LastCapacity!.AvailableCommitBytes);

@@ -10,12 +10,12 @@ public sealed class ProcessMemoryWatchdogTests
     private const long Gibibyte = 1024L * 1024 * 1024;
     private static readonly TimeSpan FastPoll = TimeSpan.FromMilliseconds(10);
 
-    /// <summary>Windows accepts equality at its physical floor and commit reserve, then observes later commit pressure.</summary>
+    /// <summary>Windows retains low resident readings while accepting exact commit reserve, then observes commit pressure.</summary>
     [Fact]
     public async Task WindowsCommitReserveReplacesPhysicalReserveAndRetainsPressureEvidence()
     {
-        var admitted = new ProcessMemorySnapshot(new SystemMemoryCapacity(Gibibyte, 8 * Gibibyte, 10 * Gibibyte), 50, 60);
-        var refused = new ProcessMemorySnapshot(new SystemMemoryCapacity(Gibibyte, 8 * Gibibyte + 1, 10 * Gibibyte), 55, 65);
+        var admitted = new ProcessMemorySnapshot(new SystemMemoryCapacity(767180800L, 8 * Gibibyte, 10 * Gibibyte), 50, 60);
+        var refused = new ProcessMemorySnapshot(new SystemMemoryCapacity(0L, 8 * Gibibyte + 1, 10 * Gibibyte), 55, 65);
         var samples = new Queue<ProcessMemorySnapshot>([admitted, refused]);
         var watchdog = new ProcessMemoryWatchdog();
 
@@ -24,22 +24,33 @@ public sealed class ProcessMemoryWatchdogTests
 
         Assert.Empty(samples);
         Assert.Equal(refused, error.Snapshot);
-        Assert.Equal(Gibibyte, watchdog.MinimumAvailablePhysicalMemoryBytes);
+        Assert.Equal(0L, watchdog.MinimumAvailablePhysicalMemoryBytes);
         Assert.Equal(2 * Gibibyte - 1, watchdog.MinimumAvailableCommitBytes);
         Assert.Equal(55, watchdog.PeakPrivateMemoryBytes);
         Assert.Equal(65, watchdog.PeakWorkingSetBytes);
     }
 
-    /// <summary>Abundant commit capacity cannot substitute for the Windows physical-memory floor.</summary>
-    [Fact]
-    public async Task WindowsPhysicalPressureFailsDespiteAvailableCommit()
+    /// <summary>Low resident availability does not stop a bounded pageable process while the full commit reserve remains.</summary>
+    /// <param name="physicalBytes">Observed physical availability, retained exactly as telemetry.</param>
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(767180800L)]
+    [InlineData(Gibibyte - 1)]
+    public async Task WindowsPhysicalAvailabilityIsTelemetryWithSufficientCommit(long physicalBytes)
     {
-        var sample = new ProcessMemorySnapshot(new SystemMemoryCapacity(Gibibyte - 1, 0, 10 * Gibibyte), 50, 60);
+        var sample = new ProcessMemorySnapshot(new SystemMemoryCapacity(physicalBytes, 0, 10 * Gibibyte), 50, 60);
         var watchdog = new ProcessMemoryWatchdog();
-        var error = await Assert.ThrowsAsync<ProcessMemoryLimitException>(() => watchdog.ObserveAsync(() => false,
-            () => sample, 100, 2 * Gibibyte, FastPoll, TestContext.Current.CancellationToken));
-        Assert.Equal(sample, error.Snapshot);
+        var sampled = false;
+        await watchdog.ObserveAsync(() => sampled, () =>
+        {
+            sampled = true;
+            return sample;
+        }, 100, 2 * Gibibyte, FastPoll, TestContext.Current.CancellationToken);
+        Assert.Equal(sample, watchdog.LastSnapshot);
+        Assert.Equal(physicalBytes, watchdog.MinimumAvailablePhysicalMemoryBytes);
         Assert.Equal(10 * Gibibyte, watchdog.MinimumAvailableCommitBytes);
+        Assert.Equal(50, watchdog.PeakPrivateMemoryBytes);
+        Assert.Equal(60, watchdog.PeakWorkingSetBytes);
     }
 
     /// <summary>A valid Windows system observation does not weaken either original process-memory ceiling.</summary>
@@ -50,7 +61,7 @@ public sealed class ProcessMemoryWatchdogTests
     [InlineData(50L, 101L)]
     public async Task WindowsCommitPolicyRetainsPrivateAndResidentCeilings(long privateBytes, long residentBytes)
     {
-        var sample = new ProcessMemorySnapshot(new SystemMemoryCapacity(Gibibyte, 0, 10 * Gibibyte),
+        var sample = new ProcessMemorySnapshot(new SystemMemoryCapacity(0L, 0, 10 * Gibibyte),
             privateBytes, residentBytes);
         var watchdog = new ProcessMemoryWatchdog();
         var error = await Assert.ThrowsAsync<ProcessMemoryLimitException>(() => watchdog.ObserveAsync(() => false,

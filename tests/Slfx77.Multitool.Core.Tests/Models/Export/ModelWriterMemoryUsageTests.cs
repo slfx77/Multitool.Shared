@@ -38,7 +38,7 @@ public sealed class ModelWriterMemoryUsageTests
         Assert.Equal(gib, usage.MinimumAvailableBytes);
         Assert.Equal(4 * gib, usage.MinimumAvailableCommitBytes);
         Assert.Equal("windows-current-commit", usage.PolicyId);
-        Assert.Equal(gib, usage.RequiredPhysicalBytes);
+        Assert.Equal(0L, usage.RequiredPhysicalBytes);
         Assert.Equal(4 * gib, usage.RequiredCommitBytes);
         Assert.Same(admission, usage.AdmissionCapacity);
         Assert.Null(usage.LastCapacity);

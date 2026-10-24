@@ -375,7 +375,7 @@ class BuildCoordinationTests(unittest.TestCase):
         result = self.invoke("""
             & (Get-Module Multitool.Build) { $script:MemoryCounters.AvailableBytes = 0 }
             try {
-                $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 0.2
+                $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 0.2 -MinFreeGB 1
                 throw 'Physical memory floor was ignored'
             }
             catch { if ($_.Exception.Message -notlike '*Timed out*') { throw } }
@@ -388,12 +388,12 @@ class BuildCoordinationTests(unittest.TestCase):
         """Commit capacity admits low-RAM work without using it to enlarge node counts or heap limits."""
         result = self.invoke("""
             & (Get-Module Multitool.Build) {
-                $script:MemoryCounters = [pscustomobject]@{AvailableBytes=1GB;CommittedBytes=28GB;CommitLimit=32GB}
+                $script:MemoryCounters = [pscustomobject]@{AvailableBytes=256MB;CommittedBytes=28GB;CommitLimit=32GB}
             }
             $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1
             try {
-                if ($lease.FreeGB -ne 1 -or $lease.CommittedGB -ne 28 -or $lease.CommitLimitGB -ne 32 -or
-                    $lease.CommitHeadroomGB -ne 4 -or $lease.MinFreeGB -ne 1 -or $lease.MinCommitHeadroomGB -ne 4) {
+                if ($lease.FreeGB -ne 0.25 -or $lease.CommittedGB -ne 28 -or $lease.CommitLimitGB -ne 32 -or
+                    $lease.CommitHeadroomGB -ne 4 -or $lease.MinFreeGB -ne 0 -or $lease.MinCommitHeadroomGB -ne 4) {
                     throw 'Admission combined physical and commit capacity or changed the defaults'
                 }
                 foreach ($profile in @('Shared','Application','Bethesda','Corpus')) {

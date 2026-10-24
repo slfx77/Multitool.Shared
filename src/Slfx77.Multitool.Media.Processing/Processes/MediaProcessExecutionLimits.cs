@@ -54,7 +54,8 @@ public sealed class MediaProcessExecutionLimits
     public long? MaximumMemoryBytes { get; }
 
     /// <summary>The execution reserve in bytes, retaining the original physical-only property name.</summary>
-    /// <remarks>Windows applies this reserve to current commit headroom and independently requires one GiB physical.</remarks>
+    /// <remarks>Windows applies this reserve to current commit headroom. Physical availability is telemetry for
+    /// these pageable workloads; the process and aggregate job ceilings remain independent limits.</remarks>
     public long MinimumAvailablePhysicalMemoryBytes { get; }
 
     /// <summary>The capacity reserve required throughout execution, independently of the process memory ceiling.</summary>

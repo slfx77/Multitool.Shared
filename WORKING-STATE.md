@@ -143,7 +143,7 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 ## Active work and next actions
 
-**October24, current integration batch (16:33 CDT):** the owner explicitly
+**October24, current integration batch (16:42 CDT):** the owner explicitly
 requested reassessment of memory limits and continued independent work. Windows
 pageable work now uses validated current commit capacity, with the existing4GiB
 SDK admission reserve, process/job ceilings, runtime reserves, cancellation and
@@ -202,8 +202,10 @@ ImageSharp3.1.12 advisories and library AnyCPU warnings remain visible; general
 publishing, non-x64 use and application-specific runtime acceptance remain open.
 
 BMT/OTV now have the clean working Shared pin `2c9e3e7a` and the canonical build
-entrypoint. BMT's Full integration batch is RUNNING (PID44632): sixowned restores,
-portable/Tests,36focused cases, Windows app and threecompanions, serialnode1.
+entrypoint. BMT's Full integration batch remains RUNNING (PID44632). Its six owned
+restores and recursive locked portable/Tests build passed23m29.41s with23,486warnings
+and0errors; all36focused cases/20methods passed7.969s with noskips. Windows app
+and threecompanions remain in the same serialnode1 batch; no broader acceptance follows.
 The qualified pin and all ownedscope will be committed after this batch passes;
 inherited README/CLAUDE/AGENTS remain untouched. OTV's exact-pin batch follows.
 AWE/NMT retain committed `ca98182f`; their clean working submodules now deliberately
@@ -541,8 +543,17 @@ point or closed predecessor/raw-input hypotheses.
    cognitive complexity and assertion intent. Shared has23,016 unique diagnostic
    identities (20,968 braces/formatting and1,186 ownership findings); this is a
    baseline, not23,016 established defects. Triage preserves intentional borrowing
-   and transfers. A confirmed test-only cancellation forwarding omission in
-   BlendMatrixAnimationIntegrationTests.Sample is queued for its next affected batch.
+   and transfers. The five-file current quality candidate is applied and independently
+   source-reviewed CLEAR, but remains unbuilt and uncommitted: SceneRenderer and
+   NativeFileMediaOperation document15 specific CA2213 field ownership transfers
+   and one ReadAsync CA2000 transfer; no disposal calls or broad suppressions were
+   added. TablePropertyValue explicitly validates null paths with documentation and
+   one regression in SortedTableValueTests (seven total cases), preserving null rows
+   and missing properties. BlendMatrixAnimationIntegrationTests forwards its existing
+   cancellation token to Sample. Eighteen diagnostic dispositions are expected, not
+   yet verified. Compile/analyze the affected Core.Tests, Blender.Tests and native
+   Gallery graph in the next coherent Shared quality batch after current consumer
+   qualification; run seven table cases and the existing explicit saved-matrix case.
    AWE adoption is in progress; its blanket trim-warning suppression caused the
    first Full guard failure and was removed before the compile continuation.
    Other consumer pins remain unchanged until their scheduled adoption. The temporary three-file policy stash

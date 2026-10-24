@@ -143,7 +143,7 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 ## Active work and next actions
 
-**October24, current integration batch (18:13 CDT):** the owner explicitly
+**October24, current integration batch (18:36 CDT):** the owner explicitly
 requested reassessment of memory limits and continued independent work. Windows
 pageable work now uses validated current commit capacity, with the existing4GiB
 SDK admission reserve, process/job ceilings, runtime reserves, cancellation and
@@ -237,12 +237,21 @@ and probe dfd7099edcf851defd5850916dc19c0773155ae9f6f23649ed4d9da79be38959 match
 both Win2D DLLs and seven notices match, no analyzer exceptions/copy retries,
 stderr empty. Commit `b24bb6ed0aff46e2adbd02b92b8608a2fe42c295` contains exactly
 seven owned paths and records3afc12f0; all204 inherited entries were byte-preserved.
-The SDK window is now reserved for the reviewed BMT FM20-path candidate:
-Full changed portable app, Tests,183cases/106methods and Windows, with11 qualified
-dependency producers retained. Working BMT Shared is deliberately3afc12f0;
-no companion rebuild or restore is needed. Six-file Shared quality qualification
-is prepared independently and remains next. Neither GUI nor new Linux acceptance
-is implied by these builds.
+The SDK window is reserved for the reviewed BMT FM20-path candidate, retaining11
+qualified dependency producers. Portable Full passed12m11.67s (6,180warnings/0errors),
+producer46377b4e4d9aa8b6145ad9806a95b6ca79f53ff8385377f874f8260dbbbbf7b4.
+Tests Full failed5m25.43s on one missing SemanticTes3CommandInvoker namespace in
+the new AudioHmiFmCommandTests. Its single import is corrected; removing that
+line reproduces the original20-path digest exactly. Only Tests,183cases/106methods
+and Windows resumed in bmt-fm-tests-continue-batch-r1; portable is retained.
+Working BMT Shared is deliberately3afc12f0. No companion rebuild or restore is
+needed. Six-file Shared quality qualification is prepared independently and next.
+The original FM export follows successful qualification. Neither GUI nor new Linux
+acceptance is implied. Optional static/parameter-order/formatting findings and one
+stale XML parameter description remain named M6 work, not runtime failures.
+Shared69347bab separately clarifies delivered Microsoft runtime notices and their
+existing source-request instructions; exact final published payload and required
+covered-source access remain open. It adds no dependency or new evidence machinery.
 
 BMT's strikeout-inheritance repair has29 targeted table cases in the36-case cohort.
 Original CK geometry remains supported; unknown legacy style flags remain raw.
@@ -277,21 +286,25 @@ scheduled acceptance must use qualified consumer pins; old platform receipts
 remain scoped to their recorded sources.
 
 At most **two feature deliverables plus one quality/licensing track** may be active.
-Current feature work is M3 NMT duplicate-name PSS audio export and the separately
-approved BMT FM playback/export path. DialogueViews implementation is committed;
-its native acceptance remains pending desktop access. The NMT duplicate-name PSS
-route formerly entered a whole-file read although the normal CLI route already streamed it. The candidate is limited to
-`CLI/AudioCommand.cs` and existing `CLI/AudioStreamingCommandTests.cs`; exact
-PCM/output naming, partial failure, cancellation and bounded allocation passed in
-the48-case batch; only the failed probe and remaining Windows gate continue.
-The reviewed source correction is frozen: one existing stream-routing suffix,
-five new cases, with the retained DDM/readback cases and affected PSS cases
-forming one48-case batch. VAB is unchanged. The NMT pin/lock/source checkpoint remains uncommitted until its remaining Windows gates pass.
-BMT FM is frozen across20paths, digest4c5e9a3b354e1b40cdae2dbca27f9d72ad0ff9e676c5dfbd5dc7674231eccdf5.
+Current feature work is M3 BMT FM playback/export and the next bounded M4 NIF
+production-adoption slice. NMT duplicate-name PSS export is committed and qualified
+atb24bb6ed: exact PCM/output naming, partial failure, cancellation and bounded
+allocation pass in48cases, plus probe/Windows builds. VAB is unchanged and204
+inherited entries remain preserved. DialogueViews native acceptance still needs
+desktop access. BMT FM is frozen across20paths after the missing test import,
+digest91a89cadb7b32e075906377e587c041c19acc9869a2e83ac4b2d06afcf09b5dc.
 Two source reviews found no blocking defect. It binds source-relative verified driver/banks
 to bounded OPL2 delivery,64-tap resampling and existing CLI/Assets/DMUS playback/export;
-GM calibration is unchanged. Its183-case/106-method cohort includes46new cases, all unrun.
-Build/test qualification is next; original-audio and native listening acceptance stay open.
+GM calibration is unchanged. Its183-case/106-method cohort includes46new cases,
+still unrun while the corrected Tests build proceeds. Original-audio and native
+listening acceptance stay open. For NIF, existing production callers bypass the
+admission/default tables, so a table-only edit would not deliver adoption. The
+next gate is existing S4 Oblivion GUI assembly:150 selected/133 minimum comparisons,
+unchanged decline/feature ratchets, mandatory installed Khronos validator. The
+validator is already in the local tool cache; no installation is needed. Current
+compatibility/CLI routing stays unchanged until the actual gate passes and the
+explicit export caller is integrated. The old unavailable-validator receipt does
+not establish current adoption. No NIF source change or gate execution yet.
 The music assessment is complete; its accepted explanation is credited above.
 M4 reference-relative work has stopped after its failed decision
 checkpoint; its remaining proof obligation stays open without blocking these rows.
@@ -848,9 +861,11 @@ and named CLI checks passed at their recorded checkpoints. BMT Linux remains
 open after its explicit1.5GiB compiler-cap retry failed. Detailed acceptance stays scoped in the
 source table and active rows; these deliveries do not close M2-M6.
 
-The current two features are M3 BMT FM playback/export and bounded NMT duplicate-name
-PSS export. NMT passes48cases; its Windows probe encountered the ordinary-build
-distribution-guard defect described above. The canonical policy repair now passes144checks; NMT continues only its unfinished Windows stages. AWE adoption is committed. Skyrim direct-NPC inheritanceb3992036e passes133cases and
+The current two features are M3 BMT FM playback/export and bounded M4 NIF adoption.
+NMT PSS/Win2D adoption is committed atb24bb6ed with48cases and all affected build
+stages passed;204 inherited entries remain unchanged. The canonical policy repair
+passes144checks. BMT's portable FM build passed; its missing test import is repaired
+and only failed/unstarted stages continue. AWE adoption is committed. Skyrim direct-NPC inheritanceb3992036e passes133cases and
 portable/Windows builds. FNV Xbox360target/product/INI/Euler semantics are proved
 at2bbdc19ed/cb33b11f7, but the missing PC plaintext witness blocks production head
 admission. M4's reference-relative experiment was withdrawn after its unchanged
@@ -866,7 +881,7 @@ and canonical adoption are committed at2c9e3e7a;19 actual windowless package-bui
 checks pass. BMT and OTV adoption are now committed at36244e964/cb766e5b with exact Shared2c9e3e7a.
 Their portable/focused-test/Windows gates pass, including BMT's three companions.
 AWE adoption92c475bd also passes its Full/build/saved-file gates at2c9e3e7a.
-NMT's48cases pass; its Windows continuation uses the qualified policy repair. Current
+NMT's48cases and Windows/probe continuation pass at the qualified policy repair. Current
 platform publishes and consolidated application acceptance remain open. No platform support change
 or public operation has occurred.
 

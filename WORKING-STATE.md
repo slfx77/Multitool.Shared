@@ -84,10 +84,10 @@ has not been reconstructed. A dash means no closure date yet.
 
 | Repository | Main checkpoint | Exact recorded Shared pin | State / evidence boundary |
 | --- | --- | --- | --- |
-| Shared | `7fad9298ed6a570fd87189f3994129802abd330b` (source acquisition; key-aligned refinement `44deb32a`; SDK pack `f85e5f6b`; point diagnostic `05d8ca3a`; Win2D recipe `e74aaba1`) | Canonical repository | Eight inherited dirty paths below preserved. New PS2 composition has 30 passing cases/12 methods and a locked Fast build; NMT adoption passes all 59 affected cases. Other consumer adoption and Full quality remain open. |
+| Shared | `923f9d771e817f6a55f9d9581ea6065eddd3dbc1` (exact native constants; source acquisition `7fad9298`; key-aligned refinement `44deb32a`; SDK pack `f85e5f6b`; point diagnostic `05d8ca3a`; Win2D recipe `e74aaba1`) | Canonical repository | Eight inherited dirty paths below preserved. New PS2 composition has 30 passing cases/12 methods and a locked Fast build; NMT adoption passes all 59 affected cases. Other consumer adoption and Full quality remain open. |
 | AWE | `e90eb1831bdc623669e7001f2ef4fbf1ff0a1bcd` (policy `e48878a3`; runtime `d96115d8`) | `baa3fb561296ee32251f328c2cb7c3d5a88c4614` | Current committed adoption passes locked Fast portable/Tests1m45.89s,55warnings/0errors and Windows2m26.74s,18/0. Earlier12 PNG/model cases retain their preceding scope. Reporter Blender retryr4 fails11.996s before saving in source-key refinement merge at the persistent work cap. Actual animated output stays open. Current f9079a2 locked Linux source build/help passes2m09.69s,59warnings/0errors; five earlier archive CLI checks remain scoped to e48878a3. All nine common destinations adopted. Prior 287 scoped cases and three Full builds retain their recorded scope; current named mono-waveform/halfseek/navigation and BFBB viewer/gallery facing accepted. |
 | NMT | `10f0ac03bfac727e90671a89977a51b8519ed722` (DOM `5e2a2fb8`) (manifest `72081a77`) (legacy metadata `952015f3`; N64 `e6406acd`; animation `8b569bcf`; original-source repair `b4516227`) | `3f7611bbb3c421b0699738dcc93e7d977720279b` | Seven Explore panes and three tools adopted. Generated metadata: animation exporters13 cases/11 methods, four N64 exporters12 cases, six legacy inspection serializers10 cases, model manifest/GLB metadata9 cases. Each coherent group passes its locked Fast Tests/portable/Windows batch. Four Microsoft notices match current Windows output bytes. Current5e2a2fb8 Linux locked source build/help passes2m03.11s,5warnings/0errors after a process-cap retry; three earlier animation-inspection commands retain their recorded scope. Actual trimmed publication remains open. Original-source/KVAG repair retains28 cases and original Nokia79/16/456/1463060 assertions. All47 inherited test/golden files restored byte-exact; all204 inherited entries preserved. Restored oracle changes are not accepted. |
-| BMT | `cbc462fcc0894c6a8cd0fc96619b2758e46a83bb` (authored skills/statistics; actor details `33aa0c79b`; head proof `2dad011ba`; DialogueViews `23463af76`; authored speech `ce89e6d15`; clock `ebe0165c9`) (baked binding `51961cec9`; actor composition `bedc8b99c`; actor sources `39556ea72`; decoder `8e79af2df`) | `8647b296d90e1f022026b6c94dcc35140080f30f` | Mesh-independent authored Skyrim details at33aa0c79b pass59cases and portable/Windows builds; DNAM authored skills/statistics atcbc462fcc pass44cases including original Lydia and portable/Windows builds; nested source-bound inventory is next. Authored DialogueViews table geometry/source retirement at23463af76 passes27 cases and portable/Windows builds; exact legacy styling and native visual acceptance remain open. Original Skyrim complete-actor composition/skin rendering pass66 cases; baked expression binding passes26 distinct cases including actual Lydia and retained Boone. Original-clock and same-FUZ ownership at ebe0165c9 pass54cases and portable/Windows builds; Authored carriers and conditional selected-voice speech preparation at ce89e6d15 pass82 cases plus portable/Windows builds; native playback/listening remains open. Portable/Tests and Windows Fast builds pass; native visual acceptance remains open. Earlier decoder24, INFO/FUZ30, actor-source62 and FO3/FNV67 cases retain their recorded scopes. Four Microsoft package notices match actual Windows output; publishing is unqualified. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; pin unchanged. |
+| BMT | `d0ce3eb47f4f247c4b4086adca32095279eda66d` (nested authored inventory; statistics `cbc462fcc`; actor details `33aa0c79b`; head proof `2dad011ba`; DialogueViews `23463af76`; authored speech `ce89e6d15`; clock `ebe0165c9`) (baked binding `51961cec9`; actor composition `bedc8b99c`; actor sources `39556ea72`; decoder `8e79af2df`) | `8647b296d90e1f022026b6c94dcc35140080f30f` | Mesh-independent authored Skyrim details at33aa0c79b pass59cases and portable/Windows builds; DNAM authored skills/statistics atcbc462fcc pass44cases including original Lydia and portable/Windows builds; nested source-bound inventory atd0ce3eb47 passes80cases and portable/Windows builds. Seeded inventory/default-outfit preview is in progress. Authored DialogueViews table geometry/source retirement at23463af76 passes27 cases and portable/Windows builds; exact legacy styling and native visual acceptance remain open. Original Skyrim complete-actor composition/skin rendering pass66 cases; baked expression binding passes26 distinct cases including actual Lydia and retained Boone. Original-clock and same-FUZ ownership at ebe0165c9 pass54cases and portable/Windows builds; Authored carriers and conditional selected-voice speech preparation at ce89e6d15 pass82 cases plus portable/Windows builds; native playback/listening remains open. Portable/Tests and Windows Fast builds pass; native visual acceptance remains open. Earlier decoder24, INFO/FUZ30, actor-source62 and FO3/FNV67 cases retain their recorded scopes. Four Microsoft package notices match actual Windows output; publishing is unqualified. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; pin unchanged. |
 | OTV | `e29ae1c8de9053e1397cb8cc0b4a3780e179599a` (policy build `60479e7a`) (policy `a7aee6f4`; runtime `4dccdefd`) | `22a374b7c464490f2f3b8395f37a1b083f869485` | Pinned Shared build policy is now imported; locked Fast Linux source build/help/capabilities pass (1m20s,54 warnings/0 errors), plus affected Windows build (1m43s,17/0). Seven supported common routes adopted. Bank fingerprint 12 cases/9 methods; final publication 20 cases/13 methods retain their recorded acceptance. Four inherited docs/tooling/release paths remain preserved. |
 
 Pins are deliberate and need not all equal Shared HEAD. Each future bump belongs
@@ -142,188 +142,60 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 ## Active work and next actions
 
 At most **two feature deliverables plus one quality/licensing track** may be active.
-The current features are bounded M4 animation qualification and M5 semantic actor
-inspection. M2 platform runs below are the integrator's serialized validation of
+The current features are bounded M4 animation qualification and M5 seeded inventory/outfit
+preview. M2 platform runs below are the integrator's serialized validation of
 those candidates, not a third feature investigation.
 
-**M4 current decision:** capture-only checkpoint `765905fe` retains the
-immediately preceding native edge with exact source/output/parent owners. Core,
-Media and Core.Tests compile, and all14 selected cases pass (11 initial cases
-plus three corrected runner selections; no repeated tests or relaxed assertions).
-The single reduced original-model query completed successfully but still declines
-conversion: position bound0.0005241229090158421 exceeds0.0005, with436094 source
-work,116 repair times and the same mesh42/primitive0/vertex137/window. This is
-successful diagnosis, not accepted animation export. The captured Y predecessor
-is source node33/parent32/depth1. Offline dependence analysis is complete: the exact independent-box hull is
-wider than the existing signed interval; retaining the earlier prefix gains only
-2.16e-12 against a required3.82e-5 reduction. This hypothesis is closed with no
-accepted proof change. Select a genuinely different source-dependent or output
-representation approach before another runtime query. Do not repeat the full conversion or collect another capture
-without a concrete mathematical need. Existing records remain in
-`TestOutput/reporter-winner-operands-20261023/native-predecessor-r2`.
+**M4 current status, October 24 at12:23CDT:** real Reporter animated GLB and
+Blender outputs remain independently unqualified. Limits stay0.0005m position
+and the existing angle/work bounds. Production Shared changes stay in the
+canonical repository; no consumer pin moves until its coherent adoption batch.
 
-The different fixed-point discriminator completed October24 at02:41CDT: actual
-original source positions versus the pinned SharpGLTF hierarchy/animation at the
-start, midpoint and end of the failing interval. All16 representative written
-arithmetic schedules at each time are below0.0005: maximum1.9363346691785395e-5,
-with final-time errors1.2063131908844732e-5 through1.585080163499133e-5.
-The query took1.2seconds and retained the existing116 refinement times; only its
-small host was rebuilt. This supports investigating conservative certification,
-not an actual demonstrated sampled-position failure. Three samples and16
-schedules are not a whole-interval/whole-clip proof or every GPU association.
-Evidence is
-`TestOutput/reporter-winner-operands-20261023/fixed-point-r1/run/probe.json`.
+- **GLB:** the current bound is0.0005241229090158421m. Native predecessor
+  correlation and raw-input enumeration hypotheses are closed; sampled positions
+  below tolerance do not prove the interval. A new relational proof is still a
+  research risk. Do not repeat those closed experiments or enlarge their caps.
+- **Blender committed baseline:** `44deb32a` uses existing native keys as split
+  points, retaining inclusive coverage and original refusal semantics. All40
+  affected cases pass. One complete preparation still reaches1,048,576work,
+  now3attempts/revision84 versus12/494; no file was saved. Retain `74ae7f12`
+  paired-motion and `baa3fb56` full-range hull reuse; no further cache project.
+- **Reduced evidence:** the terminal tiny interval bits814701610..815149002
+  passes on fresh revision0 across1,395vertices: position0.00046808101638522214m,
+  normal0.0006051794566897602degrees,28,326work. The old revision84 cannot be
+  reconstructed from its first-failure record; do not guess its key batches.
+- **Changed approach:** one documented insertion at bits979006479
+  (0.0008333334seconds) produced observed revision42,31,582work. All42 retained
+  time/matrix key sequences remain bit-exact; all42 local runtime images remain
+  unchanged and provably constant. Yet14 optional paired-motion error vectors
+  change because they still use changed nominal chords. This establishes a
+  concrete precision problem to address; it is not terminal-revision replay.
+- **Delivered fix:** `923f9d77` reuses the fuzzy-key proof and admits a native
+  constant only when all12 nonstructural lane bounds are singletons. Dense
+  differing keys, subnormal flushing and failed certain matches retain the old
+  path. Four source/test paths pass independent review, one locked Fast build
+  (53.04seconds,16warnings/0errors) and all55focused cases (3.768seconds,no skips),
+  including actual key insertion and reversed-normal refusal. No consumer pin moved.
+- **Actual outcome:** one changed Reporter preparation still exhausts1,048,576
+  work at attempt3/revision84/GeometryCallback. Terminal interval bits are now
+  815149002..816043787; geometry consumes748,864work. The small interval shift
+  does not establish meaningful complete-asset progress; no export was saved.
+  The tested change is retained for its exact-load correctness, not called a
+  Reporter solution. Current logs: blender-constant-load-batch-r1.*,
+  blender-constant-load-r1.* and reporter-constant-load-r1.*.
+- **Next decision:** no further full retry. A source-only review, capped at20
+  minutes, checks why near-zero subdivision remains and whether existing
+  post-refusal objects permit exact reduced replay. No guessed revision84 keys,
+  extra caching framework, work-limit or tolerance increase. The broader M4
+  decision checkpoint remains16:03CDT; absent measurable progress, change the
+  approach and report the unresolved requirement while M5 proceeds independently.
 
-The follow-up 1.15-second query identifies the exact existing contractor refusal:
-node34/lane5 contains26 values with capacity for only1 remaining tuple.
-Substituting complete raw quaternion inputs is also infeasible: the leaf alone
-requires48,841 combinations and its parent37,349, before the remaining chain;
-root translation additionally has non-stored interval endpoints. This approach
-is closed without production changes or increased caps. Existing scalar-rounding
-and normalized mean-value refinements already apply. A new relational proof is
-a substantive unresolved research gap, not a justified small rewrite.
-The two synthetic raw-native Blender save/reopen cases already passed on October2
-at source57b6e1fa, as recorded in `BlenderNativeCandidates02/native-writer-readback-final.json`
-and its retained log. Their test bodies are unchanged; this historical acceptance
-is credited, not repeated or relabeled as a current real-game result.
-The original Reporter complete-idle Blender attempt completed October24 at
-03:16CDT through the existing registered writer, AWEe48878a3/Shareda8c1b056.
-It includes the previously untried affine-work improvement5ebb7fe6. The single
-case failed in19.347seconds before saving: complete hierarchy preparation still
-exhausts its persistent1,048,576 work allowance. Portable18.57seconds and
-Tests37.19seconds Fast builds pass (5/6warnings,0errors). There is no saved-file
-acceptance. Logs/XML are in `TestOutput/deadline-platform-20261024/reporter-blender*`.
-Canonical `c21e3776` now retains one completed original-source phase enclosure
-across destination-key retries, within the existing memory budget. Destination
-and geometry proofs are recomputed. Independent review and all30 focused
-cases pass; locked Fast build58.03seconds,16warnings/0errors. This is not yet a
-accepted real-model fix. AWE `f9079a2` adopts that exact Shared pin after the
-locked Fast portable/Tests graph1m52.01seconds,55warnings/0errors, Windows
-2m23.51seconds,18/0, and12 independent PNG/model consumer cases (2.433seconds).
-Current copied Shared versions/Python helpers and original model/idle/Blender
-identities were checked; no MSB3026 occurred. The single Reporter Blender
-case still fails before saving in15.965seconds: persistent1,048,576 proof-work
-allowance exhausted, now in interval enclosure. No saved-file acceptance or
-controlled performance improvement is claimed. Ordinary xUnit output omits
-Exception.Data counters. This cache approach is stopped; do not expand it or
-repeat the conversion just for counters. A materially different proof/refinement
-approach is required. GLB remains independently open; limits stay unchanged.
-
-The remaining active work is:
-
-**M4 changed approach, October24 at04:03:** the accepted-window replay is sound:
-inserted Blender keys can change later chord/search behavior. Do not retain those
-old results or expand caches. A bounded implementation now targets an optional
-same-output-time source-minus-Blender motion bound using existing Core Taylor
-evidence and actual Blender matrix F-curves/armature operations. Its first gate
-is a complete skinned synthetic scene with independently known output where the
-new bound accepts the same window that independent ranges reject. Expanded
-fuzzy-key crossings, unsupported clocks/graphs, owner mismatch and normal
-failures retain conservative behavior. Persistent work/cancellation/tolerances
-are unchanged. Decision checkpoint within four working hours; stop if faithful
-timing/rounding provides no measurable improvement. No new real-model retry
-until this gate passes; no claim yet that this subset solves Reporter.
-The first focused gate exposed two concrete issues: lane-specific fuzzy-time
-reach and repeated input-point correlation. Both are corrected without changing
-runtime errors or work/tolerance limits. Temporary diagnostics were removed.
-The first reports misdiagnosed the fixture's true-rest bounds of .000668/.000720:
-its output scale is2, so the existing production position limit is .001 output
-meters, not .0005. Both rest phases already passed. The failing assertions used
-the unscaled limit; no rest-pose production refinement was needed. Unnecessary
-experimental rest edits were restored byte-exact to74ae7f12. The original
-nonidentity/sheared two-joint fixture, raw byte weights and independent affine
-oracle remain. The corrected10-case cohort passes after one locked Fast build
-(44.44seconds,16warnings/0errors); the30 retained hierarchy/refinement cases and
-11 Core cases retain their preceding acceptance because production is unchanged.
-The committed paired-motion implementation74ae7f12 therefore admits the complete
-synthetic scene, including rest and the whole animated window, under unchanged
-runtime errors, work limits and tolerances. This does not establish real-game
-saved-file fidelity. AWE adopted this candidate in0b6b2ab; its coherent portable/Tests
-and Windows Fast builds pass. The real Reporter retryr3 still fails before saving
-at16.921s: repeated numeric destination chord enclosure exhausts the unchanged
-1,048,576-work cap before the improved paired comparison can qualify it.
-No further rest-pose investigation is pending.
-
-**October24 at10:27:** Shared`baa3fb561296ee32251f328c2cb7c3d5a88c4614`
-reuses each immutable candidate's existing complete runtime hull only for exact
-full-playback queries. Partial intervals, fuzzy keys, source proofs, cancellation,
-runtime-error bounds and work/tolerance limits remain unchanged. Full queries
-cost16 scalar copies, or12 affine lanes, independent of key count. One locked
-Fast build passes48.85s (16warnings/0errors); all89 numeric/matrix/fuzzy-window/
-complete-motion/refinement/phase cases pass2.704s,0skips. This is scoped synthetic
-evidence. AWE`e90eb183` adopts this pin after portable/Tests1m45.89s
-(55warnings/0errors) and Windows2m26.74s (18/0). Actual Reporter retryr4 fails
-11.996s before saving: the same persistent cap now exhausts in source-key
-MergeRefinement, rather than destination IncludeChord. No unchanged rerun is
-queued. Source-first diagnosis must establish whether the paired path applies
-to this actual graph and why it still refines; no further blind cache/allocation
-project. The changed-approach decision remains due by12:03CDT (eight hours
-from04:03), with independent M5/M6 work continuing. Real animated GLB and
-Blender remain independently unqualified.
-
-**October24 at11:00:** diagnostic-only checkpoint `05d8ca3a` retains the first
-already computed rejected singleton on the original resource exception, with no
-extra geometry traversal, changed budget or altered cancellation/exception identity.
-The locked Fast build passes50.11s (16warnings/0errors); all13 affected cases
-pass2.052s. One no-export preparation with canonical Shared and the existing AWE
-r4 reader reproduces the failure: phase0,12attempts,revision494, work1,048,576,
-source-key MergeRefinement. The recorded0.001953125..0.0029296875seconds interval
-was popped before deferred refinement and is not established to have been evaluated;
-revision494 can include partial track replacements, rather than a prepared phase.
-The first historical
-point refusal is phase0,time2seconds,revision0,node42/mesh0/primitive0/skin0/vertex0,
-position bound0.002078545369762019m versus0.0005m. This is a conservative bound,
-not a measured pose error or proof that this early refusal causes the terminal
-failure. No file was saved,
-no consumer pin/build was repeated, and the12:03 decision checkpoint remains.
-Logs: `TestOutput/deadline-platform-20261024/reporter-first-refusal-r1.*`.
-
-**October24 at11:17:** the reduced original-vertex check resolves that early2s
-point. Its exact initial bound reproduces; one source-key insertion across the42
-original tracks lowers the position bound to0.00003331041187679956m, below the
-unchanged0.0005m limit. Before insertion, the source and destination Y intervals
-are separated by at least0.0017375946m under the admitted arithmetic profile,
-establishing an actual candidate interpolation mismatch at that point rather than
-only a loose upper bound. The current candidate also admits complete paired-motion
-preparation on the small near-zero interval; this is not a replay of revision494.
-All work remains charged (42,766units), and no complete geometry scan or exported
-file was produced. Two preceding script-only bootstrap failures reached no vertex
-query; their logs remain distinct. Stop investigating the resolved2s point.
-Decision at11:27, before the12:03 checkpoint: after a failed parent window,
-prefer the nearest existing native output key as the split/probe. This targets
-repeated dyadic windows crossing non-dyadic candidate chords. Keep whole-parent
-acceptance, original singleton refusal, complete inclusive coverage, cancellation
-and the persistent work cap. Four scoped files are prepared for independent review,
-one focused batch and one changed-candidate Reporter preparation; no export is
-accepted yet. Source-only caches and arbitrary budget increases are not pursued.
-Result: `TestOutput/deadline-platform-20261024/reporter-point-reduced-r3.stdout.log`.
-
-**October24 at11:40:** Shared`44deb32a` implements that key-aligned traversal.
-Locked Fast build passes51.86s (16warnings/0errors). Initial40cases:38pass;
-the two new two-node fixture cases omitted their second direct-layout node.
-Only that fixture was fixed; Tests-only rebuild16.32s (4warnings/0errors) and
-both failed cases pass. All40distinct cases pass; unchanged38 retained. Independent
-review and scoped diff checks pass. One original Reporter preparation still refuses
-at the unchanged1,048,576 work cap, now3attempts/revision84 (previous12/494).
-Refinement work falls185,156 to26,964 and phase preparation52,290 to11,571;
-geometry work is749,466 on the failing traversal. The terminal callback evaluates
-[1.0430814e-9,1.0927519e-9]seconds with no pending native keys. First historical
-point refusal is now0.0008333334seconds/revision0/vertex469, position bound
-0.0012221454503756016m; it is not automatically the terminal failure's cause.
-No file was saved or consumer pin moved. Logs: reporter-first-refusal-r2.*.
-**October24 at11:59, decision before12:03:** the one reduced fresh-revision0 query
-passes that exact tiny interval across all1,395vertices: maximum position
-0.00046808101638522214m, normal0.0006051794566897602degrees,28,326work items.
-No refinement, complete traversal or saved output was performed. The old
-revision84 is not reconstructable from its first-failure receipt: revision counts
-replaced curves, not timestamps, and the complete key batches were not retained.
-Thus a blanket near-zero normal/position floor is not established. Logs:
-reporter-tiny-interval-r1.*. Stop that experiment; no guessed revision84 replay.
-The changed approach is now a bounded source investigation of native-key refinement
-stability and preservation of existing endpoint values. The first documented
-revision0 request at0.0008333334s may support a separately labelled single-insertion
-experiment if a source finding warrants it. No unchanged full conversion, new
-cache project or tolerance/work-limit increase is queued.
+Earlier attempts, their exact sources, failures and timings are retained in
+`git show 97449785:WORKING-STATE.md`, not parallel current plans. Ordinary current
+logs remain in `TestOutput/deadline-platform-20261024`: reporter-first-refusal-r2,
+reporter-tiny-interval-r1 and reporter-key-insertion-r1. The resolved2second point
+must not be reinvestigated. Synthetic saved-file evidence retains its recorded
+scope and does not substitute for actual complete animated conversion.
 
 1. **M2 builds/shell (Foundation integrator):** AWE `e48878a3`, NMT
    `8b569bcf` and OTV `a7aee6f4` retain accepted locked Fast Linux source builds,
@@ -353,7 +225,9 @@ cache project or tolerance/work-limit increase is queued.
    5warnings/0errors. No successful AWE rebuild was repeated. The owned Ubuntu
    instance is retired. A later BMT retry must use this observed capacity result
    rather than blindly repeat the known-insufficient1GiB compiler cap.
-   Full/publishing remains held for the existing Sonar workflow-terms decision.
+   A temporary4GiB WSL limit for a scheduled batch has been requested from the
+   owner; current2GiB setting remains unchanged. Full/publishing remains held
+   for the existing Sonar workflow-terms decision.
    Shell/localization interaction acceptance waits for desktop availability.
 2. **M5 full-actor dialogue (Foundation):** FO3/FNV INFO/speaker/original LIP,
    complete actor/equipment preparation and audio-position-driven native facial
@@ -466,11 +340,25 @@ cache project or tolerance/work-limit increase is queued.
    committed, exact Shared pin and inherited files preserved. Logs:
    bmt-skyrim-dnam-batch-r1.* and bmt-skyrim-dnam-r1.*. This is authored parsing,
    not inherited/runtime statistics or GUI acceptance.
-   Next coherent M5 slice is source-bound nested Skyrim inventory inspection:
-   lazy referenced LVLI/COED/global records, order/duplicates/counts/levels and
-   exact winning-source provenance, bounded cycles/rows and honest missing or
-   malformed entries. Reuse existing models/UI without applying Fallout template
-   rules, multiplying/selecting candidates or enabling seeded generation.
+   **October24 at12:19:** BMT`d0ce3eb47` commits source-bound nested Skyrim
+   inventory inspection across eight owned paths. Lazy LVLI/COED/global reads
+   preserve exact declaring/winning namespaces, order, duplicate and signed counts,
+   levels, flags, raw ownership fields and malformed/missing evidence. No count
+   multiplication, eligibility filter, template inference or RNG is applied.
+   The existing selected-source worker publishes localized rows and additive CLI
+   JSON; source replacement/cancellation and old Fallout output behavior remain.
+   All80cases pass (20new), no skips; locked Fast portable/Tests3m39.81s,
+   37warnings/0errors and Windows5m28.77s,39/0. Scoped WinUI/JSON review passes.
+   Exact Shared pin and inherited README/CLAUDE/AGENTS are preserved. Logs remain
+   bmt-skyrim-inventory-batch-r1.* and bmt-skyrim-inventory-r1.*.
+   **Next active M5 delivery:** source-bound Skyrim seeded inventory and default
+   outfit preview using the existing labelled BMT tool policy, explicit
+   non-templated actors only. One captured result retains inventory and outfit
+   leaves separately and passes unchanged through preview/export; no reroll or
+   fallback for an empty generated outfit. Unsupported COED, Special Loot,
+   template/runtime rules and malformed branches remain explicit. Generation
+   stays within the existing worker's source/selection/cancellation lifetime.
+   Original engine RNG/equipment semantics and native interaction remain open.
 3. **M6 quality/licensing:** Shared's three-file PS2 replacement is adopted by NMT
    at `6167922e` with the exact `3f7611bb` pin and all 59 affected PS2 cases passing.
    The separate NMT eight-map/992-entry hardware-address review is recorded in

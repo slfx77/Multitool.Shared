@@ -142,7 +142,7 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 ## Active work and next actions
 
-**October24, current integration batch (15:06 CDT):** NMT analyzer adoption is
+**October24, current integration batch (15:31 CDT):** NMT analyzer adoption is
 committed at `5283d4634e06e5f988bb3934c53ca0f7622994dc`, with exact Shared
 `ca98182f559ea01c95bd79989c3e7d8fa4738f11`. Locked Full portable/Tests passes
 8m25.47s (12,863warnings/0errors), retirement probe8m46.27s (4,593/0), and
@@ -175,10 +175,21 @@ numerical admission/normal limit and independent source sample; the two .25/.01m
 algebra cases now use a literal constant common translation, and the broad-window
 cases explicitly retain existing same-time fallback. Corrected test SHA256
 `8c02adba2d534b1a1829ae10404b19a1c3ed27baa2ea2222c2218776ea2da192` is reviewed.
-Only these five need a test-only continuation; the other36 passes retain scope.
-Actual rejected vertex149 must then show strict improvement and the reference
-comparison marker before any feature commit or full Reporter retry. Decision
-checkpoint16:03CDT remains; unchanged tolerances/cap and no claimed runtime gain.
+The test-only r2 continuation passes all five corrected cases in1.330s after a
+27.91s build (8warnings/0errors), using unchanged Core/Blender producers. The
+original36 passes and corrected5 passes remain in separate immutable XML results;
+no other tests were repeated. The first exact-vertex replay stopped before query
+because its provenance check expected Media.dll in a test graph that does not
+reference it. The reviewed correction instead matches that unchanged DLL to the
+original rejected-window receipt; the three tested producer identities remain
+strict. Replay-only r2 passed that check, then headless static armature preparation
+refused physical memory767,180,800bytes versus1,073,741,824required, with current
+commit17,928,785,920bytes. Neither replay reached a vertex query. Actual rejected
+vertex149 must still show strict improvement and the reference-comparison marker
+before any feature commit or full Reporter retry. Decision checkpoint16:03CDT
+remains; resource wait is distinct from active investigation, and no runtime gain
+is claimed. A resource-only continuation must reuse these compiled producers and
+passed cases, with a fresh output name rather than rebuilding.
 
 The M6 discarded-result cleanup repair reuses retained-cleanup ownership and
 includes the actual media public retry and scene handoff. Six paths are reviewed;
@@ -186,18 +197,25 @@ includes the actual media public retry and scene handoff. Six paths are reviewed
 `qualify-preparation-cleanup-r1.ps1`. The actual native probe remains unrun.
 The approved Win2D package is now copied byte-exact to the stable repository-feed
 candidate, with exact central version/source mapping and published MIT/provenance
-items. Independent source/archive review passes; no lock, consumer pin or runtime
-acceptance follows yet. Consumer-root feed configurations are being prepared.
-The first four-lock restore attempt did not start SDK work: build admission
-expired at0.68GiB physical versus1GiB required (16GiB commit headroom). Native
-Windows recheck at15:03 showed0.583GiB physical available. No SDK/test workload
-is active. The owner has been asked to free memory; continue source work while
-capacity is unavailable, without repeating unchanged admission attempts.
+items. Independent source/archive review passes. The first four-lock restore attempt
+expired before SDK work because of low physical memory. After capacity recovered,
+all four owned nonrecursive restores passed in the r2 batch: WinUI,
+WinUI.Direct3D12, ControlGallery and NativeRendering.Sample. Semantic lock review
+confirmed only Win2D version/content-hash changes and corresponding Project edges;
+every other external package version/hash and dependency set remains unchanged.
+The restored exact package is1.4.0-multitool.source.x64.20261024.2. Five existing
+ImageSharp3.1.12 advisories were reported when the audit source became reachable;
+that package was not changed. Consumer integration, native activation, actual
+notice delivery and publishing remain unaccepted.
 Consumer configs are frozen in AWE/NMT/BMT/OTWINRe (564bytes each, SHA256
 `14ef0376276de35095d21b34b8ba93330d1d0a61787e8b46cbe719846cbcb27c`).
-Once capacity changes, serialize package locks, corrected M4 five-case/replay
-continuation and the prepared cleanup batch. Batch qualified Shared changes
-before BMT/OTV adoption to avoid repeated rebuilds.
+At15:29, physical memory had returned to0.959GiB (currentcommit17.032GiB), below the
+existing1GiB minimum; both executed batches and the replay are terminal. No SDK,
+test or Blender workload remains. The owner already has a pending memory request.
+Once capacity changes, serialize the replay-only continuation and prepared cleanup
+batch, then batch qualified Shared changes before BMT/OTV adoption. BMT/OTV
+integration runners are being adjusted for the approved exact Win2D package and
+its actual companion-project dependencies; no consumer pin or lock was changed.
 
 At most **two feature deliverables plus one quality/licensing track** may be active.
 The current features are bounded M4 animation qualification and M5 native

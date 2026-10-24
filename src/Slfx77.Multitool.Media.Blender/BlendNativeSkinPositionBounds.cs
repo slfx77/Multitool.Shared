@@ -68,8 +68,9 @@ internal static class BlendNativeSkinPositionBounds
             chargeSourceWork, token);
 
     /// <summary>Skips optional contractions only when the complete unrefined displacement meets the finite allowance.</summary>
-    /// <remarks>A failed coarse comparison always executes the original fully tightened comparison. Its failures,
-    /// work charges and diagnostics propagate unchanged; a coarse result is never published on refusal.</remarks>
+    /// <remarks>A complete stored-palette source image is tried before optional ancestor contraction. A failed
+    /// coarse comparison always executes the original fully tightened comparison. Its failures, work charges
+    /// and diagnostics propagate unchanged; a coarse result is never published on refusal.</remarks>
     [SuppressMessage("Sonar", "S107", Justification = "Adds an explicit admission allowance to the independent original and emitted comparison inputs.")]
     internal static double EncloseForAdmission(BlendNativeSkinWeights weights, int vertex, Vector3 sourcePosition,
         Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
@@ -86,7 +87,7 @@ internal static class BlendNativeSkinPositionBounds
             chargeSourceWork, token);
     }
 
-    /// <summary>Validates and evaluates the complete native source once before either destination comparison.</summary>
+    /// <summary>Admits the complete native source graph before optional source and destination tightening.</summary>
     [SuppressMessage("Sonar", "S107", Justification = "Shares complete original arithmetic and publication for tightened and admission-aware queries.")]
     private static double EncloseCore(BlendNativeSkinWeights weights, int vertex, Vector3 sourcePosition,
         Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
@@ -119,12 +120,28 @@ internal static class BlendNativeSkinPositionBounds
             bytes[lane] = weights.Source.Granny2FourWeightBytes![vertex * 4 + lane];
         }
         Span<B> source = stackalloc B[3];
+        Span<B> result = stackalloc B[3];
+        if (sourcePose is not null && sourcePose.StartSeconds < sourcePose.StopSeconds &&
+            positionLimit is { } coarseLimit && destinationPalette.HasPositionContractions)
+        {
+            // The pose-aware overload starts with this same complete four-slot kernel. Ancestor images
+            // only tighten that proved result, so avoid them when the original palette box already admits
+            // the vertex. Failure below retains the complete existing pose-aware path and its charges.
+            SceneGranny2SkinBounds.TransformPositionDefined(sourcePosition, joints, bytes, sourcePalette, source, token);
+            if (TryEncloseUnrefined(vertex, emittedPosition, groups[..count], source, destinationPalette,
+                    idealSourceOutput, destinationMeshWorld, result, coarseLimit, out var early, out var earlyDiagnostic, token))
+            {
+                token.ThrowIfCancellationRequested();
+                result.CopyTo(differences);
+                diagnostic = earlyDiagnostic;
+                return early;
+            }
+        }
         if (sourcePose is null)
             SceneGranny2SkinBounds.TransformPositionDefined(sourcePosition, joints, bytes, sourcePalette, source, token);
         else
             SceneGranny2SkinBounds.TransformPositionDefined(sourcePosition, joints, bytes, sourcePose,
                 sourceSkinIndex, source, chargeSourceWork, token);
-        Span<B> result = stackalloc B[3];
         if (positionLimit is { } limit && destinationPalette.HasPositionContractions &&
             TryEncloseUnrefined(vertex, emittedPosition, groups[..count],
                 source, destinationPalette, idealSourceOutput, destinationMeshWorld, result, limit,

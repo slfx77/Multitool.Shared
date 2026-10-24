@@ -224,6 +224,38 @@ public sealed class BlendNativeSkinMotionTests
         Assert.Throws<InvalidOperationException>(() => fixture.Window.TryPrepareMotion(token));
     }
 
+    /// <summary>Exact native loads keep the complete geometry admission, including normal refusal, after real key insertion.</summary>
+    /// <param name="reverseNormal">Retains the existing independently failing normal-direction fixture.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ConstantKeyLoadMotionPreservesGeometryAdmissionAfterRefinement(bool reverseNormal)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Prepare(reverseNormal: reverseNormal);
+        var first = BitConverter.Int32BitsToSingle(814701610);
+        var last = BitConverter.Int32BitsToSingle(815149002);
+        var phase = fixture.Owner.PreparePhase(0, token);
+        var before = phase.Enclose(first, last, token);
+        Assert.NotNull(before.TryPrepareMotion(token));
+        var allowance = BlendFidelityBounds.PositionMaximumMeters * before.OptionScale;
+        var original = fixture.Geometry.EncloseWithinBounds(before, fixture.Binding.Enclose(before, token),
+            allowance, BlendFidelityBounds.AngleMaximumDegrees, token);
+        Assert.Equal(reverseNormal, original is null);
+
+        fixture.Owner.RefineNative(0, [BitConverter.Int32BitsToSingle(979006479)], phase.RetainedBytes, token);
+        var after = fixture.Owner.PreparePhase(0, token).Enclose(first, last, token);
+        Assert.NotNull(after.TryPrepareMotion(token));
+        var refined = fixture.Geometry.EncloseWithinBounds(after, fixture.Binding.Enclose(after, token),
+            allowance, BlendFidelityBounds.AngleMaximumDegrees, token);
+        Assert.Equal(reverseNormal, refined is null);
+        if (refined is not null)
+        {
+            Assert.InRange(refined.MaximumPositionError, 0, allowance);
+            Assert.InRange(refined.MaximumNormalErrorDegrees, 0, BlendFidelityBounds.AngleMaximumDegrees);
+        }
+    }
+
     /// <summary>Builds two exact opposing translations with original byte slots and deliberately nonidentity static factors.</summary>
     private static Fixture Prepare(SceneAnimationClock? clock = null, bool reverseNormal = false,
         BlendInverseProfile? inverseProfile = null)
@@ -259,7 +291,7 @@ public sealed class BlendNativeSkinMotionTests
         var lanes = BlendSkinLaneLowering.Create(source, token);
         var geometry = BlendNativeSkinGeometry.Prepare(binding, 3, 0, lanes.Primitive(0, 0)!, token, owner.ChargeWork);
         var window = owner.PreparePhase(0, token).Enclose(0, 1, token);
-        return new Fixture(owner, preparation, evaluator, geometry, window, binding.Enclose(window, token));
+        return new Fixture(owner, preparation, evaluator, geometry, window, binding.Enclose(window, token), binding);
     }
 
     private static SceneGranny2SrtCurve Native(float[] positions, CancellationToken token) =>
@@ -268,5 +300,5 @@ public sealed class BlendNativeSkinMotionTests
 
     private sealed record Fixture(BlendNativeHierarchyPreparation Owner, BlendGrannySrtPreparation Preparation,
         ScenePoseEvaluator Evaluator, BlendNativeSkinGeometry Geometry, BlendNativeHierarchyWindow Window,
-        BlendArmatureDestinationPalette Palette);
+        BlendArmatureDestinationPalette Palette, BlendArmatureSceneBinding Binding);
 }

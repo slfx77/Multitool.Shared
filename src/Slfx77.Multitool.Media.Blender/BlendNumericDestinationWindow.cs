@@ -42,6 +42,37 @@ internal static class BlendNumericDestinationWindow
         CancellationToken token, Action<int>? chargeWork = null) =>
         BlendMatrixDestinationCertificate.Affine(EncloseCore(result.Numeric, first, last, true, chargeWork, token), token);
 
+    /// <summary>Proves that an entire motion window executes one exact affine value through native stored-key loads.</summary>
+    /// <param name="result">Immutable validated affine controls.</param><param name="first">Inclusive playback start.</param>
+    /// <param name="last">Inclusive playback end.</param><param name="chargeWork">Persistent admission before actual query work.</param>
+    /// <param name="token">Cancels searches, lane validation and publication.</param>
+    /// <returns>The exact constant executed image, or null when native lookup can vary or interpolate.</returns>
+    /// <remarks>The existing fuzzy-key proof includes every possibly returned key, including STEP and dense controls.
+    /// A certain match alone is insufficient: all twelve nonstructural lane hulls must also be singletons. Subnormal
+    /// loads retain their possible flushing and therefore cannot qualify. Broad windows perform no key traversal;
+    /// narrow windows charge the existing search and key visits plus sixteen fixed lane-validation/publication units.</remarks>
+    internal static SceneAffineMatrixEnvelope? TryEncloseConstantAffine(BlendMatrixDestinationResult result,
+        float first, float last, Action<int> chargeWork, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!float.IsFinite(first) || !float.IsFinite(last) || first >= last || result.Times.Count < 2 ||
+            first < result.Times[0] || last > result.Times[^1] ||
+            (double)last - first > 2 * BlendNumericDestinationCertificate.CertainKeySearchSeconds) return null;
+        var lanes = new SceneClockInterval[16];
+        var domain = SceneClockInterval.FromBounds(first, last);
+        var frameReach = SceneClockInterval.Exact(BlendNumericDestinationCertificate.FrameTimeError(result.PlaybackDurationSeconds));
+        var (_, certain) = IncludeMatchingKeys(result.Numeric, domain, frameReach, lanes, true, chargeWork, token);
+        if (!certain) return null;
+        chargeWork(16);
+        token.ThrowIfCancellationRequested();
+        for (var lane = 0; lane < lanes.Length; lane++)
+        {
+            token.ThrowIfCancellationRequested();
+            if ((lane & 3) != 3 && !lanes[lane].Low.Equals(lanes[lane].High)) return null;
+        }
+        return BlendMatrixDestinationCertificate.Affine(lanes, token);
+    }
+
     /// <summary>Shares time admission, searches and arithmetic while excluding only a validated affine border.</summary>
     /// <param name="result">Immutable numeric controls.</param><param name="first">Inclusive playback start.</param>
     /// <param name="last">Inclusive playback end.</param><param name="affine">Whether the typed caller proved the affine border.</param>

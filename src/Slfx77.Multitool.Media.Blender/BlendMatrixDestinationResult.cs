@@ -55,12 +55,16 @@ internal sealed class BlendMatrixDestinationResult
     internal SceneAffineMatrixEnvelope Enclose(float first, float last, CancellationToken token, Action<int>? chargeWork = null) =>
         BlendMatrixDestinationWindow.Enclose(this, first, last, token, chargeWork);
 
-    /// <summary>Retains one actual matrix F-curve chord and separately charges all native time/lookup displacement.</summary>
-    /// <remarks>Nominal output seconds remain the smooth parameter. Expanded lookup reach may cross continuous
+    /// <summary>Retains an exact native constant load or one matrix F-curve chord with all execution displacement.</summary>
+    /// <remarks>A complete certain-key window whose every nonstructural lane is a singleton retains its actual
+    /// constant image, independently of neighboring nominal chord slopes. Otherwise nominal output seconds remain
+    /// the smooth parameter. Expanded lookup reach may cross continuous
     /// neighboring LINEAR spans or endpoint holds; reached lane slopes enclose that displacement under the existing global cap.
-    /// Any reachable STEP span, or a nominal window crossing a key, retains the existing range proof.</remarks>
+    /// In that fallback, any reachable STEP span or nominal key crossing retains the existing range proof.</remarks>
     internal SceneTrsLocalMotion? TryCreateMotion(float first, float last, Action<int> chargeWork, CancellationToken token)
     {
+        var constant = BlendNumericDestinationWindow.TryEncloseConstantAffine(this, first, last, chargeWork, token);
+        if (constant is not null) return SceneTrsLocalMotion.CreateConstant(constant, first, last, token);
         var errors = TryEncloseMotionErrors(first, last, chargeWork, token, out var lower);
         if (errors is null) return null;
         chargeWork(16);

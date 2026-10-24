@@ -3,7 +3,7 @@
 .SYNOPSIS Prepares or packs an immutable, local, x64-only source Win2D package.
 .DESCRIPTION
 Prepare emits only a derived nuspec and input hash manifest; no payload staging.
-Pack requires an explicit existing NuGet executable and a successful source build
+Pack requires explicit existing NuGet or .NET SDK tools and a successful source build
 receipt. SDK admission, package execution, consumer restore/adoption and publication
 are separate integrator decisions. This script changes no feeds, pins or locks.
 #>
@@ -14,10 +14,25 @@ param(
     [Parameter(Mandatory)][string]$BuildOutputRoot,
     [Parameter(Mandatory)][ValidatePattern('^1\.4\.0-multitool\.source\.x64\.[0-9]{8}\.[1-9][0-9]*$')][string]$Version,
     [Parameter(Mandatory)][string]$BuildReceipt,
-    [string]$NuGetExe
+    [string]$NuGetExe,
+    [string]$DotNetExe,
+    [string]$SdkMSBuild
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+if ($Phase -ceq 'Pack') {
+    if ($NuGetExe) {
+        if ($DotNetExe -or $SdkMSBuild) { throw 'Select NuGetExe or DotNetExe/SdkMSBuild, not both.' }
+        if (!(Test-Path -LiteralPath $NuGetExe -PathType Leaf)) { throw 'NuGetExe does not exist.' }
+    } else {
+        if (!$DotNetExe -or !$SdkMSBuild -or
+            !(Test-Path -LiteralPath $DotNetExe -PathType Leaf) -or
+            !(Test-Path -LiteralPath $SdkMSBuild -PathType Leaf) -or
+            !(Test-Path -LiteralPath (Join-Path (Split-Path -Parent $SdkMSBuild) 'NuGet.Build.Tasks.Pack.dll') -PathType Leaf)) {
+            throw 'Pack requires existing NuGetExe or explicit DotNetExe and SDK MSBuild.dll with its pack task; no tools are downloaded.'
+        }
+    }
+}
 $base = [IO.Path]::GetFullPath($BuildOutputRoot).TrimEnd('\','/')
 $source = (Resolve-Path -LiteralPath $SourceRoot).Path.TrimEnd('\','/')
 if ($source -ine (Join-Path $base 'source')) { throw 'SourceRoot must equal BuildOutputRoot/source.' }
@@ -81,8 +96,12 @@ $spec.Save($nuspecPath)
 [ordered]@{ schema='win2d-source-package-inputs-v1'; packageId='Microsoft.Graphics.Win2D'; version=$Version; architecture='x64'; sourceCommit=$commit; buildReceipt=[IO.Path]::GetFullPath($BuildReceipt); files=$inputs; requestedPhase=$Phase } |
     ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $packageRoot 'inputs.json') -Encoding utf8NoBOM
 if ($Phase -ceq 'Pack') {
-    if (!$NuGetExe -or !(Test-Path -LiteralPath $NuGetExe -PathType Leaf)) { throw 'Pack requires an explicit existing NuGetExe; no tool download is performed.' }
-    & $NuGetExe pack $nuspecPath -OutputDirectory $packageRoot -NonInteractive
+    if ($NuGetExe) {
+        & $NuGetExe pack $nuspecPath -OutputDirectory $packageRoot -NonInteractive
+    } else {
+        & $DotNetExe $SdkMSBuild (Join-Path $PSScriptRoot 'pack-nuspec.proj') -t:PackNuspec -nologo -v:minimal -m:1 -nr:false `
+            "-p:NuspecFile=$nuspecPath" "-p:NuspecBasePath=$packageRoot" "-p:PackageOutputPath=$packageRoot"
+    }
     if ($LASTEXITCODE -ne 0) { throw "NuGet pack failed with exit $LASTEXITCODE" }
     $package = Join-Path $packageRoot "Microsoft.Graphics.Win2D.$Version.nupkg"
     [ordered]@{ schema='win2d-source-package-result-v1'; path=$package; bytes=(Get-Item -LiteralPath $package).Length; sha256=(Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash.ToLowerInvariant() } |

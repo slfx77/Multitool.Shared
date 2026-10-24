@@ -1,0 +1,17 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+<!-- Standalone task: no SDK imports, dependency restore, project build or publication. -->
+<Project>
+  <UsingTask TaskName="NuGet.Build.Tasks.Pack.PackTask" AssemblyFile="$(MSBuildToolsPath)\NuGet.Build.Tasks.Pack.dll" />
+  <Target Name="PackNuspec">
+    <Error Condition="'$(NuspecFile)' == '' or !Exists('$(NuspecFile)')" Text="An existing prepared nuspec is required." />
+    <Error Condition="'$(NuspecBasePath)' == '' or '$(PackageOutputPath)' == ''" Text="Explicit local input and output paths are required." />
+    <PackTask PackItem="$(MSBuildProjectFullPath)"
+              NuspecFile="$(NuspecFile)"
+              NuspecBasePath="$(NuspecBasePath)"
+              PackageOutputPath="$(PackageOutputPath)"
+              NuspecOutputPath="$(PackageOutputPath)"
+              ContinuePackingAfterGeneratingNuspec="true"
+              IncludeBuildOutput="false"
+              NoPackageAnalysis="false" />
+  </Target>
+</Project>

@@ -1,5 +1,7 @@
 # Browser thumbnails and audio waveforms
 
+**Current execution authority (October 23, 2026):** [WORKING-STATE.md](../WORKING-STATE.md) contains the single finite checklist, November 1 target and November 14 hard deadline. Historical status and sequencing below retain their recorded evidence; they are not the current backlog. Windows GUI/CLI and Linux CLI are in scope; macOS support and validation are excluded. Original requirement IDs and TB1-TB6 remain required.
+
 This is an accepted addition to the unfinished Shared Multitool GUI and Processing
 Foundation program. It extends that program's milestones 3–6 and the existing
 [application workflows](application-migration-workflows.md). Existing milestones,

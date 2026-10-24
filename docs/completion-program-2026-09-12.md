@@ -1,5 +1,7 @@
 # Approved completion sequence
 
+**Current execution authority (October 23, 2026):** [WORKING-STATE.md](../WORKING-STATE.md) contains the single finite checklist, November 1 target and November 14 hard deadline. Historical status and sequencing below retain their recorded evidence; they are not the current backlog. Windows GUI/CLI and Linux CLI are in scope; macOS support and validation are excluded. Original requirement IDs and TB1-TB6 remain required.
+
 This records the accepted September 12 continuation of the existing Shared
 Multitool Foundation program. The requirement ledger remains [program.md](program.md);
 the [application workflows](application-migration-workflows.md) and accepted

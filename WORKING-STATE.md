@@ -28,7 +28,7 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 | NMT Zodiac retained extraction | Runtime `52874667` connects the existing retained input, staged output and retryable cleanup owners to GUI and CLI Zodiac extraction. Grammar, reporting and original cancellation boundaries remain. | Main `ed7c6496`, exact clean Shared `8ff08964`; separate P8 test checkpoint `a8ac01fb`. All 226 other inherited entries remain preserved. | All 57 cases / 32 methods pass. Current portable/Tests/Windows Full builds report 313/642/293 warnings, zero errors and zero affected-file findings; three bindings / 43 deployments match. The original fixture crash and seven test warnings remain historical. GUI, real corpus, clean-HEAD Tests, performance and release acceptance remain open. [Qualification](../NeversoftMultitool/docs/validation/zodiac-retained-extraction-20261023.json). |
 | NMT DTRZ CLI retained extraction | Committed `b46c60b2`: the CLI retains the original input, accepted listing and cleanup owner through extraction and retry. Parser, decoder and GUI behavior remain unchanged. | Main `b46c60b2`, exact clean Shared `8ff08964`; four source/test files and the existing handoff are committed. All 226 inherited entries remain. | All 60 cases / 42 methods pass, including nine new CLI cases. Portable/Tests/Windows Full: 313/642/293 warnings, zero errors and no affected-file findings. Three bindings / 43 deployments match. Execution returned normally at 23:58:50 UTC. Working-tree scope includes 36 unrelated dirty test inputs; GUI, corpus, platform and release remain open. |
 | NMT remaining mobile CLI routes | Committed `764dc844`: JAR, J2ME RAW and JAMDAT reuse retained inputs and retryable cleanup. JAR keeps output-before-snapshot-before-source ordering in both callers. Original probe/reporting/cancellation and parser/copy policies remain. | Main `764dc844`, exact clean Shared `8ff08964`; five source/test paths and the existing handoff committed. All 226 inherited entries, README and outside index preserved. | Current 87 distinct cases / 44 methods combine 78 retained passes with nine fresh repaired-fixture variants, 96 historical passing executions. Portable/Tests/Windows Full: 313/642/293 warnings, zero errors and no current affected-file findings; raw R1 S6966 hold remains historical. Three bindings / 43 deployments match. R2 owners returned normally00:36:33UTC. Working-tree Tests includes36 unrelated dirty sources; GUI/corpus/platform/release remain open. |
-| NMT script-export ownership | Reviewed four-path candidate applied: original marked cleanup reaches existing GUI and CLI owners; cancellation remains registered across retry and fences new source admission. Ordinary per-item errors and actual completed counts remain. | Four uncommitted source/test paths on main `764dc844`, exact clean Shared `8ff08964`; all226 inherited entries/index/README preserved. | Source review is clear; three app-only Full builds and 51 focused cases / 40 methods are being prepared. These candidate bytes have not yet been compiled or executed. Actual script GUI cancellation/source replacement, corpus and release remain open. |
+| NMT script-export ownership | Committed `c01b10e2`: marked unfinished cleanup reaches existing GUI and CLI owners; cancellation stays registered across retry and fences new source admission. Ordinary per-item errors and completed counts remain. | Four source/test paths plus the existing handoff committed at exact clean Shared `8ff08964`; all226 inherited entries/index/README preserved. | All51cases/40methods pass. Current portable/Tests/Windows Full313/642/293warnings, zero errors and no affected findings; three bindings cover5535physical/12selected sources and43normal deployments. Windows-only R2 retained R1 portable/Tests; original420second timeout/rawfalse and separate ownership recovery stay historical. All owners returned normally01:18:39UTC; root idle proof01:22:52UTC. GUI cancellation/source replacement, inherited dirty Tests, corpus/platform/release remain open. |
 | NMT legacy Xbox playback adapter | Committed in canonical NMT 5725b5c7: legacy RIFF reader feeds Shared range/PCM decoder; default codec-chain registration and original PCM staging connect playback and waveform thumbnails. | Initial playback checkpoint used exact55aa9d7e; prior waveform/PVR checkpointee9e03bd uses exact clean4d4f00b4. README, four prior staged deletions and unrelated changes are preserved. | Runtime Full313/0, Tests Full644/0 and Windows Full496/0 pass with zero affected findings and source/PDB/deployment binding. All50 ordinary cases /29methods plus one explicit original CarBrakeSqueal PCM oracle pass. Actual one-file GUI waveform and Play-to-Pause-to-Play observation pass; owner rejected above-waveform seek alignment. Named current mono centered pixels and independent halfseek now pass under the waveform row below. Listening, multichannel and broader GUI/release gates remain open. |
 | Shared waveform seekbar alignment | Canonical Shared4d4f00b4 commits stock-slider centering over the waveform and its scoped cost record. The old above-waveform capture remains rejected. | Committed NMTcb95e97f records exact clean Shared4d4f00b4; actual deployed WinUI matches. | Shared Full539warnings/0errors,0changed-constructor findings; NMT app-only Full293/0,7required source occurrences/two producers plus8retained dependency pairs pass. R1 timeout remains failed. Current AWE mono centered pixels, halfseek and paused navigation now pass at d96115d8/a8c1b056; NMT R5 now passes actual mono centered pixels, sharedhalfseek500 corroborated by independentnativefraction0.5, and selected pausednavigationreturn0; two PNGs286228bytes and normal app/CLI/reader/lease/HOLD retirement. Earlier zero-check selector attempt remains historical. Multichannel/listening/broader interaction remain open. [Current GUI evidence](docs/validation/nmt-current-gui-20261023.json). |
 | NMT BON material-count admission | Committed ee9e03bd: impossible v1/v3/v4 counts fail before list allocation, output or callbacks; valid grammar stays intact. | Canonical NMTee9e03bd/exact clean Shared4d4f00b4; source/PDB and deployed portable products match. | Fresh portable Full313/0 and Tests Full644/0; all98cases/73methods pass, including17new BON cases/5methods. Source-identical Windows gate retained without rebuild. GUI/corpus/release acceptance remains open. |
@@ -61,30 +61,30 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
 
 ## Active files and next actions
 
-- **SDK ownership:** no active SDK/native/GUI grant. All NMT mobile R2 owners,
-  readers, logs, leases and matching HOLD returned normally00:36:33 UTC; persistent
-  root118824/start12:32:15.4044837Z/thread19 remains alive and idle. Next script
-  qualification requires a fresh coordinated grant: Normal priority, two fixed
-  slots,1GiB physical/4GiB CURRENT commit headroom, one node, isolated compiler,
-  locked/no restore and60wrapper/240phase/120whole/30root margins.
-- **NMT:** canonical main `764dc844` commits mobile retained inputs and JAR
-  cleanup, following DTRZ`b46c60b2` and Zodiac`52874667`. Exact recorded/clean
-  working Shared `8ff08964` remains. The current87cases/44methods combine78
-  retainedR1 passes with9freshR2 variants,96historical passes; current Full
-  portable313/Tests642/Windows293warnings0errors/zero affected-file findings.
-  Three source/PDB bindings cover5534physical/19selected occurrences and43
-  deployments. Independent`9eec6bfe`, root`7fd9a1b8`, delivery`f448d620` preserve
-  rawR1S6966 quality hold and all226 inherited entries/index/README;36dirty
-  compiled Tests prevent a clean-HEAD whole-consumer claim.
-  Four reviewed script-export paths are now applied (`5886fc3b`, peer`fca76333`),
-  not built/tested. Next: three app-only Full producers and51cases/40methods.
-  Existing GUI source/CTS fence is source-reviewed; actual cancellation/source
-  replacement remains open. Historical R5 waveform pixels/halfseek/navigation
-  stay accepted at their source; six unchanged Shared waveform files and NMT
-  layout permit scoped retention without a routine centering rerun (`d84d574f`).
-  GUI/listening/fidelity/platform/release and M1/M6 reconciliation remain open.
-  The separate SafeDisc receiver is still untracked/ownership unconfirmed;
-  preserve its cohort and reconcile inherited test/golden/domain work separately.
+- **SDK ownership:** RETURNED. NMT script R2 ended normally at
+  2026-10-24T01:18:39UTC; same-root idle proof `9d4a9592` at01:22:52UTC.
+  No SDK/native/GUI workload is owned or queued. Persistent root118824/thread19
+  remains alive. R1 timeout and actual recovery `e0655684` remain separate from
+  the passing R2. Any next batch needs a fresh coordinated grant with Normal
+  priority, two fixed slots,1GiB physical/4GiB CURRENT commit headroom,
+  one node, isolated compiler and locked/no-restore controls.
+- **NMT:** canonical main `c01b10e2` commits script-export retirement through
+  existing GUI/global CLI ownership, following mobile `764dc844`, DTRZ `b46c60b2`
+  and Zodiac `52874667`. Exact recorded/clean working Shared `8ff08964` remains.
+  Script scope passes51cases/40methods with Full313/642/293warnings, zero errors
+  and no affected findings. Three current bindings cover5535physical/12selected
+  sources and43normal deployments; independent `302f3c25`, root `82759d1d`.
+  R1 Windows timeout/rawfalse and successful ownership recovery are preserved;
+  R2 Windows-only continuation retained the two valid earlier producers.
+  Prior mobile87distinctcases/44methods remain source-scoped evidence, not new
+  script executions. All226 inherited entries/index/README remain;36 unrelated
+  dirty compiled Tests prevent a clean-HEAD whole-consumer claim.
+  GUI script cancellation/source replacement remains open. Historical R5 mono
+  waveform centering/halfseek/navigation stays accepted at its recorded source.
+  Next application slice is the reviewed, unapplied OTV default-bank fingerprint
+  repair; no SDK grant or fresh result exists for it. GUI/listening/fidelity/
+  platform/release and inherited M1/M6 work remain open. Preserve the separate
+  untracked, ownership-unconfirmed SafeDisc receiver cohort.
 - **OTV:** ten source/test retirement adaptations and exact Shared `22a374b7`
   passed four Full targets and 142 distinct cases/95methods by composed results:
   141 retained passing cases plus two corrected method variants, one overlap.
@@ -148,7 +148,7 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
   all71cases/43methods pass with no changed-hunk findings. Source bindings,
   normal deployments and owner return qualify this portable component only.
   ImageSharp remains required; no16-bit performance or consumer claim follows.
-  NMT's separate working8ff pin excludes this candidate. Reporter remains
+  NMT's recorded/clean8ff pin excludes RGBA16. Reporter remains
   declined at0.0005241229090158421 against0.0005; the October23 diagnostic refuted
   translation dominance and established no tighter bound. A proposed two-edge
   identity cannot be evaluated from retained final boxes without its original
@@ -167,33 +167,42 @@ Original sources remain [application notes](../Feedback/BMT-NMT-AMT_Notes.txt) a
   explicitly allowed UI automation while away at 11:08 and said this authorization
   survives compaction; it remains valid unless revoked. Any run still requires
   fresh bounded admission/coordination. Earlier NMT mono owners returned normally.
-- **Report:** the owner approved restarting only the Foundation review server.
-  The refreshed page is live on127.0.0.1:8768, process55652, after identity-checked
-  replacement of the original88264. All88 feedback events are unchanged; image,
-  audio and video delivery and the connected page were verified read-only.
-
+- **Report:** the encoding/queue repair and current summaries are live at
+  http://127.0.0.1:8768/, review server108216 (01:36:36UTC). All88 feedback
+  events/80 latest item answers remain byte-exact;24 encoding-broken matches
+  were restored. Existing open-page save token is retained; no forced reload.
+  All reviewed samples default to history, including issue notes; genuinely new
+  evidence stays queued. The corrected BMT BAR bottom-overlay capture is a new
+  review card with its actual older capture epoch and owner acceptance pending.
+  No native desktop interaction occurred during this page repair.
 Historical scheduling, evidence and source-specific active-file notes are retained
 in [the October 23 working history](WORKING-HISTORY-20261023.md).
 
 ## Owner review
 
-The refreshed [checklist and item feedback page](http://127.0.0.1:8768/) is live
-with all 85 existing item baselines preserved and one added anisotropy card:
-48 requirements and 38 sample cards, 150 exact sample aliases and 65 inline
-examples (57 images, seven audio clips and one video). The October23 snapshot
-records current checkpoints; this linked work record may advance afterward.
-Current dispositions are overlays; older answers do not approve newer evidence.
-Resolved reviewed items are hidden while their feedback and history remain.
-The 88-event feedback ledger is unchanged, SHA-256
-`5ac9839675ad1490ab95a5a91a5f1120fbe3dd26e5c6ae6a4cd9078a0f6c3fdf`.
+The refreshed [checklist and item feedback page](http://127.0.0.1:8768/) contains
+48 requirements and39sample cards,152aliases and66inline examples
+(58images, seven audio clips and one video). All86 prior item baselines and
+150prior aliases were preserved when adding the actual BMT BAR replacement.
+Current progress overlays now match the recorded application checkpoints;
+old feedback never approves changed replacement evidence.
 
-The owner's explicit approval resolved the earlier automatic-review rejection.
-Only the existing Foundation service was restarted; no alternate writer was
-created and no feedback was submitted, edited or replayed. A follow-up restart
-corrected one stale Oregon Trail remaining-work sentence while retaining the
-page token. All86 items and150 aliases are served; the88-event ledger remains
-byte-exact. [Activation receipt](TestOutput/foundation-owner-review-20261018/prepared-review-current-heads-20261023-r6/approved-restart.json).
+The encoding repair restored66display strings and24original feedback matches.
+All88 events remain unchanged (SHA-256
+`5ac9839675ad1490ab95a5a91a5f1120fbe3dd26e5c6ae6a4cd9078a0f6c3fdf`),
+with80current saved item answers and zero orphaned earlier answers. Reviewed
+sample cards are hidden by default, including reviewed notes/issues; the history
+toggle reveals them. At deployment six new cards awaited review and33sample
+cards were in history. Dirty/pending edits remain visible. A compact follow-up
+list retains the unfixed BMT music issue and links superseded Notes-pane/NMT
+seekbar complaints to their replacement evidence. Owner replacement acceptance
+and whole-GUI acceptance remain open.
 
+Only the existing loopback review service was restarted. Feedback was not
+submitted, rewritten or replayed; the existing page token and all media source
+files were retained. The owner's open tab was not forcibly reloaded.
+[Encoding/queue receipt](TestOutput/foundation-owner-review-20261018/encoding-queue-repair-20261023/activation.json).
+[Current-summary receipt](TestOutput/foundation-owner-review-20261018/current-summary-repair-20261024/activation.json).
 Current AWE native and actual GUI captures are linked in the current matrix and
 [GUI receipt](docs/validation/awe-current-gui-20261023.json): mono centered waveform,
 halfseek, navigation and BFBB front-facing viewer/gallery have named evidence.

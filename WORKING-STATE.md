@@ -624,19 +624,38 @@ checks passed; 95cases/27methods are selected, not yet credited. Full portable/T
 qualification and Windows publication are combined, followed by explicit --no-gui
 help and original DialogueViews JSON. Normal references and unchanged locks remain
 required. Runner SHAefb3b5ce4cb6728f476a533b4a5dc0bc2f632da49242c078ccad085e0ff5b7c1;
-no GUI, commit or completed-candidate acceptance yet. Successful phases will be retained
-if a later phase fails, rather than restarting the batch.
+Locked restore and the Full portable build have passed; portable19m46.46s,
+16,839warnings/0errors, DLL3954791d1f29f7ad40754df0333870a21424946b6ed9502e9eb39a5fdc959e6f.
+Tests compilation began23:56 and is actively compiling. No test, Windows publish,
+GUI or completed-candidate acceptance is credited yet. Successful phases will be
+retained if a later phase fails, rather than restarting the batch.
 
-In parallel, the quality track is migrating OTV's authored indexed-resource pixels
-through the existing DecodedImage/raw-PNG path: PalettedImageRenderer,
-PreparedResourceImage, RawBitmapConverter and BitmapResourceConverter, plus focused
-existing tests. Preserve bottom-up padded rows, missing-index/palette defaults,
-opaque alpha, captured palette identity, cancellation and source ownership. Ordinary
-BMP decoding stays unchanged. This is source-only work; no SDK overlap or pin change.
+The next quality candidate is ready in OTV: four converter files and two existing
+test files move authored indexed-resource pixels through the existing
+DecodedImage/raw-PNG path. Root and independent source reviews found no blocking
+issue. The candidate preserves bottom-up padded rows, missing-index/palette defaults,
+opaque alpha, PNG density, captured palette identity, cancellation and source
+ownership. Ordinary BMP decoding and public compatibility APIs stay unchanged.
+The exact selection is63cases/49methods, including four original game-resource
+cases. No cases have run for this candidate yet. One combined Full portable/Tests
+batch and one original hunt-background PNG are prepared next after BMT returns
+the heavy slot; no SDK overlap or pin change. Six source hashes are frozen in the
+qualification preparation. This removes four direct WriteImage calls and the
+indexed branch of a fifth; it does not remove the package.
 The bounded census found two NMT callers of the explicit ImageSharp decoder API and
 40calls to the two WriteImage overloads across27files (NMT31/21,OTV9/6). The indexed
 migration reduces actual application use; it does not close remaining public APIs,
 CMYK/YCCK, animation, metadata or advisories. ImageSharp remains3.1.12; no upgrade.
+
+The existing Reporter diagnostic helpers are now prepared and root reviewed for
+one bounded no-export run after the consumer batch. Preparation helper SHA256
+ed6e6db4ab5937eaecd16ec81b5ae4ec0355f762949b2d590a08f72ed01cabbc and reusable body
+879e93c18e2958b585c686e7428fb3e07ba17363d1ea27f71420c6cb45c6cfa3 capture the same
+live vertex155 candidate, original weight slots, and final scalar proof selection.
+All14constant payload guards currently match. A separate diagnostic owner does
+not change the exhausted production allowance. Limit180seconds with165second
+cancellation; no output model, new SDK build or claimed result. A different refusal
+or failure to reproduce the bound stops attribution. No helper execution yet.
 
 M6 source/relink preparation now retains15pinned compressed source archives for11
 covered library families plus Native/ImageMagick/Dependencies/Configure. Added source
@@ -747,6 +766,15 @@ point or closed predecessor/raw-input hypotheses.
    follows. The explicitly scheduled04:10 retry on BMT`ebe0165c9` with a1.5GiB
    per-process managed-heap cap, conservative collection and serial compilation
    failed in the main compiler with out-of-memory after3m22.99s (5warnings/1error).
+   The October24 late reassessment distinguishes this managed allocation failure
+   from proven VM exhaustion: no contemporaneous heap/RSS/kernel-OOM measurements
+   were retained. The existing NMT preparation log records1,311MiB available RAM
+   and1,023MiB free swap before that separate run; these are historical guest
+   counters, not current capacity. BMT's retry omitted the one-processor limit
+   used by successful NMT. A next explicitly scheduled experiment can assess
+   fresh guest capacity before choosing a bounded higher compiler cap and one
+   processor; do not start WSL merely to sample it or infer guest capacity from
+   Windows commit headroom. No VM/configuration change or blind retry is made.
    Help and literal-LIP execution did not run. Ubuntu has stopped; no global VM
    setting changed. The next coherent BMT candidate needs an explicitly scheduled
    capacity adjustment or a separate adequate Linux runner, not another identical
@@ -1119,7 +1147,7 @@ vulnerability-audit clearance. No inherited corpus-oracle changes were accepted.
 
 ## Early deadline risks and decisions
 
-- **Animation:** Reporter's latest reduced query bound is
+- **Animation:** Reporter's retained GLB reduced query bound is
   `0.0005241229090158421`, above unchanged `0.0005`; 436,094 source-work units,
   three attempts, signed-cut depths 6/2/6. Experiment `dfe092dc` produced no
   real-model improvement and was withdrawn in `25d33818`. Its binaries/results
@@ -1130,9 +1158,15 @@ vulnerability-audit clearance. No inherited corpus-oracle changes were accepted.
   raw-input enumeration hypothesis is also closed by its actual cardinalities.
   A tighter relational proof remains a deadline risk; independent animated
   Blender qualification is independently blocked by the persistent1,048,576 work
-  cap. Key-aligned refinement reduces attempts12 to3; complete geometry windows
-  still subdivide to nanosecond intervals. The current assessment isolates that
-  bound failure and does not repeat a complete conversion unchanged.
+  cap. The accepted stored-byte identities at8ac5a852 bring Blender vertex149
+  below0.0005m, but its one changed preparation then refuses vertex155/node42 at
+  0.000523029366320023m. The retained detailed diagnostic contains vertex149's
+  candidate, not vertex155's key-time/value identities. Matching revision84 is
+  insufficient because refinement is geometry dependent. Source-only preparation
+  is therefore limited to capturing the actual failing candidate and final terms
+  in the existing no-export diagnostic. No new algorithm or complete conversion
+  is justified by the old vertex149 arrays. Key-aligned refinement reduces
+  attempts12 to3; complete geometry windows still subdivide to nanosecond intervals.
   Use four-hour decisions/eight-hour approach-change limits. GLB and Blender
   remain independent; complete clips and bounded losses remain mandatory.
 - **Domain integration:** existing LIP/TRI/clock/rig primitives do not equal a
@@ -1170,6 +1204,9 @@ threaten the hard deadline and a recovery schedule within it.
 
 The existing [review page](http://127.0.0.1:8768/) remains the owner-facing visual,
 audio and video review surface. Its catalog and saved answers are preserved.
+The Foundation listener was absent on October24 at23:57. The existing service was
+started without a window (PID51656); the current record was served byte-exact and
+catalog/feedback bytes were unchanged. The separate8767listener was untouched.
 The October 23 repair restored 66 display strings and 24 prior feedback matches;
 88 recorded events / 80 answers / zero orphans were verified at that repair, not
 asserted as forever-current counts. Reviewed items default to history, including
@@ -1213,49 +1250,51 @@ server restart, media copy or forced browser reload is needed for this record.
 
 ## October 24 working checkpoint
 
-**1/6 milestones closed; five remain.** M1 accepted October24 after source/pin/
-requirement reconciliation and original-oracle qualification. Delivered since
-that closure: original Skyrim LIP decoding, actor sources, complete-actor/skin
-rendering (`bedc8b99c`), baked expression binding (`51961cec9`), and original-clock/
-same-FUZ integration (`ebe0165c9`); NMT generated
-metadata for animation, N64, legacy and model export; Microsoft package notices;
-and AWE/OTV pinned build-policy imports. AWE/NMT/OTV locked Linux source builds
-and named CLI checks passed at their recorded checkpoints. BMT Linux remains
-open after its explicit1.5GiB compiler-cap retry failed. Detailed acceptance stays scoped in the
-source table and active rows; these deliveries do not close M2-M6.
+**1/6 milestones closed; five remain.** M1 was accepted October24. The current
+source table and24-row checklist above remain authoritative; completed slices
+below do not imply completion of an entire application or milestone.
 
-M3 BMT FM implementation is delivered; bounded M4 NIF adoption continues.
-NMT PSS/Win2D adoption is committed atb24bb6ed with48cases and all affected build
-stages passed;204 inherited entries remain unchanged. The canonical policy repair
-passes144checks. BMT FM3c64ae032 passes183cases and Full portable/Tests/Windows;
-its original83.34s export is on the existing review page, with feedback preserved. AWE adoption is committed. Skyrim direct-NPC inheritanceb3992036e passes133cases and
-portable/Windows builds. FNV Xbox360target/product/INI/Euler semantics are proved
-at2bbdc19ed/cb33b11f7, but the missing PC plaintext witness blocks production head
-admission. M4's reference-relative experiment was withdrawn after its unchanged
-actual refused-vertex bound; a different proof approach is required before another
-complete conversion. M6 delivered AWE/NMT source/licensing guidance, the assessed
-analyzer replacement, revised Windows memory admission and source-only Linux
-validation repairs. Six scoped Shared quality changes are reviewed but unbuilt.
-Existing speech/baked binding acceptance retains its scope.
-An authentic author-supplied
-Creation Kit table fixture supports the committed27-case layout batch; exact style
-and native presentation acceptance remain open. The approved local Win2D package
-and canonical adoption are committed at2c9e3e7a;19 actual windowless package-built
-checks pass. BMT FM3c64ae032 deliberately advances Shared to3afc12f0; OTV remainscb766e5b at2c9e3e7a.
-Their portable/focused-test/Windows gates pass, including BMT's three companions.
-AWE adoption92c475bd also passes its Full/build/saved-file gates at2c9e3e7a.
-NMT's48cases and Windows/probe continuation pass at the qualified policy repair. Current
-platform publishes and consolidated application acceptance remain open. No platform support change
-or public operation has occurred.
+Delivered today: the Skyrim source/actor/expression/voice bindings and authored
+statistics/inventory generation; BMT FM playback/export, source-bound archive
+spooling and cancellation, and original Creation Kit table/link/fill/stacking
+presentation. NMT and OTV image migrations and all four consumers' deliberate
+Shared policy/pin adoption are committed. Shared's stored-byte animation identities
+pass36Core and24Blender cases; its separate JSON/ownership quality correction at
+a7b82361 passes28cases and a Full build. Exact commits and limits are above.
 
-November1 remains an aggressive target, not a reliable forecast. Reporter proof
-limits, remaining actor/native bindings, licensing disposition and final platform/
-GUI acceptance threaten it; none is waived. November14 remains the hard deadline.
-All activity here is implementation, source review and bounded compilation/tests;
-no memory-admission wait is recorded for the completed batches. Historical labor
-hours are not inferred from elapsed session time. Saved feedback and existing
-visual/audio/video evidence remain intact; no new live-playback acceptance is
-claimed by these source and portable checks.
+Platform progress now includes NMT8f23bde5's current locked Linux source build,
+native PNG checks and actual published original-model/bitmap conversions. OTV
+ee4ec8a1's Full Windows publish and published help/capabilities/original521-resource
+scan passed23:32. Earlier AWE/OTV Linux source checks retain their recorded scope.
+BMT's combined Full dialogue build/tests and Windows publish started23:36;
+its portable phase passed23:56 and Tests compilation is running. Later phases
+are not assigned a pass in advance. BMT Linux, current AWE publication,
+remaining platform delivery checks and consolidated native application acceptance
+remain open. All four consumer pins areac858b2a; inherited files are preserved.
+
+Parallel source work is restricted to the bounded vertex155 diagnostic and OTV's
+six-file indexed-image candidate. The latter is reviewed and ready for63focused
+cases plus one original PNG after BMT returns the build slot. It removes actual
+ImageSharp image-object use on these paths, but the dependency and other image
+contracts remain. The Magick modified-dependency relink/replacement gate remains
+open and is not a reason to stop independent implementation.
+
+The revised Windows admission rule uses current commit capacity, including the
+allocated page file, with no independent physical-RAM veto. A23:50 check during
+active compilation found50.4GiB commit headroom and5.9GiB available physical RAM.
+Heavy workloads remain serialized with bounded compiler heaps; no OS/page-file
+settings or incidental WSL startup were used. No memory-admission wait is recorded
+for the completed batches. Historical labor hours are not inferred from session
+elapsed time.
+
+November1 is not yet a reliable forecast. Reporter interval proof, missing
+production head-channel evidence, remaining native application/domain acceptance,
+distribution/relink obligations and repository-wide quality closure threaten the
+schedule. November14 is unchanged. The October25 assessment must turn these
+specific open obligations into decisions and dates within that deadline. Saved
+feedback and existing visual/audio/video evidence remain intact; these builds and
+portable checks do not establish new live-playback acceptance. No public operation
+or platform-scope change occurred.
 
 ## October 23 working-day checkpoint
 

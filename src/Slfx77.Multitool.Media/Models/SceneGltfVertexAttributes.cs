@@ -251,7 +251,7 @@ internal static class SceneGltfVertexAttributes
     {
         var attributes = new JsonArray();
         foreach (var descriptor in descriptors)
-            attributes.Add(new JsonObject
+            attributes.Add((JsonNode)new JsonObject
             {
                 ["attribute"] = descriptor.Attribute, ["ordinal"] = descriptor.Ordinal, ["name"] = descriptor.Name,
                 ["semantic"] = descriptor.Semantic, ["componentType"] = descriptor.ComponentType.ToString(),

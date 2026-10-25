@@ -31,7 +31,7 @@ internal static class SceneGltfTransformBasisBuilder
         foreach (var basis in source.TransformBases)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            bases.Add(new JsonObject { ["node"] = basis.NodeIndex, ["postTransform"] = Matrix(basis.PostTransform) });
+            bases.Add((JsonNode)new JsonObject { ["node"] = basis.NodeIndex, ["postTransform"] = Matrix(basis.PostTransform) });
         }
 
         clip["bases"] = bases;

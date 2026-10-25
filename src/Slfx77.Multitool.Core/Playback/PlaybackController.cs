@@ -8,7 +8,9 @@ namespace Slfx77.Multitool.Core.Playback;
 public sealed class PlaybackController : IDisposable
 {
     private readonly object _gate = new();
+#pragma warning disable CA2213 // Canceled commands can still release retired semaphores. No AvailableWaitHandle is created; managed state is reclaimed after the commands finish.
     private SemaphoreSlim _commands = new(1, 1);
+#pragma warning restore CA2213
     private bool _disposed;
     private CancellationTokenSource _generation = new();
     private IPlaybackSession? _session;
@@ -158,7 +160,9 @@ public sealed class PlaybackController : IDisposable
             if (_session is null) return false;
             session = _session;
             version = _version;
+#pragma warning disable CA2000 // The using below owns linked on every path; only a field read follows its creation inside this lock.
             linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _generation.Token);
+#pragma warning restore CA2000
             commands = _commands;
         }
 

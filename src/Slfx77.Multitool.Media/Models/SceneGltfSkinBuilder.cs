@@ -25,13 +25,13 @@ internal static class SceneGltfSkinBuilder
             foreach (var joint in skin.JointNodeIndices)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                joints.Add(JsonValue.Create(joint));
+                joints.Add((JsonNode)joint);
             }
 
             var item = new JsonObject { ["name"] = skin.Name, ["joints"] = joints };
             if (skin.SkeletonRootNodeIndex is { } skeleton) item["skeleton"] = skeleton;
             if (skin.ExtrasJson is not null) item["extras"] = JsonNode.Parse(skin.ExtrasJson);
-            result.Add(item);
+            result.Add((JsonNode)item);
         }
 
         return result;

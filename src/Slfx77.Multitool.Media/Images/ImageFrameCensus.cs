@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Buffers.Binary;
-using SixLabors.ImageSharp.Formats;
 
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Counts bounded container frame headers without decompressing or retaining encoded payloads.</summary>
 /// <remarks>
-///     ImageSharp 3.1.12 omits PNG frame metadata, counts WebP animation-loop chunks and reads the
-///     complete TIFF directory chain before applying MaxFrames. This census supplies explicit prefix limits;
-///     all pixel decoding and animation compositing remain in ImageSharp.
+///     This census supplies explicit prefix limits independently of any codec. GIF/WebP selected prefixes
+///     carry bounded encoded extents; TIFF retains its masked next-directory pointer. Pixel decoding and
+///     compositing belong to the native raster boundary or the existing in-process PNG compositor.
 /// </remarks>
 internal sealed class ImageFrameCensus
 {
@@ -40,6 +39,12 @@ internal sealed class ImageFrameCensus
     /// <summary>Gets the decoder-specific iteration limit for the structurally admitted prefix.</summary>
     internal uint DecoderFrameLimit { get; private set; }
 
+    /// <summary>Gets the forced raster format established by the container signature.</summary>
+    internal string? FormatName { get; private set; }
+
+    /// <summary>Gets the selected GIF/WebP encoded prefix extent, excluding any synthetic GIF trailer.</summary>
+    internal long? EncodedPrefixLength { get; private set; }
+
     /// <summary>Gets the relative next-IFD field to mask for a selected TIFF prefix, otherwise null.</summary>
     internal long? TiffNextPointerOffset { get; private set; }
 
@@ -47,11 +52,10 @@ internal sealed class ImageFrameCensus
     /// <param name="input">Readable, seekable source positioned at the encoded image.</param>
     /// <param name="policy">Per-frame and aggregate decoded-pixel limits.</param>
     /// <param name="requestedCount">An explicit selected prefix length, or null for frame discovery.</param>
-    /// <param name="identificationOptions">Existing private single-frame options for known static formats.</param>
     /// <param name="token">Cancels every physical metadata read and seek.</param>
     /// <returns>The independent census and decoder-specific bounded prefix description.</returns>
     internal static ImageFrameCensus Read(Stream input, ImageFramePolicy policy, int? requestedCount,
-        DecoderOptions identificationOptions, CancellationToken token)
+        CancellationToken token)
     {
         var scan = new ImageFrameCensus(input, policy, requestedCount, token);
         Span<byte> header = stackalloc byte[12];
@@ -60,16 +64,29 @@ internal sealed class ImageFrameCensus
         token.ThrowIfCancellationRequested();
         input.Position = scan._origin;
         if (read >= 6 && (header[..6].SequenceEqual("GIF87a"u8) || header[..6].SequenceEqual("GIF89a"u8)))
+        {
+            scan.FormatName = "GIF";
             scan.ReadGif();
+        }
         else if (read >= 8 && header[0] == 137 && header[1..8].SequenceEqual("PNG\r\n\x1a\n"u8))
+        {
+            scan.FormatName = "PNG";
             scan.ReadPng();
+        }
         else if (read >= 12 && header[..4].SequenceEqual("RIFF"u8) && header[8..12].SequenceEqual("WEBP"u8))
+        {
+            scan.FormatName = "WEBP";
             scan.ReadWebp();
+        }
         else if (read >= 4 && (header[..2].SequenceEqual("II"u8) || header[..2].SequenceEqual("MM"u8)))
+        {
+            scan.FormatName = "TIFF";
             scan.ReadTiff();
+        }
         else
         {
-            var info = ImageHeaderAdmission.Read(input, identificationOptions, token, staticOnly: true);
+            var info = ImageHeaderAdmission.ReadFrame(input, null, token);
+            scan.FormatName = info.Format;
             if (info.Format is not ("JPEG" or "BMP" or "PBM" or "QOI" or "TGA"))
                 scan.Unsupported("This image format has no bounded frame-layout adapter.");
             else
@@ -121,7 +138,7 @@ internal sealed class ImageFrameCensus
         return Limit(ImageFrameInspectionStatus.UnsupportedLayout, diagnostic);
     }
 
-    /// <summary>Scans GIF descriptors and sub-block lengths; ImageSharp retains responsibility for LZW and disposal.</summary>
+    /// <summary>Scans GIF descriptors and complete selected sub-block extents; the native decoder owns LZW and disposal.</summary>
     private void ReadGif()
     {
         Span<byte> header = stackalloc byte[13];
@@ -154,10 +171,13 @@ internal sealed class ImageFrameCensus
                 return;
             }
 
-            if (!AddFrame(width, height, checked((uint)_count + 1))) return;
+            var continueScan = AddFrame(width, height, checked((uint)_count + 1));
+            if (!continueScan && _requestedCount != _count) return;
             if ((descriptor[8] & 128) != 0) Skip(3L << ((descriptor[8] & 7) + 1));
             _ = ReadByte();
             SkipGifBlocks();
+            EncodedPrefixLength = _input.Position - _origin;
+            if (!continueScan) return;
         }
     }
 
@@ -291,6 +311,7 @@ internal sealed class ImageFrameCensus
                         return;
                     }
 
+                    EncodedPrefixLength = end - _origin;
                     if (!AddFrame(width, height, iterations)) return;
                 }
                 else if (type.SequenceEqual("EXIF"u8) || type.SequenceEqual("XMP "u8))
@@ -313,6 +334,7 @@ internal sealed class ImageFrameCensus
                 // Inspect only this static payload's fixed dimensions, not arbitrary following chunks.
                 Seek(_input.Position - 8);
                 var dimensions = ReadWebpPixelHeader(containerEnd);
+                EncodedPrefixLength = end - _origin;
                 _ = AddFrame(dimensions.Width, dimensions.Height, 1);
                 return;
             }

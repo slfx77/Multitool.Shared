@@ -6,7 +6,7 @@ namespace Slfx77.Multitool.Media.Images;
 /// <remarks>
 ///     The byte budget reserves every retained full-canvas RGBA frame, one canvas-sized pixel scratch
 ///     buffer and the independent returned RGBA array. It is not a bound on compressed data, codec working
-///     storage, metadata or total process memory. Decoder allocation groups have a separate ceiling.
+///     storage, metadata or total process memory. Native codec workspace is additional to this managed RGBA budget.
 /// </remarks>
 public sealed class ImageFramePolicy
 {

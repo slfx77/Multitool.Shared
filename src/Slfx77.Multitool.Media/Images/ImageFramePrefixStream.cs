@@ -13,6 +13,9 @@ internal sealed class ImageFramePrefixStream : Stream
     private readonly CancellationToken _cancellation;
     private readonly Stream _input;
     private readonly long _length;
+    private readonly long _sourceLength;
+    private readonly bool _gifTrailer;
+    private readonly byte[]? _riffLength;
     private readonly long? _mask;
     private readonly long _origin;
     private readonly bool _allowSeekPastEnd;
@@ -57,9 +60,37 @@ internal sealed class ImageFramePrefixStream : Stream
         _origin = origin;
         _allowSeekPastEnd = allowSeekPastEnd;
         _length = length;
+        _sourceLength = length;
         _mask = tiffNextPointerOffset;
         _cancellation = cancellationToken;
         input.Position = origin;
+    }
+
+    /// <summary>Bounds native GIF/WebP reads to the admitted prefix without copying or changing source bytes.</summary>
+    /// <param name="input">The retained original stream.</param>
+    /// <param name="origin">Its original encoded-image offset.</param>
+    /// <param name="census">The selected prefix, including its exact GIF/WebP extent or TIFF terminal pointer.</param>
+    /// <param name="cancellationToken">Cancels every physical read.</param>
+    internal ImageFramePrefixStream(ImageFrameCensus census, Stream input, long origin,
+        CancellationToken cancellationToken)
+        : this(input, origin, census.TiffNextPointerOffset, cancellationToken)
+    {
+        if (census.EncodedPrefixLength is not { } extent)
+        {
+            return;
+        }
+        if (extent < 0 || extent > _length)
+        {
+            throw new InvalidDataException("The selected image prefix exceeds its source.");
+        }
+        _sourceLength = extent;
+        _gifTrailer = census.FormatName == "GIF";
+        _length = checked(extent + (_gifTrailer ? 1 : 0));
+        if (census.FormatName == "WEBP")
+        {
+            _riffLength = new byte[4];
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(_riffLength, checked((uint)(extent - 8)));
+        }
     }
 
     /// <summary>Whether the borrowed view still admits reads.</summary>
@@ -107,7 +138,11 @@ internal sealed class ImageFramePrefixStream : Stream
         ThrowIfDisposed();
         _cancellation.ThrowIfCancellationRequested();
         if (_position > _length) return 0;
-        var count = (int)Math.Min(buffer.Length, _length - _position);
+        if (_position >= _sourceLength)
+        {
+            return ReadTrailer(buffer);
+        }
+        var count = (int)Math.Min(buffer.Length, _sourceLength - _position);
         _input.Position = checked(_origin + _position);
         var read = _input.Read(buffer[..count]);
         Mask(buffer[..read], _position);
@@ -145,7 +180,11 @@ internal sealed class ImageFramePrefixStream : Stream
             : null;
         var token = linked?.Token ?? (_cancellation.CanBeCanceled ? _cancellation : cancellationToken);
         if (_position > _length) return 0;
-        var count = (int)Math.Min(buffer.Length, _length - _position);
+        if (_position >= _sourceLength)
+        {
+            return ReadTrailer(buffer.Span);
+        }
+        var count = (int)Math.Min(buffer.Length, _sourceLength - _position);
         _input.Position = checked(_origin + _position);
         var read = await _input.ReadAsync(buffer[..count], token).ConfigureAwait(false);
         Mask(buffer.Span[..read], _position);
@@ -183,11 +222,34 @@ internal sealed class ImageFramePrefixStream : Stream
     /// <param name="start">Their first relative source offset.</param>
     private void Mask(Span<byte> bytes, long start)
     {
+        if (_riffLength is not null)
+        {
+            var first = Math.Max(start, 4);
+            var end = Math.Min(start + bytes.Length, 8);
+            if (end > first)
+            {
+                _riffLength.AsSpan((int)(first - 4), (int)(end - first)).CopyTo(bytes[(int)(first - start)..]);
+            }
+        }
         if (_mask is not { } pointer) return;
         var overlapStart = Math.Max(start, pointer);
         var overlapEnd = Math.Min(start + bytes.Length, pointer + 4);
         if (overlapEnd > overlapStart)
             bytes.Slice((int)(overlapStart - start), (int)(overlapEnd - overlapStart)).Clear();
+    }
+
+    /// <summary>Supplies only a synthetic GIF terminator after the final selected payload, never an unselected byte.</summary>
+    /// <param name="buffer">The caller's borrowed read destination.</param>
+    /// <returns>One trailer byte, or zero at the bounded end.</returns>
+    private int ReadTrailer(Span<byte> buffer)
+    {
+        if (!_gifTrailer || _position != _sourceLength || buffer.IsEmpty)
+        {
+            return 0;
+        }
+        buffer[0] = 0x3b;
+        _position++;
+        return 1;
     }
 
     /// <summary>Rejects use after the view retires without consulting the still-borrowed source.</summary>

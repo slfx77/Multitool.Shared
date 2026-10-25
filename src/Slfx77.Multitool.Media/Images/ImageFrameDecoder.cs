@@ -4,7 +4,6 @@ using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.Memory;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
 
@@ -14,29 +13,19 @@ namespace Slfx77.Multitool.Media.Images;
 /// <remarks>
 ///     Calls borrow one readable, seekable stream and restore its incoming position without closing it.
 ///     The owner must serialize access and keep its bytes unchanged through each call. Calls read seekable
-///     input directly through a cancellable borrowed view, avoiding ImageSharp's asynchronous input staging.
-///     Static first-frame pixels use a private Magick.NET Q16 decoder when its conservative buffer allowance fits
-///     the existing allocation ceiling. The prior decoder remains responsible for larger frames, animation/multipage
-///     containers and caller-supplied options. Metadata admission and indexed selection remain unchanged.
-///     ImageSharp compatibility calls use one worker, skip metadata and retain no
-///     allocator pool. Identification uses a 128 MiB allocation-group ceiling; decoding raises that ceiling
-///     when needed to hold the admitted RGBA frame, rounded up to whole MiB. These are allocation-group
-///     limits, not a total process-memory guarantee. The caller's pixel policy bounds each decoded frame
-///     and the independent returned RGBA array. No resizing occurs. Calls are synchronous and should run
-///     on the existing media worker rather than a UI thread. Fits and Decode retain their tolerant single-frame
-///     behavior. Indexed selection separately preflights bounded GIF, PNG/APNG, WebP and uniform classic TIFF
-///     prefixes, then delegates pixel decoding and compositing to pinned ImageSharp 3.1.12. Its pixel budget
-///     includes retained prefix frames, one scratch canvas and the copied result; codec working memory and
-///     metadata remain additional allocations subject to the separate allocation-group ceiling.
-///     Cancellation is checked at source reads, metadata steps and pixel-copy segments; synchronous codec
-///     computation between source reads cannot be interrupted through the public ImageSharp API.
-///     DecodeFirstFrame instead retains the caller's explicit decoder and options without adding identification,
-///     dimension limits or allocator settings; its caller retains responsibility for those existing policies.
+///     input directly through cancellable borrowed views. Forced native raster codecs and the in-process PNG
+///     compositor decode samples without normalization, resizing, orientation or ICC/gamma application.
+///     Indexed selection preflights GIF, PNG/APNG, WebP and uniform classic TIFF prefixes. GIF/WebP views
+///     hide unselected bytes; TIFF masks only the terminal next-directory pointer. Pixel budgets cover the
+///     admitted RGBA canvases, scratch and result, not native codec workspace or total process memory.
+///     CMYK/YCCK is necessarily converted to RGB by the native codec without an inferred device profile.
+///     Calls are synchronous and belong on the existing media worker. Cancellation is checked at reads,
+///     metadata steps and pixel copies; synchronous native work between callbacks is not always interruptible.
+///     The original DecodeFirstFrame overload accepting a decoder and options remains a separate compatibility
+///     boundary: exact supplied options, metadata, failure messages and decoder calls are unchanged.
 /// </remarks>
 public static class ImageFrameDecoder
 {
-    private static readonly DecoderOptions IdentificationOptions = CreateOptions(128);
-
     /// <summary>Checks first-frame dimensions without decoding its pixel data.</summary>
     /// <param name="input">Borrowed encoded image positioned at its first byte; its position is restored.</param>
     /// <param name="maximumPixels">Positive inclusive limit for the first frame's pixel count.</param>
@@ -56,7 +45,7 @@ public static class ImageFrameDecoder
         return WithRestoredPosition(input, () =>
         {
             using var borrowed = new ImageFramePrefixStream(input, input.Position, null, cancellationToken);
-            var info = ImageHeaderAdmission.Read(borrowed, IdentificationOptions, cancellationToken);
+            var info = ImageHeaderAdmission.ReadFrame(borrowed, null, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             return FitsDimensions(info.Width, info.Height, maximumPixels, maximumEdge);
         });
@@ -82,26 +71,83 @@ public static class ImageFrameDecoder
         return WithRestoredPosition(input, () =>
         {
             using var borrowed = new ImageFramePrefixStream(input, input.Position, null, cancellationToken);
-            var info = ImageHeaderAdmission.Read(borrowed, IdentificationOptions, cancellationToken);
+            var info = ImageHeaderAdmission.ReadFrame(borrowed, null, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (!FitsDimensions(info.Width, info.Height, maximumPixels, maximumEdge))
                 throw new NotSupportedException("The image dimensions exceed the image decoding policy.");
 
             borrowed.Position = 0;
-            var allowance = (long)AllocationLimitMegabytes(info.Width, info.Height) * 1024 * 1024;
-            var format = info.Format;
-            // CMYK/YCCK conversion remains the original decoder's contract, not an inferred native colorspace transform.
-            var colorSupported = info.StaticJpegColorSupported;
-            if (colorSupported && StaticImagePixels.Fits(info.Width, info.Height, 4, borrowed.Length, allowance) &&
-                StaticImagePixels.Supports(borrowed, format, cancellationToken))
-                return StaticImagePixels.Decode(borrowed, format!, info.Width, info.Height, allowance, cancellationToken);
-
-            using var image = Image.Load<Rgba32>(DecodeOptions(info.Width, info.Height), borrowed);
-            cancellationToken.ThrowIfCancellationRequested();
-            if (image.Width != info.Width || image.Height != info.Height)
-                throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
-            return CopyFramePixels(image.Frames.RootFrame, cancellationToken);
+            return DecodeNeutral(borrowed, info.Format!, false, true, info.Width, info.Height, cancellationToken);
         });
+    }
+
+    /// <summary>Decodes a caller-selected ordinary raster without exposing a third-party decoder or options object.</summary>
+    /// <param name="input">Borrowed readable, seekable encoded input; its incoming position is restored.</param>
+    /// <param name="formatName">The exact forced format name: PNG, JPEG, GIF, BMP, TIFF, WEBP, PBM, QOI or TGA.</param>
+    /// <param name="validateCompleteImage">Validates all supported animation/TIFF frames before returning frame zero; static formats expose one image.</param>
+    /// <param name="skipMetadata">Skips optional metadata parsing; palette and transparency remain required.</param>
+    /// <param name="cancellationToken">Cancels reads, copies and publication; original source failures retain identity.</param>
+    /// <returns>Independent RGBA8 pixels, without resizing, orientation or ICC/gamma application.</returns>
+    /// <exception cref="InvalidImageContentException">The forced codec rejects the image; codec-specific message text is not stable.</exception>
+    /// <exception cref="UnknownImageFormatException">The image has no recognized ordinary raster signature.</exception>
+    /// <exception cref="NotSupportedException">The source cannot seek/read or the managed decoded-pixel limit is exceeded.</exception>
+    /// <exception cref="OperationCanceledException">The original request was canceled.</exception>
+    /// <exception cref="AggregateException">Both image work and restoring the borrowed cursor fail.</exception>
+    /// <remarks>
+    /// CMYK/YCCK requires the native codec's unprofiled conversion into RGB; profiles are not applied or inferred.
+    /// Complete animation/TIFF calls reserve all decoded canvases plus scratch against Array.MaxLength. This does not bound
+    /// native/process memory. Caller-supplied decoder/options compatibility remains in the separate original overload.
+    /// </remarks>
+    public static DecodedImage DecodeFirstFrame(Stream input, string formatName, bool validateCompleteImage,
+        bool skipMetadata, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(formatName);
+        ValidateInput(input, int.MaxValue, int.MaxValue, cancellationToken);
+        return WithRestoredPosition(input, () =>
+        {
+            using var borrowed = new ImageFramePrefixStream(input, input.Position, null, true, cancellationToken);
+            var info = ImageHeaderAdmission.ReadFrame(borrowed, formatName, cancellationToken);
+            if (!FitsDimensions(info.Width, info.Height, int.MaxValue, int.MaxValue))
+            {
+                throw new NotSupportedException("Decoded image pixels exceed the managed array limit.");
+            }
+            borrowed.Position = 0;
+            return DecodeNeutral(borrowed, formatName, validateCompleteImage, skipMetadata,
+                info.Width, info.Height, cancellationToken);
+        });
+    }
+
+    /// <summary>Reuses the prefix census and native compositor without invoking complete PNG normalization.</summary>
+    /// <param name="source">The relative borrowed input at its first byte.</param>
+    /// <param name="formatName">The forced ordinary raster format.</param>
+    /// <param name="complete">Whether all frames must be validated.</param>
+    /// <param name="skipMetadata">Whether optional metadata is ignored.</param>
+    /// <param name="width">The already admitted root width.</param>
+    /// <param name="height">The already admitted root height.</param>
+    /// <param name="token">The original request lifetime.</param>
+    /// <returns>The independently owned first canvas.</returns>
+    private static DecodedImage DecodeNeutral(Stream source, string formatName, bool complete, bool skipMetadata,
+        int width, int height, CancellationToken token)
+    {
+        if (formatName == "PNG")
+        {
+            var sequence = PngAnimationDecoder.ReadFrames(source, complete ? null : 1, skipMetadata, token);
+            if (sequence.Width != width || sequence.Height != height)
+            {
+                throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
+            }
+            return new DecodedImage(width, height, sequence.Frames[0].Pixels);
+        }
+        var policy = new ImageFramePolicy(int.MaxValue, int.MaxValue, int.MaxValue, Array.MaxLength);
+        var census = ImageFrameCensus.Read(source, policy, complete ? null : 1, token);
+        if (census.Inspection.FrameCount == 0 || (complete && !census.Inspection.IsComplete))
+        {
+            throw new NotSupportedException(census.Inspection.Diagnostic ?? "The image has no admitted frame.");
+        }
+        using var prefix = complete
+            ? new ImageFramePrefixStream(source, 0, null, token)
+            : new ImageFramePrefixStream(census, source, 0, token);
+        return NativeImageFrames.Decode(prefix, formatName, 0, complete, skipMetadata, width, height, token);
     }
 
     /// <summary>Copies the first decoded frame using the caller's exact decoder and existing decode options.</summary>
@@ -161,7 +207,7 @@ public static class ImageFrameDecoder
         return WithRestoredPosition(input, () =>
         {
             using var borrowed = new ImageFramePrefixStream(input, input.Position, null, cancellationToken);
-            return ImageFrameCensus.Read(borrowed, policy, null, IdentificationOptions, cancellationToken).Inspection;
+            return ImageFrameCensus.Read(borrowed, policy, null, cancellationToken).Inspection;
         });
     }
 
@@ -195,8 +241,7 @@ public static class ImageFrameDecoder
             var origin = input.Position;
             ImageFrameCensus census;
             using (var borrowed = new ImageFramePrefixStream(input, origin, null, cancellationToken))
-                census = ImageFrameCensus.Read(borrowed, policy, frameIndex + 1, IdentificationOptions,
-                    cancellationToken);
+                census = ImageFrameCensus.Read(borrowed, policy, frameIndex + 1, cancellationToken);
             var info = census.Inspection;
             if (info.FrameCount <= frameIndex)
             {
@@ -204,16 +249,18 @@ public static class ImageFrameDecoder
                 throw new ArgumentOutOfRangeException(nameof(frameIndex), "The requested image frame does not exist.");
             }
 
-            using var selected =
-                new ImageFramePrefixStream(input, origin, census.TiffNextPointerOffset, cancellationToken);
-            // ImageSharp's asynchronous decoder stages custom streams even when they can seek.
-            // This synchronous worker API instead reads the cancellable borrowed view directly.
-            using var image = Image.Load<Rgba32>(CreateOptions(AllocationLimitMegabytes(info.Width, info.Height),
-                census.DecoderFrameLimit), selected);
-            cancellationToken.ThrowIfCancellationRequested();
-            if (image.Width != info.Width || image.Height != info.Height || image.Frames.Count != frameIndex + 1)
-                throw new InvalidDataException("Decoded image frames differ from the admitted prefix.");
-            return CopyFramePixels(image.Frames[frameIndex], cancellationToken);
+            using var selected = new ImageFramePrefixStream(census, input, origin, cancellationToken);
+            if (census.FormatName == "PNG")
+            {
+                var sequence = PngAnimationDecoder.ReadFrames(selected, frameIndex + 1, true, cancellationToken);
+                if (sequence.Width != info.Width || sequence.Height != info.Height || sequence.Frames.Count != frameIndex + 1)
+                {
+                    throw new InvalidDataException("Decoded image frames differ from the admitted prefix.");
+                }
+                return new DecodedImage(info.Width, info.Height, sequence.Frames[frameIndex].Pixels);
+            }
+            return NativeImageFrames.Decode(selected, census.FormatName!, frameIndex, false, true,
+                info.Width, info.Height, cancellationToken);
         });
     }
 
@@ -325,29 +372,4 @@ public static class ImageFrameDecoder
         return Math.Max(128, (int)((pixelCount * 4 + bytesPerMebibyte - 1) / bytesPerMebibyte));
     }
 
-    /// <summary>Reuses small-frame settings or prepares a larger private allocator for one admitted full-size frame.</summary>
-    /// <param name="width">The admitted frame width.</param>
-    /// <param name="height">The admitted frame height.</param>
-    /// <returns>First-frame options whose allocation-group ceiling is sufficient for the requested RGBA frame.</returns>
-    private static DecoderOptions DecodeOptions(int width, int height)
-    {
-        var limit = AllocationLimitMegabytes(width, height);
-        return limit == 128 ? IdentificationOptions : CreateOptions(limit);
-    }
-
-    /// <summary>Creates private decoder settings without mutating the application's ImageSharp defaults.</summary>
-    /// <param name="allocationLimitMegabytes">The positive, admitted allocation-group ceiling in whole MiB.</param>
-    /// <param name="maximumFrames">The explicit decoder iteration limit; existing first-frame calls use one.</param>
-    /// <returns>One-worker, metadata-free options with bounded iterations, allocation groups and no retained pool.</returns>
-    private static DecoderOptions CreateOptions(int allocationLimitMegabytes, uint maximumFrames = 1)
-    {
-        var configuration = Configuration.Default.Clone();
-        configuration.MaxDegreeOfParallelism = 1;
-        configuration.MemoryAllocator = MemoryAllocator.Create(new MemoryAllocatorOptions
-        {
-            AllocationLimitMegabytes = allocationLimitMegabytes,
-            MaximumPoolSizeMegabytes = 0
-        });
-        return new DecoderOptions { Configuration = configuration, MaxFrames = maximumFrames, SkipMetadata = true };
-    }
 }

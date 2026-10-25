@@ -17,6 +17,150 @@ internal static class ImageHeaderAdmission
 {
     private static readonly uint[] CrcTable = CreateCrcTable();
 
+    /// <summary>Reads neutral first-frame facts for sample decoding without invoking the compatibility identifier.</summary>
+    /// <param name="source">Borrowed relative input; the outer operation restores its original cursor.</param>
+    /// <param name="token">Cancels every header read and result publication.</param>
+    /// <param name="forcedFormat">An optional exact caller-selected raster format.</param>
+    /// <returns>The admitted first canvas; no complete-animation census is implied.</returns>
+    internal static ImageHeaderFacts ReadFrame(Stream source, string? forcedFormat, CancellationToken token)
+    {
+        var origin = source.Position;
+        var name = DetectFrameFormat(source, token);
+        if (forcedFormat is not null && name != forcedFormat)
+        {
+            throw new InvalidImageContentException("The image does not match the explicitly selected " + forcedFormat + " format.");
+        }
+        source.Position = origin;
+        if (name == "PNG")
+        {
+            Span<byte> header = stackalloc byte[33];
+            source.ReadExactly(header);
+            token.ThrowIfCancellationRequested();
+            if (BinaryPrimitives.ReadUInt32BigEndian(header[8..]) != 13 ||
+                !header[12..16].SequenceEqual("IHDR"u8) ||
+                BinaryPrimitives.ReadUInt32BigEndian(header[29..]) != ~Crc(Crc(uint.MaxValue, header[12..16]), header[16..29]))
+            {
+                throw new InvalidImageContentException("PNG has an invalid image header.");
+            }
+            var width = BinaryPrimitives.ReadUInt32BigEndian(header[16..]);
+            var height = BinaryPrimitives.ReadUInt32BigEndian(header[20..]);
+            var validDepth = header[25] switch
+            {
+                0 => header[24] is 1 or 2 or 4 or 8 or 16,
+                2 or 4 or 6 => header[24] is 8 or 16,
+                3 => header[24] is 1 or 2 or 4 or 8,
+                _ => false
+            };
+            if (width is 0 or > int.MaxValue || height is 0 or > int.MaxValue || !validDepth ||
+                header[26] != 0 || header[27] != 0 || header[28] > 1)
+            {
+                throw new InvalidImageContentException("PNG has invalid dimensions or sample layout.");
+            }
+            return new ImageHeaderFacts((int)width, (int)height, name, 0, true);
+        }
+        if (name == "BMP")
+        {
+            var bitmap = TryReadBitmapFrame(source, token);
+            if (bitmap is { } bitmapFacts)
+            {
+                return bitmapFacts;
+            }
+            source.Position = origin;
+        }
+        var independent = TryRead(source, token);
+        if (independent is { } facts)
+        {
+            return facts;
+        }
+        source.Position = origin;
+        if (name == "GIF")
+        {
+            Span<byte> header = stackalloc byte[13];
+            source.ReadExactly(header);
+            token.ThrowIfCancellationRequested();
+            return new ImageHeaderFacts(BinaryPrimitives.ReadUInt16LittleEndian(header[6..]),
+                BinaryPrimitives.ReadUInt16LittleEndian(header[8..]), name, 0, true);
+        }
+        if (name == "QOI")
+        {
+            Span<byte> header = stackalloc byte[14];
+            source.ReadExactly(header);
+            token.ThrowIfCancellationRequested();
+            if (header[12] is not (3 or 4) || header[13] > 1)
+            {
+                throw new InvalidImageContentException("QOI has an invalid sample layout.");
+            }
+            // Keep the existing dimension admission's signed overflow refusal without decoding any pixels.
+            return new ImageHeaderFacts(unchecked((int)BinaryPrimitives.ReadUInt32BigEndian(header[4..])),
+                unchecked((int)BinaryPrimitives.ReadUInt32BigEndian(header[8..])), name, 0, true);
+        }
+        return NativeImageFrames.Identify(source, name, token);
+    }
+
+    /// <summary>Reads ordinary uncompressed Windows BMP dimensions without validating or copying the encoded tail.</summary>
+    /// <param name="source">Borrowed input positioned at the bitmap file header.</param>
+    /// <param name="token">Cancels each bounded header read before facts are returned.</param>
+    /// <returns>Header-only facts, or null when native identification must handle another DIB layout.</returns>
+    private static ImageHeaderFacts? TryReadBitmapFrame(Stream source, CancellationToken token)
+    {
+        Span<byte> header = stackalloc byte[138];
+        if (ReadAtMost(source, header[..18], token) != 18 || !header[..2].SequenceEqual("BM"u8))
+        {
+            return null;
+        }
+        var size = BinaryPrimitives.ReadUInt32LittleEndian(header[14..]);
+        if (size is not (40 or 52 or 56 or 108 or 124))
+        {
+            return null;
+        }
+        var remaining = (int)size - 4;
+        if (ReadAtMost(source, header.Slice(18, remaining), token) != remaining)
+        {
+            return null;
+        }
+        var width = BinaryPrimitives.ReadInt32LittleEndian(header[18..]);
+        var height = BinaryPrimitives.ReadInt32LittleEndian(header[22..]);
+        var bits = BinaryPrimitives.ReadUInt16LittleEndian(header[28..]);
+        if (width <= 0 || height is 0 or int.MinValue ||
+            BinaryPrimitives.ReadUInt16LittleEndian(header[26..]) != 1 ||
+            bits is not (1 or 4 or 8 or 16 or 24 or 32) ||
+            BinaryPrimitives.ReadUInt32LittleEndian(header[30..]) != 0 ||
+            BinaryPrimitives.ReadUInt32LittleEndian(header[10..]) < 14 + size)
+        {
+            return null;
+        }
+
+        // Inspection reports declared dimensions only. The file-size field does not describe a borrowed
+        // source's enclosing extent; raster completeness and metadata still belong to actual decoding.
+        return new ImageHeaderFacts(width, Math.Abs(height), "BMP", 0, true);
+    }
+
+    /// <summary>Recognizes the existing ordinary raster set from fixed signatures, without native delegate discovery.</summary>
+    /// <param name="source">The borrowed stream at its first image byte.</param>
+    /// <param name="token">Cancels bounded signature reads.</param>
+    /// <returns>A neutral format name accepted by the in-process raster decoder.</returns>
+    /// <exception cref="UnknownImageFormatException">No supported ordinary image signature is present.</exception>
+    internal static string DetectFrameFormat(Stream source, CancellationToken token)
+    {
+        var origin = source.Position;
+        Span<byte> header = stackalloc byte[18];
+        var count = ReadAtMost(source, header, token);
+        source.Position = origin;
+        if (count >= 8 && header[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })) return "PNG";
+        if (count >= 6 && (header[..6].SequenceEqual("GIF87a"u8) || header[..6].SequenceEqual("GIF89a"u8))) return "GIF";
+        if (count >= 2 && header[0] == 0xff && header[1] == 0xd8) return "JPEG";
+        if (count >= 2 && header[..2].SequenceEqual("BM"u8)) return "BMP";
+        if (count >= 4 && (header[..4].SequenceEqual(new byte[] { 73, 73, 42, 0 }) ||
+                          header[..4].SequenceEqual(new byte[] { 77, 77, 0, 42 }))) return "TIFF";
+        if (count >= 12 && header[..4].SequenceEqual("RIFF"u8) && header[8..12].SequenceEqual("WEBP"u8)) return "WEBP";
+        if (count >= 4 && header[..4].SequenceEqual("qoif"u8)) return "QOI";
+        if (count >= 3 && header[0] == 'P' && header[1] is >= (byte)'1' and <= (byte)'7' &&
+            header[2] is 9 or 10 or 13 or 32) return "PBM";
+        if (count == 18 && header[1] <= 1 && header[2] is 1 or 2 or 3 or 9 or 10 or 11 &&
+            header[16] is 8 or 16 or 24 or 32) return "TGA";
+        throw new UnknownImageFormatException("The input is not a recognized ordinary raster image.");
+    }
+
     /// <summary>Reads admission facts without transferring or closing the borrowed source.</summary>
     /// <param name="source">Readable, seekable input at its first image byte.</param>
     /// <param name="options">The original identification policy, or null for the original default policy.</param>

@@ -26,6 +26,28 @@ internal static class PngAnimationDecoder
     /// <param name="token">Cancels container reads, frame reconstruction, native decoding and canvas operations.</param>
     /// <returns>The default image and every animation frame with exact authored delay fractions.</returns>
     internal static PngImageSequence Read(Stream source, bool quantizeToRgba8, CancellationToken token)
+        => ReadCore(source, quantizeToRgba8, null, false, false, token);
+
+    /// <summary>Decodes a complete image or selected prefix as unchanged working RGBA8 samples, without profile transforms.</summary>
+    /// <param name="source">The original borrowed PNG at its signature.</param>
+    /// <param name="maximumFrames">The selected prefix length, or null for deliberate complete validation.</param>
+    /// <param name="skipMetadata">Skips optional metadata payloads while retaining palette and transparency.</param>
+    /// <param name="token">Cancels source reads, reconstruction and composition.</param>
+    /// <returns>Independent sample canvases; an excluded default image retains index zero.</returns>
+    internal static PngImageSequence ReadFrames(Stream source, int? maximumFrames, bool skipMetadata,
+        CancellationToken token)
+        => ReadCore(source, true, maximumFrames, true, skipMetadata, token);
+
+    /// <summary>Shares framing and composition while separating complete normalization from bounded sample selection.</summary>
+    /// <param name="source">The stable borrowed PNG cursor.</param>
+    /// <param name="quantizeToRgba8">Whether patches are quantized before composition.</param>
+    /// <param name="maximumFrames">An optional retained prefix count.</param>
+    /// <param name="samplesOnly">Preserves numeric samples without applying a gray profile.</param>
+    /// <param name="skipMetadata">Omits optional metadata parsing in the sample-only route.</param>
+    /// <param name="token">Cancels all source and managed work.</param>
+    /// <returns>Decoded independent canvases and any requested metadata.</returns>
+    private static PngImageSequence ReadCore(Stream source, bool quantizeToRgba8, int? maximumFrames,
+        bool samplesOnly, bool skipMetadata, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(source);
         token.ThrowIfCancellationRequested();
@@ -39,7 +61,7 @@ internal static class PngAnimationDecoder
         {
             throw Invalid("Invalid PNG signature.");
         }
-        var header = ReadChunk(source, PngColorProfile.MaximumProfileBytes, token);
+        var header = ReadChunk(source, PngColorProfile.MaximumProfileBytes, false, token);
         if (header.Type != "IHDR" || header.Data.Length != 13)
         {
             throw Invalid("PNG must begin with IHDR.");
@@ -68,9 +90,25 @@ internal static class PngAnimationDecoder
         uint controls = 0;
         uint repeatCount = 0;
         ulong nextSequence = 0;
+        Span<byte> nextHeader = stackalloc byte[8];
         while (true)
         {
-            var chunk = ReadChunk(source, PngColorProfile.MaximumProfileBytes - retainedMetadataBytes, token);
+            var prefixComplete = false;
+            if (maximumFrames == frames.Count && current.CompressedBytes > 0)
+            {
+                // Only inspect the next type. An unselected frame's control/payload is never consumed or validated.
+                var next = source.Position;
+                ReadExactly(source, nextHeader, token);
+                source.Position = next;
+                var type = nextHeader[4..];
+                // Ancillary chunks may separate a frame's fdAT chunks; they do not complete that frame.
+                prefixComplete = ReferenceEquals(current, root)
+                    ? !type.SequenceEqual("IDAT"u8)
+                    : type.SequenceEqual("fcTL"u8) || type.SequenceEqual("IEND"u8);
+            }
+            var chunk = prefixComplete
+                ? new Chunk("IEND", [], source.Position, 0, 0)
+                : ReadChunk(source, PngColorProfile.MaximumProfileBytes - retainedMetadataBytes, skipMetadata, token);
             if (seenData && chunk.Type != "IDAT")
             {
                 endedIdat = true;
@@ -90,7 +128,8 @@ internal static class PngAnimationDecoder
                     {
                         throw Invalid("PNG animation has no frames.");
                     }
-                    NativePngTransform.AdmitCanvases(width, height, checked((int)expectedFrames), bits);
+                    NativePngTransform.AdmitCanvases(width, height,
+                        maximumFrames is { } limit ? (int)Math.Min(expectedFrames, (uint)limit) : checked((int)expectedFrames), bits);
                     hasAnimation = true;
                     break;
                 case "fcTL":
@@ -112,8 +151,9 @@ internal static class PngAnimationDecoder
                     if (controls == 1)
                     {
                         // A default image excluded from animation consumes an additional retained canvas.
+                        var count = (long)expectedFrames + (seenData ? 1 : 0);
                         NativePngTransform.AdmitCanvases(width, height,
-                            checked((int)expectedFrames + (seenData ? 1 : 0)), bits);
+                            checked((int)(maximumFrames is { } requested ? Math.Min(count, requested) : count)), bits);
                     }
                     if (!seenData)
                     {
@@ -160,7 +200,7 @@ internal static class PngAnimationDecoder
                     {
                         throw Invalid("PNG has no complete image-data layout.");
                     }
-                    if (hasAnimation && controls != expectedFrames)
+                    if (!prefixComplete && hasAnimation && controls != expectedFrames)
                     {
                         throw Invalid("PNG animation frame count differs from acTL.");
                     }
@@ -174,7 +214,7 @@ internal static class PngAnimationDecoder
                     };
                     result.Metadata.AddRange(metadata);
                     result.MetadataAfterImageData.UnionWith(metadataAfterData);
-                    var profile = quantizeToRgba8 && (result.SourceColorType is 0 or 4) &&
+                    var profile = !samplesOnly && quantizeToRgba8 && (result.SourceColorType is 0 or 4) &&
                         result.Metadata.Any(chunk => chunk.Type == "iCCP")
                         ? PngColorProfile.ReadPngProfile(result, token) : null;
                     DecodeFrames(source, header.Data, frames, result, profile, token);
@@ -187,6 +227,10 @@ internal static class PngAnimationDecoder
                     token.ThrowIfCancellationRequested();
                     return result;
                 default:
+                    if (skipMetadata && chunk.Type is not ("PLTE" or "tRNS") && (chunk.Type[0] & 32) != 0)
+                    {
+                        break;
+                    }
                     if (chunk.Type == "PLTE")
                     {
                         if (hasPalette || hasTransparency || seenData || header.Data[9] is 0 or 4 || chunk.Length is 0 or > 768 || chunk.Length % 3 != 0)
@@ -356,7 +400,8 @@ internal static class PngAnimationDecoder
     }
 
     /// <summary>Reads and validates a complete chunk while retaining compressed image data only as source ranges.</summary>
-    private static Chunk ReadChunk(Stream source, int remainingMetadataBytes, CancellationToken token)
+    private static Chunk ReadChunk(Stream source, int remainingMetadataBytes, bool skipMetadata,
+        CancellationToken token)
     {
         Span<byte> header = stackalloc byte[8];
         ReadExactly(source, header, token);
@@ -382,6 +427,13 @@ internal static class PngAnimationDecoder
         }
         var retained = type is not ("IDAT" or "fdAT");
         var metadata = type is not ("IHDR" or "acTL" or "fcTL" or "IEND" or "IDAT" or "fdAT");
+        if (skipMetadata && metadata && type is not ("PLTE" or "tRNS") && (type[0] & 32) != 0)
+        {
+            token.ThrowIfCancellationRequested();
+            source.Seek((long)length + 4, SeekOrigin.Current);
+            token.ThrowIfCancellationRequested();
+            return new Chunk(type, [], offset, length, 0);
+        }
         if (metadata && (long)length + 12 > remainingMetadataBytes)
         {
             throw new NotSupportedException("PNG metadata exceeds the aggregate sixteen-MiB allowance.");
@@ -541,55 +593,25 @@ internal static class PngAnimationDecoder
         }
     }
 
-    /// <summary>Reconstructs only the current compressed frame and required palette/transparency metadata.</summary>
+    /// <summary>Presents the current compressed frame through borrowed ranges and small required PNG envelopes.</summary>
     private static byte[] DecodePatch(Stream source, byte[] header, EncodedFrame frame,
         PngImageSequence result, byte[]? profile, CancellationToken token)
     {
         _ = CanvasByteCount(frame.Width, frame.Height, result.BitsPerSample / 2);
-        using var encoded = new MemoryStream();
-        long encodedLength = 8 + 25 + 12;
-        foreach (var range in frame.Ranges)
-        {
-            encodedLength = checked(encodedLength + range.Length + 12L * ((range.Length + (long)CopyBlockSize - 1) / CopyBlockSize));
-        }
-        foreach (var (type, data) in result.Metadata)
-        {
-            if (type is "PLTE" or "tRNS")
-            {
-                encodedLength = checked(encodedLength + data.Length + 12);
-            }
-        }
-        if (encodedLength > Array.MaxLength)
-        {
-            throw new NotSupportedException("Reconstructed PNG frame exceeds the managed array limit.");
-        }
-        encoded.Write(Signature);
+        using var prefix = new MemoryStream();
+        prefix.Write(Signature);
         var frameHeader = (byte[])header.Clone();
         BinaryPrimitives.WriteInt32BigEndian(frameHeader, frame.Width);
         BinaryPrimitives.WriteInt32BigEndian(frameHeader.AsSpan(4), frame.Height);
-        WriteChunk(encoded, "IHDR", frameHeader, token);
+        WriteChunk(prefix, "IHDR", frameHeader, token);
         foreach (var (type, data) in result.Metadata)
         {
             if (type is "PLTE" or "tRNS")
             {
-                WriteChunk(encoded, type, data, token);
+                WriteChunk(prefix, type, data, token);
             }
         }
-        var buffer = new byte[CopyBlockSize];
-        foreach (var range in frame.Ranges)
-        {
-            token.ThrowIfCancellationRequested();
-            source.Position = range.Offset;
-            for (var left = range.Length; left > 0;)
-            {
-                var count = Math.Min(buffer.Length, left);
-                ReadExactly(source, buffer.AsSpan(0, count), token);
-                WriteChunk(encoded, "IDAT", buffer.AsMemory(0, count), token);
-                left -= count;
-            }
-        }
-        WriteChunk(encoded, "IEND", ReadOnlyMemory<byte>.Empty, token);
-        encoded.Position = 0;
+        using var encoded = new PngFrameReadStream(source, prefix.ToArray(), frame.Ranges, token);
         if (profile is not null)
         {
             return NativePngTransform.DecodeProfiledPngPatch(encoded, frame.Width, frame.Height, profile, token);
@@ -724,7 +746,7 @@ internal static class PngAnimationDecoder
     }
 
     /// <summary>Updates the PNG CRC with the reflected IEEE polynomial, independently of native code.</summary>
-    private static uint UpdateCrc(uint crc, ReadOnlySpan<byte> bytes)
+    internal static uint UpdateCrc(uint crc, ReadOnlySpan<byte> bytes)
     {
         foreach (var value in bytes)
         {

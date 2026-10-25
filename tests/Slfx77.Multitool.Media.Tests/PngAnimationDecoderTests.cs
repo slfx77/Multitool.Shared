@@ -1,0 +1,512 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Buffers.Binary;
+using System.IO.Compression;
+using System.Text;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
+using Slfx77.Multitool.Media.Images;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Tests;
+
+/// <summary>Checks APNG framing and composition using literal unfiltered samples and an independent fixture writer.</summary>
+public sealed class PngAnimationDecoderTests
+{
+    /// <summary>SOURCE, OVER, PREVIOUS and BACKGROUND produce independently owned complete canvases.</summary>
+    [Fact]
+    public void CompositionAndDisposalRetainEveryFrameAndExactDelays()
+    {
+        var encoded = Animation(2, 1, 8, true, 7,
+            new Patch(2, 1, 0, 0, [255, 0, 0, 255, 0, 0, 255, 255], 1, 0, 0, 0),
+            new Patch(1, 1, 0, 0, [0, 255, 0, 128], 7, 60, 2, 1),
+            new Patch(1, 1, 1, 0, [255, 255, 0, 255], 13, 100, 1, 0),
+            new Patch(1, 1, 0, 0, [255, 255, 255, 255], 0, 65535, 0, 0),
+            new Patch(1, 1, 1, 0, [19, 31, 47, 0], 9, 11, 0, 0));
+        using var source = new MemoryStream(encoded, false);
+        var sequence = PngAnimationDecoder.Read(source, false, TestContext.Current.CancellationToken);
+
+        Assert.True(sequence.HasAnimation);
+        Assert.True(sequence.AnimateRootFrame);
+        Assert.Equal(7U, sequence.RepeatCount);
+        Assert.Equal(5, sequence.Frames.Count);
+        Assert.Equal(new byte[] { 255, 0, 0, 255, 0, 0, 255, 255 }, sequence.Frames[0].Pixels);
+        Assert.Equal(new byte[] { 127, 128, 0, 255, 0, 0, 255, 255 }, sequence.Frames[1].Pixels);
+        Assert.Equal(new byte[] { 255, 0, 0, 255, 255, 255, 0, 255 }, sequence.Frames[2].Pixels);
+        Assert.Equal(new byte[] { 255, 255, 255, 255, 0, 0, 0, 0 }, sequence.Frames[3].Pixels);
+        Assert.Equal(new byte[] { 255, 255, 255, 255, 19, 31, 47, 0 }, sequence.Frames[4].Pixels);
+        Assert.Equal((ushort)0, sequence.Frames[0].DelayDenominator);
+        Assert.Equal(((ushort)7, (ushort)60, (byte)2, (byte)1),
+            (sequence.Frames[1].DelayNumerator, sequence.Frames[1].DelayDenominator,
+                sequence.Frames[1].DisposalMethod, sequence.Frames[1].BlendMethod));
+        Assert.Equal(((ushort)0, ushort.MaxValue),
+            (sequence.Frames[3].DelayNumerator, sequence.Frames[3].DelayDenominator));
+        sequence.Frames[0].Pixels[0] = 1;
+        Assert.Equal((byte)127, sequence.Frames[1].Pixels[0]);
+        Assert.Equal(encoded.Length, source.Position);
+    }
+
+    /// <summary>An excluded default image never initializes the animation, and first-frame PREVIOUS clears its region.</summary>
+    [Fact]
+    public void ExcludedDefaultAndFirstPreviousBeginOnTransparentCanvas()
+    {
+        var encoded = Animation(2, 1, 8, false, 0,
+            new Patch(2, 1, 0, 0, [255, 0, 0, 255, 255, 0, 0, 255]),
+            new Patch(1, 1, 0, 0, [0, 255, 0, 128], 1, 5, 2, 1),
+            new Patch(1, 1, 1, 0, [0, 0, 255, 255], 2, 5, 0, 0));
+        using var source = new MemoryStream(encoded, false);
+        var sequence = PngAnimationDecoder.Read(source, false, TestContext.Current.CancellationToken);
+
+        Assert.True(sequence.HasAnimation);
+        Assert.False(sequence.AnimateRootFrame);
+        Assert.Equal(0U, sequence.RepeatCount);
+        Assert.Equal(3, sequence.Frames.Count);
+        Assert.Equal(new byte[] { 255, 0, 0, 255, 255, 0, 0, 255 }, sequence.Frames[0].Pixels);
+        Assert.Equal(new byte[] { 0, 255, 0, 128, 0, 0, 0, 0 }, sequence.Frames[1].Pixels);
+        Assert.Equal(new byte[] { 0, 0, 0, 0, 0, 0, 255, 255 }, sequence.Frames[2].Pixels);
+        Assert.Equal((byte)2, sequence.Frames[1].DisposalMethod);
+    }
+
+    /// <summary>The default image keeps hidden RGB even when its first-frame control specifies OVER.</summary>
+    [Fact]
+    public void FirstOverFramePreservesHiddenColorForAlphaOnlyEdits()
+    {
+        var encoded = Animation(1, 1, 8, true, 1,
+            new Patch(1, 1, 0, 0, [17, 33, 65, 0], Blend: 1));
+        using var source = new MemoryStream(encoded, false);
+        var sequence = PngAnimationDecoder.Read(source, true, TestContext.Current.CancellationToken);
+        Assert.Equal(new byte[] { 17, 33, 65, 0 }, sequence.Frames[0].Pixels);
+        Assert.Equal((byte)1, sequence.Frames[0].BlendMethod);
+    }
+
+    /// <summary>RGBA16 words stay exact, while the RGBA8 path quantizes both patches before blending.</summary>
+    [Fact]
+    public void SixteenBitSamplesAndEightBitCompositionUseDistinctQuantizationBoundaries()
+    {
+        var encoded = Animation(1, 1, 16, true, 1,
+            new Patch(1, 1, 0, 0, NetworkWords(0x1234, 0x5678, 0x9abc, 0x8000)),
+            new Patch(1, 1, 0, 0, NetworkWords(0xff00, 0x0100, 0x8001, 0x8000), Blend: 1));
+        using var source = new MemoryStream(encoded, false);
+        var wide = PngAnimationDecoder.Read(source, false, TestContext.Current.CancellationToken);
+        source.Position = 0;
+        var narrow = PngAnimationDecoder.Read(source, true, TestContext.Current.CancellationToken);
+
+        Assert.Equal(16, wide.BitsPerSample);
+        Assert.Equal(new ushort[] { 0x1234, 0x5678, 0x9abc, 0x8000 }, LittleWords(wide.Frames[0].Pixels));
+        Assert.Equal(new ushort[] { 45074, 7549, 35050, 49152 }, LittleWords(wide.Frames[1].Pixels));
+        Assert.Equal(8, narrow.BitsPerSample);
+        Assert.Equal(new byte[] { 18, 86, 154, 128 }, narrow.Frames[0].Pixels);
+        Assert.Equal(new byte[] { 176, 29, 137, 192 }, narrow.Frames[1].Pixels);
+    }
+
+    /// <summary>Metadata retains exact bytes and IDAT-side ordering; a borrowed prefixed source is consumed only through IEND.</summary>
+    [Fact]
+    public void StaticMetadataAndSourceRangeArePreservedWithoutTailReads()
+    {
+        var chunks = new List<(string Type, byte[] Data)>
+        {
+            ("IHDR", Header(1, 1, 8)),
+            ("tEXt", "Comment\0authored text"u8.ToArray()),
+            ("vpAg", new byte[] { 3, 5, 7 }),
+            ("IDAT", CompressRows(new Patch(1, 1, 0, 0, [13, 29, 61, 0]), 8)),
+            ("vpBg", new byte[] { 11, 17, 23 }),
+            ("IEND", [])
+        };
+        var encoded = Pack(chunks);
+        var combined = new byte[7 + encoded.Length + 19];
+        encoded.CopyTo(combined, 7);
+        using var source = new GuardedStream(combined, 7 + encoded.Length) { Position = 7 };
+        var sequence = PngAnimationDecoder.Read(source, false, TestContext.Current.CancellationToken);
+
+        Assert.False(sequence.HasAnimation);
+        Assert.Single(sequence.Frames);
+        Assert.Equal(new byte[] { 13, 29, 61, 0 }, sequence.Frames[0].Pixels);
+        Assert.Equal(7 + encoded.Length, source.Position);
+        Assert.True(source.CanRead);
+        Assert.Equal(new[] { "tEXt", "vpAg", "vpBg" }, sequence.Metadata.Select(chunk => chunk.Type));
+        Assert.Equal(chunks[1].Data, sequence.Metadata[0].Data);
+        Assert.Equal(chunks[2].Data, sequence.Metadata[1].Data);
+        Assert.Equal(chunks[4].Data, sequence.Metadata[2].Data);
+        Assert.Equal(new[] { 2 }, sequence.MetadataAfterImageData.Order());
+        Array.Clear(combined);
+        Assert.Equal("Comment\0authored text"u8.ToArray(), sequence.Metadata[0].Data);
+    }
+
+    /// <summary>The existing static decoder still expands palette transparency and preserves color under zero alpha.</summary>
+    [Fact]
+    public void PaletteFramesRetainTransparentColorsAndOriginalMetadata()
+    {
+        var header = Header(2, 1, 1);
+        header[9] = 3;
+        byte[] palette = [17, 33, 65, 101, 151, 201];
+        byte[] transparency = [0, 127];
+        var encoded = Pack([
+            ("IHDR", header), ("PLTE", palette), ("tRNS", transparency),
+            ("IDAT", CompressBytes([0, 0x40])), ("IEND", [])
+        ]);
+        using var source = new MemoryStream(encoded, false);
+        var sequence = PngAnimationDecoder.Read(source, true, TestContext.Current.CancellationToken);
+        Assert.Equal(new byte[] { 17, 33, 65, 0, 101, 151, 201, 127 }, sequence.Frames[0].Pixels);
+        Assert.Equal((byte)3, sequence.SourceColorType);
+        Assert.Equal((byte)1, sequence.SourceBitDepth);
+        Assert.Equal(palette, sequence.Metadata[0].Data);
+        Assert.Equal(transparency, sequence.Metadata[1].Data);
+    }
+
+    /// <summary>Compressed text is validated using streaming decompression while its exact encoded metadata remains owned.</summary>
+    [Fact]
+    public void CompressedTextRetainsItsOriginalPayload()
+    {
+        var compressed = CompressBytes("original text"u8.ToArray());
+        var text = new byte[] { (byte)'K', 0, 0 }.Concat(compressed).ToArray();
+        var international = new byte[] { (byte)'I', 0, 1, 0, 0, 0 }.Concat(compressed).ToArray();
+        var encoded = Pack([
+            ("IHDR", Header(1, 1, 8)), ("zTXt", text), ("iTXt", international),
+            ("IDAT", CompressRows(new Patch(1, 1, 0, 0, [1, 2, 3, 4]), 8)), ("IEND", [])
+        ]);
+        using var source = new MemoryStream(encoded, false);
+        var sequence = PngAnimationDecoder.Read(source, true, TestContext.Current.CancellationToken);
+        Assert.Equal(text, sequence.Metadata[0].Data);
+        Assert.Equal(international, sequence.Metadata[1].Data);
+    }
+
+    /// <summary>Chunk integrity, sequencing, geometry and declared counts fail before any frame is exposed.</summary>
+    /// <param name="fault">The independent container defect to introduce.</param>
+    [Theory]
+    [InlineData("crc")]
+    [InlineData("sequence")]
+    [InlineData("bounds")]
+    [InlineData("count")]
+    [InlineData("truncated")]
+    [InlineData("critical")]
+    [InlineData("interrupted-idat")]
+    [InlineData("compressed-metadata")]
+    [InlineData("metadata-checksum")]
+    public void InvalidContainersRetainImageFormatFailures(string fault)
+    {
+        var chunks = AnimationChunks(1, 1, 8, true, 1,
+            [new Patch(1, 1, 0, 0, [1, 2, 3, 255]), new Patch(1, 1, 0, 0, [4, 5, 6, 255])]);
+        switch (fault)
+        {
+            case "sequence":
+                BinaryPrimitives.WriteUInt32BigEndian(chunks.Single(chunk => chunk.Type == "fdAT").Data, 99);
+                break;
+            case "bounds":
+                BinaryPrimitives.WriteUInt32BigEndian(chunks.Last(chunk => chunk.Type == "fcTL").Data.AsSpan(12), 1);
+                break;
+            case "count":
+                BinaryPrimitives.WriteUInt32BigEndian(chunks.Single(chunk => chunk.Type == "acTL").Data, 3);
+                break;
+            case "critical":
+                chunks.Insert(1, ("ABCD", []));
+                break;
+            case "interrupted-idat":
+                var index = chunks.FindIndex(chunk => chunk.Type == "IDAT");
+                chunks.Insert(index + 1, ("tEXt", "Key\0value"u8.ToArray()));
+                chunks.Insert(index + 2, ("IDAT", []));
+                break;
+            case "compressed-metadata":
+                chunks.Insert(1, ("zTXt", new byte[] { (byte)'K', 0, 0, 1, 2, 3, 4 }));
+                break;
+            case "metadata-checksum":
+                var text = new byte[] { (byte)'K', 0, 0 }.Concat(CompressBytes("text"u8.ToArray())).ToArray();
+                text[^1] ^= 1;
+                chunks.Insert(1, ("zTXt", text));
+                break;
+        }
+        var encoded = Pack(chunks);
+        if (fault == "crc")
+        {
+            encoded[^1] ^= 1;
+        }
+        if (fault == "truncated")
+        {
+            encoded = encoded[..^1];
+        }
+        using var source = new MemoryStream(encoded, false);
+        Assert.Throws<InvalidImageContentException>(() =>
+            PngAnimationDecoder.Read(source, false, TestContext.Current.CancellationToken));
+        Assert.True(source.CanRead);
+    }
+
+    /// <summary>Cancellation before or during container reads preserves the borrowed source and its original exception.</summary>
+    [Fact]
+    public void CancellationAndCallerFailuresAreNotReclassifiedAsCorruptPixels()
+    {
+        var encoded = Animation(1, 1, 8, true, 1, new Patch(1, 1, 0, 0, [1, 2, 3, 4]));
+        using var source = new GuardedStream(encoded, encoded.Length);
+        Assert.ThrowsAny<OperationCanceledException>(() => PngAnimationDecoder.Read(source, true, new CancellationToken(true)));
+        Assert.Equal(0, source.Position);
+        Assert.Equal(0, source.ReadCalls);
+
+        using var cancellation = new CancellationTokenSource();
+        source.AfterRead = () => cancellation.Cancel();
+        Assert.ThrowsAny<OperationCanceledException>(() => PngAnimationDecoder.Read(source, true, cancellation.Token));
+        Assert.True(source.CanRead);
+        source.Position = 0;
+        source.AfterRead = null;
+        var failure = new InvalidDataException("Original borrowed source failure.");
+        source.Failure = failure;
+        Assert.Same(failure, Assert.Throws<InvalidDataException>(() =>
+            PngAnimationDecoder.Read(source, true, TestContext.Current.CancellationToken)));
+    }
+
+    /// <summary>Opaque RGB source patches can create transparent animation canvases after background disposal.</summary>
+    /// <returns>Completion after independent readback verifies alpha introduced only by animation composition.</returns>
+    [Fact]
+    public async Task RgbBackgroundDisposalRetainsTransparentCanvasInNormalizedOutput()
+    {
+        var chunks = AnimationChunks(2, 1, 8, true, 1,
+            [new Patch(2, 1, 0, 0, [255, 0, 0, 255, 0, 0, 255, 255], Disposal: 1),
+                new Patch(1, 1, 0, 0, [0, 255, 0, 255])]);
+        chunks[0].Data[9] = 2;
+        var firstData = chunks.FindIndex(chunk => chunk.Type == "IDAT");
+        chunks[firstData] = ("IDAT", CompressBytes([0, 255, 0, 0, 0, 0, 255]));
+        var laterData = chunks.FindIndex(chunk => chunk.Type == "fdAT");
+        chunks[laterData] = ("fdAT", [.. chunks[laterData].Data.AsSpan(0, 4), .. CompressBytes([0, 0, 255, 0])]);
+        using var source = new MemoryStream(Pack(chunks), false);
+        using var output = new MemoryStream();
+
+        await PngExporter.NormalizeAsync(source, output, TestContext.Current.CancellationToken);
+
+        var png = output.ToArray();
+        Assert.Equal((byte)6, png[25]);
+        using var decoded = Image.Load<Rgba32>(png);
+        Assert.Equal(2, decoded.Frames.Count);
+        Assert.Equal(new Rgba32(255, 0, 0, 255), decoded.Frames[0][0, 0]);
+        Assert.Equal(new Rgba32(0, 255, 0, 255), decoded.Frames[1][0, 0]);
+        Assert.Equal(new Rgba32(0, 0, 0, 0), decoded.Frames[1][1, 0]);
+        Assert.True(source.CanRead);
+        Assert.True(output.CanWrite);
+    }
+
+    /// <summary>A valid container whose complete canvases exceed the aggregate allowance fails before any raster decode.</summary>
+    [Fact]
+    public void AggregateCanvasLimitRejectsCompleteImageBeforeRasterAllocation()
+    {
+        var chunks = AnimationChunks(1, 1, 8, true, 1,
+            [new Patch(1, 1, 0, 0, [1, 2, 3, 4]), new Patch(1, 1, 0, 0, [5, 6, 7, 8])]);
+        BinaryPrimitives.WriteInt32BigEndian(chunks[0].Data, 16000);
+        BinaryPrimitives.WriteInt32BigEndian(chunks[0].Data.AsSpan(4), 16000);
+        var firstControl = chunks.First(chunk => chunk.Type == "fcTL").Data;
+        BinaryPrimitives.WriteInt32BigEndian(firstControl.AsSpan(4), 16000);
+        BinaryPrimitives.WriteInt32BigEndian(firstControl.AsSpan(8), 16000);
+        using var source = new MemoryStream(Pack(chunks), false);
+
+        var error = Assert.Throws<NotSupportedException>(() =>
+            PngAnimationDecoder.Read(source, true, TestContext.Current.CancellationToken));
+
+        Assert.Contains("aggregate decoded-pixel", error.Message, StringComparison.Ordinal);
+        Assert.True(source.CanRead);
+    }
+
+    /// <summary>An oversized retained chunk is refused from its header without reading or allocating the claimed payload.</summary>
+    [Fact]
+    public void MetadataBudgetRejectsOversizedChunkBeforePayloadRead()
+    {
+        using var prefix = new MemoryStream();
+        prefix.Write(Pack([("IHDR", Header(1, 1, 8))]));
+        Span<byte> length = stackalloc byte[4];
+        BinaryPrimitives.WriteInt32BigEndian(length, PngColorProfile.MaximumProfileBytes + 1);
+        prefix.Write(length);
+        prefix.Write("tEXt"u8);
+        var bytes = prefix.ToArray();
+        using var source = new ImageFrameReadCountStream(bytes, PngColorProfile.MaximumProfileBytes + 16);
+
+        Assert.Throws<NotSupportedException>(() =>
+            PngAnimationDecoder.Read(source, true, TestContext.Current.CancellationToken));
+
+        Assert.Equal(bytes.Length, source.BytesRead);
+        Assert.True(source.CanRead);
+    }
+
+    /// <summary>Small compressed metadata cannot bypass the aggregate expanded-content allowance.</summary>
+    [Fact]
+    public void ExpandedMetadataBudgetRejectsCompressedOversize()
+    {
+        using var compressed = new MemoryStream();
+        using (var compressor = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
+        {
+            var block = new byte[65536];
+            for (var index = 0; index <= PngColorProfile.MaximumProfileBytes / block.Length; index++)
+            {
+                compressor.Write(block);
+            }
+        }
+        byte[] metadata = [.. "Bounded text\0\0"u8, .. compressed.ToArray()];
+        using var source = new MemoryStream(Pack([("IHDR", Header(1, 1, 8)), ("zTXt", metadata)]), false);
+
+        var error = Assert.Throws<NotSupportedException>(() =>
+            PngAnimationDecoder.Read(source, true, TestContext.Current.CancellationToken));
+
+        Assert.Contains("Expanded PNG metadata", error.Message, StringComparison.Ordinal);
+        Assert.True(source.CanRead);
+    }
+
+    /// <summary>Serializes a literal APNG fixture without using production PNG framing or an image encoder.</summary>
+    private static byte[] Animation(int width, int height, byte depth, bool animateRoot, uint repeat, params Patch[] patches) =>
+        Pack(AnimationChunks(width, height, depth, animateRoot, repeat, patches));
+
+    /// <summary>Builds separately mutable fixture chunks for malformed-container cases.</summary>
+    private static List<(string Type, byte[] Data)> AnimationChunks(int width, int height, byte depth,
+        bool animateRoot, uint repeat, Patch[] patches)
+    {
+        var animation = new byte[8];
+        BinaryPrimitives.WriteUInt32BigEndian(animation, checked((uint)(patches.Length - (animateRoot ? 0 : 1))));
+        BinaryPrimitives.WriteUInt32BigEndian(animation.AsSpan(4), repeat);
+        var chunks = new List<(string Type, byte[] Data)> { ("IHDR", Header(width, height, depth)), ("acTL", animation) };
+        uint sequence = 0;
+        for (var index = 0; index < patches.Length; index++)
+        {
+            var patch = patches[index];
+            if (index > 0 || animateRoot)
+            {
+                var control = new byte[26];
+                BinaryPrimitives.WriteUInt32BigEndian(control, sequence++);
+                BinaryPrimitives.WriteInt32BigEndian(control.AsSpan(4), patch.Width);
+                BinaryPrimitives.WriteInt32BigEndian(control.AsSpan(8), patch.Height);
+                BinaryPrimitives.WriteInt32BigEndian(control.AsSpan(12), patch.X);
+                BinaryPrimitives.WriteInt32BigEndian(control.AsSpan(16), patch.Y);
+                BinaryPrimitives.WriteUInt16BigEndian(control.AsSpan(20), patch.Numerator);
+                BinaryPrimitives.WriteUInt16BigEndian(control.AsSpan(22), patch.Denominator);
+                control[24] = patch.Disposal;
+                control[25] = patch.Blend;
+                chunks.Add(("fcTL", control));
+            }
+            var compressed = CompressRows(patch, depth);
+            if (index == 0)
+            {
+                chunks.Add(("IDAT", compressed));
+            }
+            else
+            {
+                var data = new byte[compressed.Length + 4];
+                BinaryPrimitives.WriteUInt32BigEndian(data, sequence++);
+                compressed.CopyTo(data, 4);
+                chunks.Add(("fdAT", data));
+            }
+        }
+        chunks.Add(("IEND", []));
+        return chunks;
+    }
+
+    /// <summary>Creates a literal RGBA PNG header with no dependency on the production encoder.</summary>
+    private static byte[] Header(int width, int height, byte depth)
+    {
+        var data = new byte[13];
+        BinaryPrimitives.WriteInt32BigEndian(data, width);
+        BinaryPrimitives.WriteInt32BigEndian(data.AsSpan(4), height);
+        data[8] = depth;
+        data[9] = 6;
+        return data;
+    }
+
+    /// <summary>Compresses filter-zero literal rows; no shared PNG filter implementation is involved.</summary>
+    private static byte[] CompressRows(Patch patch, byte depth)
+    {
+        using var output = new MemoryStream();
+        using (var compressor = new ZLibStream(output, CompressionLevel.NoCompression, true))
+        {
+            var rowBytes = patch.Width * (depth == 16 ? 8 : 4);
+            for (var row = 0; row < patch.Height; row++)
+            {
+                compressor.WriteByte(0);
+                compressor.Write(patch.Pixels.AsSpan(row * rowBytes, rowBytes));
+            }
+        }
+        return output.ToArray();
+    }
+
+    /// <summary>Compresses literal metadata or packed palette rows without invoking an image codec.</summary>
+    private static byte[] CompressBytes(byte[] bytes)
+    {
+        using var output = new MemoryStream();
+        using (var compressor = new ZLibStream(output, CompressionLevel.NoCompression, true))
+        {
+            compressor.Write(bytes);
+        }
+        return output.ToArray();
+    }
+
+    /// <summary>Writes fixture CRCs by the bit recurrence instead of the production lookup table.</summary>
+    private static byte[] Pack(List<(string Type, byte[] Data)> chunks)
+    {
+        using var output = new MemoryStream();
+        output.Write(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
+        Span<byte> number = stackalloc byte[4];
+        foreach (var (type, data) in chunks)
+        {
+            BinaryPrimitives.WriteInt32BigEndian(number, data.Length);
+            output.Write(number);
+            var name = Encoding.ASCII.GetBytes(type);
+            output.Write(name);
+            output.Write(data);
+            var crc = uint.MaxValue;
+            foreach (var value in name.Concat(data))
+            {
+                crc ^= value;
+                for (var bit = 0; bit < 8; bit++)
+                {
+                    crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0 : 0xedb88320U);
+                }
+            }
+            BinaryPrimitives.WriteUInt32BigEndian(number, ~crc);
+            output.Write(number);
+        }
+        return output.ToArray();
+    }
+
+    /// <summary>Converts authored ushort samples to the network-order fixture bytes.</summary>
+    private static byte[] NetworkWords(params ushort[] words)
+    {
+        var bytes = new byte[words.Length * 2];
+        for (var index = 0; index < words.Length; index++)
+        {
+            BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(index * 2), words[index]);
+        }
+        return bytes;
+    }
+
+    /// <summary>Reads returned little-endian samples independently of production compositing.</summary>
+    private static ushort[] LittleWords(byte[] bytes)
+    {
+        var words = new ushort[bytes.Length / 2];
+        for (var index = 0; index < words.Length; index++)
+        {
+            words[index] = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(index * 2));
+        }
+        return words;
+    }
+
+    /// <summary>Describes literal frame samples and authored APNG controls.</summary>
+    private sealed record Patch(int Width, int Height, int X, int Y, byte[] Pixels,
+        ushort Numerator = 1, ushort Denominator = 100, byte Disposal = 0, byte Blend = 0);
+
+    /// <summary>Rejects original-stream tail reads and exposes controlled cancellation or caller I/O failures.</summary>
+    private sealed class GuardedStream(byte[] bytes, long end) : MemoryStream(bytes, false)
+    {
+        internal int ReadCalls { get; private set; }
+        internal Action? AfterRead { get; set; }
+        internal Exception? Failure { get; set; }
+
+        public override int Read(Span<byte> buffer)
+        {
+            if (Failure is not null)
+            {
+                throw Failure;
+            }
+            if (Position + buffer.Length > end)
+            {
+                throw new IOException("Read beyond the PNG IEND boundary.");
+            }
+            ReadCalls++;
+            var read = Math.Min(buffer.Length, bytes.Length - checked((int)Position));
+            bytes.AsSpan(checked((int)Position), read).CopyTo(buffer);
+            Position += read;
+            AfterRead?.Invoke();
+            return read;
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+    }
+}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Buffers.Binary;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Media.Images;
@@ -26,33 +27,45 @@ public sealed class PngNormalizationTests
         Assert.Equal(original, encoded);
     }
 
-    /// <summary>Animation conversion retains every frame and the prior decoder/encoder's metadata behavior byte for byte.</summary>
+    /// <summary>Animation conversion preserves original displayed frames, authored timing and plays independently of encoder bytes.</summary>
     [Fact]
     public void AnimatedNormalizationMatchesThePriorCompleteImagePath()
     {
         var encoded = GifWithTiming();
         var original = encoded.ToArray();
-        byte[] expected;
+        // NETSCAPE stores repeats after the first play. Inspect the authored bytes independently
+        // of either decoder's metadata API: three wire repeats require four APNG total plays.
+        var loopExtension = encoded.AsSpan().IndexOf("NETSCAPE2.0"u8);
+        Assert.True(loopExtension >= 3);
+        Assert.Equal(0x21, encoded[loopExtension - 3]);
+        Assert.Equal(0xff, encoded[loopExtension - 2]);
+        Assert.Equal(11, encoded[loopExtension - 1]);
+        Assert.Equal(3, encoded[loopExtension + 11]);
+        Assert.Equal(1, encoded[loopExtension + 12]);
+        Assert.Equal((ushort)3, BinaryPrimitives.ReadUInt16LittleEndian(encoded.AsSpan(loopExtension + 13, 2)));
+        Assert.Equal(0, encoded[loopExtension + 15]);
         using (var legacy = Image.Load(encoded))
-        using (var output = new MemoryStream())
         {
             Assert.Equal(2, legacy.Frames.Count);
             Assert.Equal(7, legacy.Frames[0].Metadata.GetGifMetadata().FrameDelay);
             Assert.Equal(13, legacy.Frames[1].Metadata.GetGifMetadata().FrameDelay);
+            // Retain the original API observation; its value is the GIF wire repeat count here.
             Assert.Equal(3, legacy.Metadata.GetGifMetadata().RepeatCount);
-            legacy.SaveAsPng(output);
-            expected = output.ToArray();
         }
 
         var actual = PngExporter.EnsurePng(encoded, TestContext.Current.CancellationToken);
 
         Assert.NotSame(encoded, actual);
-        Assert.Equal(expected, actual);
         Assert.Equal(original, encoded);
         using var readback = Image.Load<Rgba32>(actual);
         Assert.Equal(2, readback.Frames.Count);
         Assert.Equal(new Rgba32(255, 0, 0, 255), readback.Frames[0][0, 0]);
         Assert.Equal(new Rgba32(0, 0, 255, 255), readback.Frames[1][0, 0]);
+        Assert.Equal(4u, readback.Metadata.GetPngMetadata().RepeatCount);
+        var firstDelay = readback.Frames[0].Metadata.GetPngMetadata().FrameDelay;
+        var secondDelay = readback.Frames[1].Metadata.GetPngMetadata().FrameDelay;
+        Assert.Equal(7u * firstDelay.Denominator, 100u * firstDelay.Numerator);
+        Assert.Equal(13u * secondDelay.Denominator, 100u * secondDelay.Numerator);
     }
 
     /// <summary>

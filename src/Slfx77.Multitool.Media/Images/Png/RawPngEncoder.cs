@@ -25,6 +25,9 @@ internal static class RawPngEncoder
     // Exact ancillary parity is a differential qualification gate, not inferred from pixel equality.
     private static readonly byte[] PhysicalDensity = [0, 0, 14, 196, 0, 0, 14, 196, 1];
     private static readonly byte[] Idat = "IDAT"u8.ToArray();
+    private static readonly byte[] Fdat = "fdAT"u8.ToArray();
+    private static readonly byte[] Actl = "acTL"u8.ToArray();
+    private static readonly byte[] Fctl = "fcTL"u8.ToArray();
     private static readonly byte[] Iend = "IEND"u8.ToArray();
     private static readonly uint[] CrcTable = CreateCrcTable();
 
@@ -75,6 +78,140 @@ internal static class RawPngEncoder
         return EncodeCoreAsync(image.Width, image.Height, pixels.AsMemory(), 8, destination, cancellationToken);
     }
 
+    /// <summary>Writes complete owned canvases as one PNG/APNG without dropping animation, precision or admitted metadata.</summary>
+    /// <param name="image">Independently owned straight-alpha full canvases and source metadata.</param>
+    /// <param name="colorType">PNG gray, RGB, gray-alpha or RGBA; palettes have already been expanded.</param>
+    /// <param name="bitDepth">Eight or sixteen output bits; eight-bit storage may be expanded exactly by 257.</param>
+    /// <param name="destination">Borrowed writable output, never closed here.</param>
+    /// <param name="cancellationToken">Cancellation during conversion, filtering, compression and writes.</param>
+    /// <returns>Completion after IEND; a failure may leave partial output.</returns>
+    /// <remarks>
+    ///     Every animation frame is a full-canvas SOURCE replacement. Original delay fractions and play count
+    ///     remain exact; full replacement preserves displayed frames independently of prior disposal, including
+    ///     after root-only edits. A separate default image remains excluded from animation. Three row buffers,
+    ///     bounded IDAT/fdAT staging and external zlib workspace are additional to the already owned canvases.
+    /// </remarks>
+    internal static async Task EncodeSequenceAsync(PngImageSequence image, int colorType, int bitDepth,
+        Stream destination, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentNullException.ThrowIfNull(destination);
+        if (!destination.CanWrite)
+        {
+            throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
+        }
+        if (colorType is not (0 or 2 or 4 or 6) || bitDepth is not (8 or 16))
+        {
+            throw new ArgumentOutOfRangeException(nameof(colorType), "Only direct eight/sixteen-bit PNG samples are admitted.");
+        }
+        if (image.Width <= 0 || image.Height <= 0 || image.Frames.Count == 0 || image.BitsPerSample is not (8 or 16) ||
+            (!image.HasAnimation && image.Frames.Count != 1))
+        {
+            throw new ArgumentException("The complete PNG sequence has no valid canvas.", nameof(image));
+        }
+        var expected = checked(image.Width * image.Height * 4 * (image.BitsPerSample / 8));
+        foreach (var frame in image.Frames)
+        {
+            if (frame.Pixels.Length != expected)
+            {
+                throw new ArgumentException("A frame does not cover the complete PNG canvas.", nameof(image));
+            }
+        }
+        var animationFrames = image.Frames.Count - (image.AnimateRootFrame ? 0 : 1);
+        if (image.HasAnimation && animationFrames == 0)
+        {
+            throw new ArgumentException("The animation has no animation frames.", nameof(image));
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        var header = new byte[13];
+        BinaryPrimitives.WriteInt32BigEndian(header, image.Width);
+        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), image.Height);
+        header[8] = checked((byte)bitDepth);
+        header[9] = checked((byte)colorType);
+        await WriteOutputAsync(destination, Signature, cancellationToken).ConfigureAwait(false);
+        await WriteChunkAsync(destination, Ihdr, header, cancellationToken).ConfigureAwait(false);
+        await PngTransformMetadata.WriteAsync(image, colorType, bitDepth, destination, false, cancellationToken)
+            .ConfigureAwait(false);
+        if (!image.Metadata.Any(chunk => chunk.Type == "pHYs"))
+        {
+            await WriteChunkAsync(destination, Phys, PhysicalDensity, cancellationToken).ConfigureAwait(false);
+        }
+        var sequence = new ChunkSequence();
+        if (image.HasAnimation)
+        {
+            var control = new byte[8];
+            BinaryPrimitives.WriteUInt32BigEndian(control, checked((uint)animationFrames));
+            BinaryPrimitives.WriteUInt32BigEndian(control.AsSpan(4), image.RepeatCount);
+            await WriteChunkAsync(destination, Actl, control, cancellationToken).ConfigureAwait(false);
+        }
+        for (var index = 0; index < image.Frames.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var frame = image.Frames[index];
+            if (image.HasAnimation && (index != 0 || image.AnimateRootFrame))
+            {
+                var control = new byte[26];
+                BinaryPrimitives.WriteUInt32BigEndian(control, sequence.Next());
+                BinaryPrimitives.WriteInt32BigEndian(control.AsSpan(4), image.Width);
+                BinaryPrimitives.WriteInt32BigEndian(control.AsSpan(8), image.Height);
+                BinaryPrimitives.WriteUInt16BigEndian(control.AsSpan(20), frame.DelayNumerator);
+                BinaryPrimitives.WriteUInt16BigEndian(control.AsSpan(22), frame.DelayDenominator);
+                // Full SOURCE canvases carry complete displayed pixels. NONE leaves the final displayed frame
+                // intact and avoids changing later canvases when only root pixels were edited after decoding.
+                await WriteChunkAsync(destination, Fctl, control, cancellationToken).ConfigureAwait(false);
+            }
+            var channels = colorType switch { 0 => 1, 2 => 3, 4 => 2, _ => 4 };
+            var bytesPerPixel = channels * (bitDepth / 8);
+            var packed = new byte[checked(image.Width * bytesPerPixel)];
+            await WriteImageDataAsync(image.Width, image.Height, frame.Pixels, bytesPerPixel, destination,
+                index == 0 ? null : sequence, row =>
+                {
+                    PackCanvasRow(image, frame, row, colorType, bitDepth, packed, cancellationToken);
+                    return packed;
+                }, cancellationToken).ConfigureAwait(false);
+        }
+        await PngTransformMetadata.WriteAsync(image, colorType, bitDepth, destination, true, cancellationToken)
+            .ConfigureAwait(false);
+        await WriteChunkAsync(destination, Iend, ReadOnlyMemory<byte>.Empty, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Converts one RGBA storage row to the chosen PNG channels/byte order without a complete image copy.</summary>
+    private static void PackCanvasRow(PngImageSequence image, PngImageFrame frame, int row, int colorType,
+        int bitDepth, byte[] packed, CancellationToken cancellationToken)
+    {
+        var sourceBytes = image.BitsPerSample / 8;
+        var offset = checked(row * image.Width * 4 * sourceBytes);
+        var target = 0;
+        for (var x = 0; x < image.Width; x++)
+        {
+            if ((x & 1023) == 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            for (var channel = 0; channel < 4; channel++)
+            {
+                if (((colorType is 0 or 4) && (channel is 1 or 2)) || (channel == 3 && (colorType is 0 or 2)))
+                {
+                    continue;
+                }
+                var index = checked(offset + (x * 4 + channel) * sourceBytes);
+                var sample = sourceBytes == 1 ? (ushort)(frame.Pixels[index] * 257)
+                    : BinaryPrimitives.ReadUInt16LittleEndian(frame.Pixels.AsSpan(index, 2));
+                if (bitDepth == 16)
+                {
+                    BinaryPrimitives.WriteUInt16BigEndian(packed.AsSpan(target, 2), sample);
+                    target += 2;
+                }
+                else
+                {
+                    packed[target++] = checked((byte)((sample + 128) / 257));
+                }
+            }
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
     /// <summary>Uses the same Paeth/Optimal, default-density and borrowed-output policy for the three fixed raw layouts.</summary>
     private static async Task EncodeCoreAsync(int width, int height, ReadOnlyMemory<byte> pixels, int bytesPerPixel,
         Stream destination, CancellationToken cancellationToken)
@@ -83,9 +220,6 @@ internal static class RawPngEncoder
         if (!destination.CanWrite)
             throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
         cancellationToken.ThrowIfCancellationRequested();
-        var rowBytes = checked(width * bytesPerPixel);
-        var previous = new byte[rowBytes];
-        var filtered = new byte[checked(rowBytes + 1)];
         var header = new byte[13];
         BinaryPrimitives.WriteInt32BigEndian(header, width);
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), height);
@@ -95,17 +229,39 @@ internal static class RawPngEncoder
         await WriteChunkAsync(destination, Ihdr, header, cancellationToken).ConfigureAwait(false);
         await WriteChunkAsync(destination, Phys, PhysicalDensity, cancellationToken).ConfigureAwait(false);
 
+        await WriteImageDataAsync(width, height, pixels, bytesPerPixel, destination, null, null, cancellationToken)
+            .ConfigureAwait(false);
+        await WriteChunkAsync(destination, Iend, ReadOnlyMemory<byte>.Empty, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Compresses one borrowed canvas through the same bounded filter and IDAT/fdAT chunk writer.</summary>
+    /// <param name="width">The positive canvas width.</param>
+    /// <param name="height">The positive canvas height.</param>
+    /// <param name="pixels">Stable complete straight-alpha samples.</param>
+    /// <param name="bytesPerPixel">Three/eight-bit RGB, four/eight-bit RGBA or eight/sixteen-bit RGBA.</param>
+    /// <param name="destination">The borrowed destination.</param>
+    /// <param name="animationSequence">Null for IDAT; the shared checked animation counter for fdAT.</param>
+    /// <param name="rowSource">Optional bounded row conversion; returned rows already have PNG byte order.</param>
+    /// <param name="cancellationToken">Cancellation during filtering and writes.</param>
+    private static async Task WriteImageDataAsync(int width, int height, ReadOnlyMemory<byte> pixels,
+        int bytesPerPixel, Stream destination, ChunkSequence? animationSequence,
+        Func<int, ReadOnlyMemory<byte>>? rowSource, CancellationToken cancellationToken)
+    {
+        var rowBytes = checked(width * bytesPerPixel);
+        var previous = new byte[rowBytes];
+        var filtered = new byte[checked(rowBytes + 1)];
         // Preserve a bounded chunk kernel without charging a complete MiB to every one-pixel normalization.
         var chunkBytes = Math.Clamp(pixels.Length, 1024, MaximumChunkBytes);
-        using var chunks = new IdatStream(destination, chunkBytes, cancellationToken);
+        using var chunks = new IdatStream(destination, chunkBytes, cancellationToken, animationSequence);
         ZLibStream? compressor = null;
         try
         {
             compressor = new ZLibStream(chunks, CompressionLevel.Optimal, leaveOpen: true);
             for (var row = 0; row < height; row++)
             {
-                var source = pixels.Slice(checked(row * rowBytes), rowBytes);
-                if (bytesPerPixel == 8)
+                var source = rowSource is null ? pixels.Slice(checked(row * rowBytes), rowBytes) : rowSource(row);
+                if (rowSource is null && bytesPerPixel == 8)
                 {
                     PrepareRgba16Row(source, previous, filtered, cancellationToken);
                 }
@@ -121,8 +277,6 @@ internal static class RawPngEncoder
             compressor = null;
             cancellationToken.ThrowIfCancellationRequested();
             await chunks.CompleteAsync().ConfigureAwait(false);
-            await WriteChunkAsync(destination, Iend, ReadOnlyMemory<byte>.Empty, cancellationToken)
-                .ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
         }
         catch (Exception primary)
@@ -224,13 +378,49 @@ internal static class RawPngEncoder
     }
 
     /// <summary>Writes one bounded PNG chunk without concatenating its type and payload.</summary>
-    private static async ValueTask WriteChunkAsync(Stream output, byte[] type, ReadOnlyMemory<byte> data,
+    internal static async ValueTask WriteChunkAsync(Stream output, byte[] type, ReadOnlyMemory<byte> data,
         CancellationToken cancellationToken)
     {
         var (header, trailer) = FrameChunk(type, data.Span, cancellationToken);
         await WriteOutputAsync(output, header, cancellationToken).ConfigureAwait(false);
         if (!data.IsEmpty) await WriteOutputAsync(output, data, cancellationToken).ConfigureAwait(false);
         await WriteOutputAsync(output, trailer, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Frames a bounded compressed fragment as IDAT or as fdAT with its checked sequence prefix.</summary>
+    private static async ValueTask WriteDataChunkAsync(Stream destination, ReadOnlyMemory<byte> data,
+        ChunkSequence? sequence, CancellationToken cancellationToken)
+    {
+        var framed = FrameData(sequence, data.Span, cancellationToken);
+        await WriteChunkAsync(destination, sequence is null ? Idat : Fdat, framed is null ? data : framed,
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Adds only the four-byte APNG sequence prefix; ordinary IDAT retains its existing borrowed buffer.</summary>
+    private static byte[]? FrameData(ChunkSequence? sequence, ReadOnlySpan<byte> data,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (sequence is null)
+        {
+            return null;
+        }
+        var payload = new byte[checked(data.Length + 4)];
+        BinaryPrimitives.WriteUInt32BigEndian(payload, sequence.Next());
+        data.CopyTo(payload.AsSpan(4));
+        return payload;
+    }
+
+    /// <summary>Owns only the checked fcTL/fdAT ordinal for one encoder invocation, with no external resource.</summary>
+    private sealed class ChunkSequence
+    {
+        private ulong _value;
+
+        /// <summary>Returns the next sequence number, rejecting an unrepresentable additional animation chunk.</summary>
+        internal uint Next()
+        {
+            return checked((uint)_value++);
+        }
     }
 
     /// <summary>Frames a PNG length/type and CRC using the existing reflected ISO3309 checksum polynomial.</summary>
@@ -277,7 +467,8 @@ internal static class RawPngEncoder
     }
 
     /// <summary>Segments one continuous zlib stream into bounded IDAT chunks, never owning the caller's stream.</summary>
-    private sealed class IdatStream(Stream output, int chunkBytes, CancellationToken operationCancellationToken) : Stream
+    private sealed class IdatStream(Stream output, int chunkBytes, CancellationToken operationCancellationToken,
+        ChunkSequence? animationSequence = null) : Stream
     {
         private readonly byte[] _buffer = new byte[chunkBytes];
         private int _count;
@@ -297,7 +488,7 @@ internal static class RawPngEncoder
         {
             operationCancellationToken.ThrowIfCancellationRequested();
             if (_count == 0) return;
-            await WriteChunkAsync(output, Idat, _buffer.AsMemory(0, _count), operationCancellationToken).ConfigureAwait(false);
+            await WriteDataChunkAsync(output, _buffer.AsMemory(0, _count), animationSequence, operationCancellationToken).ConfigureAwait(false);
             _count = 0;
         }
 
@@ -313,7 +504,7 @@ internal static class RawPngEncoder
                 _count += count;
                 buffer = buffer[count..];
                 if (_count != _buffer.Length) continue;
-                WriteChunk(output, Idat, _buffer, operationCancellationToken);
+                WriteDataChunk(output, _buffer, animationSequence, operationCancellationToken);
                 _count = 0;
             }
         }
@@ -332,19 +523,21 @@ internal static class RawPngEncoder
                 _count += count;
                 buffer = buffer[count..];
                 if (_count != _buffer.Length) continue;
-                await WriteChunkAsync(output, Idat, _buffer, operationCancellationToken).ConfigureAwait(false);
+                await WriteDataChunkAsync(output, _buffer, animationSequence, operationCancellationToken).ConfigureAwait(false);
                 _count = 0;
             }
         }
 
         /// <summary>Supports a synchronous deflate fallback without blocking on an asynchronous continuation.</summary>
-        private static void WriteChunk(Stream output, byte[] type, ReadOnlySpan<byte> data,
+        private static void WriteDataChunk(Stream output, ReadOnlySpan<byte> data, ChunkSequence? sequence,
             CancellationToken cancellationToken)
         {
-            var (header, trailer) = FrameChunk(type, data, cancellationToken);
+            var framed = FrameData(sequence, data, cancellationToken);
+            ReadOnlySpan<byte> payload = framed is null ? data : framed;
+            var (header, trailer) = FrameChunk(sequence is null ? Idat : Fdat, payload, cancellationToken);
             output.Write(header);
             cancellationToken.ThrowIfCancellationRequested();
-            output.Write(data);
+            output.Write(payload);
             cancellationToken.ThrowIfCancellationRequested();
             output.Write(trailer);
             cancellationToken.ThrowIfCancellationRequested();

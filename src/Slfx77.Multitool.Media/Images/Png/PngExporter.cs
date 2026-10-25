@@ -2,8 +2,6 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Operations;
 using Slfx77.Multitool.Media.IO;
@@ -17,7 +15,9 @@ namespace Slfx77.Multitool.Media.Images;
 ///     including RGB under zero alpha, while compressed PNG bytes may differ from the previous encoder.
 ///     Ordinary-array RGBA16 also uses bounded rows; every memory-manager source is copied row-wise in full before
 ///     the same owned encoder starts writing, retaining the existing source-failure boundary.
-///     Complete ImageSharp images/normalization retain existing metadata/frame policies and compressed-IDAT workspace.
+///     ImageSharp-typed compatibility inputs retain their existing writer. Encoded normalization uses owned native
+///     raster frames and the managed PNG/APNG writer, preserving complete displayed frames and authored timing.
+///     Incompatible color profiles become active sRGB with exact original profiles retained as non-active provenance.
 ///     File publication still uses a sibling temporary file. Explicit memory-returning
 ///     APIs additionally retain a complete encoded PNG; no total process-memory or encoded-byte parity claim is made.
 /// </remarks>
@@ -364,37 +364,35 @@ public static class PngExporter
     /// <summary>Replaces alpha with max(R,G,B), ignoring authored alpha, with cancellable image processing.</summary>
     /// <param name="encoded">Encoded source artwork; the array is never modified.</param>
     /// <param name="cancellationToken">Cancellation observed during decoding, pixel rows and encoding.</param>
-    /// <returns>An owned RGBA PNG preserving RGB and replacing alpha at full eight-bit precision.</returns>
+    /// <returns>An owned RGBA PNG whose root-frame alpha is replaced at full eight-bit working precision.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="encoded" /> is null.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested; source bytes remain unchanged.</exception>
     /// <remarks>
     ///     This existing additive-art approximation is for interchange export. Original alpha is
-    ///     deliberately not multiplied into brightness. Native additive rendering must retain the source art.
+    ///     deliberately not multiplied into brightness. Later decoded canvases are unchanged. Incompatible ICC
+    ///     sources are converted to active sRGB before RGBA8 quantization; their exact original profiles remain
+    ///     bounded, non-active provenance. Unprofiled CMYK uses declared native conversion, without inferred
+    ///     colorimetric fidelity. Native additive rendering must retain the source art.
     /// </remarks>
     public static byte[] BakeBrightnessIntoAlpha(byte[] encoded, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(encoded);
         cancellationToken.ThrowIfCancellationRequested();
         using var source = new MemoryStream(encoded, false);
-        using var image = Image.LoadAsync<Rgba32>(source, cancellationToken).GetAwaiter().GetResult();
-        cancellationToken.ThrowIfCancellationRequested();
-        image.ProcessPixelRows(accessor =>
+        var image = NativePngTransform.Read(source, quantizeToRgba8: true, cancellationToken);
+        var pixels = image.Frames[0].Pixels;
+        for (var offset = 0; offset < pixels.Length; offset += 4)
         {
-            for (var y = 0; y < accessor.Height; y++)
+            if ((offset & 4095) == 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var row = accessor.GetRowSpan(y);
-                for (var x = 0; x < row.Length; x++)
-                {
-                    if ((x & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                    ref var pixel = ref row[x];
-                    pixel.A = Math.Max(pixel.R, Math.Max(pixel.G, pixel.B));
-                }
             }
-        });
+            pixels[offset + 3] = Math.Max(pixels[offset], Math.Max(pixels[offset + 1], pixels[offset + 2]));
+        }
+        image.AlphaWasReplaced = true;
         cancellationToken.ThrowIfCancellationRequested();
         using var buffer = new MemoryStream();
-        image.SaveAsPngAsync(buffer, new PngEncoder { ColorType = PngColorType.RgbWithAlpha }, cancellationToken)
+        RawPngEncoder.EncodeSequenceAsync(image, 6, image.SourceBitDepth == 16 ? 16 : 8, buffer, cancellationToken)
             .GetAwaiter().GetResult();
         cancellationToken.ThrowIfCancellationRequested();
         return buffer.ToArray();
@@ -450,7 +448,7 @@ public static class PngExporter
         return ImageAlphaAnalyzer.AnalyzeEncoded(encoded, cancellationToken).HasTransparency;
     }
 
-    /// <summary>Normalizes a non-PNG image using the original complete-frame, native-pixel-type ImageSharp path.</summary>
+    /// <summary>Normalizes complete raster frames through private native decoding and managed PNG/APNG encoding.</summary>
     /// <param name="source">Borrowed readable, seekable encoded input at its first image byte; its cursor is consumed.</param>
     /// <param name="destination">Borrowed writable PNG destination, which may contain partial output on failure.</param>
     /// <param name="cancellationToken">Cancels decoding, encoding and result completion.</param>
@@ -459,17 +457,27 @@ public static class PngExporter
     /// <exception cref="NotSupportedException">The input cannot read and seek.</exception>
     /// <exception cref="ImageFormatException">The image or any decoded frame is malformed or unsupported.</exception>
     /// <exception cref="OperationCanceledException">The request was canceled.</exception>
+    /// <remarks>
+    ///     No subprocess codec or whole encoded-tail staging is used. Gray and sixteen-bit samples retain their
+    ///     precision; GIF/WebP timing and plays are translated from the source rather than an encoder default.
+    ///     APNG output uses equivalent complete SOURCE canvases. PNG metadata remains byte-exact except sample-layout
+    ///     declarations and explicit ICC conversion. Non-PNG profiles/density/text are retained; per-page profiles
+    ///     that cannot be active PNG metadata remain identified provenance. Q16/PNG cannot preserve floating-point
+    ///     or greater-than-sixteen-bit sample precision. Native synchronous work between callbacks is not preemptible.
+    /// </remarks>
     internal static async Task NormalizeAsync(Stream source, Stream destination, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(destination);
         cancellationToken.ThrowIfCancellationRequested();
-        // Async ImageSharp decoding stages custom streams in full even when they can seek.
-        // Read the same complete-frame policy directly through the existing cancellable view.
-        using var borrowed = new ImageFramePrefixStream(source, source.Position, null, cancellationToken);
-        using var image = Image.Load(borrowed);
+        var image = NativePngTransform.Read(source, quantizeToRgba8: false, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        await image.SaveAsPngAsync(destination, cancellationToken).ConfigureAwait(false);
+        var gray = image.SourceColorType is 0 or 4;
+        // APNG disposal/subrectangles can create transparent canvas regions even for opaque source sample types.
+        var alpha = image.HasAnimation || image.SourceColorType is 4 or 6 or 3 || image.Metadata.Any(chunk => chunk.Type == "tRNS");
+        var colorType = gray ? (alpha ? 4 : 0) : (alpha ? 6 : 2);
+        await RawPngEncoder.EncodeSequenceAsync(image, colorType, image.BitsPerSample, destination, cancellationToken)
+            .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
     }
 

@@ -203,32 +203,48 @@ public sealed class BlendNativeSceneGeometryTests
     public void RejectedIntervalSkipsRemainingPlacementsWithoutPublishingEvidence()
     {
         var token = TestContext.Current.CancellationToken;
-        var (owner, _, factors) = Prepare(Source(profile: 4));
-        var binding = BlendArmatureSceneBinding.Prepare(owner.Layout, factors, token, owner.ChargeWork);
-        var admission = BlendNativeSceneGeometryAdmission.Measure(owner, token);
-        var geometry = BlendNativeSceneGeometry.Prepare(owner, [binding], admission, token);
-        var phase = owner.PreparePhase(0, token);
-        var interval = phase.Enclose(0, 1, token);
-        var singleton = phase.Enclose(.25f, .25f, token);
-        var end = new InvalidOperationException("End of rejected-window probe.");
-        BlendNativeSceneGeometryResult? published = null;
+        var withoutTail = Measure(includeRigidPlacements: false);
+        var withTail = Measure(includeRigidPlacements: true);
 
-        var failure = Assert.Throws<InvalidOperationException>(() => published = geometry.Analyze((accept, begin) =>
+        Assert.Equal(withoutTail.RejectedWork, withTail.RejectedWork);
+        Assert.True(withTail.DiagnosticWork > withoutTail.DiagnosticWork,
+            $"Complete singleton diagnostics spent {withTail.DiagnosticWork} items with later placements and {withoutTail.DiagnosticWork} without them.");
+
+        /// <summary>Measures the same cold interval and subsequent singleton with an unchanged node hierarchy.</summary>
+        /// <param name="includeRigidPlacements">Whether the later nodes retain their mesh attachments.</param>
+        /// <returns>The charged interval-refusal and complete singleton work, without publishing geometry.</returns>
+        (int RejectedWork, int DiagnosticWork) Measure(bool includeRigidPlacements)
         {
-            begin(0);
-            var before = owner.WorkItems;
-            Assert.False(accept(0, 0, 1, interval));
-            var rejectedWork = owner.WorkItems - before;
-            before = owner.WorkItems;
-            Assert.False(accept(0, .25f, .25f, singleton));
-            var diagnosticWork = owner.WorkItems - before;
-            Assert.True(rejectedWork < diagnosticWork,
-                $"The refused interval spent {rejectedWork} items; complete singleton diagnostics spent {diagnosticWork}.");
-            throw end;
-        }, token));
+            var (owner, _, factors) = Prepare(Source(profile: 4, includeRigidPlacements: includeRigidPlacements));
+            var binding = BlendArmatureSceneBinding.Prepare(owner.Layout, factors, token, owner.ChargeWork);
+            var admission = BlendNativeSceneGeometryAdmission.Measure(owner, token);
+            var geometry = BlendNativeSceneGeometry.Prepare(owner, [binding], admission, token);
+            var phase = owner.PreparePhase(0, token);
+            var interval = phase.Enclose(0, 1, token);
+            var singleton = phase.Enclose(.25f, .25f, token);
+            var end = new InvalidOperationException("End of rejected-window probe.");
+            BlendNativeSceneGeometryResult? published = null;
+            var rejectedWork = 0;
+            var diagnosticWork = 0;
 
-        Assert.Same(end, failure);
-        Assert.Null(published);
+            var failure = Assert.Throws<InvalidOperationException>(() => published = geometry.Analyze((accept, begin) =>
+            {
+                begin(0);
+                var before = owner.WorkItems;
+                Assert.False(accept(0, 0, 1, interval));
+                rejectedWork = owner.WorkItems - before;
+                before = owner.WorkItems;
+                Assert.False(accept(0, .25f, .25f, singleton));
+                diagnosticWork = owner.WorkItems - before;
+                throw end;
+            }, token));
+
+            Assert.Same(end, failure);
+            Assert.Null(published);
+            Assert.True(rejectedWork > 0);
+            Assert.True(diagnosticWork > 0);
+            return (rejectedWork, diagnosticWork);
+        }
     }
 
     /// <summary>Ordinary skin execution and morph geometry remain unsupported instead of being omitted.</summary>
@@ -503,8 +519,9 @@ public sealed class BlendNativeSceneGeometryTests
     /// <param name="profile">Zero is qualified; one through three select unsupported domains; four retains partial raw byte sums;
     /// five adds a large rigid point whose evaluated-root precision allowance produces a later placement maximum;
     /// six replaces the stored-zero normal so every original normal direction is defined.</param>
+    /// <param name="includeRigidPlacements">Whether both rigid nodes retain their mesh attachments; their transforms and hierarchy remain unchanged.</param>
     /// <returns>A small source-only scene with observably different original normal amplitudes.</returns>
-    private static ModelDocument Source(int profile = 0)
+    private static ModelDocument Source(int profile = 0, bool includeRigidPlacements = true)
     {
         SceneVertex[] skinned =
         [new(Vector3.Zero, new Vector3(2, 1, .5f), Vector4.One, Vector2.Zero),
@@ -526,8 +543,8 @@ public sealed class BlendNativeSceneGeometryTests
         return new ModelDocument("fixture", "complete native geometry", [new SceneDefinition("scene", Roots)],
             [new SceneNode("joint", Matrix4x4.Identity),
                 new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0, skinIndex: 0),
-                new SceneNode("same", new SceneTrs(new Vector3(2, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 1),
-                new SceneNode("same", new SceneTrs(new Vector3(-3, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 1)],
+                new SceneNode("same", new SceneTrs(new Vector3(2, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: includeRigidPlacements ? 1 : null),
+                new SceneNode("same", new SceneTrs(new Vector3(-3, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: includeRigidPlacements ? 1 : null)],
             [new SceneMesh("raw", [primitive]), new SceneMesh("plain", [new ScenePrimitive("plain", plain, Triangle)])],
             skins: [new SceneSkin("skin", RootNode, Binds)],
             animations: [new SceneAnimation("same", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")]),

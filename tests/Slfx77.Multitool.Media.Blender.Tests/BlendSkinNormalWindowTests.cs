@@ -185,6 +185,150 @@ public sealed class BlendSkinNormalWindowTests
         Assert.InRange(complete.MaximumPositionError, .215, .22);
     }
 
+    /// <summary>A repeated late rejection recomputes the same operands after visiting only its remembered vertex.</summary>
+    [Fact]
+    public void RepeatedLateRejectionRetainsEvidenceAndReducesVertexVisits()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var charged = 0;
+        var (geometry, binding, phase) = PrepareHintGeometry(count => charged += count);
+        var window = phase.Enclose(0, 0, token);
+        var palette = binding.Enclose(window, token);
+        charged = 0;
+
+        Assert.Null(geometry.EncloseWithinBounds(window, palette, .1, 180, out var first, token));
+        Assert.Equal(3, charged);
+        var refusal = Assert.IsType<BlendNativeGeometryRejection>(first);
+        Assert.False(refusal.IsNormal);
+        Assert.Equal(2, refusal.Position.Vertex);
+        Assert.InRange(refusal.Bound, .215, .22);
+
+        charged = 0;
+        Assert.Null(geometry.EncloseWithinBounds(window, palette, .1, 180, out var repeated, token));
+        Assert.Equal(1, charged);
+        Assert.Equal(first, repeated);
+    }
+
+    /// <summary>An admitted query after a refusal still covers every original position and normal exactly once.</summary>
+    [Fact]
+    public void PassingHintRetainsCompleteMaximaAndZeroNormals()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var charged = 0;
+        var (geometry, binding, phase) = PrepareHintGeometry(count => charged += count);
+        var window = phase.Enclose(0, 0, token);
+        var palette = binding.Enclose(window, token);
+        var expected = Assert.IsType<BlendNativeSkinGeometryWindow>(geometry.EncloseWithinBounds(window, palette, .3, 180, token));
+        Assert.Null(geometry.EncloseWithinBounds(window, palette, .1, 180, token));
+
+        charged = 0;
+        var accepted = Assert.IsType<BlendNativeSkinGeometryWindow>(geometry.EncloseWithinBounds(window, palette,
+            .3, 180, out var rejection, token));
+        Assert.Equal(3, charged);
+        Assert.Null(rejection);
+        Assert.Equal(expected, accepted);
+        Assert.Equal(3, accepted.VertexCount);
+        Assert.Equal(1, accepted.UndefinedZeroNormalCount);
+        Assert.InRange(accepted.MaximumRawNormalLengthChange, 1.29, 1.30);
+        Assert.Equal(2, accepted.PositionDiagnostic?.Vertex);
+    }
+
+    /// <summary>A hint from another window cannot retain its earlier normal measurements or palette results.</summary>
+    [Fact]
+    public void StaleHintRecomputesChangedWindowAndPalette()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var charged = 0;
+        var (geometry, binding, phase) = PrepareHintGeometry(count => charged += count);
+        var first = phase.Enclose(0, 0, token);
+        var second = phase.Enclose(1, 1, token);
+        var firstPalette = binding.Enclose(first, token);
+        var secondPalette = binding.Enclose(second, token);
+        var original = geometry.EncloseForAdmission(first, firstPalette, .3, token);
+        var expected = geometry.EncloseForAdmission(second, secondPalette, .3, token);
+        Assert.NotEqual(original.MaximumRawNormalLengthChange, expected.MaximumRawNormalLengthChange);
+        Assert.Null(geometry.EncloseWithinBounds(first, firstPalette, .1, 180, token));
+
+        charged = 0;
+        var accepted = Assert.IsType<BlendNativeSkinGeometryWindow>(geometry.EncloseWithinBounds(second,
+            secondPalette, .3, 180, token));
+        Assert.Equal(3, charged);
+        Assert.Equal(expected, accepted);
+    }
+
+    /// <summary>A seeded hint never bypasses cancellation or exact window and binding ownership before vertex work.</summary>
+    [Fact]
+    public void SeededHintPreservesCancellationAndOwnershipAdmission()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var charged = 0;
+        var (geometry, binding, phase) = PrepareHintGeometry(count => charged += count);
+        var first = phase.Enclose(0, 0, token);
+        var second = phase.Enclose(1, 1, token);
+        var palette = binding.Enclose(first, token);
+        var other = BlendArmatureSceneBinding.Prepare(binding.Layout, binding.StaticBounds, token);
+        var foreign = other.Enclose(first, token);
+        Assert.Null(geometry.EncloseWithinBounds(first, palette, .1, 180, token));
+        charged = 0;
+
+        var canceled = new CancellationToken(true);
+        Assert.Equal(canceled, Assert.Throws<OperationCanceledException>(() =>
+            geometry.EncloseWithinBounds(first, palette, .1, 180, canceled)).CancellationToken);
+        Assert.Equal(0, charged);
+        Assert.Throws<ArgumentException>(() => geometry.EncloseWithinBounds(second, palette, .1, 180, token));
+        Assert.Equal(0, charged);
+        Assert.Throws<ArgumentException>(() => geometry.EncloseWithinBounds(first, foreign, .1, 180, token));
+        Assert.Equal(0, charged);
+        Assert.Null(geometry.EncloseWithinBounds(first, palette, .1, 180, token));
+        Assert.Equal(1, charged);
+    }
+
+    /// <summary>Invalid scheduling state cannot skip a vertex or escape the immutable primitive's range.</summary>
+    /// <param name="hint">An index outside the fixture's three original vertices.</param>
+    [Theory]
+    [InlineData(-2)]
+    [InlineData(3)]
+    [InlineData(int.MaxValue)]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S3011", Justification =
+        "Corrupts only the private scheduling hint to exercise defensive admission without adding a production mutation API.")]
+    public void InvalidHintFallsBackToCompleteOriginalOrder(int hint)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var charged = 0;
+        var (geometry, binding, phase) = PrepareHintGeometry(count => charged += count);
+        var window = phase.Enclose(0, 0, token);
+        var palette = binding.Enclose(window, token);
+        // Source counts are immutable, so this is corruption defense rather than a reachable source replacement.
+        var field = typeof(BlendNativeSkinGeometry).GetField("_rejectedVertex",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        field.SetValue(geometry, hint);
+        charged = 0;
+
+        Assert.Null(geometry.EncloseWithinBounds(window, palette, .1, 180, out var rejection, token));
+        Assert.Equal(3, charged);
+        Assert.Equal(2, Assert.IsType<BlendNativeGeometryRejection>(rejection).Position.Vertex);
+    }
+
+    /// <summary>Prepares the existing three-vertex fixture with isolated direct-vertex accounting and its animated phase.</summary>
+    /// <param name="chargeWork">Counts the geometry owner's visits independently of the binding's normal queries.</param>
+    /// <returns>The source-bound geometry, binding, and first clip used to produce current palettes.</returns>
+    private static (BlendNativeSkinGeometry Geometry, BlendArmatureSceneBinding Binding, BlendNativeHierarchyPhase Phase)
+        PrepareHintGeometry(Action<int> chargeWork)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Source();
+        var layout = BlendNativeHierarchyLayout.Create(source, Mesh, token);
+        var factors = BlendArmatureStaticBounds.Create(source, 0, 1, Identity, Identity, token);
+        var binding = BlendArmatureSceneBinding.Prepare(layout, factors, token);
+        var raw = source.Meshes[0].Primitives[0].SkinInfluences!;
+        var lanes = new BlendSkinPrimitiveLanes(raw, raw, [], [], 0, 0, 0, null);
+        var geometry = BlendNativeSkinGeometry.Prepare(binding, 2, 0, lanes, token, chargeWork);
+        var phase = BlendNativeHierarchyPhase.Prepare(ScenePoseEvaluator.CreateSourceSpace(source, token),
+            layout, 0, new BlendGrannySrtPreparation(), 1, token);
+        return (geometry, binding, phase);
+    }
+
     /// <summary>Prepared primitive comparisons retain exact source lanes and reject foreign or stale palette ownership and cancellation.</summary>
     [Fact]
     public void GeometryPreparationAndQueriesRequireExactOwners()

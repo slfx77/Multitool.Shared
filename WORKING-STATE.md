@@ -73,7 +73,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 16. M5 records/actors/inventory (M4.3) | F | Partial / Integrated / Named | Accept authored/inherited/leveled provenance, winning source, repeatable seeded generation, consistent statistics/equipment/preview and reference navigation. Preserve honest unknown standalone provenance. | Oct 30 / Nov 7 | Inherited / - | Names/outfit/rigid-weapon preparation repaired atffd1727c4 with100passing cases and Windows build; fresh native startup logged ready, GUI automation unavailable; visual/repeatability/full domain acceptance remains open; Skyrim speech routing is committed at4f4abf067 |
 | 17. M5 voice bindings/export (M4.4-4.5) | F | Partial / Integrated / Named | Accept original named FO3/FNV/AWE bindings, missing/ambiguous matches, originals/export and source replacement. Complete required recorded bindings; no speculative game-layout expansion. | Oct 30 / Nov 7 | Inherited / - | Named binding and export acceptance |
 | 18. M5 FO3/FNV immersion (M5.1, G-DIALOGUE) | F | Partial / Partial / Named | Selected INFO/speaker/original LIP and full-actor native facial integration committed at 23e346319; 66 synthetic cases plus real FNV Boone preparation pass. Portable/Tests and Windows Fast builds pass. Accept actual face/body/audio playback, pause/seek/reset, player/source replacement and retirement; finish verified head/gesture semantics. | Oct 30 / Nov 7 | Oct 23 / - | Head channels 30-32 remain raw/unapplied: matched Xenon FNV target/product and INI/Euler semantics proved at2bbdc19ed/cb33b11f7; corresponding PC plaintext witness is missing, so production head integration remains open; native/GUI/listening and FO3 real-actor acceptance open |
-| 19. M5 Skyrim FUZ/animation (M5.2) | F | Partial / Partial / Named | Selected INFO/FUZ audio at 89040db5d and verified original-Skyrim LIP decoding at 8e79af2df are committed. Decoder passes 24 cases, including independent original voice-file samples, plus locked Fast portable/Tests and Windows builds. Clock/same-FUZ integration at ebe0165c9 passes54 cases and portable/Windows builds. Authored HDPT carriers and conditional matching-voice preparation at ce89e6d15 pass82 cases and portable/Windows builds; complete codec/native playback and replacement acceptance. Baked face binding at51961cec9 passes26 distinct cases and portable/Windows builds. | Oct 30 / Nov 7 | Oct 24 / - | Actor preparation, actual audio alignment/XWMA/listening and SSE parity remain unaccepted |
+| 19. M5 Skyrim FUZ/animation (M5.2) | F | Partial / Partial / Named | Selected INFO/FUZ audio at 89040db5d and verified original-Skyrim LIP decoding at 8e79af2df are committed. Decoder passes 24 cases, including independent original voice-file samples, plus locked Fast portable/Tests and Windows builds. Clock/same-FUZ integration at ebe0165c9 passes54 cases and portable/Windows builds. Authored HDPT carriers and conditional matching-voice preparation at ce89e6d15 pass82 cases and portable/Windows builds; complete codec/native playback and replacement acceptance. Baked face binding at51961cec9 passes26 distinct cases and portable/Windows builds. | Oct 30 / Nov 7 | Oct 24 / - | Original Skyrim body weights/CRC at759cebbfc pass84cases/40methods and portable/Windows builds. Original Addvar reaches explicit unbound HeadPitch; complete speech, actual audio alignment/XWMA/listening and SSE parity remain open |
 | 20. M5 DialogueViews (M5.3) | F | Partial / Integrated / Named | Authored table/cell geometry, spans, text, source cancellation and stale publication guards at23463af76 pass27 cases, including an original MIT-authored CK sidecar and folder/ZIP replacement. Portable and Windows builds pass. Strikeout inheritance/native decoration at36244e964 passes29 table cases within36 total affected cases and Full portable/Windows builds. Authored link ARGB at936d62dce passes22cases and portable/Windows builds, including original green/black links. Explicit shape fills and stable authored stacking at96a9b5616 pass53cases and portable/Windows builds. Shape outline/text colors at74f73b310 pass95cases/27methods, Full portable/Tests, Windows publish and original published CLI. Authored label text/color at d33783d60 passes18cases/13methods and affected portable/Windows builds. Accept native presentation and remaining exact legacy styling/layout. | Oct 30 / Nov 7 | Oct 24 / - | Native visual acceptance and retained unsupported style flags |
 | 21. M6 diagnostics/layering/duplicates (M2.3-2.4, M6.4, M6.6) | F-Q | Partial / Partial / Named | Refresh actionable diagnostics and allowed crossings, repair defects, apply authored type/partial rules, remove superseded copies after parity. Incremental zero-warning builds do not clear historical debt. | Nov 1 / Nov 12 | Inherited / - | Replacement policy ca98182f and distribution fix3afc12f0 pass144 fixture checks; canonical Full baselines remain. Six-file checkpoint5263a466 passes Full targets and8focused cases; broader consumer integration and diagnostic remediation remain open |
 | 22. M6 documentation/callables/graphs/performance (M6.1-3, M6.5) | F-Q | Partial / Partial / Named | Finish current authored-method/XML documentation and cost reviews, evaluated dependency/call graphs with exclusions, and required measured bottlenecks using correctness-preserving baselines. | Nov 1 / Nov 12 | Inherited / - | Scope of unreviewed authored code; avoid unrelated optimizations |
@@ -84,10 +84,10 @@ has not been reconstructed. A dash means no closure date yet.
 
 | Repository | Implementation checkpoint | Exact recorded Shared pin | State / evidence boundary |
 | --- | --- | --- | --- |
-| Shared | `51f0b9f0c0a3da38cbe0de55990915593545dcee` (scene JSON/ownership quality; exact unit-weight proof8ac5a852; qualified consumer pin `ac858b2a`; 33 scene ownership dispositions; static pixels `fd3c9f1d`; capture ownership `cd0c3455`; committed-app Linux capture `6f0df4d9`; quality `5263a466`; distribution guard `3afc12f0`; Linux tooling `7cad7dd6`; runtime `2c9e3e7a`; memory `870e1233`; analyzer replacement `ca98182f`) | Canonical repository | Five inherited dirty paths below preserved. Static image integration passes139cases/71methods, Full Media.Tests2m06.92s and ControlGallery5m17.52s. Exact native image DLL/notice match the restored15.0.0 package. Earlier PS2, Full solution and Selection acceptance retain their recorded sources. Consumer adoption, remaining image compatibility APIs, distribution terms and diagnostic remediation stay open. |
-| AWE | `3f819dfd87a70049df6a0a900e810a773f09b534` (image adoption; Win2D/memory `92c475bd`; analyzer `88a20171`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Current image adoption passes Fast portable54.84s,Tests20.92s,Windows3m30.16s and9cases/3methods with zero skips; exact native assets/notices verified. Three paths committed; checkout clean. Prior locked Full portable/Tests6m14.62s (16,048warnings/0errors), Windows5m06.47s (7,850/0), and actual saved Blender fixture12.151s pass. Exact producer/output, two Win2D DLLs and seven notices verified. Four owned paths committed; checkout clean. Reporter animated conversion remains unqualified. All nine common destinations adopted; prior GUI/facing/waveform and older Linux checks retain recorded scope. Current GUI, publish and Linux acceptance remain open. |
+| Shared | `d4858c48` (bounded image sequence normalization; qualified static PNG alpha8e748724; Linux snapshot7340fbc9; earlier51f0b9f0 scene JSON/ownership quality; exact unit-weight proof8ac5a852; qualified consumer pin `ac858b2a`; 33 scene ownership dispositions; static pixels `fd3c9f1d`; capture ownership `cd0c3455`; committed-app Linux capture `6f0df4d9`; quality `5263a466`; distribution guard `3afc12f0`; Linux tooling `7cad7dd6`; runtime `2c9e3e7a`; memory `870e1233`; analyzer replacement `ca98182f`) | Canonical repository | Five inherited dirty paths below preserved. Static image integration passes139cases/71methods, Full Media.Tests2m06.92s and ControlGallery5m17.52s. Exact native image DLL/notice match the restored15.0.0 package. Earlier PS2, Full solution and Selection acceptance retain their recorded sources. Consumer adoption, remaining image compatibility APIs, distribution terms and diagnostic remediation stay open. |
+| AWE | `3f819dfd87a70049df6a0a900e810a773f09b534` (image adoption; Win2D/memory `92c475bd`; analyzer `88a20171`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Current image adoption passes Fast portable54.84s,Tests20.92s,Windows3m30.16s and9cases/3methods with zero skips; exact native assets/notices verified. Three paths committed; checkout clean. Prior locked Full portable/Tests6m14.62s (16,048warnings/0errors), Windows5m06.47s (7,850/0), and actual saved Blender fixture12.151s pass. Exact producer/output, two Win2D DLLs and seven notices verified. Four owned paths committed; checkout clean. Reporter animated conversion remains unqualified. All nine common destinations adopted; prior GUI/facing/waveform and older Linux checks retain recorded scope. Current Linux publication and named native GUI passes are recorded below; consolidated GUI and final publication acceptance remain open. |
 | NMT | `c8059a68993f3708092c8fd52add08607f3e411e` (bounded badge/source-refresh repair; prior63131ead) (GBC/GS shared PNG exports; prior8f23bde5) (native image adoption; prior b24bb6ed) (PSS streaming/Win2D; analyzer `5283d463`; prior attribution `08c3fee3`) (MDEC attribution/delivery; runtime `10f0ac03`) (DOM `5e2a2fb8`) (manifest `72081a77`) (legacy metadata `952015f3`; N64 `e6406acd`; animation `8b569bcf`; original-source repair `b4516227`) | `51f0b9f0c0a3da38cbe0de55990915593545dcee` | Current bounded badge/source-refresh repair passes affected Windows build and original GBC native GUI checks described below. Native image adoption passes Fast portable4m14.38s,Tests2m20.35s,Windows6m59.38s,retirement-probe38.17s and11cases/4methods (zero skips). Exact native/managed images and notices match; four owned paths committed and204 inherited entries byte/status-preserved. Prior affected locked Fast portable/Tests3m39.50s, retirement-probe6m58.64s and Windows4m17.24s pass; all48 conversion/PSS cases pass, no skips. Exact current Windows/probe producers, both Win2D DLLs and seven notices verified. Earlier Full analyzer baseline retains its recorded source scope. Seven Explore panes and three tools adopted. Generated metadata: animation exporters13 cases/11 methods, four N64 exporters12 cases, six legacy inspection serializers10 cases, model manifest/GLB metadata9 cases. Earlier5e2a2fb8 Linux locked source build/help passes2m03.11s,5warnings/0errors after a process-cap retry; three earlier animation-inspection commands retain their scope. Prior b24bb6ed/3afc12f locked Fast Linux source build/help/original-pigeon export pass3m21.19s (13warnings/0errors), with exact committed source/feed checks. Current Full Windows-hosted Linux cross-publish and exact-committed Fast Linux source build/help (3m29.86s,54warnings/0errors), three native image cases, and published original-pigeon/BMP conversions pass. Native assets/notices match; source/lock and original-input hashes retained. Windows published/GUI and distribution terms remain open. Original-source/KVAG repair retains28 cases and original Nokia79/16/456/1463060 assertions. All204 inherited entries were byte-preserved through the seven-path commit. Restored oracle changes are not accepted. |
-| BMT | `4f4abf067a67a1f4e4be83d8c0b6eb1fae2c809f` (single-primary Skyrim dialogue selection; actor names/outfits/rigid weapons ffd1727c4; authored shape outline/text; fills/stacking96a9b5616; link colors936d62dce; atomic BSA5cb436bca; archive spooling2e1b39dc1; image adoption4470ed54b; repacker cancellationb1bda31a8; qualified Oblivion NIF export4d088fd45; FM playback/export `3c64ae032`; prior Shared/DialogueViews adoption36244e964; FNV INI/Euler proof; target/product `2bbdc19ed`; direct-NPC templates `b3992036e`; generated inventory/outfit `5c6ff6545`; nested authored inventory `d0ce3eb47`; statistics `cbc462fcc`; actor details `33aa0c79b`; head proof `2dad011ba`; DialogueViews `23463af76`; authored speech `ce89e6d15`; clock `ebe0165c9`) (baked binding `51961cec9`; actor composition `bedc8b99c`; actor sources `39556ea72`; decoder `8e79af2df`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Standalone Skyrim selection at4f4abf067 passes15cases/8methods and Tests-only/Windows builds; runtime/codec interaction remains open. Actor correction atffd1727c4 passes100cases/60methods and affected portable/Tests/Windows builds; native startup logged ready but visual acceptance is pending after desktop helper failure. Currentd33783d60:18label cases/13methods and affected portable/Tests plus Windows pass. Native original Skyrim Actors exposed localized-name and model-loading defects; seeded inventory/provenance displayed. DialogueViews native acceptance remains open after picker cancellation. Prior74f73b310:95cases/27methods pass; Full portable/Tests and locked Windows publish plus actual published help/original DialogueViews JSON pass October25. Native GUI and distribution closure remain open. Authored shape fills/stable stacking pass Fast portable2m50.64s,Tests2m59.95s,Windows9m01.08s and53cases/16methods,zero skips; six paths committed, inherited guidance/pin preserved. Authored link colors pass Fast portable1m53.60s,Tests1m36.07s,Windows8m34.98s and22cases/8methods; five owned files committed, guidance/pin preserved. Image/spool Fast portable/Tests5m00.79s,Windows12m18.95s,EgtAnalyzer4m06.79s and75cases/48methods pass. Exact current image-native DLL/notice and producer copies match. Prior FM Full portable/Tests and main Windows pass;183 focused cases pass. Original83.34s FM export is available for listening review. Prior three companion builds retain their unchanged source/dependencies. Exact Win2D binaries/seven notices verified in built output. Mesh-independent authored Skyrim details at33aa0c79b pass59cases and portable/Windows builds; DNAM authored skills/statistics atcbc462fcc pass44cases including original Lydia and portable/Windows builds; nested source-bound inventory atd0ce3eb47 passes80cases and portable/Windows builds. Captured seeded inventory/default-outfit preview/export at5c6ff6545 passes114cases and portable/Windows builds; Direct-NPC Stats/Inventory inheritance at b3992036e passes133cases/92methods and locked Fast portable/Tests plus Windows builds; native acceptance remains open. Authored DialogueViews table geometry/source retirement at23463af76 passes27 cases and portable/Windows builds; exact legacy styling and native visual acceptance remain open. Original Skyrim complete-actor composition/skin rendering pass66 cases; baked expression binding passes26 distinct cases including actual Lydia and retained Boone. Original-clock and same-FUZ ownership at ebe0165c9 pass54cases and portable/Windows builds; Authored carriers and conditional selected-voice speech preparation at ce89e6d15 pass82 cases plus portable/Windows builds; native playback/listening remains open. Portable/Tests and Windows Fast builds pass; native visual acceptance remains open. Earlier decoder24, INFO/FUZ30, actor-source62 and FO3/FNV67 cases retain their recorded scopes. Four Microsoft package notices match actual Windows output; current Windows publication is qualified at74f73b310, while distribution/relink remains open. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; qualified pin adoption committed. |
+| BMT | `7daa1203d298bdf6c3398901552eeef3cf558fab` (source-aware standalone NPC routing; original Skyrim body/CRC759cebbfc; single-primary4f4abf067; Skyrim dialogue selection; actor names/outfits/rigid weapons ffd1727c4; authored shape outline/text; fills/stacking96a9b5616; link colors936d62dce; atomic BSA5cb436bca; archive spooling2e1b39dc1; image adoption4470ed54b; repacker cancellationb1bda31a8; qualified Oblivion NIF export4d088fd45; FM playback/export `3c64ae032`; prior Shared/DialogueViews adoption36244e964; FNV INI/Euler proof; target/product `2bbdc19ed`; direct-NPC templates `b3992036e`; generated inventory/outfit `5c6ff6545`; nested authored inventory `d0ce3eb47`; statistics `cbc462fcc`; actor details `33aa0c79b`; head proof `2dad011ba`; DialogueViews `23463af76`; authored speech `ce89e6d15`; clock `ebe0165c9`) (baked binding `51961cec9`; actor composition `bedc8b99c`; actor sources `39556ea72`; decoder `8e79af2df`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Standalone Skyrim selection at4f4abf067 passes15cases/8methods and Tests-only/Windows builds; runtime/codec interaction remains open. Actor correction atffd1727c4 passes100cases/60methods and affected portable/Tests/Windows builds; native startup logged ready but visual acceptance is pending after desktop helper failure. Currentd33783d60:18label cases/13methods and affected portable/Tests plus Windows pass. Native original Skyrim Actors exposed localized-name and model-loading defects; seeded inventory/provenance displayed. DialogueViews native acceptance remains open after picker cancellation. Prior74f73b310:95cases/27methods pass; Full portable/Tests and locked Windows publish plus actual published help/original DialogueViews JSON pass October25. Native GUI and distribution closure remain open. Authored shape fills/stable stacking pass Fast portable2m50.64s,Tests2m59.95s,Windows9m01.08s and53cases/16methods,zero skips; six paths committed, inherited guidance/pin preserved. Authored link colors pass Fast portable1m53.60s,Tests1m36.07s,Windows8m34.98s and22cases/8methods; five owned files committed, guidance/pin preserved. Image/spool Fast portable/Tests5m00.79s,Windows12m18.95s,EgtAnalyzer4m06.79s and75cases/48methods pass. Exact current image-native DLL/notice and producer copies match. Prior FM Full portable/Tests and main Windows pass;183 focused cases pass. Original83.34s FM export is available for listening review. Prior three companion builds retain their unchanged source/dependencies. Exact Win2D binaries/seven notices verified in built output. Mesh-independent authored Skyrim details at33aa0c79b pass59cases and portable/Windows builds; DNAM authored skills/statistics atcbc462fcc pass44cases including original Lydia and portable/Windows builds; nested source-bound inventory atd0ce3eb47 passes80cases and portable/Windows builds. Captured seeded inventory/default-outfit preview/export at5c6ff6545 passes114cases and portable/Windows builds; Direct-NPC Stats/Inventory inheritance at b3992036e passes133cases/92methods and locked Fast portable/Tests plus Windows builds; native acceptance remains open. Authored DialogueViews table geometry/source retirement at23463af76 passes27 cases and portable/Windows builds; exact legacy styling and native visual acceptance remain open. Original Skyrim complete-actor composition/skin rendering pass66 cases; baked expression binding passes26 distinct cases including actual Lydia and retained Boone. Original-clock and same-FUZ ownership at ebe0165c9 pass54cases and portable/Windows builds; Authored carriers and conditional selected-voice speech preparation at ce89e6d15 pass82 cases plus portable/Windows builds; native playback/listening remains open. Portable/Tests and Windows Fast builds pass; native visual acceptance remains open. Earlier decoder24, INFO/FUZ30, actor-source62 and FO3/FNV67 cases retain their recorded scopes. Four Microsoft package notices match actual Windows output; current Windows publication is qualified at74f73b310, while distribution/relink remains open. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; qualified pin adoption committed. |
 | OTV | `8e505074e45cfde686b06086bafa15cf1e3abd34` (indexed image export) (owned icon pixels/image adoption; prior cb766e5b) (policy build `60479e7a`) (policy `a7aee6f4`; runtime `4dccdefd`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Current8e505indexed-image checkpoint passes Full portable/Tests63cases49methods, locked Full Windows publish and published original521-resource scan on October25. Actual published GUI image/thumbnail, mono playback/half-seek, theme/localization, Data inspection, refresh and normal close pass their named checks; picker/export-dialog and consolidated acceptance remain open. Earlier image/icon adoption passes Fast portable50.68s,Tests12.22s,Windows1m49.54s,both CLI companion builds and31cases/14methods,zero skips. Eleven paths committed; four inherited files preserved. Current locked Full Windows publish and published help/capabilities/original521-resource scan pass23:32:18, with exact bundled natives/notices. Native GUI and distribution/relink acceptance remain open. Prior Full portable/Tests and Windows pass; all8 focused cases pass; actual Win2D binaries/seven notices match. Earlier Linux evidence retains its original source scope. Pinned Shared build policy is now imported; locked Fast Linux source build/help/capabilities pass (1m20s,54 warnings/0 errors), plus affected Windows build (1m43s,17/0). Seven supported common routes adopted. Bank fingerprint 12 cases/9 methods; final publication 20 cases/13 methods retain their recorded acceptance. Four inherited docs/tooling/release paths remain preserved. |
 
 Pins are deliberate and need not all equal Shared HEAD. Each future bump belongs
@@ -143,16 +143,115 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 ## Active work and next actions
 
-**October 25, current integration batch (03:21 CDT):** M1 remains accepted;
-M2-M6 remain open. Desktop testing is authorized, but the latest BMT automation
-attempt and one recovery both failed to identify the foreground process. GUI
-acceptance remains pending; this does not block independent implementation.
-Windows admission remains 4 GiB current commit headroom without a physical-RAM
-veto. Heavy workloads remain serial. Skyrim speech routing passed its affected
-Tests-only/15-case/Windows batch and is committed; the heavy slot is released.
-The failed animation candidate is withdrawn. The next domain action and recipient
-source/relink materials are being prepared without another build.
-No public operation is authorized.
+**October 25, current integration batch (05:52 CDT):** M1 remains accepted;
+M2-M6 stay open. The four named current-source Linux publication checkpoints now
+pass. Active delivery work is original-Skyrim full-actor rendering/speech, plus
+image/dependency quality. Windows admission uses4 GiB current commit headroom and
+no fixed physical-RAM floor; heavy workloads remain serial. BMT now owns the
+coherent native-capture qualification window: one portable/Tests/Windows batch,
+70 selected portable cases and2 native ownership cases. The existing full renderer
+is connected to the actor-render CLI; actual Addvar visual acceptance follows a
+successful Windows build. The sprite renderer's original-Skyrim refusal remains.
+GUI permission is valid; the native helper's repeated foreground-process failure
+still prevents ordinary desktop checks. Product windowless rendering is available.
+
+Image normalization is committed at **d4858c48** (12 files). R2's Full build passed
+115.44s/0errors;106of107 cases passed. The remaining GIF test confused3 wire repeats
+with total plays. Independent bytes and native behavior establish4 total plays.
+R3 changes only that test class: Tests-only Full build66.45s/0errors and5of5cases
+pass with runtime products unchanged. R3's5 plus R2's retained102 cover the107-case,
+74-method cohort; this is not a fresh107-case run. Prior failure receipts and68
+new nonfunctional scoped diagnostics remain open. Next image slice removes the
+bounded standard-decoder compatibility dependency and two genuine NMT callers;
+source-only while BMT owns builds. ImageSharp dependency removal is not yet complete.
+
+- **M2 current Linux checkpoints passed:** OTV8e505074, AWE3f819dfd and
+  NMTc8059a68 passed locked Full-profile source publication and actual published
+  CLI execution. OTV scanned521 original resources and exported the selected
+  580x306 indexed PNG; AWE exported47 original Jimmy Neutron level1.omt canvases.
+  NMT exported55 original THPS1 GBC bitmap records, including52 static backgrounds
+  checked against original golden metadata/dimensions and PNG integrity, plus the
+  original THUG2 pigeon GLB (45triangles, one material and embedded image).
+  Native assets/notices and final committed-source/lock identity checks pass.
+  NMT's before/after original-input and source-verification logs are byte-identical.
+  OTV app SHA256:0ec3533fbe02e98cfbf14b66450782f15e5401bab9377c716e24fddffa1af5c5;
+  AWE:3bf0e435e201c88b855397b7d686b0670d1f268da604d0f0c958a6cbe8c7d69e;
+  NMT:a012c90fefc65a1dd60784f88acd83ef4e4cf8524ac27261ac0938a0e9eb87c6.
+  Existing deadline-platform receipts:current-linux-r2-{otv,awt}-* and
+  current-linux-r4-nmt-*. These are named platform/CLI passes, not M6 closure;
+  Full-profile diagnostics remain. NMT's earlier2GiB guest timeout and1GiB heap
+  OutOfMemory remain recorded; the revised budget resolved the publish blocker.
+  Exact restored WSL-config SHA256:c601d81ab9610beee08537eade5e21253dc6aa93822bbd5717a15f990936b9b9.
+  BMT7daa1203 with exact pinac858b2a also passed its separate locked Full Linux
+  publication and46 published CLI checks:17 workflow/export/error/LIP/voice/
+  DialogueViews,12 actor inventory/seed/level/output,17 TRI. These are authored
+  fixtures, not original retail visual or speech acceptance. Binary
+  SHA256:fde37d90ca705ac575e498c93684387a4c6b4974d44229b8a65b536f913ea5a9.
+  Before/after restore/publish locks are identical and final source verification
+  passed. No new BMT final native-payload inspection is claimed. The exact original
+  WSL configuration above was restored, the owned VM retired and build lease released.
+  Verified disposable transport tar264,222,720bytes was removed; manifest and guest
+  source remain. No incidental WSL startup is needed for memory checks.
+  Manifest:TestOutput/linux-acceptance/deadline-bmt-linux-20261025-r1/source-manifest.json;
+  SHA256:5b7b985dc18b85f05ce188b6956c98b709d5515a4c0735f3f1891ec02c558a76.
+  This committed capture excludes subsequent unqualified actor-render source edits.
+- **M2 capture repair committed:**7340fbc9 includes the exact DDXConv gitlink and
+  binary Git batch reader.38 runnable snapshot tests pass, one existing
+  Windows/Bash test is deferred. The exact four-app r2 capture took about17seconds;
+  manifest SHA256 is2f27366841c6e75de0263fe2d43a97d70c9bcc3a1648e3a5e7a48858f51e50aa.
+  After verified extraction, the797,235,200-byte host tar was retired; manifest and
+  guest sources remain. The failed r1 tar was also retired (650,588,672bytes), with
+  compact failure evidence retained. No duplicate media/corpus copies were made.
+- **M5 original Skyrim body/parser checkpoint759cebbfc accepted for its named scope:** R4
+  portable96.12s and Tests103.44s builds pass, with14/26 inherited warnings and
+  zero errors. All84cases/40methods pass. The actual original Addvar NPC00013255 /
+  INFO0003FF66 / response1 now completes the weight75/five-ARMA body assembly,
+  then honestly refuses timeline track HeadPitch. Full same-FUZ speech remains
+  open; the original integration test is preserved unchanged and failing at that
+  named gap. No alternate actor or weakened expectation is substituted. The
+  existing geometry reader now skips the versioned four-byte Material CRC;
+  independent BS83/BS34, both-byte-order and truncated-block controls pass.
+  The earlier source-preserving _0/_1 interpolation follows the local TESV/map
+  position-only, float32, child-ordinal and repeated partition-map semantics.
+  Windows-only qualification passed5m11.54s,59warnings/0errors, no diagnostics
+  in affected production files. Twelve scoped files were committed; inherited
+  guidance and the failing full-speech test remain byte-identical. The existing
+  windowless render command created a D3D12 device but rendered0/skipped1 because
+  standalone byte-only game detection chose older-game asset paths. No image or
+  visual pass is claimed. Repairing source-aware standalone routing is the next
+  application fix; full head-motion/codec/playback acceptance remains separate.
+  The bounded HeadPitch investigation reached its decision checkpoint without
+  proving the active controller bone binding. Keep the explicit refusal and
+  unchanged failing original integration test; do not guess a bone by its name.
+- **M5 standalone source identity committed7daa1203:** the existing resolver now
+  accepts source bytes plus the primary filename for established game detection.
+  Original Skyrim HEDR1.7 no longer falls back to old-game skeleton paths. Four
+  scoped files pass10cases/5methods, portable1m43.30s, Tests1m45.27s and
+  Windows4m52.88s (59warnings/0errors). Existing byte-only callers remain intact.
+  Inherited guidance and the failing same-FUZ speech test remain unchanged.
+  The old sprite render adapter intentionally refuses original Skyrim; the next
+  coherent production batch uses the existing full actor scene and D3D12 session,
+  including generated textures, source receipts, readiness and GPU retirement.
+  NpcExportPipeline has the same byte-only detection gap and is included in that
+  batch. No image or animated export acceptance follows from the source repair.
+- **Review status refreshed05:29:** loopback server100928 serves the existing
+  catalog and samples. All87 raw item identities/resolutions and28035 feedback
+  bytes are preserved (SHA256:5ac9839675ad1490ab95a5a91a5f1120fbe3dd26e5c6ae6a4cd9078a0f6c3fdf).
+  An open page needs refresh after this ordinary restart. Current dispositions
+  name the three Linux passes, Skyrim body/source fixes and remaining gaps;
+  resolved feedback stays archived and no failed capture is presented as evidence.
+- **M6 alpha replacement committed:**8e748724 uses the existing native decoder
+  for certified static8-bit PNG alpha. Complete compatibility validation remains
+  for unsupported layouts/metadata. The corrected Full build passed3m13.913s,
+  10,773warnings/0errors,46 inherited scoped findings and0 introduced findings;
+  no analyzer crash. All73cases/38methods pass, zero skips. The first failed
+  diagnostic gate remains recorded. No consumer rebuild or pin bump was added.
+  The next coherent complete-image normalization/brightness-alpha replacement
+  must preserve all frames, timing, precision, metadata and ownership; native PNG
+  writing alone cannot preserve APNG, so its in-process boundary is under review.
+Both failed M4 animation alternatives remain withdrawn. No further full conversion
+rerun is justified without a changed proof approach. Animated export remains a
+deadline risk. No public operation is authorized.
 
 - **M3 NMT repair closed:** `c8059a68993f3708092c8fd52add08607f3e411e` records exact Shared
   `51f0b9f0c0a3da38cbe0de55990915593545dcee` and source-query reset. The affected
@@ -235,14 +334,21 @@ No public operation is authorized.
   usable relink inputs, notices, tool terms and recipient access. Rebuilding every
   codec, reproducing Configure or exhaustive source/object checks are not added
   acceptance gates; optional demonstrations remain distinguished from delivery.
+  Public recipient instructions are now committed at01e9ddd4 in
+  `docs/image-native-relink.md`, with the dependency inventory updated. They
+  distinguish upstream-declared source/configuration from independently matched
+  files, stock deliverables from diagnostic receivers and mandatory delivery from
+  optional demonstrations. No specific missing source modification was observed.
+  Existing companion materials were updated without duplicating their archives.
+  Attaching usable source/relink materials and notices to the selected local
+  delivery, and checking final component/tool/platform terms, remain open.
 
-Review server70984 now presents the fresh AWE capture and scoped actor/Linux
-updates. All87raw items,88feedback events and resolutions remain unchanged;158
-allowlisted sample aliases reference existing files without media copies.
-
-Next: select the next evidenced domain behavior and finish recipient-relative
-source/relink materials. Skyrim speech routing is checkpointed.
-Resolve the animation proof decision from actual domains before another candidate.
+Next: finish the coherent Skyrim full-scene capture/export-routing batch and
+inspect an actual native Addvar image. The four current named Linux checkpoints
+need no unchanged repeat. Continue bounded standard image decoding and explicit
+NMT callers as the quality track, with one affected qualification batch when ready.
+The original speaker/FUZ HeadPitch binding gap remains explicit and independent.
+Do not start another animation implementation without a justified proof approach.
 Resume GUI acceptance when the desktop helper can capture an app again.
 Preserve review feedback and resolved items.
 November1 is not yet a defensible forecast; November14 remains the hard constraint
@@ -305,8 +411,9 @@ forecast. The hard-deadline risks are exact animated GLB/Blender qualification,
 actual full-actor/dialogue rendering and playback (the Skyrim name/model/outfit
 repairs now pass100cases and Windows, with visual acceptance still pending), and complete corresponding-source/component
 plus Windows/Linux final-output qualification. These remain requirements.
-Keep the two current feature tracks bounded: Skyrim speech integration and the
-reduced animation proof decision. NMT's demonstrated GUI fixes are committed and
+Keep the two current feature tracks bounded: Skyrim full-actor rendering/speech
+and current Linux qualification. The animation proof decision is recorded as an
+unresolved risk; neither failed alternative is active implementation. NMT's demonstrated GUI fixes are committed and
 accepted in their named scope. Windows and Linux receiver replacement checks pass;
 the quality track proceeds to exact component/source delivery. The Linux receiver
 requiresGLIBC2.38 versus stock2.29, so it remains test-only and does not replace

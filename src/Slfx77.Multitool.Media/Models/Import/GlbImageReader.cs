@@ -1,4 +1,4 @@
-using SixLabors.ImageSharp;
+using Slfx77.Multitool.Core.IO;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
 
@@ -27,11 +27,12 @@ internal static class GlbImageReader
             if (!content.IsPng && !content.IsJpg)
                 throw new NotSupportedException(
                     "Only embedded PNG, JPEG and supported two-dimensional DDS glTF images are currently represented.");
-            var info = Image.Identify(content.Content.Span);
+            using var imageSource = new BorrowedMemoryReadStream(content.Content);
+            var info = ImageHeaderAdmission.Read(imageSource, null, context.CancellationToken);
             var pixels = checked((long)info.Width * info.Height);
             if (pixels <= 0 || pixels > context.Limits.MaximumImagePixels)
                 throw new InvalidDataException("An embedded glTF image exceeds the decoded pixel limit.");
-            if (info.FrameMetadataCollection.Count > 1)
+            if (info.LegacyFrameMetadataCount > 1)
                 throw new NotSupportedException("Animated embedded images require a frame-aware glTF adapter.");
             // Charge decoder pixels, encoder buffers, encoded ownership and construction copies before decoding.
             context.Budget.Add(checked(content.Content.Length * 3L + pixels * (content.IsPng ? 4 : 20) + 65536));

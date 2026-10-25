@@ -1,0 +1,287 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Buffers.Binary;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Jpeg;
+
+namespace Slfx77.Multitool.Media.Images;
+
+/// <summary>Supplies neutral image admission facts, retaining the original identifier for unproved layouts.</summary>
+/// <remarks>
+///     The managed paths inspect only recognized, structurally clean headers. They never decode pixels or
+///     interpret complete-image metadata. Unrecognized or ambiguous layouts return to the original identifier;
+///     source, cancellation and restoration failures are never caught as format-selection signals.
+/// </remarks>
+internal static class ImageHeaderAdmission
+{
+    private static readonly uint[] CrcTable = CreateCrcTable();
+
+    /// <summary>Reads admission facts without transferring or closing the borrowed source.</summary>
+    /// <param name="source">Readable, seekable input at its first image byte.</param>
+    /// <param name="options">The original identification policy, or null for the original default policy.</param>
+    /// <param name="token">Cancels physical header reads and publication.</param>
+    /// <param name="staticOnly">Preserves census rejection before identification of nonstatic formats.</param>
+    /// <returns>Dimensions, format and the original identifier's frame-metadata and JPEG color facts.</returns>
+    internal static ImageHeaderFacts Read(Stream source, DecoderOptions? options, CancellationToken token,
+        bool staticOnly = false)
+    {
+        var origin = source.Position;
+        var independent = TryRead(source, token);
+        if (independent is { } facts) return facts;
+        source.Position = origin;
+        if (staticOnly)
+        {
+            var format = Image.DetectFormat(options!, source).Name;
+            source.Position = origin;
+            if (format is not ("JPEG" or "BMP" or "PBM" or "QOI" or "TGA"))
+                return new ImageHeaderFacts(0, 0, format, 0, false);
+        }
+
+        // Deliberate compatibility boundary: arbitrary metadata, animation and uncommon headers are not
+        // reinterpreted by a dimensions-only parser. Default GLB identification also retains its own options.
+        var info = options is null ? Image.Identify(source) : Image.Identify(options, source);
+        token.ThrowIfCancellationRequested();
+        var name = info.Metadata.DecodedImageFormat?.Name;
+        var jpeg = name != "JPEG" || info.Metadata.GetJpegMetadata().ColorType is
+            JpegEncodingColor.Rgb or JpegEncodingColor.Luminance or JpegEncodingColor.YCbCrRatio420 or
+            JpegEncodingColor.YCbCrRatio444 or JpegEncodingColor.YCbCrRatio422 or JpegEncodingColor.YCbCrRatio411 or
+            JpegEncodingColor.YCbCrRatio410;
+        return new ImageHeaderFacts(info.Width, info.Height, name, info.FrameMetadataCollection.Count, jpeg);
+    }
+
+    /// <summary>Recognizes only independently supported headers; null leaves validation to the original identifier.</summary>
+    /// <param name="source">Borrowed input at its first image byte; the enclosing caller owns cursor restoration.</param>
+    /// <param name="token">Cancels every bounded physical read and result publication.</param>
+    /// <returns>Independent facts, or null for a layout requiring compatibility identification.</returns>
+    internal static ImageHeaderFacts? TryRead(Stream source, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var origin = source.Position;
+        Span<byte> signature = stackalloc byte[8];
+        var read = ReadAtMost(source, signature, token);
+        source.Position = origin;
+        if (read == 8 && signature.SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }))
+            return ReadPng(source, token);
+        if (read >= 4 && signature[..4].SequenceEqual("qoif"u8)) return ReadQoi(source, token);
+        if (read >= 2 && signature[0] == 0xff && signature[1] == 0xd8) return ReadJpeg(source, token);
+        return null;
+    }
+
+    /// <summary>Reads the exact fourteen-byte QOI header, without requiring pixels or the trailing marker.</summary>
+    private static ImageHeaderFacts? ReadQoi(Stream source, CancellationToken token)
+    {
+        Span<byte> header = stackalloc byte[14];
+        if (ReadAtMost(source, header, token) != header.Length || header[12] is not (3 or 4) || header[13] > 1)
+            return null;
+        var width = BinaryPrimitives.ReadUInt32BigEndian(header[4..]);
+        var height = BinaryPrimitives.ReadUInt32BigEndian(header[8..]);
+        return width is > 0 and <= int.MaxValue && height is > 0 and <= int.MaxValue
+            ? new ImageHeaderFacts((int)width, (int)height, "QOI", 0, true)
+            : null;
+    }
+
+    /// <summary>Inspects clean ordinary PNG chunks with bounded CRC scratch and no pixel inflation.</summary>
+    private static ImageHeaderFacts? ReadPng(Stream source, CancellationToken token)
+    {
+        source.Position += 8;
+        Span<byte> header = stackalloc byte[8];
+        Span<byte> payload = stackalloc byte[13];
+        Span<byte> crcBytes = stackalloc byte[4];
+        Span<byte> scratch = stackalloc byte[4096];
+        var width = 0;
+        var height = 0;
+        var indexed = false;
+        var palette = false;
+        var first = true;
+        while (source.Position < source.Length)
+        {
+            if (ReadAtMost(source, header, token) != header.Length) return null;
+            var length = BinaryPrimitives.ReadUInt32BigEndian(header);
+            var type = header[4..];
+            // Retain the prior allocation-group behavior for unusually large chunk declarations.
+            if (length > 128 * 1024 * 1024) return null;
+            if ((long)length + 4 > source.Length - source.Position) return null;
+            var critical = type.SequenceEqual("IHDR"u8) || type.SequenceEqual("IDAT"u8) || type.SequenceEqual("PLTE"u8);
+            if (!(critical || type.SequenceEqual("IEND"u8) || type.SequenceEqual("pHYs"u8) ||
+                  type.SequenceEqual("gAMA"u8) || type.SequenceEqual("sRGB"u8))) return null;
+            if (first && !type.SequenceEqual("IHDR"u8)) return null;
+            first = false;
+            var crc = Crc(0xffffffff, type);
+            if (type.SequenceEqual("IHDR"u8))
+            {
+                if (width != 0 || length != 13 || ReadAtMost(source, payload, token) != 13) return null;
+                var w = BinaryPrimitives.ReadUInt32BigEndian(payload);
+                var h = BinaryPrimitives.ReadUInt32BigEndian(payload[4..]);
+                var depth = payload[8];
+                var validDepth = payload[9] switch
+                {
+                    0 => depth is 1 or 2 or 4 or 8 or 16,
+                    2 or 4 or 6 => depth is 8 or 16,
+                    3 => depth is 1 or 2 or 4 or 8,
+                    _ => false
+                };
+                if (w is 0 or > int.MaxValue || h is 0 or > int.MaxValue || !validDepth ||
+                    payload[10] != 0 || payload[11] != 0 || payload[12] > 1) return null;
+                width = (int)w;
+                height = (int)h;
+                indexed = payload[9] == 3;
+                crc = Crc(crc, payload);
+            }
+            else if (type.SequenceEqual("IDAT"u8) || type.SequenceEqual("PLTE"u8))
+            {
+                if (type.SequenceEqual("PLTE"u8) && (length is 0 or > 768 || length % 3 != 0)) return null;
+                if (type.SequenceEqual("PLTE"u8)) palette = true;
+                long remaining = length;
+                while (remaining > 0)
+                {
+                    var count = (int)Math.Min(scratch.Length, remaining);
+                    if (ReadAtMost(source, scratch[..count], token) != count) return null;
+                    crc = Crc(crc, scratch[..count]);
+                    remaining -= count;
+                }
+            }
+            else
+            {
+                var expected = type.SequenceEqual("pHYs"u8) ? 9u : type.SequenceEqual("gAMA"u8) ? 4u :
+                    type.SequenceEqual("sRGB"u8) ? 1u : 0u;
+                if (length != expected || ReadAtMost(source, payload[..(int)length], token) != length) return null;
+                // Ancillary metadata is deliberately not decoded here. Recognize only ordinary values;
+                // malformed and more specialized values retain the original metadata parser and failures.
+                if (type.SequenceEqual("pHYs"u8) && payload[8] > 1 ||
+                    type.SequenceEqual("gAMA"u8) && BinaryPrimitives.ReadUInt32BigEndian(payload) == 0 ||
+                    type.SequenceEqual("sRGB"u8) && payload[0] > 3) return null;
+            }
+
+            if (ReadAtMost(source, crcBytes, token) != 4) return null;
+            // Pinned default identification ignores ancillary AND IEND CRCs, but validates IHDR/IDAT/PLTE.
+            if (critical && BinaryPrimitives.ReadUInt32BigEndian(crcBytes) != ~crc) return null;
+            if (type.SequenceEqual("IEND"u8)) break;
+        }
+
+        token.ThrowIfCancellationRequested();
+        // ImageSharp's PNG identifier reports no frame metadata and accepts EOF after a valid IHDR.
+        return width > 0 && (!indexed || palette) ? new ImageHeaderFacts(width, height, "PNG", 0, true) : null;
+    }
+
+    /// <summary>Reads recognized JPEG markers up to SOS, keeping APP14-before-SOF color classification.</summary>
+    private static ImageHeaderFacts? ReadJpeg(Stream source, CancellationToken token)
+    {
+        source.Position += 2;
+        Span<byte> prefix = stackalloc byte[4];
+        Span<byte> payload = stackalloc byte[32];
+        var width = 0;
+        var height = 0;
+        var components = 0;
+        while (source.Position < source.Length)
+        {
+            if (ReadAtMost(source, prefix, token) != 4 || prefix[0] != 0xff || prefix[1] == 0xff) return null;
+            var length = BinaryPrimitives.ReadUInt16BigEndian(prefix[2..]);
+            if (length < 2 || length - 2 > source.Length - source.Position) return null;
+            var end = source.Position + length - 2;
+            if (prefix[1] == 0xda)
+                return width > 0 ? new ImageHeaderFacts(width, height, "JPEG", 0, components is 1 or 3) : null;
+            if (prefix[1] is 0xc0 or 0xc1 or 0xc2)
+            {
+                if (width != 0 || length < 8 || length > payload.Length + 2 ||
+                    ReadAtMost(source, payload[..(length - 2)], token) != length - 2) return null;
+                components = payload[5];
+                if (payload[0] != 8 || components is not (1 or 3 or 4) || length != 8 + components * 3) return null;
+                height = BinaryPrimitives.ReadUInt16BigEndian(payload[1..]);
+                width = BinaryPrimitives.ReadUInt16BigEndian(payload[3..]);
+                if (width == 0 || height == 0) return null;
+                for (var index = 0; index < components; index++)
+                {
+                    var sample = payload[7 + index * 3];
+                    if ((sample >> 4) is < 1 or > 4 || (sample & 15) is < 1 or > 4 ||
+                        payload[8 + index * 3] > 3) return null;
+                    for (var previous = 0; previous < index; previous++)
+                        if (payload[6 + previous * 3] == payload[6 + index * 3]) return null;
+                }
+            }
+            else if (prefix[1] == 0xe0)
+            {
+                if (length != 16 || ReadAtMost(source, payload[..14], token) != 14 ||
+                    !payload[..5].SequenceEqual(new byte[] { 74, 70, 73, 70, 0 }) || payload[7] > 2 ||
+                    payload[12] != 0 || payload[13] != 0) return null;
+            }
+            else if (prefix[1] == 0xee)
+            {
+                if (length != 14 || ReadAtMost(source, payload[..12], token) != 12 ||
+                    !payload[..5].SequenceEqual("Adobe"u8) || payload[11] > 2) return null;
+            }
+            else if (prefix[1] == 0xdb)
+            {
+                while (source.Position < end)
+                {
+                    if (ReadAtMost(source, payload[..1], token) != 1) return null;
+                    var precision = payload[0] >> 4;
+                    if ((payload[0] & 15) > 3 || precision > 1) return null;
+                    var bytes = 64 << precision;
+                    if (bytes > end - source.Position) return null;
+                    // Identify needs the complete table, but does not reject zero quantization entries.
+                    while (bytes > 0)
+                    {
+                        var count = Math.Min(bytes, payload.Length);
+                        if (ReadAtMost(source, payload[..count], token) != count) return null;
+                        bytes -= count;
+                    }
+                }
+            }
+            else if (prefix[1] is 0xc4 or 0xdd)
+            {
+                // Pinned identify-only parsing skips Huffman and restart payloads without pixel validation.
+            }
+            else return null;
+            source.Position = end;
+            token.ThrowIfCancellationRequested();
+        }
+
+        return null;
+    }
+
+    /// <summary>Reads bounded metadata, preserving caller failures and checking cancellation on each physical read.</summary>
+    private static int ReadAtMost(Stream source, Span<byte> destination, CancellationToken token)
+    {
+        var read = 0;
+        while (read < destination.Length)
+        {
+            token.ThrowIfCancellationRequested();
+            var count = source.Read(destination[read..]);
+            token.ThrowIfCancellationRequested();
+            if (count == 0) break;
+            read += count;
+        }
+
+        return read;
+    }
+
+    /// <summary>Updates the PNG reflected CRC with constant storage over one bounded header segment.</summary>
+    private static uint Crc(uint crc, ReadOnlySpan<byte> bytes)
+    {
+        foreach (var value in bytes) crc = (crc >> 8) ^ CrcTable[(crc ^ value) & 255];
+        return crc;
+    }
+
+    /// <summary>Builds the fixed one-KiB PNG checksum table once, independently of source dimensions.</summary>
+    private static uint[] CreateCrcTable()
+    {
+        var table = new uint[256];
+        for (uint index = 0; index < table.Length; index++)
+        {
+            var crc = index;
+            for (var bit = 0; bit < 8; bit++) crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0u : 0xedb88320u);
+            table[index] = crc;
+        }
+        return table;
+    }
+}
+
+/// <summary>Neutral admission facts, distinct from a truthful animation-frame census or decoded-image metadata.</summary>
+/// <param name="Width">Original canvas width.</param>
+/// <param name="Height">Original canvas height.</param>
+/// <param name="Format">Original identifier's format name.</param>
+/// <param name="LegacyFrameMetadataCount">Original identifier's metadata-entry count, not an inferred frame count.</param>
+/// <param name="StaticJpegColorSupported">Whether the existing static-pixel route admits this JPEG color organization.</param>
+internal readonly record struct ImageHeaderFacts(int Width, int Height, string? Format,
+    int LegacyFrameMetadataCount, bool StaticJpegColorSupported);

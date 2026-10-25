@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Buffers.Binary;
-using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
 
 namespace Slfx77.Multitool.Media.Images;
@@ -70,13 +69,11 @@ internal sealed class ImageFrameCensus
             scan.ReadTiff();
         else
         {
-            var format = Image.DetectFormat(identificationOptions, input);
-            input.Position = scan._origin;
-            if (format.Name is not ("JPEG" or "BMP" or "PBM" or "QOI" or "TGA"))
+            var info = ImageHeaderAdmission.Read(input, identificationOptions, token, staticOnly: true);
+            if (info.Format is not ("JPEG" or "BMP" or "PBM" or "QOI" or "TGA"))
                 scan.Unsupported("This image format has no bounded frame-layout adapter.");
             else
             {
-                var info = Image.Identify(identificationOptions, input);
                 _ = scan.AddFrame(info.Width, info.Height, 1);
             }
         }

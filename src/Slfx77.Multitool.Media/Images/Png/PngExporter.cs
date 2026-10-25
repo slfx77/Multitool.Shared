@@ -15,7 +15,8 @@ namespace Slfx77.Multitool.Media.Images;
 ///     Normalized inputs remain borrowed until encoding completes and their memory is never mutated or disposed.
 ///     RGB24/RGBA8 use two row buffers, bounded IDAT storage and external zlib workspace; they preserve exact straight pixels,
 ///     including RGB under zero alpha, while compressed PNG bytes may differ from the previous encoder.
-///     Ordinary-array RGBA16 also uses bounded rows; every memory-manager source retains the existing full-copy encoder.
+///     Ordinary-array RGBA16 also uses bounded rows; every memory-manager source is copied row-wise in full before
+///     the same owned encoder starts writing, retaining the existing source-failure boundary.
 ///     Complete ImageSharp images/normalization retain existing metadata/frame policies and compressed-IDAT workspace.
 ///     File publication still uses a sibling temporary file. Explicit memory-returning
 ///     APIs additionally retain a complete encoded PNG; no total process-memory or encoded-byte parity claim is made.
@@ -124,7 +125,7 @@ public static class PngExporter
     /// <exception cref="OperationCanceledException">Cancellation prevents a completed result from being returned.</exception>
     /// <remarks>
     ///     Ordinary arrays/slices use two rows, bounded IDAT storage and external zlib workspace. Every memory-manager
-    ///     source retains one owned Rgba64 image and ImageSharp's compressed-IDAT workspace. This memory-returning API
+    ///     source retains one complete owned RGBA16 copy before managed encoding. This memory-returning API
     ///     additionally retains the complete encoded output buffer and its returned array copy.
     /// </remarks>
     public static byte[] Encode(Rgba16Image image, CancellationToken cancellationToken = default)
@@ -225,7 +226,7 @@ public static class PngExporter
     /// <exception cref="OperationCanceledException">Copying or encoding is canceled.</exception>
     /// <remarks>
     ///     Call from a processing worker. Ordinary arrays/slices use two rows, bounded IDAT and external zlib workspace.
-    ///     Every memory-manager source retains the existing complete Rgba64 copy and ImageSharp encoder, so all borrowed
+    ///     Every memory-manager source retains a complete raw copy before the managed encoder, so all borrowed
     ///     source reads still complete before output begins. No manager is admitted merely because it can expose an array.
     /// </remarks>
     public static async Task WriteAsync(Rgba16Image image, Stream destination,
@@ -246,35 +247,23 @@ public static class PngExporter
             return;
         }
 
-        var configuration = Configuration.Default.Clone();
-        configuration.MaxDegreeOfParallelism = 1;
-        using var pixels = new Image<Rgba64>(configuration, image.Width, image.Height);
-        pixels.ProcessPixelRows(accessor =>
+        var copied = new byte[image.Pixels.Length];
+        for (var y = 0; y < image.Height; y++)
         {
-            for (var y = 0; y < accessor.Height; y++)
+            cancellationToken.ThrowIfCancellationRequested();
+            var rowBytes = checked(image.Width * 8);
+            var source = image.Pixels.Span.Slice(checked(y * rowBytes), rowBytes);
+            for (var offset = 0; offset < rowBytes; offset += 8192)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var row = accessor.GetRowSpan(y);
-                var source = image.Pixels.Span.Slice(checked(y * image.Width * 8), checked(image.Width * 8));
-                for (var x = 0; x < row.Length; x++)
-                {
-                    if ((x & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                    var sample = source[(x * 8)..];
-                    row[x] = new Rgba64(BinaryPrimitives.ReadUInt16LittleEndian(sample),
-                        BinaryPrimitives.ReadUInt16LittleEndian(sample[2..]),
-                        BinaryPrimitives.ReadUInt16LittleEndian(sample[4..]),
-                        BinaryPrimitives.ReadUInt16LittleEndian(sample[6..]));
-                }
+                var count = Math.Min(8192, rowBytes - offset);
+                source.Slice(offset, count).CopyTo(copied.AsSpan(checked(y * rowBytes + offset), count));
             }
-        });
+        }
         cancellationToken.ThrowIfCancellationRequested();
-        var encoder = new PngEncoder
-        {
-            ColorType = PngColorType.RgbWithAlpha,
-            BitDepth = PngBitDepth.Bit16,
-            TransparentColorMode = PngTransparentColorMode.Preserve
-        };
-        await pixels.SaveAsPngAsync(destination, encoder, cancellationToken).ConfigureAwait(false);
+        var owned = new Rgba16Image(image.Width, image.Height, copied);
+        await RawPngEncoder.EncodeRgba16Async(owned, new ArraySegment<byte>(copied), destination, cancellationToken)
+            .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
     }
 

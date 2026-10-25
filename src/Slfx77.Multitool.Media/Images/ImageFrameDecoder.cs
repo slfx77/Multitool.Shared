@@ -15,7 +15,10 @@ namespace Slfx77.Multitool.Media.Images;
 ///     Calls borrow one readable, seekable stream and restore its incoming position without closing it.
 ///     The owner must serialize access and keep its bytes unchanged through each call. Calls read seekable
 ///     input directly through a cancellable borrowed view, avoiding ImageSharp's asynchronous input staging.
-///     Policy-based calls use one ImageSharp worker, skip metadata and retain no
+///     Static first-frame pixels use a private Magick.NET Q16 decoder when its conservative buffer allowance fits
+///     the existing allocation ceiling. The prior decoder remains responsible for larger frames, animation/multipage
+///     containers and caller-supplied options. Metadata admission and indexed selection remain unchanged.
+///     ImageSharp compatibility calls use one worker, skip metadata and retain no
 ///     allocator pool. Identification uses a 128 MiB allocation-group ceiling; decoding raises that ceiling
 ///     when needed to hold the admitted RGBA frame, rounded up to whole MiB. These are allocation-group
 ///     limits, not a total process-memory guarantee. The caller's pixel policy bounds each decoded frame
@@ -53,7 +56,7 @@ public static class ImageFrameDecoder
         return WithRestoredPosition(input, () =>
         {
             using var borrowed = new ImageFramePrefixStream(input, input.Position, null, cancellationToken);
-            var info = Image.Identify(IdentificationOptions, borrowed);
+            var info = ImageHeaderAdmission.Read(borrowed, IdentificationOptions, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             return FitsDimensions(info.Width, info.Height, maximumPixels, maximumEdge);
         });
@@ -79,12 +82,20 @@ public static class ImageFrameDecoder
         return WithRestoredPosition(input, () =>
         {
             using var borrowed = new ImageFramePrefixStream(input, input.Position, null, cancellationToken);
-            var info = Image.Identify(IdentificationOptions, borrowed);
+            var info = ImageHeaderAdmission.Read(borrowed, IdentificationOptions, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (!FitsDimensions(info.Width, info.Height, maximumPixels, maximumEdge))
                 throw new NotSupportedException("The image dimensions exceed the image decoding policy.");
 
             borrowed.Position = 0;
+            var allowance = (long)AllocationLimitMegabytes(info.Width, info.Height) * 1024 * 1024;
+            var format = info.Format;
+            // CMYK/YCCK conversion remains the original decoder's contract, not an inferred native colorspace transform.
+            var colorSupported = info.StaticJpegColorSupported;
+            if (colorSupported && StaticImagePixels.Fits(info.Width, info.Height, 4, borrowed.Length, allowance) &&
+                StaticImagePixels.Supports(borrowed, format, cancellationToken))
+                return StaticImagePixels.Decode(borrowed, format!, info.Width, info.Height, allowance, cancellationToken);
+
             using var image = Image.Load<Rgba32>(DecodeOptions(info.Width, info.Height), borrowed);
             cancellationToken.ThrowIfCancellationRequested();
             if (image.Width != info.Width || image.Height != info.Height)

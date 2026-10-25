@@ -252,6 +252,16 @@ internal static class RgbaDdsMipChain
         CancellationToken cancellationToken)
     {
         using var stream = new MemoryStream(encoded, false);
+        // Encode admitted eight pixel-sized work buffers plus encoded staging before allocating this output.
+        var allowance = checked((long)width * height * 32 + encoded.LongLength * 2 + 65536);
+        if (StaticImagePixels.Fits(width, height, 4, encoded.LongLength, allowance) &&
+            StaticImagePixels.Supports(stream, "PNG", cancellationToken))
+        {
+            var decoded = StaticImagePixels.Decode(stream, "PNG", width, height, allowance, cancellationToken);
+            CopyDecodedPixels(decoded.Pixels, destination, offset, cancellationToken);
+            return;
+        }
+
         using var image = Image.LoadAsync<Rgba32>(new DecoderOptions { SkipMetadata = true, MaxFrames = 2 },
             stream, cancellationToken).GetAwaiter().GetResult();
         if (image.Width != width || image.Height != height)
@@ -289,6 +299,28 @@ internal static class RgbaDdsMipChain
         CancellationToken cancellationToken)
     {
         var transparent = ReadTransparency16(encoded, cancellationToken);
+        using var stream = new MemoryStream(encoded, false);
+        var allowance = checked((long)width * height * 64 + encoded.LongLength * 2 + 65536);
+        if (StaticImagePixels.Fits(width, height, 8, encoded.LongLength, allowance) &&
+            StaticImagePixels.Supports(stream, "PNG", cancellationToken))
+        {
+            var decoded = StaticImagePixels.DecodeRgba16(stream, width, height, allowance, cancellationToken);
+            CopyDecodedPixels(decoded.Pixels, destination, offset, cancellationToken);
+            if (transparent is { } marker)
+            {
+                for (var pixel = 0; pixel < checked(width * height); pixel++)
+                {
+                    if ((pixel & 127) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    var target = destination.AsSpan(checked(offset + pixel * 8), 8);
+                    var matches = BinaryPrimitives.ReadUInt16LittleEndian(target) == marker.Red &&
+                                  BinaryPrimitives.ReadUInt16LittleEndian(target[2..]) == marker.Green &&
+                                  BinaryPrimitives.ReadUInt16LittleEndian(target[4..]) == marker.Blue;
+                    BinaryPrimitives.WriteUInt16LittleEndian(target[6..], matches ? (ushort)0 : ushort.MaxValue);
+                }
+            }
+            return;
+        }
+
         var configuration = Configuration.Default.Clone();
         configuration.MaxDegreeOfParallelism = 1;
         configuration.MemoryAllocator = MemoryAllocator.Create(new MemoryAllocatorOptions
@@ -296,7 +328,6 @@ internal static class RgbaDdsMipChain
             AllocationLimitMegabytes = Math.Max(4, (int)(((long)width * height * 8 + 1048575) / 1048576)),
             MaximumPoolSizeMegabytes = 0
         });
-        using var stream = new MemoryStream(encoded, false);
         using var borrowed = new ImageFramePrefixStream(stream, 0, null, cancellationToken);
         using var image = Image.Load<Rgba64>(new DecoderOptions
             { Configuration = configuration, SkipMetadata = true, MaxFrames = 2 }, borrowed);
@@ -327,6 +358,23 @@ internal static class RgbaDdsMipChain
                 }
             }
         });
+    }
+
+    /// <summary>Copies independently decoded words or bytes without changing the authored output layout.</summary>
+    /// <param name="pixels">The decoder-owned managed pixels retained through this call.</param>
+    /// <param name="destination">The already admitted DDS output.</param>
+    /// <param name="offset">The authored mip's first output byte.</param>
+    /// <param name="cancellationToken">Cancellation checked at most every 64 KiB and before return.</param>
+    private static void CopyDecodedPixels(ReadOnlyMemory<byte> pixels, byte[] destination, int offset,
+        CancellationToken cancellationToken)
+    {
+        for (var start = 0; start < pixels.Length; start += 65536)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var count = Math.Min(65536, pixels.Length - start);
+            pixels.Span.Slice(start, count).CopyTo(destination.AsSpan(checked(offset + start), count));
+        }
+        cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>

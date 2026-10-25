@@ -9,13 +9,16 @@ namespace Slfx77.Multitool.Media.Images;
 /// <summary>Decodes admitted grayscale16 PNG samples without an intermediate color or reduced-precision format.</summary>
 /// <remarks>
 ///     The caller retains complete PNG validation and aggregate memory admission. This boundary checks the
-///     grayscale16 header, expected dimensions and two-byte output allocation before decoding. The pinned decoder
-///     passes original grayscale samples directly through L16 or La32, preserving the grayscale value even when
+///     grayscale16 header, expected dimensions and two-byte output allocation before decoding. A private Q16 decoder
+///     is used only when its conservative buffers fit the existing byte allowance; larger or animated sources retain
+///     the prior decoder. Q16 copies its original R channel; the compatibility path uses L16, preserving the value even when
 ///     tRNS marks it transparent. Transparency is applied separately by the caller using the original PNG marker.
 ///     No color management, resizing, premultiplication or RGB-to-luminance conversion occurs. Synchronous decoding
 ///     observes cancellation at borrowed source reads and output groups; codec computation between reads cannot
-///     be interrupted. A private one-worker allocator retains no pool and caps each allocation group at the
-///     decoded payload rounded to MiB, with a four-MiB minimum. This is not a total process-memory bound.
+///     be interrupted. The compatibility decoder's private one-worker allocator retains no pool and caps each
+///     allocation group at the decoded payload rounded to MiB, with a four-MiB minimum. The static Q16 path admits
+///     its separate conservative pixel/output/encoded buffer requirement against that allowance. Neither policy
+///     claims a total process-memory bound or mutates a global native resource limit.
 /// </remarks>
 public static class PngGray16Decoder
 {
@@ -52,6 +55,11 @@ public static class PngGray16Decoder
 
         using var source = new MemoryStream(admittedPng, false);
         using var borrowed = new ImageFramePrefixStream(source, 0, null, cancellationToken);
+        var allowance = Math.Max(4, (int)(((long)byteCount + 1048575) / 1048576)) * 1048576L;
+        if (StaticImagePixels.Fits(width, height, 2, admittedPng.LongLength, allowance) &&
+            StaticImagePixels.Supports(borrowed, "PNG", cancellationToken))
+            return StaticImagePixels.DecodeGray16(borrowed, width, height, allowance, cancellationToken);
+
         using var decoded = Image.Load<L16>(CreateOptions(byteCount), borrowed);
         cancellationToken.ThrowIfCancellationRequested();
         if (decoded.Width != width || decoded.Height != height || decoded.Frames.Count != 1)

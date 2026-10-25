@@ -460,13 +460,19 @@ internal static class ModelGltfImages
         return bytes;
     }
 
-    /// <summary>Uses one portable ImageSharp path for admitted PNG/TGA storage and copies cancellable RGBA rows.</summary>
+    /// <summary>Uses admitted static Q16 pixels when its buffers fit the existing plan, retaining the prior compatibility path otherwise.</summary>
     /// <param name="plan">The selected PNG/TGA recipe already admitted for lossless RGBA8 preparation.</param>
     /// <param name="cancellationToken">Cancels library decoding and output-row copying.</param>
     /// <returns>Owned tightly packed RGBA8 in the decoded image's display orientation.</returns>
     private static DecodedImage DecodeStandardImage(ModelGltfImagePlan plan, CancellationToken cancellationToken)
     {
         using var stream = new MemoryStream(plan.Content.ToArray(), false);
+        var format = plan.Recipe == "tga-to-png" ? "TGA" : "PNG";
+        var allowance = checked((long)plan.Width * plan.Height * 32 + plan.Content.Length * 2L + 65536);
+        if (StaticImagePixels.Fits(plan.Width, plan.Height, 4, plan.Content.Length, allowance) &&
+            StaticImagePixels.Supports(stream, format, cancellationToken))
+            return StaticImagePixels.Decode(stream, format, plan.Width, plan.Height, allowance, cancellationToken);
+
         using var decoded = Image.LoadAsync<Rgba32>(new DecoderOptions { SkipMetadata = true, MaxFrames = 1 },
             stream, cancellationToken).GetAwaiter().GetResult();
         if (decoded.Width != plan.Width || decoded.Height != plan.Height || decoded.Frames.Count != 1)

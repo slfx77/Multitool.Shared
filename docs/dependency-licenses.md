@@ -42,6 +42,45 @@ recorded security advisories and verification of notices in each final published
 application remain open. Historical conditional-license captures below retain
 their original scope.
 
+## Static image migration candidate, October 24
+
+The pending Media migration selects `Magick.NET-Q16-AnyCPU` `15.0.0`, which declares
+`Magick.NET.Core >= 15.0.0`. The publisher's `15.0.0` source tag resolves
+to commit `79bb8700d7fe3a564f62926ab299fc2520cb2269`; its
+[versioned license](https://github.com/dlemstra/Magick.NET/blob/79bb8700d7fe3a564f62926ab299fc2520cb2269/License.txt)
+uses Apache-2.0 and requires no commercial license key. The restored package
+metadata confirms this exact source commit and resolves Core to15.0.0. Its
+complete original `Notice.txt` is428,101bytes, SHA256
+`a08ce0f18e36f83c971ab35a7504523fa25a797e99eec57e67c96ab4648b1409`, including
+ImageMagick7.1.2-33 and bundled native-library notices. Media copies that file
+unchanged to `notices/Magick.NET/Notice.txt` in build and publish outputs, outside
+single-file bundles. Actual output delivery remains to be qualified.
+
+The new pixel adapter is authored 0BSD code and copies no decoder implementation.
+The migration does not change supplier terms or remove ImageSharp yet. Current
+build/runtime qualification, consumer adoption, published native payloads and
+remaining distribution obligations remain open for this candidate.
+
+The exact native dependency record selects Magick.Native
+`4dcdad28530c14c8d35687fdeb1ecc8d39b01e30`. Its
+[Windows build recipe](https://github.com/dlemstra/Magick.Native/blob/4dcdad28530c14c8d35687fdeb1ecc8d39b01e30/build/windows/build.cmd)
+uses a static ImageMagick build, and its
+[Linux link inputs](https://github.com/dlemstra/Magick.Native/blob/4dcdad28530c14c8d35687fdeb1ecc8d39b01e30/src/Magick.Native/CMakeLists.txt)
+include static third-party archives. The delivered notice includes LGPL-covered
+components; the outer native DLL/shared library does not by itself make those
+embedded components independently replaceable. Notice copying alone therefore
+does not close distribution readiness.
+
+Before distribution, the M6 owner must reconcile each selected Windows/Linux
+runtime's actual linked components and patches, retain the corresponding source
+and build/relink materials required by their applicable terms, and verify the
+replacement path. The reviewed completion approach is a corresponding-source and
+relink companion for the existing native payload, with the applicable notices and
+permissions; a generic upstream URL is not treated as that deliverable. Cairo's
+source obligations, the exact liblzma license scope and platform runtime terms
+also remain in this finite distribution check. No custom native rebuild or new
+package has been started for that check.
+
 ## Historical package captures
 
 The October 20 local refresh records 104 exact package versions from 49 lock

@@ -7,6 +7,7 @@
   <ItemGroup>
     <PackageReference Include="BCnEncoder.Net" />
     <PackageReference Include="CommunityToolkit.HighPerformance" />
+    <PackageReference Include="Magick.NET-Q16-AnyCPU" GeneratePathProperty="true" />
     <PackageReference Include="SixLabors.ImageSharp" />
     <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
     <ProjectReference Include="../Slfx77.Multitool.Media.Processing/Slfx77.Multitool.Media.Processing.csproj" />
@@ -24,6 +25,12 @@
     <None Update="**/LICENSE.*;**/NOTICE.md;**/NOTICE.*.md;**/*.NOTICE.md" Pack="true" PackagePath="notices/Media/%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Media/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PkgMagick_NET-Q16-AnyCPU)' != ''">
+    <None Include="$(PkgMagick_NET-Q16-AnyCPU)/Notice.txt" Link="notices/Magick.NET/Notice.txt"
+          Pack="true" PackagePath="notices/Magick.NET/Notice.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Magick.NET/Notice.txt" ExcludeFromSingleFile="true" />
   </ItemGroup>
   <Target Name="RequireExplicitPatchedCorePackageDelivery" BeforeTargets="GenerateNuspec">
     <Error Text="This Media build uses source-patched SharpGLTF.Core. NuGet packaging is disabled until patched dependency delivery is explicitly implemented; consume Media through its project reference." />

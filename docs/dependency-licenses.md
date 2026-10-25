@@ -239,6 +239,15 @@ access under their applicable delivery provisions; they do not add mandatory
 all-codec rebuilds, Configure self-reproduction or byte-identical upstream output.
 The two passed replacement checks do not establish full codec fidelity.
 
+Three retained Windows publication checkpoints now have local source pointers
+beside their executables: NMT63131ead, BMT74f73b310 and OTV8e505074. The material
+manifest binds their executable/notice identities and retained qualification
+receipts to the existing21 inputs; no source archive was copied or repackaged.
+BMT and OTV receipts identify the native payload individually. NMT's receipt
+records aggregate native matches, so its per-file verification limit remains
+explicit. These bindings describe those local checkpoints, not subsequent
+checkouts or a public release. Linux output bindings await scheduled validation.
+
 The remaining distribution work is to attach and inspect that material set with
 the selected release and clear source-access instructions, and preserve applicable
 component/tool/platform terms. Cairo's retained configuration selects MPL-1.1; its covered source and

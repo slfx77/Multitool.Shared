@@ -159,8 +159,8 @@ The isolated receiver rebuilt a deliberately modified lqr source object, then
 MagickCore, MagickWand, coders and Magick.Native using the retained inputs. The
 Release Q16, non-HDRI, non-OpenMP replacement DLL is 24,785,408 bytes, SHA-256
 `e4630297e08a7666f3e6448e3965d87fc3d9f5addce3aee2c6db8559204b102e`.
-The [receiver recipe](../TestOutput/deadline-platform-20261024/magick-relink-inputs/receiver-windows-x64.md)
-records the executed build commands and scoped runtime evidence.
+The retained local receiver recipe records the executed build commands and
+scoped runtime evidence; its final deliverable companion is still open.
 
 A fresh managed child reported the actual loaded receiver path and hash. An
 exact fresh marker from the test initializer in the modified lqr object
@@ -169,8 +169,8 @@ was produced by that child, the three passing existing PNG cases, and the AWE
 byte-identical baseline/replacement AWE outputs: 8,104 bytes, SHA-256
 `4f2f4bcd633ce9caecbc02d3b5f9da646ca9a9634a0e7d22878a882676f7f679`.
 All four runtime children exited normally; both copied output DLLs were restored
-exactly and the package cache was unchanged. The [runtime receipt](../TestOutput/deadline-platform-20261024/magick-receiver-runtime-r1/receipt.json)
-retains those results. Actual module-path enumeration is from the direct child;
+exactly and the package cache was unchanged. The retained local runtime receipt
+records those results. Actual module-path enumeration is from the direct child;
 the tests and AWE runs have exact initializer markers and guarded replacement
 paths, not successful external module-path samples.
 

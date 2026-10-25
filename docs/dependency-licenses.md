@@ -440,6 +440,30 @@ does not establish that any particular tool is redistributed. File eligibility
 must be checked if such a tool enters a release. No package term, application
 license, version, final-artifact finding or pending Sonar decision changes here.
 
+### October 25 actual Windows payload identification
+
+The BMT `04c6176b` shell-localization publication (executable SHA-256
+`5c3199d4ed7b5d5d139a49466c77d4dddf390064ed27bfdc733fde38de4c5f40`)
+was launched successfully. Its actual single-file extraction contains 320 files
+that match the contents of the current Microsoft package cache byte-for-byte:
+WindowsAppSDK Foundation 2.3.9, WinUI 2.3.6, AI/Search 2.4.4,
+InteractiveExperiences 2.1.6, DWrite 2.1.0, Widgets 2.0.5,
+Windows.AI.MachineLearning 2.1.74 and WebView2 1.0.3967.48. Some identical files
+occur in more than one package; the recorded matches retain that ambiguity.
+No file with the same package filename and size failed its byte comparison.
+This is an actual output-to-package check, not a claim that the package's entire
+notice inventory is incorporated. The named Microsoft notices were already
+verified in the publication. The existing local GUI receipt records individual
+matches under `microsoftPayloadOriginReview`:
+`TestOutput/deadline-platform-20261024/bmt-shell-localization-gui-20261025.json`.
+
+Microsoft's source-request address currently redirects to its
+[third-party source portal](https://opensource.microsoft.com/3pc/). The portal's
+existence alone does not establish access to corresponding source for a particular
+shipped component. Matching those covered-component versions to available source,
+recipient directions and applicable downstream terms remains open. This check did
+not change packages, licenses or public-distribution authorization.
+
 ## External development tools
 
 These tools are separate from the NuGet inventory and application distributions.

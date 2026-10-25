@@ -14,7 +14,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 
 def load(name: str, file: Path):
@@ -108,6 +108,43 @@ class SourceSnapshotTests(unittest.TestCase):
                    "sources": {"otv": source}, "packages": [], "externalCorpora": {}, "externalFixtures": {}}))
         return destination
 
+    def legacy_module(self) -> Path:
+        """Declare one small required project as an initialized legacy submodule at its parent commit's pin."""
+        donor = self.root / "legacy-donor"
+        donor.mkdir()
+        self.git(donor, "init", "-q")
+        self.git(donor, "config", "core.autocrlf", "false")
+        self.write(donor / "Legacy/Legacy.csproj", '<Project Sdk="Microsoft.NET.Sdk" />\n')
+        self.write(donor / "literal.txt", "exact legacy source\n")
+        self.git(donor, "add", ".")
+        self.commit(donor)
+        self.git(self.application, "-c", "protocol.file.allow=always", "submodule", "add", "--quiet",
+                 "--name", "Legacy", str(donor), "src/Legacy")
+        self.git(self.application, "config", "-f", ".gitmodules", "submodule.Legacy.url", "https://example.invalid/Legacy.git")
+        self.write(self.application / self.project_name,
+                   f'<Project><ItemGroup><ProjectReference Include="{self.reference}" />'
+                   '<ProjectReference Include="../Legacy/Legacy/Legacy.csproj" /></ItemGroup></Project>\n')
+        self.git(self.application, "add", ".")
+        self.commit(self.application)
+        return self.application / "src/Legacy"
+
+    @staticmethod
+    def batch_process(response: bytes, code: int = 0, short_reads: bool = False):
+        """Supply a bounded in-memory pipe transcript for malformed-response and process-lifetime tests."""
+        class ShortReads(io.BytesIO):
+            def read(self, size=-1):
+                """Return less than requested even before EOF, as a binary pipe is permitted to do."""
+                return super().read(min(size, 3) if size >= 0 else 3)
+
+        process = MagicMock()
+        process.__enter__.return_value = process
+        process.__exit__.return_value = False
+        process.stdin = MagicMock()
+        process.stdout = ShortReads(response) if short_reads else io.BytesIO(response)
+        process.wait.return_value = code
+        process.poll.return_value = code if code else None
+        return process
+
     def tooling_repository(self) -> Path:
         """Create a committed validation-tool fixture without borrowing canonical product working bytes."""
         root = self.root / "program"
@@ -171,6 +208,102 @@ class SourceSnapshotTests(unittest.TestCase):
             executable = archive.getmember("otv/" + SNAPSHOT.SHARED_SUBMODULE + "/tools/run.sh")
             self.assertEqual(0o755, executable.mode)
             self.assertFalse(any(".git" in Path(entry.name).parts for entry in archive))
+
+    def test_batch_tree_preserves_binary_empty_modes_and_hashes_with_one_reader(self) -> None:
+        """One real batch process transfers literal empty/binary blobs and executable mode without text conversion."""
+        payloads = {"empty.bin": b"", "binary.bin": b"\x00\xff\r\nmissing\n" + bytes(range(256)) * 513}
+        for name, data in payloads.items():
+            (self.donor / name).write_bytes(data)
+        self.git(self.donor, "add", ".")
+        self.commit(self.donor)
+        stream = io.BytesIO()
+        original_popen = subprocess.Popen
+        with patch.object(SNAPSHOT.subprocess, "Popen", wraps=original_popen) as calls:
+            with tarfile.open(fileobj=stream, mode="w") as archive:
+                files, _ = SNAPSHOT.add_committed_tree(archive, self.donor, "HEAD", "shared")
+        readers = [call for call in calls.call_args_list if call.args[0][-2:] == ["cat-file", "--batch"]]
+        self.assertEqual(1, len(readers))
+        self.assertFalse(any(call.args[0][-3:-1] == ["cat-file", "blob"] for call in calls.call_args_list))
+        expected_order = [entry.split(b"\t", 1)[1].decode() for entry in
+                          self.git(self.donor, "ls-tree", "-r", "-z", "--full-tree", "HEAD").split(b"\0") if entry]
+        self.assertEqual(expected_order, [entry["path"] for entry in files])
+        records = {entry["path"]: entry for entry in files}
+        with tarfile.open(fileobj=io.BytesIO(stream.getvalue())) as archive:
+            for name, data in payloads.items():
+                self.assertEqual(data, archive.extractfile("shared/" + name).read())
+                self.assertEqual(hashlib.sha256(data).hexdigest(), records[name]["sha256"])
+                self.assertEqual(self.git(self.donor, "rev-parse", "HEAD:" + name).decode().strip(), records[name]["gitBlob"])
+                self.assertEqual("100644", records[name]["gitMode"])
+                self.assertEqual(0o644, archive.getmember("shared/" + name).mode)
+            self.assertEqual(0o755, archive.getmember("shared/tools/run.sh").mode)
+            self.assertEqual("100755", records["tools/run.sh"]["gitMode"])
+
+    def test_batch_tree_accepts_short_binary_reads(self) -> None:
+        """Embedded newlines/NUL and a final newline are payload bytes, not response framing."""
+        oid, data = "a" * 40, b"\x00\n\xffbinary\n"
+        process = self.batch_process(oid.encode() + b" blob " + str(len(data)).encode() + b"\n" + data + b"\n",
+                                     short_reads=True)
+        stream = io.BytesIO()
+        with patch.object(SNAPSHOT, "git", return_value=f"100644 blob {oid}\tbinary.bin\0".encode()), \
+                patch.object(SNAPSHOT.subprocess, "Popen", return_value=process):
+            with tarfile.open(fileobj=stream, mode="w") as archive:
+                files, _ = SNAPSHOT.add_committed_tree(archive, self.donor, "HEAD", "shared")
+        self.assertEqual(hashlib.sha256(data).hexdigest(), files[0]["sha256"])
+        with tarfile.open(fileobj=io.BytesIO(stream.getvalue())) as archive:
+            self.assertEqual(data, archive.extractfile("shared/binary.bin").read())
+        process.stdin.write.assert_called_once_with(oid.encode() + b"\n")
+        process.stdin.flush.assert_called_once()
+        process.wait.assert_called_once_with(timeout=30)
+        process.kill.assert_not_called()
+
+    def test_batch_tree_rejects_missing_malformed_or_truncated_responses(self) -> None:
+        """No invalid header, short body or bad delimiter can become an accepted tar member."""
+        oid = "a" * 40
+        responses = [b"", f"{oid} missing\n".encode(), f"{'b' * 40} blob 1\nx\n".encode(),
+                     f"{oid} tree 1\nx\n".encode(), f"{oid} blob -1\n".encode(),
+                     f"{oid} blob 2\nx".encode(), f"{oid} blob 1\nx!".encode()]
+        for response in responses:
+            with self.subTest(response=response):
+                process = self.batch_process(response)
+                stream = io.BytesIO()
+                with patch.object(SNAPSHOT, "git", return_value=f"100644 blob {oid}\tbroken.bin\0".encode()), \
+                        patch.object(SNAPSHOT.subprocess, "Popen", return_value=process):
+                    with tarfile.open(fileobj=stream, mode="w") as archive:
+                        with self.assertRaisesRegex(RuntimeError, "Git batch"):
+                            SNAPSHOT.add_committed_tree(archive, self.donor, "HEAD", "shared")
+                with tarfile.open(fileobj=io.BytesIO(stream.getvalue())) as archive:
+                    self.assertEqual([], archive.getmembers())
+                process.kill.assert_called_once()
+                process.wait.assert_called_once_with(timeout=30)
+
+    def test_batch_tree_checks_process_exit(self) -> None:
+        """A complete-looking last response does not hide a failed Git process."""
+        oid = "a" * 40
+        process = self.batch_process(f"{oid} blob 0\n\n".encode(), code=7)
+        with patch.object(SNAPSHOT, "git", return_value=f"100644 blob {oid}\tempty.bin\0".encode()), \
+                patch.object(SNAPSHOT.subprocess, "Popen", return_value=process):
+            with tarfile.open(fileobj=io.BytesIO(), mode="w") as archive:
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    SNAPSHOT.add_committed_tree(archive, self.donor, "HEAD", "shared")
+        self.assertEqual(7, failure.exception.returncode)
+        process.kill.assert_not_called()
+        self.assertGreaterEqual(process.wait.call_count, 1)
+
+    def test_batch_tree_reaps_reader_after_capture_failure_or_interruption(self) -> None:
+        """A failed writer or interrupted capture kills and reaps its waiting reader, retaining the original failure."""
+        oid = "a" * 40
+        for error in (OSError("owned archive write failed"), KeyboardInterrupt("capture interrupted")):
+            with self.subTest(error=type(error).__name__):
+                process = self.batch_process(f"{oid} blob 0\n\n".encode())
+                with patch.object(SNAPSHOT, "git", return_value=f"100644 blob {oid}\tempty.bin\0".encode()), \
+                        patch.object(SNAPSHOT.subprocess, "Popen", return_value=process), \
+                        patch.object(SNAPSHOT, "add_bytes", side_effect=error):
+                    with tarfile.open(fileobj=io.BytesIO(), mode="w") as archive:
+                        with self.assertRaises(type(error)) as failure:
+                            SNAPSHOT.add_committed_tree(archive, self.donor, "HEAD", "shared")
+                self.assertIs(error, failure.exception)
+                process.kill.assert_called_once()
+                process.wait.assert_called_once_with(timeout=30)
 
     def test_canonical_git_bytes_ignore_checkout_line_endings_and_ignored_outputs(self) -> None:
         """A text-clean CRLF checkout cannot change the archived LF Git blob, and ignored outputs stay external."""
@@ -287,13 +420,98 @@ class SourceSnapshotTests(unittest.TestCase):
         self.assertIsNone(source["legacyGitlinks"][0]["sourceClean"])
         self.assertIn("src/Legacy/Legacy.csproj", {entry["path"] for entry in source["files"]})
 
+    def test_committed_app_flattens_required_declared_legacy_project_with_exact_provenance(self) -> None:
+        """The initialized legacy pin contributes its committed project/source without weakening Shared's invariant."""
+        module = self.legacy_module()
+        status = self.git(self.application, "status", "--porcelain=v1", "--untracked-files=all")
+        source, data = self.capture(committed_app=True)
+        self.assertEqual(1, len(source["submodules"]))
+        legacy = source["legacyGitlinks"][0]
+        self.assertEqual(1, len(source["legacyGitlinks"]))
+        self.assertEqual("src/Legacy", legacy["path"])
+        self.assertEqual("https://example.invalid/Legacy.git", legacy["url"])
+        self.assertEqual(self.git(module, "rev-parse", "HEAD").decode().strip(), legacy["commit"])
+        self.assertEqual(legacy["commit"], legacy["gitlinkCommit"])
+        self.assertEqual(self.git(module, "rev-parse", "HEAD^{tree}").decode().strip(), legacy["tree"])
+        self.assertEqual(self.git(self.application, "rev-parse", "HEAD").decode().strip(), legacy["gitlinkOwnerCommit"])
+        self.assertTrue(legacy["sourceClean"])
+        self.assertEqual("commit", legacy["gitlinkOrigin"])
+        self.assertEqual("committed-git-blobs", legacy["snapshotKind"])
+        record = next(entry for entry in source["files"] if entry["path"] == "src/Legacy/literal.txt")
+        self.assertEqual(hashlib.sha256(b"exact legacy source\n").hexdigest(), record["sha256"])
+        self.assertEqual(self.git(module, "rev-parse", "HEAD:literal.txt").decode().strip(), record["gitBlob"])
+        self.assertEqual("100644", record["gitMode"])
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            self.assertEqual(b"exact legacy source\n", archive.extractfile("otv/src/Legacy/literal.txt").read())
+        receipt = VERIFY.verify(self.extract(source, data))
+        self.assertIn({"from": self.project_name, "to": "src/Legacy/Legacy/Legacy.csproj"},
+                      receipt["sources"]["otv"]["projectReferences"])
+        self.assertEqual(status, self.git(self.application, "status", "--porcelain=v1", "--untracked-files=all"))
+
+    def test_committed_legacy_requires_initialized_clean_exact_checkout(self) -> None:
+        """Tracked/untracked edits, another commit and an absent checkout cannot masquerade as the selected legacy pin."""
+        module = self.legacy_module()
+        original = (module / "literal.txt").read_bytes()
+        self.write(module / "literal.txt", "changed")
+        with self.assertRaisesRegex(ValueError, "uncommitted"):
+            self.capture(committed_app=True)
+        (module / "literal.txt").write_bytes(original)
+        self.write(module / "unaccepted.cs", "class Unaccepted {}")
+        with self.assertRaisesRegex(ValueError, "uncommitted"):
+            self.capture(committed_app=True)
+        (module / "unaccepted.cs").unlink()
+        pin = self.git(module, "rev-parse", "HEAD").decode().strip()
+        self.write(module / "literal.txt", "next committed source")
+        self.git(module, "add", ".")
+        self.commit(module)
+        with self.assertRaisesRegex(ValueError, "gitlink commit"):
+            self.capture(committed_app=True)
+        self.git(module, "checkout", "--quiet", pin)
+        retired = module.with_name("retired-legacy")
+        module.rename(retired)
+        try:
+            with self.assertRaisesRegex(ValueError, "initialized committed checkout"):
+                self.capture(committed_app=True)
+        finally:
+            retired.rename(module)
+
+    def test_committed_legacy_rejects_nested_gitlinks(self) -> None:
+        """Even excluded nested dependencies need a separately supported capture rule and cannot disappear."""
+        module = self.legacy_module()
+        oid = self.git(self.donor, "rev-parse", "HEAD").decode().strip()
+        self.git(module, "update-index", "--add", "--cacheinfo", "160000," + oid + ",Sample/Hidden")
+        (module / "Sample/Hidden").mkdir(parents=True)
+        self.commit(module)
+        self.git(self.application, "add", "src/Legacy")
+        self.commit(self.application)
+        with self.assertRaisesRegex(ValueError, "nested legacy dependencies"):
+            self.capture(committed_app=True)
+
+    def test_committed_legacy_rejects_revision_change_during_capture(self) -> None:
+        """A child advancing after its blobs were captured is not published as a stable committed source."""
+        module = self.legacy_module()
+        original = SNAPSHOT.add_committed_tree
+
+        def change_child(archive, repository, commit, prefix, shared_commit=None, legacy_commits=None):
+            """Advance the owned child only after its original source was archived."""
+            result = original(archive, repository, commit, prefix, shared_commit, legacy_commits)
+            if repository == module:
+                self.write(module / "literal.txt", "new child checkpoint")
+                self.git(module, "add", ".")
+                self.commit(module)
+            return result
+
+        with patch.object(SNAPSHOT, "add_committed_tree", side_effect=change_child):
+            with self.assertRaisesRegex(RuntimeError, "Committed legacy submodule changed"):
+                self.capture(committed_app=True)
+
     def test_committed_app_refuses_a_revision_change_during_capture(self) -> None:
         """The captured commit cannot silently become a different active checkpoint during the operation."""
         original = SNAPSHOT.add_committed_tree
 
-        def change_head(archive, repository, commit, prefix, shared_commit=None):
+        def change_head(archive, repository, commit, prefix, shared_commit=None, legacy_commits=None):
             """Advance only the fixture checkpoint after reading its original application blobs."""
-            result = original(archive, repository, commit, prefix, shared_commit)
+            result = original(archive, repository, commit, prefix, shared_commit, legacy_commits)
             if repository == self.application:
                 self.write(self.application / "new-checkpoint.txt", "next checkpoint")
                 self.git(self.application, "add", "new-checkpoint.txt")

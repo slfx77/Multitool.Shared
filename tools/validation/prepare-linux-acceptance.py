@@ -116,33 +116,120 @@ def add_bytes(archive: tarfile.TarFile, archive_name: str, data: bytes, mode: in
 
 
 def add_committed_tree(archive: tarfile.TarFile, repository: Path, commit: str, prefix: str,
-                       shared_commit: str | None = None) -> tuple[list[dict], list[dict]]:
+                       shared_commit: str | None = None,
+                       legacy_commits: dict[str, str] | None = None) -> tuple[list[dict], list[dict]]:
     """Archive canonical Git blobs from one pinned tree; exclude artifacts and reject unrepresented nested links."""
     files, omissions = [], []
+    entries = git(repository, "ls-tree", "-r", "-z", "--full-tree", commit).split(b"\0")
+    command = ["git", "--no-optional-locks", "-C", str(repository), "cat-file", "--batch"]
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as reader:
+        def read_exact(size: int, oid: str) -> bytes:
+            """Read one binary protocol field without mistaking short pipe reads for EOF."""
+            chunks, remaining = [], size
+            while remaining:
+                chunk = reader.stdout.read(remaining)
+                if not chunk:
+                    raise RuntimeError(f"Truncated Git batch object: {oid}")
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            return b"".join(chunks)
+
+        try:
+            for entry in entries:
+                if not entry:
+                    continue
+                metadata, raw_name = entry.split(b"\t", 1)
+                mode, kind, oid = metadata.decode().split()
+                name = raw_name.decode("utf-8")
+                if PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or "\\" in name or ":" in name:
+                    raise ValueError(f"Nonportable committed source path: {name}")
+                is_link = mode == "160000" or kind == "commit"
+                if shared_commit is not None and is_link and name != SHARED_SUBMODULE and (
+                    not legacy_commits or legacy_commits.get(name) != oid or excluded(name)
+                ):
+                    raise ValueError(f"Pinned source contains an unsupported symlink or nested gitlink: {name}")
+                if excluded(name):
+                    omissions.append({"path": name, "reason": "fixture/output/build metadata exclusion"})
+                    continue
+                if name == SHARED_SUBMODULE and shared_commit is not None:
+                    if mode != "160000" or kind != "commit" or oid != shared_commit:
+                        raise ValueError("Committed application Shared gitlink does not match its validated checkout.")
+                    omissions.append({"path": name, "reason": "separately captured committed shared gitlink"})
+                    continue
+                if is_link and legacy_commits and legacy_commits.get(name) == oid and mode == "160000" and kind == "commit":
+                    omissions.append({"path": name, "reason": "separately captured committed legacy gitlink"})
+                    continue
+                if kind != "blob" or mode not in {"100644", "100755"}:
+                    raise ValueError(f"Pinned source contains an unsupported symlink or nested gitlink: {name}")
+                reader.stdin.write(oid.encode("ascii") + b"\n")
+                reader.stdin.flush()
+                header = reader.stdout.readline(256)
+                fields = header[:-1].split(b" ") if header.endswith(b"\n") else []
+                if len(fields) != 3 or fields[0] != oid.encode("ascii") or fields[1] != b"blob" or not fields[2].isdigit():
+                    raise RuntimeError(f"Invalid Git batch object header for {oid}: {header!r}")
+                data = read_exact(int(fields[2]), oid)
+                if read_exact(1, oid) != b"\n":
+                    raise RuntimeError(f"Invalid Git batch object terminator: {oid}")
+                digest = add_bytes(archive, f"{prefix}/{name}", data, 0o755 if mode == "100755" else 0o644)
+                files.append({"path": name, "sha256": digest, "gitBlob": oid, "gitMode": mode})
+            reader.stdin.close()
+            code = reader.wait(timeout=30)
+            if code:
+                raise subprocess.CalledProcessError(code, command)
+        except BaseException:
+            try:
+                reader.stdin.close()
+            except BrokenPipeError:
+                pass
+            if reader.poll() is None:
+                reader.kill()
+            reader.wait(timeout=30)
+            raise
+    return files, omissions
+
+
+def committed_legacy_gitlinks(repository: Path, commit: str) -> list[dict]:
+    """Admit declared, initialized clean legacy sources at their committed pins, without nested dependencies."""
+    result = []
     for entry in git(repository, "ls-tree", "-r", "-z", "--full-tree", commit).split(b"\0"):
         if not entry:
             continue
         metadata, raw_name = entry.split(b"\t", 1)
         mode, kind, oid = metadata.decode().split()
+        if mode != "160000" and kind != "commit":
+            continue
         name = raw_name.decode("utf-8")
-        if PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or "\\" in name or ":" in name:
-            raise ValueError(f"Nonportable committed source path: {name}")
-        if shared_commit is not None and (mode == "160000" or kind == "commit") and name != SHARED_SUBMODULE:
-            raise ValueError(f"Pinned source contains an unsupported symlink or nested gitlink: {name}")
-        if excluded(name):
-            omissions.append({"path": name, "reason": "fixture/output/build metadata exclusion"})
+        if name == SHARED_SUBMODULE:
             continue
-        if name == SHARED_SUBMODULE and shared_commit is not None:
-            if mode != "160000" or kind != "commit" or oid != shared_commit:
-                raise ValueError("Committed application Shared gitlink does not match its validated checkout.")
-            omissions.append({"path": name, "reason": "separately captured committed shared gitlink"})
-            continue
-        if kind != "blob" or mode not in {"100644", "100755"}:
-            raise ValueError(f"Pinned source contains an unsupported symlink or nested gitlink: {name}")
-        data = git(repository, "cat-file", "blob", oid)
-        digest = add_bytes(archive, f"{prefix}/{name}", data, 0o755 if mode == "100755" else 0o644)
-        files.append({"path": name, "sha256": digest, "gitBlob": oid, "gitMode": mode})
-    return files, omissions
+        refusal = f"Pinned source contains an unsupported symlink or nested gitlink: {name}"
+        if mode != "160000" or kind != "commit" or excluded(name) or PurePosixPath(name).is_absolute() or (
+            ".." in PurePosixPath(name).parts or "\\" in name or ":" in name
+        ):
+            raise ValueError(refusal)
+        declarations = git(repository, "config", "--blob", commit + ":.gitmodules", "--get-regexp",
+                           r"^submodule\..*\.path$").decode().splitlines()
+        matches = [line.split(maxsplit=1)[0][:-5] for line in declarations
+                   if len(line.split(maxsplit=1)) == 2 and line.split(maxsplit=1)[1] == name]
+        if len(matches) != 1:
+            raise ValueError(refusal + "; one committed .gitmodules declaration is required")
+        urls = git(repository, "config", "--blob", commit + ":.gitmodules", "--get-all", matches[0] + ".url").decode().splitlines()
+        if len(urls) != 1 or not urls[0].startswith(("https://", "http://", "ssh://", "git://")):
+            raise ValueError(refusal + "; a portable committed repository URL is required")
+        module = repository / name
+        try:
+            reject_linked_path(repository, name)
+            revision = clean_commit(module)
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise ValueError(refusal + "; an initialized committed checkout is required") from error
+        if revision["commit"] != oid:
+            raise ValueError(f"Legacy checkout does not match its committed gitlink commit: {name}")
+        for child in git(module, "ls-tree", "-r", "-z", "--full-tree", oid).split(b"\0"):
+            if child and (child.split(b"\t", 1)[0].split()[0] == b"160000" or
+                          child.split(b"\t", 1)[0].split()[1] == b"commit"):
+                raise ValueError(refusal + "; nested legacy dependencies are unsupported")
+        result.append({**revision, "path": name, "url": urls[0], "gitlinkCommit": oid,
+                       "gitlinkOrigin": "commit", "gitlinkOwnerCommit": commit})
+    return result
 
 
 def add_repository(archive: tarfile.TarFile, label: str, repository: Path, workspace, baseline: Path | None = None,
@@ -162,17 +249,31 @@ def add_repository(archive: tarfile.TarFile, label: str, repository: Path, works
     if source_only and module is None:
         raise ValueError(f"Source-only app snapshot requires {SHARED_SUBMODULE}: {repository}")
     if committed_app:
-        entries, omissions = add_committed_tree(archive, repository, head, label, module["commit"])
+        legacy = committed_legacy_gitlinks(repository, head)
+        entries, omissions = add_committed_tree(archive, repository, head, label, module["commit"],
+                                                {item["path"]: item["commit"] for item in legacy})
         files, module_omissions = add_committed_tree(archive, repository / SHARED_SUBMODULE, module["commit"],
                                                     f"{label}/{SHARED_SUBMODULE}")
         entries.extend({**entry, "path": SHARED_SUBMODULE + "/" + entry["path"]} for entry in files)
+        legacy_gitlinks = []
+        for item in legacy:
+            children, child_omissions = add_committed_tree(archive, repository / item["path"], item["commit"],
+                                                          f"{label}/{item['path']}")
+            entries.extend({**entry, "path": item["path"] + "/" + entry["path"]} for entry in children)
+            legacy_gitlinks.append({**item, "snapshotKind": "committed-git-blobs", "fileCount": len(children),
+                                    "excluded": child_omissions})
+        try:
+            if committed_legacy_gitlinks(repository, head) != legacy:
+                raise RuntimeError("Committed legacy submodule changed during snapshot.")
+        except (ValueError, OSError, subprocess.CalledProcessError) as error:
+            raise RuntimeError("Committed legacy submodule changed during snapshot.") from error
         if git(repository, "rev-parse", "HEAD").decode().strip() != head or shared_submodule(repository, head) != module:
             raise RuntimeError("Committed application or Shared submodule changed during snapshot.")
         return {"repository": str(repository), "files": sorted(entries, key=lambda entry: entry["path"]),
                 "baseCommit": head, "revision": {"commit": head, "tree": git(repository, "rev-parse", f"{head}^{{tree}}").decode().strip()},
                 "snapshotKind": "committed-app-and-pinned-submodule",
                 "submodules": [{**module, "snapshotKind": "committed-git-blobs", "fileCount": len(files), "excluded": module_omissions}],
-                "legacyGitlinks": [], "excluded": omissions}
+                "legacyGitlinks": legacy_gitlinks, "excluded": omissions}
     catalog = set(workspace.paths(repository))
     names = set(catalog)
     if baseline is not None and baseline.is_file():

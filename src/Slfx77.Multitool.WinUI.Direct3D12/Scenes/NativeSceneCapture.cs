@@ -29,9 +29,13 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// </remarks>
 public sealed class NativeSceneCapture : IAsyncDisposable
 {
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "This managed-only semaphore never exposes AvailableWaitHandle. Retaining it lets concurrent DisposeAsync callers and failed-retirement retries finish safely; disposing it would invalidate those waiters.")]
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Thread _thread;
     private readonly BlockingCollection<Action> _work = new();
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "DisposeAsync releases the device through InvokeAsync on its owning render thread and clears this field only after successful disposal. Failed native retirement keeps the device reachable for retry.")]
     private Direct3D12Device? _device;
     private bool _deviceUnusable;
     private bool _disposed;

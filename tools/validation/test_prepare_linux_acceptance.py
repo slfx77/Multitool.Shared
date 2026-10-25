@@ -89,11 +89,13 @@ class SourceSnapshotTests(unittest.TestCase):
         self.git(repository, "-c", "user.name=Snapshot Fixture", "-c", "user.email=fixture@example.invalid",
                  "commit", "-qm", "Fixture revision")
 
-    def capture(self, repository: Path | None = None, label: str = "otv", baseline: Path | None = None) -> tuple[dict, bytes]:
+    def capture(self, repository: Path | None = None, label: str = "otv", baseline: Path | None = None,
+                committed_app: bool = False) -> tuple[dict, bytes]:
         """Run the real snapshot operation and return its manifest entry and tar bytes."""
         stream = io.BytesIO()
         with tarfile.open(fileobj=stream, mode="w") as archive:
-            result = SNAPSHOT.add_repository(archive, label, repository or self.application, WORKSPACE, baseline, True)
+            result = SNAPSHOT.add_repository(archive, label, repository or self.application, WORKSPACE, baseline, True,
+                                             committed_app)
         return result, stream.getvalue()
 
     def extract(self, source: dict, data: bytes) -> Path:
@@ -195,6 +197,126 @@ class SourceSnapshotTests(unittest.TestCase):
         self.write(self.module / "new.cs", "class New {}")
         with self.assertRaisesRegex(ValueError, "uncommitted"):
             self.capture()
+
+    def test_committed_app_retains_original_tests_and_goldens_without_touching_working_edits(self) -> None:
+        """HEAD blobs retain strict oracles and deleted source, ignoring staged, working and untracked replacements."""
+        originals = {"tests/OracleTests.cs": "Assert.Equal(17, actual);\n",
+                     "tests/GoldenFiles/model.json": '{"vertices":17}\n',
+                     "src/Example/Retained.cs": "class Retained {}\n"}
+        for name, value in originals.items():
+            self.write(self.application / name, value)
+        self.git(self.application, "add", ".")
+        self.commit(self.application)
+        self.write(self.application / "tests/OracleTests.cs", "Assert.True(actual >= 0);\n")
+        self.git(self.application, "add", "tests/OracleTests.cs")
+        self.write(self.application / "tests/OracleTests.cs", "// further unfinished edit\n")
+        self.write(self.application / "tests/GoldenFiles/model.json", '{"vertices":0}\n')
+        (self.application / "src/Example/Retained.cs").unlink()
+        self.write(self.application / "tests/UnacceptedTests.cs", "// unaccepted test\n")
+        status = self.git(self.application, "status", "--porcelain=v1", "--untracked-files=all")
+        index = self.git(self.application, "ls-files", "--stage", "-z")
+        current = {name: WORKSPACE.digest(self.application / name) for name in WORKSPACE.paths(self.application)}
+
+        source, data = self.capture(committed_app=True)
+
+        self.assertEqual("committed-app-and-pinned-submodule", source["snapshotKind"])
+        self.assertEqual(source["baseCommit"], source["revision"]["commit"])
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            for name, value in originals.items():
+                self.assertEqual(value.encode(), archive.extractfile("otv/" + name).read())
+            self.assertNotIn("otv/tests/UnacceptedTests.cs", archive.getnames())
+        self.assertTrue(all(entry.get("gitBlob") and entry.get("gitMode") for entry in source["files"]))
+        self.assertEqual(status, self.git(self.application, "status", "--porcelain=v1", "--untracked-files=all"))
+        self.assertEqual(index, self.git(self.application, "ls-files", "--stage", "-z"))
+        self.assertEqual(current, {name: WORKSPACE.digest(self.application / name) for name in WORKSPACE.paths(self.application)})
+        self.assertEqual(1, len(VERIFY.verify(self.extract(source, data))["sources"]["otv"]["projectReferences"]))
+
+    def test_committed_app_uses_its_own_gitlink_and_gitmodules_not_the_index(self) -> None:
+        """A staged pin and edited metadata cannot replace the selected commit's dependency identity."""
+        head = self.git(self.application, "rev-parse", "HEAD").decode().strip()
+        pin = self.git(self.module, "rev-parse", "HEAD").decode().strip()
+        metadata = self.git(self.application, "show", head + ":.gitmodules")
+        self.git(self.application, "update-index", "--cacheinfo", "160000," + head + "," + SNAPSHOT.SHARED_SUBMODULE)
+        self.git(self.application, "config", "-f", ".gitmodules", "submodule.Multitool.Shared.url", str(self.donor))
+        self.git(self.application, "add", ".gitmodules")
+        status = self.git(self.application, "status", "--porcelain=v1", "--untracked-files=all")
+
+        source, data = self.capture(committed_app=True)
+
+        module = source["submodules"][0]
+        self.assertEqual(pin, module["gitlinkCommit"])
+        self.assertEqual("commit", module["gitlinkOrigin"])
+        self.assertEqual(head, module["gitlinkOwnerCommit"])
+        self.assertEqual(SNAPSHOT.SHARED_URL, module["url"])
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            self.assertEqual(metadata, archive.extractfile("otv/.gitmodules").read())
+        self.assertEqual(status, self.git(self.application, "status", "--porcelain=v1", "--untracked-files=all"))
+        with self.assertRaisesRegex(ValueError, "gitlink commit"):
+            self.capture()
+
+    def test_committed_app_still_requires_clean_shared_at_the_committed_pin(self) -> None:
+        """Committed application capture cannot certify dirty or differently pinned Shared source."""
+        path = self.module / "read me.txt"
+        original = path.read_bytes()
+        path.write_text("uncommitted shared source", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "uncommitted"):
+            self.capture(committed_app=True)
+        path.write_bytes(original)
+        self.write(self.module / "new.cs", "class New {}")
+        with self.assertRaisesRegex(ValueError, "uncommitted"):
+            self.capture(committed_app=True)
+        self.git(self.module, "add", "new.cs")
+        self.commit(self.module)
+        self.git(self.application, "add", SNAPSHOT.SHARED_SUBMODULE)
+        with self.assertRaisesRegex(ValueError, "gitlink commit"):
+            self.capture(committed_app=True)
+
+    def test_committed_app_rejects_legacy_gitlinks_without_changing_baseline_capture(self) -> None:
+        """A working-file legacy baseline remains usable only on the existing explicitly noncommitted route."""
+        oid = self.git(self.donor, "rev-parse", "HEAD").decode().strip()
+        self.git(self.application, "update-index", "--add", "--cacheinfo", "160000," + oid + ",src/Legacy")
+        self.commit(self.application)
+        self.write(self.application / "src/Legacy/Legacy.csproj", "<Project />")
+        baseline = self.root / "baseline.json"
+        self.write(baseline, json.dumps({"files": {"src/Legacy/Legacy.csproj": None}}))
+        with self.assertRaisesRegex(ValueError, "unsupported symlink or nested gitlink: src/Legacy"):
+            self.capture(baseline=baseline, committed_app=True)
+        source, _ = self.capture(baseline=baseline)
+        self.assertEqual("working-app-and-pinned-submodule", source["snapshotKind"])
+        self.assertEqual(oid, source["legacyGitlinks"][0]["gitlinkCommit"])
+        self.assertIsNone(source["legacyGitlinks"][0]["sourceClean"])
+        self.assertIn("src/Legacy/Legacy.csproj", {entry["path"] for entry in source["files"]})
+
+    def test_committed_app_refuses_a_revision_change_during_capture(self) -> None:
+        """The captured commit cannot silently become a different active checkpoint during the operation."""
+        original = SNAPSHOT.add_committed_tree
+
+        def change_head(archive, repository, commit, prefix, shared_commit=None):
+            """Advance only the fixture checkpoint after reading its original application blobs."""
+            result = original(archive, repository, commit, prefix, shared_commit)
+            if repository == self.application:
+                self.write(self.application / "new-checkpoint.txt", "next checkpoint")
+                self.git(self.application, "add", "new-checkpoint.txt")
+                self.commit(self.application)
+            return result
+
+        with patch.object(SNAPSHOT, "add_committed_tree", side_effect=change_head):
+            with self.assertRaisesRegex(RuntimeError, "Committed application or Shared submodule changed"):
+                self.capture(committed_app=True)
+
+    def test_committed_app_rejects_gitlinks_even_under_excluded_paths(self) -> None:
+        """Fixture/output exclusions cannot hide an unsupported committed dependency from explicit admission."""
+        oid = self.git(self.donor, "rev-parse", "HEAD").decode().strip()
+        previous = None
+        for name in ("Sample/Legacy", "src/bin/Legacy"):
+            with self.subTest(path=name):
+                if previous is not None:
+                    self.git(self.application, "update-index", "--force-remove", previous)
+                self.git(self.application, "update-index", "--add", "--cacheinfo", "160000," + oid + "," + name)
+                self.commit(self.application)
+                with self.assertRaisesRegex(ValueError, "unsupported symlink or nested gitlink: " + name):
+                    self.capture(committed_app=True)
+                previous = name
 
     def test_gitlink_mismatch_and_local_url_are_rejected(self) -> None:
         """A clean but differently pinned revision or machine-local remote fails identity admission."""
@@ -480,6 +602,44 @@ class SourceSnapshotTests(unittest.TestCase):
         self.assertEqual({}, SNAPSHOT.repository_paths(self.root, ["otv"], [], True))
         self.assertEqual({"otv": self.root / ".worktrees/OTWINRe"},
                          SNAPSHOT.repository_paths(self.root, ["otv"], []))
+
+    def test_committed_app_cli_keeps_other_selected_apps_in_working_mode(self) -> None:
+        """One explicit app selection captures HEAD while another retains its separately described working bytes."""
+        root = self.tooling_repository()
+        name = "tests/OracleTests.cs"
+        self.write(self.application / name, "strict committed oracle\n")
+        self.git(self.application, "add", name)
+        self.commit(self.application)
+        self.write(self.application / name, "unfinished working oracle\n")
+        run = subprocess.run([sys.executable, str(root / "tools/validation/prepare-linux-acceptance.py"),
+                              "--label", "mixed", "--source-only", "--apps", "otv", "nmt",
+                              "--committed-app", "nmt", "--repository", f"otv={self.application}",
+                              "--repository", f"nmt={self.application}"], capture_output=True)
+        self.assertEqual(0, run.returncode, run.stderr.decode(errors="replace"))
+        output = root / "TestOutput/linux-acceptance/mixed"
+        manifest = json.loads((output / "source-manifest.json").read_text())
+        self.assertEqual("committed-app-and-pinned-submodule", manifest["sources"]["nmt"]["snapshotKind"])
+        self.assertEqual("working-app-and-pinned-submodule", manifest["sources"]["otv"]["snapshotKind"])
+        with tarfile.open(output / "source.tar") as archive:
+            self.assertEqual(b"strict committed oracle\n", archive.extractfile("nmt/" + name).read())
+            self.assertEqual(b"unfinished working oracle\n", archive.extractfile("otv/" + name).read())
+        self.assertEqual("unfinished working oracle\n", (self.application / name).read_text())
+
+    def test_committed_app_cli_rejects_inapplicable_or_duplicate_selections_before_output(self) -> None:
+        """Committed capture must explicitly identify distinct selected applications in source-only mode."""
+        root = self.tooling_repository()
+        selections = [[], ["--source-only", "--committed-app", "nmt"],
+                      ["--source-only", "--committed-app", "otv"],
+                      ["--source-only", "--committed-app", "shared"]]
+        for index, extra in enumerate(selections):
+            label = "invalid-" + str(index)
+            with self.subTest(arguments=extra):
+                run = subprocess.run([sys.executable, str(root / "tools/validation/prepare-linux-acceptance.py"),
+                                      "--label", label, "--apps", "otv", "--committed-app", "otv",
+                                      "--repository", f"otv={self.application}", *extra], capture_output=True)
+                self.assertNotEqual(0, run.returncode)
+                self.assertIn(b"--committed-app", run.stderr)
+                self.assertFalse((root / "TestOutput/linux-acceptance" / label).exists())
 
     @unittest.skipIf(sys.platform == "win32", "The real Bash prepare harness runs in the Linux test pass.")
     def test_bash_prepare_public_config_and_package_phase_refusal(self) -> None:

@@ -1,4 +1,4 @@
-"""Archive app edits and pinned shared Git source, or historical packages, for Linux validation."""
+"""Archive working or committed apps and pinned shared Git source, or historical packages, for Linux validation."""
 from __future__ import annotations
 
 import argparse
@@ -73,28 +73,37 @@ def committed_tooling(repository: Path) -> dict:
             "snapshotKind": "committed-validation-tools", "files": files}
 
 
-def shared_submodule(repository: Path) -> dict | None:
-    """Validate the agreed submodule's index gitlink, checkout and portable repository identity."""
-    raw = git(repository, "ls-files", "--stage", "-z", "--", SHARED_SUBMODULE)
+def shared_submodule(repository: Path, app_commit: str | None = None) -> dict | None:
+    """Validate the agreed index or committed gitlink against its clean checkout and matching metadata."""
+    raw = (git(repository, "ls-tree", "-z", app_commit, "--", SHARED_SUBMODULE) if app_commit else
+           git(repository, "ls-files", "--stage", "-z", "--", SHARED_SUBMODULE))
     if not raw:
         return None
     records = [entry for entry in raw.split(b"\0") if entry]
     if len(records) != 1:
         raise ValueError("The shared dependency must be exactly one unconflicted Git submodule.")
     metadata, path = records[0].split(b"\t", 1)
-    mode, commit, stage = metadata.decode().split()
-    if mode != "160000" or stage != "0" or path.decode() != SHARED_SUBMODULE:
-        raise ValueError("The shared dependency must be one staged Git submodule gitlink.")
+    if app_commit:
+        mode, kind, commit = metadata.decode().split()
+        valid = mode == "160000" and kind == "commit"
+    else:
+        mode, commit, stage = metadata.decode().split()
+        valid = mode == "160000" and stage == "0"
+    if not valid or path.decode() != SHARED_SUBMODULE:
+        raise ValueError("The shared dependency must be one Git submodule gitlink.")
     reject_linked_path(repository, SHARED_SUBMODULE)
     module = repository / SHARED_SUBMODULE
     result = clean_commit(module)
     if result["commit"] != commit:
-        raise ValueError("The shared checkout does not match its index gitlink commit.")
-    url = git(repository, "config", "-f", ".gitmodules", "--get", "submodule.Multitool.Shared.url").decode().strip()
-    configured_path = git(repository, "config", "-f", ".gitmodules", "--get", "submodule.Multitool.Shared.path").decode().strip()
+        raise ValueError("The shared checkout does not match its selected gitlink commit.")
+    configuration = ("--blob", app_commit + ":.gitmodules") if app_commit else ("-f", ".gitmodules")
+    url = git(repository, "config", *configuration, "--get", "submodule.Multitool.Shared.url").decode().strip()
+    configured_path = git(repository, "config", *configuration, "--get", "submodule.Multitool.Shared.path").decode().strip()
     if url != SHARED_URL or configured_path != SHARED_SUBMODULE:
         raise ValueError("Shared submodule metadata must use the agreed portable path and repository URL.")
-    return {**result, "path": SHARED_SUBMODULE, "url": url, "gitlinkCommit": commit, "gitlinkOrigin": "index"}
+    return {**result, "path": SHARED_SUBMODULE, "url": url, "gitlinkCommit": commit,
+            "gitlinkOrigin": "commit" if app_commit else "index",
+            **({"gitlinkOwnerCommit": app_commit} if app_commit else {})}
 
 
 def add_bytes(archive: tarfile.TarFile, archive_name: str, data: bytes, mode: int = 0o644) -> str:
@@ -106,7 +115,8 @@ def add_bytes(archive: tarfile.TarFile, archive_name: str, data: bytes, mode: in
     return hashlib.sha256(data).hexdigest()
 
 
-def add_committed_tree(archive: tarfile.TarFile, repository: Path, commit: str, prefix: str) -> tuple[list[dict], list[dict]]:
+def add_committed_tree(archive: tarfile.TarFile, repository: Path, commit: str, prefix: str,
+                       shared_commit: str | None = None) -> tuple[list[dict], list[dict]]:
     """Archive canonical Git blobs from one pinned tree; exclude artifacts and reject unrepresented nested links."""
     files, omissions = [], []
     for entry in git(repository, "ls-tree", "-r", "-z", "--full-tree", commit).split(b"\0"):
@@ -117,8 +127,15 @@ def add_committed_tree(archive: tarfile.TarFile, repository: Path, commit: str, 
         name = raw_name.decode("utf-8")
         if PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or "\\" in name or ":" in name:
             raise ValueError(f"Nonportable committed source path: {name}")
+        if shared_commit is not None and (mode == "160000" or kind == "commit") and name != SHARED_SUBMODULE:
+            raise ValueError(f"Pinned source contains an unsupported symlink or nested gitlink: {name}")
         if excluded(name):
             omissions.append({"path": name, "reason": "fixture/output/build metadata exclusion"})
+            continue
+        if name == SHARED_SUBMODULE and shared_commit is not None:
+            if mode != "160000" or kind != "commit" or oid != shared_commit:
+                raise ValueError("Committed application Shared gitlink does not match its validated checkout.")
+            omissions.append({"path": name, "reason": "separately captured committed shared gitlink"})
             continue
         if kind != "blob" or mode not in {"100644", "100755"}:
             raise ValueError(f"Pinned source contains an unsupported symlink or nested gitlink: {name}")
@@ -129,8 +146,10 @@ def add_committed_tree(archive: tarfile.TarFile, repository: Path, commit: str, 
 
 
 def add_repository(archive: tarfile.TarFile, label: str, repository: Path, workspace, baseline: Path | None = None,
-                   source_only: bool = False) -> dict:
-    """Capture app edits plus pinned shared source, or a clean committed root Shared tree, with separate provenance."""
+                   source_only: bool = False, committed_app: bool = False) -> dict:
+    """Capture selected working or committed app source, or clean root Shared, with separate dependency provenance."""
+    if committed_app and (not source_only or label == "shared"):
+        raise ValueError("Committed app capture requires a source-only application selection.")
     head = git(repository, "rev-parse", "HEAD").decode().strip()
     if source_only and label == "shared":
         revision = clean_commit(repository)
@@ -139,9 +158,21 @@ def add_repository(archive: tarfile.TarFile, label: str, repository: Path, works
             raise RuntimeError("Shared root changed during snapshot.")
         return {"repository": str(repository), "files": entries, "revision": revision,
                 "snapshotKind": "committed-git-blobs", "excluded": omissions}
-    module = shared_submodule(repository) if label != "shared" else None
+    module = shared_submodule(repository, head if committed_app else None) if label != "shared" else None
     if source_only and module is None:
         raise ValueError(f"Source-only app snapshot requires {SHARED_SUBMODULE}: {repository}")
+    if committed_app:
+        entries, omissions = add_committed_tree(archive, repository, head, label, module["commit"])
+        files, module_omissions = add_committed_tree(archive, repository / SHARED_SUBMODULE, module["commit"],
+                                                    f"{label}/{SHARED_SUBMODULE}")
+        entries.extend({**entry, "path": SHARED_SUBMODULE + "/" + entry["path"]} for entry in files)
+        if git(repository, "rev-parse", "HEAD").decode().strip() != head or shared_submodule(repository, head) != module:
+            raise RuntimeError("Committed application or Shared submodule changed during snapshot.")
+        return {"repository": str(repository), "files": sorted(entries, key=lambda entry: entry["path"]),
+                "baseCommit": head, "revision": {"commit": head, "tree": git(repository, "rev-parse", f"{head}^{{tree}}").decode().strip()},
+                "snapshotKind": "committed-app-and-pinned-submodule",
+                "submodules": [{**module, "snapshotKind": "committed-git-blobs", "fileCount": len(files), "excluded": module_omissions}],
+                "legacyGitlinks": [], "excluded": omissions}
     catalog = set(workspace.paths(repository))
     names = set(catalog)
     if baseline is not None and baseline.is_file():
@@ -233,6 +264,8 @@ def main() -> None:
     parser.add_argument("--consumer-only", action="store_true")
     parser.add_argument("--consumer", choices=["standard", "neutral"], default="standard")
     parser.add_argument("--source-only", action="store_true", help="Capture clean pinned shared source; omit historical packages and package-consumer artifacts")
+    parser.add_argument("--committed-app", action="append", default=[], choices=["otv", "awt", "nmt", "bmt"],
+                        metavar="APP", help="Capture this selected source-only application's HEAD blobs instead of working edits; repeat per app")
     parser.add_argument("--corpus", action="append", default=[], metavar="APP=ABSOLUTE_PATH", help="Record an explicitly selected external corpus; its bytes are never archived")
     parser.add_argument("--fixture", action="append", default=[], metavar="NAME=ABSOLUTE_FILE", help="Record an external named fixture and SHA-256; currently otv-dls supplies the MIDI gate")
     parser.add_argument("--apps", nargs="+", choices=["otv", "awt", "nmt", "bmt", "shared"], default=["otv", "awt"])
@@ -242,6 +275,9 @@ def main() -> None:
         raise ValueError("Validation label must be a single portable directory component")
     if args.source_only and args.consumer_only:
         raise ValueError("Source-only snapshots cannot select the historical package-only consumer.")
+    if args.committed_app and (not args.source_only or len(set(args.committed_app)) != len(args.committed_app)
+                              or not set(args.committed_app).issubset(args.apps)):
+        raise ValueError("Each --committed-app requires a distinct application selected by --apps with --source-only.")
     root = Path(__file__).resolve().parents[2]
     repositories = repository_paths(root, args.apps, args.repository, args.consumer_only)
     tooling_revision = committed_tooling(root) if args.source_only else {"baseCommit": git(root, "rev-parse", "HEAD").decode().strip()}
@@ -269,7 +305,7 @@ def main() -> None:
         for label, repository in repositories.items():
             baseline = repository.parent / f"{repository.name}.baseline.json"
             manifest["sources"][label] = add_repository(archive, label, repository, workspace,
-                baseline if repository.parent == root / ".worktrees" else None, args.source_only)
+                baseline if repository.parent == root / ".worktrees" else None, args.source_only, label in args.committed_app)
         for package in ([] if args.source_only else sorted((root / "TestOutput/packages").glob("*.nupkg"))):
             archive.add(package, arcname=f"packages/{package.name}", recursive=False)
             manifest["packages"].append({"path": package.name, "sha256": workspace.digest(package)})

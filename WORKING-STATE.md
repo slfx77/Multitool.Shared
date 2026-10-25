@@ -104,7 +104,7 @@ has not been reconstructed. A dash means no closure date yet.
 | --- | --- | --- | --- |
 | Shared | `e31dd28e` (qualified recent image diagnostic cleanup; bounded neutral/native image frames2c3fb2a9; sequence normalizationd4858c48; qualified static PNG alpha8e748724; Linux snapshot7340fbc9; earlier51f0b9f0 scene JSON/ownership quality; exact unit-weight proof8ac5a852; qualified consumer pin `ac858b2a`; 33 scene ownership dispositions; static pixels `fd3c9f1d`; capture ownership `cd0c3455`; committed-app Linux capture `6f0df4d9`; quality `5263a466`; distribution guard `3afc12f0`; Linux tooling `7cad7dd6`; runtime `2c9e3e7a`; memory `870e1233`; analyzer replacement `ca98182f`) | Canonical repository | Five inherited dirty paths below preserved. Static image integration passes139cases/71methods, Full Media.Tests2m06.92s and ControlGallery5m17.52s. Exact native image DLL/notice match the restored15.0.0 package. Earlier PS2, Full solution and Selection acceptance retain their recorded sources. Consumer adoption, remaining image compatibility APIs, distribution terms and diagnostic remediation stay open. |
 | AWE | `647b0d105f5c1c6e6ec5354cb2bb295f00acac08` (qualified Recovery layout/captions and setup choices; prior `d78498ccfbc8666184c66fdd1a85b0a6304144a7` qualified CLI/display localization and empty-model feedback; priorc287be486d56ad3a6d7f4fa1829c0c504e10e7bc) (qualified EOM source framing; prior3f819dfd image adoption; Win2D/memory `92c475bd`; analyzer `88a20171`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Current image adoption passes Fast portable54.84s,Tests20.92s,Windows3m30.16s and9cases/3methods with zero skips; exact native assets/notices verified. Three paths committed; checkout clean. Prior locked Full portable/Tests6m14.62s (16,048warnings/0errors), Windows5m06.47s (7,850/0), and actual saved Blender fixture12.151s pass. Exact producer/output, two Win2D DLLs and seven notices verified. Four owned paths committed; checkout clean. Reporter animated conversion remains unqualified. All nine common destinations adopted; prior GUI/facing/waveform and older Linux checks retain recorded scope. Current Linux publication and named native GUI passes are recorded below; consolidated GUI and final publication acceptance remain open. |
-| NMT | `5dc3f24e7e94f79d7f5bdc0af7a0e9efab44f797` (qualified narrow-viewport compatibility-camera fit; prior `b289b968e2662f676735077aeb8b2c169c3ac2e0` qualified PS2 skin material/companion binding; prior48745a92) (qualified PS2 static preflight and bounded probe; prior2621fb30 recipient Windows ML source access; prior55d44eb1 archive workflow localization and exact WebView2 notices; prior8eea3ccf) (bounded neutral image frames and GIF transparent-RGB compatibility; priorc8059a68) (bounded badge/source-refresh repair; prior63131ead) (GBC/GS shared PNG exports; prior8f23bde5) (native image adoption; prior b24bb6ed) (PSS streaming/Win2D; analyzer `5283d463`; prior attribution `08c3fee3`) (MDEC attribution/delivery; runtime `10f0ac03`) (DOM `5e2a2fb8`) (manifest `72081a77`) (legacy metadata `952015f3`; N64 `e6406acd`; animation `8b569bcf`; original-source repair `b4516227`) | `2c3fb2a9bc3a92aad4819170cf7432e2c9c56103` | Current neutral-frame adoption passes67cases/34methods, Runtime Full807warnings/0errors and Windows Full972/0 with zero scoped findings; four owned paths plus exact pin committed,204 inherited entries preserved. Prior bounded badge/source-refresh repair passes affected Windows build and original GBC native GUI checks described below. Native image adoption passes Fast portable4m14.38s,Tests2m20.35s,Windows6m59.38s,retirement-probe38.17s and11cases/4methods (zero skips). Exact native/managed images and notices match; four owned paths committed and204 inherited entries byte/status-preserved. Prior affected locked Fast portable/Tests3m39.50s, retirement-probe6m58.64s and Windows4m17.24s pass; all48 conversion/PSS cases pass, no skips. Exact current Windows/probe producers, both Win2D DLLs and seven notices verified. Earlier Full analyzer baseline retains its recorded source scope. Seven Explore panes and three tools adopted. Generated metadata: animation exporters13 cases/11 methods, four N64 exporters12 cases, six legacy inspection serializers10 cases, model manifest/GLB metadata9 cases. Earlier5e2a2fb8 Linux locked source build/help passes2m03.11s,5warnings/0errors after a process-cap retry; three earlier animation-inspection commands retain their scope. Prior b24bb6ed/3afc12f locked Fast Linux source build/help/original-pigeon export pass3m21.19s (13warnings/0errors), with exact committed source/feed checks. Current Full Windows-hosted Linux cross-publish and exact-committed Fast Linux source build/help (3m29.86s,54warnings/0errors), three native image cases, and published original-pigeon/BMP conversions pass. Native assets/notices match; source/lock and original-input hashes retained. Windows published/GUI and distribution terms remain open. Original-source/KVAG repair retains28 cases and original Nokia79/16/456/1463060 assertions. All204 inherited entries were byte-preserved through the seven-path commit. Restored oracle changes are not accepted. |
+| NMT | `c4f7d61b33a13d0957014f48aad391b110c8cd89` (qualified original native CLI mesh/placed-DDM capture; prior3c0acc69 PS2 setup preservation; prior `5dc3f24e7e94f79d7f5bdc0af7a0e9efab44f797`) (qualified narrow-viewport compatibility-camera fit; prior `b289b968e2662f676735077aeb8b2c169c3ac2e0` qualified PS2 skin material/companion binding; prior48745a92) (qualified PS2 static preflight and bounded probe; prior2621fb30 recipient Windows ML source access; prior55d44eb1 archive workflow localization and exact WebView2 notices; prior8eea3ccf) (bounded neutral image frames and GIF transparent-RGB compatibility; priorc8059a68) (bounded badge/source-refresh repair; prior63131ead) (GBC/GS shared PNG exports; prior8f23bde5) (native image adoption; prior b24bb6ed) (PSS streaming/Win2D; analyzer `5283d463`; prior attribution `08c3fee3`) (MDEC attribution/delivery; runtime `10f0ac03`) (DOM `5e2a2fb8`) (manifest `72081a77`) (legacy metadata `952015f3`; N64 `e6406acd`; animation `8b569bcf`; original-source repair `b4516227`) | `2c3fb2a9bc3a92aad4819170cf7432e2c9c56103` | Current neutral-frame adoption passes67cases/34methods, Runtime Full807warnings/0errors and Windows Full972/0 with zero scoped findings; four owned paths plus exact pin committed,204 inherited entries preserved. Prior bounded badge/source-refresh repair passes affected Windows build and original GBC native GUI checks described below. Native image adoption passes Fast portable4m14.38s,Tests2m20.35s,Windows6m59.38s,retirement-probe38.17s and11cases/4methods (zero skips). Exact native/managed images and notices match; four owned paths committed and204 inherited entries byte/status-preserved. Prior affected locked Fast portable/Tests3m39.50s, retirement-probe6m58.64s and Windows4m17.24s pass; all48 conversion/PSS cases pass, no skips. Exact current Windows/probe producers, both Win2D DLLs and seven notices verified. Earlier Full analyzer baseline retains its recorded source scope. Seven Explore panes and three tools adopted. Generated metadata: animation exporters13 cases/11 methods, four N64 exporters12 cases, six legacy inspection serializers10 cases, model manifest/GLB metadata9 cases. Earlier5e2a2fb8 Linux locked source build/help passes2m03.11s,5warnings/0errors after a process-cap retry; three earlier animation-inspection commands retain their scope. Prior b24bb6ed/3afc12f locked Fast Linux source build/help/original-pigeon export pass3m21.19s (13warnings/0errors), with exact committed source/feed checks. Current Full Windows-hosted Linux cross-publish and exact-committed Fast Linux source build/help (3m29.86s,54warnings/0errors), three native image cases, and published original-pigeon/BMP conversions pass. Native assets/notices match; source/lock and original-input hashes retained. Windows published/GUI and distribution terms remain open. Original-source/KVAG repair retains28 cases and original Nokia79/16/456/1463060 assertions. All204 inherited entries were byte-preserved through the seven-path commit. Restored oracle changes are not accepted. |
 | BMT | `b7382f6465fa71c49f2792961282c8d4ab39c222` (qualified complete help localization and Dialogue overlay; prior04c6176b9751b235aa5da62de2dd175ae70d99c1) (qualified live shell localization); prior `18f0b6194642fcac4b27eb9a84cba8e4dbc2cd4f` (qualified original-Skyrim FaceGen head; native actor capture941dfd028; source-aware standalone NPC routing7daa1203; original Skyrim body/CRC759cebbfc; single-primary4f4abf067; Skyrim dialogue selection; actor names/outfits/rigid weapons ffd1727c4; authored shape outline/text; fills/stacking96a9b5616; link colors936d62dce; atomic BSA5cb436bca; archive spooling2e1b39dc1; image adoption4470ed54b; repacker cancellationb1bda31a8; qualified Oblivion NIF export4d088fd45; FM playback/export `3c64ae032`; prior Shared/DialogueViews adoption36244e964; FNV INI/Euler proof; target/product `2bbdc19ed`; direct-NPC templates `b3992036e`; generated inventory/outfit `5c6ff6545`; nested authored inventory `d0ce3eb47`; statistics `cbc462fcc`; actor details `33aa0c79b`; head proof `2dad011ba`; DialogueViews `23463af76`; authored speech `ce89e6d15`; clock `ebe0165c9`) (baked binding `51961cec9`; actor composition `bedc8b99c`; actor sources `39556ea72`; decoder `8e79af2df`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | FaceGen18f0b6194 passes30 affected cases, shader compilation, Windows and same-original Addvar before/after capture; dark-face defect corrected. Native actor capture941dfd028 retains70 portable and2 native ownership cases. Synchronized speech and whole-game acceptance remain open. Standalone Skyrim selection at4f4abf067 passes15cases/8methods and Tests-only/Windows builds; runtime/codec interaction remains open. Actor correction atffd1727c4 passes100cases/60methods and affected portable/Tests/Windows builds; native startup logged ready but visual acceptance is pending after desktop helper failure. Currentd33783d60:18label cases/13methods and affected portable/Tests plus Windows pass. Native original Skyrim Actors exposed localized-name and model-loading defects; seeded inventory/provenance displayed. The subsequent b7382f646 native original DialogueViews pass is recorded below; the prior picker cancellation is historical. Prior74f73b310:95cases/27methods pass; Full portable/Tests and locked Windows publish plus actual published help/original DialogueViews JSON pass October25. Native GUI and distribution closure remain open. Authored shape fills/stable stacking pass Fast portable2m50.64s,Tests2m59.95s,Windows9m01.08s and53cases/16methods,zero skips; six paths committed, inherited guidance/pin preserved. Authored link colors pass Fast portable1m53.60s,Tests1m36.07s,Windows8m34.98s and22cases/8methods; five owned files committed, guidance/pin preserved. Image/spool Fast portable/Tests5m00.79s,Windows12m18.95s,EgtAnalyzer4m06.79s and75cases/48methods pass. Exact current image-native DLL/notice and producer copies match. Prior FM Full portable/Tests and main Windows pass;183 focused cases pass. Original83.34s FM export is available for listening review. Prior three companion builds retain their unchanged source/dependencies. Exact Win2D binaries/seven notices verified in built output. Mesh-independent authored Skyrim details at33aa0c79b pass59cases and portable/Windows builds; DNAM authored skills/statistics atcbc462fcc pass44cases including original Lydia and portable/Windows builds; nested source-bound inventory atd0ce3eb47 passes80cases and portable/Windows builds. Captured seeded inventory/default-outfit preview/export at5c6ff6545 passes114cases and portable/Windows builds; Direct-NPC Stats/Inventory inheritance at b3992036e passes133cases/92methods and locked Fast portable/Tests plus Windows builds; native acceptance remains open. Authored DialogueViews table geometry/source retirement at23463af76 passes27 cases and portable/Windows builds; exact legacy styling and native visual acceptance remain open. Original Skyrim complete-actor composition/skin rendering pass66 cases; baked expression binding passes26 distinct cases including actual Lydia and retained Boone. Original-clock and same-FUZ ownership at ebe0165c9 pass54cases and portable/Windows builds; Authored carriers and conditional selected-voice speech preparation at ce89e6d15 pass82 cases plus portable/Windows builds; native playback/listening remains open. Portable/Tests and Windows Fast builds pass; native visual acceptance remains open. Earlier decoder24, INFO/FUZ30, actor-source62 and FO3/FNV67 cases retain their recorded scopes. Four Microsoft package notices match actual Windows output; current Windows publication is qualified at74f73b310, while distribution/relink remains open. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; qualified pin adoption committed. |
 | OTV | `73aaef9ea957ec5ea0625dbdb1700ba686bdf0bb` (qualified accessible tree names; prior8d8bcb6) (recipient Windows ML source access; priorc528466 exact WebView2 notices; prior75987c5) (qualified recycled-row rebinding; prior8e505074) (indexed image export) (owned icon pixels/image adoption; prior cb766e5b) (policy build `60479e7a`) (policy `a7aee6f4`; runtime `4dccdefd`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Current8e505indexed-image checkpoint passes Full portable/Tests63cases49methods, locked Full Windows publish and published original521-resource scan on October25. Supported common GUI workflow journey accepted October25, including the later explicit SF2, grouped-language output and active-work shutdown checks below. Higher-DPI, perceptual listening, quality and final rollout remain separate. Earlier image/icon adoption passes Fast portable50.68s,Tests12.22s,Windows1m49.54s,both CLI companion builds and31cases/14methods,zero skips. Eleven paths committed; four inherited files preserved. Current locked Full Windows publish and published help/capabilities/original521-resource scan pass23:32:18, with exact bundled natives/notices. Native GUI and distribution/relink acceptance remain open. Prior Full portable/Tests and Windows pass; all8 focused cases pass; actual Win2D binaries/seven notices match. Earlier Linux evidence retains its original source scope. Pinned Shared build policy is now imported; locked Fast Linux source build/help/capabilities pass (1m20s,54 warnings/0 errors), plus affected Windows build (1m43s,17/0). Seven supported common routes adopted. Bank fingerprint 12 cases/9 methods; final publication 20 cases/13 methods retain their recorded acceptance. Four inherited docs/tooling/release paths remain preserved. |
 
@@ -161,13 +161,19 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 ## Active work and next actions
 
-**October 25, current integration batch (12:52 CDT):** M1 remains accepted;
-M2-M6 stay open. NMT's neutral image adoption and OTV's demonstrated recycled-row
-repair are now committed. AWE's demonstrated EOM SpongeBob framing correction
-is committed at c287be486d56ad3a6d7f4fa1829c0c504e10e7bc. AWE d78498cc, BMT b7382f646 and OTV73aaef9 now commit the
-qualified localization/observed GUI repairs below. M2 shell/localization and
-platform closure remain the current integration deliverable. SDK work stays serial: 4 GiB current commit headroom, no physical-RAM floor,
-2 processors, 1 node and 6 GiB managed heap. GUI permission remains valid.
+**October 25, current integration batch (14:45 CDT):** M1 remains accepted;
+M2-M6 stay open. Mesh/map rendering and thumbnails, including complete actors,
+are the owner's priority. NMT c4f7d61b commits original native CLI mesh/placed-DDM
+capture and initial Models pane sizing; all affected Full builds, four placed-scene
+checks and the original Xbox boombox five-view capture pass. The earlier60 focused
+cases retain their source binding. BMT's full-actor thumbnail producer is the next
+coherent feature batch: a demonstrated GPU retirement/thread-affinity defect is
+being corrected before production activation. Original Lydia native CLI and
+Rhalta_2 native map captures already exist, with their limits recorded below.
+SDK work stays serial:4GiB current commit headroom, no physical-RAM floor,
+2processors,1node and6GiB managed heap. **No GUI keyboard/mouse automation while
+the owner is at the computer; use CLI/windowless checks.** Existing AWE/OTV
+common-journey acceptances and prior localization/platform evidence remain valid.
 
 The quality track committed recent image diagnostic cleanup at **e31dd28e**.
 One Full Media.Tests build passed in 3m48.74s with 10763 warnings/0 errors; all
@@ -719,11 +725,72 @@ TestOutput/deadline-platform-20261024/bmt-rhalta2-native-r1.png and its
 .png.capture.json receipt; the published executable SHA matches the retained
 bmt-cli-localization-dialogue-publish-r3-result.json binding.
 
-Active source candidates: retain complete original PS2 GS setup state without
-inventing effective draw state; expose existing supported NMT native mesh capture
-through a single-file CLI command sharing GUI preparation and ownership. The PS2
-prerequisite has not yet been built and does not admit a native adapter. The new
-CLI candidate is being prepared; both form the next coherent NMT validation batch.
+October25 14:20CDT: NMT3c0acc69 commits seven PS2 setup-state paths. Ordered
+DIRECT A+D writes, packet identity and actual texture-resolution provenance now
+survive parsing and material deduplication. A combined candidate passes all60
+focused cases/37methods:59 R2 passes plus the one corrected help-fixture retry.
+Full portable806, Tests1600 and Windows974 warnings/0errors; Windows8m44.90s.
+The three new Windows diagnostics (two CA1068 parameter ordering and one reviewed
+CA2000 ownership transfer) remain recorded for M6; inherited findings are not
+cleared. Original Hawk export remains byte-exact312,968bytes/SHA256c0b635b97726b3741554d510fb3119064db4289d73742a372360dfe5e25d127c.
+Its wrapper failed while recording a missing digest helper after the export;
+raw failure is retained and the independent existing-file comparison is additive.
+No repeat export or validator run was needed. Existing202 inherited file hashes
+and204 original entries remain preserved. Native PS2 admission is still open.
+
+NMT native capture is now committed atc4f7d61b33a13d0957014f48aad391b110c8cd89,
+with exact Shared2c3fb2a9. The original boombox's first static-only refusal led to
+one bounded integration through the existing placed-DDM world composition. R4
+Full portable806,Tests1600 and Windows974 warnings/0errors pass; four composition,
+placement/cancellation/framing cases pass, no skips. Prior60PS2/CLI cases remain
+valid. The two CA1068 findings are fixed. Three scoped Windows diagnostics remain
+for M6: two independently reviewed CA2000 transfer/retirement limitations in
+MeshNativeRenderService, and RCS1238 nested conditional in MeshNativePngRenderer.
+No analyzer crashes or copy failures occurred; no style-only rebuild followed.
+
+Original THPS2X Xbox bboombox.DDM with original DDX/PSX companions now produces
+five768px native PNG views, exit0 in12.77s, process retired and all three source
+hashes unchanged. Inspection shows the complete textured front, back and top;
+front-facing image bboombox_rear_right.png is385,801bytes/SHA2562209658a852fbbe6e47757375dfca6f42d92bda46b26480414dfc7438dca9c86.
+The preset names describe geometric orbit positions, not inferred semantic front.
+Green/pink source appearance is observed; original-engine color/lighting parity,
+automatic thumbnail front orientation and other format strata remain unaccepted.
+This CLI path reads original data without GLB conversion or fallback. Initial
+pane defaults360/320 reserve more preview space; GUI appearance is still pending.
+Thirteen owned paths were explicitly committed;202 inherited file hashes and the
+original204-entry preservation boundary remain intact. Evidence:
+TestOutput/deadline-platform-20261024/nmt-native-cli-r4-*-result.json and
+nmt-original-boombox-native-r2-result.json plus its five PNGs.
+
+BMT native actor-thumbnail candidate is source-only pending review/build/runtime.
+The first candidate exposed a real cleanup problem: its GPU objects require the
+creating thread, so a failed disposal on one gallery worker could not be retried
+by another. The corrected candidate gives capture/retirement a fixed owner thread,
+retains failed owners for retry, drains the existing route before producer cleanup,
+and exposes a stable successful-retirement gate before source release. No Shared
+affinity rules are weakened. Current gallery remains the existing CPU route until
+this coherent candidate passes independent review and is frozen for validation.
+Native disk persistence, verified portrait cropping/gaze and Skyrim authored idle
+remain explicit requirements, not completed by a full-actor initial-pose tile.
+
+Original Skyrim Lydia now renders from the same qualified BMT published executable
+through native CLI capture:15 composed parts,1024x1024,Rendered1/Skipped0/Failed0.
+The PNG is332,185bytes/SHA25653d16f6b47dc2903207ab6387cc9e5656445614db7f96d53d77882b49eb504a3.
+Actual inspection shows face/hair, body, armor, limbs and shield in the initial
+pose. Frontal lighting is dark; this does not accept idle animation, requested
+portrait framing, seeded inventory or full-game rendering parity. Two earlier
+packaged-runtime startup failures remain historical. Using the known successful
+map launch (publish working directory, default bundle extraction,2CPUs/6GiBheap)
+resolved startup without rebuilding or copying binaries. Evidence:
+TestOutput/deadline-platform-20261024/lydia-full-actor-native-r2/HousecarlWhiterun.png,
+bmt-lydia-native-r2-result.json and bmt-lydia-native-r2-visual.json.
+
+Bounded PS2 engine trace checkpoint: original THUG2 SLUS_209.65 includes the VU
+program whose output tags match Hawk280/652. Main textured-pass binding and
+inherited GS PRMODECONT/PRMODE are not yet proved; one caller explicitly overrides
+GIFtag fields. Do not infer effective state from the bare skin or admit a native
+actor using guessed influences. The next PS2 proof must bind a specific draw/pass
+and its inherited state; do not repeat the completed material setup trace.
 
 Next: prioritize native mesh/map/actor rendering and matching thumbnails through
 shared preparation used by GUI and CLI. The PS2 static route needs retained GS draw

@@ -475,7 +475,7 @@ public static class PngExporter
         var gray = image.SourceColorType is 0 or 4;
         // APNG disposal/subrectangles can create transparent canvas regions even for opaque source sample types.
         var alpha = image.HasAnimation || image.SourceColorType is 4 or 6 or 3 || image.Metadata.Any(chunk => chunk.Type == "tRNS");
-        var colorType = gray ? (alpha ? 4 : 0) : (alpha ? 6 : 2);
+        var colorType = (gray, alpha) switch { (true, true) => 4, (true, false) => 0, (false, true) => 6, _ => 2 };
         await RawPngEncoder.EncodeSequenceAsync(image, colorType, image.BitsPerSample, destination, cancellationToken)
             .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();

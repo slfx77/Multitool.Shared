@@ -146,18 +146,45 @@ internal static class ImageHeaderAdmission
         Span<byte> header = stackalloc byte[18];
         var count = ReadAtMost(source, header, token);
         source.Position = origin;
-        if (count >= 8 && header[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })) return "PNG";
-        if (count >= 6 && (header[..6].SequenceEqual("GIF87a"u8) || header[..6].SequenceEqual("GIF89a"u8))) return "GIF";
-        if (count >= 2 && header[0] == 0xff && header[1] == 0xd8) return "JPEG";
-        if (count >= 2 && header[..2].SequenceEqual("BM"u8)) return "BMP";
+        if (count >= 8 && header[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }))
+        {
+            return "PNG";
+        }
+        if (count >= 6 && (header[..6].SequenceEqual("GIF87a"u8) || header[..6].SequenceEqual("GIF89a"u8)))
+        {
+            return "GIF";
+        }
+        if (count >= 2 && header[0] == 0xff && header[1] == 0xd8)
+        {
+            return "JPEG";
+        }
+        if (count >= 2 && header[..2].SequenceEqual("BM"u8))
+        {
+            return "BMP";
+        }
         if (count >= 4 && (header[..4].SequenceEqual(new byte[] { 73, 73, 42, 0 }) ||
-                          header[..4].SequenceEqual(new byte[] { 77, 77, 0, 42 }))) return "TIFF";
-        if (count >= 12 && header[..4].SequenceEqual("RIFF"u8) && header[8..12].SequenceEqual("WEBP"u8)) return "WEBP";
-        if (count >= 4 && header[..4].SequenceEqual("qoif"u8)) return "QOI";
+                          header[..4].SequenceEqual(new byte[] { 77, 77, 0, 42 })))
+        {
+            return "TIFF";
+        }
+        if (count >= 12 && header[..4].SequenceEqual("RIFF"u8) && header[8..12].SequenceEqual("WEBP"u8))
+        {
+            return "WEBP";
+        }
+        if (count >= 4 && header[..4].SequenceEqual("qoif"u8))
+        {
+            return "QOI";
+        }
         if (count >= 3 && header[0] == 'P' && header[1] is >= (byte)'1' and <= (byte)'7' &&
-            header[2] is 9 or 10 or 13 or 32) return "PBM";
+            header[2] is 9 or 10 or 13 or 32)
+        {
+            return "PBM";
+        }
         if (count == 18 && header[1] <= 1 && header[2] is 1 or 2 or 3 or 9 or 10 or 11 &&
-            header[16] is 8 or 16 or 24 or 32) return "TGA";
+            header[16] is 8 or 16 or 24 or 32)
+        {
+            return "TGA";
+        }
         throw new UnknownImageFormatException("The input is not a recognized ordinary raster image.");
     }
 

@@ -62,7 +62,7 @@ public sealed class PngNativeColorTransformTests
         Assert.Equal((ushort)13, BinaryPrimitives.ReadUInt16BigEndian(controls[1].Data.AsSpan(20)));
         Assert.All(controls, control => Assert.Equal((ushort)100,
             BinaryPrimitives.ReadUInt16BigEndian(control.Data.AsSpan(22))));
-        Assert.Equal(3u, BinaryPrimitives.ReadUInt32BigEndian(Assert.Single(chunks.Where(chunk => chunk.Type == "acTL")).Data.AsSpan(4)));
+        Assert.Equal(3u, BinaryPrimitives.ReadUInt32BigEndian(Assert.Single(chunks, chunk => chunk.Type == "acTL").Data.AsSpan(4)));
         AssertRgbProfileAndProvenance(actual, [profile]);
     }
 
@@ -142,7 +142,7 @@ public sealed class PngNativeColorTransformTests
                 Assert.Equal(new Rgba64(sample, sample, sample, 65535), decoded.Frames[frame][x, 0]);
             }
         }
-        var density = Assert.Single(Chunks(actual).Where(chunk => chunk.Type == "pHYs")).Data;
+        var density = Assert.Single(Chunks(actual), chunk => chunk.Type == "pHYs").Data;
         Assert.Equal(11811u, BinaryPrimitives.ReadUInt32BigEndian(density));
         Assert.Equal(5906u, BinaryPrimitives.ReadUInt32BigEndian(density.AsSpan(4)));
         Assert.Equal((byte)1, density[8]);
@@ -161,8 +161,8 @@ public sealed class PngNativeColorTransformTests
         Assert.Equal(2, decoded.Frames.Count);
         Assert.Equal(new Rgba64(0x4567, 0x4567, 0x4567, 65535), decoded.Frames[1][0, 0]);
         Assert.Equal(new Rgba64(0, 0, 0, 0), decoded.Frames[1][1, 0]);
-        var chunk = Assert.Single(Chunks(actual).Where(item => item.Type == "iTXt" &&
-            item.Data.AsSpan().StartsWith("Multitool source pages\0"u8))).Data;
+        var chunk = Assert.Single(Chunks(actual), item => item.Type == "iTXt" &&
+            item.Data.AsSpan().StartsWith("Multitool source pages\0"u8)).Data;
         using var provenance = JsonDocument.Parse(chunk.AsMemory("Multitool source pages".Length + 5));
         var pages = provenance.RootElement.GetProperty("pages").EnumerateArray().ToArray();
         Assert.Equal(2, pages.Length);
@@ -423,8 +423,8 @@ public sealed class PngNativeColorTransformTests
         var active = ActiveProfile(png);
         Assert.True(active.AsSpan(16, 4).SequenceEqual("RGB "u8));
         Assert.True(active.AsSpan(36, 4).SequenceEqual("acsp"u8));
-        var provenance = Assert.Single(Chunks(png).Where(chunk => chunk.Type == "iTXt" &&
-            chunk.Data.AsSpan().StartsWith("Multitool original color profiles\0"u8))).Data;
+        var provenance = Assert.Single(Chunks(png), chunk => chunk.Type == "iTXt" &&
+            chunk.Data.AsSpan().StartsWith("Multitool original color profiles\0"u8)).Data;
         var keywordEnd = provenance.AsSpan().IndexOf((byte)0);
         Assert.Equal((byte)1, provenance[keywordEnd + 1]);
         Assert.Equal((byte)0, provenance[keywordEnd + 2]);
@@ -446,7 +446,7 @@ public sealed class PngNativeColorTransformTests
     /// <summary>Inflates the sole active ICC chunk using only its PNG framing.</summary>
     private static byte[] ActiveProfile(byte[] png)
     {
-        var data = Assert.Single(Chunks(png).Where(chunk => chunk.Type == "iCCP")).Data;
+        var data = Assert.Single(Chunks(png), chunk => chunk.Type == "iCCP").Data;
         var nameEnd = data.AsSpan().IndexOf((byte)0);
         Assert.InRange(nameEnd, 1, 79);
         Assert.Equal((byte)0, data[nameEnd + 1]);

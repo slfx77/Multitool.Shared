@@ -208,9 +208,14 @@ internal static class PngAnimationDecoder
                     var end = source.Position;
                     var result = new PngImageSequence
                     {
-                        Width = width, Height = height, BitsPerSample = bits,
-                        SourceBitDepth = header.Data[8], SourceColorType = header.Data[9],
-                        HasAnimation = hasAnimation, AnimateRootFrame = animateRoot, RepeatCount = repeatCount
+                        Width = width,
+                        Height = height,
+                        BitsPerSample = bits,
+                        SourceBitDepth = header.Data[8],
+                        SourceColorType = header.Data[9],
+                        HasAnimation = hasAnimation,
+                        AnimateRootFrame = animateRoot,
+                        RepeatCount = repeatCount
                     };
                     result.Metadata.AddRange(metadata);
                     result.MetadataAfterImageData.UnionWith(metadataAfterData);
@@ -253,9 +258,9 @@ internal static class PngAnimationDecoder
                         hasTransparency = true;
                     }
                     else if ((chunk.Type[0] & 32) == 0)
-                         {
-                             throw Invalid("Unknown critical PNG chunk: " + chunk.Type);
-                         }
+                    {
+                        throw Invalid("Unknown critical PNG chunk: " + chunk.Type);
+                    }
                     ValidateMetadata(chunk.Type, chunk.Data, header.Data, metadata, hasPalette, seenData);
                     ValidateCompressedMetadata(chunk.Type, chunk.Data, ref expandedMetadataBytes, token);
                     retainedMetadataBytes = checked(retainedMetadataBytes + chunk.Data.Length + 12);
@@ -296,7 +301,7 @@ internal static class PngAnimationDecoder
             "mDCV" => data.Length == 24,
             "cLLI" => data.Length == 8,
             "pHYs" => data.Length == 9 && data[8] <= 1,
-            "bKGD" => data.Length == (header[9] == 3 ? 1 : header[9] is 0 or 4 ? 2 : 6) && (header[9] != 3 || palette),
+            "bKGD" => data.Length == (header[9] switch { 3 => 1, 0 or 4 => 2, _ => 6 }) && (header[9] != 3 || palette),
             "hIST" => palette && data.Length == previous.First(chunk => chunk.Type == "PLTE").Data.Length / 3 * 2,
             "sBIT" => data.Length == (header[9] switch { 0 => 1, 2 or 3 => 3, 4 => 2, _ => 4 }) &&
                 data.All(bits => bits > 0 && bits <= (header[9] == 3 ? 8 : header[8])),
@@ -392,10 +397,12 @@ internal static class PngAnimationDecoder
         }
         return new EncodedFrame(width, height)
         {
-            X = x, Y = y,
+            X = x,
+            Y = y,
             DelayNumerator = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(20)),
             DelayDenominator = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(22)),
-            DisposalMethod = data[24], BlendMethod = data[25]
+            DisposalMethod = data[24],
+            BlendMethod = data[25]
         };
     }
 
@@ -500,9 +507,9 @@ internal static class PngAnimationDecoder
             }
         }
         else if (data[keywordEnd + 1] != 0)
-             {
-                 throw Invalid("PNG metadata uses an unsupported compression method.");
-             }
+        {
+            throw Invalid("PNG metadata uses an unsupported compression method.");
+        }
         if (!compressed)
         {
             return;
@@ -580,15 +587,18 @@ internal static class PngAnimationDecoder
                     ClearRectangle(canvas, result.Width, frame, pixelBytes, token);
                 }
                 else if (previous is not null)
-                     {
-                         canvas = previous;
-                     }
+                {
+                    canvas = previous;
+                }
                 animationIndex++;
             }
             result.Frames.Add(new PngImageFrame
             {
-                Pixels = pixels, DelayNumerator = frame.DelayNumerator, DelayDenominator = frame.DelayDenominator,
-                DisposalMethod = frame.DisposalMethod, BlendMethod = frame.BlendMethod
+                Pixels = pixels,
+                DelayNumerator = frame.DelayNumerator,
+                DelayDenominator = frame.DelayDenominator,
+                DisposalMethod = frame.DisposalMethod,
+                BlendMethod = frame.BlendMethod
             });
         }
     }

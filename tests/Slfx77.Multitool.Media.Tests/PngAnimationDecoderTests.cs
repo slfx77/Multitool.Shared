@@ -13,6 +13,9 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks APNG framing and composition using literal unfiltered samples and an independent fixture writer.</summary>
 public sealed class PngAnimationDecoderTests
 {
+    private static readonly string[] RetainedMetadataTypes = ["tEXt", "vpAg", "vpBg"];
+    private static readonly int[] AfterImageMetadataIndexes = [2];
+
     /// <summary>SOURCE, OVER, PREVIOUS and BACKGROUND produce independently owned complete canvases.</summary>
     [Fact]
     public void CompositionAndDisposalRetainEveryFrameAndExactDelays()
@@ -123,11 +126,11 @@ public sealed class PngAnimationDecoderTests
         Assert.Equal(new byte[] { 13, 29, 61, 0 }, sequence.Frames[0].Pixels);
         Assert.Equal(7 + encoded.Length, source.Position);
         Assert.True(source.CanRead);
-        Assert.Equal(new[] { "tEXt", "vpAg", "vpBg" }, sequence.Metadata.Select(chunk => chunk.Type));
+        Assert.Equal(RetainedMetadataTypes, sequence.Metadata.Select(chunk => chunk.Type));
         Assert.Equal(chunks[1].Data, sequence.Metadata[0].Data);
         Assert.Equal(chunks[2].Data, sequence.Metadata[1].Data);
         Assert.Equal(chunks[4].Data, sequence.Metadata[2].Data);
-        Assert.Equal(new[] { 2 }, sequence.MetadataAfterImageData.Order());
+        Assert.Equal(AfterImageMetadataIndexes, sequence.MetadataAfterImageData.Order());
         Array.Clear(combined);
         Assert.Equal("Comment\0authored text"u8.ToArray(), sequence.Metadata[0].Data);
     }
@@ -483,7 +486,10 @@ public sealed class PngAnimationDecoderTests
         ushort Numerator = 1, ushort Denominator = 100, byte Disposal = 0, byte Blend = 0);
 
     /// <summary>Rejects original-stream tail reads and exposes controlled cancellation or caller I/O failures.</summary>
+    // Both references borrow the same array; direct reads keep this fault-injection seam independent of base virtual dispatch.
+#pragma warning disable CS9107
     private sealed class GuardedStream(byte[] bytes, long end) : MemoryStream(bytes, false)
+#pragma warning restore CS9107
     {
         internal int ReadCalls { get; private set; }
         internal Action? AfterRead { get; set; }

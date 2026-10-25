@@ -86,7 +86,10 @@ internal static class NativeImageFrames
             images.Read(range, settings);
             observed.ThrowIfSourceFailed();
             token.ThrowIfCancellationRequested();
+            // The native Read call can synchronously raise Warning and assign the captured local above.
+#pragma warning disable CA1508
             if (corrupt is not null)
+#pragma warning restore CA1508
             {
                 throw new InvalidImageContentException("The image contains corrupt frame data.", corrupt);
             }

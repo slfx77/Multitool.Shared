@@ -172,12 +172,18 @@ internal sealed class ImageFrameCensus
             }
 
             var continueScan = AddFrame(width, height, checked((uint)_count + 1));
-            if (!continueScan && _requestedCount != _count) return;
+            if (!continueScan && _requestedCount != _count)
+            {
+                return;
+            }
             if ((descriptor[8] & 128) != 0) Skip(3L << ((descriptor[8] & 7) + 1));
             _ = ReadByte();
             SkipGifBlocks();
             EncodedPrefixLength = _input.Position - _origin;
-            if (!continueScan) return;
+            if (!continueScan)
+            {
+                return;
+            }
         }
     }
 

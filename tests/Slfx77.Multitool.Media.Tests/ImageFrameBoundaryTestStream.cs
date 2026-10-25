@@ -30,7 +30,10 @@ internal sealed class ImageFrameBoundaryTestStream(byte[] bytes, long readBounda
     /// <exception cref="IOException">The exact supplied failure, or a boundary violation, is reported.</exception>
     public override int Read(Span<byte> buffer)
     {
-        if (buffer.IsEmpty) return 0;
+        if (buffer.IsEmpty)
+        {
+            return 0;
+        }
         if (Position >= readBoundary)
         {
             BlockedReadAttempts++;

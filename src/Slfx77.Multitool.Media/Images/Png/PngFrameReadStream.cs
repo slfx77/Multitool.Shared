@@ -47,7 +47,9 @@ internal sealed class PngFrameReadStream : Stream
                 token.ThrowIfCancellationRequested();
                 var range = _ranges[index];
                 if (range.Offset < 0 || range.Length < 0 || range.Offset > source.Length - range.Length)
+                {
                     throw new InvalidDataException("PNG compressed range exceeds its retained source.");
+                }
                 _starts[index] = end;
                 end = checked(end + range.Length + 12L);
                 var envelope = new byte[12];
@@ -105,7 +107,10 @@ internal sealed class PngFrameReadStream : Stream
     {
         Check();
         _token.ThrowIfCancellationRequested();
-        if (buffer.IsEmpty || _position == Length) return 0;
+        if (buffer.IsEmpty || _position == Length)
+        {
+            return 0;
+        }
         buffer = buffer[..Math.Min(buffer.Length, 65536)];
         int count;
         if (_position < _prefix.Length)
@@ -121,7 +126,10 @@ internal sealed class PngFrameReadStream : Stream
         else
         {
             var index = Array.BinarySearch(_starts, _position);
-            if (index < 0) index = ~index - 1;
+            if (index < 0)
+            {
+                index = ~index - 1;
+            }
             var within = _position - _starts[index];
             var range = _ranges[index];
             if (within < 8)
@@ -172,7 +180,10 @@ internal sealed class PngFrameReadStream : Stream
     /// <summary>Releases only the private borrowed view; the original source remains caller-owned.</summary>
     protected override void Dispose(bool disposing)
     {
-        if (disposing && !_disposed) _source.Dispose();
+        if (disposing && !_disposed)
+        {
+            _source.Dispose();
+        }
         _disposed = true;
         base.Dispose(disposing);
     }

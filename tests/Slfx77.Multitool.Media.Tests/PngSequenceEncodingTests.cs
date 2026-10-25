@@ -19,8 +19,14 @@ public sealed class PngSequenceEncodingTests
     {
         var sequence = new PngImageSequence
         {
-            Width = 1, Height = 1, BitsPerSample = 16, SourceBitDepth = 16, SourceColorType = 6,
-            HasAnimation = true, AnimateRootFrame = true, RepeatCount = 7
+            Width = 1,
+            Height = 1,
+            BitsPerSample = 16,
+            SourceBitDepth = 16,
+            SourceColorType = 6,
+            HasAnimation = true,
+            AnimateRootFrame = true,
+            RepeatCount = 7
         };
         byte[] first = [0x34, 0x12, 0x78, 0x56, 0xbc, 0x9a, 0xff, 0xff];
         byte[] second = [1, 0, 2, 0, 3, 0, 1, 0x80];
@@ -36,7 +42,7 @@ public sealed class PngSequenceEncodingTests
         Assert.Equal(new Rgba64(0x1234, 0x5678, 0x9abc, 0xffff), decoded.Frames[0][0, 0]);
         Assert.Equal(new Rgba64(1, 2, 3, 0x8001), decoded.Frames[1][0, 0]);
         var chunks = Chunks(bytes);
-        var animation = Assert.Single(chunks.Where(chunk => chunk.Type == "acTL")).Data;
+        var animation = Assert.Single(chunks, chunk => chunk.Type == "acTL").Data;
         Assert.Equal(2u, BinaryPrimitives.ReadUInt32BigEndian(animation));
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32BigEndian(animation.AsSpan(4)));
         var controls = chunks.Where(chunk => chunk.Type == "fcTL").ToArray();
@@ -57,8 +63,14 @@ public sealed class PngSequenceEncodingTests
     {
         var sequence = new PngImageSequence
         {
-            Width = 1, Height = 1, BitsPerSample = 8, SourceBitDepth = 8, SourceColorType = 6,
-            HasAnimation = true, AnimateRootFrame = false, RepeatCount = 1
+            Width = 1,
+            Height = 1,
+            BitsPerSample = 8,
+            SourceBitDepth = 8,
+            SourceColorType = 6,
+            HasAnimation = true,
+            AnimateRootFrame = false,
+            RepeatCount = 1
         };
         sequence.Frames.Add(new PngImageFrame { Pixels = [255, 0, 0, 255] });
         sequence.Frames.Add(new PngImageFrame { Pixels = [0, 0, 255, 255], DelayNumerator = 11, DelayDenominator = 100 });
@@ -69,7 +81,7 @@ public sealed class PngSequenceEncodingTests
         var bytes = output.ToArray();
         var chunks = Chunks(bytes);
         Assert.True(chunks.FindIndex(chunk => chunk.Type == "IDAT") < chunks.FindIndex(chunk => chunk.Type == "fcTL"));
-        Assert.Equal(1u, BinaryPrimitives.ReadUInt32BigEndian(Assert.Single(chunks.Where(chunk => chunk.Type == "acTL")).Data));
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32BigEndian(Assert.Single(chunks, chunk => chunk.Type == "acTL").Data));
         using var decoded = Image.Load<Rgba32>(bytes);
         Assert.False(decoded.Metadata.GetPngMetadata().AnimateRootFrame);
         Assert.Equal(2, decoded.Frames.Count);
@@ -84,7 +96,11 @@ public sealed class PngSequenceEncodingTests
     {
         var sequence = new PngImageSequence
         {
-            Width = 1, Height = 1, BitsPerSample = 16, SourceBitDepth = 16, SourceColorType = 0
+            Width = 1,
+            Height = 1,
+            BitsPerSample = 16,
+            SourceBitDepth = 16,
+            SourceColorType = 0
         };
         sequence.Frames.Add(new PngImageFrame { Pixels = [0x34, 0x12, 0x34, 0x12, 0x34, 0x12, 255, 255] });
         byte[] gamma = [0, 0, 0xb1, 0x8f];
@@ -104,9 +120,9 @@ public sealed class PngSequenceEncodingTests
         using var decoded = Image.Load<L16>(bytes);
         Assert.Equal((ushort)0x1234, decoded[0, 0].PackedValue);
         var chunks = Chunks(bytes);
-        Assert.Equal(gamma, Assert.Single(chunks.Where(chunk => chunk.Type == "gAMA")).Data);
-        Assert.Equal(density, Assert.Single(chunks.Where(chunk => chunk.Type == "pHYs")).Data);
-        Assert.Equal(text, Assert.Single(chunks.Where(chunk => chunk.Type == "tEXt")).Data);
+        Assert.Equal(gamma, Assert.Single(chunks, chunk => chunk.Type == "gAMA").Data);
+        Assert.Equal(density, Assert.Single(chunks, chunk => chunk.Type == "pHYs").Data);
+        Assert.Equal(text, Assert.Single(chunks, chunk => chunk.Type == "tEXt").Data);
         Assert.True(chunks.FindIndex(chunk => chunk.Type == "tEXt") > chunks.FindLastIndex(chunk => chunk.Type == "IDAT"));
     }
 
@@ -117,7 +133,11 @@ public sealed class PngSequenceEncodingTests
     {
         var sequence = new PngImageSequence
         {
-            Width = 1, Height = 1, BitsPerSample = 8, SourceBitDepth = 16, SourceColorType = 6
+            Width = 1,
+            Height = 1,
+            BitsPerSample = 8,
+            SourceBitDepth = 16,
+            SourceColorType = 6
         };
         sequence.Frames.Add(new PngImageFrame { Pixels = [0x12, 0x34, 0x56, 0x78] });
         using var output = new MemoryStream();

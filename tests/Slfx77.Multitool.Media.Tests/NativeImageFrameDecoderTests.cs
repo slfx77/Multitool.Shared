@@ -99,11 +99,17 @@ public sealed class NativeImageFrameDecoderTests
     {
         foreach (var duringRead in new[] { false, true })
         {
+            // The callback borrows Cancel; this using scope disposes the source before its token owner on every path.
+#pragma warning disable CA2000
             using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+#pragma warning restore CA2000
             using var source = new ImageFrameBoundaryTestStream([0xCC, .. GrayPng(false)],
                 afterRead: duringRead ? cancellation.Cancel : null);
             source.Position = 1;
-            if (!duringRead) cancellation.Cancel();
+            if (!duringRead)
+            {
+                cancellation.Cancel();
+            }
 
             var actual = Assert.ThrowsAny<OperationCanceledException>(() => ImageFrameDecoder.DecodeFirstFrame(source,
                 "PNG", validateCompleteImage: false, skipMetadata: true, cancellation.Token));
@@ -152,7 +158,9 @@ public sealed class NativeImageFrameDecoderTests
         {
             var pixel = frame.Pixels.Span.Slice((8 * frame.Width + patch * 16 + 8) * 4, 4);
             for (var channel = 0; channel < 3; channel++)
+            {
                 Assert.InRange(Math.Abs(pixel[channel] - expected[patch][channel]), 0, 3);
+            }
             Assert.Equal((byte)255, pixel[3]);
         }
         AssertBorrowed(source);
@@ -187,7 +195,9 @@ public sealed class NativeImageFrameDecoderTests
         var token = TestContext.Current.CancellationToken;
         var policy = new ImageFramePolicy(1, 1, 1, 12);
         using (var warm = new MemoryStream(GrayPng(false), false))
+        {
             _ = ImageFrameDecoder.DecodeFrame(warm, 0, policy, token);
+        }
         var encoded = PaddedGrayPng();
         using var source = new ImageFrameBoundaryTestStream([0xCC, .. encoded]);
         source.Position = 1;
@@ -292,7 +302,10 @@ public sealed class NativeImageFrameDecoderTests
         WriteChunk(output, "IDAT", Deflate([0, 20, 40, 60, 128]));
         boundary = checked((int)output.Position + 8);
         var control = FrameControl(1);
-        if (invalidDimensions) BinaryPrimitives.WriteUInt32BigEndian(control.AsSpan(4), 0);
+        if (invalidDimensions)
+        {
+            BinaryPrimitives.WriteUInt32BigEndian(control.AsSpan(4), 0);
+        }
         WriteChunk(output, "fcTL", control, corruptCrc: !invalidDimensions);
         WriteChunk(output, "fdAT", [0, 0, 0, 2, .. Deflate([0, 0, 0, 255, 255])]);
         WriteChunk(output, "IEND", []);
@@ -372,7 +385,12 @@ public sealed class NativeImageFrameDecoderTests
         byte[][] inks = [[0, 0, 0, 0], [0, 0, 0, 255], [0, 255, 255, 0], [255, 0, 255, 0], [255, 255, 0, 0], [255, 0, 0, 0]];
         var pixels = new byte[96 * 16 * 4];
         for (var y = 0; y < 16; y++)
-            for (var x = 0; x < 96; x++) inks[x / 16].CopyTo(pixels, (y * 96 + x) * 4);
+        {
+            for (var x = 0; x < 96; x++)
+            {
+                inks[x / 16].CopyTo(pixels, (y * 96 + x) * 4);
+            }
+        }
         var settings = new PixelReadSettings(96, 16, StorageType.Char, "CMYK");
         settings.ReadSettings.ColorSpace = ColorSpace.CMYK;
         using var image = new MagickImage();
@@ -412,7 +430,9 @@ public sealed class NativeImageFrameDecoderTests
         }
         // The zero-initialized next-IFD pointer terminates this sole page before its four bits-per-sample words.
         for (var channel = 0; channel < 4; channel++)
+        {
             BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan((int)bitsOffset + channel * 2), 8);
+        }
         byte[] inks = [0, 0, 0, 0, 0, 0, 0, 255, 0, 255, 255, 0,
             255, 0, 255, 0, 255, 255, 0, 0, 255, 0, 0, 0];
         inks.CopyTo(bytes, (int)pixelOffset);
@@ -431,10 +451,16 @@ public sealed class NativeImageFrameDecoderTests
         {
             Assert.Equal((byte)0xFF, jpeg[offset++]);
             var marker = jpeg[offset++];
-            if (marker is 0xDA or 0xD9) break;
+            if (marker is 0xDA or 0xD9)
+            {
+                break;
+            }
             var length = BinaryPrimitives.ReadUInt16BigEndian(jpeg.AsSpan(offset));
             var payload = jpeg.AsSpan(offset + 2, length - 2);
-            if (marker == 0xEE && payload.StartsWith("Adobe"u8)) return payload[11];
+            if (marker == 0xEE && payload.StartsWith("Adobe"u8))
+            {
+                return payload[11];
+            }
             offset += length;
         }
         throw new InvalidDataException("The authored JPEG has no Adobe transform marker.");
@@ -446,7 +472,10 @@ public sealed class NativeImageFrameDecoderTests
     private static byte[] Deflate(byte[] bytes)
     {
         using var output = new MemoryStream();
-        using (var compressor = new ZLibStream(output, CompressionLevel.Optimal, leaveOpen: true)) compressor.Write(bytes);
+        using (var compressor = new ZLibStream(output, CompressionLevel.Optimal, leaveOpen: true))
+        {
+            compressor.Write(bytes);
+        }
         return output.ToArray();
     }
 
@@ -467,7 +496,10 @@ public sealed class NativeImageFrameDecoderTests
         foreach (var value in typeBytes.Concat(data))
         {
             crc ^= value;
-            for (var bit = 0; bit < 8; bit++) crc = (crc >> 1) ^ ((crc & 1) != 0 ? 0xEDB88320u : 0);
+            for (var bit = 0; bit < 8; bit++)
+            {
+                crc = (crc >> 1) ^ ((crc & 1) != 0 ? 0xEDB88320u : 0);
+            }
         }
         BinaryPrimitives.WriteUInt32BigEndian(number, ~crc ^ (corruptCrc ? 1u : 0u));
         output.Write(number);

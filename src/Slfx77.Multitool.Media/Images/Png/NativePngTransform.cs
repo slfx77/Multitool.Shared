@@ -152,9 +152,16 @@ internal static class NativePngTransform
         var sourceProfiles = new List<(int Frame, string Name, byte[] Data)>();
         var originalPages = images.Select((image, index) => new
         {
-            frame = index, width = image.Width, height = image.Height,
-            pageWidth = image.Page.Width, pageHeight = image.Page.Height, x = image.Page.X, y = image.Page.Y,
-            densityX = image.Density.X, densityY = image.Density.Y, densityUnits = image.Density.Units.ToString()
+            frame = index,
+            width = image.Width,
+            height = image.Height,
+            pageWidth = image.Page.Width,
+            pageHeight = image.Page.Height,
+            x = image.Page.X,
+            y = image.Page.Y,
+            densityX = image.Density.X,
+            densityY = image.Density.Y,
+            densityUnits = image.Density.Units.ToString()
         }).ToArray();
         long metadataBytes = 0;
         var attributes = new List<(int Frame, string Orientation, Dictionary<string, string> Values)>();
@@ -229,15 +236,19 @@ internal static class NativePngTransform
         cancellationToken.ThrowIfCancellationRequested();
         var width = checked((int)images.Max(image => image.Width));
         var height = checked((int)images.Max(image => image.Height));
-        var bits = quantize ? 8 : images.Any(image => image.Depth > 8) ? 16 : 8;
+        var bits = !quantize && images.Any(image => image.Depth > 8) ? 16 : 8;
         AdmitCanvases(width, height, images.Count, bits);
         var alpha = images.Any(image => image.HasAlpha || image.Width != width || image.Height != height);
-        var color = !convert && gray ? (alpha ? 4 : 0) : (alpha ? 6 : 2);
+        var color = (!convert && gray, alpha) switch { (true, true) => 4, (true, false) => 0, (false, true) => 6, _ => 2 };
         var result = new PngImageSequence
         {
-            Width = width, Height = height, BitsPerSample = bits,
-            SourceBitDepth = (byte)bits, SourceColorType = (byte)color,
-            HasAnimation = images.Count > 1, AnimateRootFrame = true,
+            Width = width,
+            Height = height,
+            BitsPerSample = bits,
+            SourceBitDepth = (byte)bits,
+            SourceColorType = (byte)color,
+            HasAnimation = images.Count > 1,
+            AnimateRootFrame = true,
             RepeatCount = format is MagickFormat.Gif or MagickFormat.WebP ? checked((uint)images[0].AnimationIterations) : 1
         };
         AddMetadata(result, images[0], sourceProfiles, cancellationToken);
@@ -313,7 +324,8 @@ internal static class NativePngTransform
             result.Frames.Add(new PngImageFrame
             {
                 Pixels = CopyPixels(image, width, height, bits, cancellationToken),
-                DelayNumerator = numerator, DelayDenominator = denominator
+                DelayNumerator = numerator,
+                DelayDenominator = denominator
             });
         }
         cancellationToken.ThrowIfCancellationRequested();

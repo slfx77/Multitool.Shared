@@ -1074,16 +1074,15 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
 
         if (!RequestsThumbnails) return;
         if (_viewMode == BrowserViewMode.Thumbnails &&
+            Tiles.ItemsPanelRoot is ItemsWrapGrid panel &&
             args.ItemContainer.ContentTemplateRoot is FrameworkElement content)
         {
-            // The fixed wrap slot arranges its container independently of this content's desired size.
-            // Binding the actual inner width also follows DPI/layout changes and container recycling.
-            content.SetBinding(FrameworkElement.MaxWidthProperty, new Binding
-            {
-                Source = args.ItemContainer,
-                Path = new PropertyPath(nameof(FrameworkElement.ActualWidth)),
-                Mode = BindingMode.OneWay
-            });
+            // The wrap slot is known before arrange; ActualWidth can still be zero in this phase.
+            // Read the panel's logical width rather than making content measurement depend on itself.
+            var margin = args.ItemContainer.Margin;
+            var padding = args.ItemContainer.Padding;
+            content.MaxWidth = Math.Max(0, panel.ItemWidth - margin.Left - margin.Right -
+                padding.Left - padding.Right);
         }
         RealizeAndRequest(args.ItemContainer, item);
     }

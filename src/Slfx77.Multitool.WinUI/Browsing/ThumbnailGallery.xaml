@@ -88,7 +88,7 @@
                     <Border Visibility="{x:Bind BadgeVisibility, Mode=OneWay}"
                             Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
                             CornerRadius="3" Padding="4,0"
-                            MaxWidth="{Binding ActualWidth, ElementName=ThumbnailContentRoot, Mode=OneWay}"
+                            MaxWidth="{Binding MaxWidth, ElementName=ThumbnailContentRoot, Mode=OneWay}"
                             ToolTipService.ToolTip="{x:Bind Badge, Mode=OneWay}"
                             HorizontalAlignment="Right" VerticalAlignment="Top">
                         <TextBlock Text="{x:Bind Badge, Mode=OneWay}" FontSize="10"

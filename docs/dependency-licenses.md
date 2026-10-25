@@ -179,14 +179,47 @@ proves execution of the added initialization routine, not lqr's original
 liquid-rescale algorithm or full native codec parity. The DLL remains a receiver
 test artifact; no package selection or published application was replaced.
 
-Remaining distribution work is to reconcile the actual components and patches
-linked into each selected Windows/Linux payload, complete the corresponding
-source and relink companion with its build tools/instructions and applicable
-notices/permissions, and inspect the delivered recipient materials. The Linux
-x64 modified-dependency rebuild/relink and application replacement check has not
-run. The Windows lqr check does not qualify all 11 covered families, resolve
-Cairo/platform-runtime terms, prove byte-reproducible upstream binaries, or
-establish complete licensing or release readiness.
+### Linux x64 receiver check and payload reconciliation, October 25
+
+The subsequent bounded Linux receiver check also passed on the recorded Ubuntu
+24.04 guest. It rebuilt the modified lqr object, ImageMagick and Magick.Native
+from the retained inputs. The receiver library is 38,748,944 bytes, SHA-256
+`6df5b2f7441b9a1f97fc7c4d0694b1273090a414fefbd592c2396e901a22e7da`.
+Fresh process module paths/hashes and the exact initializer markers bind the
+replacement to the direct probe, all three passing PNG cases and the AWE canvas
+run. The baseline/replacement PNGs match the Windows comparison hash above.
+All 14 build/runtime child groups retired normally, copied native libraries were
+restored exactly, and the package original and protected inputs were unchanged.
+The first missing-Autotools preflight and subsequent failed final-link attempt
+remain recorded separately; neither is relabeled as a successful run.
+
+Passive inspection distinguishes the selected stock payloads from these receiver
+artifacts. The stock Linux library (SHA-256
+`698904771e316fb34b2991c0055189088e773e143934f4385bd29eef1bb06d90`)
+and its receiver both contain defined function symbols for all 11 covered
+families listed above. The Windows receiver's retained PDB matches its DLL's
+GUID and age and records all 38 dependency-library modules, including nonzero
+code contributions from all 11 covered families. This is stronger evidence than
+the broad archive SBOM, but it is not an object/source map for the stock Windows
+DLL or proof of the exact source and patch set used in either stock payload.
+
+The stock Linux payload requires versioned GLIBC symbols through `GLIBC_2.29`;
+the receiver requires `GLIBC_2.38`, and their dynamic dependency sets differ.
+The successful same-guest replacement therefore does not preserve or qualify
+the original minimum Linux platform. Both marker builds remain test artifacts;
+no package or distributed application was replaced.
+
+The next distribution action is to finish the selected-payload component/source
+and patch mapping, then complete and inspect the recipient source/relink
+companion with its build tools, instructions and applicable notices/permissions.
+The retained recipes require generated GLib tools before librsvg and include a
+Cairo generated-configuration substitution; an empty patch-file list does not
+mean an unmodified build. The selective covered-library recipe must preserve
+these steps and prevent fallback downloads of alternate source revisions.
+These bounded lqr checks do not qualify all covered-family rebuilds, original
+liquid-rescale behavior or full codec parity. Cairo/platform-runtime terms,
+Configure source rebuild, final published-output notice/source delivery and
+complete licensing or release readiness remain open.
 
 ## Historical package captures
 

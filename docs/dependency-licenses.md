@@ -56,7 +56,11 @@ ImageMagick7.1.2-33 and bundled native-library notices. Media copies that file
 unchanged to `notices/Magick.NET/Notice.txt` in build and publish outputs, outside
 single-file bundles. The Full Media/Tests and ControlGallery build outputs retain
 that exact notice, and the Gallery's x64 native DLL matches the restored package.
-Final published-output delivery remains to be qualified.
+Final published-output delivery remains to be qualified. The
+[native image source and relink guide](image-native-relink.md) identifies the
+selected stock Windows/Linux files, required material layout and replacement
+directions. Its source/relink material set is prepared locally and has not yet
+been attached to a release or public download.
 
 The new pixel adapter is authored 0BSD code and copies no decoder implementation.
 The migration does not change supplier terms or remove ImageSharp yet. Current
@@ -145,13 +149,15 @@ archives.
 Acquisition does not establish complete corresponding source. The upstream checkout
 scripts assume Git metadata and fetch remote inputs, so receiver instructions must
 stage these retained archives before invoking the build stages. The installed x64
-MSVC v145 compiler and Windows SDK are present; MFC, needed to rebuild the Configure
-tool, is absent. The exact upstream Configure release `2026.09.21.1729` executable is retained as
+MSVC v145 compiler and Windows SDK are present. MFC, needed only for the optional
+self-rebuild of the Configure tool, is absent. The exact upstream Configure
+release `2026.09.21.1729` executable is retained as
 a build tool: 841,904 bytes, publisher SHA-256
 `7ac3cfa78a829ec2a4d3a6d534fe9f1bc680eb7414f6990d529d0e62a6e54af1`. Its hash and
 size match. Configure subsequently ran with owner authorization on October 25
 and exited successfully, generating the x64/v145 projects. Its own source rebuild
-remains unverified; using the retained executable does not close that gate.
+remains unverified, but reproducing that tool is not a mandatory recipient-delivery
+gate. A usable generator, instructions and applicable tool terms remain necessary.
 
 ### Windows x64 receiver check, October 25
 
@@ -209,17 +215,31 @@ The successful same-guest replacement therefore does not preserve or qualify
 the original minimum Linux platform. Both marker builds remain test artifacts;
 no package or distributed application was replaced.
 
-The next distribution action is to finish the selected-payload component/source
-and patch mapping, then complete and inspect the recipient source/relink
-companion with its build tools, instructions and applicable notices/permissions.
-The retained recipes require generated GLib tools before librsvg and include a
-Cairo generated-configuration substitution; an empty patch-file list does not
-mean an unmodified build. The selective covered-library recipe must preserve
-these steps and prevent fallback downloads of alternate source revisions.
-These bounded lqr checks do not qualify all covered-family rebuilds, original
-liquid-rescale behavior or full codec parity. Cairo/platform-runtime terms,
-Configure source rebuild, final published-output notice/source delivery and
-complete licensing or release readiness remain open.
+The current material manifest selects the unchanged stock Windows/Linux payloads
+listed in the [recipient guide](image-native-relink.md), excluding both diagnostic
+receivers. It binds the exact package entries, source/configuration pins and
+retained inputs. Eleven selected source files match receiver PDB checksums
+(ten after line-ending conversion only), ten unchanged covered Windows archives
+match the retained dependency ZIP, and the notices remain intact. The upstream
+manifests identify the declared corresponding source/configuration inputs; the
+observed matches independently support part of that mapping. No specific missing
+source modification was identified. Complete upstream source/object history is
+unproved, which is an evidence limit rather than a separate reconstruction gate.
+
+The recipient instructions preserve generated GLib tools, Cairo's generated
+configuration change and disabled fallback downloads. They allow a selected
+covered-family rebuild and native relink using the other compatible inputs.
+The retained LGPL/MPL terms require usable source/relink materials, notices and
+access under their applicable delivery provisions; they do not add mandatory
+all-codec rebuilds, Configure self-reproduction or byte-identical upstream output.
+The two passed replacement checks do not establish full codec fidelity.
+
+The remaining distribution work is to attach and inspect that material set with
+the selected release and clear source-access instructions, and preserve applicable
+component/tool/platform terms. Cairo's retained configuration selects MPL-1.1; its covered source and
+modifications must remain accessible with the required notice. A missing stock
+PDB is an evidence limitation rather than an independent license requirement.
+Final delivery, whole-application licensing and release readiness remain open.
 
 ## Historical package captures
 

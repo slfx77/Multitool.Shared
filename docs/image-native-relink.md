@@ -1,0 +1,122 @@
+# Native image source and relink guide
+
+**Delivery state: prepared locally; the material set is not yet attached to an
+application release or public download.** This guide does not supply the archives
+by itself. The distributor must provide the material set below, with a manifest
+bound to the delivered native files and a clear source-access location beside
+the binary download. A general upstream project link is not that delivery.
+
+## Selected stock files
+
+These are the unchanged x64 payloads from `Magick.NET-Q16-AnyCPU` 15.0.0, Q16,
+without HDRI or OpenMP. Each was compared byte-for-byte with its entry in the
+retained NuGet package. The diagnostic marker receivers are excluded.
+
+| Platform / package-relative file | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `runtimes/win-x64/native/Magick.Native-Q16-x64.dll` | 24785072 | `b38daca46aa374944116d8da9f6a16a5c09c2fcaabd9eed8f8e080b8f01e0a36` |
+| `runtimes/linux-x64/native/Magick.Native-Q16-x64.dll.so` | 38638192 | `698904771e316fb34b2991c0055189088e773e143934f4385bd29eef1bb06d90` |
+
+The package is 88,423,276 bytes, SHA-256
+`a3be30d46967419777fb56161aa3d2198e3ed221153949a0972f8e58aa433e8c`.
+Its managed source declaration is commit
+`79bb8700d7fe3a564f62926ab299fc2520cb2269`. The declared native chain is
+Magick.Native `4dcdad28530c14c8d35687fdeb1ecc8d39b01e30`, ImageMagick
+`211e5b975a0019a88dcef5f84c1193f46738d815`, Dependencies
+`f586cbad542b5d7f7927c7ebac376e497c869131`, and Windows Configure
+`08ea96dd18267b90a56204a598ba2b30db20c6b7`.
+
+The delivered manifest must include the immutable sizes/hashes and exact commits
+of all source/input archives and tools, selected native identities above, actual
+modifications, and applicable notice paths. The existing inventory records those
+inputs and distinguishes upstream-declared corresponding inputs from independently
+checked file/library matches. No specific missing source modification was identified
+in the bounded local review. The complete source-to-object history is unproved;
+that limitation and the missing stock PDB do not create a requirement to reconstruct
+every upstream build.
+
+## Required material layout
+
+The planned layout reuses the retained files without duplicating source trees:
+
+```text
+image-native-relink.md
+inventory-provenance.json
+receiver-windows-x64.md          # Windows and Linux source/relink instructions
+sources/                        # 11 covered-family + 4 build-source ZIPs
+windows-x64-static-noOpenMP-linked-runtime.zip
+linux-x64-static.zip
+tools/Configure.Release.x64.exe
+notices/Magick.NET/Notice.txt
+```
+
+The 11 covered-family archives are Cairo, Croco, de265, FriBidi, GdkPixbuf, GLib,
+heif, lqr, Pango, LibRaw and librsvg. The four build-source archives are
+Magick.Native, ImageMagick, Dependencies and Configure. Preserve their original
+license/notice files and configuration/build scripts. The two binary dependency
+ZIPs provide compatible relink inputs for other components; their original
+notices and conditions also apply. Delivering those complete ZIPs also delivers
+their covered static libraries.
+
+`Notice.txt` must remain the original 428,101-byte file, SHA-256
+`a08ce0f18e36f83c971ab35a7504523fa25a797e99eec57e67c96ab4648b1409`.
+Include the applicable full license texts retained in the source archives,
+including both GPL 3 and LGPL 3 where required. Keep third-party copyrights and
+permissions intact; the application's own license does not replace them.
+
+## Modify and relink
+
+1. Verify the material manifest. Stage source archives into a new work directory
+   outside the bundle, installed application and package cache. Strip only each
+   recorded archive root. Keep original inputs unchanged.
+2. Follow `receiver-windows-x64.md`. It gives Windows source-project generation,
+   serial build/link commands, and Linux configure/CMake commands with explicit
+   archive search paths and required private headers. It also records the exact
+   covered-family order, generated GLib tools, Cairo configuration substitution,
+   and refusal of implicit fallback downloads. Modify the chosen library and
+   retain the changes and dates required by its terms. Rebuild that library and
+   source-dependent consumers, then ImageMagick and Magick.Native. Compatible
+   unchanged relink inputs may be retained.
+3. Use the listed tool prerequisites. Windows instructions use MSVC v145,
+   Windows SDK 10.0.26100.0 and the retained Configure executable; Linux needs
+   its stated C/C++/Autotools/CMake and, for relevant families, Meson/Ninja/Python
+   tools. These are not automatically installed. The generator's successful
+   self-rebuild, rebuilding every codec and byte-identical upstream output are
+   optional demonstrations, not extra delivery conditions.
+4. Test a replacement in a disposable application copy. Stop its processes,
+   record the original native file's hash, and preserve that exact file. Replace
+   only the native asset identified by that copy's deployment layout. On Linux,
+   rename the built `libMagick.Native-Q16-x64.dll.so` to the expected
+   `Magick.Native-Q16-x64.dll.so`. Start a fresh process so the old module is not
+   still loaded. After all children exit, restore the original in `finally` and
+   verify its hash. Never replace a NuGet cache asset or a shared installed copy.
+
+Library source plus the retained Native/ImageMagick source, scripts and permitted
+binary relink inputs provide the intended native relink boundary. The application
+can load a replacement native library; its separate managed source need not be
+rebuilt merely to exercise that path. Do not impose terms that prohibit the
+covered modifications or reverse engineering needed to debug them. Provide any
+installation information required for the actual form of delivery.
+
+Cairo's retained configuration selects MPL-1.1, and its root COPYING confirms the
+implementation's MPL-1.1/LGPL-2.1 choice. Preserve both original texts; identify
+where the covered source and modifications are available. For other covered
+libraries, preserve their exact LGPL versions and associated terms. Provide
+source/relink access with the binary delivery and maintain availability as the
+chosen delivery provisions require.
+
+## Evidence and remaining delivery work
+
+Modified-lqr rebuild/relink and fresh application replacement passed on Windows
+and Linux. These bounded demonstrations need no repeat merely to prepare the
+materials. They do not prove every codec's behavior. The Linux test receiver
+requires GLIBC 2.38, versus symbols through 2.29 in the stock library, and is not
+selected for distribution. Choose a toolchain compatible with the target platform
+when producing a recipient replacement.
+
+Remaining work is concrete: attach the identified material set and source-access
+instructions to the selected release, preserve applicable component/tool/platform
+terms, and inspect the final published files and access links. No currently observed
+missing modification is being held open as an additional source-reconstruction gate. Local retention and this guide do not
+establish completed delivery, whole-application licensing or release readiness.
+See [package license evidence](dependency-licenses.md) for the recorded scope.

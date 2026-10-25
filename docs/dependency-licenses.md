@@ -44,7 +44,7 @@ their original scope.
 
 ## Static image migration candidate, October 24
 
-The pending Media migration selects `Magick.NET-Q16-AnyCPU` `15.0.0`, which declares
+The committed Media static-image migration selects `Magick.NET-Q16-AnyCPU` `15.0.0`, which declares
 `Magick.NET.Core >= 15.0.0`. The publisher's `15.0.0` source tag resolves
 to commit `79bb8700d7fe3a564f62926ab299fc2520cb2269`; its
 [versioned license](https://github.com/dlemstra/Magick.NET/blob/79bb8700d7fe3a564f62926ab299fc2520cb2269/License.txt)
@@ -54,11 +54,13 @@ complete original `Notice.txt` is428,101bytes, SHA256
 `a08ce0f18e36f83c971ab35a7504523fa25a797e99eec57e67c96ab4648b1409`, including
 ImageMagick7.1.2-33 and bundled native-library notices. Media copies that file
 unchanged to `notices/Magick.NET/Notice.txt` in build and publish outputs, outside
-single-file bundles. Actual output delivery remains to be qualified.
+single-file bundles. The Full Media/Tests and ControlGallery build outputs retain
+that exact notice, and the Gallery's x64 native DLL matches the restored package.
+Final published-output delivery remains to be qualified.
 
 The new pixel adapter is authored 0BSD code and copies no decoder implementation.
 The migration does not change supplier terms or remove ImageSharp yet. Current
-build/runtime qualification, consumer adoption, published native payloads and
+consumer adoption, remaining runtime qualification, published native payloads and
 remaining distribution obligations remain open for this candidate.
 
 The exact native dependency record selects Magick.Native
@@ -77,9 +79,82 @@ and build/relink materials required by their applicable terms, and verify the
 replacement path. The reviewed completion approach is a corresponding-source and
 relink companion for the existing native payload, with the applicable notices and
 permissions; a generic upstream URL is not treated as that deliverable. Cairo's
-source obligations, the exact liblzma license scope and platform runtime terms
-also remain in this finite distribution check. No custom native rebuild or new
+source obligations and platform runtime terms also remain in this finite
+distribution check. No custom native rebuild or new
 package has been started for that check.
+
+The exact upstream chain is Magick.Native release `2026.1010.1943` at the
+revision above, ImageMagick `211e5b975a0019a88dcef5f84c1193f46738d815`, and
+ImageMagick Dependencies release `2026.10.09.2225` at
+`f586cbad542b5d7f7927c7ebac376e497c869131`. Windows also uses Configure
+`08ea96dd18267b90a56204a598ba2b30db20c6b7`. The versioned
+[ImageMagick pin](https://github.com/dlemstra/Magick.Native/blob/4dcdad28530c14c8d35687fdeb1ecc8d39b01e30/src/ImageMagick/ImageMagick.commit),
+[dependency downloader](https://github.com/ImageMagick/ImageMagick/blob/211e5b975a0019a88dcef5f84c1193f46738d815/.github/build/windows/download-dependencies.sh),
+and [Configure downloader](https://github.com/ImageMagick/ImageMagick/blob/211e5b975a0019a88dcef5f84c1193f46738d815/.github/build/windows/download-configure.sh)
+record that chain. The pinned dependency repository's
+[source manifest](https://github.com/ImageMagick/Dependencies/blob/f586cbad542b5d7f7927c7ebac376e497c869131/clone-dependencies.sh)
+identifies the separately fetched library sources.
+
+For Q16 without HDRI or OpenMP, the existing
+[dependency release](https://github.com/ImageMagick/Dependencies/releases/tag/2026.10.09.2225)
+publishes these partial relink inputs:
+
+| Input | Bytes | Publisher SHA-256 |
+| --- | ---: | --- |
+| `windows-x64-static-noOpenMP-linked-runtime.zip` | 188116654 | `7ac0886a6c8d8390dca53bb8b007056c817019ebdd8ce58b441d3ce91f36e8f2` |
+| `linux-x64-static.zip` | 50380480 | `14f4c292dffab971336f6247d849ee974465b3b70ee46eeeaf0bc7d268234507` |
+
+Both downloaded archives match those sizes and hashes. In-place inspection found
+38 Windows and 67 Linux library archives, all with valid archive headers and
+mapped to 39 pinned source-family entries. The Windows inventory agrees with its
+contents. The identical embedded SBOMs have placeholder build fields and a broad
+component list; they do not prove final native linkage. No binary/source tree was
+extracted. The native release does not publish a complete corresponding-source
+or relink companion, and these dependency archives contain neither MagickCore,
+MagickWand nor Magick.Native link inputs.
+
+The covered-source priority is 11 families: croco, pango, rsvg, fribidi,
+gdk-pixbuf, glib, raw, de265, heif, lqr, and cairo. The other 28 mapped entries
+have permissive paths that allow their existing libraries to serve as relink
+inputs with applicable notices and conditions. Acquiring all 39 source trees is
+not a prerequisite merely because the manifest lists them. Delivering the two
+complete dependency archives would, however, itself deliver their covered
+static libraries; narrowing the covered-source set requires narrowing the
+delivered inputs first.
+
+The pinned liblzma
+[COPYING](https://github.com/ImageMagick/lzma/blob/131e9a49425f51b8dd8710c57fbaa527baed3989/COPYING)
+assigns the library to 0BSD. Its LGPL section covers optional command-line
+`getopt_long` code, which the Windows library configuration excludes; the broad
+packaged LGPL label is not the library's source-license disposition. FreeType's
+packaged FTL option likewise provides a permissive path with binary attribution.
+Original supplier notices remain unchanged.
+
+The 11 pinned covered-source archives and four build-source archives (Native,
+ImageMagick, Dependencies, Configure) are now retained locally: 15 ZIPs totaling
+104,150,418 bytes. With the two dependency ZIPs and compact provenance, the retained
+input set at acquisition occupies 343,600,424 bytes including the generator and
+receiver instructions. Exact source commits, URLs, sizes and observed
+SHA-256 values are recorded in the existing local inventory; these observed hashes
+are not independent publisher checksums. All 11 Windows library configuration files
+are present. No full source tree has been extracted or package created.
+
+Acquisition does not establish complete corresponding source. The upstream checkout
+scripts assume Git metadata and fetch remote inputs, so receiver instructions must
+stage these retained archives before invoking the build stages. The installed x64
+MSVC v145 compiler and Windows SDK are present; MFC, needed to rebuild the Configure
+tool, is absent. The exact upstream Configure release `2026.09.21.1729` executable is retained as
+a build tool: 841,904 bytes, publisher SHA-256
+`7ac3cfa78a829ec2a4d3a6d534fe9f1bc680eb7414f6990d529d0e62a6e54af1`. Its hash and
+size match. This does not establish a source rebuild or successful startup of Configure.
+Source review shows a progress window even with `/noWizard`; the tool remains
+unlaunched while desktop windows are disallowed. No source trees were extracted
+or toolchain installation made for this issue.
+
+Final linked-component reconciliation and the receiver rebuild/relink path remain
+open. The recipient path must demonstrate rebuilding/relinking with a modified
+dependency and using the replacement native library in the application's image
+checks on Windows x64 and Linux x64. No such replacement check has passed yet.
 
 ## Historical package captures
 

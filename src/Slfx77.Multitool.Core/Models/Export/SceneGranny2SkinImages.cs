@@ -10,8 +10,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <summary>Retains inverse-bind cancellation in already admitted native SSE skin position images.</summary>
 /// <remarks>Only the exact-real point reference is reassociated. The original palette reductions,
 /// skin dots, actual stored byte weights and two-pair reduction retain their separate binary64 evaluation
-/// and Float32 store allowances. Optional ancestor contraction visits the original parent chains under the
-/// caller's work budget; each contribution otherwise uses constant scratch storage. No source sample changes.</remarks>
+/// and Float32 store allowances, with exact stored-value identities adding no new error. Optional ancestor
+/// contraction visits the original parent chains under the caller's work budget; each contribution otherwise
+/// uses constant scratch storage. No source sample changes.</remarks>
 internal static class SceneGranny2SkinImages
 {
     /// <summary>Intersects completed source images with optional bind-correlated position evidence.</summary>
@@ -57,7 +58,7 @@ internal static class SceneGranny2SkinImages
             Span<Bound> refined = stackalloc Bound[3];
             for (var axis = 0; axis < 3; axis++)
             {
-                var result = ReduceContributions(contributions, axis);
+                var result = ReduceContributions(contributions, weights, axis);
                 var low = result.LowInclusive > original[axis].Low ? result.LowInclusive : original[axis].Low;
                 var high = result.HighInclusive < original[axis].High ? result.HighInclusive : original[axis].High;
                 if (low > high) return;
@@ -106,7 +107,7 @@ internal static class SceneGranny2SkinImages
             }
             Span<double> completed = stackalloc double[3];
             for (var axis = 0; axis < completed.Length; axis++)
-                completed[axis] = ReduceContributions(contributions, axis).Error;
+                completed[axis] = ReduceContributions(contributions, weights, axis).Error;
             token.ThrowIfCancellationRequested();
             completed.CopyTo(errors);
             return true;
@@ -123,12 +124,29 @@ internal static class SceneGranny2SkinImages
         }
     }
 
-    /// <summary>Retains both stored pairs and their original second-pair-plus-first-pair final reduction.</summary>
+    /// <summary>Retains both stored pairs, excluding additional error only for one stored unit-weight contribution.</summary>
     /// <param name="contributions">Four complete XYZ contribution graphs in original slot order.</param>
+    /// <param name="weights">The four admitted original source bytes, before any destination normalization.</param>
     /// <param name="axis">The document-space output coordinate.</param>
-    /// <returns>The complete source point graph, with every original final store and inherited error.</returns>
-    private static Node ReduceContributions(ReadOnlySpan<Node> contributions, int axis)
+    /// <returns>The complete source point graph, retaining inherited error and every nonidentity reduction allowance.</returns>
+    private static Node ReduceContributions(ReadOnlySpan<Node> contributions, ReadOnlySpan<byte> weights, int axis)
     {
+        var soleUnitSlot = (weights[0], weights[1], weights[2], weights[3]) switch
+        {
+            (255, 0, 0, 0) => 0,
+            (0, 255, 0, 0) => 1,
+            (0, 0, 255, 0) => 2,
+            (0, 0, 0, 255) => 3,
+            _ => -1
+        };
+        if (soleUnitSlot >= 0)
+        {
+            // The original graph already proved every slot finite. Each inactive contribution is numerical
+            // zero, while the active contribution has already been stored as Float32. Its pair and final
+            // additions of zero are exact, including subnormals. Only a zero sign can change; geometry uses
+            // numerical bounds. This premise comes from the source bytes and graph, not interval endpoints.
+            return contributions[soleUnitSlot * 3 + axis];
+        }
         var first = Stored(contributions[axis].Add(contributions[3 + axis]));
         var second = Stored(contributions[6 + axis].Add(contributions[9 + axis]));
         return Stored(second.Add(first));
@@ -177,7 +195,7 @@ internal static class SceneGranny2SkinImages
             var weight = StoredWeight(rawWeight);
             for (var axis = 0; axis < 3; axis++)
             {
-                var execution = Contribution(position, bind, world, axis, weight);
+                var execution = Contribution(position, bind, world, axis, weight, rawWeight);
                 var reference = world[12 + axis];
                 for (var lane = 0; lane < 3; lane++)
                     reference += bindPoint[lane] * world[lane * 4 + axis];
@@ -236,15 +254,20 @@ internal static class SceneGranny2SkinImages
     /// <param name="world">The already enclosed actual stored world lanes.</param>
     /// <param name="axis">One output column, from zero through two.</param>
     /// <param name="weight">The actual stored source byte-times-reciprocal result.</param>
+    /// <param name="rawWeight">The unchanged source byte that produced the stored weight.</param>
     /// <returns>The original exact-real contribution with all native rounding carried separately.</returns>
     private static Node Contribution(Vector3 position, ReadOnlySpan<float> bind, IReadOnlyList<Bound> world,
-        int axis, double weight)
+        int axis, double weight, byte rawWeight)
     {
         var value = Stored(Node.Constant(position.X).Multiply(PaletteLane(bind, world, 0, axis)));
         value = Stored(PaletteLane(bind, world, 3, axis).Add(value));
         value = Stored(value.Add(Stored(Node.Constant(position.Y).Multiply(PaletteLane(bind, world, 1, axis)))));
         value = Stored(value.Add(Stored(Node.Constant(position.Z).Multiply(PaletteLane(bind, world, 2, axis)))));
-        return Stored(value.Multiply(Node.Constant(weight)));
+        // The point sum above represents a finite Float32 store. Byte 255 times the stored reciprocal is
+        // 1 + 127/2^31 before conversion, below the midpoint 1 + 128/2^31, and therefore stores exactly one.
+        // Multiplying an already stored value by one is exact in PC53 and Float32, including signed zero
+        // and subnormals. Preserve its existing error; the exact-real Value need not itself be Float32.
+        return rawWeight == byte.MaxValue ? value : Stored(value.Multiply(Node.Constant(weight)));
     }
 
     /// <summary>Retains the original five-operation basis or six-operation translation SSE palette reduction.</summary>

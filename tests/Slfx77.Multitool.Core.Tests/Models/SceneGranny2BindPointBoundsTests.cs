@@ -47,6 +47,81 @@ public sealed class SceneGranny2BindPointBoundsTests
         Assert.Equal(Bound.Exact(94), result[3]);
     }
 
+    /// <summary>A sole stored unit contribution keeps only the native palette and point losses, in every original slot.</summary>
+    /// <param name="activeSlot">The unchanged slot carrying the one full source byte.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void SoleUnitSlotRetainsOnlyPaletteAndPointAllowance(int activeSlot)
+    {
+        var pose = TranslationPose(1.25f, 1.5f);
+        var weights = new byte[4];
+        weights[activeSlot] = 255;
+        var errors = AdmittedReferenceErrors(pose, Vector3.Zero, weights);
+        // In this binade a Float32 half-ULP is 2^-24. The native palette translation has two
+        // rounded additions and the point has three. Binary64/outward slack is far below .1
+        // half-ULP. Charging the weight and two zero reductions would require eight, not five.
+        const double halfUlp = 1d / 16777216;
+        foreach (var error in errors) Assert.InRange(error, 4.9 * halfUlp, 5.1 * halfUlp);
+        AssertTranslationSamples(pose, Vector3.Zero, weights, 1.25f, 1.5f);
+    }
+
+    /// <summary>The identity proof retains gradual underflow and numerical zero without rewriting stored input signs.</summary>
+    /// <param name="activeSlot">The original full-weight slot, including both sides of each reduction pair.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void SoleUnitSlotEnclosesSubnormalAndSignedZeroInputs(int activeSlot)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var pose = TranslationPose(0, 0);
+        var sourceBefore = Snapshot(pose);
+        var weights = new byte[4];
+        weights[activeSlot] = 255;
+        var negativeZero = BitConverter.Int32BitsToSingle(int.MinValue);
+        var position = new Vector3(float.Epsilon, negativeZero, -float.Epsilon);
+        var result = Sentinels();
+        SceneGranny2SkinBounds.TransformPositionDefined(position, SameJoint, weights, pose, 0, result, token);
+        var actual = SceneGranny2SkinMath.TransformPosition(position, SameJoint, weights, [Matrix4x4.Identity], token);
+        int[] expectedBits = [1, 0, int.MinValue + 1];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.Equal(expectedBits[axis], BitConverter.SingleToInt32Bits(actual[axis]));
+            Assert.Equal((double)actual[axis], result[axis].Low);
+            Assert.Equal((double)actual[axis], result[axis].High);
+        }
+        Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(position.Y));
+        Assert.Equal(Bound.Exact(94), result[3]);
+        AssertEndpointBits(sourceBefore, Snapshot(pose));
+    }
+
+    /// <summary>Nonunit, multiple-unit and all-zero inputs retain their own native weight and pair-reduction obligations.</summary>
+    /// <param name="firstWeight">The original byte in the first reduction pair.</param>
+    /// <param name="thirdWeight">The original byte in the second reduction pair.</param>
+    /// <param name="minimumError">An independent lower threshold separating the retained operation budget.</param>
+    /// <param name="maximumError">A conservative upper threshold including binary64/outward slack.</param>
+    [Theory]
+    [InlineData(128, 0, 7.5 / 33554432, 8.5 / 33554432)]
+    [InlineData(255, 255, 13.5 / 16777216, 14.5 / 16777216)]
+    [InlineData(0, 0, 0, 1e-40)]
+    public void OtherWeightsRetainNativeReductionAllowance(byte firstWeight, byte thirdWeight,
+        double minimumError, double maximumError)
+    {
+        var pose = TranslationPose(1.25f, 1.5f);
+        byte[] weights = [firstWeight, 0, thirdWeight, 0];
+        var errors = AdmittedReferenceErrors(pose, Vector3.Zero, weights);
+        // Byte 128 scales the five incoming half-ULPs by its stored weight, then still
+        // needs the weight store and both reductions: about 8.02 output half-ULPs.
+        // Two unit contributions retain five each, one store per pair, and a final store
+        // in the next binade: fourteen input half-ULPs. Zero weights remain numerical zero.
+        foreach (var error in errors) Assert.InRange(error, minimumError, maximumError);
+        AssertTranslationSamples(pose, Vector3.Zero, weights, 1.25f, 1.5f);
+    }
+
     /// <summary>Separate duplicate contributions, a zero slot and nonnormalized source bytes retain the native two-pair result.</summary>
     /// <param name="precision">The original frame precision.</param>
     [Theory]
@@ -107,6 +182,7 @@ public sealed class SceneGranny2BindPointBoundsTests
         var pose = Enclose(CreateEvaluator(SceneGranny2Precision.Pc53), 0, 1);
         var sourceBefore = Snapshot(pose);
         Refined(pose, DuplicateJoints, RawWeights);
+        Refined(pose, SameJoint, SingleWeight);
         var result = Sentinels();
         Assert.Throws<ArgumentNullException>(() => SceneGranny2SkinBounds.TransformPositionDefined(
             Position, SameJoint, SingleWeight, null!, 0, result, token));
@@ -131,22 +207,85 @@ public sealed class SceneGranny2BindPointBoundsTests
         AssertEndpointBits(sourceBefore, Snapshot(pose));
     }
 
-    /// <summary>Zero weights cannot excuse a stored-palette intermediate overflow before the optional contraction.</summary>
-    [Fact]
-    public void OriginalDomainFailurePrecedesPointRefinement()
+    /// <summary>Neither zero weights nor the sole-unit identity can excuse an overflowing original point intermediate.</summary>
+    /// <param name="unitWeight">Whether the optional identity would otherwise recognize the source bytes.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OriginalDomainFailurePrecedesPointRefinement(bool unitWeight)
     {
         var token = TestContext.Current.CancellationToken;
         var pose = Enclose(CreateEvaluator(SceneGranny2Precision.Pc53), 0, 1);
         var sourceBefore = Snapshot(pose);
         var position = new Vector3(float.MaxValue, 0, 0);
+        var weights = unitWeight ? SingleWeight : ZeroWeights;
         var original = Sentinels();
         Assert.Throws<ArithmeticException>(() => SceneGranny2SkinBounds.TransformPositionDefined(
-            position, SameJoint, ZeroWeights, pose.SkinMatrices[0], original, token));
+            position, SameJoint, weights, pose.SkinMatrices[0], original, token));
         var result = Sentinels();
         Assert.Throws<ArithmeticException>(() => SceneGranny2SkinBounds.TransformPositionDefined(
-            position, SameJoint, ZeroWeights, pose, 0, result, token));
+            position, SameJoint, weights, pose, 0, result, token));
         AssertEndpointBits(Sentinels(), original);
         AssertEndpointBits(original, result);
+        AssertEndpointBits(sourceBefore, Snapshot(pose));
+    }
+
+    /// <summary>Builds a complete native pose from a translation box and unchanged identity inverse bind.</summary>
+    /// <param name="low">Inclusive stored translation minimum in every axis.</param>
+    /// <param name="high">Inclusive stored translation maximum in every axis.</param>
+    /// <returns>Admitted native local, world and palette ranges over a nonsingleton query window.</returns>
+    private static SceneSourcePoseEnclosure TranslationPose(float low, float high)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var frame = new SceneGranny2Frame(new SceneGrannySrt(new Vector3(low), Quaternion.Identity, Matrix4x4.Identity),
+            SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc53);
+        var lanes = SceneGranny2FrameBounds.FromFrame(frame, token).Lanes.ToArray();
+        for (var axis = 0; axis < 3; axis++) lanes[axis] = Bound.FromBounds(low, high);
+        var bounds = new SceneGranny2FrameBounds(lanes, frame.Components, frame.Precision);
+        var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var local = SceneGranny2TransformBounds.BuildLocalComposite(bounds, token);
+        var world = SceneGranny2TransformBounds.ComposeWorld(bounds, identity, token);
+        var skin = SceneGranny2TransformBounds.ComposeSkinMatrix(Matrix4x4.Identity, world,
+            frame.Components, frame.Precision, token);
+        var document = new ModelDocument("fixture", "stored translation identities", [new SceneDefinition("scene", [0])],
+            [new SceneNode("native", frame)], [], skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity], 0)]);
+        return new SceneSourcePoseEnclosure(document, null, 0, 1, [local], [world], [[skin]], [bounds], new[] { -1 });
+    }
+
+    /// <summary>Admits the full native kernel before measuring its optional reference-error enclosure.</summary>
+    /// <param name="pose">Complete original source evidence.</param><param name="position">Unchanged stored point.</param>
+    /// <param name="weights">All four original source bytes.</param><returns>Three independently published arithmetic bounds.</returns>
+    private static double[] AdmittedReferenceErrors(SceneSourcePoseEnclosure pose, Vector3 position, byte[] weights)
+    {
+        var token = TestContext.Current.CancellationToken;
+        SceneGranny2SkinBounds.TransformPositionDefined(position, SameJoint, weights, pose.SkinMatrices[0], Sentinels(), token);
+        var errors = new double[3];
+        Assert.True(SceneGranny2SkinImages.TryEncloseReferenceErrors(position, SameJoint, weights, pose, 0, errors, token));
+        return errors;
+    }
+
+    /// <summary>Checks published source bounds against the independent native world, palette and skin kernels.</summary>
+    /// <param name="pose">Complete original native translation enclosure.</param><param name="position">Original stored point.</param>
+    /// <param name="weights">Original ordered source bytes.</param><param name="low">First stored translation.</param>
+    /// <param name="high">Last stored translation.</param>
+    private static void AssertTranslationSamples(SceneSourcePoseEnclosure pose, Vector3 position, byte[] weights, float low, float high)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var sourceBefore = Snapshot(pose);
+        var result = Sentinels();
+        SceneGranny2SkinBounds.TransformPositionDefined(position, SameJoint, weights, pose, 0, result, token);
+        for (var sample = 0; sample <= 16; sample++)
+        {
+            var translation = low + (high - low) * (sample / 16f);
+            var frame = new SceneGrannySrt(new Vector3(translation), Quaternion.Identity, Matrix4x4.Identity);
+            var world = SceneGranny2TransformMath.ComposeWorld(frame, Matrix4x4.Identity,
+                SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc53, token);
+            var palette = SceneGranny2TransformMath.ComposeSkinMatrix(Matrix4x4.Identity, world,
+                SceneGranny2TransformComponents.Translation, SceneGranny2Precision.Pc53, token);
+            var actual = SceneGranny2SkinMath.TransformPosition(position, SameJoint, weights, [palette], token);
+            for (var axis = 0; axis < 3; axis++) Assert.InRange((double)actual[axis], result[axis].Low, result[axis].High);
+        }
+        Assert.Equal(Bound.Exact(94), result[3]);
         AssertEndpointBits(sourceBefore, Snapshot(pose));
     }
 

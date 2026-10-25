@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Core.Worlds;
+using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 
@@ -16,6 +18,34 @@ public sealed class NativeWorldScenePresenterOptions
     private readonly int _maximumPlacements = WorldSceneCompositionPlan.DefaultMaximumPlacements;
     private readonly double _orbitRadiansPerHeight = 2 * Math.PI;
     private readonly double _wheelFactorPerDetent = .8;
+
+    /// <summary>Gets the immutable color contract used for every complete composition shown by this presenter.</summary>
+    /// <remarks>The default preserves existing world rendering; display-space worlds require an application route.</remarks>
+    public NativeSceneColorDomain ColorDomain { get; init; }
+
+    /// <summary>Creates an application route for the exact composed document on the existing native owner thread.</summary>
+    /// <remarks>
+    /// The factory is retained without invocation during composition or CPU preparation. Each native presentation
+    /// receives a fresh resource-free owner, retired through the ordinary scene and source-generation lifetime.
+    /// It must return that exact document and cover every selected primitive for display-space output.
+    /// </remarks>
+    public Func<ModelDocument, INativeSceneDrawRoute>? DrawRouteFactory { get; init; }
+
+    /// <summary>Retains the ordinary composed source domain and defers application program creation until native preparation.</summary>
+    /// <param name="document">The complete immutable composition already retained by the existing presenter.</param>
+    /// <returns>A source-coordinate input that owns no additional source or native resource.</returns>
+    /// <exception cref="ArgumentNullException">The composed document is absent.</exception>
+    /// <exception cref="NotSupportedException">Display-space output lacks an application program.</exception>
+    internal NativeSceneInput CreateInput(ModelDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var factory = DrawRouteFactory;
+        NativeSceneColorPolicy.ValidateProgram(ColorDomain, factory is not null);
+        return factory is null
+            ? NativeSceneInput.CreateInSourceCoordinates(document, document.DefaultSceneIndex)
+            : NativeSceneInput.CreateInSourceCoordinates(document, () => factory(document),
+                document.DefaultSceneIndex, ColorDomain);
+    }
 
     /// <summary>
     ///     Gets the mode a scene opens in; default Fly, the World tab's. Walk falls back to Fly when the scene offers no

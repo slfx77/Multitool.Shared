@@ -64,13 +64,15 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
     /// <param name="commands">Current recorder owned by the enclosing scene frame.</param>
     /// <param name="pipeline">Borrowed initialized scene pipeline family, including its selection variant.</param>
     /// <param name="viewProjection">The same world-to-clip camera matrix used by the visible world.</param>
+    /// <param name="colorDomain">The immutable target arithmetic, preserving the selection color's linear UI definition.</param>
     internal unsafe void Draw(ID3D12GraphicsCommandList commands, ScenePipelineResources pipeline,
-        Matrix4x4 viewProjection)
+        Matrix4x4 viewProjection, NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
     {
         if (!_visible) return;
         device.VerifyRecording(commands);
         _uses[_publishedSlot].EnlistRead();
-        var constants = new SceneShaderConstants(viewProjection, new Vector4(1, 0.6f, 0.1f, 0.95f),
+        var color = NativeSceneColorPolicy.TargetColor(new Vector3(1, 0.6f, 0.1f), colorDomain);
+        var constants = new SceneShaderConstants(viewProjection, new Vector4(color, 0.95f),
             default, default, default);
         commands.SetGraphicsRootSignature(pipeline.RootSignature);
         commands.SetPipelineState(pipeline.SelectionPipeline);

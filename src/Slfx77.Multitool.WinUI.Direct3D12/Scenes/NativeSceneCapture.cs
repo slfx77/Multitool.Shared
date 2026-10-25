@@ -143,6 +143,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(acquire);
         ArgumentNullException.ThrowIfNull(request);
+        NativeSceneColorPolicy.ValidateCapture(request);
         ObjectDisposedException.ThrowIf(_stopping, this);
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -170,6 +171,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
             NativeSceneDisplayFilteringReport? filtering = null;
             try
             {
+                NativeSceneColorPolicy.ValidateMatch(prepared.ColorDomain, request.ColorDomain);
                 var bgra = await InvokeAsync(() => RenderNative(prepared, request, resources, cancellationToken))
                     .ConfigureAwait(false);
                 image = new DecodedImage(request.Width, request.Height, request.IgnoreOutputAlpha
@@ -276,7 +278,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     /// <param name="request">The validated capture request.</param>
     /// <param name="resources">Retains every owner until the caller completes native and source cleanup.</param>
     /// <param name="cancellationToken">Sampling, staging, recording and readback cancellation.</param>
-    /// <returns>Tightly packed top-down premultiplied sRGB BGRA8 pixels.</returns>
+    /// <returns>Tightly packed top-down display-encoded BGRA8; display-domain output must use opaque conversion.</returns>
     [SuppressMessage("Reliability", "CA2000", Justification =
         "The resource-free renderer, target and readback transfer to NativeSceneCaptureResources.Own before native initialization. The caller retains that collection until GPU retirement and ordered native/source cleanup succeed, including failed-release retries.")]
     private byte[] RenderNative(PreparedScene prepared, NativeSceneCaptureRequest request,
@@ -287,7 +289,8 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         // Image bindings belong to the prepared rest sample; construct before publishing another pose.
         var renderer = resources.Own(new SceneRenderer(prepared.Samples, prepared.Pixels, request.Limits.Budget,
             request.Appearance.CreateParameters(request.Appearance.CreateFrame(request.AspectRatio),
-                request.BackgroundAlpha), 4, drawRouteFactory: prepared.DrawRouteFactory), 2);
+                request.BackgroundAlpha), 4, drawRouteFactory: prepared.DrawRouteFactory,
+            colorDomain: prepared.ColorDomain), 2);
         if (request.Appearance.ScreenBackground is { } background)
         {
             // A capture is a pure function of its request: the background draws its explicit or first frame.
@@ -300,7 +303,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         var target = resources.Own(new Direct3D12OffscreenTarget(device), 1);
         var readback = resources.Own(new Direct3D12TargetReadback(device), 0);
         renderer.InitializeOffscreen(device);
-        target.Initialize((uint)request.Width, (uint)request.Height, request.MaximumTargetBytes);
+        target.Initialize((uint)request.Width, (uint)request.Height, request.MaximumTargetBytes, prepared.ColorDomain);
         readback.Initialize(target.CurrentTarget().Buffer, request.MaximumReadbackBytes);
         renderer.RenderOffscreen(target, readback, cancellationToken);
         return readback.Read(cancellationToken);

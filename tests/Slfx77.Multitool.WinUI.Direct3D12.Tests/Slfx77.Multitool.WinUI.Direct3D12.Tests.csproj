@@ -76,6 +76,8 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMaterialAdmission.cs" Link="Scenes/NativeSceneMaterialAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawOrderAdmission.cs" Link="Scenes/NativeSceneDrawOrderAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs" Link="Scenes/NativeSceneInput.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneColorDomain.cs" Link="Scenes/NativeSceneColorDomain.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneColorPolicy.cs" Link="Scenes/NativeSceneColorPolicy.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/INativeSceneDrawRoute.cs" Link="Scenes/INativeSceneDrawRoute.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs" Link="Scenes/NativeScenePrimitiveDrawRoute.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneNormalPolicy.cs" Link="Scenes/NativeSceneNormalPolicy.cs" />

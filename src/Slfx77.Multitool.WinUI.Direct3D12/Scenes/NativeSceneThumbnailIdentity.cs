@@ -7,7 +7,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>Combines source identity with the shared renderer revision and exact common capture inputs.</summary>
 /// <remarks>
 ///     Adapters still identify selected scenes, source/companion bytes, appearance resolution and
-///     custom framing semantics. Delegate identity, localized labels and session generations are never hashed.
+///     custom framing and application program revisions. Delegate identity, localized labels and session generations are never hashed.
 ///     Normal conditioning and display filtering can change successful pixels. Distance-filtered recipes also
 ///     include retained-pixel and texture limits because those budgets can select optional display mip levels.
 ///     Other allocation limits only govern admission and do not invalidate successfully rendered artwork.
@@ -17,10 +17,10 @@ internal static class NativeSceneThumbnailIdentity
     /// <summary>Changes when shared sampling, geometry preparation, materials, shaders or capture output change pixels.</summary>
     /// <remarks>
     ///     Includes authored visibility, view-depth ordering, sample-preserving transmission,
-    ///     four-sample edges and derivative-smoothed cutouts when supported.
+    ///     four-sample edges, derivative-smoothed cutouts when supported, and the explicit whole-scene color domain.
     ///     Renderer changes invalidate all consumers here; they do not depend on application recipe revisions.
     /// </remarks>
-    private const string RendererRevision = "shared-native-scene-thumbnail-v9";
+    private const string RendererRevision = "shared-native-scene-thumbnail-v10";
 
     /// <summary>Leaves bounded space for the source digest, revision and fixed scalar capture state.</summary>
     private const int FixedAllowance = 512;
@@ -44,6 +44,7 @@ internal static class NativeSceneThumbnailIdentity
     {
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(request);
+        NativeSceneColorPolicy.ValidateCapture(request);
         cancellationToken.ThrowIfCancellationRequested();
         var layers = request.AnimationLayers;
         var count = layers?.Count ?? 0;
@@ -81,6 +82,7 @@ internal static class NativeSceneThumbnailIdentity
             writer.Write(appearance.Wireframe);
             writer.Write(request.BackgroundAlpha);
             writer.Write(request.IgnoreOutputAlpha);
+            writer.Write((int)request.ColorDomain);
             writer.Write(request.ClipIndex ?? -1);
             writer.Write(request.TimeSeconds);
             writer.Write(request.LoopClip);

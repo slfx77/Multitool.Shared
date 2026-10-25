@@ -74,7 +74,7 @@ public readonly ref struct NativeSceneDrawContext
     }
 
     /// <summary>Gets the active borrowed recorder context; its target is the host submission target.</summary>
-    /// <remarks>Color draws use Shared's internal sRGB/MSAA scene target, which is already bound.
+    /// <remarks>Color draws use Shared's internal target in the declared color domain and sample count, already bound.
     /// Do not replace those targets using Frame.ColorTarget, which can instead be the final resolve target.</remarks>
     public Direct3D12FrameContext Frame { get { VerifyActive(); return _frame; } }
     /// <summary>Gets the borrowed open command list owned and submitted by Shared.</summary>
@@ -128,7 +128,9 @@ public readonly ref struct NativeSceneDrawContext
     public uint SampleCount { get { VerifyActive(); return _state.SampleCount; } }
     /// <summary>Gets the view format required by the currently bound scene color target.</summary>
     public Format ColorFormat { get { VerifyActive(); return _state.Pass == NativeSceneDrawPass.Inspection
-        ? Format.R32G32B32A32_UInt : Format.B8G8R8A8_UNorm_SRgb; } }
+        ? Format.R32G32B32A32_UInt : NativeSceneColorPolicy.TargetFormat(_state.ColorDomain); } }
+    /// <summary>Gets the immutable whole-scene color arithmetic; inspection still writes original integer identities.</summary>
+    public NativeSceneColorDomain ColorDomain { get { VerifyActive(); return _state.ColorDomain; } }
     /// <summary>Gets the format required by the currently bound depth target.</summary>
     public Format DepthFormat { get { VerifyActive(); return Format.D32_Float; } }
     /// <summary>Gets Shared's current posed vertex view with the exact NativeSceneVertexLayout fields and stride.</summary>

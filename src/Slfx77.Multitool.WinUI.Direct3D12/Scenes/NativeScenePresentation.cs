@@ -90,6 +90,10 @@ public sealed class NativeScenePresentation
     /// </remarks>
     public Func<INativeSceneDrawRoute>? DrawRouteFactory { get; init; }
 
+    /// <summary>Gets the immutable scene color contract; default presentations retain linear-light sRGB rendering.</summary>
+    /// <remarks>Display-space presentation requires complete application route coverage and an opaque clear.</remarks>
+    public NativeSceneColorDomain ColorDomain { get; init; }
+
     /// <summary>Optionally selects independent clip intervals for this exact document instead of the default first clip.</summary>
     /// <remarks>The presenter samples time zero paused, then the existing native transport owns playback.</remarks>
     /// <exception cref="ArgumentException">The policy refers to another document.</exception>

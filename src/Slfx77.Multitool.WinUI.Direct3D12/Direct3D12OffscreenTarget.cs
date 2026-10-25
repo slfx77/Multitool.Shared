@@ -1,14 +1,15 @@
 using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12;
 
-/// <summary>Owns one bounded fixed-size sRGB BGRA8 render target without a window or swap chain.</summary>
+/// <summary>Owns one bounded fixed-size BGRA8 render target in an explicit color domain, without a window or swap chain.</summary>
 /// <remarks>
 ///     The caller registers this owner before initialization and proves queue retirement before
 ///     disposal. SceneFrameTargets continues to own depth. The resource is created fully typed as
-///     B8G8R8A8_UNorm_SRgb because a plain UNorm texture may not be cast to the scene's sRGB view;
+///     in the scene's admitted format because a plain UNorm texture may not be cast to an sRGB view;
 ///     only swap-chain buffers guarantee that cast. Failed COM releases remain reachable for retry.
 /// </remarks>
 /// <param name="device">Borrowed graphics owner retained through all target users and cleanup.</param>
@@ -66,6 +67,7 @@ internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDire
     /// <param name="width">Positive physical width, at most the D3D12 2D texture limit.</param>
     /// <param name="height">Positive physical height, at most the D3D12 2D texture limit.</param>
     /// <param name="maximumTargetBytes">Positive limit for aligned color bytes plus the RTV descriptor increment.</param>
+    /// <param name="colorDomain">The immutable scene view format; the default preserves the original sRGB resource.</param>
     /// <exception cref="ArgumentOutOfRangeException">Dimensions or budget are invalid or the allocation exceeds its budget.</exception>
     /// <exception cref="InvalidOperationException">
     ///     Initialization was attempted, the device is unavailable or the adapter
@@ -73,7 +75,8 @@ internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDire
     /// </exception>
     /// <exception cref="ObjectDisposedException">Target retirement has begun.</exception>
     /// <exception cref="OverflowException">The reported native allocation size cannot be represented.</exception>
-    internal void Initialize(uint width, uint height, long maximumTargetBytes)
+    internal void Initialize(uint width, uint height, long maximumTargetBytes,
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
     {
         device.VerifyNoExternalCallback();
         ObjectDisposedException.ThrowIf(_stopping, this);
@@ -82,9 +85,10 @@ internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDire
         if (width is 0 or > 16384) throw new ArgumentOutOfRangeException(nameof(width));
         if (height is 0 or > 16384) throw new ArgumentOutOfRangeException(nameof(height));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumTargetBytes);
+        var colorFormat = NativeSceneColorPolicy.TargetFormat(colorDomain);
         device.PrepareResourceUpdates();
         _initializationAttempted = true;
-        var description = ResourceDescription.Texture2D(Format.B8G8R8A8_UNorm_SRgb, width, height,
+        var description = ResourceDescription.Texture2D(colorFormat, width, height,
             1, 1, 1, 0, ResourceFlags.AllowRenderTarget);
         var allocation = device.Device.GetResourceAllocationInfo(0, description);
         var descriptorBytes = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);

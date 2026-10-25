@@ -43,25 +43,30 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <param name="trace">Optional ownership observations; observation failures preserve their original cause.</param>
     /// <param name="token">Cancellation checked before acquiring a source lease.</param>
     /// <param name="drawRouteFactory">Optional resource-free route factory retained without invoking it during acquisition.</param>
+    /// <param name="colorDomain">Immutable scene-wide target arithmetic, validated before acquiring a source lease.</param>
     /// <returns>An input owning its observed lease after successful validation; direct arrays acquire no lease.</returns>
     /// <exception cref="AggregateException">Input construction and its first source-cleanup attempt both failed.</exception>
     /// <remarks>Only failed acquisition cleanup enters the collection. Successful inputs retain their ordinary
     /// preparation/native ownership chain. The caller drains preparation before explicitly retrying the collection.</remarks>
     [SuppressMessage("Design", "CA1068:CancellationToken parameters must come last",
-        Justification = "Existing internal positional acquisition callers retain their token position; the optional route factory is appended.")]
+        Justification = "Existing internal positional callers retain their token position; optional program and color declarations are appended.")]
     internal static async Task<NativeSceneInput> AcquireAsync(ModelDocument document, int sceneIndex,
         BrowserSnapshot? snapshot, RetainedAsyncDisposal failedAcquisitionCleanup,
-        Action<string, object>? trace, CancellationToken token, Func<INativeSceneDrawRoute>? drawRouteFactory = null)
+        Action<string, object>? trace, CancellationToken token, Func<INativeSceneDrawRoute>? drawRouteFactory = null,
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(failedAcquisitionCleanup);
-        if (snapshot is null) return new NativeSceneInput(document, sceneIndex) { DrawRouteFactory = drawRouteFactory };
+        NativeSceneColorPolicy.ValidateProgram(colorDomain, drawRouteFactory is not null);
+        if (snapshot is null) return new NativeSceneInput(document, sceneIndex)
+            { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain };
         var lease = snapshot.AcquireLease();
         ObservedBrowserLease? observed = null;
         try
         {
             observed = new ObservedBrowserLease(lease, trace);
-            return new NativeSceneInput(document, sceneIndex, observed) { DrawRouteFactory = drawRouteFactory };
+            return new NativeSceneInput(document, sceneIndex, observed)
+                { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain };
         }
         catch (Exception failure)
         {
@@ -103,6 +108,25 @@ public sealed class NativeSceneInput : IAsyncDisposable
         return new NativeSceneInput(document, sceneIndex, sourceOwner, true) { DrawRouteFactory = drawRouteFactory };
     }
 
+    /// <summary>Retains a complete application program and explicit color contract in unchanged source coordinates.</summary>
+    /// <param name="document">The exact immutable document retained through preparation and native retirement.</param>
+    /// <param name="drawRouteFactory">Creates a fresh resource-free route on the native owner thread.</param>
+    /// <param name="sceneIndex">The original selected scene.</param>
+    /// <param name="colorDomain">The immutable scene-wide color arithmetic and output contract.</param>
+    /// <param name="sourceOwner">Optional ownership transferred only after argument validation succeeds.</param>
+    /// <returns>A fresh owned input; this method never invokes the route factory.</returns>
+    /// <exception cref="ArgumentNullException">The document or factory is absent.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The scene index or color domain is invalid.</exception>
+    public static NativeSceneInput CreateInSourceCoordinates(ModelDocument document,
+        Func<INativeSceneDrawRoute> drawRouteFactory, int sceneIndex, NativeSceneColorDomain colorDomain,
+        IAsyncDisposable? sourceOwner = null)
+    {
+        ArgumentNullException.ThrowIfNull(drawRouteFactory);
+        NativeSceneColorPolicy.Validate(colorDomain);
+        return new NativeSceneInput(document, sceneIndex, sourceOwner, true)
+            { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain };
+    }
+
     /// <summary>Shares exact source ownership while recording an explicit coordinate policy.</summary>
     /// <param name="document">The immutable source retained by identity.</param>
     /// <param name="sceneIndex">The selected source scene.</param>
@@ -136,6 +160,10 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// </remarks>
     public Func<INativeSceneDrawRoute>? DrawRouteFactory { get; init; }
 
+    /// <summary>Gets the immutable whole-scene color contract; existing inputs retain linear-light sRGB behavior.</summary>
+    /// <remarks>Display-space output requires complete application route coverage and opaque presentation/capture.</remarks>
+    public NativeSceneColorDomain ColorDomain { get; init; }
+
     /// <summary>Creates the coherent evaluator selected by this input without changing native capability admission.</summary>
     /// <param name="minimumReciprocalCondition">The preparation's explicit normal condition policy.</param>
     /// <param name="cancellationToken">Cancels ordinary pose validation and sample preparation.</param>
@@ -155,6 +183,7 @@ public sealed class NativeSceneInput : IAsyncDisposable
     internal SceneSampleEvaluator CreateSampleEvaluator(double minimumReciprocalCondition,
         bool retainSourceMaterials, CancellationToken cancellationToken)
     {
+        NativeSceneColorPolicy.ValidateProgram(ColorDomain, DrawRouteFactory is not null);
         if (DrawRouteFactory is not null)
         {
             return SceneSampleEvaluator.CreateRetainingSourceGeometry(Document, UsesSourceCoordinates,

@@ -58,8 +58,8 @@ internal sealed class ScenePipelineResources : IDisposable
         new("TEXCOORD", 10, Format.R32G32_Float, NativeSceneVertexLayout.ClearcoatNormalTexCoordOffset, 0)
     ];
 
-    /// <summary>The one exact sRGB output view expected from the containing frame-target owner.</summary>
-    private static readonly Format[] TargetFormats = [Format.B8G8R8A8_UNorm_SRgb];
+    /// <summary>The exact immutable output view expected from the containing frame-target owner.</summary>
+    private readonly Format[] _targetFormats;
 
     /// <summary>Exact instance, triangle and raster-depth bits written by the inspection shader.</summary>
     private static readonly Format[] InspectionTargetFormats = [Format.R32G32B32A32_UInt];
@@ -97,13 +97,16 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <summary>Publishes managed ownership and registers every future native release before allocating native resources.</summary>
     /// <param name="device">Borrowed native device whose owner thread and lifetime enclose this component.</param>
     /// <param name="sampleCount">One or four visible color/depth samples; inspection and mip generation remain single-sampled.</param>
+    /// <param name="colorDomain">The immutable scene color arithmetic, including the final selection pass.</param>
     /// <exception cref="ArgumentNullException">The device is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The sample count is neither one nor four.</exception>
-    internal ScenePipelineResources(Direct3D12Device device, uint sampleCount = 1)
+    internal ScenePipelineResources(Direct3D12Device device, uint sampleCount = 1,
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
     {
         ArgumentNullException.ThrowIfNull(device);
         if (sampleCount is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(sampleCount));
         _device = device;
+        _targetFormats = [NativeSceneColorPolicy.TargetFormat(colorDomain)];
         _sampleCount = sampleCount;
         _resources.Add(ReleasePipelineResources, "native scene pipeline family");
     }
@@ -492,7 +495,7 @@ internal sealed class ScenePipelineResources : IDisposable
             },
             InputLayout = new InputLayoutDescription(VertexElements),
             PrimitiveTopologyType = PrimitiveTopologyType.Triangle,
-            RenderTargetFormats = TargetFormats,
+            RenderTargetFormats = _targetFormats,
             DepthStencilFormat = Format.D32_Float,
             SampleDescription = new SampleDescription(sampleCount, 0),
             SampleMask = uint.MaxValue
@@ -514,7 +517,7 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <summary>Applies Bethesda's final, depth-independent line policy using the existing root-constant layout.</summary>
     /// <param name="vertexShader">Compiled position-only selection vertex entry.</param>
     /// <param name="pixelShader">Compiled constant-color selection pixel entry.</param>
-    /// <returns>A line pipeline matching the visible scene's sample count, sRGB output and depth attachment formats.</returns>
+    /// <returns>A line pipeline matching the visible scene's sample count, declared color view and depth attachment formats.</returns>
     private GraphicsPipelineStateDescription CreateSelectionDescription(byte[] vertexShader, byte[] pixelShader)
     {
         var description = CreateDescription(SceneAlphaMode.Blend, true, false, vertexShader, pixelShader, true,

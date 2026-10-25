@@ -168,6 +168,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         ArgumentNullException.ThrowIfNull(graphics);
         _options = options ?? new NativeWorldScenePresenterOptions();
+        NativeSceneColorPolicy.ValidateProgram(_options.ColorDomain, _options.DrawRouteFactory is not null);
         _view.Configure(graphics);
         _view.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
         _view.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -529,7 +530,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             var composed = map.Document;
             // World cameras, placements and collision already share these exact source-coordinate numbers.
             var replaced = await _view.ReplaceAsync(
-                _ => Task.FromResult(NativeSceneInput.CreateInSourceCoordinates(composed, composed.DefaultSceneIndex)), preparation,
+                _ => Task.FromResult(_options.CreateInput(composed)), preparation,
                 appearance, Limits, cancellationToken);
             RequireCurrent(operation, cancellationToken);
             if (!replaced)

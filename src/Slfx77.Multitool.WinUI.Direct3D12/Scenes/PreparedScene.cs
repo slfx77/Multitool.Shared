@@ -44,6 +44,9 @@ internal sealed class PreparedScene : IAsyncDisposable
     /// <summary>Gets the original selected scene index, never inferred from a display name.</summary>
     internal int SceneIndex => _input.SceneIndex;
 
+    /// <summary>Gets the exact immutable color arithmetic retained by this source.</summary>
+    internal NativeSceneColorDomain ColorDomain => _input.ColorDomain;
+
     /// <summary>Gets the input's resource-free route factory, borrowed until native and source retirement completes.</summary>
     /// <remarks>CPU preparation preserves this delegate without invoking it or constructing native route ownership.</remarks>
     internal Func<INativeSceneDrawRoute>? DrawRouteFactory
@@ -210,6 +213,7 @@ internal sealed class PreparedScene : IAsyncDisposable
             var evaluator = input.CreateSampleEvaluator(options.MinimumReciprocalCondition, true, cancellationToken);
             var samples = evaluator.CreateWorkspace(input.SceneIndex, options.MaximumSampleBytes, cancellationToken);
             evaluator.EvaluateRest(samples, cancellationToken);
+            NativeSceneColorPolicy.ValidateMaterials(input.ColorDomain, samples.Pose, cancellationToken);
             Bounds3? previewBounds = null;
             if (measurePreviewBounds)
             {

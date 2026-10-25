@@ -7,10 +7,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>Admits a common scene color/depth sample count from the actual graphics adapter's capabilities.</summary>
 internal static class SceneMultisampling
 {
-    /// <summary>Selects four samples only when sRGB rendering, blending, resolve and matching depth support are available.</summary>
+    /// <summary>Selects four samples only when the declared color format supports rendering, blending, resolve and matching depth.</summary>
     /// <param name="device">Borrowed initialized device queried on its owning thread.</param>
     /// <param name="preferred">Four for multisampling when supported, or one for the existing direct-target path.</param>
     /// <param name="requireSampleLoad">Also requires typed multisample shader reads for the opaque transmission snapshot.</param>
+    /// <param name="colorDomain">The immutable color format used by views, blending and resolve.</param>
     /// <returns>Four at quality zero when every required capability is present; otherwise one.</returns>
     /// <remarks>
     ///     Only reported capability absence selects one sample. Device/query failures propagate; allocation
@@ -19,7 +20,8 @@ internal static class SceneMultisampling
     /// <exception cref="ArgumentNullException">The device is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The preference is neither one nor four.</exception>
     /// <exception cref="InvalidOperationException">The device is unavailable or the call occurs on another thread.</exception>
-    internal static uint SelectSampleCount(Direct3D12Device device, uint preferred = 4, bool requireSampleLoad = false)
+    internal static uint SelectSampleCount(Direct3D12Device device, uint preferred = 4, bool requireSampleLoad = false,
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
     {
         ArgumentNullException.ThrowIfNull(device);
         device.VerifyAccess();
@@ -27,15 +29,21 @@ internal static class SceneMultisampling
             throw new InvalidOperationException("Scene sample admission requires an initialized device.");
         if (preferred is not (1 or 4))
             throw new ArgumentOutOfRangeException(nameof(preferred), "Scene targets support one or four samples.");
+        var colorFormat = NativeSceneColorPolicy.TargetFormat(colorDomain);
+        if (colorDomain == NativeSceneColorDomain.DisplaySrgbOpaque &&
+            !SupportsFormat(device.Device, colorFormat, FormatSupport1.Texture2D | FormatSupport1.RenderTarget | FormatSupport1.Blendable))
+        {
+            throw new NotSupportedException("The adapter does not support display-space UNORM rendering and blending.");
+        }
         if (preferred == 1) return 1;
         var colorRequired = FormatSupport1.Texture2D | FormatSupport1.RenderTarget |
                             FormatSupport1.Blendable | FormatSupport1.MultisampleRendertarget |
                             FormatSupport1.MultisampleResolve;
         if (requireSampleLoad) colorRequired |= FormatSupport1.MultisampleLoad | FormatSupport1.ShaderLoad;
         const FormatSupport1 depthRequired = FormatSupport1.Texture2D | FormatSupport1.DepthStencil;
-        return SupportsFormat(device.Device, Format.B8G8R8A8_UNorm_SRgb, colorRequired) &&
+        return SupportsFormat(device.Device, colorFormat, colorRequired) &&
                SupportsFormat(device.Device, Format.D32_Float, depthRequired) &&
-               SupportsSamples(device.Device, Format.B8G8R8A8_UNorm_SRgb, preferred) &&
+               SupportsSamples(device.Device, colorFormat, preferred) &&
                SupportsSamples(device.Device, Format.D32_Float, preferred)
             ? preferred
             : 1;

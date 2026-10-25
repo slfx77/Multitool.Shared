@@ -35,4 +35,7 @@ internal readonly struct NativeSceneDrawState
     internal required InspectionTriangleFaces InspectionFaces { get; init; }
     /// <summary>Gets the actual sample count of this pass.</summary>
     internal required uint SampleCount { get; init; }
+
+    /// <summary>Gets the immutable scene color arithmetic; inspection retains its independent integer output.</summary>
+    internal required NativeSceneColorDomain ColorDomain { get; init; }
 }

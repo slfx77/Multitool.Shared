@@ -25,6 +25,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal sealed class SceneRenderer : INativeViewportRenderer
 {
     private readonly SceneRenderBudget _budget;
+    private readonly NativeSceneColorDomain _colorDomain;
     private readonly Func<INativeSceneDrawRoute>? _drawRouteFactory;
     private IDirect3D12NativeSceneDrawRoute? _drawRoute;
     [SuppressMessage("Usage", "CA2213", Justification =
@@ -96,12 +97,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="parameters">Initial coherent camera and lighting sample.</param>
     /// <param name="sampleCount">One or four preferred color/depth samples; unsupported devices retain one sample.</param>
     /// <param name="drawRouteFactory">Optional resource-free application route owner created on the native thread.</param>
+    /// <param name="colorDomain">Immutable whole-scene color arithmetic; display-space output requires a complete application route.</param>
     /// <exception cref="InvalidOperationException">The sample owner has no complete published sample.</exception>
     internal SceneRenderer(SceneSampleWorkspace samples, SceneTexturePixels pixels,
         SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
-        Func<INativeSceneDrawRoute>? drawRouteFactory = null)
-        : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount)
+        Func<INativeSceneDrawRoute>? drawRouteFactory = null,
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
+        : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount, colorDomain)
     {
+        NativeSceneColorPolicy.ValidateProgram(colorDomain, drawRouteFactory is not null);
         _samples = samples;
         _drawRouteFactory = drawRouteFactory;
     }
@@ -113,16 +117,21 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="budget">Separate aligned native allocation limits.</param>
     /// <param name="parameters">Initial coherent camera and linear lighting sample.</param>
     /// <param name="sampleCount">One or four preferred color/depth samples; unsupported devices retain one sample.</param>
+    /// <param name="colorDomain">The immutable target arithmetic, validated before native initialization.</param>
     /// <exception cref="ArgumentNullException">A required prepared input is null.</exception>
     /// <exception cref="ArgumentException">Prepared inputs do not share the same exact source domain.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The requested sample count is neither one nor four.</exception>
     internal SceneRenderer(ScenePoseWorkspace pose, SceneNormalWorkspace normals, SceneTexturePixels pixels,
-        SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1)
+        SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
     {
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentNullException.ThrowIfNull(normals);
         ArgumentNullException.ThrowIfNull(pixels);
         ArgumentNullException.ThrowIfNull(parameters);
+        NativeSceneColorPolicy.ValidateBackground(colorDomain, parameters.BackgroundAlpha,
+            parameters.ScreenBackground is not null);
+        NativeSceneColorPolicy.ValidateMaterials(colorDomain, pose, CancellationToken.None);
         if (sampleCount is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(sampleCount));
         if (!ReferenceEquals(pixels.Pose, pose) || !ReferenceEquals(normals.Document, pose.Document) ||
             !ReferenceEquals(normals.Instances, pose.Instances))
@@ -132,6 +141,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _renderNormals = normals;
         _pixels = pixels;
         _budget = budget;
+        _colorDomain = colorDomain;
         _preferredSampleCount = sampleCount;
         _parameters = parameters;
         _hasScreenBackground = parameters.ScreenBackground is not null;
@@ -273,6 +283,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         ArgumentNullException.ThrowIfNull(parameters);
+        NativeSceneColorPolicy.ValidateBackground(_colorDomain, parameters.BackgroundAlpha,
+            parameters.ScreenBackground is not null);
         if ((parameters.ScreenBackground is not null) != _hasScreenBackground)
         {
             throw new NotSupportedException("A scene renderer keeps the screen background presence it was created with.");
@@ -374,7 +386,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private void InitializeResources(in Direct3D12PreparationContext context)
     {
         var device = _device!;
-        SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, _hasTransmission);
+        NativeSceneColorPolicy.ValidateProgram(_colorDomain, _drawRouteFactory is not null);
+        SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, _hasTransmission, _colorDomain);
         CaptureSample();
         VerifySamples();
         (int MeshIndex, int PrimitiveIndex)[] sourceNormals = [];
@@ -391,6 +404,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             var declarations = route.Primitives ??
                 throw new ArgumentException("A draw route must declare its source primitives.");
             var snapshot = declarations.ToArray();
+            NativeSceneColorPolicy.ValidateCoverage(_colorDomain, _pose, snapshot);
             _attributeBuffers = new SceneAttributeBuffers(device, _pose, snapshot);
             _resources.Add(_attributeBuffers, "application scene source attributes");
             sourceNormals = snapshot.Where(static primitive => primitive.NormalPolicy == NativeSceneNormalPolicy.Source)
@@ -414,13 +428,13 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _selectionOverlay.Initialize();
         _resources.Add(_textureResources, "scene texture graphs");
         InitializeTextures(_budget.TextureBytes, default);
-        _pipeline = new ScenePipelineResources(device, SampleCount);
+        _pipeline = new ScenePipelineResources(device, SampleCount, _colorDomain);
         _resources.Add(_pipeline, "scene pipelines");
         _pipeline.Initialize();
         if (_hasTransmission) _pipeline.PrepareTransmissionPipelines();
         if (_hasViewDepthOffsets) _pipeline.PrepareViewDepthOffsetPipelines();
         InitializeScreenBackground(device);
-        _targets = new SceneFrameTargets(device, SampleCount);
+        _targets = new SceneFrameTargets(device, SampleCount, _colorDomain);
         _resources.Add(_targets, "scene frame targets");
     }
 
@@ -804,7 +818,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         RestoreSceneBindings(commands, target);
         // Straight source alpha composes into premultiplied target color, including a translucent clear.
         var alpha = _parameters.BackgroundAlpha;
-        var background = _parameters.Background * alpha;
+        var background = NativeSceneColorPolicy.TargetColor(_parameters.Background, _colorDomain) * alpha;
         commands.ClearRenderTargetView(_targets!.ColorTarget,
             new Color4(background.X, background.Y, background.Z, alpha));
         commands.ClearDepthStencilView(_targets.DepthTarget, ClearFlags.Depth, 1, 0);
@@ -834,7 +848,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             if (Draw(in context, instance)) RestoreSceneBindings(commands, target);
         }
 
-        _selectionOverlay!.Draw(commands, _pipeline!, _parameters.ViewProjection);
+        _selectionOverlay!.Draw(commands, _pipeline!, _parameters.ViewProjection, _colorDomain);
         _targets.ResolveTo(commands, color);
         readback?.Record(commands, color, ResourceStates.RenderTarget);
     }
@@ -1000,7 +1014,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 BaseColor = sampledMaterial.BaseColor, Emission = sampledMaterial.Emission,
                 SpecularColor = sampledMaterial.SpecularColor, WindingClockwise = winding,
                 Pass = pass,
-                InspectionFaces = inspectionFaces, SampleCount = inspection ? 1 : SampleCount
+                InspectionFaces = inspectionFaces, SampleCount = inspection ? 1 : SampleCount,
+                ColorDomain = _colorDomain
             };
             var draw = new NativeSceneDrawContext(in context, _pose, _geometry!, _attributeBuffers!,
                 route, instanceIndex, in state, ScreenBackgroundAllocationBytes);

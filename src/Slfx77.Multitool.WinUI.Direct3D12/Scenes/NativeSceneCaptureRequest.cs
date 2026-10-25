@@ -104,6 +104,13 @@ public sealed class NativeSceneCaptureRequest
     /// </remarks>
     public bool IgnoreOutputAlpha { get; init; }
 
+    /// <summary>Gets the scene color contract included in capture identity and checked against the acquired source.</summary>
+    /// <remarks>
+    /// Display-space capture requires BackgroundAlpha equal to one, IgnoreOutputAlpha true and no screen background.
+    /// Unsupported requests are refused before source acquisition; no background or alpha option is silently changed.
+    /// </remarks>
+    public NativeSceneColorDomain ColorDomain { get; init; }
+
     /// <summary>Gets the original document clip to sample, or null for the rest pose.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The index is negative.</exception>
     public int? ClipIndex

@@ -5,7 +5,7 @@ using Vortice.DXGI;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Owns matching scene depth and optional multisample color targets with linear sRGB blending and resolve.</summary>
+/// <summary>Owns matching scene depth and optional multisample color targets in one immutable color domain.</summary>
 /// <remarks>
 ///     Register this owner before Prepare. It creates no second swap chain or presentation loop.
 ///     The native owner retains the borrowed target through rendering and establishes GPU retirement
@@ -13,8 +13,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// </remarks>
 /// <param name="device">Borrowed device on its owning UI thread.</param>
 /// <param name="sampleCount">One or four samples, already admitted for the color/depth formats by the device owner.</param>
-internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCount = 1) : IDisposable
+/// <param name="colorDomain">The exact color RTV and resolve interpretation, fixed for this owner's lifetime.</param>
+internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCount = 1,
+    NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb) : IDisposable
 {
+    private readonly Format _colorFormat = NativeSceneColorPolicy.TargetFormat(colorDomain);
     private readonly RetiredResourceDisposal _descriptors = new();
     private readonly ID3D12Resource?[] _viewSources = new ID3D12Resource?[Direct3D12Device.FrameSlotCount];
     private int _colorView;
@@ -70,7 +73,7 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
         ? sampleCount
         : throw new ArgumentOutOfRangeException(nameof(sampleCount), "Scene targets support one or four samples.");
 
-    /// <summary>Gets the active color-target descriptor with explicit sRGB conversion and linear blending.</summary>
+    /// <summary>Gets the active color-target descriptor with the owner's explicit color arithmetic.</summary>
     internal CpuDescriptorHandle ColorTarget
     {
         get
@@ -178,7 +181,7 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
 
         device.Device.CreateRenderTargetView(color, new RenderTargetViewDescription
         {
-            Format = Format.B8G8R8A8_UNorm_SRgb,
+            Format = _colorFormat,
             ViewDimension = SampleCount > 1
                 ? RenderTargetViewDimension.Texture2DMultisampled
                 : RenderTargetViewDimension.Texture2D,
@@ -189,12 +192,12 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
         _colorView = available;
     }
 
-    /// <summary>Resolves linear scene coverage into the current borrowed target without changing its encoded color space.</summary>
+    /// <summary>Resolves scene coverage in the declared arithmetic domain without another output encoding step.</summary>
     /// <param name="commands">This device's active recorder; no new command list or submission is created.</param>
     /// <param name="destination">The exact borrowed target from the last preparation, currently in RenderTarget state.</param>
     /// <remarks>
     ///     Single-sample rendering requires no commands. Multisample rendering resolves between typeless BGRA
-    ///     resources with an sRGB interpretation, then copies the encoded bytes to the compatible borrowed target.
+    ///     resources using the declared sRGB or display-UNORM interpretation, then copies their encoded bytes to the borrowed target.
     ///     Color and destination return to RenderTarget; the resolve intermediate returns to ResolveDest. The caller
     ///     restores render-target bindings before any further draws. A failed recording must not be replayed.
     /// </remarks>
@@ -212,7 +215,7 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
         if (SampleCount == 1) return;
         commands.UnsetRenderTargets();
         commands.ResourceBarrierTransition(_color!, ResourceStates.RenderTarget, ResourceStates.ResolveSource);
-        commands.ResolveSubresource(_resolved!, 0, _color!, 0, Format.B8G8R8A8_UNorm_SRgb);
+        commands.ResolveSubresource(_resolved!, 0, _color!, 0, _colorFormat);
         commands.ResourceBarrierTransition(_color!, ResourceStates.ResolveSource, ResourceStates.RenderTarget);
         commands.ResourceBarrierTransition(_resolved!, ResourceStates.ResolveDest, ResourceStates.CopySource);
         commands.ResourceBarrierTransition(destination, ResourceStates.RenderTarget, ResourceStates.CopyDest);

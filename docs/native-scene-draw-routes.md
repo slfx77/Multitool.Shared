@@ -10,6 +10,8 @@ not create another viewport or animation clock.
 Set `NativeSceneInput.DrawRouteFactory` for direct preparation or capture. Set
 `NativeScenePresentation.DrawRouteFactory` when using `NativeScenePresenter`.
 Both paths carry the factory through `PreparedScene` into the same renderer.
+`NativeWorldScenePresenterOptions.DrawRouteFactory` receives the exact complete
+composed world document and follows that same preparation and retirement path.
 
 ```csharp
 new NativeSceneInput(document, sceneIndex, sourceOwner)
@@ -104,11 +106,40 @@ material, topology, animation or shader-displacement capabilities.
 ## Recording and ownership
 
 The route owns its complete root signature, pipelines and application resources.
-Reuse `ShaderPipelineResources` and the existing shader compiler. Color targets
+Reuse `ShaderPipelineResources` and the existing shader compiler. Default color targets
 use `B8G8R8A8_UNorm_SRgb` with the admitted sample count and `D32_Float` depth.
 Inspection uses single-sample `R32G32B32A32_UInt` and `D32_Float`.
 Disable blending explicitly for integer targets: the pinned Vortice
 `BlendDescription.Opaque` preset still enables One/Zero blending.
+
+### Whole-scene display-space arithmetic
+
+Legacy programs that blend original display RGB can explicitly declare
+`NativeSceneColorDomain.DisplaySrgbOpaque` on the input or presentation. World
+presenters accept the same immutable declaration in their options. This selects
+`B8G8R8A8_UNorm` for color views, pipelines and multisample resolves; shaders
+output display RGB directly. `context.ColorDomain` and `context.ColorFormat`
+describe the active callback. Integer inspection remains unchanged.
+
+Every selected primitive must have an application route, including currently
+hidden geometry. Mixed stock draws, stock split blending (`SceneAlphaMode.Blend`),
+transmission and separate screen-background sources are refused. Source material
+state is never rewritten to gain admission. Existing ordering, deformation and
+material capability restrictions still apply; this color contract does not
+establish a game's draw order or shader equation.
+
+Capture requests must explicitly select the same domain, `BackgroundAlpha = 1`
+and `IgnoreOutputAlpha = true`. Output retains display-encoded RGB and forces
+alpha to 255 without unpremultiplying it. Transparent requests are refused;
+existing transparent thumbnail recipes retain the default linear-light domain.
+Background and selection colors keep their existing linear UI definition and
+are encoded before display-domain blending. Texture SRV interpretation does not
+change: a program needing original display texels must explicitly use the
+existing raw texture binding rather than reinterpret all source textures.
+
+The shared thumbnail identity includes the color domain and renderer revision.
+Applications must also identify their program revision in their existing source
+recipe key; delegate identity is not a persistent shader identity.
 
 Callbacks receive corrected projection and lighting, sampled material factors,
 winding, wireframe policy and an explicit pass. Preserve ordinary, opaque-only

@@ -161,16 +161,24 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 ## Active work and next actions
 
-**October 25, current integration batch (15:43 CDT):** M1 remains accepted;
+**October 25, current integration batch (16:12 CDT):** M1 remains accepted;
 M2-M6 stay open. Mesh/map rendering and thumbnails, including complete actors,
 are the owner's priority. NMT c4f7d61b commits original native CLI mesh/placed-DDM
 capture and initial Models pane sizing; all affected Full builds, four placed-scene
 checks and the original Xbox boombox five-view capture pass. The earlier60 focused
 cases retain their source binding. BMT27d591291 commits the full-actor thumbnail
 producer after independent review, all three Full builds,90focused cases and
-four actual original actor captures. NMT's reviewed PSXv3 packet shader/adapter is
-in its serial qualification batch, using the
-same viewer, CLI and thumbnail preparation. Original Lydia native CLI and
+four actual original actor captures. NMT's PSXv3 packet adapter passed Full portable
+and Tests compilation (806/1618 warnings, zero errors), but focused execution
+passed160/167: six new cases expose a portable fallback-color range mismatch,
+and original copcar is separately refused by the source-animation admission gate.
+The unused portable carrier and17 new test diagnostics are repaired; copcar's
+actual ANIM declaration is now an expected refusal. Raw R1 failures remain. The
+bounded original search found no complete PSXv3 asset admitted by the strict
+current profile; do not strip animation or effects to manufacture a witness.
+BMT's source-bound portrait framing and CLI creature parity passed source review
+and are running one coherent portable/Tests/Windows batch:22 paths,102 cases
+across53 methods, four inherited files preserved. Native visual acceptance is pending. Original Lydia native CLI and
 Rhalta_2 native map captures already exist, with their limits recorded below.
 SDK work stays serial:4GiB current commit headroom, no physical-RAM floor,
 2processors,1node and6GiB managed heap. **No GUI keyboard/mouse automation while
@@ -476,8 +484,9 @@ rules suffice; no dependency or project upgrade is needed. Microsoft's published
 WinML2.1.74 source mapping now identifies ONNX1.24.6 and its Eigen commit/patches;
 the Eigen archive is accessible and hash-verified in memory. Supplier mapping and
 recipient-source directions are committed at NMT2621fb30/OTV8d8bcb6 and copied
-to their selected publications. AWE/BMT source directions await release of their
-current build guards; downstream agreement terms remain open. The proposed
+to their selected publications. AWE/BMT source directions are committed at AWE d78498cc and BMT b7382f64
+and are present byte-exact in the selected AWE recovery R2 and BMT CLI R3
+publication folders; downstream agreement terms remain open. The proposed
 recipient notice is ready for the release delivery decision; no application-wide
 relicensing or guessed waiver is claimed.
 

@@ -504,7 +504,9 @@ both patches and their application order, archive hashes, MPL source rights and
 the original Microsoft source-request fallback. Their actual published DLLs match
 the package bytes above. NMT checkpoint `2621fb30` and OTV `8d8bcb6` include the
 directions; the corresponding publication folders received the same text-only
-supplement. AWE and BMT delivery remains queued behind their current build guards.
+supplement. AWE checkpoint `d78498cc` and BMT `b7382f64` also include these
+directions. Their selected AWE recovery R2 and BMT CLI R3 publications contain
+byte-exact copies of `SOURCE.md`, `license.txt` and `ThirdPartyNotices.txt`.
 Applicable downstream Microsoft terms remain unresolved. These are open release
 obligations, not reasons to repeat already-passed application builds.
 

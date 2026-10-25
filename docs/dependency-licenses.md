@@ -80,8 +80,8 @@ replacement path. The reviewed completion approach is a corresponding-source and
 relink companion for the existing native payload, with the applicable notices and
 permissions; a generic upstream URL is not treated as that deliverable. Cairo's
 source obligations and platform runtime terms also remain in this finite
-distribution check. No custom native rebuild or new
-package has been started for that check.
+distribution check. The bounded Windows receiver rebuild and replacement check
+have now passed as described below; no replacement package has been created.
 
 The exact upstream chain is Magick.Native release `2026.1010.1943` at the
 revision above, ImageMagick `211e5b975a0019a88dcef5f84c1193f46738d815`, and
@@ -108,8 +108,9 @@ Both downloaded archives match those sizes and hashes. In-place inspection found
 38 Windows and 67 Linux library archives, all with valid archive headers and
 mapped to 39 pinned source-family entries. The Windows inventory agrees with its
 contents. The identical embedded SBOMs have placeholder build fields and a broad
-component list; they do not prove final native linkage. No binary/source tree was
-extracted. The native release does not publish a complete corresponding-source
+component list; they do not prove final native linkage. That archive inspection
+extracted no binary/source tree; the later Windows receiver staged only its
+required retained inputs. The native release does not publish a complete corresponding-source
 or relink companion, and these dependency archives contain neither MagickCore,
 MagickWand nor Magick.Native link inputs.
 
@@ -137,7 +138,9 @@ input set at acquisition occupies 343,600,424 bytes including the generator and
 receiver instructions. Exact source commits, URLs, sizes and observed
 SHA-256 values are recorded in the existing local inventory; these observed hashes
 are not independent publisher checksums. All 11 Windows library configuration files
-are present. No full source tree has been extracted or package created.
+are present. At acquisition no full source tree was extracted and no package
+was created. The later isolated Windows receiver staging used those retained
+archives.
 
 Acquisition does not establish complete corresponding source. The upstream checkout
 scripts assume Git metadata and fetch remote inputs, so receiver instructions must
@@ -146,15 +149,44 @@ MSVC v145 compiler and Windows SDK are present; MFC, needed to rebuild the Confi
 tool, is absent. The exact upstream Configure release `2026.09.21.1729` executable is retained as
 a build tool: 841,904 bytes, publisher SHA-256
 `7ac3cfa78a829ec2a4d3a6d534fe9f1bc680eb7414f6990d529d0e62a6e54af1`. Its hash and
-size match. This does not establish a source rebuild or successful startup of Configure.
-Source review shows a progress window even with `/noWizard`; the tool remains
-unlaunched while desktop windows are disallowed. No source trees were extracted
-or toolchain installation made for this issue.
+size match. Configure subsequently ran with owner authorization on October 25
+and exited successfully, generating the x64/v145 projects. Its own source rebuild
+remains unverified; using the retained executable does not close that gate.
 
-Final linked-component reconciliation and the receiver rebuild/relink path remain
-open. The recipient path must demonstrate rebuilding/relinking with a modified
-dependency and using the replacement native library in the application's image
-checks on Windows x64 and Linux x64. No such replacement check has passed yet.
+### Windows x64 receiver check, October 25
+
+The isolated receiver rebuilt a deliberately modified lqr source object, then
+MagickCore, MagickWand, coders and Magick.Native using the retained inputs. The
+Release Q16, non-HDRI, non-OpenMP replacement DLL is 24,785,408 bytes, SHA-256
+`e4630297e08a7666f3e6448e3965d87fc3d9f5addce3aee2c6db8559204b102e`.
+The [receiver recipe](../TestOutput/deadline-platform-20261024/magick-relink-inputs/receiver-windows-x64.md)
+records the executed build commands and scoped runtime evidence.
+
+A fresh managed child reported the actual loaded receiver path and hash. An
+exact fresh marker from the test initializer in the modified lqr object
+was produced by that child, the three passing existing PNG cases, and the AWE
+`canvas --frame 0` replacement run. The original upstream 70x46 PNG produced
+byte-identical baseline/replacement AWE outputs: 8,104 bytes, SHA-256
+`4f2f4bcd633ce9caecbc02d3b5f9da646ca9a9634a0e7d22878a882676f7f679`.
+All four runtime children exited normally; both copied output DLLs were restored
+exactly and the package cache was unchanged. The [runtime receipt](../TestOutput/deadline-platform-20261024/magick-receiver-runtime-r1/receipt.json)
+retains those results. Actual module-path enumeration is from the direct child;
+the tests and AWE runs have exact initializer markers and guarded replacement
+paths, not successful external module-path samples.
+
+This passes the bounded Windows modified-object/relink/replacement gate. It
+proves execution of the added initialization routine, not lqr's original
+liquid-rescale algorithm or full native codec parity. The DLL remains a receiver
+test artifact; no package selection or published application was replaced.
+
+Remaining distribution work is to reconcile the actual components and patches
+linked into each selected Windows/Linux payload, complete the corresponding
+source and relink companion with its build tools/instructions and applicable
+notices/permissions, and inspect the delivered recipient materials. The Linux
+x64 modified-dependency rebuild/relink and application replacement check has not
+run. The Windows lqr check does not qualify all 11 covered families, resolve
+Cairo/platform-runtime terms, prove byte-reproducible upstream binaries, or
+establish complete licensing or release readiness.
 
 ## Historical package captures
 

@@ -464,6 +464,50 @@ shipped component. Matching those covered-component versions to available source
 recipient directions and applicable downstream terms remains open. This check did
 not change packages, licenses or public-distribution authorization.
 
+The actual WebView2 Core, managed projection and x64 loader match version
+1.0.3967.48 in BMT and 1.0.3719.77 in AWE, NMT and OTV. This does not imply that
+the Chromium runtime itself is bundled. The exact package `LICENSE.txt` (1487
+bytes, SHA-256 `0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55`)
+and `NOTICE.txt` (3894 bytes, SHA-256
+`106423785c5b7eba0a8e61d1837f2132e9c828e20ad530f565d981c1df60dd90`) are identical
+between those two versions. AWE already delivered both. The missing NMT and OTV
+copies have now been added under each application's versioned `LICENSES/nuget`
+tree, which its existing publish rules include. Their current published folders
+also received the two texts as an explicit notice-only supplement; no compiled
+binary or prior qualification receipt changed. BMT's corresponding source copies
+are included in its current integration candidate. The supplemental receipt is
+`TestOutput/deadline-platform-20261024/nmt-otv-webview2-notice-supplement-20261025.json`.
+
+The remaining Microsoft covered-source question has been narrowed to an actual
+Windows ML payload: `onnxruntime.dll`, file/product version
+`1.24.20260504.1.7444c45`, SHA-256
+`3cffeff2d7c25b247a814212baab70eb1f37d727335d4c813ed73785df80a794`.
+Microsoft's [published version mapping](https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/onnx-versions)
+identifies Windows ML 2.1.74 as ONNX Runtime 1.24.6, commit
+`800ac32bc82d562c611d641b1112a8aa9f90c4f9`. Its
+[dependency declaration](https://github.com/microsoft/onnxruntime/blob/800ac32bc82d562c611d641b1112a8aa9f90c4f9/cmake/deps.txt)
+pins Eigen `1d8b82b0740839c0de7f1242a3585e3390ff5f33`. Its
+[Eigen integration](https://github.com/microsoft/onnxruntime/blob/800ac32bc82d562c611d641b1112a8aa9f90c4f9/cmake/external/eigen.cmake)
+also identifies two published patches in `cmake/patches/eigen/` at that commit.
+The declared 4075744-byte Eigen source archive was retrieved and verified against
+the declared SHA-1 `05b19b49e6fbb91246be711d801160528c135e34`; its SHA-256 is
+`6a60d76351f97132669daeeb721d6bf14b008101883ad2d687a3201c5c461eb0`, and it contains
+`Eigen/Core` and `COPYING.MPL2`. The archive was inspected in memory rather than
+duplicated in each checkout. This establishes access to the supplier-declared
+source, not reproduction of the Microsoft binary. The DLL's version-resource
+suffix differs from the published source mapping and is retained explicitly;
+it is not silently substituted for Microsoft's release declaration.
+
+The recipient source directions are now delivered in NMT and OTV at
+`LICENSES/nuget/microsoft.windows.ai.machinelearning/2.1.74/SOURCE.md`, including
+both patches and their application order, archive hashes, MPL source rights and
+the original Microsoft source-request fallback. Their actual published DLLs match
+the package bytes above. NMT checkpoint `2621fb30` and OTV `8d8bcb6` include the
+directions; the corresponding publication folders received the same text-only
+supplement. AWE and BMT delivery remains queued behind their current build guards.
+Applicable downstream Microsoft terms remain unresolved. These are open release
+obligations, not reasons to repeat already-passed application builds.
+
 ## External development tools
 
 These tools are separate from the NuGet inventory and application distributions.

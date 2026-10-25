@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
@@ -26,6 +27,8 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device, uint sampleCo
         sampleCount is 1 or 4 ? sampleCount : throw new ArgumentOutOfRangeException(nameof(sampleCount));
 
     private ulong _allocation;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "Prepare registers the color mip resource in _resources immediately after creation. Replacement drains GPU work first; Dispose drains the retained collection after caller-proven retirement and preserves failed releases for retry.")]
     private ID3D12Resource? _color;
     private uint _height;
     private ushort _mips;
@@ -35,11 +38,15 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device, uint sampleCo
     private ID3D12Resource? _preparedSamplesSource;
     private ID3D12Resource? _preparedSource;
     private RetiredResourceDisposal _resources = new();
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "Prepare registers the multisample resource in _resources before creating its view. Replacement drains GPU work first; Dispose drains the retained collection after caller-proven retirement and preserves failed releases for retry.")]
     private ID3D12Resource? _samples;
     private ShaderPassResourceBinding? _samplesBinding;
     private ShaderPassResourceBinding? _snapshotBinding;
     private bool _stopping;
     private uint _targetIncrement;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "Prepare registers the render-target descriptor heap in _resources before writing views. Dispose drains that collection only after caller-proven retirement, retaining failed releases and this field for retry.")]
     private ID3D12DescriptorHeap? _targets;
     private uint _width;
 

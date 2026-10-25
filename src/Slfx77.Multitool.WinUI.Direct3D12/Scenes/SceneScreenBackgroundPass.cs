@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
@@ -47,11 +48,17 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
     private RetiredResourceDisposal _imageResources = new();
     private bool _initializationAttempted;
     private bool _initialized;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "This borrowed PSO belongs to _pipelines. The constructor registers ReleasePipelines before native initialization; retired disposal drains that callback and preserves failed pipeline/root releases for retry.")]
     private ID3D12PipelineState? _pipeline;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "The constructor registers ReleasePipelines in _pipelineResources before initialization. Dispose drains that retained callback after caller-proven GPU retirement; the family and fields clear only after its disposal succeeds.")]
     private ShaderPipelineResources? _pipelines;
     private bool _prepared;
     private uint[] _staging = [];
     private bool _stopping;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "EnsureCapacity registers the texture in _imageResources before writing its view or publishing this field. Replacement drains GPU work first; Dispose drains that collection after retirement and retains failed releases for retry.")]
     private ID3D12Resource? _texture;
 
     /// <summary>Retains the device and sample count; no native resource is created yet.</summary>

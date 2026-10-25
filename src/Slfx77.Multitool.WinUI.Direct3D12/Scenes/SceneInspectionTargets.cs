@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Lifetime;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
@@ -22,14 +23,24 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
     private readonly RetiredResourceDisposal _readbackCleanup = new();
     private readonly RetiredResourceDisposal _targetsCleanup = new();
     private int _capacitySlots;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeTargets registers the integer color resource in _targetsCleanup immediately after creation. Dispose drains that collection after caller-proven GPU retirement and retains failed releases for retry.")]
     private ID3D12Resource? _color;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeTargets registers the color descriptor heap in _targetsCleanup before creating its view. Dispose drains that collection after caller-proven GPU retirement and retains failed releases for retry.")]
     private ID3D12DescriptorHeap? _colorTargets;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeTargets registers the depth resource in _targetsCleanup immediately after creation. Dispose drains that collection after caller-proven GPU retirement and retains failed releases for retry.")]
     private ID3D12Resource? _depth;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeTargets registers the depth descriptor heap in _targetsCleanup before creating its view. Dispose drains that collection after caller-proven GPU retirement and retains failed releases for retry.")]
     private ID3D12DescriptorHeap? _depthTargets;
     private bool _faulted;
     private PlacedSubresourceFootPrint _footprint;
     private int _mappedLength;
     private bool _readAttempted;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "Prepare registers the readback resource in _readbackCleanup immediately after creation and drains previous GPU work before replacement. Dispose retains that collection and the field until its release succeeds.")]
     private ID3D12Resource? _readback;
     private ulong _readbackAllocationBytes;
     private bool _ready;

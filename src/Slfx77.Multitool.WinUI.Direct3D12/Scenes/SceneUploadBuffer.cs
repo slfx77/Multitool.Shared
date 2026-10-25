@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D12;
@@ -14,6 +15,8 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
 {
     private bool _initializationAttempted;
     private NativeBufferBlocks? _blocks;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "EnsureBlock returns a borrowed block owned by _blocks and its residency ledger before native initialization. Dispose releases that owner after caller-proven GPU retirement; failed unmapping or release retains the block and its charge for retry.")]
     private NativeBufferBlock? _block;
     private bool _stopping;
 

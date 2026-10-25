@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
 using Microsoft.UI.Xaml;
@@ -31,6 +32,8 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
         { TextWrapping = TextWrapping.Wrap, MaxWidth = 280, Visibility = Visibility.Collapsed };
 
     private readonly ToggleButton _toggle = new() { MinWidth = 0 };
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "Each capture job owns this linked source and disposes it in SaveCaptureAsync's finally before completing _captureTask. Clear and Dispose cancel the job; DisposeAsync drains that task before borrowed window services retire.")]
     private CancellationTokenSource? _captureCancellation;
     private Task _captureTask = Task.CompletedTask;
     private bool _commandCopied;

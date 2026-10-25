@@ -34,7 +34,11 @@ internal sealed class NativeSceneController : IAsyncDisposable
     private long _cameraCommand;
     private NativeSceneCameraInput? _cameraInput;
     private bool _capturing;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "This is an alias into _requests, which owns each request before work starts. Shutdown drains that retained set; RetireRequestAsync removes an owner only after IsRetired, preserving failed native/source cleanup under the request's explicit retry contract.")]
     private NativeSceneRequest? _current;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "This is an alias into _requests, which owns each request before work starts. Shutdown drains that retained set; RetireRequestAsync removes an owner only after IsRetired, preserving failed native/source cleanup under the request's explicit retry contract.")]
     private NativeSceneRequest? _pendingPreparation;
     private Task<Exception?> _preparationTail = Task.FromResult<Exception?>(null);
     private bool _disposed;

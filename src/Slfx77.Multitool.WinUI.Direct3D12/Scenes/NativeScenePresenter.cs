@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -24,12 +25,18 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private readonly TextBlock _details;
     private readonly NativeSceneDiagnosticControls? _diagnosticControls;
     private readonly RetainedAsyncDisposal _failedAcquisitionCleanup = new();
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "RetireControlsAsync disposes camera input after scene workers drain. Failed native input cleanup remains retained by the scene controller; control-retirement failures remain explicit blockers rather than permitting more presentation work.")]
     private readonly NativeSceneCameraInput _input;
     private readonly NativeSceneInspectionControls? _inspectionControls;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "RetireControlsAsync disposes the map coordinator through its independent control-retirement helper. Cleanup exceptions are retained as permanent retirement blockers; this does not claim arbitrary control cleanup is replayable.")]
     private readonly NativeSceneMapCoordinator? _mapCoordinator;
     private readonly Action<NativeSceneInspectionSnapshot>? _navigateSource;
     private readonly NativeSceneOverlayStage? _overlay;
     private readonly NativeSceneRenderControls? _renderControls;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "RetireControlsAsync first revokes scene-selection admission, then disposes these controls through its independent helper. Cleanup exceptions remain explicit permanent retirement blockers.")]
     private readonly NativeSceneSelectionControls? _sceneControls;
     private readonly HashSet<Task> _sceneTasks = [];
     private readonly Action<string, object>? _trace;
@@ -52,6 +59,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private NativeSceneInspectionSnapshot? _legacyInspection;
     private bool _nativeDisposalRecorded;
     private long _operation;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "The selection worker disposes an unpromoted source in finally; promotion transfers it to _selectedSceneLifetime. ResetSceneSelection retires both lifetimes and attempts disposal even when cancellation callbacks throw.")]
     private CancellationTokenSource? _pendingScene;
     private NativeScenePresentation? _presentation;
     private float? _sceneEyeHeight;

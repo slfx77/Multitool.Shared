@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
@@ -75,17 +76,27 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     private readonly RetiredResourceDisposal _resources = new();
     private readonly Dictionary<int, ShaderDescriptorRange> _samplerDescriptors = [];
     private readonly Dictionary<int, ShaderDescriptorRange> _componentSamplerDescriptors = [];
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "Initialize registers ReleaseUntransferredUploads in _resources before staging allocation. Unsubmitted uploads drain there; RecordUploads transfers this exact collection to device retirement before copies, and failed releases remain retained by the active owner.")]
     private readonly RetiredResourceDisposal _uploads = new();
     private ID3D12DescriptorHeap[] _heaps = [];
     private bool _initializationAttempted;
     private bool _initialized;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "This range is never recycled independently: it remains live until the retired _textureHeap is disposed through _resources. Successful heap disposal invalidates every range; a failed heap release retains its pool and this field for retry.")]
     private ShaderDescriptorRange? _opaqueDescriptors;
     private bool _recorded;
     private bool _recordingAttempted;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeHeaps registers the sampler heap in _resources before Initialize allocates native storage. Dispose drains that collection after caller-proven GPU retirement and retains the heap and failed releases for retry.")]
     private ShaderDescriptorHeap? _samplerHeap;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "This reserved range is never recycled independently: it remains live until the retired _textureHeap is disposed through _resources. Successful heap disposal invalidates every range; a failed heap release retains its pool and this field for retry.")]
     private ShaderDescriptorRange? _screenBackgroundDescriptor;
     private bool _stopping;
     private ulong _textureAllocationBytes;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeHeaps registers the texture heap in _resources before Initialize allocates native storage. Dispose drains that collection after caller-proven GPU retirement and retains the heap and failed releases for retry.")]
     private ShaderDescriptorHeap? _textureHeap;
     private SceneTextureResource[] _textures = [];
     private ulong _uploadAllocationBytes;

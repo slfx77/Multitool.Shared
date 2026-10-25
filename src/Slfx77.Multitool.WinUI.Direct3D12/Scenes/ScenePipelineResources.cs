@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Models;
@@ -75,13 +76,19 @@ internal sealed class ScenePipelineResources : IDisposable
     private bool _viewDepthInitialized;
     private bool _viewDepthInspectionInitializationAttempted;
     private bool _viewDepthInspectionInitialized;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "This is a borrowed PSO from a retained ShaderPipelineResources slot. ReleasePipelineResources disposes that family after caller-proven GPU retirement; failed slot releases retain the root prerequisite and this alias for retry.")]
     private ID3D12PipelineState? _downsamplePipeline;
     private bool _initializationAttempted;
     private bool _initialized;
     private bool _inspectionInitializationAttempted;
     private bool _inspectionInitialized;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "The constructor registers ReleasePipelineResources in _resources before initialization. That callback disposes the complete family and clears this field only on success, retaining failed pipelines and their root prerequisite for retry.")]
     private ShaderPipelineResources? _pipelineResources;
     private ID3D12RootSignature? _rootSignature;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "This is a borrowed PSO from a retained ShaderPipelineResources slot. ReleasePipelineResources disposes that family after caller-proven GPU retirement; failed slot releases retain the root prerequisite and this alias for retry.")]
     private ID3D12PipelineState? _selectionPipeline;
     private bool _stopping;
     private bool _transmissionInitializationAttempted;

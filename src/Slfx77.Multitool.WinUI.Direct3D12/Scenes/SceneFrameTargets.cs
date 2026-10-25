@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Lifetime;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
@@ -19,13 +20,23 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
     private int _colorView;
     private uint _colorViewIncrement;
     private ID3D12Resource? _borrowedColor;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "ResizeTargets registers the owned multisample color in _targetCleanup immediately after creation. Replacement drains prior GPU work; Dispose drains the retained collection only after caller-proven retirement and preserves failed releases for retry.")]
     private ID3D12Resource? _color;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "ResizeTargets registers the depth resource in _targetCleanup immediately after creation. Replacement drains prior GPU work; Dispose drains the retained collection only after caller-proven retirement and preserves failed releases for retry.")]
     private ID3D12Resource? _depth;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeDescriptors registers the depth descriptor heap in _descriptors before later native work. Dispose drains that collection after target retirement; failed descriptor releases remain owned for retry.")]
     private ID3D12DescriptorHeap? _depthTargets;
     private bool _descriptorInitializationAttempted;
     private bool _descriptorsReady;
     private bool _ready;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeDescriptors registers the color descriptor heap in _descriptors before later native work. Dispose drains that collection after target retirement; failed descriptor releases remain owned for retry.")]
     private ID3D12DescriptorHeap? _renderTargets;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "ResizeTargets registers the resolve resource in _targetCleanup immediately after creation. Replacement drains prior GPU work; Dispose drains the retained collection only after caller-proven retirement and preserves failed releases for retry.")]
     private ID3D12Resource? _resolved;
     private bool _stopping;
     private RetiredResourceDisposal _targetCleanup = new();

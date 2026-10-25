@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 
@@ -14,6 +15,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 public sealed class NativeSceneThumbnailProducer : IAsyncDisposable
 {
     private readonly ApplicationThumbnailCache? _cache;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "This managed-only semaphore never exposes AvailableWaitHandle. Retaining it lets admitted requests, concurrent DisposeAsync callers and failed native-retirement retries release the same gate safely.")]
     private readonly SemaphoreSlim _gate = new(1, 1);
     private NativeSceneCapture? _capture;
     private bool _disposed;

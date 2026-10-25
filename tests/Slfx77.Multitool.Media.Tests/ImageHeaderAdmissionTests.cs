@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Buffers.Binary;
+using System.IO.Compression;
 using System.Text;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
@@ -216,6 +217,62 @@ public sealed class ImageHeaderAdmissionTests
             SceneGlbImporter.Read(Glb(png), "authored-apng", cancellationToken: Token));
         Assert.Equal(original.Message, Assert.IsType<InvalidImageContentException>(imported.InnerException).Message);
         Assert.Equal("Invalid GLB scene: " + original.Message, imported.Message);
+    }
+
+    /// <summary>Uncertified palette placement retains the original full decoder's result or exact failure.</summary>
+    /// <param name="color">The original PNG color type.</param>
+    /// <param name="metadata">Optional color metadata placed after PLTE.</param>
+    /// <param name="latePalette">Whether indexed pixels precede their required palette.</param>
+    [Theory]
+    [InlineData(0, null, false)]
+    [InlineData(4, null, false)]
+    [InlineData(3, "gAMA", false)]
+    [InlineData(3, "sRGB", false)]
+    [InlineData(3, null, true)]
+    public void StrictPngDeclinesNoncanonicalPaletteOrdering(byte color, string? metadata, bool latePalette)
+    {
+        var encoded = PngHeader(color);
+        byte[] palette = [17, 33, 65];
+        if (!latePalette)
+        {
+            encoded = Append(encoded, "PLTE", palette);
+        }
+        if (metadata is not null)
+        {
+            byte[] value = metadata == "gAMA" ? [0, 0, 177, 143] : [0];
+            encoded = Append(encoded, metadata, value);
+        }
+        using var compressed = new MemoryStream();
+        using (var zlib = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
+        {
+            // Two filter-zero rows: grayscale/index samples are zero; gray-alpha samples also have zero alpha.
+            zlib.Write(new byte[2 * (1 + 3 * (color == 4 ? 2 : 1))]);
+        }
+        encoded = Append(encoded, "IDAT", compressed.ToArray());
+        if (latePalette)
+        {
+            encoded = Append(encoded, "PLTE", palette);
+        }
+        encoded = Append(encoded, "IEND", []);
+
+        using var input = new MemoryStream(encoded, false);
+        Assert.Equal(new ImageHeaderFacts(3, 2, "PNG", 0, true), ImageHeaderAdmission.TryRead(input, Token));
+        input.Position = 0;
+        Assert.Null(ImageHeaderAdmission.TryRead(input, requireCompleteStaticPng: true, Token));
+
+        ImageAlphaFacts expected = default;
+        var originalFailure = Record.Exception(() =>
+        {
+            using var image = Image.Load<Rgba32>(encoded);
+            var alpha = image[0, 0].A;
+            expected = new ImageAlphaFacts(alpha < 255, alpha is > 0 and < 255);
+        });
+        ImageAlphaFacts actual = default;
+        var actualFailure = Record.Exception(() => actual = ImageAlphaAnalyzer.AnalyzeEncoded(encoded, Token));
+        Assert.Equal(originalFailure?.GetType(), actualFailure?.GetType());
+        Assert.Equal(originalFailure?.Message, actualFailure?.Message);
+        Assert.Equal(expected, actual);
+        Assert.True(input.CanRead);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

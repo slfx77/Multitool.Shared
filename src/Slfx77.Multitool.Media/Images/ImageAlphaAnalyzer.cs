@@ -8,9 +8,10 @@ namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Measures root-frame or borrowed RGBA transparency through one cancellable pixel scan.</summary>
 /// <remarks>
-///     Encoded analysis retains the existing complete ImageSharp decode, including later-frame
-///     validation and metadata. Only root-frame pixels contribute alpha facts; this is not an all-frame
-///     animation summary. No caller-owned bytes are modified and no extra decoded-frame array is created.
+///     Certified eight-bit static PNGs use the existing native pixel decoder within its shared workspace allowance.
+///     Other inputs retain the complete ImageSharp decode, including later-frame validation and metadata. Only
+///     root-frame pixels contribute alpha facts; this is not an all-frame animation summary. No caller-owned bytes
+///     are modified. Native output is scanned directly; the compatibility path does not create a decoded-frame copy.
 /// </remarks>
 public static class ImageAlphaAnalyzer
 {
@@ -56,7 +57,7 @@ public static class ImageAlphaAnalyzer
     }
 
     /// <summary>Runs the same encoded scan over a borrowed source without closing it or creating an encoded-payload copy.</summary>
-    /// <param name="source">Readable encoded input at its first byte, consumed by ImageSharp and left open.</param>
+    /// <param name="source">Readable encoded input at its first byte, consumed by the decoder and left open.</param>
     /// <param name="cancellationToken">Cancels source reads, full decoding and root-frame scans.</param>
     /// <returns>Measured root-frame facts; the source cursor is not restored.</returns>
     /// <exception cref="ArgumentNullException">The source is null.</exception>
@@ -66,6 +67,10 @@ public static class ImageAlphaAnalyzer
     {
         ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
+        if (TryAnalyzeStaticPng(source, cancellationToken) is { } nativeFacts)
+        {
+            return nativeFacts;
+        }
         using var image = Image.LoadAsync<Rgba32>(source, cancellationToken).GetAwaiter().GetResult();
         cancellationToken.ThrowIfCancellationRequested();
         var any = false;
@@ -82,5 +87,39 @@ public static class ImageAlphaAnalyzer
         });
         cancellationToken.ThrowIfCancellationRequested();
         return new ImageAlphaFacts(any, soft);
+    }
+
+    /// <summary>Measures certified static PNG pixels without changing compatibility admission for other sources.</summary>
+    /// <param name="source">Borrowed input; nonseekable sources are not probed and declines restore the initial position.</param>
+    /// <param name="cancellationToken">Cancels structural reads, native decoding and the final alpha scan.</param>
+    /// <returns>Measured facts, or null when the original complete-image decoder must retain ownership of validation.</returns>
+    /// <remarks>
+    ///     The existing first-frame workspace policy bounds this optional native path. Larger images, sixteen-bit
+    ///     samples, animation and uncertified metadata keep the original decoder without a new acceptance limit.
+    ///     Source, cancellation and native decode failures propagate rather than triggering another decode attempt.
+    /// </remarks>
+    private static ImageAlphaFacts? TryAnalyzeStaticPng(Stream source, CancellationToken cancellationToken)
+    {
+        if (!source.CanSeek)
+        {
+            return null;
+        }
+        var origin = source.Position;
+        var header = ImageHeaderAdmission.TryRead(source, requireCompleteStaticPng: true, cancellationToken);
+        source.Position = origin;
+        cancellationToken.ThrowIfCancellationRequested();
+        if (header is not { } info ||
+            !ImageFrameDecoder.FitsDimensions(info.Width, info.Height, Array.MaxLength / 4, int.MaxValue))
+        {
+            return null;
+        }
+        var allowance = (long)ImageFrameDecoder.AllocationLimitMegabytes(info.Width, info.Height) * 1024 * 1024;
+        if (!StaticImagePixels.Fits(info.Width, info.Height, 4, source.Length - origin, allowance) ||
+            !StaticImagePixels.Supports(source, "PNG", cancellationToken))
+        {
+            return null;
+        }
+        var decoded = StaticImagePixels.Decode(source, "PNG", info.Width, info.Height, allowance, cancellationToken);
+        return Analyze(decoded.Pixels.Span, cancellationToken);
     }
 }

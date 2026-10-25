@@ -56,13 +56,32 @@ internal static class ImageHeaderAdmission
     /// <returns>Independent facts, or null for a layout requiring compatibility identification.</returns>
     internal static ImageHeaderFacts? TryRead(Stream source, CancellationToken token)
     {
+        return TryRead(source, requireCompleteStaticPng: false, token);
+    }
+
+    /// <summary>Optionally certifies complete static PNG structure for callers replacing a full-image decode.</summary>
+    /// <param name="source">Borrowed input at its first image byte; the enclosing caller owns cursor restoration.</param>
+    /// <param name="requireCompleteStaticPng">
+    ///     Admits only complete eight-bit static PNGs with checked chunk CRCs and ordinary metadata before pixel data;
+    ///     other layouts retain the complete-image compatibility decoder.
+    /// </param>
+    /// <param name="token">Cancels every bounded physical read and result publication.</param>
+    /// <returns>Independent facts, or null for a layout requiring compatibility identification.</returns>
+    internal static ImageHeaderFacts? TryRead(Stream source, bool requireCompleteStaticPng, CancellationToken token)
+    {
         token.ThrowIfCancellationRequested();
         var origin = source.Position;
         Span<byte> signature = stackalloc byte[8];
         var read = ReadAtMost(source, signature, token);
         source.Position = origin;
         if (read == 8 && signature.SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }))
-            return ReadPng(source, token);
+        {
+            return ReadPng(source, requireCompleteStaticPng, token);
+        }
+        if (requireCompleteStaticPng)
+        {
+            return null;
+        }
         if (read >= 4 && signature[..4].SequenceEqual("qoif"u8)) return ReadQoi(source, token);
         if (read >= 2 && signature[0] == 0xff && signature[1] == 0xd8) return ReadJpeg(source, token);
         return null;
@@ -82,7 +101,11 @@ internal static class ImageHeaderAdmission
     }
 
     /// <summary>Inspects clean ordinary PNG chunks with bounded CRC scratch and no pixel inflation.</summary>
-    private static ImageHeaderFacts? ReadPng(Stream source, CancellationToken token)
+    /// <param name="source">Borrowed PNG positioned at its signature.</param>
+    /// <param name="requireComplete">Requires certified eight-bit static framing and every declared CRC for native decoding.</param>
+    /// <param name="token">Cancels bounded chunk reads before native admission.</param>
+    /// <returns>Header facts, or null when the original metadata/full-image decoder must handle the input.</returns>
+    private static ImageHeaderFacts? ReadPng(Stream source, bool requireComplete, CancellationToken token)
     {
         source.Position += 8;
         Span<byte> header = stackalloc byte[8];
@@ -92,8 +115,12 @@ internal static class ImageHeaderAdmission
         var width = 0;
         var height = 0;
         var indexed = false;
+        var paletteAllowed = false;
         var palette = false;
         var first = true;
+        var data = false;
+        var ended = false;
+        var metadata = 0;
         while (source.Position < source.Length)
         {
             if (ReadAtMost(source, header, token) != header.Length) return null;
@@ -105,6 +132,10 @@ internal static class ImageHeaderAdmission
             var critical = type.SequenceEqual("IHDR"u8) || type.SequenceEqual("IDAT"u8) || type.SequenceEqual("PLTE"u8);
             if (!(critical || type.SequenceEqual("IEND"u8) || type.SequenceEqual("pHYs"u8) ||
                   type.SequenceEqual("gAMA"u8) || type.SequenceEqual("sRGB"u8))) return null;
+            if (requireComplete && data && !type.SequenceEqual("IDAT"u8) && !type.SequenceEqual("IEND"u8))
+            {
+                return null;
+            }
             if (first && !type.SequenceEqual("IHDR"u8)) return null;
             first = false;
             var crc = Crc(0xffffffff, type);
@@ -114,6 +145,10 @@ internal static class ImageHeaderAdmission
                 var w = BinaryPrimitives.ReadUInt32BigEndian(payload);
                 var h = BinaryPrimitives.ReadUInt32BigEndian(payload[4..]);
                 var depth = payload[8];
+                if (requireComplete && depth != 8)
+                {
+                    return null;
+                }
                 var validDepth = payload[9] switch
                 {
                     0 => depth is 1 or 2 or 4 or 8 or 16,
@@ -126,12 +161,25 @@ internal static class ImageHeaderAdmission
                 width = (int)w;
                 height = (int)h;
                 indexed = payload[9] == 3;
+                paletteAllowed = payload[9] is 2 or 3 or 6;
                 crc = Crc(crc, payload);
             }
             else if (type.SequenceEqual("IDAT"u8) || type.SequenceEqual("PLTE"u8))
             {
                 if (type.SequenceEqual("PLTE"u8) && (length is 0 or > 768 || length % 3 != 0)) return null;
+                if (requireComplete && type.SequenceEqual("PLTE"u8) && (palette || !paletteAllowed))
+                {
+                    return null;
+                }
+                if (requireComplete && type.SequenceEqual("IDAT"u8) && indexed && !palette)
+                {
+                    return null;
+                }
                 if (type.SequenceEqual("PLTE"u8)) palette = true;
+                else
+                {
+                    data = true;
+                }
                 long remaining = length;
                 while (remaining > 0)
                 {
@@ -151,17 +199,51 @@ internal static class ImageHeaderAdmission
                 if (type.SequenceEqual("pHYs"u8) && payload[8] > 1 ||
                     type.SequenceEqual("gAMA"u8) && BinaryPrimitives.ReadUInt32BigEndian(payload) == 0 ||
                     type.SequenceEqual("sRGB"u8) && payload[0] > 3) return null;
+                if (requireComplete)
+                {
+                    if (palette && (type.SequenceEqual("gAMA"u8) || type.SequenceEqual("sRGB"u8)))
+                    {
+                        return null;
+                    }
+                    var flag = 0;
+                    if (type.SequenceEqual("pHYs"u8))
+                    {
+                        flag = 1;
+                    }
+                    else if (type.SequenceEqual("gAMA"u8))
+                    {
+                        flag = 2;
+                    }
+                    else if (type.SequenceEqual("sRGB"u8))
+                    {
+                        flag = 4;
+                    }
+                    if ((metadata & flag) != 0)
+                    {
+                        return null;
+                    }
+                    metadata |= flag;
+                    crc = Crc(crc, payload[..(int)length]);
+                }
             }
 
             if (ReadAtMost(source, crcBytes, token) != 4) return null;
-            // Pinned default identification ignores ancillary AND IEND CRCs, but validates IHDR/IDAT/PLTE.
-            if (critical && BinaryPrimitives.ReadUInt32BigEndian(crcBytes) != ~crc) return null;
-            if (type.SequenceEqual("IEND"u8)) break;
+            // Default identification ignores ancillary/IEND CRCs. Optional full-image replacement certifies them too.
+            if ((critical || requireComplete) && BinaryPrimitives.ReadUInt32BigEndian(crcBytes) != ~crc)
+            {
+                return null;
+            }
+            if (type.SequenceEqual("IEND"u8))
+            {
+                ended = true;
+                break;
+            }
         }
 
         token.ThrowIfCancellationRequested();
         // ImageSharp's PNG identifier reports no frame metadata and accepts EOF after a valid IHDR.
-        return width > 0 && (!indexed || palette) ? new ImageHeaderFacts(width, height, "PNG", 0, true) : null;
+        return width > 0 && (!indexed || palette) && (!requireComplete || data && ended)
+            ? new ImageHeaderFacts(width, height, "PNG", 0, true) : null;
     }
 
     /// <summary>Reads recognized JPEG markers up to SOS, keeping APP14-before-SOF color classification.</summary>

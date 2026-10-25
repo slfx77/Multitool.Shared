@@ -2,6 +2,7 @@
 
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
+using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Images;
 using Xunit;
 
@@ -130,5 +131,63 @@ public sealed class ImageAlphaAnalyzerTests
     {
         Assert.Throws<ArgumentException>(() =>
             ImageAlphaAnalyzer.Analyze(new byte[3], TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>A complete static PNG is measured without staging a large unused encoded tail.</summary>
+    [Fact]
+    public void StaticPngAlphaDoesNotStageAnUnusedEncodedTail()
+    {
+        var token = TestContext.Current.CancellationToken;
+        byte[] rgba = [17, 33, 65, 0, 200, 100, 50, 128];
+        var encoded = PngExporter.Encode(new DecodedImage(2, 1, rgba), token);
+        var original = encoded.ToArray();
+        using var source = new ImageFrameReadCountStream(encoded, 32 * 1024 * 1024);
+
+        Assert.Equal(new ImageAlphaFacts(true, true), ImageAlphaAnalyzer.AnalyzeEncoded(source, token));
+
+        Assert.InRange(source.BytesRead, 1, 65536);
+        Assert.True(source.CanRead);
+        Assert.Equal(original, encoded);
+    }
+
+    /// <summary>Both a prefixed seekable image and a short-reading forward source retain borrowed input ownership.</summary>
+    /// <param name="seekable">Whether the PNG begins after an unrelated prefix or arrives through a forward-only source.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StaticPngSupportsForwardAndNonzeroOriginInputs(bool seekable)
+    {
+        var token = TestContext.Current.CancellationToken;
+        byte[] rgba = [17, 33, 65, 128];
+        byte[] prefix = [1, 2, 3];
+        var encoded = PngExporter.Encode(new DecodedImage(1, 1, rgba), token);
+        using Stream source = seekable
+            ? new MemoryStream(prefix.Concat(encoded).ToArray(), false)
+            : new SourceReadForwardTestStream(encoded, maximumRead: 3);
+        if (seekable)
+        {
+            source.Position = 3;
+        }
+
+        Assert.Equal(new ImageAlphaFacts(true, true), ImageAlphaAnalyzer.AnalyzeEncoded(source, token));
+        Assert.True(source.CanRead);
+        if (source is SourceReadForwardTestStream forward)
+        {
+            Assert.False(forward.IsDisposed);
+        }
+    }
+
+    /// <summary>An invalid IEND CRC retains the original decoder's tolerance instead of becoming a native-only error.</summary>
+    [Fact]
+    public void UncheckedFinalCrcRetainsCompleteDecoderCompatibility()
+    {
+        var token = TestContext.Current.CancellationToken;
+        byte[] rgba = [17, 33, 65, 128];
+        var encoded = PngExporter.Encode(new DecodedImage(1, 1, rgba), token);
+        encoded[^1] ^= 1;
+        using var original = Image.Load<Rgba32>(encoded);
+        Assert.Equal(128, original[0, 0].A);
+
+        Assert.Equal(new ImageAlphaFacts(true, true), ImageAlphaAnalyzer.AnalyzeEncoded(encoded, token));
     }
 }

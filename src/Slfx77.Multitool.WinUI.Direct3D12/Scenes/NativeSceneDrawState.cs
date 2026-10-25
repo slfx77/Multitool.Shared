@@ -38,4 +38,7 @@ internal readonly struct NativeSceneDrawState
 
     /// <summary>Gets the immutable scene color arithmetic; inspection retains its independent integer output.</summary>
     internal required NativeSceneColorDomain ColorDomain { get; init; }
+
+    /// <summary>Gets the exact representation bound to the color and inspection depth views.</summary>
+    internal required NativeSceneDepthFormat DepthFormat { get; init; }
 }

@@ -181,11 +181,13 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         _root.Children.Add(_overlay);
         _root.Children.Add(_loading);
         _root.Children.Add(_message);
-        _pointSampled = _options.PointSampledTextures;
-        _filterDistant = _options.FilterDistantTextures;
+        _pointSampled = !_options.AuthoredFilteringRequired && _options.PointSampledTextures;
+        _filterDistant = !_options.AuthoredFilteringRequired && _options.FilterDistantTextures;
         _hiddenLayerSets.UnionWith(_options.HiddenLayerSets);
         _pointSampling.IsOn = _pointSampled;
         _distantFiltering.IsOn = _filterDistant;
+        _pointSampling.IsEnabled = !_options.AuthoredFilteringRequired;
+        _distantFiltering.IsEnabled = !_options.AuthoredFilteringRequired;
         _settings.Children.Add(_cameraHeading);
         _settings.Children.Add(_cameraControls);
         _settings.Children.Add(_overlay.OptionsButton);
@@ -398,12 +400,13 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <param name="pointSampled">Whether texture magnification is point sampled.</param>
     /// <returns>
     ///     True when the shown scene now presents the setting, or nothing changed; false when no scene is shown (the
-    ///     setting applies to the next one) or the recomposed scene could not be shown.
+    ///     setting applies to the next one), an authored-only source refuses the override, or the recomposed scene could not be shown.
     /// </returns>
     /// <exception cref="ObjectDisposedException">The presenter was disposed.</exception>
     public async Task<bool> SetPointSampledTexturesAsync(bool pointSampled)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_options.AuthoredFilteringRequired && pointSampled) return false;
         if (_pointSampled == pointSampled) return true;
         _pointSampled = pointSampled;
         UpdateDisplayControls();
@@ -412,11 +415,12 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
     /// <summary>Changes display minification, keeping the shown scene's camera and cached source models.</summary>
     /// <param name="filter">Whether to request display mipmaps.</param>
-    /// <returns>Whether the shown scene presents the setting; false also means it applies to the next scene.</returns>
+    /// <returns>Whether the scene presents the setting; false also covers a refused authored-only override or a next-scene setting.</returns>
     /// <exception cref="ObjectDisposedException">The presenter was disposed.</exception>
     public async Task<bool> SetFilterDistantTexturesAsync(bool filter)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_options.AuthoredFilteringRequired && filter) return false;
         if (_filterDistant == filter) return true;
         _filterDistant = filter;
         UpdateDisplayControls();
@@ -1042,9 +1046,9 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         {
             var enabled = !_disposed && !_preparing;
             _pointSampling.IsOn = _pointSampled;
-            _pointSampling.IsEnabled = enabled;
+            _pointSampling.IsEnabled = enabled && !_options.AuthoredFilteringRequired;
             _distantFiltering.IsOn = _filterDistant;
-            _distantFiltering.IsEnabled = enabled;
+            _distantFiltering.IsEnabled = enabled && !_options.AuthoredFilteringRequired;
             foreach (var toggle in _layers.Children.OfType<CheckBox>())
             {
                 toggle.IsChecked = toggle.Tag is string id && !_hiddenLayerSets.Contains(id);

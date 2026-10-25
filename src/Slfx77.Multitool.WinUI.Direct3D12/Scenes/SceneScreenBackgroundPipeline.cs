@@ -74,11 +74,13 @@ internal static class SceneScreenBackgroundPipeline
     /// <param name="vertexShader">Compiled <see cref="VertexEntry" /> bytecode.</param>
     /// <param name="pixelShader">Compiled <see cref="PixelEntry" /> bytecode.</param>
     /// <param name="sampleCount">The scene's admitted color and depth sample count, one or four.</param>
+    /// <param name="depthFormat">Exact depth storage shared by the bound view and pipeline.</param>
     /// <returns>A complete opaque, depth-free, cull-free triangle pipeline description.</returns>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The sample count is neither one nor four.</exception>
     internal static GraphicsPipelineStateDescription CreatePipelineDescription(ID3D12RootSignature rootSignature,
-        byte[] vertexShader, byte[] pixelShader, uint sampleCount)
+        byte[] vertexShader, byte[] pixelShader, uint sampleCount,
+        NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float)
     {
         ArgumentNullException.ThrowIfNull(rootSignature);
         ArgumentNullException.ThrowIfNull(vertexShader);
@@ -107,7 +109,7 @@ internal static class SceneScreenBackgroundPipeline
             InputLayout = new InputLayoutDescription(Array.Empty<InputElementDescription>()),
             PrimitiveTopologyType = PrimitiveTopologyType.Triangle,
             RenderTargetFormats = [TargetFormat],
-            DepthStencilFormat = DepthFormat,
+            DepthStencilFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat),
             SampleDescription = new SampleDescription(sampleCount, 0),
             SampleMask = uint.MaxValue
         };

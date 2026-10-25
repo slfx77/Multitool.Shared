@@ -12,6 +12,7 @@ internal static class SceneMultisampling
     /// <param name="preferred">Four for multisampling when supported, or one for the existing direct-target path.</param>
     /// <param name="requireSampleLoad">Also requires typed multisample shader reads for the opaque transmission snapshot.</param>
     /// <param name="colorDomain">The immutable color format used by views, blending and resolve.</param>
+    /// <param name="depthFormat">Exact depth storage shared by the bound view and pipeline.</param>
     /// <returns>Four at quality zero when every required capability is present; otherwise one.</returns>
     /// <remarks>
     ///     Only reported capability absence selects one sample. Device/query failures propagate; allocation
@@ -21,7 +22,8 @@ internal static class SceneMultisampling
     /// <exception cref="ArgumentOutOfRangeException">The preference is neither one nor four.</exception>
     /// <exception cref="InvalidOperationException">The device is unavailable or the call occurs on another thread.</exception>
     internal static uint SelectSampleCount(Direct3D12Device device, uint preferred = 4, bool requireSampleLoad = false,
-        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
+        NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float)
     {
         ArgumentNullException.ThrowIfNull(device);
         device.VerifyAccess();
@@ -35,16 +37,18 @@ internal static class SceneMultisampling
         {
             throw new NotSupportedException("The adapter does not support display-space UNORM rendering and blending.");
         }
+        var depthTargetFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat);
+        const FormatSupport1 depthRequired = FormatSupport1.Texture2D | FormatSupport1.DepthStencil;
+        if (!SupportsFormat(device.Device, depthTargetFormat, depthRequired))
+            throw new NotSupportedException($"The adapter does not support the declared depth format {depthTargetFormat}.");
         if (preferred == 1) return 1;
         var colorRequired = FormatSupport1.Texture2D | FormatSupport1.RenderTarget |
                             FormatSupport1.Blendable | FormatSupport1.MultisampleRendertarget |
                             FormatSupport1.MultisampleResolve;
         if (requireSampleLoad) colorRequired |= FormatSupport1.MultisampleLoad | FormatSupport1.ShaderLoad;
-        const FormatSupport1 depthRequired = FormatSupport1.Texture2D | FormatSupport1.DepthStencil;
         return SupportsFormat(device.Device, colorFormat, colorRequired) &&
-               SupportsFormat(device.Device, Format.D32_Float, depthRequired) &&
                SupportsSamples(device.Device, colorFormat, preferred) &&
-               SupportsSamples(device.Device, Format.D32_Float, preferred)
+               SupportsSamples(device.Device, depthTargetFormat, preferred)
             ? preferred
             : 1;
     }

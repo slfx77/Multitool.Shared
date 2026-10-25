@@ -53,8 +53,9 @@ internal sealed class SceneTexturePixels
     /// <param name="display">The display policy's chains and report; empty under the declared policy.</param>
     private SceneTexturePixels(ScenePoseWorkspace pose, Dictionary<int, SceneTextureLevel> images, long pixelBytes,
         Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<SceneTextureLevel>> mipChains,
-        DisplayPreparation display)
+        DisplayPreparation display, NativeSceneTextureDeclarations? applicationTextures)
     {
+        ApplicationTextures = applicationTextures;
         Pose = pose;
         Images = new ReadOnlyDictionary<int, SceneTextureLevel>(images);
         PixelBytes = pixelBytes;
@@ -66,6 +67,9 @@ internal sealed class SceneTexturePixels
 
     /// <summary>Gets the exact selected pose domain used to prepare these immutable image bindings.</summary>
     internal ScenePoseWorkspace Pose { get; }
+
+    /// <summary>Gets validated application texture uses whose pixels share the existing source and upload lifetime.</summary>
+    internal NativeSceneTextureDeclarations? ApplicationTextures { get; }
 
     /// <summary>Gets owned pixel buffers by exact source image index; unreferenced images were not decoded.</summary>
     internal IReadOnlyDictionary<int, SceneTextureLevel> Images { get; }
@@ -209,9 +213,24 @@ internal sealed class SceneTexturePixels
     ///     frontier/ring list capacities; coverage keeps unscaled alpha and tie flags. These transient working buffers
     ///     are separate from the retained-pixel payload limit, which is not a process-memory bound.
     /// </remarks>
+    internal static Task<SceneTexturePixels> PrepareAsync(ScenePoseWorkspace pose,
+        int maximumEncodedImageBytes, long maximumPixelBytes, NativeSceneDisplayFiltering displayFiltering,
+        CancellationToken cancellationToken) => PrepareAsync(pose, maximumEncodedImageBytes, maximumPixelBytes,
+            displayFiltering, null, cancellationToken);
+
+    /// <summary>Admits application image/sampler uses through the same complete pixel and mip budgets.</summary>
+    /// <param name="pose">Exact structurally validated selected scene.</param>
+    /// <param name="maximumEncodedImageBytes">Existing per-image aggregate encoded bound.</param>
+    /// <param name="maximumPixelBytes">Existing aggregate retained pixel bound.</param>
+    /// <param name="displayFiltering">Must retain declared filtering when application uses are supplied.</param>
+    /// <param name="applicationTextures">Optional immutable selected-primitive texture uses.</param>
+    /// <param name="cancellationToken">Cancels admission, decoding and final publication.</param>
+    /// <returns>One complete privately owned image set; no partial pixels escape.</returns>
+    /// <exception cref="ArgumentException">Application texture uses belong to another source or unselected primitive.</exception>
+    /// <exception cref="NotSupportedException">The declared profile requires unsupported filtering or material behavior.</exception>
     internal static async Task<SceneTexturePixels> PrepareAsync(ScenePoseWorkspace pose,
         int maximumEncodedImageBytes, long maximumPixelBytes, NativeSceneDisplayFiltering displayFiltering,
-        CancellationToken cancellationToken)
+        NativeSceneTextureDeclarations? applicationTextures, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentNullException.ThrowIfNull(displayFiltering);
@@ -220,6 +239,7 @@ internal sealed class SceneTexturePixels
         cancellationToken.ThrowIfCancellationRequested();
         NativeSceneMaterialAdmission.Validate(pose, cancellationToken);
         NativeSceneAnimationAdmission.Validate(pose.Document, cancellationToken);
+        applicationTextures?.ValidateSelected(pose, displayFiltering, cancellationToken);
         var display = displayFiltering.FiltersDistance;
         var selected = new SortedDictionary<int, SceneTextureMipUsage>();
         foreach (var instance in pose.Instances)
@@ -240,6 +260,8 @@ internal sealed class SceneTexturePixels
             AddImage(pose.Document, selected, material.ClearcoatRoughnessTexture, SceneTextureMipUsage.Data, display);
             AddImage(pose.Document, selected, material.ClearcoatNormalTexture, SceneTextureMipUsage.Data, display);
         }
+
+        applicationTextures?.AddImageUses(selected, cancellationToken);
 
         var images = new Dictionary<int, SceneTextureLevel>();
         var chains = new Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<SceneTextureLevel>>();
@@ -336,7 +358,7 @@ internal sealed class SceneTexturePixels
             : DisplayPreparation.Declared(displayFiltering, images.Count);
         pixelBytes = checked(pixelBytes + displayPreparation.Report.GeneratedPixelBytes);
         cancellationToken.ThrowIfCancellationRequested();
-        return new SceneTexturePixels(pose, images, pixelBytes, chains, displayPreparation);
+        return new SceneTexturePixels(pose, images, pixelBytes, chains, displayPreparation, applicationTextures);
     }
 
     /// <summary>Builds only requested linear interpretations after admitting their complete retained payload.</summary>

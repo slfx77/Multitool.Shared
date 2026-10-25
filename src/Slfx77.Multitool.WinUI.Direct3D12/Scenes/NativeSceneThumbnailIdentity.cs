@@ -20,10 +20,10 @@ internal static class NativeSceneThumbnailIdentity
     ///     four-sample edges, derivative-smoothed cutouts when supported, and the explicit whole-scene color domain.
     ///     Renderer changes invalidate all consumers here; they do not depend on application recipe revisions.
     /// </remarks>
-    private const string RendererRevision = "shared-native-scene-thumbnail-v10";
+    private const string RendererRevision = "shared-native-scene-thumbnail-v13";
 
     /// <summary>Leaves bounded space for the source digest, revision and fixed scalar capture state.</summary>
-    private const int FixedAllowance = 512;
+    private const int FixedAllowance = 640;
 
     /// <summary>Each ordered layer contributes its original index, time and weight as three four-byte fields.</summary>
     private const int LayerBytes = 12;
@@ -83,6 +83,9 @@ internal static class NativeSceneThumbnailIdentity
             writer.Write(request.BackgroundAlpha);
             writer.Write(request.IgnoreOutputAlpha);
             writer.Write((int)request.ColorDomain);
+            writer.Write((int)request.DepthFormat);
+            writer.Write(request.DrawScheduleDigest ?? string.Empty);
+            writer.Write(request.ApplicationTextureDigest ?? string.Empty);
             writer.Write(request.ClipIndex ?? -1);
             writer.Write(request.TimeSeconds);
             writer.Write(request.LoopClip);

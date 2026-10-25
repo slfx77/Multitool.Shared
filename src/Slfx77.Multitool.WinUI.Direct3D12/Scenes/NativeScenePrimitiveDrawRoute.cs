@@ -31,12 +31,30 @@ public sealed class NativeScenePrimitiveDrawRoute
     /// that authored directions exist or establish a game's lighting equation.</remarks>
     public NativeScenePrimitiveDrawRoute(int meshIndex, int primitiveIndex,
         IReadOnlyList<NativeSceneVertexAttributeBinding> attributes, NativeSceneNormalPolicy normalPolicy)
+        : this(meshIndex, primitiveIndex, attributes, normalPolicy, NativeSceneBlendSubmission.StockSplit)
+    {
+    }
+
+    /// <summary>Snapshots source bindings, normal policy and explicit complete transparent submission.</summary>
+    /// <param name="meshIndex">Nonnegative exact source mesh ordinal.</param>
+    /// <param name="primitiveIndex">Nonnegative exact primitive ordinal.</param>
+    /// <param name="attributes">Bounded additional source-input declarations.</param>
+    /// <param name="normalPolicy">Source-normal evaluation policy.</param>
+    /// <param name="blendSubmission">Stock splitting, or one complete Color submission under an admitted schedule.</param>
+    /// <exception cref="ArgumentNullException">The binding list is absent.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An identity, count or policy is invalid.</exception>
+    /// <exception cref="ArgumentException">A binding is null or an input slot is duplicated.</exception>
+    public NativeScenePrimitiveDrawRoute(int meshIndex, int primitiveIndex,
+        IReadOnlyList<NativeSceneVertexAttributeBinding> attributes, NativeSceneNormalPolicy normalPolicy,
+        NativeSceneBlendSubmission blendSubmission)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(meshIndex);
         ArgumentOutOfRangeException.ThrowIfNegative(primitiveIndex);
         ArgumentNullException.ThrowIfNull(attributes);
         if (normalPolicy is not (NativeSceneNormalPolicy.Material or NativeSceneNormalPolicy.Source))
             throw new ArgumentOutOfRangeException(nameof(normalPolicy));
+        if (!Enum.IsDefined(blendSubmission))
+            throw new ArgumentOutOfRangeException(nameof(blendSubmission));
         if (attributes.Count > NativeSceneVertexAttributeBinding.MaximumInputSlot)
             throw new ArgumentOutOfRangeException(nameof(attributes), "A primitive cannot exceed the additional input-slot count.");
         var snapshot = new NativeSceneVertexAttributeBinding[attributes.Count];
@@ -54,6 +72,7 @@ public sealed class NativeScenePrimitiveDrawRoute
         PrimitiveIndex = primitiveIndex;
         Attributes = Array.AsReadOnly(snapshot);
         NormalPolicy = normalPolicy;
+        BlendSubmission = blendSubmission;
     }
 
     /// <summary>Gets the exact source mesh ordinal, independent of display names.</summary>
@@ -67,4 +86,7 @@ public sealed class NativeScenePrimitiveDrawRoute
 
     /// <summary>Gets the normal-consumption policy retained without modifying source material declarations.</summary>
     public NativeSceneNormalPolicy NormalPolicy { get; }
+
+    /// <summary>Gets complete transparent submission without changing the original material's alpha mode.</summary>
+    public NativeSceneBlendSubmission BlendSubmission { get; }
 }

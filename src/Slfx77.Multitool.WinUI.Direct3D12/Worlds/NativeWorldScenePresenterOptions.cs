@@ -23,6 +23,9 @@ public sealed class NativeWorldScenePresenterOptions
     /// <remarks>The default preserves existing world rendering; display-space worlds require an application route.</remarks>
     public NativeSceneColorDomain ColorDomain { get; init; }
 
+    /// <summary>Gets the exact depth representation shared by color rendering and integer inspection.</summary>
+    public NativeSceneDepthFormat DepthFormat { get; init; }
+
     /// <summary>Creates an application route for the exact composed document on the existing native owner thread.</summary>
     /// <remarks>
     /// The factory is retained without invocation during composition or CPU preparation. Each native presentation
@@ -30,6 +33,14 @@ public sealed class NativeWorldScenePresenterOptions
     /// It must return that exact document and cover every selected primitive for display-space output.
     /// </remarks>
     public Func<ModelDocument, INativeSceneDrawRoute>? DrawRouteFactory { get; init; }
+
+    /// <summary>Builds immutable scheduling data for each exact composed document inside its existing generation.</summary>
+    /// <remarks>The synchronous factory creates data only and acquires no source/native owner. Return null for a composition without transparent placements; transparent admission still requires complete coverage.</remarks>
+    public Func<ModelDocument, NativeSceneDrawSchedule?>? DrawScheduleFactory { get; init; }
+
+    /// <summary>Creates resource-free application texture declarations for each exact composed document.</summary>
+    /// <remarks>Return null when no additional texture uses are required; no native route is created here.</remarks>
+    public Func<ModelDocument, NativeSceneTextureDeclarations?>? ApplicationTexturesFactory { get; init; }
 
     /// <summary>Retains the ordinary composed source domain and defers application program creation until native preparation.</summary>
     /// <param name="document">The complete immutable composition already retained by the existing presenter.</param>
@@ -39,12 +50,17 @@ public sealed class NativeWorldScenePresenterOptions
     internal NativeSceneInput CreateInput(ModelDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
+        _ = NativeSceneDepthPolicy.TargetFormat(DepthFormat);
         var factory = DrawRouteFactory;
         NativeSceneColorPolicy.ValidateProgram(ColorDomain, factory is not null);
+        if (factory is null && (DrawScheduleFactory is not null || ApplicationTexturesFactory is not null))
+            throw new NotSupportedException("World scheduling or textures require an application route.");
+        var schedule = DrawScheduleFactory?.Invoke(document);
+        var applicationTextures = ApplicationTexturesFactory?.Invoke(document);
         return factory is null
-            ? NativeSceneInput.CreateInSourceCoordinates(document, document.DefaultSceneIndex)
+            ? NativeSceneInput.CreateInSourceCoordinates(document, document.DefaultSceneIndex, depthFormat: DepthFormat)
             : NativeSceneInput.CreateInSourceCoordinates(document, () => factory(document),
-                document.DefaultSceneIndex, ColorDomain);
+                document.DefaultSceneIndex, ColorDomain, null, schedule, DepthFormat, applicationTextures);
     }
 
     /// <summary>
@@ -127,6 +143,10 @@ public sealed class NativeWorldScenePresenterOptions
     /// <summary>Gets whether scenes initially filter distant textures with display mipmaps; true by default.</summary>
     /// <remarks>This is a viewer setting; generic scene preparation and capture remain Declared by default.</remarks>
     public bool FilterDistantTextures { get; init; } = true;
+
+    /// <summary>Gets whether this source requires its authored samplers and mip chains without display overrides.</summary>
+    /// <remarks>When true, both filtering overrides remain off and their existing controls are disabled. Defaults stay unchanged.</remarks>
+    public bool AuthoredFilteringRequired { get; init; }
 
     /// <summary>
     ///     Gets the identities of the layer sets scenes open with turned off (for example a dungeon's ceilings); empty by

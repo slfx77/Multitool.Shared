@@ -16,8 +16,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     array share the budget; managed object headers and opaque driver overhead are excluded.
 /// </remarks>
 /// <param name="device">The exact device whose lifetime encloses this target and every readback operation.</param>
-internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3D12RenderTarget, IDisposable
+/// <param name="depthFormat">Exact depth storage shared by the bound view and pipeline.</param>
+internal sealed class SceneInspectionTargets(Direct3D12Device device,
+    NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float) : IDirect3D12RenderTarget, IDisposable
 {
+    private readonly Format _depthFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat);
     private const uint Edge = 2;
     private const ulong PixelBytes = 16;
     private readonly RetiredResourceDisposal _readbackCleanup = new();
@@ -134,7 +137,7 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
 
         var colorDescription = ResourceDescription.Texture2D(Format.R32G32B32A32_UInt, Edge, Edge,
             1, 1, 1, 0, ResourceFlags.AllowRenderTarget);
-        var depthDescription = ResourceDescription.Texture2D(Format.D32_Float, Edge, Edge,
+        var depthDescription = ResourceDescription.Texture2D(_depthFormat, Edge, Edge,
             1, 1, 1, 0, ResourceFlags.AllowDepthStencil);
         var rtvBytes = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
         var dsvBytes = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.DepthStencilView);
@@ -312,7 +315,7 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
             HeapFlags.None, colorDescription, RestingState);
         _targetsCleanup.Add(_color, "inspection integer color target");
         _depth = device.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
-            HeapFlags.None, depthDescription, ResourceStates.DepthWrite, new ClearValue(Format.D32_Float, 1f));
+            HeapFlags.None, depthDescription, ResourceStates.DepthWrite, new ClearValue(_depthFormat, 1f));
         _targetsCleanup.Add(_depth, "inspection depth target");
         _colorTargets = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
             { Type = DescriptorHeapType.RenderTargetView, DescriptorCount = 1 });
@@ -323,7 +326,7 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
         device.Device.CreateRenderTargetView(_color, null, _colorTargets.GetCPUDescriptorHandleForHeapStart());
         device.Device.CreateDepthStencilView(_depth, new DepthStencilViewDescription
         {
-            Format = Format.D32_Float, ViewDimension = DepthStencilViewDimension.Texture2D,
+            Format = _depthFormat, ViewDimension = DepthStencilViewDimension.Texture2D,
             Texture2D = new Texture2DDepthStencilView { MipSlice = 0 }
         }, _depthTargets.GetCPUDescriptorHandleForHeapStart());
         _targetsReady = true;

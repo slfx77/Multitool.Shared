@@ -44,6 +44,9 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <param name="token">Cancellation checked before acquiring a source lease.</param>
     /// <param name="drawRouteFactory">Optional resource-free route factory retained without invoking it during acquisition.</param>
     /// <param name="colorDomain">Immutable scene-wide target arithmetic, validated before acquiring a source lease.</param>
+    /// <param name="drawSchedule">Optional immutable schedule bound to this exact document and scene.</param>
+    /// <param name="depthFormat">Exact depth storage validated before acquiring a source lease.</param>
+    /// <param name="applicationTextures">Resource-free source texture uses bound to the exact selected scene.</param>
     /// <returns>An input owning its observed lease after successful validation; direct arrays acquire no lease.</returns>
     /// <exception cref="AggregateException">Input construction and its first source-cleanup attempt both failed.</exception>
     /// <remarks>Only failed acquisition cleanup enters the collection. Successful inputs retain their ordinary
@@ -53,20 +56,27 @@ public sealed class NativeSceneInput : IAsyncDisposable
     internal static async Task<NativeSceneInput> AcquireAsync(ModelDocument document, int sceneIndex,
         BrowserSnapshot? snapshot, RetainedAsyncDisposal failedAcquisitionCleanup,
         Action<string, object>? trace, CancellationToken token, Func<INativeSceneDrawRoute>? drawRouteFactory = null,
-        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
+        NativeSceneDrawSchedule? drawSchedule = null, NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
+        NativeSceneTextureDeclarations? applicationTextures = null)
     {
         token.ThrowIfCancellationRequested();
+        _ = NativeSceneDepthPolicy.TargetFormat(depthFormat);
+        drawSchedule?.ValidateBinding(document, sceneIndex);
+        applicationTextures?.ValidateBinding(document, sceneIndex);
+        if ((drawSchedule is not null || applicationTextures is not null) && drawRouteFactory is null)
+            throw new NotSupportedException("Application scheduling or textures require an application route.");
         ArgumentNullException.ThrowIfNull(failedAcquisitionCleanup);
         NativeSceneColorPolicy.ValidateProgram(colorDomain, drawRouteFactory is not null);
         if (snapshot is null) return new NativeSceneInput(document, sceneIndex)
-            { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain };
+            { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule, DepthFormat = depthFormat, ApplicationTextures = applicationTextures };
         var lease = snapshot.AcquireLease();
         ObservedBrowserLease? observed = null;
         try
         {
             observed = new ObservedBrowserLease(lease, trace);
             return new NativeSceneInput(document, sceneIndex, observed)
-                { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain };
+                { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule, DepthFormat = depthFormat, ApplicationTextures = applicationTextures };
         }
         catch (Exception failure)
         {
@@ -80,6 +90,7 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <param name="document">The original immutable source; units, basis and geometry are never rewritten.</param>
     /// <param name="sceneIndex">The exact source scene to prepare.</param>
     /// <param name="sourceOwner">Optional source retention transferred only after input validation succeeds.</param>
+    /// <param name="depthFormat">Exact depth storage for color and inspection rendering.</param>
     /// <returns>A fresh input preserving ordinary material, animation and skin admission during preparation.</returns>
     /// <exception cref="ArgumentNullException">The document is null; ownership remains with the caller.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scene index is invalid; ownership remains with the caller.</exception>
@@ -88,9 +99,10 @@ public sealed class NativeSceneInput : IAsyncDisposable
     ///     skin modes or establish renderer support. Supply all camera, picking and collision values in this domain.
     /// </remarks>
     public static NativeSceneInput CreateInSourceCoordinates(ModelDocument document, int sceneIndex,
-        IAsyncDisposable? sourceOwner = null)
+        IAsyncDisposable? sourceOwner = null, NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float)
     {
-        return new NativeSceneInput(document, sceneIndex, sourceOwner, true);
+        _ = NativeSceneDepthPolicy.TargetFormat(depthFormat);
+        return new NativeSceneInput(document, sceneIndex, sourceOwner, true) { DepthFormat = depthFormat };
     }
 
     /// <summary>Retains unchanged source coordinates with an explicitly supplied application draw-route factory.</summary>
@@ -121,10 +133,36 @@ public sealed class NativeSceneInput : IAsyncDisposable
         Func<INativeSceneDrawRoute> drawRouteFactory, int sceneIndex, NativeSceneColorDomain colorDomain,
         IAsyncDisposable? sourceOwner = null)
     {
+        return CreateInSourceCoordinates(document, drawRouteFactory, sceneIndex, colorDomain, sourceOwner, null);
+    }
+
+    /// <summary>Retains an application route and a bound immutable schedule in unchanged source coordinates.</summary>
+    /// <param name="document">Exact immutable source document.</param>
+    /// <param name="drawRouteFactory">Resource-free factory retained until native initialization.</param>
+    /// <param name="sceneIndex">Original selected scene.</param>
+    /// <param name="colorDomain">Complete target arithmetic.</param>
+    /// <param name="sourceOwner">Optional source owner, transferred only after argument validation.</param>
+    /// <param name="drawSchedule">Optional static scheduling declaration for this exact source domain.</param>
+    /// <param name="depthFormat">Exact depth storage; changing it requires a new prepared scene.</param>
+    /// <param name="applicationTextures">Optional exact application image/sampler uses, requiring declared filtering.</param>
+    /// <returns>A fresh input retaining the existing source and native ownership chain.</returns>
+    /// <exception cref="ArgumentNullException">The document or factory is absent.</exception>
+    /// <exception cref="ArgumentException">The schedule belongs to another exact source scene.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The scene or color domain is invalid.</exception>
+    public static NativeSceneInput CreateInSourceCoordinates(ModelDocument document,
+        Func<INativeSceneDrawRoute> drawRouteFactory, int sceneIndex, NativeSceneColorDomain colorDomain,
+        IAsyncDisposable? sourceOwner, NativeSceneDrawSchedule? drawSchedule,
+        NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
+        NativeSceneTextureDeclarations? applicationTextures = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(drawRouteFactory);
         NativeSceneColorPolicy.Validate(colorDomain);
+        _ = NativeSceneDepthPolicy.TargetFormat(depthFormat);
+        drawSchedule?.ValidateBinding(document, sceneIndex);
+        applicationTextures?.ValidateBinding(document, sceneIndex);
         return new NativeSceneInput(document, sceneIndex, sourceOwner, true)
-            { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain };
+            { DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule, DepthFormat = depthFormat, ApplicationTextures = applicationTextures };
     }
 
     /// <summary>Shares exact source ownership while recording an explicit coordinate policy.</summary>
@@ -164,6 +202,16 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <remarks>Display-space output requires complete application route coverage and opaque presentation/capture.</remarks>
     public NativeSceneColorDomain ColorDomain { get; init; }
 
+    /// <summary>Gets the immutable depth representation shared by color rendering and integer inspection.</summary>
+    public NativeSceneDepthFormat DepthFormat { get; init; }
+
+    /// <summary>Gets an optional immutable schedule bound to this exact static placement domain.</summary>
+    /// <remarks>Admission validates complete transparent coverage before native allocation; initialization alone grants no support.</remarks>
+    public NativeSceneDrawSchedule? DrawSchedule { get; init; }
+
+    /// <summary>Gets exact additional image/sampler uses for application-owned selected primitives.</summary>
+    public NativeSceneTextureDeclarations? ApplicationTextures { get; init; }
+
     /// <summary>Creates the coherent evaluator selected by this input without changing native capability admission.</summary>
     /// <param name="minimumReciprocalCondition">The preparation's explicit normal condition policy.</param>
     /// <param name="cancellationToken">Cancels ordinary pose validation and sample preparation.</param>
@@ -184,6 +232,11 @@ public sealed class NativeSceneInput : IAsyncDisposable
         bool retainSourceMaterials, CancellationToken cancellationToken)
     {
         NativeSceneColorPolicy.ValidateProgram(ColorDomain, DrawRouteFactory is not null);
+        _ = NativeSceneDepthPolicy.TargetFormat(DepthFormat);
+        DrawSchedule?.ValidateBinding(Document, SceneIndex);
+        ApplicationTextures?.ValidateBinding(Document, SceneIndex);
+        if ((DrawSchedule is not null || ApplicationTextures is not null) && DrawRouteFactory is null)
+            throw new NotSupportedException("Application scheduling or textures require an application route.");
         if (DrawRouteFactory is not null)
         {
             return SceneSampleEvaluator.CreateRetainingSourceGeometry(Document, UsesSourceCoordinates,

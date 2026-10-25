@@ -972,6 +972,14 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             AddSampler(material.ClearcoatNormalTexture, result);
         }
 
+        if (pixels.ApplicationTextures is { } applicationTextures)
+        {
+            foreach (var entry in applicationTextures.Entries)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                AddSampler(entry.Binding, result);
+            }
+        }
         return result;
     }
 

@@ -132,7 +132,7 @@ public readonly ref struct NativeSceneDrawContext
     /// <summary>Gets the immutable whole-scene color arithmetic; inspection still writes original integer identities.</summary>
     public NativeSceneColorDomain ColorDomain { get { VerifyActive(); return _state.ColorDomain; } }
     /// <summary>Gets the format required by the currently bound depth target.</summary>
-    public Format DepthFormat { get { VerifyActive(); return Format.D32_Float; } }
+    public Format DepthFormat { get { VerifyActive(); return NativeSceneDepthPolicy.TargetFormat(_state.DepthFormat); } }
     /// <summary>Gets Shared's current posed vertex view with the exact NativeSceneVertexLayout fields and stride.</summary>
     public VertexBufferView VertexBufferView { get { VerifyActive(); return _geometry.GetVertexView(_instanceIndex); } }
     /// <summary>Gets original indexed triangles; their primitive ordinals remain the inspection identities.</summary>

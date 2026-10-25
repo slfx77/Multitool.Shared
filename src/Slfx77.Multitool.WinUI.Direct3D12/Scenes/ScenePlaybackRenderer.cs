@@ -45,7 +45,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         _camera = appearance.CreateFrame(1);
         _renderer = new SceneRenderer(prepared.Samples, prepared.Pixels, limits.Budget,
             appearance.CreateParameters(_camera), 4, drawRouteFactory: prepared.DrawRouteFactory,
-            colorDomain: prepared.ColorDomain);
+            colorDomain: prepared.ColorDomain, drawSchedule: prepared.DrawSchedule, depthFormat: prepared.DepthFormat);
         _renderer.StateChanged += OnRendererStateChanged;
     }
 

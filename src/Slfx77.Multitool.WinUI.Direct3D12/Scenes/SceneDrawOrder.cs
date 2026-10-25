@@ -12,7 +12,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 ///     surfaces follow, then blended draws in decreasing
 ///     camera depth of their referenced world-space bounds centers. Additive effects follow ordinary
 ///     transparency in a separate depth-sorted pass, with source instance order as a
-///     deterministic tie-breaker. Intersecting transparent triangles require a richer rendering extension.
+///     deterministic tie-breaker. An explicit static schedule instead combines genuine Blend/Additive placements by
+///     decreasing authored sphere distance, with the application's effective submission ordinal breaking ties.
+///     Intersecting transparent triangles require a richer rendering extension.
 /// </remarks>
 internal sealed class SceneDrawOrder : IComparer<int>
 {
@@ -25,6 +27,8 @@ internal sealed class SceneDrawOrder : IComparer<int>
     private readonly int[]? _priorities;
     private readonly bool[] _sky;
     private readonly byte[]? _sorts;
+    private readonly int[]? _submissionOrdinals;
+    private readonly Vector4[]? _sortSpheres;
     private long _boundsVersion = -1;
     private int _count;
     private ScenePoseWorkspace _pose;
@@ -33,20 +37,24 @@ internal sealed class SceneDrawOrder : IComparer<int>
     /// <param name="pose">Borrowed workspace whose arrays and topology remain fixed.</param>
     /// <param name="presentation">Optional matching view layout supplying inherited background identity.</param>
     /// <param name="maximumBytes">Nonnegative numeric storage allowance, excluding array/object headers.</param>
+    /// <param name="drawSchedule">Optional complete static Blend/Additive queue, bound to this exact placement domain.</param>
     /// <exception cref="InvalidOperationException">The exact placement domain exceeds the storage allowance.</exception>
     /// <remarks>
     ///     Retained array payload is thirty-eight bytes per instance, plus nine bytes when any world opaque/masked
     ///     draw declares ordering, including reusable inspection storage but excluding array/object headers.
-    ///     Native admission must establish uniform sort rules.
+    ///     An explicit static schedule adds twenty bytes per instance and accounts for a conservative forty-eight-byte payload per retained entry.
+    ///     Native admission must establish uniform sort rules and the complete unchanged placement domain.
     /// </remarks>
     internal SceneDrawOrder(ScenePoseWorkspace pose, ScenePresentationWorkspace? presentation = null,
-        long maximumBytes = 64L * 1024 * 1024)
+        long maximumBytes = 64L * 1024 * 1024, NativeSceneDrawSchedule? drawSchedule = null)
     {
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
-        var hasAuthoredOrder = HasAuthoredOrder(pose, presentation);
-        var bytesPerInstance = hasAuthoredOrder ? 47L : 38L;
-        if (checked(bytesPerInstance * pose.Instances.Count) > maximumBytes)
+        NativeSceneDrawOrderAdmission.ValidateSchedule(pose, drawSchedule, CancellationToken.None);
+        var hasAuthoredOrder = drawSchedule is not null || HasAuthoredOrder(pose, presentation);
+        var bytesPerInstance = (hasAuthoredOrder ? 47L : 38L) + (drawSchedule is null ? 0 : 20);
+        var declarationBytes = drawSchedule is null ? 0 : checked(48L * drawSchedule.Entries.Count);
+        if (checked(bytesPerInstance * pose.Instances.Count + declarationBytes) > maximumBytes)
         {
             throw new InvalidOperationException("Scene draw ordering storage budget exceeded.");
         }
@@ -63,6 +71,17 @@ internal sealed class SceneDrawOrder : IComparer<int>
             _sorts = new byte[_indices.Length];
             _inspectionIndices = new int[_indices.Length];
         }
+        if (drawSchedule is not null)
+        {
+            _submissionOrdinals = new int[_indices.Length];
+            Array.Fill(_submissionOrdinals, -1);
+            _sortSpheres = new Vector4[_indices.Length];
+            foreach (var entry in drawSchedule.Entries)
+            {
+                _submissionOrdinals[entry.InstanceIndex] = entry.SubmissionOrdinal;
+                _sortSpheres[entry.InstanceIndex] = new Vector4(entry.WorldSphereCenter, entry.WorldSphereRadius);
+            }
+        }
         for (var index = 0; index < _indices.Length; index++)
         {
             var instance = pose.Instances[index];
@@ -78,6 +97,7 @@ internal sealed class SceneDrawOrder : IComparer<int>
                     _ => material.TransmissionFactor > 0 ? (byte)1 : (byte)0
                 }
                 : (byte)0;
+            if (IsApplicationScheduled(index)) _passes[index] = 2;
             _sky[index] = presentation?.IsSky(instance.NodeIndex) == true;
             if (_priorities is not null && !_sky[index] && _passes[index] == 0 &&
                 material?.RenderState?.DrawOrder is { } order)
@@ -160,8 +180,16 @@ internal sealed class SceneDrawOrder : IComparer<int>
             if (depth != 0) return depth;
         }
 
+        if (IsApplicationScheduled(left) && IsApplicationScheduled(right))
+            return _submissionOrdinals![left].CompareTo(_submissionOrdinals[right]);
         return left.CompareTo(right);
     }
+
+    /// <summary>Gets whether this original instance belongs to the complete application transparent queue.</summary>
+    /// <param name="instanceIndex">Original instance ordinal from this admitted domain.</param>
+    /// <returns>True only for an explicitly scheduled genuine Blend/Additive placement.</returns>
+    internal bool IsApplicationScheduled(int instanceIndex) => _submissionOrdinals is not null &&
+        _submissionOrdinals[instanceIndex] >= 0;
 
     /// <summary>Gets whether a visible world draw belongs after the immutable opaque snapshot.</summary>
     /// <param name="instanceIndex">Original instance index in this exact scene.</param>
@@ -215,8 +243,8 @@ internal sealed class SceneDrawOrder : IComparer<int>
         {
             cancellationToken.ThrowIfCancellationRequested();
             var instance = _pose.Instances[index];
-            var needsInspectionDepth = _sorts is not null &&
-                (SceneDrawSort)_sorts[index] != SceneDrawSort.Authored;
+            var needsInspectionDepth = IsApplicationScheduled(index) || (_sorts is not null &&
+                (SceneDrawSort)_sorts[index] != SceneDrawSort.Authored);
             var visible = presentation is null || presentation.IsVisible(instance.NodeIndex);
             if (!visible && !needsInspectionDepth)
             {
@@ -232,6 +260,15 @@ internal sealed class SceneDrawOrder : IComparer<int>
             }
             else if (!needsInspectionDepth)
             {
+                continue;
+            }
+            if (IsApplicationScheduled(index))
+            {
+                var sphere = _sortSpheres![index];
+                var sphereX = (double)sphere.X - parameters.Eye.X;
+                var sphereY = (double)sphere.Y - parameters.Eye.Y;
+                var sphereZ = (double)sphere.Z - parameters.Eye.Z;
+                _depths[index] = Math.Sqrt(sphereX * sphereX + sphereY * sphereY + sphereZ * sphereZ) - sphere.W;
                 continue;
             }
             if (_sky[index] || (_passes[index] == 0 &&

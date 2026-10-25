@@ -65,6 +65,9 @@ internal static class NativeSceneColorPolicy
     internal static void ValidateCapture(NativeSceneCaptureRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        NativeSceneDrawSchedule.ValidateCapture(request);
+        NativeSceneTextureDeclarations.ValidateCapture(request);
+        _ = NativeSceneDepthPolicy.TargetFormat(request.DepthFormat);
         ValidateBackground(request.ColorDomain, request.BackgroundAlpha, request.Appearance.ScreenBackground is not null);
         if (request.ColorDomain == NativeSceneColorDomain.DisplaySrgbOpaque && !request.IgnoreOutputAlpha)
         {
@@ -93,8 +96,18 @@ internal static class NativeSceneColorPolicy
     /// <exception cref="ArgumentNullException">The pose is absent.</exception>
     /// <exception cref="NotSupportedException">A selected material requires stock transmission or split blending.</exception>
     internal static void ValidateMaterials(NativeSceneColorDomain domain, ScenePoseWorkspace pose,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) => ValidateMaterials(domain, pose, null, cancellationToken);
+
+    /// <summary>Admits display blending only through a validated complete static schedule.</summary>
+    /// <param name="domain">The immutable target domain.</param>
+    /// <param name="pose">The exact selected source domain.</param>
+    /// <param name="schedule">Optional complete application scheduling declaration.</param>
+    /// <param name="cancellationToken">Cancellation during material traversal.</param>
+    /// <exception cref="NotSupportedException">Transmission or unadmitted split blending requires a stock pass.</exception>
+    internal static void ValidateMaterials(NativeSceneColorDomain domain, ScenePoseWorkspace pose,
+        NativeSceneDrawSchedule? schedule, CancellationToken cancellationToken)
     {
+        NativeSceneDrawOrderAdmission.ValidateSchedule(pose, schedule, cancellationToken);
         ArgumentNullException.ThrowIfNull(pose);
         Validate(domain);
         if (domain != NativeSceneColorDomain.DisplaySrgbOpaque)
@@ -106,7 +119,7 @@ internal static class NativeSceneColorPolicy
             cancellationToken.ThrowIfCancellationRequested();
             var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             var material = primitive.MaterialIndex is { } index ? pose.Document.Materials[index] : null;
-            if (material?.TransmissionFactor > 0 || material?.AlphaMode == SceneAlphaMode.Blend)
+            if (material?.TransmissionFactor > 0 || (material?.AlphaMode == SceneAlphaMode.Blend && schedule is null))
             {
                 throw new NotSupportedException("Display-space scenes do not support stock transmission or split-blend passes.");
             }

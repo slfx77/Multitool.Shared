@@ -172,6 +172,9 @@ public sealed class NativeSceneCapture : IAsyncDisposable
             try
             {
                 NativeSceneColorPolicy.ValidateMatch(prepared.ColorDomain, request.ColorDomain);
+                NativeSceneDepthPolicy.ValidateMatch(prepared.DepthFormat, request.DepthFormat);
+                NativeSceneDrawSchedule.ValidateMatch(prepared.DrawSchedule, request.DrawScheduleDigest);
+                NativeSceneTextureDeclarations.ValidateMatch(prepared.ApplicationTextures, request.ApplicationTextureDigest);
                 var bgra = await InvokeAsync(() => RenderNative(prepared, request, resources, cancellationToken))
                     .ConfigureAwait(false);
                 image = new DecodedImage(request.Width, request.Height, request.IgnoreOutputAlpha
@@ -290,7 +293,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         var renderer = resources.Own(new SceneRenderer(prepared.Samples, prepared.Pixels, request.Limits.Budget,
             request.Appearance.CreateParameters(request.Appearance.CreateFrame(request.AspectRatio),
                 request.BackgroundAlpha), 4, drawRouteFactory: prepared.DrawRouteFactory,
-            colorDomain: prepared.ColorDomain), 2);
+            colorDomain: prepared.ColorDomain, drawSchedule: prepared.DrawSchedule, depthFormat: prepared.DepthFormat), 2);
         if (request.Appearance.ScreenBackground is { } background)
         {
             // A capture is a pure function of its request: the background draws its explicit or first frame.

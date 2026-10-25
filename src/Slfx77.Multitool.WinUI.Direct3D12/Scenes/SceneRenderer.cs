@@ -26,6 +26,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
 {
     private readonly SceneRenderBudget _budget;
     private readonly NativeSceneColorDomain _colorDomain;
+    private readonly NativeSceneDepthFormat _depthFormat;
+    private readonly NativeSceneDrawSchedule? _drawSchedule;
     private readonly Func<INativeSceneDrawRoute>? _drawRouteFactory;
     private IDirect3D12NativeSceneDrawRoute? _drawRoute;
     [SuppressMessage("Usage", "CA2213", Justification =
@@ -98,14 +100,19 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="sampleCount">One or four preferred color/depth samples; unsupported devices retain one sample.</param>
     /// <param name="drawRouteFactory">Optional resource-free application route owner created on the native thread.</param>
     /// <param name="colorDomain">Immutable whole-scene color arithmetic; display-space output requires a complete application route.</param>
+    /// <param name="drawSchedule">Optional exact static transparent queue, retained without a second resource owner.</param>
+    /// <param name="depthFormat">Exact color-pass and inspection depth storage.</param>
     /// <exception cref="InvalidOperationException">The sample owner has no complete published sample.</exception>
     internal SceneRenderer(SceneSampleWorkspace samples, SceneTexturePixels pixels,
         SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
         Func<INativeSceneDrawRoute>? drawRouteFactory = null,
-        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
-        : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount, colorDomain)
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
+        NativeSceneDrawSchedule? drawSchedule = null, NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float)
+        : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount, colorDomain, drawSchedule, depthFormat)
     {
         NativeSceneColorPolicy.ValidateProgram(colorDomain, drawRouteFactory is not null);
+        if (drawSchedule is not null && drawRouteFactory is null)
+            throw new NotSupportedException("Scheduled scenes require complete application routes.");
         _samples = samples;
         _drawRouteFactory = drawRouteFactory;
     }
@@ -118,20 +125,25 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="parameters">Initial coherent camera and linear lighting sample.</param>
     /// <param name="sampleCount">One or four preferred color/depth samples; unsupported devices retain one sample.</param>
     /// <param name="colorDomain">The immutable target arithmetic, validated before native initialization.</param>
+    /// <param name="drawSchedule">Optional exact static transparent queue, checked before native allocation.</param>
+    /// <param name="depthFormat">Exact depth storage validated before native initialization.</param>
     /// <exception cref="ArgumentNullException">A required prepared input is null.</exception>
     /// <exception cref="ArgumentException">Prepared inputs do not share the same exact source domain.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The requested sample count is neither one nor four.</exception>
     internal SceneRenderer(ScenePoseWorkspace pose, SceneNormalWorkspace normals, SceneTexturePixels pixels,
         SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
-        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
+        NativeSceneDrawSchedule? drawSchedule = null, NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float)
     {
+        _ = NativeSceneDepthPolicy.TargetFormat(depthFormat);
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentNullException.ThrowIfNull(normals);
         ArgumentNullException.ThrowIfNull(pixels);
         ArgumentNullException.ThrowIfNull(parameters);
         NativeSceneColorPolicy.ValidateBackground(colorDomain, parameters.BackgroundAlpha,
             parameters.ScreenBackground is not null);
-        NativeSceneColorPolicy.ValidateMaterials(colorDomain, pose, CancellationToken.None);
+        NativeSceneColorPolicy.ValidateMaterials(colorDomain, pose, drawSchedule, CancellationToken.None);
+        NativeSceneDrawOrderAdmission.ValidateParameters(drawSchedule, parameters);
         if (sampleCount is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(sampleCount));
         if (!ReferenceEquals(pixels.Pose, pose) || !ReferenceEquals(normals.Document, pose.Document) ||
             !ReferenceEquals(normals.Instances, pose.Instances))
@@ -142,6 +154,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _pixels = pixels;
         _budget = budget;
         _colorDomain = colorDomain;
+        _depthFormat = depthFormat;
+        _drawSchedule = drawSchedule;
         _preferredSampleCount = sampleCount;
         _parameters = parameters;
         _hasScreenBackground = parameters.ScreenBackground is not null;
@@ -162,7 +176,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             }
         }
 
-        _order = new SceneDrawOrder(pose, _presentation, budget.DrawOrderBytes);
+        _order = new SceneDrawOrder(pose, _presentation, budget.DrawOrderBytes, drawSchedule);
         _hasViewDepthOffsets = pose.Instances.Any(instance =>
         {
             var material = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].MaterialIndex;
@@ -285,6 +299,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         ArgumentNullException.ThrowIfNull(parameters);
         NativeSceneColorPolicy.ValidateBackground(_colorDomain, parameters.BackgroundAlpha,
             parameters.ScreenBackground is not null);
+        NativeSceneDrawOrderAdmission.ValidateParameters(_drawSchedule, parameters);
         if ((parameters.ScreenBackground is not null) != _hasScreenBackground)
         {
             throw new NotSupportedException("A scene renderer keeps the screen background presence it was created with.");
@@ -387,7 +402,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         var device = _device!;
         NativeSceneColorPolicy.ValidateProgram(_colorDomain, _drawRouteFactory is not null);
-        SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, _hasTransmission, _colorDomain);
+        if (_drawSchedule is not null && _drawRouteFactory is null)
+            throw new NotSupportedException("Scheduled scenes require complete application routes.");
+        SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, _hasTransmission, _colorDomain, _depthFormat);
         CaptureSample();
         VerifySamples();
         (int MeshIndex, int PrimitiveIndex)[] sourceNormals = [];
@@ -405,6 +422,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 throw new ArgumentException("A draw route must declare its source primitives.");
             var snapshot = declarations.ToArray();
             NativeSceneColorPolicy.ValidateCoverage(_colorDomain, _pose, snapshot);
+            NativeSceneDrawOrderAdmission.ValidateRoutes(_pose, _drawSchedule, snapshot);
+            _pixels.ApplicationTextures?.ValidateRoutes(snapshot);
             _attributeBuffers = new SceneAttributeBuffers(device, _pose, snapshot);
             _resources.Add(_attributeBuffers, "application scene source attributes");
             sourceNormals = snapshot.Where(static primitive => primitive.NormalPolicy == NativeSceneNormalPolicy.Source)
@@ -428,13 +447,13 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _selectionOverlay.Initialize();
         _resources.Add(_textureResources, "scene texture graphs");
         InitializeTextures(_budget.TextureBytes, default);
-        _pipeline = new ScenePipelineResources(device, SampleCount, _colorDomain);
+        _pipeline = new ScenePipelineResources(device, SampleCount, _colorDomain, _depthFormat);
         _resources.Add(_pipeline, "scene pipelines");
         _pipeline.Initialize();
         if (_hasTransmission) _pipeline.PrepareTransmissionPipelines();
         if (_hasViewDepthOffsets) _pipeline.PrepareViewDepthOffsetPipelines();
         InitializeScreenBackground(device);
-        _targets = new SceneFrameTargets(device, SampleCount, _colorDomain);
+        _targets = new SceneFrameTargets(device, SampleCount, _colorDomain, _depthFormat);
         _resources.Add(_targets, "scene frame targets");
     }
 
@@ -448,7 +467,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             return;
         }
 
-        _screenBackground = new SceneScreenBackgroundPass(device, SampleCount, AdmitScreenBackground);
+        _screenBackground = new SceneScreenBackgroundPass(device, SampleCount, AdmitScreenBackground, _depthFormat);
         _resources.Add(_screenBackground, "scene screen background");
         _screenBackground.Initialize();
     }
@@ -593,7 +612,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
 
         if (_inspectionTargets is null)
         {
-            _inspectionTargets = new SceneInspectionTargets(_device);
+            _inspectionTargets = new SceneInspectionTargets(_device, _depthFormat);
             _resources.Add(_inspectionTargets, "scene inspection targets and readback");
         }
 
@@ -913,7 +932,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             var instance = _pose.Instances[instanceIndex];
             var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             var material = primitive.MaterialIndex is { } index ? _pose.Document.Materials[index] : null;
-            if (SceneBlendFragmentPolicy.IsEligible(material, _presentation?.IsSky(instance.NodeIndex) == true,
+            if (!_order.IsApplicationScheduled(instanceIndex) &&
+                SceneBlendFragmentPolicy.IsEligible(material, _presentation?.IsSky(instance.NodeIndex) == true,
                     _parameters.Wireframe) && Draw(in context, instanceIndex, opaqueBlend: true))
                 RestoreSceneBindings(context.CommandList, target);
         }
@@ -972,7 +992,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             instance.SkinIndex is not null, geometricSign, material?.DoubleSided == true);
         var inspectionFaces = SceneWindingPolicy.RasterFaces(faces, winding);
         var sky = _presentation?.IsSky(instance.NodeIndex) == true;
-        var splitBlend = !inspection && SceneBlendFragmentPolicy.IsEligible(material, sky, _parameters.Wireframe);
+        var route = _attributeBuffers?.GetRoute(instanceIndex);
+        var splitBlend = !inspection && NativeSceneDrawOrderAdmission.UsesSplitBlend(material, sky,
+            _parameters.Wireframe, route);
         var shaderAlphaMode = (float)alphaMode;
         if (splitBlend)
             shaderAlphaMode = opaqueBlend
@@ -1000,7 +1022,6 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         }
 
         var sampledMaterial = SceneMaterialDrawState.Read(_pose, primitive.MaterialIndex);
-        var route = _attributeBuffers?.GetRoute(instanceIndex);
         if (route is not null)
         {
             var pass = NativeSceneDrawPass.Color;
@@ -1015,7 +1036,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 SpecularColor = sampledMaterial.SpecularColor, WindingClockwise = winding,
                 Pass = pass,
                 InspectionFaces = inspectionFaces, SampleCount = inspection ? 1 : SampleCount,
-                ColorDomain = _colorDomain
+                ColorDomain = _colorDomain,
+                DepthFormat = _depthFormat
             };
             var draw = new NativeSceneDrawContext(in context, _pose, _geometry!, _attributeBuffers!,
                 route, instanceIndex, in state, ScreenBackgroundAllocationBytes);

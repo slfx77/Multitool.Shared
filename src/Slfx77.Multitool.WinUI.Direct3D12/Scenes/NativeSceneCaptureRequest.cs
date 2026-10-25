@@ -27,6 +27,8 @@ public sealed class NativeSceneCaptureRequest
         256 * Mebibyte);
 
     private readonly double _timeSeconds;
+    private readonly string? _drawScheduleDigest;
+    private readonly string? _applicationTextureDigest;
 
     /// <summary>Validates the output size and the lighting/background profile.</summary>
     /// <param name="width">Positive pixel width, at most <see cref="MaximumDimension" />.</param>
@@ -110,6 +112,40 @@ public sealed class NativeSceneCaptureRequest
     /// Unsupported requests are refused before source acquisition; no background or alpha option is silently changed.
     /// </remarks>
     public NativeSceneColorDomain ColorDomain { get; init; }
+
+    /// <summary>Gets the exact depth representation shared by color rendering and integer inspection.</summary>
+    public NativeSceneDepthFormat DepthFormat { get; init; }
+
+    /// <summary>Gets the expected scheduling digest, available before source acquisition and cache lookup.</summary>
+    /// <remarks>Set this to NativeSceneDrawSchedule.Digest; null requires an acquired input with no schedule.</remarks>
+    /// <exception cref="ArgumentException">A supplied value is not a complete SHA-256 hexadecimal digest.</exception>
+    public string? DrawScheduleDigest
+    {
+        get => _drawScheduleDigest;
+        init
+        {
+            if (value is not null && (value.Length != 64 || !value.All(static digit =>
+                    digit is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F')))
+                throw new ArgumentException("A scheduling digest must be a complete SHA-256 value.", nameof(value));
+            _drawScheduleDigest = value?.ToUpperInvariant();
+        }
+    }
+
+    /// <summary>Gets the expected application texture digest before source acquisition or cache lookup.</summary>
+    /// <exception cref="ArgumentException">A supplied value is not a complete SHA-256 hexadecimal digest.</exception>
+    public string? ApplicationTextureDigest
+    {
+        get => _applicationTextureDigest;
+        init
+        {
+            if (value is not null && (value.Length != 64 || !value.All(static digit =>
+                    digit is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F')))
+            {
+                throw new ArgumentException("An application texture digest must be a complete SHA-256 value.", nameof(value));
+            }
+            _applicationTextureDigest = value?.ToUpperInvariant();
+        }
+    }
 
     /// <summary>Gets the original document clip to sample, or null for the rest pose.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The index is negative.</exception>

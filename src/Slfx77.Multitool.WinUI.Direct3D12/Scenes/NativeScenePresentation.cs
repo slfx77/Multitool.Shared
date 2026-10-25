@@ -94,6 +94,15 @@ public sealed class NativeScenePresentation
     /// <remarks>Display-space presentation requires complete application route coverage and an opaque clear.</remarks>
     public NativeSceneColorDomain ColorDomain { get; init; }
 
+    /// <summary>Gets the exact depth representation shared by color rendering and integer inspection.</summary>
+    public NativeSceneDepthFormat DepthFormat { get; init; }
+
+    /// <summary>Gets an optional scheduling declaration for this exact immutable scene.</summary>
+    public NativeSceneDrawSchedule? DrawSchedule { get; init; }
+
+    /// <summary>Gets exact additional texture uses without creating a native route during preparation.</summary>
+    public NativeSceneTextureDeclarations? ApplicationTextures { get; init; }
+
     /// <summary>Optionally selects independent clip intervals for this exact document instead of the default first clip.</summary>
     /// <remarks>The presenter samples time zero paused, then the existing native transport owns playback.</remarks>
     /// <exception cref="ArgumentException">The policy refers to another document.</exception>

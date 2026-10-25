@@ -41,6 +41,7 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
     private readonly uint[] _rows = new uint[1];
     private readonly Func<ulong, CancellationToken, SceneTextureResources> _admitTextures;
     private readonly uint _sampleCount;
+    private readonly NativeSceneDepthFormat _depthFormat;
     private readonly SceneScreenBackgroundUploadState _state = new();
     private int _capacityHeight;
     private int _capacityWidth;
@@ -65,10 +66,12 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
     /// <param name="device">The renderer's borrowed device, on its owning thread.</param>
     /// <param name="sampleCount">The renderer's admitted color and depth sample count, one or four.</param>
     /// <param name="admitTextures">Reserves the exact background allocation before creating its replacement storage.</param>
+    /// <param name="depthFormat">Exact depth storage shared by the bound view and pipeline.</param>
     /// <exception cref="ArgumentNullException">The device is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The sample count is neither one nor four.</exception>
     internal SceneScreenBackgroundPass(Direct3D12Device device, uint sampleCount,
-        Func<ulong, CancellationToken, SceneTextureResources> admitTextures)
+        Func<ulong, CancellationToken, SceneTextureResources> admitTextures,
+        NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(admitTextures);
@@ -79,6 +82,8 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
 
         _device = device;
         _sampleCount = sampleCount;
+        _ = NativeSceneDepthPolicy.TargetFormat(depthFormat);
+        _depthFormat = depthFormat;
         _admitTextures = admitTextures;
         _bankUses = [new SceneBufferUse(device), new SceneBufferUse(device)];
         _pipelineResources.Add(ReleasePipelines, "screen background pipeline");
@@ -141,7 +146,7 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
         _pipelines.Initialize(
             new VersionedRootSignatureDescription(SceneScreenBackgroundPipeline.CreateRootDescription()));
         _pipeline = _pipelines.CreateGraphics(0, SceneScreenBackgroundPipeline.CreatePipelineDescription(
-            _pipelines.RootSignature, vertexShader, pixelShader, _sampleCount));
+            _pipelines.RootSignature, vertexShader, pixelShader, _sampleCount, _depthFormat));
         _initialized = true;
     }
 

@@ -14,9 +14,12 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <param name="device">Borrowed device on its owning UI thread.</param>
 /// <param name="sampleCount">One or four samples, already admitted for the color/depth formats by the device owner.</param>
 /// <param name="colorDomain">The exact color RTV and resolve interpretation, fixed for this owner's lifetime.</param>
+/// <param name="depthFormat">Exact depth storage shared by the bound view and pipeline.</param>
 internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCount = 1,
-    NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb) : IDisposable
+    NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
+    NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float) : IDisposable
 {
+    private readonly Format _depthFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat);
     private readonly Format _colorFormat = NativeSceneColorPolicy.TargetFormat(colorDomain);
     private readonly RetiredResourceDisposal _descriptors = new();
     private readonly ID3D12Resource?[] _viewSources = new ID3D12Resource?[Direct3D12Device.FrameSlotCount];
@@ -252,7 +255,7 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
     {
         ArgumentOutOfRangeException.ThrowIfZero(width);
         ArgumentOutOfRangeException.ThrowIfZero(height);
-        var depthDescription = ResourceDescription.Texture2D(Format.D32_Float, width, height,
+        var depthDescription = ResourceDescription.Texture2D(_depthFormat, width, height,
             1, 1, SampleCount, 0, ResourceFlags.AllowDepthStencil);
         var depthAllocation = AllocationBytes(depthDescription);
         if (depthAllocation > maximumDepthBytes)
@@ -280,7 +283,7 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
         _targetCleanup = new RetiredResourceDisposal();
         _depth = device.Device.CreateCommittedResource<ID3D12Resource>(
             HeapProperties.DefaultHeapProperties, HeapFlags.None, depthDescription, ResourceStates.DepthWrite,
-            new ClearValue(Format.D32_Float, 1f));
+            new ClearValue(_depthFormat, 1f));
         _targetCleanup.Add(_depth, "scene depth resource");
         DepthAllocationBytes = depthAllocation;
         if (SampleCount > 1)
@@ -297,7 +300,7 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
 
         device.Device.CreateDepthStencilView(_depth, new DepthStencilViewDescription
         {
-            Format = Format.D32_Float,
+            Format = _depthFormat,
             ViewDimension = SampleCount > 1
                 ? DepthStencilViewDimension.Texture2DMultisampled
                 : DepthStencilViewDimension.Texture2D,

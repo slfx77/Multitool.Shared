@@ -65,6 +65,7 @@ internal sealed class ScenePipelineResources : IDisposable
     private static readonly Format[] InspectionTargetFormats = [Format.R32G32B32A32_UInt];
 
     private readonly Direct3D12Device _device;
+    private readonly Format _depthFormat;
     private readonly ID3D12PipelineState?[] _inspectionPipelines = new ID3D12PipelineState?[InspectionPipelineCount];
     private readonly ID3D12PipelineState?[] _pipelines = new ID3D12PipelineState?[PipelineCount];
     private readonly RetiredResourceDisposal _resources = new();
@@ -98,15 +99,18 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="device">Borrowed native device whose owner thread and lifetime enclose this component.</param>
     /// <param name="sampleCount">One or four visible color/depth samples; inspection and mip generation remain single-sampled.</param>
     /// <param name="colorDomain">The immutable scene color arithmetic, including the final selection pass.</param>
+    /// <param name="depthFormat">Exact depth storage shared by the bound view and pipeline.</param>
     /// <exception cref="ArgumentNullException">The device is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The sample count is neither one nor four.</exception>
     internal ScenePipelineResources(Direct3D12Device device, uint sampleCount = 1,
-        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
+        NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float)
     {
         ArgumentNullException.ThrowIfNull(device);
         if (sampleCount is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(sampleCount));
         _device = device;
         _targetFormats = [NativeSceneColorPolicy.TargetFormat(colorDomain)];
+        _depthFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat);
         _sampleCount = sampleCount;
         _resources.Add(ReleasePipelineResources, "native scene pipeline family");
     }
@@ -496,7 +500,7 @@ internal sealed class ScenePipelineResources : IDisposable
             InputLayout = new InputLayoutDescription(VertexElements),
             PrimitiveTopologyType = PrimitiveTopologyType.Triangle,
             RenderTargetFormats = _targetFormats,
-            DepthStencilFormat = Format.D32_Float,
+            DepthStencilFormat = _depthFormat,
             SampleDescription = new SampleDescription(sampleCount, 0),
             SampleMask = uint.MaxValue
         };

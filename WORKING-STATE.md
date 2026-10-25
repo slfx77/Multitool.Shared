@@ -340,8 +340,13 @@ deadline risk. No public operation is authorized.
   files, stock deliverables from diagnostic receivers and mandatory delivery from
   optional demonstrations. No specific missing source modification was observed.
   Existing companion materials were updated without duplicating their archives.
-  Attaching usable source/relink materials and notices to the selected local
-  delivery, and checking final component/tool/platform terms, remain open.
+  The existing local companion is now assembled in place:17 original source/relink
+  ZIPs, Configure tool, receiver instructions, self-contained recipient guide and
+  exact original notice are present with21 named inputs verified. Only the small
+  guide/notice were added; no archive copy, package or public distribution occurred.
+  Binding that set to the final application delivery and final component/tool/
+  platform terms remain open. The material inventory records its immutable inputs;
+  earlier modified-receiver checks were not repeated.
 
 Next: finish the coherent Skyrim full-scene capture/export-routing batch and
 inspect an actual native Addvar image. The four current named Linux checkpoints

@@ -1,7 +1,7 @@
 # Native image source and relink guide
 
-**Delivery state: prepared locally; the material set is not yet attached to an
-application release or public download.** This guide does not supply the archives
+**Delivery state: the local material set is assembled; it is not yet attached to
+an application release or public download.** This guide does not supply the archives
 by itself. The distributor must provide the material set below, with a manifest
 bound to the delivered native files and a clear source-access location beside
 the binary download. A general upstream project link is not that delivery.
@@ -119,4 +119,7 @@ instructions to the selected release, preserve applicable component/tool/platfor
 terms, and inspect the final published files and access links. No currently observed
 missing modification is being held open as an additional source-reconstruction gate. Local retention and this guide do not
 establish completed delivery, whole-application licensing or release readiness.
-See [package license evidence](dependency-licenses.md) for the recorded scope.
+The supplied `inventory-provenance.json` records the exact material identities
+and qualification limits. The repository also retains its wider declaration
+history in `docs/dependency-licenses.md`; that history is not needed to locate
+the source archives, notices or relink inputs in this material set.

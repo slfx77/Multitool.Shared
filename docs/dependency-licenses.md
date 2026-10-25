@@ -16,9 +16,11 @@ their historical preparation wording; see the current
 This changes the selected dependency, not the terms of Microsoft's earlier
 signed `1.4.0` package. The historical records below remain valid for those
 captured versions. No Windows App SDK, SDK BuildTools or other dependency is
-relicensed by this change. Consumer pins/locks, clean-checkout restore, native
-activation and published notice inspection remain open; archive inspection and
-source-license provenance do not complete those gates.
+relicensed by this change. Consumer adoption and scoped native activation/output-notice checks now have
+recorded Windows checkpoints. Current application pins, exact outputs and their
+acceptance limits are maintained in `WORKING-STATE.md`. Final integrated
+publication and distribution review remain open; the source-license provenance
+alone does not complete those gates.
 
 ## Current ImageSharp 3.1.12 grant
 
@@ -59,8 +61,11 @@ that exact notice, and the Gallery's x64 native DLL matches the restored package
 Final published-output delivery remains to be qualified. The
 [native image source and relink guide](image-native-relink.md) identifies the
 selected stock Windows/Linux files, required material layout and replacement
-directions. Its source/relink material set is prepared locally and has not yet
-been attached to a release or public download.
+directions. Its source/relink material set is assembled locally and has not yet
+been attached to a final application delivery or public download. The existing
+companion now includes the recipient guide and exact original notice alongside
+its retained source archives, configuration, relink inputs and tool. No source
+archive was duplicated or new package created for this assembly.
 
 The new pixel adapter is authored 0BSD code and copies no decoder implementation.
 The migration does not change supplier terms or remove ImageSharp yet. Current

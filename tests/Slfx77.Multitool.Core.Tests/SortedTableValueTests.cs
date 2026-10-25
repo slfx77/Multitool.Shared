@@ -69,6 +69,18 @@ public sealed class SortedTableValueTests
         Assert.Equal([later, first], view.Cast<object?>());
     }
 
+    /// <summary>Rejects absent path definitions while preserving null rows and missing-property results.</summary>
+    [Fact]
+    public void NullPropertyPathRejectsWithoutChangingNullableValues()
+    {
+        var row = new SortedTableTestRow("clip");
+
+        Assert.Throws<ArgumentNullException>("path", () => TablePropertyValue.Get(row, null!));
+        Assert.Throws<ArgumentNullException>("path", () => TablePropertyValue.Get(null, null!));
+        Assert.Null(TablePropertyValue.Get(null, nameof(SortedTableTestRow.Name)));
+        Assert.Null(TablePropertyValue.Get(row, "Missing"));
+    }
+
     /// <summary>Checks null nested values, natural names and normalized public-property path resolution.</summary>
     [Fact]
     public void NestedPropertyPathsOrderNullsAndNaturalNames()

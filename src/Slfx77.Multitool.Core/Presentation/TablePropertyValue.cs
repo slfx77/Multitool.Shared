@@ -12,9 +12,11 @@ public static class TablePropertyValue
     /// <param name="item">The source row or native object being inspected.</param>
     /// <param name="path">The dot-separated public instance property path.</param>
     /// <returns>The resolved value, or null for a null intermediate or missing property.</returns>
+    /// <exception cref="ArgumentNullException">The property path is null.</exception>
     /// <exception cref="TargetInvocationException">A resolved source property getter throws.</exception>
     public static object? Get(object? item, string path)
     {
+        ArgumentNullException.ThrowIfNull(path);
         var value = item;
         foreach (var segment in GetSegments(path))
         {

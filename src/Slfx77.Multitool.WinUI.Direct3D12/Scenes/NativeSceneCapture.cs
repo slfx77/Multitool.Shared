@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
@@ -130,6 +131,8 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     /// <param name="request">The exact capture request.</param>
     /// <param name="cancellationToken">The attempt lifetime.</param>
     /// <returns>Pixels and matching report only after successful native and source retirement.</returns>
+    [SuppressMessage("Reliability", "CA2000", Justification =
+        "The prepared scene transfers to _pending before native work. RetirePendingAsync releases it only after native retirement; failed source or preparation cleanup remains retained by _pending or _failedPreparation.")]
     private async Task<NativeSceneCaptureResult> CaptureCoreAsync(
         Func<CancellationToken, Task<NativeSceneInput>> acquire, NativeSceneCaptureRequest request,
         CancellationToken cancellationToken)
@@ -270,6 +273,8 @@ public sealed class NativeSceneCapture : IAsyncDisposable
     /// <param name="resources">Retains every owner until the caller completes native and source cleanup.</param>
     /// <param name="cancellationToken">Sampling, staging, recording and readback cancellation.</param>
     /// <returns>Tightly packed top-down premultiplied sRGB BGRA8 pixels.</returns>
+    [SuppressMessage("Reliability", "CA2000", Justification =
+        "The resource-free renderer, target and readback transfer to NativeSceneCaptureResources.Own before native initialization. The caller retains that collection until GPU retirement and ordered native/source cleanup succeed, including failed-release retries.")]
     private byte[] RenderNative(PreparedScene prepared, NativeSceneCaptureRequest request,
         NativeSceneCaptureResources resources, CancellationToken cancellationToken)
     {

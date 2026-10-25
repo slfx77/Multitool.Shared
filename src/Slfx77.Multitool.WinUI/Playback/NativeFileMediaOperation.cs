@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
 using Windows.Graphics.DirectX;
 using Windows.Media.Core;
@@ -24,16 +25,26 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
     private readonly object _retirementGate = new();
     private RetiredResourceDisposal? _retirement;
     private bool _captureReady;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "CreateRetirement registers the graphics device at stage 4 after surfaces and native sources; Dispose retains the staged owner and fields until every release succeeds.")]
     private CanvasDevice? _device;
     private bool _disposed;
     private bool _frameAvailable;
     private int _height;
     private MediaPlaybackItem? _item;
     private MediaFileMetadata? _metadata;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "CreateRetirement registers the player at stage 2 after handler removal and source detachment; Dispose retains the staged owner and fields on failure.")]
     private MediaPlayer? _player;
     private bool _seeking;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "CreateRetirement registers the media source at stage 3 after player retirement; Dispose retains the staged owner and fields on failure.")]
     private MediaSource? _source;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "CreateRetirement registers the frame surface at stage 3 before graphics-device retirement; Dispose retains the staged owner and fields on failure.")]
     private CanvasRenderTarget? _surface;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "CreateRetirement registers track observers at stage 0 before player and source retirement; Dispose retains the staged owner and fields on failure.")]
     private NativeMediaTrackSupport? _trackSupport;
     private int _width;
 
@@ -123,6 +134,8 @@ internal sealed class NativeFileMediaOperation : IDisposable, IAsyncDisposable
     ///     fails. The existing Windows-first retirement key retains native work until an explicit retry succeeds;
     ///     the caller must retain input prerequisites after that marked owner.
     /// </remarks>
+    [SuppressMessage("Reliability", "CA2000", Justification =
+        "The operation is disposed before success, or transferred through WindowsFirstMediaInput.RetainAfterFailure to the original exception's ordered retirement owner for explicit retry.")]
     internal static async Task<NativeFileMediaResult> ReadAsync(string path, int? cellPixels,
         CancellationToken cancellationToken)
     {

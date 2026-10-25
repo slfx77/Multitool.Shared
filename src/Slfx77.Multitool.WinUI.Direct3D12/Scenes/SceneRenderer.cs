@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Lifetime;
@@ -26,6 +27,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private readonly SceneRenderBudget _budget;
     private readonly Func<INativeSceneDrawRoute>? _drawRouteFactory;
     private IDirect3D12NativeSceneDrawRoute? _drawRoute;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeResources registers this owner in _resources before attribute initialization; Dispose drains that collection and retains failed releases for retry.")]
     private SceneAttributeBuffers? _attributeBuffers;
     private NativeViewportFrame _lastFrame;
     private readonly bool _hasTransmission;
@@ -38,33 +41,51 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private readonly bool _hasCameraAffectedNormals;
     private ScenePresentationNormals? _presentationNormals;
     private readonly RetiredResourceDisposal _resources = new();
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeResources registers this reusable texture retirement owner in _resources before populating it; Dispose drains _resources and retains failed releases.")]
     private readonly RetiredResourceDisposal _textureResources = new();
     private readonly SceneSampleWorkspace? _samples;
     private readonly int _thread = Environment.CurrentManagedThreadId;
     private Direct3D12Device? _device;
     private bool _faulted;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeResources registers geometry in _resources before Initialize; Dispose drains that collection and retains failed releases for retry.")]
     private SceneGeometryBuffers? _geometry;
     private Direct3D12GraphicsLease? _graphics;
     private bool _initializationAttempted;
     private bool _initialized;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "Inspection registers this owner in _resources before Prepare allocates native targets; Dispose drains that collection and retains failed releases for retry.")]
     private SceneInspectionTargets? _inspectionTargets;
     private SceneNormalWorkspace _normals;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "Rendering registers this owner in _resources before Prepare allocates the snapshot; Dispose drains that collection and retains failed releases for retry.")]
     private SceneOpaqueSnapshot? _opaqueSnapshot;
     private bool _operating;
     private bool _orderDirty = true;
     private SceneRenderParameters _parameters;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeResources registers pipelines in _resources before native initialization; Dispose drains that collection and retains failed releases for retry.")]
     private ScenePipelineResources? _pipeline;
     private ScenePoseWorkspace _pose;
     private Direct3D12RenderContext? _recording;
     private SceneNormalWorkspace _renderNormals;
     private long _sampleRevision;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeScreenBackground registers the pass in _resources before Initialize; Dispose drains that collection and retains failed releases for retry.")]
     private SceneScreenBackgroundPass? _screenBackground;
     private int? _selectedNodeIndex;
     private bool _selectionDirty = true;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeResources registers the overlay in _resources before Initialize; Dispose drains that collection and retains failed releases for retry.")]
     private SceneSelectionOverlay? _selectionOverlay;
     private Matrix4x4 _skyProjection;
     private bool _stopping;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeResources registers frame targets in _resources before later Prepare calls; Dispose drains that collection and retains failed releases for retry.")]
     private SceneFrameTargets? _targets;
+    [SuppressMessage("Usage", "CA2213", Justification =
+        "InitializeTextures registers each graph in _textureResources before Initialize; replacement drains that owner, and final Dispose reaches it through _resources.")]
     private SceneTextureResources? _textures;
     private long _uploadedPresentationVersion;
 

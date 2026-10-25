@@ -206,7 +206,7 @@ public sealed class BlendMatrixAnimationIntegrationTests
                 var matrixTrack = clip.MatrixTracks.SingleOrDefault(track => track.NodeIndex == node);
                 var basis = clip.TransformBases.SingleOrDefault(value => value.NodeIndex == node);
                 var expectedParentInverse = matrixTrack is not null
-                    ? new SceneMatrixCurve(matrixTrack, token).Sample(time)
+                    ? new SceneMatrixCurve(matrixTrack, token).Sample(time, token)
                     : basis?.PostTransform ?? (source.Nodes[node].LocalTrs.HasValue
                         ? Matrix4x4.Identity
                         : source.Nodes[node].LocalTransform);

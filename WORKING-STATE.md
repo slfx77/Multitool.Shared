@@ -58,7 +58,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 1. M1 source reconciliation (M0.1-0.3, M1.4) | F | Implemented / Reconciled / Accepted Oct 24 | Migration-owned checkpoints and deliberate consumer pins recorded; all original IDs/TB1-6 have a disposition. NMT original-oracle repair passes 28 cases with 47 inherited files restored byte-exact; remaining 204 entries are explicitly preserve-only or unrelated. Existing preservation/CLI/source-lifetime baselines retain their recorded scope. | Oct 25 / Oct 26 | Oct 23 / Oct 24 | Closed; later source changes require affected regression checks, not wholesale reopening |
 | 2. M2 reproducible integration (M3.1-3.4, R1) | F | Implemented / Partial / Named | Current recursive locked Windows/Linux source builds and Windows publishes from recorded inputs, with no sibling dependency. Preserve CLI defaults, schemas and exit behavior. | Oct 26 / Oct 28 | Inherited / - | Reconciled inputs; serialized build window; explicit Linux batch |
 | 3. M2 shell/settings/localization (M1.1, M4.1-4.2) | F | Partial / Partial / Named | Accept source/history/load-order, pickers, window isolation, keyboard, themes, DPI and pseudo-localized layout; finish applicable en-US extraction and invariant machine output. | Oct 26 / Oct 28 | Inherited / - | Remaining string extraction, keyboard/window/DPI coverage |
-| 4. M3 AWE common journeys (M3.1, M3.5, TB6) | F | Implemented / Integrated / Named | Named browsing, checked partial conversion, source replacement, Recovery preview and Files nested-OMT selector/picker-cancel journeys accepted. Repair the observed Recovery-activation XAML crash; finish active-job cancellation/close and independent Recovery/Game setup jobs. Preserve accepted portable contracts. | Oct 28 / Oct 31 | Inherited / - | Native transition crash October25; remaining consolidated interaction |
+| 4. M3 AWE common journeys (M3.1, M3.5, TB6) | F | Implemented / Integrated / Accepted Oct 25 | Supported common journey accepted at647b0d1: browsing, checked partial conversion, source replacement, nested-OMT selector/picker cancellation, independent Recovery/setup inputs, actual preview/export and setup apply/restore, active cancellation and shutdown. Retain accepted portable contracts. | Oct 28 / Oct 31 | Inherited / Oct 25 | Closed named application journey; separate M2 shell, M4 fidelity and M6 quality/platform rows remain open |
 | 5. M3 NMT common journeys (M3.2, M3.5, TB6) | F | Implemented / Integrated / Named | Accept current seven Explore panes, palette inspection, media/export, Archive/Unpack/Hash tools, loaded cancellation, cleanup retry, replacement and shutdown. | Oct 28 / Oct 31 | Oct 23 / - | GUI batch; inherited test inputs |
 | 6. M3 BMT common journeys (M1.1, M3.5, TB6) | F | Partial / Integrated / Named | Accept Data/Records, Assets/Maps transitions, retained checks/selection, actual exports, replacement/shutdown and independent recovery. Preserve saves, reports, load order and cross-record navigation. The historical FM-versus-GM volume explanation was accepted Oct 21; do not reopen it as an unexplained defect. | Oct 28 / Oct 31 | Inherited / - | Current application acceptance, including matched-source music export/listening |
 | 7. M3 OTV common journeys (M3.3-3.5, TB6) | F | Implemented / Integrated / Accepted Oct 25 | Supported common workflow journey accepted: hidden/category/recursive selection, export, partial success, DLS/SF2 selection and conversion, cancellation, source replacement, grouped language output, accessibility and active-work shutdown. Retain accepted portable contracts. No unsupported destinations. | Oct 28 / Oct 31 | Inherited / Oct 25 | Closed named application journey; separate higher-DPI, listening, quality and final platform rows remain open |
@@ -85,7 +85,7 @@ has not been reconstructed. A dash means no closure date yet.
 | Repository | Implementation checkpoint | Exact recorded Shared pin | State / evidence boundary |
 | --- | --- | --- | --- |
 | Shared | `e31dd28e` (qualified recent image diagnostic cleanup; bounded neutral/native image frames2c3fb2a9; sequence normalizationd4858c48; qualified static PNG alpha8e748724; Linux snapshot7340fbc9; earlier51f0b9f0 scene JSON/ownership quality; exact unit-weight proof8ac5a852; qualified consumer pin `ac858b2a`; 33 scene ownership dispositions; static pixels `fd3c9f1d`; capture ownership `cd0c3455`; committed-app Linux capture `6f0df4d9`; quality `5263a466`; distribution guard `3afc12f0`; Linux tooling `7cad7dd6`; runtime `2c9e3e7a`; memory `870e1233`; analyzer replacement `ca98182f`) | Canonical repository | Five inherited dirty paths below preserved. Static image integration passes139cases/71methods, Full Media.Tests2m06.92s and ControlGallery5m17.52s. Exact native image DLL/notice match the restored15.0.0 package. Earlier PS2, Full solution and Selection acceptance retain their recorded sources. Consumer adoption, remaining image compatibility APIs, distribution terms and diagnostic remediation stay open. |
-| AWE | `d78498ccfbc8666184c66fdd1a85b0a6304144a7` (qualified CLI/display localization and empty-model feedback; priorc287be486d56ad3a6d7f4fa1829c0c504e10e7bc) (qualified EOM source framing; prior3f819dfd image adoption; Win2D/memory `92c475bd`; analyzer `88a20171`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Current image adoption passes Fast portable54.84s,Tests20.92s,Windows3m30.16s and9cases/3methods with zero skips; exact native assets/notices verified. Three paths committed; checkout clean. Prior locked Full portable/Tests6m14.62s (16,048warnings/0errors), Windows5m06.47s (7,850/0), and actual saved Blender fixture12.151s pass. Exact producer/output, two Win2D DLLs and seven notices verified. Four owned paths committed; checkout clean. Reporter animated conversion remains unqualified. All nine common destinations adopted; prior GUI/facing/waveform and older Linux checks retain recorded scope. Current Linux publication and named native GUI passes are recorded below; consolidated GUI and final publication acceptance remain open. |
+| AWE | `647b0d105f5c1c6e6ec5354cb2bb295f00acac08` (qualified Recovery layout/captions and setup choices; prior `d78498ccfbc8666184c66fdd1a85b0a6304144a7` qualified CLI/display localization and empty-model feedback; priorc287be486d56ad3a6d7f4fa1829c0c504e10e7bc) (qualified EOM source framing; prior3f819dfd image adoption; Win2D/memory `92c475bd`; analyzer `88a20171`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Current image adoption passes Fast portable54.84s,Tests20.92s,Windows3m30.16s and9cases/3methods with zero skips; exact native assets/notices verified. Three paths committed; checkout clean. Prior locked Full portable/Tests6m14.62s (16,048warnings/0errors), Windows5m06.47s (7,850/0), and actual saved Blender fixture12.151s pass. Exact producer/output, two Win2D DLLs and seven notices verified. Four owned paths committed; checkout clean. Reporter animated conversion remains unqualified. All nine common destinations adopted; prior GUI/facing/waveform and older Linux checks retain recorded scope. Current Linux publication and named native GUI passes are recorded below; consolidated GUI and final publication acceptance remain open. |
 | NMT | `48745a923f3c7ed1fc00d16d9b813c6c124f8d10` (qualified PS2 static preflight and bounded probe; prior2621fb30 recipient Windows ML source access; prior55d44eb1 archive workflow localization and exact WebView2 notices; prior8eea3ccf) (bounded neutral image frames and GIF transparent-RGB compatibility; priorc8059a68) (bounded badge/source-refresh repair; prior63131ead) (GBC/GS shared PNG exports; prior8f23bde5) (native image adoption; prior b24bb6ed) (PSS streaming/Win2D; analyzer `5283d463`; prior attribution `08c3fee3`) (MDEC attribution/delivery; runtime `10f0ac03`) (DOM `5e2a2fb8`) (manifest `72081a77`) (legacy metadata `952015f3`; N64 `e6406acd`; animation `8b569bcf`; original-source repair `b4516227`) | `2c3fb2a9bc3a92aad4819170cf7432e2c9c56103` | Current neutral-frame adoption passes67cases/34methods, Runtime Full807warnings/0errors and Windows Full972/0 with zero scoped findings; four owned paths plus exact pin committed,204 inherited entries preserved. Prior bounded badge/source-refresh repair passes affected Windows build and original GBC native GUI checks described below. Native image adoption passes Fast portable4m14.38s,Tests2m20.35s,Windows6m59.38s,retirement-probe38.17s and11cases/4methods (zero skips). Exact native/managed images and notices match; four owned paths committed and204 inherited entries byte/status-preserved. Prior affected locked Fast portable/Tests3m39.50s, retirement-probe6m58.64s and Windows4m17.24s pass; all48 conversion/PSS cases pass, no skips. Exact current Windows/probe producers, both Win2D DLLs and seven notices verified. Earlier Full analyzer baseline retains its recorded source scope. Seven Explore panes and three tools adopted. Generated metadata: animation exporters13 cases/11 methods, four N64 exporters12 cases, six legacy inspection serializers10 cases, model manifest/GLB metadata9 cases. Earlier5e2a2fb8 Linux locked source build/help passes2m03.11s,5warnings/0errors after a process-cap retry; three earlier animation-inspection commands retain their scope. Prior b24bb6ed/3afc12f locked Fast Linux source build/help/original-pigeon export pass3m21.19s (13warnings/0errors), with exact committed source/feed checks. Current Full Windows-hosted Linux cross-publish and exact-committed Fast Linux source build/help (3m29.86s,54warnings/0errors), three native image cases, and published original-pigeon/BMP conversions pass. Native assets/notices match; source/lock and original-input hashes retained. Windows published/GUI and distribution terms remain open. Original-source/KVAG repair retains28 cases and original Nokia79/16/456/1463060 assertions. All204 inherited entries were byte-preserved through the seven-path commit. Restored oracle changes are not accepted. |
 | BMT | `b7382f6465fa71c49f2792961282c8d4ab39c222` (qualified complete help localization and Dialogue overlay; prior04c6176b9751b235aa5da62de2dd175ae70d99c1) (qualified live shell localization); prior `18f0b6194642fcac4b27eb9a84cba8e4dbc2cd4f` (qualified original-Skyrim FaceGen head; native actor capture941dfd028; source-aware standalone NPC routing7daa1203; original Skyrim body/CRC759cebbfc; single-primary4f4abf067; Skyrim dialogue selection; actor names/outfits/rigid weapons ffd1727c4; authored shape outline/text; fills/stacking96a9b5616; link colors936d62dce; atomic BSA5cb436bca; archive spooling2e1b39dc1; image adoption4470ed54b; repacker cancellationb1bda31a8; qualified Oblivion NIF export4d088fd45; FM playback/export `3c64ae032`; prior Shared/DialogueViews adoption36244e964; FNV INI/Euler proof; target/product `2bbdc19ed`; direct-NPC templates `b3992036e`; generated inventory/outfit `5c6ff6545`; nested authored inventory `d0ce3eb47`; statistics `cbc462fcc`; actor details `33aa0c79b`; head proof `2dad011ba`; DialogueViews `23463af76`; authored speech `ce89e6d15`; clock `ebe0165c9`) (baked binding `51961cec9`; actor composition `bedc8b99c`; actor sources `39556ea72`; decoder `8e79af2df`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | FaceGen18f0b6194 passes30 affected cases, shader compilation, Windows and same-original Addvar before/after capture; dark-face defect corrected. Native actor capture941dfd028 retains70 portable and2 native ownership cases. Synchronized speech and whole-game acceptance remain open. Standalone Skyrim selection at4f4abf067 passes15cases/8methods and Tests-only/Windows builds; runtime/codec interaction remains open. Actor correction atffd1727c4 passes100cases/60methods and affected portable/Tests/Windows builds; native startup logged ready but visual acceptance is pending after desktop helper failure. Currentd33783d60:18label cases/13methods and affected portable/Tests plus Windows pass. Native original Skyrim Actors exposed localized-name and model-loading defects; seeded inventory/provenance displayed. The subsequent b7382f646 native original DialogueViews pass is recorded below; the prior picker cancellation is historical. Prior74f73b310:95cases/27methods pass; Full portable/Tests and locked Windows publish plus actual published help/original DialogueViews JSON pass October25. Native GUI and distribution closure remain open. Authored shape fills/stable stacking pass Fast portable2m50.64s,Tests2m59.95s,Windows9m01.08s and53cases/16methods,zero skips; six paths committed, inherited guidance/pin preserved. Authored link colors pass Fast portable1m53.60s,Tests1m36.07s,Windows8m34.98s and22cases/8methods; five owned files committed, guidance/pin preserved. Image/spool Fast portable/Tests5m00.79s,Windows12m18.95s,EgtAnalyzer4m06.79s and75cases/48methods pass. Exact current image-native DLL/notice and producer copies match. Prior FM Full portable/Tests and main Windows pass;183 focused cases pass. Original83.34s FM export is available for listening review. Prior three companion builds retain their unchanged source/dependencies. Exact Win2D binaries/seven notices verified in built output. Mesh-independent authored Skyrim details at33aa0c79b pass59cases and portable/Windows builds; DNAM authored skills/statistics atcbc462fcc pass44cases including original Lydia and portable/Windows builds; nested source-bound inventory atd0ce3eb47 passes80cases and portable/Windows builds. Captured seeded inventory/default-outfit preview/export at5c6ff6545 passes114cases and portable/Windows builds; Direct-NPC Stats/Inventory inheritance at b3992036e passes133cases/92methods and locked Fast portable/Tests plus Windows builds; native acceptance remains open. Authored DialogueViews table geometry/source retirement at23463af76 passes27 cases and portable/Windows builds; exact legacy styling and native visual acceptance remain open. Original Skyrim complete-actor composition/skin rendering pass66 cases; baked expression binding passes26 distinct cases including actual Lydia and retained Boone. Original-clock and same-FUZ ownership at ebe0165c9 pass54cases and portable/Windows builds; Authored carriers and conditional selected-voice speech preparation at ce89e6d15 pass82 cases plus portable/Windows builds; native playback/listening remains open. Portable/Tests and Windows Fast builds pass; native visual acceptance remains open. Earlier decoder24, INFO/FUZ30, actor-source62 and FO3/FNV67 cases retain their recorded scopes. Four Microsoft package notices match actual Windows output; current Windows publication is qualified at74f73b310, while distribution/relink remains open. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; qualified pin adoption committed. |
 | OTV | `73aaef9ea957ec5ea0625dbdb1700ba686bdf0bb` (qualified accessible tree names; prior8d8bcb6) (recipient Windows ML source access; priorc528466 exact WebView2 notices; prior75987c5) (qualified recycled-row rebinding; prior8e505074) (indexed image export) (owned icon pixels/image adoption; prior cb766e5b) (policy build `60479e7a`) (policy `a7aee6f4`; runtime `4dccdefd`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Current8e505indexed-image checkpoint passes Full portable/Tests63cases49methods, locked Full Windows publish and published original521-resource scan on October25. Supported common GUI workflow journey accepted October25, including the later explicit SF2, grouped-language output and active-work shutdown checks below. Higher-DPI, perceptual listening, quality and final rollout remain separate. Earlier image/icon adoption passes Fast portable50.68s,Tests12.22s,Windows1m49.54s,both CLI companion builds and31cases/14methods,zero skips. Eleven paths committed; four inherited files preserved. Current locked Full Windows publish and published help/capabilities/original521-resource scan pass23:32:18, with exact bundled natives/notices. Native GUI and distribution/relink acceptance remain open. Prior Full portable/Tests and Windows pass; all8 focused cases pass; actual Win2D binaries/seven notices match. Earlier Linux evidence retains its original source scope. Pinned Shared build policy is now imported; locked Fast Linux source build/help/capabilities pass (1m20s,54 warnings/0 errors), plus affected Windows build (1m43s,17/0). Seven supported common routes adopted. Bank fingerprint 12 cases/9 methods; final publication 20 cases/13 methods retain their recorded acceptance. Four inherited docs/tooling/release paths remain preserved. |
@@ -143,7 +143,7 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 ## Active work and next actions
 
-**October 25, current integration batch (10:28 CDT):** M1 remains accepted;
+**October 25, current integration batch (12:52 CDT):** M1 remains accepted;
 M2-M6 stay open. NMT's neutral image adoption and OTV's demonstrated recycled-row
 repair are now committed. AWE's demonstrated EOM SpongeBob framing correction
 is committed at c287be486d56ad3a6d7f4fa1829c0c504e10e7bc. AWE d78498cc, BMT b7382f646 and OTV73aaef9 now commit the
@@ -270,8 +270,20 @@ all37focused cases/18methods pass. Original CLI output has3460triangles,
 205368bytes and Khronos0errors/0warnings. Actual native static geometry remains
 visible after selecting a clip without a target rig. White material, clipped arms
 and unavailable thumbnail are separate observed M4 findings. Source triage found
-the PS2 reader skips DIRECT material registers; a two-file parser/regression
-candidate is prepared, unbuilt and uncommitted while the Linux batch holds the SDK slot.
+the PS2 reader skips DIRECT material registers. The two-file candidate passes Full
+portable/Tests builds and19 focused cases/14methods, but the original Hawk output
+still contains no textures (212976 bytes, Khronos0errors/0warnings). The batch
+stopped before Windows compilation; texture binding remains open. Continue the
+same bounded material investigation. The four-file continuation preserves exact
+TEX0 matches, then permits only an unambiguous indexed-layout match for PS2 skins
+whose CLUT was relocated. Ordinary world allocation is unchanged. R2 portable
+build passed but found one new public-argument validation warning; that validation
+is corrected without suppression. R3 portable/Tests and35cases/21methods pass;
+the original export now embeds18images for19materials across72primitives.
+Windows is running after the original textured-Hawk gate passed. R1/R3 geometry
+is byte-identical: the earlier DIRECT repair preserves27 coincident triangles in
+distinct authored material passes, retaining the same3460 distinct surfaces.
+Native layered appearance remains to be checked.
 BMT's combined
 help/Dialogue/notice batch is now **b7382f646**,121owned paths. Full portable
 passed9m26.46s,6207warnings/0errors. Two errors in the new test were repaired: an ambiguous xUnit overload and
@@ -292,15 +304,19 @@ picker cancellation already pass. That observed overlay repair is now accepted i
 unsupported legacy styles and resolved-record navigation remain open. NMT's broader643 direct help sites and classified human-output work remain
 separate from the coherent Archive batch. Machine output and raw format identities
 are excluded. These batches do not yet close full GUI/CLI string coverage.
-The explicit **deadline-awt-nmt-bmt-linux-20261025-r1** batch is running against
+The explicit **deadline-awt-nmt-bmt-linux-20261025-r1** batch passed against
 committed AWE d78498cc, NMT48745a92 and BMTb7382f646 with their exact pins.
 Manifest SHA25674697d6c58213dc82f8232c7959c1e1e69ab851742ed0eccea90e8af8dac93bc.
-Preparation, AWE publication and NMT image/source qualification exited0; BMT publication is running.
-No other SDK work is admitted. The driver refused pre-existing running distributions;
-none were present. It temporarily uses a6GiB guest and restores the original WSL
-configuration. Root must inspect owned guest retirement afterward; no unconditional
-distribution termination is used. The first capture command lacked explicit repository
-roots and failed before source capture/WSL; corrected capture uses the canonical roots.
+Preparation and all three application phases exited0. AWE passes9 named phases,
+47 PNG outputs and read-only preferences. NMT passes11 phases, two original-image
+conversions and one existing pixel test covering four GIFs. BMT passes17 workflow,
+12 actor and17 TRI checks (46 total), with38 committed locks unchanged. All final
+source maps match preparation. Existing diagnostic debt remains open. The driver
+restored the original WSL configuration; root verified no guest SDK workload and
+retired only the owned Ubuntu batch. The verified705300480-byte source transport
+archive was removed; all69 retained host evidence hashes still match. Receipt:
+TestOutput/linux-acceptance/deadline-awt-nmt-bmt-linux-20261025-r1/acceptance-cleanup.json.
+No WSL execution is needed outside another explicitly scheduled batch.
 
 OTV additionally passes real Space/Tab/Enter handling and isolation between two
 process windows containing LAND18.S and BLUP.M: checks, sources and display-language
@@ -337,20 +353,30 @@ AWE's original Jimmy DATA1/omt/level1.omt now passes the actual Files nested sel
 Blocks_Out(ID102, ordinal150) renders16triangles/1texture; the outer original stays
 selected and checked after destination-picker cancellation. Capture:
 TestOutput/deadline-platform-20261024/awe-nested-omt-selector-20261025.png.
-The next navigation to Recovery unexpectedly terminates PID83780 at10:16:16CDT;
-Windows Event1000 reports Microsoft.UI.Xaml.dll3.2.3.0, exception0xc000027b.
-Recovery independent-input testing did not begin in that process. Diagnose this
-specific activation before claiming AWE common-journey closure. A fresh process
-with no Explore source/model reproduces the same failure at10:20:11CDT. Its
-Game Setup preview/apply/restore succeeds against a disposable synthetic fixture,
-preserving/restoring exact bytes, but both Action/Selected steps dropdowns have
-blank labels. These two observed AWE defects form one repair batch; no more
-unobserved Recovery reproductions are needed. The two Windows-only GameSetup
-files now bind all five retained choices through the existing BindChoice helper;
-build and first-open/live-language checks are pending. Both Recovery minidumps
-omit the nested XAML context, and redirected output contains only startup text.
-One bounded debug observation is being prepared to identify the underlying error
-before making a speculative Recovery repair.
+Recovery activation initially crashed with a XAML failfast. One bounded native
+debug observation identified AG_E_LAYOUT_CYCLE (88000FA8): an outer horizontal
+ScrollViewer supplied an unbounded viewport to a gallery that already owns both
+axes. **AWE647b0d105f5c1c6e6ec5354cb2bb295f00acac08** removes that wrapper and
+binds setup choices and Recovery headers before their deferred content can be
+overwritten. Five Windows-only files are committed; checkout clean. R2 Full
+Windows publish passes with no introduced source findings. Actual GUI accepts
+first/repeated Recovery activation, aligned horizontal scrolling, sorting,
+list/thumbnail/filter selection retention, audio/canvas previews, selected WAVE
+export (8044bytes), independent Recovery/setup inputs, all five setup captions,
+live pseudo/English changes and normal Close. Original preferences remain
+byte-identical. The earlier synthetic setup preview/apply/restore retains exact
+input/output acceptance. R2 captures show readable captions and the actual2x2RGBA
+fixture; these are not scene/animation fidelity evidence. Receipt:
+TestOutput/deadline-platform-20261024/awe-localization-gui-20261025.json,
+recoveryLayoutR1/R2. The final continuation retains the selected canvas and setup
+folder/options through original Jimmy-to-EOM Explore replacement. An active99-OMT
+scan cancels without output, then a rescan succeeds with53candidates/0failures and
+exports all53items (282317bytes). Normal Close during an observed active418-OMT
+Scooby-Doo2 scan exits0; no AWE process remains and preferences are byte-identical.
+**Row4 common-journey acceptance closes October25.** Earlier idle closes are not
+counted as active shutdown. M2 shell, M4 fidelity and M6 final qualification remain
+open. Superseded R1 publish/extract cleanup (404237243bytes) was blocked by automatic
+approval review; no deletion or alternate method was performed.
 
 Reporter work is bounded to the reviewed existing diagnostic revision
 reporter-column-partition-v155-r1.ps1, SHA2565d8b55d1e095a2c8f27d7a66104c3325539f452d45236ff9f5e5bb29e30ae4e5.
@@ -631,17 +657,14 @@ deadline risk. No public operation is authorized.
   platform terms remain open. The material inventory records its immutable inputs;
   earlier modified-receiver checks were not repeated.
 
-Next: qualify the narrow AWE EOM facing candidate, inspect the actual refreshed
-thumbnail and native viewer, then checkpoint it. NMT8eea3ccf and OTV75987c5 are
-committed with their named checks complete. Retain those results. Prepare one
-scheduled current NMT/BMT Linux regression batch and the outstanding current
-Windows publishes; unchanged AWE/OTV Linux checks need no replay. Finish M2 shell
-interaction and en-US extraction dispositions. OTV light/pseudo preferences now
-survive normal close/relaunch, return live to English including dropdown labels,
-and restore the original system preferences. HeadPitch awaits controlled original-
-engine runtime observation; Reporter awaits a justified relational proof approach.
-Neither blocks these application deliverables. Preserve feedback and archive
-resolved review items.
+Next: qualify the bounded NMT PS2 material candidate against the actual Hawk
+companion and native preview, then commit its four owned paths. AWE row4 closes
+at647b0d1 and releases one feature lane for the prepared Reporter decision. Retain the
+accepted EOM, OTV and October25 Linux checkpoints; do not replay them. Finish M2
+shell interaction and remaining extraction dispositions. HeadPitch awaits controlled
+original-engine runtime observation; Reporter is prepared and queued until one
+feature lane closes. Neither blocks these application deliverables. Preserve
+feedback and archive resolved review items.
 November1 is not yet a defensible forecast; November14 remains the hard constraint
 and all feature work remains due by November7.
 
@@ -703,10 +726,10 @@ actual full-actor/dialogue rendering and playback (native Addvar capture now wor
 and its FaceGen material defect is corrected; HeadPitch binding and synchronized playback remain), and complete corresponding-source/component
 plus Windows/Linux final-output qualification. These remain requirements.
 NMT image adoption and the OTV row-rebinding repair are committed. Keep active
-work bounded to NMT's demonstrated preview/probe repair and M2 closure; the
-other feature lane is a bounded new relational-proof approach for Reporter. All
-four named Linux checkpoints retain their passes; only affected AWE/NMT/BMT changes
-need the next scheduled batch. Recent image diagnostic cleanup is committed; final component/source
+work bounded to NMT's demonstrated PS2 material failure and the prepared Reporter
+decision; AWE row4 common-journey acceptance is closed at647b0d1.
+The October25 affected AWE/NMT/BMT Linux batch has now passed at its recorded
+commits. Recent image diagnostic cleanup is committed; final component/source
 delivery and broader required diagnostics remain the quality track. The animation proof decision is recorded as an
 unresolved risk; neither failed alternative is active implementation. NMT's demonstrated GUI fixes are committed and
 accepted in their named scope. Windows and Linux receiver replacement checks pass;

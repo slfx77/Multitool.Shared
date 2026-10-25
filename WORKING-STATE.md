@@ -63,7 +63,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 6. M3 BMT common journeys (M1.1, M3.5, TB6) | F | Partial / Integrated / Named | Accept Data/Records, Assets/Maps transitions, retained checks/selection, actual exports, replacement/shutdown and independent recovery. Preserve saves, reports, load order and cross-record navigation. The historical FM-versus-GM volume explanation was accepted Oct 21; do not reopen it as an unexplained defect. | Oct 28 / Oct 31 | Inherited / - | Current application acceptance, including matched-source music export/listening |
 | 7. M3 OTV common journeys (M3.3-3.5, TB6) | F | Implemented / Integrated / Named | Accept hidden/recursive checks, category/group outputs and partial results, explicit SF2/DLS banks, bounded MIDI, cancellation/close, table layout and source-language identity. No unsupported 3D/map/video/actor destinations. | Oct 28 / Oct 31 | Inherited / - | Consolidated interaction; inherited inputs |
 | 8. M3 browsers/thumbnails (M1.3, TB1-3) | F | Implemented / Partial / Named | Per supported browser, accept modes/search, focus/scroll/check retention, complete accessible metadata, artwork/poster identity and invalidation, bounded workers and 512 MiB per-app cache. | Oct 28 / Oct 31 | Inherited / - | Cross-consumer acceptance; do not rerun unchanged accepted paths |
-| 9. M3 media correctness (M2.2, TB5, G-CUSTOM-VIDEO) | F | Partial / Integrated / Named | Timestamped custom-video playback already uses Shared's native clock; do not reopen the old timer migration. Verify named tracks, readiness/timestamps, seek/sync/listening, waveform interaction, retirement and remaining whole-payload buffering. Credit the accepted BMT FM-versus-GM explanation and existing GM calibration; qualify current exports against the matching arrangement/device. Preserve BMT's later approved FM playback/export addition as separate remaining application work. Windows first; unsupported-codec refusal can fall back, I/O/malformed failures stay distinct. | Oct 28 / Oct 31 | Inherited / - | Listening/real-codec cases; FM synthesis remains open independently of the resolved volume report |
+| 9. M3 media correctness (M2.2, TB5, G-CUSTOM-VIDEO) | F | Partial / Integrated / Named | Timestamped custom-video playback already uses Shared's native clock; do not reopen the old timer migration. Verify named tracks, readiness/timestamps, seek/sync/listening, waveform interaction, retirement and remaining whole-payload buffering. Credit the accepted BMT FM-versus-GM explanation and existing GM calibration; qualify current exports against the matching arrangement/device. BMT FM playback/export is committed at3c64ae032 with183 passing cases, Full portable/Windows builds and an original83.34s application export; native/listening acceptance remains. Windows first; unsupported-codec refusal can fall back, I/O/malformed failures stay distinct. | Oct 28 / Oct 31 | Inherited / - | Listening/real-codec cases; FM native playback/listening remains open independently of the resolved volume report |
 | 10. M3 operations/recovery (M1.2, M2.5-2.6, M3.5) | F | Partial / Integrated / Named | Close exact-original/ordering/partial/cancel parity, checked DDX conversion, DMP reconstruction/carving and named repacker/BSA oracle gates. Accept independent inputs and optional-packing terminal behavior without changing CLI contracts. | Oct 28 / Oct 31 | Inherited / - | Current disposition of historical repacker/BSA failures |
 | 11. M4 NIF/SpeedTree (M2.1) | F | Partial / Partial / Named | Qualify required material/animation/skin strata and actual parity declines; deliberately admit production callers through existing neutral contracts. Retire compatibility only after parity. | Oct 30 / Nov 7 | Inherited / - | NIF normalized production admission table is empty; historical tree counts are not current evidence |
 | 12. M4 Shadowkey/Oblivion PSP (M2.1, G-CLASSIC-MAPS) | F | Partial / Partial / Named | Complete required export/adoption coverage and rendering parity, including documented lighting/blend/sky approximations. PSP geometry/world/placement/texture reading already exists. | Oct 30 / Nov 7 | Inherited / - | Current independent export and rendering acceptance |
@@ -87,7 +87,7 @@ has not been reconstructed. A dash means no closure date yet.
 | Shared | `3afc12f0` (distribution guard; Linux source tooling `7cad7dd6`; license record `1018829a`; qualified runtime `2c9e3e7a`; memory `870e1233`; cleanup `f96c04c0`; analyzer replacement `ca98182f`; rejected-interval diagnostics `dff9e73f`; coarse source admission `7c4a2606`; exact native constants `923f9d77`; source acquisition `7fad9298`; key-aligned refinement `44deb32a`; SDK pack `f85e5f6b`; point diagnostic `05d8ca3a`; Win2D recipe `e74aaba1`) | Canonical repository | Five inherited dirty paths below preserved. New PS2 composition has 30 passing cases/12 methods and a locked Fast build; NMT adoption passes all 59 affected cases. Canonical locked Full solution, ControlGallery and Selection builds pass. Consumer adoption and diagnostic remediation remain open. |
 | AWE | `92c475bd6e6d426c1dd7656009eef770c304c866` (Win2D/memory adoption; analyzer `88a20171`) | `2c9e3e7a1bd8e7f596d5d014225879209d93d18a` | Locked Full portable/Tests6m14.62s (16,048warnings/0errors), Windows5m06.47s (7,850/0), and actual saved Blender fixture12.151s pass. Exact producer/output, two Win2D DLLs and seven notices verified. Four owned paths committed; checkout clean. Reporter animated conversion remains unqualified. All nine common destinations adopted; prior GUI/facing/waveform and older Linux checks retain recorded scope. Current GUI, publish and Linux acceptance remain open. |
 | NMT | `b24bb6ed0aff46e2adbd02b92b8608a2fe42c295` (PSS streaming/Win2D; analyzer `5283d463`; prior attribution `08c3fee3`) (MDEC attribution/delivery; runtime `10f0ac03`) (DOM `5e2a2fb8`) (manifest `72081a77`) (legacy metadata `952015f3`; N64 `e6406acd`; animation `8b569bcf`; original-source repair `b4516227`) | `3afc12f036cafbf04d18d64db89f75e605078d03` | Affected locked Fast portable/Tests3m39.50s, retirement-probe6m58.64s and Windows4m17.24s pass; all48 conversion/PSS cases pass, no skips. Exact current Windows/probe producers, both Win2D DLLs and seven notices verified. Earlier Full analyzer baseline retains its recorded source scope. Seven Explore panes and three tools adopted. Generated metadata: animation exporters13 cases/11 methods, four N64 exporters12 cases, six legacy inspection serializers10 cases, model manifest/GLB metadata9 cases. Earlier5e2a2fb8 Linux locked source build/help passes2m03.11s,5warnings/0errors after a process-cap retry; three earlier animation-inspection commands retain their scope. Current Linux/trimmed publication remains open. Original-source/KVAG repair retains28 cases and original Nokia79/16/456/1463060 assertions. All204 inherited entries were byte-preserved through the seven-path commit. Restored oracle changes are not accepted. |
-| BMT | `36244e964c567dbca581eb8b18cb7d65aabe8a3e` (Shared/DialogueViews adoption; FNV INI/Euler proof; target/product `2bbdc19ed`; direct-NPC templates `b3992036e`; generated inventory/outfit `5c6ff6545`; nested authored inventory `d0ce3eb47`; statistics `cbc462fcc`; actor details `33aa0c79b`; head proof `2dad011ba`; DialogueViews `23463af76`; authored speech `ce89e6d15`; clock `ebe0165c9`) (baked binding `51961cec9`; actor composition `bedc8b99c`; actor sources `39556ea72`; decoder `8e79af2df`) | `2c9e3e7a1bd8e7f596d5d014225879209d93d18a` | Current Full portable/Tests, main Windows and all three companion builds pass; all36 focused cases pass. Exact Win2D binaries/seven notices verified in built output. Mesh-independent authored Skyrim details at33aa0c79b pass59cases and portable/Windows builds; DNAM authored skills/statistics atcbc462fcc pass44cases including original Lydia and portable/Windows builds; nested source-bound inventory atd0ce3eb47 passes80cases and portable/Windows builds. Captured seeded inventory/default-outfit preview/export at5c6ff6545 passes114cases and portable/Windows builds; Direct-NPC Stats/Inventory inheritance at b3992036e passes133cases/92methods and locked Fast portable/Tests plus Windows builds; native acceptance remains open. Authored DialogueViews table geometry/source retirement at23463af76 passes27 cases and portable/Windows builds; exact legacy styling and native visual acceptance remain open. Original Skyrim complete-actor composition/skin rendering pass66 cases; baked expression binding passes26 distinct cases including actual Lydia and retained Boone. Original-clock and same-FUZ ownership at ebe0165c9 pass54cases and portable/Windows builds; Authored carriers and conditional selected-voice speech preparation at ce89e6d15 pass82 cases plus portable/Windows builds; native playback/listening remains open. Portable/Tests and Windows Fast builds pass; native visual acceptance remains open. Earlier decoder24, INFO/FUZ30, actor-source62 and FO3/FNV67 cases retain their recorded scopes. Four Microsoft package notices match actual Windows output; publishing is unqualified. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; qualified pin adoption committed. |
+| BMT | `3c64ae032229e7d75f9ca8683fc942237046aa7d` (FM playback/export; prior Shared/DialogueViews adoption36244e964; FNV INI/Euler proof; target/product `2bbdc19ed`; direct-NPC templates `b3992036e`; generated inventory/outfit `5c6ff6545`; nested authored inventory `d0ce3eb47`; statistics `cbc462fcc`; actor details `33aa0c79b`; head proof `2dad011ba`; DialogueViews `23463af76`; authored speech `ce89e6d15`; clock `ebe0165c9`) (baked binding `51961cec9`; actor composition `bedc8b99c`; actor sources `39556ea72`; decoder `8e79af2df`) | `3afc12f036cafbf04d18d64db89f75e605078d03` | Current FM Full portable/Tests and main Windows pass;183 focused cases pass. Original83.34s FM export is available for listening review. Prior three companion builds retain their unchanged source/dependencies. Exact Win2D binaries/seven notices verified in built output. Mesh-independent authored Skyrim details at33aa0c79b pass59cases and portable/Windows builds; DNAM authored skills/statistics atcbc462fcc pass44cases including original Lydia and portable/Windows builds; nested source-bound inventory atd0ce3eb47 passes80cases and portable/Windows builds. Captured seeded inventory/default-outfit preview/export at5c6ff6545 passes114cases and portable/Windows builds; Direct-NPC Stats/Inventory inheritance at b3992036e passes133cases/92methods and locked Fast portable/Tests plus Windows builds; native acceptance remains open. Authored DialogueViews table geometry/source retirement at23463af76 passes27 cases and portable/Windows builds; exact legacy styling and native visual acceptance remain open. Original Skyrim complete-actor composition/skin rendering pass66 cases; baked expression binding passes26 distinct cases including actual Lydia and retained Boone. Original-clock and same-FUZ ownership at ebe0165c9 pass54cases and portable/Windows builds; Authored carriers and conditional selected-voice speech preparation at ce89e6d15 pass82 cases plus portable/Windows builds; native playback/listening remains open. Portable/Tests and Windows Fast builds pass; native visual acceptance remains open. Earlier decoder24, INFO/FUZ30, actor-source62 and FO3/FNV67 cases retain their recorded scopes. Four Microsoft package notices match actual Windows output; publishing is unqualified. Inherited README.md, CLAUDE.md and untracked AGENTS.md preserved; qualified pin adoption committed. |
 | OTV | `cb766e5b0edab785eda9bb043541221aa30a2f7d` (policy build `60479e7a`) (policy `a7aee6f4`; runtime `4dccdefd`) | `2c9e3e7a1bd8e7f596d5d014225879209d93d18a` | Current Full portable/Tests and Windows pass; all8 focused cases pass; actual Win2D binaries/seven notices match. Earlier Linux evidence retains its original source scope. Pinned Shared build policy is now imported; locked Fast Linux source build/help/capabilities pass (1m20s,54 warnings/0 errors), plus affected Windows build (1m43s,17/0). Seven supported common routes adopted. Bank fingerprint 12 cases/9 methods; final publication 20 cases/13 methods retain their recorded acceptance. Four inherited docs/tooling/release paths remain preserved. |
 
 Pins are deliberate and need not all equal Shared HEAD. Each future bump belongs
@@ -143,7 +143,7 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 ## Active work and next actions
 
-**October24, current integration batch (18:36 CDT):** the owner explicitly
+**October24, current integration batch (19:01 CDT):** the owner explicitly
 requested reassessment of memory limits and continued independent work. Windows
 pageable work now uses validated current commit capacity, with the existing4GiB
 SDK admission reserve, process/job ceilings, runtime reserves, cancellation and
@@ -237,18 +237,31 @@ and probe dfd7099edcf851defd5850916dc19c0773155ae9f6f23649ed4d9da79be38959 match
 both Win2D DLLs and seven notices match, no analyzer exceptions/copy retries,
 stderr empty. Commit `b24bb6ed0aff46e2adbd02b92b8608a2fe42c295` contains exactly
 seven owned paths and records3afc12f0; all204 inherited entries were byte-preserved.
-The SDK window is reserved for the reviewed BMT FM20-path candidate, retaining11
-qualified dependency producers. Portable Full passed12m11.67s (6,180warnings/0errors),
-producer46377b4e4d9aa8b6145ad9806a95b6ca79f53ff8385377f874f8260dbbbbf7b4.
-Tests Full failed5m25.43s on one missing SemanticTes3CommandInvoker namespace in
-the new AudioHmiFmCommandTests. Its single import is corrected; removing that
-line reproduces the original20-path digest exactly. Only Tests,183cases/106methods
-and Windows resumed in bmt-fm-tests-continue-batch-r1; portable is retained.
-Working BMT Shared is deliberately3afc12f0. No companion rebuild or restore is
-needed. Six-file Shared quality qualification is prepared independently and next.
-The original FM export follows successful qualification. Neither GUI nor new Linux
-acceptance is implied. Optional static/parameter-order/formatting findings and one
+BMT FM playback/export is committed at `3c64ae032229e7d75f9ca8683fc942237046aa7d`,
+including exact Shared `3afc12f036cafbf04d18d64db89f75e605078d03`. Portable Full
+passed12m11.67s (6,180warnings/0errors). An initial Tests build failed on one missing
+namespace import; the corrected Tests-only continuation passed4m38.16s (6,748/0),
+all183cases/106methods passed17.596s with zero skips, and Windows Full passed
+19m47.61s (6,911/0). Eleven qualified dependencies and the portable producer were
+retained; no companions or successful stages were repeated. All21 owned paths are
+committed and inherited README/CLAUDE/AGENTS remain byte-exact. Windows producer
+c8c9e06074e498f19bf890772bd693105b4ba74d94a7de1eff0805c9fd480881 and exact Win2D/
+seven notices are verified. Original FMOVER_S.HMI exported through the current
+application in about10s:83.340499s PCM16 dual-mono,14,701,308bytes, zero clipped
+samples, gain1.0/no normalization. The existing review item now contains that WAV;
+accepted music feedback is unchanged. A harness basename assertion was corrected
+and existing bytes rechecked without rerendering. Listening/native GUI and new Linux
+acceptance remain open. Optional static/parameter-order/formatting findings and one
 stale XML parameter description remain named M6 work, not runtime failures.
+
+The next required six-file Shared Full-quality batch uses two logical compiler
+processors, one MSBuild node, a6GiB per-process managed-heap cap and existing4GiB
+current-commit admission. This is a process-local bounded increase, not an OS or
+pagefile change; no extra benchmark build is planned. Before that serial batch,
+the existing S4 gate will select its single row with supported runner options.
+The first invocation rejected unsupported --filter-display-name before any test
+ran; its logs and historical receipt remain preserved. NIF adapter/test preparation
+continues independently, with production admission held until the unchanged gate passes.
 Shared69347bab separately clarifies delivered Microsoft runtime notices and their
 existing source-request instructions; exact final published payload and required
 covered-source access remain open. It adds no dependency or new evidence machinery.
@@ -286,25 +299,26 @@ scheduled acceptance must use qualified consumer pins; old platform receipts
 remain scoped to their recorded sources.
 
 At most **two feature deliverables plus one quality/licensing track** may be active.
-Current feature work is M3 BMT FM playback/export and the next bounded M4 NIF
-production-adoption slice. NMT duplicate-name PSS export is committed and qualified
+Current feature work is bounded M4 NIF production adoption. M3 BMT FM implementation
+is delivered; listening/native acceptance remains open. NMT duplicate-name PSS export is committed and qualified
 atb24bb6ed: exact PCM/output naming, partial failure, cancellation and bounded
 allocation pass in48cases, plus probe/Windows builds. VAB is unchanged and204
 inherited entries remain preserved. DialogueViews native acceptance still needs
-desktop access. BMT FM is frozen across20paths after the missing test import,
+desktop access. BMT FM is committed across20product/test/doc paths plus its exact pin,
 digest91a89cadb7b32e075906377e587c041c19acc9869a2e83ac4b2d06afcf09b5dc.
 Two source reviews found no blocking defect. It binds source-relative verified driver/banks
 to bounded OPL2 delivery,64-tap resampling and existing CLI/Assets/DMUS playback/export;
 GM calibration is unchanged. Its183-case/106-method cohort includes46new cases,
-still unrun while the corrected Tests build proceeds. Original-audio and native
-listening acceptance stay open. For NIF, existing production callers bypass the
+all now passed. Original-audio export is qualified; native/listening acceptance
+stays open. For NIF, existing production callers bypass the
 admission/default tables, so a table-only edit would not deliver adoption. The
 next gate is existing S4 Oblivion GUI assembly:150 selected/133 minimum comparisons,
 unchanged decline/feature ratchets, mandatory installed Khronos validator. The
 validator is already in the local tool cache; no installation is needed. Current
 compatibility/CLI routing stays unchanged until the actual gate passes and the
 explicit export caller is integrated. The old unavailable-validator receipt does
-not establish current adoption. No NIF source change or gate execution yet.
+not establish current adoption. The first invocation executed no tests; the supported
+single-row gate is next. Adapter preparation proceeds with admission still empty.
 The music assessment is complete; its accepted explanation is credited above.
 M4 reference-relative work has stopped after its failed decision
 checkpoint; its remaining proof obligation stays open without blocking these rows.
@@ -861,11 +875,11 @@ and named CLI checks passed at their recorded checkpoints. BMT Linux remains
 open after its explicit1.5GiB compiler-cap retry failed. Detailed acceptance stays scoped in the
 source table and active rows; these deliveries do not close M2-M6.
 
-The current two features are M3 BMT FM playback/export and bounded M4 NIF adoption.
+M3 BMT FM implementation is delivered; bounded M4 NIF adoption continues.
 NMT PSS/Win2D adoption is committed atb24bb6ed with48cases and all affected build
 stages passed;204 inherited entries remain unchanged. The canonical policy repair
-passes144checks. BMT's portable FM build passed; its missing test import is repaired
-and only failed/unstarted stages continue. AWE adoption is committed. Skyrim direct-NPC inheritanceb3992036e passes133cases and
+passes144checks. BMT FM3c64ae032 passes183cases and Full portable/Tests/Windows;
+its original83.34s export is on the existing review page, with feedback preserved. AWE adoption is committed. Skyrim direct-NPC inheritanceb3992036e passes133cases and
 portable/Windows builds. FNV Xbox360target/product/INI/Euler semantics are proved
 at2bbdc19ed/cb33b11f7, but the missing PC plaintext witness blocks production head
 admission. M4's reference-relative experiment was withdrawn after its unchanged
@@ -878,7 +892,7 @@ An authentic author-supplied
 Creation Kit table fixture supports the committed27-case layout batch; exact style
 and native presentation acceptance remain open. The approved local Win2D package
 and canonical adoption are committed at2c9e3e7a;19 actual windowless package-built
-checks pass. BMT and OTV adoption are now committed at36244e964/cb766e5b with exact Shared2c9e3e7a.
+checks pass. BMT FM3c64ae032 deliberately advances Shared to3afc12f0; OTV remainscb766e5b at2c9e3e7a.
 Their portable/focused-test/Windows gates pass, including BMT's three companions.
 AWE adoption92c475bd also passes its Full/build/saved-file gates at2c9e3e7a.
 NMT's48cases and Windows/probe continuation pass at the qualified policy repair. Current

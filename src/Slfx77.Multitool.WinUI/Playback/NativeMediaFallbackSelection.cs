@@ -76,15 +76,48 @@ internal sealed class NativeMediaFallbackSelection
         DecodedMediaTrack? result = null;
         foreach (var track in nativeKind)
         {
-            if (!candidates.Remove(Key(track), out var match))
+            var nativeKey = Key(track);
+            if (!candidates.Remove(nativeKey, out var match))
                 throw new NotSupportedException(
-                    "Native and fallback track catalogs have ambiguous or contradictory metadata.");
+                    CorrespondenceFailure(kind, nativeKey, candidates.Keys));
             if (track.Id == selected) result = match;
         }
 
         if (result is null || !result.IsSupported || candidates.Count != 0)
             throw new NotSupportedException("The selected native track has no uniquely supported fallback occurrence.");
         return result.Id;
+    }
+
+    /// <summary>Reports bounded normalized signatures without exposing source paths, labels or occurrence IDs.</summary>
+    /// <param name="kind">The selected media kind whose complete correspondence failed.</param>
+    /// <param name="native">The native signature with no remaining exact counterpart.</param>
+    /// <param name="fallback">Unmatched decoded signatures in their original catalog order.</param>
+    /// <returns>The original refusal with enough bounded metadata to identify the contradictory fields.</returns>
+    private static string CorrespondenceFailure(DecodedMediaKind kind,
+        (string Codec, int First, int Second, string Language) native,
+        IReadOnlyCollection<(string Codec, int First, int Second, string Language)> fallback)
+    {
+        const int maximumSignatures = 8;
+        var signatures = string.Join("; ", fallback.Take(maximumSignatures).Select(key => DescribeSignature(kind, key)));
+        var omitted = fallback.Count > maximumSignatures
+            ? FormattableString.Invariant($"; ... ({fallback.Count - maximumSignatures} more)") : string.Empty;
+        return "Native and fallback track catalogs have ambiguous or contradictory metadata. " +
+               FormattableString.Invariant($"Native {kind}: {DescribeSignature(kind, native)}. ") +
+               FormattableString.Invariant($"Remaining fallback {kind} ({fallback.Count}): {signatures}{omitted}.");
+    }
+
+    /// <summary>Formats only fields that participate in correspondence, bounding long normalized language subtags.</summary>
+    /// <param name="kind">Determines whether geometry means rate/channels or stored width/height.</param>
+    /// <param name="key">An already validated normalized correspondence key.</param>
+    /// <returns>An invariant diagnostic signature with no original source identity.</returns>
+    private static string DescribeSignature(DecodedMediaKind kind,
+        (string Codec, int First, int Second, string Language) key)
+    {
+        var language = key.Language.Length == 0 ? "<unknown>"
+            : key.Language.Length > 64 ? key.Language[..64] + "..." : key.Language;
+        return kind == DecodedMediaKind.Audio
+            ? FormattableString.Invariant($"codec={key.Codec}, rate={key.First}, channels={key.Second}, language={language}")
+            : FormattableString.Invariant($"codec={key.Codec}, width={key.First}, height={key.Second}, language={language}");
     }
 
     /// <summary>Validates bounded occurrence identities without imposing a relationship between backend identifier namespaces.</summary>

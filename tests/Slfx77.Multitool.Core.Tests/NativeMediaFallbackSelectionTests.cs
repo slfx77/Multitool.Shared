@@ -72,6 +72,33 @@ public sealed class NativeMediaFallbackSelectionTests
             new DecodedMediaTrackSelection(null, "native")));
     }
 
+    /// <summary>A refusal exposes bounded normalized differences without leaking source identities or accepting a mismatch.</summary>
+    [Fact]
+    public void ContradictoryMetadataReportsBoundedSignaturesWithoutSourcePaths()
+    {
+        var native = Enumerable.Range(0, 9)
+            .Select(index => Audio($"private-source-native-{index}", null, "Vorbis", 24000 + index)).ToArray();
+        native[0] = native[0] with { Audio = new DecodedAudioFormat(24000, 1) };
+        var decoded = Enumerable.Range(0, 9)
+            .Select(index => Audio($"private-source-decoded-{index}", "en-US", "vorbis", 48000 + index) with
+            {
+                Label = "C:/private-source/voice.ogg", NativeId = "private-source-stream"
+            }).ToArray();
+
+        var failure = Assert.Throws<NotSupportedException>(() => Resolve(native, decoded,
+            new DecodedMediaTrackSelection(null, native[0].Id)));
+
+        Assert.Contains("Native Audio: codec=vorbis, rate=24000, channels=1, language=<unknown>",
+            failure.Message, StringComparison.Ordinal);
+        Assert.Contains("Remaining fallback Audio (9): codec=vorbis, rate=48000, channels=2, language=eng-us",
+            failure.Message, StringComparison.Ordinal);
+        Assert.Contains("rate=48007", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("... (1 more)", failure.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("rate=48008", failure.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("private-source", failure.Message, StringComparison.Ordinal);
+        Assert.InRange(failure.Message.Length, 1, 1499);
+    }
+
     /// <summary>Recognizing Vorbis audio never admits an identically named video encoding.</summary>
     [Fact]
     public void VorbisCannotEstablishVideoCorrespondence()

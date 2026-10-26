@@ -1,3 +1,4 @@
+using System.Numerics;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
@@ -82,6 +83,14 @@ public sealed class NativeScenePresentation
 
     /// <summary>The borrowed initial framing policy; preserved cameras do not invoke it.</summary>
     public Func<Bounds3, float, CameraNavigationState> FrameCamera { get; }
+
+    /// <summary>Gets an optional initial studio-light direction from the surface toward the light in document coordinates.</summary>
+    /// <remarks>
+    ///     Null retains the existing preview direction. The presenter validates and normalizes an override through
+    ///     <see cref="NativeSceneAppearance"/> without changing intensity, ambient illumination or authored materials.
+    ///     This is presentation illumination, not an assertion about original-engine scene lights.
+    /// </remarks>
+    public Vector3? InitialLightDirection { get; init; }
 
     /// <summary>Gets an optional application draw-route factory for this exact source presentation.</summary>
     /// <remarks>

@@ -335,7 +335,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             // Leave headroom for the directional term so white lit geometry retains visible surface shape.
             // Explicitly unlit materials bypass this preview illumination in the shader.
             var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, new Vector3(0.04f),
-                new Vector3(-0.4f, 0.8f, -0.6f), 0.75f, new Vector3(0.2f),
+                admitted.InitialLightDirection ?? new Vector3(-0.4f, 0.8f, -0.6f), 0.75f, new Vector3(0.2f),
                 _renderControls?.Wireframe == true);
 
             if (selectingScene) operation = ++_operation;

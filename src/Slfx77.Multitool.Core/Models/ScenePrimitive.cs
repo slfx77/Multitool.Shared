@@ -155,7 +155,7 @@ public sealed class ScenePrimitive
     /// <param name="materialIndex">The replacement document-relative material index, or no material.</param>
     /// <returns>An immutable primitive differing only in its material identity.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The supplied material index is negative.</exception>
-    internal ScenePrimitive WithMaterialIndex(int? materialIndex)
+    public ScenePrimitive WithMaterialIndex(int? materialIndex)
     {
         if (materialIndex < 0) throw new ArgumentOutOfRangeException(nameof(materialIndex));
         return new ScenePrimitive(this, MorphTargets, materialIndex);

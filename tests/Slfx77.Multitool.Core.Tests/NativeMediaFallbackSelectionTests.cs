@@ -45,11 +45,44 @@ public sealed class NativeMediaFallbackSelectionTests
     [InlineData("PCM", "pcm_s32le")]
     [InlineData("FLOAT", "pcm_f32le")]
     [InlineData("FLOAT", "pcm_f64le")]
+    [InlineData("Vorbis", "vorbis")]
+    [InlineData("8D2FD10B-5841-4A6B-8905-588FEC1ADED9", "vorbis")]
+    [InlineData("{8d2fd10b-5841-4a6b-8905-588fec1aded9}", "vorbis")]
     public void KnownAudioCodecAliasesMatch(string nativeCodec, string decodedCodec)
     {
         Assert.Equal(new DecodedMediaTrackSelection(null, "decoded"), Resolve(
             [Audio("native", codec: nativeCodec)], [Audio("decoded", codec: decodedCodec)],
             new DecodedMediaTrackSelection(null, "native")));
+    }
+
+    /// <summary>Vorbis correspondence cannot use another codec, a container name or an unverified subtype.</summary>
+    /// <param name="nativeCodec">The original Windows encoding identity.</param>
+    /// <param name="decodedCodec">The independently reported decoded encoding identity.</param>
+    [Theory]
+    [InlineData("Vorbis", "opus")]
+    [InlineData("Vorbis", "pcm_s16le")]
+    [InlineData("OGG", "vorbis")]
+    [InlineData("unknown", "vorbis")]
+    [InlineData("8D2FD10B-5841-4A6B-8905-588FEC1ADED8", "vorbis")]
+    [InlineData("Vorbis", "unknown")]
+    public void UnverifiedVorbisCorrespondenceRefuses(string nativeCodec, string decodedCodec)
+    {
+        Assert.Throws<NotSupportedException>(() => Resolve(
+            [Audio("native", codec: nativeCodec)], [Audio("decoded", codec: decodedCodec)],
+            new DecodedMediaTrackSelection(null, "native")));
+    }
+
+    /// <summary>Recognizing Vorbis audio never admits an identically named video encoding.</summary>
+    [Fact]
+    public void VorbisCannotEstablishVideoCorrespondence()
+    {
+        Assert.Throws<NotSupportedException>(() => Resolve(
+            [Video("native", "Vorbis")], [Video("decoded", "vorbis")],
+            new DecodedMediaTrackSelection("native", null)));
+        Assert.Throws<NotSupportedException>(() => Resolve(
+            [Video("native", "8D2FD10B-5841-4A6B-8905-588FEC1ADED9")],
+            [Video("decoded", "8D2FD10B-5841-4A6B-8905-588FEC1ADED9")],
+            new DecodedMediaTrackSelection("native", null)));
     }
 
     /// <summary>H.264 and HEVC aliases match only within their respective codec families.</summary>

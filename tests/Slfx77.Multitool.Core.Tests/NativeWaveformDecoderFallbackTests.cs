@@ -49,16 +49,22 @@ public sealed class NativeWaveformDecoderFallbackTests
     }
 
     /// <summary>Fallback waits for clean native retirement and maps reordered alternate audio at actual source origin without touching playback.</summary>
-    [Fact]
-    public async Task CleanNativeRefusalUsesOrderedProvidersAndExactOriginalAudioTimeline()
+    /// <param name="nativeCodec">The codec identity reported by the native catalog.</param>
+    /// <param name="decodedCodec">The corresponding codec identity reported by the fallback catalog.</param>
+    [Theory]
+    [InlineData("AAC", "aac")]
+    [InlineData("Vorbis", "vorbis")]
+    [InlineData("8D2FD10B-5841-4A6B-8905-588FEC1ADED9", "vorbis")]
+    public async Task CleanNativeRefusalUsesOrderedProvidersAndExactOriginalAudioTimeline(
+        string nativeCodec, string decodedCodec)
     {
         var token = TestContext.Current.CancellationToken;
         List<string> history = [];
         var source = new MediaInputLeaseTestResource("source", history);
         await using var owner = new MediaInputOwner(source);
         var origin = TimeSpan.FromSeconds(7);
-        var decoder = Decoder([Audio("decoded-fr", "fra"), Audio("decoded-en", "eng")], "decoded-en", origin,
-            () => history.Add("decoder"));
+        var decoder = Decoder([Audio("decoded-fr", "fra", decodedCodec), Audio("decoded-en", "eng", decodedCodec)],
+            "decoded-en", origin, () => history.Add("decoder"));
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var nativeStage = new MediaInputLeaseTestResource("native", history, async _ =>
@@ -78,7 +84,8 @@ public sealed class NativeWaveformDecoderFallbackTests
             history.Add("application");
             return ValueTask.FromResult<IDecodedMediaDecoder?>(decoder);
         });
-        List<DecodedMediaTrack> nativeTracks = [Audio("native-en", "en"), Audio("native-fr", "fr")];
+        List<DecodedMediaTrack> nativeTracks =
+            [Audio("native-en", "en", nativeCodec), Audio("native-fr", "fr", nativeCodec)];
         var pending = NativeWaveformDecoderFallback.OpenAsync(Input(), owner, new([ffmpeg, app]), nativeTracks[1],
             nativeTracks, async (lease, _) =>
             {
@@ -92,7 +99,7 @@ public sealed class NativeWaveformDecoderFallbackTests
             Assert.Equal(0, ffmpeg.OpenCalls);
             Assert.Equal(0, app.OpenCalls);
             nativeTracks.Clear();
-            nativeTracks.Add(Audio("replacement"));
+            nativeTracks.Add(Audio("replacement", codec: nativeCodec));
         }
         finally
         {
@@ -320,8 +327,8 @@ public sealed class NativeWaveformDecoderFallbackTests
     private static MediaDecoderInput Input() => new(Path.Combine(Path.GetTempPath(), "waveform-source.bin"), "original.mp3");
 
     /// <summary>Creates an independently specified positive mono source occurrence whose names differ between backends.</summary>
-    private static DecodedMediaTrack Audio(string id, string? language = null) => new(id, DecodedMediaKind.Audio,
-        "AAC", true, Language: language, NativeId: id, Audio: new DecodedAudioFormat(1000, 1));
+    private static DecodedMediaTrack Audio(string id, string? language = null, string codec = "AAC") => new(id, DecodedMediaKind.Audio,
+        codec, true, Language: language, NativeId: id, Audio: new DecodedAudioFormat(1000, 1));
 
     /// <summary>Creates one real shared decoder fixture at a nonzero origin with literal alternate-track samples.</summary>
     private static NativeWaveformDecoderFallbackTestDecoder Decoder(IReadOnlyList<DecodedMediaTrack> tracks,

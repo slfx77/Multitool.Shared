@@ -11,6 +11,8 @@ namespace Slfx77.Multitool.WinUI.Playback;
 internal sealed class NativeMediaFallbackSelection
 {
     private const int MaximumTracks = 256;
+    // MFAudioFormat_Vorbis from Windows SDK mfapi.h; container names are not codec identities.
+    private static readonly Guid VorbisSubtype = new("8D2FD10B-5841-4A6B-8905-588FEC1ADED9");
     private readonly DecodedMediaTrack[] _native;
     private readonly DecodedMediaTrackSelection _selection;
 
@@ -121,6 +123,8 @@ internal sealed class NativeMediaFallbackSelection
     /// <summary>Recognizes explicit Windows and FFmpeg encoding names; an unknown name is never a wildcard.</summary>
     private static string Codec(string name, DecodedMediaKind kind)
     {
+        if (kind == DecodedMediaKind.Audio && Guid.TryParse(name, out var subtype) && subtype == VorbisSubtype)
+            return "vorbis";
         var normalized = name?.ToUpperInvariant();
         return (kind, normalized) switch
         {
@@ -131,6 +135,7 @@ internal sealed class NativeMediaFallbackSelection
             (DecodedMediaKind.Audio, "FLAC") => "flac",
             (DecodedMediaKind.Audio, "ALAC") => "alac",
             (DecodedMediaKind.Audio, "OPUS") => "opus",
+            (DecodedMediaKind.Audio, "VORBIS") => "vorbis",
             (DecodedMediaKind.Video, "H264") => "h264",
             (DecodedMediaKind.Video, "H265" or "HEVC") => "hevc",
             (DecodedMediaKind.Video, "VP8" or "VP80") => "vp8",

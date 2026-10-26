@@ -25,7 +25,7 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <remarks>No assets or preferences are read. The launcher must impose a process timeout and validate final closure.</remarks>
 internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
 {
-    private const int ExpectedCases = 20;
+    private const int ExpectedCases = 21;
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
     private readonly string _reportPath;
     private readonly ContentControl _root = new();
@@ -201,6 +201,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             await RunCaseAsync("localized-splitter-names", CheckSplitterNamesAsync);
             await RunCaseAsync("splitter-unloaded-binding-lifetime", CheckSplitterLifetimeAsync);
             await RunCaseAsync("browser-workspace-retained-layout", CheckBrowserWorkspaceAsync);
+            await RunCaseAsync("browser-workspace-narrow-panel-access", CheckNarrowWorkspaceAsync);
             await RunCaseAsync("browser-workspace-optional-inspector", CheckOptionalInspectorWorkspaceAsync);
             await RunCaseAsync("browser-workspace-hierarchical-panels", CheckHierarchicalWorkspaceAsync);
             await RunCaseAsync("browser-workspace-collapsible-preview-fill", CheckCollapsiblePreviewFillAsync);
@@ -1177,6 +1178,131 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 _localization.Language.SetLanguage(oldLanguage);
                 await AdvanceLayoutAsync();
             }
+        }
+    }
+
+    /// <summary>Reproduces the NMT mesh minima and swaps retained side panels when their minima cannot fit.</summary>
+    /// <returns>Completion after real native layout, disclosure commands, focus, selection and disposal checks.</returns>
+    private async Task CheckNarrowWorkspaceAsync()
+    {
+        var layout = _root.Content as Grid ?? throw new InvalidOperationException("The probe layout is not mounted.");
+        var host = new Grid { MaxWidth = 1000, Padding = new Thickness(13, 0, 19, 0) };
+        var editor = new TextBox { Text = "Retained mesh filter", MinWidth = 0 };
+        var items = new ListView { ItemsSource = Enumerable.Range(0, 20).Select(index => $"Mesh {index}").ToArray(), SelectedIndex = 7 };
+        var browser = new Grid();
+        browser.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        browser.RowDefinitions.Add(new RowDefinition());
+        browser.Children.Add(editor);
+        Grid.SetRow(items, 1);
+        browser.Children.Add(items);
+        var preview = new TextBox { Text = "Retained native preview", MinWidth = 0 };
+        var inspector = new TextBox { Text = "Retained animation options", MinWidth = 0 };
+        var workspace = new BrowserWorkspace
+        {
+            InitialBrowserWidth = new GridLength(360), BrowserMinimumWidth = 360, PreviewMinimumWidth = 300,
+            InitialInspectorWidth = new GridLength(320), InspectorMinimumWidth = 280,
+            BrowserContent = browser, PreviewContent = preview, InspectorContent = inspector
+        };
+        var originalSize = AppWindow.Size;
+        var selectionChanges = 0;
+        SelectionChangedEventHandler selectionChanged = (_, _) => selectionChanges++;
+        items.SelectionChanged += selectionChanged;
+        try
+        {
+            // Match the reported effective-pixel widths even when the probe runs on a scaled monitor.
+            AppWindow.Resize(new SizeInt32((int)Math.Ceiling(1120 * _root.XamlRoot.RasterizationScale), originalSize.Height));
+            workspace.Initialize(_localization, "Library", "Inspector", "PanelProbe.NarrowWorkspace");
+            host.Children.Add(workspace);
+            Grid.SetRow(host, 1);
+            layout.Children.Add(host);
+            await AdvanceSplitterFrameAsync(_shutdown.Token);
+            await WaitForAsync(() => editor.IsLoaded && inspector.IsLoaded && preview.IsLoaded && host.ActualWidth > 0,
+                "The narrow-workspace fixture did not mount its native content.");
+            var columns = (Grid)workspace.FindName("ColumnsGrid");
+            Require(host.ActualWidth - 32 >= 956 && !workspace.BrowserPanel.IsCollapsed && !workspace.InspectorPanel.IsCollapsed,
+                "The wide baseline must fit the actual NMT minima before exercising narrow allocation.");
+            var previewParent = VisualTreeHelper.GetParent(preview);
+            await FocusAsync(inspector);
+            await FocusAsync(editor);
+            var selected = items.SelectedItem;
+            selectionChanges = 0;
+
+            host.MaxWidth = 900;
+            await WaitForAsync(() => workspace.InspectorPanel.IsCollapsed, "Insufficient width did not retain the inspector as an accessible strip.");
+            await AdvanceLayoutAsync();
+            Require(!workspace.BrowserPanel.IsCollapsed && ReferenceEquals(Focused(), editor),
+                "Initial narrowing must preserve browser access and its existing focus.");
+            RequireWorkspaceFits(workspace, columns, host.ActualWidth - 32);
+
+            await FocusAsync(Part<Button>(workspace.InspectorPanel, "ExpandButton"));
+            await ClickAsync(workspace.InspectorPanel, "Expand", false);
+            await WaitForAsync(() => workspace.BrowserPanel.IsCollapsed, "Opening the inspector must collapse the opposite side at narrow width.");
+            await AdvanceLayoutAsync();
+            Require(ReferenceEquals(Focused(), inspector), "The opened inspector must restore its remembered content focus.");
+            RequireWorkspaceFits(workspace, columns, host.ActualWidth - 32);
+
+            await FocusAsync(Part<Button>(workspace.BrowserPanel, "ExpandButton"));
+            await ClickAsync(workspace.BrowserPanel, "Expand", false);
+            await WaitForAsync(() => workspace.InspectorPanel.IsCollapsed, "Opening the browser must restore browser access rather than immediately collapse it again.");
+            await AdvanceLayoutAsync();
+            Require(ReferenceEquals(Focused(), editor), "The reopened browser must restore its remembered filter focus.");
+            RequireWorkspaceFits(workspace, columns, host.ActualWidth - 32);
+            Require(items.SelectedIndex == 7 && ReferenceEquals(items.SelectedItem, selected) && selectionChanges == 0 &&
+                editor.Text == "Retained mesh filter" && inspector.Text == "Retained animation options" &&
+                ReferenceEquals(workspace.BrowserContent, browser) && ReferenceEquals(workspace.InspectorContent, inspector) &&
+                ReferenceEquals(VisualTreeHelper.GetParent(preview), previewParent) && preview.IsLoaded && IsPresented(preview),
+                "Responsive side changes must retain selection, filter, inspector values and the mounted visible preview.");
+
+            host.MaxWidth = 1000;
+            await AdvanceLayoutAsync();
+            Require(workspace.InspectorPanel.IsCollapsed && !workspace.BrowserPanel.IsCollapsed,
+                "Growing the window must not reopen a session-collapsed panel.");
+            await ClickAsync(workspace.InspectorPanel, "Expand", false);
+            await AdvanceLayoutAsync();
+            Require(!workspace.BrowserPanel.IsCollapsed && !workspace.InspectorPanel.IsCollapsed,
+                "Both panels must remain accessible when explicitly reopened with sufficient width.");
+            await FocusAsync(preview);
+            host.MaxWidth = 900;
+            await WaitForAsync(() => workspace.BrowserPanel.IsCollapsed, "Narrowing again must preserve the last explicitly opened inspector.");
+            await AdvanceLayoutAsync();
+            Require(!workspace.InspectorPanel.IsCollapsed && ReferenceEquals(Focused(), preview),
+                "Responsive collapse must not steal focus from the independent preview.");
+            RequireWorkspaceFits(workspace, columns, host.ActualWidth - 32);
+
+            workspace.Dispose();
+            host.MaxWidth = 1000;
+            Invoke(Part<Button>(workspace.BrowserPanel, "ExpandButton"));
+            await AdvanceLayoutAsync();
+            Require(workspace.BrowserPanel.IsCollapsed && !workspace.InspectorPanel.IsCollapsed &&
+                items.SelectedIndex == 7 && selectionChanges == 0 && ReferenceEquals(workspace.PreviewContent, preview),
+                "Retirement must detach responsive and disclosure handlers without clearing borrowed content.");
+        }
+        finally
+        {
+            try { workspace.Dispose(); }
+            finally
+            {
+                items.SelectionChanged -= selectionChanged;
+                layout.Children.Remove(host);
+                AppWindow.Resize(originalSize);
+                await AdvanceLayoutAsync();
+            }
+        }
+    }
+
+    /// <summary>Checks actual panel bounds rather than accepting UIA rectangles clipped by an ancestor.</summary>
+    /// <param name="workspace">The mounted production workspace.</param>
+    /// <param name="columns">Its existing native grid and column definitions.</param>
+    /// <param name="available">The independently bounded host allocation after padding.</param>
+    private void RequireWorkspaceFits(BrowserWorkspace workspace, Grid columns, double available)
+    {
+        Require(columns.ColumnDefinitions.Sum(column => column.ActualWidth) <= available + 0.5,
+            "The retained columns must fit inside the finite host allocation.");
+        foreach (var panel in new[] { workspace.BrowserPanel, workspace.InspectorPanel })
+        {
+            var bounds = panel.TransformToVisual(columns).TransformBounds(new Rect(0, 0, panel.ActualWidth, panel.ActualHeight));
+            Require(bounds.X >= -0.5 && bounds.Right <= available + 0.5,
+                "Both the expanded panel and opposite disclosure strip must remain inside the visible allocation.");
         }
     }
 

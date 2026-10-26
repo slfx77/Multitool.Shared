@@ -76,7 +76,12 @@ public sealed class PanelWidthClamp : IDisposable
         if (_disposed) return;
         _disposed = true;
         _grid.LayoutUpdated -= OnLayoutUpdated;
+        MinimumWidthExceeded = null;
     }
+
+    /// <summary>Requests retained-panel collapse when the declared minima cannot fit the visible allocation.</summary>
+    /// <remarks>The owning workspace decides which content yields; standalone clamps retain their existing behavior.</remarks>
+    internal event EventHandler? MinimumWidthExceeded;
 
     /// <summary>Applies the existing width calculation after native layout while this owner remains active.</summary>
     /// <param name="sender">The native layout-event sender.</param>
@@ -124,12 +129,17 @@ public sealed class PanelWidthClamp : IDisposable
             {
                 var rightGive = Math.Min(overflow, Math.Max(0, rightWidth - _right.MinWidth));
                 if (rightGive > 0) _right.Width = new GridLength(rightWidth - rightGive);
+                overflow -= rightGive;
             }
         }
         finally
         {
             _updating = false;
         }
+
+        // Notify only after the width mutation finishes. The owner may dispose this
+        // clamp and install another when it collapses a retained panel.
+        if (!_disposed && overflow > 0.5) MinimumWidthExceeded?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>

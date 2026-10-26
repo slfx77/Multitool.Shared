@@ -58,6 +58,7 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     private GridLength _initialInspectorWidth;
     private GridLength _initialPreviewWidth;
     private double _inspectorMinimumWidth;
+    private CollapsiblePanel? _lastExpandedSide;
     private string? _inspectorPanelAutomationId;
     private string? _inspectorSplitterAutomationId;
     private string? _inspectorTitleKey;
@@ -450,9 +451,9 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
                     _inspectorPanelAutomationId ?? automationPrefix + ".InspectorPanel", true);
             if (_hasPreview)
                 CenterPanel.CollapsedChanged += OnContentPanelCollapsedChanged;
-            else
-                LeftPanel.CollapsedChanged += OnContentPanelCollapsedChanged;
+            LeftPanel.CollapsedChanged += OnContentPanelCollapsedChanged;
             RightPanel.CollapsedChanged += OnContentPanelCollapsedChanged;
+            _lastExpandedSide = _fillPanel == BrowserWorkspaceFillPanel.Inspector ? RightPanel : LeftPanel;
             UpdateFillLayout();
             _localization = localization;
             _browserTitleKey = browserTitleKey;
@@ -472,7 +473,26 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     /// <param name="args">The completed state notification.</param>
     private void OnContentPanelCollapsedChanged(object? sender, EventArgs args)
     {
-        if (!_disposed) UpdateFillLayout();
+        if (_disposed) return;
+        if (sender is CollapsiblePanel { IsCollapsed: false } panel &&
+            (ReferenceEquals(panel, LeftPanel) || ReferenceEquals(panel, RightPanel)))
+            _lastExpandedSide = panel;
+        UpdateFillLayout();
+    }
+
+    /// <summary>Keeps the last opened side accessible when expanded minima exceed the window allocation.</summary>
+    /// <param name="sender">The currently attached width clamp after its shrink calculation has finished.</param>
+    /// <param name="args">The insufficient-width notification.</param>
+    /// <remarks>Collapsed content and focus remain owned by the existing panels; growing the window never reopens them.</remarks>
+    private void OnMinimumWidthExceeded(object? sender, EventArgs args)
+    {
+        if (_disposed || !ReferenceEquals(sender, _clamp)) return;
+        var browserOpen = !LeftPanel.IsCollapsed;
+        var inspectorOpen = _hasInspector && !RightPanel.IsCollapsed;
+        if (browserOpen && (!inspectorOpen || ReferenceEquals(_lastExpandedSide, RightPanel)))
+            LeftPanel.SetCollapsed(true);
+        else if (inspectorOpen)
+            RightPanel.SetCollapsed(true);
     }
 
     /// <summary>Lends remaining width to the expanded neighbor and restores its prior width after the primary pane returns.</summary>
@@ -524,6 +544,7 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
             ? new PanelWidthClamp(ColumnsGrid, LeftColumn, fill,
                 ReferenceEquals(fill, CenterColumn) ? RightColumn : CenterColumn)
             : new PanelWidthClamp(ColumnsGrid, LeftColumn, CenterColumn);
+        _clamp.MinimumWidthExceeded += OnMinimumWidthExceeded;
     }
 
     /// <summary>Places the retained browser and inspector directly beside their one native splitter when no preview is present.</summary>

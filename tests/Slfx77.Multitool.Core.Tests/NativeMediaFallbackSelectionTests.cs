@@ -72,6 +72,15 @@ public sealed class NativeMediaFallbackSelectionTests
             new DecodedMediaTrackSelection(null, "native")));
     }
 
+    /// <summary>Native PCM output metadata never aliases the authored Vorbis codec during general playback recovery.</summary>
+    [Fact]
+    public void SolePcmAndVorbisRemainDifferentInGeneralPlaybackCorrespondence()
+    {
+        Assert.Throws<NotSupportedException>(() => Resolve(
+            [Audio("native", codec: "PCM")], [Audio("decoded", codec: "vorbis")],
+            new DecodedMediaTrackSelection(null, "native")));
+    }
+
     /// <summary>A refusal exposes bounded normalized differences without leaking source identities or accepting a mismatch.</summary>
     [Fact]
     public void ContradictoryMetadataReportsBoundedSignaturesWithoutSourcePaths()

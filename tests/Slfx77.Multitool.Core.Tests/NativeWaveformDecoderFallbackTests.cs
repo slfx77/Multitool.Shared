@@ -126,6 +126,156 @@ public sealed class NativeWaveformDecoderFallbackTests
         Assert.Equal(1, decoder.DisposeCalls);
     }
 
+    /// <summary>The single source occurrence survives native output-format reporting without changing bytes, origin or ownership.</summary>
+    /// <param name="nativeLanguage">The original language reported by Windows.</param>
+    /// <param name="decodedLanguage">The equivalent source language reported by the fallback.</param>
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("en-US", "eng-US")]
+    public async Task SoleVorbisWaveformPreservesInputOriginAndSourceLastRetirement(
+        string? nativeLanguage, string? decodedLanguage)
+    {
+        var token = TestContext.Current.CancellationToken;
+        List<string> history = [];
+        var resource = new MediaInputLeaseTestResource("source", history);
+        await using var owner = new MediaInputOwner(resource);
+        var input = Input();
+        var origin = TimeSpan.FromSeconds(7);
+        var native = Audio("native", nativeLanguage, "pCm");
+        List<DecodedMediaTrack> catalog = [native];
+        var decoder = Decoder([Audio("decoded-fr", decodedLanguage, "vOrBiS")], "decoded-fr", origin,
+            () => history.Add("decoder"));
+        var nativeRetired = false;
+        var provider = new TestProvider("application", (observedInput, _) =>
+        {
+            Assert.Same(input, observedInput);
+            Assert.True(nativeRetired);
+            return ValueTask.FromResult<IDecodedMediaDecoder?>(decoder);
+        });
+
+        var waveform = await NativeWaveformDecoderFallback.OpenAsync(input, owner,
+            new DecodedMediaProviderChain([provider]), native, catalog,
+            async (lease, _) =>
+            {
+                await lease.DisposeAsync();
+                nativeRetired = true;
+                catalog.Clear();
+                catalog.Add(Audio("replacement", "fr", "MP3"));
+                throw MissingCodec();
+            }, token);
+        try
+        {
+            Assert.Equal(1, provider.OpenCalls);
+            Assert.Equal("decoded-fr", decoder.LastSeek?.Selection.AudioTrackId);
+            Assert.Equal(origin, decoder.LastSeek?.Position);
+            var samples = new float[4];
+            Assert.Equal(4, await waveform.ReadAsync(samples, token));
+            Assert.Equal(ExpectedTimeline, samples);
+            Assert.Equal(0, await waveform.ReadAsync(samples, token));
+            await owner.DisposeAsync();
+            Assert.Equal(0, resource.Calls);
+            Assert.Equal(0, decoder.DisposeCalls);
+        }
+        finally
+        {
+            await waveform.DisposeAsync();
+        }
+
+        Assert.Equal(1, decoder.DisposeCalls);
+        Assert.Equal(ExpectedDecoderRetirementHistory, history);
+    }
+
+    /// <summary>Incomplete, contradictory or multiple occurrences cannot use the waveform-only output-format exception.</summary>
+    /// <param name="difference">The independently invalid source fact or catalog shape.</param>
+    [Theory]
+    [InlineData("native-extra-audio")]
+    [InlineData("native-extra-video")]
+    [InlineData("decoded-extra-audio")]
+    [InlineData("decoded-extra-video")]
+    [InlineData("stale-selection")]
+    [InlineData("unsupported")]
+    [InlineData("native-no-geometry")]
+    [InlineData("decoded-no-geometry")]
+    [InlineData("zero-rate")]
+    [InlineData("zero-channels")]
+    [InlineData("excess-channels")]
+    [InlineData("different-rate")]
+    [InlineData("different-channels")]
+    [InlineData("known-language")]
+    [InlineData("different-region")]
+    [InlineData("compressed-native")]
+    [InlineData("unknown-native")]
+    [InlineData("unknown-decoded")]
+    [InlineData("other-decoded-codec")]
+    public async Task SoleVorbisWaveformRefusesContradictoryOrIncompleteEvidence(string difference)
+    {
+        List<string> history = [];
+        var resource = new MediaInputLeaseTestResource("source", history);
+        await using var owner = new MediaInputOwner(resource);
+        var native = Audio("native", codec: "PCM");
+        var decoded = Audio("decoded", codec: "Vorbis");
+        switch (difference)
+        {
+            case "unsupported":
+                decoded = decoded with { IsSupported = false, UnsupportedReason = "Unimplemented source codec." };
+                break;
+            case "native-no-geometry": native = native with { Audio = null }; break;
+            case "decoded-no-geometry": decoded = decoded with { Audio = null }; break;
+            case "zero-rate": native = native with { Audio = new DecodedAudioFormat(0, 1) }; break;
+            case "zero-channels": native = native with { Audio = new DecodedAudioFormat(1000, 0) }; break;
+            case "excess-channels":
+                native = native with { Audio = new DecodedAudioFormat(1000, AudioWaveformEnvelope.MaximumChannels + 1) };
+                decoded = decoded with { Audio = native.Audio };
+                break;
+            case "different-rate": decoded = decoded with { Audio = new DecodedAudioFormat(2000, 1) }; break;
+            case "different-channels": decoded = decoded with { Audio = new DecodedAudioFormat(1000, 2) }; break;
+            case "known-language": decoded = decoded with { Language = "en" }; break;
+            case "different-region":
+                native = native with { Language = "en-US" };
+                decoded = decoded with { Language = "en-GB" };
+                break;
+            case "compressed-native": native = native with { Codec = "AAC" }; break;
+            case "unknown-native": native = native with { Codec = "unknown" }; break;
+            case "unknown-decoded": decoded = decoded with { Codec = "unknown" }; break;
+            case "other-decoded-codec": decoded = decoded with { Codec = "Opus" }; break;
+        }
+
+        List<DecodedMediaTrack> nativeCatalog = [native];
+        List<DecodedMediaTrack> decodedCatalog = [decoded];
+        if (difference is "native-extra-audio" or "decoded-extra-audio")
+        {
+            var target = difference == "native-extra-audio" ? nativeCatalog : decodedCatalog;
+            target.Add(Audio("extra", "fr", target[0].Codec));
+        }
+        if (difference is "native-extra-video" or "decoded-extra-video")
+        {
+            var target = difference == "native-extra-video" ? nativeCatalog : decodedCatalog;
+            target.Add(new DecodedMediaTrack("extra", DecodedMediaKind.Video, "H264", false,
+                UnsupportedReason: "Video is not decoded by this waveform fixture."));
+        }
+
+        var decoder = Decoder(decodedCatalog, decoded.Id, TimeSpan.Zero, () => history.Add("decoder"));
+        var provider = new TestProvider("application", (_, _) => ValueTask.FromResult<IDecodedMediaDecoder?>(decoder));
+        var selected = difference == "stale-selection" ? native with { Id = "stale" } : native;
+        var failure = await Record.ExceptionAsync(() => NativeWaveformDecoderFallback.OpenAsync(Input(), owner,
+            new DecodedMediaProviderChain([provider]), selected, nativeCatalog,
+            (lease, _) => FailNativeAsync(lease, MissingCodec()), TestContext.Current.CancellationToken).AsTask());
+
+        if (difference is "unsupported" or "decoded-no-geometry")
+            Assert.IsType<ArgumentException>(failure);
+        else
+            Assert.IsType<NotSupportedException>(failure);
+        Assert.Null(decoder.LastSeek);
+        Assert.Equal(difference == "stale-selection" ? 0 : 1, provider.OpenCalls);
+        Assert.Equal(difference == "stale-selection" ? 0 : 1, decoder.DisposeCalls);
+        Assert.Equal(0, resource.Calls);
+        await owner.DisposeAsync();
+        if (difference == "stale-selection")
+            Assert.Equal("source", Assert.Single(history));
+        else
+            Assert.Equal(ExpectedDecoderRetirementHistory, history);
+    }
+
     /// <summary>Ordinary native I/O, corrupt input, ambiguous identity and cancellation preserve the original failure and never open providers.</summary>
     /// <param name="kind">The actual failure category, separate from structured unsupported capability.</param>
     [Theory]

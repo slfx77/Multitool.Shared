@@ -64,13 +64,13 @@ internal static class NativeWaveformDecoderFallback
             var session = new DecodedMediaSession(decoder);
             retained = session;
             var description = session.Description;
-            var corresponding = selection.Resolve(description.Tracks);
+            var audioTrackId = ResolveWaveformTrack(selection, catalog, selectedAudio.Id, description.Tracks);
             return await DecodedMediaAudioSource.OpenAsync(_ =>
             {
                 // The existing factory assumes session ownership only when invoked; prechecks still belong here.
                 retained = null;
                 return ValueTask.FromResult<IDecodedMediaSession>(session);
-            }, description, corresponding.AudioTrackId!, cancellationToken).ConfigureAwait(false);
+            }, description, audioTrackId, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception failure)
         {
@@ -80,6 +80,35 @@ internal static class NativeWaveformDecoderFallback
             }
             throw;
         }
+    }
+
+    /// <summary>Identifies a sole source occurrence when Windows exposes decoded PCM instead of authored Vorbis.</summary>
+    /// <param name="selection">The existing strict catalog correspondence used for every other case.</param>
+    /// <param name="native">The complete native catalog copied before opening either independent cursor.</param>
+    /// <param name="selectedId">The selected native occurrence validated by the existing selection.</param>
+    /// <param name="decoded">The validated replacement catalog over the same retained immutable input.</param>
+    /// <returns>The supported sole audio occurrence, or the result of ordinary strict correspondence.</returns>
+    /// <remarks>
+    ///     This rule is local to independent waveform decoding after clean native refusal. A single total track in
+    ///     each complete catalog identifies the occurrence over the same bytes; it does not establish codec equivalence.
+    ///     Additional tracks or contradictory geometry/language retain the original conservative correspondence rules.
+    /// </remarks>
+    private static string ResolveWaveformTrack(NativeMediaFallbackSelection selection,
+        IReadOnlyList<DecodedMediaTrack> native, string selectedId, IReadOnlyList<DecodedMediaTrack> decoded)
+    {
+        if (native.Count == 1 && decoded.Count == 1 &&
+            native[0] is { Kind: DecodedMediaKind.Audio } original && original.Id == selectedId &&
+            decoded[0] is { Kind: DecodedMediaKind.Audio, IsSupported: true } replacement &&
+            string.Equals(original.Codec, "PCM", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(replacement.Codec, "Vorbis", StringComparison.OrdinalIgnoreCase) &&
+            original.Audio is { SampleRate: > 0, Channels: > 0 and <= AudioWaveformEnvelope.MaximumChannels } audio &&
+            replacement.Audio is { } fallbackAudio && audio.SampleRate == fallbackAudio.SampleRate &&
+            audio.Channels == fallbackAudio.Channels &&
+            NativeMediaTrackLanguage.Normalize(original.Language) ==
+            NativeMediaTrackLanguage.Normalize(replacement.Language))
+            return replacement.Id;
+
+        return selection.Resolve(decoded).AudioTrackId!;
     }
 
     /// <summary>Refuses fallback when native opening still owns cleanup or reports independent cleanup failure.</summary>

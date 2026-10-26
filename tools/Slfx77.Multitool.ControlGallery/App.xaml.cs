@@ -118,8 +118,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new ThumbnailCheckProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--thumbnail-cache-probe"
                 ? new ThumbnailCacheProbeWindow(arguments[2])
-                : arguments.Length == 3 && arguments[1] == "--decoded-media-probe"
-                ? new DecodedMediaProbeWindow(arguments[2])
+                : arguments.Length is 3 or 4 && arguments[1] == "--decoded-media-probe"
+                ? new DecodedMediaProbeWindow(arguments[2], arguments.Length == 4 ? arguments[3] : null)
                 : arguments.Length is 5 or 6 && arguments[1] == "--media-track-selection-probe"
                 ? new MediaTrackSelectionProbeWindow(arguments[2], arguments[3], arguments[4],
                     arguments.Length == 6 ? arguments[5] : null)

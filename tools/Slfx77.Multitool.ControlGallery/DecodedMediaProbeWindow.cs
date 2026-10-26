@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
@@ -8,6 +9,7 @@ using Slfx77.Multitool.Media.Playback;
 using Slfx77.Multitool.WinUI.Playback;
 using Slfx77.Multitool.WinUI.Shell;
 using Windows.Graphics;
+using Windows.Media.Core;
 using Windows.Media.Playback;
 
 namespace Slfx77.Multitool.ControlGallery;
@@ -17,13 +19,14 @@ namespace Slfx77.Multitool.ControlGallery;
 internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
 {
     private readonly string _reportPath;
+    private readonly string? _startupProfile;
     private readonly ContentControl _root = new();
     private readonly TextBlock _state = new() { Text = "Opening synthetic decoded media." };
     private readonly NativeMediaPreview _preview = new() { Volume = 0 };
     private readonly NativeMediaSession _media;
     private readonly WindowLifetime _lifetime;
     private readonly CancellationTokenSource _shutdown = new(TimeSpan.FromSeconds(45));
-    private readonly DecodedMediaProbeDecoder _first = new();
+    private readonly DecodedMediaProbeDecoder _first;
     private readonly DecodedMediaProbeDecoder _second = new();
     private readonly JsonArray _checks = [];
     private readonly List<string> _failures = [];
@@ -31,6 +34,11 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
     private Task? _run;
     private MediaPlaybackSession? _observedPlayback;
     private MediaPlayer? _observedPlayer;
+    private DecodedMediaStreamSource? _observedBridge;
+    private MediaStreamSource? _observedStream;
+    private JsonObject? _startupSnapshot;
+    private int _audioSampleRequests;
+    private int _videoSampleRequests;
     private int _nativeSeekCompletions;
     private int _nativeEnds;
     private bool _completed;
@@ -38,8 +46,19 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
 
     /// <summary>Reserves a new evidence file and mounts one production native preview with a single playback owner.</summary>
     /// <param name="reportPath">A new JSON report path in an existing directory.</param>
-    public DecodedMediaProbeWindow(string reportPath)
+    /// <param name="startupProfile">An optional stereo startup comparison; omission retains the complete lifecycle probe.</param>
+    public DecodedMediaProbeWindow(string reportPath, string? startupProfile = null)
     {
+        _startupProfile = startupProfile;
+        _first = startupProfile switch
+        {
+            null => new(),
+            "48000-stereo-first-frame" => new(48000, 2, true),
+            "48000-stereo-full" => new(48000, 2),
+            "44100-stereo-first-frame" => new(44100, 2, true),
+            "44100-stereo-full" => new(44100, 2),
+            _ => throw new ArgumentException("Unknown decoded-media startup profile.", nameof(startupProfile))
+        };
         _reportPath = Path.GetFullPath(reportPath);
         using var reservation = File.Open(_reportPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
         _media = new NativeMediaSession(_preview);
@@ -93,9 +112,22 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
             Check("native-open", player.PlaybackSession.NaturalDuration == TimeSpan.FromSeconds(3),
                 player.PlaybackSession.Position);
             _media.Play();
+            if (_startupProfile is not null)
+            {
+                var commands = ReadField<NativeDecodedSeekCoordinator?>(_media, "_seekCommands");
+                Check("play-request-forwarded", _preview.IsPresentationActive && commands?.IsPlayIntended == true,
+                    player.PlaybackSession.Position);
+            }
             await WaitForAsync(() => player.PlaybackSession.Position >= TimeSpan.FromMilliseconds(200), "Native playback clock advancement");
             Check("native-clock", player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing,
                 player.PlaybackSession.Position);
+            if (_startupProfile is not null)
+            {
+                CaptureStartupSnapshot("clock-advanced");
+                _completed = true;
+                _state.Text = "Decoded startup comparison completed; closing.";
+                return;
+            }
 
             _media.Pause();
             var seeks = _first.SeekCalls;
@@ -166,7 +198,11 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
             _completed = true;
             _state.Text = "Decoded native media probe passed; closing.";
         }
-        catch (Exception error) { ReportFailure(error); }
+        catch (Exception error)
+        {
+            if (_startupProfile is not null) CaptureStartupSnapshot("failure-before-retirement");
+            ReportFailure(error);
+        }
     }
 
     /// <summary>Requires stopped hidden playback and explicit replay of the same source after its pane returns.</summary>
@@ -209,12 +245,122 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
         var session = new DecodedMediaSession(decoder, new DecodedMediaSessionLimits
         {
             MaximumVideoSampleBytes = 64 * 48 * 4, MaximumAudioFrames = 2048,
-            MaximumAudioSampleBytes = 2048 * sizeof(float), MaximumRetainedVideoSamples = 2,
+            MaximumAudioSampleBytes = 2048 * decoder.Channels * sizeof(float), MaximumRetainedVideoSamples = 2,
             MaximumRetainedAudioSamples = 2
         });
-        try { return PreparedMediaInput.FromDecoded(session, maximumBufferedSamples: 6, maximumBufferedBytes: 256 * 1024); }
-        catch { await session.DisposeAsync(); throw; }
+        PreparedMediaInput? input = null;
+        try
+        {
+            input = PreparedMediaInput.FromDecoded(session, maximumBufferedSamples: 6, maximumBufferedBytes: 256 * 1024);
+            if (_startupProfile is not null)
+            {
+                _observedBridge = input.DecodedStream ?? throw new InvalidOperationException("Probe input has no decoded bridge.");
+                _observedStream = ReadField<MediaStreamSource>(_observedBridge, "_stream");
+                _observedStream.SampleRequested += OnNativeSampleRequested;
+            }
+            return input;
+        }
+        catch
+        {
+            StopObservingSamples();
+            if (input is not null) await input.DisposeAsync();
+            else await session.DisposeAsync();
+            throw;
+        }
     }, cancellationToken: _shutdown.Token);
+
+    /// <summary>Counts native demand without obtaining deferrals, supplying samples or altering request state.</summary>
+    /// <param name="sender">The existing decoded source.</param>
+    /// <param name="args">The native sample request observed after the production handler.</param>
+    private void OnNativeSampleRequested(MediaStreamSource sender, MediaStreamSourceSampleRequestedEventArgs args)
+    {
+        if (args.Request.StreamDescriptor is AudioStreamDescriptor) Interlocked.Increment(ref _audioSampleRequests);
+        else if (args.Request.StreamDescriptor is VideoStreamDescriptor) Interlocked.Increment(ref _videoSampleRequests);
+    }
+
+    /// <summary>Copies bounded private diagnostics without changing playback or capacity; failures cannot replace the original result.</summary>
+    /// <param name="reason">Whether native playback advanced or a bounded check failed.</param>
+    private void CaptureStartupSnapshot(string reason)
+    {
+        _startupSnapshot = new JsonObject { ["reason"] = reason, ["observationComplete"] = false,
+            ["atomicAcrossComponents"] = false,
+            ["audioSampleRequests"] = Volatile.Read(ref _audioSampleRequests),
+            ["videoSampleRequests"] = Volatile.Read(ref _videoSampleRequests),
+            ["decoderAudioReads"] = _first.AudioReads, ["decoderVideoReads"] = _first.VideoReads };
+        try
+        {
+            var player = _media.Player;
+            _startupSnapshot["nativeState"] = player?.PlaybackSession.PlaybackState.ToString();
+            _startupSnapshot["realTimePlayback"] = player?.RealTimePlayback;
+            _startupSnapshot["presentationActive"] = _preview.IsPresentationActive;
+            _startupSnapshot["nativePositionTicks"] = player?.PlaybackSession.Position.Ticks;
+            if (_observedBridge is not { } bridge || _observedStream is not { } stream) return;
+            _startupSnapshot["bufferTimeTicks"] = stream.BufferTime.Ticks;
+            _startupSnapshot["canSeek"] = stream.CanSeek;
+            var audioBudget = ReadField<NativeMediaBufferBudget?>(bridge, "_audioBudget");
+            var videoBudget = ReadField<NativeMediaBufferBudget?>(bridge, "_videoBudget");
+            KeyValuePair<MediaStreamSample, NativeMediaBufferReservation>[] submitted;
+            lock (ReadField<object>(bridge, "_gate"))
+            {
+                submitted = ReadField<Dictionary<MediaStreamSample, NativeMediaBufferReservation>>(bridge, "_submitted")
+                    .Take(16).ToArray();
+                _startupSnapshot["pendingRequests"] = ReadField<HashSet<NativeDecodedMediaRequest>>(bridge, "_requests").Count;
+                _startupSnapshot["lastAudioEndTicks"] = ReadField<TimeSpan?>(bridge, "_lastAudioEnd")?.Ticks;
+                _startupSnapshot["lastVideoEndTicks"] = ReadField<TimeSpan?>(bridge, "_lastVideoEnd")?.Ticks;
+            }
+            _startupSnapshot["audioBudget"] = SnapshotBudget(audioBudget);
+            _startupSnapshot["videoBudget"] = SnapshotBudget(videoBudget);
+            var samples = new JsonArray();
+            foreach (var (sample, reservation) in submitted)
+            {
+                try
+                {
+                    var budget = ReadField<NativeMediaBufferBudget?>(reservation, "_budget");
+                    samples.Add(new JsonObject
+                    {
+                        ["kind"] = budget is null ? "released-during-snapshot" :
+                            ReferenceEquals(budget, audioBudget) ? "audio" : "video",
+                        ["timestampTicks"] = sample.Timestamp.Ticks, ["durationTicks"] = sample.Duration.Ticks,
+                        ["bufferBytes"] = sample.Buffer?.Length
+                    });
+                }
+                catch (Exception error) { samples.Add(new JsonObject { ["observationError"] = error.Message }); }
+            }
+            _startupSnapshot["submittedSamples"] = samples;
+            _startupSnapshot["observationComplete"] = !samples.OfType<JsonObject>().Any(sample => sample.ContainsKey("observationError"));
+        }
+        catch (Exception error) { _startupSnapshot["observationError"] = error.ToString(); }
+    }
+
+    /// <summary>Reads one budget under its own lock without nesting it with the source lock.</summary>
+    /// <param name="budget">The actual production budget; no allowance is changed.</param>
+    /// <returns>The current sample and byte reservations and configured bounds.</returns>
+    private static JsonObject? SnapshotBudget(NativeMediaBufferBudget? budget)
+    {
+        if (budget is null) return null;
+        lock (ReadField<object>(budget, "_gate"))
+            return new JsonObject { ["samples"] = ReadField<int>(budget, "_samples"),
+                ["bytes"] = ReadField<long>(budget, "_bytes"),
+                ["maximumSamples"] = ReadField<int>(budget, "_maximumSamples"),
+                ["maximumBytes"] = ReadField<long>(budget, "_maximumBytes") };
+    }
+
+    /// <summary>Reads an existing implementation field for this diagnostic probe only.</summary>
+    /// <typeparam name="T">The field's declared value type.</typeparam>
+    /// <param name="owner">The production object being observed.</param>
+    /// <param name="name">The exact existing private field name.</param>
+    /// <returns>The current field value.</returns>
+    private static T ReadField<T>(object owner, string name) =>
+        (T)(owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new MissingFieldException(owner.GetType().FullName, name)).GetValue(owner)!;
+
+    /// <summary>Detaches read-only sample observation before the production input retires.</summary>
+    private void StopObservingSamples()
+    {
+        if (_observedStream is { } stream) stream.SampleRequested -= OnNativeSampleRequested;
+        _observedStream = null;
+        _observedBridge = null;
+    }
 
     /// <summary>Polls real native observations with a bounded deadline while allowing the dispatcher and native player to run.</summary>
     /// <param name="ready">Read-only actual state predicate.</param>
@@ -289,6 +435,7 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
         _shutdown.Cancel();
         if (_run is not null) await _run;
         StopObservingPlayback();
+        StopObservingSamples();
         await _media.DisposeAsync();
         _media.Failed -= OnMediaFailed;
         _preview.Dispose();
@@ -309,6 +456,8 @@ internal sealed class DecodedMediaProbeWindow : Window, IAsyncDisposable
         var report = new JsonObject
         {
             ["probe"] = "decoded-native-media", ["completed"] = _completed, ["released"] = _released,
+            ["scope"] = _startupProfile is null ? "complete-lifecycle" : "startup-only",
+            ["startupProfile"] = _startupProfile, ["startupSnapshot"] = _startupSnapshot,
             ["windowClosed"] = true, ["passed"] = _completed && _released && _failures.Count == 0,
             ["nativeSeekCompletions"] = Volatile.Read(ref _nativeSeekCompletions),
             ["nativeEndEvents"] = Volatile.Read(ref _nativeEnds),

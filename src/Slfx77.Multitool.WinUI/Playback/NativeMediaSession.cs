@@ -704,6 +704,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
         try
         {
             player.AutoPlay = false;
+            // Reduce native startup buffering for bounded application-decoded sources.
+            player.RealTimePlayback = input.DecodedStream is not null;
             player.Volume = _preview.Volume;
             player.IsLoopingEnabled = presentation?.Options.Loop ?? false;
             Player = player;

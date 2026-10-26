@@ -25,7 +25,7 @@ are bounded and collapse responsively; secondary settings use progressive
 disclosure; commands, spacing, typography and theme resources stay consistent.
 Tidwell's *Designing Interfaces*, PDF pp.384,395-397,417-418, and the saved
 Microsoft/Figma/Shneiderman principles support these choices. NMT's observed
-300px preview in a 1436px window is a concrete failure to address. Camera fit and
+300px preview in a 1436px window was repaired at NMT9d4c5afb and verified near490px. Camera fit and
 native thumbnail availability are separate correctness gates; hiding side panes
 alone does not close either. REA is an optional investigation tool for specific
 unresolved game bindings, not an actor-construction implementation; no installation
@@ -107,7 +107,7 @@ has not been reconstructed. A dash means no closure date yet.
 | --- | --- | --- | --- |
 | Shared | `24aa3697b9cb2f2e01d92e053b98647d7136e45e` (exact-composition authored clear; prior47db66aa background depth phase/sampler interning and9f1b50ec preview light/material remap) | Canonical source | Nine background/sampler paths plus three composition-clear paths committed. The added clear-source/fallback/invalid-return test passes after a diagnostic-only exception correction; its Full Tests build retains649 warnings/0errors. Production presenter compilation is in the current NMT Windows graph.98 background/sampler cases/38 methods pass; Full test/renderer/sample builds have649/1510/66 warnings and0 errors. Existing windowless probe passes actual D32/D24 background color/depth boundary and retained rendering/picking/retirement checks. These are component gates; NMT consumer acceptance remains open. Five inherited dirty coordination/evidence paths preserved. |
 | AWE | `be37607` (EOM thumbnail lighting follows approved preview); prior90c8c8255 original idle/head binding and647b0d1 accepted common journey | `9f1b50ec536d2ea6cfdac6c331626e9297247da4` | Five lighting/cache/test paths committed; exact pin unchanged, checkout clean.20distinct affected cases pass (19 retained from initial run plus one repaired fixture retry), portable/Tests17warnings0errors, Windows1m54.65s43warnings0errors. Root inspected actual512px native production portrait; owner approved this sample in feedback106; it is archived from the active review queue. No GUI cold/warm-cache, original-engine-light or animated-export acceptance claimed. Earlier receipts retain their recorded scope. |
-| NMT | `43972ecb9149d4ab7ee5d8f0dc379c34f56e62ca` (Xbox DDM default-restart placements); priorc012d4ca compact resources/background phases | `24aa3697b9cb2f2e01d92e053b98647d7136e45e` | Six placement/cache/test paths committed. R11 Tests graph and23cases/8methods pass; Windows5m13.67s38warnings/0errors, original Warehouse/Vans native CLI images and both512px production thumbnail/cache checks pass. Root inspected allfour new images. Warehouse now places six barriers and24boxes instead of model-library homes. Vans retains nine JOW structures plus four authored graffiti; the original9-versus13 test-oracle failure remains recorded. All202inherited files preserved. Owner approved these named map/thumbnail images in feedback103. Broader map/GUI and exported-file acceptance remain open; approved boombox remains archived. |
+| NMT | `9d4c5afbc14fb15ca624d4afdd1ccebe3c032ecb` (map layout/list/status); prior43972ecb Xbox DDM default-restart placements | `24aa3697b9cb2f2e01d92e053b98647d7136e45e` | Original Warehouse/Vans native GUI rendering, thumbnails, frame, pick/source reveal, sky exclusion, cancel/replacement and normal close accepted October26. Two-file layout/status correction passes Windows graph5m14.53s79warnings/0errors; demonstrated list-width regression repaired and app-only rebuild3m59.16s35/0 plus fresh GUI passes readable names, aligned horizontal metadata scroll, thumbnail/list continuity and empty-source status. R11's23cases and original CLI/cache checks retained. All202inherited files preserved; exact pin unchanged. Feedback103 map images remain approved/archived. Narrow/high-DPI layout, complete application journey and independent exports remain open. |
 | BMT | `dc2f858ab` (transparent actor capture); prior693abfaf7 PSP sky and547b00b94 portrait correction | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | 15 capture/GUI paths committed;30/30 focused cases pass (6WARP+24recipe), Windows6m54.21s62warnings0errors. Native original Boone/Lydia512px captures pass with no fallback warnings. Coverage alpha corrected, translucent layers compose source-over, display curve uses straight color; actor recipe7 invalidates old images. Prior PSP sky32cases and Lydia9.13s explicit-HKX GUI journey remain accepted. Owner feedback107 approves prior portrait orientation; archived. Skyrim disk-cache game qualification, automatic idle/gaze and independent animated exports remain open. Inherited AGENTS.md/ActorSpeechScenePreparationRetailTests.cs preserved. |
 | OTV | `73aaef9ea957ec5ea0625dbdb1700ba686bdf0bb` (qualified accessible tree names; prior8d8bcb6) (recipient Windows ML source access; priorc528466 exact WebView2 notices; prior75987c5) (qualified recycled-row rebinding; prior8e505074) (indexed image export) (owned icon pixels/image adoption; prior cb766e5b) (policy build `60479e7a`) (policy `a7aee6f4`; runtime `4dccdefd`) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Current8e505indexed-image checkpoint passes Full portable/Tests63cases49methods, locked Full Windows publish and published original521-resource scan on October25. Supported common GUI workflow journey accepted October25, including the later explicit SF2, grouped-language output and active-work shutdown checks below. Higher-DPI, perceptual listening, quality and final rollout remain separate. Earlier image/icon adoption passes Fast portable50.68s,Tests12.22s,Windows1m49.54s,both CLI companion builds and31cases/14methods,zero skips. Eleven paths committed; four inherited files preserved. Current locked Full Windows publish and published help/capabilities/original521-resource scan pass23:32:18, with exact bundled natives/notices. Native GUI and distribution/relink acceptance remain open. Prior Full portable/Tests and Windows pass; all8 focused cases pass; actual Win2D binaries/seven notices match. Earlier Linux evidence retains its original source scope. Pinned Shared build policy is now imported; locked Fast Linux source build/help/capabilities pass (1m20s,54 warnings/0 errors), plus affected Windows build (1m43s,17/0). Seven supported common routes adopted. Bank fingerprint 12 cases/9 methods; final publication 20 cases/13 methods retain their recorded acceptance. Four inherited docs/tooling/release paths remain preserved. |
 
@@ -165,9 +165,9 @@ acceptance. The old OTV smoke is not a newly qualified automation runner.
 
 ## Active work and next actions
 
-Current next action: NMT original Xbox THPS2X Warehouse/Vans native GUI acceptance. Current R11 source/product hashes match; reuse the qualified executable. No new build is needed for this GUI batch. Actor alpha correction receipt: `TestOutput/deadline-platform-20261024/bmt-portrait-coverage-20261026-result.json`. Real opaque intersections differ at only6Boone/10Lydia pixels; the exact opaque-backed WARP control is byte-identical. Do not claim every real pixel is identical.
+Current next action: use the remaining authorized GUI window for NMT's unaccepted common-journey and shell cases, reusing the9d4c5afb executable. Do not repeat the completed Warehouse/Vans map checks. M2 also retains NMT's remaining classified CLI human-output localization, AWE/NMT/BMT keyboard/window-isolation, all-app higher-DPI and expanded/pseudo-layout checks, plus one explicitly scheduled current-source Linux batch; OTV unchanged Linux and accepted common journeys remain credited. Actor alpha correction receipt: `TestOutput/deadline-platform-20261024/bmt-portrait-coverage-20261026-result.json`. Real opaque intersections differ at only6Boone/10Lydia pixels; the exact opaque-backed WARP control is byte-identical. Do not claim every real pixel is identical.
 
-**October 26, current integration batch (04:24 CDT):** M1 remains accepted;
+**October 26, current integration batch (04:55 CDT):** M1 remains accepted;
 M2-M6 stay open. Mesh/map rendering and thumbnails, including complete actors,
 remain the two feature lanes. AWE and OTV common-journey acceptances remain closed.
 
@@ -200,9 +200,10 @@ All53focused cases including4WARP pass; locked Fast Windows9m48.33s62warnings0er
 and original512px Boone/Lydia CLI captures pass. Root inspected both and measured
 opaque alpha in the reported lens/hairline regions. The first Tests build failed on
 two incomplete new test fixtures; its four required-property errors and test-only
-repair are retained. Transparent silhouette alpha normalization remains open.
-Owner feedback106 approved the new AWE thumbnail sample. BMT replacement awaits
-owner review; neither approval closes GUI cache, gaze or animated export acceptance.
+repair are retained. Transparent silhouette alpha normalization is now corrected
+at dc2f858ab, with30focused cases, Windows build and original Boone/Lydia captures.
+Owner feedback106 approved the new AWE thumbnail sample and107 approved the BMT
+replacement; neither approval closes GUI cache, gaze or animated export acceptance.
 
 PSP sky integration is committed as693abfaf7 in15disjoint paths.32distinct cases
 pass (31 initial plus one repaired stale inspection-oracle retry); locked Fast
@@ -220,8 +221,8 @@ Actual6s GUI animation video and two pose screenshots are retained in
 TestOutput/deadline-platform-20261024/bmt-hkx-gui-20261026; result.json records scope.
 Boone renders after replacement with no clip carried over. Skyrim disk cache is
 still explicitly UnreviewedGame; cold/warm cache is not accepted. Invalid animation
-input retains the preview but uses a misleading renderer-unavailable heading;
-that presentation defect is queued for the next coherent actor batch. Current
+input retains the preview; the misleading renderer-unavailable heading was removed
+in dc2f858ab and Windows-compiled, with its affected GUI recheck still open. The
 GUI process exited normally03:42 and released the build lease. No animated export
 or automatic idle/gaze acceptance follows from these native checks.
 
@@ -249,7 +250,18 @@ The corrected23cases/8methods, Windows5m13.67s38warnings/0errors, both original
 native CLI captures and both512px production thumbnail/cache paths pass. Root
 inspected allfour images; Warehouse framing improves and Vans authored structures
 remain. All202inherited files are unchanged. R8 before-image and R10 failure are
-retained; R9 was never run. Whole-map visual/GUI and export acceptance stay open.
+retained; R9 was never run. Original Warehouse/Vans native GUI acceptance now passes:
+render/thumbnail/frame, named object picking/source reveal, sky unpickable, selection
+retirement, cancelled replacement, actual replacement and normal close. NMT9d4c5afb
+fixes initial pane proportions and selected/empty visibility messages. Fresh GUI
+found a list-width regression; explicit header/items binding and200px filename
+minimum correct it. R2 Windows app-only build passes3m59.16s35warnings/0errors;
+producer/runtime DLL SHA352495a943c30d1072f98c2e47d498a570f855ce69d12522c1f54724b431561e
+matches. Actual R2 list/thumbnail, aligned metadata scroll, source-clear caption and
+normal shutdown pass. Two-file independent WinUI review has no actionable findings.
+Receipt and actual screenshots: TestOutput/deadline-platform-20261024/nmt-ddm-gui-20261026.
+Narrow-window resize attempts did not alter bounds and remain unqualified. Broader
+game parity, whole application journeys and independent exports remain open.
 
 BMT's explicit original-HKX actor/CLI candidate preserves four inherited files.
 R2 compiled and passed84/85cases; the original99-bone skeleton revealed a separate

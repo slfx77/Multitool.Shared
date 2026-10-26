@@ -42,6 +42,23 @@ public sealed class NativeWorldScenePresenterOptions
     /// <remarks>Return null when no additional texture uses are required; no native route is created here.</remarks>
     public Func<ModelDocument, NativeSceneTextureDeclarations?>? ApplicationTexturesFactory { get; init; }
 
+    /// <summary>Resolves an authored linear framebuffer clear for the exact composed document.</summary>
+    /// <remarks>The resource-free synchronous factory returns null to retain <see cref="Background" />.</remarks>
+    public Func<ModelDocument, Vector3?>? BackgroundFactory { get; init; }
+
+    /// <summary>Resolves and validates the current composition's clear without carrying appearance across sources.</summary>
+    /// <param name="document">The exact immutable composition being prepared.</param>
+    /// <returns>Finite linear RGB in the unit interval, or the configured ordinary fallback.</returns>
+    /// <exception cref="ArgumentNullException">The composition is absent.</exception>
+    /// <exception cref="InvalidOperationException">The factory returned invalid linear RGB.</exception>
+    internal Vector3 ResolveBackground(ModelDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var value = BackgroundFactory?.Invoke(document) ?? Background;
+        return value.X is >= 0 and <= 1 && value.Y is >= 0 and <= 1 && value.Z is >= 0 and <= 1
+            ? value : throw new InvalidOperationException("The background factory must return finite linear RGB in the unit interval.");
+    }
+
     /// <summary>Retains the ordinary composed source domain and defers application program creation until native preparation.</summary>
     /// <param name="document">The complete immutable composition already retained by the existing presenter.</param>
     /// <returns>A source-coordinate input that owns no additional source or native resource.</returns>

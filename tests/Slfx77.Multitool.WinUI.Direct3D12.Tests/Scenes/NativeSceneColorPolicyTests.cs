@@ -201,6 +201,29 @@ public sealed class NativeSceneColorPolicyTests
         Assert.Throws<NotSupportedException>(() => missingProgram.CreateInput(document));
     }
 
+    /// <summary>Each composition gets its own declared clear; missing declarations use the unchanged configured default.</summary>
+    [Fact]
+    public void WorldBackgroundUsesExactCompositionAndRejectsInvalidColors()
+    {
+        var first = Fixture();
+        var next = Fixture();
+        var fallback = new Vector3(.04f);
+        var authored = new Vector3(.2f, .3f, .4f);
+        var options = new NativeWorldScenePresenterOptions
+        {
+            Background = fallback,
+            BackgroundFactory = document => ReferenceEquals(first, document) ? authored : null
+        };
+        Assert.Equal(authored, options.ResolveBackground(first));
+        Assert.Equal(fallback, options.ResolveBackground(next));
+        Assert.Equal(fallback, new NativeWorldScenePresenterOptions().ResolveBackground(first));
+        foreach (var value in new[] { new Vector3(float.NaN), new Vector3(-.1f, 0, 0), new Vector3(0, 1.1f, 0), new Vector3(0, 0, float.PositiveInfinity) })
+        {
+            var invalid = new NativeWorldScenePresenterOptions { BackgroundFactory = _ => value };
+            Assert.Throws<InvalidOperationException>(() => invalid.ResolveBackground(first));
+        }
+    }
+
     /// <summary>Identical source and opaque settings cannot reuse pixels produced by a different target arithmetic.</summary>
     [Fact]
     public void ColorDomainSeparatesPersistentCaptureIdentity()

@@ -528,7 +528,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
                 _view.SetBackgroundFrame(backgroundFrame);
             }
 
-            var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, _options.Background, light, .75f,
+            var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, _options.ResolveBackground(map.Document), light, .75f,
                 new Vector3(.2f)).WithScreenBackground(background);
             _cameraControls.ClearBinding();
             var composed = map.Document;

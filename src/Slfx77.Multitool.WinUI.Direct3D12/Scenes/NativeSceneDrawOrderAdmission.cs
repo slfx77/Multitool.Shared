@@ -1,3 +1,4 @@
+using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -77,7 +78,7 @@ internal static class NativeSceneDrawOrderAdmission
     /// <param name="schedule">Optional application declaration; null retains the existing renderer.</param>
     /// <param name="cancellationToken">Cancellation during selected-instance checks.</param>
     /// <exception cref="ArgumentException">The declaration names a different or incomplete placement domain.</exception>
-    /// <exception cref="NotSupportedException">The source requires deformation, presentation correction or transmission.</exception>
+    /// <exception cref="NotSupportedException">The source requires deformation, an unqualified presentation correction or transmission.</exception>
     internal static void ValidateSchedule(ScenePoseWorkspace pose, NativeSceneDrawSchedule? schedule,
         CancellationToken cancellationToken)
     {
@@ -85,10 +86,19 @@ internal static class NativeSceneDrawOrderAdmission
         cancellationToken.ThrowIfCancellationRequested();
         if (schedule is null) return;
         schedule.ValidateBinding(pose.Document, pose.SceneIndex);
-        if (pose.Document.Animations.Count != 0 ||
-            pose.Document.Nodes.Any(static node => node.Presentation is not null || node.Billboard is not null))
+        var backgroundNode = ValidateBackground(pose, schedule, cancellationToken);
+        if (pose.Document.Animations.Count != 0)
         {
-            throw new NotSupportedException("Authored placed spheres require a static scene without presentation corrections.");
+            throw new NotSupportedException("Authored placed scheduling requires a static scene.");
+        }
+        for (var nodeIndex = 0; nodeIndex < pose.Document.Nodes.Count; nodeIndex++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var node = pose.Document.Nodes[nodeIndex];
+            if (node.Billboard is not null || (node.Presentation is not null && nodeIndex != backgroundNode))
+            {
+                throw new NotSupportedException("Authored placed scheduling admits only its declared camera-relative background presentation.");
+            }
         }
         var cursor = 0;
         for (var index = 0; index < pose.Instances.Count; index++)
@@ -121,6 +131,57 @@ internal static class NativeSceneDrawOrderAdmission
         {
             throw new ArgumentException("A scheduled placement lies outside the selected instance domain.");
         }
+    }
+
+    /// <summary>Admits one complete identity-placed sky mesh without guessing multilayer or anchored background semantics.</summary>
+    /// <param name="pose">The original selected instance domain and published static matrices.</param>
+    /// <param name="schedule">Its immutable background submission list.</param>
+    /// <param name="cancellationToken">Cancellation during complete coverage validation.</param>
+    /// <returns>The sole background node, or minus one when no background phase was requested.</returns>
+    /// <exception cref="ArgumentException">A declared instance is absent or coverage is incomplete.</exception>
+    /// <exception cref="NotSupportedException">The declaration requires multiple placements or another presentation policy.</exception>
+    private static int ValidateBackground(ScenePoseWorkspace pose, NativeSceneDrawSchedule schedule,
+        CancellationToken cancellationToken)
+    {
+        if (schedule.BackgroundInstanceIndices.Count == 0)
+        {
+            return -1;
+        }
+        var backgroundNode = -1;
+        foreach (var index in schedule.BackgroundInstanceIndices)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if ((uint)index >= (uint)pose.Instances.Count)
+            {
+                throw new ArgumentException("A background placement lies outside the selected instance domain.");
+            }
+            var node = pose.Instances[index].NodeIndex;
+            if (backgroundNode >= 0 && node != backgroundNode)
+            {
+                throw new NotSupportedException("The background phase admits one mesh placement; multilayer ordering is not inferred.");
+            }
+            backgroundNode = node;
+        }
+        var source = pose.Document.Nodes[backgroundNode];
+        if (source.Presentation is not { IsSky: true, Billboard: SceneBillboardMode.None, Flipbook: null } ||
+            source.Children.Count != 0 || pose.WorldMatrices.Span[backgroundNode] != Matrix4x4.Identity)
+        {
+            throw new NotSupportedException("The background requires one identity-placed sky mesh with only camera translation.");
+        }
+        var count = 0;
+        foreach (var instance in pose.Instances)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (instance.NodeIndex == backgroundNode)
+            {
+                count++;
+            }
+        }
+        if (count != schedule.BackgroundInstanceIndices.Count)
+        {
+            throw new ArgumentException("The background phase must contain every primitive of its original placement.");
+        }
+        return backgroundNode;
     }
 
     /// <summary>Requires complete application ownership before any scheduled primitive can bypass stock split blending.</summary>

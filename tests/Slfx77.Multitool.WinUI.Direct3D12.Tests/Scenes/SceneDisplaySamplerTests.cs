@@ -8,6 +8,98 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes;
 /// <summary>Pins the actual native sampler descriptions without allocating a device.</summary>
 public sealed class SceneDisplaySamplerTests
 {
+    /// <summary>Hundreds of independent source identities share physical samplers without changing their aliases.</summary>
+    [Fact]
+    public void ComposedSamplerAliasesShareDescriptorsAndCompleteMaterialTables()
+    {
+        var description = SceneDisplaySampler.Create(new SceneSampler(SceneTextureWrap.Repeat,
+            SceneTextureWrap.Repeat), NativeSceneDisplayFiltering.Declared);
+        var sources = Enumerable.Range(-1, 257).Select(index => (index, description, description));
+        var materials = Enumerable.Range(-1, 257).Select(index =>
+            (index, (IReadOnlyList<int>)Enumerable.Repeat(index, NativeSceneMaterialLayout.SamplerCount).ToArray()));
+        var plan = SceneDisplaySampler.DescriptorPlan.Create(sources, materials, TestContext.Current.CancellationToken);
+
+        Assert.Single(plan.Descriptions);
+        Assert.Single(plan.Tables);
+        Assert.Equal(12, plan.DescriptorCount);
+        Assert.Equal(257, plan.Display.Count);
+        Assert.Equal(257, plan.Components.Count);
+        Assert.Equal(257, plan.Materials.Count);
+        foreach (var index in Enumerable.Range(-1, 257))
+        {
+            Assert.Equal(0, plan.Display[index]);
+            Assert.Equal(0, plan.Components[index]);
+            Assert.Equal(0, plan.Materials[index]);
+        }
+        Assert.All(plan.Tables[0], ordinal => Assert.Equal(0, ordinal));
+    }
+
+    /// <summary>Independent admitted display/component policies and table role order cannot be merged.</summary>
+    [Fact]
+    public void DescriptorPlanRetainsEffectivePoliciesRoleOrderAndSnapshot()
+    {
+        var source = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat,
+            SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
+        var declared = SceneDisplaySampler.Create(source, NativeSceneDisplayFiltering.Declared);
+        var filtered = SceneDisplaySampler.Create(source, NativeSceneDisplayFiltering.FilteredDistance(1));
+        var first = Enumerable.Repeat(0, NativeSceneMaterialLayout.SamplerCount).ToArray();
+        var second = first.ToArray();
+        second[1] = 1;
+        var third = first.ToArray();
+        third[0] = 1;
+        var plan = SceneDisplaySampler.DescriptorPlan.Create(
+            [(0, declared, declared), (1, filtered, declared)],
+            [(10, first), (11, second), (12, third)], TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, plan.Descriptions.Count);
+        Assert.NotEqual(plan.Display[0], plan.Display[1]);
+        Assert.Equal(plan.Components[0], plan.Components[1]);
+        Assert.Equal(3, plan.Tables.Count);
+        Assert.Equal(35, plan.DescriptorCount);
+        Assert.Equal(plan.Display[1], plan.Tables[plan.Materials[11]][1]);
+        Assert.Equal(plan.Display[0], plan.Tables[plan.Materials[11]][0]);
+        Assert.NotEqual(plan.Materials[11], plan.Materials[12]);
+        second[1] = 0;
+        Assert.Equal(plan.Display[1], plan.Tables[plan.Materials[11]][1]);
+    }
+
+    /// <summary>Every native descriptor field contributes to physical identity.</summary>
+    /// <param name="field">The single differing native field.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void DescriptorPlanDoesNotMergeDistinctNativeFields(int field)
+    {
+        var original = SceneDisplaySampler.Create(new SceneSampler(SceneTextureWrap.Repeat,
+            SceneTextureWrap.Repeat), NativeSceneDisplayFiltering.Declared);
+        var changed = original;
+        switch (field)
+        {
+            case 0: changed.Filter = Filter.MinMagMipPoint; break;
+            case 1: changed.AddressU = TextureAddressMode.Clamp; break;
+            case 2: changed.AddressV = TextureAddressMode.Mirror; break;
+            case 3: changed.AddressW = TextureAddressMode.Wrap; break;
+            case 4: changed.MipLODBias = 1; break;
+            case 5: changed.MaxAnisotropy = 2; break;
+            case 6: changed.ComparisonFunction = ComparisonFunction.Always; break;
+            case 7: changed.BorderColor = new(1, 0, 0, 1); break;
+            case 8: changed.MinLOD = 1; break;
+            case 9: changed.MaxLOD = 2; break;
+        }
+        var plan = SceneDisplaySampler.DescriptorPlan.Create(
+            [(0, original, original), (1, changed, changed)], [], TestContext.Current.CancellationToken);
+        Assert.Equal(2, plan.DescriptorCount);
+        Assert.NotEqual(plan.Display[0], plan.Display[1]);
+    }
+
     /// <summary>The old independent min/mag/mip mapping remains exact under Declared.</summary>
     [Theory]
     [InlineData(SceneTextureFilter.Nearest, SceneTextureFilter.Nearest, Filter.MinMagMipPoint, false)]

@@ -180,6 +180,18 @@ texture-bucket order is not inferred. Set the capture request's
 `DrawScheduleDigest` to the acquired declaration's digest. World factories may
 return null for compositions with no transparent placements.
 
+The schedule may also declare `BackgroundInstanceIndices`: every primitive of
+one static, identity-placed `IsSky` mesh, in effective source submission order.
+Its opaque/masked draws precede its combined transparent draws. Shared adds the
+camera translation once and uses the ordinary camera projection; the adapter
+must remove any source anchor before declaring this phase. Depth and, for D24,
+stencil clear before the first world draw, preserving the background color.
+Every primitive still requires an application route, and transparent background
+primitives remain in the complete transparent-entry declaration. Backgrounds
+remain excluded from world picking. Multiple background placements, child
+graphs, animation and other presentation corrections are refused. An empty
+background list retains the existing stock-sky behavior and schedule digest.
+
 `RecordInspection` must preserve the color draw's positions, index order and
 coverage. Write `uint4(instanceIndex + 1, originalTriangleIndex + 1,
 asuint(projectedDepth), asuint(rasterTestDepth))`. Depths must be finite in

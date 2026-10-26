@@ -844,9 +844,16 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         RecordScreenBackground(commands, target);
         var snapshotRecorded = false;
         var opaqueBlendRecorded = false;
+        var backgroundDepthPending = _order.HasBackgroundPhase;
         foreach (var instance in _order.Indices)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (_order.TakeBackgroundDepthClear(instance, ref backgroundDepthPending))
+            {
+                var clear = _depthFormat == NativeSceneDepthFormat.D24UnormS8
+                    ? ClearFlags.Depth | ClearFlags.Stencil : ClearFlags.Depth;
+                commands.ClearDepthStencilView(_targets.DepthTarget, clear, 1, 0);
+            }
             if (!opaqueBlendRecorded && _order.UsesOpaqueSnapshot(instance))
             {
                 // Finish every opaque blend fragment before transmission captures its backing or soft coverage draws.
@@ -1004,11 +1011,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         // Projection reflection changes screen winding, not geometric front/back or the normal basis.
         // Compensate it in raster state only; inspection face filters retain their world-space meaning.
         if (_parameters.Camera?.ProjectionReversesOrientation == true) winding = !winding;
-        var projection = sky ? _skyProjection : _parameters.ViewProjection;
+        var projection = _order.GetProjection(instanceIndex, _parameters.ViewProjection, _skyProjection);
         // The correction is orthogonal, including reflection. Transforming the world light into the original posed basis gives
         // the same lighting result without copying vertices or changing authored bases.
         var light = _parameters.LightDirectionAndIntensity;
-        var perspective = sky || _parameters.IsPerspective;
+        var perspective = (sky && !_order.IsSourceBackground(instanceIndex)) || _parameters.IsPerspective;
         var view = perspective ? _parameters.Eye : -_parameters.Forward;
         if (sky || _presentation?.IsBillboard(instance.NodeIndex) == true)
         {

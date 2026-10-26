@@ -213,14 +213,12 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         InitializeSamplerPolicies(samplers, cancellationToken);
         var imageDescriptorCount = prepareBaseColorComponentViews ? 3 : 2;
         var materialTextureStart = checked(textureCount * imageDescriptorCount);
-        var samplerTables = new HashSet<(int, int, int, int, int, int, int, int, int, int, int)>();
         var componentImages = new HashSet<int>();
         var componentSamplerIdentities = new HashSet<int> { -1 };
         foreach (var materialIndex in materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var material = materialIndex < 0 ? null : pixels.Pose.Document.Materials[materialIndex];
-            samplerTables.Add(MaterialSamplerKey(material));
             if (prepareBaseColorComponentViews && material?.Texture is { } componentBinding)
             {
                 componentImages.Add(componentBinding.ImageIndex);
@@ -231,19 +229,8 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         var textureDescriptorCount =
             checked(materialTextureStart + materials.Count * MaterialRoleCount + OpaqueDescriptorCount +
                     ScreenBackgroundDescriptorCount);
-        var componentSamplers = new HashSet<int>();
-        if (prepareBaseColorComponentViews)
-        {
-            foreach (var index in componentSamplerIdentities.Order())
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var source = index < 0 ? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
-                    : pixels.Pose.Document.Samplers[index];
-                if (SceneDisplaySampler.NeedsDeclaredComponentSampler(source, FilteringForSampler(index)))
-                    componentSamplers.Add(index);
-            }
-        }
-        var samplerCount = checked(samplers.Count + 1 + componentSamplers.Count + samplerTables.Count * MaterialRoleCount);
+        var samplerPlan = CreateSamplerPlan(samplers, materials, componentSamplerIdentities, cancellationToken);
+        var samplerCount = samplerPlan.DescriptorCount;
         if (textureDescriptorCount > MaximumTextureDescriptors || samplerCount > MaximumSamplerDescriptors)
             throw new InvalidOperationException(
                 "The scene exceeds the shader-visible texture or sampler descriptor cap.");
@@ -369,26 +356,30 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         }
 
         InitializeLevelZeroImageViews(needsLevelZeroViews, cancellationToken);
-        var defaultSampler = SceneDisplaySampler.Create(new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
-            FilteringForSampler(-1));
-        var defaultSamplerDescriptor = _samplerHeap!.Allocate();
-        _samplerDescriptors.Add(-1, defaultSamplerDescriptor);
-        device.Device.CreateSampler(ref defaultSampler, defaultSamplerDescriptor.Cpu());
-        InitializeComponentSampler(-1, new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
-            defaultSamplerDescriptor, componentSamplers.Contains(-1));
-        foreach (var sourceIndex in samplers)
+        var physicalSamplers = new ShaderDescriptorRange[samplerPlan.Descriptions.Count];
+        for (var index = 0; index < physicalSamplers.Length; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var sourceSampler = SceneDisplaySampler.Create(pixels.Pose.Document.Samplers[sourceIndex],
-                FilteringForSampler(sourceIndex));
-            var descriptor = _samplerHeap.Allocate();
-            _samplerDescriptors.Add(sourceIndex, descriptor);
-            device.Device.CreateSampler(ref sourceSampler, descriptor.Cpu());
-            InitializeComponentSampler(sourceIndex, pixels.Pose.Document.Samplers[sourceIndex], descriptor,
-                componentSamplers.Contains(sourceIndex));
+            var description = samplerPlan.Descriptions[index];
+            var descriptor = _samplerHeap!.Allocate();
+            physicalSamplers[index] = descriptor;
+            device.Device.CreateSampler(ref description, descriptor.Cpu());
+        }
+        foreach (var alias in samplerPlan.Display)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            _samplerDescriptors.Add(alias.Key, physicalSamplers[alias.Value]);
+        }
+        if (prepareBaseColorComponentViews)
+        {
+            foreach (var alias in samplerPlan.Components)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                _componentSamplerDescriptors.Add(alias.Key, physicalSamplers[alias.Value]);
+            }
         }
 
-        InitializeMaterialTables(materials, cancellationToken);
+        InitializeMaterialTables(materials, samplerPlan, cancellationToken);
         InitializeOpaqueDescriptors();
         InitializeScreenBackgroundDescriptor();
         cancellationToken.ThrowIfCancellationRequested();
@@ -516,23 +507,38 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         return actual > declared ? actual - declared : 0;
     }
 
-    /// <summary>Shares an identical sampler or creates the separately admitted level-zero component sampler.</summary>
-    /// <param name="index">The exact source sampler identity, including the minus-one fallback.</param>
-    /// <param name="source">The immutable source declaration.</param>
-    /// <param name="displayDescriptor">The existing display sampler descriptor.</param>
-    /// <param name="separate">Whether preflight counted a distinct component sampler.</param>
-    private void InitializeComponentSampler(int index, SceneSampler source, ShaderDescriptorRange displayDescriptor,
-        bool separate)
+    /// <summary>Builds the exact physical plan after policy admission without changing logical source identities.</summary>
+    /// <param name="samplers">The original referenced source indices.</param>
+    /// <param name="materials">The original material indices, including the private fallback.</param>
+    /// <param name="componentSamplers">Indices whose component views are reachable.</param>
+    /// <param name="cancellationToken">Cancellation during bounded source enumeration.</param>
+    /// <returns>One immutable count/allocation plan with complete effective sampler descriptions.</returns>
+    private SceneDisplaySampler.DescriptorPlan CreateSamplerPlan(IEnumerable<int> samplers,
+        IEnumerable<int> materials, ISet<int> componentSamplers, CancellationToken cancellationToken)
     {
-        if (!prepareBaseColorComponentViews) return;
-        var descriptor = displayDescriptor;
-        if (separate)
+        var descriptions = new List<(int, SamplerDescription, SamplerDescription)>();
+        foreach (var index in samplers.Prepend(-1))
         {
-            descriptor = _samplerHeap!.Allocate();
-            var description = SceneDisplaySampler.CreateComponentView(source);
-            device.Device.CreateSampler(ref description, descriptor.Cpu());
+            cancellationToken.ThrowIfCancellationRequested();
+            var source = SourceSampler(index);
+            var display = SceneDisplaySampler.Create(source, FilteringForSampler(index));
+            var component = prepareBaseColorComponentViews && componentSamplers.Contains(index)
+                ? SceneDisplaySampler.CreateComponentView(source) : display;
+            descriptions.Add((index, display, component));
         }
-        _componentSamplerDescriptors.Add(index, descriptor);
+        var tables = new List<(int, IReadOnlyList<int>)>();
+        foreach (var index in materials)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var material = index < 0 ? null : pixels.Pose.Document.Materials[index];
+            var slots = new int[MaterialRoleCount];
+            for (var role = 0; role < slots.Length; role++)
+            {
+                slots[role] = MaterialTexture(material, role)?.SamplerIndex ?? -1;
+            }
+            tables.Add((index, slots));
+        }
+        return SceneDisplaySampler.DescriptorPlan.Create(descriptions, tables, cancellationToken);
     }
 
     /// <summary>Uses the graph-admitted policy; precision fallback is never widened by format admission.</summary>
@@ -830,27 +836,30 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
     /// </summary>
     /// <param name="materials">The preflighted material domain in its original sorted order.</param>
     /// <param name="cancellationToken">Cancellation checked per material before native descriptor creation.</param>
-    /// <remarks>
-    ///     Equal eleven-index sampler layouts share a table. Distinct source sampler indices remain distinct even when
-    ///     their values agree.
-    /// </remarks>
-    private void InitializeMaterialTables(IEnumerable<int> materials, CancellationToken cancellationToken)
+    /// <param name="plan">The same complete effective-description plan used for cap admission.</param>
+    /// <remarks>Physical tables share only when all eleven effective descriptions agree in role order.</remarks>
+    private void InitializeMaterialTables(IEnumerable<int> materials, SceneDisplaySampler.DescriptorPlan plan,
+        CancellationToken cancellationToken)
     {
-        var samplerTables = new Dictionary<(int, int, int, int, int, int, int, int, int, int, int), ShaderDescriptorRange>();
+        var samplerTables = new ShaderDescriptorRange[plan.Tables.Count];
+        for (var table = 0; table < samplerTables.Length; table++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var slots = _samplerHeap!.Allocate(MaterialRoleCount);
+            samplerTables[table] = slots;
+            for (var role = 0; role < MaterialRoleCount; role++)
+            {
+                var description = plan.Descriptions[plan.Tables[table][role]];
+                device.Device.CreateSampler(ref description, slots.Cpu(role));
+            }
+        }
         foreach (var materialIndex in materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var material = materialIndex < 0 ? null : pixels.Pose.Document.Materials[materialIndex];
             var textureSlots = _textureHeap!.Allocate(MaterialRoleCount);
-            var samplerKey = MaterialSamplerKey(material);
-            var createSamplers = !samplerTables.TryGetValue(samplerKey, out var samplerSlots);
-            if (createSamplers)
-            {
-                samplerSlots = _samplerHeap!.Allocate(MaterialRoleCount);
-                samplerTables.Add(samplerKey, samplerSlots);
-            }
-
-            _materialDescriptors.Add(materialIndex, (textureSlots, samplerSlots!));
+            var samplerSlots = samplerTables[plan.Materials[materialIndex]];
+            _materialDescriptors.Add(materialIndex, (textureSlots, samplerSlots));
             uint pointMask = 0;
             for (var role = 0; role < MaterialRoleCount; role++)
             {
@@ -867,9 +876,6 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
                     linear ? views.DataMips : views.ColorMips);
                 CreateTextureView(linear ? views.Data : views.Color, textureSlots.Cpu(role),
                     visibleMips, linear);
-                if (!createSamplers) continue;
-                var description = SceneDisplaySampler.Create(sourceSampler, effectivePolicy);
-                device.Device.CreateSampler(ref description, samplerSlots!.Cpu(role));
             }
             _materialPointMagnificationMasks.Add(materialIndex, pointMask);
         }
@@ -913,19 +919,6 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
             Shader4ComponentMapping = DefaultShaderComponentMapping,
             Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
         }, _screenBackgroundDescriptor.Cpu());
-    }
-
-    /// <summary>Forms a table identity from all eleven original sampler indices, with minus one for an absent texture.</summary>
-    /// <param name="material">The selected material, or null for the private fallback table.</param>
-    /// <returns>An exact index tuple independent of presentation labels or equal-valued sampler settings.</returns>
-    private static (int, int, int, int, int, int, int, int, int, int, int) MaterialSamplerKey(SceneMaterial? material)
-    {
-        return (material?.Texture?.SamplerIndex ?? -1, material?.NormalTexture?.SamplerIndex ?? -1,
-            material?.OcclusionTexture?.SamplerIndex ?? -1, material?.MetallicRoughnessTexture?.SamplerIndex ?? -1,
-            material?.SpecularTexture?.SamplerIndex ?? -1, material?.EmissiveTexture?.SamplerIndex ?? -1,
-            material?.SpecularColorTexture?.SamplerIndex ?? -1, material?.TransmissionTexture?.SamplerIndex ?? -1,
-            material?.ClearcoatTexture?.SamplerIndex ?? -1, material?.ClearcoatRoughnessTexture?.SamplerIndex ?? -1,
-            material?.ClearcoatNormalTexture?.SamplerIndex ?? -1);
     }
 
     /// <summary>Selects the exact source binding in the shader's fixed eleven-role order.</summary>

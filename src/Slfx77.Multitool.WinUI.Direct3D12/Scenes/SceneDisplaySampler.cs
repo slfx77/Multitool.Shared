@@ -30,6 +30,116 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// </remarks>
 internal static class SceneDisplaySampler
 {
+    /// <summary>Snapshots physical sampler descriptions and tables while retaining every logical source alias.</summary>
+    /// <remarks>
+    /// The same plan supplies the preflight count and native writes. Equality includes the complete effective native
+    /// description, after each source's independent filtering admission; source indices and material slot order never change.
+    /// </remarks>
+    internal sealed class DescriptorPlan
+    {
+        private DescriptorPlan(List<SamplerDescription> descriptions, List<IReadOnlyList<int>> tables,
+            Dictionary<int, int> display, Dictionary<int, int> components, Dictionary<int, int> materials)
+        {
+            Descriptions = descriptions.AsReadOnly();
+            Tables = tables.AsReadOnly();
+            Display = new System.Collections.ObjectModel.ReadOnlyDictionary<int, int>(display);
+            Components = new System.Collections.ObjectModel.ReadOnlyDictionary<int, int>(components);
+            Materials = new System.Collections.ObjectModel.ReadOnlyDictionary<int, int>(materials);
+            DescriptorCount = checked(descriptions.Count + tables.Count * NativeSceneMaterialLayout.SamplerCount);
+        }
+
+        /// <summary>Gets each unique complete native description in first-use order.</summary>
+        internal IReadOnlyList<SamplerDescription> Descriptions { get; }
+
+        /// <summary>Gets each unique eleven-slot table of description ordinals in shader role order.</summary>
+        internal IReadOnlyList<IReadOnlyList<int>> Tables { get; }
+
+        /// <summary>Gets logical source indices mapped to their effective display description.</summary>
+        internal IReadOnlyDictionary<int, int> Display { get; }
+
+        /// <summary>Gets logical source indices mapped to their separately admitted component description.</summary>
+        internal IReadOnlyDictionary<int, int> Components { get; }
+
+        /// <summary>Gets logical material indices mapped to the corresponding physical table ordinal.</summary>
+        internal IReadOnlyDictionary<int, int> Materials { get; }
+
+        /// <summary>Gets the exact count of individual descriptors plus contiguous material table slots.</summary>
+        internal int DescriptorCount { get; }
+
+        /// <summary>Interns effective descriptions and ordered tables without merging source identities.</summary>
+        /// <param name="samplers">Unique source indices with their already admitted display and component descriptions.</param>
+        /// <param name="materials">Unique material indices with exactly eleven logical sampler indices in shader role order.</param>
+        /// <param name="cancellationToken">Checked while processing each source and material.</param>
+        /// <returns>A self-contained plan used unchanged for preflight and allocation.</returns>
+        /// <exception cref="ArgumentNullException">An input enumeration is null.</exception>
+        /// <exception cref="ArgumentException">A material table has the wrong slot count or an identity is repeated.</exception>
+        /// <exception cref="KeyNotFoundException">A material references an unprepared source sampler.</exception>
+        /// <exception cref="OverflowException">The complete descriptor count exceeds the integer domain.</exception>
+        /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
+        internal static DescriptorPlan Create(
+            IEnumerable<(int Index, SamplerDescription Display, SamplerDescription Component)> samplers,
+            IEnumerable<(int Index, IReadOnlyList<int> Samplers)> materials, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(samplers);
+            ArgumentNullException.ThrowIfNull(materials);
+            cancellationToken.ThrowIfCancellationRequested();
+            var descriptions = new List<SamplerDescription>();
+            var identities = new Dictionary<SamplerDescription, int>();
+            var display = new Dictionary<int, int>();
+            var components = new Dictionary<int, int>();
+            foreach (var sampler in samplers)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                display.Add(sampler.Index, Intern(sampler.Display));
+                components.Add(sampler.Index, Intern(sampler.Component));
+            }
+
+            var tables = new List<IReadOnlyList<int>>();
+            var tableIdentities = new Dictionary<(int, int, int, int, int, int, int, int, int, int, int), int>();
+            var materialTables = new Dictionary<int, int>();
+            foreach (var material in materials)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (material.Samplers.Count != NativeSceneMaterialLayout.SamplerCount)
+                {
+                    throw new ArgumentException("A material sampler table must contain all eleven roles.", nameof(materials));
+                }
+
+                var slots = new int[NativeSceneMaterialLayout.SamplerCount];
+                for (var role = 0; role < slots.Length; role++)
+                {
+                    slots[role] = display[material.Samplers[role]];
+                }
+
+                var key = (slots[0], slots[1], slots[2], slots[3], slots[4], slots[5], slots[6], slots[7],
+                    slots[8], slots[9], slots[10]);
+                if (!tableIdentities.TryGetValue(key, out var table))
+                {
+                    table = tables.Count;
+                    tableIdentities.Add(key, table);
+                    tables.Add(Array.AsReadOnly(slots));
+                }
+
+                materialTables.Add(material.Index, table);
+            }
+
+            return new DescriptorPlan(descriptions, tables, display, components, materialTables);
+
+            int Intern(SamplerDescription description)
+            {
+                if (identities.TryGetValue(description, out var ordinal))
+                {
+                    return ordinal;
+                }
+
+                ordinal = descriptions.Count;
+                identities.Add(description, ordinal);
+                descriptions.Add(description);
+                return ordinal;
+            }
+        }
+    }
+
     /// <summary>Creates the native description for one declared sampler under a display filtering policy.</summary>
     /// <param name="source">The exact declared filter and wrap values.</param>
     /// <param name="policy">The preparation's display filtering.</param>

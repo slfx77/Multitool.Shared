@@ -29,6 +29,7 @@ internal sealed class SceneDrawOrder : IComparer<int>
     private readonly byte[]? _sorts;
     private readonly int[]? _submissionOrdinals;
     private readonly Vector4[]? _sortSpheres;
+    private readonly bool _hasBackgroundPhase;
     private long _boundsVersion = -1;
     private int _count;
     private ScenePoseWorkspace _pose;
@@ -43,6 +44,7 @@ internal sealed class SceneDrawOrder : IComparer<int>
     ///     Retained array payload is thirty-eight bytes per instance, plus nine bytes when any world opaque/masked
     ///     draw declares ordering, including reusable inspection storage but excluding array/object headers.
     ///     An explicit static schedule adds twenty bytes per instance and accounts for a conservative forty-eight-byte payload per retained entry.
+    ///     Background submission reuses sky priority slots and accounts for four bytes per retained background index.
     ///     Native admission must establish uniform sort rules and the complete unchanged placement domain.
     /// </remarks>
     internal SceneDrawOrder(ScenePoseWorkspace pose, ScenePresentationWorkspace? presentation = null,
@@ -53,7 +55,8 @@ internal sealed class SceneDrawOrder : IComparer<int>
         NativeSceneDrawOrderAdmission.ValidateSchedule(pose, drawSchedule, CancellationToken.None);
         var hasAuthoredOrder = drawSchedule is not null || HasAuthoredOrder(pose, presentation);
         var bytesPerInstance = (hasAuthoredOrder ? 47L : 38L) + (drawSchedule is null ? 0 : 20);
-        var declarationBytes = drawSchedule is null ? 0 : checked(48L * drawSchedule.Entries.Count);
+        var declarationBytes = drawSchedule is null ? 0 : checked(48L * drawSchedule.Entries.Count +
+            4L * drawSchedule.BackgroundInstanceIndices.Count);
         if (checked(bytesPerInstance * pose.Instances.Count + declarationBytes) > maximumBytes)
         {
             throw new InvalidOperationException("Scene draw ordering storage budget exceeded.");
@@ -73,6 +76,7 @@ internal sealed class SceneDrawOrder : IComparer<int>
         }
         if (drawSchedule is not null)
         {
+            _hasBackgroundPhase = drawSchedule.BackgroundInstanceIndices.Count != 0;
             _submissionOrdinals = new int[_indices.Length];
             Array.Fill(_submissionOrdinals, -1);
             _sortSpheres = new Vector4[_indices.Length];
@@ -80,6 +84,12 @@ internal sealed class SceneDrawOrder : IComparer<int>
             {
                 _submissionOrdinals[entry.InstanceIndex] = entry.SubmissionOrdinal;
                 _sortSpheres[entry.InstanceIndex] = new Vector4(entry.WorldSphereCenter, entry.WorldSphereRadius);
+            }
+            for (var ordinal = 0; ordinal < drawSchedule.BackgroundInstanceIndices.Count; ordinal++)
+            {
+                var index = drawSchedule.BackgroundInstanceIndices[ordinal];
+                _sky[index] = true;
+                _priorities![index] = ordinal;
             }
         }
         for (var index = 0; index < _indices.Length; index++)
@@ -98,7 +108,7 @@ internal sealed class SceneDrawOrder : IComparer<int>
                 }
                 : (byte)0;
             if (IsApplicationScheduled(index)) _passes[index] = 2;
-            _sky[index] = presentation?.IsSky(instance.NodeIndex) == true;
+            _sky[index] |= presentation?.IsSky(instance.NodeIndex) == true;
             if (_priorities is not null && !_sky[index] && _passes[index] == 0 &&
                 material?.RenderState?.DrawOrder is { } order)
             {
@@ -113,6 +123,36 @@ internal sealed class SceneDrawOrder : IComparer<int>
 
     /// <summary>Whether this exact placement domain needs explicit world ordering and candidate inspection storage.</summary>
     internal bool HasAuthoredOrdering => _inspectionIndices is not null;
+
+    /// <summary>Gets whether one source-normal-projection background phase precedes world draws.</summary>
+    internal bool HasBackgroundPhase => _hasBackgroundPhase;
+
+    /// <summary>Identifies only the explicitly admitted background; stock sky retains its separate projection.</summary>
+    /// <param name="instanceIndex">Original selected draw-instance ordinal.</param>
+    /// <returns>Whether this instance belongs to the explicit source background phase.</returns>
+    internal bool IsSourceBackground(int instanceIndex) => _hasBackgroundPhase && _sky[instanceIndex];
+
+    /// <summary>Selects the unchanged camera projection for an explicit background and preserves the stock sky projection.</summary>
+    /// <param name="instanceIndex">Original selected draw-instance ordinal.</param>
+    /// <param name="cameraProjection">The current complete camera view-projection matrix.</param>
+    /// <param name="skyProjection">The existing stock sky view-projection matrix.</param>
+    /// <returns>The projection before the existing presentation translation is applied once.</returns>
+    internal Matrix4x4 GetProjection(int instanceIndex, Matrix4x4 cameraProjection, Matrix4x4 skyProjection) =>
+        _sky[instanceIndex] && !IsSourceBackground(instanceIndex) ? skyProjection : cameraProjection;
+
+    /// <summary>Consumes the single depth-reset boundary before the first retained world draw, even if the background is hidden.</summary>
+    /// <param name="instanceIndex">The next original instance in the current sorted draw list.</param>
+    /// <param name="pending">Frame-local state initialized from <see cref="HasBackgroundPhase" />.</param>
+    /// <returns>Whether depth and available stencil must clear now, leaving scene color intact.</returns>
+    internal bool TakeBackgroundDepthClear(int instanceIndex, ref bool pending)
+    {
+        if (!pending || IsSourceBackground(instanceIndex))
+        {
+            return false;
+        }
+        pending = false;
+        return true;
+    }
 
     /// <summary>Orders one original contiguous candidate range using the most recently completed camera update.</summary>
     /// <param name="first">The candidate's first original draw-instance index.</param>
@@ -152,7 +192,12 @@ internal sealed class SceneDrawOrder : IComparer<int>
     {
         var sky = _sky[right].CompareTo(_sky[left]);
         if (sky != 0) return sky;
-        if (_sky[left]) return left.CompareTo(right);
+        if (_sky[left])
+        {
+            if (!_hasBackgroundPhase) return left.CompareTo(right);
+            var backgroundPass = _passes[left].CompareTo(_passes[right]);
+            return backgroundPass != 0 ? backgroundPass : _priorities![left].CompareTo(_priorities[right]);
+        }
         var kind = _passes[left].CompareTo(_passes[right]);
         if (kind != 0) return kind;
         if (_passes[left] == 0 && _priorities is not null)
@@ -259,6 +304,10 @@ internal sealed class SceneDrawOrder : IComparer<int>
                 _indices[_count++] = index;
             }
             else if (!needsInspectionDepth)
+            {
+                continue;
+            }
+            if (IsSourceBackground(index))
             {
                 continue;
             }

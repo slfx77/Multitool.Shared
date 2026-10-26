@@ -1205,7 +1205,13 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         };
         var originalSize = AppWindow.Size;
         var selectionChanges = 0;
+        var inspectorFocusObserved = false;
+        var browserFocusObserved = false;
+        RoutedEventHandler inspectorGotFocus = (_, args) => inspectorFocusObserved |= ReferenceEquals(args.OriginalSource, inspector);
+        RoutedEventHandler browserGotFocus = (_, args) => browserFocusObserved |= ReferenceEquals(args.OriginalSource, editor);
         SelectionChangedEventHandler selectionChanged = (_, _) => selectionChanges++;
+        workspace.InspectorPanel.GotFocus += inspectorGotFocus;
+        workspace.BrowserPanel.GotFocus += browserGotFocus;
         items.SelectionChanged += selectionChanged;
         try
         {
@@ -1223,7 +1229,10 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
                 "The wide baseline must fit the actual NMT minima before exercising narrow allocation.");
             var previewParent = VisualTreeHelper.GetParent(preview);
             await FocusAsync(inspector);
+            // FocusManager changes before routed GotFocus; wait until the controller can remember each target.
+            await WaitForAsync(() => inspectorFocusObserved, "The inspector's initial content focus event did not reach its panel.");
             await FocusAsync(editor);
+            await WaitForAsync(() => browserFocusObserved, "The browser's initial content focus event did not reach its panel.");
             var selected = items.SelectedItem;
             selectionChanges = 0;
 
@@ -1238,6 +1247,9 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             await ClickAsync(workspace.InspectorPanel, "Expand", false);
             await WaitForAsync(() => workspace.BrowserPanel.IsCollapsed, "Opening the inspector must collapse the opposite side at narrow width.");
             await AdvanceLayoutAsync();
+            await WaitForAsync(() => ReferenceEquals(Focused(), inspector),
+                "The opened inspector must restore its remembered content focus. Observed before wait: " +
+                (Focused()?.GetType().Name ?? "none") + "/" + (Focused() as FrameworkElement)?.Name);
             Require(ReferenceEquals(Focused(), inspector), "The opened inspector must restore its remembered content focus.");
             RequireWorkspaceFits(workspace, columns, host.ActualWidth - 32);
 
@@ -1245,6 +1257,9 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             await ClickAsync(workspace.BrowserPanel, "Expand", false);
             await WaitForAsync(() => workspace.InspectorPanel.IsCollapsed, "Opening the browser must restore browser access rather than immediately collapse it again.");
             await AdvanceLayoutAsync();
+            await WaitForAsync(() => ReferenceEquals(Focused(), editor),
+                "The reopened browser must restore its remembered filter focus. Observed before wait: " +
+                (Focused()?.GetType().Name ?? "none") + "/" + (Focused() as FrameworkElement)?.Name);
             Require(ReferenceEquals(Focused(), editor), "The reopened browser must restore its remembered filter focus.");
             RequireWorkspaceFits(workspace, columns, host.ActualWidth - 32);
             Require(items.SelectedIndex == 7 && ReferenceEquals(items.SelectedItem, selected) && selectionChanges == 0 &&
@@ -1282,6 +1297,8 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
             try { workspace.Dispose(); }
             finally
             {
+                workspace.InspectorPanel.GotFocus -= inspectorGotFocus;
+                workspace.BrowserPanel.GotFocus -= browserGotFocus;
                 items.SelectionChanged -= selectionChanged;
                 layout.Children.Remove(host);
                 AppWindow.Resize(originalSize);

@@ -64,6 +64,33 @@ Include the applicable full license texts retained in the source archives,
 including both GPL 3 and LGPL 3 where required. Keep third-party copyrights and
 permissions intact; the application's own license does not replace them.
 
+## Connect an application delivery to these materials
+
+Place `IMAGE-NATIVE-SOURCE.md` beside each delivered application's executable.
+Identify that application version/checkpoint and platform, the selected native
+filename and SHA-256, and the package version above. Link to this guide and the
+exact accompanying `inventory-provenance.json`; record the manifest's final
+SHA-256 with the material download. Keep the original
+`notices/Magick.NET/Notice.txt` in the application delivery.
+
+When the materials travel with the application, use relative links that remain
+valid when the complete delivery is moved. When the selected delivery provisions
+use a separate source/material download, give its specific versioned location
+beside the binary download and in the sidecar. A link to a developer's `TestOutput`,
+package cache or WSL home directory is not a recipient access path. In particular,
+an inventory entry connecting a Linux guest publication to materials on its
+Windows host records local provenance; it does not establish delivery to a Linux
+recipient.
+
+Before release, check the sidecar from the recipient's application directory:
+its links must reach the selected guide, manifest and all material paths without
+the developer checkout or cache. Match the final executable/native identities to
+the selected inventory entry rather than treating an older checkpoint as current.
+Keep historical entries intact. This path check neither chooses the distribution
+terms nor replaces their source-availability, notice and installation-information
+obligations; public release and applicable component/tool/platform terms still
+require their separate decisions.
+
 ## Modify and relink
 
 1. Verify the material manifest. Stage source archives into a new work directory

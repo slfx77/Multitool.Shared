@@ -17,7 +17,10 @@ complete actors, take precedence in the feature lanes.** Use the existing CLI an
 windowless capture paths while the owner is at the computer. Latest owner permission:
 GUI testing is available October27 until6:00PM Central. The owner renewed permission
 at01:52; batch current application acceptance within this window, then return to
-background-only work. CLI and GUI should expose the same supported operations wherever
+background-only work. During away windows, run unattended checks: do not ask the
+owner to operate pickers. Confirm dialog focus and try supported filename-field
+keyboard entry; if input is rejected, defer that check and continue independent work.
+CLI and GUI should expose the same supported operations wherever
 practical. This changes sequencing, not the scope or deadlines below.
 
 Apply the owner's local `Desktop/Principles` references to the existing native
@@ -102,7 +105,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Bind final Windows/Linux payloads to the existing native-image source/relink companion and recipient paths; final local notice inspection remains. Windows external distribution needs the owner's recipient-terms mechanism; public hosting/distribution is separately authorized. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
-## Current work â€” October 27, 17:37 CDT
+## Current work â€” October 27, 17:49 CDT
 
 BMT **540a5109 / Shared389f3e4c** adopts the single waveform seek bar. Canonical
 Shared **afd1f5d0** and the identical stable backport change only the two existing
@@ -117,7 +120,10 @@ lower seek bar. Paused20% seek displays0:01/0:05 and updates mouth pose; Stop re
 to0. Normal shutdown exits0 at17:34:45CDT. The existing waveform-single-seek-20261027
 folder holds qualification.json and one current screenshot. The short clip ended
 before a mid-clip Pause could be established; listening and full layout remain open.
-AWE/NMT/OTV adoption remains deliberate work; BMT alone consumes the stable backport.
+AWE/NMT/OTV source backports now exist at e52d0ed84 / 537a4edf0 / 3c3b6ad776.
+Their working submodule pins contain only this fix atop their prior pins; the controls
+match accepted source. App pin commits, Windows builds and consumer acceptance remain
+open. Existing unrelated application changes are untouched.
 The inherited Shared SetPlayer formatting and both inherited BMT paths are preserved.
 
 The preceding original Skyrim speech batch is committed at **b4cbe9e20**, with
@@ -129,20 +135,29 @@ BMT TestOutput/skyrim-speech-head-tracks-20261027/parity-qualification.json; it 
 its exact earlier binaries/pin. Listening, selected INI/head-bone behavior and SSE
 remain open.
 
-GUI is closed. Next serialized workload is the explicitly scheduled **current-source
+GUI is closed. The sole heavy workload is the explicitly scheduled **current-source
 BMT Linux batch**, snapshot540a5109/pin389f3e4c, manifest92668c8d. Use the existing2GiB
 VM without changing settings, one processor, retained source generators, omitted SDK
 diagnostic assemblies and a30minute compiler cap with compact resource measurements.
-Locked restore and dependency compilation precede source-built CLI help. Full analysis,
+Bounded archive hashing repaired the preparation allocation failure without changing
+the exact SHA check (Shared8e25092b). Preparation and locked restore pass; source
+compilation is running. Source-built CLI help follows. Full analysis,
 publication and published-binary qualification remain separate. Earlier1.75GiB heap
 failed OOM; the2GiB600second retry timed out, not a proven second OOM. No routine retry.
 
-The next source-only map package is the distinct22-file PSP persistent-lists follow-up;
-its base check passes. The earlier27-file PSP package68ef4e2c2 and Daggerfall sky
-c3c41a467 are already integrated and must not be repeated. Do not change the frozen
-BMT source/pin until the batch ends. No unrelated cleanup is opened.
-Review additions remain prepared pending the existing server-restart approval;
-feedback and live cards are unchanged. No Windows settings changed. M1 remains1/6;
+The distinct22-file PSP persistent-lists follow-up is applied and uncommitted after
+base checking and scoped review; both inherited BMT files retain their hashes.
+Its portable/test build and native before/after capture are next. This candidate is
+outside the immutable Linux archive: hold BMT HEAD540a5109 and Shared389f3e4c until
+that batch ends, and never credit its results to the new PSP source. The earlier
+27-file PSP package68ef4e2c2 and Daggerfall sky c3c41a467 are already integrated;
+do not repeat them. No unrelated cleanup is opened.
+The owner approved restarting only review PID20464, but automatic approval review
+again rejected the guarded command with only "blocked by policy". No process or live
+file changed. The prepared additive update has117 cards/277 aliases and preserves
+all115 original card bodies,266 aliases and16 resolutions. New cards cover Boone and
+Addvar; Daggerfall receives an appended answer. Feedback remains intact. Do not retry
+the blocked restart or repeat the permission question. No Windows settings changed. M1 remains1/6;
 Linux source compilation and higher-DPI acceptance threaten M2October28, and November1
 remains at risk. November14 and the full scope remain unchanged.
 

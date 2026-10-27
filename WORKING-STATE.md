@@ -148,6 +148,16 @@ Skyrim hair transparency binding and its original-source evidence, while other
 milestone work continues. The proposal remains unapplied in the same evidence
 folder; no rendering source or thumbnail revision changed.
 
+The next source check found that the name-based hair/brow/lash A2C promotion cites
+FNV Xbox360 prototype evidence, not a verified Skyrim LE binding. Original Lydia
+FaceGeom (`a3d62dc4dc9ed0042513d323a1f9ce224265bc370547d12ec13d7d33b58d709f`)
+authors hairline blend0x10ED with no alpha test, and a separate main-hair cutout
+0x12EC/Greater77. Both use1024px DXT5 HairLong.dds. This explains why the generic
+classifier deserves investigation; it does not prove Skyrim should always blend.
+The bounded next trace is TESV A2C setter0x00E70950, RenderBatches0x00E6DDD0,
+AddToPassMap0x00E6DB80 and bTransparencyMultisampling0x01759814. Source-only agent
+hair_capture_review owns that investigation; no duplicate trace/build is needed.
+
 M1 remains the sole closed milestone (1/6). November 1 remains at risk; the
 November 14 hard deadline and all remaining acceptance requirements are unchanged.
 

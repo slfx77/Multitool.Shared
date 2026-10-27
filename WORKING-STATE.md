@@ -79,7 +79,7 @@ has not been reconstructed. A dash means no closure date yet.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1. M1 source reconciliation (M0.1-0.3, M1.4) | F | Implemented / Reconciled / Accepted Oct 24 | Migration-owned checkpoints and deliberate consumer pins recorded; all original IDs/TB1-6 have a disposition. NMT original-oracle repair passes 28 cases with 47 inherited files restored byte-exact; remaining 204 entries are explicitly preserve-only or unrelated. Existing preservation/CLI/source-lifetime baselines retain their recorded scope. | Oct 25 / Oct 26 | Oct 23 / Oct 24 | Closed; later source changes require affected regression checks, not wholesale reopening |
 | 2. M2 reproducible integration (M3.1-3.4, R1) | F | Implemented / Partial / Named | Current recursive locked Windows/Linux source builds and Windows publishes from recorded inputs, with no sibling dependency. Preserve CLI defaults, schemas and exit behavior. | Oct 26 / Oct 28 | Inherited / - | Reconciled inputs; serialized build window; explicit Linux batch |
-| 3. M2 shell/settings/localization (M1.1, M4.1-4.2) | F | Partial / Partial / Named | Accept source/history/load-order, pickers, window isolation, keyboard, themes, DPI and pseudo-localized layout; finish applicable en-US extraction and invariant machine output. | Oct 26 / Oct 28 | Inherited / - | AWE narrow texture preview accepted at717px on a9955e9; published loaded-source isolation accepted October26, scoped keyboard/live-localization checks retained at013b4a6; actual higher-DPI pass for all4 remains open (both monitors are100%; owner prohibits settings changes); NMT QB/TRG runtime captions accepted at1b854061 and recursive-unpack captions atbc0162b0 (19 cases, portable/Windows builds); remaining CLI runtime-message extraction is one97-file candidate; BMT plain Actors startup accepted at07d6d2975. Dependency dialog accepted atf7f03d41d. Accepted scoped shell journeys remain credited |
+| 3. M2 shell/settings/localization (M1.1, M4.1-4.2) | F | Partial / Partial / Named | Accept source/history/load-order, pickers, window isolation, keyboard, themes, DPI and pseudo-localized layout; finish applicable en-US extraction and invariant machine output. | Oct 26 / Oct 28 | Inherited / - | AWE narrow texture preview accepted at717px on a9955e9; published loaded-source isolation accepted October26, scoped keyboard/live-localization checks retained at013b4a6; actual higher-DPI pass for all4 remains open (both monitors are100%; owner prohibits settings changes); NMT QB/TRG runtime captions accepted at1b854061 and recursive-unpack captions atbc0162b0 (19 cases, portable/Windows builds); 97-file CLI runtime-message batch is accepted at7427fecb (479resources,134distinct affected cases, Windows build); remaining shell acceptance stays open; BMT plain Actors startup accepted at07d6d2975. Dependency dialog accepted atf7f03d41d. Accepted scoped shell journeys remain credited |
 | 4. M3 AWE common journeys (M3.1, M3.5, TB6) | F | Implemented / Integrated / Accepted Oct 25 | Supported common journey accepted at647b0d1: browsing, checked partial conversion, source replacement, nested-OMT selector/picker cancellation, independent Recovery/setup inputs, actual preview/export and setup apply/restore, active cancellation and shutdown. Retain accepted portable contracts. | Oct 28 / Oct 31 | Inherited / Oct 25 | Closed named application journey; separate M2 shell, M4 fidelity and M6 quality/platform rows remain open |
 | 5. M3 NMT common journeys (M3.2, M3.5, TB6) | F | Implemented / Integrated / Named | October26 accepts original Archive extraction, palette/filtered checked texture export, scripts, Unpack partial success, separate inputs, pixel-exact checked bitmap export/manual width, stereo paused seek/resume, export source replacement and active-work shutdown. Hash first-accept/export/queue completion and retryable video cancellation are repaired and GUI-qualified at bd095575. Native 48kHz VID startup/seek/replacement and replay are accepted at ba60bcf3. Finish audio/video sync/listening and cleanup retry. | Oct 28 / Oct 31 | Oct 23 / - | Remaining named GUI cases; inherited test inputs |
 | 6. M3 BMT common journeys (M1.1, M3.5, TB6) | F | Partial / Integrated / Named | Accept Data/Records, Assets/Maps transitions, retained checks/selection, actual exports, replacement/shutdown and independent recovery. Preserve saves, reports, load order and cross-record navigation. The historical FM-versus-GM volume explanation was accepted Oct 21; do not reopen it as an unexplained defect. | Oct 28 / Oct 31 | Inherited / - | Current application acceptance, including matched-source music export/listening |
@@ -102,29 +102,27 @@ has not been reconstructed. A dash means no closure date yet.
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Bind final Windows/Linux payloads to the existing native-image source/relink companion and recipient paths; final local notice inspection remains. Windows external distribution needs the owner's recipient-terms mechanism; public hosting/distribution is separately authorized. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
-## Current work — October 27, 15:28 CDT
+## Current work — October 27, 15:43 CDT
 
-NMT **bc0162b0 / Shareda87adbe3** commits recursive-unpack localization without
-changing extraction, partial failure, cancellation or source retirement. All19
-focused cases pass; locked Fast portable/Tests (7 warnings,0 errors,190.05seconds)
-and Windows (45 warnings,0 errors,376.02seconds) pass. The215 inherited dirty
-entries, exact pin and locks are preserved. This closes a bounded part of row3.
+NMT **7427fecb / Shareda87adbe3** commits the combined97-command/helper runtime
+message extraction with479resources and79new cases, using existing CliHelp catalog
+ownership. All134distinct affected cases pass;2explicit corpus cases were not run.
+Portable production and corrected Tests builds pass; Windows Fast passes in193.56s
+(45warnings,0errors). Two test-only corrections are retained in the logs: factory
+capitalization and the existing THPS4 invalid-member manifest. No production behavior
+was changed to satisfy a test. Numeric culture, schemas, payloads and command grammar
+remain unchanged. All215 inherited dirty entries, prior1562resources, locks and exact
+pin are preserved. The preceding unpack checkpointbc0162b0 retains its19-case receipt.
 
-Next candidate:97 existing CLI files split across31 console/rendering,53 handheld/
-mobile and13 inspection files; all three source agents use the existing CliHelp
-catalog scope and write separate resource fragments. Root owns CliHelp.cs and
-Explore.en-US.json integration. No per-command builds: one combined affected test/
-Windows batch follows completed source review. Machine schemas, numeric formats,
-parser diagnostics and payload bytes remain invariant. This candidate is unbuilt.
-
-BMT **1488957c8** starts in its qualified Windows GUI. Loaded-source acceptance
-waits at Windows' separate file picker; the desktop tool cannot target that process,
-and the owner has been asked to open the installed FalloutNV.esm. Independent work
-continues. A two-file BMT candidate fixes Daggerfall's remaining GUI distant-filter
-default (ClassicWorldMapPane.cs and ClassicWorldMapsSourceContractTests.cs),
-including source replacement while retaining the owner's within-source toggles.
-Shared lighting packages must exclude those paths until the checkpoint returns.
-This candidate is unbuilt; the earlier point-sampled CLI capture remains narrower.
+BMT **1488957c8** is closed normally. Its supported --file/--view worldmap startup
+opens the installed Daggerfall ARENA2 directly; the earlier picker request is no
+longer needed. The two-file Daggerfall filtering-default candidate is source-reviewed:
+ClassicWorldMapPane.cs and ClassicWorldMapsSourceContractTests.cs. New sources start
+unfiltered; within-source map/pane switches preserve the owner's choice. Foundation
+reserves the next serialized Tests-only/focused lifecycle and Windows batch, followed
+by actual GUI acceptance before6PM. Shared lighting packages exclude these paths
+until the checkpoint returns. Earlier native point-sampled CLI evidence remains
+narrower than this pending GUI acceptance. No Windows settings changes.
 
 BMT **1488957c8 / Shared8fe0f494** corrects native FO3/FNV skin blending. Static
 materialization and dynamic animation now use weighted bone matrices for positions,

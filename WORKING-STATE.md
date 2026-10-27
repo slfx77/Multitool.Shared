@@ -101,6 +101,36 @@ has not been reconstructed. A dash means no closure date yet.
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Bind final Windows/Linux payloads to the existing native-image source/relink companion and recipient paths; final local notice inspection remains. Windows external distribution needs the owner's recipient-terms mechanism; public hosting/distribution is separately authorized. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
+## Restart checkpoint — October 26, 21:26 CDT
+
+The owner requested a system restart. All Foundation heavy work is stopped. The
+just-started terrain Tests/portable build (owned child PID12664) and its child tree
+were terminated; the outer wrapper exited and retained its cancellation logs.
+No build, test or native-terrain acceptance follows from this interrupted run.
+
+BMT `6b17b40e989b7e952a841e88f927d1f2ff58e211` checkpoints exactly eight reviewed
+native-terrain CLI/camera/capture/test/resource paths, at unchanged Shared pin
+`8fe0f494cf574a1db80a0756db90ee144c577365`. Only the two inherited peer files remain
+dirty and were preserved byte-exact. The reviewed camera uses reversed-Z; source
+ownership, bounded region plus material halo, required texture residency, exact
+cell draw coverage and atomic PNG publication remain explicit. Next: resume one
+affected Tests/portable build, run the prepared 51 cases / 22 methods (32 new and
+19 existing CPU-preview cases), compile Windows, then capture original FO3
+TranquilityLane with the windowless CLI. No GUI access is assumed after the expired
+18:00 permission. Frozen input and interruption records are in
+`TestOutput/deadline-platform-20261024/bmt-skyrim-initial-pose-20261026/terrain-inputs-r1.json`
+and `restart-terrain-r1.json`; retain earlier accepted actor/CPU-preview receipts.
+
+The owner's new Lydia hairline report is open: the actual current 512px portrait
+uses 4x MSAA alpha-to-coverage, which yields discrete hair/skin coverage mixtures.
+Source alpha resolution may contribute, but no texture defect is proved. No fix
+was applied. A bounded supersampled native capture with correctly associated-alpha
+reduction is the next actor-quality candidate; the old straight-RGBA downsampler
+must not be reused unchanged, and smoothing broad coverage bands is not yet proved.
+
+M1 remains the sole closed milestone (1/6). November 1 remains at risk; the
+November 14 hard deadline and all remaining acceptance requirements are unchanged.
+
 ## Current committed sources and preserved work
 
 | Repository | Implementation checkpoint | Exact recorded Shared pin | State / evidence boundary |

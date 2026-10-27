@@ -102,7 +102,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Bind final Windows/Linux payloads to the existing native-image source/relink companion and recipient paths; final local notice inspection remains. Windows external distribution needs the owner's recipient-terms mechanism; public hosting/distribution is separately authorized. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
-## Current work — October 27, 17:37 CDT
+## Current work â€” October 27, 17:37 CDT
 
 BMT **540a5109 / Shared389f3e4c** adopts the single waveform seek bar. Canonical
 Shared **afd1f5d0** and the identical stable backport change only the two existing
@@ -137,9 +137,10 @@ Locked restore and dependency compilation precede source-built CLI help. Full an
 publication and published-binary qualification remain separate. Earlier1.75GiB heap
 failed OOM; the2GiB600second retry timed out, not a proven second OOM. No routine retry.
 
-Two source-only map packages are being checked while that workload runs: original
-Oblivion PSP texture binding and Daggerfall exterior sky. Do not change the frozen
-BMT source/pin until the batch ends. No new framework or unrelated cleanup is opened.
+The next source-only map package is the distinct22-file PSP persistent-lists follow-up;
+its base check passes. The earlier27-file PSP package68ef4e2c2 and Daggerfall sky
+c3c41a467 are already integrated and must not be repeated. Do not change the frozen
+BMT source/pin until the batch ends. No unrelated cleanup is opened.
 Review additions remain prepared pending the existing server-restart approval;
 feedback and live cards are unchanged. No Windows settings changed. M1 remains1/6;
 Linux source compilation and higher-DPI acceptance threaten M2October28, and November1
@@ -255,7 +256,7 @@ remains live until verified import/intake. Next: continue named actor/material a
 application acceptance while peer stages its independent classic-lighting work.
 M1 remains1/6. M2 October28 and the November1 target remain at risk; November14 unchanged.
 
-### Retained Shadowkey integration — October 27, 14:17 CDT
+### Retained Shadowkey integration â€” October 27, 14:17 CDT
 
 BMT **c0357b458 / Shared8fe0f494** integrates Bethesda's source-derived Shadowkey
 zone textures, corrected tile faces/UVs, per-triangle light-table shading and the
@@ -296,7 +297,7 @@ Shadowkey. Port8768 remains live until the verified import and late-feedback dra
 review approvals are not feature or milestone acceptance. No Windows settings changes.
 Next: remaining actor/model material workflow with M2/M6 tracked independently.
 
-### Retained matching-animation acceptance — October 27, 13:51 CDT
+### Retained matching-animation acceptance â€” October 27, 13:51 CDT
 
 BMT **79db4e8e4 / Shared8fe0f494** completes the named Assets model-family animation
 workflow: choose a matching KF from the original archive/folder through the existing
@@ -366,7 +367,7 @@ unchanged. Continue independent feature/quality work while that source-build gat
 
 ### Earlier checkpoint receipts (historical; current checklist above controls)
 
-### Accepted checkpoint — October 27, 12:25 CDT
+### Accepted checkpoint â€” October 27, 12:25 CDT
 
 BMT **48d99367b** exposes the existing native Assets NIF adapter and prop camera
 through `render model <folder-or-archive> --asset <exact-relative.nif> --output
@@ -396,7 +397,7 @@ at risk; November14 is unchanged.
 
 
 
-### Accepted checkpoint — October 27, 12:06 CDT
+### Accepted checkpoint â€” October 27, 12:06 CDT
 
 BMT **1d2af62bd** adds cross-session persistence for self-contained static NIF model
 tiles to the existing Shared512MiB pixel cache and bounded dependency store. Fresh

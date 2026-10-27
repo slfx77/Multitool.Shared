@@ -35,8 +35,13 @@ if [ "$phase" = prepare ]; then
 import hashlib,json,sys,tarfile
 from pathlib import Path,PurePosixPath
 root=Path(sys.argv[1]); manifest=json.loads((root/'source-manifest.json').read_text())
-with (root/'source.tar').open('rb') as stream:
-    assert hashlib.file_digest(stream,'sha256').hexdigest()==manifest['archiveSha256'],'Archive bytes changed'
+with (root/'source.tar').open('rb', buffering=0) as stream:
+    # Keep individual DrvFs reads small under a constrained validation VM.
+    # A 256 KiB readinto failed with ENOMEM despite available reclaimable memory.
+    digest=hashlib.sha256()
+    for chunk in iter(lambda: stream.read(8192), b''):
+        digest.update(chunk)
+    assert digest.hexdigest()==manifest['archiveSha256'],'Archive bytes changed'
 with tarfile.open(root/'source.tar') as archive:
     names=set()
     for item in archive:

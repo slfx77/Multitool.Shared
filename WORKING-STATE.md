@@ -1,6 +1,6 @@
 # Shared Foundation completion record
 
-Updated October 26, 2026 (America/Chicago). **Target November 1; hard deadline
+Updated October 27, 2026 (America/Chicago). **Target November 1; hard deadline
 November 14. Whole milestones accepted: 1 of 6 (M1, October 24).** This is the one authoritative
 current checklist. The owner approved the deadline plan on October 23; earlier
 sequencing and status tables are historical references, not competing backlogs.
@@ -15,8 +15,9 @@ packages and releases remain separately authorized.
 October 25 owner priority: **mesh and map rendering and their thumbnails, including
 complete actors, take precedence in the feature lanes.** Use the existing CLI and
 windowless capture paths while the owner is at the computer. Latest owner permission:
-GUI testing is available October26 until6:00PM Central; batch the remaining acceptance
-checks during this window, then return to background-only work. CLI and GUI should expose the same supported operations wherever
+GUI testing is available October27 until6:00PM Central. The owner renewed permission
+at01:52; batch current application acceptance within this window, then return to
+background-only work. CLI and GUI should expose the same supported operations wherever
 practical. This changes sequencing, not the scope or deadlines below.
 
 Apply the owner's local `Desktop/Principles` references to the existing native
@@ -78,18 +79,18 @@ has not been reconstructed. A dash means no closure date yet.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1. M1 source reconciliation (M0.1-0.3, M1.4) | F | Implemented / Reconciled / Accepted Oct 24 | Migration-owned checkpoints and deliberate consumer pins recorded; all original IDs/TB1-6 have a disposition. NMT original-oracle repair passes 28 cases with 47 inherited files restored byte-exact; remaining 204 entries are explicitly preserve-only or unrelated. Existing preservation/CLI/source-lifetime baselines retain their recorded scope. | Oct 25 / Oct 26 | Oct 23 / Oct 24 | Closed; later source changes require affected regression checks, not wholesale reopening |
 | 2. M2 reproducible integration (M3.1-3.4, R1) | F | Implemented / Partial / Named | Current recursive locked Windows/Linux source builds and Windows publishes from recorded inputs, with no sibling dependency. Preserve CLI defaults, schemas and exit behavior. | Oct 26 / Oct 28 | Inherited / - | Reconciled inputs; serialized build window; explicit Linux batch |
-| 3. M2 shell/settings/localization (M1.1, M4.1-4.2) | F | Partial / Partial / Named | Accept source/history/load-order, pickers, window isolation, keyboard, themes, DPI and pseudo-localized layout; finish applicable en-US extraction and invariant machine output. | Oct 26 / Oct 28 | Inherited / - | AWE narrow texture preview accepted at717px on a9955e9; published loaded-source isolation accepted October26, scoped keyboard/live-localization checks retained at013b4a6; actual higher-DPI pass for all4; NMT general CLI runtime-message extraction; BMT missing-dependency dialog path. Accepted scoped shell journeys remain credited |
+| 3. M2 shell/settings/localization (M1.1, M4.1-4.2) | F | Partial / Partial / Named | Accept source/history/load-order, pickers, window isolation, keyboard, themes, DPI and pseudo-localized layout; finish applicable en-US extraction and invariant machine output. | Oct 26 / Oct 28 | Inherited / - | AWE narrow texture preview accepted at717px on a9955e9; published loaded-source isolation accepted October26, scoped keyboard/live-localization checks retained at013b4a6; actual higher-DPI pass for all4 remains open (both monitors are100%; owner prohibits settings changes); NMT QB/TRG runtime captions accepted at1b854061; remaining CLI runtime-message extraction; BMT plain Actors startup accepted at07d6d2975. Dependency dialog accepted atf7f03d41d. Accepted scoped shell journeys remain credited |
 | 4. M3 AWE common journeys (M3.1, M3.5, TB6) | F | Implemented / Integrated / Accepted Oct 25 | Supported common journey accepted at647b0d1: browsing, checked partial conversion, source replacement, nested-OMT selector/picker cancellation, independent Recovery/setup inputs, actual preview/export and setup apply/restore, active cancellation and shutdown. Retain accepted portable contracts. | Oct 28 / Oct 31 | Inherited / Oct 25 | Closed named application journey; separate M2 shell, M4 fidelity and M6 quality/platform rows remain open |
 | 5. M3 NMT common journeys (M3.2, M3.5, TB6) | F | Implemented / Integrated / Named | October26 accepts original Archive extraction, palette/filtered checked texture export, scripts, Unpack partial success, separate inputs, pixel-exact checked bitmap export/manual width, stereo paused seek/resume, export source replacement and active-work shutdown. Hash first-accept/export/queue completion and retryable video cancellation are repaired and GUI-qualified at bd095575. Native 48kHz VID startup/seek/replacement and replay are accepted at ba60bcf3. Finish audio/video sync/listening and cleanup retry. | Oct 28 / Oct 31 | Oct 23 / - | Remaining named GUI cases; inherited test inputs |
 | 6. M3 BMT common journeys (M1.1, M3.5, TB6) | F | Partial / Integrated / Named | Accept Data/Records, Assets/Maps transitions, retained checks/selection, actual exports, replacement/shutdown and independent recovery. Preserve saves, reports, load order and cross-record navigation. The historical FM-versus-GM volume explanation was accepted Oct 21; do not reopen it as an unexplained defect. | Oct 28 / Oct 31 | Inherited / - | Current application acceptance, including matched-source music export/listening |
 | 7. M3 OTV common journeys (M3.3-3.5, TB6) | F | Implemented / Integrated / Accepted Oct 25 | Supported common workflow journey accepted: hidden/category/recursive selection, export, partial success, DLS/SF2 selection and conversion, cancellation, source replacement, grouped language output, accessibility and active-work shutdown. Retain accepted portable contracts. No unsupported destinations. | Oct 28 / Oct 31 | Inherited / Oct 25 | Closed named application journey; separate higher-DPI, listening, quality and final platform rows remain open |
-| 8. M3 browsers/thumbnails (M1.3, TB1-3) | F | Implemented / Partial / Named | Per supported browser, accept modes/search, focus/scroll/check retention, complete accessible metadata, artwork/poster identity and invalidation, bounded workers and 512 MiB per-app cache. | Oct 28 / Oct 31 | Inherited / - | Cross-consumer acceptance; do not rerun unchanged accepted paths |
+| 8. M3 browsers/thumbnails (M1.3, TB1-3) | F | Partial / Partial / Named | Per supported browser, accept modes/search, focus/scroll/check retention, complete accessible metadata, artwork/poster identity and invalidation, bounded workers and the October27 owner cache policy: default512MiB, configurable0/off..16GiB in16MiB steps, stop disk writes at the limit, clear and cross-process Off invalidation. | Oct 28 / Oct 31 | Inherited / - | BMT named-NIF previews atbc2b46cbf and native isometric model tiles at4d59fcebc are accepted for original Fallout3 barrel/Vertibird assets, reload and shutdown. Static inline NIF disk reuse/content invalidation is accepted at1d2af62bd with32focused cases and a real GUI restart. Native named-NIF CLI capture is accepted at48d99367b with24cases and an original transparent512px barrel render. Companion-dependent initial-pose identity is implemented at7983d86bc with43passing cases and an original512px bear CLI capture; actual original bear/black-bear companion-model GUI warm reuse and normal shutdown accepted October27 (cold18596/fresh36116, two verified96px disk hits). Matching original-source KF selection, playback, paused seek and replacement are accepted at79db4e8e4 with51affected cases and original bear GUI/CLI. Generated textures, unsupported multiplicative transparent blends, animated posters and remaining families stay open. Other cross-consumer acceptance remains; do not rerun unchanged accepted paths |
 | 9. M3 media correctness (M2.2, TB5, G-CUSTOM-VIDEO) | F | Partial / Integrated / Named | Timestamped custom-video playback already uses Shared's native clock; do not reopen the old timer migration. Verify named tracks, readiness/timestamps, seek/sync/listening, waveform interaction, retirement and remaining whole-payload buffering. Credit the accepted BMT FM-versus-GM explanation and existing GM calibration; qualify current exports against the matching arrangement/device. BMT FM playback/export is committed at3c64ae032 with183 passing cases, Full portable/Windows builds and an original83.34s application export; native/listening acceptance remains. Windows first; unsupported-codec refusal can fall back, I/O/malformed failures stay distinct. | Oct 28 / Oct 31 | Inherited / - | Listening/real-codec cases; FM native playback/listening remains open independently of the resolved volume report |
 | 10. M3 operations/recovery (M1.2, M2.5-2.6, M3.5) | F | Partial / Integrated / Named | Close exact-original/ordering/partial/cancel parity, checked DDX conversion, DMP reconstruction/carving and named repacker/BSA oracle gates. Accept independent inputs and optional-packing terminal behavior without changing CLI contracts. | Oct 28 / Oct 31 | Inherited / - | Current disposition of historical repacker/BSA failures |
 | 11. M4 NIF/SpeedTree (M2.1) | F | Partial / Partial / Named | Qualify required material/animation/skin strata and actual parity declines; deliberately admit production callers through existing neutral contracts. Retire compatibility only after parity. | Oct 30 / Nov 7 | Inherited / - | S4 passes150 inspected/133 compared and validated; narrow Oblivion explicit-GUI integration committed at4d088fd45 with focused and Windows checks passed; native interaction and remaining family/skin/material strata stay open |
-| 12. M4 Shadowkey/Oblivion PSP (M2.1, G-CLASSIC-MAPS) | F | Partial / Partial / Named | Complete required export/adoption coverage and rendering parity, including documented lighting/blend/sky approximations. PSP geometry/world/placement/texture reading already exists. | Oct 30 / Nov 7 | Inherited / - | Current independent export and rendering acceptance |
+| 12. M4 Shadowkey/Oblivion PSP (M2.1, G-CLASSIC-MAPS) | F | Partial / Partial / Named | Complete required export/adoption coverage and rendering parity, including documented lighting/blend/sky approximations. PSP geometry/world/placement/texture reading already exists. | Oct 30 / Nov 7 | Inherited / - | Shadowkey source textures/lit floor plan integrated atc0357b458:314affected cases including21original zones,62independent verifier checks,portable/Windows builds and current native Azra sample pass. Per-triangle lighting is interim; view-dependent light/fog/player-light,scrolling,camera/placement and independent export/GUI acceptance remain open |
 | 13. M4 Granny/animated conversion (M2.1) | F | Partial / Partial / Named | Preserve complete clips, geometry/skin/material semantics; qualify real GLB and Blender independently against unchanged bounds and work limits. Consolidate existing adapters without replacing them with placeholders. | Oct 30 / Nov 7 | Inherited / - | Reporter GLB and Blender bounds remain above tolerance; dependency-preserving proof change required |
-| 14. M4 native scenes/maps/inspection (M2.1, G-NATIVE-FIDELITY) | F | Partial / Partial / Named | Close required game rendering, programmable shaders, streaming/visibility/collision, camera, picking/source reveal, focus continuity and capture/replacement parity. BMT rendering and AWE visual design remain references. | Oct 30 / Nov 7 | Inherited / - | BMT default-plane production and original TranquilityLane CPU preview accepted October26 at6389af243; bounded native textured terrain capture accepted at6b17b40e9 after51focused cases and Windows build,100cells/400quadrants/26textures. Full world/material parity, consumer interaction and affected GUI acceptance remain |
+| 14. M4 native scenes/maps/inspection (M2.1, G-NATIVE-FIDELITY) | F | Partial / Partial / Named | Close required game rendering, programmable shaders, streaming/visibility/collision, camera, picking/source reveal, focus continuity and capture/replacement parity. BMT rendering and AWE visual design remain references. | Oct 30 / Nov 7 | Inherited / - | BMT default-plane production and original TranquilityLane CPU preview accepted October26 at6389af243; bounded native textured terrain capture accepted at6b17b40e9 after51focused cases and Windows build,100cells/400quadrants/26textures. Optional base imagespace accepted at255e90c0e with50cases and exact native before/after; authored WastelandBase remains colored. Placed geometry and supported actor composition are accepted at8cb516243 through bounded native CLI capture,67focused cases and Windows build; original wide/neighborhood images are on the review page. Runtime monochrome, full world/material parity, consumer interaction and affected GUI acceptance remain |
 | 15. M4 portraits (TB4, M4.3) | F | Partial / Partial / Named | Resolve full-actor idle composition, including equipment, before a head-and-shoulders crop; finish cache identity and gallery acceptance. Actors face right, gaze toward viewer only where controls are verified; props isometric front bottom-left. A head-only render or facing check does not close this requirement. | Oct 30 / Nov 7 | Inherited / - | October26 FO3 Lucas full-body/gear/idle-timezero portrait and native gallery accepted at3dba3b242; cold cache store proven, warm reuse untested. Original Skyrim Lydia full actor/portrait authored fresh initial pose accepted October26 atdfec3717b; hairline transparency corrected and actual512px portrait qualified at19fbf2cba; remaining profiles, continuous idle, gaze and current gallery/cache acceptance stay open |
 | 16. M5 records/actors/inventory (M4.3) | F | Partial / Integrated / Named | Accept authored/inherited/leveled provenance, winning source, repeatable seeded generation, consistent statistics/equipment/preview and reference navigation. Preserve honest unknown standalone provenance. | Oct 30 / Nov 7 | Inherited / - | October26 native original FNV Boone authored inventory/equipment, rifle reference navigation and state retention pass. Trooper000D8040 inherited/leveled preview repeats seed42/level20 with equal9 exposed rows and48-stack summary; full generated inventory equality and broader families remain open. Text/link readability repaired and Dark/Light GUI-qualified at ac6bc0d27. Skyrim speech routing is committed at4f4abf067 |
 | 17. M5 voice bindings/export (M4.4-4.5) | F | Partial / Integrated / Named | Accept original named FO3/FNV/AWE bindings, missing/ambiguous matches, originals/export and source replacement. Complete required recorded bindings; no speculative game-layout expansion. | Oct 30 / Nov 7 | Inherited / - | Named binding and export acceptance |
@@ -101,15 +102,563 @@ has not been reconstructed. A dash means no closure date yet.
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Bind final Windows/Linux payloads to the existing native-image source/relink companion and recipient paths; final local notice inspection remains. Windows external distribution needs the owner's recipient-terms mechanism; public hosting/distribution is separately authorized. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
-## Current work — October 26, 23:16 CDT
+## Current work — October 27, 14:56 CDT
+
+BMT **1488957c8 / Shared8fe0f494** corrects native FO3/FNV skin blending. Static
+materialization and dynamic animation now use weighted bone matrices for positions,
+normals, tangents and bitangents, matching the recovered Bethesda hardware-skinned
+draw. Actor recipe14 and model recipev3 invalidate older native thumbnail results.
+Other games retain their existing blend behavior. Legacy CPU sprite paths and the
+untraced PC Standard shader fallback are outside this acceptance.
+
+Validation: all71 focused cases pass, including seven literal numerical regressions
+for unequal weights, scaled directions, changed-frame refresh and unaffected
+Oblivion behavior. One coherent locked Fast batch passes portable/Tests in5m25.87s
+(36 warnings,0 errors) and Windows in7m49.86s (69 warnings,0 errors). Final bin/obj
+assembly hashes match; Windows has no stale-copy warning. Existing diagnostic debt
+remains M6. Fresh native original Boone CLI capture exits0,1024x1024 transparent PNG,
+406820 bytes, using Windows assembly SHA
+2da16a7a232806dc28b901d71a51cc44a21ca334f9cd58927801e5205cc14451.
+
+The same-source before/after shows a subtle change in arms and clothing, not proof
+that the owner's complete dark-patch report is resolved. Both original images and
+a prepared review card are under `../BethesdaMultitool/TestOutput/actor-materials-20261027/`.
+The card is staged, not live: preserve it for the combined review intake or next
+Foundation publication batch. No live catalog, feedback or review server was changed.
+The separate Deathclaw CPU trace confirms authored gloss30 and light-color-based
+specular on PC/Xbox; its fully opaque normal alpha and black material specular RGB
+do not justify suppressing the highlight. Engine addresses/equations are retained
+in `../BethesdaMultitool/docs/formats/fnv-skinned-draw-20261008.md` sections9/10.
+That appearance feedback remains open; no speculative material tuning was applied.
+
+Both inherited BMT paths are byte-exact; the Shared owner refactor and exact pin
+remain untouched. No owned build/test/capture worker remains and no Windows
+settings changed. Source review confirms no existing hook closes actual high-DPI
+application acceptance without a different display environment; map-raster scaling
+checks are narrower and do not close M2. The older PSP texture package is already
+integrated at68ef4e2c2; do not repeat its integration batch.
+
+Bethesda's source-only Shared lighting and settings/cache packages remain authorized
+under base-hash checks; Foundation owns integration and pins. The owner specifies
+a configurable cache limit (default512MiB,0/off..16GiB), with stop-at-limit behavior.
+Read-side Off invalidation and offscreen source-pixel retirement remain required.
+The unified review import must preserve feedback and already-resolved items;8768
+remains live until verified import/intake. Next: continue named actor/material and
+application acceptance while peer stages its independent classic-lighting work.
+M1 remains1/6. M2 October28 and the November1 target remain at risk; November14 unchanged.
+
+### Retained Shadowkey integration — October 27, 14:17 CDT
+
+BMT **c0357b458 / Shared8fe0f494** integrates Bethesda's source-derived Shadowkey
+zone textures, corrected tile faces/UVs, per-triangle light-table shading and the
+lit 2D floor-plan layer. Roof and sky-lid layer sets remain enabled per owner ruling.
+The old invented grey terrain and obsolete face/material carriers are retired.
+A malformed non-retail floor-plan texture shift now refuses explicitly before an
+unbounded footprint; normal retail shifts and the 3D parser remain unchanged.
+
+Acceptance: 314 affected tests pass with zero failures/skips, including all21
+original zones and independently decoded terrain/floor-plan comparisons; 62 Python
+verifier checks pass, including a wrong-dimension PNG adversarial case. One coherent
+Fast batch passes portable/Tests42warnings/0errors and Windows69warnings/0errors.
+The first Windows invocation omitted -Full and stopped before compilation; the
+corrected invocation passed. Existing warning/dependency debt remains M6.
+Actual native Azra capture passes using the explicit October27 build, bin/obj SHA
+abcac34408efaab71f03248c67316c4835483b792c0d6dcbfdd2672e67fb3928:
+1920x1080,1,364,566bytes,11seconds,visually inspected with textured terrain and sky.
+The capture helper's default x64 path selected an October13 binary; that first
+capture is historical comparison only, not current acceptance. No rebuild or
+unchanged-test repeat was needed. Always pass the exact built executable to this gate.
+Receipt: `../BethesdaMultitool/TestOutput/shadowkey-zone-textures-20261026/integration-checkpoint.json`.
+Visual: `../BethesdaMultitool/TestOutput/shadowkey-zone-textures-20261026/native-current/shadowkey-azra.png`.
+
+Per-triangle lighting remains the accepted interim approximation: view-dependent
+lighting, fog, player light/flicker, scrolling, camera/placement parity and independent
+exports remain open. This is not whole-Shadowkey/M4 acceptance. Both inherited BMT
+paths and the Shared owner refactor remain untouched; no Windows settings changed.
+Peer owns README/CLAUDE follow-up. M1 remains1/6; M2 October28/November1 remains at risk.
+The existing Foundation review page at http://127.0.0.1:8768/ now includes the
+Shadowkey textured-Azra card. All114 prior item bodies,16 resolution entries and the
+feedback history/state are unchanged; the new image is served byte-exact. Only the
+identified review server was restarted (12568 to20464); no Windows settings changed.
+October27 mailbox reconciliation: Bethesda is preparing the owner-requested unified
+review page at8765. Foundation agrees to the tools-only intake implementation, subject
+to preserving original question hashes/events and keeping the already-fixed Mazoga
+toolbar/boots issue resolved. Refresh the import for the115current cards, including
+Shadowkey. Port8768 remains live until the verified import and late-feedback drain;
+review approvals are not feature or milestone acceptance. No Windows settings changes.
+Next: remaining actor/model material workflow with M2/M6 tracked independently.
+
+### Retained matching-animation acceptance — October 27, 13:51 CDT
+
+BMT **79db4e8e4 / Shared8fe0f494** completes the named Assets model-family animation
+workflow: choose a matching KF from the original archive/folder through the existing
+Load animation menu; the original source remains leased through bounded worker read
+and binding, and scene replacement cancels pending work. The CLI exposes the same
+binding with `render model --animation <relative.kf> --time <seconds> --clip <index>`.
+Ordinary model-thumbnail framing remains unchanged.
+
+Acceptance: 51 distinct affected cases pass (49 initial passes, one corrected record-value
+assertion rerun, one opt-in original Oblivion bear case); the diagnostic generator alone
+is skipped. Fast Windows build passes 69 warnings/0 errors (7m37.75s), final portable/Tests
+build passes 36 warnings/0 errors (5m05.23s); no stale-copy warning and binary identities
+checked. Original bear idle captures at0 and0.5s both exit0, transparent512px PNGs of
+120770/123718bytes, visually inspected. GUI45120 accepts archive chooser/load, playback,
+pause,0.50s seek,resume,replacement with blackbear clearing the old clip, chooser cancel
+and normal shutdown at13:49:48.655. Forced pending-I/O replacement race is supported by
+reviewed cancellation/identity guards and focused checks, not separately GUI-qualified.
+No blocking WinUI review finding. This does not close animated export or whole-game fidelity.
+Receipt: `TestOutput/deadline-platform-20261024/bmt-model-tiles-20261027/family-animation-checkpoint.json`;
+visual: `family-animation-gui.png` and `cli-bear-idle-half.png` in that directory.
+Both inherited BMT paths remain byte-exact; no owned build/test/capture/GUI process remains.
+No Windows settings changed. M1 remains1/6; M2 October28/November1 remains at risk.
+That Shadowkey integration is completed at c0357b458 above. Keep the existing M2
+platform and M6 quality obligations independent; no unchanged failed Linux compile retry.
+
+### Retained companion-thumbnail acceptance
+
+BMT **7983d86bc / Shared8fe0f494** extends initial-pose model-thumbnail persistence
+beyond static inline NIFs. Fresh preparation states exact primary, canonical skeleton,
+rigid sibling, external geometry and selected material bytes/misses; native texture
+reads retain their existing content checks and the existing 512MiB pixel budget.
+Ambiguous/failed inputs and generated-texture preparations remain unqualified.
+
+One coherent affected Fast batch passes: portable14warnings/0errors (1m29.80s),
+Tests26warnings/0errors (1m33.76s), Windows59warnings/0errors (4m46.01s),
+42focused cases plus1original Oblivion bear case. Changed loose/archive geometry
+and decoded BGSM material invalidate despite unchanged size/date; absent-to-present
+material and changed companion digest cannot reuse old pixels. Windows bin matches
+obj; no copied-binary lock warnings. Source/retirement review found no blocking issue.
+Original Oblivion bear CLI capture passes: transparent512px PNG,84125bytes, canonical
+33-node skeleton/29skin joints plus rigid head, visually inspected. Receipt:
+`TestOutput/deadline-platform-20261024/bmt-model-tiles-20261027/companions-checkpoint.json`.
+Actual companion-model GUI warm reuse is accepted October27: cold process18596
+stored original bearbody and blackbearbody96px tiles; fresh process36116 independently
+prepared the same companions and served both from disk without native recapture.
+The selected full bear preview retains its attached head; both applications exited
+normally. Receipt: `TestOutput/deadline-platform-20261024/bmt-model-tiles-20261027/companion-warm-gui-checkpoint.json`;
+visual: `companion-warm-gui.png` in that directory. This is not whole-TB4 or animated-export
+acceptance. Standalone head morph refusals remain explicit; those tiles regenerate.
+Next feature work: remaining native model material/thumbnail admission and actor
+profiles from rows8/11/15, alongside the independent M2 platform lane. No new compile
+was needed for this unchanged checkpoint. Both inherited BMT paths remain byte-exact;
+all owned SDK/test/capture/GUI workers retired.
+
+**No Windows settings changed.** WSL configuration remains byte-exact at
+c601d81ab9610beee08537eade5e21253dc6aa93822bbd5717a15f990936b9b9. No distribution
+was stopped/restarted. Both monitors remain the last observed100% scale; higher-DPI
+acceptance remains open rather than changing the owner's settings.
+
+Linux published runtime remains accepted for the historical BMT255e90c0e/Shared8fe0f494
+checkpoint: help,12actor contracts, original Aela inventory and TranquilityLane CPU
+preview (byte-identical to Windows), final source verification. The separate
+one-processor2GiB-heap source compile timed out600s/exit124; do not retry unchanged.
+Receipt: `TestOutput/linux-acceptance/deadline-nmt-bmt-linux-20261027-r2/bmt-continuation-result.json`.
+M1 remains1/6. M2'sOctober28 gate and November1 target are at risk; November14 remains
+unchanged. Continue independent feature/quality work while that source-build gate is open.
+
+### Earlier checkpoint receipts (historical; current checklist above controls)
+
+### Accepted checkpoint — October 27, 12:25 CDT
+
+BMT **48d99367b** exposes the existing native Assets NIF adapter and prop camera
+through `render model <folder-or-archive> --asset <exact-relative.nif> --output
+<new.png> [--size 512]`. Source preparation, texture discovery, capture and graphics
+retirement reuse the production gallery path. Exact selection cannot fall back to a
+same-named leaf; output is bounded, transparent and never overwrites an existing file.
+Portable builds accept the syntax and return unsupported without opening inputs.
+
+One coherent Fast Portable/Tests/Windows batch passes with14/26/59 existing warnings
+and zero errors. All24 focused command/preparation cases pass, no skips. Actual
+windowless CLI capture of original Fallout3 barrelpile01 produces a transparent
+512x512 PNG (104,348bytes); the known antrefusepile05 multiplicative blend returns
+unsupported2 and publishes no file. Both capture processes retired. Evidence:
+`TestOutput/deadline-platform-20261024/bmt-model-tiles-20261027/cli-checkpoint.json`
+and `cli-barrel.png`. This accepts the named native CLI path, not independent
+animated conversion or whole material/game parity. Earlier static cache and native
+GUI framing acceptance remains credited.
+
+No Windows settings changed. Shared pin8fe0f494 and the two inherited BMT paths
+remain byte-exact. No SDK/test/GUI workload remains from this batch. Unsupported
+multiplicative transparent capture remains explicit; no fidelity tolerance changed.
+Next independent gate is the smaller scheduled M2 Linux compiler/publication batch
+under the unchanged allocation, without repeating the timed-out Full workload or
+changing OS settings. Feature work still includes remaining model/actor identities,
+materials and domain acceptance. M1 remains1/6; M2 is dueOctober28. November1 remains
+at risk; November14 is unchanged.
+
+
+
+### Accepted checkpoint — October 27, 12:06 CDT
+
+BMT **1d2af62bd** adds cross-session persistence for self-contained static NIF model
+tiles to the existing Shared512MiB pixel cache and bounded dependency store. Fresh
+primary preparation and native texture content/missing-lookup verification precede
+reuse; changed contents invalidate even with unchanged file length/time. No second
+cache framework or pixel budget was added. Animated, companion-dependent and modern
+external-material/geometry models retain session artwork until their full identities
+are qualified.
+
+Portable/Tests/Windows Fast builds pass (14/26/59 existing warnings, zero errors);
+all32 affected persistence, preview and manifest cases pass without skips. The actual
+GUI cold-stored original Fallout3 tiles, closed normally, then a fresh process reopened
+the original archive and served verified disk hits for barrelpile01/02 and the
+Vertibird model. Both processes exited normally. Evidence:
+deadline-platform-20261024/bmt-model-tiles-20261027/persistence-checkpoint.json and
+cached-model-tiles.png. The earlier4d59fcebc native-framing/lifecycle48-case and selected
+preview/reload acceptance remains credited; it was not repeated wholesale.
+
+Correction to the prior note: NIF factors1/2 mean ZERO/SRC_COLOR multiplication,
+not source-alpha. Generic destination-dependent multiplication cannot be represented
+exactly by an ordinary transparent RGBA tile. The existing explicit refusal remains;
+no material rule or tolerance was weakened. Other model families, dark default
+prop-preview lighting and whole TB acceptance stay open. Next feature action is a
+bounded material/thumbnail policy decision for this demonstrated limitation; the
+independent M2 platform/common-workflow lane remains available without OS changes.
+
+Shared pin remains8fe0f494; the inherited actor speech test and AGENTS.md remain
+byte-exact. **No Windows settings changed**, including display scale or WSL config.
+This build/test/GUI batch has retired. M1 remains1/6; M2 latest gate is October28;
+November1 remains at risk, and November14 is unchanged.
+
+
+
+
+Owner constraint: **do not change Windows settings**. This includes display scaling
+and WSL configuration; the existing settings are preserved. The scheduled Linux
+batch used committed NMTab4f4ed4/BMT52285f1dc with the unchanged 2GiB allocation.
+Source preparation and NMT locked restore pass. NMT Full publication timed out
+after 1500 seconds (exit124); a process query also timed out. The batch exited,
+released its lease, and an 08:49 read-only listing showed no running distribution.
+BMT was not started. No Linux publication acceptance is claimed. Exact settings
+hash remains c601d81ab9610beee08537eade5e21253dc6aa93822bbd5717a15f990936b9b9.
+Receipt: m2-linux-nmt-bmt-20261027/nmt-timeout-retirement.json. Do not repeat the
+same Full Linux workload at this allocation; use a smaller compiler-only Linux
+source/publication batch separately from the existing Windows analyzer assessment.
+
+BMT **255e90c0e** implements optional `render world-terrain --imagespace
+none|automatic|FormID|EditorID`, preserving the neutral default. Portable and
+Windows builds and all50 focused cases pass. Two actual native captures use
+identical source/camera; None is byte-for-byte equal to the retained neutral image.
+Automatic selects authored IMGS00064608 WastelandBaseImageSpace through WRLD INAM,
+without a built-in fallback. **It remains colored. Tranquility Lane's in-game
+monochrome treatment, placed objects and full-world parity remain open.** No
+artificial grayscale is substituted. Original sources and both inherited BMT dirty
+paths are preserved; Shared pin remains8fe0f494cf574a1db80a0756db90ee144c577365.
+R13 qualification/capture/publication receipts are under
+`TestOutput/deadline-platform-20261024/bmt-skyrim-initial-pose-20261026/`.
+The review page serves both exact PNGs and the follow-up card, with all40,020 prior
+feedback bytes preserved;113items/261aliases. The old card is superseded, not
+owner-approved. No additional capture is needed for this accepted change.
+
+NMT **1b85406125228c3c40dc3a24e114e32c4baa66d4** closes QB/TRG runtime
+status localization in four owned files. The corrected Fast portable build and
+all17 focused cases pass. A separate locked restore of the complete dependency
+graph followed by the Windows build passes; the initial RID-propagating restore
+failure is retained and no locks were changed. No passed tests were rerun for that
+command-only correction. Both commands retain the invocation catalog, numeric
+culture, escaped literal paths, parser diagnostics, output bytes and original
+cancellation/collision/partial-failure behavior. All215 inherited entries remain
+byte-preserved; no README/CLAUDE change or Shared pin move was included.
+Checkpoint: nmt-script-localization-20261027/accepted-checkpoint.json. Portable/tests
+use inputs-r2 (49f3a27e63d8f1b27683f14a604b459d912c4160497863187d93d2bd5baa2d3a);
+Windows uses identical source inputs-r3 (c9d16773e515319147ff0619e79a5029365d7077b4fb6b35cc2b7a3191972d8b).
+No SDK workload remains from this batch. Agent delegation is unavailable due usage
+limits; do not retry unchanged failed agents.
+
+Current M2 qualification: committed NMT1b854061/BMT255e90c0e share the recorded
+capture in `TestOutput/linux-acceptance/deadline-nmt-bmt-linux-20261027-r2/`
+(manifest SHA2738ebe57e8c0a44d606df322419f6f4e78f6cc617e62760ebb70d4a3fc9cdec).
+Both locked Full Windows-host linux-x64 publications and after-source/dependency
+checks pass. NMT executable30,890,405bytes SHA32ff587da362f3fe659934a68bea9df95f82ac2ac82b2508bf4aa6941a290906;
+BMT31,143,109bytes SHAe58da78133e4604a8c1f575b0063350a06cf7b1232eb3893bf977de4ce6f0348.
+Full analyzer warnings remain M6 debt; no analyzer crashes or compiler errors.
+
+The explicit Linux batch first hit NMT's process-local1GiB compiler heap limit.
+The successful restore was retained; only the failed build was resumed with a
+1.75GiB process-local heap. **Windows settings and the2GiB WSL allocation were
+unchanged.** NMT Linux source build now passes in78seconds, with same-source
+checks, published help, two pixel-exact original PNG/BMP conversions, five literal
+missing-source CLI exit checks and native-image library identity all passed.
+Receipts/logs: scheduled-nmt-heap175.stdout.log, nmt-source-build-heap175.stdout.log,
+nmt-originals.stdout.log, nmt-runtime.stdout.log, nmt-final.stdout.log.
+
+BMT's Linux before/locked-restore checks passed. Its source build then failed
+with20 compiler errors after17m01s; the terminal log identifies Roslyn
+OutOfMemoryException (including AnalyzerDriver). At10:23 a read-only running
+distribution listing returned none. No guest was terminated or settings changed.
+BMT Linux source/runtime acceptance remains open. Do not repeat the identical
+1.75GiB compiler-heap workload; a different bounded approach or Linux execution
+environment is needed. NMT Linux acceptance remains credited to1b854061.
+
+M6 notice delivery: OTV project-only11923e1 and NMT project-only8dd569c6 fix
+missing owned licenses beside published outputs; SDK copy metadata passed both
+frameworks. The exact notices were also copied to retained NMT Windows/Linux and
+OTV Windows outputs, with all3 executable hashes unchanged. No full terms closure
+or new binary publication is claimed. Receipt: notice-copy-20261027/verified-copy.json.
+All inherited dirty paths are preserved.
+
+M4 checkpoint **BMT8cb516243** adds `render world` to the existing native terrain
+capture, using the GUI reference-mesh/material pipeline and selected actor
+composition. Persistent references are projected into bounded render cells
+without changing physical ownership. Actual decoded geometry controls camera
+fit; streaming, cancellation, staged retirement and explicit missing-model/water
+reporting are retained. Corrected portable/test build and67focused cases pass;
+locked Windows restore/build passes (62inherited warnings,0errors). Both inherited
+BMT files and the exact Shared pin8fe0f494cf574a1db80a0756db90ee144c577365 remain.
+Original Fallout3 Tranquility Lane native capture completed: wide11-cell region
+22,376drawn references, neighborhood4-cell region18,389 including grass; zero
+unresolved model paths in either. The2-cell diagnostic is retained but not promoted.
+Actual PNG inspection confirms roads/houses/trees/rocks/grass. Static supported
+actors are composed; this is not animated-export or whole-world parity acceptance.
+Water, contextual weather, runtime monochrome/quest effects and remaining actor
+fidelity stay open. No additional unchanged capture/test/build is required.
+Checkpoint and bounded samples: `TestOutput/deadline-platform-20261024/bmt-world-objects-20261027/`.
+Review page updated:114cards/263aliases; both served PNG hashes match; all40,020
+earlier feedback bytes preserved. ServerPID12568. No desktop input or Windows
+settings changes. OnlyM1 remains closed (1/6); M2 dueOct28, Nov1at risk, Nov14unchanged.
+Next integration work: remaining M2 shell/platform gates and M4 world/thumbnail
+behavior; do not let the BMT Linux source-build failure block independent work.
+Temporary host-build tree cleanup was rejected by automatic approval review
+without a specific reason. `TestOutput/linux-host-20261027-r2` remains intact;
+no alternative deletion was attempted. Retain accepted publishes, logs and source
+archive. No SDK/test/capture process remains from the map batch.
+
+BMT **52285f1dc** closes the October27 owner feedback batch: default-on Loop beside
+Play, Neutral pose naming without AI-event status, and nearest-neighbor Daggerfall
+model/flat sampling. One portable/test build and one locked Windows build pass;
+14 focused cases pass with no skips. Actual Lydia GUI checks observe two repeats,
+stable pause, Loop-off completion and Play restart; normal shutdown preserves app
+preferences. Same-camera native Daggerfall before/after inspected. A20-second actual
+video and the texture comparison are live on the existing review page; all40,020
+prior feedback bytes and260 media aliases are preserved. The accepted shield, PSP
+textures and sky stay in reviewed history. No Windows settings changed.
+
+Historical pre-timeout setup (superseded by the current work above): scheduled Linux source publication and
+published CLI checks for NMTab4f4ed4 and BMT52285f1dc at their unchanged exact pins.
+The runner uses the existing2GiB WSL allocation and never writes .wslconfig. The
+first source-preparation command selected an obsolete default worktree and stopped
+before source transport; its verified empty archive was removed and canonical
+repositories explicitly selected. No Linux acceptance is claimed before execution.
+M1 remains1/6; M2 dueOct28; November1 remains at risk and November14 unchanged.
+
+### Earlier October27 checkpoint
+
+
+Current Full BMT publication exposed10,342 distinct warning lines:9,161 IDE0055/IDE0011 style findings and1,181 other findings, including441 CA1062,205 CA2213 and140 CA2000. These are diagnostics requiring triage, not10,342 confirmed defects. Existing log is the source; no extra analyzer rerun. M6 remains open.
+
+The owner prohibits changing Windows settings. No Windows settings changed. Test
+at the existing scale; higher-DPI acceptance remains open. The prepared Linux
+runner now uses the existing 2GiB allocation, never writes .wslconfig, and has
+not run. M2 Linux and remaining shell checks are the next platform deliverable.
+
+BMT startup fix is committed at07d6d2975 after29 focused tests, Full Windows
+publication, published CLI checks and actual plain --view actors acceptance:
+5118 actors populated without a tab toggle or arbitrary selection; Aela selected
+and rendered; normal exit preserved application preferences exactly. Publication
+completed in1085seconds. Peer c5376993e changed only CLAUDE.md/README.md during
+compilation; completion-r2 verified that narrow change and ran remaining CLI checks
+without rebuilding. Product131588014bytes, SHA610a76c2451ddcbd14983c5dfe01dd456f56fab7c0599a2209dc14c26ac5ee1e.
+Evidence: deadline-platform-20261024/bmt-current-windows-publish-20261027-r1-completion-r2-result.json
+and bmt-skyrim-initial-pose-20261026/startup-r11-gui-acceptance.json.
+
+Current feature batch owner-feedback-r12 applies default-on Loop beside Play,
+removes AI/gameplay transport wording, and defaults Daggerfall meshes/flats to
+point filtering. Eleven owned source/test files; one portable/test plus Windows
+batch is running. Input SHA6a5127341cfdb1ba8a7def08c526af7414e3c0a6d2eb8891baac6ef6ab4d2c53.
+Four filters select14 cases (11 clock cases,3 affected texture/flat cases).
+Actual loop-on/off GUI and the new point-filtered map sample remain pending.
+The two inherited BMT files remain preserve-only. New review feedback accepts
+Mazoga's shield and PSP Glenpoint textures; Daggerfall sky accepted with filtering
+follow-up. Saved feedback remains intact; reviewed cards are archived automatically.
+
+GUI remains permitted through18:00October27. R10 is accepted and checkpointed:
+0fab7a294 adds source-qualified sheathed dagger neutral preparation; f7f03d41d
+defers Batch dependency warnings until the selected page is visible. R10c passed
+the2 corrected actor-fixture cases and retained61 unaffected R10b cases; locked
+Windows Fast build passed with62warnings/0errors. All118sources,39build inputs
+and12outside peer files remained unchanged through checkpoint; pin8fe0f494 stays.
+Actual Aela0001A696 GUI accepted fullbody equipment/dagger, face-visible renderer,
+right-facing portrait, manual neutral selection, stable pause/resume and stop at
+7.13seconds before the first external gameplay event. An8second actual recording
+is retained. Actual optional-FFmpeg-absent GUI accepted no Explore startup warning,
+a visible Batch warning, keyboard dismissal and no repeat on re-entry. Both test
+processes closed normally; leases retired and preferences stayed byte-exact.
+Receipts: actor-world-r10c-result.json, aela-gui-r10c-acceptance.json,
+dependency-gui-r10c-acceptance.json and actor-dagger-dependency-r10-checkpoints.json
+under TestOutput/deadline-platform-20261024/bmt-skyrim-initial-pose-20261026/.
+A separate demonstrated M2 defect remains: plain --view actors returns before
+population when --actor is absent. Manual tab re-entry populated5118 actors.
+The three-file completion/cancellation repair passed its Tests-only build and all
+29 focused cases. Its Full Windows publication is running at6098fdea9 (two later
+docs/review-tool commits only); actual published startup and the source commit follow.
+AWE current Full Windows publication and its4published CLI checks passed on
+a9955e9/pinf508cd0e;28capability operations,90notice copies and7native identities
+matched. Actual published layout remains next. NMT Full Windows publication also passed with72unchanged capability operations,
+localized Audio/Mesh/Image help, empty Audio/Mesh messages and two independently
+checked original-image conversions. BMT Full Windows publication owns the serialized
+slot after StartupR11 passed. NMT/BMT scheduled Linux source/published checks follow
+with no Windows configuration changes. OTV current Windows
+evidence and AWE/OTV Linux evidence remain credited for unchanged portable behavior.
+No new pin/lock change or broad suite rerun. Full-analysis warnings remain M6 debt.
+R9 Lydia playback/portrait/source-retirement evidence remains accepted for its
+recorded source. Automatic tab restoration, warm disk-cache reuse, higher DPI and
+independent animated exports remain open. The approved review-server restart completed:
+PID20440 serves the Lydia motion card; all38234 prior feedback bytes were preserved.
+New comments were read from the live feedback API. Whole milestones remain1/6; M2 dueOct28, Nov1 at risk and
+Nov14 unchanged. The prepared
+classic-world sky/texture and shield batches are committed. NMT image-command runtime localization is committed at
+ab4f4ed4cad3c003ce244f7a13b55b6a20411b35 after one Full portable/tests build
+(16m02s,2498warnings/0errors), all12cases/9methods and Windows Full build
+(6m34s,1015warnings/0errors). These warnings remain M6 debt. The three qualified
+source files alone were committed;215 inherited dirty entries and pina87adbe3
+remain unchanged. The qualification inputs were frozen at76b9651c. Runner and input
+manifest: `TestOutput/deadline-platform-20261024/nmt-image-localization-20261026/`.
+The NMT worker and SDK slot retired. BMT actor/world R1 stopped after540.65seconds
+on a missing reader parenthesis; no tests/captures ran. That repair and XML-only docs
+passed174 syntax parses. R2 Full analysis then reached its1560second outer timeout
+on October27 00:42:19; its controller, dotnet and compiler all retired. No Full pass,
+tests or captures are credited. Full analysis remains explicitly open underM6.
+
+The reviewed Oblivion shield fix is now integrated: original iron-shield Prn names
+Bip01 L ForearmTwist, and Oblivion.exe resolves the exact case-sensitive authored
+name while retaining the model-local transform. Preview/export now use that binding,
+with18 synthetic cases/12methods and the existing Mazoga retail regression updated.
+Native full-actor thumbnail recipe13 invalidates the old incorrectly attached tiles.
+No guessed rotation or Fallout wrist behavior change. Source-only review caught and
+repaired shape-root, case-matching and duplicate/wrong-type Prn handling before apply.
+
+R3 Fast portable/Tests compilation passed in553.44seconds (43warnings/0errors).
+All589 applicable focused cases now pass:587 retained from R3,one sky check repaired
+in R4,one final renderer-order check repaired in R5. The intentionally skipped
+accessibility report generator is excluded, not an acceptance gap. Both repair
+builds changed Tests only (about126seconds each,26warnings/0errors); production
+bytes remain unchanged. R5 Windows restore failed before compilation because the
+invocation propagated a global RID into portable Shared locks. R6 full-graph locked
+restore without the RID passes; the exact previously accepted no-restore Windows
+command passed in946.77seconds (111warnings/0errors). R6 is accepted for Fast
+functional compilation; Full analysis and GUI acceptance remain open. No locks or pins changed.
+R3-R6 qualification used970f96749/pin8fe0f494 with106 candidate files and39build inputs.
+R5 manifestSHA256f109bb63c9ba774014f181c8aa30764fe47a66b6b6b35faf1f2fa547a5f6e999.
+R3/R4/R5 raw failures and passing phases are retained; no accepted test was repeated.
+Ten new peer owner-review/tool paths are outside this candidate and preserved.
+Bethesda continues source-only preparation outside the frozen set.
+
+The original-asset batch passed84 of87 cases; all three failures reported missing
+source-qualified Skyrim states. The first audit identified 0_Master machine20528,
+state0; the full-chain audit after R7 also identified its outer master272/state0.
+The three exact Mazoga helper/retail methods and the independent Daggerfall sky GPU
+case passed. The failed retail receipt remains retained; no overall retail pass is claimed.
+Actual Daggerfall city, PSP Glenpoint and corrected Mazoga CLI images were produced
+from the R6 Windows products without desktop input. Their final inspection launcher
+failed because two Python executables were resolved; render phases themselves passed.
+Independent readback confirms five gray pixels in Daggerfall's top200rows are
+foreground windows; a143,360pixel clear sky region contains none. The failed blanket
+check remains an inspector false-positive, not permission for sky gaps. The PSP
+starting camera mainly sees authored untextured architecture. One source-derived
+close view now shows metallic armor and red trim on the static warrior; lighting
+and complete world parity remain open. Mazoga's shield visibly follows her left
+arm;20parts,zero failures and no attachment omission were confirmed independently.
+Lydia's timed capture remains deferred until the three Skyrim cases pass. Preserve
+the589 focused and84 unaffected retail passes; no broad rerun is warranted.
+
+Three scoped checkpoints now preserve the qualified implementation: Daggerfall
+sky c3c41a467 (34files), PSP persistent textures68ef4e2c2 (27files), Oblivion
+authored shield parents80ec4f228 (11files). All12 peer paths remain byte-exact;
+pin8fe0f494 unchanged. These are named deliveries, not complete M4 acceptance.
+The remaining34 actor/layout files stay uncommitted. The exact missing Skyrim
+machine20528/state0 row and diagnostic assertion are applied; R7 runs one affected
+portable/Tests build, three original-data cases and Windows qualification under
+session86373, now retired: portable compilation passed263.43seconds but the three
+retail cases still report an unqualified selected state. Windows correctly did not
+run. Inspect the entire selected graph for remaining omissions before any further
+compile; the reviewed20528row was insufficient. R7manifestbeae5c495fef00505ee9bb97028227c005722b844ea6c530f47751d5702fd1cb.
+No inherited589/84case suite or unaffected capture is repeated.
+R8 adds only master272/state0 after auditing the entire selected chain:15machines,
+16pairs,303unique event-only transitions(88own/215wildcard). Independent review found
+no broader admission; exact source hashes/section2/machine/state remain required.
+All147 frozen input files were checked. Input SHA
+6e3e83e8125dae5d1c08e362650852cbcddfcd68ba7085ddbfc99ec04d9bed7a;
+runner e0e1c38d2d2d20a458636984ef6cf5d0643c572f6d4ef95cd6f0b625859d992d.
+R8 session44828 retired successfully: portable128s, all3 original male/female/shield
+retail cases pass, locked Windows restore6s and Windows401s pass. Result SHA
+3b77177126843861d59dd18f0ef333ab21d7270f68ec7822e424f961e8d84866.
+The CLI full-actor capture after16 explicit0.125s updates passed:106666bytes, PNG
+b51fc8ff986fa3f06cebbbae6d7dd58c6fa2615ef986b249b0e52e1e3d4c9397.
+Inspector expected Lydia.png instead of the actual EditorID HousecarlWhiterun.png;
+corrected readback passed without rerender; original failed receipt remains.
+Actual R8 GUI41704/session13574 failed actor preparation because analyzed-session
+records omit the required selected-plugin GMST evidence. Timed GUI playback was not
+exercised; normal close/lease retirement passed. Repair that input handoff, with the
+small plain-GUI-logging fix grouped into the same next build. No export acceptance.
+
+R6 GUI PID39900 independently accepted Mazoga full-actor shield placement, image-right
+portrait, separate animation-control rows, source reload/reselection and normal shutdown
+in387seconds. Three actual screenshots and mazoga-gui-r1-acceptance.json retain scope.
+No timed Skyrim exercise. Gallery retirement shows hits0/stores1 in both lifetimes;
+warm disk reuse remains unproven. Invalid-console-handle first-chance shutdown diagnostics
+were traced to39 handled Spectre console probes plus10 expected worker cancellations;
+no disposal failure observed. Process exited0 and lease released. M6 follow-up is plain
+GUI logging in the existing setup, grouped with the next coherent batch.
+
+The review page now serves109items/252aliases from server38228: three new actual
+samples (Daggerfall sky, PSP warrior, Mazoga before/after), four feedback-bound
+resolutions. All106 prior item objects and246aliases remain unchanged; all38234
+prior feedback bytes survive and the six new served samples match their hashes.
+Lydia's timed sample is excluded until qualified. The corrected shared-read restart
+verification passed, preserving the existing session without exposing its token. The current API reports105 current feedback items and
+zero earlier items; Tranquility terrain framing/imagespace feedback is retained
+and its source-only answer is prepared for the next normal review update.
+
+
+The actor investigation began23:20 (four-hour decision checkpoint03:20October27).
+Original executable tracing establishes independent unsynchronized clip clocks,
+one update per shared generator, and a constant weapon-offset sample. The short
+body-shape clips actually vary. A new clock and16 directed regression cases are
+compiled and passing in R3; the original executable oracle agrees across three x87
+precision settings for10 directed histories. Preparation/native evaluator/CLI
+integration compiles in both targets and has focused synthetic coverage, using
+explicit update deltas and no assumed frame rate. The original-data continuation
+failure above remains open until the corrected source admission is executed.
+The first PickNewIdle event at7.133333206seconds requests external AI; this selected
+neutral graph preview must stop before that boundary rather than claim complete
+ongoing gameplay. Current actor changes are uncommitted; timed original-data and
+native visual qualification remain open.
+
+Bethesda's ready Daggerfall exterior-sky (34files) and PSP2006-11-21 texture-binding
+(27files) packages were applied after exact base-hash checks. Both peer files remain
+byte-exact; no Shared pin changed. They form the second feature deliverable alongside
+actor playback. Their combined builds,83 original-data cases and one synthetic GPU
+case passed; actual image qualification is scoped as described above.
+The owner manually ran the prepared review restart after automatic approval
+review rejected the authorized stop. New server PID27680 started23:49. The new
+hairline comparison is live;106catalog items and99current feedback entries,0earlier.
+Feedback SHA256 remains84a5ffb3c669c35a11454e627c2b8b22257b00566af8f1657df681fe9296e3b9.
+At23:58 the complete pre-restart feedback remains an exact byte prefix; five new
+owner submissions bring current feedback to104. Owner accepts the hairline, PSP
+sky and Lucas samples. The Lydia animation controls must put play/pause, seekbar
+and time together below selection; that narrow layout correction joins the actor
+batch. Mazoga's incorrectly oriented/clipping shield remains an open Oblivion
+equipment defect under row15, not a closed reviewed card.
+The script's final hash check initially conflicted with the open append writer;
+shared-read verification confirms byte-exact preservation and that check is fixed.
+The prior hair/DDX acceptance below remains valid and is not being repeated.
+
+October26 daily close: M1 remains the only whole milestone accepted (1/6).
+NMT image localization, Skyrim hairline transparency and checked DDX conversion
+closed as named deliveries; broader qualified work is credited in the checklist.
+M2 missed its October26 target; October28 remains its latest planned gate. Remaining
+current platform/shell qualification, actor/equipment and animated export fidelity,
+domain acceptance and whole-scope quality keep November1 at risk. November14
+remains unchanged. SDK waiting is distinct from source implementation time.
 
 The reviewed hair/DDX batch is qualified and committed in BMT:
 `19fbf2cba7097e0856fc37a10850fbebc0338036` preserves original Skyrim hairline
 transparency; `970f9674993a4b844202e0069709939c97e11b11` repairs checked DDX
 conversion. Exact Shared pin remains `8fe0f494cf574a1db80a0756db90ee144c577365`.
 All11 qualified source files,39 build inputs and2 inherited peer files stayed
-byte-exact through qualification and checkpointing. Only those2 peer files remain
-uncommitted in BMT. Shared's owner refactor and unrelated consumer work are preserved.
+byte-exact through qualification and checkpointing. Those2 peer files remain
+preserved alongside the new uncommitted actor work. Shared's owner refactor and
+unrelated consumer work are preserved.
 
 One coherent integration batch passed: Fast Tests/portable7m42.77s,
 35warnings/0errors;107 focused cases/71methods, no failures/skips; Windows
@@ -155,28 +704,26 @@ original Fallout3 TranquilityLane100cells/400quadrants/26textures, actual1024px
 capture in38.13s and51focused cases. Its dark ring follows original LAND VCLR;
 full world, water, placed objects, weather and original lighting parity remain open.
 
-A new before/after review card is prepared in `hair-review-pending.json` but is
-not published: automatic approval review rejected stopping owned review server
-PID9104, with no specific reason supplied. The original105-item catalog was
-restored byte-exact and the live feedback endpoint works. Existing feedback bytes
-are unchanged. Only this server needs a controlled restart to load the new card;
-source work is not blocked on that page operation.
+The before/after card `sample-bmt-lydia-hairline-blend-20261026` is now published
+after the owner's23:49manual restart. Both served PNGs match the original capture
+hashes above. All prior105items and99current feedback records remain intact.
 
 Next work: remaining native actor/world and conversion obligations retain priority;
 complete named M2/platform and M3 recovery gates in coherent batches. Current GUI
 checks wait for renewed desktop availability; no permission is assumed after18:00.
 M1 remains1/6 closed. November1 remains at risk; November14 and all acceptance
-requirements remain unchanged. No SDK/GPU reservation remains for this batch.
+requirements remain unchanged. The completed hair/DDX batch released its SDK/GPU
+slots; the NMT batch also completed and retired. The next BMT integration is reserved.
 
 ## Current committed sources and preserved work
 
 | Repository | Implementation checkpoint | Exact recorded Shared pin | State / evidence boundary |
 | --- | --- | --- | --- |
 | Shared | `19931d5d3996a6f179a793ec260d96ef2543b9a8` (single-source Vorbis waveform correspondence; prior4abfd193 diagnostic/331d8006 recipient instructions) | Canonical source | NMT qualification passed: Full gallery/windows builds,21 native cases/361 assertions and actual narrow-window panel switching. Owner refactor and inherited coordination/evidence changes remain preserved and separately unqualified. |
-| AWE | `a9955e9` (texture preview sizing and scoped ownership annotations); prior013b4a6 Recovery wrapping/narrow switching; priorbe37607 EOM lighting,90c8c8255 original idle/head binding and647b0d1 common journey | `f508cd0ed8cc118e9fd3283b5983b44817541dfb` | Current shell source/pin committed. Texture sizing plus17 scoped ownership annotations pass one Full Windows integration build in167.80s (4266warnings/0errors). Actual native Textures preview remains visible at717x933, search/actions are reachable, collapse/reopen and maximize retain the filter, and the preview fills expanded width. Normal close and byte-exact preferences verified. Receipt: awe-shell-20261026/gui-r3-result.json. Earlier013b4a6 Full Windows and live pseudo-localized Recovery wrapping at725px/1486px remain credited. Higher DPI and affected current publication remain open. Loaded-source window isolation passes on earlier be376074 publication: source, checked selection, search, preview and open Details survive a second instance, and both close normally with unchanged preferences (isolation-result.json). Preferences restored byte-exact and rebuilt instance closed normally. Receipt: TestOutput/deadline-platform-20261024/awe-shell-20261026/gui-fixed-r2-result.json. Earlier lighting and publication evidence below retains its recorded source. Five lighting/cache/test paths were committed atbe37607 with pin9f1b50ec.20distinct affected cases pass (19 retained from initial run plus one repaired fixture retry), portable/Tests17warnings0errors, Windows1m54.65s43warnings0errors. Root inspected actual512px native production portrait; owner approved this sample in feedback106; it is archived from the active review queue. October26 production gallery/native model, checked list/thumbnail continuity, explicit original1.950s idle playback, Jimmy source replacement and return, and normal close pass at1486x933. Receipt: `TestOutput/deadline-platform-20261024/awe-eom-gallery-20261026/gui-result.json`. No cold/warm disk-cache telemetry, original-engine-light or animated-export acceptance claimed. Earlier be37607 Full Windows publication completes in420.16s;115081286-byte executable SHA2562581d8f4f52842fc9f44ba4a1d901ae299c558a4c320aa0a07cd6483a5c265e9 passes help/preferences/capabilities,28operations,94notice copies and7native identities. Preferences and source/pin/locks remain unchanged. Actual published native startup, Settings and normal close accepted October26; startup screenshot/text retained alongside the publication receipt. Receipt: TestOutput/deadline-platform-20261024/awe-current-windows-publish-20261026-r1-result.json. Earlier receipts retain their recorded scope. |
-| NMT | `76b9651c863ea72d0a386594153f9f71f92b0b1b` (mesh runtime localization8dd07e88 and audio ownership annotations; Audio localizationa8c316ac); prior9c006e7c Archive icon/caption,3f77a05c mesh selectors,28d66e00 responsive panels | `a87adbe375331190f95b9c640ba4b15c77cb680a` | Audio localization passes25focused cases and Full Tests/portable plus Windows builds. Prior9c006e7c October26 Full Windows publication passes5m52.27s; published129873725-byte executable SHA2564e446d050fbfe775f6d51fd1d807a3faaa403e0efe4973ed7f4b15f99f536aee passes root/archive/capabilities help and72-operation JSON with empty diagnostics.12 required notices and native provenance match. Actual1436x893 published GUI preserves Archive icon, readable normal/expanded wrapping caption and accessible name, route, System-default restoration and normal close. Initial launcher extraction-path failures are retained; same unchanged executable passes after an existing normalized Windows extraction base. All213 inherited regular files remain byte-exact. Receipt: TestOutput/deadline-platform-20261024/nmt-current-windows-publish-20261026-r1-result.json. Prior narrow-panel, mesh, VID1, map, texture, operation and keyboard journeys remain credited. Higher-DPI,listening/synchronization,current Linux,quality and independent exports remain open. |
-| BMT | `970f9674993a4b844202e0069709939c97e11b11` (checked DDX); prior19fbf2cba original Skyrim hairline and6b17b40e9 native terrain capture; priorb26468677 XML,6389af243 CPU preview,dfec3717b initial poses and85122beb2 default terrain | `8fe0f494cf574a1db80a0756db90ee144c577365` (narrow diagnostic and waveform backports) | Current970f96749 hair/DDX batch passes107cases/71methods, Fast portable35warnings/0errors and Windows62warnings/0errors. Actual same-source512px Lydia portrait removes stepped hairline bands in93.34s;263124-byte transparent PNG. DDX checked selection/partial/cancel preservation qualifies in13cases; GUI remains open. Earlier6b17b40e9 native terrain capture passes51cases/22methods, Fast portable35warnings/0errors and Windows62warnings/0errors. Original TranquilityLane1024px native terrain draws100cells/400quadrants with26textures,319950-byte PNG; all original and frozen inputs preserved. The black ring matches original LAND vertex colours; full-game lighting/world parity is not claimed. The prior1024px diagnostic retained bands; original-source blend correction19fbf2cba removes them at512px. Supersampling remains unapplied. Prior functional checkpoint6389af243:80affected cases/32methods (77synthetic+3original), Fast Tests/portable35warnings0errors and Windows62warnings0errors pass. Actual original Lydia full/portrait capture automatically prepares the authored fresh initial pose; both512px hardware images pass with transparent backgrounds. Original TranquilityLane CPU preview passes100visible cells (70default planes),363x330pixels. This is static initial-pose/2Dpreview acceptance, not continuous idle, GUI or animated export. Documentation-only follow-upb26468677 changes no executable behavior. Prior340+2 body-input/mixer qualification remains credited. Prior project-selection108+1 acceptance is retained. Current speech checkpoint:130+1 tests,88 Shared codec cases,WindowsR2 and named pause/seek/layout GUI pass; single-source waveform mismatch repaired and actual centered-overlay paused-seek/actor GUI accepted October26; see gui-waveform-r4-result.json. Prior actor shell acceptance: Four layout paths committed after Fast Windows62warnings/0errors, existing accessibility1/1 and actual1436x893 GUI: keyboard selects all3 actor sections; expanded labels wrap; source/Mazoga/checked1/seed42/Inventory remain through language changes; four sidebar icons and accessible captions remain visible; Archive routing and normal close pass. Two peer files preserved. Receipt: TestOutput/deadline-platform-20261024/bmt-actor-shell-20261026/sidebar-gui-result.json. Prior7880fc51e accepts53cases/25methods and original Mazoga level20/seed42 CLI capture with8concrete rows/19parts; GUI accepts repeatable10exposed rows/equipment,authored restoration and clear feet. Prior recorded recursive locked Full Windows publication passes12m44.14s;131363933-byte executable passes published help and original DialogueViews JSON (9nodes/12links), with84 delivered artifact identities and3 native origins matched. Shader pack127permutations and GeneralUser bank/notices are present;29 build inputs, locks and2peer files remain unchanged. The first postcheck assumed an incorrect bank output path; correcting that harness lookup required no rebuild. Receipt: TestOutput/deadline-platform-20261024/bmt-current-windows-publish-20261026-r1-result.json. Warm cache,moving idle/gaze,higher-DPI,whole TB4,independent exports and broader quality remain open. |
-| OTV | `73aaef9ea957ec5ea0625dbdb1700ba686bdf0bb` (qualified accessible tree names) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Current Full Windows publication is reusable: TestOutput/deadline-platform-20261024/otv-tree-accessibility-publish-r1-result.json; executable110197478bytes, SHA25625b9f095260dceeeeb4b4759bc9fbeda46254364b153a95f208da36c22a6acfd. Recorded post-build whitespace-only cleanup does not change behavior. Supported common GUI journey accepted October25. October26 current published help, capabilities JSON and original OREGON32.DLL read-only scan pass; all521 resource records match the retained catalog exactly. Three children exit normally with empty stderr; exact exe,source/pin,4preserved files and original input remain unchanged. Supplemental receipt: TestOutput/deadline-platform-20261024/otv-current-published-cli-20261026-r1-result.json. Prior portable/tests, Linux and native-notice receipts retain their recorded source scope. Linux8e505074 acceptance remains reusable: the five changes through73aaef9e are two excluded GUI files and three Windows-only notices, with identical portable configuration/dependencies/pin. Retain the original executable identity, not a new-build claim. Higher-DPI,listening,quality and final rollout remain open. Four inherited files remain preserved. |
+| AWE | `a9955e9` (texture preview sizing and scoped ownership annotations); prior013b4a6 Recovery wrapping/narrow switching; priorbe37607 EOM lighting,90c8c8255 original idle/head binding and647b0d1 common journey | `f508cd0ed8cc118e9fd3283b5983b44817541dfb` | Current shell source/pin committed. Texture sizing plus17 scoped ownership annotations pass one Full Windows integration build in167.80s (4266warnings/0errors). Actual native Textures preview remains visible at717x933, search/actions are reachable, collapse/reopen and maximize retain the filter, and the preview fills expanded width. Normal close and byte-exact preferences verified. Receipt: awe-shell-20261026/gui-r3-result.json. Earlier013b4a6 Full Windows and live pseudo-localized Recovery wrapping at725px/1486px remain credited. Current Full Windows publication and bounded published CLI checks passed October27; higher DPI and current published layout remain open. Loaded-source window isolation passes on earlier be376074 publication: source, checked selection, search, preview and open Details survive a second instance, and both close normally with unchanged preferences (isolation-result.json). Preferences restored byte-exact and rebuilt instance closed normally. Receipt: TestOutput/deadline-platform-20261024/awe-shell-20261026/gui-fixed-r2-result.json. Earlier lighting and publication evidence below retains its recorded source. Five lighting/cache/test paths were committed atbe37607 with pin9f1b50ec.20distinct affected cases pass (19 retained from initial run plus one repaired fixture retry), portable/Tests17warnings0errors, Windows1m54.65s43warnings0errors. Root inspected actual512px native production portrait; owner approved this sample in feedback106; it is archived from the active review queue. October26 production gallery/native model, checked list/thumbnail continuity, explicit original1.950s idle playback, Jimmy source replacement and return, and normal close pass at1486x933. Receipt: `TestOutput/deadline-platform-20261024/awe-eom-gallery-20261026/gui-result.json`. No cold/warm disk-cache telemetry, original-engine-light or animated-export acceptance claimed. Earlier be37607 Full Windows publication completes in420.16s;115081286-byte executable SHA2562581d8f4f52842fc9f44ba4a1d901ae299c558a4c320aa0a07cd6483a5c265e9 passes help/preferences/capabilities,28operations,94notice copies and7native identities. Preferences and source/pin/locks remain unchanged. Actual published native startup, Settings and normal close accepted October26; startup screenshot/text retained alongside the publication receipt. Receipt: TestOutput/deadline-platform-20261024/awe-current-windows-publish-20261026-r1-result.json. Earlier receipts retain their recorded scope. |
+| NMT | `8dd569c6cfae7385d554e97a9bbac794ea3edf88` (license-copy notice; prior1b854061 QB/TRG runtime localization) | `a87adbe375331190f95b9c640ba4b15c77cb680a` | Image runtime localization passes12cases/9methods with Full Tests/portable2498warnings/0errors and Windows1015warnings/0errors; source/collision/cancellation and decoded pixels preserved. Only3files committed,215inherited dirty entries retained. Receipt: TestOutput/deadline-platform-20261024/nmt-image-localization-20261026/. Audio localization passes25focused cases and Full Tests/portable plus Windows builds. Prior9c006e7c October26 Full Windows publication passes5m52.27s; published129873725-byte executable SHA2564e446d050fbfe775f6d51fd1d807a3faaa403e0efe4973ed7f4b15f99f536aee passes root/archive/capabilities help and72-operation JSON with empty diagnostics.12 required notices and native provenance match. Actual1436x893 published GUI preserves Archive icon, readable normal/expanded wrapping caption and accessible name, route, System-default restoration and normal close. Initial launcher extraction-path failures are retained; same unchanged executable passes after an existing normalized Windows extraction base. All213 inherited regular files remain byte-exact. Receipt: TestOutput/deadline-platform-20261024/nmt-current-windows-publish-20261026-r1-result.json. Prior narrow-panel, mesh, VID1, map, texture, operation and keyboard journeys remain credited. Higher-DPI,listening/synchronization,current Linux,quality and independent exports remain open. |
+| BMT | `c0357b458cf33f8e5a8b08c3dfaeaf467c25a77c` (Shadowkey textured zones/lit floor plans; prior79db4e8e4 matching model-family animation and native CLI samples; prior7983d86bc companion/material model-tile identity; prior48d99367b native model CLI,1d2af62bd static persistence,4d59fcebc native tiles,bc2b46cbf named previews,8cb516243 world capture) | `8fe0f494cf574a1db80a0756db90ee144c577365` (narrow diagnostic and waveform backports) | R10 dagger/dependency checkpoint accepted:63distinct focused cases, locked Windows and actual Aela fullbody/portrait/bounded playback plus visible dependency warning. Plain Actors startup completion is committed and GUI-accepted at07d6d2975. Current R9 portable/Windows and18 focused source-publication/logging cases pass; original Lydia GUI composed neutral motion, pause/resume/restart, first-event stop, revised row layout, portrait and normal shutdown qualify. Native10s video and scoped acceptance are under bmt-skyrim-initial-pose-20261026; source bytes unchanged through54fd705f2/80db92edf,12peer paths preserved. Aela sheathed-dagger context and source-reload automatic tab restoration remain open. Earlier970f96749 hair/DDX batch passes107cases/71methods, Fast portable35warnings/0errors and Windows62warnings/0errors. Actual same-source512px Lydia portrait removes stepped hairline bands in93.34s;263124-byte transparent PNG. DDX checked selection/partial/cancel preservation qualifies in13cases; GUI remains open. Earlier6b17b40e9 native terrain capture passes51cases/22methods, Fast portable35warnings/0errors and Windows62warnings/0errors. Original TranquilityLane1024px native terrain draws100cells/400quadrants with26textures,319950-byte PNG; all original and frozen inputs preserved. The black ring matches original LAND vertex colours; full-game lighting/world parity is not claimed. The prior1024px diagnostic retained bands; original-source blend correction19fbf2cba removes them at512px. Supersampling remains unapplied. Prior functional checkpoint6389af243:80affected cases/32methods (77synthetic+3original), Fast Tests/portable35warnings0errors and Windows62warnings0errors pass. Actual original Lydia full/portrait capture automatically prepares the authored fresh initial pose; both512px hardware images pass with transparent backgrounds. Original TranquilityLane CPU preview passes100visible cells (70default planes),363x330pixels. This is static initial-pose/2Dpreview acceptance, not continuous idle, GUI or animated export. Documentation-only follow-upb26468677 changes no executable behavior. Prior340+2 body-input/mixer qualification remains credited. Prior project-selection108+1 acceptance is retained. Current speech checkpoint:130+1 tests,88 Shared codec cases,WindowsR2 and named pause/seek/layout GUI pass; single-source waveform mismatch repaired and actual centered-overlay paused-seek/actor GUI accepted October26; see gui-waveform-r4-result.json. Prior actor shell acceptance: Four layout paths committed after Fast Windows62warnings/0errors, existing accessibility1/1 and actual1436x893 GUI: keyboard selects all3 actor sections; expanded labels wrap; source/Mazoga/checked1/seed42/Inventory remain through language changes; four sidebar icons and accessible captions remain visible; Archive routing and normal close pass. Two peer files preserved. Receipt: TestOutput/deadline-platform-20261024/bmt-actor-shell-20261026/sidebar-gui-result.json. Prior7880fc51e accepts53cases/25methods and original Mazoga level20/seed42 CLI capture with8concrete rows/19parts; GUI accepts repeatable10exposed rows/equipment,authored restoration and clear feet. Prior recorded recursive locked Full Windows publication passes12m44.14s;131363933-byte executable passes published help and original DialogueViews JSON (9nodes/12links), with84 delivered artifact identities and3 native origins matched. Shader pack127permutations and GeneralUser bank/notices are present;29 build inputs, locks and2peer files remain unchanged. The first postcheck assumed an incorrect bank output path; correcting that harness lookup required no rebuild. Receipt: TestOutput/deadline-platform-20261024/bmt-current-windows-publish-20261026-r1-result.json. Warm cache,moving idle/gaze,higher-DPI,whole TB4,independent exports and broader quality remain open. |
+| OTV | `11923e1d32a64d40f72a24a36e09b4ffb8fdb194` (license-copy notice; prior73aaef9e accessible tree names) | `ac858b2a4ffb9e8d4211984edb5dd4f56559535f` | Current Full Windows publication is reusable: TestOutput/deadline-platform-20261024/otv-tree-accessibility-publish-r1-result.json; executable110197478bytes, SHA25625b9f095260dceeeeb4b4759bc9fbeda46254364b153a95f208da36c22a6acfd. Recorded post-build whitespace-only cleanup does not change behavior. Supported common GUI journey accepted October25. October26 current published help, capabilities JSON and original OREGON32.DLL read-only scan pass; all521 resource records match the retained catalog exactly. Three children exit normally with empty stderr; exact exe,source/pin,4preserved files and original input remain unchanged. Supplemental receipt: TestOutput/deadline-platform-20261024/otv-current-published-cli-20261026-r1-result.json. Prior portable/tests, Linux and native-notice receipts retain their recorded source scope. Linux8e505074 acceptance remains reusable: the five changes through73aaef9e are two excluded GUI files and three Windows-only notices, with identical portable configuration/dependencies/pin. Retain the original executable identity, not a new-build claim. Higher-DPI,listening,quality and final rollout remain open. Four inherited files remain preserved. |
 
 Pins are deliberate and need not all equal Shared HEAD. Each future bump belongs
 to a coherent consumer adoption batch with affected checks, not a routine refresh.

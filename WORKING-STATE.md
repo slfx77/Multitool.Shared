@@ -101,32 +101,41 @@ has not been reconstructed. A dash means no closure date yet.
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Bind final Windows/Linux payloads to the existing native-image source/relink companion and recipient paths; final local notice inspection remains. Windows external distribution needs the owner's recipient-terms mechanism; public hosting/distribution is separately authorized. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
-## Restart checkpoint — October 26, 21:26 CDT
+## Restart checkpoint — October 26, 22:13 CDT
 
-The owner requested a system restart. All Foundation heavy work is stopped. The
-just-started terrain Tests/portable build (owned child PID12664) and its child tree
-were terminated; the outer wrapper exited and retained its cancellation logs.
-No build, test or native-terrain acceptance follows from this interrupted run.
+The owner requested another system restart. All Foundation heavy work is stopped.
+After the earlier restart, the terrain Tests/portable build passed (35 warnings,
+0 errors) and all 51 focused cases / 22 methods passed without failures or skips.
+The Windows build (owned child PID21036) was stopped for this restart; its outer
+wrapper exited with the cancellation logs retained. Windows qualification and
+native-terrain acceptance remain open. Do not repeat the unchanged portable tests.
 
 BMT `6b17b40e989b7e952a841e88f927d1f2ff58e211` checkpoints exactly eight reviewed
 native-terrain CLI/camera/capture/test/resource paths, at unchanged Shared pin
 `8fe0f494cf574a1db80a0756db90ee144c577365`. Only the two inherited peer files remain
 dirty and were preserved byte-exact. The reviewed camera uses reversed-Z; source
 ownership, bounded region plus material halo, required texture residency, exact
-cell draw coverage and atomic PNG publication remain explicit. Next: resume one
-affected Tests/portable build, run the prepared 51 cases / 22 methods (32 new and
-19 existing CPU-preview cases), compile Windows, then capture original FO3
+cell draw coverage and atomic PNG publication remain explicit. Next: finish the
+interrupted Windows build, then capture original FO3
 TranquilityLane with the windowless CLI. No GUI access is assumed after the expired
 18:00 permission. Frozen input and interruption records are in
 `TestOutput/deadline-platform-20261024/bmt-skyrim-initial-pose-20261026/terrain-inputs-r1.json`
 and `restart-terrain-r1.json`; retain earlier accepted actor/CPU-preview receipts.
+The same folder now contains `terrain-build-r2-result.json` and
+`terrain-tests-r1-result.json` (passed), `terrain-windows-r1-result.json`
+(interrupted, not accepted), and `restart-terrain-r2.json`. Prepared commands are
+saved as `resume-terrain-windows-r2.ps1`, `resume-terrain-capture-r1.ps1`, and
+`resume-hair-comparison-r1.ps1`. Run sequentially only after resuming; these retain
+source guards, normal resource limits and distinct output names. No capture ran.
 
 The owner's new Lydia hairline report is open: the actual current 512px portrait
 uses 4x MSAA alpha-to-coverage, which yields discrete hair/skin coverage mixtures.
 Source alpha resolution may contribute, but no texture defect is proved. No fix
-was applied. A bounded supersampled native capture with correctly associated-alpha
-reduction is the next actor-quality candidate; the old straight-RGBA downsampler
-must not be reused unchanged, and smoothing broad coverage bands is not yet proved.
+was applied. First compare one otherwise-identical 1024px capture at the same
+displayed size; it can identify resolution sensitivity but is not a proof of cause.
+A bounded supersampled native capture with correctly associated-alpha reduction
+is the next actor-quality candidate; the old straight-RGBA downsampler must not be
+reused unchanged, and smoothing broad coverage bands is not yet proved.
 
 M1 remains the sole closed milestone (1/6). November 1 remains at risk; the
 November 14 hard deadline and all remaining acceptance requirements are unchanged.

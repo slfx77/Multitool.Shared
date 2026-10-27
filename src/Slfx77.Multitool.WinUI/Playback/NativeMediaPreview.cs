@@ -72,6 +72,8 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     private Action? _stopAndReset;
     private IStringCatalog _strings = SharedStrings.Create();
     private double _volume = 1;
+    private bool _waveformSeekSuppressed;
+    private bool _nativeSeekBarVisibleBeforeWaveform;
 
     /// <summary>
     ///     Configures stock inline controls without copying their template, commands, clock or accessibility
@@ -96,6 +98,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         _videoLayout = new NativeVideoLayout(NativeElement);
         _videoLayout.TemplateArranged += OnTemplateArranged;
         AudioWaveform = new NativeAudioWaveform(() => IsPresentationActive) { Visibility = Visibility.Collapsed };
+        AudioWaveform.SeekOverlayAvailabilityChanged += OnWaveformSeekOverlayAvailabilityChanged;
         _filtering.IsChecked = FilteringEnabled;
         _filtering.Checked += OnFilteringToggled;
         _filtering.Unchecked += OnFilteringToggled;
@@ -243,6 +246,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
 
         _disposed = true;
         _activity.Dispose();
+        AudioWaveform.SeekOverlayAvailabilityChanged -= OnWaveformSeekOverlayAvailabilityChanged;
         AudioWaveform.Dispose();
         _videoLayout.TemplateArranged -= OnTemplateArranged;
         _videoLayout.Dispose();
@@ -679,7 +683,32 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         AudioWaveform.Visibility = IsAudioOnly && ShowAudioWaveform && _player is not null
             ? Visibility.Visible
             : Visibility.Collapsed;
+        RefreshSeekBarVisibility();
         _videoLayout.IsAudioOnly = IsAudioOnly;
+    }
+
+    /// <summary>Switches seek presentation when the current waveform becomes usable or requires native fallback.</summary>
+    private void OnWaveformSeekOverlayAvailabilityChanged(object? sender, EventArgs args)
+    {
+        if (!_disposed) RefreshSeekBarVisibility();
+    }
+
+    /// <summary>Uses one seek bar while preserving the consumer's native setting across waveform fallback.</summary>
+    private void RefreshSeekBarVisibility()
+    {
+        var suppress = IsAudioOnly && ShowAudioWaveform && _player is not null &&
+                       AudioWaveform.IsSeekOverlayAvailable;
+        if (suppress == _waveformSeekSuppressed) return;
+        if (suppress)
+        {
+            _nativeSeekBarVisibleBeforeWaveform = TransportControls.IsSeekBarVisible;
+            TransportControls.IsSeekBarVisible = false;
+        }
+        else
+        {
+            TransportControls.IsSeekBarVisible = _nativeSeekBarVisibleBeforeWaveform;
+        }
+        _waveformSeekSuppressed = suppress;
     }
 
     /// <summary>Updates language metadata without replacing the source or the platform transport template.</summary>

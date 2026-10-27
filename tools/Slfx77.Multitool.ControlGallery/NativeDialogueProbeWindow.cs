@@ -140,6 +140,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
                 && playback.Visibility == Visibility.Visible && playback.ActualHeight > 0
                 && Top(path) + path.ActualHeight <= Top(playback)
                 && playback.AudioWaveform.Visibility == Visibility.Visible && first.DisposeCalls == 0);
+            CheckWaveformSeekFallback(playback, retainedPlayer);
 
             RecordRowPhase("before-departure-remount");
             await CheckDepartureAndRemountAsync(retainedPlayer);
@@ -910,6 +911,88 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         && player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused
         && _control.Playback.AudioWaveform.Envelope is { IsFinal: true, BinCount: > 0 };
 
+    /// <summary>Exercises seek-overlay availability on the real paused session without replacing its source or clock.</summary>
+    /// <param name="playback">The mounted production dialogue preview with its completed waveform.</param>
+    /// <param name="player">The retained native player whose duration and seek capability are already established.</param>
+    private void CheckWaveformSeekFallback(NativeMediaPreview playback, MediaPlayer player)
+    {
+        var waveform = playback.AudioWaveform;
+        var envelope = waveform.Envelope!;
+        var slider = FindElement<Slider>(waveform, element =>
+            AutomationProperties.GetAutomationId(element) == "Playback.Waveform.Position")
+            ?? throw new InvalidOperationException("Missing waveform seek overlay.");
+        var position = player.PlaybackSession.Position;
+        var changes = 0;
+        EventHandler changed = (_, _) => changes++;
+        bool OnlyOverlay() => waveform.IsSeekOverlayAvailable && slider.Visibility == Visibility.Visible &&
+                              slider.IsEnabled && !playback.TransportControls.IsSeekBarVisible;
+        bool OnlyNative() => !waveform.IsSeekOverlayAvailable && slider.Visibility == Visibility.Collapsed &&
+                             !slider.IsEnabled && playback.TransportControls.IsSeekBarVisible;
+        waveform.SeekOverlayAvailabilityChanged += changed;
+        try
+        {
+            Check("waveform-ready-replaces-native-seek", OnlyOverlay());
+            var progressive = new AudioWaveformEnvelope(envelope.SampleRate, envelope.Channels,
+                envelope.TotalFrames, 1, 1, false, 0, 0, new AudioWaveformPeak[envelope.Channels]);
+            waveform.SetEnvelope(progressive);
+            Check("progressive-waveform-retains-single-seek", OnlyOverlay() && changes == 0);
+            waveform.SetFailure("Deliberate optional waveform failure after a valid envelope.");
+            Check("waveform-failure-restores-native-seek", OnlyNative() &&
+                ReferenceEquals(progressive, waveform.Envelope) && changes == 1);
+            waveform.SetFailure("Deliberate repeated optional waveform failure.");
+            Check("waveform-unchanged-capability-does-not-notify", OnlyNative() && changes == 1);
+            waveform.SetEnvelope(envelope);
+            Check("waveform-recovery-replaces-native-seek", OnlyOverlay() && changes == 2);
+
+            waveform.SetEnvelope(new AudioWaveformEnvelope(envelope.SampleRate, envelope.Channels,
+                0, 0, 1, true, 0, 0, []));
+            Check("empty-waveform-keeps-native-seek", OnlyNative());
+            waveform.SetAvailable(false);
+            waveform.SetEnvelope(envelope);
+            Check("unavailable-waveform-keeps-native-seek", OnlyNative());
+            waveform.SetAvailable(true);
+            Check("available-waveform-restores-overlay", OnlyOverlay());
+
+            playback.ShowAudioWaveform = false;
+            Check("hidden-waveform-restores-native-seek", playback.TransportControls.IsSeekBarVisible &&
+                waveform.Visibility == Visibility.Collapsed);
+            playback.ShowAudioWaveform = true;
+            playback.IsAudioOnly = false;
+            Check("video-presentation-restores-native-seek", playback.TransportControls.IsSeekBarVisible &&
+                waveform.Visibility == Visibility.Collapsed);
+            playback.IsAudioOnly = true;
+            Check("audio-presentation-restores-waveform-seek", OnlyOverlay());
+
+            waveform.SetSession(null);
+            Check("detached-waveform-restores-native-seek", OnlyNative() && waveform.Envelope is null);
+            waveform.SetSession(player.PlaybackSession);
+            waveform.SetAvailable(true);
+            Check("pending-waveform-keeps-native-seek", OnlyNative() && waveform.Envelope is null);
+            waveform.SetEnvelope(envelope);
+            playback.ShowAudioWaveform = false;
+            playback.TransportControls.IsSeekBarVisible = false;
+            playback.ShowAudioWaveform = true;
+            waveform.SetFailure("Deliberate failure with consumer-hidden native seek.");
+            Check("waveform-fallback-preserves-consumer-hidden-seek", !waveform.IsSeekOverlayAvailable &&
+                slider.Visibility == Visibility.Collapsed && !playback.TransportControls.IsSeekBarVisible);
+        }
+        finally
+        {
+            waveform.SeekOverlayAvailabilityChanged -= changed;
+            playback.ShowAudioWaveform = false;
+            playback.IsAudioOnly = true;
+            playback.TransportControls.IsSeekBarVisible = true;
+            waveform.SetSession(player.PlaybackSession);
+            waveform.SetAvailable(true);
+            waveform.SetEnvelope(envelope);
+            playback.ShowAudioWaveform = true;
+        }
+        Check("seek-fallback-retains-native-session-and-clock", OnlyOverlay() &&
+            ReferenceEquals(player, _control.Player) && ReferenceEquals(envelope, waveform.Envelope) &&
+            player.PlaybackSession.Position == position &&
+            player.PlaybackSession.PlaybackState == MediaPlaybackState.Paused);
+    }
+
     /// <summary>Checks immediate native detachment and caption retirement without waiting for layout or preparation.</summary>
     /// <param name="status">The retained native status target.</param>
     /// <param name="path">The retained native source-path target.</param>
@@ -1035,7 +1118,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
     private void OnClosed(object sender, WindowEventArgs args)
     {
         Closed -= OnClosed;
-        Record("completed", _completed && _released && _failures.Count == 0 && _checks == 18,
+        Record("completed", _completed && _released && _failures.Count == 0 && _checks == 33,
             new { checks = _checks, completed = _completed, released = _released, windowClosed = true, failures = _failures });
     }
 

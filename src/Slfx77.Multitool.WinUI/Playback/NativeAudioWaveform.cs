@@ -20,7 +20,10 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     private readonly TextBlock _hoverTime = new() { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly Func<bool> _isActive;
     private readonly Grid _plot = new() { Visibility = Visibility.Collapsed };
-    private readonly Slider _position = new() { Minimum = 0, Maximum = 1000, StepFrequency = 1, IsEnabled = false };
+    private readonly Slider _position = new()
+    {
+        Minimum = 0, Maximum = 1000, StepFrequency = 1, IsEnabled = false, Visibility = Visibility.Collapsed
+    };
     private readonly TextBlock _status = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap };
     private readonly PlaybackTimelinePresentation _timeline;
     private bool _available;
@@ -32,6 +35,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     private LocalizationController? _localization;
     private int _refreshQueued;
     private MediaPlaybackSession? _session;
+    private bool _seekOverlayAvailable;
     private IStringCatalog _strings = SharedStrings.Create();
     private bool _updating;
 
@@ -74,6 +78,12 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// <summary>The current immutable envelope, retained across language changes and ordinary navigation.</summary>
     public AudioWaveformEnvelope? Envelope { get; private set; }
 
+    /// <summary>Whether the current waveform can replace the native transport's seek bar.</summary>
+    internal bool IsSeekOverlayAvailable => _seekOverlayAvailable;
+
+    /// <summary>Changes only when the current waveform gains or loses its usable seek overlay.</summary>
+    internal event EventHandler? SeekOverlayAvailabilityChanged;
+
     /// <summary>Detaches all borrowed-session and UI observers without changing or disposing the player.</summary>
     public void Dispose()
     {
@@ -87,6 +97,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
         _position.PointerMoved -= OnPointerMoved;
         _position.PointerExited -= OnPointerExited;
         Unloaded -= OnUnloaded;
+        SeekOverlayAvailabilityChanged = null;
     }
 
     /// <summary>Moves all native state observation to a new player before the old player can be disposed.</summary>
@@ -123,6 +134,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     internal void SetAvailable(bool available)
     {
         _available = available;
+        Refresh();
         RefreshStatus();
     }
 
@@ -141,6 +153,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     internal void SetFailure(string failure)
     {
         _failure = failure;
+        Refresh();
         RefreshStatus();
     }
 
@@ -181,10 +194,18 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     {
         if (_disposed) return;
         var duration = _session?.NaturalDuration ?? TimeSpan.Zero;
-        if (!CanSeek() || (_timeline.IsDragging &&
+        var seekOverlayAvailable = _available && _failure is null && Envelope is { BinCount: > 0 } &&
+                                   _session is { CanSeek: true, NaturalDuration.Ticks: > 0 };
+        if (!seekOverlayAvailable || !CanSeek() || (_timeline.IsDragging &&
                            (!ReferenceEquals(_dragSession, _session) || _dragDuration != duration)))
             CancelGesture();
-        _position.IsEnabled = _session is { CanSeek: true, NaturalDuration.Ticks: > 0 };
+        _position.IsEnabled = seekOverlayAvailable;
+        _position.Visibility = seekOverlayAvailable ? Visibility.Visible : Visibility.Collapsed;
+        if (_seekOverlayAvailable != seekOverlayAvailable)
+        {
+            _seekOverlayAvailable = seekOverlayAvailable;
+            SeekOverlayAvailabilityChanged?.Invoke(this, EventArgs.Empty);
+        }
         if (_displayDuration != duration.TotalSeconds)
         {
             _displayDuration = duration.TotalSeconds;
@@ -273,7 +294,8 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// <summary>Allows seeks only through a current active native session with a positive usable duration.</summary>
     private bool CanSeek()
     {
-        return !_disposed && _isActive() && _session is { CanSeek: true, NaturalDuration.Ticks: > 0 };
+        return !_disposed && _seekOverlayAvailable && _isActive() &&
+               _session is { CanSeek: true, NaturalDuration.Ticks: > 0 };
     }
 
     /// <summary>Formats source ticks with the existing shared timeline formatter.</summary>

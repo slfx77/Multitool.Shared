@@ -102,7 +102,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Bind final Windows/Linux payloads to the existing native-image source/relink companion and recipient paths; final local notice inspection remains. Windows external distribution needs the owner's recipient-terms mechanism; public hosting/distribution is separately authorized. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
-## Current work — October 27, 15:43 CDT
+## Current work — October 27, 16:03 CDT
 
 NMT **7427fecb / Shareda87adbe3** commits the combined97-command/helper runtime
 message extraction with479resources and79new cases, using existing CliHelp catalog
@@ -114,15 +114,20 @@ was changed to satisfy a test. Numeric culture, schemas, payloads and command gr
 remain unchanged. All215 inherited dirty entries, prior1562resources, locks and exact
 pin are preserved. The preceding unpack checkpointbc0162b0 retains its19-case receipt.
 
-BMT **1488957c8** is closed normally. Its supported --file/--view worldmap startup
-opens the installed Daggerfall ARENA2 directly; the earlier picker request is no
-longer needed. The two-file Daggerfall filtering-default candidate is source-reviewed:
-ClassicWorldMapPane.cs and ClassicWorldMapsSourceContractTests.cs. New sources start
-unfiltered; within-source map/pane switches preserve the owner's choice. Foundation
-reserves the next serialized Tests-only/focused lifecycle and Windows batch, followed
-by actual GUI acceptance before6PM. Shared lighting packages exclude these paths
-until the checkpoint returns. Earlier native point-sampled CLI evidence remains
-narrower than this pending GUI acceptance. No Windows settings changes.
+BMT **c990cb0a1 / Shared8fe0f494** commits the two-file Daggerfall filtering default.
+All4distinct focused lifecycle cases pass; one pre-existing stale source assertion
+was corrected and only that failed case rerun. Windows Fast passes322.50s,
+69warnings/0errors; final bin/obj DLL SHA75100ae9 matches the actual GUI process.
+Original Daggerfall exterior17/1231 starts with distant filtering Off; manual On
+survives changing to Daggerfall Coven and back; Reload restores Off. Native scenery
+renders at each stage, and PID46612 closes normally with exit0 at16:01:36CDT.
+The supported --file/--view worldmap GUI input is the installed DF/DAGGER root,
+not its ARENA2 child (that child opens generic assets). No picker is needed.
+Receipt and three compact GUI captures: ../BethesdaMultitool/TestOutput/
+daggerfall-filter-default-20261027/qualification.json. Both inherited BMT paths
+remain byte-exact. These two paths return to peer staging after this checkpoint.
+Next is Boone's current native render and actor-list source reload on this same
+build, within the authorized GUI window. No new SDK batch or Windows settings change.
 
 BMT **1488957c8 / Shared8fe0f494** corrects native FO3/FNV skin blending. Static
 materialization and dynamic animation now use weighted bone matrices for positions,

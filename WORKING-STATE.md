@@ -85,7 +85,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 6. M3 BMT common journeys (M1.1, M3.5, TB6) | F | Partial / Integrated / Named | Accept Data/Records, Assets/Maps transitions, retained checks/selection, actual exports, replacement/shutdown and independent recovery. Preserve saves, reports, load order and cross-record navigation. The historical FM-versus-GM volume explanation was accepted Oct 21; do not reopen it as an unexplained defect. | Oct 28 / Oct 31 | Inherited / - | Current application acceptance, including matched-source music export/listening |
 | 7. M3 OTV common journeys (M3.3-3.5, TB6) | F | Implemented / Integrated / Accepted Oct 25 | Supported common workflow journey accepted: hidden/category/recursive selection, export, partial success, DLS/SF2 selection and conversion, cancellation, source replacement, grouped language output, accessibility and active-work shutdown. Retain accepted portable contracts. No unsupported destinations. | Oct 28 / Oct 31 | Inherited / Oct 25 | Closed named application journey; separate higher-DPI, listening, quality and final platform rows remain open |
 | 8. M3 browsers/thumbnails (M1.3, TB1-3) | F | Partial / Partial / Named | Per supported browser, accept modes/search, focus/scroll/check retention, complete accessible metadata, artwork/poster identity and invalidation, bounded workers and the October27 owner cache policy: default512MiB, configurable0/off..16GiB in16MiB steps, stop disk writes at the limit, clear and cross-process Off invalidation. | Oct 28 / Oct 31 | Inherited / - | BMT named-NIF previews atbc2b46cbf and native isometric model tiles at4d59fcebc are accepted for original Fallout3 barrel/Vertibird assets, reload and shutdown. Static inline NIF disk reuse/content invalidation is accepted at1d2af62bd with32focused cases and a real GUI restart. Native named-NIF CLI capture is accepted at48d99367b with24cases and an original transparent512px barrel render. Companion-dependent initial-pose identity is implemented at7983d86bc with43passing cases and an original512px bear CLI capture; actual original bear/black-bear companion-model GUI warm reuse and normal shutdown accepted October27 (cold18596/fresh36116, two verified96px disk hits). Matching original-source KF selection, playback, paused seek and replacement are accepted at79db4e8e4 with51affected cases and original bear GUI/CLI. Generated textures, unsupported multiplicative transparent blends, animated posters and remaining families stay open. Other cross-consumer acceptance remains; do not rerun unchanged accepted paths |
-| 9. M3 media correctness (M2.2, TB5, G-CUSTOM-VIDEO) | F | Partial / Integrated / Named | Timestamped custom-video playback already uses Shared's native clock; do not reopen the old timer migration. Verify named tracks, readiness/timestamps, seek/sync/listening, waveform interaction, retirement and remaining whole-payload buffering. Credit the accepted BMT FM-versus-GM explanation and existing GM calibration; qualify current exports against the matching arrangement/device. BMT FM playback/export is committed at3c64ae032 with183 passing cases, Full portable/Windows builds and an original83.34s application export; native/listening acceptance remains. Windows first; unsupported-codec refusal can fall back, I/O/malformed failures stay distinct. | Oct 28 / Oct 31 | Inherited / - | Listening/real-codec cases; demonstrated duplicate native seek bar under the centered waveform requires capability-aware fallback; FM native playback/listening remains open independently of the resolved volume report |
+| 9. M3 media correctness (M2.2, TB5, G-CUSTOM-VIDEO) | F | Partial / Integrated / Named | Timestamped custom-video playback already uses Shared's native clock; do not reopen the old timer migration. Verify named tracks, readiness/timestamps, seek/sync/listening, waveform interaction, retirement and remaining whole-payload buffering. Credit the accepted BMT FM-versus-GM explanation and existing GM calibration; qualify current exports against the matching arrangement/device. BMT FM playback/export is committed at3c64ae032 with183 passing cases, Full portable/Windows builds and an original83.34s application export; native/listening acceptance remains. Windows first; unsupported-codec refusal can fall back, I/O/malformed failures stay distinct. | Oct 28 / Oct 31 | Inherited / - | Listening/real-codec cases; duplicate native seek bar fixed in Sharedafd1f5d0/stable389f3e4c and BMT540a5109;33 native probe checks and actual Addvar centered seek/Stop/shutdown pass; remaining consumer adoption and FM native playback/listening remains open independently of the resolved volume report |
 | 10. M3 operations/recovery (M1.2, M2.5-2.6, M3.5) | F | Partial / Integrated / Named | Close exact-original/ordering/partial/cancel parity, checked DDX conversion, DMP reconstruction/carving and named repacker/BSA oracle gates. Accept independent inputs and optional-packing terminal behavior without changing CLI contracts. | Oct 28 / Oct 31 | Inherited / - | Current disposition of historical repacker/BSA failures |
 | 11. M4 NIF/SpeedTree (M2.1) | F | Partial / Partial / Named | Qualify required material/animation/skin strata and actual parity declines; deliberately admit production callers through existing neutral contracts. Retire compatibility only after parity. | Oct 30 / Nov 7 | Inherited / - | S4 passes150 inspected/133 compared and validated; narrow Oblivion explicit-GUI integration committed at4d088fd45 with focused and Windows checks passed; native interaction and remaining family/skin/material strata stay open |
 | 12. M4 Shadowkey/Oblivion PSP (M2.1, G-CLASSIC-MAPS) | F | Partial / Partial / Named | Complete required export/adoption coverage and rendering parity, including documented lighting/blend/sky approximations. PSP geometry/world/placement/texture reading already exists. | Oct 30 / Nov 7 | Inherited / - | Shadowkey source textures/lit floor plan integrated atc0357b458:314affected cases including21original zones,62independent verifier checks,portable/Windows builds and current native Azra sample pass. Per-triangle lighting is interim; view-dependent light/fog/player-light,scrolling,camera/placement and independent export/GUI acceptance remain open |
@@ -102,43 +102,48 @@ has not been reconstructed. A dash means no closure date yet.
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Bind final Windows/Linux payloads to the existing native-image source/relink companion and recipient paths; final local notice inspection remains. Windows external distribution needs the owner's recipient-terms mechanism; public hosting/distribution is separately authorized. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
-## Current work — October 27, 17:15 CDT
+## Current work — October 27, 17:37 CDT
 
-BMT **b4cbe9e20** commits original Skyrim speech in the native CLI and dialogue
-viewer; **f6fa349a7** separately corrects eleven XML documentation warnings.
-The exact Shared pin remains8fe0f494. The DIAL-owned quest now admits its authored
-INFO responses without labeling an NPC response as Player. Native CLI capture
-uses the same original FUZ, INFO, voice and actor proof as the GUI.
+BMT **540a5109 / Shared389f3e4c** adopts the single waveform seek bar. Canonical
+Shared **afd1f5d0** and the identical stable backport change only the two existing
+controls and native dialogue probe. All33 probe checks pass, including pending,
+empty, failed and detached fallback, recovery, remount, disposal and retained
+consumer-hidden controls. Windows build passes293.24s,44warnings/0errors; deployed
+BMT DLL SHAa446e401 and Shared WinUI SHAcb629d50 match compiled outputs.
 
-All192 focused cases pass; the corrected portable/Tests build passes209.94s,
-27warnings/0errors. Windows passes315.69s,44warnings/0errors; the final report-name
-and localized-status-only correction passes291.35s,44warnings/0errors. Final
-Windows bin/obj SHA55290233 matches. Original Addvar native capture exits0 with
-ExactSource, unchanged FUZ/LIP hashes and speech values, and requested pose uploaded.
-The unchanged-input Boone regression exits0 with matching source, timing, weights,
-head transforms and preparation diagnostics. No pixel-equality claim is made.
+Actual original Skyrim Addvar GUI PID52268 accepts native fallback before media
+duration is ready, then one centered waveform seek control without a duplicate
+lower seek bar. Paused20% seek displays0:01/0:05 and updates mouth pose; Stop resets
+to0. Normal shutdown exits0 at17:34:45CDT. The existing waveform-single-seek-20261027
+folder holds qualification.json and one current screenshot. The short clip ended
+before a mid-clip Pause could be established; listening and full layout remain open.
+AWE/NMT/OTV adoption remains deliberate work; BMT alone consumes the stable backport.
+The inherited Shared SetPlayer formatting and both inherited BMT paths are preserved.
 
-Actual original Skyrim GUI PID43828 accepts topic/response selection, same-FUZ
-lookup, waveform generation, full actor preparation, playback progression, paused
-waveform seek with changed mouth pose, resume, Stop, source Reload retirement and
-normal exit0 during Reload at16:59:41CDT. This GUI used the preceding binary;
-only status wording and report naming changed afterward. Listening-based alignment,
-explicit mid-clip Pause, SSE and whole dialogue-layout acceptance remain open.
-The existing current output folder contains parity-qualification.json and two
-GUI images; the earlier failure receipt retains its historical source identity.
+The preceding original Skyrim speech batch is committed at **b4cbe9e20**, with
+XML-only follow-up **f6fa349a7**. All192 focused cases pass, portable/Tests and
+Windows builds pass, and original Addvar CLI capture plus Boone regression exit0.
+The actual GUI accepted authored response routing, matched FUZ, full actor, playback,
+paused seek, Stop, Reload retirement and shutdown. The compact original receipt is
+BMT TestOutput/skyrim-speech-head-tracks-20261027/parity-qualification.json; it retains
+its exact earlier binaries/pin. Listening, selected INI/head-bone behavior and SSE
+remain open.
 
-The waveform's centered seek overlay works, but a second native seek bar remains
-underneath. Next source-only correction is limited to Shared NativeAudioWaveform
-and NativeMediaPreview: suppress the native bar only while the waveform overlay
-is usable, restore its prior setting during pending/failed/empty waveforms or
-source replacement, and retain consumer-hidden controls. Preserve the owner's
-SetPlayer formatting hunk. No competing framework or template is needed.
+GUI is closed. Next serialized workload is the explicitly scheduled **current-source
+BMT Linux batch**, snapshot540a5109/pin389f3e4c, manifest92668c8d. Use the existing2GiB
+VM without changing settings, one processor, retained source generators, omitted SDK
+diagnostic assemblies and a30minute compiler cap with compact resource measurements.
+Locked restore and dependency compilation precede source-built CLI help. Full analysis,
+publication and published-binary qualification remain separate. Earlier1.75GiB heap
+failed OOM; the2GiB600second retry timed out, not a proven second OOM. No routine retry.
 
-Both inherited BMT paths and the Shared owner refactor remain preserved. The
-SDK/capture/GUI slot is returned. No Windows settings changed. Review publication
-still waits only on the pending server-restart approval; implementation continues.
-M1 remains1/6. M2's Linux source-build memory failure and higher-DPI acceptance
-remain explicit October28 risks; November1 is still at risk.
+Two source-only map packages are being checked while that workload runs: original
+Oblivion PSP texture binding and Daggerfall exterior sky. Do not change the frozen
+BMT source/pin until the batch ends. No new framework or unrelated cleanup is opened.
+Review additions remain prepared pending the existing server-restart approval;
+feedback and live cards are unchanged. No Windows settings changed. M1 remains1/6;
+Linux source compilation and higher-DPI acceptance threaten M2October28, and November1
+remains at risk. November14 and the full scope remain unchanged.
 
 ### Preceding original Skyrim checkpoint
 

@@ -523,6 +523,8 @@
   "Map.Legend.Collapse": "Collapse legend",
   "Map.Legend.CategoryHelp": "Show or hide {0} on the map",
   "World.Host": "World viewer",
+  "World.Catalog.StartView": "Map starting view",
+  "World.Catalog.ThumbnailUnavailable": "A source-identifiable map preview is unavailable.",
   "World.Catalog": "Worlds",
   "World.Catalog.Search": "Search worlds",
   "World.Catalog.SearchPlaceholder": "Search by name or editor ID",

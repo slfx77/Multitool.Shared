@@ -58,6 +58,36 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
             throw new IOException("The last browser view choice could not be saved.", failure);
     }
 
+    /// <summary>Connects a retained gallery without settings; its host explicitly refreshes live display strings.</summary>
+    /// <param name="gallery">The existing gallery.</param>
+    /// <param name="strings">The current shared display catalog.</param>
+    /// <exception cref="InvalidOperationException">The selector was already configured.</exception>
+    public void Initialize(ThumbnailGallery gallery, IStringCatalog strings)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(gallery);
+        ArgumentNullException.ThrowIfNull(strings);
+        if (_gallery is not null) throw new InvalidOperationException("The browser view selector is already configured.");
+        _gallery = gallery;
+        SetStrings(strings);
+        gallery.ViewModeChanged += OnViewModeChanged;
+        RefreshChecks();
+        IsEnabled = true;
+    }
+
+    /// <summary>Refreshes explicit-host captions without changing view, source, selection or persistence.</summary>
+    /// <param name="strings">The host's current shared display catalog.</param>
+    public void SetStrings(IStringCatalog strings)
+    {
+        ArgumentNullException.ThrowIfNull(strings);
+        foreach (var (button, key) in new[] { (_list, "Browser.View.List"), (_thumbnails, "Browser.View.Thumbnails") })
+        {
+            var caption = strings.GetString(key);
+            AutomationProperties.SetName(button, caption);
+            ToolTipService.SetToolTip(button, caption);
+        }
+    }
+
     /// <summary>Reports a recoverable workflow read or write failure without undoing a user's visual choice.</summary>
     public event EventHandler<Exception>? SettingsFailed;
 

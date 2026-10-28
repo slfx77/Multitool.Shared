@@ -122,7 +122,7 @@ remains unsupported as a reliable completion forecast. Animated-export bounds,
 remaining game/domain qualification and full quality closure threaten November14;
 feature scope and the November7 implementation gate remain unchanged.
 
-## Current work - October 28, 15:35 CDT
+## Current work - October 28, 15:45 CDT
 
 **Committed delivery:** BMT d1500069b682a16be1b9d115c0c7dcb3864ae267 commits the42
 Shadowkey entity-composite paths: engine-derived mesh handedness, placement rotation
@@ -147,30 +147,35 @@ Root inspected the removed pink foliage fringes and changed placement/sky. The s
 still predominantly black and pixelated; full sky/lighting/game-pixel parity remains open.
 No GUI, saved-GLB/Blender or animated-export acceptance follows. Evidence stays under
 TestOutput/deadline-platform-20261024/bmt-skyrim-initial-pose-20261026/loop-continuation-candidate;
-no image copies. Question-free before/after intake is being finalized for Bethesda's
+no image copies. Question-free before/after intake is READY for Bethesda's
 combined page, retaining existing placement questions and feedback. Script-state's one
 dependent NativeState copy needs peer rebase onto the committed bounded-row fix.
 
-**Daggerfall performance:** current accepted cache checkpoint still has1pass/3fail:
+**Daggerfall performance decision:** the committed cache checkpoint remains1pass/3fail:
 Arkbridge510.626ms/160.696MiB passes; Wayrest5412.343ms/754.728MiB,
-Daggerfall5440.217ms/799.304MiB, Scourg1997.783ms/296.918MiB fail unchanged limits
-as applicable. All peak/retained bounds pass. The one sampled-thread profile attributes
-63percent of managed samples to rasterization; this is not kernel CPU time or a speedup.
-The two-file deferred-opaque candidate is now applied, uncommitted at04d2445ec, and running
-one portable/124-case batch, exact original-city PNG check and four-original G1 batch.
-Input974c402e3d6af75e0ffdf5ecf139124c16f58012e57cc034d9d156761ea77c1b binds all inputs.
-It shades only the final opaque winner while retaining ordered depth/mask rules; extra
-scratch is20bytes/pixel, so retention requires an actual speed/allocation benefit. No
-Windows build is planned until that decision. Four-hour checkpoint remains16:30CDT
-(start12:30); measurable gains exist but remaining G1 gaps cannot be relabeled complete.
+Daggerfall5440.217ms/799.304MiB and Scourg1997.783ms/296.918MiB remain open.
+The profile-directed deferred-opaque candidate passed124cases and exact original-city
+pixels, but did not improve the failing first-tile medians (5646.618/5607.662/2020.412ms)
+and added about50MiB allocation each. Arkbridge also regressed to571.155ms/247.719MiB.
+Root rejected it and restored ONLYthose two files to their exact committed base bytes.
+Evaluationa495364599d185eb93d2edbe828de9734fdc0010b40910a252900f4968f26273 and decision
+18c636f95ff535f90753f4a6c67c66e38129e4fe45fa2ea0e6a874f3392f5c79 remain in the same evidence folder.
+No Windows continuation or unchanged repeat was run. Candidate portable products do
+not qualify restored source; accepted Windows products still match Shadowkeyd1500069b.
+The four-hour decision checkpoint was met before16:30. Earlier measured cache gains
+remain; further G1 work needs a different approach, with original limits unchanged.
 
-**Coordination and deadline:** root reserves the serial SDK/CLI window for that batch;
-peer packages/rebases remain staged, with no canonical source/pin/commit changes.
+**Coordination and deadline:** all heavy children retired and the SDK window is free.
+Root prepares a single-file script-state NativeState merge under its own evidence folder,
+leaving the peer's50-path package untouched and preserving bounded rows. Existing
+D9/D10/O1 choices remain on the review page. Shadowkey before/after intake is READY:
+20261028-shadowkey-entity-composite/batch.json SHA
+5b46b6c76756e395baf801f1abf13d3398c5d93b923ea307e8a1707e47bfd084; publication belongs to Bethesda.
 M1 remains1/6. M2's October28 shell/GUI/current-platform gaps remain open; the named
 October28 BMT Linux source/published-CLI checkpoint is accepted in its recorded scope.
 November1 is at risk; November14 is unchanged. No GUI interaction, incidental WSL startup
-or Windows settings changes. Next: decide the measured raster candidate and continue the
-rebased Shadowkey script-state package without another architecture survey.
+or Windows settings changes. Next: integrate the reviewed script-state merge, one coherent
+functional/Windows batch, and one original player-start Azra capture.
 
 ### Historical October 28 continuations
 

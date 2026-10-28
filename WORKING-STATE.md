@@ -122,7 +122,7 @@ remains unsupported as a reliable completion forecast. Animated-export bounds,
 remaining game/domain qualification and full quality closure threaten November14;
 feature scope and the November7 implementation gate remain unchanged.
 
-## Current work - October 28, 16:12 CDT
+## Current work - October 28, 16:49 CDT
 
 **Committed delivery:** BMT2bf1ef0deb90f0f6917aee8644891a5937452c34 commits the50
 Shadowkey startup-script paths. Supported unconditional initialization sets model, skin,
@@ -152,8 +152,9 @@ qualification remain open. Evidence stays in loop-continuation-candidate under
 TestOutput/deadline-platform-20261024/bmt-skyrim-initial-pose-20261026, no media copies.
 The entity-composite card was applied in update19; one additive intake supplies this
 third image to that same card, preserving both older pictures and owner questions.
-Intake20261028-shadowkey-player-start is DRAFT889f6de2 solely because update19 is
-applied but not yet published; recheck after publication. Bethesda owns live publication.
+Update19 is live. Intake20261028-shadowkey-player-start is READYc33ab7eee780c6ce85767c05e3fe1a1a77dafadc95fd4b951017eb4e5a546f0e
+after its update20 check passed; it also corrects Lydia still-status wording without claiming
+a video. Bethesda owns live publication and the two older caption corrections.
 
 **Daggerfall performance decision:** committed cache G1 remains1pass/3fail:
 Arkbridge510.626ms/160.696MiB passes; Wayrest5412.343ms/754.728MiB,
@@ -165,25 +166,40 @@ repeat or rejected-candidate Windows continuation was run. The current accepted 
 now also replaces those stale portable products. The four-hour decision checkpoint was
 met before16:30; earlier cache gains and original thresholds remain.
 
-**Next feature integration:** Shared palette lighting Stage A needs existing committed
-0a9cc9d9 then333f45a9 from stablea0aa (41 bridge paths excluding WORKING-STATE), plus
-its75 package paths. Read-only review found no required dirty-owner semantic change.
-Preserve the inherited formatter changes; merge only palette documentation, excluding
-later BackgroundInstanceIndices claims. Focused combined scope is353cases/232methods/
-28classes, including99 Stage A cases. Its package check still refuses an unlisted
-STATUS.txt; peer manifest repair is requested, no bypass/application. Palette BMT
-slices1,2,4,3 follow an explicitly qualified pin; slice3 needs the newly committed
-bounded NativeState merge. Unapplied bridge4977fb64 and paletteb64e1260 patches are in
-loop-continuation-candidate/shared-palette-stage-a-preparation, with only camera-getter
-and palette-document merges. Oblivion cull/water and settings remain queued, not active.
+**Current feature integration:** Shared palette-light Stage A is committed canonical
+24c22331d20588457c73facacbc198d55e0f88f4 (76 paths including the corrected thumbnail
+boundary fixture), with consumer candidate31faa56d6d75927f3a2097cdb2040a52292b1279.
+The consumer includes the41-path0a9cc9d9/333f45a9 bridge plus StageA. Both inherited
+formatter hunks remain unstaged; only the camera getters and thumbnail constant were
+staged in the two overlapping files. BMTcfba1e44c records Shareda0aa while its working
+Shared checkout is clean31faa56d. Deliberate application adoption remains pending.
 
-**Coordination and deadline:** all SDK/capture children retired, serial slot free.
-Only AGENTS.md and ActorSpeechScenePreparationRetailTests.cs remain unrelated dirty
-BMT work. Review intake receipts record update19 applied PSP maps7085ab18, entity5b46b6c7 and
-four-card wordingbc7a7d76; feedback and newer PSP provenance remain preserved. M1 remains1/6.
-M2's October28 shell/GUI/current-platform gaps remain open; the recorded October28 BMT
-Linux source/published-CLI checkpoint stands. November1 is at risk; November14 unchanged.
-No GUI interaction, incidental WSL startup or Windows settings changes.
+Shared qualification passes353 distinct cases/232methods/28classes, zero skips/failures,
+including18 windowless Windows GPU/shader cases. Stable and canonical Windows renderer
+Fast builds pass with68 warnings each; Full analysis and consumer acceptance remain open.
+R4 resultb164caea55569ea9cc3bbd35d1d99890cb68f0c47cd8a4939f21c2d73240f01d retains332
+prior unaffected passes and21 fresh passes. R1's nullable-index compile failure, R2's
+missing required front-face winding and R3's stale512-byte thumbnail-test allowance were
+repaired in their exact scope; production identity allowance640 and64KiB limit unchanged.
+Failure histories remain. Focused winui-code-review found no actionable blocker.
+
+BMT palette adapters1,2,4,3 are now applied by their normal check/apply guards:78 unique
+paths/23 new. They await the prepared198-case application/Windows batch. Before replacing
+accepted2bf Windows products, a bounded11-original paired native admission check is being
+prepared for the package's explicit SA-1 memory gate. Source review disproved the suspected
+extra geometry copy; no speculative production refactor or weakened budget was introduced.
+PSP selections are largest source-vertex documents, not yet proof of largest placed/decoded
+footprint. Existing BoS budget refusals remain explicit. Oblivion cull/water and settings
+remain queued. Preparation/results are under loop-continuation-candidate/
+shared-palette-stage-a-preparation.
+
+**Coordination and deadline:** Shared R4 completed and all owned children/leases retired.
+Root retains coordination of the next paired-admission/application batch; no concurrent SDK
+work. AGENTS.md and ActorSpeechScenePreparationRetailTests.cs remain unrelated BMT work.
+Review questions/feedback remain preserved. M1 remains1/6; M2's October28 shell/GUI/current
+platform gaps remain open. The October28 BMT Linux source/published-CLI checkpoint stands.
+November1 is at risk; November14 unchanged. No GUI interaction, incidental WSL startup or
+Windows settings changes.
 
 ### Historical October 28 continuations
 

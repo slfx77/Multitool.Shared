@@ -102,7 +102,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 20. M5 DialogueViews (M5.3) | F | Partial / Integrated / Named | Authored table/cell geometry, spans, text, source cancellation and stale publication guards at23463af76 pass27 cases, including an original MIT-authored CK sidecar and folder/ZIP replacement. Portable and Windows builds pass. Strikeout inheritance/native decoration at36244e964 passes29 table cases within36 total affected cases and Full portable/Windows builds. Authored link ARGB at936d62dce passes22cases and portable/Windows builds, including original green/black links. Explicit shape fills and stable authored stacking at96a9b5616 pass53cases and portable/Windows builds. Shape outline/text colors at74f73b310 pass95cases/27methods, Full portable/Tests, Windows publish and original published CLI. Authored label text/color at d33783d60 passes18cases/13methods and affected portable/Windows builds. Accept native presentation and remaining exact legacy styling/layout. | Oct 30 / Nov 7 | Oct 24 / - | Original native DialogueViews presentation accepted October25 after the overlay repair; remaining legacy styles/layout and source-resolved navigation stay open |
 | 21. M6 diagnostics/layering/duplicates (M2.3-2.4, M6.4, M6.6) | F-Q | Partial / Partial / Named | Refresh actionable diagnostics and allowed crossings, repair defects, apply authored type/partial rules, remove superseded copies after parity. Incremental zero-warning builds do not clear historical debt. | Nov 1 / Nov 12 | Inherited / - | Replacement policy ca98182f and distribution fix3afc12f0 pass144 fixture checks; canonical Full baselines remain. Six-file checkpoint5263a466 passes Full targets and8focused cases; Shadowkey required-bounds CS8604 is repaired atfa5f44a30 and qualified by the affected Windows build; broader consumer integration and diagnostic remediation remain open |
 | 22. M6 documentation/callables/graphs/performance (M6.1-3, M6.5) | F-Q | Partial / Partial / Named | Finish current authored-method/XML documentation and cost reviews, evaluated dependency/call graphs with exclusions, and required measured bottlenecks using correctness-preserving baselines. | Nov 1 / Nov 12 | Inherited / - | b26468677 closes36 named actor/equipment/terrain XML targets; f6fa349a7 closes11 further production XML warnings through documentation-only corrections and affected builds. BMT e6d9c2f4a checkpoints the named Arena sky private XML,4unchanged record extractions, unsigned-key warning and8source-cost dispositions; compilation/sky regressions pending next combined BMT batch. Remaining authored-code review/graphs/performance stay open; avoid unrelated optimizations |
-| 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. October27 text-only recipient attachments qualify all four retained Windows publications against their exact receipts,21 existing materials and67 working relative links; binaries and old bindings remain unchanged. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Bind final current Windows/Linux payloads to the existing native-image source/relink companion. Windows external distribution needs the owner's recipient-terms mechanism; public hosting/distribution is separately authorized. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
+| 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. October27 text-only recipient attachments qualify all four retained Windows publications against their exact receipts,21 existing materials and67 working relative links; binaries and old bindings remain unchanged. Resolve remaining dependency terms and verify the complete local delivery layout, exact payloads, notices and matching source/relink materials. | Nov 1 / Nov 12 | Oct 23 / - | Bind final current Windows/Linux payloads to the existing native-image source/relink companion. The local guide now specifies one shared movable material set and a component-specific controlled-handoff terms procedure. The actual final layout still needs qualification. Packaging/hosting and third-party distribution, including actual recipient agreement, remain separately authorized release actions; future distribution does not block local readiness. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
 ## October 27 working-day checkpoint
@@ -122,7 +122,7 @@ remains unsupported as a reliable completion forecast. Animated-export bounds,
 remaining game/domain qualification and full quality closure threaten November14;
 feature scope and the November7 implementation gate remain unchanged.
 
-## Current work - October 28, 09:36 CDT
+## Current work - October 28, 10:03 CDT
 
 The initial r5 frozen-source Windows batch ended at00:14CDT: locked restore passed,
 then the Full portable/Tests graph hit its1560second outer deadline. No compiler
@@ -148,16 +148,29 @@ command help, exact DialogueViews output, shader/native/notice identities and
 all preservation guards passed. The executable is131698958bytes,
 SHA516c766773071582c9b2abb64fd4eaa97a336e00a7348c2aaf9e5e49b95b0e09.
 Result bmt-windows-r5-c1-result.json accepted at09:35CDT. Linux host **exec17930**
-is active: locked restore passed and publication child58268 started with2700s cap.
+finished accepted at09:51CDT: locked restore5.538s and Full publication937.913s.
+The Linux executable is31206717bytes,
+SHA0fe9fed9e9339c155d3a6df6536d80a5be4c77c10e28e9f8bf370e16db4d6e27.
+The first guest attempt passed source/locked-restore/assets checks, then failed
+after26.95s of dependency compilation: SharpGLTF embeds source and CS2045 refuses
+DebugType=None. This was not an observed memory failure; the main compiler never
+ran. Its failed receipt/logs remain, and owned Ubuntu retired09:53/settings unchanged.
+Reviewed C2 **exec92428** started10:02CDT, reuses the exact restored graph without
+recopy/restore, enables portable PDBs only for dependencies, and keeps the reduced
+main compile unchanged. Its source and exact-assets checks passed; dependencies
+passed48.8s; the isolated application compiler started10:03:43CDT with4525
+source files and all generators/resources/references retained. All new outputs
+use C2 names; C1 evidence stays sealed.
 Actual Linux source/CLI and GUI/layout acceptance remain outstanding. Warnings do not
 close quality debt, and none of the125new feature paths was part of this build.
 Commands, all sequential and only after the previous accepted result:
 
 - Accepted Windows: `TestOutput/deadline-platform-20261024/m2-bmt-platform-20261027-r5/windows-c1.ps1 -ExpectedInputSha256 96fc6a290e43bcf2deed76d6deb4f510a9f7f97ca4e713bd05ed8db537e8e6db -Execute` (do not rerun).
-- Active Linux host exec17930: same folder, `linux-host-c1.ps1 -ExpectedInputSha256 e98e71ba4a27e18a3f42c25e1445c7ced4288ea4db2810faf84560e8354beb19 -Execute`.
-- Then scheduled guest: `linux-guest-c1.ps1 -ExpectedInputSha256 0d294465d50aa8a14cbfc9c921fefd7a1c3cfe57414b56821e730c45937e24e8 -Execute`.
+- Accepted Linux host exec17930 (do not rerun): same folder, `linux-host-c1.ps1 -ExpectedInputSha256 e98e71ba4a27e18a3f42c25e1445c7ced4288ea4db2810faf84560e8354beb19 -Execute`.
+- Failed guest C1 preserved; do not rerun. Active continuation: `linux-guest-c2.ps1 -ExpectedInputSha256 ad72dfd52c4ff4fce00dc7ac3a752e0f9205e76f3dc24e9f0023019694408b84 -Execute`.
 
-After all three C1 results accept, reuse the existing text-only native-image
+After Windows/host C1 and guest C2 accept, rebind the prepared attachment to the
+explicit C2 guest result, then reuse the existing text-only native-image
 recipient attachment: `magick-relink-inputs/inventory-provenance.json` and
 `recipient-notice-attachments-20261027-result.json` under deadline-platform.
 Preserve the earlier bindings; add these exact source/pin/results and one

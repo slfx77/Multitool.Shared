@@ -91,6 +91,49 @@ terms nor replaces their source-availability, notice and installation-informatio
 obligations; public release and applicable component/tool/platform terms still
 require their separate decisions.
 
+## Local readiness and later distribution
+
+Use one accompanying material set per delivery root, shared by the selected
+applications and platforms:
+
+```text
+<delivery>/
+  <application>/
+    win-x64/                    # selected Windows publication and notices
+    linux-x64/                  # selected Linux publication and notices
+  native-image-source/          # the complete material layout listed above
+```
+
+Each application's `IMAGE-NATIVE-SOURCE.md` links to
+`../../native-image-source/image-native-relink.md` and
+`../../native-image-source/inventory-provenance.json`. All paths within the
+material set remain relative to that set. Preserve one copy of the common
+materials; do not duplicate them per application. This is the intended recipient
+layout, not a claim that the retained developer publications already use it.
+
+Before calling the local candidate ready, select its exact executable and native
+identities, include their original notices and full component terms, bind the
+matching materials, and check the complete layout from outside the checkout.
+Reuse the existing Windows/Linux replacement demonstrations unless the native
+payload or replacement path changes. A local attachment with developer-relative
+links does not pass this movable-layout check.
+
+The planned Windows distribution procedure is a controlled handoff: provide
+the versioned component terms before sending the binaries and obtain the
+recipient's explicit agreement to the applicable component-specific terms.
+The delivery notice identifies which components those terms cover and preserves
+their third-party/open-source exceptions. This procedure adds no restrictions
+to independently licensed application code. A public download would need an
+equivalent agreement step in the separately approved distribution workflow;
+this guide neither creates that service nor establishes anyone's agreement.
+
+Local readiness requires the documented procedure and qualified output layout.
+Packaging/hosting and an actual third-party handoff, including obtaining
+recipient agreement, occur only in a separately authorized release. Once
+distribution occurs, maintain source availability for the period required by the
+applicable terms. Do not keep local readiness open merely because no outside
+recipient has received the application yet.
+
 ## Modify and relink
 
 1. Verify the material manifest. Stage source archives into a new work directory

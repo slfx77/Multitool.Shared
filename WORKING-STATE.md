@@ -87,7 +87,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 5. M3 NMT common journeys (M3.2, M3.5, TB6) | F | Implemented / Integrated / Named | October26 accepts original Archive extraction, palette/filtered checked texture export, scripts, Unpack partial success, separate inputs, pixel-exact checked bitmap export/manual width, stereo paused seek/resume, export source replacement and active-work shutdown. Hash first-accept/export/queue completion and retryable video cancellation are repaired and GUI-qualified at bd095575. Native 48kHz VID startup/seek/replacement and replay are accepted at ba60bcf3. Audio conversion shutdown retry is implemented at7cca6bb2 with app/probe builds passed; six actual-controller cases await native execution. Finish audio/video sync/listening and cleanup retry acceptance. | Oct 28 / Oct 31 | Oct 23 / - | Remaining named GUI cases; inherited test inputs |
 | 6. M3 BMT common journeys (M1.1, M3.5, TB6) | F | Partial / Integrated / Named | Accept Data/Records, Assets/Maps transitions, retained checks/selection, actual exports, replacement/shutdown and independent recovery. Preserve saves, reports, load order and cross-record navigation. The historical FM-versus-GM volume explanation was accepted Oct 21; do not reopen it as an unexplained defect. | Oct 28 / Oct 31 | Inherited / - | Current application acceptance, including matched-source music export/listening |
 | 7. M3 OTV common journeys (M3.3-3.5, TB6) | F | Implemented / Integrated / Accepted Oct 25 | Supported common workflow journey accepted: hidden/category/recursive selection, export, partial success, DLS/SF2 selection and conversion, cancellation, source replacement, grouped language output, accessibility and active-work shutdown. Retain accepted portable contracts. No unsupported destinations. | Oct 28 / Oct 31 | Inherited / Oct 25 | Closed named application journey; separate higher-DPI, listening, quality and final platform rows remain open |
-| 8. M3 browsers/thumbnails (M1.3, TB1-3) | F | Partial / Partial / Named | Per supported browser, accept modes/search, focus/scroll/check retention, complete accessible metadata, artwork/poster identity and invalidation, bounded workers and the October27 owner cache policy: default512MiB, configurable0/off..16GiB in16MiB steps, stop disk writes at the limit, clear and cross-process Off invalidation. | Oct 28 / Oct 31 | Inherited / - | BMT named-NIF previews atbc2b46cbf and native isometric model tiles at4d59fcebc are accepted for original Fallout3 barrel/Vertibird assets, reload and shutdown. Static inline NIF disk reuse/content invalidation is accepted at1d2af62bd with32focused cases and a real GUI restart. Native named-NIF CLI capture is accepted at48d99367b with24cases and an original transparent512px barrel render. Companion-dependent initial-pose identity is implemented at7983d86bc with43passing cases and an original512px bear CLI capture; actual original bear/black-bear companion-model GUI warm reuse and normal shutdown accepted October27 (cold18596/fresh36116, two verified96px disk hits). Matching original-source KF selection, playback, paused seek and replacement are accepted at79db4e8e4 with51affected cases and original bear GUI/CLI. Generated textures, unsupported multiplicative transparent blends, animated posters and remaining families stay open. NMTafedc6d5 adds original Apocalypse pickup-bank native thumbnail/cache/replacement acceptance after217focused cases and Full builds; broader families/GUI remain open. Shared8233e511/stablea4fabf5b and BMT4a1bfc90e implement the configurable cache/Off/clear policy, with Shared197cases+7process checks and BMT262combined cases passing; settings GUI and the full-size512MiB process case remain open. AWE/NMT/OTV adoption is next. Other cross-consumer acceptance remains; do not rerun unchanged accepted paths |
+| 8. M3 browsers/thumbnails (M1.3, TB1-3) | F | Partial / Partial / Named | Per supported browser, accept modes/search, focus/scroll/check retention, complete accessible metadata, artwork/poster identity and invalidation, bounded workers and the October27 owner cache policy: default512MiB, configurable0/off..16GiB in16MiB steps, stop disk writes at the limit, clear and cross-process Off invalidation. | Oct 28 / Oct 31 | Inherited / - | BMT named-NIF previews atbc2b46cbf and native isometric model tiles at4d59fcebc are accepted for original Fallout3 barrel/Vertibird assets, reload and shutdown. Static inline NIF disk reuse/content invalidation is accepted at1d2af62bd with32focused cases and a real GUI restart. Native named-NIF CLI capture is accepted at48d99367b with24cases and an original transparent512px barrel render. Companion-dependent initial-pose identity is implemented at7983d86bc with43passing cases and an original512px bear CLI capture; actual original bear/black-bear companion-model GUI warm reuse and normal shutdown accepted October27 (cold18596/fresh36116, two verified96px disk hits). Matching original-source KF selection, playback, paused seek and replacement are accepted at79db4e8e4 with51affected cases and original bear GUI/CLI. Generated textures, unsupported multiplicative transparent blends, animated posters and remaining families stay open. NMTafedc6d5 adds original Apocalypse pickup-bank native thumbnail/cache/replacement acceptance after217focused cases and Full builds; broader families/GUI remain open. Shared8233e511 and BMT4a1bfc90e implement the configurable cache/Off/clear policy; AWEc37d4e77/NMT7a3d76eb/OTVb9d33898 adopt it through exact stable pins and affected locked Windows builds. Shared197cases plus all8process scenarios (including actual512MiB default) and BMT262combined cases pass. Interactive settings/cache acceptance remains open. Other cross-consumer acceptance remains; do not rerun unchanged accepted paths |
 | 9. M3 media correctness (M2.2, TB5, G-CUSTOM-VIDEO) | F | Partial / Integrated / Named | Timestamped custom-video playback already uses Shared's native clock; do not reopen the old timer migration. Verify named tracks, readiness/timestamps, seek/sync/listening, waveform interaction, retirement and remaining whole-payload buffering. Credit the accepted BMT FM-versus-GM explanation and existing GM calibration; qualify current exports against the matching arrangement/device. BMT FM playback/export is committed at3c64ae032 with183 passing cases, Full portable/Windows builds and an original83.34s application export; native/listening acceptance remains. Windows first; unsupported-codec refusal can fall back, I/O/malformed failures stay distinct. | Oct 28 / Oct 31 | Inherited / - | Listening/real-codec cases; duplicate native seek bar fixed in Sharedafd1f5d0/stable389f3e4c and BMT540a5109;33 native probe checks and actual Addvar centered seek/Stop/shutdown pass; AWEfd21080/NMTf9956a5f/OTVa700533 adopt identical controls with locked Windows builds and deployed-output equality; their GUI acceptance and FM native playback/listening remain open independently of the resolved volume report |
 | 10. M3 operations/recovery (M1.2, M2.5-2.6, M3.5) | F | Partial / Integrated / Named | Close exact-original/ordering/partial/cancel parity, checked DDX conversion, DMP reconstruction/carving and named repacker/BSA oracle gates. Accept independent inputs and optional-packing terminal behavior without changing CLI contracts. | Oct 28 / Oct 31 | Inherited / - | Current disposition of historical repacker/BSA failures |
 | 11. M4 NIF/SpeedTree (M2.1) | F | Partial / Partial / Named | Qualify required material/animation/skin strata and actual parity declines; deliberately admit production callers through existing neutral contracts. Retire compatibility only after parity. | Oct 30 / Nov 7 | Inherited / - | S4 passes150 inspected/133 compared and validated; narrow Oblivion explicit-GUI integration committed at4d088fd45 with focused and Windows checks passed; FIRE-1 authored flame-card lighting/stencil/billboard frames are implemented at03786afa3 with corrected focused tests and Windows build; original interior visual comparison remains open. Native interaction and remaining family/skin/material strata stay open |
@@ -122,7 +122,7 @@ remains unsupported as a reliable completion forecast. Animated-export bounds,
 remaining game/domain qualification and full quality closure threaten November14;
 feature scope and the November7 implementation gate remain unchanged.
 
-## Current work - October 28, 18:31 CDT
+## Current work - October 28, 18:53 CDT
 
 **Milestones:** M1 remains accepted (1/6). M2's October28 shell/GUI and current
 platform obligations are still open. November1 is at risk; November14 remains the
@@ -164,8 +164,8 @@ the required existing global Roslynator5.0.0 dependency; other locks are unchang
 Combined result settings-source-pixel-tests/settings-cache-r3-result.json SHA
 6fc762c1dc8c24d9c4b96543bcb9d3968ce68aa138a162109509e87d28d5670c retains the197 and7
 passes and verifies the final Gallery products. No unchanged Core/process reruns.
-Settings GUI, full-size512MiB process case, Full diagnostics and consumer acceptance
-remain open. Realized tiles retain their native bitmap; decoded RGBA is not kept
+The full512MiB process case is now accepted, as recorded below. Settings GUI,
+Full diagnostics and consolidated consumer acceptance remain open. Realized tiles retain their native bitmap; decoded RGBA is not kept
 in the source cache. Revisit reads disk artwork or regenerates when Off/Full applies.
 Clear/limit ancestor-link checks and unopened-owner Off refresh are repaired.
 
@@ -201,10 +201,43 @@ animated GLB/Blender fidelity, GUI journeys and broader quality gates stay open.
 Accepted prior PSP815afdca7, BoSad9256013, companionreuseabaa79b1f,
 Shadowkey entityd1500069b and startup2bf1ef0de retain their recorded scope.
 
-**Next integration:** continue the same settings lane in AWE, NMT and OTV. Read-only
-mapping finds five clean application paths and three distinct stable Shared pins; none
-yet has SettingsView. Preserve each stable branch's own changes; root reviews the59-path
-settings delta before pin adoption. No new architecture or cache wrapper is needed.
+**Settings adoption committed:** five existing AWE/NMT/OTV host files now compose Shared
+SettingsView with their existing cache owners and unchanged initialization/disposal.
+AWEc37d4e7746f4d37e8ea848e67146ab17f1fe4e42 pins1776b3766775e36799783499ea64ac380e3e774a;
+NMT7a3d76eb758385de026ea460465df591b3289ede pins3aa8ca99840569d3d540945ee95acc5ef5d42f66;
+OTVb9d338989b1e125d7671ae2d46aeee729cd9c780 pinsb9b337b7f3707a6bc9fb6ec651b8ad06ad2323d4.
+Each pin contains only the59-path qualified settings delta on its existing stable base.
+All three locked restores and affected Windows Fast builds pass: AWE101warnings,
+NMT95warnings, OTV74warnings, zero errors; matching built/deployed DLL/PDB products.
+No unchanged Core tests repeated. All six child processes retired. Original unrelated
+AWE0/NMT208/OTV4 entries remain byte-exact; explicit commits contain only3/3/2 entries.
+Receipt settings-source-pixel-tests/consumer-settings-committed-result.json SHA
+b614d1b99d2702e07557786a68ea5a6ead0691e8264a2fca143ec4f31a98109b.
+Interactive settings navigation/Off/clear/refresh/close remains open; these builds
+include inherited NMT changes without newly qualifying their unrelated behavior.
+
+**Full default-cache acceptance:** existing worker/full profile passed all8 scenarios
+in22.957s, including the production512MiB/16384entry default with two concurrent
+writers:112 stores,16 refusals, fresh-reader audit112 entries/469771436 logical bytes.
+All23 child processes retired (the2 fault-injection holders were deliberately stopped).
+Existing197 Core passes stand; the supported full profile includes the7 quick scenarios.
+Outer receipt settings-source-pixel-tests/settings-cache-full-default-r2-result.json
+SHA1068497e7a245e84711e1ec53ea4bf92481ecc45b535b22a475461f1463dfef9;
+acceptance SHA87e1ce1d85985a5dc646dc9595c4b6b7a754cfa0b2dffdb0f9f1c631a4401fb3.
+Automatic review blocked recursive folder cleanup; narrower generated-file cleanup
+succeeded:166 .thumb payloads/469789152bytes removed, all metadata/logs/receipts retained.
+The acceptance hash is unchanged; cleanup.json records this. No new harness, GUI,
+WSL or Windows-settings changes. Serial build/test leases are released.
+
+**Second feature lane, native CLI water:** current windowless world/world-terrain captures
+omit CELL water. Root delegates a bounded extension of their existing command/capture and
+result/reference owners to reuse WorldSpatialIndex/EngineCellWater and WaterRenderer12,
+with explicit on/off, admitted-water bounds and correct opaque/water/transparent order.
+Source implementation is complete in10 bounded files and under independent review;
+keep dry captures and fence/resource retirement. Opt-in --water uses the GUI orthographic
+policy at time0 with actual texture residency; perspective/night parity remains open.
+First decision checkpoint within60minutes of18:46CDT. No SDK/GPU work has started;
+root will run one coherent affected batch after source review.
 
 ### Historical October 28 continuations
 

@@ -122,7 +122,7 @@ remains unsupported as a reliable completion forecast. Animated-export bounds,
 remaining game/domain qualification and full quality closure threaten November14;
 feature scope and the November7 implementation gate remain unchanged.
 
-## Current work - October 28, 10:03 CDT
+## Current work - October 28, 10:15 CDT
 
 The initial r5 frozen-source Windows batch ended at00:14CDT: locked restore passed,
 then the Full portable/Tests graph hit its1560second outer deadline. No compiler
@@ -140,7 +140,7 @@ successful locked restore/assets and writes distinct logs/results. Preflight pas
 The current canonical **481943e9a** is separately guarded: its12-path delta from
 frozen source is review tooling only. No source commit is relabeled. All127dirty
 files are protected, including125new candidates explicitly excluded from this
-platform checkpoint. No further canonical edits/commits until this batch releases.
+platform checkpoint. The frozen platform batch released at10:12CDT; its source identity stays historical. The later combined feature batch now owns the SDK window.
 Portable/Tests Full compilation passed in27m32.40s with14117warning occurrences
 and0errors. All140selected Arena cases passed,0failed/0skipped,55.715seconds.
 The Full Windows publication passed in1706.71seconds; published help, actor/world
@@ -155,23 +155,27 @@ The first guest attempt passed source/locked-restore/assets checks, then failed
 after26.95s of dependency compilation: SharpGLTF embeds source and CS2045 refuses
 DebugType=None. This was not an observed memory failure; the main compiler never
 ran. Its failed receipt/logs remain, and owned Ubuntu retired09:53/settings unchanged.
-Reviewed C2 **exec92428** started10:02CDT, reuses the exact restored graph without
-recopy/restore, enables portable PDBs only for dependencies, and keeps the reduced
-main compile unchanged. Its source and exact-assets checks passed; dependencies
-passed48.8s; the isolated application compiler started10:03:43CDT with4525
-source files and all generators/resources/references retained. All new outputs
-use C2 names; C1 evidence stays sealed.
-Actual Linux source/CLI and GUI/layout acceptance remain outstanding. Warnings do not
+Reviewed C2 **exec92428** accepted at10:12:16CDT. It reused the exact restored
+graph without recopy/restore, retained portable dependency PDBs, and kept the
+reduced main compile unchanged. Dependencies passed48.8s; isolated application
+compilation passed432.02s with4525sources and all generators/resources/references.
+Measured peakRSS1545600KiB. Incremental finish, fresh assets, source-built help,
+matching published CLI/runtime and final source guards all passed. The owned
+Ubuntu guest retired and .wslconfig stayed byte-identical. C1 failure is preserved.
+This closes this source-specific Windows/Linux publication and CLI checkpoint;
+GUI/layout, full Linux diagnostics and complete application/M6 acceptance remain open. Warnings do not
 close quality debt, and none of the125new feature paths was part of this build.
 Commands, all sequential and only after the previous accepted result:
 
 - Accepted Windows: `TestOutput/deadline-platform-20261024/m2-bmt-platform-20261027-r5/windows-c1.ps1 -ExpectedInputSha256 96fc6a290e43bcf2deed76d6deb4f510a9f7f97ca4e713bd05ed8db537e8e6db -Execute` (do not rerun).
 - Accepted Linux host exec17930 (do not rerun): same folder, `linux-host-c1.ps1 -ExpectedInputSha256 e98e71ba4a27e18a3f42c25e1445c7ced4288ea4db2810faf84560e8354beb19 -Execute`.
-- Failed guest C1 preserved; do not rerun. Active continuation: `linux-guest-c2.ps1 -ExpectedInputSha256 ad72dfd52c4ff4fce00dc7ac3a752e0f9205e76f3dc24e9f0023019694408b84 -Execute`.
+- Failed guest C1 preserved; accepted C2, do not rerun: `linux-guest-c2.ps1 -ExpectedInputSha256 ad72dfd52c4ff4fce00dc7ac3a752e0f9205e76f3dc24e9f0023019694408b84 -Execute`.
 
-After Windows/host C1 and guest C2 accept, rebind the prepared attachment to the
-explicit C2 guest result, then reuse the existing text-only native-image
-recipient attachment: `magick-relink-inputs/inventory-provenance.json` and
+The text-only native-image attachment now binds accepted Windows/host C1 and
+explicit guest C2, retaining the failed C1 guest receipt separately.
+Result bmt-native-source-attachments-c2-result.json is accepted; two new
+IMAGE-NATIVE-SOURCE.md sidecars and an additive inventory entry preserve21existing
+materials and historical binding bytes. Existing references: `magick-relink-inputs/inventory-provenance.json` and
 `recipient-notice-attachments-20261027-result.json` under deadline-platform.
 Preserve the earlier bindings; add these exact source/pin/results and one
 IMAGE-NATIVE-SOURCE.md per new publication, with working relative material links.
@@ -181,7 +185,7 @@ identity698904771e316fb34b2991c0055189088e773e143934f4385bd29eef1bb06d90.
 No SDK/WSL rerun or binary/media copy is needed. This local attachment does not
 close the separate recipient-terms or portable external-delivery obligations.
 
-The next feature batch is integrated in canonical source but **uncommitted and
+The feature batch is integrated in canonical source but **uncommitted and
 unqualified**: Battlespire sky/background-water41paths, Daggerfall arrival
 wilderness65paths, FNV explicit selected-INI speech head settings19paths. Package
 base checks and independent source reviews passed; no overlaps with one another
@@ -210,18 +214,22 @@ produces5% saturation under the existing evaluator. The posted CLI uses center-c
 baseIMGS only and omits that weather effect; GUIautomatic already applies it.
 Camera height is not the selection coordinate and the grade covers the whole
 image. No quest-script effect or arbitrary grayscale is needed to explain this
-chain. A source-only correction reusing existing automatic-weather selection is
-being prepared outside canonical files; no fresh render or acceptance yet.
+chain. The five-path correction reusing existing automatic-weather selection is now
+applied; no fresh render or acceptance yet.
 New publishing uses the committed481943e9a intake contract; keep8768
 and original feedback/media until import and late-feedback drain are verified.
 The existing decision-f76-measured-run-20261027 card records owner approval for
 one14GiB measured run, admitted at18GiB commit headroom and1GiB physical. It is
 queued after the current serialized chain, not started. No settings changes.
-Lydia12 then Tranquility5 patches compose in memory with the125 integrated paths:
+Lydia12 then Tranquility5 patches applied at10:13CDT atop the125 integrated paths:
 140distinct feature files,2095unique resource keys, no overlapping resource keys.
 The candidate README records one50-class focused selection (619expected cases,
 actual discovery remains authoritative), separate GPU/performance checks and
-existing capture commands. No second feature build was started during C1.
+existing capture commands. C1/C2 released first. Combined feature **exec75559** is now live: portable child60356,
+one Fast portable/Tests build,619expected focused CPUcases,then one Windows build.
+Input754a24cce40ea663c3c77fba164e1f5ddde0db11593f480ccd0d5270cac78e6e
+binds140featurepaths and the two unchanged owner files. All source/pin changes and
+peer SDK work wait for this coherent batch; GUI and native captures remain separate.
 Owner feedback04936f61 identifies a real Lydia Loop seam: current
 BethesdaViewerRenderSession12.Update (lines572-576) callsSelectNeutralPosePlayback
 at the7.133333second event boundary, resets time/evaluator, and blends nothing.
@@ -245,10 +253,10 @@ Independent review caught and repaired an edited-parent exemption gap; all activ
 selected state machines are now checked after traversal. Capture stop-clock
 initialization was also corrected. Root reviewed the candidate and source proof;
 patch applicability passes, but compile/tests/capture/visual acceptance remain open.
-After C1 releases, apply its hunks alongside the five-path Tranquility candidate
-(both edit separate English resource entries) before the one coherent feature
-batch. Add their existing targeted classes and original-source cases to that batch.
-No canonical application yet. A new20second continuous Lydia video requires a
+Applied its hunks alongside the five-path Tranquility candidate, preserving the
+existing FNV resources and2095unique keys. Existing targeted classes and original
+source cases are included in the one combined feature batch.
+Both candidates are applied and included in exec75559. A new20second continuous Lydia video requires a
 desktop window; the prepared CLI capture can establish continuation through9.15625s
 without claiming visual seam acceptance or full AI behavior.
 

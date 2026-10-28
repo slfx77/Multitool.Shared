@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
@@ -193,7 +195,7 @@ public sealed class ModelGltfFidelitySummaryTests
         var graph = Graph();
         var before = graph.Extras!.ToJsonString();
         var uniqueRows = Enumerable.Range(0, RepeatedCount)
-            .Select(index => Row(index, description: RepeatedDescription + index)).ToArray();
+            .Select(index => Row(index, description: new string('r', 2048) + index)).ToArray();
         Assert.Throws<NotSupportedException>(() => ModelGltfCarriers.Apply(graph, source, uniqueRows,
             TestContext.Current.CancellationToken));
         Assert.Equal(before, graph.Extras!.ToJsonString());
@@ -205,6 +207,83 @@ public sealed class ModelGltfFidelitySummaryTests
         cancellation.Cancel();
         Assert.Throws<OperationCanceledException>(() =>
             ModelGltfCarriers.Apply(graph, source, RepeatedRows(), cancellation.Token));
+        Assert.Equal(before, graph.Extras!.ToJsonString());
+    }
+
+    /// <summary>Retail-shaped per-primitive evidence fits without changing targets, Unicode text or existing group schemas.</summary>
+    /// <param name="includeElementGroup">Whether the final reservation includes a compact material declaration.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ManyPrimitivesRetainEveryClaimAfterExactTextReservation(bool includeElementGroup)
+    {
+        const int primitiveCount = 878;
+        var description = new string('r', 200) + " \u00e9 \u6f22 \U00010400 <>&\"\\\n";
+        var bounds = new ModelFidelityBounds("position \u00e9", "m\"", 1, .25);
+        var rows = Enumerable.Range(0, primitiveCount).SelectMany(primitive =>
+            Enumerable.Range(0, 3).Select(feature => new ModelFidelityRow(
+                new SceneElementRef(SceneElementKind.Primitive, 0, primitive), "geometry/" + feature,
+                ModelFidelityOutcome.Exact, "geometry.retained", description, bounds))).ToList();
+        if (includeElementGroup)
+        {
+            rows.Add(ElementRow(SceneElementKind.Material, 0));
+            rows.Add(ElementRow(SceneElementKind.Material, 1));
+        }
+
+        var graph = Graph();
+        ModelGltfCarriers.Apply(graph, Source(0, primitiveCount, materialCount: 2), rows,
+            TestContext.Current.CancellationToken);
+        var carrier = graph.Extras!["multitoolFidelity"]!;
+        var retained = carrier["rows"]!.AsArray();
+        Assert.Equal(primitiveCount * 3, retained.Count);
+        for (var index = 0; index < retained.Count; index++)
+        {
+            var row = retained[index]!;
+            var original = rows[index];
+            Assert.True(Matches(row, original.Target, original.FeatureId));
+            Assert.Equal(original.Description, row["description"]!.GetValue<string>());
+            Assert.Equal(original.Outcome!.ToString(), row["outcome"]!.GetValue<string>());
+            Assert.Equal(original.ReasonCode, row["reasonCode"]!.GetValue<string>());
+            Assert.Equal(bounds.Domain, row["bounds"]!["domain"]!.GetValue<string>());
+            Assert.Equal(bounds.Unit, row["bounds"]!["unit"]!.GetValue<string>());
+            Assert.Equal(bounds.MaximumError, row["bounds"]!["maximumError"]!.GetValue<double>());
+            Assert.Equal(bounds.ObservedError, row["bounds"]!["observedError"]!.GetValue<double>());
+        }
+
+        if (includeElementGroup)
+        {
+            AssertSummary(carrier, rows.Count, 3);
+            Assert.Equal(rows.Count, RepresentedCount(carrier));
+            Assert.Equal(new[] { 0, 1 }, ExpandedIndices(Assert.Single(carrier["groups"]!.AsArray())!));
+        }
+        else
+        {
+            Assert.Null(carrier["schemaVersion"]);
+            Assert.Null(carrier["groups"]);
+        }
+
+        Assert.InRange(Encoding.UTF8.GetByteCount(graph.Extras.ToJsonString()), 1,
+            ModelGltfCarriers.MaximumMetadataBytes);
+    }
+
+    /// <summary>Escaping can exceed the carrier limit even when the source UTF-8 text fits; rejection remains atomic.</summary>
+    /// <param name="character">A non-ASCII or HTML-sensitive character that default JSON encoding must escape.</param>
+    [Theory]
+    [InlineData('\u6f22')]
+    [InlineData('<')]
+    public void EscapedTextOverBudgetPreservesExistingExtras(char character)
+    {
+        const int count = 700;
+        var description = new string(character, 1100);
+        Assert.True((long)Encoding.UTF8.GetByteCount(description) * count < ModelGltfCarriers.MaximumMetadataBytes);
+        Assert.True((long)JsonEncodedText.Encode(description).EncodedUtf8Bytes.Length * count >
+            ModelGltfCarriers.MaximumMetadataBytes);
+        var rows = Enumerable.Range(0, count).Select(primitive => ElementRow(SceneElementKind.Primitive, 0,
+            description, primitive: primitive)).ToArray();
+        var graph = Graph();
+        var before = graph.Extras!.ToJsonString();
+        Assert.Throws<NotSupportedException>(() => ModelGltfCarriers.Apply(graph, Source(0, count), rows,
+            TestContext.Current.CancellationToken));
         Assert.Equal(before, graph.Extras!.ToJsonString());
     }
 

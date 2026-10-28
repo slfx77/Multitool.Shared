@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
@@ -204,9 +205,15 @@ internal static class ModelGltfCarriers
             {
                 summary = ModelGltfFidelitySummary.CreateWithElements(rows, row => NormalProvenance(source, row),
                     row => ReservesRenderState(source, row), cancellationToken);
-                if (summary.Groups.Count == 0) throw;
-                ReserveMetadata(source, summary.Rows, layers, affineNodes, billboardEvidence, cancellationToken,
-                    summary.Groups);
+                if (!TryReserveSummary(source, summary, layers, affineNodes, billboardEvidence, cancellationToken))
+                {
+                    // The six-bytes-per-character estimate can still reject ordinary text in a large world mesh.
+                    // Keep all structure and other carrier reservations; measure only bounded fidelity strings using
+                    // the same default JSON escaping as publication. Existing successful schemas remain unchanged.
+                    if (summary.Groups.Count == 0) summary = null;
+                    ReserveMetadata(source, summary?.Rows ?? rows, layers, affineNodes, billboardEvidence,
+                        cancellationToken, summary?.Groups, exactFidelityText: true);
+                }
             }
         }
 
@@ -289,13 +296,15 @@ internal static class ModelGltfCarriers
     /// <param name="billboardEvidence">The bounded exact-text table shared by repeated billboard evidence fields.</param>
     /// <param name="cancellationToken">Cancellation observed for each row and layer.</param>
     /// <param name="groups">Optional compact morph declarations with exact source-target ranges.</param>
+    /// <param name="exactFidelityText">Whether to count actual JSON escaping for already bounded fidelity strings.</param>
     /// <exception cref="ArgumentException">A fidelity row is null or targets a missing element.</exception>
     /// <exception cref="NotSupportedException">The conservative reservation exceeds the carrier budget.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     private static void ReserveMetadata(ModelDocument source, IReadOnlyList<ModelFidelityRow> rows,
         ModelGltfLayerPlan? layers,
         IReadOnlyDictionary<int, ModelGltfAffineNode>? affineNodes, ModelGltfBillboardEvidence billboardEvidence,
-        CancellationToken cancellationToken, IReadOnlyList<ModelGltfFidelityGroup>? groups = null)
+        CancellationToken cancellationToken, IReadOnlyList<ModelGltfFidelityGroup>? groups = null,
+        bool exactFidelityText = false)
     {
         long reserved = 4096;
         Reserve(ref reserved, ModelGltfAnimationMetadata.Reservation(source, layers, cancellationToken));
@@ -312,7 +321,7 @@ internal static class ModelGltfCarriers
             cancellationToken.ThrowIfCancellationRequested();
             if (row is null) throw new ArgumentException("A fidelity row is null.", nameof(rows));
             ValidateTarget(source, row.Target);
-            ReserveFidelityRow(ref reserved, row);
+            ReserveFidelityRow(ref reserved, row, exactFidelityText);
             if (NormalProvenance(source, row) is { } normals)
                 ReserveText(ref reserved, normals.RuleId);
             if (row.Target.Kind == SceneElementKind.Material && row.Outcome == ModelFidelityOutcome.Degraded &&
@@ -331,7 +340,7 @@ internal static class ModelGltfCarriers
             foreach (var group in groups)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                ReserveFidelityRow(ref reserved, group.Row);
+                ReserveFidelityRow(ref reserved, group.Row, exactFidelityText);
                 // Includes the summary header, target descriptor and worst-case decimal Int32 range pairs.
                 Reserve(ref reserved, 512 + (long)group.Ranges.Count * 32);
                 if (group.NormalProvenance is { } normals) ReserveText(ref reserved, normals.RuleId);
@@ -385,18 +394,40 @@ internal static class ModelGltfCarriers
         }
     }
 
-    /// <summary>Reserves the fixed feature structure and worst-case escaping of its original text.</summary>
+    /// <summary>Reserves the fixed feature structure and the JSON escaping of its original bounded text.</summary>
     /// <param name="reserved">The accumulated bounded metadata reservation.</param>
     /// <param name="row">An original singleton or one representative compact declaration.</param>
+    /// <param name="exactText">Whether to count actual default JSON escaping instead of its worst-case expansion.</param>
     /// <exception cref="NotSupportedException">The conservative four MiB reservation is exceeded.</exception>
-    private static void ReserveFidelityRow(ref long reserved, ModelFidelityRow row)
+    private static void ReserveFidelityRow(ref long reserved, ModelFidelityRow row, bool exactText = false)
     {
         Reserve(ref reserved, 1024);
-        ReserveText(ref reserved, row.FeatureId);
-        ReserveText(ref reserved, row.ReasonCode);
-        ReserveText(ref reserved, row.Description);
-        ReserveText(ref reserved, row.Bounds?.Domain);
-        ReserveText(ref reserved, row.Bounds?.Unit);
+        ReserveFidelityText(ref reserved, row.FeatureId, exactText);
+        ReserveFidelityText(ref reserved, row.ReasonCode, exactText);
+        ReserveFidelityText(ref reserved, row.Description, exactText);
+        ReserveFidelityText(ref reserved, row.Bounds?.Domain, exactText);
+        ReserveFidelityText(ref reserved, row.Bounds?.Unit, exactText);
+    }
+
+    /// <summary>Counts one fidelity string with the same default escaping used by the published JSON.</summary>
+    /// <param name="reserved">The accumulated bounded metadata reservation.</param>
+    /// <param name="value">A validated fidelity field, or null; never arbitrary source evidence.</param>
+    /// <param name="exactText">Whether to use its escaped UTF-8 length instead of six bytes per UTF-16 character.</param>
+    /// <remarks>
+    ///     ModelFidelityRow and ModelFidelityBounds validate these fields before reservation. The largest is an
+    ///     8,192-character description, whose escaped representation is at most 49,152 bytes. Every row and
+    ///     group observes cancellation before entering this bounded operation. Other carriers keep their reservations.
+    /// </remarks>
+    /// <exception cref="NotSupportedException">The four MiB metadata reservation is exceeded.</exception>
+    private static void ReserveFidelityText(ref long reserved, string? value, bool exactText)
+    {
+        if (!exactText)
+        {
+            ReserveText(ref reserved, value);
+            return;
+        }
+
+        Reserve(ref reserved, 4 + (value is null ? 0 : JsonEncodedText.Encode(value).EncodedUtf8Bytes.Length));
     }
 
     /// <summary>Copies all sixteen original matrix values under exact source/output/helper indices.</summary>

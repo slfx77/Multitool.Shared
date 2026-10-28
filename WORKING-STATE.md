@@ -122,7 +122,7 @@ remains unsupported as a reliable completion forecast. Animated-export bounds,
 remaining game/domain qualification and full quality closure threaten November14;
 feature scope and the November7 implementation gate remain unchanged.
 
-## Current work - October 28, 08:38 CDT
+## Current work - October 28, 09:06 CDT
 
 The initial r5 frozen-source Windows batch ended at00:14CDT: locked restore passed,
 then the Full portable/Tests graph hit its1560second outer deadline. No compiler
@@ -140,6 +140,11 @@ The current canonical **481943e9a** is separately guarded: its12-path delta from
 frozen source is review tooling only. No source commit is relabeled. All127dirty
 files are protected, including125new candidates explicitly excluded from this
 platform checkpoint. No further canonical edits/commits until this batch releases.
+Portable/Tests Full compilation passed in27m32.40s with14117warning occurrences
+and0errors. All140selected Arena cases passed,0failed/0skipped,55.715seconds.
+The Windows publication is now active (child49040,45minute cap); published
+output/CLI guards and Linux stages remain outstanding. These warnings do not
+close quality debt, and none of the125new feature paths was part of this build.
 Commands, all sequential and only after the previous accepted result:
 
 - Active Windows: `TestOutput/deadline-platform-20261024/m2-bmt-platform-20261027-r5/windows-c1.ps1 -ExpectedInputSha256 96fc6a290e43bcf2deed76d6deb4f510a9f7f97ca4e713bd05ed8db537e8e6db -Execute`.
@@ -162,7 +167,17 @@ feedback events/42526bytes, including the newly approved Apocalypse card. New ow
 approvals for Tranquility placed geometry and Daggerfall point sampling should be
 archived with their feedback. Shadowkey elevated-camera/pink-tree feedback is sent
 to Bethesda's active work; Foundation retains Tranquility image-space and Lydia
-loop replies. New publishing uses the committed481943e9a intake contract; keep8768
+loop replies. Tranquility image-space feedback is now explained by a bounded
+original-record read (about46KiB): WRLD000244A7 -> TranquilityClimate0002BF98 ->
+sole100% weather TranquilityClear0002BF97 -> all four time-band IMAD references
+TranquilityLaneISFX00054E22. Its non-animatable saturation multiplier0/addend0.05
+produces5% saturation under the existing evaluator. The posted CLI uses center-cell
+baseIMGS only and omits that weather effect; GUIautomatic already applies it.
+Camera height is not the selection coordinate and the grade covers the whole
+image. No quest-script effect or arbitrary grayscale is needed to explain this
+chain. A source-only correction reusing existing automatic-weather selection is
+being prepared outside canonical files; no fresh render or acceptance yet.
+New publishing uses the committed481943e9a intake contract; keep8768
 and original feedback/media until import and late-feedback drain are verified.
 Owner feedback04936f61 identifies a real Lydia Loop seam: current
 BethesdaViewerRenderSession12.Update (lines572-576) callsSelectNeutralPosePlayback
@@ -173,6 +188,26 @@ transition blending are not qualified. Existing two-wrap control checks at52285f
 prove controls only, not seamless motion. Next actor correction must preserve leaf
 clocks across the event boundary under a qualified continuation policy, then check
 poses across actual leaf wraps and replace the video; no arbitrary crossfade claim.
+The new static proof finds no PickNewIdle match among303selected transitions,
+disabled special-event slots, no selected listeners and a no-op clip event handler.
+The external handler only sets AI request flags. A source-only candidate therefore
+admits the exact original trigger under frozen actor inputs while preserving
+independent leaf clocks; later AI selection and crossfade remain unqualified.
+It also keeps pause/resume beyond the display horizon from rewinding the clock.
+The12-path candidate is complete at
+bmt-skyrim-initial-pose-20261026/loop-continuation-candidate under the existing
+deadline-platform evidence folder; patch SHA256
+c1a3ddb524852f46a404aad0dca3ca655f39e68ce1882e7b7647bed2d3a6c92d.
+Independent review caught and repaired an edited-parent exemption gap; all active
+selected state machines are now checked after traversal. Capture stop-clock
+initialization was also corrected. Root reviewed the candidate and source proof;
+patch applicability passes, but compile/tests/capture/visual acceptance remain open.
+After C1 releases, apply its hunks alongside the five-path Tranquility candidate
+(both edit separate English resource entries) before the one coherent feature
+batch. Add their existing targeted classes and original-source cases to that batch.
+No canonical application yet. A new20second continuous Lydia video requires a
+desktop window; the prepared CLI capture can establish continuation through9.15625s
+without claiming visual seam acceptance or full AI behavior.
 
 
 NMT M2 Windows/Linux checkpoint at94436573/Shared537a4edf is accepted for the recorded platform scope. Full Windows publication919.12s, Windows CLI72operations/localized help and2original image conversions pass. Full Linux host publication328.84s passes; actual Linux source build129.68s reports55existing warnings/0errors, and published CLI runtime/error behavior plus2original conversions/pixel expectations pass. Same committed source manifest33912fbf;215 inherited dirty entries preserved. The scheduled guest completed22:50CDT, retired its owned Ubuntu instance and preserved existing2GiB settings. Results: nmt-windows-checks-r3-result.json, nmt-linux-host-checks-r3-result.json, nmt-linux-guest-r3-result.json under TestOutput/deadline-platform-20261024/m2-nmt-platform-20261027-r3. Checks-only corrections retained the original failures: Windows CRLF/LF notice expectations and one Windows-only notice erroneously required on Linux; no rebuild or binary replacement. This closes NMT's named platform checkpoint, not all application/shell/M2 criteria.
@@ -181,12 +216,13 @@ NMT v3 native-model adoption is committed atafedc6d5caf1bba0e0fb887c07f99eb442d2
 
 The owner confirms WSL is the only Linux environment. Changed compiler-feasibility trial m2-linux-bmt-20261027-r4 is ACCEPTED for retained540a5109/pin389f3e4c only; exec96525 ended0 at23:30:54CDT. All4505sources and required generators/resources/references were retained; source and5055ordered-argument guards passed. Isolated compilation ran23:22:54-23:30:36CDT, followed by finish/assets/source-built CLI help and final guards, all passed. Nullable-warning/XML/PDB output was omitted only for this constrained execution; Full quality remains required separately. The existing2GiB guest used1.75GiB heap; its owned Ubuntu instance was retired and configuration bytes preserved. Receipt: TestOutput/linux-acceptance/deadline-bmt-linux-20261027-r4/bmt-isolated-host-result.json. Historical r5 launch, now failed at the portable timeout (October28 00:14CDT), was exec35621: m2-bmt-platform-20261027-r5/windows.ps1 -ExpectedInputSha256 3d4bce552bd216220ca9e27d52c9b03fefb9904942a0322be60fe136a5e1396a -Execute. It binds BMTd9fe6727b/pin7cd2f98c (reviewed docs-only advance from e6d9c2f4a), one committed source archive acce0a12/source manifest7b619c03, and preserves both inherited files. Source/preparation guards passed. Sequence: one Full portable/Tests build and17Arena classes, one Full Windows publication/publishedCLI check; Linux host publication and current-source WSL validation follow only after the preceding workload retires. Guest preparation explicitly builds the fresh dependency graph before isolated main compilation; historical DLLs are not reused. No further SDK/GPU/WSL overlap or GUI action. NMT public native-profile documentation is separately committed at2f204bc9; archive-member native CLI support remains a gap without a qualified original positive member and no source changes were made for it.
 
-Foundation is preparing row18 selected-configuration head movement as a source-only
+Historical preparation, superseded by the integrated19-path candidate above:
+Foundation prepared row18 selected-configuration head movement as a source-only
 candidate under TestOutput/deadline-platform-20261024/bmt-fnv-head-settings-20261027.
 The independent FNV PC1.4 witness proves separate Audio pitch/roll/yaw settings
 before queue interpolation (unequal3/5/7 discriminates mapping); the original
 Fallout_default.ini supplies2/2/2. Existing playback always uses those defaults.
-Canonical BMT stays unchanged during r5. Reuse the existing preparation/native CLI
+The frozen r5 source excludes it. Reuse the existing preparation/native CLI
 and preserve exact game/BPTD/head admission; do not treat a CLI-only partial binding
 or uncompiled candidate as whole actor acceptance. Decision checkpoint: four active
 working hours from October27 23:55CDT; continue independent qualification meanwhile.

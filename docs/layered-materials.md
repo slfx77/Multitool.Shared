@@ -362,3 +362,11 @@ without them is unchanged and `schemaVersion` stays 1.
   refuses a texture program beside a stack, and a stack source has no texture layers.
 - `WorldSceneSourceLowering` drops every attribute stream that is not the primary color, which
   would remove the streams a stack or a generated layer reads (L4, B4).
+
+## Palette light programs
+
+`SceneMaterialSource.PaletteLight` is a third optional source declaration beside the texture program and the layer
+stack: the light-table, haze and decode stages of a classic software renderer over the base texture's palette indices.
+It is copied by `WithLayers` and `MapBindings` like `LayerStack`, adds no summary issue, and is drawn only by the
+palette light route; everywhere else the portable fallback (the palettized base PNG at its default palette) is drawn.
+See [palette-light-tables.md](palette-light-tables.md).

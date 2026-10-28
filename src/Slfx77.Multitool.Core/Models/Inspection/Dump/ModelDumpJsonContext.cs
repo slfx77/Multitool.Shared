@@ -38,6 +38,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpListJsonConverter<int>),
         typeof(ModelDumpListJsonConverter<short>),
         typeof(ModelDumpListJsonConverter<float>),
+        typeof(ModelDumpListJsonConverter<long>),
         typeof(ModelDumpListJsonConverter<Vector2>),
         typeof(ModelDumpListJsonConverter<Vector3>),
         typeof(ModelDumpListJsonConverter<Vector4>),
@@ -77,6 +78,8 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpListJsonConverter<SceneMaterialLayerInput>),
         typeof(ModelDumpListJsonConverter<SceneMaterialLayerBlend>),
         typeof(ModelDumpListJsonConverter<SceneMaterialLayerChannelBlend>),
+        typeof(ModelDumpListJsonConverter<ScenePaletteLightBaseTerm>),
+        typeof(ModelDumpListJsonConverter<ScenePaletteLightTerm>),
         typeof(ModelDumpListJsonConverter<SceneMaterialSourceParameter>),
         typeof(ModelDumpListJsonConverter<SceneMaterialSummaryIssue>),
         typeof(ModelDumpListJsonConverter<SceneImageMipLevel>),
@@ -100,6 +103,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(int))]
 [JsonSerializable(typeof(short))]
 [JsonSerializable(typeof(float))]
+[JsonSerializable(typeof(long))]
 [JsonSerializable(typeof(SceneDefinition))]
 [JsonSerializable(typeof(SceneNode))]
 [JsonSerializable(typeof(SceneRigidSkinBinding))]
@@ -158,6 +162,15 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(SceneMaterialLayerInput))]
 [JsonSerializable(typeof(SceneMaterialLayerBlend))]
 [JsonSerializable(typeof(SceneMaterialLayerChannelBlend))]
+[JsonSerializable(typeof(ScenePaletteLightProgram))]
+[JsonSerializable(typeof(ScenePaletteLightRow))]
+[JsonSerializable(typeof(ScenePaletteLightBaseTerm))]
+[JsonSerializable(typeof(ScenePaletteLightTerm))]
+[JsonSerializable(typeof(ScenePaletteLightValue))]
+[JsonSerializable(typeof(ScenePaletteLightInput))]
+[JsonSerializable(typeof(ScenePaletteLightPost))]
+[JsonSerializable(typeof(ScenePaletteLightLevel))]
+[JsonSerializable(typeof(ScenePaletteLightOutput))]
 [JsonSerializable(typeof(SceneMaterialSourceParameter))]
 [JsonSerializable(typeof(SceneMaterialSummaryIssue))]
 [JsonSerializable(typeof(SceneImageMipLevel))]
@@ -166,6 +179,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(IReadOnlyList<int>))]
 [JsonSerializable(typeof(IReadOnlyList<short>))]
 [JsonSerializable(typeof(IReadOnlyList<float>))]
+[JsonSerializable(typeof(IReadOnlyList<long>))]
 [JsonSerializable(typeof(IReadOnlyList<Vector2>))]
 [JsonSerializable(typeof(IReadOnlyList<Vector3>))]
 [JsonSerializable(typeof(IReadOnlyList<Vector4>))]
@@ -205,6 +219,8 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(IReadOnlyList<SceneMaterialLayerInput>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneMaterialLayerBlend>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneMaterialLayerChannelBlend>))]
+[JsonSerializable(typeof(IReadOnlyList<ScenePaletteLightBaseTerm>))]
+[JsonSerializable(typeof(IReadOnlyList<ScenePaletteLightTerm>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneMaterialSourceParameter>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneMaterialSummaryIssue>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneImageMipLevel>))]

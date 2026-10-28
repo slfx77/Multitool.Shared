@@ -102,6 +102,12 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneShaderCompiler.cs" Link="Scenes/SceneShaderCompiler.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundPipeline.cs" Link="Scenes/SceneScreenBackgroundPipeline.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundUploadState.cs" Link="Scenes/SceneScreenBackgroundUploadState.cs" />
+    <!-- The palette light route's plan, arena, constants, input layouts and pipeline declarations are portable; its native owner needs the renderer. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightRoutePlan.cs" Link="Scenes/ScenePaletteLightRoutePlan.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightGpuData.cs" Link="Scenes/ScenePaletteLightGpuData.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightInputLayout.cs" Link="Scenes/ScenePaletteLightInputLayout.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightPipelines.cs" Link="Scenes/ScenePaletteLightPipelines.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightConstants.cs" Link="Scenes/ScenePaletteLightConstants.cs" />
     <!-- The world presenter's model loading, layer lowering and composition are portable Core policy; the presenter itself needs a window. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneModelComposer.cs" Link="Worlds/WorldSceneModelComposer.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneBackgroundCounter.cs" Link="Worlds/WorldSceneBackgroundCounter.cs" />

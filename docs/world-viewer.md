@@ -991,3 +991,11 @@ Both source and scratch rent capabilities capture the request epoch at dispatch.
 Pool allocation/reuse/traffic/release-failure counters are lifetime totals. Conversion counts retain their since-Reset meaning, with old-epoch increments excluded; retention-only deactivate/activate does not zero them. `InFlight` means R and `ActualWorkers` means W. Borrowed and external-owned logical traffic are reported separately from actual pool capacities; external allocation capacity is unknown. The upload adapter avoids the older non-whole-memory `ToArray` route, uses one exact pooled copy or conversion when required, and holds ownership until synchronous native upload completion. The destination-span conversion clears transparent dirty bytes and checks cancellation.
 
 The same source delay, per-load pixel painting, faults, alpha declarations and ten-second native pan remain. Additional controls exercise actual-helper completion backlog, worker/CTS races, retired epochs, custom memory and release failures, then native borrowed/owned pixel parity, post-upload poison reuse and reentrant Reset/Retain/Deactivate cleanup. Native check additions do not replace any prior gate. Implementation staging, static review, compilation, CPU tests, native lifetime correctness and measured Gen2 performance are separate milestones; no native pass is asserted by this documentation. Existing A3 producers remain borrowed until their separately reviewed successor and lifecycle/memory qualification.
+
+## Palette light streams and placement names
+
+`WorldSceneModelComposer` restores, after the source lowering, exactly the attribute streams a material's palette light
+program selects (`WorldScenePaletteLightStreams.Restore`), and names every placement root through
+`WorldScenePlacementName.Format(instanceId, ordinal)`: "{InstanceId:X16}#{Ordinal}", the full occurrence identity a
+palette light route maps to its placement record (one instance id can be placed more than once). A composed document
+carrying restored streams needs a draw route factory. See [palette-light-tables.md](palette-light-tables.md).

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Collections.Concurrent;
-using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Composition;
 using Slfx77.Multitool.Core.Worlds;
@@ -17,7 +16,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 ///     every set and exclusive group by placement, so no group spans placements. Its source geometry forms (face lists,
 ///     point indices, attribute streams, normal provenance, unnormalized vertex normals) and its extras are lowered next
 ///     (<see cref="WorldSceneSourceLowering" />), for the same reason and without changing what is drawn; a model the
-///     lowering refuses fails the composition with the refusal's message. Placements whose key resolves to
+///     lowering refuses fails the composition with the refusal's message. The attribute streams a material's palette
+///     light program selects are then restored onto the lowered model (<see cref="WorldScenePaletteLightStreams" />),
+///     which keeps every other stream dropped. Each placement's root node is named by
+///     <see cref="WorldScenePlacementName" />, the full occurrence identity (instance id and plan ordinal) a palette light
+///     route maps to its placement record. Placements whose key resolves to
 ///     nothing are left out and counted. The rest become <see cref="ModelScenePlacement" />s with the instance's exact
 ///     transform, in plan order, and <see cref="ModelSceneComposer" /> shares each model's geometry among its placements
 ///     (D2: one decode path through <see cref="ModelDocument" />). The viewer's display settings join the lowerings:
@@ -128,7 +131,8 @@ internal sealed class WorldSceneModelComposer
             // would carry each model's extras.
             var source = WorldSceneSourceLowering.Lower(shown, key, cancellationToken);
             if (source.IsLowered) sources.Add(source);
-            models[model] = source.Document;
+            // Palette light programs read named streams through their route: restore exactly those.
+            models[model] = WorldScenePaletteLightStreams.Restore(source, cancellationToken);
         }
 
         var scene = plan.Document;
@@ -149,7 +153,7 @@ internal sealed class WorldSceneModelComposer
             var instanceIndex = plan.InstanceIndices[placement];
             var instance = scene.Instances[instanceIndex];
             // Placement identities are names in the composed document; the ordinal keeps repeated identities distinct.
-            var identity = string.Create(CultureInfo.InvariantCulture, $"{instance.Id:X16}#{placement}");
+            var identity = WorldScenePlacementName.Format(instance.Id, placement);
             placements.Add(new ModelScenePlacement(identity, model, instance.Transform));
             elementIds.Add(instance.Id);
             selectable.Add(plan.IsSelectable(placement));

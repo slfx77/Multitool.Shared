@@ -9,9 +9,10 @@ namespace Slfx77.Multitool.Core.Models;
 ///     Absent optional values stay undeclared. Finite signed, HDR, and out-of-range factors remain
 ///     unchanged; this storage contract does not normalize colors, derive roughness, multiply emission,
 ///     infer a lighting model, or establish renderer support. Render state is retained separately by SceneMaterial.
-///     An optional layer stack replaces the texture program with complete surfaces mixed by masked blends; copies
-///     made through <see cref="WithLayers" /> and <see cref="MapBindings" /> keep every member, init-only ones
-///     included.
+///     An optional layer stack replaces the texture program with complete surfaces mixed by masked blends; an optional
+///     palette light program declares how a classic software renderer lit and decoded the base texture's indices
+///     (drawn only by a palette light route). Copies made through <see cref="WithLayers" /> and
+///     <see cref="MapBindings" /> keep every member, init-only ones included.
 /// </remarks>
 public sealed class SceneMaterialSource
 {
@@ -127,6 +128,7 @@ public sealed class SceneMaterialSource
         ClearcoatRoughnessFactor = source.ClearcoatRoughnessFactor;
         ClearcoatNormalScale = source.ClearcoatNormalScale;
         LayerStack = source.LayerStack;
+        PaletteLight = source.PaletteLight;
     }
 
     /// <summary>The exact source RGBA factor.</summary>
@@ -215,6 +217,19 @@ public sealed class SceneMaterialSource
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SceneMaterialLayerStack? LayerStack { get; init; }
 
+    /// <summary>
+    ///     An optional palette light program: the light, table and decode stages a classic software renderer applied to
+    ///     the base texture's palette indices; null for an ordinary source.
+    /// </summary>
+    /// <remarks>
+    ///     The portable fields are unchanged by it: the base texture stays the palettized PNG at its default palette,
+    ///     which the stock path and every writer draw. Only a palette light draw route evaluates the program. It holds no
+    ///     binding, so <see cref="MapBindings" /> copies it unchanged. Omitted from model dumps when null, so documents
+    ///     without programs dump as before.
+    /// </remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ScenePaletteLightProgram? PaletteLight { get; init; }
+
     /// <summary>Copies every member, init-only ones included, replacing only the texture program.</summary>
     /// <param name="layers">The replacement ordered layer occurrences; null supplies an empty program.</param>
     /// <returns>The copy.</returns>
@@ -228,7 +243,7 @@ public sealed class SceneMaterialSource
     /// <summary>Copies every member, remapping every binding in the texture program and the layer stack.</summary>
     /// <param name="map">Maps one present binding; constants and absent bindings are never passed.</param>
     /// <param name="cancellationToken">Cancels between layers.</param>
-    /// <returns>The copy, with every factor, declaration, generator, vertex factor and sample clamp kept.</returns>
+    /// <returns>The copy, with every factor, declaration, generator, vertex factor, sample clamp and program kept.</returns>
     /// <exception cref="ArgumentNullException">The map is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A mapped binding is intrinsically invalid.</exception>
     /// <exception cref="ArgumentException">A mapped binding does not suit a generated layer.</exception>

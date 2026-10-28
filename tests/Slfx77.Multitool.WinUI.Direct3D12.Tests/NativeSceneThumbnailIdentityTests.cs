@@ -17,7 +17,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </summary>
 public sealed class NativeSceneThumbnailIdentityTests
 {
-    private const int MaximumLayers = (ThumbnailCacheKey.MaximumIdentityBytes - 512) / 12;
+    private const int MaximumLayers = (ThumbnailCacheKey.MaximumIdentityBytes - 640) / 12;
 
     /// <summary>Exact authored values distinguish cache recipes even when the legacy Float32 aliases coincide.</summary>
     [Fact]

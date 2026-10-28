@@ -238,3 +238,13 @@ does not establish UV addressing, filtering or every texture role's rendering
 parity. See the [material-binding receipt](validation/shared-scene-material-bindings-20261017.json).
 
 `ScenePresentationWorkspace.CreateForPose` also retains the pose evaluator’s explicit source-geometry policy, including independent rest-bound evaluation. The [presentation repair](validation/shared-source-geometry-presentation-20261017.json) preserves strict ordinary constructors; metadata retention still does not admit rendering or interchange features.
+
+## Palette light route
+
+Shared ships one application route of its own, `ScenePaletteLightRoute`, for materials carrying a palette light program
+(classic per-point light rows, tables, haze and palette decode). Register `ScenePaletteLightRouteFactory.Create` as the
+presenter's `DrawRouteFactory` for every source; a document without programs gets an empty route (stock drawing, but the
+routed admission, which retains source geometry and materials). It reads the frame
+camera through `NativeSceneDrawContext.UncorrectedEye`, `UncorrectedForward` and `IsPerspective`, which no sky or
+billboard correction rotates. See
+[palette-light-tables.md](palette-light-tables.md).

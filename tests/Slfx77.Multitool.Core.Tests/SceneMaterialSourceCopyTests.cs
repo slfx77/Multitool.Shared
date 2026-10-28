@@ -29,7 +29,8 @@ public sealed class SceneMaterialSourceCopyTests
             "BaseColor", "Unlit", "LightingModel", "Layers", "AmbientColor", "SpecularColor", "Glossiness",
             "EmissiveColor", "EmissiveMultiplier", "IndexOfRefraction", "MetallicFactor", "RoughnessFactor",
             "SpecularFactor", "NormalScale", "OcclusionStrength", "NormalGreen", "RequiredPreparation",
-            "TransmissionFactor", "ClearcoatFactor", "ClearcoatRoughnessFactor", "ClearcoatNormalScale", "LayerStack"
+            "TransmissionFactor", "ClearcoatFactor", "ClearcoatRoughnessFactor", "ClearcoatNormalScale", "LayerStack",
+            "PaletteLight"
         ],
         [typeof(SceneTextureLayer)] =
         [
@@ -83,7 +84,7 @@ public sealed class SceneMaterialSourceCopyTests
     public void PopulatedSourceSetsEveryMember()
     {
         var populated = new Dictionary<Type, HashSet<string>>();
-        Observe(PopulatedSource(), populated);
+        Observe(ProgrammedSource(), populated);
         var missing = Inventory.SelectMany(entry => entry.Value
                 .Where(name => !populated.TryGetValue(entry.Key, out var names) || !names.Contains(name))
                 .Select(name => $"{entry.Key.Name}.{name}"))
@@ -96,7 +97,7 @@ public sealed class SceneMaterialSourceCopyTests
     public void CopyHelpersKeepEveryMember()
     {
         var token = TestContext.Current.CancellationToken;
-        var source = PopulatedSource();
+        var source = ProgrammedSource();
         var relayered = source.WithLayers(source.Layers);
         Assert.NotSame(source, relayered);
         Assert.Empty(Differences(source, relayered));
@@ -113,18 +114,20 @@ public sealed class SceneMaterialSourceCopyTests
         var replaced = source.WithLayers(null);
         Assert.Empty(replaced.Layers);
         Assert.Same(source.LayerStack, replaced.LayerStack);
+        Assert.Same(source.PaletteLight, replaced.PaletteLight);
+        Assert.Same(source.PaletteLight, source.MapBindings(binding => binding, token).PaletteLight);
         Assert.Equal(["source.Layers"], Differences(source, replaced));
     }
 
     /// <summary>
     ///     Control: the rebuild composition used before this change (the 21-argument source constructor over
-    ///     8-argument layer copies) loses the generator, the vertex factor, the sample clamp and the stack, and the
-    ///     comparison sees all four, so it can fail.
+    ///     8-argument layer copies) loses the generator, the vertex factor, the sample clamp, the stack and the palette
+    ///     light program, and the comparison sees all five, so it can fail.
     /// </summary>
     [Fact]
     public void LegacyRebuildLosesTheNewMembers()
     {
-        var source = PopulatedSource();
+        var source = ProgrammedSource();
         var rebuilt = new SceneMaterialSource(source.BaseColor, source.Unlit, source.LightingModel,
             source.Layers.Select(layer => new SceneTextureLayer(layer.Role, layer.Binding, layer.Swizzle, layer.ColorOp,
                 layer.AlphaOp, layer.ResultScale, layer.Constant, layer.ClampResult)), source.AmbientColor,
@@ -136,7 +139,7 @@ public sealed class SceneMaterialSourceCopyTests
         string[] expected =
         [
             "source.LayerStack", "source.Layers[1].ClampSample", "source.Layers[1].CoordinateGenerator",
-            "source.Layers[1].VertexFactor"
+            "source.Layers[1].VertexFactor", "source.PaletteLight"
         ];
         Assert.Equal(expected, Differences(source, rebuilt).Order(StringComparer.Ordinal));
     }
@@ -148,7 +151,7 @@ public sealed class SceneMaterialSourceCopyTests
     [Fact]
     public void MapBindingsMapsEveryBindingOnce()
     {
-        var source = PopulatedSource();
+        var source = ProgrammedSource();
         var original = Bindings(source);
         Assert.Equal(8, original.Count);
         var calls = 0;
@@ -201,6 +204,27 @@ public sealed class SceneMaterialSourceCopyTests
         Assert.Equal(new SceneTextureBinding(5, 1), environment.Binding);
         Assert.Equal(new SceneTextureBinding(3, 1), result.Document.Materials[placement.MaterialOffset + 1].Texture);
         SceneValidation.ValidateStructure(result.Document, token);
+    }
+
+    /// <summary>
+    ///     The layer-stack fixture's populated source with a palette light program as well (the fixture file predates
+    ///     the program): every constructor member, the same layer instances, the stack and a Constant program.
+    /// </summary>
+    /// <returns>A source populating every inventoried member.</returns>
+    private static SceneMaterialSource ProgrammedSource()
+    {
+        var source = PopulatedSource();
+        return new SceneMaterialSource(source.BaseColor, source.Unlit, source.LightingModel, source.Layers,
+            source.AmbientColor, source.SpecularColor, source.Glossiness, source.EmissiveColor,
+            source.EmissiveMultiplier, source.IndexOfRefraction, source.MetallicFactor, source.RoughnessFactor,
+            source.SpecularFactor, source.NormalScale, source.OcclusionStrength, source.NormalGreen,
+            source.RequiredPreparation, source.TransmissionFactor, source.ClearcoatFactor,
+            source.ClearcoatRoughnessFactor, source.ClearcoatNormalScale)
+        {
+            LayerStack = source.LayerStack,
+            PaletteLight = ScenePaletteLightFixtures.ConstantProgram(new string('a', 64),
+                ScenePaletteLightValue.FromLiteral(2))
+        };
     }
 
     /// <summary>The rebase composition applies after a document of three images and one sampler.</summary>

@@ -108,6 +108,40 @@ public readonly ref struct NativeSceneDrawContext
     public Vector4 LightDirection { get { VerifyActive(); return _state.LightDirection; } }
     /// <summary>Gets corrected eye/direction XYZ, with W equal to one for perspective and zero otherwise.</summary>
     public Vector4 ViewDirection { get { VerifyActive(); return _state.ViewDirection; } }
+    /// <summary>Gets the uncorrected camera position in world space, under both lenses.</summary>
+    /// <remarks>
+    ///     Unlike <see cref="ViewDirection" />, this is never rotated into a sky or billboard node's pre-correction frame:
+    ///     it is the frame camera every draw of the frame shares.
+    /// </remarks>
+    public Vector3 UncorrectedEye
+    {
+        get
+        {
+            VerifyActive();
+            return _state.Parameters.Eye;
+        }
+    }
+
+    /// <summary>Gets the uncorrected camera forward axis in world space, shared by every draw of the frame.</summary>
+    public Vector3 UncorrectedForward
+    {
+        get
+        {
+            VerifyActive();
+            return _state.Parameters.Forward;
+        }
+    }
+
+    /// <summary>Gets whether the frame camera uses a perspective lens.</summary>
+    public bool IsPerspective
+    {
+        get
+        {
+            VerifyActive();
+            return _state.Parameters.IsPerspective;
+        }
+    }
+
     /// <summary>Gets linear RGB ambient intensity; W is reserved.</summary>
     public Vector4 Ambient { get { VerifyActive(); return _state.Parameters.Ambient; } }
     /// <summary>Gets whether this draw requires the material-bearing wireframe policy.</summary>

@@ -67,6 +67,8 @@ internal static class GalleryStrings
                 ["Gallery.Toolbar.Width"] = "Toggle narrow or wide toolbar",
                 ["Gallery.Path.Title"] = "Editable workflow path",
                 ["Gallery.Path.Label"] = "Workflow path",
+                ["Gallery.Settings.Section"] = "Gallery options",
+                ["Gallery.Settings.SectionHelp"] = "Applications add their own sections here, after the common ones they opt into.",
                 ["Gallery.Path.Description"] = "Choose sample edits the path. Apply commits it. Restore default resets both.",
                 ["Gallery.Path.Browse"] = "Choose sample",
                 ["Gallery.Path.Default"] = "Restore sample default",

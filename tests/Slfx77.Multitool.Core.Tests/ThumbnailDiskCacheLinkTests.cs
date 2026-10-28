@@ -84,12 +84,54 @@ public sealed class ThumbnailDiskCacheLinkTests
         Assert.Equal(original, File.ReadAllBytes(entry));
     }
 
+    /// <summary>Clear and Off refuse linked shard directories without deleting files or writing metadata in their targets.</summary>
+    /// <param name="disable">Whether to apply Off instead of clearing the open cache.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ClearingOrDisablingRefusesLinkedShardWithoutChangingTarget(bool disable)
+    {
+        using var folder = new ThumbnailCacheTestDirectory();
+        var directory = Path.Combine(folder.Root, "cache");
+        var cache = new ThumbnailDiskCache(directory);
+        var external = Path.Combine(folder.Root, "external");
+        Directory.CreateDirectory(external);
+        var entry = Path.Combine(external, new string('0', 64) + ".thumb");
+        var pending = Path.Combine(external, ".pending-" + new string('1', 32) + ".tmp");
+        var bytes = Enumerable.Repeat((byte)23, 84).ToArray();
+        File.WriteAllBytes(entry, bytes);
+        File.WriteAllText(pending, "Unrelated pending contents.");
+        var before = Directory.GetFiles(external).Order().ToArray();
+        var shard = Path.Combine(directory, "00");
+        CreateLink(shard, external, directory: true);
+        try
+        {
+            if (disable)
+                Assert.Throws<IOException>(() => ThumbnailDiskCache.ApplyLimit(directory, ThumbnailCacheLimit.Off,
+                    null, TestContext.Current.CancellationToken));
+            else
+                Assert.Throws<IOException>(() => cache.Clear(TestContext.Current.CancellationToken));
+
+            Assert.Equal(before, Directory.GetFiles(external).Order().ToArray());
+            Assert.Equal(bytes, File.ReadAllBytes(entry));
+            Assert.Equal("Unrelated pending contents.", File.ReadAllText(pending));
+        }
+        finally
+        {
+            Directory.Delete(shard);
+        }
+    }
+
     /// <summary>Creates an actual filesystem link or records the host's missing link privilege as a validation gap.</summary>
-    private static void CreateLink(string path, string target)
+    /// <param name="path">The test-owned link path.</param>
+    /// <param name="target">The target to preserve.</param>
+    /// <param name="directory">Whether the target is a directory.</param>
+    private static void CreateLink(string path, string target, bool directory = false)
     {
         try
         {
-            File.CreateSymbolicLink(path, target);
+            if (directory) Directory.CreateSymbolicLink(path, target);
+            else File.CreateSymbolicLink(path, target);
         }
         catch (UnauthorizedAccessException)
         {

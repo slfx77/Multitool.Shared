@@ -54,8 +54,14 @@ def expected_hits(result: dict, identities: list[str] | set[str]) -> None:
 
 
 def audit(root: Path, maximum_bytes: int, maximum_entries: int,
-          expected: dict[str, tuple[int, int]], exact_per_shard: int | None = None) -> dict:
-    """Stream every surviving entry and verify quotas, identity, revision, state and independent expected pixels."""
+          expected: dict[str, tuple[int, int]], exact_per_shard: int | None = None,
+          recorded: tuple[int, int] | None = None) -> dict:
+    """Stream every surviving entry and verify quotas, identity, revision, state and independent expected pixels.
+
+    ``recorded`` is the (bytes, entries) the root record must hold when it differs from the quotas the survivors are
+    checked against, for example (0, 0) after a canceled Off left files that nothing may serve.
+    """
+    recorded_bytes, recorded_entries = recorded if recorded is not None else (maximum_bytes, maximum_entries)
     by_digest = {key_for(identity): (identity, size) for identity, size in expected.items()}
     count = [0] * 16
     used = [0] * 16
@@ -72,7 +78,7 @@ def audit(root: Path, maximum_bytes: int, maximum_entries: int,
         size = path.stat().st_size
         logical_bytes += size
         if relative.as_posix() == ".configuration":
-            require(path.read_bytes() == b"MTCFG001" + struct.pack("<qiii", maximum_bytes, maximum_entries, 16, 16 * 1024 * 1024),
+            require(path.read_bytes() == b"MTCFG001" + struct.pack("<qiii", recorded_bytes, recorded_entries, 16, 16 * 1024 * 1024),
                     "Recorded cache defaults or quota identity differ.")
             continue
         if path.name == ".lease":
@@ -116,7 +122,7 @@ def audit(root: Path, maximum_bytes: int, maximum_entries: int,
     require(all(value == 0 or (root / f"{index:02x}/.state").is_file() for index, value in enumerate(count)),
             "A populated shard has no committed mutation state.")
     if exact_per_shard is not None:
-        require(count == [exact_per_shard] * 16, "Eviction did not retain the expected number in every shard.")
+        require(count == [exact_per_shard] * 16, "The full cache did not retain the expected number in every shard.")
     return {"entries": sum(count), "logical_bytes": logical_bytes, "shard_entries": count,
             "shard_bytes": used, "identities": sorted(hits)}
 

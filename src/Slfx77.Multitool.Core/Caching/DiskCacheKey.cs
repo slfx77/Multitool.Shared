@@ -13,6 +13,7 @@ internal sealed class DiskCacheKey
     {
         _digest = SHA256.HashData(identity);
         Digest = Convert.ToHexStringLower(_digest);
+        Value = DiskCacheDigest.FromBytes(_digest);
     }
 
     /// <summary>The fixed lowercase digest used as a safe filename.</summary>
@@ -20,4 +21,7 @@ internal sealed class DiskCacheKey
 
     /// <summary>The privately owned digest used for shard selection and entry verification.</summary>
     internal ReadOnlySpan<byte> DigestBytes => _digest;
+
+    /// <summary>The digest as the catalog's value key.</summary>
+    internal DiskCacheDigest Value { get; }
 }

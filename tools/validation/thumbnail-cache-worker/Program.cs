@@ -48,13 +48,28 @@ internal static class Program
                 if (request.Barrier is { } barrier) await WaitForBarrier(barrier, token);
                 var started = Stopwatch.GetTimestamp();
                 Emit(new { kind = "started", id = request.Id, timestamp = started });
+                var removed = 0L;
                 try
                 {
                     var hits = new HashSet<string>(StringComparer.Ordinal);
                     var writes = 0;
+                    var refused = 0;
+                    var off = 0;
+                    long pictureBytes = 0, pictureCount = 0;
                     var scansBefore = cache.RecoveryScans;
+                    var progress = new RemovalCounter(request.CancelAfterRemovals, cancellation, count => removed = count);
                     if (request.Op == "hold") await HoldFixtureLease(cache.StoragePath, request, token);
-                    else if (request.Op == "clear") cache.Clear(token);
+                    else if (request.Op == "clear") cache.Clear(progress, token);
+                    else if (request.Op == "usage")
+                    {
+                        // This instance's own measurement, so a stale catalog would show here.
+                        var usage = cache.MeasureUsage(token);
+                        pictureBytes = usage.PictureBytes;
+                        pictureCount = usage.PictureCount;
+                    }
+                    else if (request.Op == "limit")
+                        ThumbnailDiskCache.ApplyLimit(cache.StoragePath, request.LimitBytes, request.LimitEntries,
+                            progress, token);
                     else
                     {
                         for (var round = 0; round < request.Rounds; round++)
@@ -66,9 +81,14 @@ internal static class Program
                                 var pixels = Pixels(identity, request.Width, request.Height);
                                 if (request.Op == "write")
                                 {
-                                    if (!cache.TryStore(key, new DecodedImage(request.Width, request.Height, pixels), token))
-                                        throw new IOException(cache.LastError ?? "An eligible probe image was declined.");
-                                    writes++;
+                                    // A full cache refuses without evicting; refusals are counted, never failures.
+                                    switch (cache.Store(key, new DecodedImage(request.Width, request.Height, pixels), token))
+                                    {
+                                        case ThumbnailStoreOutcome.Stored or ThumbnailStoreOutcome.AlreadyStored: writes++; break;
+                                        case ThumbnailStoreOutcome.Full: refused++; break;
+                                        case ThumbnailStoreOutcome.Off: off++; break;
+                                        default: throw new IOException(cache.LastError ?? "An eligible probe image was declined.");
+                                    }
                                 }
                                 else if (cache.TryRead(key, token) is { } hit)
                                 {
@@ -83,13 +103,15 @@ internal static class Program
                         }
                     }
                     Emit(new { kind = "result", id = request.Id, status = "ok", hits = hits.Order().ToArray(), writes,
-                        requests = request.Keys.Length * request.Rounds, recoveryScans = cache.RecoveryScans,
-                        recoveryScanDelta = cache.RecoveryScans - scansBefore, started, completed = Stopwatch.GetTimestamp(),
+                        refused, off, removed, pictureBytes, pictureCount, requests = request.Keys.Length * request.Rounds,
+                        recoveryScans = cache.RecoveryScans, recoveryScanDelta = cache.RecoveryScans - scansBefore,
+                        maximumBytes = cache.MaximumBytes, maximumEntries = cache.MaximumEntries, isOff = cache.IsOff,
+                        started, completed = Stopwatch.GetTimestamp(),
                         milliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds });
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
-                    Emit(new { kind = "result", id = request.Id, status = "canceled",
+                    Emit(new { kind = "result", id = request.Id, status = "canceled", removed,
                         milliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds });
                     lifetime.Token.ThrowIfCancellationRequested();
                 }
@@ -177,6 +199,21 @@ internal static class Program
         }
         Emit(new { kind = "held", id = request.Id, shard, dirty = request.Dirty });
         await Task.Delay(Timeout.InfiniteTimeSpan, token);
+    }
+
+    /// <summary>Counts removals reported synchronously by the cache and cancels the request after a chosen count.</summary>
+    /// <param name="cancelAfter">Cancels once this many removals are reported; zero never cancels.</param>
+    /// <param name="cancellation">The request's own cancellation source.</param>
+    /// <param name="removed">Receives the running count.</param>
+    private sealed class RemovalCounter(int cancelAfter, CancellationTokenSource cancellation, Action<long> removed)
+        : IProgress<ThumbnailCacheProgress>
+    {
+        /// <summary>Records one removal and cancels at the chosen count.</summary>
+        public void Report(ThumbnailCacheProgress value)
+        {
+            removed(value.Removed);
+            if (cancelAfter > 0 && value.Removed >= cancelAfter) cancellation.Cancel();
+        }
     }
 
     /// <summary>Flushes one deliberately incomplete cache-owned artifact while holding its shard exclusively.</summary>

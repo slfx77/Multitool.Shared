@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Graphics;
+using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Images;
 using Slfx77.Multitool.WinUI.Localization;
@@ -52,7 +53,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly ImagePreviewControl _image = new() { MinHeight = 280, FilteringEnabled = false };
     private readonly TextBlock _sourceName = new();
     private readonly CheckBox _capabilities = new() { IsChecked = true };
-    private readonly ThemeLanguageSettings _settings;
+    private readonly SettingsView _settings;
+    private readonly ApplicationThumbnailCache _thumbnailCache = new("ControlGallery");
     private readonly ScrollViewer _media;
     private SyntheticPlaybackSession _source = new();
     private GeneratedWaveSource _nativeSource = new();
@@ -74,7 +76,7 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         Title = _shell.Title;
         _localization.Bind(_shell.StatusElement, TextBlock.TextProperty, "Gallery.Status");
         BuildTitleActions();
-        _settings = new ThemeLanguageSettings(_localization, "Slfx77.Multitool.ControlGallery", _shell);
+        _settings = BuildSettings();
         _media = BuildMedia();
         var workspace = new Grid();
         workspace.Children.Add(_media);
@@ -463,6 +465,23 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         return BitmapHelper.CreateFromRgba(dimension, dimension, pixels);
     }
 
+    /// <summary>
+    ///     Composes the common settings page the applications adopt: Appearance and Language, one gallery section and the
+    ///     thumbnail cache section over the gallery's own folder (Slfx77/ControlGallery/Thumbnails), never an application's.
+    /// </summary>
+    private SettingsView BuildSettings()
+    {
+        var header = new TextBlock();
+        _localization.Bind(header, TextBlock.TextProperty, "Gallery.Settings.Section");
+        var note = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        _localization.Bind(note, TextBlock.TextProperty, "Gallery.Settings.SectionHelp");
+        return new SettingsView(_localization, "Slfx77.Multitool.ControlGallery", _shell)
+            .AddAppearance()
+            .AddLanguage()
+            .AddSection(new SettingsSection("Gallery.Settings.Section", header, note))
+            .AddThumbnailCache(_thumbnailCache);
+    }
+
     /// <summary>Loads the gallery's own theme/language preferences without touching another application's settings.</summary>
     private async void OnLoaded(object sender, RoutedEventArgs args)
     {
@@ -475,6 +494,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     {
         var settings = ReferenceEquals(args.SelectedItem, _shell.SettingsNavigationItem);
         _settings.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
+        // The cache section measures again each time Settings becomes the visible destination.
+        if (settings) _ = _settings.RefreshAsync();
         var toolbar = args.SelectedItem is NavigationViewItem { Tag: "toolbar" };
         _toolbarPage.Visibility = toolbar ? Visibility.Visible : Visibility.Collapsed;
         var layout = args.SelectedItem is NavigationViewItem { Tag: "layout" };

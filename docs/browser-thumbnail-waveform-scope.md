@@ -117,11 +117,18 @@ offscreen jobs per renderer and retain source leases until their work drains.
 ## Cache and source lifetime
 
 Persist thumbnail artwork across application restarts in shared cache storage
-code, using a per-user, per-application directory and an initial 512 MiB disk
-budget per application. Retain bounded memory caching and visible-item scheduling.
-Use atomic writes, bounded eviction and recovery from corrupt entries. Provide
-Clear thumbnail cache beside its workflow; global settings remain theme and
-language.
+code, using a per-user, per-application directory and a per-application limit the
+user sets: 0 (off) to 16 GiB in 16 MiB steps, default 512 MiB. At the limit the
+cache stops saving and new thumbnails are drawn when shown; 0 means always drawn,
+nothing read or written. Retain visible-item scheduling, but no successful RGBA
+results in the session cache. A tile releases its native bitmap when it scrolls
+off; after recycling, read a saved thumbnail when available or generate it again
+when Off or Full prevented saving it. Keep negative and declined results bounded.
+Use atomic writes and recovery from corrupt entries. Provide Clear
+thumbnail cache beside its workflow and on the settings page, which also shows
+the size in use, the limit, the folder and Open folder (owner decision of
+October 27, 2026, which supersedes "global settings remain theme and language";
+see [settings.md](settings.md)).
 
 A persistent key includes source and companion content fingerprints, stable
 source/occurrence identity, decoding/rendering recipe version and requested pixel

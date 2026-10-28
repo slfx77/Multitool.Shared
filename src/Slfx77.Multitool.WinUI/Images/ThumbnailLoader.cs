@@ -44,9 +44,9 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <param name="dispatcher">The owning UI dispatcher used only for completed thumbnail publication.</param>
     /// <param name="cellPixels">Positive decoded thumbnail extent.</param>
     /// <param name="deviceScale">Positive finite scale used by the realized tiles.</param>
-    /// <param name="maximumCacheEntries">Positive resident entry limit per source, including negative results.</param>
+    /// <param name="maximumCacheEntries">Positive non-image result limit per source, including negative and declined results.</param>
     /// <param name="maximumCacheBytes">
-    ///     Positive estimated pixel/diagnostic byte limit per source, independent of the disk
+    ///     Positive estimated diagnostic/metadata byte limit per source, independent of the disk
     ///     cache.
     /// </param>
     /// <param name="decoderOwner">
@@ -110,7 +110,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         return new ValueTask(_disposal);
     }
 
-    /// <summary>Releases the current worker and all cached decoded images once.</summary>
+    /// <summary>Releases the current worker and all cached non-image results once.</summary>
     public void Dispose()
     {
         ThrowIfSynchronousRetirementReentry();
@@ -148,7 +148,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         }, cancellationToken);
     }
 
-    /// <summary>Publishes a source whose bounded cached result includes image pixels and immutable diagnostic messages.</summary>
+    /// <summary>Publishes a source with image results and a bounded cache of results without artwork.</summary>
     /// <param name="decode">
     ///     Returns fitted pixels and messages, including messages from a persistent image-cache hit; null is
     ///     a negative result and <see cref="ThumbnailContent.Declined" /> a deliberate refusal with its reason. Its token
@@ -156,9 +156,10 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// </param>
     /// <param name="cancellationToken">The source snapshot's retirement token.</param>
     /// <remarks>
-    ///     Messages are cached and published under the same source and realization checks as pixels; producers never
-    ///     dispatch UI updates. A declined result is cached and published as a failure is, but its tile shows its
-    ///     declined glyph and reason instead of the failure marker.
+    ///     Pixels and messages are published under the same source and realization checks; producers never dispatch
+    ///     UI updates. Only results without artwork are cached. A realized tile owns its native bitmap; after recycling,
+    ///     a new request calls the producer again, which may read saved pixels from disk. A declined result is cached
+    ///     and published as a failure is, but its tile shows its declined glyph and reason instead of the failure marker.
     /// </remarks>
     public void BeginContentSession(Func<TReference, int, CancellationToken, ThumbnailContent?> decode,
         CancellationToken cancellationToken = default)
@@ -307,7 +308,8 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <param name="item">The realized source occurrence requesting artwork.</param>
     /// <remarks>
     ///     Expected data and external-decoder failures retain a null cache result until eviction or source refresh, and a
-    ///     declined result is retained the same way. Cancellation never publishes a failure marker. A decode its tile
+    ///     declined result is retained the same way. Image results are published without retaining their RGBA buffers
+    ///     in the session cache. Cancellation never publishes a failure marker. A decode its tile
     ///     canceled is neither cached nor published and a failure it raised is obsolete; a tile realized again meanwhile
     ///     is queued again. Unexpected faults remain observable through the worker.
     /// </remarks>
@@ -332,7 +334,7 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
                 session.Token.ThrowIfCancellationRequested();
                 // A decoder that ignored or outran its tile's cancellation still produced nothing that tile wants.
                 decode.ThrowIfCanceled();
-                session.Cache.Set(item.Reference, content);
+                if (content?.Image is null) session.Cache.Set(item.Reference, content);
             }
 
             if (content?.Image is { } fitted) bgra = BitmapHelper.ToPremultipliedBgra(fitted.Pixels.Span);

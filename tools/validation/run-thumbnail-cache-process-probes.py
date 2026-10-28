@@ -66,7 +66,12 @@ class Acceptance:
             reader.event("started", reader_request)
         reports = [child.event("result", request) for child, request in zip(writers, requests)]
         for result, group in zip(reports, keys):
-            require(result.get("status") == "ok" and result.get("writes") == len(group), "Writer omitted requests.")
+            require(result.get("status") == "ok" and result.get("writes", 0) + result.get("refused", 0) == len(group)
+                    and result.get("off") == 0, "Writer omitted requests.")
+        # A full shard refuses instead of evicting: exactly the capacity is stored, every other write is refused.
+        require(sum(result["writes"] for result in reports) == 16 * retained and
+                sum(result["refused"] for result in reports) == len(all_keys) - 16 * retained,
+                "Writers did not store exactly the shard capacity and refuse the rest.")
         # Stopwatch timestamps share the OS monotonic clock; require overlapping active workload intervals.
         require(max(result["started"] for result in reports) < min(result["completed"] for result in reports),
                 "The writer workloads did not overlap; this is not concurrency evidence.")
@@ -91,26 +96,99 @@ class Acceptance:
         self.results.append({"scenario": label, "workers": reports, "fresh_reader": observed, "audit": final})
 
     def foreign_catalog(self) -> None:
-        """Use one long-lived cache across foreign eviction/clear, then prove local hits do not repeatedly scan."""
+        """Use one long-lived cache across a foreign write, refusal, canceled clear and clear; local hits must not
+        repeatedly scan, and after the canceled clear the reader's usage and hits must match the files left."""
         root = self.output / "foreign-catalog"
-        first, second = shard_keys("foreign", 2, 0)
-        owner = self.start("catalog-owner", root, entries=16)
-        other = self.start("catalog-other", root, entries=16)
+        first, second, third = shard_keys("foreign", 3, 0)
+        unreached = shard_keys("foreign-unreached", 1, 1)
+        owner = self.start("catalog-owner", root, entries=32)
+        other = self.start("catalog-other", root, entries=32)
         owner.run("write", [first])
         expected_hits(owner.run("read", [first]), [first])
         other.run("write", [second])
         foreign = owner.run("read", [first, second])
-        expected_hits(foreign, [second])
+        expected_hits(foreign, [first, second])
         require(foreign["recoveryScanDelta"] == 1, "The long-lived catalog did not recover a foreign mutation.")
         local = owner.run("read", [second], rounds=10)
         expected_hits(local, [second])
         require(local["recoveryScanDelta"] == 0, "Ordinary local hits repeatedly scanned the shard.")
+        refusal = other.run("write", [third])
+        require(refusal["writes"] == 0 and refusal["refused"] == 1, "A full shard did not refuse the foreign write.")
+        # Eviction would have removed the least recently used of the two; refusal keeps both.
+        kept = owner.run("read", [first, second, third])
+        expected_hits(kept, [first, second])
+        # A foreign clear canceled after one removal in shard 0 never reaches shard 1.
+        require(owner.run("write", unreached)["writes"] == 1, "The owner did not store the shard-1 fixture.")
+        expected_hits(owner.run("read", [first, second] + unreached), [first, second] + unreached)
+        canceled = other.run("clear", cancelAfterRemovals=1)
+        require(canceled["status"] == "canceled" and canceled["removed"] == 1,
+                "The clear was not canceled after one removal.")
+        left = sorted(root.rglob("*.thumb"))
+        require(len(left) == 2 and len(list((root / "01").glob("*.thumb"))) == 1,
+                "The canceled clear did not stop inside shard 0.")
+        usage = owner.run("usage")
+        require(usage["status"] == "ok" and usage["pictureCount"] == len(left) and
+                usage["pictureBytes"] == sum(path.stat().st_size for path in left),
+                "The long-lived reader's usage differs from the files the canceled clear left.")
+        survivors = owner.run("read", [first, second] + unreached)
+        require(survivors["status"] == "ok" and unreached[0] in survivors["hits"] and
+                len(set(survivors["hits"]) & {first, second}) == 1 and len(survivors["hits"]) == 2,
+                "The long-lived reader's hits differ from the files the canceled clear left.")
         other.run("clear")
-        expected_hits(owner.run("read", [second]), [])
+        expected_hits(owner.run("read", [first, second] + unreached), [])
         owner.close()
         other.close()
-        scanned = audit(root, 32768, 16, {first: (8, 8), second: (8, 8)}, exact_per_shard=0)
-        self.results.append({"scenario": "foreign-catalog", "foreign": foreign, "local": local, "audit": scanned})
+        scanned = audit(root, 32768, 32, {first: (8, 8), second: (8, 8), third: (8, 8), unreached[0]: (8, 8)},
+                        exact_per_shard=0)
+        self.results.append({"scenario": "foreign-catalog", "foreign": foreign, "local": local, "refusal": refusal,
+                             "kept": kept, "canceledClear": canceled, "usage": usage, "survivors": survivors,
+                             "audit": scanned})
+
+    def limit_change(self) -> None:
+        """Another process lowers the limit, then turns the cache Off and on, each canceled part way; the long-lived
+        reader adopts every record on its next request, never serves above the limit or after Off, and touches no
+        file while Off."""
+        root = self.output / "limit-change"
+        lowered = 1024 + 16 * 500
+        shard0 = shard_keys("limit", 2, 0)
+        shard1 = shard_keys("limit", 2, 1)
+        expected = {identity: (8, 8) for identity in shard0 + shard1}
+        changer = self.start("limit-changer", root, 32768, 32)
+        reader = self.start("limit-reader", root, 32768, 32)
+        stored = reader.run("write", shard0 + shard1)
+        require(stored["writes"] == 4, "The reader did not store its fixture entries.")
+        expected_hits(reader.run("read", shard0 + shard1), shard0 + shard1)
+        lowering = changer.run("limit", limitBytes=lowered, limitEntries=16, cancelAfterRemovals=1)
+        require(lowering["status"] == "canceled" and lowering["removed"] == 1, "The lowering was not canceled after one removal.")
+        require(len(list((root / "01").glob("*.thumb"))) == 2, "The canceled lowering reached shard 1.")
+        adopted = reader.run("read", shard1)
+        expected_hits(adopted, [shard1[1]])
+        require(adopted["maximumEntries"] == 16 and adopted["recoveryScanDelta"] == 0,
+                "The reader did not adopt the lowered record from its current catalog.")
+        audit(root, lowered, 16, expected)
+        off = changer.run("limit", limitBytes=0, limitEntries=0, cancelAfterRemovals=1)
+        require(off["status"] == "canceled", "The Off removal was not canceled part way.")
+        left = {path.relative_to(root).as_posix(): (digest(path), path.stat().st_mtime_ns)
+                for path in sorted(root.rglob("*")) if path.is_file() and path.name != ".lease"}
+        require(any(name.endswith(".thumb") for name in left), "The canceled Off left no entry to protect.")
+        unserved = reader.run("read", shard0 + shard1)
+        expected_hits(unserved, [])
+        declined = reader.run("write", shard_keys("limit-off", 1, 9))
+        require(declined["off"] == 1 and declined["writes"] == 0 and declined["isOff"], "A store was not refused while Off.")
+        after = {path.relative_to(root).as_posix(): (digest(path), path.stat().st_mtime_ns)
+                 for path in sorted(root.rglob("*")) if path.is_file() and path.name != ".lease"}
+        require(after == left and not (root / "09").exists(), "A request touched cache files while the record said Off.")
+        audit(root, lowered, 16, expected, recorded=(0, 0))
+        on = changer.run("limit", limitBytes=32768, limitEntries=32)
+        require(on["status"] == "ok" and not list(root.rglob("*.thumb")), "Leaving Off did not start empty.")
+        restored = reader.run("write", [shard0[0]])
+        require(restored["writes"] == 1 and not restored["isOff"], "The reader did not adopt the restored limit.")
+        changer.close()
+        reader.close()
+        final = audit(root, 32768, 32, expected)
+        require(final["identities"] == [shard0[0]], "The restored cache holds unexpected entries.")
+        self.results.append({"scenario": "limit-change", "lowering": lowering, "adopted": adopted, "off": off,
+                             "unserved": unserved, "declined": declined, "restored": restored, "audit": final})
 
     def abandoned_and_canceled(self, dirty: bool) -> None:
         """Observe the real shard lease before terminating its owner or canceling a blocked cache operation."""
@@ -190,7 +268,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker", required=True, type=Path, help="Freshly built worker DLL or apphost; no SDK build is invoked.")
     parser.add_argument("--output", required=True, type=Path, help="New artifact/cache directory; it is never deleted by the harness.")
-    parser.add_argument("--profile", choices=("quick", "full"), default="full", help="Full also fills and evicts under the actual 512 MiB defaults.")
+    parser.add_argument("--profile", choices=("quick", "full"), default="full", help="Full also fills the actual 512 MiB defaults, where further writes are refused.")
     parser.add_argument("--build-receipt", type=Path, help="Optional coordinated build/source receipt retained for external provenance review.")
     options = parser.parse_args()
     output = options.output.resolve()
@@ -211,6 +289,7 @@ def main() -> int:
         acceptance.quotas("entry-quota", 32768, 32, 8, 3, 2, True)
         acceptance.quotas("byte-quota", 1024 + 16 * 500, 128, 8, 3, 1, True)
         acceptance.foreign_catalog()
+        acceptance.limit_change()
         acceptance.abandoned_and_canceled(dirty=True)
         acceptance.abandoned_and_canceled(dirty=False)
         acceptance.corrupt_entries()

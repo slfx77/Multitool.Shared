@@ -28,9 +28,10 @@ receipt, which must be reviewed separately.
 The full run requires 1 GiB of free artifact disk space. It keeps its caches and
 logs. The default-budget case writes 128 independently identified 1024×1024 RGBA
 images through two processes, four images per writer per shard. Under the real
-512 MiB/16,384-entry defaults, each shard can retain seven complete images. The
-oracle therefore requires exactly 112 surviving images and validates their
-logical file bytes against the byte budget. Fixed shard allocation deliberately
+512 MiB/16,384-entry defaults, each shard can retain seven complete images and
+refuses the eighth (a full cache stops saving; nothing is evicted). The oracle
+therefore requires exactly 112 surviving images, 112 stores and 16 refusals across
+the writers, and validates their logical file bytes against the byte budget. Fixed shard allocation deliberately
 leaves unused capacity; this is not a claim of 512 MiB physical disk allocation
 or measured process-memory usage. The smaller entry-quota and byte-quota cases
 separately force the respective limits. `--profile quick` omits only the large
@@ -43,8 +44,20 @@ The scenarios require:
   reader that must observe valid hits. A fresh final reader must report exactly
   the source identities found by the independent file audit; all misses cannot
   pass as successful persistence.
-- A long-lived process to recover its catalog after foreign eviction and clear.
-  Ten subsequent local reads must add no recovery scans.
+- A long-lived process to recover its catalog after a foreign write and clear.
+  Ten subsequent local reads must add no recovery scans. A foreign write into the
+  full shard is refused and both earlier entries stay readable (eviction would
+  have removed one). A foreign clear canceled after one removal in shard 0 then
+  leaves two files; the long-lived reader's own usage (count and bytes) equals
+  them, and it hits one of the shard-0 pair and the shard-1 entry the clear
+  never reached.
+- Another process to lower the limit, canceled after one removal: the long-lived
+  reader adopts the new record on its next read of the shard the change never
+  reached, trims it from its current catalog without a rescan and serves only the
+  newer entry. Off is then recorded and its removal canceled: the reader serves
+  nothing and its store is refused as Off, and no cache file (hash and time) or
+  new shard directory changes. Leaving Off starts empty, and the reader stores
+  again at the restored limit.
 - An explicitly held OS shard lease before a waiter is started. The harness kills
   only its retained holder process. Dirty state, a partial state replacement and a
   pending image are injected under that lease; after owner exit the real cache

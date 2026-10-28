@@ -113,41 +113,46 @@ public sealed class ThumbnailDiskCacheTests
         Assert.Equal(0, File.ReadAllBytes(Path.Combine(shard, ".state"))[24]);
     }
 
-    /// <summary>Persisted recency preserves a viewed entry when a same-shard write exceeds the byte quota.</summary>
+    /// <summary>A full shard refuses the next store and keeps every saved entry; nothing is evicted to make room.</summary>
+    /// <remarks>Near miss: the former least-recently-used eviction would have deleted keys[1] here.</remarks>
     [Fact]
-    public void ByteQuotaEvictsLeastRecentlyUsedEntry()
+    public void FullByteQuotaRefusesWithoutEvicting()
     {
         using var folder = new ThumbnailCacheTestDirectory();
         const long budget = 1024 + 16 * 180;
         var cache = new ThumbnailDiskCache(folder.Root, budget);
         var keys = ThumbnailCacheTestDirectory.SameShardKeys(3);
-        Assert.True(
-            cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1), TestContext.Current.CancellationToken));
-        Assert.True(
-            cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2), TestContext.Current.CancellationToken));
+        Assert.Equal(ThumbnailStoreOutcome.Stored,
+            cache.Store(keys[0], ThumbnailCacheTestDirectory.Image(1), TestContext.Current.CancellationToken));
+        Assert.Equal(ThumbnailStoreOutcome.Stored,
+            cache.Store(keys[1], ThumbnailCacheTestDirectory.Image(2), TestContext.Current.CancellationToken));
         Assert.NotNull(cache.TryRead(keys[0], TestContext.Current.CancellationToken));
-        Assert.True(
+        Assert.Equal(ThumbnailStoreOutcome.Full,
+            cache.Store(keys[2], ThumbnailCacheTestDirectory.Image(3), TestContext.Current.CancellationToken));
+        Assert.False(
             cache.TryStore(keys[2], ThumbnailCacheTestDirectory.Image(3), TestContext.Current.CancellationToken));
+        Assert.Null(cache.LastError);
         var reopened = new ThumbnailDiskCache(folder.Root, budget);
         Assert.NotNull(reopened.TryRead(keys[0], TestContext.Current.CancellationToken));
-        Assert.Null(reopened.TryRead(keys[1], TestContext.Current.CancellationToken));
-        Assert.NotNull(reopened.TryRead(keys[2], TestContext.Current.CancellationToken));
+        Assert.NotNull(reopened.TryRead(keys[1], TestContext.Current.CancellationToken));
+        Assert.Null(reopened.TryRead(keys[2], TestContext.Current.CancellationToken));
+        Assert.Equal(2, Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories).Count());
         Assert.InRange(folder.TotalBytes(), 1, budget);
     }
 
-    /// <summary>Tiny images cannot grow metadata beyond the recorded entry-count quota.</summary>
+    /// <summary>Tiny images cannot grow metadata beyond the recorded entry-count quota; the first entry is kept.</summary>
     [Fact]
-    public void EntryQuotaAppliesWhenByteSpaceRemains()
+    public void EntryQuotaRefusesWhenByteSpaceRemains()
     {
         using var folder = new ThumbnailCacheTestDirectory();
         var cache = new ThumbnailDiskCache(folder.Root, maximumEntries: 16);
         var keys = ThumbnailCacheTestDirectory.SameShardKeys(2);
-        Assert.True(
-            cache.TryStore(keys[0], ThumbnailCacheTestDirectory.Image(1), TestContext.Current.CancellationToken));
-        Assert.True(
-            cache.TryStore(keys[1], ThumbnailCacheTestDirectory.Image(2), TestContext.Current.CancellationToken));
-        Assert.Null(cache.TryRead(keys[0], TestContext.Current.CancellationToken));
-        Assert.NotNull(cache.TryRead(keys[1], TestContext.Current.CancellationToken));
+        Assert.Equal(ThumbnailStoreOutcome.Stored,
+            cache.Store(keys[0], ThumbnailCacheTestDirectory.Image(1), TestContext.Current.CancellationToken));
+        Assert.Equal(ThumbnailStoreOutcome.Full,
+            cache.Store(keys[1], ThumbnailCacheTestDirectory.Image(2), TestContext.Current.CancellationToken));
+        Assert.NotNull(cache.TryRead(keys[0], TestContext.Current.CancellationToken));
+        Assert.Null(cache.TryRead(keys[1], TestContext.Current.CancellationToken));
         Assert.Single(Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories));
     }
 
@@ -172,7 +177,8 @@ public sealed class ThumbnailDiskCacheTests
         Assert.Equal(2, cache.RecoveryScans);
     }
 
-    /// <summary>Two independent catalogs serialize atomic writes and retain a combined bounded quota.</summary>
+    /// <summary>Two independent catalogs serialize atomic writes; exactly the shard's capacity is stored, the rest refused.</summary>
+    /// <remarks>Near miss: a store that trusted its own stale catalog would let the two instances exceed three entries.</remarks>
     [Fact]
     public async Task ConcurrentInstancesDoNotPublishPartialEntriesOrExceedQuota()
     {
@@ -181,13 +187,18 @@ public sealed class ThumbnailDiskCacheTests
         var first = new ThumbnailDiskCache(folder.Root, budget);
         var second = new ThumbnailDiskCache(folder.Root, budget);
         var keys = ThumbnailCacheTestDirectory.SameShardKeys(30);
-        await Task.WhenAll(Enumerable.Range(0, 2).Select(writer => Task.Run(() =>
+        var outcomes = await Task.WhenAll(Enumerable.Range(0, 2).Select(writer => Task.Run(() =>
         {
             var cache = writer == 0 ? first : second;
+            var results = new List<ThumbnailStoreOutcome>();
             for (var index = writer; index < keys.Length; index += 2)
-                Assert.True(cache.TryStore(keys[index], ThumbnailCacheTestDirectory.Image((byte)index),
+                results.Add(cache.Store(keys[index], ThumbnailCacheTestDirectory.Image((byte)index),
                     TestContext.Current.CancellationToken));
+            return results;
         }, TestContext.Current.CancellationToken)));
+        var all = outcomes.SelectMany(result => result).ToArray();
+        Assert.Equal(3, all.Count(outcome => outcome == ThumbnailStoreOutcome.Stored));
+        Assert.Equal(27, all.Count(outcome => outcome == ThumbnailStoreOutcome.Full));
         foreach (var key in keys)
         {
             var hit = first.TryRead(key, TestContext.Current.CancellationToken);
@@ -195,7 +206,7 @@ public sealed class ThumbnailDiskCacheTests
                 Assert.All(hit.Pixels.ToArray(), pixel => Assert.Equal((byte)Array.IndexOf(keys, key), pixel));
         }
 
-        Assert.InRange(Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories).Count(), 1, 3);
+        Assert.Equal(3, Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories).Count());
         Assert.InRange(folder.TotalBytes(), 1, budget);
         Assert.Empty(Directory.EnumerateFiles(folder.Root, "*.tmp", SearchOption.AllDirectories));
     }
@@ -272,6 +283,8 @@ public sealed class ThumbnailDiskCacheTests
         var cache = new ThumbnailDiskCache(folder.Root, budget);
         var key = ThumbnailCacheTestDirectory.Key("too-large");
         Assert.False(cache.TryStore(key, ThumbnailCacheTestDirectory.Image(1, 3, 2),
+            TestContext.Current.CancellationToken));
+        Assert.Equal(ThumbnailStoreOutcome.TooLarge, cache.Store(key, ThumbnailCacheTestDirectory.Image(1, 3, 2),
             TestContext.Current.CancellationToken));
         Assert.Empty(Directory.EnumerateFiles(folder.Root, "*.thumb", SearchOption.AllDirectories));
         Assert.Throws<InvalidDataException>(() => new ThumbnailDiskCache(folder.Root, budget + 1));

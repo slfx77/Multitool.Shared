@@ -8,12 +8,12 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
 {
     private readonly CancellationTokenRegistration _sourceCancellation;
 
-    /// <summary>Creates one cache and worker for a decoder captured from an exact source snapshot.</summary>
+    /// <summary>Creates one non-image result cache and worker for a decoder captured from an exact source snapshot.</summary>
     /// <param name="decode">The source-owned thumbnail producer.</param>
     /// <param name="work">The existing realization and publication pipeline.</param>
     /// <param name="cancellationToken">Source replacement cancellation.</param>
-    /// <param name="maximumCacheEntries">Positive per-source resident entry limit.</param>
-    /// <param name="maximumCacheBytes">Positive estimated pixel/diagnostic byte limit.</param>
+    /// <param name="maximumCacheEntries">Positive per-source non-image result limit.</param>
+    /// <param name="maximumCacheBytes">Positive estimated diagnostic/metadata byte limit.</param>
     public ThumbnailSession(Func<TReference, int, CancellationToken, ThumbnailContent?> decode,
         Action<ThumbnailSession<TReference>, ThumbnailItem<TReference>> work, CancellationToken cancellationToken,
         int maximumCacheEntries = 1024, long maximumCacheBytes = 32L * 1024 * 1024)
@@ -39,7 +39,7 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
     /// <summary>The newest-first queue, shared across formats.</summary>
     public NewestFirstWorker<ThumbnailItem<TReference>> Worker { get; }
 
-    /// <summary>The session's byte-bounded image and diagnostic cache, including negative and declined results.</summary>
+    /// <summary>The session's byte-bounded cache of results without artwork, including negative and declined results.</summary>
     public BoundedLruCache<TReference, ThumbnailContent?> Cache { get; }
 
     /// <summary>The token retired with this source snapshot; every decode's own token is linked to it.</summary>

@@ -55,7 +55,7 @@ public sealed class ThumbnailDecodeCancellationTests
         Assert.Null(recycled.Thumbnail);
         Assert.Equal(recycled.NoArtworkGlyph, recycled.PlaceholderGlyph);
         Assert.Equal(1, dispatcher.Enqueued);
-        Assert.Equal(new CacheStatistics(1, 4, 0, 2, 0), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(0, 0, 0, 2, 0), loader.CacheStatistics);
     }
 
     /// <summary>Retiring the source still cancels a running decode whose tile stays realized, and nothing is cached.</summary>
@@ -120,7 +120,7 @@ public sealed class ThumbnailDecodeCancellationTests
         Assert.NotNull(item.Thumbnail);
         Assert.Equal(2, Volatile.Read(ref decodes));
         Assert.Equal(1, dispatcher.Enqueued);
-        Assert.Equal(new CacheStatistics(1, 8, 0, 2, 0), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(0, 0, 0, 2, 0), loader.CacheStatistics);
     }
 
     /// <summary>
@@ -159,7 +159,7 @@ public sealed class ThumbnailDecodeCancellationTests
         Assert.NotNull(item.Thumbnail);
         Assert.Equal(2, Volatile.Read(ref decodes));
         Assert.Equal(1, dispatcher.Enqueued);
-        Assert.Equal(new CacheStatistics(1, 4, 0, 2, 0), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(0, 0, 0, 2, 0), loader.CacheStatistics);
     }
 
     /// <summary>Resetting a tile cancels its superseded running decode; that result is discarded and a fresh decode publishes.</summary>
@@ -191,7 +191,7 @@ public sealed class ThumbnailDecodeCancellationTests
         Assert.NotNull(item.Thumbnail);
         Assert.Equal(1d, item.ThumbnailWidth);
         Assert.Equal(2, Volatile.Read(ref decodes));
-        Assert.Equal(new CacheStatistics(1, 4, 0, 2, 0), loader.CacheStatistics);
+        Assert.Equal(new CacheStatistics(0, 0, 0, 2, 0), loader.CacheStatistics);
     }
 
     /// <summary>

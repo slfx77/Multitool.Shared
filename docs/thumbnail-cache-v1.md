@@ -5,8 +5,8 @@
 This is the initial portable implementation for **TB3** in the accepted
 [browser additions](browser-thumbnail-waveform-scope.md). It does not complete
 List/Thumbnail presentation, application adoption, actor portraits or waveforms.
-The shared native thumbnail worker, session memory cache and source-publication
-checks remain the owners of scheduling and visible results.
+The shared native thumbnail worker, bounded non-image result cache and
+source-publication checks remain the owners of scheduling and visible results.
 
 ## Interface and ownership
 
@@ -33,8 +33,71 @@ validates a stable ASCII application identifier without opening storage, and
 `TryOpen` initializes the disk cache lazily on the calling worker. Default paths
 follow Windows local application data, macOS Library/Caches, or the Linux XDG
 cache convention. A window shares this owner among applicable thumbnail producers;
-initialization and clearing failures leave decoding available. Its default quota
-is the same 512 MiB application budget, with no game-specific storage wrapper.
+initialization and clearing failures leave decoding available. Its default limit
+is the same 512 MiB application budget, with no game-specific storage wrapper;
+the user may set another limit (below). Owners of one folder in one process share
+one opened cache, so windows do not count each other's writes as foreign
+mutations. `TryGetStoragePath` returns the folder without I/O, `MeasureUsage`
+reports bytes, count, full parts and state without creating a missing folder,
+`AddCompanion` registers application stores cleared and turned off with the
+thumbnails, and `ApplyLimit` and `Clear(progress, token)` return the thumbnail
+result and the first companion failure separately. Those two user actions also
+retry a retained open failure.
+
+## User-set limit
+
+The limit is the folder's existing 28-byte `MTCFG001` record (magic, i64 bytes,
+i32 entries, i32 shards, i32 payload limit). Only the two quota values change:
+`ThumbnailCacheLimit` is Off or 16 MiB steps up to 16 GiB, with an entry bound of
+one per 32 KiB (16 MiB: 512, 512 MiB: 16,384, 16 GiB: 524,288). Off is recorded
+as 0 bytes and 0 entries. `ThumbnailDiskCache.Open` adopts the recorded limit
+(writing the default for a new folder) and returns null for Off; the strict
+constructor still refuses any other record, exactly as earlier builds do. A
+folder at 512 MiB therefore keeps opening in earlier builds; any other limit, Off
+included, makes them decode without storage until 512 MiB is set again. Nothing
+is corrupted either way. Clear keeps the record; deleting the folder by hand
+returns to the default, and Clear replaces an unreadable record with the default.
+
+`ApplyLimit` writes the record first under the root lease, then visits only the
+parts whose listing needs a removal, removing the entries used longest ago (Off:
+all), with progress and cancellation between files. Leaving Off removes any
+entries an interrupted Off left, while the record still says Off, and then
+records the new limit, so the cache starts empty.
+
+**Read-side invalidation.** Every read and store re-reads the record before it
+touches a part and again under the part's lease, so a change by another instance
+or process applies to the next request: a lowered limit is adopted and an
+over-quota part is trimmed before it is read (also when the lowering was canceled
+before reaching that part), and while the record says Off a read returns a miss
+and a store returns `Off` without creating, opening, touching or serving anything,
+even entry files a canceled removal left. A clear canceled inside a part leaves it
+marked dirty, so every instance rescans it before serving from it; parts it never
+reached keep their entries. `TryOpen` returns null while Off; a published cache
+re-reads only the record then, so a limit set elsewhere turns it back on. The two
+record reads per request are small and unleased (writers replace the record by
+atomic rename); they are not measured.
+
+**At the limit.** A thumbnail store into a full part returns
+`ThumbnailStoreOutcome.Full` and evicts nothing (`TryStore` returns false), so new
+thumbnails are drawn when shown. Waveforms keep eviction and per-hit recency. A
+thumbnail hit rewrites its use time at most once a day, so lowering removes the
+entries used longest ago at day resolution. Usage reports a part as full when its
+free bytes are below its largest entry or it is at its entry bound: all sixteen is
+Full, some is Nearly full.
+
+**Memory.** Catalog entries are keyed by the 32-byte digest in a value type, with
+no filename string, record object or ordered-set node; use order is sorted only
+when entries are removed (estimated 60 to 90 bytes per entry against about 284
+before; not measured). Scans read sizes and times from the directory listing.
+The loader does not retain positive RGBA results in its session cache. Publication
+holds converted pixels only until the UI accepts or discards them; a realized tile
+owns its native bitmap and releases it when it scrolls off. A request after recycle
+calls the producer again: saved thumbnails may be read from disk; Off always
+regenerates artwork, and Full regenerates artwork that could not be saved while
+existing saved entries remain readable. Only results without artwork, including
+negative and declined results and their diagnostics, remain in the source's bounded
+cache (1,024 entries / 32 MiB by default, per loader). Source retirement releases
+that cache; Clear and Off leave those non-image results and realized bitmaps alone.
 
 ## Storage and failure behavior
 
@@ -54,11 +117,12 @@ first use and foreign/interrupted mutation scan only that shard. Alternating hit
 from different processes can consequently require a scan after each foreign hit.
 This is an explicit performance tradeoff to measure during consumer adoption.
 
-Writes reserve space by evicting old entries before creating one bounded temporary
-entry, then rename the complete file atomically. Canceled or failed temporary
-writes are removed while the lease is held, or recovered after process exit.
-A valid earlier entry for the same complete key is never replaced. Evictions
-performed to reserve a canceled new write are not rolled back.
+Thumbnail writes refuse a full part; waveform writes reserve space by evicting
+old entries. Either creates one bounded temporary entry, then renames the complete
+file atomically. Canceled or failed temporary writes are removed while the lease
+is held, or recovered after process exit. A valid earlier entry for the same
+complete key is never replaced. Waveform evictions performed to reserve a canceled
+new write are not rolled back.
 
 Metadata temporaries use exclusive creation after unlinking stale files, followed
 by atomic replacement. This avoids writing through existing file links and bounds
@@ -117,8 +181,13 @@ and garbage-collector retention. They are not measured response-time guarantees.
 Tests cover independent-instance restart hits, caller/result memory isolation,
 source/occurrence/companion/recipe/size/appearance key differences, truncated and
 corrupt entries (including same-product dimension changes), interrupted writes,
-LRU and both quotas, cross-instance writers, cancellation, metadata links and clear
-containment. The standalone `ThumbnailCacheWorker` supports a bounded JSON-line
+refusal at both quotas, cross-instance writers, cancellation, metadata links and
+clear containment, and the user-set limit: record compatibility, lowering by use
+time, raising, Off and back, read-side adoption after a canceled lowering, a
+canceled Off and a canceled clear, daily recency, usage and full parts, shared
+owners, companions, retry and source-pixel retention
+(`ThumbnailDiskCacheLimitTests`, `ApplicationThumbnailCacheLimitTests`,
+`ThumbnailCacheLimitTests`, `ThumbnailSourcePixelRetentionTests`). The standalone `ThumbnailCacheWorker` supports a bounded JSON-line
 session protocol for independent-process write/read, catalog recovery and OS-lease
 checks. See [thumbnail-cache-process-acceptance.md](thumbnail-cache-process-acceptance.md).
 

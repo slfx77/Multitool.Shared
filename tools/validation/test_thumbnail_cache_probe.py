@@ -87,6 +87,19 @@ class AuditTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no committed"):
             audit(self.root, 32768, 32, self.expected)
 
+    def test_off_record_passes_only_when_declared(self) -> None:
+        """A canceled Off leaves survivors under an Off record; the oracle accepts that record only when told to expect it."""
+        (self.root / ".configuration").write_bytes(b"MTCFG001" + struct.pack("<qiii", 0, 0, 16, 16 * 1024 * 1024))
+        result = audit(self.root, 32768, 32, self.expected, recorded=(0, 0))
+        self.assertEqual([self.identity], result["identities"])
+        with self.assertRaisesRegex(RuntimeError, "Recorded cache defaults"):
+            audit(self.root, 32768, 32, self.expected)
+
+    def test_lowered_record_must_match_the_declared_limit(self) -> None:
+        """A record left at the old limit after a lowering cannot pass for the lowered one."""
+        with self.assertRaisesRegex(RuntimeError, "Recorded cache defaults"):
+            audit(self.root, 1024 + 16 * 500, 16, self.expected)
+
     def test_wrong_embedded_key_cannot_pass(self) -> None:
         """A digest-bearing filename does not authorize a different embedded source identity."""
         original = bytearray(self.entry.read_bytes())

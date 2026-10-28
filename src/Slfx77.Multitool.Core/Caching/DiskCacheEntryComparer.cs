@@ -1,15 +1,16 @@
 namespace Slfx77.Multitool.Core.Caching;
 
 /// <summary>Orders entries by persisted use time, with an invariant filename tie breaker.</summary>
-internal sealed class DiskCacheEntryComparer : IComparer<DiskCacheEntry>
+/// <remarks>Digest order is the ordinal order of the lowercase hexadecimal filenames.</remarks>
+internal sealed class DiskCacheEntryComparer : IComparer<KeyValuePair<DiskCacheDigest, DiskCacheEntry>>
 {
+    /// <summary>The shared stateless comparer.</summary>
+    public static DiskCacheEntryComparer Instance { get; } = new();
+
     /// <summary>Compares entries without depending on the current language.</summary>
-    public int Compare(DiskCacheEntry? x, DiskCacheEntry? y)
+    public int Compare(KeyValuePair<DiskCacheDigest, DiskCacheEntry> x, KeyValuePair<DiskCacheDigest, DiskCacheEntry> y)
     {
-        if (ReferenceEquals(x, y)) return 0;
-        if (x is null) return -1;
-        if (y is null) return 1;
-        var time = x.LastUse.CompareTo(y.LastUse);
-        return time == 0 ? StringComparer.Ordinal.Compare(x.Name, y.Name) : time;
+        var time = x.Value.LastUse.CompareTo(y.Value.LastUse);
+        return time == 0 ? x.Key.CompareTo(y.Key) : time;
     }
 }

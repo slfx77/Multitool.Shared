@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Browsing;
@@ -9,13 +11,17 @@ using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.WinUI.Browsing;
 using Slfx77.Multitool.WinUI.Localization;
+using Slfx77.Multitool.WinUI.Settings;
 using Slfx77.Multitool.WinUI.Shell;
 using Windows.Graphics;
 
 namespace Slfx77.Multitool.ControlGallery;
 
-/// <summary>Exercises the native browser cache action against a tiny, independently owned disk cache.</summary>
-/// <remarks>No settings or application caches are opened. The caller must impose an external process timeout.</remarks>
+/// <summary>Exercises the native browser cache action and the settings cache section against an independently owned disk cache.</summary>
+/// <remarks>
+///     No application caches or preference files are opened: the settings view shows only the cache section, so it loads
+///     no preferences. The caller must impose an external process timeout.
+/// </remarks>
 internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
 {
     private readonly string _receipt;
@@ -31,6 +37,7 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
     private readonly TaskCompletionSource _activated = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Task? _run;
     private FileStream? _heldLease;
+    private SettingsView? _settings;
     private int _checks;
     private bool _failed;
 
@@ -136,6 +143,7 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
             await CloseActionsAsync(flyout, () => _toolbar.Actions = null);
             Check("replacement-dismisses-and-hides-actions", !flyout.IsOpen && button.Visibility == Visibility.Collapsed);
             await CheckRetirementAsync();
+            await CheckSettingsSectionAsync();
         }
         catch (Exception error)
         {
@@ -231,6 +239,111 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         }
     }
 
+    /// <summary>
+    ///     Mounts the settings cache section over the fixture cache and checks measurement, the quiet-time limit commit,
+    ///     Off and back, Clear, the location field, the automation identifiers and draining on disposal.
+    /// </summary>
+    /// <returns>Completion after the section's checks; disposal of the view is checked last.</returns>
+    private async Task CheckSettingsSectionAsync()
+    {
+        _settings = new SettingsView(_localization, "Slfx77.Multitool.ThumbnailCacheProbe", _root)
+            .AddThumbnailCache(_cache);
+        _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Grid.SetRow(_settings, 3);
+        _root.Children.Add(_settings);
+        await WaitForLayoutAsync();
+        await _settings.InitializeAsync();
+        var ids = new[]
+        {
+            "Settings.ThumbnailCache", "Settings.ThumbnailCache.Usage", "Settings.ThumbnailCache.Status",
+            "Settings.ThumbnailCache.Limit", "Settings.ThumbnailCache.LimitValue", "Settings.ThumbnailCache.Clear",
+            "Settings.ThumbnailCache.Location", "Settings.ThumbnailCache.OpenLocation"
+        };
+        Check("settings-cache-automation-ids", ids.All(id => Find(_settings, id) is not null));
+        var usage = (TextBlock)Find(_settings, "Settings.ThumbnailCache.Usage")!;
+        var slider = (Slider)Find(_settings, "Settings.ThumbnailCache.Limit")!;
+        var location = (TextBox)Find(_settings, "Settings.ThumbnailCache.Location")!;
+        var status = (TextBlock)Find(_settings, "Settings.ThumbnailCache.Status")!;
+        var catalog = SharedStrings.Create(_localization.Language.Culture, _localization.Language.IsPseudoLocalized);
+        var measured = await Task.Run(() => _cache.MeasureUsage());
+        Check("settings-cache-usage-matches-measurement",
+            usage.Text == ThumbnailCachePresentation.FormatUsage(measured, catalog) &&
+            slider.Value == ThumbnailCachePresentation.StepsFor(measured) * 16d);
+        Check("settings-cache-location-is-the-folder", location.Text == _cachePath && location.IsReadOnly);
+
+        slider.Value = 0;
+        Check("settings-cache-off-applies-after-quiet-time",
+            await WaitForStateAsync(ThumbnailCacheState.Off, TimeSpan.FromSeconds(5)) &&
+            await Task.Run(() => _cache.TryOpen()) is null);
+        var offText = catalog.GetString("Settings.ThumbnailCache.StatusOff");
+        for (var attempt = 0; attempt < 50 && status.Text != offText; attempt++) await Task.Delay(100);
+        Check("settings-cache-off-status", status.Visibility == Visibility.Visible && status.Text == offText);
+        slider.Value = ThumbnailCacheLimit.Default.Steps * 16d;
+        Check("settings-cache-back-on-applies",
+            await WaitForStateAsync(ThumbnailCacheState.Ready, TimeSpan.FromSeconds(5)) &&
+            await Task.Run(() => _cache.TryOpen()) is not null);
+
+        var disk = await Task.Run(() => _cache.TryOpen())
+                   ?? throw new IOException(_cache.LastError ?? "The fixture cache is not open.");
+        var key = new ThumbnailCacheKey("settings-section-clear"u8.ToArray());
+        Check("settings-cache-fixture-stored",
+            await Task.Run(() => disk.TryStore(key, new DecodedImage(1, 1, new byte[] { 1, 2, 3, 255 }))));
+        var clear = (Button)Find(_settings, "Settings.ThumbnailCache.Clear")!;
+        ((IInvokeProvider)new ButtonAutomationPeer(clear).GetPattern(PatternInterface.Invoke)).Invoke();
+        var cleared = false;
+        for (var attempt = 0; attempt < 50 && !cleared; attempt++)
+        {
+            await Task.Delay(100);
+            cleared = await Task.Run(() => disk.TryRead(key)) is null && clear.IsEnabled;
+        }
+
+        Check("settings-cache-clear-removes-saved-thumbnails", cleared && BrowserStateRetained());
+        var limitBefore = await Task.Run(() => _cache.MeasureUsage().LimitBytes);
+        await _settings.DisposeAsync();
+        slider.Value = 16;
+        await Task.Delay(ThumbnailCacheLimitEditor.QuietTime + TimeSpan.FromMilliseconds(500));
+        Check("settings-cache-disposal-drains-and-stops-input",
+            await Task.Run(() => _cache.MeasureUsage().LimitBytes) == limitBefore);
+    }
+
+    /// <summary>Polls the owner's measurement until it reports a state or the bound elapses.</summary>
+    /// <param name="state">The expected state.</param>
+    /// <param name="bound">The longest wait.</param>
+    /// <returns>Whether the state was reached.</returns>
+    private async Task<bool> WaitForStateAsync(ThumbnailCacheState state, TimeSpan bound)
+    {
+        var deadline = DateTime.UtcNow + bound;
+        while (DateTime.UtcNow < deadline)
+        {
+            if ((await Task.Run(() => _cache.MeasureUsage())).State == state) return true;
+            await Task.Delay(100);
+        }
+
+        return false;
+    }
+
+    /// <summary>Finds a retained control by automation identifier through content and children, mounted or not.</summary>
+    /// <param name="root">The subtree to search.</param>
+    /// <param name="id">The exact automation identifier.</param>
+    /// <returns>The first match, or null.</returns>
+    private static FrameworkElement? Find(DependencyObject? root, string id)
+    {
+        if (root is FrameworkElement element && AutomationProperties.GetAutomationId(element) == id) return element;
+        IEnumerable<DependencyObject?> children = root switch
+        {
+            Panel panel => (IEnumerable<DependencyObject?>)panel.Children,
+            Border border => [border.Child],
+            UserControl control => [control.Content],
+            ScrollViewer viewer => [viewer.Content as DependencyObject],
+            ContentControl content => [content.Content as DependencyObject],
+            _ => []
+        };
+        foreach (var child in children)
+            if (Find(child, id) is { } found)
+                return found;
+        return null;
+    }
+
     /// <summary>Reads retained native selection and query without enumerating or replacing its source.</summary>
     /// <returns>Whether every authored browser-state invariant remains intact.</returns>
     private bool BrowserStateRetained() => _toolbar.Query == "retained query" &&
@@ -302,6 +415,7 @@ internal sealed class ThumbnailCacheProbeWindow : Window, IAsyncDisposable
         Activated -= OnActivated;
         if (_run is not null) await _run;
         ReleaseLease();
+        if (_settings is not null) await _settings.DisposeAsync();
         await _action.DisposeAsync();
         await _toolbar.DisposeAsync();
         _gallery.Dispose();

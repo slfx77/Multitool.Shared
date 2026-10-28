@@ -90,8 +90,8 @@ has not been reconstructed. A dash means no closure date yet.
 | 8. M3 browsers/thumbnails (M1.3, TB1-3) | F | Partial / Partial / Named | Per supported browser, accept modes/search, focus/scroll/check retention, complete accessible metadata, artwork/poster identity and invalidation, bounded workers and the October27 owner cache policy: default512MiB, configurable0/off..16GiB in16MiB steps, stop disk writes at the limit, clear and cross-process Off invalidation. | Oct 28 / Oct 31 | Inherited / - | BMT named-NIF previews atbc2b46cbf and native isometric model tiles at4d59fcebc are accepted for original Fallout3 barrel/Vertibird assets, reload and shutdown. Static inline NIF disk reuse/content invalidation is accepted at1d2af62bd with32focused cases and a real GUI restart. Native named-NIF CLI capture is accepted at48d99367b with24cases and an original transparent512px barrel render. Companion-dependent initial-pose identity is implemented at7983d86bc with43passing cases and an original512px bear CLI capture; actual original bear/black-bear companion-model GUI warm reuse and normal shutdown accepted October27 (cold18596/fresh36116, two verified96px disk hits). Matching original-source KF selection, playback, paused seek and replacement are accepted at79db4e8e4 with51affected cases and original bear GUI/CLI. Generated textures, unsupported multiplicative transparent blends, animated posters and remaining families stay open. Other cross-consumer acceptance remains; do not rerun unchanged accepted paths |
 | 9. M3 media correctness (M2.2, TB5, G-CUSTOM-VIDEO) | F | Partial / Integrated / Named | Timestamped custom-video playback already uses Shared's native clock; do not reopen the old timer migration. Verify named tracks, readiness/timestamps, seek/sync/listening, waveform interaction, retirement and remaining whole-payload buffering. Credit the accepted BMT FM-versus-GM explanation and existing GM calibration; qualify current exports against the matching arrangement/device. BMT FM playback/export is committed at3c64ae032 with183 passing cases, Full portable/Windows builds and an original83.34s application export; native/listening acceptance remains. Windows first; unsupported-codec refusal can fall back, I/O/malformed failures stay distinct. | Oct 28 / Oct 31 | Inherited / - | Listening/real-codec cases; duplicate native seek bar fixed in Sharedafd1f5d0/stable389f3e4c and BMT540a5109;33 native probe checks and actual Addvar centered seek/Stop/shutdown pass; AWEfd21080/NMTf9956a5f/OTVa700533 adopt identical controls with locked Windows builds and deployed-output equality; their GUI acceptance and FM native playback/listening remain open independently of the resolved volume report |
 | 10. M3 operations/recovery (M1.2, M2.5-2.6, M3.5) | F | Partial / Integrated / Named | Close exact-original/ordering/partial/cancel parity, checked DDX conversion, DMP reconstruction/carving and named repacker/BSA oracle gates. Accept independent inputs and optional-packing terminal behavior without changing CLI contracts. | Oct 28 / Oct 31 | Inherited / - | Current disposition of historical repacker/BSA failures |
-| 11. M4 NIF/SpeedTree (M2.1) | F | Partial / Partial / Named | Qualify required material/animation/skin strata and actual parity declines; deliberately admit production callers through existing neutral contracts. Retire compatibility only after parity. | Oct 30 / Nov 7 | Inherited / - | S4 passes150 inspected/133 compared and validated; narrow Oblivion explicit-GUI integration committed at4d088fd45 with focused and Windows checks passed; native interaction and remaining family/skin/material strata stay open |
-| 12. M4 Shadowkey/Oblivion PSP (M2.1, G-CLASSIC-MAPS) | F | Partial / Partial / Named | Complete required export/adoption coverage and rendering parity, including documented lighting/blend/sky approximations. PSP geometry/world/placement/texture reading already exists. | Oct 30 / Nov 7 | Inherited / - | Shadowkey source textures/lit floor plan integrated atc0357b458:314affected cases including21original zones,62independent verifier checks,portable/Windows builds and current native Azra sample pass. Per-triangle lighting is interim. PSP startup-stream texture binding is integrated at4368deefc:226focused pack/disc cases, portable/Windows builds, and matched original CharTestSix before/after pass; map tiles remain in implementation; view-dependent light/fog/player-light,scrolling,camera/placement and independent export/GUI acceptance remain open |
+| 11. M4 NIF/SpeedTree (M2.1) | F | Partial / Partial / Named | Qualify required material/animation/skin strata and actual parity declines; deliberately admit production callers through existing neutral contracts. Retire compatibility only after parity. | Oct 30 / Nov 7 | Inherited / - | S4 passes150 inspected/133 compared and validated; narrow Oblivion explicit-GUI integration committed at4d088fd45 with focused and Windows checks passed; FIRE-1 authored flame-card lighting/stencil/billboard frames are implemented at03786afa3 with corrected focused tests and Windows build; original interior visual comparison remains open. Native interaction and remaining family/skin/material strata stay open |
+| 12. M4 Shadowkey/Oblivion PSP (M2.1, G-CLASSIC-MAPS) | F | Partial / Partial / Named | Complete required export/adoption coverage and rendering parity, including documented lighting/blend/sky approximations. PSP geometry/world/placement/texture reading already exists. | Oct 30 / Nov 7 | Inherited / - | Shadowkey source textures/lit floor plan integrated atc0357b458:314affected cases including21original zones,62independent verifier checks,portable/Windows builds and current native Azra sample pass. Per-triangle lighting is interim. PSP startup-stream texture binding is integrated at4368deefc:226focused pack/disc cases, portable/Windows builds, and matched original CharTestSix before/after pass; catalog map tiles implemented atc837ea76e/pin7cd2f98c with17identity cases, original disc checks and identical directory/disc96px native captures; interactive gallery/cache acceptance remains open. View-dependent light/fog/player-light,scrolling,camera/placement and independent export/GUI acceptance remain open |
 | 13. M4 Granny/animated conversion (M2.1) | F | Partial / Partial / Named | Preserve complete clips, geometry/skin/material semantics; qualify real GLB and Blender independently against unchanged bounds and work limits. Consolidate existing adapters without replacing them with placeholders. | Oct 30 / Nov 7 | Inherited / - | Reporter GLB and Blender bounds remain above tolerance; dependency-preserving proof change required |
 | 14. M4 native scenes/maps/inspection (M2.1, G-NATIVE-FIDELITY) | F | Partial / Partial / Named | Close required game rendering, programmable shaders, streaming/visibility/collision, camera, picking/source reveal, focus continuity and capture/replacement parity. BMT rendering and AWE visual design remain references. | Oct 30 / Nov 7 | Inherited / - | BMT default-plane production and original TranquilityLane CPU preview accepted October26 at6389af243; bounded native textured terrain capture accepted at6b17b40e9 after51focused cases and Windows build,100cells/400quadrants/26textures. Optional base imagespace accepted at255e90c0e with50cases and exact native before/after; authored WastelandBase remains colored. Placed geometry and supported actor composition are accepted at8cb516243 through bounded native CLI capture,67focused cases and Windows build; original wide/neighborhood images are on the review page. Runtime monochrome, full world/material parity, consumer interaction and affected GUI acceptance remain |
 | 15. M4 portraits (TB4, M4.3) | F | Partial / Partial / Named | Resolve full-actor idle composition, including equipment, before a head-and-shoulders crop; finish cache identity and gallery acceptance. Actors face right, gaze toward viewer only where controls are verified; props isometric front bottom-left. A head-only render or facing check does not close this requirement. | Oct 30 / Nov 7 | Inherited / - | October26 FO3 Lucas full-body/gear/idle-timezero portrait and native gallery accepted at3dba3b242; cold cache store proven, warm reuse untested. Original Skyrim Lydia full actor/portrait authored fresh initial pose accepted October26 atdfec3717b; hairline transparency corrected and actual512px portrait qualified at19fbf2cba; remaining profiles, continuous idle, gaze and current gallery/cache acceptance stay open |
@@ -105,7 +105,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. Resolve remaining dependency/distribution terms and verify actual released payload obligations. | Nov 1 / Nov 12 | Oct 23 / - | Bind final Windows/Linux payloads to the existing native-image source/relink companion and recipient paths; final local notice inspection remains. Windows external distribution needs the owner's recipient-terms mechanism; public hosting/distribution is separately authorized. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
-## Current work - October 27, 18:36 CDT
+## Current work - October 27, 19:29 CDT
 
 BMT **540a5109 / Shared389f3e4c** adopts the single waveform seek bar. Canonical
 Shared **afd1f5d0** and the identical stable backport change only the two existing
@@ -155,7 +155,16 @@ that guest and must retire it after the bounded attempt. Existing settings remai
 unchanged. Source verification and argument preparation pass; the isolated compiler
 started18:35:56CDT with5057arguments/4505source files and retained generators. This
 experiment cannot qualify the newer PSP source or Full publication.
+At18:53:49CDT the operator cancelled this attempt after another20-second guest
+diagnostic timeout. Its owned Ubuntu guest and all controllers retired by18:53:54;
+configuration SHA remains unchanged. Source compilation/help remain unqualified.
+The existing result records accepted=false; do not retry this same2GiB approach
+or infer a compiler OOM from operator termination. Continue feature qualification.
 Full analysis, publication and published-binary qualification remain open.
+After retirement, the redundant host source archive and compiler-argument JSON
+were removed with exact path/hash checks, freeing about260MiB. Source manifest,
+compiler response file, compact failure records and retained guest tree remain;
+transport-cleanup.json records the removed files. No settings were changed.
 
 The distinct22-file PSP persistent-lists follow-up is committed as BMT4368deefc,
 with Shared389f3e4c unchanged; both inherited BMT files retain their hashes.
@@ -170,17 +179,39 @@ package follow-up against4368deefc. This source is outside the immutable Linux
 archive; never credit that archive's results to the new PSP source. The earlier
 27-file PSP package68ef4e2c2 and Daggerfall sky c3c41a467 are already integrated;
 do not repeat them. PSP map/model thumbnails remain a separate open requirement:
-there is no current PSP tile producer or disk-cache recipe to invalidate. Catalog-backed
+the prior accepted checkpoint has no PSP tile producer or disk-cache recipe. Catalog-backed
 map tiles must cover directory and disc inputs; bind-pose geometry is not an idle actor
-portrait. A source-only catalog-map tile package is now in progress under BMT
-TestOutput/psp-map-thumbnails-20261027: optional provider factory, awaitable source
-retirement, same-read dependency identity, existing native producer/cache and CLI
-starting-view parity. Canonical and pinned source are not changed by staging; this
-is not integrated or accepted. No unrelated cleanup is opened.
-The serial AWE/NMT/OTV batch has retired. The sole heavy workload is now the scheduled
-Linux isolated-compiler continuation through m2-linux-bmt-20261027-r3/run-isolated-host.ps1.
-PSP map-thumbnail source staging and review continue independently without SDK or GUI
-work. No second build or native capture may overlap the Linux attempt.
+portrait. PSP catalog map tiles are implemented at **BMTc837ea76e**, exact Shared
+pin **7cd2f98c**; canonical Shared **cce8e1e7** preserves both owner World property
+refactors while integrating the same nine feature paths. The frozen22-file package
+(manifest3a4eca99) supplies an optional provider, awaitable/retryable retirement,
+same-read dependency identity and existing native producer/cache. All17 new identity
+cases and13 original disc cases pass. Actual original2007-1-31 CharTestSix directory
+and CHD inputs produce byte-identical96px native starting-view images,4144bytes each,
+SHA6cac753e, with unchanged inputs and successful disposal. These are static map
+views with distant occupants, not actor portraits or idle-animation acceptance.
+The native catalog probe compiles but remains unrun after the GUI cutoff; mode,
+search, activation, source replacement and persistent GUI cache acceptance remain open.
+
+The independent34-file FIRE-1 correction is committed at **BMT03786afa3**: legacy
+emissive lighting, DRAW_BOTH parsing and authored node-frame billboard facing/cachev101.
+The combined portable/Tests build passes432.10s,35warnings/0errors. Initial focused
+tests:275total,273pass,2fail,0skip. Both failures were test expectations: the original
+candle stores Z=0.00005f (not the rounded census zero), and the inherited original-Skyrim
+native carrier needed an explicit unread GLB classification. No production/tolerance
+change was needed. Tests-only rebuild198.71s passes; the two corrected classes pass
+112cases/0skips including one new census case. Unchanged passing classes were not rerun.
+One affected Windows build passes662.72s,47warnings/0errors; existing ControlGallery
+compile passes123.35s,71warnings/0errors. Deployed/compiled DLL and PDB match;
+BMT DLLb93c84a3, Shared WinUI7ac88121. These are Fast-profile scoped checks, not M6
+diagnostic closure. Both inherited BMT paths remain byte-exact; no other application
+pin moved. BMT TestOutput/psp-map-thumbnails-20261027/integration-qualification.json
+records the source checkpoints, corrected test runs, outputs and explicit open gates.
+FIRE-1 original interior native pixels remain open: its profiler creates a GUI
+window. Existing render world supports only exterior/LAND captures under neutral
+lighting; it cannot stand in for the authored interior lighting gate. No new
+CLI framework or third feature was started. Standing-torch attachments, particles,
+flipbooks, cut-2 and GLB emissive interpretation remain separate open fire gaps.
 The owner approved restarting only review PID20464, but automatic approval review
 again rejected the guarded command with only "blocked by policy". No process or live
 file changed. The prepared additive update has117 cards/277 aliases and preserves

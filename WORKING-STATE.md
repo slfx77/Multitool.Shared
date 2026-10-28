@@ -81,7 +81,7 @@ has not been reconstructed. A dash means no closure date yet.
 | # / requirement | Owner | Implementation / integration / acceptance | Remaining action and acceptance criterion | Planned target / latest | Actual start / finish | Blocker or risk |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1. M1 source reconciliation (M0.1-0.3, M1.4) | F | Implemented / Reconciled / Accepted Oct 24 | Migration-owned checkpoints and deliberate consumer pins recorded; all original IDs/TB1-6 have a disposition. NMT original-oracle repair passes 28 cases with 47 inherited files restored byte-exact; remaining 204 entries are explicitly preserve-only or unrelated. Existing preservation/CLI/source-lifetime baselines retain their recorded scope. | Oct 25 / Oct 26 | Oct 23 / Oct 24 | Closed; later source changes require affected regression checks, not wholesale reopening |
-| 2. M2 reproducible integration (M3.1-3.4, R1) | F | Implemented / Partial / Named | Current recursive locked Windows/Linux source builds and Windows publishes from recorded inputs, with no sibling dependency. Preserve CLI defaults, schemas and exit behavior. | Oct 26 / Oct 28 | Inherited / - | NMT current Windows publication/CLI accepted October27 at94436573/pin537a4edf with72operations and2original image conversions; same-source Full Linux host publication, actual Linux source build and published CLI runtime/original-image checks are accepted at that checkpoint. BMT publication drift remains; BMT Linux evidence shows one managed Roslyn OOM at1.75GiB and subsequent timeouts/explicitly cancelled unresponsive runs with severe paging; exit137 alone is not OOM proof. Isolation, one-core/workstationGC, analyzers-off and ext4 were already tried. NMT fresh1.75GiB source/runtime qualification passes. The owner confirms WSL is the only available Linux environment. The changed compile-only profile removing nullable-warning analysis/XML/PDB output passed on retained540a5109/pin389f3e4c in the existing2GiB guest: all4505sources/generators retained, isolated compile461.9s, source-built CLI help passes, guest retired/settings preserved. The initial current-source Windows Full graph timed out after26minutes before tests/publish; no compiler error/OOM was recorded. One45minute incremental continuation on the same frozen source is active as exec81742, with unchanged Full analysis/memory limits and completed dependencies retained. Full Linux quality remains separate; no Windows settings change |
+| 2. M2 reproducible integration (M3.1-3.4, R1) | F | Implemented / Partial / Named | Current recursive locked Windows/Linux source builds and Windows publishes from recorded inputs, with no sibling dependency. Preserve CLI defaults, schemas and exit behavior. | Oct 26 / Oct 28 | Inherited / - | NMT current Windows publication/CLI accepted October27 at94436573/pin537a4edf with72operations and2original image conversions; same-source Full Linux host publication, actual Linux source build and published CLI runtime/original-image checks are accepted at that checkpoint. BMT publication drift remains; BMT Linux evidence shows one managed Roslyn OOM at1.75GiB and subsequent timeouts/explicitly cancelled unresponsive runs with severe paging; exit137 alone is not OOM proof. Isolation, one-core/workstationGC, analyzers-off and ext4 were already tried. NMT fresh1.75GiB source/runtime qualification passes. The owner confirms WSL is the only available Linux environment. The changed compile-only profile removing nullable-warning analysis/XML/PDB output passed on retained540a5109/pin389f3e4c in the existing2GiB guest: all4505sources/generators retained, isolated compile461.9s, source-built CLI help passes, guest retired/settings preserved. The initial current-source Windows Full graph timed out after26minutes before tests/publish; no compiler error/OOM was recorded. One45minute incremental continuation passed Full portable/Tests,140Arena cases and Windows publication/publishedCLI at09:35CDT on d9fe6727b/pin7cd2f98c, with unchanged Full analysis/memory limits. Same-source Linux host exec17930 is active; actual Linux source/publishedCLI remains next. Full Linux quality remains separate; no Windows settings change |
 | 3. M2 shell/settings/localization (M1.1, M4.1-4.2) | F | Partial / Partial / Named | Accept source/history/load-order, pickers, window isolation, keyboard, themes, DPI and pseudo-localized layout; finish applicable en-US extraction and invariant machine output. | Oct 26 / Oct 28 | Inherited / - | AWE narrow texture preview accepted at717px on a9955e9; published loaded-source isolation accepted October26, scoped keyboard/live-localization checks retained at013b4a6; actual higher-DPI pass for all4 remains open (both monitors are100%; owner prohibits settings changes); NMT QB/TRG runtime captions accepted at1b854061 and recursive-unpack captions atbc0162b0 (19 cases, portable/Windows builds); 97-file CLI runtime-message batch is accepted at7427fecb (479resources,134distinct affected cases, Windows build); remaining shell acceptance stays open; BMT plain Actors startup accepted at07d6d2975. Dependency dialog accepted atf7f03d41d. Accepted scoped shell journeys remain credited |
 | 4. M3 AWE common journeys (M3.1, M3.5, TB6) | F | Implemented / Integrated / Accepted Oct 25 | Supported common journey accepted at647b0d1: browsing, checked partial conversion, source replacement, nested-OMT selector/picker cancellation, independent Recovery/setup inputs, actual preview/export and setup apply/restore, active cancellation and shutdown. Retain accepted portable contracts. | Oct 28 / Oct 31 | Inherited / Oct 25 | Closed named application journey; separate M2 shell, M4 fidelity and M6 quality/platform rows remain open |
 | 5. M3 NMT common journeys (M3.2, M3.5, TB6) | F | Implemented / Integrated / Named | October26 accepts original Archive extraction, palette/filtered checked texture export, scripts, Unpack partial success, separate inputs, pixel-exact checked bitmap export/manual width, stereo paused seek/resume, export source replacement and active-work shutdown. Hash first-accept/export/queue completion and retryable video cancellation are repaired and GUI-qualified at bd095575. Native 48kHz VID startup/seek/replacement and replay are accepted at ba60bcf3. Audio conversion shutdown retry is implemented at7cca6bb2 with app/probe builds passed; six actual-controller cases await native execution. Finish audio/video sync/listening and cleanup retry acceptance. | Oct 28 / Oct 31 | Oct 23 / - | Remaining named GUI cases; inherited test inputs |
@@ -122,7 +122,7 @@ remains unsupported as a reliable completion forecast. Animated-export bounds,
 remaining game/domain qualification and full quality closure threaten November14;
 feature scope and the November7 implementation gate remain unchanged.
 
-## Current work - October 28, 09:06 CDT
+## Current work - October 28, 09:36 CDT
 
 The initial r5 frozen-source Windows batch ended at00:14CDT: locked restore passed,
 then the Full portable/Tests graph hit its1560second outer deadline. No compiler
@@ -131,7 +131,8 @@ compilation had about1199seconds and Tests never began. The process tree is gone
 Recent Arena sky/roof builds used **Fast**, not Full; their successful timings do
 not qualify a cold Full analysis run. The failed receipt/logs remain unchanged.
 
-One independently reviewed continuation is now **exec81742**, same frozen BMT
+The independently reviewed Windows continuation **exec81742** finished accepted,
+same frozen BMT
 **d9fe6727b / Shared7cd2f98c**, same existing source tree and completed dependency
 outputs, Full analyzers/6GiB heap/one node/two CPUs/4GiB commit headroom unchanged.
 Both portable and Windows-publish outer limits are45minutes. C1 validates the prior
@@ -142,14 +143,30 @@ files are protected, including125new candidates explicitly excluded from this
 platform checkpoint. No further canonical edits/commits until this batch releases.
 Portable/Tests Full compilation passed in27m32.40s with14117warning occurrences
 and0errors. All140selected Arena cases passed,0failed/0skipped,55.715seconds.
-The Windows publication is now active (child49040,45minute cap); published
-output/CLI guards and Linux stages remain outstanding. These warnings do not
+The Full Windows publication passed in1706.71seconds; published help, actor/world
+command help, exact DialogueViews output, shader/native/notice identities and
+all preservation guards passed. The executable is131698958bytes,
+SHA516c766773071582c9b2abb64fd4eaa97a336e00a7348c2aaf9e5e49b95b0e09.
+Result bmt-windows-r5-c1-result.json accepted at09:35CDT. Linux host **exec17930**
+is active: locked restore passed and publication child58268 started with2700s cap.
+Actual Linux source/CLI and GUI/layout acceptance remain outstanding. Warnings do not
 close quality debt, and none of the125new feature paths was part of this build.
 Commands, all sequential and only after the previous accepted result:
 
-- Active Windows: `TestOutput/deadline-platform-20261024/m2-bmt-platform-20261027-r5/windows-c1.ps1 -ExpectedInputSha256 96fc6a290e43bcf2deed76d6deb4f510a9f7f97ca4e713bd05ed8db537e8e6db -Execute`.
-- Next Linux host: same folder, `linux-host-c1.ps1 -ExpectedInputSha256 e98e71ba4a27e18a3f42c25e1445c7ced4288ea4db2810faf84560e8354beb19 -Execute`.
+- Accepted Windows: `TestOutput/deadline-platform-20261024/m2-bmt-platform-20261027-r5/windows-c1.ps1 -ExpectedInputSha256 96fc6a290e43bcf2deed76d6deb4f510a9f7f97ca4e713bd05ed8db537e8e6db -Execute` (do not rerun).
+- Active Linux host exec17930: same folder, `linux-host-c1.ps1 -ExpectedInputSha256 e98e71ba4a27e18a3f42c25e1445c7ced4288ea4db2810faf84560e8354beb19 -Execute`.
 - Then scheduled guest: `linux-guest-c1.ps1 -ExpectedInputSha256 0d294465d50aa8a14cbfc9c921fefd7a1c3cfe57414b56821e730c45937e24e8 -Execute`.
+
+After all three C1 results accept, reuse the existing text-only native-image
+recipient attachment: `magick-relink-inputs/inventory-provenance.json` and
+`recipient-notice-attachments-20261027-result.json` under deadline-platform.
+Preserve the earlier bindings; add these exact source/pin/results and one
+IMAGE-NATIVE-SOURCE.md per new publication, with working relative material links.
+The C1 Linux results do not record the native sidecar hash: hash the retained
+host-side Magick.Native-Q16-x64.dll.so passively against existing linux-x64 stock
+identity698904771e316fb34b2991c0055189088e773e143934f4385bd29eef1bb06d90.
+No SDK/WSL rerun or binary/media copy is needed. This local attachment does not
+close the separate recipient-terms or portable external-delivery obligations.
 
 The next feature batch is integrated in canonical source but **uncommitted and
 unqualified**: Battlespire sky/background-water41paths, Daggerfall arrival
@@ -162,10 +179,15 @@ affected world/terrain/speech classes, original world tests, selected CLI captur
 and one existing Battlespire fill benchmark. Preserve the FNV original-default and
 unequal3/5/7 cases; GUI selection/replacement/shutdown remains open.
 
-Review import correction sent to Bethesda: current8768catalog has116items and123
-feedback events/42526bytes, including the newly approved Apocalypse card. New owner
-approvals for Tranquility placed geometry and Daggerfall point sampling should be
-archived with their feedback. Shadowkey elevated-camera/pink-tree feedback is sent
+October28 09:34CDT review follow-through: published combined update15 matches all
+116 source items and123 owner events, preserving each answer and its card mapping.
+Tranquility placed geometry, Daggerfall point sampling and Apocalypse pickup-bank
+questions are already archived with their approvals. The two-card intake batch
+`TestOutput/owner-review-intake/20261028-feedback-followthrough/batch.json` is ready
+for Bethesda publication, SHA423bb61f4fffe4e0ec4cc2104b154efbf5491e0bbb9ba79959b07de965718375.
+It explains the traced causes and explicitly keeps both prepared corrections
+untested. No published question, old feedback or review server changed.
+Shadowkey elevated-camera/pink-tree feedback is sent
 to Bethesda's active work; Foundation retains Tranquility image-space and Lydia
 loop replies. Tranquility image-space feedback is now explained by a bounded
 original-record read (about46KiB): WRLD000244A7 -> TranquilityClimate0002BF98 ->
@@ -179,6 +201,14 @@ chain. A source-only correction reusing existing automatic-weather selection is
 being prepared outside canonical files; no fresh render or acceptance yet.
 New publishing uses the committed481943e9a intake contract; keep8768
 and original feedback/media until import and late-feedback drain are verified.
+The existing decision-f76-measured-run-20261027 card records owner approval for
+one14GiB measured run, admitted at18GiB commit headroom and1GiB physical. It is
+queued after the current serialized chain, not started. No settings changes.
+Lydia12 then Tranquility5 patches compose in memory with the125 integrated paths:
+140distinct feature files,2095unique resource keys, no overlapping resource keys.
+The candidate README records one50-class focused selection (619expected cases,
+actual discovery remains authoritative), separate GPU/performance checks and
+existing capture commands. No second feature build was started during C1.
 Owner feedback04936f61 identifies a real Lydia Loop seam: current
 BethesdaViewerRenderSession12.Update (lines572-576) callsSelectNeutralPosePlayback
 at the7.133333second event boundary, resets time/evaluator, and blends nothing.

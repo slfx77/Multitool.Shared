@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Description>Portable normalized media processing for Multitool applications.</Description>
-    <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
+    <PackageLicenseExpression>0BSD AND MIT AND BSD-3-Clause</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="BCnEncoder.Net" />

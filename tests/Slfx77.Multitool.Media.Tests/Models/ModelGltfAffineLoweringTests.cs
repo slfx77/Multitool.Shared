@@ -37,6 +37,74 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         if (value.Phase == "stage") _cancelAtStage?.Cancel();
     }
 
+    /// <summary>Actual validator-rejected matrices are lowered, measured and serialized as two TRS nodes without source changes.</summary>
+    /// <param name="probeIndex">The node in the independently validated PSP matrix probe.</param>
+    [Theory]
+    [InlineData(21)]
+    [InlineData(22)]
+    [InlineData(226)]
+    [InlineData(464)]
+    [InlineData(465)]
+    public async Task ValidatorRejectedMatricesUseMeasuredTrsHelpers(int probeIndex)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var matrix = ModelGltfMatrixAdmissionTests.PspMatrix(probeIndex);
+        var source = Document([new SceneNode("PSP", matrix, meshIndex: 0)], [Triangle()]);
+        // Direct graph construction consumes legacy-interpreted coordinates; the writer below converts the declared source.
+        var legacy = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
+            source.Meshes, source.Materials);
+        var refusal = Assert.Throws<NotSupportedException>(() =>
+            SceneGltfBuilder.Build(legacy, GltfExportIntent.Interchange, token));
+        Assert.Contains("authored local matrix", refusal.Message, StringComparison.Ordinal);
+        var viewer = SceneGltfBuilder.Build(legacy, GltfExportIntent.Viewer, token).Model;
+        Assert.Equal(Matrix4x4.Identity, viewer.LogicalNodes[0].LocalMatrix);
+        Assert.NotNull(viewer.Extras!["multitoolNodeMatrices"]);
+        var writer = new ModelGlbWriter();
+        var options = new ModelConvertOptions(overwrite: true);
+        var environment = await writer.PreflightAsync(options.WriterOptions, token);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        var recipe = Assert.Single(plan.AffineNodes);
+        Assert.Equal(0, recipe.Key);
+        Assert.InRange(recipe.Value.RelativeElementError, 0, ModelGltfAffineLowering.MaximumRelativeError);
+        var output = Path.Combine(_directory, "psp-" + probeIndex + ".glb");
+
+        var result = await writer.WriteAsync(new ModelWriteRequest(plan, output), token);
+        var graph = ModelRoot.Load(output);
+
+        Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+        AssertMeasured(plan.Fidelity, result.Fidelity, options.Scale);
+        AssertCarriers(source, plan, graph);
+        AssertWorldVertices(source.Meshes[0], matrix, graph.LogicalNodes[0], 0.0005);
+        Assert.Equal(matrix, source.Nodes[0].LocalTransform);
+        Assert.Null(source.Nodes[0].LocalTrs);
+    }
+
+    /// <summary>The new admission path cannot bypass the existing static position budget on large source geometry.</summary>
+    [Fact]
+    public async Task ValidatorRejectedMatrixStillRequiresTheExistingPositionBudget()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var matrix = ModelGltfMatrixAdmissionTests.PspMatrix(21);
+        var source = Document([new SceneNode("large PSP", matrix, meshIndex: 0)],
+            [Triangle(largeCoordinates: true)]);
+        var writer = new ModelGlbWriter();
+        var options = new ModelConvertOptions(overwrite: true);
+        var environment = await writer.PreflightAsync(options.WriterOptions, token);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        Assert.Single(plan.AffineNodes);
+        var output = Path.Combine(_directory, "previous-large-psp.glb");
+        byte[] previous = [2, 4, 8, 16];
+        await File.WriteAllBytesAsync(output, previous, token);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, output), token));
+
+        Assert.Equal(previous, await File.ReadAllBytesAsync(output, token));
+        Assert.Equal(output, Assert.Single(Directory.GetFiles(_directory, "*", SearchOption.AllDirectories)));
+    }
+
     /// <summary>
     ///     Nested reflected shear keeps indexed instances and scene roots while recording original matrices and measured
     ///     bounds.

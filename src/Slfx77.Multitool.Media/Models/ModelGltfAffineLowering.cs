@@ -3,7 +3,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Numerics;
-using SharpGLTF.Transforms;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -64,13 +63,12 @@ internal static class ModelGltfAffineLowering
         return new ReadOnlyDictionary<int, ModelGltfAffineNode>(result);
     }
 
-    /// <summary>Identifies matrix-only inputs that the pinned ordinary glTF node representation rejects.</summary>
+    /// <summary>Identifies matrix-only inputs rejected by either the pinned graph library or glTF validator.</summary>
     /// <param name="node">The original node with its authored representation intact.</param>
     /// <returns>Whether a separate affine lowering recipe is required.</returns>
     internal static bool RequiresLowering(SceneNode node)
     {
-        return node.LocalTrs is null &&
-               !Matrix4x4Factory.IsValid(node.LocalTransform, Matrix4x4Factory.MatrixCheck.LocalTransform);
+        return node.LocalTrs is null && !ModelGltfMatrixAdmission.IsValid(node.LocalTransform);
     }
 
     /// <summary>Reports float32 reconstruction independently from the pending static geometry measurement.</summary>

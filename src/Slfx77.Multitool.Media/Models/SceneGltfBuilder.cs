@@ -5,7 +5,6 @@ using System.Text;
 using System.Text.Json.Nodes;
 using SharpGLTF.Memory;
 using SharpGLTF.Schema2;
-using SharpGLTF.Transforms;
 using SharpGLTF.Validation;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
@@ -195,13 +194,13 @@ public static class SceneGltfBuilder
             }
             else if (node.LocalTransform != Matrix4x4.Identity)
             {
-                if (Matrix4x4Factory.IsValid(node.LocalTransform, Matrix4x4Factory.MatrixCheck.LocalTransform))
+                if (ModelGltfMatrixAdmission.IsValid(node.LocalTransform))
                     item["matrix"] = MatrixJson(node.LocalTransform);
                 else
                 {
                     if (intent != GltfExportIntent.Viewer)
                         throw new NotSupportedException(
-                            "This authored local matrix requires the explicit viewer extension; the pinned glTF graph cannot retain it as a standard matrix.");
+                            "This authored local matrix requires affine lowering or the explicit viewer extension; the pinned glTF graph and validator cannot both retain it as a standard matrix.");
                     nativeTransform = new JsonObject
                         { ["node"] = nodeIndex, ["matrix"] = MatrixJson(node.LocalTransform) };
                 }

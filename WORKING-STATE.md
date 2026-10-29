@@ -272,20 +272,38 @@ remain unchanged. Receipt: skyrim-armor-template-r1/committed-result.json SHA
 Review intake20261029-skyrim-brelyna-outfit passed its draft check and is ready
 for Bethesda's next page update; existing feedback and page files were not changed.
 
-**Next rendering integration:** RG-3DC is now READY in Bethesda's staged RE wave.
-The65payload paths match their recorded canonical bases and have no overlap with
-the actor changes. Root's integration/rg-3dc-plan.json freezes their current bytes
-(SHA3f072ad82811b3f938df04d2cbbee91fbe3e4a2d3d2a5f1c74f3d1764c204de8).
-Independent source review found two blockers before application: eager RAAN frame
-expansion/RAGR overlap allocation and delayed cancellation in UV-word recovery.
-Two minimal patches and9additional focused cases are prepared and independently
-reviewed, without applying the package or executing tests. Actual integration,
-synthetic/original checks and native actor pictures remain pending. Independent
-A2/A7/A4x/UV and additionally A3x oracle updates are required; a changed UV digest
-alone is not acceptance. Original rasterizer consumption, animated n-gon UVs and
-world animation remain explicitly open. Five other RE-wave packages remain NOT READY;
-OB-FIRE2's old wait for the CLI commit is stale, but its source rebase is still owed.
-No GUI, WSL or Windows-settings changes. M1 remains the only closed milestone.
+**Current rendering integration:** BMTf14e01917d2b1f1f5dbc766c4e51db6f34833178
+commits77RG-3DC source/oracle/test paths at unchanged a4fabf5b Shared pin. Frame
+width/key/shift decoding, normals/cell metadata, initial actors and startup palettes
+are integrated. A real inherited texture-name ban dropping29Redguard materials is
+fixed without changing Daggerfall's exclusions. PortableFast31warnings/0errors,
+WindowsFast51/0,36affected synthetic and87original cases pass with no skips;
+209synthetic/275original prior passes remain separate. Nine literal Python controls
+and86hop expectations pass, including three original payloads. No MSB3026, deployed
+DLL/PDB pairs agree, all children retired and both unrelated BMT files are preserved.
+BMT TestOutput/re-wave-20261028/integration/rg-3dc-committed-result.json
+SHAa48e021ca34a7bf77a2962031c2dd3c9f9e7ffed3b207c54a9caf628ad89d88f
+binds source/build/test/capture evidence. Two actual1920x1080 native START images
+were inspected: the stored opening camera faces sea; the same eye turned180degrees
+shows textured characters on deck. The native receipt contains27pick occurrences.
+Suspended objects are visible, so actor origin/placement accuracy and world animation
+remain unresolved. No visual-completion claim. The fresh deck card is READY in
+owner-review-intake/20261029-redguard-start-actors after its draft check; existing
+feedback/media are untouched. Bethesda owns page publication and README/CLAUDE updates.
+The missing independent full-map collection remains open (WLD framing/scatter and
+unregistered HIDEOUT terrain association). Original rasterizer equivalence, animated
+n-gon UVs, complete saved exports, GUI and Full analysis remain open too.
+
+**Next rendering action:** integrate OB-FIRE2's40base-ready paths plus the reviewed
+PB-06 first-key clamp/regression (integration/ob-fire2-pb06.patch SHA35812c02a2d827684d4be3cab7eda0f9c61a839893995c1a72c5dd9382981e16).
+Freeze payloads before applying; no overlap with committed RG paths.219synthetic/
+12original cases are scoped, with a Windows renderer build. Resolve a bounded native
+TorchTall01 placement for the actual playback sample; the three known REFRs lack a
+retained owning cell. PB-04/05/09 limitations stay open. Four other ready packages
+follow their dependency order. Runtime/pin reservation is released until the next batch.
+No GUI/WSL/settings change. M1 remains1/6; November1notcredible/November14threatened.
+Automatic approval review also blocked cleanup of the4MiB temporary hop-control tree,
+in addition to the prior31MiB blank templates; all remain, with no retry or bypass.
 
 **Current M6 partial-type batch:** SourceAnalyzer now recognizes the exact WinRT
 generator attribute on another declaration of the same type; a regression preserves

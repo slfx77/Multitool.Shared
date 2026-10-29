@@ -376,10 +376,20 @@ unbounded/quadratic text-key note expansion and delayed cancellation; the review
 four-file repair97fd2496 is applied with five boundary/cancellation/diagnostic Facts.
 It explicitly admits65536notes/1Mi retained text characters across the model and
 preserves every admitted note. Failure-only census diagnosticsdb2be200 are applied
-without changing1070. The single portable/296synthetic(126methods)/28original(6methods)/
-Windows batch is ready as qualify-mw-k8.ps1. Final qualification-inputs.json SHA
-1a9887f2a0bca713112debd876dfb342f33e23f34803ce2fc9658fdaf8c46a66
-freezes35owned paths,2protected paths and16build inputs. No execution or qualification claimed.
+without changing1070. Automatic authored Actors idle activation is now applied in four
+additional nonoverlapping paths (patchc028075e / manifestb863623b). The existing qualified
+original actor composition starts once after the current scene's first Present; current
+actor/source/options/generation, Idle Pose and explicit-clip guards preserve ownership.
+Pause is not restarted by readiness refreshes; speech and static captures/tiles do not opt in.
+Root and independent source review found no actionable issue. One WinUI lifecycle Fact
+and the extended original Faendal bow/quiver movement Fact remain unexecuted.
+The combined single portable/309synthetic(139methods)/29original(7methods)/Windows
+batch is ready as qualify-mw-k8.ps1. Final qualification-inputs.json SHA
+41a8bd8ff788812c213b89586f2ad691af0e22d96d7b6ac163aa20b0f64c0a4a
+freezes39owned paths,2protected paths and16build inputs. Prior prepared input1a9887f2
+is recorded as historical. No execution or qualification claimed. After compilation,
+accept automatic initial movement, Idle Pose off/on, pause continuity, explicit clip
+precedence and actor/source replacement in the current GUI; directed gaze stays open.
 The original1070/1069 property-census discrepancy must be identified if it fails.
 Native captures follow compilation for the affected lava/AvoidNode appearance.
 The one guarded BMT callable inventory failed Out of memory (exit-532462766, no
@@ -392,8 +402,9 @@ the uncompiled candidate; no full-inventory fit is claimed. build-tree-local.ps1
 run-tree-local-cases.ps1 in ob-fire2-quality-review prepare one guarded Full build
 and59semantic/project-reference cases. No inventory retry or Windows settings change.
 Completed OB-FIRE2, daylight/sky and named Faendal checks remain accepted. PID67648
-is still open following detected owner input; GUI interaction is held and no parallel
-heavy work starts. Continue source implementation/review meanwhile. No WSL or Windows
+is still open following detected owner input; the availability question remains pending.
+GUI interaction is held and no parallel heavy work starts. The two feature candidates
+and quality repair are ready; next execute their serialized batches after GUI retirement. No WSL or Windows
 settings changes. M1remains1/6; November1notcredible/November14threatened.
 Automatic approval review also blocked cleanup of the4MiB temporary hop-control tree,
 in addition to the prior31MiB blank templates; all remain, with no retry or bypass.

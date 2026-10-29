@@ -22,15 +22,20 @@ internal sealed class WorldCatalogThumbnailItem : ThumbnailItem<WorldEntry>
     internal bool SupportsArtwork { get; init; }
 
     /// <inheritdoc />
+    /// <summary>Gets the provider's captured artwork support for this exact catalog entry.</summary>
     public override bool CanRequestThumbnail => SupportsArtwork;
 
     /// <inheritdoc />
+    /// <summary>Gets the entry's source detail text, or an empty caption when no detail was supplied.</summary>
     public override string Caption => Reference.Detail ?? string.Empty;
 
     /// <inheritdoc />
+    /// <summary>Resolves the framing description with the current display catalog only when artwork is supported.</summary>
     public override string Badge => SupportsArtwork ? Description.Resolve(_strings) : string.Empty;
 
     /// <inheritdoc />
+    /// <summary>Combines the localized entry and full group path, stable entry identity and artwork badge into display metadata.</summary>
+    /// <remarks>Omits empty parts and joins the retained groups without truncating their path.</remarks>
     public override string Metadata => string.Join(Environment.NewLine,
         new[] { WorldCatalogFilter.FormatEntryLabel(Reference, _strings),
             string.Join(" / ", Groups.Select(group => WorldCatalogFilter.FormatGroupLabel(group, _strings))),

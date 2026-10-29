@@ -73,6 +73,7 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
 
     /// <inheritdoc />
     /// <remarks>The getter returns the last successfully aligned immutable selection under the session state lock.</remarks>
+    /// <summary>Returns the last track selection that completed coordinated alignment successfully.</summary>
     public DecodedMediaTrackSelection Selection
     {
         get
@@ -83,6 +84,7 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
 
     /// <inheritdoc />
     /// <remarks>The getter includes accepted seeks that have not yet finished aligning the decoder.</remarks>
+    /// <summary>Returns the request generation advanced when a seek is accepted, before decoder alignment completes.</summary>
     public long Generation
     {
         get
@@ -92,6 +94,10 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
     }
 
     /// <inheritdoc />
+    /// <summary>Serializes a video read and copies a current frame into independently retained, capacity-limited memory.</summary>
+    /// <param name="cancellationToken">Cancels capacity admission, decoder admission or the delegated read.</param>
+    /// <returns>A caller-owned sample to dispose, or null for no selected video or the end of its stream.</returns>
+    /// <remarks>Superseded output is rejected before publication; disposing the returned sample releases its capacity slot.</remarks>
     public async ValueTask<DecodedVideoSample?> ReadVideoAsync(CancellationToken cancellationToken = default)
     {
         using var operation = BeginOperation(cancellationToken);
@@ -146,6 +152,11 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
     }
 
     /// <inheritdoc />
+    /// <summary>Serializes a PCM read into independently retained memory within frame, byte and sample-count limits.</summary>
+    /// <param name="maximumFrames">The positive maximum number of complete frames, within the session's configured bounds.</param>
+    /// <param name="cancellationToken">Cancels capacity admission, decoder admission or the delegated read.</param>
+    /// <returns>A caller-owned sample to dispose, or null for no selected audio or the end of its stream.</returns>
+    /// <remarks>Superseded output is rejected before publication; disposing the returned sample releases its capacity slot.</remarks>
     public async ValueTask<DecodedAudioSample?> ReadAudioAsync(int maximumFrames,
         CancellationToken cancellationToken = default)
     {
@@ -206,6 +217,11 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
     }
 
     /// <inheritdoc />
+    /// <summary>Advances the request generation, cancels older work and serializes alignment of the requested tracks.</summary>
+    /// <param name="request">A valid track selection and position at or after the source timeline origin.</param>
+    /// <param name="cancellationToken">Cancels decoder admission and the delegated seek.</param>
+    /// <returns>The verified aligned position, selection and successful request generation.</returns>
+    /// <remarks>Only successful current alignment publishes a selection. Failed or canceled alignment blocks reads until a later seek succeeds.</remarks>
     public async ValueTask<DecodedMediaSeekResult> SeekAsync(DecodedMediaSeekRequest request,
         CancellationToken cancellationToken = default)
     {

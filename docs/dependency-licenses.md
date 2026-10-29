@@ -239,14 +239,28 @@ access under their applicable delivery provisions; they do not add mandatory
 all-codec rebuilds, Configure self-reproduction or byte-identical upstream output.
 The two passed replacement checks do not establish full codec fidelity.
 
-Three retained Windows publication checkpoints now have local source pointers
+The October 25 bindings gave three retained Windows checkpoints local source pointers
 beside their executables: NMT63131ead, BMT74f73b310 and OTV8e505074. The material
 manifest binds their executable/notice identities and retained qualification
 receipts to the existing21 inputs; no source archive was copied or repackaged.
 BMT and OTV receipts identify the native payload individually. NMT's receipt
 records aggregate native matches, so its per-file verification limit remains
-explicit. These bindings describe those local checkpoints, not subsequent
-checkouts or a public release. Linux output bindings await scheduled validation.
+explicit. Those bindings describe their recorded checkpoints, not subsequent
+checkouts or a public release. Linux bindings were still pending at that checkpoint.
+
+Later text-only attachments are accepted without replacing those receipts. The
+[October 27 attachment receipt](../TestOutput/deadline-platform-20261024/recipient-notice-attachments-20261027-result.json)
+binds all four retained Windows publications, verifies the existing 21 materials
+and 67 relative links, and preserves the binaries and earlier bindings. The
+[October 28 BMT attachment receipt](../TestOutput/deadline-platform-20261024/m2-bmt-platform-20261027-r5/bmt-native-source-attachments-c2-result.json)
+additionally binds the accepted C1 Windows/host publications and C2 Linux guest
+qualification at BMT `d9fe6727b` / Shared `7cd2f98c`, with 44 relative links checked.
+These developer-layout bindings do not qualify current source or the final
+movable delivery layout. Follow the [local-readiness procedure](image-native-relink.md#local-readiness-and-later-distribution)
+for final payload/source identities, complete notices and component terms, one
+shared material set and links usable outside the checkout. The documented
+controlled-handoff procedure is required for local readiness; an actual external
+recipient agreement belongs to the separately authorized distribution.
 
 The remaining distribution work is to attach and inspect that material set with
 the selected release and clear source-access instructions, and preserve applicable

@@ -42,6 +42,10 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     }
 
     /// <inheritdoc />
+    /// <summary>Forwards optional audio identity inspection while decoder retirement has not started.</summary>
+    /// <param name="cancellationToken">Checked before delegation and passed to the identity provider.</param>
+    /// <returns>The underlying provider's identity result, or null when the decoder exposes no audio identity provider.</returns>
+    /// <exception cref="ObjectDisposedException">Retirement has started, including after an unsuccessful retirement attempt.</exception>
     public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfRetiring();
@@ -52,12 +56,17 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     }
 
     /// <inheritdoc />
+    /// <summary>Returns the underlying decoder's source and track description without copying it.</summary>
     public DecodedMediaDescription Description => _decoder.Description;
 
     /// <inheritdoc />
+    /// <summary>Returns the underlying decoder's currently aligned track selection.</summary>
     public DecodedMediaTrackSelection Selection => _decoder.Selection;
 
     /// <inheritdoc />
+    /// <summary>Forwards a video read to the decoder after rejecting work once retirement starts.</summary>
+    /// <param name="cancellationToken">Passed unchanged to the decoder's read operation.</param>
+    /// <returns>The decoder's borrowed frame, valid until its next call, or null when no frame is available.</returns>
     public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfRetiring();
@@ -65,6 +74,10 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     }
 
     /// <inheritdoc />
+    /// <summary>Forwards a bounded PCM read after rejecting work once retirement starts.</summary>
+    /// <param name="samples">Caller-owned interleaved output memory aligned to the selected channel count.</param>
+    /// <param name="cancellationToken">Passed unchanged to the decoder's read operation.</param>
+    /// <returns>The decoder's actual frame range and timestamp; a zero count denotes no decoded frames.</returns>
     public ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples,
         CancellationToken cancellationToken = default)
     {
@@ -73,6 +86,10 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     }
 
     /// <inheritdoc />
+    /// <summary>Forwards coordinated track selection and repositioning while retirement has not started.</summary>
+    /// <param name="request">The requested tracks and common timeline position.</param>
+    /// <param name="cancellationToken">Passed unchanged to the decoder's seek operation.</param>
+    /// <returns>The decoder's actual aligned position and selection.</returns>
     public ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -98,6 +115,10 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     }
 
     /// <inheritdoc />
+    /// <summary>Forwards optional video identity inspection while decoder retirement has not started.</summary>
+    /// <param name="cancellationToken">Checked before delegation and passed to the identity provider.</param>
+    /// <returns>The underlying provider's identity result, or null when the decoder exposes no video identity provider.</returns>
+    /// <exception cref="ObjectDisposedException">Retirement has started, including after an unsuccessful retirement attempt.</exception>
     public ValueTask<ThumbnailCacheKey?> GetVideoAnalysisIdentityAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfRetiring();

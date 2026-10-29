@@ -134,8 +134,10 @@ public sealed partial class ImagePreviewControl : UserControl
         set => SetValue(FilteringEnabledProperty, value);
     }
 
+    /// <summary>Reports whether the selected zoom entry uses pixel-size mode.</summary>
     private bool IsActualSize => ZoomModeCombo.SelectedIndex > 0;
 
+    /// <summary>Reads the interpolation preference, treating a missing or indeterminate checkbox as enabled.</summary>
     private bool IsFilteringEnabled => FilteringCheckbox?.IsChecked != false;
 
     /// <summary>

@@ -160,26 +160,41 @@ internal sealed partial class WorldCatalogPane
                                              _visibleThumbnails.Contains(item) ? item : null;
     }
 
+    /// <summary>Checks that a visible thumbnail still belongs to this live provider and the exact current catalog occurrence.</summary>
+    /// <param name="item">The retained thumbnail item to validate without transferring ownership.</param>
+    /// <returns>True only when the pane, source generation, entry reference and visible membership still match.</returns>
     private bool IsCurrentThumbnail(WorldCatalogThumbnailItem item) => !_disposed && _thumbnailProvider is not null &&
         _catalog is { } catalog && item.Reference.SourceGeneration == catalog.SourceGeneration &&
         catalog.TryGetEntry(item.Reference.Id, out var entry) && ReferenceEquals(entry, item.Reference) &&
         _visibleThumbnails.Contains(item);
 
+    /// <summary>Submits a current visible catalog thumbnail to the existing loader when one is available.</summary>
+    /// <param name="sender">The gallery event source; unused.</param>
+    /// <param name="tile">The requested tile, ignored when it is not a current world-catalog item.</param>
     private void OnThumbnailRequested(object? sender, ThumbnailTile tile)
     {
         if (tile is WorldCatalogThumbnailItem item && IsCurrentThumbnail(item)) _thumbnailLoader?.Request(item);
     }
 
+    /// <summary>Records the focused current catalog identity without requesting that entry to open.</summary>
+    /// <param name="sender">The gallery event source; unused.</param>
+    /// <param name="tile">The focused tile, ignored when its catalog occurrence is no longer current.</param>
     private void OnThumbnailFocused(object? sender, ThumbnailTile tile)
     {
         if (tile is WorldCatalogThumbnailItem item && IsCurrentThumbnail(item)) _selectedEntryId = item.Reference.Id;
     }
 
+    /// <summary>Routes a clicked world thumbnail through the current-occurrence activation guard.</summary>
+    /// <param name="sender">The item-view event source; unused.</param>
+    /// <param name="args">The click whose item is activated only when it is a world-catalog thumbnail.</param>
     private void OnThumbnailInvoked(object sender, ItemClickEventArgs args)
     {
         if (args.ClickedItem is WorldCatalogThumbnailItem item) ActivateThumbnail(item);
     }
 
+    /// <summary>Records a current visible entry and requests it through the host's existing activation callback.</summary>
+    /// <param name="item">The borrowed catalog thumbnail; stale occurrences are ignored.</param>
+    /// <remarks>Updates the selected identity before invoking the host callback; callback failures propagate.</remarks>
     private void ActivateThumbnail(WorldCatalogThumbnailItem item)
     {
         if (!IsCurrentThumbnail(item)) return;
@@ -187,6 +202,9 @@ internal sealed partial class WorldCatalogPane
         _requestEntry(item.Reference);
     }
 
+    /// <summary>Carries the selected entry between tree and thumbnail modes, refreshes items and updates visible controls.</summary>
+    /// <param name="sender">The gallery event source; unused.</param>
+    /// <param name="args">The mode-change event data; unused.</param>
     private void OnThumbnailModeChanged(object? sender, EventArgs args)
     {
         if (_thumbnailGallery?.ViewMode == BrowserViewMode.Thumbnails && Tree.SelectedNode is { } node &&

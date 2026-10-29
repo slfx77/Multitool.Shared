@@ -71,6 +71,10 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     public DecodedMediaTrackSelection Selection { get; private set; }
 
     /// <inheritdoc />
+    /// <summary>Returns the pending or next normalized video packet with its source presentation time and duration.</summary>
+    /// <param name="cancellationToken">Checked before reading and passed to the selected video track.</param>
+    /// <returns>A decoded frame, or null for no selected video or the end of its stream.</returns>
+    /// <remarks>Reads require a ready decoder; the enclosing session serializes access.</remarks>
     public async ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
     {
         VerifyReady(cancellationToken);
@@ -84,6 +88,11 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     }
 
     /// <inheritdoc />
+    /// <summary>Copies complete interleaved PCM frames from one pending packet while retaining any unread remainder.</summary>
+    /// <param name="samples">A nonempty destination aligned to the selected audio channel count.</param>
+    /// <param name="cancellationToken">Checked before reading and passed to the selected audio track.</param>
+    /// <returns>The decoded frame range and packet-derived timestamp, or a zero count when no audio remains.</returns>
+    /// <remarks>No selected audio returns a zero count before destination validation; packet offsets advance only for copied frames.</remarks>
     public async ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples,
         CancellationToken cancellationToken = default)
     {
@@ -116,6 +125,11 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     }
 
     /// <inheritdoc />
+    /// <summary>Retires the old track processes and replays the requested selection to the common timeline position.</summary>
+    /// <param name="request">The admitted tracks and requested position at or after the timeline origin.</param>
+    /// <param name="cancellationToken">Cancels replacement admission and replay after the previous tracks retire.</param>
+    /// <returns>The aligned position, including complete-PCM-frame rounding, and the successfully selected tracks.</returns>
+    /// <remarks>A failed seek leaves the decoder unready and retains any process owner whose cleanup failed for later retirement.</remarks>
     public async ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -185,6 +199,8 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
     }
 
     /// <inheritdoc />
+    /// <summary>Rejects subsequent decoder work and retires active or partially failed track processes.</summary>
+    /// <returns>The shared current retirement attempt, or a new attempt after a previous fault or cancellation.</returns>
     public ValueTask DisposeAsync()
     {
         _disposed = true;

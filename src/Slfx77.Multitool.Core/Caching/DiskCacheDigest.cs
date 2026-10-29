@@ -97,6 +97,9 @@ internal readonly struct DiskCacheDigest : IEquatable<DiskCacheDigest>, ICompara
     }
 
     /// <inheritdoc />
+    /// <summary>Tests whether an object contains the same 32-byte cache digest.</summary>
+    /// <param name="obj">The boxed digest to compare, or any other object including null.</param>
+    /// <returns>True only for a DiskCacheDigest whose four stored words all match.</returns>
     public override bool Equals(object? obj)
     {
         return obj is DiskCacheDigest other && Equals(other);

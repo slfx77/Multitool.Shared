@@ -18,6 +18,8 @@ internal sealed class MfReadSample : IDisposable
     internal uint Stream { get; }
     internal uint Flags { get; }
     internal long Timestamp { get; }
+    /// <summary>Borrows the retained native sample pointer, or zero for a sample-less event or after disposal.</summary>
+    /// <remarks>Does not add a reference or transfer ownership. Keep this owner alive and avoid concurrent disposal while using the pointer.</remarks>
     internal nint Sample => _sample;
 
     /// <summary>Releases the retained native sample exactly once.</summary>

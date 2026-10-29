@@ -68,8 +68,10 @@ in Git history. Their generic Blender/Bink distribution paragraphs describe no
 binary or codec implementation copied into these scopes. WinUI and
 Media.Processing now declare 0BSD for their own source; genuine dependency terms
 remain separate. Media retains its existing combined declaration and all imported
-notices. Its unresolved THUG-derived PS2 addressing scope remains excluded from
-the root grant, and its patched SharpGLTF packaging restriction is unchanged.
+notices. At this October 17 checkpoint, the THUG-derived PS2 addressing scope
+remained excluded from the root grant. The October 23 authored replacements
+recorded below supersede that current-source gap without relicensing the historical
+imports. The patched SharpGLTF packaging restriction is unchanged.
 
 WinUI already links the exact root 0BSD text; Media and Media.Processing now have
 the same explicit output/publish/package notice configuration. Static XML and
@@ -508,12 +510,14 @@ renderers/decoders, maintained tools and distributed dependencies remain in the
 program's licensing review. Their current notices must be reviewed individually;
 this result is not blanket permission to remove third-party attribution.
 
-Media retains its current `0BSD AND MIT` package declaration, imported-source
-exceptions and patched SharpGLTF restriction. WinUI and Media.Processing declare
-0BSD for owned source and retain genuine dependency obligations. Generic notice
-rules remain. Final published artifacts still need their own distribution
-checks. No public publication, package release or application-wide relicense is
-claimed by these scoped changes.
+As of October 29, Media declares `0BSD AND MIT AND BSD-3-Clause`, retaining its
+imported-source exceptions. Its patched SharpGLTF restriction blocks NuGet
+packaging until explicit patched-dependency delivery is implemented; it does not
+block the applications' existing project-reference consumption. WinUI and
+Media.Processing declare 0BSD for owned source and retain genuine dependency
+obligations. Generic notice rules remain. Final current published artifacts still
+need exact payload, notice, matching-source and movable delivery-layout checks.
+These scoped changes do not authorize public publication or package release.
 
 ## Completed scope: native thumbnail gallery and AWT card styles
 
@@ -562,11 +566,13 @@ notice-copy rules remain unchanged. Native WinUI and Community Toolkit resource
 references do not transfer those dependencies' implementation source or terms
 into this owned scope.
 
-Shell, `WindowChrome`, remaining donor adaptations and imported dependencies
-retain their own notices pending separate review. This does not relicense any
-whole application or candidate checkout, advance submodule pins, or rewrite
-historical MIT acceptance evidence. No SDK, package, build, publish or release
-operation was needed for this source-preserving metadata change.
+Shell, `WindowChrome` and the remaining copied application adaptations were
+outside this gallery review. Their later October 17 scoped 0BSD disposition is
+recorded under [remaining Shared application adaptations](#completed-scope-remaining-shared-application-adaptations)
+above; imported dependencies retain their separate notices and obligations.
+Neither review advances consumer pins or rewrites historical MIT acceptance
+evidence. No SDK, package, build, publish or release operation was needed for
+this source-preserving metadata change.
 
 Existing build directories still contain the license copies from their earlier
 checkpoints. They were preserved as historical outputs. The current 0BSD Core

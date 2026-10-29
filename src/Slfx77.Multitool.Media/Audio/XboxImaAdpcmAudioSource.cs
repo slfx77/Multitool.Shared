@@ -122,14 +122,18 @@ public sealed class XboxImaAdpcmAudioSource : ISeekableAudioSource
     /// <summary>Available trailing bytes that cannot form a complete encoded block.</summary>
     public int DroppedPartialBlockBytes => (int)(Container.DataLength % Container.BlockAlign);
     /// <inheritdoc />
+    /// <summary>Returns the positive samples-per-second rate from the admitted container or adapter metadata.</summary>
     public int SampleRate => Container.SampleRate;
     /// <inheritdoc />
+    /// <summary>Returns the admitted mono or stereo channel count for interleaved PCM output.</summary>
     public int Channels => Container.Channels;
     /// <inheritdoc />
     public long? FrameCount { get; }
     /// <inheritdoc />
+    /// <summary>Atomically reads the complete-frame position at which the next successful read will begin.</summary>
     public long FramePosition => Interlocked.Read(ref _framePosition);
     /// <inheritdoc />
+    /// <summary>Reports indexed seeking because encoded block offsets are computed directly from the requested frame.</summary>
     public DecodedMediaSeekKind SeekKind => DecodedMediaSeekKind.Indexed;
 
     /// <summary>Returns at most the remaining frames of one decoded block, normalized by exactly 32768.</summary>

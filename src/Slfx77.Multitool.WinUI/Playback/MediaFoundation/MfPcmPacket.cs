@@ -16,7 +16,11 @@ internal sealed class MfPcmPacket : IDisposable
 
     internal int Frames { get; private set; }
     internal int Offset { get; private set; }
+    /// <summary>Gets the owned sample's original presentation timestamp in 100-nanosecond ticks, before any read offset.</summary>
+    /// <remarks>Valid only while the packet still owns its sample; disposal clears that owner.</remarks>
     internal long Timestamp => _sample!.Timestamp;
+    /// <summary>Reports the owned sample's end-of-stream flag; remaining packet frames still need to be consumed.</summary>
+    /// <remarks>Valid only while the packet still owns its sample.</remarks>
     internal bool EndsStream => (_sample!.Flags & 2) != 0;
 
     /// <summary>Unlocks and retires the buffer before its sample; a failed unlock keeps both available for explicit retry.</summary>

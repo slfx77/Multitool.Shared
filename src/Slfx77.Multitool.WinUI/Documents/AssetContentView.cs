@@ -228,6 +228,11 @@ public sealed partial class AssetContentView : UserControl, IAsyncDisposable
         RefreshCommands();
 
         // Captures only display identity; no source operation runs during language changes.
+        // <summary>Assigns a stable automation identity and binds the element's localized name and tooltip.</summary>
+        // <param name="element">The existing UI element; ownership remains with the containing control.</param>
+        // <param name="suffix">The invariant suffix appended to the captured automation namespace.</param>
+        // <param name="key">The shared display-resource key used for both name and tooltip.</param>
+        // <remarks>Uses the current window's retained localization bindings without starting source operations.</remarks>
         void Identify(FrameworkElement element, string suffix, string key)
         {
             AutomationProperties.SetAutomationId(element, automationPrefix + "." + suffix);

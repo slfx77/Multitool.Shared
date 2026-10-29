@@ -30,27 +30,40 @@ public sealed class NativeFilePcmSource : IAudioSource, IAudioAnalysisIdentityPr
     public DecodedMediaDescription Description { get; }
 
     /// <inheritdoc />
+    /// <summary>Delegates decoder-identity discovery to the owned independent cursor without advancing its audio position.</summary>
+    /// <param name="cancellationToken">Cancellation passed to the cursor's serialized identity operation.</param>
+    /// <returns>The admitted decoder/dependency fingerprint, or null when persistent identity is unavailable.</returns>
     public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
     {
         return _source.GetAnalysisIdentityAsync(cancellationToken);
     }
 
     /// <inheritdoc />
+    /// <summary>Gets the selected track's unchanged PCM rate in frames per second.</summary>
     public int SampleRate => _source.SampleRate;
 
     /// <inheritdoc />
+    /// <summary>Gets the selected track's unchanged interleaved channel count.</summary>
     public int Channels => _source.Channels;
 
     /// <inheritdoc />
+    /// <summary>Gets the declared presentation duration projected to frames, or null when absent or outside Int64 range.</summary>
     public long? FrameCount => _source.FrameCount;
 
     /// <inheritdoc />
+    /// <summary>Reads bounded interleaved PCM through the owned cursor's gap, preroll and overlap handling.</summary>
+    /// <param name="samples">Caller-owned writable memory with positive length divisible by the channel count.</param>
+    /// <param name="cancellationToken">Cancels the cursor's serialized read and decoding operation.</param>
+    /// <returns>The number of float samples written, a multiple of the channel count; zero denotes actual or declared EOF.</returns>
+    /// <remarks>The caller retains the buffer until completion. Failures after read admission are retained by the cursor; reopen it to retry.</remarks>
     public ValueTask<int> ReadAsync(Memory<float> samples, CancellationToken cancellationToken = default)
     {
         return _source.ReadAsync(samples, cancellationToken);
     }
 
     /// <inheritdoc />
+    /// <summary>Delegates cancellation and draining to the owned cursor before its sample and session prerequisites retire.</summary>
+    /// <returns>The cursor's existing retirement completion; cleanup failures propagate without releasing live prerequisites.</returns>
     public ValueTask DisposeAsync()
     {
         return _source.DisposeAsync();

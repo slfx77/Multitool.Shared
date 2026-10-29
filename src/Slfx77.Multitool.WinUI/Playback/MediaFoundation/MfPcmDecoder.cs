@@ -53,14 +53,25 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
     }
 
     /// <inheritdoc />
+    /// <summary>Gets the opened reader's audio description, source-origin timeline and declared duration.</summary>
+    /// <exception cref="InvalidOperationException">The requested native metadata has not been initialized.</exception>
     public DecodedMediaDescription Description =>
         _description ?? throw new InvalidOperationException("The native PCM source has not opened.");
 
     /// <inheritdoc />
+    /// <summary>Gets the audio-only selection negotiated when this independent reader opened.</summary>
+    /// <exception cref="InvalidOperationException">The requested native metadata has not been initialized.</exception>
     public DecodedMediaTrackSelection Selection =>
         _selection ?? throw new InvalidOperationException("The native PCM source has not opened.");
 
     /// <inheritdoc />
+    /// <summary>Copies complete PCM frames from one retained native packet, requesting another packet when needed.</summary>
+    /// <param name="samples">Caller-owned writable interleaved memory with positive length divisible by the negotiated channels.</param>
+    /// <param name="cancellationToken">Checked before packet work and passed to the callback wait; failure cleanup uses the separate native flush path.</param>
+    /// <returns>The cumulative native frame offset, copied frame count and source timestamp; zero frames denotes EOF.</returns>
+    /// <exception cref="ArgumentException">The output memory is empty or not aligned to complete frames.</exception>
+    /// <remarks>The owning decoded session serializes calls. A partly consumed packet stays owned for the next read;
+    /// its native buffer is released after the packet is consumed. The caller keeps output memory valid until completion.</remarks>
     public async ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples,
         CancellationToken cancellationToken = default)
     {
@@ -99,6 +110,9 @@ internal sealed class MfPcmDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentit
     }
 
     /// <inheritdoc />
+    /// <summary>Reports no video frames from this audio-only reader after checking cancellation.</summary>
+    /// <param name="cancellationToken">Cancellation checked before returning.</param>
+    /// <returns>An already completed operation containing null; no native video request is issued.</returns>
     public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();

@@ -10,6 +10,7 @@ namespace Slfx77.Multitool.Media.Audio;
 public sealed class XboxImaAdpcmMediaDecoderProvider(bool allowShortDataChunk = false) : IMediaDecoderProvider
 {
     /// <inheritdoc />
+    /// <summary>Returns the invariant registration identifier for the shared managed Xbox IMA ADPCM provider.</summary>
     public string Id => "shared-xbox-ima-adpcm";
 
     /// <summary>Recognizes RIFF/WAVE bytes and tag 0x0069, retaining partial owners on failed cleanup.</summary>

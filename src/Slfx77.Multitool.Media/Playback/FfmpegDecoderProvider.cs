@@ -28,9 +28,15 @@ public sealed class FfmpegDecoderProvider : IMediaDecoderProvider
     }
 
     /// <inheritdoc />
+    /// <summary>Returns the invariant provider registration identifier, ffmpeg.</summary>
     public string Id => "ffmpeg";
 
     /// <inheritdoc />
+    /// <summary>Probes both audio and video tracks and admits their supported decoding paths using an installed FFmpeg pair.</summary>
+    /// <param name="input">The immutable prepared source borrowed until the returned decoder finishes retirement.</param>
+    /// <param name="cancellationToken">Cancels dependency admission, probing and decoder preparation.</param>
+    /// <returns>An owned decoder, or null for absent tools, unrecognized media or unavailable required decoding support.</returns>
+    /// <remarks>Ordinary I/O and malformed-media errors propagate; this provider neither installs tools nor owns the prepared input.</remarks>
     public ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input,
         CancellationToken cancellationToken = default)
     {

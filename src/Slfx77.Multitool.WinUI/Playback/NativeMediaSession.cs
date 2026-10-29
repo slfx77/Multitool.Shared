@@ -1137,6 +1137,9 @@ public sealed class NativeMediaSession : IAsyncDisposable
         TypedEventHandler<MediaPlaybackSession, object>? stateChanged = null;
 
         // Detach this exact pending restore from native opening events once.
+        // <summary>Marks this pending restore retired and attempts to remove its captured opening handlers once.</summary>
+        // <remarks>Clears the shared cancellation slot only when it still holds this restore. Native disconnection, disposal
+        // and invalid-state failures during handler removal are ignored; the player itself is not disposed here.</remarks>
         void Detach()
         {
             if (restored) return;
@@ -1153,6 +1156,9 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
 
         // Restore playback only after event retirement and a fresh presentation-epoch check.
+        // <summary>Retires opening callbacks and restores the captured seek and Play intent only for the current presentation.</summary>
+        // <remarks>Rechecks the exact player and presentation epoch after detachment. Seek failures are reported through Failed;
+        // an already retired restore does nothing.</remarks>
         void Restore()
         {
             if (restored) return;

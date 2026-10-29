@@ -185,6 +185,10 @@ public static class WindowsFirstMediaInput
             retained = decoded;
             decoded.MediaMetadata = metadata;
 
+            // <summary>Opens a separately owned decoded session over the captured input using a new lease from its retained owner.</summary>
+            // <param name="token">Cancellation forwarded to provider opening; acquired owners still follow the failure-retirement path.</param>
+            // <returns>The independent session, which its caller must dispose after scanning.</returns>
+            // <remarks>Delegates lease acquisition and cleanup to OpenIndependentAsync without transferring the active playback session.</remarks>
             ValueTask<IDecodedMediaSession> OpenIndependent(CancellationToken token)
             {
                 return OpenIndependentAsync(input, scanOwner, fallback, token);

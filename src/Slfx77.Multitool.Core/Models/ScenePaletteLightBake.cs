@@ -140,6 +140,9 @@ public static class ScenePaletteLightBake
         var row = program.Row;
         var budget = (int)Math.Min(int.MaxValue, Math.Max(1, primitive.Indices.Count / 3) * splitBudget);
         var emitted = 0;
+        // <summary>Projects a world-space position onto the captured view direction in engine distance units.</summary>
+        // <param name="position">The transformed vertex or interpolated point in world space.</param>
+        // <returns>Zero for a static bake; otherwise the eye-relative forward projection multiplied by engine scale.</returns>
         float Depth(Vector3 position)
         {
             return context.Moment.IsStatic ? 0 : Vector3.Dot(position - eyeWorld, context.Moment.Forward) * scale;
@@ -325,6 +328,8 @@ public static class ScenePaletteLightBake
         var high = depths.Max();
         var levels = new SortedSet<long>();
         var none = false;
+        // <summary>Collects a reachable post level without losing the possibility of no post-processing level.</summary>
+        // <param name="value">A level to insert into the captured sorted set, or null to record the no-level case.</param>
         void Note(long? value)
         {
             if (value is { } found) levels.Add(found);
@@ -665,6 +670,7 @@ public static class ScenePaletteLightBake
         internal int PixelTriangles { get; set; }
         internal int SharedTriangles { get; set; }
         internal int SharedMeshes { get; set; }
+        /// <summary>Counts source triangles with unproved level ranges, pixel-evaluated rows or meshes without one unique placement.</summary>
         internal int Unsupported => LevelUnproved + PixelTriangles + SharedTriangles;
         internal int ProvedDifference { get; set; }
         internal int ObservedDifference { get; set; }

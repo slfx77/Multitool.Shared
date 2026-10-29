@@ -124,6 +124,53 @@ feature scope and the November7 implementation gate remain unchanged.
 
 ## Current work - October 29
 
+**Owner UI direction, October 29 (current acceptance criteria for rows 3/6/14/16/20):**
+Future GUI review captures must be actual 1920x1080 or larger, with the navigation
+sidebar collapsed and the selected model/map occupying most of the useful area.
+Do not upscale a smaller screenshot or change Windows display/DPI settings to meet
+this rule. Keep diagnostic screenshots separate from owner-facing render samples.
+Use the owner's supplied Oblivion Remastered editor screenshots as layout references:
+large preview, compact aligned lists, task-specific tabs, short labels, and details
+on selection. Our scope remains viewing, conversion, export and datamining; editing
+is excluded and porting remains a stretch goal. These references do not establish
+Oblivion Remastered support.
+
+Fold the following into the existing UI acceptance rows, without a parallel redesign:
+- Rows 3/6/14: compact commands and short tooltips; avoid provenance paragraphs in
+  ordinary rows, tooltips and selected-item details. Verify the minimum-resolution,
+  collapsed-sidebar capture.
+- Row 16: compact actor inventory table with Item, Count and Plugin columns;
+  Plugin contains the winning plugin filename (for example Skyrim.esm).
+  Do not substitute the declaring or inherited source for the winning plugin.
+  Status labels/badges are pending owner feedback; do not add them. The proposed
+  exceptional example is Unresolved for a missing referenced item record.
+  Selection shows useful item information,
+  not a prose explanation of provenance. Preserve underlying provenance for
+  datamining/export; do not turn that retained data into compulsory UI narration.
+- Row 20: give Dialogue Views its own native tab, preserving source replacement,
+  navigation and existing playback ownership.
+- Rows 6/14: offer auto-discovered compatible animations in a searchable browser;
+  external-file selection remains a fallback. Preserve source ownership and explicit
+  compatibility failures. Automatic idle alone does not close this browsing requirement.
+
+The next bounded UI batch follows the completed FO3 code checkpoint below. These
+changes are requested usability corrections within existing rows; no new milestone,
+editor framework, game-support expansion or deadline extension is implied.
+
+**FO3 identity/speech code checkpoint, October29 17:41CDT:** BMT9d4eef496
+commits34owned paths at unchanged Shared8afe6a75. The combined affected batch
+passes171synthetic and15original cases (retaining prior passes and repeating only
+the2corrected original tests), portableFast29warnings/0errors and WindowsFast75/0.
+Receipt44e6276f records exact inputs/products. Original LucasSimms INFO00017659,
+response1 resolves to its installed OGG/LIP pair and an authored Self GetIsID
+condition. Two1920px windowless native samples at0.05/0.50s use the distinct FO3
+head profile, original Bip01 Head binding and uploaded requested poses with no
+preparation issues. These are static source-playback samples, not GUI acceptance,
+audio synchronization, export or engine-image parity. The mouth/beard transition
+needs visual follow-up. Original BMP values above the admitted range are still
+refused; the timing tests do not qualify their full playback. The2unrelated BMT
+files remain unchanged. Row18 and M4/M5 acceptance remain open.
+
 **Status:** M1 remains accepted, 1/6 whole milestones. M2 has not met its October28
 closure gate. November1 is no longer a credible completion forecast, and remaining
 obligations threaten November14. Full scope, tolerances, the November7 implementation

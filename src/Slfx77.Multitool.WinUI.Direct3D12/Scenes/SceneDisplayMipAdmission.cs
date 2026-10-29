@@ -91,6 +91,13 @@ internal static class SceneDisplayMipAdmission
 
         return fits;
 
+        // <summary>Checks the descriptor allowance before evaluating the exact allocation charge for one prefix.</summary>
+        // <param name="count">Number of candidates taken from the validated admission order.</param>
+        // <returns>True when the optional descriptor predicate accepts and the exact charge is within the budget.</returns>
+        // <remarks>
+        //     Short-circuits the allocation callback when descriptors do not fit. Callback failures, including
+        //     cancellation, propagate; this predicate does not assume that packed allocation costs are monotonic.
+        // </remarks>
         bool Fits(int count) => (fitsDescriptors?.Invoke(count) ?? true) && exactTotal(count) <= budget;
     }
 

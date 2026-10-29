@@ -37,6 +37,17 @@ internal static class SceneDisplaySampler
     /// </remarks>
     internal sealed class DescriptorPlan
     {
+        /// <summary>Publishes read-only views of the completed descriptor graph and computes its physical slot count.</summary>
+        /// <param name="descriptions">Unique native descriptions in first-use order, retained without copying.</param>
+        /// <param name="tables">Completed material tables whose entries address the description list.</param>
+        /// <param name="display">Source sampler identities mapped to their admitted display descriptions.</param>
+        /// <param name="components">Source sampler identities mapped to their admitted component descriptions.</param>
+        /// <param name="materials">Material identities mapped to physical table ordinals.</param>
+        /// <exception cref="OverflowException">Individual descriptions and material table slots exceed the integer domain.</exception>
+        /// <remarks>
+        ///     Create owns these collections and stops mutating them before publication. Read-only wrappers do not copy
+        ///     or freeze their backing collections; construction allocates no native descriptors and performs no I/O.
+        /// </remarks>
         private DescriptorPlan(List<SamplerDescription> descriptions, List<IReadOnlyList<int>> tables,
             Dictionary<int, int> display, Dictionary<int, int> components, Dictionary<int, int> materials)
         {
@@ -125,6 +136,13 @@ internal static class SceneDisplaySampler
 
             return new DescriptorPlan(descriptions, tables, display, components, materialTables);
 
+            // <summary>Reuses an equal complete native description or appends its first-use ordinal.</summary>
+            // <param name="description">The already admitted effective sampler description.</param>
+            // <returns>The ordinal used by both source aliases and physical material tables.</returns>
+            // <remarks>
+            //     Equality covers the description value rather than the source identity. Only preparation-local
+            //     collections change; the enclosing source loop checks cancellation before each call.
+            // </remarks>
             int Intern(SamplerDescription description)
             {
                 if (identities.TryGetValue(description, out var ordinal))

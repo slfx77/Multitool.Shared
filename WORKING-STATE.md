@@ -393,6 +393,13 @@ test cohorts and case counts are unchanged. No execution or qualification claime
 accept automatic initial movement, Idle Pose off/on, pause continuity, explicit clip
 precedence and actor/source replacement in the current GUI; directed gaze stays open.
 The original1070/1069 property-census discrepancy must be identified if it fails.
+The October29 source-only decision checkpoint found that both retained raw censuses
+discarded successful marker locators. BMT's sequential parser can clear an entire
+block table after a later measurement failure; the existing failure-only diagnostic
+already exposes that case. No particular omitted block or false marker is proved.
+Keep1070 unchanged and inspect only the reported entry/offset after the queued run.
+zbuffer-census-source-note.md (SHA0c297d99) records the distinction and exact follow-up
+paths. The inherited fixture-root override was absent; no archive scan was repeated.
 Native captures follow compilation using the existing Windows CLI render model route:
 Morrowind.bsa::meshes\i\in_lava_1024.nif and Tribunal.bsa::meshes\i\act_hot_oil_512.nif
 under the staged Morrowind Data Files root. Render each directly from its archive at512px;
@@ -430,6 +437,17 @@ bytes. Root reviewed and applied them; HEAD-based patches preserve formatter cha
 outside the index. No behavior tests or builds were repeated for documentation alone.
 The last full audit's918XML count is historical; these81source-addressed findings do
 not represent a fresh audit or complete callable review.
+The next documentation batch adds contracts for19further physical findings in11
+scene/export files (7member XML blocks and12structured ordinary local-function
+blocks), with unchanged noncomment source bytes. Review caught the checker requiring
+XML on local functions despite the established CS1587 language exception. Three
+local blocks added by f487cb41 in BlendAdmission are corrected to ordinary structured
+comments; c3736c9a has no such placements. Revised patches7d14a34c/2541f1d8 and
+repair2e5fffeb are applied with HEAD-only staging, preserving formatter changes.
+These100source-addressed historical findings are not a fresh accepted audit:
+local-function checker qualification remains required. The narrow checker correction
+is being prepared alongside the existing tree-local analysis repair; no compiler
+warning is suppressed and ordinary member XML requirements are unchanged.
 The BMT19method additions above include source-cost/ownership review only: formal
 callable IDs, measured performance and complete semantic-inventory acceptance remain
 open. No new allocation/refactoring work or fabricated ledger approvals were added.

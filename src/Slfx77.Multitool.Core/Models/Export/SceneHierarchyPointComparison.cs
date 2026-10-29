@@ -1255,6 +1255,11 @@ internal sealed class SceneHierarchyPointComparison
         public bool HasWrittenPointEvidence { get; init; }
         public bool HasWrittenFactorEvidence { get; init; }
 
+        /// <summary>Copies predecessor diagnostic values only when their shapes and exact proof owners match the selected cut.</summary>
+        /// <param name="cut">The current parent cut whose output, source-world and completed destination owners must match.</param>
+        /// <param name="axis">The selected output axis, from zero through two.</param>
+        /// <returns>A value-only diagnostic, or its unavailable default when the required shape or owner checks fail.</returns>
+        /// <remarks>Copies fixed borrowed scratch before it is reused; the result retains no spans, mutable buffers or proof owners.</remarks>
         public SceneHierarchyPointNativePredecessor Capture(SceneHierarchyPointComparison cut, int axis)
         {
             if (Pose is not { } pose || Frame is null || Written is null || Runtime is null || Reference is null ||
@@ -1276,6 +1281,11 @@ internal sealed class SceneHierarchyPointComparison
             };
         }
 
+        /// <summary>Copies one original point/local/native row and the selected parent output-column bounds.</summary>
+        /// <param name="row">The homogeneous matrix row, from zero through three.</param>
+        /// <param name="axis">The selected output column, from zero through two.</param>
+        /// <returns>A value-only row without retaining its borrowed buffers or proof owners.</returns>
+        /// <remarks>Called only after Capture has checked the required buffer shapes and exact owner identities.</remarks>
         private SceneHierarchyPointNativePredecessorRow Row(int row, int axis) => new(Point[row],
             Written!.Components[row * 4], Written.Components[row * 4 + 1], Written.Components[row * 4 + 2], Written.Components[row * 4 + 3],
             Native[row * 4], Native[row * 4 + 1], Native[row * 4 + 2], Native[row * 4 + 3],

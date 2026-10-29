@@ -448,6 +448,11 @@ public sealed class SceneGranny2SkinMotion
     private static Scalar BlenderAdd(Scalar left, Scalar right) =>
         BlenderStore(BlenderInput(left).Add(BlenderInput(right)));
 
+    /// <summary>Encloses a Blender scalar product with optional input flushing and the explicit rounded Float32 store.</summary>
+    /// <param name="left">The left reference and runtime-error enclosure.</param>
+    /// <param name="right">The right reference and runtime-error enclosure.</param>
+    /// <returns>The product's smooth reference, derivatives and separately charged runtime error.</returns>
+    /// <exception cref="NotSupportedException">The completed product cannot be enclosed finitely.</exception>
     private static Scalar BlenderMultiply(Scalar left, Scalar right) =>
         BlenderStore(BlenderInput(left).Multiply(BlenderInput(right)));
 

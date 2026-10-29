@@ -181,6 +181,11 @@ public static class SceneClockExactness
         if (first < 0 && !Walk(first, Math.Min(last, -float.Epsilon))) return false;
         return !(last >= 0) || Walk(Math.Max(first, 0), last);
 
+        // <summary>Proves the captured clock arithmetic over every magnitude binade of one same-sign input range.</summary>
+        // <param name="low">The inclusive lower Float32 input, within the already admitted clock cell.</param>
+        // <param name="high">The inclusive upper Float32 input; the range must not cross from negative to nonnegative.</param>
+        // <returns>True when the representability proof succeeds for every reached binade.</returns>
+        // <remarks>Reuses captured lattice quantities and tests the extreme binades first; it does not enumerate input samples.</remarks>
         bool Walk(float low, float high)
         {
             var negative = high < 0;
@@ -196,6 +201,9 @@ public static class SceneClockExactness
                     return false;
             return true;
 
+            // <summary>Checks binary64 intermediates and the Float32 result on the reached portion of one input binade.</summary>
+            // <param name="binade">The magnitude exponent, or -127 for the zero-and-subnormal binade.</param>
+            // <returns>True when the endpoint magnitudes and captured lattice prove every required intermediate and result fits.</returns>
             bool Representable(int binade)
             {
                 var from = Math.Max(small, BinadeStart(binade));

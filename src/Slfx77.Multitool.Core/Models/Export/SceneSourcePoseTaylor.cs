@@ -91,6 +91,12 @@ internal sealed class SceneSourcePoseTaylor
         var callbackFailed = false;
 
         // Charges this bounded graph stage before work while retaining external callback failure identity.
+        // <summary>Charges bounded Taylor propagation while preserving cancellation and external callback failure identity.</summary>
+        // <param name="count">The nonnegative work-item charge required before the next graph stage.</param>
+        // <exception cref="NotSupportedException">The charge is negative or exceeds the remaining local allowance.</exception>
+        // <exception cref="OperationCanceledException">The captured token is canceled before or after external accounting.</exception>
+        // <remarks>Decrements local allowance before the optional callback. Callback failures are marked and rethrown so the
+        // surrounding optional-arithmetic fallback cannot suppress them; consumed work is not refunded.</remarks>
         void Charge(int count)
         {
             token.ThrowIfCancellationRequested();

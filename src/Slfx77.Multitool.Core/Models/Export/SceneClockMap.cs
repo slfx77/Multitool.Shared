@@ -211,6 +211,10 @@ public static class SceneClockMap
         {
             var instant = range.First;
 
+            // <summary>Selects the held STEP key after mapping an output instant through the captured clip and track clocks.</summary>
+            // <param name="seconds">The Float32 output instant within the current monotone clock range.</param>
+            // <returns>The last key at or before the mapped source time, clamped to key zero before the first key.</returns>
+            // <remarks>Borrows the existing curve and clocks; cancellation is checked by the surrounding enumeration.</remarks>
             int Key(float seconds)
             {
                 return Math.Max(0, curve.UpperBound(SceneClockSampling.Map(clip, track, seconds)) - 1);
@@ -504,11 +508,18 @@ public static class SceneClockMap
         foreach (var range in SceneClockSampling.MonotoneRanges(clip, sampleFinalClock ? track : null, first, last,
                      maximumPieces, token))
         {
+            // <summary>Evaluates only the captured clip clock for a held-run comparison.</summary>
+            // <param name="seconds">The Float32 output instant.</param>
+            // <returns>The clip clock's Float32 value, or the unchanged instant when no clip clock is present.</returns>
             float ClipValue(float seconds)
             {
                 return clip?.Map(seconds) ?? seconds;
             }
 
+            // <summary>Selects the intermediate or final clock value used to find the next held-run boundary.</summary>
+            // <param name="seconds">The Float32 output instant within the current monotone range.</param>
+            // <returns>The clip-then-track value when final sampling is enabled; otherwise only the clip value.</returns>
+            // <remarks>Uses captured clocks without retaining new state; the caller owns cancellation checks.</remarks>
             float SampleValue(float seconds)
             {
                 return sampleFinalClock ? SceneClockSampling.Map(clip, track, seconds) : ClipValue(seconds);

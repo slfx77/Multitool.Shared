@@ -69,6 +69,17 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
     /// <inheritdoc />
     public IReadOnlyList<NativeScenePrimitiveDrawRoute> Primitives { get; }
 
+    /// <summary>Initializes the owned palette arena, capture buffer and signature-specific native pipelines once.</summary>
+    /// <param name="context">Borrowed device access valid only for the host preparation callback.</param>
+    /// <param name="sampleCount">Nonzero color/depth sample count selected by the scene host.</param>
+    /// <exception cref="InvalidOperationException">Initialization was already attempted, device access is invalid, or the arena exceeds its budget.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The sample count is zero.</exception>
+    /// <remarks>
+    ///     An empty plan needs no native resources. For a nonempty plan, native children are retained on this owner as
+    ///     they are created; allocation or shader failures propagate for host-managed retirement. Once initialization
+    ///     begins it cannot be retried on this owner, even after failure. This synchronous callback has no cancellation
+    ///     parameter and neither submits work nor retains the invocation context.
+    /// </remarks>
     /// <inheritdoc />
     public void Initialize(in Direct3D12PreparationContext context, uint sampleCount)
     {
@@ -122,6 +133,15 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
         }
     }
 
+    /// <summary>Records one admitted palette-lit color primitive into the borrowed command list without submitting it.</summary>
+    /// <param name="context">Current source instance, sampled pose, pass and invocation-scoped native bindings.</param>
+    /// <exception cref="ArgumentException">The pass is inspection or the document or sample count does not match this route.</exception>
+    /// <exception cref="NotSupportedException">A split alpha pass, nondefault color domain or unsupported depth format is requested.</exception>
+    /// <exception cref="InvalidOperationException">The route is not ready or native callback access is invalid.</exception>
+    /// <remarks>
+    ///     The host retains resources through GPU retirement. This callback neither waits for GPU completion nor owns
+    ///     the context; a recording failure propagates instead of replaying the primitive through a stock shader.
+    /// </remarks>
     /// <inheritdoc />
     public void RecordColor(in NativeSceneDrawContext context)
     {
@@ -135,6 +155,15 @@ public sealed class ScenePaletteLightRoute : IDirect3D12NativeSceneDrawRoute
         Record(in context, false);
     }
 
+    /// <summary>Records the admitted primitive's source identity using its posed geometry and inspection coverage.</summary>
+    /// <param name="context">Borrowed inspection pass with the original instance, face restriction and geometry bindings.</param>
+    /// <exception cref="ArgumentException">The pass is not inspection, the document differs, or inspection is not single-sampled.</exception>
+    /// <exception cref="NotSupportedException">The requested depth format has no prepared pipeline.</exception>
+    /// <exception cref="InvalidOperationException">The route is not ready or native callback access is invalid.</exception>
+    /// <remarks>
+    ///     Uses the same recording path as color with inspection enabled. Commands are recorded synchronously without
+    ///     submission, presentation or resource release; the host owns completion and retirement.
+    /// </remarks>
     /// <inheritdoc />
     public void RecordInspection(in NativeSceneDrawContext context)
     {

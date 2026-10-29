@@ -454,6 +454,16 @@ internal sealed class SceneTextureResources(Direct3D12Device device, SceneTextur
         }
         var selected = new HashSet<int>();
         var pageCharges = new Dictionary<int, ulong>();
+        // <summary>Charges the complete texture graph and packed upload pages for one optional-chain prefix.</summary>
+        // <param name="count">Number of candidates admitted from the deterministic ordering.</param>
+        // <returns>Exact default-texture and packed-upload allocation charges, including the private white texture.</returns>
+        // <exception cref="OperationCanceledException">The captured token is canceled during graph or page processing.</exception>
+        // <exception cref="OverflowException">Checked allocation accounting exceeds its numeric domain.</exception>
+        // <remarks>
+        //     Rebuilds the shared selected-ordinal set for this trial and caches device allocation queries by page
+        //     length. It queries required allocation sizes without creating textures or upload buffers. Packing and
+        //     device-query failures propagate; the caller rebuilds the final selected set after admission.
+        // </remarks>
         (ulong Texture, ulong Upload) Totals(int count)
         {
             selected.Clear();

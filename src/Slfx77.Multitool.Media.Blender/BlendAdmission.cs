@@ -454,7 +454,7 @@ internal static class BlendAdmission
     /// <returns>The outcome, reason code and explanation for the image node interpolation rule.</returns>
     private static (ModelFidelityOutcome, string, string) ClassifyFilter(SceneSampler sampler)
     {
-        /// <summary>Recognizes Automatic and Linear as the filter values projected to linear image interpolation.</summary>
+        // <summary>Recognizes Automatic and Linear as the filter values projected to linear image interpolation.</summary>
         static bool IsLinear(SceneTextureFilter filter)
         {
             return filter is SceneTextureFilter.Automatic or SceneTextureFilter.Linear;
@@ -2039,8 +2039,8 @@ internal static class BlendAdmission
             Resolve(index);
         return worlds;
 
-        /// <summary>Memoizes one rest world matrix, resolving its parent first under the row-vector convention.</summary>
-        /// <remarks>Captures the validated acyclic hierarchy and shared parent, world and completion arrays.</remarks>
+        // <summary>Memoizes one rest world matrix, resolving its parent first under the row-vector convention.</summary>
+        // <remarks>Captures the validated acyclic hierarchy and shared parent, world and completion arrays.</remarks>
         Matrix4x4 Resolve(int node)
         {
             if (done[node]) return worlds[node];
@@ -2131,7 +2131,7 @@ internal static class BlendAdmission
     {
         var points = primitive.PointIndices?.Values;
 
-        /// <summary>Maps a primitive vertex index to its explicit point identity, or keeps the vertex index when unwelded.</summary>
+        // <summary>Maps a primitive vertex index to its explicit point identity, or keeps the vertex index when unwelded.</summary>
         int Vertex(int index)
         {
             return points is null ? index : points[index];

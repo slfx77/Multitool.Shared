@@ -405,11 +405,24 @@ public static class SceneClockConversion
         var tierSpans = 0;
         bool? constantCurve = null;
 
+        // <summary>Converts a conservative source-time perturbation bound into the captured channel precision domain.</summary>
+        // <param name="minimum">The smallest ideal source time reached by the candidate span.</param>
+        // <param name="maximum">The largest ideal source time reached by the candidate span.</param>
+        // <param name="perturbation">The nonnegative absolute source-time error in seconds.</param>
+        // <returns>The clock-induced component or angular error under the current precision policy.</returns>
+        // <remarks>The captured cancellation token is checked during curve-bound traversal; source samples are not modified.</remarks>
         double Error(double minimum, double maximum, double perturbation)
         {
             return precision.Error(bounds.Error(minimum, maximum, perturbation, token), angularRotation);
         }
 
+        // <summary>Admits an eligible visual-time fallback and accumulates its diagnostic maxima and accepted-span count.</summary>
+        // <param name="minimum">The smallest ideal source time reached by the candidate span.</param>
+        // <param name="maximum">The largest ideal source time reached by the candidate span.</param>
+        // <param name="perturbation">The candidate's nonnegative absolute source-time error.</param>
+        // <param name="error">The candidate's already computed channel-error bound.</param>
+        // <returns>True when approximation is allowed, the time error fits the visual tier and the full-tier bound is finite.</returns>
+        // <remarks>Rejected candidates leave the accumulators unchanged. Full-tier curve traversal observes the captured token.</remarks>
         bool Tier(double minimum, double maximum, double perturbation, double error)
         {
             if (precision.VisualTimeSeconds is not { } visual || precision.RequireExact || !(perturbation <= visual) ||

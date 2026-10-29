@@ -116,6 +116,10 @@ public sealed class SceneGranny2MotionComparison
         var remaining = maximumWorkItems;
 
         // Charges shared persistent work before each additional bounded graph stage.
+        // <summary>Consumes the local preparation allowance before forwarding the same charge to persistent accounting.</summary>
+        // <param name="count">The nonnegative work-item charge required by the next graph stage.</param>
+        // <exception cref="NotSupportedException">The charge is negative or exceeds the remaining local allowance.</exception>
+        // <remarks>Callback failures propagate unchanged and consumed work is not refunded. Callers own cancellation checks.</remarks>
         void Charge(int count)
         {
             if (count < 0 || count > remaining) throw SceneBoundResourceFailure.Create("Motion preparation exhausted its work allowance.");

@@ -495,6 +495,10 @@ public sealed class PngAnimationDecoderTests
         internal Action? AfterRead { get; set; }
         internal Exception? Failure { get; set; }
 
+        /// <summary>Rejects an injected failure or a request crossing IEND before counting a read, then copies borrowed bytes and advances the cursor.</summary>
+        /// <param name="buffer">Caller-owned output whose full requested extent must fit the configured boundary.</param>
+        /// <returns>The copied byte count; the post-read hook runs after consumption and may cancel or throw.</returns>
+        /// <remarks>Configured failures propagate as the original exception, and hook failures do not roll the cursor back.</remarks>
         public override int Read(Span<byte> buffer)
         {
             if (Failure is not null)
@@ -513,6 +517,11 @@ public sealed class PngAnimationDecoderTests
             return read;
         }
 
+        /// <summary>Routes the array segment through the same IEND boundary guard and post-read hook as span reads.</summary>
+        /// <param name="buffer">The caller-owned destination array.</param>
+        /// <param name="offset">The first destination byte to fill.</param>
+        /// <param name="count">The requested extent, checked before any bytes are copied.</param>
+        /// <returns>The copied byte count; invalid segments and guarded-read failures propagate.</returns>
         public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
     }
 }

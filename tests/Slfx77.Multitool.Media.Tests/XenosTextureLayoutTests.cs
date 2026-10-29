@@ -10,6 +10,12 @@ public sealed class XenosTextureLayoutTests
 {
     // Literal checkpoints traced through the game upload address lanes, independent of this C# kernel.
     // See XenosTextureLayout.NOTICE.md for the evidence location and the limits of this source-only package.
+    /// <summary>Compares a tiled element address with a literal checkpoint independently traced from upload address lanes.</summary>
+    /// <param name="x">The source column in elements.</param>
+    /// <param name="y">The source row in elements.</param>
+    /// <param name="pitch">The supplied physical row pitch in elements, rounded up to 32 by the address calculation.</param>
+    /// <param name="bytes">The bytes per element used by the address lanes.</param>
+    /// <param name="expected">The independently recorded tiled element index.</param>
     [Theory]
     [InlineData(0, 0, 32, 8, 0)]
     [InlineData(1, 0, 32, 8, 1)]
@@ -30,6 +36,8 @@ public sealed class XenosTextureLayoutTests
     public void AddressMatchesLiteralLaneCheckpoints(int x, int y, int pitch, int bytes, int expected) =>
         Assert.Equal(expected, XenosTextureLayout.TiledElementIndex(x, y, pitch, bytes));
 
+    /// <summary>Checks that every coordinate of a padded 64-by-64 surface maps in range exactly once with no omitted element.</summary>
+    /// <param name="bytesPerElement">The supported element width exercised by this theory row.</param>
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -53,6 +61,7 @@ public sealed class XenosTextureLayoutTests
         Assert.All(seen, value => Assert.True(value));
     }
 
+    /// <summary>Checks a two-by-two crop against four literal physical addresses while preserving sentinel bytes in destination row padding.</summary>
     [Fact]
     public void CroppedWindowKeepsPhysicalAddressingAndDestinationPadding()
     {
@@ -74,6 +83,7 @@ public sealed class XenosTextureLayoutTests
         Assert.All(destination[40..], value => Assert.Equal((byte)0xCC, value));
     }
 
+    /// <summary>Checks that copying one eight-byte element preserves every byte without origin bias or implicit swapping.</summary>
     [Fact]
     public void SingletonCopyHasNoImplicitBiasOrByteSwap()
     {
@@ -83,6 +93,7 @@ public sealed class XenosTextureLayoutTests
         Assert.Equal(source, destination);
     }
 
+    /// <summary>Checks that a source missing the final required byte throws InvalidDataException before changing any destination sentinel.</summary>
     [Fact]
     public void ShortSourceFailsBeforeMutatingDestination()
     {
@@ -93,6 +104,7 @@ public sealed class XenosTextureLayoutTests
         Assert.All(destination, value => Assert.Equal((byte)0xCC, value));
     }
 
+    /// <summary>Checks that overlapping spans and a one-byte-short destination each throw ArgumentException without changing shared storage.</summary>
     [Fact]
     public void OverlapAndShortDestinationFailBeforeMutation()
     {
@@ -104,6 +116,7 @@ public sealed class XenosTextureLayoutTests
         Assert.All(allocation, value => Assert.Equal((byte)0xCC, value));
     }
 
+    /// <summary>Checks exact argument and overflow exception types for invalid coordinates, pitch, element width, output stride and cropped origins.</summary>
     [Fact]
     public void InvalidExtentsAndOverflowAreRejected()
     {

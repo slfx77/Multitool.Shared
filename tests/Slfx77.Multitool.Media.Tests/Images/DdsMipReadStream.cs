@@ -36,18 +36,23 @@ internal sealed class DdsMipReadStream : Stream
     internal bool Disposed { get; private set; }
 
     /// <inheritdoc />
+    /// <summary>Reports readable capability while the sparse logical source has not been disposed.</summary>
     public override bool CanRead => !Disposed;
 
     /// <inheritdoc />
+    /// <summary>Reports seekable capability while the sparse logical source has not been disposed.</summary>
     public override bool CanSeek => !Disposed;
 
     /// <inheritdoc />
+    /// <summary>Reports no writing to the retained test-owned regions.</summary>
     public override bool CanWrite => false;
 
     /// <inheritdoc />
     public override long Length { get; }
 
     /// <inheritdoc />
+    /// <summary>Gets or sets the logical cursor without reading or allocating skipped regions.</summary>
+    /// <remarks>Rejects negative assignments but permits positions beyond Length and does not check disposal.</remarks>
     public override long Position
     {
         /// <summary>Returns the logical cursor.</summary>

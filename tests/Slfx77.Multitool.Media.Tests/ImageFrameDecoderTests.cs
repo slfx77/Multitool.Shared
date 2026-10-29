@@ -449,6 +449,11 @@ public sealed class ImageFrameDecoderTests
         internal Exception? DecodeFailure { get; init; }
 
         /// <inheritdoc />
+        /// <summary>Records the exact options and generic decode call, then delegates pixel decoding or injects the original failure after one byte read.</summary>
+        /// <typeparam name="TPixel">The pixel type requested from the real format decoder.</typeparam>
+        /// <param name="options">The unchanged caller options, retained by reference for assertions.</param>
+        /// <param name="stream">The borrowed encoded input; this fixture neither restores its cursor nor closes it.</param>
+        /// <returns>The real decoder's image, owned by the caller; frame count and PNG text observations are captured before return.</returns>
         public Image<TPixel> Decode<TPixel>(DecoderOptions options, Stream stream)
             where TPixel : unmanaged, IPixel<TPixel>
         {
@@ -468,20 +473,44 @@ public sealed class ImageFrameDecoderTests
         }
 
         /// <inheritdoc />
+        /// <summary>Rejects nongeneric decoding to require the tested path to request its pixel type explicitly.</summary>
+        /// <param name="options">Unused options; no decoder is invoked.</param>
+        /// <param name="stream">Unused borrowed input; no bytes are read.</param>
+        /// <exception cref="InvalidOperationException">Every nongeneric decode request fails immediately.</exception>
         public Image Decode(DecoderOptions options, Stream stream) =>
             throw new InvalidOperationException("Explicit decoding must request RGBA pixels directly.");
         /// <inheritdoc />
+        /// <summary>Rejects metadata identification so explicit decoding cannot acquire a hidden preflight step.</summary>
+        /// <param name="options">Unused identification options.</param>
+        /// <param name="stream">Unused borrowed input; no bytes are read.</param>
+        /// <exception cref="InvalidOperationException">Every identification request fails immediately.</exception>
         public ImageInfo Identify(DecoderOptions options, Stream stream) =>
             throw new InvalidOperationException("Explicit decoding must not add image identification.");
         /// <inheritdoc />
+        /// <summary>Rejects asynchronous identification synchronously, before returning any task or reading input.</summary>
+        /// <param name="options">Unused identification options.</param>
+        /// <param name="stream">Unused borrowed input.</param>
+        /// <param name="cancellationToken">Unused; cancellation cannot replace the forbidden-operation failure.</param>
+        /// <exception cref="InvalidOperationException">The explicit route must not perform asynchronous identification.</exception>
         public Task<ImageInfo> IdentifyAsync(DecoderOptions options, Stream stream,
             CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("Explicit decoding must not add asynchronous identification.");
         /// <inheritdoc />
+        /// <summary>Rejects asynchronous generic decoding synchronously to detect an added input-staging path.</summary>
+        /// <typeparam name="TPixel">The requested pixel type; no image is created.</typeparam>
+        /// <param name="options">Unused decoder options.</param>
+        /// <param name="stream">Unused borrowed input; no bytes are read.</param>
+        /// <param name="cancellationToken">Unused; the forbidden-operation failure is unconditional.</param>
+        /// <exception cref="InvalidOperationException">No asynchronous decode task is returned.</exception>
         public Task<Image<TPixel>> DecodeAsync<TPixel>(DecoderOptions options, Stream stream,
             CancellationToken cancellationToken = default) where TPixel : unmanaged, IPixel<TPixel> =>
             throw new InvalidOperationException("Explicit decoding must not add asynchronous input staging.");
         /// <inheritdoc />
+        /// <summary>Rejects asynchronous nongeneric decoding synchronously without staging or decoding input.</summary>
+        /// <param name="options">Unused decoder options.</param>
+        /// <param name="stream">Unused borrowed input; no bytes are read.</param>
+        /// <param name="cancellationToken">Unused; the forbidden-operation failure is unconditional.</param>
+        /// <exception cref="InvalidOperationException">No asynchronous decode task is returned.</exception>
         public Task<Image> DecodeAsync(DecoderOptions options, Stream stream,
             CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("Explicit decoding must not add asynchronous input staging.");

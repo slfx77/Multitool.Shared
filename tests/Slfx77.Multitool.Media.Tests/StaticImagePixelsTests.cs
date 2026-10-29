@@ -326,12 +326,20 @@ public sealed class StaticImagePixelsTests
     {
         internal int Reads { get; private set; }
 
+        /// <summary>Counts an array-read attempt and throws the original source failure before copying or consuming bytes.</summary>
+        /// <param name="buffer">The untouched caller-owned destination.</param>
+        /// <param name="offset">The unused destination offset.</param>
+        /// <param name="count">The unused requested byte count.</param>
+        /// <remarks>The configured exception is thrown unchanged, even for an otherwise invalid segment.</remarks>
         public override int Read(byte[] buffer, int offset, int count)
         {
             Reads++;
             throw failure;
         }
 
+        /// <summary>Counts a span-read attempt and throws the original source failure without advancing the borrowed stream.</summary>
+        /// <param name="buffer">The untouched caller-owned destination span.</param>
+        /// <remarks>Does not delegate to MemoryStream, allowing admission tests to observe that no physical read was attempted.</remarks>
         public override int Read(Span<byte> buffer)
         {
             Reads++;

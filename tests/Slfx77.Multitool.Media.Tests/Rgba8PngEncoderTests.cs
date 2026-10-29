@@ -401,15 +401,40 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
         public bool Failed { get; private set; }
         public bool IsDisposed { get; private set; }
         public int WritesAfterFailure { get; private set; }
+        /// <summary>Reports no read capability for this observed PNG destination.</summary>
         public override bool CanRead => false;
+        /// <summary>Reports no seeking even though the accepted-byte cursor can be inspected.</summary>
         public override bool CanSeek => false;
+        /// <summary>Reports writable capability until disposal, including after the injected failure, to detect ownership changes separately.</summary>
         public override bool CanWrite => !IsDisposed;
+        /// <summary>Gets the accepted byte count from owned storage; disposed storage rejects the query.</summary>
         public override long Length => _storage.Length;
+        /// <summary>Gets the owned storage cursor but rejects every assignment so output remains sequential.</summary>
+        /// <exception cref="NotSupportedException">A caller attempts to assign the cursor.</exception>
         public override long Position { get => _storage.Position; set => throw new NotSupportedException(); }
+        /// <summary>Rejects synchronous array output to require the encoder's asynchronous write path.</summary>
+        /// <param name="buffer">The unused source array.</param>
+        /// <param name="offset">The unused source offset.</param>
+        /// <param name="count">The unused source extent.</param>
+        /// <exception cref="InvalidOperationException">No synchronous writes are accepted.</exception>
         public override void Write(byte[] buffer, int offset, int count) => throw new InvalidOperationException("Expected asynchronous destination output.");
+        /// <summary>Rejects synchronous span output without accepting bytes.</summary>
+        /// <param name="buffer">The unused borrowed source span.</param>
+        /// <exception cref="InvalidOperationException">The test requires asynchronous destination output.</exception>
         public override void Write(ReadOnlySpan<byte> buffer) => throw new InvalidOperationException("Expected asynchronous destination output.");
+        /// <summary>Forwards the selected array memory to the same partial-write and injected-failure path used by memory callers.</summary>
+        /// <param name="buffer">The borrowed source array, retained until completion.</param>
+        /// <param name="offset">The first source byte.</param>
+        /// <param name="count">The requested source extent.</param>
+        /// <param name="cancellationToken">The write token passed unchanged to the memory overload.</param>
+        /// <returns>The forwarded write task, preserving its cancellation or original I/O failure.</returns>
         public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
             WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+        /// <summary>Accepts only the prefix up to the byte limit, then cancels the captured source or throws the original I/O exception.</summary>
+        /// <param name="buffer">Borrowed source memory kept valid until completion; a partial prefix may already be stored on failure.</param>
+        /// <param name="cancellationToken">Checked before initial output and passed to storage writes; injected cancellation uses the captured cancellation source.</param>
+        /// <returns>Completion only while accepted storage remains below the failure limit.</returns>
+        /// <remarks>After failure, every further write increments WritesAfterFailure and throws before checking cancellation or accepting bytes.</remarks>
         public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
         {
             if (Failed)
@@ -432,10 +457,26 @@ public sealed class Rgba8PngEncoderTests(ITestOutputHelper output)
             throw primary;
         }
 
+        /// <summary>Rejects flushing to detect the encoder taking responsibility for borrowed output.</summary>
+        /// <exception cref="InvalidOperationException">Every flush request is forbidden by this fixture.</exception>
         public override void Flush() => throw new InvalidOperationException("The encoder must not flush borrowed output.");
+        /// <summary>Rejects reading without inspecting or changing the destination array.</summary>
+        /// <param name="buffer">The unused output array.</param>
+        /// <param name="offset">The unused output offset.</param>
+        /// <param name="count">The unused requested length.</param>
+        /// <exception cref="NotSupportedException">The fixture is a write destination.</exception>
         public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        /// <summary>Rejects every seek without changing accepted storage.</summary>
+        /// <param name="offset">The unused requested displacement.</param>
+        /// <param name="origin">The unused requested origin.</param>
+        /// <exception cref="NotSupportedException">Output must remain sequential.</exception>
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        /// <summary>Rejects resizing without truncating or extending accepted output.</summary>
+        /// <param name="value">The unused requested length.</param>
+        /// <exception cref="NotSupportedException">The fixture cannot be resized.</exception>
         public override void SetLength(long value) => throw new NotSupportedException();
+        /// <summary>Records disposal and releases owned storage only for explicit managed cleanup before delegating to Stream.</summary>
+        /// <param name="disposing">Whether the internal memory stream is disposed; either value sets the observable flag.</param>
         protected override void Dispose(bool disposing)
         {
             IsDisposed = true;

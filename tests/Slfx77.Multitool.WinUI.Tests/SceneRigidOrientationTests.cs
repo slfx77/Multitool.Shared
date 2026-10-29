@@ -20,6 +20,9 @@ public sealed class SceneRigidOrientationTests
     /// <returns>The mathematically exact sign.</returns>
     private static int ExactSign(long[][] values)
     {
+        // <summary>Converts one captured integer matrix entry to an exact arbitrary-precision integer.</summary>
+        // <param name="row">Zero-based row in the captured matrix.</param>
+        // <param name="column">Zero-based column in that row.</param>
         BigInteger Value(int row, int column)
         {
             return new BigInteger(values[row][column]);
@@ -95,18 +98,25 @@ public sealed class SceneRigidOrientationTests
         ];
     }
 
+    /// <summary>The identity transform has positive determinant sign.</summary>
     [Fact]
     public void IdentityIsPositivelyOriented()
     {
         Assert.Equal(1, SceneRigidOrientation.GetSign(Matrix4x4.Identity));
     }
 
+    /// <summary>An all-zero linear transform is classified as exactly singular.</summary>
     [Fact]
     public void AZeroLinearBlockIsExactlySingular()
     {
         Assert.Equal(0, SceneRigidOrientation.GetSign(Linear([[0, 0, 0], [0, 0, 0], [0, 0, 0]])));
     }
 
+    /// <summary>Diagonal scaling agrees with the independent integer determinant sign for preserved orientation and reflections.</summary>
+    /// <param name="x">Scale along X.</param>
+    /// <param name="y">Scale along Y.</param>
+    /// <param name="z">Scale along Z.</param>
+    /// <param name="expected">Expected determinant sign.</param>
     [Theory]
     // A single mirrored axis reflects; two mirrored axes restore orientation.
     [InlineData(-1, 1, 1, -1)]
@@ -122,6 +132,7 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(expected, SceneRigidOrientation.GetSign(Linear(values)));
     }
 
+    /// <summary>A transform with duplicated rows has zero sign in both the exact oracle and the implementation.</summary>
     [Fact]
     public void ADuplicatedRowIsExactlySingular()
     {
@@ -130,6 +141,7 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(0, SceneRigidOrientation.GetSign(Linear(values)));
     }
 
+    /// <summary>A row that equals the sum of two others makes the transform exactly singular.</summary>
     [Fact]
     public void ALinearlyDependentRowIsExactlySingular()
     {
@@ -138,6 +150,7 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(0, SceneRigidOrientation.GetSign(Linear(values)));
     }
 
+    /// <summary>A determinant-one integer fixture reaches the inconclusive Double filter and is resolved with positive sign.</summary>
     [Fact]
     public void ResolvesAUnimodularTransformTheDoubleFilterCannotDecide()
     {
@@ -147,6 +160,7 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(1, SceneRigidOrientation.GetSign(Linear(values)));
     }
 
+    /// <summary>Swapping two rows of the difficult determinant-one fixture retains the fallback case and reverses its sign.</summary>
     [Fact]
     public void ResolvesTheReflectionOfThatTransform()
     {
@@ -157,6 +171,7 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(-1, SceneRigidOrientation.GetSign(Linear(values)));
     }
 
+    /// <summary>Four hundred seeded integer transforms agree with an independent BigInteger oracle and cover both orientations.</summary>
     [Fact]
     public void AgreesWithExactArithmeticAcrossManyLargeIntegerTransforms()
     {
@@ -178,6 +193,7 @@ public sealed class SceneRigidOrientationTests
         Assert.Contains(-1, checkedSigns);
     }
 
+    /// <summary>Adding translation to an identity linear block leaves its positive orientation unchanged.</summary>
     [Fact]
     public void TranslationDoesNotChangeOrientation()
     {

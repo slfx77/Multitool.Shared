@@ -424,6 +424,9 @@ public sealed class Rgba16PngExporterTests
         internal CancellationTokenSource? CancelOnFailure { get; set; }
         internal bool IsDisposed { get; private set; }
 
+        /// <summary>Counts live span access and either returns the borrowed pixels, cancels at the configured access, or throws the injected failure.</summary>
+        /// <returns>The same writable pixel span after any successful cancellation callback; the exporter must observe that cancellation.</returns>
+        /// <remarks>Disposed access is rejected before counting. At the selected failure access, a missing exception produces the fixture's own diagnostic.</remarks>
         public override Span<byte> GetSpan()
         {
             ObjectDisposedException.ThrowIf(IsDisposed, this);
@@ -442,6 +445,9 @@ public sealed class Rgba16PngExporterTests
             return pixels;
         }
 
+        /// <summary>Counts array projections and conditionally exposes the complete borrowed pixel array without copying.</summary>
+        /// <param name="segment">The original array segment when enabled, otherwise the default empty segment.</param>
+        /// <returns>The captured exposeArray setting; this fixture does not perform a disposal check here.</returns>
         protected override bool TryGetArray(out ArraySegment<byte> segment)
         {
             ArrayProjectionCount++;
@@ -449,17 +455,23 @@ public sealed class Rgba16PngExporterTests
             return exposeArray;
         }
 
+        /// <summary>Counts every pin attempt and rejects native pinning without exposing a pointer.</summary>
+        /// <param name="elementIndex">The unused requested element index.</param>
+        /// <exception cref="NotSupportedException">The fixture never creates native pins.</exception>
         public override MemoryHandle Pin(int elementIndex = 0)
         {
             PinCount++;
             throw new NotSupportedException("This fixture never provides native pins.");
         }
 
+        /// <summary>Does nothing because every pin request is rejected before creating a native pin.</summary>
         public override void Unpin()
         {
             // Pin rejects all requests.
         }
 
+        /// <summary>Marks the manager disposed without clearing or releasing the caller-owned pixel array.</summary>
+        /// <param name="disposing">Unused; either disposal path sets the observable flag.</param>
         protected override void Dispose(bool disposing)
         {
             IsDisposed = true;

@@ -121,6 +121,11 @@ public sealed class MapTileCacheTests
         var released = new List<string>();
         var cache = Create(20, released);
         var expected = new Dictionary<MapTileKey, (long Bytes, bool Pinned)>();
+        // <summary>Adds or replaces a tile in the cache and records the same byte charge and pin flag in the expected-entry dictionary.</summary>
+        // <param name="index">The index used to construct the fixture tile key.</param>
+        // <param name="handle">The tile handle, or null for an empty-tile fixture.</param>
+        // <param name="bytes">The byte charge supplied to both the cache and expected entry.</param>
+        // <param name="pinned">Whether the inserted cache entry is pinned against budget eviction.</param>
         void Add(int index, string? handle, long bytes, bool pinned)
         {
             cache.Add(Key(index), handle, bytes, pinned);

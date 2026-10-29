@@ -12,6 +12,14 @@ namespace Slfx77.Multitool.WinUI.Tests;
 /// </remarks>
 public sealed class NativeSceneCameraCleanupTests
 {
+    /// <summary>Evaluates the camera cleanup decision with independently selectable busy and pointer-capture state.</summary>
+    /// <param name="cleaning">Whether cleanup is already executing.</param>
+    /// <param name="installing">Active installation depth.</param>
+    /// <param name="acquiringCapture">Whether pointer capture acquisition is executing.</param>
+    /// <param name="releasingCapture">Whether pointer capture release is executing.</param>
+    /// <param name="platformCallbackDepth">Active platform callback nesting depth.</param>
+    /// <param name="releaseRequested">Whether native capture release has been requested.</param>
+    /// <param name="hasCapturePointer">Whether this owner retains a captured pointer.</param>
     private static NativeSceneCameraCleanupAction Decide(bool cleaning = false, int installing = 0,
         bool acquiringCapture = false, bool releasingCapture = false, int platformCallbackDepth = 0,
         bool releaseRequested = false, bool hasCapturePointer = false)
@@ -20,12 +28,18 @@ public sealed class NativeSceneCameraCleanupTests
             platformCallbackDepth, releaseRequested, hasCapturePointer);
     }
 
+    /// <summary>An idle owner with no callback or capture state selects immediate release.</summary>
     [Fact]
     public void AnIdleOwnerReleasesOnThisCall()
     {
         Assert.Equal(NativeSceneCameraCleanupAction.Release, Decide());
     }
 
+    /// <summary>Each busy owner state suppresses cleanup even when a platform callback holds requested capture.</summary>
+    /// <param name="cleaning">Whether cleanup is active.</param>
+    /// <param name="installing">Active installation depth.</param>
+    /// <param name="acquiring">Whether capture acquisition is active.</param>
+    /// <param name="releasing">Whether capture release is active.</param>
     [Theory]
     [InlineData(true, 0, false, false)]
     [InlineData(false, 1, false, false)]
@@ -38,6 +52,7 @@ public sealed class NativeSceneCameraCleanupTests
                 true, true));
     }
 
+    /// <summary>Requested capture release is deferred while a platform callback holds the captured pointer.</summary>
     [Fact]
     public void APlatformCallbackHoldingCaptureDefersOnlyTheNativeRelease()
     {
@@ -45,6 +60,8 @@ public sealed class NativeSceneCameraCleanupTests
             Decide(platformCallbackDepth: 1, releaseRequested: true, hasCapturePointer: true));
     }
 
+    /// <summary>Nested platform callbacks also defer requested release of a captured pointer.</summary>
+    /// <param name="depth">Positive platform callback nesting depth.</param>
     [Theory]
     [InlineData(2)]
     [InlineData(7)]
@@ -54,6 +71,7 @@ public sealed class NativeSceneCameraCleanupTests
             Decide(platformCallbackDepth: depth, releaseRequested: true, hasCapturePointer: true));
     }
 
+    /// <summary>Outside a platform callback, an idle owner selects immediate release of requested capture.</summary>
     [Fact]
     public void AnExplicitCommandHoldingCaptureStillReleasesSynchronously()
     {
@@ -61,6 +79,7 @@ public sealed class NativeSceneCameraCleanupTests
             Decide(platformCallbackDepth: 0, releaseRequested: true, hasCapturePointer: true));
     }
 
+    /// <summary>A platform callback does not require deferral when the owner has no captured pointer.</summary>
     [Fact]
     public void APlatformCallbackWithNoCaptureDoesNotDefer()
     {
@@ -68,6 +87,7 @@ public sealed class NativeSceneCameraCleanupTests
             Decide(platformCallbackDepth: 1, releaseRequested: true, hasCapturePointer: false));
     }
 
+    /// <summary>A platform callback does not require deferral when capture release was not requested.</summary>
     [Fact]
     public void APlatformCallbackWithNoRequestedReleaseDoesNotDefer()
     {

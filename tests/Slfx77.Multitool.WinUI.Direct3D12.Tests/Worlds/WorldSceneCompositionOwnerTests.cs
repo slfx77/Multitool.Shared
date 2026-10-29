@@ -15,8 +15,10 @@ public sealed class WorldSceneCompositionOwnerTests
 {
     private static readonly int[] ExpectedReplacementCalls = [19];
 
+    /// <summary>Gets the current test cancellation token used to bound asynchronous fixture waits.</summary>
     private static CancellationToken TestToken => TestContext.Current.CancellationToken;
 
+    /// <summary>Replacement drains the cancellation-ignoring worker and runs only the latest queued presentation without overlap.</summary>
     [Fact]
     public async Task ReplacementWaitsForIgnoringCancellationWorkerAndOnlyLatestQueuedActionRuns()
     {
@@ -62,6 +64,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.Equal(1, maximum);
     }
 
+    /// <summary>Clear waits for source exit, and the next presentation waits for the entire clear continuation.</summary>
     [Fact]
     public async Task ClearWaitsForSourceExitAndSerializesItsEntireNativeContinuation()
     {
@@ -105,6 +108,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.True(await Wait(next));
     }
 
+    /// <summary>A queued clear superseded by a later presentation never invokes its destructive action.</summary>
     [Fact]
     public async Task SupersededQueuedClearCannotEraseTheLaterPresentation()
     {
@@ -128,6 +132,8 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.False(cleared);
     }
 
+    /// <summary>A skipped clear joins its earlier source and native retirement but completes independently of the later presentation.</summary>
+    /// <param name="nativeFirst">Whether native retirement completes before the earlier source worker.</param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -188,6 +194,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.True(await Wait(later));
     }
 
+    /// <summary>A skipped clear preserves its native-capture failure after source exit without waiting for the later presentation to finish.</summary>
     [Fact]
     public async Task FaultedSkippedClearWaitsEarlierSourceButDoesNotWaitLaterPresentation()
     {
@@ -228,6 +235,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.True(await Wait(later));
     }
 
+    /// <summary>Reentrant presentation waits for captured retirement, then displays its new scene without the superseded clear running.</summary>
     [Fact]
     public async Task ReentrantRetirementStartsAfterAdmissionAndNeverClearsItsLaterPresentation()
     {
@@ -260,6 +268,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.False(cleared);
     }
 
+    /// <summary>Reentrant disposal joins native clear retirement even when the queued clear action is canceled.</summary>
     [Fact]
     public async Task ReentrantDisposalIncludesClearRetirementAfterItsQueuedActionIsCanceled()
     {
@@ -284,6 +293,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.Same(disposal, joinAttempt.AsTask());
     }
 
+    /// <summary>Clear-action and native-retirement failures are reported together only after both operations finish.</summary>
     [Fact]
     public async Task IndependentClearAndNativeFailuresAreReportedOnlyAfterBothDrain()
     {
@@ -304,6 +314,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.Contains(failure.InnerExceptions, item => item.Message == "native retirement failed");
     }
 
+    /// <summary>Disposal rejects new work, shares its pending task and waits for an admitted source that ignores cancellation.</summary>
     [Fact]
     public async Task DisposalClosesAdmissionAndDrainsIgnoringCancellationSource()
     {
@@ -336,6 +347,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.False(await Wait(request));
     }
 
+    /// <summary>Successful presentation retains a distinct linked token that is canceled when its external lifetime ends.</summary>
     [Fact]
     public async Task SelectionTokenRemainsAliveAfterPresentationUntilExternalLifetimeEnds()
     {
@@ -353,6 +365,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.True(retained.IsCancellationRequested);
     }
 
+    /// <summary>A later presentation cancels the token retained by the completed previous presentation.</summary>
     [Fact]
     public async Task ReplacementCancelsTheCompletedPresentationsRetainedToken()
     {
@@ -363,6 +376,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.True(retained.IsCancellationRequested);
     }
 
+    /// <summary>External cancellation completes a queued presentation as unaccepted without invoking its factory.</summary>
     [Fact]
     public async Task ExternalCancellationOfQueuedPresentationNeverInvokesItsFactory()
     {
@@ -386,6 +400,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.False(await Wait(first));
     }
 
+    /// <summary>A reentrant presentation supersedes its caller but starts only after the outer callback returns.</summary>
     [Fact]
     public async Task ReentrantPresentationIsRegisteredBeforeTheEarlierCallbackReturns()
     {
@@ -411,6 +426,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.True(nestedStarted);
     }
 
+    /// <summary>A failing cancellation callback is reported after source exit and retained on repeated disposal joins.</summary>
     [Fact]
     public async Task CancellationCallbackFailureIsReportedAfterDrainAndRemainsOnRetry()
     {
@@ -445,6 +461,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.False(await Wait(request));
     }
 
+    /// <summary>Shutdown requested by a cancellation callback includes the registered replacement without starting it.</summary>
     [Fact]
     public async Task ReentrantShutdownFromCancellationIncludesTheAlreadyRegisteredReplacement()
     {
@@ -472,6 +489,7 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.False(nextStarted);
     }
 
+    /// <summary>Serialized recomposition shares one real model-cache miss instead of loading the same model concurrently.</summary>
     [Fact]
     public async Task ActualComposerCannotDuplicateAnInFlightCacheMissAcrossRecomposition()
     {
@@ -486,6 +504,8 @@ public sealed class WorldSceneCompositionOwnerTests
             new WorldEntry("owner", "owner", WorldEntryKind.Exterior, "group", WorldCapabilities.Scene3D, 1), document);
         var plan = WorldSceneCompositionPlan.Create(document, cancellationToken: TestToken);
         var cache = new ConcurrentDictionary<string, ModelDocument?>(StringComparer.Ordinal);
+        // <summary>Runs the actual composer with the shared fixture cache and reports whether its one model is missing.</summary>
+        // <param name="token">Selection token passed through task scheduling and composition.</param>
         async Task<bool> Compose(CancellationToken token)
         {
             var result = await Task.Run(() => WorldSceneModelComposer.ComposeAsync(presentation, plan, content,
@@ -505,8 +525,14 @@ public sealed class WorldSceneCompositionOwnerTests
         Assert.Equal(0, content.Active);
     }
 
+    /// <summary>Creates a Boolean completion signal whose continuations run asynchronously.</summary>
     private static TaskCompletionSource<bool> Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    /// <summary>Waits for a fixture task with a ten-second timeout and the current test cancellation token.</summary>
+    /// <param name="task">Task to join without replacing its failure.</param>
     private static Task Wait(Task task) => task.WaitAsync(TimeSpan.FromSeconds(10), TestToken);
+    /// <summary>Waits for a fixture result with a ten-second timeout and the current test cancellation token.</summary>
+    /// <param name="task">Task whose result is returned.</param>
+    /// <typeparam name="T">Result type preserved by the bounded wait.</typeparam>
     private static Task<T> Wait<T>(Task<T> task) => task.WaitAsync(TimeSpan.FromSeconds(10), TestToken);
 
     /// <summary>Intentionally ignores cancellation until the test releases its real source read.</summary>
@@ -517,10 +543,16 @@ public sealed class WorldSceneCompositionOwnerTests
         private int _maximumActive;
         internal TaskCompletionSource<bool> Entered { get; } = Signal();
         internal TaskCompletionSource<bool> Release { get; } = Signal();
+        /// <summary>Reads the total number of entered model-load calls with volatile visibility.</summary>
         internal int Calls => Volatile.Read(ref _calls);
+        /// <summary>Reads the number of model loads still waiting or completing.</summary>
         internal int Active => Volatile.Read(ref _active);
+        /// <summary>Reads the largest observed number of concurrent model-load calls.</summary>
         internal int MaximumActive => Volatile.Read(ref _maximumActive);
 
+        /// <summary>Records entry and peak concurrency, waits for the release signal and returns a missing model while always decrementing the active count.</summary>
+        /// <param name="modelKey">Unused model identity; every call is gated and returns no model.</param>
+        /// <param name="cancellationToken">Intentionally ignored selection token; the gate wait uses the test token and timeout.</param>
         public async ValueTask<ModelDocument?> LoadModelAsync(string modelKey, CancellationToken cancellationToken = default)
         {
             Interlocked.Increment(ref _calls);
@@ -537,6 +569,9 @@ public sealed class WorldSceneCompositionOwnerTests
             finally { Interlocked.Decrement(ref _active); }
         }
 
+        /// <summary>Completes immediately with no decoded sprite.</summary>
+        /// <param name="spriteKey">Unused sprite identity.</param>
+        /// <param name="cancellationToken">Unused token; no loading work is scheduled.</param>
         public ValueTask<DecodedImage?> LoadSpriteAsync(string spriteKey, CancellationToken cancellationToken = default) =>
             ValueTask.FromResult<DecodedImage?>(null);
     }

@@ -247,6 +247,10 @@ public sealed class ThumbnailLoaderOwnershipTests
         Task? reentry = null;
 
         // Fail the selected dependency once, then hold its retry so overlapping calls can be observed.
+        // <summary>Records release order, fails the selected dependency on its first attempt, then reenters disposal and waits at the retry barrier on later attempts.</summary>
+        // <param name="name">The dependency label appended to the observed release order.</param>
+        // <param name="fail">Whether this is the selected dependency that uses the shared failure latch and retry barrier.</param>
+        // <returns>Immediate completion for the other dependency, or completion after the selected retry barrier is released.</returns>
         async ValueTask ReleaseAsync(string name, bool fail)
         {
             releases.Add(name);

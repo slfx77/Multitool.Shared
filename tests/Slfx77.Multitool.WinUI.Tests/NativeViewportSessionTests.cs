@@ -5,6 +5,7 @@ namespace Slfx77.Multitool.WinUI.Tests;
 
 public sealed class NativeViewportSessionTests
 {
+    /// <summary>Reentrant and repeated initialization acquire graphics and initialize the renderer only once.</summary>
     [Fact]
     public void InitializationCannotBeDuplicatedByReentrantNativeCallback()
     {
@@ -16,6 +17,7 @@ public sealed class NativeViewportSessionTests
         fixture.Session.Dispose();
     }
 
+    /// <summary>Failed initialization is not retried implicitly, and disposal still releases renderer and graphics owners.</summary>
     [Fact]
     public void InitializationFailureIsNotSilentlyRetried()
     {
@@ -29,6 +31,7 @@ public sealed class NativeViewportSessionTests
         Assert.Contains("graphics-dispose", fixture.Events);
     }
 
+    /// <summary>Unmount clears presentation and releases the surface while remount reuses the initialized renderer and graphics lease.</summary>
     [Fact]
     public void UnmountReleasesOnlySurfaceAndRemountRetainsDeviceAndRenderer()
     {
@@ -49,6 +52,7 @@ public sealed class NativeViewportSessionTests
         fixture.Session.Dispose();
     }
 
+    /// <summary>Resizing establishes retirement proof before changing dimensions and clears the prior presentation state.</summary>
     [Fact]
     public void ResizeRequiresProofBeforeChangingTheAllocatedSurface()
     {
@@ -62,6 +66,7 @@ public sealed class NativeViewportSessionTests
         fixture.Session.Dispose();
     }
 
+    /// <summary>A preparing renderer or zero-sized viewport cannot create a surface or report a rendered frame.</summary>
     [Fact]
     public void PreparingAndZeroSizeCannotCreateAPresentationSurface()
     {
@@ -75,6 +80,7 @@ public sealed class NativeViewportSessionTests
         fixture.Session.Dispose();
     }
 
+    /// <summary>Failed presentation and reentrant presentation reset do not mark a frame ready; a later current frame can succeed.</summary>
     [Fact]
     public void ReadinessRequiresSuccessfulPresentFromTheExactGeneration()
     {
@@ -92,6 +98,9 @@ public sealed class NativeViewportSessionTests
         fixture.Session.Dispose();
     }
 
+    /// <summary>Rendering retains the supplied timestamp and clamps or sanitizes the frame delta.</summary>
+    /// <param name="requested">Requested frame delta in seconds.</param>
+    /// <param name="expected">Expected bounded delta delivered to the renderer.</param>
     [Theory]
     [InlineData(-3f, 0f)]
     [InlineData(4f, 0.1f)]
@@ -107,6 +116,7 @@ public sealed class NativeViewportSessionTests
         fixture.Session.Dispose();
     }
 
+    /// <summary>Disposal requested inside rendering waits for render exit, then retires the surface, renderer and graphics in order.</summary>
     [Fact]
     public void ReentrantDisposeWaitsUntilRenderReturnsBeforeRetiringResources()
     {
@@ -121,6 +131,7 @@ public sealed class NativeViewportSessionTests
         Assert.Null(fixture.Session.Graphics);
     }
 
+    /// <summary>Disposal requested while proving retirement does not duplicate proof or resource disposal.</summary>
     [Fact]
     public void ReentrantDisposeDuringRetirementProofDoesNotRecurse()
     {
@@ -133,6 +144,7 @@ public sealed class NativeViewportSessionTests
         Assert.Single(fixture.Events, item => item == "graphics-dispose");
     }
 
+    /// <summary>Disposal during surface creation retires the newly returned surface and graphics instead of publishing them.</summary>
     [Fact]
     public void ReentrantDisposeDuringSurfaceCreationRetiresTheReturnedSurface()
     {
@@ -145,6 +157,7 @@ public sealed class NativeViewportSessionTests
         Assert.Contains("graphics-dispose", fixture.Events);
     }
 
+    /// <summary>Uncertain retirement retains the surface and blocks reuse until a drained proof permits replacement and rendering.</summary>
     [Fact]
     public void UncertainUnmountRetainsGraphAndBlocksFramesUntilProofArrives()
     {
@@ -166,6 +179,7 @@ public sealed class NativeViewportSessionTests
         fixture.Session.Dispose();
     }
 
+    /// <summary>A failed retirement wait retains all resource owners until a later successful disposal attempt.</summary>
     [Fact]
     public void ThrowingWaitDoesNotAuthorizeResourceRelease()
     {
@@ -182,6 +196,7 @@ public sealed class NativeViewportSessionTests
         Assert.False(fixture.Session.RetirementPending);
     }
 
+    /// <summary>Terminal-device proof permits resource cleanup despite a recorded device failure and a throwing reporter.</summary>
     [Fact]
     public void EstablishedTerminalDeviceAllowsCleanupDespiteOriginalWaitFailure()
     {
@@ -195,6 +210,7 @@ public sealed class NativeViewportSessionTests
         Assert.Contains("graphics-dispose", fixture.Events);
     }
 
+    /// <summary>Renderer cleanup failure does not prevent surface cleanup and keeps graphics alive until renderer retry succeeds.</summary>
     [Fact]
     public void ThrowingBackendDoesNotSkipIndependentCleanupAndIsRetainedForRetry()
     {
@@ -212,6 +228,7 @@ public sealed class NativeViewportSessionTests
         Assert.Single(fixture.Events, item => item == "graphics-dispose");
     }
 
+    /// <summary>Failed surface and renderer cleanup retain usable graphics for both retries, then dispose graphics last.</summary>
     [Fact]
     public void FailedSiblingsKeepTheirGraphicsPrerequisiteUsableForBothRetries()
     {
@@ -234,6 +251,7 @@ public sealed class NativeViewportSessionTests
         Assert.Equal("graphics-dispose", fixture.Events[^1]);
     }
 
+    /// <summary>Final disposal requested by surface cleanup also retires the remaining renderer and graphics owners.</summary>
     [Fact]
     public void FinalRetirementRequestedDuringSurfaceReleaseDrainsTheRemainingOwners()
     {
@@ -248,6 +266,7 @@ public sealed class NativeViewportSessionTests
         Assert.Single(fixture.Events, item => item == "graphics-dispose");
     }
 
+    /// <summary>Graphics cleanup retries after dependents are gone without calling retirement proof on the partially disposed lease.</summary>
     [Fact]
     public void GraphicsFailureRetriesAfterDependentsWithoutReusingItsPartiallyDisposedProof()
     {
@@ -264,6 +283,7 @@ public sealed class NativeViewportSessionTests
         Assert.Equal(2, fixture.Events.Count(item => item == "graphics-dispose"));
     }
 
+    /// <summary>A failed surface release blocks rendering and is retried before the next mount is admitted.</summary>
     [Fact]
     public void ThrowingSurfaceIsRetriedBeforeRemountAndNeverRenderedAgain()
     {
@@ -281,6 +301,8 @@ public sealed class NativeViewportSessionTests
 
     private sealed class Fixture
     {
+        /// <summary>Creates event-recording graphics and renderer owners with an optional throwing failure reporter.</summary>
+        /// <param name="throwReporter">Whether reported failures also make the reporter throw.</param>
         internal Fixture(bool throwReporter = false)
         {
             Renderer = new Renderer(Events);
@@ -301,8 +323,12 @@ public sealed class NativeViewportSessionTests
         internal NativeViewportSession Session { get; }
     }
 
+    /// <summary>Creates a provider that records acquisitions and returns one supplied graphics lease.</summary>
+    /// <param name="events">Shared event log.</param>
+    /// <param name="graphics">Lease returned by every acquisition.</param>
     private sealed class Provider(List<string> events, Graphics graphics) : INativeViewportGraphicsProvider
     {
+        /// <summary>Records an acquisition and returns the same configured graphics lease.</summary>
         public INativeViewportGraphicsLease Acquire()
         {
             events.Add("acquire");
@@ -310,6 +336,8 @@ public sealed class NativeViewportSessionTests
         }
     }
 
+    /// <summary>Creates a graphics lease whose lifecycle actions append to the supplied log.</summary>
+    /// <param name="events">Shared lifecycle event log.</param>
     private sealed class Graphics(List<string> events) : INativeViewportGraphicsLease
     {
         private bool _disposed;
@@ -319,6 +347,9 @@ public sealed class NativeViewportSessionTests
         internal NativeViewportRetirement Proof { get; set; } = NativeViewportRetirement.Drained;
         internal Exception? Failure { get; set; }
 
+        /// <summary>Records dimensions, invokes the optional creation callback and returns a new recording surface.</summary>
+        /// <param name="width">Initial physical pixel width.</param>
+        /// <param name="height">Initial physical pixel height.</param>
         public INativeViewportSurface CreateSurface(uint width, uint height)
         {
             events.Add($"create:{width}x{height}");
@@ -326,6 +357,8 @@ public sealed class NativeViewportSessionTests
             return new Surface(events, width, height);
         }
 
+        /// <summary>Records a proof attempt, invokes the optional callback and returns the configured proof and failure.</summary>
+        /// <param name="failure">Receives the configured failure if the callback completes.</param>
         public NativeViewportRetirement EstablishRetirement(out Exception? failure)
         {
             events.Add("proof");
@@ -334,6 +367,7 @@ public sealed class NativeViewportSessionTests
             return Proof;
         }
 
+        /// <summary>Records disposal and marks the lease unusable before throwing any configured cleanup failure.</summary>
         public void Dispose()
         {
             events.Add("graphics-dispose");
@@ -344,12 +378,17 @@ public sealed class NativeViewportSessionTests
             }
         }
 
+        /// <summary>Asserts that no graphics disposal attempt has marked the lease unusable.</summary>
         internal void AssertUsable()
         {
             Assert.False(_disposed);
         }
     }
 
+    /// <summary>Creates a recording surface with the supplied initial dimensions.</summary>
+    /// <param name="events">Shared lifecycle event log.</param>
+    /// <param name="width">Initial physical pixel width.</param>
+    /// <param name="height">Initial physical pixel height.</param>
     private sealed class Surface(List<string> events, uint width, uint height) : INativeViewportSurface
     {
         internal Action? Disposing { get; set; }
@@ -357,6 +396,9 @@ public sealed class NativeViewportSessionTests
         public uint PixelWidth { get; private set; } = width;
         public uint PixelHeight { get; private set; } = height;
 
+        /// <summary>Records a resize and updates both physical dimensions.</summary>
+        /// <param name="newWidth">Replacement pixel width.</param>
+        /// <param name="newHeight">Replacement pixel height.</param>
         public void Resize(uint newWidth, uint newHeight)
         {
             events.Add($"resize:{newWidth}x{newHeight}");
@@ -364,6 +406,7 @@ public sealed class NativeViewportSessionTests
             PixelHeight = newHeight;
         }
 
+        /// <summary>Records surface disposal, invokes the optional callback and throws while configured failures remain.</summary>
         public void Dispose()
         {
             events.Add("surface-dispose");
@@ -375,6 +418,8 @@ public sealed class NativeViewportSessionTests
         }
     }
 
+    /// <summary>Creates a recording renderer that initially reports ready and successful presentation.</summary>
+    /// <param name="events">Shared lifecycle event log.</param>
     private sealed class Renderer(List<string> events) : INativeViewportRenderer
     {
         internal Action? Disposing { get; set; }
@@ -384,20 +429,27 @@ public sealed class NativeViewportSessionTests
         internal int DisposeFailures { get; set; }
         internal NativeViewportFrame LastFrame { get; private set; }
         public NativeViewportRenderState State { get; set; } = NativeViewportRenderState.Ready;
+        /// <summary>Reports that the recording renderer does not request continuous frames.</summary>
         public bool RequiresContinuousFrames => false;
 
+        /// <summary>Accepts and discards state-change subscriptions because fixture state is driven directly.</summary>
         public event EventHandler? StateChanged
         {
             add { }
             remove { }
         }
 
+        /// <summary>Records initialization and invokes the optional reentrant or failing callback.</summary>
+        /// <param name="graphics">Supplied graphics lease; the fixture performs no native initialization.</param>
         public void Initialize(INativeViewportGraphicsLease graphics)
         {
             events.Add("initialize");
             Initializing?.Invoke();
         }
 
+        /// <summary>Stores the exact frame, records callback entry and exit, and returns the configured presentation result.</summary>
+        /// <param name="surface">Unused target surface; no pixels are rendered.</param>
+        /// <param name="frame">Frame whose timestamp and bounded delta are retained for assertions.</param>
         public bool Render(INativeViewportSurface surface, in NativeViewportFrame frame)
         {
             LastFrame = frame;
@@ -407,6 +459,7 @@ public sealed class NativeViewportSessionTests
             return Presented;
         }
 
+        /// <summary>Records renderer disposal, invokes the optional callback and throws while configured failures remain.</summary>
         public void Dispose()
         {
             events.Add("renderer-dispose");

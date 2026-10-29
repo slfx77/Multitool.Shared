@@ -29,12 +29,16 @@ internal sealed class DdsExportTestStream : Stream
     internal Action? AfterWrite { get; set; }
 
     /// <inheritdoc />
+    /// <summary>Reports no reading so the exporter cannot inspect previously written destination bytes.</summary>
     public override bool CanRead => false;
     /// <inheritdoc />
+    /// <summary>Reports no seeking so header and payload output must remain sequential.</summary>
     public override bool CanSeek => false;
     /// <inheritdoc />
+    /// <summary>Reports writable capability until fixture cleanup closes its owned storage.</summary>
     public override bool CanWrite => !Closed;
     /// <inheritdoc />
+    /// <summary>Reads the accepted byte count from owned storage without copying it; disposed storage rejects the query.</summary>
     public override long Length => _bytes.Length;
     /// <summary>Rejects both position reads and assignments because this fixture permits sequential writes only.</summary>
     /// <exception cref="NotSupportedException">Either the getter or setter is called.</exception>
@@ -78,10 +82,22 @@ internal sealed class DdsExportTestStream : Stream
     }
 
     /// <inheritdoc />
+    /// <summary>Rejects reading the output stream without touching the supplied destination.</summary>
+    /// <param name="buffer">The unused destination array.</param>
+    /// <param name="offset">The unused destination offset.</param>
+    /// <param name="count">The unused requested byte count.</param>
+    /// <exception cref="NotSupportedException">The fixture only accepts sequential writes.</exception>
     public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     /// <inheritdoc />
+    /// <summary>Rejects every seek so exporter tests detect destination repositioning.</summary>
+    /// <param name="offset">The unused displacement.</param>
+    /// <param name="origin">The unused origin.</param>
+    /// <exception cref="NotSupportedException">The fixture requires sequential output.</exception>
     public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
     /// <inheritdoc />
+    /// <summary>Rejects resizing without altering accepted output bytes.</summary>
+    /// <param name="value">The unused requested extent.</param>
+    /// <exception cref="NotSupportedException">The fixture cannot be resized by the exporter.</exception>
     public override void SetLength(long value) => throw new NotSupportedException();
 
     /// <summary>Records caller-owned test cleanup and releases only this fixture's in-memory storage.</summary>

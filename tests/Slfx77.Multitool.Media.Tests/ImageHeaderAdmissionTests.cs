@@ -275,6 +275,7 @@ public sealed class ImageHeaderAdmissionTests
         Assert.True(input.CanRead);
     }
 
+    /// <summary>Gets the active xUnit test's cancellation token for metadata admission and fixture I/O.</summary>
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     /// <summary>Writes only a literal 3x2 IHDR using the ordinary PNG sample layout.</summary>
@@ -312,6 +313,8 @@ public sealed class ImageHeaderAdmissionTests
     {
         using var output = new MemoryStream();
         output.Write([255, 216]);
+        // <summary>Appends the literal Adobe APP14 marker with the captured transform byte at the chosen point in the JPEG fixture.</summary>
+        // <remarks>Writes to the enclosing borrowed output without closing it; the caller decides whether the marker precedes or follows SOF.</remarks>
         void Adobe()
         {
             output.Write([255, 238, 0, 14, 65, 100, 111, 98, 101, 0, 100, 0, 0, 0, 0, (byte)adobe]);

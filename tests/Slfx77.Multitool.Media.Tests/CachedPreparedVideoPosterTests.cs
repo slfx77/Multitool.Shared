@@ -18,6 +18,10 @@ public sealed class CachedPreparedVideoPosterTests
         Stream? borrowed = null;
 
         // The callback reopens the exact path as a native reader would; no private second snapshot is needed.
+        // <summary>Checks the borrowed prepared-file handle and independently reopens its path to verify the four fixture bytes before counting validation.</summary>
+        // <param name="input">The borrowed handle retained for identity assertions, without taking disposal ownership.</param>
+        // <param name="token">The cancellation token passed to the independent reader.</param>
+        // <returns>Completion after the independently owned reader is disposed.</returns>
         async ValueTask Validate(Stream input, CancellationToken token)
         {
             borrowed = input;
@@ -31,6 +35,11 @@ public sealed class CachedPreparedVideoPosterTests
         }
 
         // Each decoding invocation owns its result independently of both file and cache.
+        // <summary>Checks the decoder receives the validated borrowed handle at offset zero and the requested eight-pixel budget, then counts one decode.</summary>
+        // <param name="input">The borrowed prepared-file handle to compare with the validator handle.</param>
+        // <param name="pixels">The expected pixel budget passed through by the poster reader.</param>
+        // <param name="token">The token checked before producing the fixture image.</param>
+        // <returns>A fresh fixture image for the caller to own independently of the prepared file.</returns>
         ValueTask<DecodedImage?> Decode(Stream input, int pixels, CancellationToken token)
         {
             Assert.Same(borrowed, input);
@@ -60,6 +69,11 @@ public sealed class CachedPreparedVideoPosterTests
         var decodes = 0;
 
         // The grayscale value makes each actual decode distinguishable from a disk hit.
+        // <summary>Produces a fresh image whose grayscale value records the decode count, distinguishing actual decoding from cache hits.</summary>
+        // <param name="input">The unused prepared-file handle.</param>
+        // <param name="pixels">The unused requested pixel budget.</param>
+        // <param name="token">The token checked before counting a decode and creating its image.</param>
+        // <returns>The independently owned image carrying the next decode count.</returns>
         ValueTask<DecodedImage?> Decode(Stream input, int pixels, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();

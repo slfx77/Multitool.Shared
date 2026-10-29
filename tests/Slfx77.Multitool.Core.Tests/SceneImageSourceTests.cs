@@ -55,6 +55,9 @@ public sealed class SceneImageSourceTests
         var original = new SceneImagePayload("DDX", [1]);
         var standardBytes = new SceneImagePayload("DDS", [2]);
 
+        // <summary>Wraps the captured candidate DDS bytes with a requested descriptor and literal relayout evidence for structural-loss admission checks.</summary>
+        // <param name="result">The candidate descriptor whose dimensions and mip declarations are tested.</param>
+        // <returns>The standard-payload candidate, without changing the original source descriptor.</returns>
         SceneStandardImagePayload Standard(SceneTextureDescriptor result)
         {
             return new SceneStandardImagePayload(standardBytes, result, "relayout", "fixture");
@@ -182,6 +185,8 @@ public sealed class SceneImageSourceTests
         var transformRows = 0;
         var transformsDisposed = false;
 
+        // <summary>Yields display transforms indefinitely while counting each row and records enumerator disposal in a finally block.</summary>
+        // <returns>The lazy sequence used to verify that metadata admission stops at its limit and disposes the enumerator.</returns>
         IEnumerable<SceneImageDisplayTransform> Transforms()
         {
             try
@@ -206,6 +211,8 @@ public sealed class SceneImageSourceTests
         var inputRows = 0;
         var inputsDisposed = false;
 
+        // <summary>Yields zero-valued input indices indefinitely while counting each row and records enumerator disposal in a finally block.</summary>
+        // <returns>The lazy sequence used to verify bounded derivation-input admission and enumerator cleanup.</returns>
         IEnumerable<int> Inputs()
         {
             try

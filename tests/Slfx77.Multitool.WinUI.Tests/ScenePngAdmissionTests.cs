@@ -37,6 +37,7 @@ public sealed class ScenePngAdmissionTests
         Assert.Equal((long)width * height * (depth == 16 ? 8 : 4), result.Bytes);
     }
 
+    /// <summary>A complete indexed-color PNG with its palette is admitted with the expected decoded RGBA byte budget.</summary>
     [Fact]
     public void AdmitsAPalettedImageWithItsPaletteChunk()
     {
@@ -46,6 +47,7 @@ public sealed class ScenePngAdmissionTests
         Assert.Equal(16L, result.Bytes);
     }
 
+    /// <summary>A PNG fixture with a corrupted signature is rejected before image admission.</summary>
     [Fact]
     public void RejectsAForeignSignature()
     {
@@ -54,6 +56,7 @@ public sealed class ScenePngAdmissionTests
         Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(encoded, Budget, CancellationToken.None));
     }
 
+    /// <summary>A changed IHDR checksum is rejected even when the image payload is otherwise complete.</summary>
     [Fact]
     public void RejectsACorruptChunkChecksum()
     {
@@ -63,6 +66,7 @@ public sealed class ScenePngAdmissionTests
         Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(encoded, Budget, CancellationToken.None));
     }
 
+    /// <summary>A PNG missing its final encoded bytes is rejected.</summary>
     [Fact]
     public void RejectsTruncatedEncodedBytes()
     {
@@ -71,6 +75,7 @@ public sealed class ScenePngAdmissionTests
             ScenePngAdmission.Validate(encoded.AsMemory(0, encoded.Length - 6), Budget, CancellationToken.None));
     }
 
+    /// <summary>A correctly framed PNG whose inflated data supplies fewer rows than IHDR declares is rejected.</summary>
     [Fact]
     public void RejectsFilteredDataShorterThanTheDeclaredImage()
     {
@@ -88,6 +93,7 @@ public sealed class ScenePngAdmissionTests
             ScenePngAdmission.Validate(output.ToArray(), Budget, CancellationToken.None));
     }
 
+    /// <summary>A correctly framed PNG whose inflated data exceeds the declared image is rejected.</summary>
     [Fact]
     public void RejectsFilteredDataLongerThanTheDeclaredImage()
     {
@@ -208,6 +214,7 @@ public sealed class ScenePngAdmissionTests
             ScenePngAdmission.Validate(truncated, Budget, CancellationToken.None));
     }
 
+    /// <summary>An otherwise complete PNG containing an uninterpreted critical chunk is reported as unsupported.</summary>
     [Fact]
     public void RejectsAnUnknownCriticalChunk()
     {
@@ -226,6 +233,7 @@ public sealed class ScenePngAdmissionTests
             ScenePngAdmission.Validate(output.ToArray(), Budget, CancellationToken.None));
     }
 
+    /// <summary>A valid PNG is rejected when its decoded allocation exceeds the remaining pixel budget.</summary>
     [Fact]
     public void RejectsAnImageExceedingTheRemainingPixelBudget()
     {
@@ -233,6 +241,7 @@ public sealed class ScenePngAdmissionTests
         Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(encoded, 16, CancellationToken.None));
     }
 
+    /// <summary>A negative remaining pixel budget is rejected as an invalid argument.</summary>
     [Fact]
     public void RejectsANegativeRemainingBudget()
     {
@@ -241,6 +250,7 @@ public sealed class ScenePngAdmissionTests
             ScenePngAdmission.Validate(encoded, -1, CancellationToken.None));
     }
 
+    /// <summary>A pre-canceled token prevents admission of an otherwise valid PNG.</summary>
     [Fact]
     public void ObservesCancellationBeforeAdmittingAnImage()
     {

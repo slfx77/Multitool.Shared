@@ -14,42 +14,42 @@ public sealed class MsBuildReaderTests
     {
         using var fixture = new TemporaryRepository();
         fixture.Write("src/Consumer/Consumer.csproj", """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <!-- The first query declares its own exact target below; a second globally pinned query is a regression. -->
-              <Import Project="UnexpectedFrameworkPin.props" Condition="'$(TargetFramework)' != ''" />
-              <PropertyGroup>
-                <TargetFramework>net10.0</TargetFramework>
-                <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-              </PropertyGroup>
-              <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
-                <DefineConstants>SELECTED_SINGLE_TARGET</DefineConstants>
-              </PropertyGroup>
-              <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-                <Compile Include="Selected.cs" />
-                <ProjectReference Include="../Selected/Selected.csproj" ReferenceOutputAssembly="false" />
-                <PackageVersion Include="Fixture.Selected" Version="1.2.3" />
-                <PackageReference Include="Fixture.Selected" />
-              </ItemGroup>
-              <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
-                <Compile Include="Unselected.cs" />
-                <ProjectReference Include="../Unselected/Unselected.csproj" ReferenceOutputAssembly="false" />
-              </ItemGroup>
-              <Target Name="RejectBuildAndRestore" BeforeTargets="Build;Restore">
-                <Error Text="Evaluation fixtures must not build or restore." />
-              </Target>
-            </Project>
-            """);
+                                                      <Project Sdk="Microsoft.NET.Sdk">
+                                                        <!-- The first query declares its own exact target below; a second globally pinned query is a regression. -->
+                                                        <Import Project="UnexpectedFrameworkPin.props" Condition="'$(TargetFramework)' != ''" />
+                                                        <PropertyGroup>
+                                                          <TargetFramework>net10.0</TargetFramework>
+                                                          <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+                                                        </PropertyGroup>
+                                                        <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+                                                          <DefineConstants>SELECTED_SINGLE_TARGET</DefineConstants>
+                                                        </PropertyGroup>
+                                                        <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+                                                          <Compile Include="Selected.cs" />
+                                                          <ProjectReference Include="../Selected/Selected.csproj" ReferenceOutputAssembly="false" />
+                                                          <PackageVersion Include="Fixture.Selected" Version="1.2.3" />
+                                                          <PackageReference Include="Fixture.Selected" />
+                                                        </ItemGroup>
+                                                        <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
+                                                          <Compile Include="Unselected.cs" />
+                                                          <ProjectReference Include="../Unselected/Unselected.csproj" ReferenceOutputAssembly="false" />
+                                                        </ItemGroup>
+                                                        <Target Name="RejectBuildAndRestore" BeforeTargets="Build;Restore">
+                                                          <Error Text="Evaluation fixtures must not build or restore." />
+                                                        </Target>
+                                                      </Project>
+                                                      """);
         fixture.Write("src/Consumer/Selected.cs", """
-            namespace Fixture;
-            public static class Selected
-            {
-            #if SELECTED_SINGLE_TARGET
-                public static int Read() => 10;
-            #else
-                public static int WrongConstants() => 0;
-            #endif
-            }
-            """);
+                                                  namespace Fixture;
+                                                  public static class Selected
+                                                  {
+                                                  #if SELECTED_SINGLE_TARGET
+                                                      public static int Read() => 10;
+                                                  #else
+                                                      public static int WrongConstants() => 0;
+                                                  #endif
+                                                  }
+                                                  """);
         fixture.Write("src/Consumer/Unselected.cs",
             "namespace Fixture; public static class Unselected { public static int Read() => 0; }");
         var before = Files(fixture.Root);
@@ -65,11 +65,14 @@ public sealed class MsBuildReaderTests
         Assert.Equal("src/Consumer/Selected.cs", method.File);
         Assert.Equal(project.Id + "::M:Fixture.Selected.Read", method.Id);
         Assert.Contains(inventory.Edges, edge => edge.From == project.Id && edge.Kind == "project-reference"
-            && edge.To == "project-file:src/Selected/Selected.csproj");
+                                                                         && edge.To ==
+                                                                         "project-file:src/Selected/Selected.csproj");
         Assert.DoesNotContain(inventory.Edges, edge => edge.From == project.Id && edge.Kind == "project-reference"
-            && edge.To == "project-file:src/Unselected/Unselected.csproj");
+                                                                               && edge.To ==
+                                                                               "project-file:src/Unselected/Unselected.csproj");
         Assert.Contains(inventory.Edges, edge => edge.From == project.Id && edge.Kind == "package-reference"
-            && edge.To == "package-declaration:Fixture.Selected/1.2.3");
+                                                                         && edge.To ==
+                                                                         "package-declaration:Fixture.Selected/1.2.3");
         Assert.Equal(before, Files(fixture.Root));
     }
 
@@ -83,52 +86,52 @@ public sealed class MsBuildReaderTests
     {
         using var fixture = new TemporaryRepository();
         fixture.Write("src/Consumer/Consumer.csproj", $$"""
-            <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup>
-                <TargetFrameworks>{{frameworks}}</TargetFrameworks>
-                <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-              </PropertyGroup>
-              <PropertyGroup Condition="'$(TargetFramework)' == 'net9.0'">
-                <DefineConstants>SELECTED_NET9</DefineConstants>
-              </PropertyGroup>
-              <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
-                <DefineConstants>SELECTED_NET10</DefineConstants>
-              </PropertyGroup>
-              <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
-                <Compile Include="Net9.cs" />
-                <ProjectReference Include="../Net9/Net9.csproj" ReferenceOutputAssembly="false" />
-              </ItemGroup>
-              <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-                <Compile Include="Net10.cs" />
-                <ProjectReference Include="../Net10/Net10.csproj" ReferenceOutputAssembly="false" />
-              </ItemGroup>
-              <Target Name="RejectBuildAndRestore" BeforeTargets="Build;Restore">
-                <Error Text="Evaluation fixtures must not build or restore." />
-              </Target>
-            </Project>
-            """);
+                                                        <Project Sdk="Microsoft.NET.Sdk">
+                                                          <PropertyGroup>
+                                                            <TargetFrameworks>{{frameworks}}</TargetFrameworks>
+                                                            <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+                                                          </PropertyGroup>
+                                                          <PropertyGroup Condition="'$(TargetFramework)' == 'net9.0'">
+                                                            <DefineConstants>SELECTED_NET9</DefineConstants>
+                                                          </PropertyGroup>
+                                                          <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+                                                            <DefineConstants>SELECTED_NET10</DefineConstants>
+                                                          </PropertyGroup>
+                                                          <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
+                                                            <Compile Include="Net9.cs" />
+                                                            <ProjectReference Include="../Net9/Net9.csproj" ReferenceOutputAssembly="false" />
+                                                          </ItemGroup>
+                                                          <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+                                                            <Compile Include="Net10.cs" />
+                                                            <ProjectReference Include="../Net10/Net10.csproj" ReferenceOutputAssembly="false" />
+                                                          </ItemGroup>
+                                                          <Target Name="RejectBuildAndRestore" BeforeTargets="Build;Restore">
+                                                            <Error Text="Evaluation fixtures must not build or restore." />
+                                                          </Target>
+                                                        </Project>
+                                                        """);
         fixture.Write("src/Consumer/Net9.cs", """
-            namespace Fixture;
-            public static class Net9
-            {
-            #if SELECTED_NET9
-                public static int Read() => 9;
-            #else
-                public static int WrongConstants() => 0;
-            #endif
-            }
-            """);
+                                              namespace Fixture;
+                                              public static class Net9
+                                              {
+                                              #if SELECTED_NET9
+                                                  public static int Read() => 9;
+                                              #else
+                                                  public static int WrongConstants() => 0;
+                                              #endif
+                                              }
+                                              """);
         fixture.Write("src/Consumer/Net10.cs", """
-            namespace Fixture;
-            public static class Net10
-            {
-            #if SELECTED_NET10
-                public static int Read() => 10;
-            #else
-                public static int WrongConstants() => 0;
-            #endif
-            }
-            """);
+                                               namespace Fixture;
+                                               public static class Net10
+                                               {
+                                               #if SELECTED_NET10
+                                                   public static int Read() => 10;
+                                               #else
+                                                   public static int WrongConstants() => 0;
+                                               #endif
+                                               }
+                                               """);
         var before = Files(fixture.Root);
 
         var inventory = await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(),
@@ -155,6 +158,7 @@ public sealed class MsBuildReaderTests
             Assert.Single(references, reference => reference.Resolution == "declared");
             Assert.Single(references, reference => reference.Resolution == "excluded-from-compilation");
         }
+
         Assert.Equal(before, Files(fixture.Root));
     }
 

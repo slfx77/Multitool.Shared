@@ -456,7 +456,7 @@ public static class SourceAnalyzer
 
             referenced.AddRange(declaration
                 .DescendantNodes(child => child == declaration ||
-                    child is not (BaseTypeDeclarationSyntax or DelegateDeclarationSyntax))
+                                          child is not (BaseTypeDeclarationSyntax or DelegateDeclarationSyntax))
                 .OfType<TypeSyntax>().Where(typeSyntax => !IsLanguageOnlySyntax(typeSyntax, model, cancellationToken))
                 .Select(typeSyntax => model.GetTypeInfo(typeSyntax, cancellationToken).Type));
             foreach (var dependency in referenced.Where(typeSymbol => typeSymbol is not null)
@@ -521,8 +521,9 @@ public static class SourceAnalyzer
         SourceInventory inventory, CancellationToken cancellationToken)
     {
         var scope = ScopeDescendants(node).ToArray();
-        foreach (var call in scope.Where(child => child is InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax
-                         or ConstructorInitializerSyntax))
+        foreach (var call in scope.Where(child => child is InvocationExpressionSyntax
+                     or BaseObjectCreationExpressionSyntax
+                     or ConstructorInitializerSyntax))
         {
             if (model.GetOperation(call, cancellationToken) is INameOfOperation) continue;
             var symbol = model.GetSymbolInfo(call, cancellationToken).Symbol as IMethodSymbol;
@@ -590,6 +591,7 @@ public static class SourceAnalyzer
         {
             dispatch = "declared-target-runtime-dispatch";
         }
+
         inventory.Edges.Add(new GraphEdge(caller, target, "call", dispatch));
     }
 

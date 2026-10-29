@@ -31,11 +31,13 @@ internal static class OperatorCallSites
                     atSite = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
                     symbols.Add(key, atSite);
                 }
+
                 if (atSite.Add(symbol))
                 {
                     yield return (operation.Syntax, symbol, null);
                 }
             }
+
             var limitation = Limitation(operation);
             if (limitation is not null && unresolved.Add(key))
             {
@@ -45,8 +47,10 @@ internal static class OperatorCallSites
     }
 
     /// <summary>Queries only uncovered authored syntax and visits each admitted operation root.</summary>
-    /// <param name="owner">The exact callable or top-level owner.</param><param name="scope">Its existing syntax boundary.</param>
-    /// <param name="model">The captured semantic model.</param><param name="cancellationToken">Cancels queries and traversal.</param>
+    /// <param name="owner">The exact callable or top-level owner.</param>
+    /// <param name="scope">Its existing syntax boundary.</param>
+    /// <param name="model">The captured semantic model.</param>
+    /// <param name="cancellationToken">Cancels queries and traversal.</param>
     /// <returns>Only scoped operation nodes, including implicit conversion children.</returns>
     private static IEnumerable<IOperation> Operations(SyntaxNode owner, IReadOnlyList<SyntaxNode> scope,
         SemanticModel model, CancellationToken cancellationToken)
@@ -62,11 +66,13 @@ internal static class OperatorCallSites
             {
                 continue;
             }
+
             var root = Root(syntax, model, allowed, covered, cancellationToken);
             if (root is null)
             {
                 continue;
             }
+
             foreach (var operation in Walk(root, allowed, covered, visited, cancellationToken))
             {
                 yield return operation;
@@ -75,9 +81,12 @@ internal static class OperatorCallSites
     }
 
     /// <summary>Includes implicit parent operations only while they remain inside the same uncovered authored scope.</summary>
-    /// <param name="syntax">One uncovered authored node.</param><param name="model">Its captured semantic model.</param>
-    /// <param name="allowed">Only this callable's kind/span identities.</param><param name="covered">Already traversed identities.</param>
-    /// <param name="cancellationToken">Cancels semantic query and ancestor climbing.</param><returns>The admitted root, or null.</returns>
+    /// <param name="syntax">One uncovered authored node.</param>
+    /// <param name="model">Its captured semantic model.</param>
+    /// <param name="allowed">Only this callable's kind/span identities.</param>
+    /// <param name="covered">Already traversed identities.</param>
+    /// <param name="cancellationToken">Cancels semantic query and ancestor climbing.</param>
+    /// <returns>The admitted root, or null.</returns>
     private static IOperation? Root(SyntaxNode syntax, SemanticModel model,
         HashSet<(int Kind, int Start, int Length)> allowed, HashSet<(int Kind, int Start, int Length)> covered,
         CancellationToken cancellationToken)
@@ -90,17 +99,23 @@ internal static class OperatorCallSites
             {
                 return null;
             }
+
             operation = parent;
         }
+
         return operation;
     }
 
     /// <summary>Traverses only admitted operation nodes without entering separate callables or compile-time nameof work.</summary>
-    /// <param name="root">One admitted semantic root.</param><param name="allowed">The existing authored syntax boundary.</param>
-    /// <param name="covered">Receives traversed syntax identities.</param><param name="visited">Receives exact operation identities.</param>
-    /// <param name="cancellationToken">Cancels traversal.</param><returns>Operator candidates without generated-call inference.</returns>
+    /// <param name="root">One admitted semantic root.</param>
+    /// <param name="allowed">The existing authored syntax boundary.</param>
+    /// <param name="covered">Receives traversed syntax identities.</param>
+    /// <param name="visited">Receives exact operation identities.</param>
+    /// <param name="cancellationToken">Cancels traversal.</param>
+    /// <returns>Operator candidates without generated-call inference.</returns>
     private static IEnumerable<IOperation> Walk(IOperation root, HashSet<(int Kind, int Start, int Length)> allowed,
-        HashSet<(int Kind, int Start, int Length)> covered, HashSet<IOperation> visited, CancellationToken cancellationToken)
+        HashSet<(int Kind, int Start, int Length)> covered, HashSet<IOperation> visited,
+        CancellationToken cancellationToken)
     {
         var pending = new Stack<IOperation>();
         pending.Push(root);
@@ -112,6 +127,7 @@ internal static class OperatorCallSites
             {
                 continue;
             }
+
             covered.Add(key);
             if (current is INameOfOperation)
             {
@@ -120,8 +136,10 @@ internal static class OperatorCallSites
                     cancellationToken.ThrowIfCancellationRequested();
                     covered.Add(Key(compileTimeSyntax));
                 }
+
                 continue;
             }
+
             yield return current;
             foreach (var child in current.ChildOperations)
             {
@@ -141,16 +159,20 @@ internal static class OperatorCallSites
             {
                 yield return input;
             }
+
             if (compound.OperatorMethod is { } binary)
             {
                 yield return binary;
             }
+
             if (compound.OutConversion.MethodSymbol is { } output)
             {
                 yield return output;
             }
+
             yield break;
         }
+
         var method = operation switch
         {
             IBinaryOperation binary => binary.OperatorMethod,
@@ -175,6 +197,7 @@ internal static class OperatorCallSites
         {
             return truth;
         }
+
         return HasUnknownTarget(operation)
             ? "Dynamic dispatch or unresolved operator semantics; the operator target is not guessed."
             : null;
@@ -189,6 +212,7 @@ internal static class OperatorCallSites
         {
             return null;
         }
+
         return conditional.OperatorKind switch
         {
             BinaryOperatorKind.ConditionalAnd =>
@@ -200,47 +224,62 @@ internal static class OperatorCallSites
     }
 
     /// <summary>Distinguishes unavailable dynamic/error operator targets from ordinary built-in operations.</summary>
-    /// <param name="operation">One scoped semantic operation.</param><returns>Whether its operator target remains unknown.</returns>
-    private static bool HasUnknownTarget(IOperation operation) => operation switch
+    /// <param name="operation">One scoped semantic operation.</param>
+    /// <returns>Whether its operator target remains unknown.</returns>
+    private static bool HasUnknownTarget(IOperation operation)
     {
-        IBinaryOperation binary when binary.OperatorMethod is null =>
-            Unknown(binary.Type) || Unknown(binary.LeftOperand.Type) || Unknown(binary.RightOperand.Type),
-        IUnaryOperation unary when unary.OperatorMethod is null => Unknown(unary.Type) || Unknown(unary.Operand.Type),
-        IIncrementOrDecrementOperation increment when increment.OperatorMethod is null =>
-            Unknown(increment.Type) || Unknown(increment.Target.Type),
-        ICompoundAssignmentOperation compound when compound.OperatorMethod is null =>
-            Unknown(compound.Type) || Unknown(compound.Target.Type) || Unknown(compound.Value.Type),
-        IConversionOperation conversion when conversion.OperatorMethod is null && !conversion.Conversion.IsIdentity =>
-            Unknown(conversion.Type) || Unknown(conversion.Operand.Type),
-        IInvalidOperation invalid => IsOperatorSyntax(invalid.Syntax),
-        _ => false
-    };
+        return operation switch
+        {
+            IBinaryOperation binary when binary.OperatorMethod is null =>
+                Unknown(binary.Type) || Unknown(binary.LeftOperand.Type) || Unknown(binary.RightOperand.Type),
+            IUnaryOperation unary when unary.OperatorMethod is null => Unknown(unary.Type) ||
+                                                                       Unknown(unary.Operand.Type),
+            IIncrementOrDecrementOperation increment when increment.OperatorMethod is null =>
+                Unknown(increment.Type) || Unknown(increment.Target.Type),
+            ICompoundAssignmentOperation compound when compound.OperatorMethod is null =>
+                Unknown(compound.Type) || Unknown(compound.Target.Type) || Unknown(compound.Value.Type),
+            IConversionOperation conversion when conversion.OperatorMethod is null && !conversion.Conversion.IsIdentity
+                =>
+                Unknown(conversion.Type) || Unknown(conversion.Operand.Type),
+            IInvalidOperation invalid => IsOperatorSyntax(invalid.Syntax),
+            _ => false
+        };
+    }
 
     /// <summary>Limits invalid semantic sites to syntax that can invoke an overloaded operator.</summary>
     /// <param name="syntax">The actual invalid source operation, without guessing a candidate method.</param>
     /// <returns>Whether the source is an overloadable operator or user-defined conversion site.</returns>
-    private static bool IsOperatorSyntax(SyntaxNode syntax) => syntax switch
+    private static bool IsOperatorSyntax(SyntaxNode syntax)
     {
-        BinaryExpressionSyntax binary => binary.Kind() is not (SyntaxKind.IsExpression or SyntaxKind.AsExpression
-            or SyntaxKind.CoalesceExpression),
-        PrefixUnaryExpressionSyntax prefix => prefix.Kind() is SyntaxKind.UnaryPlusExpression
-            or SyntaxKind.UnaryMinusExpression or SyntaxKind.LogicalNotExpression or SyntaxKind.BitwiseNotExpression
-            or SyntaxKind.PreIncrementExpression or SyntaxKind.PreDecrementExpression,
-        PostfixUnaryExpressionSyntax postfix => postfix.Kind() is SyntaxKind.PostIncrementExpression
-            or SyntaxKind.PostDecrementExpression,
-        CastExpressionSyntax => true,
-        AssignmentExpressionSyntax assignment => assignment.Kind() is not (SyntaxKind.SimpleAssignmentExpression
-            or SyntaxKind.CoalesceAssignmentExpression),
-        _ => false
-    };
+        return syntax switch
+        {
+            BinaryExpressionSyntax binary => binary.Kind() is not (SyntaxKind.IsExpression or SyntaxKind.AsExpression
+                or SyntaxKind.CoalesceExpression),
+            PrefixUnaryExpressionSyntax prefix => prefix.Kind() is SyntaxKind.UnaryPlusExpression
+                or SyntaxKind.UnaryMinusExpression or SyntaxKind.LogicalNotExpression or SyntaxKind.BitwiseNotExpression
+                or SyntaxKind.PreIncrementExpression or SyntaxKind.PreDecrementExpression,
+            PostfixUnaryExpressionSyntax postfix => postfix.Kind() is SyntaxKind.PostIncrementExpression
+                or SyntaxKind.PostDecrementExpression,
+            CastExpressionSyntax => true,
+            AssignmentExpressionSyntax assignment => assignment.Kind() is not (SyntaxKind.SimpleAssignmentExpression
+                or SyntaxKind.CoalesceAssignmentExpression),
+            _ => false
+        };
+    }
 
     /// <summary>Recognizes runtime-dependent or unresolved operand types without treating built-in arithmetic as a call.</summary>
-    /// <param name="type">The actual operand or result type.</param><returns>Whether operator binding remains unknown.</returns>
-    private static bool Unknown(ITypeSymbol? type) => type?.TypeKind is TypeKind.Dynamic or TypeKind.Error;
+    /// <param name="type">The actual operand or result type.</param>
+    /// <returns>Whether operator binding remains unknown.</returns>
+    private static bool Unknown(ITypeSymbol? type)
+    {
+        return type?.TypeKind is TypeKind.Dynamic or TypeKind.Error;
+    }
 
     /// <summary>Identifies syntax within its one captured tree without depending on red-node instance caching.</summary>
     /// <param name="syntax">The operation or authored node in this callable's source tree.</param>
     /// <returns>A stable kind and exact source span for root coverage and per-site symbol deduplication.</returns>
-    private static (int Kind, int Start, int Length) Key(SyntaxNode syntax) =>
-        (syntax.RawKind, syntax.SpanStart, syntax.Span.Length);
+    private static (int Kind, int Start, int Length) Key(SyntaxNode syntax)
+    {
+        return (syntax.RawKind, syntax.SpanStart, syntax.Span.Length);
+    }
 }

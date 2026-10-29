@@ -54,7 +54,10 @@ public sealed class WindowsProjectReferenceTests
         AssertUnresolved(inventory, caller);
     }
 
-    /// <summary>Missing caller and malformed candidate metadata cannot hide a potentially preferred Windows target behind portable source.</summary>
+    /// <summary>
+    ///     Missing caller and malformed candidate metadata cannot hide a potentially preferred Windows target behind
+    ///     portable source.
+    /// </summary>
     /// <param name="missingCaller">Clears the caller's evaluated API version instead of corrupting one library candidate.</param>
     [Theory]
     [InlineData(false)]
@@ -63,11 +66,13 @@ public sealed class WindowsProjectReferenceTests
     {
         // Plain MSBuild projects return raw metadata without SDK numeric conditions rejecting it
         // first. The public analyzer still performs actual evaluation and source-reference linking.
-        var candidateProperties = missingCaller ? "" : """
-            <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.22621.0'">
-              <TargetPlatformVersion>not-a-version</TargetPlatformVersion>
-            </PropertyGroup>
-            """;
+        var candidateProperties = missingCaller
+            ? ""
+            : """
+              <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.22621.0'">
+                <TargetPlatformVersion>not-a-version</TargetPlatformVersion>
+              </PropertyGroup>
+              """;
         var callerProperties = missingCaller
             ? "<PropertyGroup><TargetPlatformVersion></TargetPlatformVersion></PropertyGroup>"
             : "";
@@ -91,10 +96,10 @@ public sealed class WindowsProjectReferenceTests
     {
         var inventory = await AnalyzeAsync("net10.0-windows10.0.22621.0",
             "net10.0;net10.0-windows10.0.19041.0", libraryProperties: """
-            <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.19041.0'">
-              <TargetPlatformVersion>10.0.26100.0</TargetPlatformVersion>
-            </PropertyGroup>
-            """);
+                                                                      <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.19041.0'">
+                                                                        <TargetPlatformVersion>10.0.26100.0</TargetPlatformVersion>
+                                                                      </PropertyGroup>
+                                                                      """);
         AssertResolved(inventory, "net10.0-windows10.0.22621.0", "net10.0");
     }
 
@@ -106,15 +111,16 @@ public sealed class WindowsProjectReferenceTests
     [Theory]
     [InlineData("net10.0-windows10.0.19041.0", "10.0.26100.0", "", "net10.0")]
     [InlineData(Caller, "10.0.19041.1", "", "net10.0")]
-    [InlineData("net10.0-windows10.0.22621.0", "10.0.26100.0", ";net10.0-windows10.0.19041.0", "net10.0-windows10.0.19041.0")]
+    [InlineData("net10.0-windows10.0.22621.0", "10.0.26100.0", ";net10.0-windows10.0.19041.0",
+        "net10.0-windows10.0.19041.0")]
     public async Task IncompatibleEvaluatedExactWindowsTargetUsesCompatibleFallback(string caller,
         string evaluatedPlatform, string otherWindows, string expected)
     {
         var inventory = await AnalyzeAsync(caller, "net10.0;" + caller + otherWindows, libraryProperties: $"""
-            <PropertyGroup Condition="'$(TargetFramework)' == '{caller}'">
-              <TargetPlatformVersion>{evaluatedPlatform}</TargetPlatformVersion>
-            </PropertyGroup>
-            """);
+             <PropertyGroup Condition="'$(TargetFramework)' == '{caller}'">
+               <TargetPlatformVersion>{evaluatedPlatform}</TargetPlatformVersion>
+             </PropertyGroup>
+             """);
         AssertResolved(inventory, caller, expected);
     }
 
@@ -128,10 +134,10 @@ public sealed class WindowsProjectReferenceTests
     public async Task UnknownEvaluatedExactWindowsMetadataRemainsUnresolved(string platform, bool callerMetadata)
     {
         var properties = $"""
-            <PropertyGroup Condition="'$(TargetFramework)' == '{Caller}'">
-              <TargetPlatformVersion>{platform}</TargetPlatformVersion>
-            </PropertyGroup>
-            """;
+                          <PropertyGroup Condition="'$(TargetFramework)' == '{Caller}'">
+                            <TargetPlatformVersion>{platform}</TargetPlatformVersion>
+                          </PropertyGroup>
+                          """;
         var inventory = await AnalyzeAsync(Caller, "net10.0;" + Caller,
             libraryProperties: callerMetadata ? "" : properties,
             callerProperties: callerMetadata ? properties : "", rawMetadata: true);
@@ -144,8 +150,8 @@ public sealed class WindowsProjectReferenceTests
     {
         const string caller = "net10.0-windows10.0.19041.0";
         var inventory = await AnalyzeAsync(caller, "net10.0;" + caller,
-            referenceMetadata: "SetTargetFramework=\"TargetFramework=net10.0-windows10.0.19041.0\"",
-            libraryProperties: """
+            "SetTargetFramework=\"TargetFramework=net10.0-windows10.0.19041.0\"",
+            """
             <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.19041.0'">
               <TargetPlatformVersion>10.0.26100.0</TargetPlatformVersion>
             </PropertyGroup>
@@ -158,10 +164,10 @@ public sealed class WindowsProjectReferenceTests
     public async Task MissingExactWindowsPlatformIdentifierRemainsUnresolved()
     {
         var inventory = await AnalyzeAsync(Caller, "net10.0;" + Caller, libraryProperties: $"""
-            <PropertyGroup Condition="'$(TargetFramework)' == '{Caller}'">
-              <TargetPlatformIdentifier></TargetPlatformIdentifier>
-            </PropertyGroup>
-            """, rawMetadata: true);
+             <PropertyGroup Condition="'$(TargetFramework)' == '{Caller}'">
+               <TargetPlatformIdentifier></TargetPlatformIdentifier>
+             </PropertyGroup>
+             """, rawMetadata: true);
         AssertUnresolved(inventory, Caller);
     }
 
@@ -174,7 +180,8 @@ public sealed class WindowsProjectReferenceTests
     /// <param name="rawMetadata">Uses plain MSBuild XML for unknown metadata that SDK evaluation would reject first.</param>
     /// <returns>The source graph after the owned temporary repository has been retired.</returns>
     private static async Task<SourceInventory> AnalyzeAsync(string caller, string library,
-        string referenceMetadata = "", string libraryProperties = "", string callerProperties = "", bool rawMetadata = false)
+        string referenceMetadata = "", string libraryProperties = "", string callerProperties = "",
+        bool rawMetadata = false)
     {
         using var fixture = new TemporaryRepository();
         fixture.Write("src/Library/Library.csproj", rawMetadata
@@ -207,13 +214,16 @@ public sealed class WindowsProjectReferenceTests
         var owner = "project:src/Consumer/Consumer.csproj@" + caller;
         var target = "project:src/Library/Library.csproj@" + expected;
         Assert.Contains(inventory.Edges, edge => edge.From == owner && edge.Kind == "project-reference"
-            && edge.Resolution == "declared" && edge.To == "project-file:src/Library/Library.csproj");
+                                                                    && edge.Resolution == "declared" &&
+                                                                    edge.To ==
+                                                                    "project-file:src/Library/Library.csproj");
         var reference = Assert.Single(inventory.Edges, edge => edge.From == owner && edge.Kind == "project-reference"
             && edge.Resolution != "declared");
         Assert.Equal("resolved-from-source", reference.Resolution);
         Assert.Equal(target, reference.To);
         Assert.Contains(inventory.Edges, edge => edge.From == owner + "::M:Fixture.Consumer.Read"
-            && edge.To == target + "::M:Fixture.LibraryApi.Read" && edge.Kind == "call" && edge.Resolution == "resolved");
+                                                 && edge.To == target + "::M:Fixture.LibraryApi.Read" &&
+                                                 edge.Kind == "call" && edge.Resolution == "resolved");
     }
 
     /// <summary>Requires an explicit unresolved project edge and forbids a silently chosen source target.</summary>
@@ -223,14 +233,16 @@ public sealed class WindowsProjectReferenceTests
     {
         var owner = "project:src/Consumer/Consumer.csproj@" + caller;
         Assert.Contains(inventory.Edges, edge => edge.From == owner && edge.Kind == "project-reference"
-            && edge.Resolution == "declared" && edge.To == "project-file:src/Library/Library.csproj");
+                                                                    && edge.Resolution == "declared" &&
+                                                                    edge.To ==
+                                                                    "project-file:src/Library/Library.csproj");
         var reference = Assert.Single(inventory.Edges, edge => edge.From == owner && edge.Kind == "project-reference"
             && edge.Resolution != "declared");
         Assert.Equal("unresolved", reference.Resolution);
         Assert.NotNull(reference.Detail);
         Assert.Contains("Unknown or ambiguous framework negotiation", reference.Detail, StringComparison.Ordinal);
         Assert.DoesNotContain(inventory.Edges, edge => edge.From == owner + "::M:Fixture.Consumer.Read"
-            && edge.Kind == "call" && edge.Resolution == "resolved");
+                                                       && edge.Kind == "call" && edge.Resolution == "resolved");
     }
 
     /// <summary>Authors evaluation-only SDK XML with optional final metadata overrides after all SDK imports.</summary>
@@ -242,21 +254,21 @@ public sealed class WindowsProjectReferenceTests
     {
         var property = frameworks.Contains(';') ? "TargetFrameworks" : "TargetFramework";
         return $"""
-            <Project>
-              <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
-              <PropertyGroup>
-                <{property}>{frameworks}</{property}>
-                <ImplicitUsings>enable</ImplicitUsings>
-                <EnableWindowsTargeting>true</EnableWindowsTargeting>
-              </PropertyGroup>
-              <ItemGroup>{reference}</ItemGroup>
-              <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
-              {finalProperties}
-              <Target Name="RejectInventoryBuild" BeforeTargets="Build;Restore">
-                <Error Text="Inventory invoked Build or Restore." />
-              </Target>
-            </Project>
-            """;
+                <Project>
+                  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+                  <PropertyGroup>
+                    <{property}>{frameworks}</{property}>
+                    <ImplicitUsings>enable</ImplicitUsings>
+                    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+                  </PropertyGroup>
+                  <ItemGroup>{reference}</ItemGroup>
+                  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+                  {finalProperties}
+                  <Target Name="RejectInventoryBuild" BeforeTargets="Build;Restore">
+                    <Error Text="Inventory invoked Build or Restore." />
+                  </Target>
+                </Project>
+                """;
     }
 
     /// <summary>Provides explicit synthetic .NET 10 metadata through real MSBuild without importing SDK validation.</summary>
@@ -268,38 +280,40 @@ public sealed class WindowsProjectReferenceTests
     {
         var property = frameworks.Contains(';') ? "TargetFrameworks" : "TargetFramework";
         return $"""
-            <Project>
-              <PropertyGroup>
-                <{property}>{frameworks}</{property}>
-                <TargetFrameworkIdentifier>.NETCoreApp</TargetFrameworkIdentifier>
-                <TargetFrameworkVersion>v10.0</TargetFrameworkVersion>
-                <AssemblyName>$(MSBuildProjectName)</AssemblyName>
-                <OutputType>Library</OutputType>
-              </PropertyGroup>
-              <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.19041.0'">
-                <TargetPlatformIdentifier>Windows</TargetPlatformIdentifier>
-                <TargetPlatformVersion>10.0.19041.0</TargetPlatformVersion>
-              </PropertyGroup>
-              <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.22621.0'">
-                <TargetPlatformIdentifier>Windows</TargetPlatformIdentifier>
-                <TargetPlatformVersion>10.0.22621.0</TargetPlatformVersion>
-              </PropertyGroup>
-              <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.26100.0'">
-                <TargetPlatformIdentifier>Windows</TargetPlatformIdentifier>
-                <TargetPlatformVersion>10.0.26100.0</TargetPlatformVersion>
-              </PropertyGroup>
-              {finalProperties}
-              <ItemGroup><Compile Include="*.cs" />{reference}</ItemGroup>
-              <Target Name="Build"><Error Text="Inventory invoked Build." /></Target>
-              <Target Name="Restore"><Error Text="Inventory invoked Restore." /></Target>
-            </Project>
-            """;
+                <Project>
+                  <PropertyGroup>
+                    <{property}>{frameworks}</{property}>
+                    <TargetFrameworkIdentifier>.NETCoreApp</TargetFrameworkIdentifier>
+                    <TargetFrameworkVersion>v10.0</TargetFrameworkVersion>
+                    <AssemblyName>$(MSBuildProjectName)</AssemblyName>
+                    <OutputType>Library</OutputType>
+                  </PropertyGroup>
+                  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.19041.0'">
+                    <TargetPlatformIdentifier>Windows</TargetPlatformIdentifier>
+                    <TargetPlatformVersion>10.0.19041.0</TargetPlatformVersion>
+                  </PropertyGroup>
+                  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.22621.0'">
+                    <TargetPlatformIdentifier>Windows</TargetPlatformIdentifier>
+                    <TargetPlatformVersion>10.0.22621.0</TargetPlatformVersion>
+                  </PropertyGroup>
+                  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.26100.0'">
+                    <TargetPlatformIdentifier>Windows</TargetPlatformIdentifier>
+                    <TargetPlatformVersion>10.0.26100.0</TargetPlatformVersion>
+                  </PropertyGroup>
+                  {finalProperties}
+                  <ItemGroup><Compile Include="*.cs" />{reference}</ItemGroup>
+                  <Target Name="Build"><Error Text="Inventory invoked Build." /></Target>
+                  <Target Name="Restore"><Error Text="Inventory invoked Restore." /></Target>
+                </Project>
+                """;
     }
 
     /// <summary>Captures every tiny fixture file's identity and content hash without invoking build tooling.</summary>
     /// <param name="root">The uniquely owned fixture directory.</param>
     /// <returns>Sorted path/hash pairs suitable for an unchanged-source assertion.</returns>
     private static string[] Files(string root)
-        => Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)
+    {
+        return Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)
             .Select(path => Path.GetRelativePath(root, path) + ":" + ReportJson.HashFile(path)).ToArray();
+    }
 }

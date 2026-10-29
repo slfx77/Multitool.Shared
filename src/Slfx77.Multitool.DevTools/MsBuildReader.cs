@@ -43,7 +43,8 @@ internal static class MsBuildReader
         // A single-target evaluation already contains its complete conditional items. A TargetFrameworks outer
         // evaluation still needs each pinned inner query, even when that list happens to contain only one target.
         var reuseInitial = string.IsNullOrWhiteSpace(declaredFrameworks) && frameworks.Length == 1
-            && string.Equals(initialFramework, frameworks[0], StringComparison.Ordinal);
+                                                                         && string.Equals(initialFramework,
+                                                                             frameworks[0], StringComparison.Ordinal);
 
         var result = new List<EvaluatedProject>();
         foreach (var framework in frameworks)

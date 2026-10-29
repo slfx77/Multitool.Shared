@@ -10,32 +10,32 @@ namespace Slfx77.Multitool.DevTools.Tests;
 /// <summary>Checks exact semantic operator edges without building fixtures or inferring runtime implementations.</summary>
 public sealed class OperatorCallTests
 {
+    private const string NumberSource = """
+                                        namespace Fixture;
+                                        public struct Number
+                                        {
+                                            public static Number operator +(Number value) => value;
+                                            public static Number operator -(Number value) => value;
+                                            public static Number operator !(Number value) => value;
+                                            public static Number operator ~(Number value) => value;
+                                            public static Number operator +(Number left, Number right) => left;
+                                            public static Number operator <<(Number left, int right) => left;
+                                            public static Number operator ++(Number value) => value;
+                                            public static Number operator --(Number value) => value;
+                                            public static Number operator checked +(Number left, Number right) => left;
+                                            public static Number operator checked ++(Number value) => value;
+                                            public static implicit operator Number(int value) => default;
+                                            public static explicit operator int(Number value) => 0;
+                                            public static explicit operator checked int(Number value) => 0;
+                                            public static bool operator true(Number value) => true;
+                                            public static bool operator false(Number value) => false;
+                                            public static Number operator &(Number left, Number right) => left;
+                                            public static Number operator |(Number left, Number right) => left;
+                                        }
+                                        """;
+
     private static readonly string[] SameLineOperatorMetadataNames =
         ["op_UnaryPlus", "op_Addition", "op_Explicit"];
-
-    private const string NumberSource = """
-        namespace Fixture;
-        public struct Number
-        {
-            public static Number operator +(Number value) => value;
-            public static Number operator -(Number value) => value;
-            public static Number operator !(Number value) => value;
-            public static Number operator ~(Number value) => value;
-            public static Number operator +(Number left, Number right) => left;
-            public static Number operator <<(Number left, int right) => left;
-            public static Number operator ++(Number value) => value;
-            public static Number operator --(Number value) => value;
-            public static Number operator checked +(Number left, Number right) => left;
-            public static Number operator checked ++(Number value) => value;
-            public static implicit operator Number(int value) => default;
-            public static explicit operator int(Number value) => 0;
-            public static explicit operator checked int(Number value) => 0;
-            public static bool operator true(Number value) => true;
-            public static bool operator false(Number value) => false;
-            public static Number operator &(Number left, Number right) => left;
-            public static Number operator |(Number left, Number right) => left;
-        }
-        """;
 
     /// <summary>Unary, binary, casts, compound assignment and checked/pre/post mutation bind to the actual operator.</summary>
     /// <param name="expression">The authored expression evaluated by Roslyn, never executed by the test.</param>
@@ -61,7 +61,7 @@ public sealed class OperatorCallTests
     public async Task ResolvedOperatorsUseTheirActualDeclaredTargets(string expression, string metadataName)
     {
         using var fixture = Fixture("namespace Fixture; public static class Consumer { " +
-            "public static object Read(Number a, Number b) => " + expression + "; }");
+                                    "public static object Read(Number a, Number b) => " + expression + "; }");
         var inventory = await Analyze(fixture);
         var caller = Caller(inventory);
         var target = Target(inventory, metadataName);
@@ -80,7 +80,7 @@ public sealed class OperatorCallTests
     {
         var expression = checkedContext ? "checked(a + b)" : "a + b";
         using var fixture = Fixture("namespace Fixture; public static class Consumer { " +
-            "public static Number? Read(Number? a, Number? b) => " + expression + "; }");
+                                    "public static Number? Read(Number? a, Number? b) => " + expression + "; }");
         var inventory = await Analyze(fixture);
         var target = Target(inventory, checkedContext ? "op_CheckedAddition" : "op_Addition");
         var edge = Assert.Single(inventory.Edges, edge => edge.From == Caller(inventory).Id && edge.Kind == "call");
@@ -94,24 +94,26 @@ public sealed class OperatorCallTests
     public async Task ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained()
     {
         using var fixture = Fixture("""
-            namespace Fixture;
-            public static class Consumer
-            {
-                public static Number Read(int value)
-                {
-                    Number assigned = value;
-                    _ = Accept(value);
-                    return value;
-                }
-                public static Number Accept(Number value) => value;
-            }
-            """);
+                                    namespace Fixture;
+                                    public static class Consumer
+                                    {
+                                        public static Number Read(int value)
+                                        {
+                                            Number assigned = value;
+                                            _ = Accept(value);
+                                            return value;
+                                        }
+                                        public static Number Accept(Number value) => value;
+                                    }
+                                    """);
         var inventory = await Analyze(fixture);
         var caller = Caller(inventory);
         var target = Target(inventory, "op_Implicit");
         Assert.Single(inventory.Edges, edge => edge.From == caller.Id && edge.To == target.Id && edge.Kind == "call");
         Assert.Contains(inventory.Edges, edge => edge.From == caller.Id && edge.Kind == "call"
-            && edge.To.Contains("Consumer.Accept", StringComparison.Ordinal) && edge.Resolution == "resolved");
+                                                                        && edge.To.Contains("Consumer.Accept",
+                                                                            StringComparison.Ordinal) &&
+                                                                        edge.Resolution == "resolved");
         Assert.DoesNotContain(inventory.Edges, edge => edge.From == caller.Id && edge.Resolution == "unresolved");
     }
 
@@ -121,25 +123,26 @@ public sealed class OperatorCallTests
     public async Task CompoundAssignmentIncludesInputAndOutputConversions()
     {
         using var fixture = Fixture("""
-            namespace Fixture;
-            public struct Target
-            {
-                public static implicit operator Operand(Target value) => default;
-                public static implicit operator Target(Result value) => default;
-            }
-            public struct Operand
-            {
-                public static Result operator +(Operand left, Operand right) => default;
-            }
-            public struct Result { }
-            public static class Consumer
-            {
-                public static Target Read(Target left, Operand right) { left += right; return left; }
-            }
-            """, includeNumber: false);
+                                    namespace Fixture;
+                                    public struct Target
+                                    {
+                                        public static implicit operator Operand(Target value) => default;
+                                        public static implicit operator Target(Result value) => default;
+                                    }
+                                    public struct Operand
+                                    {
+                                        public static Result operator +(Operand left, Operand right) => default;
+                                    }
+                                    public struct Result { }
+                                    public static class Consumer
+                                    {
+                                        public static Target Read(Target left, Operand right) { left += right; return left; }
+                                    }
+                                    """, false);
         var inventory = await Analyze(fixture);
         var caller = Caller(inventory);
-        var targets = inventory.Methods.Where(method => method.Kind is "OperatorDeclaration" or "ConversionOperatorDeclaration")
+        var targets = inventory.Methods
+            .Where(method => method.Kind is "OperatorDeclaration" or "ConversionOperatorDeclaration")
             .Select(method => method.Id).Order(StringComparer.Ordinal).ToArray();
         Assert.Equal(3, targets.Length);
         var edges = inventory.Edges.Where(edge => edge.From == caller.Id && edge.Kind == "call").ToArray();
@@ -155,19 +158,22 @@ public sealed class OperatorCallTests
     [Theory]
     [InlineData("a && b", "op_BitwiseAnd", "false")]
     [InlineData("a || b", "op_BitwiseOr", "true")]
-    public async Task ConditionalOperatorsExposeTheirPublicModelLimit(string operation, string metadataName, string truth)
+    public async Task ConditionalOperatorsExposeTheirPublicModelLimit(string operation, string metadataName,
+        string truth)
     {
         using var fixture = Fixture("namespace Fixture; public static class Consumer { " +
-            "public static Number Read(Number a, Number b) => " + operation + "; }");
+                                    "public static Number Read(Number a, Number b) => " + operation + "; }");
         var inventory = await Analyze(fixture);
         var caller = Caller(inventory);
         Assert.Contains(inventory.Edges, edge => edge.From == caller.Id && edge.To == Target(inventory, metadataName).Id
-            && edge.Kind == "call" && edge.Resolution == "resolved");
+                                                                        && edge.Kind == "call" &&
+                                                                        edge.Resolution == "resolved");
         var unresolved = Assert.Single(inventory.Edges,
             edge => edge.From == caller.Id && edge.Kind == "call" && edge.Resolution == "unresolved");
         Assert.Contains("implicit " + truth + " target", unresolved.Detail, StringComparison.Ordinal);
         Assert.DoesNotContain(inventory.Edges, edge => edge.From == caller.Id
-            && (edge.To == Target(inventory, "op_True").Id || edge.To == Target(inventory, "op_False").Id));
+                                                       && (edge.To == Target(inventory, "op_True").Id ||
+                                                           edge.To == Target(inventory, "op_False").Id));
     }
 
     /// <summary>An exposed unary condition truth operator binds to its real declared source method.</summary>
@@ -176,7 +182,7 @@ public sealed class OperatorCallTests
     public async Task DirectConditionRetainsItsExposedTruthMethod()
     {
         using var fixture = Fixture("namespace Fixture; public static class Consumer { " +
-            "public static int Read(Number value) { if (value) return 1; return 0; } }");
+                                    "public static int Read(Number value) { if (value) return 1; return 0; } }");
         var inventory = await Analyze(fixture);
         var target = Target(inventory, "op_True");
         var edge = Assert.Single(inventory.Edges, edge => edge.From == Caller(inventory).Id && edge.Kind == "call");
@@ -194,12 +200,14 @@ public sealed class OperatorCallTests
     public async Task DynamicAndUnresolvedOperatorsAreNotGuessed(string declaration)
     {
         using var fixture = Fixture("namespace Fixture; public static class Consumer { " + declaration + " }");
-        var inventory = await Analyze(fixture, expectSourceErrors: declaration.Contains("Missing", StringComparison.Ordinal));
+        var inventory = await Analyze(fixture, declaration.Contains("Missing", StringComparison.Ordinal));
         var caller = Caller(inventory);
         Assert.Contains(inventory.Edges, edge => edge.From == caller.Id && edge.Kind == "call"
-            && edge.Resolution == "unresolved" && edge.Detail!.Contains("operator", StringComparison.Ordinal));
+                                                                        && edge.Resolution == "unresolved" &&
+                                                                        edge.Detail!.Contains("operator",
+                                                                            StringComparison.Ordinal));
         Assert.DoesNotContain(inventory.Edges, edge => edge.From == caller.Id && edge.Kind == "call"
-            && edge.Resolution == "resolved");
+                                                                              && edge.Resolution == "resolved");
     }
 
     /// <summary>Built-in numeric/nullable operations and compile-time nameof operands invent no operator calls.</summary>
@@ -208,20 +216,20 @@ public sealed class OperatorCallTests
     public async Task BuiltinsAndNameofOperandsDoNotInventCalls()
     {
         using var fixture = Fixture("""
-            namespace Fixture;
-            public static class Consumer
-            {
-                public static object Read(int value, int? nullable, bool flag)
-                {
-                    value += 1;
-                    value++;
-                    _ = nullable + nullable;
-                    _ = (long)value;
-                    _ = !flag;
-                    return nameof(Number);
-                }
-            }
-            """);
+                                    namespace Fixture;
+                                    public static class Consumer
+                                    {
+                                        public static object Read(int value, int? nullable, bool flag)
+                                        {
+                                            value += 1;
+                                            value++;
+                                            _ = nullable + nullable;
+                                            _ = (long)value;
+                                            _ = !flag;
+                                            return nameof(Number);
+                                        }
+                                    }
+                                    """);
         var inventory = await Analyze(fixture);
         Assert.DoesNotContain(inventory.Edges, edge => edge.From == Caller(inventory).Id && edge.Kind == "call");
     }
@@ -232,8 +240,8 @@ public sealed class OperatorCallTests
     public async Task InvalidNameofConversionDoesNotInventRuntimeCalls()
     {
         using var fixture = Fixture("namespace Fixture; public static class Consumer { " +
-            "public static string Read() => nameof((Number)1); }");
-        var inventory = await Analyze(fixture, expectSourceErrors: true);
+                                    "public static string Read() => nameof((Number)1); }");
+        var inventory = await Analyze(fixture, true);
         Assert.DoesNotContain(inventory.Edges, edge => edge.From == Caller(inventory).Id && edge.Kind == "call");
     }
 
@@ -243,27 +251,29 @@ public sealed class OperatorCallTests
     public async Task LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners()
     {
         using var fixture = Fixture("""
-            using System;
-            namespace Fixture;
-            public static class Consumer
-            {
-                public static Number Read(int value)
-                {
-                    int Local(Number input) => (int)input;
-                    Func<Number> factory = () => value;
-                    _ = Local(default);
-                    return factory();
-                }
-            }
-            """);
+                                    using System;
+                                    namespace Fixture;
+                                    public static class Consumer
+                                    {
+                                        public static Number Read(int value)
+                                        {
+                                            int Local(Number input) => (int)input;
+                                            Func<Number> factory = () => value;
+                                            _ = Local(default);
+                                            return factory();
+                                        }
+                                    }
+                                    """);
         var inventory = await Analyze(fixture);
         var caller = Caller(inventory);
         var local = Assert.Single(inventory.Methods, method => method.Kind == "LocalFunctionStatement");
         var implicitTarget = Target(inventory, "op_Implicit").Id;
         var explicitTarget = Target(inventory, "op_Explicit").Id;
-        Assert.Single(inventory.Edges, edge => edge.From == caller.Id && edge.To == implicitTarget && edge.Kind == "call");
+        Assert.Single(inventory.Edges,
+            edge => edge.From == caller.Id && edge.To == implicitTarget && edge.Kind == "call");
         Assert.DoesNotContain(inventory.Edges, edge => edge.From == caller.Id && edge.To == explicitTarget);
-        Assert.Single(inventory.Edges, edge => edge.From == local.Id && edge.To == explicitTarget && edge.Kind == "call");
+        Assert.Single(inventory.Edges,
+            edge => edge.From == local.Id && edge.To == explicitTarget && edge.Kind == "call");
         Assert.DoesNotContain(inventory.Edges, edge => edge.From == local.Id && edge.To == implicitTarget);
     }
 
@@ -307,16 +317,16 @@ public sealed class OperatorCallTests
         fixture.Write("src/Consumer/Consumer.csproj", Project(executable: true));
         fixture.Write("src/Consumer/Number.cs", NumberSource);
         fixture.Write("src/Consumer/Program.cs", """
-            using Fixture;
-            Number value = default;
-            _ = value + value;
-            int Local(Number input) => (int)input;
-            _ = Local(value);
-            public static class Unrelated
-            {
-                public static Number Field = 1;
-            }
-            """);
+                                                 using Fixture;
+                                                 Number value = default;
+                                                 _ = value + value;
+                                                 int Local(Number input) => (int)input;
+                                                 _ = Local(value);
+                                                 public static class Unrelated
+                                                 {
+                                                     public static Number Field = 1;
+                                                 }
+                                                 """);
         var inventory = await Analyze(fixture);
         var entry = Assert.Single(inventory.Methods, method => method.Kind == "TopLevelStatements");
         var local = Assert.Single(inventory.Methods, method => method.Kind == "LocalFunctionStatement");
@@ -326,7 +336,8 @@ public sealed class OperatorCallTests
         Assert.Single(inventory.Edges, edge => edge.From == entry.Id && edge.To == addition && edge.Kind == "call");
         Assert.DoesNotContain(inventory.Edges,
             edge => edge.From == entry.Id && (edge.To == explicitTarget || edge.To == implicitTarget));
-        Assert.Single(inventory.Edges, edge => edge.From == local.Id && edge.To == explicitTarget && edge.Kind == "call");
+        Assert.Single(inventory.Edges,
+            edge => edge.From == local.Id && edge.To == explicitTarget && edge.Kind == "call");
         Assert.DoesNotContain(inventory.Edges, edge => edge.From == local.Id && edge.To == addition);
     }
 
@@ -336,14 +347,14 @@ public sealed class OperatorCallTests
     public async Task PrimaryConstructorInitializersRetainTheirExistingOwner()
     {
         using var fixture = Fixture("""
-            namespace Fixture;
-            public class Consumer(int value)
-            {
-                public Number Field = value;
-                public Number Property { get; } = value;
-                public Number Read() => Field;
-            }
-            """);
+                                    namespace Fixture;
+                                    public class Consumer(int value)
+                                    {
+                                        public Number Field = value;
+                                        public Number Property { get; } = value;
+                                        public Number Read() => Field;
+                                    }
+                                    """);
         var inventory = await Analyze(fixture);
         var constructor = Assert.Single(inventory.Methods, method => method.Kind == "ClassDeclaration");
         var target = Target(inventory, "op_Implicit").Id;
@@ -357,20 +368,20 @@ public sealed class OperatorCallTests
     public async Task StaticAbstractOperatorsRetainDeclaredRuntimeDispatch()
     {
         using var fixture = Fixture("""
-            namespace Fixture;
-            public interface IValue<T> where T : IValue<T>
-            {
-                static abstract T operator +(T left, T right);
-            }
-            public struct Value : IValue<Value>
-            {
-                public static Value operator +(Value left, Value right) => left;
-            }
-            public static class Consumer
-            {
-                public static T Read<T>(T left, T right) where T : IValue<T> => left + right;
-            }
-            """, includeNumber: false);
+                                    namespace Fixture;
+                                    public interface IValue<T> where T : IValue<T>
+                                    {
+                                        static abstract T operator +(T left, T right);
+                                    }
+                                    public struct Value : IValue<Value>
+                                    {
+                                        public static Value operator +(Value left, Value right) => left;
+                                    }
+                                    public static class Consumer
+                                    {
+                                        public static T Read<T>(T left, T right) where T : IValue<T> => left + right;
+                                    }
+                                    """, false);
         var inventory = await Analyze(fixture);
         var target = Assert.Single(inventory.Methods,
             method => method.Kind == "OperatorDeclaration" && method.Id.Contains("IValue", StringComparison.Ordinal));
@@ -390,36 +401,42 @@ public sealed class OperatorCallTests
         using var fixture = new TemporaryRepository();
         fixture.Write("src/First/First.csproj", Project());
         fixture.Write("src/First/Type.cs", "namespace First; public struct TimeSpan { " +
-            "public static TimeSpan operator +(TimeSpan left, TimeSpan right) => left; }");
+                                           "public static TimeSpan operator +(TimeSpan left, TimeSpan right) => left; }");
         fixture.Write("src/Second/Second.csproj", Project());
         fixture.Write("src/Second/Type.cs", "namespace Second; public struct TimeSpan { " +
-            "public static TimeSpan operator +(TimeSpan left, TimeSpan right) => left; }");
+                                            "public static TimeSpan operator +(TimeSpan left, TimeSpan right) => left; }");
         fixture.Write("src/Consumer/Consumer.csproj", Project("""
-            <ProjectReference Include="../First/First.csproj" />
-            <ProjectReference Include="../Second/Second.csproj" />
-            """));
+                                                              <ProjectReference Include="../First/First.csproj" />
+                                                              <ProjectReference Include="../Second/Second.csproj" />
+                                                              """));
         fixture.Write("src/Consumer/Consumer.cs", """
-            namespace Fixture;
-            public static class Consumer
-            {
-                public static void Read(First.TimeSpan first, Second.TimeSpan second, System.TimeSpan external)
-                {
-                    _ = first + first;
-                    _ = second + second;
-                    _ = external + external;
-                }
-            }
-            """);
+                                                  namespace Fixture;
+                                                  public static class Consumer
+                                                  {
+                                                      public static void Read(First.TimeSpan first, Second.TimeSpan second, System.TimeSpan external)
+                                                      {
+                                                          _ = first + first;
+                                                          _ = second + second;
+                                                          _ = external + external;
+                                                      }
+                                                  }
+                                                  """);
         var inventory = await Analyze(fixture);
         var edges = inventory.Edges.Where(edge => edge.From == Caller(inventory).Id && edge.Kind == "call").ToArray();
         Assert.Equal(3, edges.Length);
-        Assert.Contains(edges, edge => edge.To == "project:src/First/First.csproj@net10.0::M:First.TimeSpan.op_Addition(First.TimeSpan,First.TimeSpan)"
+        Assert.Contains(edges, edge =>
+            edge.To ==
+            "project:src/First/First.csproj@net10.0::M:First.TimeSpan.op_Addition(First.TimeSpan,First.TimeSpan)"
             && edge.Resolution == "resolved");
-        Assert.Contains(edges, edge => edge.To == "project:src/Second/Second.csproj@net10.0::M:Second.TimeSpan.op_Addition(Second.TimeSpan,Second.TimeSpan)"
+        Assert.Contains(edges, edge =>
+            edge.To ==
+            "project:src/Second/Second.csproj@net10.0::M:Second.TimeSpan.op_Addition(Second.TimeSpan,Second.TimeSpan)"
             && edge.Resolution == "resolved");
         Assert.Contains(edges, edge => edge.To.StartsWith("assembly:", StringComparison.Ordinal)
-            && edge.To.Contains("::M:System.TimeSpan.op_Addition(System.TimeSpan,System.TimeSpan)", StringComparison.Ordinal)
-            && edge.Resolution == "resolved");
+                                       && edge.To.Contains(
+                                           "::M:System.TimeSpan.op_Addition(System.TimeSpan,System.TimeSpan)",
+                                           StringComparison.Ordinal)
+                                       && edge.Resolution == "resolved");
     }
 
     /// <summary>Creates a source-only project that rejects accidental build/restore and optionally declares real operators.</summary>
@@ -435,6 +452,7 @@ public sealed class OperatorCallTests
         {
             fixture.Write("src/Consumer/Number.cs", NumberSource);
         }
+
         return fixture;
     }
 
@@ -446,7 +464,8 @@ public sealed class OperatorCallTests
     {
         var before = Files(fixture.Root);
         ValidateSource(fixture.Root, expectSourceErrors);
-        var inventory = await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(), TestContext.Current.CancellationToken);
+        var inventory =
+            await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(), TestContext.Current.CancellationToken);
         Assert.True(inventory.Complete, string.Join("\n", inventory.Diagnostics));
         Assert.Equal(before, Files(fixture.Root));
         Assert.DoesNotContain(Directory.EnumerateDirectories(fixture.Root, "*", SearchOption.AllDirectories),
@@ -457,8 +476,10 @@ public sealed class OperatorCallTests
     /// <summary>Rejects false-positive graph fixtures using the existing in-memory Roslyn/runtime-reference test pattern.</summary>
     /// <param name="root">Only this independently authored fixture's source tree.</param>
     /// <param name="expectErrors">Whether a deliberately erroneous negative case must report source errors.</param>
-    /// <remarks>These small fixtures share one TFM and contain no differing project defines/aliases. Combining their
-    /// trees checks language validity only; actual source-project ownership is asserted through SourceAnalyzer.</remarks>
+    /// <remarks>
+    ///     These small fixtures share one TFM and contain no differing project defines/aliases. Combining their
+    ///     trees checks language validity only; actual source-project ownership is asserted through SourceAnalyzer.
+    /// </remarks>
     private static void ValidateSource(string root, bool expectErrors)
     {
         var token = TestContext.Current.CancellationToken;
@@ -469,10 +490,14 @@ public sealed class OperatorCallTests
         var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
             .Where(path => Path.GetDirectoryName(path) == runtime)
             .Select(path => MetadataReference.CreateFromFile(path)).ToArray();
-        var executable = trees.Any(tree => tree.GetCompilationUnitRoot(token).Members.OfType<GlobalStatementSyntax>().Any());
+        var executable = trees.Any(tree =>
+            tree.GetCompilationUnitRoot(token).Members.OfType<GlobalStatementSyntax>().Any());
         var compilation = CSharpCompilation.Create("OperatorFixture", trees, references,
-            new CSharpCompilationOptions(executable ? OutputKind.ConsoleApplication : OutputKind.DynamicallyLinkedLibrary));
-        var errors = compilation.GetDiagnostics(token).Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToArray();
+            new CSharpCompilationOptions(executable
+                ? OutputKind.ConsoleApplication
+                : OutputKind.DynamicallyLinkedLibrary));
+        var errors = compilation.GetDiagnostics(token)
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToArray();
         if (expectErrors)
         {
             Assert.NotEmpty(errors);
@@ -484,29 +509,46 @@ public sealed class OperatorCallTests
     }
 
     /// <summary>Finds only the authored consumer entry method, without matching unrelated operator names.</summary>
-    /// <param name="inventory">The captured fixture inventory.</param><returns>The exact Read callable.</returns>
-    private static MethodRecord Caller(SourceInventory inventory) => Assert.Single(inventory.Methods,
-        method => method.Symbol.Contains("Consumer.Read", StringComparison.Ordinal));
+    /// <param name="inventory">The captured fixture inventory.</param>
+    /// <returns>The exact Read callable.</returns>
+    private static MethodRecord Caller(SourceInventory inventory)
+    {
+        return Assert.Single(inventory.Methods,
+            method => method.Symbol.Contains("Consumer.Read", StringComparison.Ordinal));
+    }
 
     /// <summary>Finds the independently declared source operator by its exact metadata-name component.</summary>
-    /// <param name="inventory">The captured fixture inventory.</param><param name="metadataName">The expected selected method.</param>
+    /// <param name="inventory">The captured fixture inventory.</param>
+    /// <param name="metadataName">The expected selected method.</param>
     /// <returns>The actual source callable whose full project/framework ID must be used by the graph.</returns>
-    private static MethodRecord Target(SourceInventory inventory, string metadataName) => Assert.Single(inventory.Methods,
-        method => method.Id.Contains("::M:Fixture.Number." + metadataName + "(", StringComparison.Ordinal));
+    private static MethodRecord Target(SourceInventory inventory, string metadataName)
+    {
+        return Assert.Single(inventory.Methods,
+            method => method.Id.Contains("::M:Fixture.Number." + metadataName + "(", StringComparison.Ordinal));
+    }
 
     /// <summary>Creates evaluation-only project XML with no inherited repository settings.</summary>
     /// <param name="references">Already authored project-reference items for this fixture.</param>
-    /// <param name="executable">Whether the source contains an authored top-level entry point.</param><returns>Fixture project text.</returns>
-    private static string Project(string references = "", bool executable = false) => $$"""
-        <Project Sdk="Microsoft.NET.Sdk">
-          <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>{{(executable ? "Exe" : "Library")}}</OutputType></PropertyGroup>
-          <ItemGroup>{{references}}</ItemGroup>
-          <Target Name="RejectInventoryBuild" BeforeTargets="Build;Restore"><Error Text="Inventory invoked Build or Restore." /></Target>
-        </Project>
-        """;
+    /// <param name="executable">Whether the source contains an authored top-level entry point.</param>
+    /// <returns>Fixture project text.</returns>
+    private static string Project(string references = "", bool executable = false)
+    {
+        return $$"""
+                 <Project Sdk="Microsoft.NET.Sdk">
+                   <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>{{(executable ? "Exe" : "Library")}}</OutputType></PropertyGroup>
+                   <ItemGroup>{{references}}</ItemGroup>
+                   <Target Name="RejectInventoryBuild" BeforeTargets="Build;Restore"><Error Text="Inventory invoked Build or Restore." /></Target>
+                 </Project>
+                 """;
+    }
 
     /// <summary>Captures exact bytes so graph extraction cannot silently write source or generated outputs.</summary>
-    /// <param name="root">The owned fixture directory.</param><returns>Ordered relative paths and SHA-256 values.</returns>
-    private static string[] Files(string root) => Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
-        .Order(StringComparer.Ordinal).Select(path => Path.GetRelativePath(root, path) + ":" + ReportJson.HashFile(path)).ToArray();
+    /// <param name="root">The owned fixture directory.</param>
+    /// <returns>Ordered relative paths and SHA-256 values.</returns>
+    private static string[] Files(string root)
+    {
+        return Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+            .Order(StringComparer.Ordinal)
+            .Select(path => Path.GetRelativePath(root, path) + ":" + ReportJson.HashFile(path)).ToArray();
+    }
 }

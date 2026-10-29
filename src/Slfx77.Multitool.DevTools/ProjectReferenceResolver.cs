@@ -128,8 +128,10 @@ internal static class ProjectReferenceResolver
     /// <param name="reference">Optional explicit target override.</param>
     /// <param name="candidates">Only current snapshots of the referenced project.</param>
     /// <returns>A uniquely justified framework, or null when compatibility/ambiguity needs unsupported negotiation.</returns>
-    /// <remarks>Exact Windows framework text cannot override evaluated API or CsWinRT revision incompatibility.
-    /// Unknown Windows metadata remains unresolved; known incompatibility permits only implicit bounded fallback.</remarks>
+    /// <remarks>
+    ///     Exact Windows framework text cannot override evaluated API or CsWinRT revision incompatibility.
+    ///     Unknown Windows metadata remains unresolved; known incompatibility permits only implicit bounded fallback.
+    /// </remarks>
     private static ProjectCompilation? SelectFramework(EvaluatedProject caller, EvaluatedProjectReference reference,
         ProjectCompilation[] candidates)
     {
@@ -147,13 +149,15 @@ internal static class ProjectReferenceResolver
                     return null;
                 return exact[0];
             }
+
             if (!callerIsWindows || project.FrameworkIdentifier != caller.FrameworkIdentifier
-                || project.FrameworkVersion != caller.FrameworkVersion) return null;
+                                 || project.FrameworkVersion != caller.FrameworkVersion) return null;
             if (!TryReadPlatformVersion(caller.PlatformVersion, out var callerPlatform)
                 || !TryReadPlatformVersion(project.PlatformVersion, out var platform)) return null;
             if (platform <= callerPlatform && HasCompatibleWindowsRevision(caller, callerPlatform, platform))
                 return exact[0];
         }
+
         if (reference.Framework is not null || caller.PlatformIdentifier.Length == 0 ||
             caller.FrameworkIdentifier != ".NETCoreApp") return null;
         if (caller.PlatformIdentifier.Equals("Windows", StringComparison.OrdinalIgnoreCase))
@@ -180,8 +184,10 @@ internal static class ProjectReferenceResolver
                 }
                 else if (platform == bestVersion) tied = true;
             }
+
             if (best is not null) return tied ? null : best;
         }
+
         var portable = candidates.Where(candidate => candidate.Project.PlatformIdentifier.Length == 0
                                                      && candidate.Project.FrameworkIdentifier ==
                                                      caller.FrameworkIdentifier
@@ -207,9 +213,12 @@ internal static class ProjectReferenceResolver
     /// <param name="callerPlatform">Its normalized target-platform API version.</param>
     /// <param name="candidatePlatform">The normalized candidate API version.</param>
     /// <returns>Whether the platform revision can participate in this bounded compatibility choice.</returns>
-    /// <remarks>Compatibility rule documented by NuGet commit 0e5640123b6c1d550bade936ac4edf1bb950c847:
-    /// https://github.com/NuGet/NuGet.Client/blob/0e5640123b6c1d550bade936ac4edf1bb950c847/src/NuGet.Core/NuGet.Frameworks/CompatibilityProvider.cs#L188-L208.
-    /// This is not general NuGet framework negotiation; unsupported families and runtime-version changes remain unresolved.</remarks>
+    /// <remarks>
+    ///     Compatibility rule documented by NuGet commit 0e5640123b6c1d550bade936ac4edf1bb950c847:
+    ///     https://github.com/NuGet/NuGet.Client/blob/0e5640123b6c1d550bade936ac4edf1bb950c847/src/NuGet.Core/NuGet.Frameworks/CompatibilityProvider.cs#L188-L208.
+    ///     This is not general NuGet framework negotiation; unsupported families and runtime-version changes remain
+    ///     unresolved.
+    /// </remarks>
     private static bool HasCompatibleWindowsRevision(EvaluatedProject caller, Version callerPlatform,
         Version candidatePlatform)
     {

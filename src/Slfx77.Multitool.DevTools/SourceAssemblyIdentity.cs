@@ -32,7 +32,7 @@ internal static class SourceAssemblyIdentity
             var version = Version(identity.AssemblyVersion, identity.Version);
             var attribute = CSharpSyntaxTree.ParseText(
                 "[assembly: global::System.Reflection.AssemblyVersionAttribute(\"" + version + "\")]",
-                new CSharpParseOptions(compilation.LanguageVersion), "", cancellationToken: cancellationToken);
+                new CSharpParseOptions(compilation.LanguageVersion), cancellationToken: cancellationToken);
             compilation = compilation.AddSyntaxTrees(attribute);
         }
 

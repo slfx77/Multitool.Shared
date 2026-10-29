@@ -15,9 +15,9 @@ packages and releases remain separately authorized.
 October 25 owner priority: **mesh and map rendering and their thumbnails, including
 complete actors, take precedence in the feature lanes.** Use the existing CLI and
 windowless capture paths while the owner is at the computer. Latest owner permission:
-GUI testing ended October27 at6:00PM Central. The owner renewed that permission
-at01:52; further interactive checks now await another window. Continue
-background-only work. During away windows, run unattended checks: do not ask the
+GUI testing is authorized October29 until the owner returns. Foundation is
+using the current qualified BMT build for a bounded rendering, picking and actor
+gallery acceptance batch. Do not change Windows settings. During away windows, run unattended checks: do not ask the
 owner to operate pickers. Confirm dialog focus and try supported filename-field
 keyboard entry; if input is rejected, defer that check and continue independent work.
 CLI and GUI should expose the same supported operations wherever
@@ -128,8 +128,46 @@ feature scope and the November7 implementation gate remain unchanged.
 closure gate. November1 is no longer a credible completion forecast, and remaining
 obligations threaten November14. Full scope, tolerances, the November7 implementation
 gate and November14 hard deadline remain unchanged. Rendering, complete actors and
-thumbnails retain priority. Continue background/windowless work; GUI acceptance
-awaits another authorized window. No WSL or Windows-settings change is active.
+thumbnails retain priority. The owner authorized GUI checks October29 until return.
+No WSL or Windows-settings change is active.
+
+**Current GUI batch, October29 06:48-06:59 CDT:** BMTf14e01917 / pina4fabf5b
+opens Redguard unattended, renders the textured START deck and characters, retains
+the camera across 3D/2D/3D, outlines/clears a picked character, and replaces the
+source with Skyrim through the file picker. Brelyna's complete inherited outfit
+and native96px full-composition gallery portrait render; checked selection survives
+gallery/list changes, and full/head/full reassembly completes. Normal shutdown
+retires the gallery worker and process. These named checks are accepted at that
+source; they do not close a whole milestone or world/animation fidelity.
+
+**Inspection and portrait cache repairs committed (October29 08:46CDT):**
+BMT d3dcb424ce49edc9f4f30081caada484bed13d42 commits12Redguard paths and
+stable Shared8afe6a755ff9899244605277162865553f8de85c. The sampler-only backport
+from canonical47db66aa passes61cases, leaving canonical formatter work untouched.
+Final affected coverage is100synthetic/5original BMT cases; portableFast29warnings/
+0errors and WindowsFast52/0 pass. Native START picking now selects SBRENNAN,
+MPOB row17/type257, its rest frame and occurrence identity, with correct outline.
+This bounded inspection repair is accepted; placement and world-motion parity remain open.
+
+The Skyrim startup cache race is repaired and committed at BMTd08aa7a7664d7c99e999081ea328ac66f6c9b7c6:
+the fixed native worker awaits the existing content identity task before disk lookup,
+with request cancellation preserving the shared hash. R5 portableFast31warnings/0errors,
+36focused persistence/wiring cases and WindowsFast51/0 pass. Original Brelyna cold
+native96px gallery capture stores1; fresh process hits1/misses0/stores0 with no native
+render line and unchanged tile1986623d. Both processes47376/62788 closed normally.
+gui-cache-r5-result.json SHA857949c101208c55164dcd5df9d6c83b53f7ee8acd05f642620c0fe2acc6feea
+binds the exact source/product and actual warm gallery picture. This bounded cache
+acceptance does not establish complete application or continuous animation acceptance.
+OB-FIRE2 plus independently reviewed PB06 and standalone flipbook preview7.6 is now
+the active feature batch:48unique paths,237synthetic/12original planned cases. Root
+owns integration, exact pin8afe6a75 and the serial portable/Windows-profiler/GUI slot;
+original source packages and both unrelated BMT files remain preserved. Actual original
+SageGlenHollow attached flames and selected-NIF playback follow successful qualification.
+Evidence remains in TestOutput/deadline-platform-20261024/gui-rendering-20261029;
+gui-repairs-gui-r1-result.json records separate inspection success and cache failure.
+The earlier gui-result.json retains the source replacement, camera and selection checks.
+Skyrim inventory remains authored-only; template/seeded inventory, gaze, continuous
+animation, exports, Full analyzers and consolidated acceptance remain open.
 
 **Completed actor/map batch:** BMT4a3a14b99 commits original-bow ammunition/quiver
 and native actor-thumbnail revision15 (27 paths); d9be3b412 commits cached drawn-terrain

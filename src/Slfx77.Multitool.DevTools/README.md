@@ -36,6 +36,24 @@ remain separate from its branch and direct-call attribution. Multiple top-level
 files are individually inventoried but make source coverage incomplete because
 the compiler cannot select a unique entry point.
 
+The documentation audit requires an XML `summary` containing a letter or digit
+for ordinary authored callables. Local functions use an adjacent block of ordinary
+line comments instead, because C# rejects `///` documentation there with CS1587:
+
+```csharp
+// <summary>Resolves the captured selection only while its source is current.</summary>
+// <returns>The current target, or null after source replacement.</returns>
+InspectionTarget? ResolveCurrent() => IsCurrent() ? target : null;
+```
+
+The local block must contain exactly one direct `summary`; blank lines,
+directives and other trivia break its adjacency. Strings and function bodies do
+not supply documentation. `hasStructuredLocalDocumentation` records this case
+separately from `hasXmlDocumentation`; older records without the new field default
+to false. Local XML documentation produces `INVALID_LOCAL_XML_DOCUMENTATION`;
+missing or empty documentation produces `XML_DOCUMENTATION`. This local-function
+exception does not relax the XML requirement for ordinary members or accessors.
+
 Each human-reviewed method needs defined input-size variables, time and auxiliary
 space bounds, assumptions, symbolic external costs (or `None`), evidence, and a
 reviewer identity. `branchPoints` is a syntactic inventory metric, not a proof of

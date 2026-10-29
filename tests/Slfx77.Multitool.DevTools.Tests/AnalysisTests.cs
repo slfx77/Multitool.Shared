@@ -1,4 +1,7 @@
+using System.Text.Json;
 using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
 
 namespace Slfx77.Multitool.DevTools.Tests;
@@ -73,6 +76,141 @@ public sealed class AnalysisTests
         Assert.Contains(inventory.Diagnostics,
             diagnostic => diagnostic.Contains("no target net10.0", StringComparison.Ordinal));
         Assert.All(ReviewChecks.Merge(inventory, null).Methods, review => Assert.Equal("unreviewed", review.Status));
+    }
+
+    /// <summary>Accepts only adjacent structured local comments and reports compiler-invalid local XML without weakening member requirements.</summary>
+    [Fact]
+    public async Task LocalDocumentationPreservesCompilerValidityAndMemberRequirements()
+    {
+        using var fixture = new TemporaryRepository();
+        fixture.Write("src/Fixture/Fixture.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+            </Project>
+            """);
+        const string source = """
+            /// <summary>Documentation boundary fixture.</summary>
+            public static class Example
+            {
+                /// <summary>Calls the independently documented local functions.</summary>
+                public static int Run()
+                {
+                    // <summary>
+                    // Returns values from nested local functions.
+                    // </summary>
+                    int Documented()
+                    {
+                        // <summary>Returns the nested value.</summary>
+                        int Nested() => 2;
+                        int UndocumentedNested() => 3;
+                        return Nested() + UndocumentedNested();
+                    }
+                    int Undocumented() => 4;
+                    /// <summary>Invalid local XML placement.</summary>
+                    int InvalidXml() => 5;
+                    // <summary> </summary>
+                    int Empty() => 6;
+                    // <summary>Unclosed summary.
+                    int Malformed() => 7;
+                    // TODO: add a contract later.
+                    int Todo() => 8;
+                    // <summary>This is separated from its declaration.</summary>
+
+                    int Detached() => 9;
+                    // <summary>First.</summary><summary>Second.</summary>
+                    int Duplicate() => 10;
+                    int BodyOnly()
+                    {
+                        var text = "// <summary>String content is not documentation.</summary>";
+                        // <summary>Body content is not a leading contract.</summary>
+                        return text.Length;
+                    }
+                    // <!DOCTYPE summary [<!ENTITY text "Not a contract">]>
+                    // <summary>&text;</summary>
+                    int Dtd() => 11;
+                    // <summary>Separated by a directive.</summary>
+                    #region Barrier
+                    int DirectiveSeparated() => 12;
+                    #endregion
+                    return Documented() + Undocumented() + InvalidXml() + Empty() + Malformed() + Todo()
+                        + Detached() + Duplicate() + BodyOnly() + Dtd() + DirectiveSeparated();
+                }
+                // <summary>An ordinary member still requires actual XML documentation.</summary>
+                public static int Ordinary() => 13;
+                /// <summary>Documents its authored accessor.</summary>
+                public static int Value { get { return 14; } }
+            }
+            """;
+        fixture.Write("src/Fixture/Source.cs", source);
+        var inventory = await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(),
+            TestContext.Current.CancellationToken);
+        Assert.True(inventory.Complete, string.Join("\n", inventory.Diagnostics));
+        var locals = inventory.Methods.Where(method => method.Kind == "LocalFunctionStatement").ToArray();
+        Assert.Equal(13, locals.Length);
+        foreach (var name in new[] { "Documented", "Nested" })
+        {
+            var local = Assert.Single(locals, method => method.Symbol == name + "()");
+            Assert.False(local.HasXmlDocumentation);
+            Assert.True(local.HasStructuredLocalDocumentation);
+            Assert.DoesNotContain(inventory.AuditIssues, issue => issue.Symbol == local.Symbol);
+        }
+
+        foreach (var name in new[] { "UndocumentedNested", "Undocumented", "Empty", "Malformed", "Todo",
+                     "Detached", "Duplicate", "BodyOnly", "Dtd", "DirectiveSeparated" })
+        {
+            var local = Assert.Single(locals, method => method.Symbol == name + "()");
+            Assert.False(local.HasXmlDocumentation);
+            Assert.False(local.HasStructuredLocalDocumentation);
+            Assert.Contains(inventory.AuditIssues,
+                issue => issue.Rule == "XML_DOCUMENTATION" && issue.Symbol == local.Symbol);
+        }
+
+        var invalid = Assert.Single(locals, method => method.Symbol == "InvalidXml()");
+        Assert.True(invalid.HasXmlDocumentation);
+        Assert.False(invalid.HasStructuredLocalDocumentation);
+        Assert.Contains(inventory.AuditIssues,
+            issue => issue.Rule == "INVALID_LOCAL_XML_DOCUMENTATION" && issue.Symbol == invalid.Symbol);
+        var ordinary = Assert.Single(inventory.Methods, method => method.Symbol == "Example.Ordinary()");
+        Assert.False(ordinary.HasXmlDocumentation);
+        Assert.False(ordinary.HasStructuredLocalDocumentation);
+        Assert.Contains(inventory.AuditIssues,
+            issue => issue.Rule == "XML_DOCUMENTATION" && issue.Symbol == ordinary.Symbol);
+        var accessor = Assert.Single(inventory.Methods, method => method.Kind == "GetAccessorDeclaration");
+        Assert.True(accessor.HasXmlDocumentation);
+        Assert.False(accessor.HasStructuredLocalDocumentation);
+        Assert.DoesNotContain(inventory.AuditIssues, issue => issue.Symbol == accessor.Symbol);
+
+        var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location);
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+            .Where(path => Path.GetDirectoryName(path) == runtime)
+            .Select(path => MetadataReference.CreateFromFile(path)).ToArray();
+        var tree = CSharpSyntaxTree.ParseText(source,
+            new CSharpParseOptions(LanguageVersion.Preview, DocumentationMode.Diagnose));
+        var compilation = CSharpCompilation.Create("LocalDocumentationFixture", [tree], references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var diagnostics = compilation.Emit(Stream.Null, xmlDocumentationStream: Stream.Null,
+            cancellationToken: TestContext.Current.CancellationToken).Diagnostics;
+        Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+        Assert.Single(diagnostics.Where(diagnostic => diagnostic.Id == "CS1587"));
+        var repairedTree = CSharpSyntaxTree.ParseText(source.Replace(
+                "/// <summary>Invalid local XML placement.</summary>",
+                "// <summary>Invalid local XML placement.</summary>", StringComparison.Ordinal),
+            new CSharpParseOptions(LanguageVersion.Preview, DocumentationMode.Diagnose));
+        var repaired = compilation.ReplaceSyntaxTree(tree, repairedTree)
+            .Emit(Stream.Null, xmlDocumentationStream: Stream.Null,
+                cancellationToken: TestContext.Current.CancellationToken).Diagnostics;
+        Assert.DoesNotContain(repaired, diagnostic => diagnostic.Id == "CS1587"
+                                                     || diagnostic.Severity == DiagnosticSeverity.Error);
+
+        var legacy = JsonSerializer.Deserialize<MethodRecord>(
+            """{"Id":"old","Project":"p","Framework":"net10.0","Symbol":"M()","File":"a.cs","Line":1,"Kind":"MethodDeclaration","SourceHash":"h","FileHash":"h","HasXmlDocumentation":true,"BranchPoints":0}""");
+        Assert.NotNull(legacy);
+        Assert.False(legacy.HasStructuredLocalDocumentation);
+        var roundTrip = JsonSerializer.Deserialize<MethodRecord>(JsonSerializer.Serialize(
+            Assert.Single(locals, method => method.Symbol == "Documented()")));
+        Assert.NotNull(roundTrip);
+        Assert.False(roundTrip.HasXmlDocumentation);
+        Assert.True(roundTrip.HasStructuredLocalDocumentation);
     }
 
     /// <summary>Shares a WinRT generator exception across one type's files without exempting an ordinary split type.</summary>

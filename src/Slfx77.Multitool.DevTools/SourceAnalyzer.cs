@@ -2,6 +2,8 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Xml;
+using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -204,7 +206,7 @@ public static class SourceAnalyzer
         return new ProjectCompilation(project, projectPath, projectId, trees, fileHashes, compilation);
     }
 
-    /// <summary>Inventories authored work and semantic calls after all supported current source references are attached.</summary>
+    /// <summary>Inventories declarations before walking calls with a tree-local semantic model and complete source identities.</summary>
     /// <param name="root">Absolute selected repository root.</param>
     /// <param name="snapshot">Captured source compilation and exact raw file hashes.</param>
     /// <param name="projectOwners">Ownership of every immutable linked source compilation.</param>
@@ -230,7 +232,8 @@ public static class SourceAnalyzer
         if (topLevelFiles > 1)
             inventory.Diagnostics.Add(
                 $"error: Multiple top-level statement files in {projectId}; each authored body is inventoried, but a unique entry point is not assumed.");
-        var methods = new List<(SyntaxNode Node, IMethodSymbol? Symbol, MethodRecord Record, SemanticModel Model)>();
+        // Retain declarations and their identities, not every tree's bound-body cache, between passes.
+        var methods = new List<(SyntaxNode Node, IMethodSymbol? Symbol, MethodRecord Record)>();
         foreach (var tree in trees)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -261,7 +264,7 @@ public static class SourceAnalyzer
                         "Authored top-level work has no callable XML summary; a documented explicit entry point can make this contract reviewable."));
                 if (symbol is null)
                     inventory.Diagnostics.Add($"error: Top-level entry point could not be resolved: {relative}:{line}");
-                methods.Add((unit, symbol, method, model));
+                methods.Add((unit, symbol, method));
             }
 
             foreach (var node in syntax.DescendantNodes().Where(IsCallable))
@@ -274,22 +277,31 @@ public static class SourceAnalyzer
                     identity += "::partial-declaration";
                 var id = projectId + "::" + identity;
                 var documented = HasDocumentation(node);
+                var invalidLocalXml = node is LocalFunctionStatementSyntax && node.GetLeadingTrivia()
+                    .Any(trivia => trivia.GetStructure() is DocumentationCommentTriviaSyntax);
+                var structuredLocal = !invalidLocalXml && HasStructuredLocalDocumentation(node);
                 var line = tree.GetLineSpan(node.Span, cancellationToken).StartLinePosition.Line + 1;
                 var method = new MethodRecord(id, projectPath, project.Framework, symbol?.ToDisplayString() ?? identity,
                     relative, line, node.Kind().ToString(), ReportJson.Hash(node.ToFullString()),
                     fileHashes[tree.FilePath],
-                    documented, BranchPoints(node));
+                    documented, BranchPoints(node), structuredLocal);
                 inventory.Methods.Add(method);
                 inventory.Nodes.Add(new GraphNode(id, "method", method.Symbol));
                 inventory.Edges.Add(new GraphEdge(projectId, id, "contains-method", "resolved"));
-                if (!documented)
+                if (invalidLocalXml)
+                    inventory.AuditIssues.Add(new AuditIssue("INVALID_LOCAL_XML_DOCUMENTATION", relative, line,
+                        method.Symbol,
+                        "C# does not support XML documentation on local functions (CS1587); use an adjacent structured ordinary-comment summary."));
+                else if (!documented && !structuredLocal)
                     inventory.AuditIssues.Add(new AuditIssue("XML_DOCUMENTATION", relative, line, method.Symbol,
-                        "Authored callable requires an XML summary describing its current behavior."));
+                        node is LocalFunctionStatementSyntax
+                            ? "Authored local function requires an adjacent structured ordinary-comment summary."
+                            : "Authored callable requires an XML summary describing its current behavior."));
 
                 if (symbol is null)
                     inventory.Diagnostics.Add($"error: Callable symbol could not be resolved: {relative}:{line}");
 
-                methods.Add((node, symbol, method, model));
+                methods.Add((node, symbol, method));
             }
 
             AddTypes(projectId, relative, syntax, model, assemblyOwners, inventory, cancellationToken);
@@ -299,9 +311,15 @@ public static class SourceAnalyzer
         foreach (var method in methods.Where(item => item.Symbol is not null))
             localIds.TryAdd(method.Symbol!.OriginalDefinition, method.Record.Id);
 
-        foreach (var method in methods)
-            AddCalls(method.Node, method.Record.Id, method.Model, localIds, assemblyOwners, inventory,
-                cancellationToken);
+        // The complete declaration index preserves forward calls; grouping keeps the original tree/method order.
+        foreach (var treeMethods in methods.GroupBy(method => method.Node.SyntaxTree))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var model = compilation.GetSemanticModel(treeMethods.Key, true);
+            foreach (var method in treeMethods)
+                AddCalls(method.Node, method.Record.Id, model, localIds, assemblyOwners, inventory,
+                    cancellationToken);
+        }
 
         inventory.Diagnostics.Add(
             $"note: {projectId}: Static calls do not enumerate possible virtual/interface targets, "
@@ -363,6 +381,56 @@ public static class SourceAnalyzer
             .SelectMany(comment => comment.Content.OfType<XmlElementSyntax>())
             .Any(element => element.StartTag.Name.LocalName.ValueText == "summary"
                             && element.Content.ToFullString().Any(char.IsLetterOrDigit));
+    }
+
+    /// <summary>Recognizes a compiler-valid structured ordinary summary immediately before a local function only.</summary>
+    /// <param name="node">The authored declaration whose leading trivia is inspected.</param>
+    /// <returns>Whether one well-formed, substantive summary documents the local function.</returns>
+    /// <remarks>
+    ///     Blank lines, directives and other trivia stop adjacency. Only ordinary line-comment trivia is parsed, never
+    ///     strings or body text. Work and temporary storage are linear in the adjacent comment length; DTDs are prohibited.
+    ///     The substantive-content criterion matches XML summaries, without making ordinary members exempt from XML.
+    /// </remarks>
+    private static bool HasStructuredLocalDocumentation(SyntaxNode node)
+    {
+        if (node is not LocalFunctionStatementSyntax) return false;
+        var trivia = node.GetLeadingTrivia();
+        var lines = new List<string>();
+        var lineBreaks = 0;
+        for (var index = trivia.Count - 1; index >= 0; index--)
+        {
+            var item = trivia[index];
+            if (item.IsKind(SyntaxKind.WhitespaceTrivia)) continue;
+            if (item.IsKind(SyntaxKind.EndOfLineTrivia))
+            {
+                if (++lineBreaks > 1) break;
+                continue;
+            }
+
+            if (!item.IsKind(SyntaxKind.SingleLineCommentTrivia)) break;
+            lines.Add(item.ToString()[2..]);
+            lineBreaks = 0;
+        }
+
+        if (lines.Count == 0) return false;
+        lines.Reverse();
+        using var text = new StringReader("<documentation>" + string.Join("\n", lines) + "</documentation>");
+        using var reader = XmlReader.Create(text, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null
+        });
+        try
+        {
+            var document = XDocument.Load(reader);
+            var summaries = document.Root!.Elements()
+                .Where(element => element.Name.LocalName == "summary").ToArray();
+            return summaries.Length == 1 && summaries[0].Nodes()
+                .Any(content => content.ToString(SaveOptions.DisableFormatting).Any(char.IsLetterOrDigit));
+        }
+        catch (XmlException)
+        {
+            return false;
+        }
     }
 
     /// <summary>Counts visible branch syntax as an inventory metric, not an asymptotic complexity claim.</summary>

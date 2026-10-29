@@ -59,19 +59,28 @@ public sealed class SemanticProjectTests
         const string source = """
                               using System;
                               Console.WriteLine(Count(2));
-                              static int Count(int value) => Math.Abs(value);
+                              static int Count(int value) => Later.Read(value);
                               public class Unrelated
                               {
                                   public object Value = new object();
                               }
                               """;
         fixture.Write("src/Consumer/Program.cs", source);
+        fixture.Write("src/Consumer/ZLater.cs",
+            "public static class Later { public static int Read(int value) => System.Math.Abs(value); }");
         var before = Files(fixture.Root);
         var inventory =
             await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(), TestContext.Current.CancellationToken);
         Assert.True(inventory.Complete, string.Join("\n", inventory.Diagnostics));
         var entry = Assert.Single(inventory.Methods, method => method.Kind == "TopLevelStatements");
         var local = Assert.Single(inventory.Methods, method => method.Kind == "LocalFunctionStatement");
+        const string laterId = "project:src/Consumer/Consumer.csproj@net10.0::M:Later.Read(System.Int32)";
+        Assert.Contains(inventory.Edges,
+            edge => edge.From == local.Id && edge.To == laterId && edge.Resolution == "resolved");
+        Assert.Contains(inventory.Edges,
+            edge => edge.From == laterId && edge.To.Contains("System.Math.Abs", StringComparison.Ordinal)
+                    && edge.Resolution == "resolved");
+        Assert.DoesNotContain(inventory.Edges, edge => edge.From == entry.Id && edge.To == laterId);
         Assert.Contains(inventory.Edges,
             edge => edge.From == entry.Id && edge.To == local.Id && edge.Resolution == "resolved");
         Assert.DoesNotContain(inventory.Edges,
@@ -100,6 +109,97 @@ public sealed class SemanticProjectTests
         Assert.Equal("stale", review.Status);
         Assert.Equal(entry.SourceHash, review.SourceHash);
         Assert.Equal("Retained prior evidence", review.Evidence);
+    }
+
+    /// <summary>Preserves forward/local/partial call identities and source hashes across tree order in both target frameworks.</summary>
+    [Fact]
+    public async Task TreeOrderPreservesForwardLocalAndPartialCallsAcrossFrameworks()
+    {
+        using var fixture = new TemporaryRepository();
+        fixture.Write("src/Consumer/Consumer.csproj", Project("net10.0").Replace(
+            "<TargetFramework>net10.0</TargetFramework>",
+            "<TargetFrameworks>net10.0;net10.0-windows10.0.19041.0</TargetFrameworks>",
+            StringComparison.Ordinal));
+        const string declarations = """
+                                    namespace Fixture;
+                                    /// <summary>Calls declarations in this tree and a later tree.</summary>
+                                    public static partial class Caller
+                                    {
+                                        /// <summary>Calls a local function before its declaration.</summary>
+                                        public static int Run()
+                                        {
+                                            return Local();
+                                            int Local() => Later.Read() + Hook();
+                                        }
+                                        /// <summary>Declares a method implemented in another tree.</summary>
+                                        private static partial int Hook();
+                                    }
+                                    """;
+        const string implementations = """
+                                       namespace Fixture;
+                                       /// <summary>Provides the partial method body.</summary>
+                                       public static partial class Caller
+                                       {
+                                           /// <summary>Calls a method declared later in this tree.</summary>
+                                           private static partial int Hook() => Later.Read();
+                                       }
+                                       /// <summary>Provides the forward call target.</summary>
+                                       public static class Later
+                                       {
+                                           /// <summary>Returns the fixture value.</summary>
+                                           public static int Read() => 7;
+                                       }
+                                       """;
+        fixture.Write("src/Consumer/AFirst.cs", declarations);
+        fixture.Write("src/Consumer/ZLast.cs", implementations);
+        var before = Files(fixture.Root);
+        var inventory = await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(),
+            TestContext.Current.CancellationToken);
+        Assert.True(inventory.Complete, string.Join("\n", inventory.Diagnostics));
+        Assert.Equal(before, Files(fixture.Root));
+        Assert.Equal(new[] { "net10.0", "net10.0-windows10.0.19041.0" },
+            inventory.Projects.Select(project => project.Framework).Order(StringComparer.Ordinal));
+        Assert.Equal(10, inventory.Methods.Count);
+        foreach (var framework in inventory.Projects.Select(project => project.Framework))
+        {
+            var prefix = "project:src/Consumer/Consumer.csproj@" + framework + "::";
+            var run = Assert.Single(inventory.Methods, method => method.Id == prefix + "M:Fixture.Caller.Run");
+            var local = Assert.Single(inventory.Methods,
+                method => method.Framework == framework && method.Kind == "LocalFunctionStatement");
+            var declaration = Assert.Single(inventory.Methods,
+                method => method.Id == prefix + "M:Fixture.Caller.Hook::partial-declaration");
+            var implementation = Assert.Single(inventory.Methods,
+                method => method.Id == prefix + "M:Fixture.Caller.Hook");
+            var later = Assert.Single(inventory.Methods, method => method.Id == prefix + "M:Fixture.Later.Read");
+            Assert.StartsWith(run.Id + "::local:", local.Id);
+            Assert.Contains(inventory.Edges,
+                edge => edge.From == run.Id && edge.To == local.Id && edge.Resolution == "resolved");
+            Assert.Contains(inventory.Edges,
+                edge => edge.From == local.Id && edge.To == later.Id && edge.Resolution == "resolved");
+            Assert.Contains(inventory.Edges,
+                edge => edge.From == local.Id && edge.To == declaration.Id && edge.Resolution == "resolved");
+            Assert.Contains(inventory.Edges,
+                edge => edge.From == implementation.Id && edge.To == later.Id && edge.Resolution == "resolved");
+            Assert.DoesNotContain(inventory.Edges,
+                edge => edge.From == run.Id && (edge.To == later.Id || edge.To == declaration.Id));
+        }
+
+        // Swap the unchanged source texts, so a one-pass caller cannot rely on the callee being visited first.
+        fixture.Write("src/Consumer/AFirst.cs", implementations);
+        fixture.Write("src/Consumer/ZLast.cs", declarations);
+        var reorderedFiles = Files(fixture.Root);
+        var reordered = await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(),
+            TestContext.Current.CancellationToken);
+        Assert.True(reordered.Complete, string.Join("\n", reordered.Diagnostics));
+        Assert.Equal(reorderedFiles, Files(fixture.Root));
+        Assert.Equal(inventory.Methods.Select(method => (method.Id, method.SourceHash, method.Kind, method.BranchPoints)),
+            reordered.Methods.Select(method => (method.Id, method.SourceHash, method.Kind, method.BranchPoints)));
+        Assert.Equal(inventory.Edges.Where(edge => edge.Kind == "call")
+                .Select(edge => (edge.From, edge.To, edge.Resolution, edge.Detail)),
+            reordered.Edges.Where(edge => edge.Kind == "call")
+                .Select(edge => (edge.From, edge.To, edge.Resolution, edge.Detail)));
+        Assert.All(reordered.Methods, method =>
+            Assert.Equal(ReportJson.HashFile(Path.Combine(fixture.Root, method.File)), method.FileHash));
     }
 
     /// <summary>Preserves old evidence while corrected semantic IDs enter the review queue without inherited approval.</summary>

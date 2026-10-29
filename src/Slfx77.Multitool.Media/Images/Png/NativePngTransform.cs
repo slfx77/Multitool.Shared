@@ -21,7 +21,8 @@ namespace Slfx77.Multitool.Media.Images;
 /// </remarks>
 internal static class NativePngTransform
 {
-    private static readonly ImageFramePolicy CompletePolicy = new(int.MaxValue, int.MaxValue, int.MaxValue, Array.MaxLength);
+    private static readonly ImageFramePolicy CompletePolicy =
+        new(int.MaxValue, int.MaxValue, int.MaxValue, Array.MaxLength);
 
     /// <summary>Decodes all frames from a borrowed cursor without staging its unused encoded tail.</summary>
     internal static PngImageSequence Read(Stream source, bool quantizeToRgba8, CancellationToken cancellationToken)
@@ -35,6 +36,7 @@ internal static class NativePngTransform
         {
             return PngAnimationDecoder.Read(relative, quantizeToRgba8, cancellationToken);
         }
+
         var format = formatName switch
         {
             "JPEG" => MagickFormat.Jpeg,
@@ -45,9 +47,10 @@ internal static class NativePngTransform
             "TGA" => MagickFormat.Tga,
             "PBM" => MagickFormat.Pnm,
             "QOI" => MagickFormat.Qoi,
-            _ => throw new UnknownImageFormatException("No in-process PNG normalization codec is registered for " + formatName + ".")
+            _ => throw new UnknownImageFormatException("No in-process PNG normalization codec is registered for " +
+                                                       formatName + ".")
         };
-        using var observed = new SourceReadObservationStream(relative, allowSeek: true);
+        using var observed = new SourceReadObservationStream(relative, true);
         using var nativeInput = new BorrowedReadOnlyRangeStream(observed, 0, relative.Length, cancellationToken);
         using var images = new MagickImageCollection();
         MagickCorruptImageWarningException? corrupt = null;
@@ -69,11 +72,13 @@ internal static class NativePngTransform
                 {
                     throw new InvalidImageContentException("The image contains no frame headers.");
                 }
+
                 var width = checked((int)headers.Max(image => Math.Max(image.Width, image.Page.Width)));
                 var height = checked((int)headers.Max(image => Math.Max(image.Height, image.Page.Height)));
                 AdmitCanvases(width, height, headers.Count,
                     !quantizeToRgba8 && headers.Any(image => image.Depth > 8) ? 16 : 8);
             }
+
             nativeInput.Position = 0;
             images.Read(nativeInput, new MagickReadSettings { Format = format });
             observed.ThrowIfSourceFailed();
@@ -82,10 +87,12 @@ internal static class NativePngTransform
             {
                 throw new InvalidImageContentException("The complete image contains corrupt frame data.", corrupt);
             }
+
             if (images.Count == 0)
             {
                 throw new InvalidImageContentException("The image contains no decoded frames.");
             }
+
             return CopySequence(images, format, quantizeToRgba8, cancellationToken);
         }
         catch (MagickException error)
@@ -104,10 +111,12 @@ internal static class NativePngTransform
     /// </remarks>
     internal static void AdmitCanvases(int width, int height, int count, int bits)
     {
-        if (!ImageFrameDecoder.FitsDimensions(width, height, CompletePolicy.MaximumPixels, CompletePolicy.MaximumEdge) || count <= 0)
+        if (!ImageFramePolicy.FitsDimensions(width, height, CompletePolicy.MaximumPixels,
+                CompletePolicy.MaximumEdge) || count <= 0)
         {
             throw new InvalidImageContentException("The complete image has invalid canvas dimensions or frame count.");
         }
+
         var bytes = checked((long)width * height * (bits / 2));
         if (count > CompletePolicy.MaximumFrames || (long)count + 2 > CompletePolicy.MaximumDecodedBytes / bytes)
         {
@@ -129,11 +138,13 @@ internal static class NativePngTransform
             {
                 throw new InvalidImageContentException("The profiled PNG frame changed dimensions during decoding.");
             }
+
             image.SetProfile(new ColorProfile(profile));
             if (!image.TransformColorSpace(ColorProfiles.SRGB))
             {
                 throw new InvalidImageContentException("The PNG profile cannot be converted to active sRGB.");
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             return CopyPixels(image, width, height, 8, cancellationToken);
         }
@@ -177,16 +188,20 @@ internal static class NativePngTransform
                     // Native image-object/file bookkeeping is not authored source metadata.
                     continue;
                 }
+
                 if (images[index].GetAttribute(name) is { } value)
                 {
-                    metadataBytes = checked(metadataBytes + Encoding.UTF8.GetByteCount(name) + Encoding.UTF8.GetByteCount(value));
+                    metadataBytes = checked(metadataBytes + Encoding.UTF8.GetByteCount(name) +
+                                            Encoding.UTF8.GetByteCount(value));
                     if (metadataBytes > PngColorProfile.MaximumProfileBytes)
                     {
                         throw new NotSupportedException("Image metadata exceeds the sixteen-MiB allowance.");
                     }
+
                     values.Add(name, value);
                 }
             }
+
             attributes.Add((index, images[index].Orientation.ToString(), values));
             foreach (var name in images[index].ProfileNames)
             {
@@ -195,23 +210,31 @@ internal static class NativePngTransform
                 {
                     continue;
                 }
+
                 metadataBytes = checked(metadataBytes + data.Length);
                 if (metadataBytes > PngColorProfile.MaximumProfileBytes)
                 {
                     throw new NotSupportedException("Image profiles exceed the sixteen-MiB metadata allowance.");
                 }
+
                 sourceProfiles.Add((index, name, data));
             }
+
             if (images[index].GetColorProfile() is { } profile)
             {
                 originalProfiles.Add((index, profile.ToByteArray()));
             }
         }
+
         var gray = images.All(image => image.ColorSpace is ColorSpace.Gray or ColorSpace.LinearGray);
         var profilesDiffer = originalProfiles.Count > 0 &&
-            (originalProfiles.Count != images.Count || originalProfiles.Any(item => !item.Profile.AsSpan().SequenceEqual(originalProfiles[0].Profile)));
-        var convert = profilesDiffer || images.Any(image => image.ColorSpace is not (ColorSpace.sRGB or ColorSpace.Gray)) || (quantize && gray);
-        var unprofiledCmyk = images.Any(image => image.ColorSpace == ColorSpace.CMYK && image.GetColorProfile() is null);
+                             (originalProfiles.Count != images.Count || originalProfiles.Any(item =>
+                                 !item.Profile.AsSpan().SequenceEqual(originalProfiles[0].Profile)));
+        var convert = profilesDiffer ||
+                      images.Any(image => image.ColorSpace is not (ColorSpace.sRGB or ColorSpace.Gray)) ||
+                      (quantize && gray);
+        var unprofiledCmyk =
+            images.Any(image => image.ColorSpace == ColorSpace.CMYK && image.GetColorProfile() is null);
         foreach (var image in images)
         {
             image.Progress += (_, progress) => progress.Cancel = cancellationToken.IsCancellationRequested;
@@ -228,18 +251,23 @@ internal static class NativePngTransform
                 image.ColorSpace = ColorSpace.sRGB;
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (format is MagickFormat.Gif or MagickFormat.WebP)
         {
             images.Coalesce();
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         var width = checked((int)images.Max(image => image.Width));
         var height = checked((int)images.Max(image => image.Height));
         var bits = !quantize && images.Any(image => image.Depth > 8) ? 16 : 8;
         AdmitCanvases(width, height, images.Count, bits);
         var alpha = images.Any(image => image.HasAlpha || image.Width != width || image.Height != height);
-        var color = (!convert && gray, alpha) switch { (true, true) => 4, (true, false) => 0, (false, true) => 6, _ => 2 };
+        var color = (!convert && gray, alpha) switch
+        {
+            (true, true) => 4, (true, false) => 0, (false, true) => 6, _ => 2
+        };
         var result = new PngImageSequence
         {
             Width = width,
@@ -249,13 +277,14 @@ internal static class NativePngTransform
             SourceColorType = (byte)color,
             HasAnimation = images.Count > 1,
             AnimateRootFrame = true,
-            RepeatCount = format is MagickFormat.Gif or MagickFormat.WebP ? checked((uint)images[0].AnimationIterations) : 1
+            RepeatCount = format is MagickFormat.Gif or MagickFormat.WebP ? checked(images[0].AnimationIterations) : 1
         };
         AddMetadata(result, images[0], sourceProfiles, cancellationToken);
         AddText(result, "Multitool source attributes", WriteMetadataJson(writer =>
         {
             writer.WriteStartObject();
-            writer.WriteString("policy", "Native-decoder exposed attributes and orientation; source container bytes are not reproduced by this metadata.");
+            writer.WriteString("policy",
+                "Native-decoder exposed attributes and orientation; source container bytes are not reproduced by this metadata.");
             writer.WriteStartArray("frames");
             foreach (var item in attributes)
             {
@@ -268,9 +297,11 @@ internal static class NativePngTransform
                 {
                     writer.WriteString(pair.Key, pair.Value);
                 }
+
                 writer.WriteEndObject();
                 writer.WriteEndObject();
             }
+
             writer.WriteEndArray();
             writer.WriteEndObject();
         }, cancellationToken));
@@ -279,7 +310,8 @@ internal static class NativePngTransform
             AddText(result, "Multitool source pages", WriteMetadataJson(writer =>
             {
                 writer.WriteStartObject();
-                writer.WriteString("policy", "Original page dimensions, offsets and density; PNG frames use a common canvas with transparent right/bottom padding.");
+                writer.WriteString("policy",
+                    "Original page dimensions, offsets and density; PNG frames use a common canvas with transparent right/bottom padding.");
                 writer.WriteStartArray("pages");
                 foreach (var page in originalPages)
                 {
@@ -297,10 +329,12 @@ internal static class NativePngTransform
                     writer.WriteString("densityUnits", page.densityUnits);
                     writer.WriteEndObject();
                 }
+
                 writer.WriteEndArray();
                 writer.WriteEndObject();
             }, cancellationToken));
         }
+
         if (convert)
         {
             PngColorProfile.AddActiveProfile(result, ColorProfiles.SRGB.ToByteArray(), cancellationToken);
@@ -313,14 +347,18 @@ internal static class NativePngTransform
         {
             PngColorProfile.AddActiveProfile(result, originalProfiles[0].Profile, cancellationToken);
         }
+
         if (unprofiledCmyk)
         {
-            AddText(result, "Multitool color conversion", "Unprofiled CMYK converted to sRGB using native sample conversion; no source device profile was inferred.");
+            AddText(result, "Multitool color conversion",
+                "Unprofiled CMYK converted to sRGB using native sample conversion; no source device profile was inferred.");
         }
+
         foreach (var image in images)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var (numerator, denominator) = Delay(checked((uint)image.AnimationDelay), checked((uint)image.AnimationTicksPerSecond));
+            var (numerator, denominator) =
+                Delay(checked(image.AnimationDelay), checked((uint)image.AnimationTicksPerSecond));
             result.Frames.Add(new PngImageFrame
             {
                 Pixels = CopyPixels(image, width, height, bits, cancellationToken),
@@ -328,6 +366,7 @@ internal static class NativePngTransform
                 DelayDenominator = denominator
             });
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return result;
     }
@@ -350,13 +389,13 @@ internal static class NativePngTransform
                 if (bits == 8)
                 {
                     var data = pixels.ToByteArray(x, y, (uint)count, 1, PixelMapping.RGBA)
-                        ?? throw new InvalidImageContentException("The native image has no RGBA samples.");
+                               ?? throw new InvalidImageContentException("The native image has no RGBA samples.");
                     data.CopyTo(target);
                 }
                 else
                 {
                     var data = pixels.ToShortArray(x, y, (uint)count, 1, "RGBA")
-                        ?? throw new InvalidImageContentException("The native image has no RGBA sample words.");
+                               ?? throw new InvalidImageContentException("The native image has no RGBA sample words.");
                     for (var channel = 0; channel < data.Length; channel++)
                     {
                         BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(channel * 2, 2), data[channel]);
@@ -364,6 +403,7 @@ internal static class NativePngTransform
                 }
             }
         }
+
         return result;
     }
 
@@ -374,22 +414,27 @@ internal static class NativePngTransform
         {
             return (0, ticks is > 0 and <= ushort.MaxValue ? (ushort)ticks : (ushort)100);
         }
+
         if (ticks == 0)
         {
             ticks = 100;
         }
+
         var a = delay;
         var b = ticks;
         while (b != 0)
         {
             (a, b) = (b, a % b);
         }
+
         delay /= a;
         ticks /= a;
         if (delay > ushort.MaxValue || ticks > ushort.MaxValue)
         {
-            throw new NotSupportedException("The source frame delay cannot be represented exactly by PNG timing fields.");
+            throw new NotSupportedException(
+                "The source frame delay cannot be represented exactly by PNG timing fields.");
         }
+
         return ((ushort)delay, (ushort)ticks);
     }
 
@@ -401,10 +446,12 @@ internal static class NativePngTransform
         foreach (var item in profiles)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (item.Name.Equals("icc", StringComparison.OrdinalIgnoreCase) || item.Name.Equals("icm", StringComparison.OrdinalIgnoreCase))
+            if (item.Name.Equals("icc", StringComparison.OrdinalIgnoreCase) ||
+                item.Name.Equals("icm", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
+
             if (item.Frame == 0 && item.Name.Equals("exif", StringComparison.OrdinalIgnoreCase))
             {
                 result.Metadata.Add(("eXIf", item.Data.AsSpan().StartsWith("Exif\0\0"u8) ? item.Data[6..] : item.Data));
@@ -418,6 +465,7 @@ internal static class NativePngTransform
                 provenance.Add(item);
             }
         }
+
         if (provenance.Count > 0)
         {
             AddText(result, "Multitool original image metadata", WriteMetadataJson(writer =>
@@ -432,28 +480,38 @@ internal static class NativePngTransform
                     writer.WriteBase64String("base64", item.Data);
                     writer.WriteEndObject();
                 }
+
                 writer.WriteEndArray();
             }, cancellationToken));
         }
+
         var orientation = checked((ushort)root.Orientation);
         if (orientation is >= 1 and <= 8 && !result.Metadata.Any(chunk => chunk.Type == "eXIf"))
         {
             // A decoder may expose TIFF orientation as a property rather than an EXIF profile.
             // Preserve its active interpretation without auto-orienting the actual samples.
-            byte[] exif = [(byte)'I', (byte)'I', 42, 0, 8, 0, 0, 0, 1, 0,
-                0x12, 1, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            byte[] exif =
+            [
+                (byte)'I', (byte)'I', 42, 0, 8, 0, 0, 0, 1, 0,
+                0x12, 1, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ];
             BinaryPrimitives.WriteUInt16LittleEndian(exif.AsSpan(18), orientation);
             result.Metadata.Add(("eXIf", exif));
         }
+
         if (root.GetAttribute("comment") is { Length: > 0 } comment)
         {
             AddText(result, "Comment", comment);
         }
+
         var density = root.Density;
         if (density.X > 0 && density.Y > 0)
         {
             var unit = density.Units == DensityUnit.Undefined ? (byte)0 : (byte)1;
-            var scale = density.Units switch { DensityUnit.PixelsPerInch => 100d / 2.54, DensityUnit.PixelsPerCentimeter => 100d, _ => 1d };
+            var scale = density.Units switch
+            {
+                DensityUnit.PixelsPerInch => 100d / 2.54, DensityUnit.PixelsPerCentimeter => 100d, _ => 1d
+            };
             var data = new byte[9];
             BinaryPrimitives.WriteUInt32BigEndian(data, checked((uint)Math.Round(density.X * scale)));
             BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(4), checked((uint)Math.Round(density.Y * scale)));
@@ -474,11 +532,13 @@ internal static class NativePngTransform
         {
             write(writer);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (output.Length > PngColorProfile.MaximumProfileBytes * 2)
         {
             throw new NotSupportedException("Image text exceeds the bounded metadata allowance.");
         }
+
         return Encoding.UTF8.GetString(output.GetBuffer(), 0, checked((int)output.Length));
     }
 
@@ -490,6 +550,7 @@ internal static class NativePngTransform
         {
             throw new NotSupportedException("Image text exceeds the bounded metadata allowance.");
         }
+
         result.Metadata.Add(("iTXt", data));
     }
 }

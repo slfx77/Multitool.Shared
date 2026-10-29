@@ -100,8 +100,8 @@ has not been reconstructed. A dash means no closure date yet.
 | 18. M5 FO3/FNV immersion (M5.1, G-DIALOGUE) | F | Partial / Partial / Named | Selected INFO/speaker/original LIP and full-actor native facial integration committed at 23e346319; 66 synthetic cases plus real FNV Boone preparation pass. Portable/Tests and Windows Fast builds pass. Accept actual face/body/audio playback, pause/seek/reset, player/source replacement and retirement; finish verified head/gesture semantics. | Oct 30 / Nov 7 | Oct 23 / - | October26 candidate now applies source-qualified selected BPTD/head-node, witnessed FNV PC1.4 default head scaling and nonaccumulating model-space P*S plus descendants.130 affected cases,1 original Boone case, Windows and two native captures pass; committed at228780b2c with explicit pause/seek and responsive/pseudo-localized layout accepted. Original single-source waveform mapping and centered paused seek are GUI-qualified atde6f2d000. Selected game-INI overrides are committed in4df59954c with explicit immutable input/provenance, CLI and GUI integration and28new portable cases; selected CPU tests and portable/Windows Fast builds pass in the combined619-case batch. Actual GUI selection/replacement/listening remain open. Once-per-frame scheduling, Path B timing, gesture and FO3 equivalence remain unproved; audible synchronization and FO3 real-actor acceptance stay open |
 | 19. M5 Skyrim FUZ/animation (M5.2) | F | Partial / Partial / Named | Selected INFO/FUZ audio at 89040db5d and verified original-Skyrim LIP decoding at 8e79af2df are committed. Decoder passes 24 cases, including independent original voice-file samples, plus locked Fast portable/Tests and Windows builds. Clock/same-FUZ integration at ebe0165c9 passes54 cases and portable/Windows builds. Authored HDPT carriers and conditional matching-voice preparation at ce89e6d15 pass82 cases and portable/Windows builds; complete codec/native playback and replacement acceptance. Baked face binding at51961cec9 passes26 distinct cases and portable/Windows builds. | Oct 30 / Nov 7 | Oct 24 / - | Original Skyrim body weights/CRC at759cebbfc pass84cases/40methods and portable/Windows builds. BMTb8438b816 corrects absent LE head morph admission;115focused cases and the unchanged original Addvar/FUZ preparation pass. BMTb4cbe9e20 fixes DIAL-owned quest routing and adds native CLI same-FUZ capture;192focused cases, portable/Windows builds, original Addvar native capture and GUI response/actor/play/seek/Stop/reload/shutdown pass. Listening, explicit Pause, selected INI/head-bone behavior and SSE parity remain open |
 | 20. M5 DialogueViews (M5.3) | F | Partial / Integrated / Named | Authored table/cell geometry, spans, text, source cancellation and stale publication guards at23463af76 pass27 cases, including an original MIT-authored CK sidecar and folder/ZIP replacement. Portable and Windows builds pass. Strikeout inheritance/native decoration at36244e964 passes29 table cases within36 total affected cases and Full portable/Windows builds. Authored link ARGB at936d62dce passes22cases and portable/Windows builds, including original green/black links. Explicit shape fills and stable authored stacking at96a9b5616 pass53cases and portable/Windows builds. Shape outline/text colors at74f73b310 pass95cases/27methods, Full portable/Tests, Windows publish and original published CLI. Authored label text/color at d33783d60 passes18cases/13methods and affected portable/Windows builds. Accept native presentation and remaining exact legacy styling/layout. | Oct 30 / Nov 7 | Oct 24 / - | Original native DialogueViews presentation accepted October25 after the overlay repair; remaining legacy styles/layout and source-resolved navigation stay open |
-| 21. M6 diagnostics/layering/duplicates (M2.3-2.4, M6.4, M6.6) | F-Q | Partial / Partial / Named | Refresh actionable diagnostics and allowed crossings, repair defects, apply authored type/partial rules, remove superseded copies after parity. Incremental zero-warning builds do not clear historical debt. | Nov 1 / Nov 12 | Inherited / - | Replacement policy ca98182f and distribution fix3afc12f0 pass144 fixture checks; canonical Full baselines remain. Six-file checkpoint5263a466 passes Full targets and8focused cases; Shadowkey required-bounds CS8604 is repaired atfa5f44a30 and qualified by the affected Windows build; October29 role policy classifies1430files/14265dependencies with zero unclassified/issues/allowances;13layer-order records across5image-code pairs remain; broader consumer integration and diagnostic remediation remain open |
-| 22. M6 documentation/callables/graphs/performance (M6.1-3, M6.5) | F-Q | Partial / Partial / Named | Finish current authored-method/XML documentation and cost reviews, evaluated dependency/call graphs with exclusions, and required measured bottlenecks using correctness-preserving baselines. | Nov 1 / Nov 12 | Inherited / - | b26468677 closes36 named actor/equipment/terrain XML targets; f6fa349a7 closes11 further production XML warnings through documentation-only corrections and affected builds. BMT e6d9c2f4a checkpoints the named Arena sky private XML,4unchanged record extractions, unsigned-key warning and8source-cost dispositions; the later d9fe6727b Full build and 140 Arena cases qualify that checkpoint. BMTf64a7976c documents and reviews the two new water texture helper contracts; non-XML code equals qualified91d5763e5, so no redundant compile/test. October29 Sharedf35e2b8e qualifies the existing tool with88focused passes and one Full build; one current complete inventory/graphs covers29659callable rows.274reviews match,29385need review/refresh;918XML/3partial findings remain. Consumer review/graphs and performance stay open; avoid unrelated optimizations |
+| 21. M6 diagnostics/layering/duplicates (M2.3-2.4, M6.4, M6.6) | F-Q | Partial / Partial / Named | Refresh actionable diagnostics and allowed crossings, repair defects, apply authored type/partial rules, remove superseded copies after parity. Incremental zero-warning builds do not clear historical debt. | Nov 1 / Nov 12 | Inherited / - | Replacement policy ca98182f and distribution fix3afc12f0 pass144 fixture checks; canonical Full baselines remain. Six-file checkpoint5263a466 passes Full targets and8focused cases; Shadowkey required-bounds CS8604 is repaired atfa5f44a30 and qualified by the affected Windows build; October29 role policy classifies1430files/14265dependencies with zero unclassified/issues/allowances;the image-helper repair and current inventory now pass with0violations; broader consumer integration and diagnostic remediation remain open |
+| 22. M6 documentation/callables/graphs/performance (M6.1-3, M6.5) | F-Q | Partial / Partial / Named | Finish current authored-method/XML documentation and cost reviews, evaluated dependency/call graphs with exclusions, and required measured bottlenecks using correctness-preserving baselines. | Nov 1 / Nov 12 | Inherited / - | b26468677 closes36 named actor/equipment/terrain XML targets; f6fa349a7 closes11 further production XML warnings through documentation-only corrections and affected builds. BMT e6d9c2f4a checkpoints the named Arena sky private XML,4unchanged record extractions, unsigned-key warning and8source-cost dispositions; the later d9fe6727b Full build and 140 Arena cases qualify that checkpoint. BMTf64a7976c documents and reviews the two new water texture helper contracts; non-XML code equals qualified91d5763e5, so no redundant compile/test. October29 Sharedf35e2b8e qualifies the existing tool with88focused passes and one Full build; the refreshed inventory covers29661callable rows.281reviews match,29380need review/refresh;918XML/3partial findings remain. Consumer review/graphs and performance stay open; avoid unrelated optimizations |
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. October27 text-only recipient attachments qualify all four retained Windows publications against their exact receipts,21 existing materials and67 working relative links; binaries and old bindings remain unchanged. Resolve remaining dependency terms and verify the complete local delivery layout, exact payloads, notices and matching source/relink materials. | Nov 1 / Nov 12 | Oct 23 / - | Bind final current Windows/Linux payloads to the existing native-image source/relink companion. The local guide now specifies one shared movable material set and a component-specific controlled-handoff terms procedure. The actual final layout still needs qualification. Packaging/hosting and third-party distribution, including actual recipient agreement, remain separately authorized release actions; future distribution does not block local readiness. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
@@ -151,36 +151,32 @@ It binds frozen30-file inputs5dd579ed, both commits, products and images; review
 input hashes use committed normalized bytes while the frozen manifest preserves raw
 working-file hashes.
 
-**Current quality checkpoint:** Shared `f35e2b8e08d8218ca911d58ce1c4a3cc0525a9e1`
-commits only nine formatter/equivalent DevTools source/test paths; the other1393
-changed entries remain untouched. One Full portable build passes with212warnings,
-0errors;88focused cases/40methods pass with no skips. All68frozen inputs match;
-the test runtime matches the inventoried producer. No consumer pin was moved.
+**Current quality checkpoint:** The five image production files and layering policy
+now pass the existing Core/Media dependency gate:1430files,14265dependencies,
+zero violations/issues/unclassified files/allowances. The existing O(1) dimension
+and allocator helpers moved below decoder dispatch without changing arithmetic,
+signatures, limits or failure behavior. Full inherited formatter hunks in these
+files were reviewed as equivalent. All68affected image cases pass. The inherited
+RampRow test/helper collision is corrected by renaming only the helper and4calls;
+the unchanged public fact passes. No consumer pin moved.
 
-One current Shared inventory covers20project/framework evaluations and29659
-callable rows, with47083nodes and313248static edges. Source coverage is complete;
-all3483callable-bearing files matched their captured hashes at inventory time. Static runtime,
-reflection and unresolved-edge limits remain explicit. The existing28review files
-contain627historical rows/599unique IDs:274exact approved reviews carry forward,
-239are stale,12have competing historical hashes without a current review, and
-29134current rows lack a review. No review was fabricated or approved by identity
-alone;74historical IDs are absent from this current inventory. Seven stale asset/selection reviews were subsequently reinspected and refreshed in reviews/assets-and-selection.json against matching current producer hashes; the historical aggregate above is not a rerun of that gate. The review gate fails.
+The single refreshed inventory33a442b0 covers20project/framework evaluations,
+29661callable rows,47085nodes/313253static edges. All3483callable-bearing source
+files still match; complete-source coverage is distinct from static runtime,
+reflection and unresolved-edge limitations. Existing627review rows/599IDs retain
+281exact approvals;232are stale,12have competing historical hashes and29136current
+rows lack review. The review gate completed and fails; no approval was fabricated.
+918XML and3authored-partial findings remain. This closes the named layering defect,
+not whole M6. The previous graphs and source-qualified historical receipts remain.
 
-The current source audit reports918XML findings and3authored-partial findings.
-The corrected Core/Media policy classifies all1430scoped files and judges14265
-dependencies. Scope, required classification and media-category peer isolation stay;
-no allowance was added. Thirteen layer-order records across five file pairs remain:
-ImageAlphaAnalyzer mixes generic analysis and encoded dispatch; ImageFrameCensus
-and Png/NativePngTransform call generic budget helpers on ImageFrameDecoder.
-The old31peer violations/103unclassified entries were substantially classification
-debt, not134implementation defects. The gate still fails. The same inventory produced
-all dependency projections. Removed440248087bytes of duplicate generated JSON/TXT/
-large SVG projections; the authoritative inventory, full call/type DOT graphs,
-small project/package graphs and existing review history remain. Heavy children
-have retired and leases are released. Evidence:
-`TestOutput/deadline-platform-20261024/devtools-current-20261029/qualification.json`,
-`summary.json`, `shared/inventory.json`, `shared-layering-role-candidate-final-metadata.json` and
-`review-consolidation/review-consolidation.json`.
+Evidence: TestOutput/deadline-platform-20261024/shared-image-projected-20261029/
+r2/result.json (three Full builds and104cases passed; unentered query failure),
+current-inventory/{shared/inventory.json,shared-layering.json,source-check.json,
+postinventory-result.json,review-consolidation/review-consolidation.json}.
+The postinventory continuation selected one Python executable after the launcher
+combined two discovered paths; it reused the inventory/layering result. All heavy
+children retired and leases released. Automatic approval review blocked removal
+of two verified redundant blank templates totaling32761942bytes; both remain.
 
 **Actor decision and completed staff implementation:** `4df59954c` already preserves
 independent frozen-input idle clocks through the request and both major wraps.
@@ -194,8 +190,8 @@ and both unrelated files match; Shareda4fabf5b is unchanged. All owned children
 retired and leases released. Qualification and committed-result.json reside in
 TestOutput/deadline-platform-20261024/bmt-skyrim-initial-pose-20261026/loop-continuation-candidate/skyrim-staff-r1.
 Committed binding SHA f4dd05bf818e1c3c7f514b0ae77d144b86de78fc42a5e657d9c090f0908f07c7.
-One null-safe IsScabbard parameter annotation warning will be corrected in the next
-coherent map batch. Drawn/casting, controller/special-child variants and a concrete
+The null-safe IsScabbard parameter annotation warning was corrected in the
+subsequent map checkpoint8415f3437. Drawn/casting, controller/special-child variants and a concrete
 default-selected full staff actor remain unqualified. No new visual acceptance.
 
 **Current map batch:** BMT8415f3437 commits the42-path FNV-SKYFX/OB-GRASS
@@ -206,18 +202,33 @@ retired and leases released. Actual C# reproduces10592binary-pinned grass rows;
 rendered appearance/perspective fade, moon stars mask and other fog techniques
 remain open. BMTTestOutput/re-wave-20261028/integration/skyfx-grass-committed-result.json
 SHA510c3d1ae46c51c294c820b88d73a53b2c241477c1adc963e319e531821c6e66 binds the checkpoint.
-The independently reviewed3-path standalone Oblivion native-world CLI candidate
-is applied but unqualified; it preserves native terrain and physical actor provenance.
-Its12synthetic/1original case and actual native capture remain pending.
+The independently reviewed4-path standalone Oblivion CLI candidate preserves native
+terrain and physical actor provenance and documents its whole-plugin preparation.
+R1portableFast31warnings/0errors and67synthetic cases pass; the original master
+revealed10stock unrelated REFR source-slot outliers. The narrow correction retains
+all record versions/clamp evidence and collision detection while rejecting clamped
+appearance records through the existing classifier. Five new regression cases
+cover normal/outlier collisions and invalid appearance slots. R2inputs7500755b
+retain47unchanged source paths and both unrelated files;17affected synthetic cases,
+1original, first Windows build and one1024square functional capture are running
+as wrapper59024/session19383. R1's55unaffected cases are retained, not repeated.
+No grass appearance/perspective-fade, owner review-card or GUI acceptance yet.
 
-**Current animation proof:** one optional parent-projected source cut uses existing
-TryContractProjected while retaining parent translation and every charged native
-world-rounding loss. Owned paths: SceneGranny2WorldPointImages.cs,
-SceneSkinPositionCertificate.cs (prepaid work accounting), and
-SceneGranny2WorldPointBoundsTests.cs. No tolerance/work-limit change. Source/test
-candidate only; combine focused qualification with the queued image batch, then
-run the existing actual v155 reduced query once. Prior bound remains0.520808mm
-against0.500mm; no complete conversion or consumer adoption is justified yet.
+**Current animation proof:** The parent-projected source-cut experiment was rejected
+and only its3-file owned patch reversed. Exact prior hashes and the older4-file
+common-factor residual candidate/formatter edits are preserved. Full Core/Media/
+Blender builds passed with12892/1851/2852warnings and zero errors;104focused cases
+passed. The query-only continuation reused those products/tests and verified
+42curves/3836keys. Actual v155 bound0.5208076164065472mm is effectively unchanged
+from0.5208076164107536mm and remains above0.500mm, with9extra work items. No full
+conversion or consumer adoption followed. The four applicable exact-addition cases
+in retained palette/point operands can remove at most4.7684micrometers of local
+allowances, short of the20.8076micrometer gap; that branch is also stopped without
+implementation. Next decisive evidence would need the actual per-ancestor operand/
+error domains, not another complete conversion. Tolerances and work limits remain.
+The failed parameter-binding attempt and successful query-only continuation remain
+under shared-image-projected-20261029/r2, alongside owned.diff for the discarded
+experiment. Existing analyzer debt remains open.
 
 The six-file M6 image-layering candidate is prepared and independently reviewed;
 The coherent Shared batch is running as session14793/core wrapper40712 from

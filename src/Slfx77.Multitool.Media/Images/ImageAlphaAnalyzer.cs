@@ -71,6 +71,7 @@ public static class ImageAlphaAnalyzer
         {
             return nativeFacts;
         }
+
         using var image = Image.LoadAsync<Rgba32>(source, cancellationToken).GetAwaiter().GetResult();
         cancellationToken.ThrowIfCancellationRequested();
         var any = false;
@@ -104,21 +105,24 @@ public static class ImageAlphaAnalyzer
         {
             return null;
         }
+
         var origin = source.Position;
-        var header = ImageHeaderAdmission.TryRead(source, requireCompleteStaticPng: true, cancellationToken);
+        var header = ImageHeaderAdmission.TryRead(source, true, cancellationToken);
         source.Position = origin;
         cancellationToken.ThrowIfCancellationRequested();
         if (header is not { } info ||
-            !ImageFrameDecoder.FitsDimensions(info.Width, info.Height, Array.MaxLength / 4, int.MaxValue))
+            !ImageFramePolicy.FitsDimensions(info.Width, info.Height, Array.MaxLength / 4, int.MaxValue))
         {
             return null;
         }
-        var allowance = (long)ImageFrameDecoder.AllocationLimitMegabytes(info.Width, info.Height) * 1024 * 1024;
+
+        var allowance = (long)ImageFramePolicy.AllocationLimitMegabytes(info.Width, info.Height) * 1024 * 1024;
         if (!StaticImagePixels.Fits(info.Width, info.Height, 4, source.Length - origin, allowance) ||
             !StaticImagePixels.Supports(source, "PNG", cancellationToken))
         {
             return null;
         }
+
         var decoded = StaticImagePixels.Decode(source, "PNG", info.Width, info.Height, allowance, cancellationToken);
         return Analyze(decoded.Pixels.Span, cancellationToken);
     }

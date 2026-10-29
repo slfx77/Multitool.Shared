@@ -84,19 +84,26 @@ public static class ImageFrameDecoder
     /// <summary>Decodes a caller-selected ordinary raster without exposing a third-party decoder or options object.</summary>
     /// <param name="input">Borrowed readable, seekable encoded input; its incoming position is restored.</param>
     /// <param name="formatName">The exact forced format name: PNG, JPEG, GIF, BMP, TIFF, WEBP, PBM, QOI or TGA.</param>
-    /// <param name="validateCompleteImage">Validates all supported animation/TIFF frames before returning frame zero; static formats expose one image.</param>
+    /// <param name="validateCompleteImage">
+    ///     Validates all supported animation/TIFF frames before returning frame zero; static
+    ///     formats expose one image.
+    /// </param>
     /// <param name="skipMetadata">Skips optional metadata parsing; palette and transparency remain required.</param>
     /// <param name="cancellationToken">Cancels reads, copies and publication; original source failures retain identity.</param>
     /// <returns>Independent RGBA8 pixels, without resizing, orientation or ICC/gamma application.</returns>
-    /// <exception cref="InvalidImageContentException">The forced codec rejects the image; codec-specific message text is not stable.</exception>
+    /// <exception cref="InvalidImageContentException">
+    ///     The forced codec rejects the image; codec-specific message text is not
+    ///     stable.
+    /// </exception>
     /// <exception cref="UnknownImageFormatException">The image has no recognized ordinary raster signature.</exception>
     /// <exception cref="NotSupportedException">The source cannot seek/read or the managed decoded-pixel limit is exceeded.</exception>
     /// <exception cref="OperationCanceledException">The original request was canceled.</exception>
     /// <exception cref="AggregateException">Both image work and restoring the borrowed cursor fail.</exception>
     /// <remarks>
-    /// CMYK/YCCK requires the native codec's unprofiled conversion into RGB; profiles are not applied or inferred.
-    /// Complete animation/TIFF calls reserve all decoded canvases plus scratch against Array.MaxLength. This does not bound
-    /// native/process memory. Caller-supplied decoder/options compatibility remains in the separate original overload.
+    ///     CMYK/YCCK requires the native codec's unprofiled conversion into RGB; profiles are not applied or inferred.
+    ///     Complete animation/TIFF calls reserve all decoded canvases plus scratch against Array.MaxLength. This does not
+    ///     bound
+    ///     native/process memory. Caller-supplied decoder/options compatibility remains in the separate original overload.
     /// </remarks>
     public static DecodedImage DecodeFirstFrame(Stream input, string formatName, bool validateCompleteImage,
         bool skipMetadata, CancellationToken cancellationToken = default)
@@ -111,6 +118,7 @@ public static class ImageFrameDecoder
             {
                 throw new NotSupportedException("Decoded image pixels exceed the managed array limit.");
             }
+
             borrowed.Position = 0;
             return DecodeNeutral(borrowed, formatName, validateCompleteImage, skipMetadata,
                 info.Width, info.Height, cancellationToken);
@@ -136,14 +144,17 @@ public static class ImageFrameDecoder
             {
                 throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
             }
+
             return new DecodedImage(width, height, sequence.Frames[0].Pixels);
         }
+
         var policy = new ImageFramePolicy(int.MaxValue, int.MaxValue, int.MaxValue, Array.MaxLength);
         var census = ImageFrameCensus.Read(source, policy, complete ? null : 1, token);
         if (census.Inspection.FrameCount == 0 || (complete && !census.Inspection.IsComplete))
         {
             throw new NotSupportedException(census.Inspection.Diagnostic ?? "The image has no admitted frame.");
         }
+
         using var prefix = complete
             ? new ImageFramePrefixStream(source, 0, null, token)
             : new ImageFramePrefixStream(census, source, 0, token);
@@ -253,12 +264,15 @@ public static class ImageFrameDecoder
             if (census.FormatName == "PNG")
             {
                 var sequence = PngAnimationDecoder.ReadFrames(selected, frameIndex + 1, true, cancellationToken);
-                if (sequence.Width != info.Width || sequence.Height != info.Height || sequence.Frames.Count != frameIndex + 1)
+                if (sequence.Width != info.Width || sequence.Height != info.Height ||
+                    sequence.Frames.Count != frameIndex + 1)
                 {
                     throw new InvalidDataException("Decoded image frames differ from the admitted prefix.");
                 }
+
                 return new DecodedImage(info.Width, info.Height, sequence.Frames[frameIndex].Pixels);
             }
+
             return NativeImageFrames.Decode(selected, census.FormatName!, frameIndex, false, true,
                 info.Width, info.Height, cancellationToken);
         });
@@ -298,10 +312,7 @@ public static class ImageFrameDecoder
     /// <exception cref="ArgumentOutOfRangeException">A policy limit is not positive.</exception>
     public static bool FitsDimensions(int width, int height, int maximumPixels, int maximumEdge)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumPixels);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumEdge);
-        return width > 0 && height > 0 && width <= maximumEdge && height <= maximumEdge &&
-               (long)width * height <= Math.Min(maximumPixels, Array.MaxLength / 4);
+        return ImageFramePolicy.FitsDimensions(width, height, maximumPixels, maximumEdge);
     }
 
     /// <summary>Rejects invalid policy, unavailable sources and cancellation before reading metadata.</summary>
@@ -363,13 +374,6 @@ public static class ImageFrameDecoder
     /// <exception cref="NotSupportedException">The RGBA frame cannot fit in a managed array.</exception>
     internal static int AllocationLimitMegabytes(int width, int height)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
-        var pixelCount = (long)width * height;
-        if (pixelCount > Array.MaxLength / 4)
-            throw new NotSupportedException("Decoded image pixels exceed the managed array limit.");
-        const int bytesPerMebibyte = 1024 * 1024;
-        return Math.Max(128, (int)((pixelCount * 4 + bytesPerMebibyte - 1) / bytesPerMebibyte));
+        return ImageFramePolicy.AllocationLimitMegabytes(width, height);
     }
-
 }

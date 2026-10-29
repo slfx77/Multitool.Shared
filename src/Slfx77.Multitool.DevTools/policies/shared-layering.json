@@ -75,6 +75,7 @@
         "src/Slfx77.Multitool.Media/Images/PspGeTextureLayout.cs",
         "src/Slfx77.Multitool.Media/Images/XenosTextureLayout.cs",
         "src/Slfx77.Multitool.Media/Images/RgbaDdsMipChain.cs",
+        "src/Slfx77.Multitool.Media/Images/ImageAlphaAnalyzer.cs",
         "src/Slfx77.Multitool.Media/Images/ImageFrameCensus.cs",
         "src/Slfx77.Multitool.Media/Images/ImageFramePrefixStream.cs",
         "src/Slfx77.Multitool.Media/Images/ImageHeaderAdmission.cs",

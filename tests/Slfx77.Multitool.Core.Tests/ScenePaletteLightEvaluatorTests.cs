@@ -62,10 +62,10 @@ public sealed class ScenePaletteLightEvaluatorTests
     [Fact]
     public void RampRow()
     {
-        Assert.Equal(13, RampRow(null, 14));
-        Assert.Equal(5, RampRow(null, 5));
-        Assert.Equal(0, RampRow(new Vector3(100, 0, 0), 14));
-        Assert.Equal(6, RampRow(new Vector3(240, 0, 0), 14));
+        Assert.Equal(13, EvaluateRampRow(null, 14));
+        Assert.Equal(5, EvaluateRampRow(null, 5));
+        Assert.Equal(0, EvaluateRampRow(new Vector3(100, 0, 0), 14));
+        Assert.Equal(6, EvaluateRampRow(new Vector3(240, 0, 0), 14));
     }
 
     /// <summary>Exchanging the second and third distances changes the truncated sum (157 against 141).</summary>
@@ -357,7 +357,7 @@ public sealed class ScenePaletteLightEvaluatorTests
     }
 
     /// <summary>Evaluates one OctagonalRampRow from the origin.</summary>
-    private static long RampRow(Vector3? light, long cap)
+    private static long EvaluateRampRow(Vector3? light, long cap)
     {
         var term = ScenePaletteLightTerm.OctagonalRampRow("lights", ScenePaletteLightValue.FromLiteral(13),
             ScenePaletteLightValue.FromLiteral(cap), ScenePaletteLightValue.FromLiteral(13));

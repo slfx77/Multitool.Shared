@@ -109,7 +109,7 @@ internal sealed class ImageFrameCensus
         }
 
         if (width != _width || height != _height ||
-            !ImageFrameDecoder.FitsDimensions(width, height, _policy.MaximumPixels, _policy.MaximumEdge))
+            !ImageFramePolicy.FitsDimensions(width, height, _policy.MaximumPixels, _policy.MaximumEdge))
             return Unsupported("Frame dimensions are nonuniform, invalid or exceed the image policy.");
         var frameBytes = (long)width * height * 4;
         if (_count >= _policy.MaximumFrames)
@@ -176,6 +176,7 @@ internal sealed class ImageFrameCensus
             {
                 return;
             }
+
             if ((descriptor[8] & 128) != 0) Skip(3L << ((descriptor[8] & 7) + 1));
             _ = ReadByte();
             SkipGifBlocks();
@@ -456,7 +457,7 @@ internal sealed class ImageFrameCensus
     /// <summary>Reads one unsigned 24-bit little-endian WebP scalar.</summary>
     private static int ReadUInt24(ReadOnlySpan<byte> bytes)
     {
-        return bytes[0] | bytes[1] << 8 | bytes[2] << 16;
+        return bytes[0] | (bytes[1] << 8) | (bytes[2] << 16);
     }
 
     /// <summary>Reads a TIFF scalar using the container's declared byte order.</summary>

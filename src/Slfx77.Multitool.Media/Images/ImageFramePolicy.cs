@@ -38,4 +38,42 @@ public sealed class ImageFramePolicy
 
     /// <summary>Gets the aggregate RGBA pixel-storage limit, including scratch and returned pixels.</summary>
     public long MaximumDecodedBytes { get; }
+
+    /// <summary>Admits declared dimensions against inclusive caller limits and the managed RGBA array ceiling.</summary>
+    /// <param name="width">The declared frame width.</param>
+    /// <param name="height">The declared frame height.</param>
+    /// <param name="maximumPixels">Positive inclusive pixel-count limit.</param>
+    /// <param name="maximumEdge">Positive inclusive limit for either dimension.</param>
+    /// <returns>False for invalid, oversized or unrepresentable dimensions; otherwise true.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A policy limit is not positive.</exception>
+    /// <remarks>Runs in O(1) time without allocating, reading pixels or acquiring ownership.</remarks>
+    internal static bool FitsDimensions(int width, int height, int maximumPixels, int maximumEdge)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumPixels);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumEdge);
+        return width > 0 && height > 0 && width <= maximumEdge && height <= maximumEdge &&
+               (long)width * height <= Math.Min(maximumPixels, Array.MaxLength / 4);
+    }
+
+    /// <summary>Chooses the existing first-frame allocator-group allowance from admitted RGBA dimensions.</summary>
+    /// <param name="width">The admitted positive first-frame width.</param>
+    /// <param name="height">The admitted positive first-frame height.</param>
+    /// <returns>Whole MiB sufficient for the RGBA frame, at least 128 and at most the rounded managed-array ceiling.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Either dimension is not positive.</exception>
+    /// <exception cref="NotSupportedException">The RGBA frame cannot fit in a managed array.</exception>
+    /// <remarks>
+    ///     Runs in O(1) time without allocating or acquiring ownership. This allocator-group allowance is separate
+    ///     from <see cref="MaximumDecodedBytes" />, which bounds retained prefix, scratch and result RGBA storage;
+    ///     neither value bounds total native codec or process memory.
+    /// </remarks>
+    internal static int AllocationLimitMegabytes(int width, int height)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        var pixelCount = (long)width * height;
+        if (pixelCount > Array.MaxLength / 4)
+            throw new NotSupportedException("Decoded image pixels exceed the managed array limit.");
+        const int bytesPerMebibyte = 1024 * 1024;
+        return Math.Max(128, (int)((pixelCount * 4 + bytesPerMebibyte - 1) / bytesPerMebibyte));
+    }
 }

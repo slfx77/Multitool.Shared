@@ -203,24 +203,30 @@ public sealed class NativeSceneDrawRouteAdmissionTests
         /// <summary>Counts actual releases after the session and last retained lease have retired.</summary>
         internal int Releases { get; private set; }
 
-        /// <inheritdoc />
+        /// <summary>Gets the stable source identity used by draw-route acquisition tests.</summary>
         public string Id => "route-acquisition";
 
-        /// <inheritdoc />
+        /// <summary>Gets the fixture label from its source identity.</summary>
         public string DisplayName => Id;
 
-        /// <inheritdoc />
+        /// <summary>Gets ordinal path comparison for the draw-route source fixture.</summary>
         public StringComparer PathComparer => StringComparer.Ordinal;
 
-        /// <inheritdoc />
+        /// <summary>Rejects enumeration because this fixture only observes source retention.</summary>
+        /// <param name="prefix">Unused enumeration prefix.</param>
+        /// <param name="cancellationToken">Unused token; enumeration is always unsupported.</param>
+        /// <exception cref="NotSupportedException">Enumeration is outside this fixture's supported operations.</exception>
         public IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        /// <inheritdoc />
+        /// <summary>Rejects payload reads because this fixture only observes source retention.</summary>
+        /// <param name="reference">Unused asset reference.</param>
+        /// <param name="cancellationToken">Unused token; payload reads are always unsupported.</param>
+        /// <exception cref="NotSupportedException">Payload access is outside this fixture's supported operations.</exception>
         public ValueTask<Stream> OpenReadAsync(AssetReference reference,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        /// <inheritdoc />
+        /// <summary>Counts each source release and completes synchronously without allocating native route resources.</summary>
         public ValueTask DisposeAsync()
         {
             Releases++;

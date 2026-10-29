@@ -20,6 +20,9 @@ public sealed class Pcm16LoopBlockWaveExporterTests
         output.Write([0xA1, 0xB2, 0xC3]);
         var disposed = false;
 
+        // <summary>Yields reused PCM slices while checking that each prior payload was written before the storage changes.</summary>
+        // <returns>Borrowed slices of the captured array, including an empty block; later advances mutate that same array.</returns>
+        // <remarks>Checks that sampler metadata has not yet been appended and records iterator retirement in finally.</remarks>
         IEnumerable<ReadOnlyMemory<short>> Blocks()
         {
             try
@@ -293,6 +296,8 @@ public sealed class Pcm16LoopBlockWaveExporterTests
         Assert.Equal(path, Assert.Single(Directory.GetFiles(folder.Output)));
     }
 
+    /// <summary>Retains PCM blocks for a single-enumeration fixture with observable moves and injectable production or disposal failures.</summary>
+    /// <param name="blocks">The borrowed block list and sample storage, retained without copying.</param>
     private sealed class ObservedBlocks(IReadOnlyList<ReadOnlyMemory<short>> blocks) : IEnumerable<ReadOnlyMemory<short>>
     {
         internal int Enumerations { get; private set; }
@@ -303,6 +308,9 @@ public sealed class Pcm16LoopBlockWaveExporterTests
         internal IOException? FailureOnMove { get; init; }
         internal IOException? DisposeFailure { get; init; }
 
+        /// <summary>Counts enumeration attempts and creates the fixture's only admitted cursor.</summary>
+        /// <returns>A new cursor borrowing this fixture and its block list.</returns>
+        /// <exception cref="InvalidOperationException">An earlier enumeration was already requested, even if its cursor has retired.</exception>
         public IEnumerator<ReadOnlyMemory<short>> GetEnumerator()
         {
             Enumerations++;
@@ -310,14 +318,23 @@ public sealed class Pcm16LoopBlockWaveExporterTests
             return new Cursor(this, blocks);
         }
 
+        /// <summary>Uses the same single-enumeration guard for a nongeneric enumeration request.</summary>
+        /// <returns>The newly admitted generic cursor exposed as a nongeneric enumerator.</returns>
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
+        /// <summary>Walks the retained block list while reporting advances and retirement to its fixture owner.</summary>
+        /// <param name="owner">The borrowed fixture carrying counters, callbacks and injected failures.</param>
+        /// <param name="blocks">The borrowed block list; neither it nor its sample storage is copied or disposed.</param>
         private sealed class Cursor(ObservedBlocks owner, IReadOnlyList<ReadOnlyMemory<short>> blocks)
             : IEnumerator<ReadOnlyMemory<short>>
         {
             private int _index = -1;
+            /// <summary>Gets the current borrowed block directly by index, requiring a successful advance and no subsequent EOF.</summary>
             public ReadOnlyMemory<short> Current => blocks[_index];
+            /// <summary>Boxes the current memory view for nongeneric enumeration without copying its sample storage.</summary>
             object IEnumerator.Current => Current;
+            /// <summary>Counts the attempt, invokes the move callback and injects any configured failure before advancing the block index.</summary>
+            /// <returns>Whether the advanced index names a block; callbacks and configured failures propagate unchanged.</returns>
             public bool MoveNext()
             {
                 owner.Moves++;
@@ -325,11 +342,15 @@ public sealed class Pcm16LoopBlockWaveExporterTests
                 if (owner.Moves == owner.FailureMove && owner.FailureOnMove is { } failure) { throw failure; }
                 return ++_index < blocks.Count;
             }
+            /// <summary>Records retirement before throwing any configured disposal exception, leaving borrowed blocks untouched.</summary>
+            /// <remarks>The exact injected exception is propagated so the enclosing test can verify preservation of an earlier producer failure.</remarks>
             public void Dispose()
             {
                 owner.Disposed = true;
                 if (owner.DisposeFailure is { } failure) { throw failure; }
             }
+            /// <summary>Rejects rewinding the fixture cursor so consumers must remain single pass.</summary>
+            /// <exception cref="NotSupportedException">Every reset request is unsupported.</exception>
             public void Reset() => throw new NotSupportedException();
         }
     }
@@ -337,6 +358,8 @@ public sealed class Pcm16LoopBlockWaveExporterTests
     private sealed class FailedFlushStream : MemoryStream
     {
         internal int Flushes { get; private set; }
+        /// <summary>Counts the flush attempt and throws a synthetic destination failure without flushing the base stream.</summary>
+        /// <exception cref="IOException">Every attempt injects the independent cleanup failure used by the preservation test.</exception>
         public override void Flush()
         {
             Flushes++;

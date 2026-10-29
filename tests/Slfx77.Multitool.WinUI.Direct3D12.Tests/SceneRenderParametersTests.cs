@@ -46,6 +46,8 @@ public sealed class SceneRenderParametersTests
             ambient ?? Vector3.Zero);
     }
 
+    /// <summary>Forward and light vectors at the supplied finite magnitudes normalize to unit length.</summary>
+    /// <param name="magnitude">A component magnitude covering ordinary, very large and very small vectors.</param>
     [Theory]
     [InlineData(1e38f)]
     [InlineData(3e38f)]
@@ -64,6 +66,7 @@ public sealed class SceneRenderParametersTests
         Assert.Equal(1f, new Vector3(light.X, light.Y, light.Z).Length(), 5);
     }
 
+    /// <summary>Normalizing a large diagonal preserves equal components and the expected unit-vector value.</summary>
     [Fact]
     public void ADiagonalDirectionKeepsItsComponentsEqualAfterNormalising()
     {
@@ -74,6 +77,10 @@ public sealed class SceneRenderParametersTests
         Assert.Equal(0.70710678f, forward.X, 5);
     }
 
+    /// <summary>Both forward and light directions reject the supplied zero or nonfinite vector.</summary>
+    /// <param name="x">Direction X component.</param>
+    /// <param name="y">Direction Y component.</param>
+    /// <param name="z">Direction Z component.</param>
     [Theory]
     [InlineData(0f, 0f, 0f)]
     [InlineData(float.NaN, 0f, 0f)]
@@ -87,6 +94,10 @@ public sealed class SceneRenderParametersTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Build(lightDirection: bad));
     }
 
+    /// <summary>Out-of-range or nonfinite background components are rejected.</summary>
+    /// <param name="r">Linear red component.</param>
+    /// <param name="g">Linear green component.</param>
+    /// <param name="b">Linear blue component.</param>
     [Theory]
     [InlineData(-0.001f, 0f, 0f)]
     [InlineData(0f, 1.001f, 0f)]
@@ -98,6 +109,7 @@ public sealed class SceneRenderParametersTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Build(background: new Vector3(r, g, b)));
     }
 
+    /// <summary>Black and white are accepted exactly at the background-color interval endpoints.</summary>
     [Fact]
     public void TheUnitIntervalEndpointsAreAccepted()
     {
@@ -105,6 +117,8 @@ public sealed class SceneRenderParametersTests
         Assert.Equal(Vector3.One, Build(background: Vector3.One).Background);
     }
 
+    /// <summary>Negative or nonfinite direct-light intensity is rejected.</summary>
+    /// <param name="intensity">The invalid intensity supplied to the parameter constructor.</param>
     [Theory]
     [InlineData(-0.5f)]
     [InlineData(float.NaN)]
@@ -114,6 +128,7 @@ public sealed class SceneRenderParametersTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Build(lightIntensity: intensity));
     }
 
+    /// <summary>Ambient radiance above one is retained while a negative component is rejected.</summary>
     [Fact]
     public void AmbientMayExceedOneButMayNotGoNegative()
     {
@@ -123,6 +138,7 @@ public sealed class SceneRenderParametersTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Build(ambient: new Vector3(-0.1f, 0f, 0f)));
     }
 
+    /// <summary>A NaN matrix entry or eye-position component is rejected.</summary>
     [Fact]
     public void ANonfiniteMatrixOrEyeIsRefused()
     {
@@ -133,6 +149,7 @@ public sealed class SceneRenderParametersTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Build(eye: new Vector3(0f, float.NaN, 0f)));
     }
 
+    /// <summary>Shader-facing vectors pack light intensity into W and ambient RGB with a zero W component.</summary>
     [Fact]
     public void IntensityRidesInTheDirectionsFourthComponentAndAmbientsIsZero()
     {
@@ -145,6 +162,7 @@ public sealed class SceneRenderParametersTests
         Assert.Equal(new Vector4(0.1f, 0.2f, 0.3f, 0f), parameters.Ambient);
     }
 
+    /// <summary>Eye position is retained exactly instead of being treated as a direction.</summary>
     [Fact]
     public void TheEyeIsKeptExactlyRatherThanNormalised()
     {

@@ -33,6 +33,7 @@ public sealed class NativeSceneCameraInputOptionsTests
             orbitRadiansPerHeight, wheelFactorPerDetent, dragThresholdDip, swap);
     }
 
+    /// <summary>Distinct valid angle, gain, wheel, drag and modifier values reach their corresponding policy properties.</summary>
     [Fact]
     public void AValidPolicyKeepsEveryValueItWasGiven()
     {
@@ -47,12 +48,15 @@ public sealed class NativeSceneCameraInputOptionsTests
         Assert.True(options.SwapPanWithControlOrShift);
     }
 
+    /// <summary>A nonunit vertical world-up vector is stored as the positive unit Y axis.</summary>
     [Fact]
     public void TheWorldUpAxisIsNormalised()
     {
         Assert.Equal(new Vector3(0f, 1f, 0f), Options(new Vector3(0f, 12f, 0f)).WorldUp);
     }
 
+    /// <summary>The supplied large and small diagonal world-up vectors retain unit length after normalization.</summary>
+    /// <param name="magnitude">A finite component magnitude that stresses overflow or underflow.</param>
     [Theory]
     [InlineData(1e38f)]
     [InlineData(3e38f)]
@@ -64,6 +68,10 @@ public sealed class NativeSceneCameraInputOptionsTests
         Assert.Equal(1f, Options(new Vector3(magnitude, magnitude, 0f)).WorldUp.Length(), 5);
     }
 
+    /// <summary>A zero or nonfinite world-up fixture is rejected.</summary>
+    /// <param name="x">World-up X component.</param>
+    /// <param name="y">World-up Y component.</param>
+    /// <param name="z">World-up Z component.</param>
     [Theory]
     [InlineData(0f, 0f, 0f)]
     [InlineData(float.NaN, 1f, 0f)]
@@ -73,6 +81,8 @@ public sealed class NativeSceneCameraInputOptionsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(new Vector3(x, y, z)));
     }
 
+    /// <summary>Zero, negative and nonfinite lower polar bounds are rejected.</summary>
+    /// <param name="minimum">The invalid lower polar bound in radians.</param>
     [Theory]
     [InlineData(0.0)]
     [InlineData(-0.1)]
@@ -85,6 +95,8 @@ public sealed class NativeSceneCameraInputOptionsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(minimumPolar: minimum));
     }
 
+    /// <summary>Upper polar bounds at or above pi and nonfinite upper bounds are rejected.</summary>
+    /// <param name="maximum">The invalid upper polar bound in radians.</param>
     [Theory]
     [InlineData(Math.PI)]
     [InlineData(3.2)]
@@ -96,6 +108,7 @@ public sealed class NativeSceneCameraInputOptionsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(maximumPolar: maximum));
     }
 
+    /// <summary>Equal or reversed polar bounds fail while a nonempty interval inside the poles is accepted.</summary>
     [Fact]
     public void ThePolarIntervalMustBeNonEmptyAndCorrectlyOrdered()
     {
@@ -107,6 +120,8 @@ public sealed class NativeSceneCameraInputOptionsTests
         Assert.Equal(3.14, Options(minimumPolar: 0.001, maximumPolar: 3.14).MaximumPolarAngle);
     }
 
+    /// <summary>Wheel factors at either excluded endpoint, beyond them or NaN are rejected.</summary>
+    /// <param name="factor">The invalid per-detent distance factor.</param>
     [Theory]
     [InlineData(0.0)]
     [InlineData(1.0)]
@@ -120,6 +135,7 @@ public sealed class NativeSceneCameraInputOptionsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(wheelFactorPerDetent: factor));
     }
 
+    /// <summary>Wheel factors near both ends of the open unit interval are retained exactly.</summary>
     [Fact]
     public void AWheelFactorJustInsideEitherEndIsAccepted()
     {
@@ -127,6 +143,8 @@ public sealed class NativeSceneCameraInputOptionsTests
         Assert.Equal(0.999, Options(wheelFactorPerDetent: 0.999).WheelFactorPerDetent);
     }
 
+    /// <summary>Zero, negative and nonfinite orbit gains are rejected.</summary>
+    /// <param name="gain">The invalid rotation gain in radians per viewport height.</param>
     [Theory]
     [InlineData(0.0)]
     [InlineData(-1.0)]
@@ -137,6 +155,8 @@ public sealed class NativeSceneCameraInputOptionsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(orbitRadiansPerHeight: gain));
     }
 
+    /// <summary>Zero, negative and nonfinite drag thresholds are rejected.</summary>
+    /// <param name="threshold">The invalid drag threshold in device-independent pixels.</param>
     [Theory]
     [InlineData(0.0)]
     [InlineData(-2.0)]
@@ -148,6 +168,7 @@ public sealed class NativeSceneCameraInputOptionsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(dragThresholdDip: threshold));
     }
 
+    /// <summary>Invalid scalar policy values identify their own constructor parameters in the exceptions.</summary>
     [Fact]
     public void EachRejectionNamesTheParameterItRejected()
     {

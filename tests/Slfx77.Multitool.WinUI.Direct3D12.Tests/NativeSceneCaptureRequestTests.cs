@@ -9,6 +9,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// <summary>Pins capture request validation and the clip-local time policy.</summary>
 public sealed class NativeSceneCaptureRequestTests
 {
+    /// <summary>Creates a finite perspective appearance looking toward the origin for capture-request validation.</summary>
     private static NativeSceneAppearance Appearance()
     {
         return new NativeSceneAppearance(
@@ -93,6 +94,7 @@ public sealed class NativeSceneCaptureRequestTests
         Assert.Same(state.Camera, request.Appearance.Camera);
     }
 
+    /// <summary>Defaults select opaque rest capture and provide target and depth capacity for AWE's largest fixture size.</summary>
     [Fact]
     public void DefaultsAreOpaqueRestPoseWithBoundedBudgets()
     {
@@ -110,6 +112,9 @@ public sealed class NativeSceneCaptureRequestTests
         Assert.True(request.MaximumTargetBytes >= 33_554_432L * 4);
     }
 
+    /// <summary>Invalid texture dimensions are rejected at request construction.</summary>
+    /// <param name="width">Requested physical pixel width.</param>
+    /// <param name="height">Requested physical pixel height.</param>
     [Theory]
     [InlineData(0, 10)]
     [InlineData(10, 0)]
@@ -120,12 +125,15 @@ public sealed class NativeSceneCaptureRequestTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new NativeSceneCaptureRequest(width, height, Appearance()));
     }
 
+    /// <summary>Capture construction rejects a missing camera and lighting appearance.</summary>
     [Fact]
     public void AppearanceIsRequired()
     {
         Assert.Throws<ArgumentNullException>(() => new NativeSceneCaptureRequest(10, 10, null!));
     }
 
+    /// <summary>An out-of-range or NaN background alpha is rejected.</summary>
+    /// <param name="alpha">The invalid clear alpha.</param>
     [Theory]
     [InlineData(-0.01f)]
     [InlineData(1.01f)]
@@ -136,6 +144,8 @@ public sealed class NativeSceneCaptureRequestTests
             new NativeSceneCaptureRequest(10, 10, Appearance()) { BackgroundAlpha = alpha });
     }
 
+    /// <summary>Negative, nonfinite or Float32-overflowing capture times are rejected.</summary>
+    /// <param name="seconds">The invalid requested time in seconds.</param>
     [Theory]
     [InlineData(-1d)]
     [InlineData(double.NaN)]
@@ -147,6 +157,7 @@ public sealed class NativeSceneCaptureRequestTests
             new NativeSceneCaptureRequest(10, 10, Appearance()) { TimeSeconds = seconds });
     }
 
+    /// <summary>Invalid clip selection, absent limit owners and nonpositive target or readback budgets are rejected.</summary>
     [Fact]
     public void NegativeClipAndMissingBudgetsAreRejected()
     {
@@ -162,6 +173,7 @@ public sealed class NativeSceneCaptureRequestTests
             { MaximumReadbackBytes = -1 });
     }
 
+    /// <summary>Clip time wraps only when looping is enabled and a positive authored duration is available.</summary>
     [Fact]
     public void LoopingClipsWrapAtTheirAuthoredDurationWhileOthersKeepAbsoluteTime()
     {

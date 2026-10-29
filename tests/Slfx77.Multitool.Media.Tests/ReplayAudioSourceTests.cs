@@ -258,6 +258,9 @@ public sealed class ReplayAudioSourceTests
     {
         var token = TestContext.Current.CancellationToken;
         var cursors = new List<ReplayAudioTestSource>();
+        // <summary>Creates and records a fresh twenty-frame cursor for the independent playback and analysis position assertions.</summary>
+        // <param name="cancellationToken">Cancellation checked before allocating or recording a cursor.</param>
+        // <returns>A new independently owned audio source for the replay wrapper to retire.</returns>
         ValueTask<IAudioSource> Open(CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();

@@ -350,12 +350,17 @@ public sealed class MapTileStreamPlannerTests
         internal int? Answer { get; init; }
 
         /// <inheritdoc />
+        /// <summary>Returns the fixed generation used to isolate planner geometry and level-selection behavior.</summary>
         public long Generation => 1;
 
         /// <inheritdoc />
+        /// <summary>Returns the shared test ladder without loading or generating any tile pixels.</summary>
         public IReadOnlyList<MapTileLevel> Levels => Ladder;
 
         /// <inheritdoc />
+        /// <summary>Records the requested density and selects either the injected answer or the fixture ladder covering level.</summary>
+        /// <param name="pixelsPerMapUnit">The density supplied by the planner.</param>
+        /// <returns>The explicit answer when configured; otherwise the finest level at density one or above, or a covering coarser level.</returns>
         public int SelectLevel(double pixelsPerMapUnit)
         {
             LastDensity = pixelsPerMapUnit;
@@ -368,6 +373,11 @@ public sealed class MapTileStreamPlannerTests
         }
 
         /// <inheritdoc />
+        /// <summary>Rejects tile loading so planner tests fail if planning unexpectedly requests raster pixels.</summary>
+        /// <param name="key">The unused requested tile identity.</param>
+        /// <param name="cancellationToken">The unused request token.</param>
+        /// <returns>No raster; this fixture always throws.</returns>
+        /// <exception cref="NotSupportedException">Planner-only fixtures cannot load tiles.</exception>
         public ValueTask<MapRaster?> LoadTileAsync(MapTileKey key, CancellationToken cancellationToken = default)
         {
             throw new NotSupportedException("The planner never loads a tile.");

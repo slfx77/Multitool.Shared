@@ -44,11 +44,13 @@ public sealed class NativeSceneAppearanceTests
         Assert.Same(moved.Lens, filled.Lens);
     }
 
+    /// <summary>Creates a camera at negative Z looking along positive Z with Y up.</summary>
     private static CameraPose Pose()
     {
         return new CameraPose(new Vector3(0f, 0f, -5f), Vector3.UnitZ, Vector3.UnitY);
     }
 
+    /// <summary>Creates the finite perspective lens used by the appearance fixtures.</summary>
     private static CameraLens Lens()
     {
         return CameraLens.Perspective(1f, 0.1f, 100f);
@@ -63,6 +65,7 @@ public sealed class NativeSceneAppearanceTests
             lightDirection ?? -Vector3.UnitZ, intensity, ambient ?? Vector3.Zero);
     }
 
+    /// <summary>A scaled light direction is stored with unit length and the same orientation.</summary>
     [Fact]
     public void TheLightDirectionIsStoredNormalised()
     {
@@ -74,6 +77,7 @@ public sealed class NativeSceneAppearanceTests
         Assert.Equal(new Vector3(0f, 0f, -1f), appearance.LightDirection);
     }
 
+    /// <summary>Intensity and ambient radiance above one are retained without color-range clamping.</summary>
     [Fact]
     public void IntensityAndAmbientAreStoredExactlyAsGiven()
     {
@@ -85,6 +89,7 @@ public sealed class NativeSceneAppearanceTests
         Assert.Equal(new Vector3(4f, 0.5f, 0f), appearance.Ambient);
     }
 
+    /// <summary>Replacing camera pose and lens preserves background, light direction, intensity and ambient.</summary>
     [Fact]
     public void WithCameraCarriesEveryLightingValueAcrossUnchanged()
     {
@@ -101,6 +106,7 @@ public sealed class NativeSceneAppearanceTests
         Assert.Equal(original.Ambient, moved.Ambient);
     }
 
+    /// <summary>Fifty camera replacements leave all stored lighting and background values equal to the original.</summary>
     [Fact]
     public void RepeatedCameraChangesDoNotAccumulateAnyLightingChange()
     {
@@ -119,6 +125,7 @@ public sealed class NativeSceneAppearanceTests
         Assert.Equal(original.Background, moved.Background);
     }
 
+    /// <summary>Camera replacement creates a different camera while preserving the original camera and lens references.</summary>
     [Fact]
     public void WithCameraLeavesTheSourceUntouched()
     {
@@ -134,6 +141,7 @@ public sealed class NativeSceneAppearanceTests
         Assert.NotSame(original.Camera, moved.Camera);
     }
 
+    /// <summary>Camera replacement rejects a missing pose or lens.</summary>
     [Fact]
     public void TheReplacementCameraIsValidatedRatherThanTakenOnTrust()
     {
@@ -143,6 +151,7 @@ public sealed class NativeSceneAppearanceTests
         Assert.Throws<ArgumentNullException>(() => original.WithCamera(Pose(), null!));
     }
 
+    /// <summary>Appearance construction rejects zero light direction, negative radiance and out-of-range background color.</summary>
     [Fact]
     public void InvalidLightingIsRefusedAtConstruction()
     {
@@ -154,6 +163,7 @@ public sealed class NativeSceneAppearanceTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Appearance(ambient: new Vector3(-1f, 0f, 0f)));
     }
 
+    /// <summary>Created frames retain the requested aspect ratio, including a nonsquare viewport.</summary>
     [Fact]
     public void CreateFrameUsesTheAspectItIsGivenRatherThanTheValidationAspect()
     {
@@ -165,6 +175,7 @@ public sealed class NativeSceneAppearanceTests
         Assert.Equal(2.5f, appearance.CreateFrame(2.5f).AspectRatio);
     }
 
+    /// <summary>Render parameters carry the appearance intensity and ambient with the supplied frame's eye position.</summary>
     [Fact]
     public void CreateParametersReusesTheStoredLightingWithTheSuppliedFrame()
     {

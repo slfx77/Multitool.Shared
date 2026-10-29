@@ -25,6 +25,7 @@ internal sealed class ReplayAudioTestSource : ISeekableAudioSource, IAudioAnalys
     public long? FrameCount { get; set; }
 
     /// <inheritdoc />
+    /// <summary>Advertises no native seeking so the wrapper must open an independent cursor and replay frames.</summary>
     public DecodedMediaSeekKind SeekKind => DecodedMediaSeekKind.None;
 
     /// <inheritdoc />
@@ -70,6 +71,12 @@ internal sealed class ReplayAudioTestSource : ISeekableAudioSource, IAudioAnalys
     public static float Sample(long frame, int channel) => (frame % 1000) / 1000f * (channel % 2 == 0 ? 1 : -1);
 
     /// <inheritdoc />
+    /// <summary>Renders deterministic complete frames, advances the fixture cursor and invokes its post-read hook before reporting a count.</summary>
+    /// <param name="samples">Caller-owned interleaved output memory; tests provide valid channel metadata before admitted reads.</param>
+    /// <param name="cancellationToken">Checked with disposal before rendering; cancellation triggered by the hook is left for the wrapper to observe.</param>
+    /// <returns>The number of float samples written unless ReportedSampleCount deliberately substitutes an invalid result.</returns>
+    /// <remarks>Records requested frames and honors the fixture's short-read limit and actual extent, independently of declared FrameCount.
+    /// No automatic rollback occurs when the post-read hook cancels or throws.</remarks>
     public ValueTask<int> ReadAsync(Memory<float> samples, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
@@ -86,10 +93,17 @@ internal sealed class ReplayAudioTestSource : ISeekableAudioSource, IAudioAnalys
     }
 
     /// <inheritdoc />
+    /// <summary>Returns an unsupported-seek failure for every request, requiring independent replay instead.</summary>
+    /// <param name="frameIndex">The requested position, ignored without moving the fixture cursor.</param>
+    /// <param name="cancellationToken">Unused; even canceled requests receive the same unsupported-seek failure.</param>
+    /// <returns>A faulted operation containing NotSupportedException.</returns>
     public ValueTask<long> SeekAsync(long frameIndex, CancellationToken cancellationToken = default) =>
         ValueTask.FromException<long>(new NotSupportedException("The fixture requires independent replay."));
 
     /// <inheritdoc />
+    /// <summary>Counts a live identity query and returns the configured identity without reading or moving PCM.</summary>
+    /// <param name="cancellationToken">Cancellation checked after disposal admission and before counting the query.</param>
+    /// <returns>The same configured identity reference, or null when none was supplied.</returns>
     public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
@@ -99,6 +113,9 @@ internal sealed class ReplayAudioTestSource : ISeekableAudioSource, IAudioAnalys
     }
 
     /// <inheritdoc />
+    /// <summary>Counts each cleanup attempt, preserves the cursor while configured failures remain, and then marks it disposed.</summary>
+    /// <returns>A faulted operation with the exact retained DisposalFailure, or completed cleanup when no failures remain.</returns>
+    /// <remarks>Each injected failure decrements the remaining count; repeated successful calls are still counted to expose duplicate retirement.</remarks>
     public ValueTask DisposeAsync()
     {
         DisposalAttempts++;

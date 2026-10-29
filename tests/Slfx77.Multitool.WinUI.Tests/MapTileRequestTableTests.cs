@@ -215,6 +215,8 @@ public sealed class MapTileRequestTableTests
         Assert.False(table.Request(B));
     }
 
+    /// <summary>Checks every queued-drop route releases the table-owned arrival exactly once even when followed by another cancellation.</summary>
+    /// <param name="action">The retain, cancellation, generation-change or failure route to exercise.</param>
     [Theory]
     [InlineData("retain")]
     [InlineData("cancel")]
@@ -239,6 +241,7 @@ public sealed class MapTileRequestTableTests
         Assert.Equal(0, table.QueuedCount);
     }
 
+    /// <summary>Checks an arrival without a matching request is rejected without invoking the table release callback.</summary>
     [Fact]
     public void RejectedArrivalLeavesOwnershipWithCaller()
     {
@@ -248,6 +251,7 @@ public sealed class MapTileRequestTableTests
         Assert.Empty(releases);
     }
 
+    /// <summary>Checks partial dequeue transfers only the selected arrival and later cancellation releases only the entry still owned by the table.</summary>
     [Fact]
     public void PartialDequeueTransfersExactlyThoseEntriesBeforeLaterQueueCancellation()
     {
@@ -267,6 +271,7 @@ public sealed class MapTileRequestTableTests
         Assert.False(table.TryGetState(A, out _));
     }
 
+    /// <summary>Checks dequeuing into the table's own queue is rejected before any value or queued state changes.</summary>
     [Fact]
     public void DequeueRejectsQueueAliasBeforeAnyTransfer()
     {
@@ -281,6 +286,7 @@ public sealed class MapTileRequestTableTests
         Assert.Equal(State.Queued, state);
     }
 
+    /// <summary>Checks release callbacks observe the committed generation and detached queue, and a reentrant throwing release is counted without interrupting remaining cleanup.</summary>
     [Fact]
     public void ThrowingReentrantReleaseSeesCommittedGenerationAndAllDetachedArrivals()
     {

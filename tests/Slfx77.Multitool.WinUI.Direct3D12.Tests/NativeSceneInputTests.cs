@@ -421,6 +421,7 @@ public sealed class NativeSceneInputTests
             [new SceneMaterial("m", Vector4.One)], [], []);
     }
 
+    /// <summary>Repeated disposal of an unclaimed input releases its owner once and clears the retained reference.</summary>
     [Fact]
     public async Task AnUnclaimedInputReleasesItsSourceExactlyOnce()
     {
@@ -435,6 +436,7 @@ public sealed class NativeSceneInputTests
         Assert.Null(input.RetainedSourceOwner);
     }
 
+    /// <summary>Disposal leaves a claimed input's owner retained for the claimant to release.</summary>
     [Fact]
     public async Task DisposingAClaimedInputDoesNotReleaseTheSource()
     {
@@ -450,6 +452,7 @@ public sealed class NativeSceneInputTests
         Assert.Same(owner, input.RetainedSourceOwner);
     }
 
+    /// <summary>Repeated claimant release calls retire the source owner exactly once.</summary>
     [Fact]
     public async Task TheClaimantReleasesThroughItsOwnRoute()
     {
@@ -463,6 +466,7 @@ public sealed class NativeSceneInputTests
         Assert.Equal(1, owner.Releases);
     }
 
+    /// <summary>A second claim is refused with the ownership-transfer diagnostic.</summary>
     [Fact]
     public void AnInputCanBeClaimedOnlyOnce()
     {
@@ -473,6 +477,7 @@ public sealed class NativeSceneInputTests
             Assert.Throws<InvalidOperationException>(input.Claim).Message, StringComparison.Ordinal);
     }
 
+    /// <summary>Claiming an already disposed input throws an object-disposed exception.</summary>
     [Fact]
     public async Task AnInputCannotBeClaimedAfterItsOwnDisposalStarted()
     {
@@ -482,6 +487,7 @@ public sealed class NativeSceneInputTests
         Assert.Throws<ObjectDisposedException>(input.Claim);
     }
 
+    /// <summary>Failed disposal reports the exact cause, input and retained owner after one cleanup attempt.</summary>
     [Fact]
     public async Task AFailedOwnerIsReportedAndRetainedRatherThanRetried()
     {
@@ -500,6 +506,7 @@ public sealed class NativeSceneInputTests
         Assert.Equal(1, owner.Releases);
     }
 
+    /// <summary>Repeated disposal returns the same cleanup exception without invoking the failed owner again.</summary>
     [Fact]
     public async Task ARepeatedDisposeAfterAFailureReturnsTheSameFailureWithoutCallingTheOwnerAgain()
     {
@@ -513,6 +520,7 @@ public sealed class NativeSceneInputTests
         Assert.Equal(1, owner.Releases);
     }
 
+    /// <summary>An input backed only by its document disposes without introducing a retained owner.</summary>
     [Fact]
     public async Task AnInputWithNoSourceOwnerDisposesCleanly()
     {
@@ -523,6 +531,8 @@ public sealed class NativeSceneInputTests
         Assert.Null(input.RetainedSourceOwner);
     }
 
+    /// <summary>Rejecting an invalid scene index leaves source cleanup to the caller.</summary>
+    /// <param name="sceneIndex">An index outside the single-scene fixture.</param>
     [Theory]
     [InlineData(-1)]
     [InlineData(1)]
@@ -539,12 +549,14 @@ public sealed class NativeSceneInputTests
         Assert.Equal(1, owner.Releases);
     }
 
+    /// <summary>Construction rejects a missing document before an input can be used.</summary>
     [Fact]
     public void ANullDocumentIsRefused()
     {
         Assert.Throws<ArgumentNullException>(() => new NativeSceneInput(null!, 0));
     }
 
+    /// <summary>Scene-index validation admits the second scene of a two-scene document.</summary>
     [Fact]
     public void TheSecondSceneOfATwoSceneDocumentIsAValidIndex()
     {
@@ -553,6 +565,7 @@ public sealed class NativeSceneInputTests
         Assert.Equal(1, new NativeSceneInput(Document(2), 1).SceneIndex);
     }
 
+    /// <summary>The input retains the supplied document instance without copying or replacing it.</summary>
     [Fact]
     public void TheDocumentIsRetainedExactlyAsGiven()
     {
@@ -561,6 +574,7 @@ public sealed class NativeSceneInputTests
         Assert.Same(document, new NativeSceneInput(document, 0).Document);
     }
 
+    /// <summary>Wrapping a typed cleanup failure preserves the original underlying cause.</summary>
     [Fact]
     public async Task ANestedCleanupFailureIsUnwrappedToItsOriginalCause()
     {
@@ -576,6 +590,7 @@ public sealed class NativeSceneInputTests
         await Task.CompletedTask;
     }
 
+    /// <summary>A cleanup exception retains both failures and orders preparation before cleanup in its aggregate cause.</summary>
     [Fact]
     public void APreparationFailureIsCarriedAlongsideTheCleanupFailure()
     {
@@ -605,22 +620,29 @@ public sealed class NativeSceneInputTests
         /// <summary>Counts completed source retirement independently of attempted cleanup.</summary>
         internal int SuccessfulReleases => Volatile.Read(ref _successfulReleases);
 
-        /// <inheritdoc />
+        /// <summary>Gets the source identity supplied to the lifecycle fixture.</summary>
         public string Id => id;
-        /// <inheritdoc />
+        /// <summary>Gets the fixture label, which is the supplied source identity.</summary>
         public string DisplayName => id;
-        /// <inheritdoc />
+        /// <summary>Gets ordinal path comparison for the lifecycle fixture.</summary>
         public StringComparer PathComparer => StringComparer.Ordinal;
 
-        /// <inheritdoc />
+        /// <summary>Rejects enumeration because this fixture exercises source ownership only.</summary>
+        /// <param name="prefix">Unused enumeration prefix.</param>
+        /// <param name="cancellationToken">Unused token; enumeration is always unsupported.</param>
+        /// <exception cref="NotSupportedException">Enumeration is outside this fixture's supported operations.</exception>
         public IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        /// <inheritdoc />
+        /// <summary>Rejects payload reads because this fixture exercises source ownership only.</summary>
+        /// <param name="reference">Unused asset reference.</param>
+        /// <param name="cancellationToken">Unused token; payload reads are always unsupported.</param>
+        /// <exception cref="NotSupportedException">Payload access is outside this fixture's supported operations.</exception>
         public ValueTask<Stream> OpenReadAsync(AssetReference reference,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        /// <inheritdoc />
+        /// <summary>Counts the cleanup attempt, awaits its optional callback and counts success only after that callback completes.</summary>
+        /// <remarks>Callback failures propagate and leave the successful-release count unchanged.</remarks>
         public async ValueTask DisposeAsync()
         {
             var attempt = Interlocked.Increment(ref _releases);
@@ -634,6 +656,7 @@ public sealed class NativeSceneInputTests
     {
         public int Releases { get; private set; }
 
+        /// <summary>Counts each release call and returns either a completed operation or the configured failure.</summary>
         public ValueTask DisposeAsync()
         {
             Releases++;

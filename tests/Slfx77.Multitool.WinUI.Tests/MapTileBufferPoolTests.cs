@@ -8,6 +8,7 @@ namespace Slfx77.Multitool.WinUI.Tests;
 /// <summary>Exercises actual rental capacity, retirement and cross-request retention, without a renderer.</summary>
 public sealed class MapTileBufferPoolTests
 {
+    /// <summary>Checks live rentals never share an array and an exact-length returned array is reused with its dirty bytes intact.</summary>
     [Fact]
     public void ExactLengthReturnsReuseDirtyBytesOnlyAfterOwnerRelease()
     {
@@ -26,6 +27,7 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(1, pool.Diagnostics.Reuses);
     }
 
+    /// <summary>Checks source and scratch returns from separate requests share both idle-byte and idle-array caps and retain separate rent counters.</summary>
     [Fact]
     public void AllSourcesAndScratchShareBothIdleCaps()
     {
@@ -44,6 +46,7 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(0, pool.Diagnostics.LiveArrays);
     }
 
+    /// <summary>Checks a rental larger than the idle-byte cap is usable at its requested length but is not cached on return.</summary>
     [Fact]
     public void OversizedRentalIsUsableButNotRetained()
     {
@@ -53,6 +56,9 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(0, pool.Diagnostics.IdleBytes);
     }
 
+    /// <summary>Checks either a zero idle-byte cap or zero idle-array cap prevents returned arrays from being retained.</summary>
+    /// <param name="bytes">The idle-byte cap.</param>
+    /// <param name="arrays">The idle-array cap.</param>
     [Theory]
     [InlineData(0, 4)]
     [InlineData(32, 0)]
@@ -63,6 +69,7 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(0, pool.Diagnostics.IdleArrays);
     }
 
+    /// <summary>Checks closing a source rental capability rejects new source rents while preserving transferred memory and the separate scratch capability.</summary>
     [Fact]
     public void ClosedProducerCapabilityDoesNotReleaseTransferredMemoryOrCloseScratch()
     {
@@ -77,6 +84,7 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(2, pool.Diagnostics.LiveArrays);
     }
 
+    /// <summary>Checks a pool reset rejects delayed source and scratch rents from an older request before allocation while a new request can rent.</summary>
     [Fact]
     public void DispatchEpochRejectsDelayedOldSourceAndScratchRentsAfterReset()
     {
@@ -91,6 +99,7 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(1, pool.Diagnostics.SourceRents);
     }
 
+    /// <summary>Checks reset preserves outstanding pixel contents and a late return from the old epoch cannot populate the new idle cache.</summary>
     [Fact]
     public void LateOldReturnCannotRefillNewEpochAndCannotInvalidateLivePixels()
     {
@@ -106,6 +115,7 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(0, pool.Diagnostics.LiveArrays);
     }
 
+    /// <summary>Checks old requests cannot add worker or UI conversion counts after an epoch reset, while a current request can.</summary>
     [Fact]
     public void OldConversionCannotContaminateNewEpochCounters()
     {
@@ -123,6 +133,7 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(1, pool.Diagnostics.WorkerConversions);
     }
 
+    /// <summary>Checks pool disposal rejects new rents without invalidating outstanding memory and repeated owner disposal leaves no live or idle bytes.</summary>
     [Fact]
     public void PoolDisposalRejectsRentsButOutstandingMemoryLivesUntilReturn()
     {
@@ -138,6 +149,8 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(0, pool.Diagnostics.IdleArrays);
     }
 
+    /// <summary>Checks sixteen concurrent source rentals have distinct live arrays and duplicate disposal returns each array once.</summary>
+    /// <returns>Completion after concurrent rental and disposal tasks have finished.</returns>
     [Fact]
     public async Task ConcurrentSourcesNeverShareALiveArrayAndReturnOnce()
     {
@@ -150,6 +163,7 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(16, pool.Diagnostics.IdleArrays);
     }
 
+    /// <summary>Checks two streamers retain their own allowed idle bytes rather than sharing an implicit process-wide cap.</summary>
     [Fact]
     public void SeparateStreamersHaveSeparateBudgetsRatherThanAClaimedProcessCap()
     {
@@ -159,12 +173,18 @@ public sealed class MapTileBufferPoolTests
         Assert.Equal(16, a.Diagnostics.IdleBytes + b.Diagnostics.IdleBytes);
     }
 
+    /// <summary>Checks a negative byte or array cap is refused when constructing the pool.</summary>
+    /// <param name="bytes">The candidate idle-byte cap.</param>
+    /// <param name="count">The candidate idle-array cap.</param>
     [Theory]
     [InlineData(-1, 1)]
     [InlineData(1, -1)]
     public void InvalidCapsAreRejected(long bytes, int count) =>
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapTileBufferPool(bytes, count));
 
+    /// <summary>Extracts the backing array only after asserting that the rental occupies its entire array from offset zero.</summary>
+    /// <param name="memory">The exact-size rental to inspect.</param>
+    /// <returns>The original array used for identity comparisons.</returns>
     private static byte[] Array(Memory<byte> memory)
     {
         Assert.True(MemoryMarshal.TryGetArray((ReadOnlyMemory<byte>)memory, out var segment));

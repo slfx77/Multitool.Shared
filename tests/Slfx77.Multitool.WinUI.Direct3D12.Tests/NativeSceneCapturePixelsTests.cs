@@ -49,6 +49,7 @@ public sealed class NativeSceneCapturePixelsTests
         Assert.Equal([1, 2, 3, 4], bgra);
     }
 
+    /// <summary>Converting opaque BGRA pixels to straight RGBA swaps red and blue without changing channel values.</summary>
     [Fact]
     public void OpaquePixelsOnlySwapRedAndBlue()
     {
@@ -59,6 +60,7 @@ public sealed class NativeSceneCapturePixelsTests
         Assert.Equal([30, 20, 10, 255, 50, 100, 200, 255], rgba);
     }
 
+    /// <summary>Zero-alpha captured color converts to transparent black.</summary>
     [Fact]
     public void FullyTransparentPixelsBecomeTransparentBlack()
     {
@@ -68,6 +70,7 @@ public sealed class NativeSceneCapturePixelsTests
         Assert.Equal([0, 0, 0, 0], NativeSceneCapturePixels.ToStraightRgba(bgra, 1, 1));
     }
 
+    /// <summary>Unpremultiplying half-covered sRGB white recovers near-white RGB and preserves its alpha.</summary>
     [Fact]
     public void HalfCoveredWhiteIsRestoredInLinearLight()
     {
@@ -84,6 +87,7 @@ public sealed class NativeSceneCapturePixelsTests
         Assert.Equal(128, rgba[3]);
     }
 
+    /// <summary>Unpremultiplying half-covered midgray restores its straight red channel within the asserted tolerance.</summary>
     [Fact]
     public void HalfCoveredMidGrayIsNotLeftDarkened()
     {
@@ -96,6 +100,7 @@ public sealed class NativeSceneCapturePixelsTests
         Assert.Equal(128, rgba[3]);
     }
 
+    /// <summary>Capture conversion rejects a buffer-size mismatch and a zero physical dimension.</summary>
     [Fact]
     public void MismatchedDimensionsAreRejected()
     {

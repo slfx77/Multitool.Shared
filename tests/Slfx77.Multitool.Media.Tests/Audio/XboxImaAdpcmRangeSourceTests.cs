@@ -264,9 +264,15 @@ public sealed class XboxImaAdpcmRangeSourceTests
         internal int MaximumReadRequest { get; private set; }
         internal long MaximumReadEnd { get; private set; }
         internal IOException? LengthFailure { get; set; }
+        /// <summary>Reports the configured read capability only while this range fixture has not been disposed.</summary>
         public override bool CanRead => !_disposed && readable;
+        /// <summary>Reports the configured seek capability only while this range fixture has not been disposed.</summary>
         public override bool CanSeek => !_disposed && seekable;
+        /// <summary>Reports no write capability for the fixed mapped test bytes.</summary>
         public override bool CanWrite => false;
+        /// <summary>Counts live length queries, propagates an injected error, or returns the reported or checked mapped extent.</summary>
+        /// <remarks>A supplied extent may deliberately be negative or exceed the backing array to exercise source admission.</remarks>
+        /// <exception cref="ObjectDisposedException">The fixture has been disposed; this rejected query is not counted.</exception>
         public override long Length
         {
             get
@@ -277,6 +283,9 @@ public sealed class XboxImaAdpcmRangeSourceTests
                 return reportedLength ?? checked(mappedOrigin + bytes.LongLength);
             }
         }
+        /// <summary>Gets or sets the synthetic absolute cursor, rejecting negative positions without enforcing the mapped range.</summary>
+        /// <remarks>Position access does not check disposal or the advertised seek capability; bounded reads perform their own admission.</remarks>
+        /// <exception cref="ArgumentOutOfRangeException">The assigned position is negative.</exception>
         public override long Position
         {
             get => _position;
@@ -286,7 +295,17 @@ public sealed class XboxImaAdpcmRangeSourceTests
                 _position = value;
             }
         }
+        /// <summary>Passes the requested array segment to the same fragmented range-checked read used by span callers.</summary>
+        /// <param name="buffer">The caller-owned destination array.</param>
+        /// <param name="offset">The first destination byte to fill.</param>
+        /// <param name="count">The requested destination length, checked in full against the declared data range.</param>
+        /// <returns>The copied byte count, at most five; segment and range failures propagate.</returns>
         public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+        /// <summary>Admits the whole request against the declared range, then copies at most five mapped bytes and records the observed extent.</summary>
+        /// <param name="buffer">Caller-owned writable storage; bytes after the returned count remain untouched.</param>
+        /// <returns>The copied byte count, or zero for an admitted request at mapped EOF.</returns>
+        /// <exception cref="IOException">The request escapes the declared range or the cursor lies outside the mapped test bytes.</exception>
+        /// <remarks>Disposed or unreadable fixtures reject reads before counters change. Admitted calls count even at EOF.</remarks>
         public override int Read(Span<byte> buffer)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
@@ -306,11 +325,20 @@ public sealed class XboxImaAdpcmRangeSourceTests
             MaximumReadEnd = Math.Max(MaximumReadEnd, _position);
             return count;
         }
+        /// <summary>Checks cancellation before executing the fixture's synchronous fragmented read.</summary>
+        /// <param name="buffer">Caller-owned writable storage used only during this call.</param>
+        /// <param name="cancellationToken">Cancellation checked before range admission, reads or counter updates.</param>
+        /// <returns>An already completed operation containing the copied byte count; synchronous read failures propagate directly.</returns>
         public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             return ValueTask.FromResult(Read(buffer.Span));
         }
+        /// <summary>Computes a checked absolute position from the requested origin without constraining it to the mapped range.</summary>
+        /// <param name="offset">The signed displacement from the selected origin.</param>
+        /// <param name="origin">Beginning, current position or the observable Length property; other values are rejected.</param>
+        /// <returns>The assigned nonnegative position; overflow, invalid origin and length-query failures propagate.</returns>
+        /// <remarks>The method does not enforce the advertised seek capability; only end-relative seeks check disposal through Length.</remarks>
         public override long Seek(long offset, SeekOrigin origin)
         {
             var start = origin switch
@@ -323,9 +351,21 @@ public sealed class XboxImaAdpcmRangeSourceTests
             Position = checked(start + offset);
             return Position;
         }
+        /// <summary>Does nothing because the fixture exposes fixed read-only bytes and has no buffered output.</summary>
         public override void Flush() { }
+        /// <summary>Rejects every resize request without changing mapped bytes or reported length.</summary>
+        /// <param name="value">The requested length, ignored.</param>
+        /// <exception cref="NotSupportedException">The fixture does not support resizing.</exception>
         public override void SetLength(long value) => throw new NotSupportedException();
+        /// <summary>Rejects every write without inspecting or retaining the supplied buffer.</summary>
+        /// <param name="buffer">The unused caller-owned source array.</param>
+        /// <param name="offset">The unused source offset.</param>
+        /// <param name="count">The unused source count.</param>
+        /// <exception cref="NotSupportedException">The fixture exposes read-only mapped bytes.</exception>
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        /// <summary>Counts each explicit disposal and marks the fixture closed before delegating to Stream cleanup.</summary>
+        /// <param name="disposing">Whether to count this call and close read and seek capability.</param>
+        /// <remarks>Repeated explicit calls remain counted, allowing tests to detect duplicate ownership release.</remarks>
         protected override void Dispose(bool disposing)
         {
             if (disposing)

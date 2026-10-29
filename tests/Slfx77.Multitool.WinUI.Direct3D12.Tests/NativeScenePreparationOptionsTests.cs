@@ -34,12 +34,17 @@ public sealed class NativeScenePreparationOptionsTests
             { DisplayFiltering = null! });
     }
 
+    /// <summary>Creates preparation options with independently selectable byte budgets and the shared default normal threshold.</summary>
+    /// <param name="sampleBytes">Maximum sample storage bytes.</param>
+    /// <param name="encodedImageBytes">Maximum bytes for one encoded image.</param>
+    /// <param name="pixelBytes">Maximum decoded pixel storage bytes.</param>
     private static NativeScenePreparationOptions Options(
         long sampleBytes = 1024, int encodedImageBytes = 512, long pixelBytes = 2048)
     {
         return new NativeScenePreparationOptions(sampleBytes, encodedImageBytes, pixelBytes);
     }
 
+    /// <summary>Distinct byte budgets and the normal threshold reach their corresponding preparation properties.</summary>
     [Fact]
     public void EachBudgetReachesItsOwnProperty()
     {
@@ -52,6 +57,7 @@ public sealed class NativeScenePreparationOptionsTests
         Assert.Equal(0.25, options.MinimumReciprocalCondition);
     }
 
+    /// <summary>Sample and pixel budgets accept zero while the encoded-image budget rejects it.</summary>
     [Fact]
     public void TheSampleAndPixelBudgetsAdmitZeroButThePerImageBudgetDoesNot()
     {
@@ -62,6 +68,8 @@ public sealed class NativeScenePreparationOptionsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(encodedImageBytes: 0));
     }
 
+    /// <summary>Either aggregate byte budget rejects the supplied negative value.</summary>
+    /// <param name="bytes">A negative sample or pixel budget.</param>
     [Theory]
     [InlineData(-1L)]
     [InlineData(long.MinValue)]
@@ -71,12 +79,15 @@ public sealed class NativeScenePreparationOptionsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(pixelBytes: bytes));
     }
 
+    /// <summary>The per-image encoded-byte budget rejects a negative value.</summary>
     [Fact]
     public void ANegativePerImageBudgetIsRefused()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(encodedImageBytes: -1));
     }
 
+    /// <summary>Normal-admission thresholds below zero, at or above one, or nonfinite are rejected.</summary>
+    /// <param name="condition">The invalid minimum reciprocal condition threshold.</param>
     [Theory]
     [InlineData(1.0)]
     [InlineData(1.5)]
@@ -90,12 +101,14 @@ public sealed class NativeScenePreparationOptionsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new NativeScenePreparationOptions(1, 1, 1, condition));
     }
 
+    /// <summary>Zero is accepted and retained as the minimum reciprocal condition threshold.</summary>
     [Fact]
     public void ZeroIsAdmittedAsAThresholdThatRefusesNothing()
     {
         Assert.Equal(0.0, new NativeScenePreparationOptions(1, 1, 1, 0.0).MinimumReciprocalCondition);
     }
 
+    /// <summary>Default preparation uses the normal evaluator's published reciprocal-condition threshold.</summary>
     [Fact]
     public void TheDefaultThresholdIsTheExistingSharedPolicyRatherThanALocalConstant()
     {
@@ -105,6 +118,7 @@ public sealed class NativeScenePreparationOptionsTests
             Options().MinimumReciprocalCondition);
     }
 
+    /// <summary>Large sample, pixel and encoded-image budgets retain their full declared integer ranges.</summary>
     [Fact]
     public void TheFullLongRangeSurvivesWithoutNarrowing()
     {

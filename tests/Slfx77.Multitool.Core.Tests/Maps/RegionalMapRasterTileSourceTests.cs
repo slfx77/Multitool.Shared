@@ -104,6 +104,8 @@ public sealed class RegionalMapRasterTileSourceTests
         var acquired = 0;
         using var pool = new CountingPool();
         // Counts source admission and returns one independent original prerequisite.
+        // <summary>Atomically counts source acquisition and creates a fresh prerequisite owner for the invalid-request admission test.</summary>
+        // <returns>An independently tracked input owner if unexpected acquisition occurs.</returns>
         IAsyncDisposable Acquire()
         {
             Interlocked.Increment(ref acquired);
@@ -389,6 +391,8 @@ public sealed class RegionalMapRasterTileSourceTests
             return true;
         };
         // Counts unexpected source admission without sharing a lease between requests.
+        // <summary>Counts unexpected source acquisition and creates a fresh prerequisite owner for declared-level validation.</summary>
+        // <returns>An independent input owner rather than a lease shared across requests.</returns>
         IAsyncDisposable Acquire()
         {
             acquired++;

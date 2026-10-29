@@ -91,6 +91,7 @@ public sealed class SceneDrawOrderTests
         return order.Indices.ToArray();
     }
 
+    /// <summary>Opaque placements preserve authored order even when their depths are deliberately unsorted.</summary>
     [Fact]
     public void OpaqueDrawsKeepTheirSourceOrderWhateverTheirDepth()
     {
@@ -100,6 +101,7 @@ public sealed class SceneDrawOrderTests
         Assert.Equal([0, 1, 2, 3], Order(Scene([9f, 1f, 7f, 3f]), Camera()));
     }
 
+    /// <summary>Opaque placements precede blended placements, whose depths then determine their order.</summary>
     [Fact]
     public void EveryBlendedDrawFollowsEveryOpaqueOne()
     {
@@ -212,6 +214,7 @@ public sealed class SceneDrawOrderTests
             [new SceneDefinition("scene", Enumerable.Range(0, draws.Length))], nodes, meshes, materials);
     }
 
+    /// <summary>Blended placements sort from greatest to least camera depth.</summary>
     [Fact]
     public void BlendedDrawsGoFarthestFirst()
     {
@@ -220,6 +223,7 @@ public sealed class SceneDrawOrderTests
         Assert.Equal([2, 0, 1], Order(Scene([5f, 1f, 9f], 0, 1, 2), Camera()));
     }
 
+    /// <summary>Equal-depth blended placements retain deterministic source order.</summary>
     [Fact]
     public void BlendedDrawsAtOneDepthFallBackToSourceOrder()
     {
@@ -228,6 +232,7 @@ public sealed class SceneDrawOrderTests
         Assert.Equal([0, 1, 2], Order(Scene([4f, 4f, 4f], 0, 1, 2), Camera()));
     }
 
+    /// <summary>Reversing the view direction reverses the depth order of the two blended placements.</summary>
     [Fact]
     public void TurningTheCameraAroundReversesTheBlendedOrder()
     {
@@ -239,6 +244,7 @@ public sealed class SceneDrawOrderTests
         Assert.Equal([0, 1], Order(scene, Camera(forwardZ: -1f)));
     }
 
+    /// <summary>Eye translation along a fixed view direction preserves the relative order of retained blended placements.</summary>
     [Fact]
     public void SlidingTheEyeAlongTheViewDirectionDoesNotReorderAnything()
     {
@@ -254,6 +260,7 @@ public sealed class SceneDrawOrderTests
         Assert.Equal([1, 0], Order(scene, Camera(100f)));
     }
 
+    /// <summary>Extreme finite placement depths remain distinguishable instead of overflowing into a source-order tie.</summary>
     [Fact]
     public void FarApartDrawsStillSortByDepthRatherThanCollapsingToATie()
     {
@@ -275,6 +282,7 @@ public sealed class SceneDrawOrderTests
         Assert.Equal([1, 0], order);
     }
 
+    /// <summary>Ordering an unevaluated pose fails with the published-pose diagnostic.</summary>
     [Fact]
     public void UpdatingBeforeAPoseIsPublishedIsRefused()
     {
@@ -289,6 +297,7 @@ public sealed class SceneDrawOrderTests
             StringComparison.Ordinal);
     }
 
+    /// <summary>Ordering storage accepts a second evaluated workspace over the same document and scene.</summary>
     [Fact]
     public void AnotherPoseOfTheSameSceneIsAccepted()
     {
@@ -309,6 +318,7 @@ public sealed class SceneDrawOrderTests
         Assert.Equal([0, 1], order.Indices.ToArray());
     }
 
+    /// <summary>A structurally similar replacement document fails the exact-source-scene identity check.</summary>
     [Fact]
     public void APoseFromADifferentDocumentIsRefused()
     {
@@ -321,6 +331,7 @@ public sealed class SceneDrawOrderTests
             StringComparison.Ordinal);
     }
 
+    /// <summary>A replacement fixture with fewer placements is rejected by the ordering owner.</summary>
     [Fact]
     public void APoseWithADifferentPlacementCountIsRefused()
     {
@@ -329,6 +340,7 @@ public sealed class SceneDrawOrderTests
         Assert.Throws<ArgumentException>(() => order.SetPose(Posed(Scene([1f, 2f]))));
     }
 
+    /// <summary>Selecting the existing workspace again preserves the single-placement ordering result.</summary>
     [Fact]
     public void SettingTheSamePoseTwiceIsANoOp()
     {

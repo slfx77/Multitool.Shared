@@ -221,6 +221,8 @@ internal static class BlendAdmission
         return new Matrix4x4(m11, m12, m13, 0, m21, m22, m23, 0, m31, m32, m33, 0, 0, 0, 0, 1);
     }
 
+    /// <summary>Appends document-wide lighting, units, basis, source-carrier and layer-set fidelity rows.</summary>
+    /// <remarks>Reports the selected output scale and root rotation without changing the source document.</remarks>
     private static void AddDocumentRows(ModelDocument document, ModelConvertOptions options, double rootScale,
         Vector3 rootAxis, double rootRadians, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
@@ -320,6 +322,8 @@ internal static class BlendAdmission
         }
     }
 
+    /// <summary>Selects packing for every image and appends its content, format and pixel-qualification rows.</summary>
+    /// <returns>One packing choice per source image, in source order; no pixels are decoded and no payload is written here.</returns>
     private static ReadOnlyCollection<BlenderPackageImagePacking> AddImageRows(ModelDocument document,
         List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
@@ -425,6 +429,7 @@ internal static class BlendAdmission
                label.Equals("tga", StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>Appends per-sampler wrap and filter rows, retaining anisotropy requests as metadata.</summary>
     private static void AddSamplerRows(ModelDocument document, List<ModelFidelityRow> rows,
         CancellationToken cancellationToken)
     {
@@ -445,8 +450,11 @@ internal static class BlendAdmission
         }
     }
 
+    /// <summary>Classifies paired minification and magnification filters as linear, closest or metadata-only.</summary>
+    /// <returns>The outcome, reason code and explanation for the image node interpolation rule.</returns>
     private static (ModelFidelityOutcome, string, string) ClassifyFilter(SceneSampler sampler)
     {
+        /// <summary>Recognizes Automatic and Linear as the filter values projected to linear image interpolation.</summary>
         static bool IsLinear(SceneTextureFilter filter)
         {
             return filter is SceneTextureFilter.Automatic or SceneTextureFilter.Linear;
@@ -460,6 +468,8 @@ internal static class BlendAdmission
             "the image node has one interpolation and no mip control, so the declared filters are kept in mt_sampler.");
     }
 
+    /// <summary>Appends material, render-state and texture-binding rows and plans supported framebuffer blend graphs.</summary>
+    /// <returns>One nullable blend recipe per source material, preserving material indices.</returns>
     private static ReadOnlyCollection<BlendMaterialRecipe?> AddMaterialRows(ModelDocument document,
         ModelConvertOptions options,
         ReadOnlyCollection<BlenderPackageImagePacking> packing, List<ModelFidelityRow> rows,
@@ -713,6 +723,7 @@ internal static class BlendAdmission
         return recipe;
     }
 
+    /// <summary>Describes the portable alpha-mode projection when no explicit framebuffer blend state takes precedence.</summary>
     private static ModelFidelityRow AlphaModeRow(SceneElementRef target, SceneMaterial material)
     {
         return material.AlphaMode switch
@@ -729,6 +740,11 @@ internal static class BlendAdmission
         };
     }
 
+    /// <summary>Classifies depth state, reporting bias as a bounded normal offset before checking unbiased test support.</summary>
+    /// <param name="target">Material identity receiving the depth row.</param>
+    /// <param name="depth">Authored test, write, comparison and bias values.</param>
+    /// <param name="outputScale">Output scale applied to the normal-offset allowance.</param>
+    /// <returns>The depth feature row and any approximation bound.</returns>
     private static ModelFidelityRow DepthRow(SceneElementRef target, SceneDepthState depth, double outputScale)
     {
         if (depth.ConstantBias != 0 || depth.SlopeBias != 0)
@@ -780,6 +796,7 @@ internal static class BlendAdmission
         };
     }
 
+    /// <summary>Returns the projection outcome, reason code and explanation for a source texture-layer role.</summary>
     private static (ModelFidelityOutcome, string, string) ClassifyLayer(SceneTextureLayerRole role)
     {
         return role switch
@@ -848,6 +865,8 @@ internal static class BlendAdmission
             premultiplied ? BlendFidelityBounds.Color() : null));
     }
 
+    /// <summary>Appends indexed fidelity rows for primitive topology, vertex attributes, skin lanes and morph targets.</summary>
+    /// <remarks>Uses emitted lane decisions and supplied displacement evidence; raw Granny weight groups stay pending.</remarks>
     private static void AddMeshRows(ModelDocument document, double outputScale, double rootScale,
         BlendSkinLaneLowering lanes,
         IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> laneEvidence, List<ModelFidelityRow> rows,
@@ -969,6 +988,8 @@ internal static class BlendAdmission
         }
     }
 
+    /// <summary>Classifies an attribute by component storage, tuple size and normalization for a Blender named attribute.</summary>
+    /// <returns>The outcome, reason code and destination type description, or the unsupported-storage explanation.</returns>
     private static (ModelFidelityOutcome, string, string) ClassifyAttribute(SceneAttributeStream stream)
     {
         return (stream.ComponentType, stream.Components) switch
@@ -1145,6 +1166,8 @@ internal static class BlendAdmission
         return Row(target, "skin/laneLowering", outcome, reason, text.ToString(), bounds);
     }
 
+    /// <summary>Reports morph positions as unchanged absolute coordinates, exact integral sums or bounded float32 sums.</summary>
+    /// <remarks>Relative positions scan the base and delta components with cancellation; absolute positions need no sum.</remarks>
     private static ModelFidelityRow MorphPositionRow(SceneElementRef target, ScenePrimitive primitive,
         SceneMorphTarget morph,
         CancellationToken cancellationToken)
@@ -1179,6 +1202,7 @@ internal static class BlendAdmission
         return true;
     }
 
+    /// <summary>Tests that both float inputs are integral and their double-precision sum has magnitude below 2^24.</summary>
     private static bool IsIntegerComponent(float position, float delta)
     {
         double basis = position, change = delta;
@@ -1552,6 +1576,8 @@ internal static class BlendAdmission
                     : "Authored matrix without shear or reflection set as the local matrix.");
     }
 
+    /// <summary>Tests two three-component rows for nonorthogonality using a relative 1e-6 dot-product threshold.</summary>
+    /// <remarks>Zero-length rows return false; callers supply arrays with at least three components.</remarks>
     private static bool HasShear(double[] a, double[] b)
     {
         var dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -1932,18 +1958,21 @@ internal static class BlendAdmission
                 : "This source declaration is not serialized because the complete clip has no implemented native Blender representation.");
     }
 
+    /// <summary>Formats a blend equation from its source and destination terms, operation and clamp flag.</summary>
     private static string Describe(SceneBlendEquation equation)
     {
         return F(
             $"{Describe(equation.SourceFactor)}/{Describe(equation.DestinationFactor)} {equation.Operation}{(equation.Clamp ? " clamped" : "")}");
     }
 
+    /// <summary>Formats a blend term as its invariant constant vector plus its scale vector times the input.</summary>
     private static string Describe(SceneBlendTerm term)
     {
         return F(
             $"({term.Constant.X:R},{term.Constant.Y:R},{term.Constant.Z:R},{term.Constant.W:R})+({term.Scale.X:R},{term.Scale.Y:R},{term.Scale.Z:R},{term.Scale.W:R})*{term.Input}");
     }
 
+    /// <summary>Constructs a fidelity row from the supplied element identity, feature, outcome, reason, text and optional bound.</summary>
     private static ModelFidelityRow Row(SceneElementRef target, string featureId, ModelFidelityOutcome outcome,
         string reasonCode,
         string description, ModelFidelityBounds? bounds = null)
@@ -1951,11 +1980,13 @@ internal static class BlendAdmission
         return new ModelFidelityRow(target, featureId, outcome, reasonCode, description, bounds);
     }
 
+    /// <summary>Formats an interpolated report description with the invariant culture.</summary>
     private static string F(FormattableString text)
     {
         return FormattableString.Invariant(text);
     }
 
+    /// <summary>Limits a report excerpt to its first 512 UTF-16 code units, adding an ellipsis only when truncated.</summary>
     private static string Clip(string text)
     {
         return text.Length <= ClipLength ? text : text[..ClipLength] + "...";
@@ -2008,6 +2039,8 @@ internal static class BlendAdmission
             Resolve(index);
         return worlds;
 
+        /// <summary>Memoizes one rest world matrix, resolving its parent first under the row-vector convention.</summary>
+        /// <remarks>Captures the validated acyclic hierarchy and shared parent, world and completion arrays.</remarks>
         Matrix4x4 Resolve(int node)
         {
             if (done[node]) return worlds[node];
@@ -2098,6 +2131,7 @@ internal static class BlendAdmission
     {
         var points = primitive.PointIndices?.Values;
 
+        /// <summary>Maps a primitive vertex index to its explicit point identity, or keeps the vertex index when unwelded.</summary>
         int Vertex(int index)
         {
             return points is null ? index : points[index];

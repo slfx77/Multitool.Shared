@@ -71,16 +71,30 @@ internal static class BlenderPackageSourceSnapshot
             private long _length;
             private bool _disposed;
 
+            /// <summary>Reports that this write-only adapter does not support reading.</summary>
             public override bool CanRead => false;
+            /// <summary>Reports that this adapter cannot reposition the borrowed destination.</summary>
             public override bool CanSeek => false;
+            /// <summary>Reports whether the adapter is open and its borrowed destination reports write support.</summary>
+            /// <remarks>This capability check does not test the remaining byte allowance or cancellation.</remarks>
             public override bool CanWrite => !_disposed && destination.CanWrite;
+            /// <summary>Rejects length queries rather than exposing the adapter's charged byte count.</summary>
+            /// <exception cref="NotSupportedException">Always thrown.</exception>
             public override long Length => throw new NotSupportedException();
+            /// <summary>Rejects both position queries and changes on this sequential write adapter.</summary>
+            /// <exception cref="NotSupportedException">Always thrown by either accessor.</exception>
             public override long Position
             {
                 get => throw new NotSupportedException();
                 set => throw new NotSupportedException();
             }
 
+            /// <summary>Checks disposal, package cancellation and both byte allowances before charging an upcoming write.</summary>
+            /// <param name="count">The nonnegative number of bytes supplied by a write operation.</param>
+            /// <exception cref="ObjectDisposedException">This adapter has been disposed.</exception>
+            /// <exception cref="OperationCanceledException">The captured package token requests cancellation.</exception>
+            /// <exception cref="NotSupportedException">The member or shared byte, chunk or index allowance would be exceeded.</exception>
+            /// <remarks>Writes no output. Successful charges remain consumed if the later destination write fails or is canceled.</remarks>
             private void Charge(int count)
             {
                 ObjectDisposedException.ThrowIf(_disposed, this);
@@ -91,14 +105,27 @@ internal static class BlenderPackageSourceSnapshot
                 _length += count;
             }
 
+            /// <summary>Forwards a borrowed array slice through the checked synchronous write path.</summary>
+            /// <param name="buffer">Source bytes that must remain valid until this call returns.</param>
+            /// <param name="offset">Start of the requested slice.</param>
+            /// <param name="count">Number of bytes to charge and write.</param>
             public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
 
+            /// <summary>Charges the supplied bytes and writes them directly to the borrowed destination.</summary>
+            /// <param name="buffer">Source bytes borrowed until the synchronous write returns.</param>
+            /// <remarks>Checks package cancellation before the destination call. A failed or partial write does not refund the charge.</remarks>
             public override void Write(ReadOnlySpan<byte> buffer)
             {
                 Charge(buffer.Length);
                 destination.Write(buffer);
             }
 
+            /// <summary>Charges the supplied bytes and delegates their asynchronous write without copying or owning the buffer.</summary>
+            /// <param name="buffer">Source bytes that must remain valid until the returned operation completes.</param>
+            /// <param name="cancellationToken">Checked before admission and forwarded to the destination write.</param>
+            /// <returns>The borrowed destination's write completion.</returns>
+            /// <remarks>The captured package token is checked before delegation; it is not linked to the per-call token.
+            /// Failure or cancellation after charging does not refund the allowance.</remarks>
             public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -106,9 +133,17 @@ internal static class BlenderPackageSourceSnapshot
                 return destination.WriteAsync(buffer, cancellationToken);
             }
 
+            /// <summary>Forwards a borrowed array slice through the checked asynchronous write path.</summary>
+            /// <param name="buffer">Source bytes that must remain valid until the returned task completes.</param>
+            /// <param name="offset">Start of the requested slice.</param>
+            /// <param name="count">Number of bytes to charge and write.</param>
+            /// <param name="cancellationToken">Checked before admission and forwarded to the destination write.</param>
+            /// <returns>Completion of the delegated write; the adapter retains no payload copy.</returns>
             public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
                 WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
 
+            /// <summary>Checks disposal and package cancellation before synchronously flushing the borrowed destination.</summary>
+            /// <remarks>The adapter has no payload buffer of its own, and flushing does not change its charged allowance.</remarks>
             public override void Flush()
             {
                 ObjectDisposedException.ThrowIf(_disposed, this);
@@ -116,6 +151,10 @@ internal static class BlenderPackageSourceSnapshot
                 destination.Flush();
             }
 
+            /// <summary>Checks disposal and package cancellation before delegating a flush to the borrowed destination.</summary>
+            /// <param name="cancellationToken">Forwarded to the destination, which controls cancellation of its flush.</param>
+            /// <returns>The borrowed destination's flush completion.</returns>
+            /// <remarks>The captured package token is checked only before delegation; it is not linked to the supplied token.</remarks>
             public override Task FlushAsync(CancellationToken cancellationToken)
             {
                 ObjectDisposedException.ThrowIf(_disposed, this);
@@ -123,10 +162,27 @@ internal static class BlenderPackageSourceSnapshot
                 return destination.FlushAsync(cancellationToken);
             }
 
+            /// <summary>Rejects reads without accessing the borrowed destination.</summary>
+            /// <param name="buffer">Unused destination buffer.</param>
+            /// <param name="offset">Unused destination offset.</param>
+            /// <param name="count">Unused requested byte count.</param>
+            /// <returns>No value; this operation always throws.</returns>
+            /// <exception cref="NotSupportedException">Always thrown.</exception>
             public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+            /// <summary>Rejects repositioning without accessing the borrowed destination.</summary>
+            /// <param name="offset">Unused seek offset.</param>
+            /// <param name="origin">Unused seek origin.</param>
+            /// <returns>No value; this operation always throws.</returns>
+            /// <exception cref="NotSupportedException">Always thrown.</exception>
             public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+            /// <summary>Rejects resizing without modifying the borrowed destination.</summary>
+            /// <param name="value">Unused requested length.</param>
+            /// <exception cref="NotSupportedException">Always thrown.</exception>
             public override void SetLength(long value) => throw new NotSupportedException();
 
+            /// <summary>Marks this adapter disposed without flushing or closing the borrowed destination.</summary>
+            /// <param name="disposing">Forwarded to the base implementation; either value marks this adapter disposed.</param>
+            /// <remarks>Does not await pending writes or refund charged allowance. The caller retains destination ownership.</remarks>
             protected override void Dispose(bool disposing)
             {
                 _disposed = true;

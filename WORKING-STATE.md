@@ -164,7 +164,7 @@ reflection and unresolved-edge limits remain explicit. The existing28review file
 contain627historical rows/599unique IDs:274exact approved reviews carry forward,
 239are stale,12have competing historical hashes without a current review, and
 29134current rows lack a review. No review was fabricated or approved by identity
-alone;74historical IDs are absent from this current inventory. The review gate fails.
+alone;74historical IDs are absent from this current inventory. Seven stale asset/selection reviews were subsequently reinspected and refreshed in reviews/assets-and-selection.json against matching current producer hashes; the historical aggregate above is not a rerun of that gate. The review gate fails.
 
 The current source audit reports918XML findings and3authored-partial findings.
 The corrected Core/Media policy classifies all1430scoped files and judges14265

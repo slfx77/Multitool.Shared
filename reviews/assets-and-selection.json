@@ -15,15 +15,15 @@
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Assets.AssetPath.IsWithin(System.String,System.String,System.StringComparer)",
-      "sourceHash": "93198B5E0999C8D57DD65DC865E8224F7D5D76E8FA6A55017F8D03443FE989CB",
+      "sourceHash": "54BB090FEC4E6BA4B5F5909A02F73EFA26C048527E39786D175DE7F46800C1B4",
       "status": "reviewed",
-      "inputVariables": "P = path length; D = directory length; A = textual ancestors including root; P_i = visited prefix lengths; E(a,b) = supplied equality cost.",
-      "time": "Empty directory O(1). Built-in ordinal comparers have expected and worst O(D + 1). Other comparers cost O(P + sum(P_i) + A + sum(E(P_i,D))) over visited ancestors, including the initial full-path comparison; can be quadratic in P from copied prefixes.",
-      "auxiliarySpace": "Built-in ordinal branch O(1). Other comparers retain O(P + 1) peak temporary prefix strings and can cumulatively allocate O(sum(P_i)); comparer scratch/retained state is additional.",
-      "assumptions": "Inputs are normalized. Ordinal comparers only equate same-length spellings; their branch checks one actual slash and compares one span. Arbitrary/linguistic comparers can equate different-length strings and the empty root, so every actual ancestor boundary is eligible.",
-      "externalCosts": "No direct I/O. Caller comparers can perform arbitrary external work, accounted for by E rather than bounded by character length alone.",
-      "evidence": "Re-reviewed after the linguistic exclusion defect was found. The fallback walks real slash boundaries through the empty root, matching IsSelected ancestor semantics. SetSelected now removes an exclusion under tex[soft-hyphen]tures when textures is selected with InvariantCulture; the regression pins the resulting selected value. Ordinal prefix comparison uses spans without allocating strings.",
-      "reviewer": "Codex /root; independent behavior review /root/bethesda_audit"
+      "inputVariables": "P = normalized path characters; D = directory characters; A = visited ancestor boundaries; P_i = each copied ancestor length; E(a,b) = supplied comparer equality cost.",
+      "time": "Empty directory O(1). Built-in ordinal comparers have expected and worst O(D + 1), including the initial whole-path equality. Other comparers cost O(P + sum(P_i) + E(P,D) + sum(E(P_i,D)) + A + 1); copied ancestor prefixes can make local character work quadratic in P.",
+      "auxiliarySpace": "Ordinal branch O(1). Other comparers retain O(P + 1) peak temporary prefix strings and cumulatively allocate O(sum(P_i)); comparer-owned scratch and retained state are additional.",
+      "assumptions": "Inputs are normalized. The method now explicitly rejects null path, directory and comparer. Ordinal comparisons only equate equal-length spellings; arbitrary or linguistic comparers may equate different lengths and the empty root. No concurrent mutation of caller comparer state is assumed.",
+      "externalCosts": "No direct I/O. Supplied equality implementations can perform arbitrary work or throw; E includes that cost. Such exceptions propagate.",
+      "evidence": "Inspected the complete current body and its null guards, initial equality, ordinal span fast path, and fallback through every actual slash boundary including the root on 2026-10-29. The fallback terminates by shortening current; it does not derive directory membership from a linguistic prefix length. Existing AssetSelectionTests.LinguisticallyEquivalentAncestorsRetainSelection and AssetOccurrenceSelectionTests.EquivalentSubtreesClearExactOverridesWithCustomComparers cover the relevant caller semantics; they were read, not rerun. Binding: retained 2026-10-29 inventory SHA eecfff2990ec66b695e88d9c2a2329cd9d8170d05b2bc0641c4797d83de91e11; current raw file SHA 917B4370689AD87A2BA87B8E484A6F4E0B6184A0CA508F152C51597DD8669A81 verified before and after review. Previous reviewed hash 93198B5E0999C8D57DD65DC865E8224F7D5D76E8FA6A55017F8D03443FE989CB remains in the clean pre-edit ledger/Git history and unchanged retained consolidation.",
+      "reviewer": "Codex /root/r5_timeout_review"
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Assets.AssetPath.Normalize(System.String)",
@@ -39,15 +39,15 @@
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Assets.AssetReference.#ctor(System.String,System.String)",
-      "sourceHash": "10F9689551E7CFD6011A0C43C04604B1F286571263CACF20BEE4790EED7B3540",
+      "sourceHash": "E921C11F1941EABC9E4C383298317CC1101642609AE52009192F63EB81F058DB",
       "status": "reviewed",
-      "inputVariables": "S = source identity characters; P = supplied virtual path characters.",
-      "time": "Expected and worst upper bound O(S + P + 1); a typical non-whitespace source identity short-circuits validation early.",
-      "auxiliarySpace": "O(P + 1), including normalized path storage; source identity is retained by reference.",
-      "assumptions": "Whitespace validation can examine all S characters. AssetPath.Normalize contributes its reviewed linear path cost; generated record methods are outside this constructor review.",
-      "externalCosts": "None.",
-      "evidence": "Source inspection on 2026-09-09. Validates the source identity, assigns it, and performs exactly one AssetPath.Normalize call before storing the result. This is a source-derived upper-bound review, not a benchmark or a bound on wall-clock latency.",
-      "reviewer": "Codex /root/fork_ui_audit"
+      "inputVariables": "S = source identity characters; P = supplied virtual path characters. This overload always supplies a null occurrence token.",
+      "time": "Expected and worst O(S + P + 1), entirely through the inspected three-argument constructor and AssetPath.Normalize; a normal nonblank source identity can short-circuit validation.",
+      "auxiliarySpace": "O(1) for the record and canonical path input, O(P + 1) when normalization copies text or segments. Source identity is retained by reference, and no occurrence string is created.",
+      "assumptions": "The empty body delegates exactly once to AssetReference(string,string,string?) with null. Its callee validates source, normalizes the path, skips occurrence validation for null and stores the references. Generated equality/formatting and later JSON serialization are separate operations.",
+      "externalCosts": "None: managed argument validation and path normalization only. Null/blank source and invalid/null path exceptions from the delegated constructor propagate.",
+      "evidence": "Re-read both constructors and the complete current normalization helper on 2026-10-29. The historical review described inline validation; the compatibility overload now delegates without introducing an occurrence identity. Existing AssetReferenceTests.LegacyJsonAndDiagnosticShapeRemainCompatible verifies the two-argument API, normalization and null occurrence behavior; no test was executed for this review. Binding: retained 2026-10-29 inventory SHA eecfff2990ec66b695e88d9c2a2329cd9d8170d05b2bc0641c4797d83de91e11; current raw file SHA 3AA95591E1ED760F9F9BC54610AA1C4FC6913D8C684BEE1E3AACEBB71284F685 verified before and after review. Previous reviewed hash 10F9689551E7CFD6011A0C43C04604B1F286571263CACF20BEE4790EED7B3540 remains in the clean pre-edit ledger/Git history and unchanged retained consolidation.",
+      "reviewer": "Codex /root/r5_timeout_review"
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Assets.CompanionResolver.FindAsync(Slfx77.Multitool.Core.Assets.IAssetSource,Slfx77.Multitool.Core.Assets.AssetReference,System.String,System.Threading.CancellationToken)",
@@ -99,15 +99,15 @@
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Assets.FolderAssetSource.OpenReadAsync(Slfx77.Multitool.Core.Assets.AssetReference,System.Threading.CancellationToken)",
-      "sourceHash": "72DEEED576143A207ABABA6CF3FF0E22BC7BB5ECFBD6CD91101C4C1FA60DB459",
+      "sourceHash": "1223D31148F4BF0FD197364187912E986B4BCEE1C6F3094EB77CA38411FEA511",
       "status": "reviewed",
-      "inputVariables": "S = source identity characters; P = reference path characters; K = path segments; R = root length; A_j = absolute path length after segment j; B = configured 65,536-byte stream buffer (constant with respect to file size).",
-      "time": "Expected and worst authored/managed upper bound O(S + P + sum(A_j) + R + 1), plus metadata and file-open costs; sum(A_j) <= K*(R+P). No factor of payload byte length is incurred here.",
-      "auxiliarySpace": "O(P + R + B + 1), including Resolve intermediates and stream/buffer capacity; the runtime may allocate the buffer lazily.",
-      "assumptions": "The reference was normalized by AssetReference. Ordinal source equality and standard path processing are linear. Returning a ValueTask does not defer or cancel the synchronous FileStream construction after the entry cancellation check.",
-      "externalCosts": "Resolve performs up to 3K metadata probes; FileStream opens one read-only file handle. Later async reads and stream disposal belong to the caller and are not charged to this open operation.",
-      "evidence": "Source inspection on 2026-09-09. Checks disposal/null/cancellation/source identity, delegates once to Resolve, creates one sequential asynchronous FileStream with fixed buffer size, and returns it in a completed ValueTask. This is a source-derived upper-bound review, not a benchmark or a bound on wall-clock latency.",
-      "reviewer": "Codex /root/fork_ui_audit"
+      "inputVariables": "S = source identity characters; P = normalized reference-path characters; K = nonempty path segments; R = root characters; A_j = combined absolute prefix length after segment j; B = configured 65,536-byte stream buffer.",
+      "time": "Occurrence-qualified references stop after validation/source comparison in O(S + 1). Accepted path-only references have expected and worst authored/managed cost O(S + P + sum(A_j) + K + 1), plus filesystem metadata/open costs; sum(A_j) <= K*(R+P). The payload length is not traversed here.",
+      "auxiliarySpace": "Rejected occurrence references use O(1) authored temporary state, apart from exception allocation. Accepted opens use O(P + R + B + 1) peak path/stream storage; the runtime can allocate the stream buffer lazily. No complete payload copy is made.",
+      "assumptions": "AssetReference has already normalized Path. Resolve splits the path, validates platform filename characters, and rejects observed linked descendants. These checks are not an atomic filesystem snapshot or protection against a concurrently replaced filesystem entry. The caller owns the returned stream; retiring FolderAssetSource does not close it.",
+      "externalCosts": "Resolve performs up to three metadata probes per segment, followed by one synchronous FileStream open with asynchronous/sequential read options. The cancellation token is checked before path resolution and opening, not during blocking metadata/open calls. Filesystem, invalid path, source mismatch, disposal and cancellation failures propagate; no stream exists on token refusal.",
+      "evidence": "Inspected OpenReadAsync and Resolve on 2026-10-29. The new nonnull OccurrenceId branch throws NotSupportedException before Resolve or FileStream construction, even if the loose path exists; it cannot silently downgrade an exact identity. Successful construction returns one caller-owned stream in a completed ValueTask. Read existing FolderAssetSourceTests.RejectsOccurrenceReferencesWithoutOpeningTheMatchingLoosePath and ExistingStreamRemainsUsableAfterSourceDisposal; no new execution claimed. Binding: retained 2026-10-29 inventory SHA eecfff2990ec66b695e88d9c2a2329cd9d8170d05b2bc0641c4797d83de91e11; current raw file SHA 6AB465F12D67429E48D7CDBB1894D982A49BD75D2988A05F22C848AFE0BA061C verified before and after review. Previous reviewed hash 72DEEED576143A207ABABA6CF3FF0E22BC7BB5ECFBD6CD91101C4C1FA60DB459 remains in the clean pre-edit ledger/Git history and unchanged retained consolidation.",
+      "reviewer": "Codex /root/r5_timeout_review"
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Assets.FolderAssetSource.Resolve(System.String)",
@@ -147,27 +147,27 @@
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Assets.IAssetSource.OpenReadAsync(Slfx77.Multitool.Core.Assets.AssetReference,System.Threading.CancellationToken)",
-      "sourceHash": "D7DC38CEC9130B5CB585FB3DE2F3B80DA5D1D70CD3E74D931983348897300258",
+      "sourceHash": "1A4EB08F8D638280C7A86CA3F0F5331E8C5DA779E5C8B4BE6DA3F7FAFB6D5C1B",
       "status": "reviewed",
-      "inputVariables": "P = reference path length; implementation-specific stored/decoded asset size and index variables are unspecified.",
-      "time": "No expected or worst open-operation bound follows from this abstract declaration. A concrete source might directly open a file or materialize/decompress content before returning.",
-      "auxiliarySpace": "No implementation-independent space bound; returning Stream does not establish constant-memory opening.",
-      "assumptions": "This authored interface method has no body. Caller ownership of the returned stream and source lease is a lifetime contract, not a bound on work or buffering.",
-      "externalCosts": "Implementation-dependent file/archive/network lookup, buffering, decompression, and scheduling. Subsequent stream reads are separate caller operations.",
-      "evidence": "Source inspection on 2026-09-09. The declaration specifies a readable owned stream and cancellation token but no storage algorithm, buffering policy, or performance guarantee. The concrete folder open is reviewed separately. This is a source-derived upper-bound review, not a benchmark or a bound on wall-clock latency.",
-      "reviewer": "Codex /root/fork_ui_audit"
+      "inputVariables": "P = reference path length; O = optional occurrence-token length; source-specific lookup/index/stored/decoded byte counts remain unspecified.",
+      "time": "This interface declaration has no executable body and supplies no implementation-independent expected or worst open bound. Concrete implementations must separately account for exact-identity resolution and any materialization/decompression before returning.",
+      "auxiliarySpace": "No implementation-independent bound. Returning Stream does not imply constant-memory opening, and the declaration does not impose an index or buffering algorithm.",
+      "assumptions": "Every supplied source/path/occurrence field must resolve against the retained source. Unsupported or unknown occurrence tokens must be rejected, never discarded for a path fallback. Tokens do not prove snapshot currency. The returned stream is caller-owned, and the caller keeps a source lease until its disposal.",
+      "externalCosts": "Concrete sources determine file/archive/network lookup, buffering, decompression, scheduling and cancellation responsiveness. This declaration performs none of them. Reads after opening and both stream/source-lease disposal are caller operations.",
+      "evidence": "Read the expanded identity and lifetime XML contract on 2026-10-29 rather than reusing the old path-only contract review. FolderAssetSource.OpenReadAsync provides one concrete strict-token refusal; AssetOccurrenceSelectionTests.StrictSourceNeverFallsBackFromAnUnknownOccurrenceToItsPath supplies a separate exact-token source example. Those implementations do not establish universal complexity or I/O guarantees; no tests were rerun. Binding: retained 2026-10-29 inventory SHA eecfff2990ec66b695e88d9c2a2329cd9d8170d05b2bc0641c4797d83de91e11; current raw file SHA 55267F1DE1CA6478F879C475B0BA723010BBA7415DEF0C6321E2B3B72B486858 verified before and after review. Previous reviewed hash D7DC38CEC9130B5CB585FB3DE2F3B80DA5D1D70CD3E74D931983348897300258 remains in the clean pre-edit ledger/Git history and unchanged retained consolidation.",
+      "reviewer": "Codex /root/r5_timeout_review"
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Browsing.AssetSelection.#ctor(System.String,System.StringComparer)",
-      "sourceHash": "AD8869EBE161941CAFE2EB57C7C1B1380C2875AF883191BDB1C80A406E4DF193",
+      "sourceHash": "8070891604AC4D22941A5DEDFECBB277E843F3C2211929F1B182FB5A58905ECF",
       "status": "reviewed",
-      "inputVariables": "S = source identity characters; no existing rule entries.",
-      "time": "Expected and worst upper bound O(S + 1); validation may short-circuit at the first non-whitespace character.",
-      "auxiliarySpace": "O(1) new selection/empty dictionary storage; source and comparer objects are retained by reference.",
-      "assumptions": "Creating an empty Dictionary with a supplied comparer is constant-time and does not hash any keys. String whitespace validation can scan all S characters.",
-      "externalCosts": "None; the comparer is retained without invoking user hash/equality methods.",
-      "evidence": "Source inspection on 2026-09-09. Validates two arguments, stores the source/comparer, and constructs one empty rule dictionary. This is a source-derived upper-bound review, not a benchmark or a bound on wall-clock latency.",
-      "reviewer": "Codex /root/fork_ui_audit"
+      "inputVariables": "S = supplied source identity characters; the selection starts with zero path rules and zero exact-reference rules.",
+      "time": "Expected and worst O(S + 1): whitespace validation can inspect all source characters; remaining constructors retain comparers and create empty dictionaries without hashing entries.",
+      "auxiliarySpace": "O(1) new selection, reference-comparer and two empty dictionary objects. Source identity and supplied path comparer are retained by reference, not copied.",
+      "assumptions": "Inspected AssetReferenceComparer constructor performs only a null guard and assignment. Dictionary constructors are empty and do not invoke user hash/equality/comparison operations. Future rule growth and generated AssetReference operations are outside construction.",
+      "externalCosts": "None. Blank/null source and null comparer fail before a usable selection is returned. The source identity is metadata; no source lease, file, archive or payload is opened.",
+      "evidence": "Inspected the current constructor and AssetReferenceComparer constructor on 2026-10-29. In addition to the historical path-rule dictionary, the object now owns an exact-occurrence dictionary and a shared reference comparer. Both stores begin empty, so construction adds only fixed-size state; later occurrence lookup and removal are reviewed separately. Binding: retained 2026-10-29 inventory SHA eecfff2990ec66b695e88d9c2a2329cd9d8170d05b2bc0641c4797d83de91e11; current raw file SHA A185144C962FE19749118CCE8116CF747BD2B981B5661FA4A6D6106C65CF3AF2 verified before and after review. Previous reviewed hash AD8869EBE161941CAFE2EB57C7C1B1380C2875AF883191BDB1C80A406E4DF193 remains in the clean pre-edit ledger/Git history and unchanged retained consolidation.",
+      "reviewer": "Codex /root/r5_timeout_review"
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Browsing.AssetSelection.IsSelected(System.String)",
@@ -183,27 +183,27 @@
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Browsing.AssetSelection.Resolve(System.Collections.Generic.IEnumerable{Slfx77.Multitool.Core.Assets.AssetEntry})",
-      "sourceHash": "4DC8387068627D76C53A63E19E5F921483ADD1441E3D09E86BAE22125699B946",
+      "sourceHash": "252E4BB29C6F652D07836773C149B3C473795E02A0BED59B31ABCA8960671ACA",
       "status": "reviewed",
-      "inputVariables": "N = catalog entries enumerated; U = unique selected paths; S = maximum source identity length; L = maximum asset/rule path length; A = maximum ancestors visited per path; R = live selection rules; E/E_space = caller catalog enumeration time/space.",
-      "time": "For ordinal comparers and expected rule hashing: O(N*(S + A*L + L*log(U+1) + 1) + U + 1), plus E. Collision worst case O(N*(S + A*L + A*R*L + L*log(U+1) + 1) + U + 1), plus E. Arbitrary comparers inherit their own equality/hash/tree-comparison costs.",
-      "auxiliarySpace": "O(U + L + 1) authored peak storage for the sorted dictionary, result-reference array, and transient normalized ancestor strings, plus E_space. Entry objects and their payload metadata are retained by reference, not cloned. Custom comparer scratch/retained state is implementation-dependent and additional.",
-      "assumptions": "Catalog enumeration is finite. SortedDictionary is a balanced comparison tree with O(log(U+1)) lookup/insertion height. Duplicate paths retain the first accepted entry. IsSelected contributes the reviewed ancestor lookup/string costs; no full catalog materialization occurs before filtering.",
-      "externalCosts": "No direct I/O; arbitrary catalog enumeration and comparer methods may perform external work. A foreign-source entry throws as soon as it is encountered, potentially after earlier enumeration costs.",
-      "evidence": "Source inspection on 2026-09-09. Checks each source identity, calls IsSelected once, and conditionally TryAdds into a sorted map. It then copies the U map values into an array, giving deterministic order and deduplication without copying entry payloads. This is a source-derived upper-bound review, not a benchmark or a bound on wall-clock latency.",
-      "reviewer": "Codex /root/fork_ui_audit"
+      "inputVariables": "N = catalog entries visited; U = unique selected complete identities; S/P/O = maximum source/path/occurrence character lengths; A = maximum path ancestors queried; R/K = path/exact-reference rule counts; L = S+P+O+1; E and E_space = catalog enumeration time/space.",
+      "time": "For built-in ordinal path comparison and expected hash distribution, O(N*(L + A*P + L*log(U+1)) + U + 1), plus E. Hash-collision worst case adds O(N*(K*L + A*R*P)). With custom path comparers, replace path hash/equality/order terms by their actual costs; ancestor fallback also copies successively shorter paths.",
+      "auxiliarySpace": "O(U + P + 1) authored peak storage for the sorted-map nodes, returned entry array and any one query normalization/ancestor strings, plus E_space and comparer-owned scratch. Entry, path and occurrence objects are retained by reference. The complete catalog is never first materialized.",
+      "assumptions": "Catalog enumeration is finite and yields nonnull entries/references; selection and comparer state are not concurrently mutated. The comparer has consistent path equality/hash/order semantics. SortedDictionary uses O(log(U+1)) comparisons. Distinct occurrence tokens survive even at equal paths; comparer-equivalent full duplicates preserve the first accepted AssetEntry.",
+      "externalCosts": "Catalog enumeration and custom comparer operations can do arbitrary I/O or throw; the method itself opens no assets and provides no cancellation token. A foreign source throws when encountered. A failure abandons only this local result; it does not change selection rules.",
+      "evidence": "Read Resolve, IsSelected(AssetReference), ValidateReference, both IsSelected(string) loops and AssetReferenceComparer on 2026-10-29. Each entry validates source, checks an exact override before ancestor rules, and conditionally inserts into a map ordered by source, path and ordinal occurrence. This changes both the deduplication key and the cost from the old path-only review. Existing ResolvePreservesDuplicatePathsAndDeduplicatesOnlyExactOccurrences and ExactOverridesAndSubtreeReplacementRetainIndependentChecks were inspected, not executed. Binding: retained 2026-10-29 inventory SHA eecfff2990ec66b695e88d9c2a2329cd9d8170d05b2bc0641c4797d83de91e11; current raw file SHA A185144C962FE19749118CCE8116CF747BD2B981B5661FA4A6D6106C65CF3AF2 verified before and after review. Previous reviewed hash 4DC8387068627D76C53A63E19E5F921483ADD1441E3D09E86BAE22125699B946 remains in the clean pre-edit ledger/Git history and unchanged retained consolidation.",
+      "reviewer": "Codex /root/r5_timeout_review"
     },
     {
       "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Browsing.AssetSelection.SetSelected(System.String,System.Boolean)",
-      "sourceHash": "29FC7A8DA5D5F33C6CF275F7484062425433FA8CB3768E9EA57A9ABC2D210478",
+      "sourceHash": "EC558A201B733EC93DFE032F4CB255AD0B1EEB35EB0207BA2D86177DDD991A5A",
       "status": "reviewed",
-      "inputVariables": "P = input length; R = live rules; H = used-slot/capacity high-water size; D = removed rules; L = maximum path length; A = maximum non-ordinal ancestors; Q(L)/J(L) = custom equality/hash costs.",
-      "time": "Ordinal expected hashing: O(P + H + R*L + 1); collision worst case adds O((D+1)*R*L). Custom expected bound: O(P + H + R*A*(L+Q(L)) + (D+1)*(J(L)+Q(L)) + 1); collision worst case replaces final equality term with (D+1)*R*Q(L).",
-      "auxiliarySpace": "O(P + L + D + 1) normalized path, live prefixes and removed-key array; resizing adds O(H+1). Non-ordinal prefix copies can cumulatively allocate O(R*A*L). Comparer scratch/state is additional.",
-      "assumptions": "Enumeration includes used/deleted slots. Ordinal IsWithin compares one span; non-ordinal matching examines actual ancestors because equivalent spellings can differ in length. Expected hashing is conditional; no concurrent mutation.",
-      "externalCosts": "No direct I/O. Custom StringComparer calls can perform arbitrary external work; that cost is represented by Q/J and cannot be bounded by path length alone.",
-      "evidence": "Source and helper reinspection on 2026-09-09. Unchanged body normalizes, materializes matching keys, removes them and stores one rule. Changed non-ordinal IsWithin adds an explicit A factor; the unchanged declaration fingerprint is retained.",
-      "reviewer": "Codex /root; independent helper review /root/bethesda_audit"
+      "inputVariables": "P = maximum input/rule/reference path length; R/K = live path/exact-reference rule counts; H_R/H_K = their used-slot/capacity high-water sizes; D_R/D_K = removed keys; S/O = maximum reference source/occurrence lengths; L=S+P+O+1.",
+      "time": "With ordinal comparers and expected hashing: O(P + H_R + H_K + (R+K)*P + D_R*P + D_K*L + 1). Path/exact hash-collision worst case adds O((D_R+1)*R*P + D_K*K*L). For a custom comparer, replace the (R+K)*P containment term by the sum of inspected AssetPath.IsWithin costs over both key sets, and hashing/equality terms by the actual comparer costs.",
+      "auxiliarySpace": "O(P + D_R + D_K + 1) authored peak normalized-path/key-array storage, plus custom containment/comparer scratch. Inserting a new path rule can add O(H_R+1) resize space. Ancestor fallback can cumulatively allocate the sum of copied prefix lengths across all examined keys. Preexisting rule/identity strings are not copied into removal arrays.",
+      "assumptions": "Both dictionaries are enumerated over their used slots, including holes left by previous removals. Containment scans inspect actual path boundaries. No concurrent mutation is supported. This operation is not transactional: a custom comparer or allocation failure after path removals may leave partial removals; no rollback or cancellation guarantee is implied.",
+      "externalCosts": "No direct I/O. Supplied path-comparer operations may do arbitrary external work or throw. Exact-reference removals also hash ordinal source and occurrence strings through the inspected AssetReferenceComparer.",
+      "evidence": "Inspected both materialize-then-remove loops and final path-rule assignment on 2026-10-29. The new second loop clears covered exact occurrences without clearing neighboring paths or unrelated occurrences; it adds a second high-water scan, removal array and full-reference hashing. Read ExactOverridesAndSubtreeReplacementRetainIndependentChecks and EquivalentSubtreesClearExactOverridesWithCustomComparers, which exercise sibling identity and linguistic/root containment. This review is source-derived, not a benchmark or new test pass. Binding: retained 2026-10-29 inventory SHA eecfff2990ec66b695e88d9c2a2329cd9d8170d05b2bc0641c4797d83de91e11; current raw file SHA A185144C962FE19749118CCE8116CF747BD2B981B5661FA4A6D6106C65CF3AF2 verified before and after review. Previous reviewed hash 29FC7A8DA5D5F33C6CF275F7484062425433FA8CB3768E9EA57A9ABC2D210478 remains in the clean pre-edit ledger/Git history and unchanged retained consolidation.",
+      "reviewer": "Codex /root/r5_timeout_review"
     }
   ]
 }

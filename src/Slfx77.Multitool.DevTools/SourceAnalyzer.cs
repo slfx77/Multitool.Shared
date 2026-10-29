@@ -393,6 +393,9 @@ public static class SourceAnalyzer
                            reference.SyntaxTree.FilePath.EndsWith(".xaml.cs", StringComparison.OrdinalIgnoreCase)
                            && File.Exists(reference.SyntaxTree.FilePath[..^3])) == true;
             var generated = symbol?.BaseType?.Name == "JsonSerializerContext"
+                            || symbol?.GetAttributes().Any(attribute =>
+                                attribute.AttributeClass?.ToDisplayString() ==
+                                "WinRT.GeneratedWinRTExposedTypeAttribute") == true
                             || declaration.DescendantNodes().OfType<AttributeSyntax>().Any(attribute =>
                                 attribute.Name.ToString() is "GeneratedRegex" or "GeneratedRegexAttribute"
                                     or "LibraryImport" or "LibraryImportAttribute"

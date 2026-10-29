@@ -46,7 +46,7 @@ namespace Slfx77.Multitool.ControlGallery.Worlds;
 ///     and the receipt was written completely; without it the window stays open for inspection. Impose an external
 ///     process timeout: probes are real windows.
 /// </remarks>
-internal sealed partial class WorldViewerProbeWindow : Window, IAsyncDisposable
+internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
 {
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(30);
 
@@ -191,7 +191,7 @@ internal sealed partial class WorldViewerProbeWindow : Window, IAsyncDisposable
             await WorldViewerProbeTiles.CheckAsync(_host, _trace);
             await WorldViewerProbeSceneSampling.CheckAsync(_trace);
             await WorldViewerProbeSceneSampling.CheckPresenterOwnershipAsync(_graphics, _trace);
-            await CheckCatalogThumbnailsAsync();
+            await WorldViewerProbeCatalogThumbnails.CheckAsync(_host, _trace, _source, () => _entryChanges);
             stages = true;
         }
         catch (Exception failure)

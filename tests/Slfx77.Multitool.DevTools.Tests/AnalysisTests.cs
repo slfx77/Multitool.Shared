@@ -75,6 +75,45 @@ public sealed class AnalysisTests
         Assert.All(ReviewChecks.Merge(inventory, null).Methods, review => Assert.Equal("unreviewed", review.Status));
     }
 
+    /// <summary>Shares a WinRT generator exception across one type's files without exempting an ordinary split type.</summary>
+    [Fact]
+    public async Task PartialAuditUsesWinRtAttributeFromAnotherDeclarationOnlyForThatType()
+    {
+        using var fixture = new TemporaryRepository();
+        fixture.Write("src/Fixture/Fixture.csproj", """
+                                                    <Project Sdk="Microsoft.NET.Sdk">
+                                                      <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+                                                    </Project>
+                                                    """);
+        fixture.Write("src/Fixture/WinRTAttribute.cs",
+            "namespace WinRT; public sealed class GeneratedWinRTExposedTypeAttribute : System.Attribute {}");
+        fixture.Write("src/Fixture/Controls.cs", """
+                                                 namespace Fixture;
+                                                 /// <summary>A source-generated control.</summary>
+                                                 [WinRT.GeneratedWinRTExposedType]
+                                                 public partial class Control {}
+                                                 /// <summary>An ordinary authored split type.</summary>
+                                                 public partial class Ordinary {}
+                                                 """);
+        fixture.Write("src/Fixture/Controls.More.cs", """
+                                                      namespace Fixture;
+                                                      public partial class Control {}
+                                                      public partial class Ordinary {}
+                                                      """);
+        var inventory =
+            await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(), TestContext.Current.CancellationToken);
+        Assert.True(inventory.Complete, string.Join("\n", inventory.Diagnostics));
+        Assert.DoesNotContain(inventory.AuditIssues,
+            issue => issue.Rule == "NON_GENERATED_PARTIAL" && issue.Symbol == "Fixture.Control");
+        Assert.Equal(new[] { "src/Fixture/Controls.More.cs#Fixture.Control", "src/Fixture/Controls.cs#Fixture.Control" },
+            inventory.Exclusions.Where(exclusion => exclusion.Kind == "partial-exception")
+                .Select(exclusion => exclusion.Path).Order(StringComparer.Ordinal));
+        var ordinaryIssues = inventory.AuditIssues.Where(issue => issue.Rule == "NON_GENERATED_PARTIAL").ToArray();
+        Assert.All(ordinaryIssues, issue => Assert.Equal("Fixture.Ordinary", issue.Symbol));
+        Assert.Equal(new[] { "src/Fixture/Controls.More.cs", "src/Fixture/Controls.cs" },
+            ordinaryIssues.Select(issue => issue.File).Order(StringComparer.Ordinal));
+    }
+
     /// <summary>Rejects stale claims while preserving their original evidence and reviewed source hash.</summary>
     [Fact]
     public void ChangedMethodInvalidatesPriorReview()

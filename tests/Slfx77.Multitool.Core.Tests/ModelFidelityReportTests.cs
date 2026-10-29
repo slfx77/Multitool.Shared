@@ -98,6 +98,8 @@ public sealed class ModelFidelityReportTests
         var produced = 0;
         var disposed = false;
 
+        // <summary>Yields uniquely indexed exact-fidelity rows indefinitely while counting production and recording iterator cleanup.</summary>
+        // <returns>The lazy report rows used to exercise the row-count cap.</returns>
         IEnumerable<ModelFidelityRow> Produce()
         {
             try
@@ -127,6 +129,8 @@ public sealed class ModelFidelityReportTests
         var produced = 0;
         var disposed = false;
 
+        // <summary>Yields uniquely indexed rows sharing the long captured description while counting production and recording iterator cleanup.</summary>
+        // <returns>The lazy rows used to exceed the aggregate text budget before the row-count cap.</returns>
         IEnumerable<ModelFidelityRow> Produce()
         {
             try
@@ -160,6 +164,8 @@ public sealed class ModelFidelityReportTests
         var produced = 0;
         var disposed = false;
 
+        // <summary>Counts and yields exact-fidelity rows, requesting cancellation at the selected count and recording iterator cleanup.</summary>
+        // <returns>The lazy rows used to distinguish pre-entry cancellation from cancellation during copying.</returns>
         IEnumerable<ModelFidelityRow> Produce()
         {
             try
@@ -193,6 +199,8 @@ public sealed class ModelFidelityReportTests
         using var cancellation = new CancellationTokenSource();
         var disposed = false;
 
+        // <summary>Yields one exact-fidelity row, then cancels as enumeration completes and records cleanup.</summary>
+        // <returns>The sequence used to ensure completion-time cancellation prevents report publication.</returns>
         IEnumerable<ModelFidelityRow> Produce()
         {
             try

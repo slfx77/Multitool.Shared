@@ -294,10 +294,21 @@ public sealed class BlendNativeSkinMotionTests
         return new Fixture(owner, preparation, evaluator, geometry, window, binding.Enclose(window, token), binding);
     }
 
+    /// <summary>Creates a position-only Granny curve at times zero and two with identity rest and explicit PC precision policies.</summary>
+    /// <param name="positions">Packed three-component position controls for the shared key times.</param>
+    /// <param name="token">Cancellation token passed to curve construction.</param>
     private static SceneGranny2SrtCurve Native(float[] positions, CancellationToken token) =>
         new(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, NativeTimes, positions), null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
 
+    /// <summary>Groups the prepared source, destination and interval objects used together by the skin-motion assertions.</summary>
+    /// <param name="Owner">Prepared native hierarchy owner.</param>
+    /// <param name="Preparation">Prepared Granny curves.</param>
+    /// <param name="Evaluator">Source pose evaluator.</param>
+    /// <param name="Geometry">Prepared skin geometry.</param>
+    /// <param name="Window">Hierarchy interval used by the assertions.</param>
+    /// <param name="Palette">Destination armature palette for that interval.</param>
+    /// <param name="Binding">Armature binding associated with the source scene.</param>
     private sealed record Fixture(BlendNativeHierarchyPreparation Owner, BlendGrannySrtPreparation Preparation,
         ScenePoseEvaluator Evaluator, BlendNativeSkinGeometry Geometry, BlendNativeHierarchyWindow Window,
         BlendArmatureDestinationPalette Palette, BlendArmatureSceneBinding Binding);

@@ -825,6 +825,12 @@ public sealed class ModelPackageOperationTests
             new ModelConvertOptions("blend", overwrite: overwrite), progress: progress);
     }
 
+    /// <summary>Creates a package request with a fresh scoped cache, metadata native detail and a borrowed snapshot destination.</summary>
+    /// <param name="source">Source whose event log receives cache lifetime events.</param>
+    /// <param name="input">Model input processed by the operation.</param>
+    /// <param name="output">Package output path.</param>
+    /// <param name="snapshot">Caller-owned stream receiving the original document snapshot.</param>
+    /// <param name="progress">Optional operation progress observer.</param>
     private static ModelPackageRequest SnapshotRequest(ModelPackageTestSource source, ModelInputItem input,
         string output, Stream snapshot, IProgress<ModelWriteProgress>? progress = null)
     {
@@ -832,6 +838,12 @@ public sealed class ModelPackageOperationTests
             null, ModelNativeDetail.Metadata, null, null, progress, snapshot);
     }
 
+    /// <summary>Builds a source-identity fixture with unused materials and native provenance, varying purpose, retained bytes and optional preparation refusal.</summary>
+    /// <param name="reference">Literal source identity stored in the fixture.</param>
+    /// <param name="purpose">Selects conversion or inspection control names and units.</param>
+    /// <param name="detail">Full detail retains four native bytes; other detail omits them.</param>
+    /// <param name="requiresPreparation">Adds an unresolved preparation requirement to the first material.</param>
+    /// <param name="padding">Number of filler characters, or zero for the literal extras JSON fixture.</param>
     private static ModelDocument SnapshotDocument(AssetReference reference, ModelReadPurpose purpose,
         ModelNativeDetail detail, bool requiresPreparation = false, int padding = 0)
     {
@@ -861,6 +873,10 @@ public sealed class ModelPackageOperationTests
             ]);
     }
 
+    /// <summary>Checks literal conversion-snapshot fields, unused material order, provenance and native-byte presence rather than trusting package self-consistency.</summary>
+    /// <param name="bytes">Serialized document snapshot to inspect.</param>
+    /// <param name="reference">Expected original source identity.</param>
+    /// <param name="detail">Expected native-byte retention level.</param>
     private static void AssertOriginalSnapshot(byte[] bytes, AssetReference reference, ModelNativeDetail detail)
     {
         using var json = JsonDocument.Parse(bytes);
@@ -895,12 +911,22 @@ public sealed class ModelPackageOperationTests
         else Assert.Equal(JsonValueKind.Null, native.GetProperty("rawContent").ValueKind);
     }
 
+    /// <summary>Wraps the ordinary fixture reader while replacing its decoded document with a caller-supplied snapshot fixture.</summary>
+    /// <param name="document">Factory called after the inner read succeeds; its result replaces only the document.</param>
     private sealed class SnapshotReader(Func<ModelSourceItem, ModelReadContext, ModelDocument> document) : IModelSourceReader
     {
         internal ModelPackageTestReader Inner { get; } = new();
+        /// <summary>Exposes the inner fixture reader format identifier.</summary>
         public string FormatId => Inner.FormatId;
+        /// <summary>Declares that inspection does not require pixel decoding.</summary>
         public bool SupportsInspectionWithoutPixelDecoding => true;
+        /// <summary>Delegates format recognition to the inner fixture reader.</summary>
+        /// <param name="candidate">Candidate passed unchanged to the inner probe.</param>
         public ModelProbeResult Probe(ModelSourceCandidate candidate) => Inner.Probe(candidate);
+        /// <summary>Performs the inner read, then substitutes the factory document while preserving the returned coverage.</summary>
+        /// <param name="item">Source item passed to the inner reader and document factory.</param>
+        /// <param name="context">Read purpose and detail supplied to both operations.</param>
+        /// <param name="cancellationToken">Token forwarded to the inner read; the document factory has no token parameter.</param>
         public ModelReadResult Read(ModelSourceItem item, ModelReadContext context, CancellationToken cancellationToken)
         {
             var read = Inner.Read(item, context, cancellationToken);
@@ -912,6 +938,7 @@ public sealed class ModelPackageOperationTests
     private sealed class SnapshotStream : Stream
     {
         private readonly MemoryStream _bytes = new();
+        /// <summary>Returns a copy of all snapshot bytes accumulated so far.</summary>
         internal byte[] Bytes => _bytes.ToArray();
         internal int DisposeCalls { get; private set; }
         internal int FlushCalls { get; private set; }
@@ -919,12 +946,23 @@ public sealed class ModelPackageOperationTests
         internal Action? OnFlush { get; set; }
         internal Exception? WriteFailure { get; init; }
         internal Exception? FlushFailure { get; init; }
+        /// <summary>Reports that the snapshot sink does not support reading.</summary>
         public override bool CanRead => false;
+        /// <summary>Reports that the snapshot sink does not support seeking.</summary>
         public override bool CanSeek => false;
+        /// <summary>Reports writable until a managed disposal call has been observed.</summary>
         public override bool CanWrite => DisposeCalls == 0;
+        /// <summary>Throws because querying the forward-only sink length is unsupported.</summary>
         public override long Length => throw new NotSupportedException();
+        /// <summary>Rejects both reading and setting position so accidental seek-dependent snapshot writes are observable.</summary>
         public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        /// <summary>Converts the requested array slice to a span and delegates to the recording write path.</summary>
+        /// <param name="buffer">Buffer containing the bytes to append.</param>
+        /// <param name="offset">Start of the buffer slice.</param>
+        /// <param name="count">Number of bytes in the slice.</param>
         public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+        /// <summary>Appends bytes, invokes the first-write callback while the prior buffer is empty, then throws any configured write failure.</summary>
+        /// <param name="buffer">Bytes appended after checking that managed disposal has not occurred.</param>
         public override void Write(ReadOnlySpan<byte> buffer)
         {
             ObjectDisposedException.ThrowIf(DisposeCalls != 0, this);
@@ -933,6 +971,7 @@ public sealed class ModelPackageOperationTests
             if (first) OnFirstWrite?.Invoke();
             if (WriteFailure is { } failure) throw failure;
         }
+        /// <summary>Counts a flush and invokes its callback before throwing any configured failure; rejects calls after managed disposal.</summary>
         public override void Flush()
         {
             ObjectDisposedException.ThrowIf(DisposeCalls != 0, this);
@@ -940,6 +979,8 @@ public sealed class ModelPackageOperationTests
             OnFlush?.Invoke();
             if (FlushFailure is { } failure) throw failure;
         }
+        /// <summary>Counts managed disposal calls and disposes the backing buffer before invoking base stream disposal.</summary>
+        /// <param name="disposing">Whether this is managed disposal; false leaves the backing buffer untouched.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -949,8 +990,17 @@ public sealed class ModelPackageOperationTests
             }
             base.Dispose(disposing);
         }
+        /// <summary>Always rejects reading from the forward-only snapshot sink.</summary>
+        /// <param name="buffer">Unused destination buffer.</param>
+        /// <param name="offset">Unused destination offset.</param>
+        /// <param name="count">Unused requested byte count.</param>
         public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        /// <summary>Always rejects seeking in the forward-only snapshot sink.</summary>
+        /// <param name="offset">Unused requested offset.</param>
+        /// <param name="origin">Unused seek origin.</param>
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        /// <summary>Always rejects resizing the forward-only snapshot sink.</summary>
+        /// <param name="value">Unused requested length.</param>
         public override void SetLength(long value) => throw new NotSupportedException();
     }
 
@@ -958,17 +1008,27 @@ public sealed class ModelPackageOperationTests
     private sealed class SnapshotAliasSource(ModelPackageTestSource inner, Stream aliased) : IAssetSource
     {
         internal int OpenCalls { get; private set; }
+        /// <summary>Exposes the wrapped asset source identity.</summary>
         public string Id => inner.Id;
+        /// <summary>Exposes the wrapped asset source display name.</summary>
         public string DisplayName => inner.DisplayName;
+        /// <summary>Exposes the wrapped source path comparison rules.</summary>
         public StringComparer PathComparer => inner.PathComparer;
+        /// <summary>Delegates metadata enumeration to the wrapped source with the supplied prefix and cancellation token.</summary>
+        /// <param name="prefix">Optional path prefix passed unchanged.</param>
+        /// <param name="cancellationToken">Cancellation token forwarded to the wrapped enumeration.</param>
         public IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null, CancellationToken cancellationToken = default)
             => inner.EnumerateAsync(prefix, cancellationToken);
+        /// <summary>Checks cancellation, delegates the first open, and returns the same borrowed aliased stream on every later open.</summary>
+        /// <param name="reference">Asset reference used only by the delegated first open.</param>
+        /// <param name="cancellationToken">Checked before counting the open and forwarded on the first call.</param>
         public ValueTask<Stream> OpenReadAsync(AssetReference reference, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             OpenCalls++;
             return OpenCalls == 1 ? inner.OpenReadAsync(reference, cancellationToken) : ValueTask.FromResult(aliased);
         }
+        /// <summary>Completes without disposing either the wrapped source or the borrowed aliased stream.</summary>
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 }

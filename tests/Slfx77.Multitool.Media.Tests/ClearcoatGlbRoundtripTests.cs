@@ -252,6 +252,10 @@ public sealed class ClearcoatGlbRoundtripTests
                 new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), false),
                 cull: SceneCullMode.Back, frontFace: SceneFaceWinding.CounterClockwise));
 
+        // <summary>Builds a source texture layer with identity swizzling, unit factors and the captured unclamped multiplicative equations.</summary>
+        // <param name="role">The material channel assigned to this layer.</param>
+        // <param name="binding">The original texture occurrence retained by the layer.</param>
+        // <returns>A layer for ordinary writer lowering of the clearcoat fixture.</returns>
         SceneTextureLayer Layer(SceneTextureLayerRole role, SceneTextureBinding binding) =>
             new(role, binding, SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One);
     }

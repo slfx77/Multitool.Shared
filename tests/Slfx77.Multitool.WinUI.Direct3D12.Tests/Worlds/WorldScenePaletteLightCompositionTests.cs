@@ -66,6 +66,9 @@ public sealed class WorldScenePaletteLightCompositionTests
 
         // Each drawn node evaluates through the record its own identity names, not one the test picks.
         var evaluator = new ScenePaletteLightEvaluator(environment);
+        // <summary>Evaluates light using the full instance-and-ordinal identity assigned to the drawn node at the requested translation.</summary>
+        // <param name="translation">The rounded world x translation locating the drawn occurrence.</param>
+        // <returns>The fixture light value read through that occurrence's environment placement record.</returns>
         long LightOf(int translation)
         {
             var (instance, ordinal) = byTranslation[translation];
@@ -153,6 +156,10 @@ public sealed class WorldScenePaletteLightCompositionTests
         ScenePaletteLightRoutePlan routePlan)
     {
         var worlds = new Dictionary<int, Matrix4x4>();
+        // <summary>Recursively records local-times-parent world transforms for the fixture hierarchy before matching drawn nodes to placement identities.</summary>
+        // <param name="index">The current document node index.</param>
+        // <param name="parent">The accumulated parent world transform.</param>
+        // <remarks>Visits every child and replaces an earlier dictionary entry if the same node is reached again.</remarks>
         void Walk(int index, Matrix4x4 parent)
         {
             var world = document.Nodes[index].LocalTransform * parent;

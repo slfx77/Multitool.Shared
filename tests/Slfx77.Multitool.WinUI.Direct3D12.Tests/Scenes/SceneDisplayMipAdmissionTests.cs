@@ -98,6 +98,9 @@ public sealed class SceneDisplayMipAdmissionTests
     public void PackedStagingBoundaryFallsBackToTheVerifiedDeclaredGraph()
     {
         SceneDisplayMipAdmission.Candidate[] candidates = [new(0, 65536, 65536)];
+        // <summary>Computes the fixture's exact packed texture and staging-page charge across the 64-KiB allocation boundary.</summary>
+        // <param name="count">Zero selects the declared footprints; any other value adds the 512-byte footprint increase.</param>
+        // <returns>Two fixed 64-KiB texture charges plus the packed staging lengths rounded to 64-KiB pages.</returns>
         ulong Exact(int count)
         {
             var packed = SceneUploadPacking.PackTextureFootprints([32768, count == 0 ? 32768 : 33280],

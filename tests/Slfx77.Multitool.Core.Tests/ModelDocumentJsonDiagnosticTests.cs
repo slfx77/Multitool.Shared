@@ -141,6 +141,9 @@ public sealed class ModelDocumentJsonDiagnosticTests
         Utf16(message.GetProperty("arguments")[1].GetProperty("value").GetProperty("value"), codeUnits);
     }
 
+    /// <summary>Adds the supplied diagnostic messages to the common triangle scene with a fixed diagnostic code.</summary>
+    /// <param name="messages">The message expressions whose exact JSON representation will be inspected.</param>
+    /// <returns>The triangle document carrying the ordered diagnostics.</returns>
     private static ModelDocument DiagnosticDocument(params DocumentText[] messages)
     {
         var triangle = ScenePoseTestScenes.Single();
@@ -148,12 +151,19 @@ public sealed class ModelDocumentJsonDiagnosticTests
             diagnostics: messages.Select(message => new SceneDiagnostic("fixture.exact", message)));
     }
 
+    /// <summary>Asserts that a serialized diagnostic scalar retains its expected type tag and string value.</summary>
+    /// <param name="argument">The serialized argument object.</param>
+    /// <param name="type">The expected scalar type tag.</param>
+    /// <param name="value">The expected serialized scalar value.</param>
     private static void Scalar(JsonElement argument, string type, string value)
     {
         Assert.Equal(type, argument.GetProperty("type").GetString());
         Assert.Equal(value, argument.GetProperty("value").GetString());
     }
 
+    /// <summary>Asserts that an escaped text representation declares UTF-16LE and retains the exact base64-decoded code-unit bytes.</summary>
+    /// <param name="text">The serialized text object.</param>
+    /// <param name="expected">The expected little-endian UTF-16 code units, including any unpaired surrogates.</param>
     private static void Utf16(JsonElement text, byte[] expected)
     {
         Assert.Equal("utf16le", text.GetProperty("encoding").GetString());

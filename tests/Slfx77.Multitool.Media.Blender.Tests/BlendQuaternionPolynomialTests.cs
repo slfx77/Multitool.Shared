@@ -398,13 +398,16 @@ public sealed class BlendQuaternionPolynomialTests
     private sealed class CountOnlyList<T>(int count) : IReadOnlyList<T>
     {
         public int Count { get; } = count;
+        /// <summary>Always throws to detect indexing before the native budget has been admitted.</summary>
         public T this[int index] => throw new InvalidOperationException("Budget admission must precede indexing.");
 
+        /// <summary>Always throws to detect enumeration before the native budget has been admitted.</summary>
         public IEnumerator<T> GetEnumerator()
         {
             throw new InvalidOperationException("Budget admission must precede enumeration.");
         }
 
+        /// <summary>Delegates to the generic enumerator and therefore throws on any enumeration attempt.</summary>
         IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();

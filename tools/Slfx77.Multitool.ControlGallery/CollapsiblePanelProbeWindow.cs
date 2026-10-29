@@ -417,6 +417,7 @@ internal sealed class CollapsiblePanelProbeWindow : Window, IAsyncDisposable
         var theme = _root.RequestedTheme;
         var selectionChanges = 0;
         // Count notifications from the retained selector; this local handler is detached in finally.
+        // <summary>Counts notifications from the retained selector during width, language and font changes.</summary>
         void OnSelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args) => selectionChanges++;
         _header.SelectionChanged += OnSelectionChanged;
         try

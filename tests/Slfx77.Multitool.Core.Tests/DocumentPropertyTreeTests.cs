@@ -82,6 +82,8 @@ public sealed class DocumentPropertyTreeTests
         var yielded = 0;
         var disposed = false;
 #pragma warning disable S2190 // Deliberately infinite lazy input; admission must stop consumption at its row budget.
+        // <summary>Yields child properties indefinitely while counting each yield and records iterator cleanup in a finally block.</summary>
+        // <returns>The lazy child sequence used to exercise the aggregate row admission limit.</returns>
         IEnumerable<DocumentProperty> Children()
         {
             try

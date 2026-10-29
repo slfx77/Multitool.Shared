@@ -23,6 +23,7 @@ public sealed class MediaBlenderNoticeTests
         ("BlendMorphChannelManifest.cs", "6bcd5f5022595272d7f0af94d44723a6348830db6b0bd5857c7f7ecbae43806e")
     ];
 
+    /// <summary>Prefers the copied output notice, otherwise locates the source notice and asserts that it exists.</summary>
     private static string LocateNotice()
     {
         if (File.Exists(BlendTestPaths.OutputNotice)) return BlendTestPaths.OutputNotice;

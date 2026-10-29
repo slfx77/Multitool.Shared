@@ -9,6 +9,8 @@ public sealed class BlendWriterOptionsTests
 {
     private const long Gibibyte = 1L << 30;
 
+    /// <summary>Builds an ordinal option bag in which the last supplied value wins for a repeated key.</summary>
+    /// <param name="pairs">Ordered option key and value pairs.</param>
     private static Dictionary<string, string> Bag(params (string Key, string Value)[] pairs)
     {
         var bag = new Dictionary<string, string>(StringComparer.Ordinal);

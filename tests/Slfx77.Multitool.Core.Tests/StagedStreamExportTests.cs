@@ -91,6 +91,8 @@ public sealed class StagedStreamExportTests
         var expectedLength = failureKind == "short" ? 5 : failureKind == "excess" ? 3 : 4;
 
         // Executes the same captured copy when the assertion selects its expected exception type.
+        // <summary>Starts the captured staged copy with overwrite enabled and the expected length selected for the current failure case.</summary>
+        // <returns>The copy operation whose failure must preserve the existing destination and borrowed source.</returns>
         Task<StagedStreamExportResult> Write()
         {
             return StagedStreamExport.WriteAsync(source, destination,

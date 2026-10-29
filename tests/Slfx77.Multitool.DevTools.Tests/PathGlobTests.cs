@@ -11,6 +11,10 @@ namespace Slfx77.Multitool.DevTools.Tests;
 /// </remarks>
 public sealed class PathGlobTests
 {
+    /// <summary>Literal, directory, single-star, recursive-star and question-mark patterns preserve the tested path boundaries and case.</summary>
+    /// <param name="pattern">Pattern whose literal and wildcard boundaries are exercised.</param>
+    /// <param name="path">Candidate source path.</param>
+    /// <param name="expected">Whether the candidate should match.</param>
     [Theory]
     [InlineData("src/*/Reader.cs", "src/Nif/Reader.cs", true)]
     [InlineData("src/*/Reader.cs", "src/Nif/Deep/Reader.cs", false)]
@@ -30,6 +34,7 @@ public sealed class PathGlobTests
         Assert.Equal(expected, PathGlob.IsMatch(pattern, path));
     }
 
+    /// <summary>Forward and backward separators are normalized in both paths and patterns.</summary>
     [Fact]
     public void APathIsMatchedWhicheverSeparatorItArrivesWith()
     {
@@ -38,6 +43,7 @@ public sealed class PathGlobTests
         Assert.True(PathGlob.IsMatch("src\\Formats\\", "src/Formats/Nif/Reader.cs"));
     }
 
+    /// <summary>A dot in a path pattern matches a literal dot rather than an arbitrary character.</summary>
     [Fact]
     public void ARegexMetacharacterInAPatternIsALiteral()
     {
@@ -46,6 +52,9 @@ public sealed class PathGlobTests
         Assert.False(PathGlob.IsMatch("src/A.B/x.cs", "src/AXB/x.cs"));
     }
 
+    /// <summary>Pattern specificity counts only complete leading path segments before the first wildcard.</summary>
+    /// <param name="pattern">Pattern whose leading literal segments are counted.</param>
+    /// <param name="expected">Expected specificity depth.</param>
     [Theory]
     [InlineData("src/Formats/Nif/", 3)]
     [InlineData("src/Formats/", 2)]
@@ -57,6 +66,7 @@ public sealed class PathGlobTests
         Assert.Equal(expected, PathGlob.LiteralDepth(pattern));
     }
 
+    /// <summary>A nested literal directory has greater specificity while both it and its parent match the same file.</summary>
     [Fact]
     public void TheDeeperPatternOutranksTheOneItSitsInside()
     {

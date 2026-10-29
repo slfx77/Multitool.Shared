@@ -33,6 +33,10 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
             Input(SceneMaterialLayerInputRole.Roughness, Linear(0.8f)));
         var upper = Layer(Input(SceneMaterialLayerInputRole.BaseColor, Linear(1, 0, 0.5f)),
             Input(SceneMaterialLayerInputRole.Roughness, Linear(0.2f)));
+        // <summary>Evaluates the captured lower and upper layers with the requested maskless intensity and explicit channel blend list.</summary>
+        // <param name="intensity">The blend intensity.</param>
+        // <param name="channels">The channels allowed to change.</param>
+        // <returns>The evaluated surface with texture and vertex reads forbidden by the fixture callbacks.</returns>
         SceneMaterialLayerSurface Evaluate(float intensity, params SceneMaterialLayerChannelBlend[] channels)
         {
             return SceneMaterialLayerStackEvaluator.Evaluate(Stack([lower, upper], Blend(1, Maskless(intensity),
@@ -60,6 +64,10 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     [Fact]
     public void WeightsAreRawUnlessSaturated()
     {
+        // <summary>Blends roughness from 0.25 to 0.75 with intensity two under the chosen operation and mask saturation setting.</summary>
+        // <param name="operation">The roughness blend operation to compare.</param>
+        // <param name="saturate">Whether the mask clamps its weight.</param>
+        // <returns>The evaluated roughness, including any permitted extrapolation.</returns>
         float Mixed(SceneMaterialLayerBlendOperation operation, bool saturate)
         {
             var mask = new SceneMaterialLayerMask(2, SceneMaterialLayerMaskRemap.Identity) { Saturate = saturate };
@@ -96,6 +104,13 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
             NormalEncoding = SceneNormalEncoding.SignedXyReconstructZ
         });
         var texel = Texels((1, new Vector4(0.6f, 0, 0, 1)));
+        // <summary>Evaluates one normal-channel blend over the two supplied layers using the requested weight and texture sampler.</summary>
+        // <param name="lower">The accumulated base normal layer.</param>
+        // <param name="upper">The added normal layer.</param>
+        // <param name="weight">The raw maskless blend intensity.</param>
+        // <param name="operation">The normal blend operation.</param>
+        // <param name="sample">The fixture texture sampler.</param>
+        // <returns>The resulting tangent-space normal.</returns>
         Vector3 MixNormals(SceneMaterialLayer lower, SceneMaterialLayer upper, float weight,
             SceneMaterialLayerBlendOperation operation, Func<SceneMaterialLayerSample, Vector4> sample)
         {
@@ -133,6 +148,9 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     [Fact]
     public void NormalEncodingsDecodeTheSameValueDifferently()
     {
+        // <summary>Decodes the same constant 0.502 XY normal sample using the requested normal encoding.</summary>
+        // <param name="encoding">The signed or unsigned interpretation to compare.</param>
+        // <returns>The tangent-space normal from the single-layer stack.</returns>
         Vector3 Decode(SceneNormalEncoding encoding)
         {
             var layer = Layer(Input(SceneMaterialLayerInputRole.Normal, Linear(0.502f, 0.502f, 0)) with
@@ -162,6 +180,10 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     [Fact]
     public void NormalScaleAppliesBeforeZIsRebuilt()
     {
+        // <summary>Evaluates one normal input with the selected encoding and a fixed normal scale of 1.5.</summary>
+        // <param name="value">The normal sample declaration.</param>
+        // <param name="encoding">The encoding that controls decoding and Z reconstruction.</param>
+        // <returns>The decoded and scaled tangent-space normal.</returns>
         Vector3 Decode(SceneMaterialLayerSample value, SceneNormalEncoding encoding)
         {
             var layer = new SceneMaterialLayer([Input(SceneMaterialLayerInputRole.Normal, value) with
@@ -181,6 +203,9 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     [Fact]
     public void RemapWindowDiffersFromTheIdentity()
     {
+        // <summary>Evaluates a black-to-white base-color blend so its red component exposes the supplied mask weight.</summary>
+        // <param name="mask">The intensity and remap declaration to compare.</param>
+        // <returns>The evaluated red component used as the effective blend weight.</returns>
         float Weight(SceneMaterialLayerMask mask)
         {
             return SceneMaterialLayerStackEvaluator.Evaluate(Stack([ColorLayer(0, 0, 0), ColorLayer(1, 1, 1)],
@@ -204,6 +229,10 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     {
         const float intensity = 0.75f;
         var window = new SceneMaterialLayerMaskRemap(intensity - 1, 1);
+        // <summary>Applies one ColorEmissive mask to both base color and emissive with fixed intensity 0.75 and the fixture texture sample.</summary>
+        // <param name="texture">The mask texture declaration, or null to test the absent-texture rule.</param>
+        // <param name="remap">The mask window to apply.</param>
+        // <returns>The evaluated single-layer surface.</returns>
         SceneMaterialLayerSurface Masked(SceneMaterialLayerSample? texture, SceneMaterialLayerMaskRemap remap)
         {
             var mask = new SceneMaterialLayerMask(intensity, remap)
@@ -252,6 +281,10 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     [Fact]
     public void VertexOnlyMaskReadsTheRawScaledChannel()
     {
+        // <summary>Evaluates a vertex-only mask with one selected lane scaled by two and the requested sRGB decoding declaration.</summary>
+        // <param name="first">The original stream component selected by the mask.</param>
+        // <param name="decode">Whether color components are declared sRGB-decoded.</param>
+        // <returns>The red result of a black-to-white blend, exposing the effective mask weight.</returns>
         float Weight(int first, bool decode)
         {
             var mask = new SceneMaterialLayerMask(1, SceneMaterialLayerMaskRemap.Identity)
@@ -366,6 +399,10 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     public void WindowWidthIsNotRecomputedFromRoundedBounds()
     {
         var (low, range, low2, range2) = PositionContrastWindows(1, 0.5f);
+        // <summary>Evaluates the captured PositionContrast window lows with supplied widths, a zero texture sample and unit vertex sample.</summary>
+        // <param name="width">The vertex-shift window width.</param>
+        // <param name="width2">The final mask remap width.</param>
+        // <returns>The saturated mask weight exposed through the red blend result.</returns>
         float Weight(float width, float width2)
         {
             var declared = new SceneMaterialLayerMask(1, new SceneMaterialLayerMaskRemap(low2, width2))
@@ -489,12 +526,20 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
         var lowerColor = new Vector3(0.25f, 0.5f, 0.125f);
         var lower = Layer(Input(role, emissive ? Linear(lowerColor.X, lowerColor.Y, lowerColor.Z) : Linear(0.25f)));
         var upper = Layer(Input(role, emissive ? Linear(0.75f, 1, 0.625f) : Linear(0.75f)));
+        // <summary>Blends the selected channel halfway from the captured lower layer toward the supplied cover, with optional explicit coverage.</summary>
+        // <param name="cover">The upper layer, possibly lacking the selected role.</param>
+        // <param name="coverage">The optional source-layer opacity declaration.</param>
+        // <returns>The evaluated surface used to compare channel defaults and coverage precedence.</returns>
         SceneMaterialLayerSurface Mixed(SceneMaterialLayer cover, SceneMaterialLayerOpacity? coverage = null)
         {
             return SceneMaterialLayerStackEvaluator.Evaluate(new SceneMaterialLayerStack([lower, cover],
                 [Blend(1, Maskless(0.5f), Channel(channel))], Rule(), coverage), NoTexture, NoVertex);
         }
 
+        // <summary>Builds the literal expected surface by replacing only the selected scalar or emissive channel in the fixture defaults.</summary>
+        // <param name="scalar">The expected value for scalar channels.</param>
+        // <param name="color">The expected emissive vector.</param>
+        // <returns>The independent expected surface for the currently selected theory channel.</returns>
         SceneMaterialLayerSurface Expected(float scalar, Vector3 color)
         {
             var defaults = new SceneMaterialLayerSurface(Vector4.One, Vector3.UnitZ, 1, 1, 0, 1, Vector3.Zero, 0, 0);
@@ -528,6 +573,10 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     [Fact]
     public void TintsMultiplyOrInterpolateAndKeepAlpha()
     {
+        // <summary>Evaluates the supplied tint over a uniform base color with alpha 0.5 and a fixed vertex sample whose alpha is 0.25.</summary>
+        // <param name="tint">The constant or vertex tint declaration.</param>
+        // <param name="baseValue">The common base RGB component.</param>
+        // <returns>The resulting base-color vector, including retained base alpha.</returns>
         Vector4 Tinted(SceneMaterialLayerTint tint, float baseValue)
         {
             var layer = new SceneMaterialLayer(
@@ -564,6 +613,9 @@ public sealed class SceneMaterialLayerStackEvaluatorTests
     public void CoverageComesFromTheSourceLayer()
     {
         var layers = new[] { ColorLayer(1, 1, 1), Layer(Input(SceneMaterialLayerInputRole.Opacity, Linear(0.5f))) };
+        // <summary>Builds a stack whose coverage comes from source layer one multiplied by a selected vertex alpha lane.</summary>
+        // <param name="scale">The multiplier applied to that vertex selection.</param>
+        // <returns>The stack declaration, leaving actual evaluation to the caller.</returns>
         SceneMaterialLayerStack Covered(float scale)
         {
             return new SceneMaterialLayerStack(layers, [], Rule(), new SceneMaterialLayerOpacity(1, Rule())

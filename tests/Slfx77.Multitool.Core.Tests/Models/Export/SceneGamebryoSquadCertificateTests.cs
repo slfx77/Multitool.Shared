@@ -110,6 +110,9 @@ public sealed class SceneGamebryoSquadCertificateTests
     {
         double a = 0.3f, b = 0.5f, c = 0.4f;
 
+        // <summary>Builds the reciprocal-square-root expression over parameter interval 0.2 to 0.25 using the captured quadratic coefficients.</summary>
+        // <param name="unit">The rounding unit charged to each arithmetic operation.</param>
+        // <returns>The node carrying value, derivative and rounding enclosures for comparison with the independent formula.</returns>
         SceneGamebryoSquadNode Factor(double unit)
         {
             var parameter = SceneGamebryoSquadNode.Parameter(SceneGamebryoSquadNode.Enclose(0.2, 0.25), 0);

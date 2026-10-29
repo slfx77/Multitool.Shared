@@ -50,6 +50,9 @@ public sealed class ScenePaletteLightProgramTests
         var (png, image, digest) = Png(2, 2, static (_, _) => 0);
         var environment = FixtureEnvironment([Table("htbl", ScenePaletteLightTableLayout.ColorCodes, new byte[512])],
             images: [image]);
+        // <summary>Builds a constant zero-row palette-light program against the captured image digest and htbl table.</summary>
+        // <param name="output">The output-domain decoding declaration under validation.</param>
+        // <returns>The program used to compare palette-entry and X555 output rules.</returns>
         ScenePaletteLightProgram Program(ScenePaletteLightOutput output)
         {
             return new ScenePaletteLightProgram(Rule, EnvironmentId, digest,
@@ -86,6 +89,9 @@ public sealed class ScenePaletteLightProgramTests
         var (png, image, digest) = Png(2, 2, static (_, _) => 0);
         var environment = FixtureEnvironment([ShiftTable("shift", 8)], images: [image]);
         var face = new ScenePaletteLightInput("k", ScenePaletteLightInputDomain.Face, SceneAttributeComponentType.Int32);
+        // <summary>Builds a vertex-evaluated program placing the captured face input either before the row clamp or in its post-clamp offset.</summary>
+        // <param name="before">Whether to place the face input in the base term instead of the offset.</param>
+        // <returns>The program for face-domain placement validation.</returns>
         ScenePaletteLightProgram Program(bool before)
         {
             var row = new ScenePaletteLightRow(ScenePaletteLightEvaluation.Vertex,

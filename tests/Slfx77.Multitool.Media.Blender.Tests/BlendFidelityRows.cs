@@ -107,6 +107,11 @@ internal static class BlendFidelityRows
         if (reasonCode is not null) Assert.Equal(reasonCode, row.ReasonCode);
     }
 
+    /// <summary>Formats an assertion failure with the expected match, target identity, count and all fidelity rows for that target.</summary>
+    /// <param name="expectation">Expected match description.</param>
+    /// <param name="plan">Plan supplying the target rows.</param>
+    /// <param name="target">Element whose rows are included.</param>
+    /// <param name="found">Actual number of matching rows.</param>
     private static string Describe(string expectation, ModelWritePlan plan, SceneElementRef target, int found)
     {
         return

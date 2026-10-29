@@ -12,6 +12,7 @@ internal sealed class ProfileProbeProvider(FfmpegDecoderProvider inner) : IMedia
     private int _calls;
 
     /// <inheritdoc />
+    /// <summary>Returns the wrapped FFmpeg provider identity.</summary>
     public string Id => inner.Id;
 
     /// <summary>The actual number of real FFmpeg admission calls, including independent analysis sessions.</summary>
@@ -21,6 +22,7 @@ internal sealed class ProfileProbeProvider(FfmpegDecoderProvider inner) : IMedia
     internal MediaTrackSelectionProbeDecoder[] Decoders { get { lock (_gate) return _decoders.ToArray(); } }
 
     /// <inheritdoc />
+    /// <summary>Counts admission attempts and wraps each successfully opened decoder for ownership observations, preserving unsupported results and failures.</summary>
     public async ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input, CancellationToken cancellationToken = default)
     {
         Interlocked.Increment(ref _calls);

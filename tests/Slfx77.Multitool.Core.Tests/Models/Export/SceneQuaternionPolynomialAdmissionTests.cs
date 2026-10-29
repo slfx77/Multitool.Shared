@@ -314,13 +314,19 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
     private sealed class CountOnlyList(int count) : IReadOnlyList<float>
     {
         public int Count { get; } = count;
+        /// <summary>Rejects every indexed value request so count and cancellation admission cannot silently read source data.</summary>
+        /// <param name="index">The unused requested component index.</param>
         public float this[int index] => throw new InvalidOperationException("A refused source must not be indexed.");
 
+        /// <summary>Rejects enumeration to expose any payload traversal before admission has accepted the count-only source.</summary>
+        /// <returns>No enumerator; the request always throws.</returns>
         public IEnumerator<float> GetEnumerator()
         {
             throw new InvalidOperationException("A refused source must not be enumerated.");
         }
 
+        /// <summary>Routes non-generic enumeration through the same deliberate refusal as generic enumeration.</summary>
+        /// <returns>No enumerator; the delegated request always throws.</returns>
         IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();

@@ -291,9 +291,11 @@ public sealed class BlendNativeSkinAdmissionBoundsTests
     /// <summary>Observes native palette reads without changing any matrix or declared source domain.</summary>
     private sealed class CountingPalette(SceneAffineMatrixEnvelope matrix) : IReadOnlyList<SceneAffineMatrixEnvelope>
     {
+        /// <summary>Reports the single matrix exposed by the palette.</summary>
         public int Count => 1;
         internal int Reads { get; private set; }
 
+        /// <summary>Returns the sole matrix and increments the read counter; every index other than zero is rejected.</summary>
         public SceneAffineMatrixEnvelope this[int index]
         {
             get
@@ -304,11 +306,13 @@ public sealed class BlendNativeSkinAdmissionBoundsTests
             }
         }
 
+        /// <summary>Yields the sole matrix without incrementing the indexer read counter.</summary>
         public IEnumerator<SceneAffineMatrixEnvelope> GetEnumerator()
         {
             yield return matrix;
         }
 
+        /// <summary>Returns the generic enumerator, which does not charge indexer reads.</summary>
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }

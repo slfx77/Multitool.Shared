@@ -27,12 +27,14 @@ public sealed class ModelBlendWriterTests : IDisposable
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>Disposes the isolated fixture tree and its temporary files.</summary>
     public void Dispose()
     {
         _tree.Dispose();
     }
 
+    /// <summary>Builds an ordinal option bag in which the last supplied value wins for a repeated key.</summary>
+    /// <param name="pairs">Ordered option key and value pairs.</param>
     private static Dictionary<string, string> Bag(params (string Key, string Value)[] pairs)
     {
         var bag = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -40,6 +42,8 @@ public sealed class ModelBlendWriterTests : IDisposable
         return bag;
     }
 
+    /// <summary>Writes a text placeholder inside the fixture directory and returns its path; the file is not a runnable Blender executable.</summary>
+    /// <param name="name">Fixture file name beneath the isolated directory.</param>
     private string CreateStubExecutable(string name)
     {
         var path = Path.Combine(_directory, name);

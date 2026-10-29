@@ -306,6 +306,9 @@ public sealed class BlendPropertyAnimationIntegrationTests
         return true;
     }
 
+    /// <summary>Finds the first node whose child list contains the requested node, or returns minus one if no parent is present.</summary>
+    /// <param name="document">Scene whose node child lists are searched.</param>
+    /// <param name="node">Child node index to locate.</param>
     private static int Parent(ModelDocument document, int node)
     {
         for (var parent = 0; parent < document.Nodes.Count; parent++)
@@ -323,6 +326,7 @@ public sealed class BlendPropertyAnimationIntegrationTests
     {
         var layer = BlendTestScenes.Layer(SceneTextureLayerRole.BaseColor);
 
+        // <summary>Creates a same-named material with fixed color channels and two references to the captured texture layer.</summary>
         SceneMaterial Material()
         {
             return SceneMaterial.FromSource("same", new SceneMaterialSource(new Vector4(.8f, .7f, .6f, .9f),

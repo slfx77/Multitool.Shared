@@ -280,6 +280,7 @@ internal sealed class TableLocalizationProbe : IDisposable
                 "Disabling tree table behavior must release header callbacks without replacing the native flattened source.");
 
             // Check native ownership and original node, row, selection and check references after each interaction.
+            // <summary>Checks that table interactions retain the native flattened source, expanded nodes, content, selection and independent check states.</summary>
             void CheckOwnership()
             {
                 require(ReferenceEquals(native.ItemsSource, flattened) && ReferenceEquals(tree.RootNodes[0], parent.Node) &&

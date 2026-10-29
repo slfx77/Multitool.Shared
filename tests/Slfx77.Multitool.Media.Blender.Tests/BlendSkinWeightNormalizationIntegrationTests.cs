@@ -149,6 +149,8 @@ public sealed class BlendSkinWeightNormalizationIntegrationTests
         var receiptPath = Path.Combine(tree.Root, "normalization.json");
 
         // JsonNode, not reflection serialization: this test project disables reflection-based JSON.
+        // <summary>Creates a three-component JSON array directly from the vector without reflection-based serialization.</summary>
+        // <param name="value">Vector encoded in X, Y, Z order.</param>
         static JsonArray Vector(Vector3 value)
         {
             return new JsonArray(JsonValue.Create(value.X), JsonValue.Create(value.Y), JsonValue.Create(value.Z));

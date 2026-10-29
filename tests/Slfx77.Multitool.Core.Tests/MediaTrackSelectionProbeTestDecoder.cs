@@ -36,6 +36,10 @@ internal sealed class MediaTrackSelectionProbeTestDecoder : IDecodedMediaDecoder
     public DecodedMediaTrackSelection Selection { get; private set; } = new("video-original", "audio-original");
 
     /// <inheritdoc />
+    /// <summary>Validates a live, uncanceled seek selecting at least one declared same-kind track, then records the request and token and adopts its selection.</summary>
+    /// <param name="request">The original coordinated seek request to retain without copying.</param>
+    /// <param name="cancellationToken">The token checked before recording the seek.</param>
+    /// <returns>The requested position with the adopted selection.</returns>
     public ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -58,12 +62,21 @@ internal sealed class MediaTrackSelectionProbeTestDecoder : IDecodedMediaDecoder
     }
 
     /// <inheritdoc />
+    /// <summary>Rejects video reads because this fixture observes seeks without producing samples.</summary>
+    /// <param name="cancellationToken">The unused sample-request token.</param>
+    /// <returns>No frame; the method throws synchronously.</returns>
+    /// <exception cref="NotSupportedException">The fixture cannot produce video.</exception>
     public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
     {
         throw new NotSupportedException("The seek fixture does not produce video samples.");
     }
 
     /// <inheritdoc />
+    /// <summary>Rejects audio reads without writing samples because this fixture only observes seeks.</summary>
+    /// <param name="samples">The unused output buffer.</param>
+    /// <param name="cancellationToken">The unused sample-request token.</param>
+    /// <returns>No read result; the method throws synchronously.</returns>
+    /// <exception cref="NotSupportedException">The fixture cannot produce audio.</exception>
     public ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples,
         CancellationToken cancellationToken = default)
     {
@@ -71,6 +84,8 @@ internal sealed class MediaTrackSelectionProbeTestDecoder : IDecodedMediaDecoder
     }
 
     /// <inheritdoc />
+    /// <summary>Counts every disposal call so later seeks reject the retired fixture and tests can observe duplicate releases.</summary>
+    /// <returns>An already completed disposal operation.</returns>
     public ValueTask DisposeAsync()
     {
         DisposeCalls++;

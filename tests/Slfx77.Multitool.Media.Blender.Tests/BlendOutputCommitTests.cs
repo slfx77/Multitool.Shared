@@ -12,14 +12,17 @@ public sealed class BlendOutputCommitTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory("multitool-blend-commit-").FullName;
     private readonly ModelFidelityReport _report = new([]);
 
+    /// <summary>Gets the final model path inside the isolated test directory.</summary>
     private string Output => Path.Combine(_directory, "model.blend");
 
-    /// <inheritdoc />
+    /// <summary>Recursively removes the isolated output directory and any retained staged files.</summary>
     public void Dispose()
     {
         Directory.Delete(_directory, true);
     }
 
+    /// <summary>Writes supplied bytes to a newly selected staging path beside the final output and returns that path.</summary>
+    /// <param name="content">Bytes written into the staged file.</param>
     private string Stage(byte[] content)
     {
         var staged = BlendOutputCommit.CreateStagedPath(Output);

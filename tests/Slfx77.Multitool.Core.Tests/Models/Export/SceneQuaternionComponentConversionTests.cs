@@ -258,9 +258,12 @@ public sealed class SceneQuaternionComponentConversionTests
         internal int Reads { get; private set; }
 
         /// <inheritdoc />
+        /// <summary>Reports the source component-array length without triggering the cancellation hook.</summary>
         public int Count => values.Length;
 
         /// <inheritdoc />
+        /// <summary>Counts an indexed read and requests cancellation on exactly the fifth read beyond the array length before returning its original value.</summary>
+        /// <param name="index">The source component index.</param>
         public float this[int index]
         {
             get
@@ -271,12 +274,16 @@ public sealed class SceneQuaternionComponentConversionTests
         }
 
         /// <inheritdoc />
+        /// <summary>Enumerates the wrapped component array directly without incrementing indexed-read counts or requesting cancellation.</summary>
+        /// <returns>The original array enumeration.</returns>
         public IEnumerator<float> GetEnumerator()
         {
             return ((IEnumerable<float>)values).GetEnumerator();
         }
 
         /// <inheritdoc />
+        /// <summary>Routes non-generic enumeration through the direct array enumerator.</summary>
+        /// <returns>An enumerator that bypasses the indexed-read cancellation hook.</returns>
         IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();

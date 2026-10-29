@@ -94,6 +94,8 @@ public sealed class BlendPackageLayerAndBasisTests
             scaled.Root.GetProperty("root").GetProperty("scale").GetSingle());
     }
 
+    /// <summary>Asserts that the JSON array has exactly three Single components and returns them as a vector.</summary>
+    /// <param name="element">Numeric array read from the package manifest.</param>
     private static Vector3 ReadVector(JsonElement element)
     {
         var values = element.EnumerateArray().Select(value => value.GetSingle()).ToArray();

@@ -218,6 +218,9 @@ public sealed class SceneClockTimeTierTests
         var precision = new SceneClockPrecision(.000001, "clock component", "ratio", 1, false, false);
         var token = TestContext.Current.CancellationToken;
 
+        // <summary>Retimes the two-key ramp through the captured large-offset outer and inner clocks under the supplied precision policy.</summary>
+        // <param name="policy">The exact or time-tier policy to compare on the same staircase fixture.</param>
+        // <returns>The retimed keys, interpolation and value/time error evidence.</returns>
         (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
             SceneClockTimeTier TimeTier) Staircase(SceneClockPrecision policy)
         {

@@ -437,6 +437,14 @@ public sealed class ModelGltfClockLoweringTests
         var samples = 0;
         var worst = new Dictionary<string, string>();
 
+        // <summary>Replaces a channel's retained maximum and invariant diagnostic only when this observed error exceeds the prior maximum.</summary>
+        // <param name="channel">The diagnostic channel key.</param>
+        // <param name="maximum">The channel's running maximum, updated by reference.</param>
+        // <param name="error">The current measured discrepancy.</param>
+        // <param name="node">The source node index used in the diagnostic.</param>
+        // <param name="time">The sampled time in seconds.</param>
+        // <param name="expected">The source-evaluated value to format.</param>
+        // <param name="actual">The exported value to format.</param>
         void Note(string channel, ref double maximum, double error, int node, float time, object expected,
             object actual)
         {
@@ -600,6 +608,9 @@ public sealed class ModelGltfClockLoweringTests
             _ => null
         };
 
+        // <summary>Selects the literal per-track clock for the captured commensurate, incommensurate or composed fixture.</summary>
+        // <param name="index">The fixture track index selecting its authored frequency, phase, bounds and cycle.</param>
+        // <returns>The specified track clock, or null when that fixture/index has no track override.</returns>
         SceneAnimationClock? Track(int index)
         {
             return fixture switch

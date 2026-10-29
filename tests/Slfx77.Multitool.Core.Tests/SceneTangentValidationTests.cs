@@ -123,6 +123,9 @@ public sealed class SceneTangentValidationTests
         Assert.Equal(length, scene.Meshes[0].Primitives[0].Tangents!.Values[0].X);
     }
 
+    /// <summary>Wraps the tangent fixture triangle in a one-scene, one-node model.</summary>
+    /// <param name="tangents">The optional tangent declaration passed to the primitive.</param>
+    /// <returns>The model to validate without modifying the supplied tangent values.</returns>
     private static ModelDocument Document(SceneTangents? tangents)
     {
         return new ModelDocument("fixture", "tangents", [new SceneDefinition("scene", [0])],
@@ -130,6 +133,9 @@ public sealed class SceneTangentValidationTests
             [new SceneMesh("mesh", [Triangle(tangents)])]);
     }
 
+    /// <summary>Creates an XY triangle with unit-Z normals, white vertex colors, UV coordinates and the supplied optional tangents.</summary>
+    /// <param name="tangents">The tangent data being admitted or refused.</param>
+    /// <returns>The triangle primitive with fixed geometry and source tangent declaration.</returns>
     private static ScenePrimitive Triangle(SceneTangents? tangents)
     {
         return new ScenePrimitive("triangle",

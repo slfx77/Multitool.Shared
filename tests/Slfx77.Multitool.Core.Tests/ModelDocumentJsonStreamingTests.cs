@@ -75,6 +75,9 @@ public sealed class ModelDocumentJsonStreamingTests
         Assert.False(output.IsDisposed);
     }
 
+    /// <summary>Adds one opaque native image payload to the common triangle document for streaming-output tests.</summary>
+    /// <param name="bytes">The payload bytes to place in the source image.</param>
+    /// <returns>The triangle document with the supplied image content.</returns>
     private static ModelDocument BlobDocument(byte[] bytes)
     {
         var triangle = ScenePoseTestScenes.Single();
@@ -94,46 +97,71 @@ public sealed class ModelDocumentJsonStreamingTests
         public int WriteCalls { get; private set; }
         public int MaximumWriteLength { get; private set; }
         public bool IsDisposed { get; private set; }
+        /// <summary>Reports that this output-only fixture does not support reads.</summary>
         public override bool CanRead => false;
+        /// <summary>Reports that the borrowed-output fixture does not support seeking.</summary>
         public override bool CanSeek => false;
+        /// <summary>Reports write capability until the fixture has been disposed.</summary>
         public override bool CanWrite => !IsDisposed;
+        /// <summary>Rejects length queries so streaming tests cannot depend on destination size inspection.</summary>
         public override long Length => throw new NotSupportedException();
 
+        /// <summary>Rejects both position queries and repositioning to model a nonseekable destination.</summary>
         public override long Position
         {
             get => throw new NotSupportedException();
             set => throw new NotSupportedException();
         }
 
+        /// <summary>Copies the captured output bytes for assertions without exposing the backing stream storage.</summary>
+        /// <returns>A separate array containing all bytes accepted so far.</returns>
         public byte[] ToArray()
         {
             return _bytes.ToArray();
         }
 
+        /// <summary>Performs no work because writes are immediately recorded in the in-memory fixture.</summary>
         public override void Flush()
         {
         }
 
+        /// <summary>Rejects reads from this output-only fixture.</summary>
+        /// <param name="buffer">The unused destination buffer.</param>
+        /// <param name="offset">The unused buffer offset.</param>
+        /// <param name="count">The unused requested read length.</param>
+        /// <returns>No byte count; reading always throws.</returns>
         public override int Read(byte[] buffer, int offset, int count)
         {
             throw new NotSupportedException();
         }
 
+        /// <summary>Rejects seeking so the writer must operate without repositioning its destination.</summary>
+        /// <param name="offset">The unused requested displacement.</param>
+        /// <param name="origin">The unused seek origin.</param>
+        /// <returns>No position; seeking always throws.</returns>
         public override long Seek(long offset, SeekOrigin origin)
         {
             throw new NotSupportedException();
         }
 
+        /// <summary>Rejects explicit resizing of the output fixture.</summary>
+        /// <param name="value">The unused requested output length.</param>
         public override void SetLength(long value)
         {
             throw new NotSupportedException();
         }
 
+        /// <summary>Routes an array segment through the span writer so both entry points share write accounting and fault injection.</summary>
+        /// <param name="buffer">The source array.</param>
+        /// <param name="offset">The first source byte.</param>
+        /// <param name="count">The number of source bytes to offer.</param>
         public override void Write(byte[] buffer, int offset, int count)
         {
             Write(buffer.AsSpan(offset, count));
         }
 
+        /// <summary>Counts each live write and its offered length, then either stores at most seven bytes and throws the configured failure or stores the whole span before invoking the callback.</summary>
+        /// <param name="buffer">The output bytes offered by the JSON writer.</param>
         public override void Write(ReadOnlySpan<byte> buffer)
         {
             ObjectDisposedException.ThrowIf(IsDisposed, this);
@@ -149,6 +177,8 @@ public sealed class ModelDocumentJsonStreamingTests
             Written?.Invoke();
         }
 
+        /// <summary>Marks the fixture disposed, disposes its backing stream for managed cleanup and delegates to the base implementation.</summary>
+        /// <param name="disposing">Whether to dispose the managed backing stream.</param>
         protected override void Dispose(bool disposing)
         {
             IsDisposed = true;

@@ -32,6 +32,9 @@ public sealed class SceneTextureLayerGeneratorTests
     {
         var binding = new SceneTextureBinding(0, 0);
         var plain = BaseLayer(binding);
+        // <summary>Derives an opaque material summary from a single supplied texture layer and unit base-color factor.</summary>
+        // <param name="layer">The ordinary or generated/factored/clamped layer to compare.</param>
+        // <returns>The ordinary material projection and any feature-loss explanation.</returns>
         SceneMaterialSummary Derive(SceneTextureLayer layer)
         {
             return SceneMaterialSummary.Derive("layer",
@@ -139,6 +142,9 @@ public sealed class SceneTextureLayerGeneratorTests
         var replace = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: false);
         var binding = new SceneTextureBinding(0, 0);
         var constant = new Vector4(1.5f, 1.5f, -1, 1.25f);
+        // <summary>Builds the captured base-color replacement layer with doubled result scale while varying only sample clamping.</summary>
+        // <param name="clampSample">Whether to clamp the sampled value after its constant multiplier.</param>
+        // <returns>The layer declaration used for both evaluation and equality checks.</returns>
         SceneTextureLayer Declare(bool clampSample)
         {
             return new SceneTextureLayer(SceneTextureLayerRole.BaseColor, binding, SceneTextureSwizzle.Identity,
@@ -169,6 +175,10 @@ public sealed class SceneTextureLayerGeneratorTests
     [Fact]
     public void IndependentlyDeclaredGeneratedLayersAreEqual()
     {
+        // <summary>Builds the same view-generated environment layer and vertex factor while varying its material-rule provenance and evidence.</summary>
+        // <param name="provenance">The rule provenance to retain.</param>
+        // <param name="evidence">The rule evidence text to retain.</param>
+        // <returns>The independently constructed layer for value-equality comparisons.</returns>
         SceneTextureLayer Declare(SceneValueProvenance provenance, string evidence)
         {
             var generator = new SceneTextureCoordinateGenerator(SceneTextureCoordinateGeneratorKind.ViewSphereScreen,
@@ -281,6 +291,12 @@ public sealed class SceneTextureLayerGeneratorTests
         var (x, y, z) = View(Position - Eye, right, down, forward);
         var nU = Dot(Normal, right);
         var nV = Dot(Normal, down);
+        // <summary>Evaluates the independent scalar screen-coordinate formula using the fixture offsets, normal weight and texture extent.</summary>
+        // <param name="normalTerm">The normal projected onto the selected view axis.</param>
+        // <param name="scale">The game viewport scale for that axis.</param>
+        // <param name="ratio">The view-space position component divided by depth.</param>
+        // <param name="tangent">The projection tangent used by the comparison.</param>
+        // <returns>The normalized texture coordinate.</returns>
         double Coordinate(double normalTerm, double scale, double ratio, double tangent)
         {
             return (192 + 0.375 * normalTerm + 0.07 * scale * (ratio / tangent)) / 128;
@@ -370,6 +386,9 @@ public sealed class SceneTextureLayerGeneratorTests
     public void StaticAverageNeedsItsRule()
     {
         var token = TestContext.Current.CancellationToken;
+        // <summary>Builds a material with an ordinary base layer and the supplied environment-coordinate generator.</summary>
+        // <param name="generator">The generator whose static-average sample and rule pairing will be validated.</param>
+        // <returns>The material containing both layers.</returns>
         SceneMaterial With(SceneTextureCoordinateGenerator generator)
         {
             return Material(new SceneMaterialSource(Vector4.One, false, SceneLightingModel.MetallicRoughness,
@@ -399,6 +418,9 @@ public sealed class SceneTextureLayerGeneratorTests
     {
         var token = TestContext.Current.CancellationToken;
         var material = Material(new SceneMaterialSource(Vector4.One, false, SceneLightingModel.MetallicRoughness,
+        // <summary>Creates a two-key animation moving the selected layer of material zero by half a unit in U.</summary>
+        // <param name="layer">The ordinary or generated layer index to target.</param>
+        // <returns>The texture-offset animation used to test generated-coordinate restrictions.</returns>
             [BaseLayer(new SceneTextureBinding(0, 0)), EnvironmentLayer(BosPs2Generator(), null)]));
         SceneAnimation Scroll(int layer)
         {

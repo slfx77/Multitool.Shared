@@ -91,6 +91,7 @@ public sealed class ModelBlendNativeOwnershipTests
         string? packagePath = null;
         string? stagedPath = null;
         var changed = false;
+        // <summary>Refines the captured plan with the additional Granny key and records that late candidate replacement occurred.</summary>
         void Refine()
         {
             plan.Recipe.GrannySrtPreparation.RefineGranny2(Raw(), AddedKey, token);

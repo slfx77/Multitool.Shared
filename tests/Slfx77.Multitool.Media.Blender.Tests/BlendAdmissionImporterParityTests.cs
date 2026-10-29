@@ -217,6 +217,7 @@ public sealed class BlendAdmissionImporterParityTests
     [Fact]
     public void LockedAxisIsJudgedInNodeSpace()
     {
+        // <summary>Creates a camera-position billboard with a locked Y axis, Z front and Y up.</summary>
         SceneBillboard Locked()
         {
             return new SceneBillboard(SceneBillboardAim.CameraPosition, Vector3.UnitY, true, Vector3.Zero, Vector3.Zero,

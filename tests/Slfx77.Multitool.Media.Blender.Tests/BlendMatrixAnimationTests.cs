@@ -101,6 +101,8 @@ public sealed class BlendMatrixAnimationTests
     [Fact]
     public async Task MatrixUnderCameraAncestorIsPublishedButNotOnTheCameraFacingNode()
     {
+        // <summary>Builds a camera-plane billboard parent and triangle child with an asymmetric matrix animation on the selected node.</summary>
+        // <param name="node">Node receiving the matrix track: parent zero or geometry child one.</param>
         ModelDocument Source(int node)
         {
             return new ModelDocument("fixture", "camera ancestor", [new SceneDefinition("scene", [0])],

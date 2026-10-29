@@ -14,6 +14,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class Direct3D12TraceTests
 {
+    /// <summary>Checks that a sink exception does not escape Write, while its exact instance, one failure and one attempted call are retained.</summary>
     [Fact]
     public void AThrowingSinkIsContainedAndCounted()
     {
@@ -28,6 +29,7 @@ public sealed class Direct3D12TraceTests
         Assert.Single(sink.Calls);
     }
 
+    /// <summary>Checks that three throwing writes accumulate three failures and leave an InvalidOperationException in the last-failure slot.</summary>
     [Fact]
     public void RepeatedFailuresAccumulateAndTheLastOneIsKept()
     {
@@ -43,6 +45,7 @@ public sealed class Direct3D12TraceTests
         Assert.IsType<InvalidOperationException>(trace.LastFailure);
     }
 
+    /// <summary>Checks that a successful write on a fresh trace leaves its failure count zero and its last failure null.</summary>
     [Fact]
     public void ASuccessfulWriteLeavesTheFailureStateAlone()
     {
@@ -55,6 +58,7 @@ public sealed class Direct3D12TraceTests
         Assert.Null(trace.LastFailure);
     }
 
+    /// <summary>Checks that ordinary and verbose requests with no sink produce neither a failure count nor a retained exception.</summary>
     [Fact]
     public void ANullSinkIsSilentRatherThanAFailure()
     {
@@ -69,6 +73,7 @@ public sealed class Direct3D12TraceTests
         Assert.Null(trace.LastFailure);
     }
 
+    /// <summary>Checks one sink call receives the exact event name and the original details object without cloning.</summary>
     [Fact]
     public void TheNameAndDetailsReachTheSinkUnchanged()
     {
@@ -83,6 +88,7 @@ public sealed class Direct3D12TraceTests
         Assert.Same(details, call.Details);
     }
 
+    /// <summary>Checks the default verbose gate suppresses a call and enabling it admits exactly the subsequent event.</summary>
     [Fact]
     public void VerboseEventsAreSuppressedUntilVerboseIsEnabled()
     {
@@ -100,6 +106,7 @@ public sealed class Direct3D12TraceTests
         Assert.Equal("recorded", Assert.Single(sink.Calls).Name);
     }
 
+    /// <summary>Checks ordinary writes reach the sink both before and after verbose recording is enabled.</summary>
     [Fact]
     public void OrdinaryEventsAreRecordedWhetherOrNotVerboseIsEnabled()
     {
@@ -115,6 +122,7 @@ public sealed class Direct3D12TraceTests
         Assert.Equal(2, sink.Calls.Count);
     }
 
+    /// <summary>Checks an enabled verbose sink's TimeoutException is contained and recorded as one failure.</summary>
     [Fact]
     public void AThrowingSinkIsContainedOnTheVerboseChannelToo()
     {
@@ -134,6 +142,10 @@ public sealed class Direct3D12TraceTests
     {
         public List<(string Name, JsonObject? Details)> Calls { get; } = [];
 
+        /// <summary>Records the event arguments before throwing any configured sink exception.</summary>
+        /// <param name="name">The event name retained in the observed call list.</param>
+        /// <param name="details">The original nullable details object retained by reference.</param>
+        /// <remarks>The exact configured exception escapes this fixture so the trace wrapper's containment is exercised.</remarks>
         public void Write(string name, JsonObject? details)
         {
             Calls.Add((name, details));

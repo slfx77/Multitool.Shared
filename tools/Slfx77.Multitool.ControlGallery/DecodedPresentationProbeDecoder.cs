@@ -12,9 +12,11 @@ internal sealed class DecodedPresentationProbeDecoder(IDecodedMediaDecoder decod
     private bool _armed;
 
     /// <inheritdoc />
+    /// <summary>Returns the wrapped decoder description without changing its media formats or timeline.</summary>
     public DecodedMediaDescription Description => decoder.Description;
 
     /// <inheritdoc />
+    /// <summary>Returns the wrapped decoder current track selection.</summary>
     public DecodedMediaTrackSelection Selection => decoder.Selection;
 
     /// <summary>Arms a single origin seek and returns the observation completed when that seek reaches the gate.</summary>
@@ -39,10 +41,12 @@ internal sealed class DecodedPresentationProbeDecoder(IDecodedMediaDecoder decod
     }
 
     /// <inheritdoc />
+    /// <summary>Forwards the video read and cancellation token directly to the owned decoder.</summary>
     public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default) =>
         decoder.ReadVideoAsync(cancellationToken);
 
     /// <inheritdoc />
+    /// <summary>Forwards the borrowed sample buffer and cancellation token directly to the owned decoder.</summary>
     public ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples, CancellationToken cancellationToken = default) =>
         decoder.ReadAudioAsync(samples, cancellationToken);
 

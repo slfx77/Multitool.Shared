@@ -66,6 +66,9 @@ public sealed class SceneHierarchyRuntimeContractionTests
             CreateFactor(new Vector3(16, 8, -4)), CreateFactor(new Vector3(48.125f, 24, -12)) };
         var before = factors.Select(factor => Enumerable.Range(0, 3).Select(phase => factor.Motion.Phase(phase).ToArray()).ToArray()).ToArray();
         // Keeps the same parent/child factor chain and borrowed graphs, changing only admitted runtime-image tightness.
+        // <summary>Builds the same two-node parent/child factor chain while selecting original or widened runtime images and retaining the captured motion graphs.</summary>
+        // <param name="wide">Whether to widen each factor image for the loose comparison.</param>
+        // <returns>The destination nodes with unchanged factor order and parent relationship.</returns>
         SceneHierarchyDestinationNode[] Destination(bool wide) =>
         [
             new(null, [wide ? Widen(factors[0].Image) : factors[0].Image], [factors[0].Motion]),

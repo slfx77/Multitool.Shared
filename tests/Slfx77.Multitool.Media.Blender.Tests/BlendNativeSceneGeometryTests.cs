@@ -485,6 +485,10 @@ public sealed class BlendNativeSceneGeometryTests
         return BlendNativeFidelity.Resolve(plan, recipe, token);
     }
 
+    /// <summary>Builds a test write plan from existing geometry evidence, adding bounded world-composition rows for its hierarchy.</summary>
+    /// <param name="result">Prepared geometry result and its owning hierarchy.</param>
+    /// <param name="preparation">Granny preparation retained in the test recipe.</param>
+    /// <param name="factors">Static armature bounds retained beside the supplied results.</param>
     private static BlendWritePlan GeometryPlan(BlendNativeSceneGeometryResult result, BlendGrannySrtPreparation preparation,
         BlendArmatureStaticBounds factors)
     {

@@ -147,6 +147,11 @@ public sealed class SceneQuaternionComponentAnalysisTests
         Assert.Equal(originalValues, values);
     }
 
+    /// <summary>Runs the production quaternion component analysis with the current test cancellation token.</summary>
+    /// <param name="times">The source key times.</param>
+    /// <param name="values">The key-major quaternion components.</param>
+    /// <param name="interpolation">The source quaternion interpolation policy.</param>
+    /// <returns>The reported conservative angular error bound in degrees.</returns>
     private static double Analyze(IReadOnlyList<float> times, IReadOnlyList<float> values,
         SceneInterpolation interpolation)
     {
@@ -196,8 +201,11 @@ public sealed class SceneQuaternionComponentAnalysisTests
     private sealed class CancelingValues(float[] values, CancellationTokenSource cancellation) : IReadOnlyList<float>
     {
         internal int Reads { get; private set; }
+        /// <summary>Reports the wrapped component-array length without counting or triggering an indexed read.</summary>
         public int Count => values.Length;
 
+        /// <summary>Counts an indexed access, requests cancellation once reads exceed the array length, then returns the unchanged source value.</summary>
+        /// <param name="index">The component index to read.</param>
         public float this[int index]
         {
             get
@@ -207,11 +215,15 @@ public sealed class SceneQuaternionComponentAnalysisTests
             }
         }
 
+        /// <summary>Enumerates the wrapped array directly, bypassing the indexer read counter and cancellation hook.</summary>
+        /// <returns>The array enumerator over the original component values.</returns>
         public IEnumerator<float> GetEnumerator()
         {
             return ((IEnumerable<float>)values).GetEnumerator();
         }
 
+        /// <summary>Delegates non-generic enumeration to the direct array enumerator.</summary>
+        /// <returns>The same enumeration behavior without indexer side effects.</returns>
         IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();

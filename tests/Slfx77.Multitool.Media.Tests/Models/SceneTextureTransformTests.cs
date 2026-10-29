@@ -314,6 +314,9 @@ public sealed class SceneTextureTransformTests
     private static ModelDocument Document(bool transformed = false, bool distinctEqualSamplers = false,
         bool defaultSampling = false)
     {
+        // <summary>Creates one map occurrence with alternating UV domains and optional distinct sampler indices and authored transforms.</summary>
+        // <param name="index">The occurrence ordinal determining sampler, UV set, offset, scale, rotation and optional UV override.</param>
+        // <returns>A binding to image zero using the captured fixture options; no texture coordinates are baked.</returns>
         SceneTextureBinding Binding(int index)
         {
             return new SceneTextureBinding(0, distinctEqualSamplers ? index % 2 : 0)

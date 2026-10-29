@@ -103,12 +103,20 @@ public sealed class SceneGltfTangentTests
             SceneGltfBuilder.Build(scene, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
     }
 
+    /// <summary>Builds the triangle through the actual viewer glTF route and returns its first written primitive for accessor assertions.</summary>
+    /// <param name="tangents">The authored tangent domain, or null to exercise tangent-free output.</param>
+    /// <param name="encoding">The source vertex-color encoding used to distinguish interleaved strides.</param>
+    /// <returns>The resulting glTF primitive; source validation failures propagate.</returns>
     private static MeshPrimitive Primitive(SceneTangents? tangents, SceneColorEncoding encoding)
     {
         return SceneGltfBuilder.Build(Document(tangents, encoding), GltfExportIntent.Viewer,
             TestContext.Current.CancellationToken).Model.LogicalMeshes[0].Primitives[0];
     }
 
+    /// <summary>Creates an indexed identity-placed triangle with fixed positions, normals and UVs and caller-selected tangent and color domains.</summary>
+    /// <param name="tangents">The optional authored tangent data, including deliberate length mismatches.</param>
+    /// <param name="encoding">The requested vertex-color storage encoding.</param>
+    /// <returns>The source fixture, without running export validation.</returns>
     private static ModelDocument Document(SceneTangents? tangents, SceneColorEncoding encoding)
     {
         return new ModelDocument("fixture", "tangents", [new SceneDefinition("scene", [0])],

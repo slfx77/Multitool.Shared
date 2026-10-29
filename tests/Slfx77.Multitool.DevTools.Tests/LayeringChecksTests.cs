@@ -182,6 +182,7 @@ public sealed class LayeringChecksTests
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
     }
 
+    /// <summary>Reports every upward type or call dependency while accepting the fixture's downward dependencies.</summary>
     [Fact]
     public async Task TheLayeringNamesEveryUpwardDependencyAndNoDownwardOne()
     {
@@ -198,6 +199,7 @@ public sealed class LayeringChecksTests
         Assert.Empty(report.Issues);
     }
 
+    /// <summary>Reversing the declared layer order reverses the dependency verdicts without changing the source inventory.</summary>
     [Fact]
     public async Task ReversingTheDeclaredOrderReversesEveryVerdict()
     {
@@ -214,6 +216,7 @@ public sealed class LayeringChecksTests
         ], Crossings(LayeringChecks.Check(await Analyzed.Value, reversed)));
     }
 
+    /// <summary>A dependency on a partial type reports both declaring files rather than collapsing their distinct crossings.</summary>
     [Fact]
     public async Task ACrossingIntoAPartialTypeNamesEveryDeclaringFile()
     {
@@ -228,6 +231,7 @@ public sealed class LayeringChecksTests
         Assert.Equal([FormatHeaderPart2, FormatHeaderPart1], named);
     }
 
+    /// <summary>An allowance for one partial declaration leaves the dependency on its other declaring file reported.</summary>
     [Fact]
     public async Task PermittingOneDeclaringFileLeavesTheOtherHalfOfAPartialTypeRed()
     {
@@ -245,6 +249,7 @@ public sealed class LayeringChecksTests
                 .ToArray());
     }
 
+    /// <summary>A property type dependency is evaluated even when its owner has no call to that type.</summary>
     [Fact]
     public async Task ADependencyWithNoCallSiteIsStillJudged()
     {
@@ -258,6 +263,7 @@ public sealed class LayeringChecksTests
         Assert.DoesNotContain(holder, violation => violation.EdgeKind == "call");
     }
 
+    /// <summary>Type ownership edges retain their declaring source path for file-level dependency classification.</summary>
     [Fact]
     public async Task ATypeDeclarationCarriesItsOwnFile()
     {
@@ -271,6 +277,7 @@ public sealed class LayeringChecksTests
             StringComparison.Ordinal));
     }
 
+    /// <summary>A dependency between game-adapter partitions is rejected only when their layer enables peer isolation.</summary>
     [Fact]
     public async Task PeerAdaptersCrossOnlyWhenTheirLayerAsksForIt()
     {
@@ -282,6 +289,7 @@ public sealed class LayeringChecksTests
             Crossings(LayeringChecks.Check(inventory, Policy(true))));
     }
 
+    /// <summary>Peer isolation does not invent a crossing between independent format-reader partitions.</summary>
     [Fact]
     public async Task PeerIsolationDoesNotRejectALayerReachingItsOwnPartition()
     {
@@ -294,6 +302,7 @@ public sealed class LayeringChecksTests
                         && crossing.Contains("Formats/Dds", StringComparison.Ordinal));
     }
 
+    /// <summary>A reasoned path allowance removes only the intended violation and records its applied dependency count.</summary>
     [Fact]
     public async Task AnAllowancePermitsOneCrossingAndReportsHowMuchItPermitted()
     {
@@ -315,6 +324,7 @@ public sealed class LayeringChecksTests
         Assert.True(report.EdgeCensus["dependenciesPermittedByAnAllowance"] > 0);
     }
 
+    /// <summary>An unused allowance remains visible with an occurrence count of zero.</summary>
     [Fact]
     public async Task AnAllowanceThatNoLongerAppliesReportsZeroRatherThanDisappearing()
     {
@@ -326,6 +336,7 @@ public sealed class LayeringChecksTests
         Assert.Equal(0, Assert.Single(report.AllowancesApplied).Occurrences);
     }
 
+    /// <summary>The deeper literal path classifies a nested file without changing the declared layer ordering.</summary>
     [Fact]
     public async Task TheMoreSpecificPatternClaimsAFileWithoutReorderingAnyLayer()
     {
@@ -346,6 +357,7 @@ public sealed class LayeringChecksTests
         Assert.Empty(report.Issues);
     }
 
+    /// <summary>Equally specific layer matches emit an ambiguity issue while retaining the first declared classification.</summary>
     [Fact]
     public async Task EquallySpecificPatternsInTwoLayersAreReportedRatherThanSilentlyResolved()
     {
@@ -361,6 +373,7 @@ public sealed class LayeringChecksTests
         Assert.Equal("first", report.Files.Single().Layer);
     }
 
+    /// <summary>Unclassified scoped files are listed and become issues only when complete classification is required.</summary>
     [Fact]
     public async Task AFileNoLayerClaimsIsReportedAndOnlyGatesWhenThePolicyAsks()
     {
@@ -374,6 +387,7 @@ public sealed class LayeringChecksTests
         Assert.Contains(required.Issues, issue => issue.StartsWith(Loose, StringComparison.Ordinal));
     }
 
+    /// <summary>Files outside the configured scope are excluded from classification and both ends of dependency verdicts.</summary>
     [Fact]
     public async Task ScopeExcludesAFileFromJudgementInBothDirections()
     {
@@ -385,6 +399,7 @@ public sealed class LayeringChecksTests
             crossing => crossing.Contains("/Media/", StringComparison.Ordinal));
     }
 
+    /// <summary>The report exposes dependency counts, external-call exclusions, reflection limits and source-inventory completeness.</summary>
     [Fact]
     public async Task TheReportStatesWhatItJudgedAndWhatItCouldNotSee()
     {
@@ -402,6 +417,7 @@ public sealed class LayeringChecksTests
         Assert.Equal(["media", "format", "game-adapter"], report.Layers);
     }
 
+    /// <summary>Dependencies within one file are counted separately and never reported as layer violations.</summary>
     [Fact]
     public async Task ADependencyInsideOneFileIsNotALayerQuestion()
     {
@@ -411,6 +427,8 @@ public sealed class LayeringChecksTests
         Assert.DoesNotContain(report.Violations, violation => violation.FromFile == violation.ToFile);
     }
 
+    /// <summary>Policies with fewer than two layers are rejected with the required layer-count diagnostic.</summary>
+    /// <param name="layers">Number of layers in the deliberately invalid policy.</param>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -426,6 +444,7 @@ public sealed class LayeringChecksTests
             StringComparison.Ordinal);
     }
 
+    /// <summary>Duplicate layer names are rejected rather than assigning an ambiguous dependency rank.</summary>
     [Fact]
     public void ADuplicateLayerNameIsRejectedBecauseItsRankWouldBeAmbiguous()
     {
@@ -439,6 +458,7 @@ public sealed class LayeringChecksTests
             StringComparison.Ordinal);
     }
 
+    /// <summary>A layer without a source-path pattern is rejected before graph evaluation.</summary>
     [Fact]
     public void ALayerWithNoPatternIsRejected()
     {
@@ -452,6 +472,7 @@ public sealed class LayeringChecksTests
             StringComparison.Ordinal);
     }
 
+    /// <summary>An allowance without a substantive recorded reason is rejected before it can hide a dependency.</summary>
     [Fact]
     public void AnAllowanceWithoutAReasonIsRejectedRatherThanAccepted()
     {

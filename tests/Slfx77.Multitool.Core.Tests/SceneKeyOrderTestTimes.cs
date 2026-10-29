@@ -24,9 +24,12 @@ internal sealed class SceneKeyOrderTestTimes : IReadOnlyList<float>
     internal int ReadCount { get; private set; }
 
     /// <inheritdoc />
+    /// <summary>Reports the wrapped key-time count without performing an indexed read.</summary>
     public int Count => _times.Count;
 
     /// <inheritdoc />
+    /// <summary>Counts each indexed read and requests cancellation when it reaches the configured index before forwarding the underlying value.</summary>
+    /// <param name="index">The key-time index to read.</param>
     public float this[int index]
     {
         get
@@ -38,12 +41,16 @@ internal sealed class SceneKeyOrderTestTimes : IReadOnlyList<float>
     }
 
     /// <inheritdoc />
+    /// <summary>Enumerates through this fixture indexer so iteration preserves its read counting and configured cancellation point.</summary>
+    /// <returns>The lazy key-time sequence with the same side effects as indexed reads.</returns>
     public IEnumerator<float> GetEnumerator()
     {
         for (var index = 0; index < Count; index++) yield return this[index];
     }
 
     /// <inheritdoc />
+    /// <summary>Routes non-generic enumeration through the side-effect-observing generic iterator.</summary>
+    /// <returns>The iterator that counts reads and requests cancellation at the configured index.</returns>
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();

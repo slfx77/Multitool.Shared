@@ -56,6 +56,11 @@ public sealed class BlendUnverifiedDiagnosticTests
         string? stagedPath = null;
         var inspected = false;
 
+        // <summary>Checks the labelled diagnostic package, records its paths and writes only the fixture Blender-header bytes before reporting a successful stub run.</summary>
+        // <param name="environment">Environment required to be the exact planned instance.</param>
+        // <param name="package">Diagnostic archive inspected by the stub.</param>
+        // <param name="staged">Destination receiving fixture bytes, not a real Blender result.</param>
+        // <param name="cancellation">Token forwarded to package assertions.</param>
         Task<BlenderRunResult> Stub(BlendWriterEnvironment environment, string package, string staged,
             CancellationToken cancellation)
         {
@@ -105,11 +110,22 @@ public sealed class BlendUnverifiedDiagnosticTests
         var displays = recipe.Materials.Select(static material => material?.Display).ToArray();
         var report = BlendUnverifiedDiagnosticWriter.Relabel(plan, Refusal, token);
 
+        // <summary>Builds a package request from the captured recipe and supplied evidence without an unverified-output marker.</summary>
+        // <param name="fidelity">Report assigned to the request.</param>
+        // <param name="nativeLayout">Optional native layout to retain.</param>
+        // <param name="hierarchy">Optional completed hierarchy evidence.</param>
+        // <param name="geometry">Optional completed geometry evidence.</param>
         BlenderPackageRequest Unmarked(ModelFidelityReport fidelity, BlendNativeHierarchyLayout? nativeLayout,
             BlendNativeHierarchyResult? hierarchy, BlendNativeSceneGeometryResult? geometry) =>
             new(plan.Document, plan.Options, fidelity, recipe.ImagePacking, recipe.BindProjections, displays,
                 recipe.GrannySrtPreparation, nativeLayout, null, hierarchy, geometry);
 
+        // <summary>Builds the same test request with a supplied unverified-refusal marker for manifest admission checks.</summary>
+        // <param name="fidelity">Report assigned to the request.</param>
+        // <param name="nativeLayout">Optional native layout to retain.</param>
+        // <param name="hierarchy">Optional completed hierarchy evidence.</param>
+        // <param name="geometry">Optional completed geometry evidence.</param>
+        // <param name="refusal">Marker text assigned without validation by this helper.</param>
         BlenderPackageRequest Marked(ModelFidelityReport fidelity, BlendNativeHierarchyLayout? nativeLayout,
             BlendNativeHierarchyResult? hierarchy, BlendNativeSceneGeometryResult? geometry, string refusal) =>
             new(plan.Document, plan.Options, fidelity, recipe.ImagePacking, recipe.BindProjections, displays,

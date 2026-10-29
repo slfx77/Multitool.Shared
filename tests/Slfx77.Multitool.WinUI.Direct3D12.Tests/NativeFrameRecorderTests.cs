@@ -477,7 +477,9 @@ public sealed class NativeFrameRecorderTests
             queue.Wait(_fence, 1).CheckError();
         }
 
+        /// <summary>Reports whether the release worker recorded its three-second timeout, independently of native fence completion.</summary>
         internal bool ForcedOpen => Volatile.Read(ref _forced) != 0;
+        /// <summary>Reports whether the native fence's completed value is at least one without waiting for queue work.</summary>
         internal bool IsOpen => _fence.CompletedValue >= 1;
 
         /// <summary>Allows the calling thread to enter its native fence wait before opening this gate.</summary>

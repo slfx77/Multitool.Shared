@@ -226,18 +226,28 @@ public sealed class SceneGamebryoComponentConversionTests
             UnitTimes, PerpendicularValues, SceneInterpolation.GamebryoCounterWarpedNlerp, staticValue: [0, 0, 0, 0])));
     }
 
+    /// <summary>Constructs a node-zero rotation track with the Gamebryo counter-warped nlerp policy.</summary>
+    /// <param name="times">The source key times.</param>
+    /// <param name="values">The key-major quaternion components.</param>
+    /// <returns>The source track used by analysis and lowering checks.</returns>
     private static SceneTransformTrack Rotation(IEnumerable<float> times, IEnumerable<float> values)
     {
         return new SceneTransformTrack(0, SceneTransformProperty.Rotation, times, values,
             SceneInterpolation.GamebryoCounterWarpedNlerp);
     }
 
+    /// <summary>Runs Gamebryo component analysis with the current test cancellation token.</summary>
+    /// <param name="track">The rotation track to analyze.</param>
+    /// <returns>The key count, norm bounds and component/angular error bounds reported by the production analyzer.</returns>
     private static (int KeyCount, double MinimumNorm, double MaximumNorm, double MaximumComponentError,
         double MaximumAngularErrorDegrees) Analyze(SceneTransformTrack track)
     {
         return SceneGamebryoComponentConversion.Analyze(track, TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Lowers the Gamebryo rotation track with the current test cancellation token.</summary>
+    /// <param name="track">The source rotation track.</param>
+    /// <returns>The produced component key arrays and interpolation declaration.</returns>
     private static (float[] Times, float[] Values, SceneInterpolation Interpolation) Lower(SceneTransformTrack track)
     {
         return SceneGamebryoComponentConversion.Lower(track, TestContext.Current.CancellationToken);
@@ -291,11 +301,18 @@ public sealed class SceneGamebryoComponentConversionTests
         return result;
     }
 
+    /// <summary>Computes the Euclidean norm of an independent reference vector.</summary>
+    /// <param name="values">The reference components to square and sum.</param>
+    /// <returns>The square root of their squared sum.</returns>
     private static double Norm(double[] values)
     {
         return Math.Sqrt(values.Sum(value => value * value));
     }
 
+    /// <summary>Computes Euclidean distance over the first four components of two reference quaternion vectors.</summary>
+    /// <param name="first">The first vector, containing at least four components.</param>
+    /// <param name="last">The second vector, containing at least four components.</param>
+    /// <returns>The component-space distance without normalization or sign adjustment.</returns>
     private static double Distance(double[] first, double[] last)
     {
         var squared = 0d;

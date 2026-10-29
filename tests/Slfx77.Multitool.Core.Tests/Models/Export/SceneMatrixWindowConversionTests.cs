@@ -195,6 +195,12 @@ public sealed class SceneMatrixWindowConversionTests
         Assert.Throws<NotSupportedException>(() => Lower(track, times[0], times[^1]));
     }
 
+    /// <summary>Builds a node-zero matrix track whose keyed matrices combine fixed scale/reflection with value-dependent shear and translation.</summary>
+    /// <param name="times">The source key times.</param>
+    /// <param name="values">The scalar values expanded into each fixture matrix.</param>
+    /// <param name="policy">The native matrix interpolation policy.</param>
+    /// <param name="duration">The declared track duration.</param>
+    /// <returns>The matrix track for signed-window lowering checks.</returns>
     private static SceneMatrixTrack Track(float[] times, float[] values, SceneMatrixInterpolation policy,
         float duration = 0)
     {
@@ -202,6 +208,11 @@ public sealed class SceneMatrixWindowConversionTests
             0, 0, -1, 0, value, -value / 4, value / 2, 1)), policy, duration);
     }
 
+    /// <summary>Lowers the requested matrix time window with the current test cancellation token.</summary>
+    /// <param name="track">The native matrix track.</param>
+    /// <param name="start">The first requested source time.</param>
+    /// <param name="stop">The last requested source time.</param>
+    /// <returns>The component keys, interpolation declarations and reported storage-error bounds.</returns>
     private static (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]?
         SegmentInterpolations,
         double MaximumNormalizedComponentError, double MaximumAbsoluteComponentError, double Magnitude)

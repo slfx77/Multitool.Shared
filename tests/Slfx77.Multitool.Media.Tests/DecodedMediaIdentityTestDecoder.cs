@@ -58,18 +58,27 @@ internal sealed class DecodedMediaIdentityTestDecoder : IDecodedMediaDecoder, IA
     }
 
     /// <inheritdoc />
+    /// <summary>Gets the inner fixture's current audio/video metadata and nonzero source timeline without probing or decoding.</summary>
     public DecodedMediaDescription Description => _inner.Description;
 
     /// <inheritdoc />
+    /// <summary>Gets the inner fixture's current track selection, including any selection accepted by a delegated seek.</summary>
     public DecodedMediaTrackSelection Selection => _inner.Selection;
 
     /// <inheritdoc />
+    /// <summary>Forwards video reading to the existing fixture without copying its reusable pixel storage or adding serialization.</summary>
+    /// <param name="cancellationToken">The token passed unchanged to the inner video operation.</param>
+    /// <returns>The underlying frame operation; later reads may reuse its pixel storage.</returns>
     public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
     {
         return _inner.ReadVideoAsync(cancellationToken);
     }
 
     /// <inheritdoc />
+    /// <summary>Delegates PCM generation into the caller's memory without changing the inner fixture's frame accounting.</summary>
+    /// <param name="samples">Caller-owned writable sample memory retained until the delegated operation completes.</param>
+    /// <param name="cancellationToken">The token passed unchanged to the inner audio operation.</param>
+    /// <returns>The inner frame-index, frame-count and timestamp result.</returns>
     public ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples,
         CancellationToken cancellationToken = default)
     {
@@ -77,6 +86,10 @@ internal sealed class DecodedMediaIdentityTestDecoder : IDecodedMediaDecoder, IA
     }
 
     /// <inheritdoc />
+    /// <summary>Forwards the requested position and selection to the existing fixture without adding its own cancellation check.</summary>
+    /// <param name="request">The requested position and coordinated track selection.</param>
+    /// <param name="cancellationToken">The token forwarded unchanged for the inner fixture to interpret.</param>
+    /// <returns>The delegated actual position and selection result.</returns>
     public ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request,
         CancellationToken cancellationToken = default)
     {

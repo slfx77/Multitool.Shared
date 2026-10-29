@@ -305,6 +305,9 @@ internal static class WorldViewerProbeSceneSampling
             var first = presenter.SetPresentationAsync(Presentation("old", firstSource), token);
             await firstSource.Entered.Task.WaitAsync(token);
             Task<bool>? reentrant = null;
+            // <summary>Requests filtering off during the requested presentation preparation when no reentrant task has yet been recorded.</summary>
+            // <param name="sender">The unused event sender.</param>
+            // <param name="args">The unused state-change arguments.</param>
             void Reenter(object? sender, EventArgs args)
             {
                 if (reentrant is not null || presenter.Presentation?.Entry.Id != "requested" || !presenter.IsPreparing) return;
@@ -376,11 +379,16 @@ internal static class WorldViewerProbeSceneSampling
             Document("filtering limitation", PrecisionImage(token), SceneAlphaMode.Opaque));
         var healthy = new GatedMissingContent(token,
             Document("filtering replacement", Image(8, false), SceneAlphaMode.Opaque));
+        // <summary>Reads the first current presenter note with the distant-filtering status key.</summary>
+        // <returns>The filtering note, or null when that status is absent.</returns>
         WorldSceneNote? CurrentNote() => presenter.Notes.FirstOrDefault(
             static note => note.Key == "WorldScene.DistantFilteringStatus");
         var hadLimitation = CurrentNote() is not null;
         var warningChanges = 0;
         var removalChanges = 0;
+        // <summary>Counts transitions between presence and absence of the current filtering note without counting unchanged notifications.</summary>
+        // <param name="sender">The unused event sender.</param>
+        // <param name="args">The unused state-change arguments.</param>
         void ObserveNotes(object? sender, EventArgs args)
         {
             var hasLimitation = CurrentNote() is not null;
@@ -390,6 +398,9 @@ internal static class WorldViewerProbeSceneSampling
             hadLimitation = hasLimitation;
         }
 
+        // <summary>Polls for a ready current presented scene whose filtering report, note and host status match the requested partial-filtering or cleared state.</summary>
+        // <param name="partial">Whether to require the completed float-image filtering warning instead of absent filtering state.</param>
+        // <returns>The probe wait result; the captured lifetime token is checked on each poll.</returns>
         Task<bool> WaitForDisplayAsync(bool partial) => WorldViewerProbeWindow.WaitUntilAsync(() =>
         {
             token.ThrowIfCancellationRequested();
@@ -478,6 +489,9 @@ internal static class WorldViewerProbeSceneSampling
             Document("native clear replacement", Image(8, false), SceneAlphaMode.Opaque));
         var reentrant = new TaskCompletionSource<Task<bool>>(TaskCreationOptions.RunContinuationsAsynchronously);
         var reentered = false;
+        // <summary>On the first state change with no presentation, records reentry and publishes the task for a later replacement presentation.</summary>
+        // <param name="sender">The unused event sender.</param>
+        // <param name="args">The unused state-change arguments.</param>
         void ReenterAfterClearCapture(object? sender, EventArgs args)
         {
             if (reentered || presenter.Presentation is not null) return;
@@ -558,9 +572,15 @@ internal static class WorldViewerProbeSceneSampling
         private int _active;
         internal TaskCompletionSource<bool> Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal TaskCompletionSource<bool> Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>Reads the number of model-load calls with volatile visibility.</summary>
         internal int Calls => Volatile.Read(ref _calls);
+        /// <summary>Reads the number of model-load calls that have entered but not yet completed their gated wait.</summary>
         internal int Active => Volatile.Read(ref _active);
 
+        /// <summary>Counts and signals entry, then waits for explicit release under the independent probe lifetime before returning the configured model, decrementing active calls on every exit.</summary>
+        /// <param name="modelKey">The unused content key; the fixture always returns its configured model.</param>
+        /// <param name="cancellationToken">The deliberately ignored request token used to exercise retirement drainage.</param>
+        /// <returns>The configured model, or null for the missing-content fixture.</returns>
         public async ValueTask<ModelDocument?> LoadModelAsync(string modelKey, CancellationToken cancellationToken = default)
         {
             Interlocked.Increment(ref _calls);
@@ -570,6 +590,10 @@ internal static class WorldViewerProbeSceneSampling
             finally { Interlocked.Decrement(ref _active); }
         }
 
+        /// <summary>Returns missing sprite content immediately without entering the model-load gate.</summary>
+        /// <param name="spriteKey">The unused sprite key.</param>
+        /// <param name="cancellationToken">The unused request token.</param>
+        /// <returns>An already completed null sprite result.</returns>
         public ValueTask<DecodedImage?> LoadSpriteAsync(string spriteKey, CancellationToken cancellationToken = default) =>
             ValueTask.FromResult<DecodedImage?>(null);
     }

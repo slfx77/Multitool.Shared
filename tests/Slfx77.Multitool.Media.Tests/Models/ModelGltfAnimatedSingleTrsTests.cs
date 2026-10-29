@@ -110,6 +110,9 @@ public sealed class ModelGltfAnimatedSingleTrsTests
         var input = Candidate(token, Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 2, 3));
         var failure = new NotSupportedException("Caller-owned work reservation exhausted.");
         var calls = 0;
+        // <summary>Checks a nonnegative work charge and throws the captured resource failure at the chosen callback invocation.</summary>
+        // <param name="count">The reported work quantity; this fixture counts invocations rather than accumulating the quantity.</param>
+        // <remarks>The exact exception instance lets the test detect accidental fallback or failure replacement.</remarks>
         void Charge(int count)
         {
             Assert.True(count >= 0);
@@ -129,6 +132,8 @@ public sealed class ModelGltfAnimatedSingleTrsTests
         var input = Candidate(token, Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 2, 3));
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var calls = 0;
+        // <summary>Checks a nonnegative work charge and cancels the captured operation on its third callback invocation.</summary>
+        // <param name="count">The reported work quantity; only callback count determines the cancellation point.</param>
         void Charge(int count)
         {
             Assert.True(count >= 0);

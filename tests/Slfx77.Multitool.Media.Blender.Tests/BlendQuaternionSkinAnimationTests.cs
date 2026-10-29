@@ -192,6 +192,10 @@ public sealed class BlendQuaternionSkinAnimationTests
             quarter.Y, quarter.Z, quarter.W
         ];
 
+        // <summary>Combines an ordinary quaternion clip with a translation and Squad clip using the supplied source policy and controls.</summary>
+        // <param name="policy">Source Squad evaluation policy.</param>
+        // <param name="times">Key times for the Squad track.</param>
+        // <param name="triples">Packed Squad quaternion triples for those keys.</param>
         ModelDocument Source(SceneGamebryoSquadPolicy policy, float[] times, float[] triples)
         {
             return Document([

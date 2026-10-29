@@ -251,6 +251,9 @@ internal static class WorldViewerProbeSceneComponents
             && SceneDisplaySampler.NeedsDeclaredComponentSampler(source, effective) == !component.Equals(display));
     }
 
+    /// <summary>Maps the three supported scene wrap declarations to their Direct3D texture-address modes and rejects unknown values.</summary>
+    /// <param name="wrap">The source sampler wrap declaration.</param>
+    /// <returns>The corresponding Wrap, Clamp or Mirror address mode.</returns>
     private static TextureAddressMode Address(SceneTextureWrap wrap) => wrap switch
     {
         SceneTextureWrap.Repeat => TextureAddressMode.Wrap,
@@ -344,7 +347,15 @@ internal static class WorldViewerProbeSceneComponents
             && r.TextureBudgetImageCount == (admitted ? 0 : 1), JsonSerializer.Serialize(r));
     }
 
+    /// <summary>Computes a nonnegative allocation increase without unsigned underflow when the current count is below the baseline.</summary>
+    /// <param name="current">The observed allocation count.</param>
+    /// <param name="baseline">The earlier allocation count.</param>
+    /// <returns>The increase, or zero if the count did not grow.</returns>
     private static ulong Difference(ulong current, ulong baseline) => current > baseline ? current - baseline : 0;
+    /// <summary>Groups one capture result with the native texture-allocation snapshot and background allocation observed by its draw route.</summary>
+    /// <param name="Result">The completed capture result.</param>
+    /// <param name="Snapshot">The texture allocation snapshot recorded during drawing.</param>
+    /// <param name="ScreenBackgroundAllocationBytes">The background allocation recorded during drawing.</param>
     private sealed record Observed(NativeSceneCaptureResult Result, SceneTextureResources.AllocationSnapshot Snapshot,
         ulong ScreenBackgroundAllocationBytes);
 
@@ -429,17 +440,28 @@ internal static class WorldViewerProbeSceneComponents
         private readonly ScreenBackgroundImage _image = new(8, 8, 0xD1B60001);
         private int _describeCalls;
         private int _fillCalls;
+        /// <summary>Declares a static background by reporting zero frames per second.</summary>
         public double FramesPerSecond => 0;
+        /// <summary>Declares frame zero as the fixed background frame.</summary>
         public long FirstFrame => 0;
+        /// <summary>Reads the description-call counter with volatile visibility.</summary>
         internal int DescribeCalls => Volatile.Read(ref _describeCalls);
+        /// <summary>Reads the successful fill-admission counter with volatile visibility.</summary>
         internal int FillCalls => Volatile.Read(ref _fillCalls);
 
+        /// <summary>Atomically counts the request and returns the same fixed eight-by-eight background description.</summary>
+        /// <param name="request">The unused frame request; this source is static.</param>
+        /// <returns>The retained immutable image description.</returns>
         public ScreenBackgroundImage Describe(in ScreenBackgroundRequest request)
         {
             Interlocked.Increment(ref _describeCalls);
             return _image;
         }
 
+        /// <summary>Validates the exact described image and pixel dimensions, counts the fill, and writes opaque blue to every row.</summary>
+        /// <param name="request">The unused frame request.</param>
+        /// <param name="image">The description that must match the source image.</param>
+        /// <param name="pixels">The writable rows to fill.</param>
         public void Fill(in ScreenBackgroundRequest request, in ScreenBackgroundImage image, ScreenBackgroundPixels pixels)
         {
             if (image != _image || pixels.Width != image.Width || pixels.Height != image.Height)
@@ -528,6 +550,9 @@ internal static class WorldViewerProbeSceneComponents
         Require(trace, "component-sample-source-unchanged", source == Fingerprint(document));
     }
 
+    /// <summary>Returns the literal RGB stripe colors at indices zero, one, six and seven, with black elsewhere.</summary>
+    /// <param name="index">The stripe index.</param>
+    /// <returns>The independent expected RGB tuple.</returns>
     private static (byte R, byte G, byte B) Stripe(int index) => index switch
     {
         0 => (255, 0, 0), 1 => (0, 255, 0), 6 => (0, 0, 255), 7 => (255, 255, 0), _ => (0, 0, 0)
@@ -655,6 +680,9 @@ internal static class WorldViewerProbeSceneComponents
         Require(trace, "component-cleanup-source-unchanged", source == Fingerprint(document));
     }
 
+    /// <summary>Recursively flattens aggregate exceptions while retaining every non-aggregate exception as a leaf.</summary>
+    /// <param name="failure">The cleanup or rendering failure to inspect.</param>
+    /// <returns>The leaf exception objects in aggregate traversal order.</returns>
     private static IEnumerable<Exception> Leaves(Exception failure) => failure is AggregateException aggregate
         ? aggregate.InnerExceptions.SelectMany(Leaves) : [failure];
 
@@ -666,8 +694,12 @@ internal static class WorldViewerProbeSceneComponents
         internal int SourceReleases { get; set; }
     }
 
+    /// <summary>Checks source retirement against the shared native-release state and counts source-release attempts.</summary>
+    /// <param name="state">The ownership observations shared with the exact native draw route.</param>
     private sealed class SourceEnd(Ownership state) : IAsyncDisposable
     {
+        /// <summary>Rejects retirement before native release, then counts the source release and rejects any repeat.</summary>
+        /// <returns>An already completed operation after the first correctly ordered source release.</returns>
         public ValueTask DisposeAsync()
         {
             if (!state.NativeReleased) throw new InvalidOperationException("Source retired before its exact native route.");
@@ -781,6 +813,13 @@ internal static class WorldViewerProbeSceneComponents
         return Document("sampler-cap", Image(1, [255, 255, 255, 255]), samplers, materials, primitives);
     }
 
+    /// <summary>Builds a two-triangle quad at Z zero spanning Y from minus one to one with explicit horizontal bounds and UV extent.</summary>
+    /// <param name="left">The left X coordinate.</param>
+    /// <param name="right">The right X coordinate.</param>
+    /// <param name="material">The material index assigned to the primitive.</param>
+    /// <param name="origin">The top-left UV coordinate.</param>
+    /// <param name="span">The UV extent, with V increasing toward the bottom vertices.</param>
+    /// <returns>The quad with unit-Z normals and white vertex colors.</returns>
     private static ScenePrimitive Quad(float left, float right, int material, Vector2 origin, Vector2 span)
     {
         SceneVertex[] vertices =
@@ -793,14 +832,32 @@ internal static class WorldViewerProbeSceneComponents
         return new ScenePrimitive("probe-quad", vertices, [0, 1, 2, 0, 2, 3], material);
     }
 
+    /// <summary>Builds a one-scene, one-node component-probe model using the supplied primitives, materials, image and samplers.</summary>
+    /// <param name="id">The model, scene, node and mesh label.</param>
+    /// <param name="image">The single source image.</param>
+    /// <param name="samplers">The sampler declarations.</param>
+    /// <param name="materials">The material declarations.</param>
+    /// <param name="primitives">The ordered primitives placed in the single mesh.</param>
+    /// <returns>The assembled probe document.</returns>
     private static ModelDocument Document(string id, SceneImage image, SceneSampler[] samplers,
         SceneMaterial[] materials, IEnumerable<ScenePrimitive> primitives) => new("component probe", id,
         [new SceneDefinition(id, [0])], [new SceneNode(id, Matrix4x4.Identity, meshIndex: 0)],
         [new SceneMesh(id, primitives)], materials, [image], samplers);
 
+    /// <summary>Encodes the supplied square RGBA8 fixture pixels as a PNG-backed scene image.</summary>
+    /// <param name="size">The image width and height.</param>
+    /// <param name="pixels">The square image pixel bytes.</param>
+    /// <returns>The image labeled as literal RGBA8 content.</returns>
     private static SceneImage Image(int size, byte[] pixels) => new("literal RGBA8", PngExporter.WritePngToMemory(size, size, pixels));
+    /// <summary>Creates the fixed probe preparation budgets with either recommended distance filtering or declared sampling.</summary>
+    /// <param name="filtered">Whether to request recommended distance filtering.</param>
+    /// <returns>The preparation options used by the component captures.</returns>
     private static NativeScenePreparationOptions Preparation(bool filtered) => new(Megabyte, (int)Megabyte, 4 * Megabyte)
         { DisplayFiltering = filtered ? NativeSceneDisplayFiltering.Recommended : NativeSceneDisplayFiltering.Declared };
+    /// <summary>Creates the square orthographic probe capture with fixed geometry and depth limits and the supplied texture-allocation budget.</summary>
+    /// <param name="filtered">Whether preparation requests recommended distance filtering.</param>
+    /// <param name="budget">The native texture and retained staging allocation limit.</param>
+    /// <returns>The capture request looking toward the fixture from positive Z.</returns>
     private static NativeSceneCaptureRequest Request(bool filtered, ulong budget = 4 * (ulong)Megabyte) => new(Size, Size,
         new NativeSceneAppearance(new CameraPose(new Vector3(0, 0, 3), -Vector3.UnitZ, Vector3.UnitY),
             CameraLens.Orthographic(2, .1f, 10), Vector3.Zero, Vector3.UnitZ, 0, Vector3.One))
@@ -814,7 +871,24 @@ internal static class WorldViewerProbeSceneComponents
         return new NativeSceneCaptureRequest(request.Width, request.Height, appearance)
             { Preparation = request.Preparation, Limits = request.Limits };
     }
+    /// <summary>Checks the requested pixel for an exact RGB match and fully opaque alpha.</summary>
+    /// <param name="image">The decoded RGBA capture.</param>
+    /// <param name="x">The pixel column.</param>
+    /// <param name="y">The pixel row.</param>
+    /// <param name="r">The expected red byte.</param>
+    /// <param name="g">The expected green byte.</param>
+    /// <param name="b">The expected blue byte.</param>
+    /// <returns>Whether all four component requirements hold.</returns>
     private static bool Pixel(DecodedImage image, int x, int y, byte r, byte g, byte b) => PixelNear(image, x, y, r, g, b, 0);
+    /// <summary>Checks each RGB byte against an inclusive tolerance while requiring alpha to equal 255 exactly.</summary>
+    /// <param name="image">The decoded RGBA capture.</param>
+    /// <param name="x">The pixel column.</param>
+    /// <param name="y">The pixel row.</param>
+    /// <param name="r">The expected red byte.</param>
+    /// <param name="g">The expected green byte.</param>
+    /// <param name="b">The expected blue byte.</param>
+    /// <param name="tolerance">The allowed absolute difference for each RGB component.</param>
+    /// <returns>Whether the pixel satisfies the RGB and alpha checks.</returns>
     private static bool PixelNear(DecodedImage image, int x, int y, byte r, byte g, byte b, int tolerance)
     {
         var pixel = image.Pixels.Span.Slice((y * image.Width + x) * 4, 4);
@@ -860,9 +934,16 @@ internal static class WorldViewerProbeSceneComponents
         internal SceneTextureResources.AllocationSnapshot? Snapshot { get; private set; }
         internal ulong? ScreenBackgroundAllocationBytes { get; private set; }
         private ModelDocument SourceDocument { get; }
+        /// <summary>Exposes the exact source document retained by this draw route.</summary>
         ModelDocument INativeSceneDrawRoute.Document => SourceDocument;
         public IReadOnlyList<NativeScenePrimitiveDrawRoute> Primitives { get; }
 
+        /// <summary>Validates the first primitive and material against the selected opaque probe profile and declares either one routed primitive or the eight mip-view witnesses.</summary>
+        /// <param name="document">The fixture document retained by reference.</param>
+        /// <param name="output">The shader witness mode and associated lighting profile.</param>
+        /// <param name="fault">The deliberate initialization, recording or disposal fault to inject.</param>
+        /// <param name="ownership">The shared cleanup observations, or null to create independent state.</param>
+        /// <param name="cancelAfterRecord">An optional cancellation source triggered after successful color recording.</param>
         internal Route(ModelDocument document, Output output, Fault fault = Fault.None, Ownership? ownership = null,
             CancellationTokenSource? cancelAfterRecord = null)
         {
@@ -883,6 +964,9 @@ internal static class WorldViewerProbeSceneComponents
                 : Array.AsReadOnly(new[] { new NativeScenePrimitiveDrawRoute(0, 0, []) });
         }
 
+        /// <summary>Initializes the route once on the current thread, creating its root signature and four winding/pass pipelines with cancellation deliberately detached from the probe token.</summary>
+        /// <param name="context">The renderer-owned device preparation context.</param>
+        /// <param name="sampleCount">The nonzero color-pass sample count.</param>
         public void Initialize(in Direct3D12PreparationContext context, uint sampleCount)
         {
             ObjectDisposedException.ThrowIf(_stopping, this);
@@ -915,6 +999,8 @@ internal static class WorldViewerProbeSceneComponents
             _ready = true;
         }
 
+        /// <summary>Checks route readiness and stable allocation observations, skips soft-only draws, then records and counts a color draw before any configured fault or cancellation.</summary>
+        /// <param name="context">The color draw context; inspection passes are rejected.</param>
         public void RecordColor(in NativeSceneDrawContext context)
         {
             Verify();
@@ -932,6 +1018,8 @@ internal static class WorldViewerProbeSceneComponents
             _cancelAfterRecord?.Cancel();
         }
 
+        /// <summary>Checks route readiness and records only an inspection-pass draw.</summary>
+        /// <param name="context">The inspection draw context.</param>
         public void RecordInspection(in NativeSceneDrawContext context)
         {
             Verify();
@@ -939,6 +1027,7 @@ internal static class WorldViewerProbeSceneComponents
             Record(in context, true);
         }
 
+        /// <summary>Checks thread ownership and latches stopping before counting disposal; an injected first failure retains native resources for retry, while successful disposal marks native release.</summary>
         public void Dispose()
         {
             VerifyThread(); _stopping = true; _ownership.DisposeCalls++;
@@ -948,17 +1037,25 @@ internal static class WorldViewerProbeSceneComponents
             IsDisposed = true; _ownership.NativeReleased = true;
         }
 
+        /// <summary>Rejects calls from another thread once initialization has established the pipeline owner thread.</summary>
         private void VerifyThread()
         {
             if (_thread is { } id && id != Environment.CurrentManagedThreadId)
                 throw new InvalidOperationException("Component pipelines belong to their initialization thread.");
         }
+        /// <summary>Requires the initialization thread, a route that has not begun stopping and completed pipeline initialization.</summary>
         private void Verify()
         {
             VerifyThread(); ObjectDisposedException.ThrowIf(_stopping, this);
             if (!_ready) throw new InvalidOperationException("Component route is not ready.");
         }
 
+        /// <summary>Describes an unculled opaque triangle pipeline with depth writes, fixed vertex layout and the color or integer-inspection target format.</summary>
+        /// <param name="winding">Zero selects counterclockwise front faces; other values select clockwise front faces.</param>
+        /// <param name="inspection">Whether to use the single-sample integer inspection target.</param>
+        /// <param name="vertex">The compiled vertex shader bytes.</param>
+        /// <param name="pixel">The compiled pass-specific pixel shader bytes.</param>
+        /// <returns>The pipeline description bound to this route root signature.</returns>
         private GraphicsPipelineStateDescription Describe(int winding, bool inspection, byte[] vertex, byte[] pixel)
         {
             var blend = BlendDescription.Opaque; var target = blend.RenderTarget[0]; target.BlendEnable = false; blend.RenderTarget[0] = target;
@@ -979,6 +1076,9 @@ internal static class WorldViewerProbeSceneComponents
             };
         }
 
+        /// <summary>Validates the exact fixture instance and target, binds its selected texture view and pipeline, writes matrix and witness constants, and issues the indexed triangle draw.</summary>
+        /// <param name="context">The renderer-owned draw context and command list.</param>
+        /// <param name="inspection">Whether the target and pipeline must use the inspection format.</param>
         private void Record(in NativeSceneDrawContext context, bool inspection)
         {
             var primitiveIndex = context.Instance.PrimitiveIndex;

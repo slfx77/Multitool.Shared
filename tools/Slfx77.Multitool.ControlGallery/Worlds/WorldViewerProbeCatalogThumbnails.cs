@@ -122,10 +122,13 @@ internal static class WorldViewerProbeCatalogThumbnails
         internal bool Disposed;
         internal bool CancellationObserved;
 
+        /// <summary>Describes the synthetic source-start thumbnail shown by this controlled provider.</summary>
         public DocumentText Description => DocumentText.Raw("Synthetic source-start view");
 
+        /// <summary>Accepts only the literal town entry used by the catalog ownership probe.</summary>
         public bool CanRender(WorldEntry entry) => entry.Id == "town";
 
+        /// <summary>Signals entry, waits for the bounded release gate despite cancellation, then returns an opaque black square and records cancellation.</summary>
         public async ValueTask<ThumbnailContent?> RenderAsync(WorldEntry entry, int pixels, CancellationToken token)
         {
             Interlocked.Increment(ref RenderCalls);
@@ -137,6 +140,7 @@ internal static class WorldViewerProbeCatalogThumbnails
             return new ThumbnailContent(new DecodedImage(pixels, pixels, rgba));
         }
 
+        /// <summary>Counts every retirement attempt, throwing the configured failure before marking successful disposal so retries remain observable.</summary>
         public ValueTask DisposeAsync()
         {
             Interlocked.Increment(ref DisposeCalls);

@@ -239,6 +239,10 @@ public sealed class ClearcoatGlbImportTests
         AssertBinding(left.ClearcoatTexture, right.ClearcoatTexture);
         AssertBinding(left.ClearcoatRoughnessTexture, right.ClearcoatRoughnessTexture);
         AssertBinding(left.ClearcoatNormalTexture, right.ClearcoatNormalTexture);
+        // <summary>Checks optional binding presence and equivalent UV transforms, image bytes and sampler values across the captured source and imported documents.</summary>
+        // <param name="original">The optional source material binding.</param>
+        // <param name="restored">The corresponding optional imported binding; image and sampler indices are resolved in its own document.</param>
+        // <remarks>A missing transform is compared as identity; resource indices need not remain equal after import.</remarks>
         void AssertBinding(SceneTextureBinding? original, SceneTextureBinding? restored)
         {
             Assert.Equal(original.HasValue, restored.HasValue);

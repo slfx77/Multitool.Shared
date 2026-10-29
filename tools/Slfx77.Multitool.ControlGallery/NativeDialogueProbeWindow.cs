@@ -355,6 +355,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         // Requires unchanged visual ownership, live native controls and clock owners without any Unloaded event.
         // A late Loaded notification is recorded but does not establish detachment or replacement.
         // Returns true only when the actual native presentation remains intact.
+        // <summary>Checks unchanged visual ownership, loaded native controls and retained player, transport and waveform identities, then records the observation.</summary>
         bool IsRetained()
         {
             var caption = FindElement<TextBlock>(playback,
@@ -371,6 +372,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
 
         // Reports the outer flag separately from the strict native-child and reference-identity gates.
         // Returns the before/after observation, including the previously false outer IsLoaded value.
+        // <summary>Captures current mount events, native identities, geometry and playback state without treating the outer loaded flag as proof of retention.</summary>
         object ObserveMount()
         {
             var caption = FindElement<TextBlock>(playback,
@@ -401,6 +403,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         }
 
         // Records a bounded event history with the observed owner index and exact sender/original-source relationship.
+        // <summary>Appends at most sixteen mount-event observations, retaining sender and original-source identity.</summary>
         void CaptureMountEvent(string kind, object sender, RoutedEventArgs args)
         {
             if (mountEvents.Count == 16) return;
@@ -412,6 +415,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         }
 
         // Identifies public event sources without serializing their native object graphs.
+        // <summary>Describes the source type, observed owner index and public element identity without serializing its native graph.</summary>
         object DescribeSource(object? source) => new
         {
             type = source?.GetType().Name,
@@ -422,10 +426,12 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
 
         // Checks the real preview, media element and stock transport loaded flags.
         // Returns true only when all three native children remain loaded.
+        // <summary>Requires the actual preview, media element and transport controls all to remain loaded.</summary>
         bool NativeChildrenLoaded() => playback.IsLoaded && element.IsLoaded && transport.IsLoaded;
 
         // Compares every visual ancestor by reference and retains a nonnull shared XamlRoot.
         // Returns false on detachment, reparenting, root replacement or an initially detached workflow.
+        // <summary>Requires the same nonnull shared root and exact ancestor references, rejecting detachment or reparenting.</summary>
         bool SameMount()
         {
             for (var index = 0; index < observed.Length; index++)
@@ -443,6 +449,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         // Captures the actual bounded parent chain, including the retained element itself.
         // element: one native workflow element whose reference identity is preserved.
         // Returns every ancestor through the visual root; an excessive chain fails instead of comparing a prefix.
+        // <summary>Captures the element and its visual ancestors by reference, failing instead of truncating a chain longer than thirty-two objects.</summary>
         static DependencyObject[] CaptureParents(FrameworkElement element)
         {
             List<DependencyObject> chain = [];
@@ -614,6 +621,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         };
 
         // Reads only public visual-tree properties; missing parts remain explicit instead of fabricating geometry.
+        // <summary>Reports a named public visual part and its geometry, clipping and availability without fabricating missing template parts.</summary>
         object ObservePart(string name, FrameworkElement? scope = null)
         {
             var item = FindElement<FrameworkElement>(scope ?? playback.NativeElement, candidate => candidate.Name == name);
@@ -670,12 +678,14 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         // Finds the currently realized reference by its distinct authored display label.
         // label: the exact label for this document generation.
         // Returns the current native link, or null when that presentation has retired.
+        // <summary>Finds the currently realized reference by its exact display label and current list-item ownership.</summary>
         HyperlinkButton? Link(string label) => FindElement<HyperlinkButton>(_details,
             item => AutomationProperties.GetName(item) == label && IsCurrentLink(item));
 
         // Admits the actual visible reference row rather than a pooled template retaining an old label.
         // button: a native HyperlinkButton found in the bounded probe's details subtree.
         // Returns true only for the current list item and its exact template data context, within 32 ancestors.
+        // <summary>Admits a visible reference only when its root, realized container, data context and list item still belong to the current details presentation.</summary>
         bool IsCurrentLink(HyperlinkButton button)
         {
             if (button.XamlRoot is null || !ReferenceEquals(button.XamlRoot, _details.XamlRoot)) return false;
@@ -707,6 +717,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         // Uses the real native Invoke provider for the currently admitted reference.
         // label: the exact current link label.
         // Returns the provider belonging to the realized native HyperlinkButton.
+        // <summary>Updates layout and returns the native Invoke provider for the currently admitted reference, failing when the link or provider is absent.</summary>
         IInvokeProvider LinkPeer(string label)
         {
             _root.UpdateLayout();
@@ -743,6 +754,7 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         // Assigns a stable process-local ID by exact reference identity, without exposing native addresses.
         // value: an observed visual object or XamlRoot.
         // Returns the same collision-free ID on subsequent observations of that object.
+        // <summary>Assigns a stable process-local integer by exact reference identity without exposing native addresses.</summary>
         int Identity(object value)
         {
             if (!_visualIdentities.TryGetValue(value, out var identity))
@@ -924,8 +936,10 @@ internal sealed class NativeDialogueProbeWindow : Window, IAsyncDisposable
         var position = player.PlaybackSession.Position;
         var changes = 0;
         EventHandler changed = (_, _) => changes++;
+        // <summary>Requires an available, visible and enabled waveform overlay with the stock transport seek bar hidden.</summary>
         bool OnlyOverlay() => waveform.IsSeekOverlayAvailable && slider.Visibility == Visibility.Visible &&
                               slider.IsEnabled && !playback.TransportControls.IsSeekBarVisible;
+        // <summary>Requires the unavailable overlay to be hidden and disabled while the stock transport seek bar is visible.</summary>
         bool OnlyNative() => !waveform.IsSeekOverlayAvailable && slider.Visibility == Visibility.Collapsed &&
                              !slider.IsEnabled && playback.TransportControls.IsSeekBarVisible;
         waveform.SeekOverlayAvailabilityChanged += changed;

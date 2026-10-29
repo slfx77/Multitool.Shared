@@ -34,6 +34,8 @@ public sealed class SceneMaterialMapsTests
     private const int SpecularSampler = 3;
     private const int OcclusionSampler = 4;
 
+    /// <summary>Decodes the fixed one-pixel PNG literal shared by all map occurrences in the material fixture.</summary>
+    /// <returns>A newly allocated copy of the encoded PNG bytes.</returns>
     private static byte[] Png()
     {
         return Convert.FromBase64String(
@@ -58,6 +60,9 @@ public sealed class SceneMaterialMapsTests
         ];
     }
 
+    /// <summary>Creates one indexed triangle with the supplied material, one encoded image and five deliberately distinct samplers.</summary>
+    /// <param name="material">The material under test, including invalid bindings used by refusal assertions.</param>
+    /// <returns>The unvalidated scene fixture with fixed geometry and resource domains.</returns>
     private static ModelDocument Document(SceneMaterial material)
     {
         var vertices = new SceneVertex[]
@@ -93,6 +98,9 @@ public sealed class SceneMaterialMapsTests
         };
     }
 
+    /// <summary>Validates the source, exports it through the viewer glTF route and reparses the encoded GLB for independent channel inspection.</summary>
+    /// <param name="source">The source document retained unchanged by this helper.</param>
+    /// <returns>The reparsed glTF model; validation and export failures propagate under the active test token.</returns>
     private static ModelRoot RoundTrip(ModelDocument source)
     {
         SceneValidation.Validate(source, TestContext.Current.CancellationToken);
@@ -100,11 +108,16 @@ public sealed class SceneMaterialMapsTests
         return ModelRoot.ParseGLB(GltfExporter.Encode(graph, TestContext.Current.CancellationToken));
     }
 
+    /// <summary>Resolves a required named channel from the first reparsed material.</summary>
+    /// <param name="model">The exported glTF model inspected by the test.</param>
+    /// <param name="name">The exact glTF channel name expected to exist.</param>
+    /// <returns>The channel value; a missing material or channel fails rather than substituting defaults.</returns>
     private static MaterialChannel Channel(ModelRoot model, string name)
     {
         return model.LogicalMaterials[0].FindChannel(name)!.Value;
     }
 
+    /// <summary>Checks distinct wrap/filter checkpoints on all five exported channels to expose crossed source bindings.</summary>
     [Fact]
     public void EveryMapReachesItsOwnChannelThroughItsOwnSampler()
     {
@@ -119,6 +132,7 @@ public sealed class SceneMaterialMapsTests
         Assert.Equal(TextureWrapMode.MIRRORED_REPEAT, Channel(model, "Occlusion").TextureSampler!.WrapT);
     }
 
+    /// <summary>Requires five nonnull, distinct exported samplers so channels cannot pass by accidentally sharing one binding.</summary>
     [Fact]
     public void TheFiveChannelsAreBoundToFiveDistinctSamplers()
     {
@@ -132,6 +146,7 @@ public sealed class SceneMaterialMapsTests
         Assert.All(samplers, sampler => Assert.NotNull(sampler));
     }
 
+    /// <summary>Checks the five distinct normal, metallic, roughness, specular and occlusion factors in their exported channels.</summary>
     [Fact]
     public void EveryScalarFactorReachesItsOwnChannel()
     {
@@ -145,6 +160,7 @@ public sealed class SceneMaterialMapsTests
         Assert.Equal(0.625f, Channel(model, "Occlusion").GetFactor("OcclusionStrength"));
     }
 
+    /// <summary>Requires one logical image and the same image object in every channel despite the five independent sampler bindings.</summary>
     [Fact]
     public void AllFiveImagesShareOneEncodedPayload()
     {
@@ -156,6 +172,7 @@ public sealed class SceneMaterialMapsTests
             name => Assert.Same(model.LogicalImages[0], Channel(model, name).Texture!.PrimaryImage));
     }
 
+    /// <summary>Checks specular-extension presence with its map and absence from the normal-only Lambert control.</summary>
     [Fact]
     public void SpecularIsDeclaredOnlyWhenASpecularMapIsCarried()
     {
@@ -172,6 +189,7 @@ public sealed class SceneMaterialMapsTests
         Assert.NotNull(Channel(withoutSpecular, "Normal").Texture);
     }
 
+    /// <summary>Checks a base-only lit material keeps absent optional textures, black emission, no extensions and dielectric/rough factors.</summary>
     [Fact]
     public void AMaterialThatSetsNoNewMapEmitsWhatItAlwaysDid()
     {
@@ -274,6 +292,8 @@ public sealed class SceneMaterialMapsTests
         };
     }
 
+    /// <summary>Requires InvalidDataException when the selected optional map references an image outside the document.</summary>
+    /// <param name="slot">The independently checked normal, lighting, specular, occlusion or emissive binding.</param>
     [Theory]
     [InlineData("normal")]
     [InlineData("lighting")]
@@ -290,6 +310,8 @@ public sealed class SceneMaterialMapsTests
             SceneValidation.Validate(Document(material), TestContext.Current.CancellationToken));
     }
 
+    /// <summary>Requires InvalidDataException when the selected optional map references a sampler outside the document.</summary>
+    /// <param name="slot">The independently checked optional material binding.</param>
     [Theory]
     [InlineData("normal")]
     [InlineData("lighting")]
@@ -304,6 +326,8 @@ public sealed class SceneMaterialMapsTests
             SceneValidation.Validate(Document(material), TestContext.Current.CancellationToken));
     }
 
+    /// <summary>Checks that out-of-range and nonfinite specular strengths are refused during source validation.</summary>
+    /// <param name="factor">The invalid theory value assigned to the mapped specular channel.</param>
     [Theory]
     [InlineData(-0.001f)]
     [InlineData(1.001f)]
@@ -320,6 +344,7 @@ public sealed class SceneMaterialMapsTests
             SceneValidation.Validate(Document(material), TestContext.Current.CancellationToken));
     }
 
+    /// <summary>Requires InvalidDataException for a mapped normal channel whose scale is NaN.</summary>
     [Fact]
     public void ANonFiniteNormalScaleIsRefused()
     {
@@ -332,6 +357,7 @@ public sealed class SceneMaterialMapsTests
             SceneValidation.Validate(Document(material), TestContext.Current.CancellationToken));
     }
 
+    /// <summary>Checks that normal scale eight passes validation and reaches the exported channel unchanged rather than being clamped to one.</summary>
     [Fact]
     public void ALargeButFiniteNormalScaleIsAccepted()
     {
@@ -344,6 +370,7 @@ public sealed class SceneMaterialMapsTests
         Assert.Equal(8f, Channel(RoundTrip(Document(material)), "Normal").GetFactor("NormalScale"));
     }
 
+    /// <summary>Requires an unlit diagnostic and InvalidDataException when an unlit surface carries a normal map that export could otherwise discard.</summary>
     [Fact]
     public void AnUnlitSurfaceCannotCarryALightingMap()
     {

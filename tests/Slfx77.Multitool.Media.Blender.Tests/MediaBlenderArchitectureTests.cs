@@ -479,6 +479,8 @@ public sealed class MediaBlenderArchitectureTests
         return new string(code);
     }
 
+    /// <summary>Recognizes dotted string literals with more than two segments or a known application prefix as possible kind identifiers.</summary>
+    /// <param name="expression">Syntax expression inspected without semantic evaluation.</param>
     private static bool IsKindLiteral(ExpressionSyntax expression)
     {
         if (expression is not LiteralExpressionSyntax { Token.Value: string value }) return false;
@@ -487,6 +489,8 @@ public sealed class MediaBlenderArchitectureTests
         return segments.Length > 2 || ApplicationPrefixes.Contains(segments[0], StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>Formats a syntax location as its file name and one-based line number using invariant digits.</summary>
+    /// <param name="node">Syntax node whose source span identifies the diagnostic location.</param>
     private static string Location(SyntaxNode node)
     {
         var span = node.GetLocation().GetLineSpan();

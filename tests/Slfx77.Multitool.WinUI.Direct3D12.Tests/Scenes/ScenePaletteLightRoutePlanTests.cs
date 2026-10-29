@@ -86,6 +86,10 @@ public sealed class ScenePaletteLightRoutePlanTests
                 [new ScenePaletteLightBaseTerm(ScenePaletteLightValue.Zero)], [term]),
             new ScenePaletteLightOutput(ScenePaletteLightOutputKind.PaletteEntries, "gray"), "shift");
         var constant = Constant(digest, ScenePaletteLightValue.FromLiteral(2));
+        // <summary>Builds the captured one-image quad with the requested palette program and billboard or sky presentation.</summary>
+        // <param name="program">The exact row-evaluation program whose admission is tested.</param>
+        // <param name="presentation">The node presentation constraints supplied to the route planner.</param>
+        // <returns>The minimal document for comparing accepted and refused presentation/program combinations.</returns>
         ModelDocument On(ScenePaletteLightProgram program, SceneNodePresentation presentation)
         {
             return Document([ScenePaletteLightMaterials.Create("lit", new SceneTextureBinding(0, 0), program)], [png],
@@ -113,6 +117,10 @@ public sealed class ScenePaletteLightRoutePlanTests
     {
         var (png, image, digest) = Png(64, 64, static (x, y) => (x + y) & 0xFF);
         var (otherPng, otherImage, otherDigest) = Png(64, 64, static (x, y) => (x * y) & 0xFF);
+        // <summary>Builds two programmed material occurrences and measures the packed arena produced by their actual route plan.</summary>
+        // <param name="secondDigest">The second material's image identity, equal or distinct in the two controls.</param>
+        // <param name="secondPng">The encoded bytes of the second document image.</param>
+        // <returns>The packed arena byte length used to measure whether equal image content is shared.</returns>
         long Arena(string secondDigest, byte[] secondPng)
         {
             var document = Document(

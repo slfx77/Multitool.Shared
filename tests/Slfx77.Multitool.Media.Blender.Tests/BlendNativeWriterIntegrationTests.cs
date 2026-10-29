@@ -404,6 +404,9 @@ public sealed class BlendNativeWriterIntegrationTests
             AssertBound("geometry/native-position", BlendFidelityBounds.PositionMaximumMeters * plan.Options.Scale);
             AssertBound("geometry/native-normal", BlendFidelityBounds.AngleMaximumDegrees);
 
+            // <summary>Checks that the selected manifest row retains the exact Double threshold bits and an observed error within that threshold.</summary>
+            // <param name="feature">Feature on the captured element identity.</param>
+            // <param name="maximum">Exact expected maximum and inclusive observed-error limit.</param>
             void AssertBound(string feature, double maximum)
             {
                 var row = Assert.Single(rows.EnumerateArray(), value => Matches(value, feature, kind, index));

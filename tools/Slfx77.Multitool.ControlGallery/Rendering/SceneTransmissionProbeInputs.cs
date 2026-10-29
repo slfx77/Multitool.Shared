@@ -122,6 +122,7 @@ internal static class SceneTransmissionProbeInputs
     {
         var materials = new List<SceneMaterial>();
         var primitives = new List<ScenePrimitive>();
+        // <summary>Appends the supplied material and a rectangle referencing its newly assigned material index.</summary>
         void Quad(string name, float left, float top, float right, float bottom, float z, SceneMaterial material)
         {
             var index = materials.Count;
@@ -162,6 +163,7 @@ internal static class SceneTransmissionProbeInputs
     private static ScenePrimitive Rectangle(string name, float left, float top, float right, float bottom, float z, int material)
     {
         var aspect = Width / (float)Height;
+        // <summary>Converts normalized screen coordinates into the captured orthographic aspect and depth, retaining the supplied UV coordinates.</summary>
         SceneVertex Vertex(float x, float y, float u, float v) =>
             new(new Vector3((2 * x - 1) * aspect, 1 - 2 * y, z), Vector3.UnitZ, Vector4.One, new Vector2(u, v));
         return new ScenePrimitive(name,

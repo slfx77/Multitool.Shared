@@ -43,6 +43,8 @@ public sealed class BlendNativePlacementGeometryAdmissionTests
         var limit = rejectNormal ? 2 : 1;
         var tailFailure = new InvalidDataException("A rejected query visited the primitive tail.");
         // Fail if a refused query attempts any work after its first excessive point or normal.
+        // <summary>Accumulates charged work and throws the sentinel failure when a rejected query visits beyond the permitted prefix.</summary>
+        // <param name="count">Additional work units charged by the geometry query.</param>
         void Charge(int count)
         {
             charged += count;

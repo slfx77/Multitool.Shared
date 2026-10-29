@@ -42,6 +42,9 @@ public sealed class SceneMaterialLayerStackSummaryTests
     public void LerpTintBlocksTheTextureUnlessItIsTheIdentity()
     {
         var source = new Vector4(0.5f, 1, 0.5f, 1);
+        // <summary>Derives a summary for one textured layer with fixed gray Lerp tint RGB and the requested tint alpha.</summary>
+        // <param name="alpha">The tint interpolation amount to compare with the zero-alpha identity.</param>
+        // <returns>The ordinary material projection and its reported losses.</returns>
         SceneMaterialSummary Derive(float alpha)
         {
             var tint = new SceneMaterialLayerTint(new Vector4(0.761f, 0.761f, 0.761f, alpha),
@@ -71,6 +74,9 @@ public sealed class SceneMaterialLayerStackSummaryTests
     [Fact]
     public void RoughnessAndMetalnessProjectOnlyAsOnePackedImage()
     {
+        // <summary>Derives a summary for one opaque layer containing the supplied roughness and metalness inputs.</summary>
+        // <param name="inputs">The separate, packed or constant input declarations under comparison.</param>
+        // <returns>The material projection and packing issues.</returns>
         SceneMaterialSummary Derive(params SceneMaterialLayerInput[] inputs)
         {
             return SceneMaterialSummary.Derive("orm", Source(Stack([Layer(inputs)])), OpaqueState());
@@ -114,6 +120,9 @@ public sealed class SceneMaterialLayerStackSummaryTests
         [
             new("emissivity", "LayeredEmissivity is not typed."), new("translucency", "Translucency is not typed.")
         ];
+        // <summary>Derives the four-layer fixture with two blends and two untyped features, varying only the layer selected by the second blend.</summary>
+        // <param name="secondLayer">The index consumed by the second base-color blend.</param>
+        // <returns>The summary used to check issue order and unused-layer reporting.</returns>
         SceneMaterialSummary Derive(int secondLayer)
         {
             var stack = new SceneMaterialLayerStack(layers,
@@ -169,6 +178,10 @@ public sealed class SceneMaterialLayerStackSummaryTests
     [Fact]
     public void CoverageFromAnotherImageNeedsPacking()
     {
+        // <summary>Derives a single-layer summary with fixed base-color texture and explicit coverage from the supplied opacity sample.</summary>
+        // <param name="opacity">The source coverage sample to compare with the base-color image.</param>
+        // <param name="state">The opaque or alpha-test render state.</param>
+        // <returns>The projected material and any coverage-packing issue.</returns>
         SceneMaterialSummary Derive(SceneMaterialLayerSample opacity, SceneRenderState state)
         {
             var layer = Layer(Input(SceneMaterialLayerInputRole.BaseColor, Texture(0)),

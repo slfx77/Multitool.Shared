@@ -28,6 +28,8 @@ public sealed class BlendNumericDestinationAccountingTests
         Assert.InRange(denseWork, 1, 3 * 12 + 3 * Components + 6);
         Assert.InRange(denseWork - sparseWork, 0, 3 * 6 + 3);
 
+        // <summary>Compares a charged interval query with its uncharged result and returns the work count for the selected key neighborhood.</summary>
+        // <param name="result">Destination whose middle key anchors the captured query variant.</param>
         int MeasureLocal(BlendNumericDestinationResult result)
         {
             var key = result.Times[result.Times.Count / 2];

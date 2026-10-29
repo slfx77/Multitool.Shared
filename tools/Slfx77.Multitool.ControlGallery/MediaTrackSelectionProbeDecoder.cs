@@ -44,12 +44,15 @@ internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
     internal int CanceledSeeks => Volatile.Read(ref _canceledSeeks);
 
     /// <inheritdoc />
+    /// <summary>Returns the original decoder description without replacing its capabilities.</summary>
     public DecodedMediaDescription Description => _inner.Description;
 
     /// <inheritdoc />
+    /// <summary>Returns the original decoder current track selection.</summary>
     public DecodedMediaTrackSelection Selection => _inner.Selection;
 
     /// <inheritdoc />
+    /// <summary>Rejects calls after retirement, counts the video read and forwards its token unchanged.</summary>
     public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
     {
         VerifyLive();
@@ -58,6 +61,7 @@ internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
     }
 
     /// <inheritdoc />
+    /// <summary>Rejects calls after retirement, counts the audio read and forwards the borrowed buffer and token.</summary>
     public ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples,
         CancellationToken cancellationToken = default)
     {
@@ -67,6 +71,7 @@ internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
     }
 
     /// <inheritdoc />
+    /// <summary>Holds only the armed selection seek, counts cancellation while held and otherwise returns the decoder aligned position.</summary>
     public async ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -109,6 +114,7 @@ internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
     }
 
     /// <inheritdoc />
+    /// <summary>Starts the owned decoder retirement once and returns the same cleanup task on later calls.</summary>
     public ValueTask DisposeAsync()
     {
         lock (_gate)

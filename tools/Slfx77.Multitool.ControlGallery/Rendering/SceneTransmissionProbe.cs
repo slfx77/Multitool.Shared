@@ -295,6 +295,7 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
     private async Task CheckOffscreenAsync(ModelDocument document, CancellationToken token)
     {
         _offscreen = new NativeSceneCapture();
+        // <summary>Creates the bounded offscreen request with the supplied transmission allowance and unchanged preparation, target and readback budgets.</summary>
         NativeSceneCaptureRequest Request(ulong transmissionBytes) =>
             new(SceneTransmissionProbeInputs.Width, SceneTransmissionProbeInputs.Height, SceneTransmissionProbeInputs.Appearance())
             {
@@ -302,6 +303,7 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
                 Limits = new NativeSceneLimits(32UL * Megabyte, 4UL * Megabyte, 4UL * Megabyte, transmissionBytes: transmissionBytes),
                 MaximumTargetBytes = Megabyte, MaximumReadbackBytes = Megabyte, IgnoreOutputAlpha = true
             };
+        // <summary>Checks cancellation before counting source acquisition and returns the captured document with a release-counting owner.</summary>
         Task<NativeSceneInput> Acquire(CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -424,6 +426,7 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
     private sealed class SourceOwner(Action release) : IAsyncDisposable
     {
         private int _released;
+        /// <summary>Invokes the release callback once and rejects a second disposal attempt instead of silently hiding double release.</summary>
         public ValueTask DisposeAsync()
         {
             if (Interlocked.Exchange(ref _released, 1) != 0) throw new InvalidOperationException("Capture released its source twice.");

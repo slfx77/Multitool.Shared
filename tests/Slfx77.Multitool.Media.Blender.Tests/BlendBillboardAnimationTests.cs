@@ -286,6 +286,8 @@ public sealed class BlendBillboardAnimationTests
         Assert.Empty(EffectRows(Plan(Document([facing], [Clip(Translation(0))]))));
         Assert.Empty(EffectRows(Plan(Document([Billboarded("free", Unconstrained())], [Clip(Rotation(0))]))));
 
+        // <summary>Wraps the supplied transform track in a one-second clip with no other tracks.</summary>
+        // <param name="track">Transform track retained by the clip.</param>
         static SceneAnimation Clip(SceneTransformTrack track)
         {
             return new SceneAnimation("clip", [], transformTracks: [track], durationSeconds: 1);
@@ -633,6 +635,9 @@ public sealed class BlendBillboardAnimationTests
     /// <summary>Reads one shared-vector billboard in the package manifest's member names.</summary>
     private static SceneBillboard Billboard(JsonElement value)
     {
+        // <summary>Reads three Single components from a present JSON member, or returns null when the member is absent.</summary>
+        // <param name="owner">Manifest object containing the optional vector.</param>
+        // <param name="member">Member whose present value must be a three-component numeric array.</param>
         static Vector3? Vector(JsonElement owner, string member)
         {
             return owner.TryGetProperty(member, out var array)

@@ -21,6 +21,10 @@ internal sealed class DecodedMediaProviderTestProvider : IMediaDecoderProvider
     public string Id { get; }
 
     /// <inheritdoc />
+    /// <summary>Invokes the test-authored admission callback with the exact input and token, without detecting or opening media itself.</summary>
+    /// <param name="input">The borrowed provider input passed unchanged to the callback.</param>
+    /// <param name="cancellationToken">The token interpreted by the callback; no separate cancellation check is added.</param>
+    /// <returns>The callback's decoder or null result; its failures propagate without replacement.</returns>
     public ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input,
         CancellationToken cancellationToken = default)
     {

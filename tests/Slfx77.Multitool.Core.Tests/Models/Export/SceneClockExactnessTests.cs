@@ -360,6 +360,9 @@ public sealed class SceneClockExactnessTests
     {
         var token = TestContext.Current.CancellationToken;
 
+        // <summary>Enumerates the captured clip with an optional inner clock and asserts that one piece and one recorded error were produced.</summary>
+        // <param name="inner">The track clock to compose, or null for the clip-only comparison.</param>
+        // <returns>The single error recorded by the admission callback using its 0.001 cutoff.</returns>
         double Admitted(SceneAnimationClock? inner)
         {
             var errors = new List<double>();

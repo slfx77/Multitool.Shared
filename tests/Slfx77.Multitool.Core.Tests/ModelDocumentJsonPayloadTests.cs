@@ -121,6 +121,10 @@ public sealed class ModelDocumentJsonPayloadTests
         Assert.Equal(9007199254740993, actual[2].GetProperty("sourceLocation").GetProperty("byteOffset").GetInt64());
     }
 
+    /// <summary>Checks a dumped image payload against its expected bytes, byte count, container and payload digest.</summary>
+    /// <param name="expected">The exact bytes expected after base64 decoding.</param>
+    /// <param name="container">The expected container label, also used to construct the digest comparison payload.</param>
+    /// <param name="payload">The serialized payload object to inspect.</param>
     private static void Payload(byte[] expected, string container, JsonElement payload)
     {
         Assert.Equal(expected, payload.GetProperty("content").GetBytesFromBase64());

@@ -56,10 +56,15 @@ public sealed class ModelInfoTextTrimmedHostTests : IDisposable
     /// <summary>Reads the fixture signature and returns one image whose label is a Windows-style source path.</summary>
     private sealed class TextureNameReader : IModelSourceReader
     {
+        /// <summary>Gets the stable texture-name fixture reader identifier used in its returned document.</summary>
         public string FormatId => "fixture.texture-name";
 
+        /// <summary>Advertises metadata-only inspection so the text-formatting test does not require image decoding.</summary>
         public bool SupportsInspectionWithoutPixelDecoding => true;
 
+        /// <summary>Recognizes the literal MDL1 prefix in the supplied candidate bytes without opening another source.</summary>
+        /// <param name="candidate">The borrowed candidate content inspected for the four-byte signature.</param>
+        /// <returns>Confirmed support with exact signature evidence, or NotAModel for any other prefix.</returns>
         public ModelProbeResult Probe(ModelSourceCandidate candidate)
         {
             return candidate.Content.StartsWith("MDL1"u8)
@@ -68,6 +73,11 @@ public sealed class ModelInfoTextTrimmedHostTests : IDisposable
                 : ModelProbeResult.NotAModel;
         }
 
+        /// <summary>Consumes four input bytes and creates a metadata fixture with a Windows texture path, BC5 descriptor and one typed coverage row.</summary>
+        /// <param name="item">The source occurrence supplying document identity and coverage provenance.</param>
+        /// <param name="context">The borrowed read context; its input is consumed without closing it.</param>
+        /// <param name="cancellationToken">Passed to coverage construction; the preceding synchronous ReadExactly has no token.</param>
+        /// <returns>A source-identified document and coverage result without decoding its declared image payload.</returns>
         public ModelReadResult Read(ModelSourceItem item, ModelReadContext context, CancellationToken cancellationToken)
         {
             Span<byte> signature = stackalloc byte[4];
@@ -89,6 +99,8 @@ public sealed class ModelInfoTextTrimmedHostTests : IDisposable
     /// <summary>A cache scope holding nothing.</summary>
     private sealed class EmptyCache : IModelReadCacheScope
     {
+        /// <summary>Completes immediately because this cache fixture retains no resources to retire.</summary>
+        /// <returns>An already completed cleanup operation.</returns>
         public ValueTask DisposeAsync()
         {
             return ValueTask.CompletedTask;

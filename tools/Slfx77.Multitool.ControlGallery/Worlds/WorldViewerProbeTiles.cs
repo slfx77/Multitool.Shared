@@ -652,6 +652,11 @@ internal static class WorldViewerProbeTiles
             finally { owner?.Dispose(); }
         }
 
+        /// <summary>Overwrites the tile pixels with this source channel color inside its world-space coverage and transparent black outside, checking cancellation by row and counting completed loads.</summary>
+        /// <param name="key">The tile placement key.</param>
+        /// <param name="level">The tile dimensions and coordinate mapping.</param>
+        /// <param name="pixels">The writable storage, including potentially dirty rented bytes.</param>
+        /// <param name="cancellationToken">The token checked before each row and before counting completion.</param>
         private void Paint(MapTileKey key, MapTileLevel level, Span<byte> pixels, CancellationToken cancellationToken)
         {
             var bounds = level.GetTileBounds(key.Column, key.Row);
@@ -787,17 +792,35 @@ internal static class WorldViewerProbeTiles
             Invariant($"started={started}; callbacks={cancelCallbacks}; R={state.InFlight}; W={state.ActualWorkers}; cancellation-failures={state.CancellationFailures}; failed-release={state.FailedOwnerReleases}"));
     }
 
+    /// <summary>Creates a two-tile source that either waits for cancellation callbacks or returns owned pixels with a release callback.</summary>
+    /// <param name="waitForCancellation">Whether leased loads block until their request is canceled.</param>
+    /// <param name="callback">The callback invoked on cancellation or owned-buffer release.</param>
     private sealed class RetirementSource(bool waitForCancellation, Action callback) : IMapRasterTileLeaseSource
     {
         private static readonly MapTileLevel[] LevelList = [new(default, 1, 1, 1, 1, 0, 0, 2, 1)];
         private int _started;
+        /// <summary>Reads the number of cancellation-waiting loads that have registered their callback and entered the wait.</summary>
         internal int Started => Volatile.Read(ref _started);
+        /// <summary>Returns the fixed source generation used by the retirement probe.</summary>
         public long Generation => 1;
+        /// <summary>Exposes the fixed one-level, two-tile layout without generating pixel data.</summary>
         public IReadOnlyList<MapTileLevel> Levels => LevelList;
+        /// <summary>Always selects the only fixture level regardless of requested density.</summary>
+        /// <param name="pixelsPerMapUnit">The unused requested density.</param>
+        /// <returns>Level index zero.</returns>
         public int SelectLevel(double pixelsPerMapUnit) => 0;
+        /// <summary>Returns the literal opaque one-pixel raster at the key placement without entering the leased-load callback or cancellation path.</summary>
+        /// <param name="key">The column and row used for level-zero placement.</param>
+        /// <param name="cancellationToken">The unused request token on this borrowed-raster path.</param>
+        /// <returns>An immediately available opaque raster backed by a fresh byte array.</returns>
         public ValueTask<MapRaster?> LoadTileAsync(MapTileKey key, CancellationToken cancellationToken = default) =>
             ValueTask.FromResult<MapRaster?>(new MapRaster(new DecodedImage(1, 1, new byte[] { 1, 2, 3, 255 }),
                 LevelList[0].GetTileBounds(key.Column, key.Row)) { Alpha = MapRasterAlpha.Opaque });
+        /// <summary>Either registers the callback and waits for request cancellation or rents four bytes after a short cancelable delay and transfers them through a callback-owning tile lease.</summary>
+        /// <param name="key">The column and row used for level-zero placement.</param>
+        /// <param name="buffers">The request allocator used only by the pixel-producing branch.</param>
+        /// <param name="cancellationToken">The token controlling the wait or preparation delay.</param>
+        /// <returns>The owned opaque tile when preparation succeeds; cancellation ends the waiting branch exceptionally.</returns>
         public async ValueTask<MapRasterTileLease?> LoadTileLeaseAsync(MapTileKey key, MemoryPool<byte> buffers,
             CancellationToken cancellationToken = default)
         {
@@ -825,10 +848,15 @@ internal static class WorldViewerProbeTiles
         }
     }
 
+    /// <summary>Wraps an owned pixel buffer so its first disposal invokes the supplied callback before releasing the underlying owner.</summary>
+    /// <param name="owner">The pixel owner transferred to this wrapper.</param>
+    /// <param name="callback">The callback invoked during the first release attempt.</param>
     private sealed class CallbackOwner(IMemoryOwner<byte> owner, Action callback) : IMemoryOwner<byte>
     {
         private IMemoryOwner<byte>? _owner = owner;
+        /// <summary>Returns the retained owner memory and rejects access after the wrapper detaches that owner.</summary>
         public Memory<byte> Memory => _owner?.Memory ?? throw new ObjectDisposedException(nameof(CallbackOwner));
+        /// <summary>Atomically detaches the owner before invoking the callback and releases it in a finally block, making later disposal calls no-ops.</summary>
         public void Dispose()
         {
             if (Interlocked.Exchange(ref _owner, null) is not { } released) return;
@@ -970,6 +998,10 @@ internal static class WorldViewerProbeTiles
             finally { owner?.Dispose(); }
         }
 
+        /// <summary>Waits for the captured readiness task and build delay, counts the load, then selects the level and row-major tile index or injects the configured coarse-tile failure.</summary>
+        /// <param name="key">The level, row and column of the requested tile.</param>
+        /// <param name="cancellationToken">The token controlling readiness and build-delay waits.</param>
+        /// <returns>The selected level and row-major index used by either raster-loading path.</returns>
         private async ValueTask<(MapTileLevel Level, int Index)> BeginTileAsync(MapTileKey key,
             CancellationToken cancellationToken)
         {

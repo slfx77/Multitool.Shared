@@ -117,6 +117,8 @@ public sealed class BlendBindProjectionTests
         Assert.True(actual.MaximumErrorMeters > 0);
         Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(binds, Lanes(-extra / 2)), 0, 1, token));
 
+        // <summary>Repeats three bone slots per vertex with fixed first weights and a caller-selected signed third weight.</summary>
+        // <param name="signed">Third weight, paired with 0.5 and 0.500244140625 on every vertex.</param>
         static SceneSkinInfluences Lanes(float signed)
         {
             return new SceneSkinInfluences(3, [0, 1, 2, 0, 1, 2, 0, 1, 2],

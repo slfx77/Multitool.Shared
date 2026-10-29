@@ -318,6 +318,8 @@ public sealed class ModelCompositionMetadataTests
         Assert.False(enumerated);
         AssertSourceUnchanged(source);
 
+        // <summary>Marks enumeration as entered before yielding the captured source placement.</summary>
+        // <returns>A single placement that a pre-canceled composition must never request.</returns>
         IEnumerable<ModelScenePlacement> Placements()
         {
             enumerated = true;
@@ -341,6 +343,8 @@ public sealed class ModelCompositionMetadataTests
         Assert.Equal(2, produced);
         AssertSourceUnchanged(source);
 
+        // <summary>Yields two counted placements with cancellation between them and records iterator cleanup in a finally block.</summary>
+        // <returns>The placement sequence used to refuse publication during enumeration.</returns>
         IEnumerable<ModelScenePlacement> Placements()
         {
             try

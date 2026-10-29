@@ -306,6 +306,7 @@ public sealed class NativeSceneColorPolicyTests
         public IReadOnlyList<NativeScenePrimitiveDrawRoute> Primitives { get; } = [new(0, 0, []), new(1, 0, [])];
 
         /// <inheritdoc />
+        /// <summary>Does nothing because this route retains only declarations and owns no native resources.</summary>
         public void Dispose()
         {
         }

@@ -534,6 +534,10 @@ public sealed class WorldSceneSourceLoweringTests
         Assert.NotNull(ScenePoseEvaluator.CreateInSourceCoordinates(composition.Document, true, token));
     }
 
+    /// <summary>Asserts that lowering the supplied image source refuses it with both the world/image identity prefix and the expected diagnostic phrase.</summary>
+    /// <param name="source">The image source expected to be unsupported.</param>
+    /// <param name="phrase">The ordinal message fragment describing the refusal.</param>
+    /// <param name="token">The token forwarded to source lowering.</param>
     private static void AssertImageRefused(SceneImageSource source, string phrase, CancellationToken token)
     {
         var document = WithImages([Image("bad", source)]);
@@ -657,6 +661,9 @@ public sealed class WorldSceneSourceLoweringTests
     private static ModelDocument WithRoles(SceneNodeRole markerRole = SceneNodeRole.Marker)
     {
         var lowered = markerRole == SceneNodeRole.Marker;
+        // <summary>Keeps the requested semantic role only when the surrounding fixture uses its marker role; otherwise substitutes Transform.</summary>
+        // <param name="role">The role for a non-marker fixture node.</param>
+        // <returns>The requested role or the neutral Transform control.</returns>
         SceneNodeRole Other(SceneNodeRole role) => lowered ? role : SceneNodeRole.Transform;
         var markerTrs = new SceneTrs(new Vector3(4, 0, -2), Quaternion.CreateFromYawPitchRoll(0.5f, 0, 0), Vector3.One);
         return new ModelDocument("fixture", "level", [new SceneDefinition("main", [0])],

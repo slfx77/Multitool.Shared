@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "scope": "Source-derived callable cost review for four lease wrappers only. No runtime, benchmark, analyzer, whole-repository M6 or milestone acceptance claim. Root integrates; canonical ledgers are unchanged.",
+  "inventory": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\deadline-platform-20261024\\shared-image-projected-20261029\\current-inventory\\shared\\inventory.json",
+    "recordedSha256": "33a442b03dc2e386ed4532e752c48173d51d2b15e771a937f9b6ff5065b48a6d",
+    "provenance": "Methods were streamed from the existing retained inventory; recorded whole-inventory hash is taken from its existing review-consolidation receipt, not freshly recomputed."
+  },
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Lifetime/ResourceRangeLease.cs",
+      "sha256": "20BFC981E898F14EE4456D27941373C226DA19AB37ABC1002BEF775344EA52F1",
+      "callables": 6
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Lifetime/RetainedAsyncDisposalLease.cs",
+      "sha256": "72F4D2AED5B7F5FBBFB0CC53A83AD4743C7ACC3480B5DCA57D59A20E5C7AF1A1",
+      "callables": 2
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Media/MediaInputLease.cs",
+      "sha256": "FE3D3031CD06B2CF374A6EC3CFB9F831B4BDE6DCFE7BBB09EB07E28B5B4D2D21",
+      "callables": 3
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Playback/PreparedMediaFileLease.cs",
+      "sha256": "9F1C2802F723E5CC04AEBA054D0918367E5BC9C11B5EB4377A7D799060C59E4B",
+      "callables": 2
+    }
+  ],
+  "externalSourceFilesRead": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Lifetime/ResourceRangePool.cs",
+      "sha256": "4C3FED7ADBEE488E76FB9F35861B4C6E55C81CF7A308E2335D26E8DA9865C2CC"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Lifetime/RetainedAsyncDisposal.cs",
+      "sha256": "8D56961A2A0AC0B872BB6167EF078E74929C8AFBC1032A6545EF579ECE2EC359"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Lifetime/RetainedAsyncDisposalAttempt.cs",
+      "sha256": "0733B3D5D89178EFB71B664C0DB84755FEF1005F28398F16BD1741E7727F2071"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Media/MediaInputOwner.cs",
+      "sha256": "124882D43F367B776621DD28CEE08B9E81F277DD9FA1A1A35EA5895C3739C51D"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Playback/PreparedMediaFile.cs",
+      "sha256": "4C0844DB4F20CDB35B6179F20C61DB139E836748EF4188E3F47F82B714C2DF45"
+    }
+  ],
+  "methods": [
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Lifetime.ResourceRangeLease.#ctor(Slfx77.Multitool.Core.Lifetime.ResourceRangePool,System.Int32,System.Int32,System.Int64)",
+      "sourceHash": "462C5C7EF625C46A617080751CBA0FE8528C6A2756800B0B9CAF7B73D3094A1E",
+      "status": "reviewed",
+      "inputVariables": "Four fixed-size values: one pool reference, two Int32 range values and one Int64 generation; no range elements are inputs to this constructor.",
+      "time": "O(1) local work and object construction; exactly four field assignments.",
+      "auxiliarySpace": "O(1) for the returned lease and its four fields; no pool, backing resource or range payload copy.",
+      "assumptions": "Internal caller ResourceRangePool.Allocate validates and registers the range separately. Constructor does not establish pool membership or retirement and is not a bound on Allocate.",
+      "externalCosts": "Only fixed-size managed object allocation; no pool callbacks, I/O or resource release.",
+      "evidence": "Constructor stores owner/start/count/generation verbatim. The type has no collection or allocation-sized field initializer; Allocate performs its own admission and live-identity registration outside this body. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Lifetime/ResourceRangeLease.cs:21; raw file SHA256 20BFC981E898F14EE4456D27941373C226DA19AB37ABC1002BEF775344EA52F1 exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Lifetime.ResourceRangeLease.BelongsTo(Slfx77.Multitool.Core.Lifetime.ResourceRangePool)",
+      "sourceHash": "AE1571CBB65A1C5BFBE5F40F0802C3A099ECED7BDA5A05BA1CD5AE3EEF908B5B",
+      "status": "reviewed",
+      "inputVariables": "Two object identities: the stored owner and the supplied pool reference; pool capacity and live lease count are irrelevant.",
+      "time": "O(1), a single ReferenceEquals comparison.",
+      "auxiliarySpace": "O(1), with no allocation on the normal path.",
+      "assumptions": "Object identity is the required relationship; this method deliberately does not validate thread, pool lifetime, range liveness or generation.",
+      "externalCosts": "ReferenceEquals is an identity comparison and does not call user-defined equality or hash code.",
+      "evidence": "The complete body returns ReferenceEquals(_owner, pool); no owner members or mutable allocation records are accessed. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Lifetime/ResourceRangeLease.cs:82; raw file SHA256 20BFC981E898F14EE4456D27941373C226DA19AB37ABC1002BEF775344EA52F1 exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Lifetime.ResourceRangeLease.Dispose",
+      "sourceHash": "4E0DB7ECCB9662D6537732E3A6872FCAE16F45EAF9AB3B2134159C0CD2CE9B2F",
+      "status": "reviewed",
+      "inputVariables": "A = live lease count; F = free interval count; dictionary capacities may reflect peak intervals. Each return has at most two adjacent intervals.",
+      "time": "O(1) wrapper plus Return. Expected amortized O(log(F + 1) + 1); one capacity growth can take O(F + 1). Worst O(A + F + log(F + 1) + 1), allowing reference/int hash collisions. Repeated disposal on a closed owner exits in O(1); already-returned identity lookup may cost O(A + 1).",
+      "auxiliarySpace": "O(1) wrapper state; delegated Return can allocate one tree node and O(F + 1) replacement dictionary storage on growth. Existing pool metadata and retained hash-table capacity are not copied by the lease.",
+      "assumptions": "Caller establishes execution retirement and stays on the creating thread. Exact reference membership prevents a stale lease from returning a later allocation at the same start. Bounds include the nested Start/Count validations and do not assume worst-case constant hashing.",
+      "externalCosts": "Return validates identity/thread, checks HashSet membership, looks up and coalesces at most two adjacent intervals in SortedDictionary/Dictionary, reserves hash storage, removes membership and subtracts count. It performs no native-resource or GPU completion operation.",
+      "evidence": "Dispose contains one _owner.Return(this) call. Inspected the full Return body: three Contains checks including accessor validation, one EnsureCapacity, a bounded number of tree/hash edits, and no loop over addressable units. Allocation reservation occurs before removing neighbors or relinquishing the lease. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Lifetime/ResourceRangeLease.cs:74; raw file SHA256 20BFC981E898F14EE4456D27941373C226DA19AB37ABC1002BEF775344EA52F1 exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Lifetime.ResourceRangeLease.get_Count",
+      "sourceHash": "B17C2CA97473ECEDDD7E18AF4313D993C8D5CDBADCC5E30E622C84B5ECB49776",
+      "status": "reviewed",
+      "inputVariables": "A = number of live exact-identity leases in the owner hash set; stored Count is a fixed-size scalar.",
+      "time": "O(1) local work plus ResourceRangePool.Validate: expected O(1), worst O(A + 1) for reference-hash collision traversal. Wrong-thread or closed-pool rejection exits before the hash lookup.",
+      "auxiliarySpace": "O(1) local and validation auxiliary storage; normal success allocates no collection or range payload. Rejection may allocate one exception.",
+      "assumptions": "Called on the pool creating thread with the original owner. The hash-set worst case is retained even though reference equality avoids user comparison callbacks; the scalar is returned only after successful liveness validation.",
+      "externalCosts": "Validate reads the thread id, checks disposed/owner identity and performs _allocations.Contains(this). No GPU wait, file I/O or resource retirement is performed.",
+      "evidence": "Accessor calls _owner.Validate(this) and then returns _count. Inspected Validate, VerifyOpen, VerifyAccess and BelongsTo; the only size-dependent step is HashSet.Contains, not a scan of allocated units. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Lifetime/ResourceRangeLease.cs:46; raw file SHA256 20BFC981E898F14EE4456D27941373C226DA19AB37ABC1002BEF775344EA52F1 exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Lifetime.ResourceRangeLease.get_Generation",
+      "sourceHash": "DBC4D379115D24A822CB87C9168D67BBF4A1592B887550E0F6DEE02AC219CF4B",
+      "status": "reviewed",
+      "inputVariables": "A = number of live exact-identity leases in the owner hash set; stored Generation is a fixed-size scalar.",
+      "time": "O(1) local work plus ResourceRangePool.Validate: expected O(1), worst O(A + 1) for reference-hash collision traversal. Wrong-thread or closed-pool rejection exits before the hash lookup.",
+      "auxiliarySpace": "O(1) local and validation auxiliary storage; normal success allocates no collection or range payload. Rejection may allocate one exception.",
+      "assumptions": "Called on the pool creating thread with the original owner. The hash-set worst case is retained even though reference equality avoids user comparison callbacks; the scalar is returned only after successful liveness validation.",
+      "externalCosts": "Validate reads the thread id, checks disposed/owner identity and performs _allocations.Contains(this). No GPU wait, file I/O or resource retirement is performed.",
+      "evidence": "Accessor calls _owner.Validate(this) and then returns _generation. Inspected Validate, VerifyOpen, VerifyAccess and BelongsTo; the only size-dependent step is HashSet.Contains, not a scan of allocated units. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Lifetime/ResourceRangeLease.cs:58; raw file SHA256 20BFC981E898F14EE4456D27941373C226DA19AB37ABC1002BEF775344EA52F1 exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Lifetime.ResourceRangeLease.get_Start",
+      "sourceHash": "86FA8BEE1ACAD3F083DDCD2A8868C933DD6AF51445A88EC204E450BD833CCE62",
+      "status": "reviewed",
+      "inputVariables": "A = number of live exact-identity leases in the owner hash set; stored Start is a fixed-size scalar.",
+      "time": "O(1) local work plus ResourceRangePool.Validate: expected O(1), worst O(A + 1) for reference-hash collision traversal. Wrong-thread or closed-pool rejection exits before the hash lookup.",
+      "auxiliarySpace": "O(1) local and validation auxiliary storage; normal success allocates no collection or range payload. Rejection may allocate one exception.",
+      "assumptions": "Called on the pool creating thread with the original owner. The hash-set worst case is retained even though reference equality avoids user comparison callbacks; the scalar is returned only after successful liveness validation.",
+      "externalCosts": "Validate reads the thread id, checks disposed/owner identity and performs _allocations.Contains(this). No GPU wait, file I/O or resource retirement is performed.",
+      "evidence": "Accessor calls _owner.Validate(this) and then returns _start. Inspected Validate, VerifyOpen, VerifyAccess and BelongsTo; the only size-dependent step is HashSet.Contains, not a scan of allocated units. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Lifetime/ResourceRangeLease.cs:34; raw file SHA256 20BFC981E898F14EE4456D27941373C226DA19AB37ABC1002BEF775344EA52F1 exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Lifetime.RetainedAsyncDisposalLease.#ctor(Slfx77.Multitool.Core.Lifetime.RetainedAsyncDisposal,System.IAsyncDisposable,Slfx77.Multitool.Core.Lifetime.RetainedAsyncDisposalAttempt)",
+      "sourceHash": "56EB6308AD0C904640AF2DC1D4CB9E0F741B35EC2799C94A806D17C63B8CD8FB",
+      "status": "reviewed",
+      "inputVariables": "Three existing reference values: retaining collection, original input owner and shared attempt.",
+      "time": "O(1), exactly three reference assignments.",
+      "auxiliarySpace": "O(1) returned lease object. Referenced owner/collection/attempt graphs remain reachable; none are duplicated.",
+      "assumptions": "RetainedAsyncDisposal.Own has validated unique registration before constructing the lease. Constructor alone neither registers nor starts cleanup.",
+      "externalCosts": "Only managed object allocation; no callback, lock, task creation or input access in this body.",
+      "evidence": "The constructor stores _collection, _owner and _attempt. These readonly references are the complete state of the lease. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Lifetime/RetainedAsyncDisposalLease.cs:16; raw file SHA256 72F4D2AED5B7F5FBBFB0CC53A83AD4743C7ACC3480B5DCA57D59A20E5C7AF1A1 exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Lifetime.RetainedAsyncDisposalLease.DisposeAsync",
+      "sourceHash": "C5B44602C0CEE428A8217984287EC13E4DC7F3E5E6E7A76315ECC2D5E77022B4",
+      "status": "reviewed",
+      "inputVariables": "N = collection owner count; D and S = time and extra memory of one original owner DisposeAsync attempt. Concurrent callers may each add a constant-sized waiting continuation.",
+      "time": "O(1) wrapper. A fresh/retried attempt costs D plus expected O(1) collection bookkeeping, worst O(N + 1) hash traversal; joining an active attempt waits its remaining D. Lock contention and asynchronous scheduling have no finite wall-clock bound from this source.",
+      "auxiliarySpace": "O(1) wrapper/await state per invocation plus delegated S. One shared attempt task/completion source is created for each new retry; repeated concurrent calls share that attempt but may allocate separate ReleaseAsync continuations. No snapshot of N owners is made by this route.",
+      "assumptions": "Caller has drained users before disposal. This handle is passive and never cancels or reruns their operation. Failed cleanup keeps both the original owner and the attempt reachable; retry is explicit. Successful repeated calls do not repeat original disposal.",
+      "externalCosts": "RetainedAsyncDisposal.ReleaseAsync awaits RetainedAsyncDisposalAttempt.ReleaseAsync then conditionally removes only the matching identity. The attempt invokes the arbitrary input DisposeAsync outside its lock, on the caller context until suspension; it can block, allocate, throw or fail to complete. Collection and attempt locks add contention.",
+      "evidence": "Wrapper constructs ValueTask around the collection Task. Read ReleaseAsync plus attempt ReleaseAsync/CompleteReleaseAsync: active tasks are shared, callbacks execute outside locks, owner is cleared only on success, and collection removal checks ReferenceEquals(current, attempt). No RetryFailedAsync collection-wide scan is invoked. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Lifetime/RetainedAsyncDisposalLease.cs:27; raw file SHA256 72F4D2AED5B7F5FBBFB0CC53A83AD4743C7ACC3480B5DCA57D59A20E5C7AF1A1 exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Media.MediaInputLease.#ctor(Slfx77.Multitool.Core.Media.MediaInputOwner)",
+      "sourceHash": "53F0EE1C2F457A4B3A293A5B6BCBEBC9308B6B1C727D80FC45409132BD9AD8BB",
+      "status": "reviewed",
+      "inputVariables": "One MediaInputOwner reference; the owner may already hold any number of prerequisites.",
+      "time": "O(1), one field assignment.",
+      "auxiliarySpace": "O(1) returned lease. The owner and prerequisite array remain referenced without copying.",
+      "assumptions": "Internal caller increments or initializes the owner reference count while holding its gate; this constructor does not independently add a reference. Auto-property flags start false and are changed only by the owner.",
+      "externalCosts": "Fixed managed object allocation only; no callback, input opening or source resolution.",
+      "evidence": "Complete constructor assigns _owner. ReferenceReleased and RetiresInput are simple auto-properties; the retained inventory has no separate authored accessor rows for them. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Media/MediaInputLease.cs:14; raw file SHA256 FE3D3031CD06B2CF374A6EC3CFB9F831B4BDE6DCFE7BBB09EB07E28B5B4D2D21 exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Media.MediaInputLease.DisposeAsync",
+      "sourceHash": "7C9BF945CB06B97014017A5F15214079D0EE02A8385819505428CDA0C1AE9B68",
+      "status": "reviewed",
+      "inputVariables": "R = prerequisites not yet successfully retired from the owner ordered array; D_i and S_i = external disposal cost for each visited prerequisite in this attempt.",
+      "time": "O(1) wrapper and gated reference bookkeeping. A nonfinal release completes after that bookkeeping. Fresh final retirement visits at most R prerequisites, costing O(R + 1) plus sum(D_i) until completion or first failure. Joining an active attempt waits its remainder; retries resume the failed index.",
+      "auxiliarySpace": "O(1) per-call wrapper and sequential retirement state plus the peak external S_i for one-at-a-time callbacks; no new R-sized collection is created. The owner original prerequisite array remains retained, including references at successfully retired indices.",
+      "assumptions": "ReferenceReleased and RetiresInput are accessed under the owning gate. The releasing lease is valid and acquired from that owner. Only the final released reference has retirement/retry responsibility; previously released nonfinal leases cannot force cleanup. Scheduler and lock wait are not bounded by R.",
+      "externalCosts": "ReleaseLeaseAsync decrements once and delegates final release through RetireAsync/ReleaseAsync. ReleaseAsync yields before invoking callbacks, awaits IAsyncDisposable.DisposeAsync sequentially and advances _next only after success. Callbacks can perform arbitrary I/O/native shutdown, allocate, throw or never finish.",
+      "evidence": "Read all MediaInputOwner release paths. _retirement shares the active task and is replaced only if absent/faulted/canceled; Task.Yield publishes the attempt before callback reentry. No byte copy, new BrowserSession or payload lookup occurs in this lease wrapper. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Media/MediaInputLease.cs:31; raw file SHA256 FE3D3031CD06B2CF374A6EC3CFB9F831B4BDE6DCFE7BBB09EB07E28B5B4D2D21 exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Media.MediaInputLease.Own(System.IAsyncDisposable)",
+      "sourceHash": "3EF8B9B9E2F6D2FC7857F524DE2D1A27E5034A53958F4F2D2D9EC1D313F2C71D",
+      "status": "reviewed",
+      "inputVariables": "One optional IAsyncDisposable reference; this factory builds an owner with either zero or one prerequisite.",
+      "time": "O(1) construction work: at most one prerequisite is validated/copied, one private owner gate is acquired, and a sole lease is returned.",
+      "auxiliarySpace": "O(1) for private owner, gate, zero/one-element array(s), and returned lease. The input resource is retained without duplicating its payload.",
+      "assumptions": "Ownership transfers only when this factory succeeds; caller must not separately release the transferred input. Null represents an independent empty owner. The private root is closed with one live lease before the lease becomes visible.",
+      "externalCosts": "CreateOwnedLease calls MediaInputOwner constructor and a private uncontended gate; it does not invoke input DisposeAsync, open a file, resolve a source or create a worker/task.",
+      "evidence": "Inspected CreateOwnedLease: new owner(input is null ? [] : [input]), _rootReleased=true, _leaseCount=1, then new MediaInputLease(owner). Constructor copies and null-validates at most the one supplied prerequisite, so its general array-size cost is bounded here. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Media/MediaInputLease.cs:46; raw file SHA256 FE3D3031CD06B2CF374A6EC3CFB9F831B4BDE6DCFE7BBB09EB07E28B5B4D2D21 exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Playback.PreparedMediaFileLease.#ctor(Slfx77.Multitool.Core.Playback.PreparedMediaFile)",
+      "sourceHash": "23E7A475917FB5142809F4954BA09C808E03123581403634FDC35CA77787A360",
+      "status": "reviewed",
+      "inputVariables": "One PreparedMediaFile reference; file length and path length are not traversed.",
+      "time": "O(1) local construction including the fixed _sync object initializer and one owner assignment.",
+      "auxiliarySpace": "O(1) for lease and its lock object; retains the existing file owner without copying file contents or paths.",
+      "assumptions": "PreparedMediaFile.AcquireLease increments the reader count under the owner lock; this constructor alone does not alter that count.",
+      "externalCosts": "Fixed managed allocations only; no file-system I/O or resource callbacks.",
+      "evidence": "Read the field initializers and constructor: _sync=new(), _owner=owner, and the Boolean defaults false. AcquireLease separately performs the disposed check and checked count increment. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Playback/PreparedMediaFileLease.cs:12; raw file SHA256 9F1C2802F723E5CC04AEBA054D0918367E5BC9C11B5EB4377A7D799060C59E4B exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    },
+    {
+      "id": "project:src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj@net10.0::M:Slfx77.Multitool.Core.Playback.PreparedMediaFileLease.DisposeAsync",
+      "sourceHash": "0ECE57602D52C2118DDB98D2DF9246330C35410EFA2D02660C89D06140A572A5",
+      "status": "reviewed",
+      "inputVariables": "P = total characters in file/directory paths; F_delete and D_delete = external costs of deleting that one file (when owned) and its one nonrecursive directory.",
+      "time": "O(1) local state transitions plus delegated owner work. If deletion is not eligible, O(1) excluding lock wait. Eligible cleanup includes framework path work O(P + 1) and F_delete + D_delete; neither I/O latency nor lock contention is bounded by this source.",
+      "auxiliarySpace": "O(1) wrapper and owner bookkeeping, plus framework/native path and deletion scratch (conservatively O(P + 1) managed path processing; native filesystem memory is external). No file-byte buffer or directory enumeration is allocated by these source bodies.",
+      "assumptions": "Valid counted lease acquired from owner. Release locks the lease then owner; owner methods do not call back into leases. Only a retired owner with zero readers and unfinished deletion is eligible. A failed cleanup retains _owner and _released=true for explicit retry without another decrement.",
+      "externalCosts": "ReleaseLease/RetryRetiredCleanup hold the owner lock and call DeleteRetiredFile. It conditionally calls File.Delete(FilePath), then Directory.Delete(_directory) without recursion. These synchronous calls can block or throw before a completed ValueTask is returned; async naming does not offload them.",
+      "evidence": "Read both branches and the exact owner cleanup implementation. _released is set before first ReleaseLease; _owner becomes null only after that call or retry returns successfully. Owner marks _deleted only after file and directory deletion succeed, preserving a repeatable cleanup path on partial failure. Source-only inspection on 2026-10-29; no tests or benchmarks run. Binding: src/Slfx77.Multitool.Core/Playback/PreparedMediaFileLease.cs:20; raw file SHA256 9F1C2802F723E5CC04AEBA054D0918367E5BC9C11B5EB4377A7D799060C59E4B exactly matched the retained inventory before fragment creation.",
+      "reviewer": "Codex /root/mw_batch_prepare"
+    }
+  ]
+}

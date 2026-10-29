@@ -1,5 +1,25 @@
 # Reader layering (M2.3)
 
+## Current Shared policy
+
+The October 29 policy classifies concrete codecs, glTF/GLB conversion, ISO and
+RenderWare readers, FFmpeg, and Khronos glTF validation as format implementations.
+Format-neutral source IO and decoded-session ownership remain common services;
+media categories remain isolated peers. Provider and decoder selection occupies
+the dispatch tier. Shared has no game-adapter implementation in this scope; those
+belong to the consumer policies. Scope and mandatory classification are unchanged,
+and no allowance was added.
+
+The retained current inventory now judges 14,265 dependencies across 1,430 files,
+with no unclassified files or policy issues. The gate still fails on 13 records
+across five file pairs: `ImageAlphaAnalyzer` mixes generic pixel analysis with
+encoded-image dispatch, and `ImageFrameCensus` / `Png/NativePngTransform` depend on
+generic dimension helpers located on `ImageFrameDecoder`. These require code
+changes; they are not excused by the policy correction. The earlier 31 peer
+violations and 103 unclassified files describe the superseded policy, not 134
+demonstrated implementation defects. See WORKING-STATE for the exact source and
+qualification checkpoint. Static analysis limits below still apply.
+
 ## Current Bethesda policy
 
 The canonical policy adopts the exact change from `940cc1e` against Bethesda

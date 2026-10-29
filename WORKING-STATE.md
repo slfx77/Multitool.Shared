@@ -101,7 +101,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 19. M5 Skyrim FUZ/animation (M5.2) | F | Partial / Partial / Named | Selected INFO/FUZ audio at 89040db5d and verified original-Skyrim LIP decoding at 8e79af2df are committed. Decoder passes 24 cases, including independent original voice-file samples, plus locked Fast portable/Tests and Windows builds. Clock/same-FUZ integration at ebe0165c9 passes54 cases and portable/Windows builds. Authored HDPT carriers and conditional matching-voice preparation at ce89e6d15 pass82 cases and portable/Windows builds; complete codec/native playback and replacement acceptance. Baked face binding at51961cec9 passes26 distinct cases and portable/Windows builds. | Oct 30 / Nov 7 | Oct 24 / - | Original Skyrim body weights/CRC at759cebbfc pass84cases/40methods and portable/Windows builds. BMTb8438b816 corrects absent LE head morph admission;115focused cases and the unchanged original Addvar/FUZ preparation pass. BMTb4cbe9e20 fixes DIAL-owned quest routing and adds native CLI same-FUZ capture;192focused cases, portable/Windows builds, original Addvar native capture and GUI response/actor/play/seek/Stop/reload/shutdown pass. Listening, explicit Pause, selected INI/head-bone behavior and SSE parity remain open |
 | 20. M5 DialogueViews (M5.3) | F | Partial / Integrated / Named | Authored table/cell geometry, spans, text, source cancellation and stale publication guards at23463af76 pass27 cases, including an original MIT-authored CK sidecar and folder/ZIP replacement. Portable and Windows builds pass. Strikeout inheritance/native decoration at36244e964 passes29 table cases within36 total affected cases and Full portable/Windows builds. Authored link ARGB at936d62dce passes22cases and portable/Windows builds, including original green/black links. Explicit shape fills and stable authored stacking at96a9b5616 pass53cases and portable/Windows builds. Shape outline/text colors at74f73b310 pass95cases/27methods, Full portable/Tests, Windows publish and original published CLI. Authored label text/color at d33783d60 passes18cases/13methods and affected portable/Windows builds. Accept native presentation and remaining exact legacy styling/layout. | Oct 30 / Nov 7 | Oct 24 / - | Original native DialogueViews presentation accepted October25 after the overlay repair; remaining legacy styles/layout and source-resolved navigation stay open |
 | 21. M6 diagnostics/layering/duplicates (M2.3-2.4, M6.4, M6.6) | F-Q | Partial / Partial / Named | Refresh actionable diagnostics and allowed crossings, repair defects, apply authored type/partial rules, remove superseded copies after parity. Incremental zero-warning builds do not clear historical debt. | Nov 1 / Nov 12 | Inherited / - | Replacement policy ca98182f and distribution fix3afc12f0 pass144 fixture checks; canonical Full baselines remain. Six-file checkpoint5263a466 passes Full targets and8focused cases; Shadowkey required-bounds CS8604 is repaired atfa5f44a30 and qualified by the affected Windows build; October29 role policy classifies1430files/14265dependencies with zero unclassified/issues/allowances;the image-helper repair and current inventory now pass with0violations; broader consumer integration and diagnostic remediation remain open |
-| 22. M6 documentation/callables/graphs/performance (M6.1-3, M6.5) | F-Q | Partial / Partial / Named | Finish current authored-method/XML documentation and cost reviews, evaluated dependency/call graphs with exclusions, and required measured bottlenecks using correctness-preserving baselines. | Nov 1 / Nov 12 | Inherited / - | b26468677 closes36 named actor/equipment/terrain XML targets; f6fa349a7 closes11 further production XML warnings through documentation-only corrections and affected builds. BMT e6d9c2f4a checkpoints the named Arena sky private XML,4unchanged record extractions, unsigned-key warning and8source-cost dispositions; the later d9fe6727b Full build and 140 Arena cases qualify that checkpoint. BMTf64a7976c documents and reviews the two new water texture helper contracts; non-XML code equals qualified91d5763e5, so no redundant compile/test. October29 Sharedf35e2b8e qualifies the existing tool with88focused passes and one Full build; the refreshed inventory covers29661callable rows.At that inventory checkpoint281reviews matched and29380needed review/refresh;62additional exact-source review entries are now recorded; the October29 f8ddc840 fresh inventory covers29666callables/20project-frameworks and reports zero missing-documentation findings (29528XML-documented and138structured-local). All3483recorded callable-source hashes match; receipt47c2b667 preserves the successful153.74s child run and the separate wrapper casing failure. The21invalid local XML comments are corrected with exact noncomment/EOL preservation (patch94e0d6be); one WinRT sibling-partial checker finding remains; two unrestored validation graphs and Media reference limitations are disclosed. The new blank ledger is not review acceptance; retain prior exact-source review fragments for consolidation. Consumer review/graphs and performance stay open; avoid unrelated optimizations |
+| 22. M6 documentation/callables/graphs/performance (M6.1-3, M6.5) | F-Q | Partial / Partial / Named | Finish current authored-method/XML documentation and cost reviews, evaluated dependency/call graphs with exclusions, and required measured bottlenecks using correctness-preserving baselines. | Nov 1 / Nov 12 | Inherited / - | b26468677 closes36 named actor/equipment/terrain XML targets; f6fa349a7 closes11 further production XML warnings through documentation-only corrections and affected builds. BMT e6d9c2f4a checkpoints the named Arena sky private XML,4unchanged record extractions, unsigned-key warning and8source-cost dispositions; the later d9fe6727b Full build and 140 Arena cases qualify that checkpoint. BMTf64a7976c documents and reviews the two new water texture helper contracts; non-XML code equals qualified91d5763e5, so no redundant compile/test. October29 Sharedf35e2b8e qualifies the existing tool with88focused passes and one Full build; the refreshed inventory covers29661callable rows.At that inventory checkpoint281reviews matched and29380needed review/refresh;62additional exact-source review entries are now recorded; the October29 f8ddc840 fresh inventory covers29666callables/20project-frameworks and reports zero missing-documentation findings (29528XML-documented and138structured-local). All3483recorded callable-source hashes match; receipt47c2b667 preserves the successful153.74s child run and the separate wrapper casing failure. The21invalid local XML comments are corrected with exact noncomment/EOL preservation (patch94e0d6be); the WinRT sibling-partial checker repair passes its Full build and focused regression; two unrestored validation graphs and Media reference limitations are disclosed. The new blank ledger is not review acceptance; retain prior exact-source review fragments for consolidation. Consumer review/graphs and performance stay open; avoid unrelated optimizations |
 | 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. October27 text-only recipient attachments qualify all four retained Windows publications against their exact receipts,21 existing materials and67 working relative links; binaries and old bindings remain unchanged. Resolve remaining dependency terms and verify the complete local delivery layout, exact payloads, notices and matching source/relink materials. | Nov 1 / Nov 12 | Oct 23 / - | Bind final current Windows/Linux payloads to the existing native-image source/relink companion. The local guide now specifies one shared movable material set and a component-specific controlled-handoff terms procedure. The actual final layout still needs qualification. Packaging/hosting and third-party distribution, including actual recipient agreement, remain separately authorized release actions; future distribution does not block local readiness. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
@@ -367,45 +367,33 @@ The missing independent full-map collection remains open (WLD framing/scatter an
 unregistered HIDEOUT terrain association). Original rasterizer equivalence, animated
 n-gon UVs, complete saved exports, GUI and Full analysis remain open too.
 
-**Next rendering action:** MW-K8 is integrated source-only against7cb7139cc in35
-owned paths; the4-file merge preserves OB-FIRE2 flipbooks and decoder103 advances to104.
-Applied-inputs.json SHA59c40986250a1bfdc3d1d7893c4c9eaa208e599cf14212241cba6ca16d0f4646
-in BMTTestOutput/re-wave-20261028/integration/mw-k8-candidate binds the candidate,
-exact pin8afe6a75 and the two unrelated preserved paths. Independent review found
-unbounded/quadratic text-key note expansion and delayed cancellation; the reviewed
-four-file repair97fd2496 is applied with five boundary/cancellation/diagnostic Facts.
-It explicitly admits65536notes/1Mi retained text characters across the model and
-preserves every admitted note. Failure-only census diagnosticsdb2be200 are applied
-without changing1070. Automatic authored Actors idle activation is now applied in four
-additional nonoverlapping paths (patchc028075e / manifestb863623b). The existing qualified
-original actor composition starts once after the current scene's first Present; current
-actor/source/options/generation, Idle Pose and explicit-clip guards preserve ownership.
-Pause is not restarted by readiness refreshes; speech and static captures/tiles do not opt in.
-Root and independent source review found no actionable issue. One WinUI lifecycle Fact
-and the extended original Faendal bow/quiver movement Fact remain unexecuted.
-The combined single portable/309synthetic(139methods)/29original(7methods)/Windows
-batch is ready as qualify-mw-k8.ps1. Final qualification-inputs.json SHA
-1a4021d415706e51a51d5a979980ca70de8922a4b756a1eaa24d6604331b79fa
-freezes39owned paths,2protected paths and16build inputs. Prior prepared inputs1a9887f2
-and41a8bd8f are recorded as historical. The required M6 source review added19method XML
-contracts in9already-owned files (patchb946dbc0); non-XML source is unchanged. The runner,
-test cohorts and case counts are unchanged. No execution or qualification claimed. After compilation,
-accept automatic initial movement, Idle Pose off/on, pause continuity, explicit clip
-precedence and actor/source replacement in the current GUI; directed gaze stays open.
-The original1070/1069 property-census discrepancy must be identified if it fails.
-The October29 source-only decision checkpoint found that both retained raw censuses
-discarded successful marker locators. BMT's sequential parser can clear an entire
-block table after a later measurement failure; the existing failure-only diagnostic
-already exposes that case. No particular omitted block or false marker is proved.
-Keep1070 unchanged and inspect only the reported entry/offset after the queued run.
-zbuffer-census-source-note.md (SHA0c297d99) records the distinction and exact follow-up
-paths. The inherited fixture-root override was absent; no archive scan was repeated.
-Native captures follow compilation using the existing Windows CLI render model route:
-Morrowind.bsa::meshes\i\in_lava_1024.nif and Tribunal.bsa::meshes\i\act_hot_oil_512.nif
-under the staged Morrowind Data Files root. Render each directly from its archive at512px;
-do not copy/extract another payload. Check matching Assets tiles and retain O-7 coplanarity
-as open; static output does not establish UV animation. For Actors also confirm head-only,
-bind-pose and speech exclusions and cancellation of pending activation on tab close.
+**Current rendering candidate (October29 16:24 CDT):** BMT7cb7139cc / Shared
+8afe6a75 has44 owned paths qualified by R3 result e8fcecb4. PortableFast passed
+29warnings/0errors and WindowsFast75/0. R2's343synthetic and27original passes are
+retained; only the two repaired original Facts were repeated and passed. The
+bloodsplat3 raw marker is embedded in unused particle data (1069 real Flags-1
+blocks), and the lava AvoidNode inherits its collision parent's exclusion. Both
+are source-proved test-oracle corrections; production rendering was not changed
+to satisfy them. Input62a7f622 binds all44sources, exact pin and preserved files.
+MW fixed-function materials, bounded text-key groups (65536notes/1Mi characters),
+cache decoder104, CLI material clocks and automatic Actors idle are integrated.
+
+The fresh GUI62572 passes automatic Faendal idle, pause holding8.93/9.13seconds,
+resume/loop, Idle Pose off/on, head/full restoration and replacement with equipped
+Lydia. The normal titlebar Close was observed; exit0 and lease released. Receipt
+gui-automatic-idle-result.json SHAebd9af3e and one actual Lydia screenshot are in
+BMT TestOutput/re-wave-20261028/integration/mw-k8-candidate. Native source playback
+is distinct from independent exported animation. Explicit imported-HKX clearing,
+source replacement in this batch, speech and directed gaze are not newly accepted.
+
+Four original archive CLI512px lava/hot-oil captures at0/0.25seconds completed
+successfully and were inspected. The time pairs look unchanged; the exact source
+controller/clock explanation is under a bounded check before motion is claimed.
+No game payload copy or new evidence framework was created. Next: resolve that
+specific capture result, checkpoint the44owned paths, and submit the existing
+review intake while preserving feedback. Matching Assets tiles and O-7 coplanarity
+remain open. Preserve AGENTS.md, ActorSpeechScenePreparationRetailTests.cs and pin.
+
 The one guarded BMT callable inventory failed Out of memory (exit-532462766, no
 inventory output); worker42832 retired and lease released. Source inspection identifies
 project-wide SemanticModel retention and all-project compilation retention; the actual
@@ -444,10 +432,17 @@ No missing XML summaries remain in that evaluated scope; callable review, graph
 limitations, consumer audits and M6 acceptance remain open. The21invalid local XML comments are corrected in11files by43prefix-only changes
 (patch94e0d6be/index5caf1d5a); root verifies exact working/index postimages and
 unchanged noncomment/EOL bytes. No repeated compiler is needed for comment syntax.
-The WinRT sibling partial is retained; the generator-recognition repair is prepared
-separately with a regression for unresolved attribute metadata. BMT rendering may now
-use the retired build window. GUI permission remains active until owner return;
-no Windows settings change or WSL start. M1remains1/6; November1notcredible/November14threatened.
+The WinRT sibling partial is retained and the analyzer now recognizes its own
+merged-type generator attribute while rejecting foreign namespaces, aliases and a
+global type named WinRT. Final SourceAnalyzer593e7923 / AnalysisTestsfda07dcf pass
+one Full build (237warnings/0errors) and the affected Fact, retaining the other5
+prior passes. Build receipt4c109c8c and test49081f01 under unresolved-winrt-partial/
+qualification/r2 bind fresh products and source guards; test child retired and
+lease released. The first R2 launcher failed before compilation because two pwsh
+paths were combined; failed receipt1214217e is retained. The narrow continuation
+uses the running PowerShell directory, with complete build output captured. No
+full inventory rerun or zero-warning/M6 closure is claimed. GUI permission remains
+active until owner return; no Windows settings or WSL changes.
 Automatic approval review also blocked cleanup of the4MiB temporary hop-control tree,
 in addition to the prior31MiB blank templates; all remain, with no retry or bypass.
 

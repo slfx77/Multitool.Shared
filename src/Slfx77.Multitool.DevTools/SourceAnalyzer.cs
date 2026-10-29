@@ -461,16 +461,12 @@ public static class SourceAnalyzer
                            reference.SyntaxTree.FilePath.EndsWith(".xaml.cs", StringComparison.OrdinalIgnoreCase)
                            && File.Exists(reference.SyntaxTree.FilePath[..^3])) == true;
             var generated = symbol?.BaseType?.Name == "JsonSerializerContext"
-                            || symbol?.GetAttributes().Any(attribute =>
-                                attribute.AttributeClass?.ToDisplayString() ==
-                                "WinRT.GeneratedWinRTExposedTypeAttribute") == true
+                            || HasWinRtGeneratorRequirement(symbol, model)
                             || declaration.DescendantNodes().OfType<AttributeSyntax>().Any(attribute =>
                                 attribute.Name.ToString() is "GeneratedRegex" or "GeneratedRegexAttribute"
                                     or "LibraryImport" or "LibraryImportAttribute"
                                     or "System.Text.RegularExpressions.GeneratedRegex"
-                                    or "System.Runtime.InteropServices.LibraryImport"
-                                    or "WinRT.GeneratedWinRTExposedType" or "WinRT.GeneratedWinRTExposedTypeAttribute"
-                                    or "GeneratedWinRTExposedType" or "GeneratedWinRTExposedTypeAttribute");
+                                    or "System.Runtime.InteropServices.LibraryImport");
             if (xaml || generated)
                 inventory.Exclusions.Add(new ExcludedSource(relative + "#" + symbolName, "partial-exception",
                     xaml
@@ -480,6 +476,64 @@ public static class SourceAnalyzer
                 inventory.AuditIssues.Add(new AuditIssue("NON_GENERATED_PARTIAL", relative, line, symbolName,
                     "Authored partial type has no recognized XAML or source-generator requirement."));
         }
+    }
+
+    /// <summary>Recognizes this type's WinRT generator marker across partial declarations, including an explicit WinRT spelling or import when target metadata is unavailable.</summary>
+    /// <param name="symbol">The merged type symbol; resolved attributes from other namespaces never qualify.</param>
+    /// <param name="model">Current tree model; sibling attribute bindings are inspected without retaining their models.</param>
+    private static bool HasWinRtGeneratorRequirement(INamedTypeSymbol? symbol, SemanticModel model)
+    {
+        if (symbol is null) return false;
+        foreach (var attribute in symbol.GetAttributes())
+        {
+            if (attribute.AttributeClass is { TypeKind: not TypeKind.Error } resolved)
+            {
+                if (resolved.ToDisplayString() == "WinRT.GeneratedWinRTExposedTypeAttribute") return true;
+                continue;
+            }
+
+            if (attribute.ApplicationSyntaxReference?.GetSyntax() is not AttributeSyntax syntax
+                || syntax.Parent?.Parent is not TypeDeclarationSyntax) continue;
+            var marker = syntax.Name switch
+            {
+                IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
+                QualifiedNameSyntax { Right: IdentifierNameSyntax identifier } => identifier.Identifier.ValueText,
+                _ => null
+            };
+            if (marker is not ("GeneratedWinRTExposedType" or "GeneratedWinRTExposedTypeAttribute")) continue;
+            var attributeModel = syntax.SyntaxTree == model.SyntaxTree
+                ? model
+                : model.Compilation.GetSemanticModel(syntax.SyntaxTree);
+            if (syntax.Name is QualifiedNameSyntax qualified)
+            {
+                if (IsWinRtNamespace(qualified.Left, attributeModel)) return true;
+            }
+            else if (syntax.Name is IdentifierNameSyntax identifier)
+            {
+                if (attributeModel.GetAliasInfo(identifier) is not null) continue;
+                var imports = syntax.Ancestors().OfType<BaseNamespaceDeclarationSyntax>()
+                    .SelectMany(declaration => declaration.Usings)
+                    .Concat(syntax.SyntaxTree.GetCompilationUnitRoot().Usings);
+                if (imports.Any(import => import.Alias is null && !import.StaticKeyword.IsKind(SyntaxKind.StaticKeyword)
+                    && import.Name is { } name && IsWinRtNamespace(name, attributeModel))) return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Accepts only the global WinRT namespace or its unresolved spelling, rejecting aliases, foreign relative namespaces and ambiguous bindings.</summary>
+    /// <param name="name">Attribute qualifier or namespace-import name from the supplied model's tree.</param>
+    /// <param name="model">Semantic model used to resolve global aliases and relative namespace lookup.</param>
+    private static bool IsWinRtNamespace(NameSyntax name, SemanticModel model)
+    {
+        var globallyQualified = name is AliasQualifiedNameSyntax
+            { Alias.Identifier.ValueText: "global", Name.Identifier.ValueText: "WinRT" };
+        if (!globallyQualified && (name is not IdentifierNameSyntax { Identifier.ValueText: "WinRT" } identifier
+            || model.GetAliasInfo(identifier) is not null)) return false;
+        var binding = model.GetSymbolInfo(name);
+        return binding.CandidateSymbols.IsEmpty && (binding.Symbol is null
+            || binding.Symbol is INamespaceSymbol { Name: "WinRT", ContainingNamespace.IsGlobalNamespace: true });
     }
 
     /// <summary>Records type ownership and statically declared base/signature dependencies.</summary>

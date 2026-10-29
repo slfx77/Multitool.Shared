@@ -252,6 +252,152 @@ public sealed class AnalysisTests
             ordinaryIssues.Select(issue => issue.File).Order(StringComparer.Ordinal));
     }
 
+    /// <summary>Recognizes unresolved WinRT markers on sibling declarations without accepting ordinary, foreign or alias-shadowed types.</summary>
+    [Fact]
+    public async Task PartialAuditKeepsUnresolvedWinRtMarkersScopedToTheirTypeAndNamespace()
+    {
+        using var fixture = new TemporaryRepository();
+        fixture.Write("src/Fixture/Fixture.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+            </Project>
+            """);
+        // Intentionally omit WinRT metadata, matching the portable inventory's unresolved target APIs.
+        fixture.Write("src/Fixture/Controls.cs", """
+            using WinRT;
+            namespace Fixture;
+            [GeneratedWinRTExposedType]
+            public partial class Imported {}
+            [GeneratedWinRTExposedTypeAttribute]
+            public partial class ImportedLong {}
+            [global::WinRT.GeneratedWinRTExposedType]
+            public partial class Qualified {}
+            public partial class Ordinary {}
+            """);
+        fixture.Write("src/Fixture/ForeignAttribute.cs", """
+            namespace Other;
+            public sealed class GeneratedWinRTExposedTypeAttribute : System.Attribute {}
+            """);
+        fixture.Write("src/Fixture/ForeignControls.cs", """
+            using Other;
+            using WinRT;
+            namespace Fixture;
+            [GeneratedWinRTExposedType]
+            public partial class ResolvedForeign {}
+            [Elsewhere.GeneratedWinRTExposedType]
+            public partial class UnresolvedForeign {}
+            """);
+        fixture.Write("src/Fixture/AliasedControl.cs", """
+            using WinRT = MissingElsewhere;
+            namespace Fixture;
+            [WinRT.GeneratedWinRTExposedType]
+            public partial class AliasedForeign {}
+            """);
+        fixture.Write("src/Fixture/Controls.More.cs", """
+            namespace Fixture;
+            public partial class Imported {}
+            public partial class ImportedLong {}
+            public partial class Qualified {}
+            public partial class Ordinary {}
+            public partial class ResolvedForeign {}
+            public partial class UnresolvedForeign {}
+            public partial class AliasedForeign {}
+            """);
+        fixture.Write("src/Fixture/ForeignRelative.cs", """
+            namespace ForeignScope.WinRT {}
+            namespace ForeignScope
+            {
+                [WinRT.GeneratedWinRTExposedType]
+                public partial class RelativeQualified {}
+            }
+            namespace ForeignScope.Imported
+            {
+                using WinRT;
+                [GeneratedWinRTExposedType]
+                public partial class RelativeImported {}
+            }
+            """);
+        fixture.Write("src/Fixture/ForeignRelative.More.cs", """
+            namespace ForeignScope { public partial class RelativeQualified {} }
+            namespace ForeignScope.Imported { public partial class RelativeImported {} }
+            """);
+        var inventory =
+            await SourceAnalyzer.AnalyzeAsync(fixture.Root, new SourcePolicy(), TestContext.Current.CancellationToken);
+        Assert.True(inventory.Complete, string.Join("\n", inventory.Diagnostics));
+        var exemptions = inventory.Exclusions.Where(exclusion => exclusion.Kind == "partial-exception")
+            .Select(exclusion => exclusion.Path).Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(new[]
+        {
+            "src/Fixture/Controls.More.cs#Fixture.Imported",
+            "src/Fixture/Controls.More.cs#Fixture.ImportedLong",
+            "src/Fixture/Controls.More.cs#Fixture.Qualified",
+            "src/Fixture/Controls.cs#Fixture.Imported",
+            "src/Fixture/Controls.cs#Fixture.ImportedLong",
+            "src/Fixture/Controls.cs#Fixture.Qualified"
+        }, exemptions);
+        var issues = inventory.AuditIssues.Where(issue => issue.Rule == "NON_GENERATED_PARTIAL")
+            .Select(issue => issue.File + "#" + issue.Symbol).Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(new[]
+        {
+            "src/Fixture/AliasedControl.cs#Fixture.AliasedForeign",
+            "src/Fixture/Controls.More.cs#Fixture.AliasedForeign",
+            "src/Fixture/Controls.More.cs#Fixture.Ordinary",
+            "src/Fixture/Controls.More.cs#Fixture.ResolvedForeign",
+            "src/Fixture/Controls.More.cs#Fixture.UnresolvedForeign",
+            "src/Fixture/Controls.cs#Fixture.Ordinary",
+            "src/Fixture/ForeignControls.cs#Fixture.ResolvedForeign",
+            "src/Fixture/ForeignControls.cs#Fixture.UnresolvedForeign",
+            "src/Fixture/ForeignRelative.More.cs#ForeignScope.Imported.RelativeImported",
+            "src/Fixture/ForeignRelative.More.cs#ForeignScope.RelativeQualified",
+            "src/Fixture/ForeignRelative.cs#ForeignScope.Imported.RelativeImported",
+            "src/Fixture/ForeignRelative.cs#ForeignScope.RelativeQualified"
+        }, issues);
+
+        // A global alias needs its own compilation so it cannot shadow the positive controls above.
+        using var aliasFixture = new TemporaryRepository();
+        aliasFixture.Write("src/Fixture/Fixture.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+            </Project>
+            """);
+        aliasFixture.Write("src/Fixture/GlobalAlias.cs", "global using WinRT = MissingElsewhere;");
+        aliasFixture.Write("src/Fixture/Control.cs", """
+            namespace Fixture;
+            [WinRT.GeneratedWinRTExposedType]
+            public partial class Control {}
+            """);
+        aliasFixture.Write("src/Fixture/Control.More.cs", "namespace Fixture; public partial class Control {}");
+        var aliased = await SourceAnalyzer.AnalyzeAsync(aliasFixture.Root, new SourcePolicy(),
+            TestContext.Current.CancellationToken);
+        Assert.True(aliased.Complete, string.Join("\n", aliased.Diagnostics));
+        Assert.DoesNotContain(aliased.Exclusions, exclusion => exclusion.Kind == "partial-exception");
+        Assert.Equal(new[] { "src/Fixture/Control.More.cs#Fixture.Control", "src/Fixture/Control.cs#Fixture.Control" },
+            aliased.AuditIssues.Where(issue => issue.Rule == "NON_GENERATED_PARTIAL")
+                .Select(issue => issue.File + "#" + issue.Symbol).Order(StringComparer.Ordinal));
+
+        // The global qualifier bypasses aliases, but it can still name a type instead of a namespace.
+        using var typeFixture = new TemporaryRepository();
+        typeFixture.Write("src/Fixture/Fixture.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+            </Project>
+            """);
+        typeFixture.Write("src/Fixture/GlobalType.cs", "public sealed class WinRT {}");
+        typeFixture.Write("src/Fixture/Control.cs", """
+            namespace Fixture;
+            [global::WinRT.GeneratedWinRTExposedType]
+            public partial class Control {}
+            """);
+        typeFixture.Write("src/Fixture/Control.More.cs", "namespace Fixture; public partial class Control {}");
+        var typeQualified = await SourceAnalyzer.AnalyzeAsync(typeFixture.Root, new SourcePolicy(),
+            TestContext.Current.CancellationToken);
+        Assert.True(typeQualified.Complete, string.Join("\n", typeQualified.Diagnostics));
+        Assert.DoesNotContain(typeQualified.Exclusions, exclusion => exclusion.Kind == "partial-exception");
+        Assert.Equal(new[] { "src/Fixture/Control.More.cs#Fixture.Control", "src/Fixture/Control.cs#Fixture.Control" },
+            typeQualified.AuditIssues.Where(issue => issue.Rule == "NON_GENERATED_PARTIAL")
+                .Select(issue => issue.File + "#" + issue.Symbol).Order(StringComparer.Ordinal));
+    }
+
     /// <summary>Rejects stale claims while preserving their original evidence and reviewed source hash.</summary>
     [Fact]
     public void ChangedMethodInvalidatesPriorReview()

@@ -111,6 +111,14 @@ internal static class BlendAnimationNativeOrdinates
             : (result, new BlendNativeOrdinateEvidence(count, maximumRatio, maximumDisplacement, worstSeconds));
 
         // Zeroes one handle's derivative when the validator's arithmetic erases it, charging its displacement first.
+        // <summary>Zeros one erased cubic-handle derivative in a lazy copy after bounding its displacement relative to key spacing.</summary>
+        // <param name="start">The active span's first key index in the captured time list.</param>
+        // <param name="key">The endpoint key whose value anchors this handle.</param>
+        // <param name="row">The incoming or outgoing derivative row in the key-major cubic buffer.</param>
+        // <param name="component">The component within the captured curve width.</param>
+        // <param name="seconds">The signed one-third-span handle offset used by the native ordinate predicate.</param>
+        // <remarks>Nonfinite keys and unerased handles are unchanged. Accepted erasures update count and maximum-error evidence; source values remain borrowed and unmodified.</remarks>
+        // <exception cref="NotSupportedException">The erased displacement exceeds the permitted key-spacing ratio.</exception>
         void Visit(int start, int key, int row, int component, double seconds)
         {
             var value = values[(key * 3 + 1) * width + component];

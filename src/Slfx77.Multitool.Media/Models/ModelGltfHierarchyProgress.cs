@@ -415,6 +415,9 @@ internal sealed class ModelGltfHierarchyProgress(ModelGltfHierarchyWorkBudget wo
         };
     }
 
+    /// <summary>Copies an existing interval's lower and upper endpoints into a new two-element diagnostic array.</summary>
+    /// <param name="value">The interval already enclosed by the proof; no bounds are recomputed.</param>
+    /// <returns>Owned storage in lower-then-upper order, with both double values unchanged.</returns>
     private static double[] Pair(Bound value) => [value.Low, value.High];
 
     /// <summary>Counts only a complete admitted window after its maxima have been retained.</summary>

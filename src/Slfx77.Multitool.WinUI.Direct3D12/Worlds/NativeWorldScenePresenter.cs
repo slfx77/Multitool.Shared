@@ -315,9 +315,11 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     public IReadOnlyList<WorldSceneNote> Notes { get; private set; } = [];
 
     /// <inheritdoc />
+    /// <summary>Gets the retained viewport root for the host to mount; ownership remains with this presenter.</summary>
     public FrameworkElement View => _root;
 
     /// <inheritdoc />
+    /// <summary>Gets the retained camera and display settings panel without transferring its ownership.</summary>
     public FrameworkElement? SettingsPanel => _settings;
 
     /// <inheritdoc />
@@ -333,12 +335,15 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     public Exception? Failure => _failure;
 
     /// <inheritdoc />
+    /// <summary>Gets the current element-to-inspection bridge while a scene is bound, or null while unbound.</summary>
     public IWorldElementTargets? Elements => _bound ? _elements : null;
 
     /// <inheritdoc />
+    /// <summary>Gets the stored full element identity while a scene is bound, or null when unbound or unselected.</summary>
     public ulong? SelectedElementId => _bound ? _selected : null;
 
     /// <inheritdoc />
+    /// <summary>Resolves the bound selection through its current inspection bridge, or returns null when no target resolves.</summary>
     public InspectionTarget? SelectedTarget =>
         _bound && _selected is { } id && _elements is { } elements && elements.TryGetTarget(id, out var target)
             ? target
@@ -379,6 +384,12 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     }
 
     /// <inheritdoc />
+    /// <summary>Starts a replacement presentation with a fresh source-model cache and no pending camera restoration.</summary>
+    /// <param name="presentation">The retained entry and scene requested from this presenter's owning UI thread.</param>
+    /// <param name="cancellationToken">The presentation lifetime; cancellation abandons its preparation and binding.</param>
+    /// <returns>True when prepared and bound; first-frame readiness is reported separately. Refusal, failure or cancellation returns false.</returns>
+    /// <exception cref="ArgumentNullException">The presentation is null.</exception>
+    /// <exception cref="ObjectDisposedException">This presenter has been disposed.</exception>
     public async Task<bool> SetPresentationAsync(WorldScenePresentation presentation,
         CancellationToken cancellationToken)
     {
@@ -627,6 +638,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     }
 
     /// <inheritdoc />
+    /// <summary>Supersedes presentation work and requests clearing of the scene, selection and camera bindings.</summary>
+    /// <returns>Completion after preceding preparation and the captured native retirement drain; an already disposed presenter returns immediately.</returns>
+    /// <remarks>A newer operation can supersede the state-reset callback; retirement of the captured native graph still drains.
+    /// Cleanup failures propagate without disposing the presenter.</remarks>
     public async Task ClearAsync()
     {
         if (_disposed) return;
@@ -647,6 +662,9 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     }
 
     /// <inheritdoc />
+    /// <summary>Updates camera controls, native presentation and background timing for the view's active state.</summary>
+    /// <param name="active">Whether the retained view is active; changing it keeps the scene and camera.</param>
+    /// <remarks>Does nothing after disposal and does not replace or retire the scene.</remarks>
     public void SetPresentationActive(bool active)
     {
         if (_disposed) return;
@@ -659,12 +677,20 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     }
 
     /// <inheritdoc />
+    /// <summary>Reads the bound input's immutable navigation state without moving the camera.</summary>
+    /// <returns>The current state, or null when the scene or input is unbound or the presenter is disposed.</returns>
     public CameraNavigationState? CaptureCamera()
     {
         return _bound && !_disposed && _input is { IsBound: true } input ? input.State : null;
     }
 
     /// <inheritdoc />
+    /// <summary>Attempts to apply a camera with the current lighting and movement mode after first-frame readiness.</summary>
+    /// <param name="camera">The requested navigation state in the presented document's coordinate frame.</param>
+    /// <returns>True when applied; false when unavailable or a handled camera failure prevents application.</returns>
+    /// <exception cref="ArgumentNullException">The camera is null.</exception>
+    /// <remarks>A handled failure attempts to restore the previous state. Restoration failure is published through Failure;
+    /// rollback is not guaranteed. Binding may fall back from walking to flying when ground queries are unavailable.</remarks>
     public bool TryApplyCamera(CameraNavigationState camera)
     {
         ArgumentNullException.ThrowIfNull(camera);
@@ -698,6 +724,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     }
 
     /// <inheritdoc />
+    /// <summary>Changes the bound scene's element selection and attempts to update its native outline without moving the camera.</summary>
+    /// <param name="elementId">The full scene element identity, or null to clear the selection.</param>
+    /// <returns>True when the selection change is accepted; false when unbound, disposed or the identity has no composed placement.</returns>
+    /// <remarks>An accepted selection can precede a usable native picker, so success does not guarantee a visible outline.</remarks>
     public bool SelectElement(ulong? elementId)
     {
         if (!_bound || _disposed || _composition?.Map is not { } map) return false;
@@ -715,6 +745,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     }
 
     /// <inheritdoc />
+    /// <summary>Selects a composed element, then attempts to frame its resolved bounds with the current camera.</summary>
+    /// <param name="elementId">The full identity of the scene element to select and frame.</param>
+    /// <returns>True only when the framing camera is applied; false when selection, readiness or handled framing checks fail.</returns>
+    /// <remarks>Selection happens first and may remain changed even when framing returns false.</remarks>
     public bool NavigateToElement(ulong elementId)
     {
         if (!SelectElement(elementId) || _composition is not { Map: { } map } composition ||
@@ -1099,6 +1133,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     private async Task WaitForLayoutAsync(long operation, CancellationToken token)
     {
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        // <summary>Cancels the captured layout wait when stale or canceled, or completes it for a loaded view with positive dimensions.</summary>
+        // <remarks>Only observes the existing native view; event subscription and removal belong to the enclosing wait.</remarks>
         void Observe()
         {
             if (IsStale(operation) || token.IsCancellationRequested) completion.TrySetCanceled(token);

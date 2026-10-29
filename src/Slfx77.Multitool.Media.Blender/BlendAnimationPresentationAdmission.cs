@@ -181,6 +181,9 @@ internal sealed class BlendAnimationPresentationAdmission
 
         return pinned ?? values;
 
+        // <summary>Lazily copies the lowered curve and replaces one lane when its Float32 bits differ from the required rest value.</summary>
+        // <param name="position">The value or derivative lane index selected by the surrounding key traversal.</param>
+        // <param name="value">The rest-matrix lane or zero derivative to pin exactly, including its signed-zero bits.</param>
         void Set(int position, float value)
         {
             if (BitConverter.SingleToInt32Bits(values[position]) == BitConverter.SingleToInt32Bits(value)) return;

@@ -28,6 +28,8 @@ internal sealed class BlenderPackagePrimaryColors(ScenePrimitive primitive, Scen
     }
 
     /// <inheritdoc />
+    /// <summary>Creates the nongeneric view of the same lazy, vertex-order primary-color enumerator.</summary>
+    /// <returns>An enumerator that reads normalized source colors on demand without copying the complete color stream.</returns>
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();

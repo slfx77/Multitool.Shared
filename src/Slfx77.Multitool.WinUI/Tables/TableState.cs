@@ -1176,6 +1176,9 @@ internal sealed class TableState : IDisposable
         var tree = _treeView;
         var node = tree?.NodeFromContainer(container);
         var rowContext = row?.DataContext;
+        // <summary>Revalidates the captured copy target against the current container, item, row and optional tree or gallery.</summary>
+        // <returns>True only while the exact occurrence remains attached to this active table and has not been recycled.</returns>
+        // <remarks>Used again when the captured copy command runs; this check does not write to the clipboard or realize rows.</remarks>
         bool IsCurrent()
         {
             // Native remounts can retain a connected template root whose IsLoaded flag is false.

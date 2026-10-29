@@ -325,6 +325,10 @@ internal sealed class BlendSkinLaneLowering
                 Add(-weight, ref gained, ref lost);
         return Math.Max(gained, lost);
 
+        // <summary>Accumulates one joint's signed weight change into the gained or lost total.</summary>
+        // <param name="difference">The normalized written joint weight minus its source weight.</param>
+        // <param name="gained">The running sum of positive changes.</param>
+        // <param name="lost">The running magnitude of nonpositive changes.</param>
         static void Add(double difference, ref double gained, ref double lost)
         {
             if (difference > 0) gained += difference;
@@ -366,6 +370,12 @@ internal sealed class BlendSkinLaneLowering
                 return null;
         return changed == 2 && gained > 0 && lost > 0 ? Math.Max(gained, lost) : null;
 
+        // <summary>Records a nonzero joint difference while rejecting a third changed joint in a candidate two-joint transfer.</summary>
+        // <param name="difference">The candidate vertex's joint weight minus the representative's weight.</param>
+        // <param name="changed">The nonzero-difference count, incremented even for the rejected third change.</param>
+        // <param name="gained">The latest accepted positive difference, retained unchanged for other signs.</param>
+        // <param name="lost">The magnitude of the latest accepted negative difference, retained unchanged for other signs.</param>
+        // <returns>True for zero differences or the first two nonzero changes; false for a nonzero change that raises the count above two.</returns>
         static bool Record(double difference, ref int changed, ref double gained, ref double lost)
         {
             if (difference == 0) return true;

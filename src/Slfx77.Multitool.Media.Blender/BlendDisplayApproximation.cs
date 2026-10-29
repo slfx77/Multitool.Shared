@@ -285,6 +285,9 @@ internal static class BlendDisplayApproximation
         var chosenCurve = default(BlendDisplayLitCurve);
         var chosenAt = default(BlendDisplayPoint);
 
+        // <summary>Measures an admissible lit exponent and keeps it only when its grid-measured error improves the current choice.</summary>
+        // <param name="hundredths">The candidate exponent multiplied by one hundred.</param>
+        // <remarks>Out-of-range exponents and excessive lit factors are skipped. Equal bounds retain the earlier candidate; an improvement replaces the curve and worst-point evidence together.</remarks>
         void Consider(int hundredths)
         {
             if (hundredths < BlendDisplayConstants.LitExponentMinimum ||

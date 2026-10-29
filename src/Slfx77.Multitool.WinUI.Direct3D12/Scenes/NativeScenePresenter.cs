@@ -695,6 +695,8 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         // Collapsed controls can retain their previous positive ActualWidth/Height. Only an already
         // mounted visible view may reuse those values without observing layout after this reveal.
         var layoutReady = _view.IsLoaded && _view.Visibility == Visibility.Visible;
+        // <summary>Checks the captured aspect wait only after the viewport's layout readiness has been established.</summary>
+        // <remarks>Delegates stale-attempt, cancellation and positive-size checks to ObserveAspect without forcing layout.</remarks>
         void Observe()
         {
             if (layoutReady) ObserveAspect(completion, operation, token);

@@ -16,7 +16,9 @@ internal static class BlendOutputCommit
     public const string AppearedDuringRun = "appeared during run";
 
     private const int SignatureLength = 7;
+    /// <summary>Returns the seven-byte ASCII BLENDER prefix accepted for an uncompressed staged output.</summary>
     private static ReadOnlySpan<byte> BlenderMagic => "BLENDER"u8;
+    /// <summary>Returns the standard zstd frame magic accepted for a compressed staged output.</summary>
     private static ReadOnlySpan<byte> ZstdMagic => [0x28, 0xB5, 0x2F, 0xFD];
 
     /// <summary>Builds a unique staging path in the destination's directory: <c>.&lt;file name&gt;.&lt;guid&gt;.tmp</c>.</summary>

@@ -97,6 +97,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     }
 
     /// <inheritdoc />
+    /// <summary>Returns blend, the invariant Blender output format and extension.</summary>
     public string Format => BlendWriterEnvironment.BlendFormat;
 
     /// <inheritdoc />
@@ -105,6 +106,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     ///     An explicit or saved selection is stale, unreadable, not executable, of unknown
     ///     version or too old.
     /// </exception>
+    /// <summary>Validates writer options and locates Blender through filesystem metadata without starting it or saving a discovered path.</summary>
+    /// <param name="options">The Blender option bag, including any explicit executable path.</param>
+    /// <param name="cancellationToken">Checked before option processing and after synchronous executable discovery.</param>
+    /// <returns>A retained Blender environment, with no executable when discovery found none; invalid selections fail instead.</returns>
     public ValueTask<ModelWriterEnvironment> PreflightAsync(IReadOnlyDictionary<string, string> options,
         CancellationToken cancellationToken = default)
     {
@@ -130,6 +135,12 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     /// <exception cref="ArgumentException">The environment was not produced by this writer's preflight.</exception>
     /// <exception cref="InvalidDataException">The document is structurally invalid or needs more rows than the report accepts.</exception>
     /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
+    /// <summary>Validates source structure and creates the Blender admission recipe and fidelity report without starting tools or staging files.</summary>
+    /// <param name="document">The source document retained unchanged by the resulting plan.</param>
+    /// <param name="environment">The Blender preflight environment; a missing executable still permits planning.</param>
+    /// <param name="options">The common conversion options retained by the plan.</param>
+    /// <param name="cancellationToken">Cancels structural validation and feature admission.</param>
+    /// <returns>A document-bound Blender plan whose pending fidelity rows require later resolution.</returns>
     public ModelWritePlan Plan(ModelDocument document, ModelWriterEnvironment environment, ModelConvertOptions options,
         CancellationToken cancellationToken = default)
     {
@@ -157,6 +168,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     ///     no-overwrite destination skips before executable checks or output preparation. No progress observer is
     ///     invoked after publication, so its failure cannot change a committed output's outcome.
     /// </remarks>
+    /// <summary>Prepares the admitted Blender recipe, writes its package, runs the importer and commits the validated staged output.</summary>
+    /// <param name="request">The Blender plan, destination and optional progress observer; the caller retains source leases.</param>
+    /// <param name="cancellationToken">Cancels preparation, package writing and process work, and is checked before publication.</param>
+    /// <returns>The published or collision-skipped result with fidelity and available writer-memory observations.</returns>
     public async Task<ModelWriteResult> WriteAsync(ModelWriteRequest request,
         CancellationToken cancellationToken = default)
     {

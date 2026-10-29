@@ -26,28 +26,42 @@ internal sealed class ModelGltfBSplineQuaternionCurve : IModelGltfQuaternionCurv
         _curve = curve;
     }
 
-    /// <inheritdoc />
+    /// <summary>Gets the positive number of nonempty source knot spans: control count minus degree.</summary>
     public int SpanCount => _curve.ControlPointCount - _curve.Degree;
 
-    /// <inheritdoc />
+    /// <summary>Gets the unchanged finite signed Float32 source start, before any output-clock retiming.</summary>
     public float StartSeconds => _curve.StartSeconds;
 
-    /// <inheritdoc />
+    /// <summary>Gets the unchanged finite signed Float32 source stop, strictly after the source start.</summary>
     public float StopSeconds => _curve.StopSeconds;
 
-    /// <inheritdoc />
+    /// <summary>Reports zero additional raw-source arithmetic allowance for the existing exact-real conversion scope.</summary>
+    /// <remarks>This does not certify runtime time mapping or Float32 component quantization.</remarks>
     public double SourceRoundingRadius => 0;
 
-    /// <inheritdoc />
+    /// <summary>Reports zero additional normalization allowance in radians, preserving the existing reference-curve scope.</summary>
+    /// <remarks>The zero allowance does not certify error-free runtime quaternion normalization.</remarks>
     public double NormalizedRoundingErrorRadians => 0;
 
-    /// <inheritdoc />
+    /// <summary>Writes four control-major XYZW cubic Bernstein controls with exact-real basis-conversion enclosures.</summary>
+    /// <param name="span">Zero-based source knot span, less than <see cref="SpanCount" />.</param>
+    /// <param name="controls">Borrowed storage for at least sixteen components; trailing elements are unchanged.</param>
+    /// <param name="cancellationToken">Cancels derivation before destination components are written.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The source span is outside the knot domain.</exception>
+    /// <exception cref="OperationCanceledException">Derivation is canceled; the destination remains unchanged.</exception>
+    /// <exception cref="IndexOutOfRangeException">The destination is too short; an already written prefix may remain.</exception>
+    /// <remarks>
+    ///     The source controls are neither normalized nor modified. Enclosures include basis-conversion error,
+    ///     not subsequent time mapping, Float32 quantization or normalization. Destination length is not prevalidated.
+    /// </remarks>
     public void ReadControls(int span, Span<Bound> controls, CancellationToken cancellationToken)
     {
         ReadControls(_curve, span, controls, cancellationToken);
     }
 
-    /// <inheritdoc />
+    /// <summary>Encloses a uniformly spaced source-time boundary directly from the endpoints without accumulated time steps.</summary>
+    /// <param name="index">Caller-supplied boundary from zero through <see cref="SpanCount" />; not range-checked here.</param>
+    /// <returns>Exact Float32 endpoints at the ends, or an outward-rounded weighted endpoint combination inside.</returns>
     public Bound Boundary(int index)
     {
         if (index == 0) return Bound.Exact(StartSeconds);

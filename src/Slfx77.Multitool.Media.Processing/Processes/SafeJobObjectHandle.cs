@@ -10,7 +10,12 @@ internal sealed class SafeJobObjectHandle : SafeHandleZeroOrMinusOneIsInvalid
     {
     }
 
-    /// <inheritdoc />
+    /// <summary>Closes the owned native job handle and returns the Windows close result to SafeHandle.</summary>
+    /// <returns>Whether the native handle closed successfully.</returns>
+    /// <remarks>
+    ///     Closing the last handle to a job configured with kill-on-close ends its associated processes.
+    ///     This callback performs no separate process-drain wait and does not translate failure into a Win32Exception.
+    /// </remarks>
     protected override bool ReleaseHandle()
     {
         return WindowsJobNativeMethods.CloseHandle(handle);

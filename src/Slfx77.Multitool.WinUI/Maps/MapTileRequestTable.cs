@@ -305,6 +305,12 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
     /// <param name="canceled">Receives every loading key, whose load the caller cancels.</param>
     internal void CancelAll(ICollection<TKey> canceled) => Release(CancelAllCore(canceled, false));
 
+    /// <summary>Clears pending, loading and queued state, returning detached arrivals for later release.</summary>
+    /// <param name="canceled">Receives loading keys whose actual worker cancellation remains the caller's responsibility.</param>
+    /// <param name="clearFailures">True to clear failed entries and their count; false preserves them.</param>
+    /// <returns>Detached arrivals requiring the registered release callback, or null when there are none or no callback is registered.</returns>
+    /// <exception cref="ArgumentNullException">The canceled-key destination is null.</exception>
+    /// <remarks>No cancellation or release callbacks are invoked here; callers release the returned arrivals after committing state.</remarks>
     private List<TArrival>? CancelAllCore(ICollection<TKey> canceled, bool clearFailures)
     {
         ArgumentNullException.ThrowIfNull(canceled);
@@ -355,6 +361,10 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
         return true;
     }
 
+    /// <summary>Removes matching queued arrivals without invoking their release callback or changing request entries.</summary>
+    /// <param name="match">The predicate evaluated from the newest queued arrival to the oldest.</param>
+    /// <returns>Detached arrivals in reverse queue order when a release callback exists; otherwise null.</returns>
+    /// <remarks>The caller receives responsibility for releasing returned arrivals after its remaining state changes.</remarks>
     private List<TArrival>? DetachWhere(Predicate<KeyValuePair<TKey, TArrival>> match)
     {
         List<TArrival>? dropped = null;
@@ -368,6 +378,9 @@ internal sealed class MapTileRequestTable<TKey, TArrival> where TKey : notnull
         return dropped;
     }
 
+    /// <summary>Attempts the registered release callback for each detached arrival, counting failures and continuing.</summary>
+    /// <param name="dropped">The borrowed list of arrivals to release, or null for no work.</param>
+    /// <remarks>Call only after state changes and detachments are committed, because external callbacks may reenter the table.</remarks>
     private void Release(List<TArrival>? dropped)
     {
         if (dropped is null) return;

@@ -474,10 +474,17 @@ internal static class RawPngEncoder
         private int _count;
         private bool _aborted;
 
+        /// <summary>Reports that this compressed-chunk sink does not support reads.</summary>
         public override bool CanRead => false;
+        /// <summary>Reports that PNG chunk output cannot be repositioned.</summary>
         public override bool CanSeek => false;
+        /// <summary>Reports the write-only contract, including after abort when writes are discarded.</summary>
         public override bool CanWrite => true;
+        /// <summary>Rejects length queries because this sink does not expose a seekable byte sequence.</summary>
+        /// <exception cref="NotSupportedException">Always thrown.</exception>
         public override long Length => throw new NotSupportedException();
+        /// <summary>Rejects both position queries and changes on the sequential chunk sink.</summary>
+        /// <exception cref="NotSupportedException">Always thrown by either accessor.</exception>
         public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
 
         /// <summary>Discards compressor finalization after failure; it does not touch or close borrowed output.</summary>
@@ -492,8 +499,15 @@ internal static class RawPngEncoder
             _count = 0;
         }
 
+        /// <summary>Passes a borrowed array slice to the bounded synchronous chunk writer.</summary>
+        /// <param name="buffer">Compressed bytes, borrowed until this call returns.</param>
+        /// <param name="offset">Start of the requested slice.</param>
+        /// <param name="count">Number of compressed bytes to consume.</param>
         public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
 
+        /// <summary>Buffers compressed bytes and writes each full chunk synchronously; aborted output is discarded.</summary>
+        /// <param name="buffer">Borrowed compressed bytes copied only into the fixed chunk buffer.</param>
+        /// <remarks>Observes operation cancellation before each copy and between physical chunk writes. Partial output is possible on failure.</remarks>
         public override void Write(ReadOnlySpan<byte> buffer)
         {
             while (!_aborted && !buffer.IsEmpty)
@@ -509,9 +523,19 @@ internal static class RawPngEncoder
             }
         }
 
+        /// <summary>Forwards a borrowed array slice to asynchronous bounded chunk output.</summary>
+        /// <param name="buffer">Compressed bytes that must remain stable until completion.</param>
+        /// <param name="offset">Start of the requested slice.</param>
+        /// <param name="count">Number of compressed bytes to consume.</param>
+        /// <param name="cancellationToken">Cancellation checked before each copy into the chunk buffer.</param>
+        /// <returns>Completion after the slice is buffered or emitted, or discarded after abort.</returns>
         public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
             WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
 
+        /// <summary>Buffers compressed bytes and asynchronously emits full chunks without closing borrowed output.</summary>
+        /// <param name="buffer">Compressed bytes that must remain stable until completion.</param>
+        /// <param name="cancellationToken">Checked with operation cancellation before each copy; physical output uses operation cancellation.</param>
+        /// <returns>Completion after all supplied bytes are buffered or emitted, or discarded after abort.</returns>
         public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
         {
             while (!_aborted && !buffer.IsEmpty)
@@ -543,11 +567,31 @@ internal static class RawPngEncoder
             cancellationToken.ThrowIfCancellationRequested();
         }
 
+        /// <summary>Leaves pending bytes buffered; chunk boundaries are determined by capacity and explicit completion.</summary>
         public override void Flush() { /* IDAT boundaries are size/finalization boundaries, not zlib flushes. */ }
+        /// <summary>Completes immediately without emitting a chunk or forwarding a flush.</summary>
+        /// <param name="cancellationToken">Ignored because this operation performs no work.</param>
+        /// <returns>An already completed task.</returns>
         public override Task FlushAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        /// <summary>Rejects reads from the write-only compressed-chunk sink.</summary>
+        /// <param name="buffer">Unused destination.</param>
+        /// <param name="offset">Unused destination offset.</param>
+        /// <param name="count">Unused requested byte count.</param>
+        /// <returns>No value; this operation always throws.</returns>
+        /// <exception cref="NotSupportedException">Always thrown.</exception>
         public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        /// <summary>Rejects repositioning of sequential PNG chunk output.</summary>
+        /// <param name="offset">Unused seek offset.</param>
+        /// <param name="origin">Unused seek origin.</param>
+        /// <returns>No value; this operation always throws.</returns>
+        /// <exception cref="NotSupportedException">Always thrown.</exception>
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        /// <summary>Rejects resizing of the write-only compressed-chunk sink.</summary>
+        /// <param name="value">Unused requested length.</param>
+        /// <exception cref="NotSupportedException">Always thrown.</exception>
         public override void SetLength(long value) => throw new NotSupportedException();
+        /// <summary>Aborts pending compressed bytes and disposes this wrapper while leaving borrowed output open.</summary>
+        /// <param name="disposing">Forwarded to the base stream disposal implementation.</param>
         protected override void Dispose(bool disposing) { Abort(); base.Dispose(disposing); }
     }
 }

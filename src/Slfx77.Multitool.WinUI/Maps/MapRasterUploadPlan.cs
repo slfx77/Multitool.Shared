@@ -17,6 +17,10 @@ namespace Slfx77.Multitool.WinUI.Maps;
 /// </remarks>
 internal sealed class MapRasterUploadPlan
 {
+    /// <summary>Stores a selected upload route and its existing byte-array reference without copying pixels.</summary>
+    /// <param name="route">The route already classified by the planner.</param>
+    /// <param name="bytes">The producer's whole array or the planner's copy, or null when conversion remains to be done.</param>
+    /// <remarks>This plan neither disposes nor modifies the supplied array.</remarks>
     private MapRasterUploadPlan(UploadRoute route, byte[]? bytes)
     {
         Route = route;

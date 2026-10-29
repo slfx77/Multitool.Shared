@@ -385,9 +385,11 @@ Root and independent source review found no actionable issue. One WinUI lifecycl
 and the extended original Faendal bow/quiver movement Fact remain unexecuted.
 The combined single portable/309synthetic(139methods)/29original(7methods)/Windows
 batch is ready as qualify-mw-k8.ps1. Final qualification-inputs.json SHA
-41a8bd8ff788812c213b89586f2ad691af0e22d96d7b6ac163aa20b0f64c0a4a
-freezes39owned paths,2protected paths and16build inputs. Prior prepared input1a9887f2
-is recorded as historical. No execution or qualification claimed. After compilation,
+1a4021d415706e51a51d5a979980ca70de8922a4b756a1eaa24d6604331b79fa
+freezes39owned paths,2protected paths and16build inputs. Prior prepared inputs1a9887f2
+and41a8bd8f are recorded as historical. The required M6 source review added19method XML
+contracts in9already-owned files (patchb946dbc0); non-XML source is unchanged. The runner,
+test cohorts and case counts are unchanged. No execution or qualification claimed. After compilation,
 accept automatic initial movement, Idle Pose off/on, pause continuity, explicit clip
 precedence and actor/source replacement in the current GUI; directed gaze stays open.
 The original1070/1069 property-census discrepancy must be identified if it fails.
@@ -408,6 +410,18 @@ and quality repair are ready; next execute their serialized batches after GUI re
 settings changes. M1remains1/6; November1notcredible/November14threatened.
 Automatic approval review also blocked cleanup of the4MiB temporary hop-control tree,
 in addition to the prior31MiB blank templates; all remain, with no retry or bypass.
+
+**M6 bounded documentation pass (October29):** Added XML ownership, cancellation,
+failure and return contracts for27current map findings in6Shared files (patch872f37d6)
+and16PNG stream findings in RawPngEncoder.cs (15blocks). All43audit targets still
+matched current source; none was treated as stale. Inserted XML fragments parse and
+all non-XML bytes match their preimages exactly, preserving the user's formatter work.
+No behavior tests or builds were repeated for documentation alone. The existing
+shared-map-xml manifests in ob-fire2-quality-review record this source proof; the
+last full audit's918XML count is historical, with a current rerun still pending.
+The BMT19method additions above include source-cost/ownership review only: formal
+callable IDs, measured performance and complete semantic-inventory acceptance remain
+open. No new allocation/refactoring work or fabricated ledger approvals were added.
 
 **Current M6 partial-type batch:** SourceAnalyzer now recognizes the exact WinRT
 generator attribute on another declaration of the same type; a regression preserves

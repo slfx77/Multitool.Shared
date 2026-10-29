@@ -121,6 +121,10 @@ public sealed class MaterializedMarkerTargets : IWorldElementTargets
     }
 
     /// <inheritdoc />
+    /// <summary>Looks up a materialized element identity and creates its target in this bridge's exact domain.</summary>
+    /// <param name="elementId">The full element identity to look up.</param>
+    /// <param name="target">The matching domain occurrence, or null when the identity was not materialized.</param>
+    /// <returns>True when the element belongs to this bridge; cell occurrences are resolved separately.</returns>
     public bool TryGetTarget(ulong elementId, [NotNullWhen(true)] out InspectionTarget? target)
     {
         target = _elementOccurrences.TryGetValue(elementId, out var occurrence)
@@ -130,6 +134,10 @@ public sealed class MaterializedMarkerTargets : IWorldElementTargets
     }
 
     /// <inheritdoc />
+    /// <summary>Resolves an element occurrence only when its target belongs to this exact domain.</summary>
+    /// <param name="target">The target to resolve, or null.</param>
+    /// <param name="elementId">The full element identity on success; zero on failure.</param>
+    /// <returns>False for a null target, another domain, a cell occurrence or an occurrence beyond the materialized elements.</returns>
     public bool TryGetElementId(InspectionTarget? target, out ulong elementId)
     {
         elementId = 0;

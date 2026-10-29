@@ -41,6 +41,7 @@ internal sealed class MapTileBufferPool : MemoryPool<byte>
     }
 
     /// <inheritdoc />
+    /// <summary>Gets the maximum byte length of one rented array, independent of the idle-retention caps.</summary>
     public override int MaxBufferSize => Array.MaxLength;
 
     /// <summary>Gets lifetime allocation counters and current actual array capacities.</summary>
@@ -58,6 +59,11 @@ internal sealed class MapTileBufferPool : MemoryPool<byte>
     }
 
     /// <inheritdoc />
+    /// <summary>Rents an exact-sized scratch array from the current active retention epoch.</summary>
+    /// <param name="minBufferSize">The exact byte length, or -1 for 4,096 bytes.</param>
+    /// <returns>An owner the caller must dispose after its last use; reused contents are not cleared.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The requested size is negative other than -1, or exceeds the maximum array length.</exception>
+    /// <exception cref="ObjectDisposedException">The pool is disposed or inactive.</exception>
     public override IMemoryOwner<byte> Rent(int minBufferSize = -1) => RentCore(minBufferSize, false, null);
 
     /// <summary>Opens a producer's borrowed allocator capability in the current retention epoch.</summary>
@@ -115,6 +121,9 @@ internal sealed class MapTileBufferPool : MemoryPool<byte>
     }
 
     /// <inheritdoc />
+    /// <summary>Stops new rents and drops idle storage while leaving outstanding owners valid until returned.</summary>
+    /// <param name="disposing">True to retire managed pool state; false leaves it unchanged.</param>
+    /// <remarks>Returned live arrays are discarded after retirement. This does not dispose their owners or wait for them.</remarks>
     protected override void Dispose(bool disposing)
     {
         if (!disposing) return;
@@ -129,6 +138,14 @@ internal sealed class MapTileBufferPool : MemoryPool<byte>
         }
     }
 
+    /// <summary>Admits and tracks one exact-sized array rent, reusing an idle array when available.</summary>
+    /// <param name="size">The exact byte length, or -1 for 4,096 bytes.</param>
+    /// <param name="source">True to count a source rent; false to count a scratch rent.</param>
+    /// <param name="epoch">The required request epoch, or null to use the pool's current epoch.</param>
+    /// <returns>An owner that returns the array once; the caller must dispose it after its last use.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The requested size is outside the supported array range.</exception>
+    /// <exception cref="ObjectDisposedException">The pool is inactive or disposed, or the supplied epoch has retired.</exception>
+    /// <remarks>Allocation and accounting are synchronized. Reused array contents are not cleared.</remarks>
     private Owner RentCore(int size, bool source, long? epoch)
     {
         if (size == -1) size = 4096;
@@ -169,6 +186,10 @@ internal sealed class MapTileBufferPool : MemoryPool<byte>
         }
     }
 
+    /// <summary>Ends a live rent and retains its array only when the current epoch and idle caps permit reuse.</summary>
+    /// <param name="array">The array relinquished exactly once by its owner; it must no longer be used by the renter.</param>
+    /// <param name="epoch">The epoch in which the array was rented.</param>
+    /// <remarks>Retired, oversized or excess arrays are discarded; failure to allocate idle bookkeeping does not prevent release.</remarks>
     private void Return(byte[] array, long epoch)
     {
         lock (_gate)
@@ -207,6 +228,9 @@ internal sealed class MapTileBufferPool : MemoryPool<byte>
     {
         private readonly MapTileBufferPool _pool;
         private readonly long _epoch;
+        /// <summary>Creates separate source and scratch rent capabilities for one captured pool epoch.</summary>
+        /// <param name="pool">The borrowed shared pool, whose lifetime is not owned by these capabilities.</param>
+        /// <param name="epoch">The dispatch epoch required by every rent through either capability.</param>
         internal RequestBuffers(MapTileBufferPool pool, long epoch)
         {
             _pool = pool;
@@ -216,6 +240,8 @@ internal sealed class MapTileBufferPool : MemoryPool<byte>
         }
         internal MemoryPool<byte> Source { get; }
         internal MemoryPool<byte> Scratch { get; }
+        /// <summary>Counts one conversion only while this request's epoch still belongs to the undisposed pool.</summary>
+        /// <param name="uiThread">True for a UI-thread conversion; false for a worker conversion.</param>
         internal void RecordConversion(bool uiThread)
         {
             lock (_pool._gate)
@@ -224,24 +250,43 @@ internal sealed class MapTileBufferPool : MemoryPool<byte>
                 if (uiThread) _pool._uiConversions++; else _pool._workerConversions++;
             }
         }
+        /// <summary>Closes both rent capabilities without disposing the shared pool or any outstanding array owners.</summary>
+        /// <remarks>Already-rented owners remain the caller's responsibility; closing a capability does not cancel its producer.</remarks>
         public void Dispose() { Source.Dispose(); Scratch.Dispose(); }
     }
 
+    /// <summary>Owns one rented array until an atomic, idempotent return to its originating pool.</summary>
+    /// <param name="pool">The borrowed pool receiving the returned array and updating its accounting.</param>
+    /// <param name="array">The exclusively rented array exposed until this owner is disposed.</param>
+    /// <param name="epoch">The rent epoch used to decide whether the returned array may be retained.</param>
     private sealed class Owner(MapTileBufferPool pool, byte[] array, long epoch) : IMemoryOwner<byte>
     {
         private byte[]? _array = array;
+        /// <summary>Gets the complete rented array for use only until this owner is disposed.</summary>
+        /// <exception cref="ObjectDisposedException">The array has already been returned.</exception>
         public Memory<byte> Memory => Volatile.Read(ref _array) ?? throw new ObjectDisposedException(nameof(Owner));
+        /// <summary>Atomically relinquishes the array and returns it once; subsequent calls do nothing.</summary>
         public void Dispose()
         {
             if (Interlocked.Exchange(ref _array, null) is { } returned) pool.Return(returned, epoch);
         }
     }
 
+    /// <summary>Provides a closeable rent capability tied to one shared-pool epoch and accounting category.</summary>
+    /// <param name="pool">The borrowed pool; closing this capability never disposes it.</param>
+    /// <param name="epoch">The epoch required for each rent.</param>
+    /// <param name="source">True to classify rents as source buffers; false for scratch buffers.</param>
     private sealed class RequestPool(MapTileBufferPool pool, long epoch, bool source) : MemoryPool<byte>
     {
         private readonly object _gate = new();
         private bool _closed;
+        /// <summary>Gets the shared pool's maximum array length without renting or transferring ownership.</summary>
         public override int MaxBufferSize => pool.MaxBufferSize;
+        /// <summary>Rents an exact-sized array only while this capability and its captured pool epoch remain active.</summary>
+        /// <param name="minBufferSize">The exact byte length, or -1 for 4,096 bytes.</param>
+        /// <returns>An owner the caller must dispose after its last use; reused contents are not cleared.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">The requested size is outside the supported array range.</exception>
+        /// <exception cref="ObjectDisposedException">The capability is closed or the shared pool or captured epoch has retired.</exception>
         public override IMemoryOwner<byte> Rent(int minBufferSize = -1)
         {
             lock (_gate)
@@ -250,6 +295,8 @@ internal sealed class MapTileBufferPool : MemoryPool<byte>
                 return pool.RentCore(minBufferSize, source, epoch);
             }
         }
+        /// <summary>Closes this rent capability while preserving the shared pool and all outstanding owners.</summary>
+        /// <param name="disposing">True to close the capability; false leaves it unchanged.</param>
         protected override void Dispose(bool disposing) { if (disposing) lock (_gate) _closed = true; }
     }
 }

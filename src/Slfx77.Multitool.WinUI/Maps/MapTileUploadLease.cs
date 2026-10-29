@@ -15,6 +15,14 @@ internal sealed class MapTileUploadLease : IDisposable
     private byte[]? _pixels;
     private int _disposed;
 
+    /// <summary>Retains prepared upload bytes and takes responsibility for releasing their optional owner.</summary>
+    /// <param name="pool">The borrowed pool used for owner release and release-failure accounting.</param>
+    /// <param name="pixels">The exact upload array, or null for an empty arrival; the array is retained without copying.</param>
+    /// <param name="width">The image width, or zero for an empty arrival.</param>
+    /// <param name="height">The image height, or zero for an empty arrival.</param>
+    /// <param name="redFirst">True for premultiplied RGBA bytes; false for premultiplied BGRA bytes.</param>
+    /// <param name="converted">Whether preparation converted straight-alpha pixels.</param>
+    /// <param name="owner">The transferred source or scratch owner to release once on disposal, or null for borrowed bytes.</param>
     private MapTileUploadLease(MapTileBufferPool pool, byte[]? pixels, int width, int height,
         bool redFirst, bool converted, IDisposable? owner)
     {

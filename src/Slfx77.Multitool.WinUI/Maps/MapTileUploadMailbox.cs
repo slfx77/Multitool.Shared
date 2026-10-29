@@ -105,6 +105,11 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
     /// <summary>Rejects late registration atomically; releases a detached completion outside locks.</summary>
     internal void Retire(Request request) => RetireRequests([request]);
 
+    /// <summary>Retires the supplied tickets before releasing their unclaimed completions and requesting cancellation.</summary>
+    /// <param name="requests">Borrowed request identities; absent or already-retired tickets are ignored.</param>
+    /// <remarks>All payloads are detached under the lock before external release or cancellation callbacks run outside it.
+    /// Claimed arrivals remain with their claiming callbacks. Cancellation failures are counted, and running workers retain
+    /// their reservations until cleanup finishes; this method does not wait for them.</remarks>
     private void RetireRequests(Request[] requests)
     {
         var detached = new List<(Request Request, TArrival? Arrival, bool Complete, bool Cancel)>(requests.Length);
@@ -159,12 +164,19 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
         catch (Exception) { lock (_gate) _releaseFailures++; }
     }
 
+    /// <summary>Removes a reservation only after UI ownership, worker execution and cancellation callbacks have ended.</summary>
+    /// <param name="request">The exact reservation identity to remove when fully settled.</param>
+    /// <param name="state">Its state, inspected while the caller holds the mailbox lock.</param>
+    /// <remarks>Does not release an arrival or dispose the request's cancellation source.</remarks>
     private void Settle(Request request, State state)
     {
         // Both sides must finish. In particular an early UI callback cannot release R while W is still held.
         if (state.Terminal && !state.WorkerActive && !state.Canceling) _entries.Remove(request);
     }
 
+    /// <summary>Claims the single cancellation-source disposal after its worker and cancellation callbacks have finished.</summary>
+    /// <param name="state">The request state; the caller must hold the mailbox lock.</param>
+    /// <returns>True when the caller must dispose the source outside the lock; false while active or already claimed.</returns>
     private static bool TakeCancellationForDisposal(State state)
     {
         if (state.WorkerActive || state.Canceling || state.CancellationDisposed) return false;
@@ -175,6 +187,10 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
     /// <summary>A completion's non-owning identity, safe to capture in a dispatcher callback.</summary>
     internal sealed class Request
     {
+        /// <summary>Records a request identity with a cancellation source whose retirement is managed by the mailbox.</summary>
+        /// <param name="context">The borrowed context identity compared by reference; the request does not dispose it.</param>
+        /// <param name="key">The tile key within that context.</param>
+        /// <param name="ticket">The issuing request table's ticket.</param>
         internal Request(object context, TKey key, long ticket)
         {
             Context = context;
@@ -185,6 +201,8 @@ internal sealed class MapTileUploadMailbox<TKey, TArrival> where TKey : notnull 
         internal TKey Key { get; }
         internal long Ticket { get; }
         internal CancellationTokenSource Cancellation { get; } = new();
+        /// <summary>Gets the worker's cancellation token while the mailbox-owned source remains undisposed.</summary>
+        /// <exception cref="ObjectDisposedException">The request's cancellation source has already been disposed.</exception>
         internal CancellationToken Token => Cancellation.Token;
     }
 

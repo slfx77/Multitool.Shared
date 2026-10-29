@@ -329,7 +329,7 @@ public sealed class SceneHierarchyRoundingCellTests
                 }
         }
 
-        /// <summary>Compares each independent execution with the same unflushed real dot.</summary>
+        // <summary>Compares each independent execution with the same unflushed real dot.</summary>
         void Check(double actual) => Assert.InRange(Math.Abs(actual - reference), 0, error);
     }
 

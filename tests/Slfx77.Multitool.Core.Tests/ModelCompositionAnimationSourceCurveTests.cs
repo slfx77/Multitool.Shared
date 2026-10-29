@@ -103,8 +103,8 @@ public sealed class ModelCompositionAnimationSourceCurveTests
         Assert.True(disposed);
         Assert.Equal(100, source.Animations[0].TransformTracks.Count);
 
-        /// <summary>Exposes enough small placements to hit row admission without constructing any composed output.</summary>
-        /// <returns>A bounded lazy sequence that records disposal on early rejection.</returns>
+        // <summary>Exposes enough small placements to hit row admission without constructing any composed output.</summary>
+        // <returns>A bounded lazy sequence that records disposal on early rejection.</returns>
         IEnumerable<ModelScenePlacement> Placements()
         {
             try

@@ -127,9 +127,9 @@ public sealed class ModelGltfWrittenHierarchyReuseTests
     private static ModelDocument Written(float distance)
     {
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
-        /// <summary>Creates one clip whose child translation distinguishes its immutable candidate.</summary>
-        /// <param name="move">The final X translation for the child; the helper scale is shared.</param>
-        /// <returns>Two ordinary keyed channels with privately owned values.</returns>
+        // <summary>Creates one clip whose child translation distinguishes its immutable candidate.</summary>
+        // <param name="move">The final X translation for the child; the helper scale is shared.</param>
+        // <returns>Two ordinary keyed channels with privately owned values.</returns>
         SceneAnimation Clip(float move) => new("same", [], transformTracks:
             [new SceneTransformTrack(0, SceneTransformProperty.Translation, Times, [0, 0, 0, move, 0, 0]),
                 new SceneTransformTrack(1, SceneTransformProperty.Scale, Times, [1, 1, 1, 2, 1, 1])]);

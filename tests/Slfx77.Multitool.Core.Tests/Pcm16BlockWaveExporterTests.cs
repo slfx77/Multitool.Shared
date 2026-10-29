@@ -19,8 +19,8 @@ public sealed class Pcm16BlockWaveExporterTests
         output.Write([0xA1, 0xB2, 0xC3]);
         var disposed = false;
 
-        /// <summary>Reuses the same storage only after the preceding block must have reached the destination.</summary>
-        /// <returns>Two stereo blocks with empty blocks between them, then releases producer ownership.</returns>
+        // <summary>Reuses the same storage only after the preceding block must have reached the destination.</summary>
+        // <returns>Two stereo blocks with empty blocks between them, then releases producer ownership.</returns>
         IEnumerable<ReadOnlyMemory<short>> Blocks()
         {
             try
@@ -112,8 +112,8 @@ public sealed class Pcm16BlockWaveExporterTests
         using var output = new MemoryStream();
         var started = false;
 
-        /// <summary>Records whether format validation accidentally starts PCM generation.</summary>
-        /// <returns>One complete sample block only if admission incorrectly reaches this iterator.</returns>
+        // <summary>Records whether format validation accidentally starts PCM generation.</summary>
+        // <returns>One complete sample block only if admission incorrectly reaches this iterator.</returns>
         IEnumerable<ReadOnlyMemory<short>> Blocks()
         {
             started = true;
@@ -137,8 +137,8 @@ public sealed class Pcm16BlockWaveExporterTests
         using var forwardOnly = new WaveLoopOutputTestStream();
         var started = false;
 
-        /// <summary>Observes forbidden production while destination validation is still incomplete.</summary>
-        /// <returns>One sample if a rejected destination incorrectly reaches source enumeration.</returns>
+        // <summary>Observes forbidden production while destination validation is still incomplete.</summary>
+        // <returns>One sample if a rejected destination incorrectly reaches source enumeration.</returns>
         IEnumerable<ReadOnlyMemory<short>> Blocks()
         {
             started = true;
@@ -167,8 +167,8 @@ public sealed class Pcm16BlockWaveExporterTests
         using var output = new MemoryStream();
         var disposed = false;
 
-        /// <summary>Supplies one complete stereo frame followed by one invalid unpaired sample.</summary>
-        /// <returns>Original sample blocks until the writer rejects their frame boundary.</returns>
+        // <summary>Supplies one complete stereo frame followed by one invalid unpaired sample.</summary>
+        // <returns>Original sample blocks until the writer rejects their frame boundary.</returns>
         IEnumerable<ReadOnlyMemory<short>> Blocks()
         {
             try
@@ -197,8 +197,8 @@ public sealed class Pcm16BlockWaveExporterTests
         using var output = new MemoryStream();
         var started = false;
 
-        /// <summary>Records forbidden source access after pre-cancellation.</summary>
-        /// <returns>A sample block only when cancellation admission is broken.</returns>
+        // <summary>Records forbidden source access after pre-cancellation.</summary>
+        // <returns>A sample block only when cancellation admission is broken.</returns>
         IEnumerable<ReadOnlyMemory<short>> Blocks()
         {
             started = true;
@@ -227,8 +227,8 @@ public sealed class Pcm16BlockWaveExporterTests
         var disposed = false;
         Task? canceled = null;
 
-        /// <summary>Cancels after the first consumed block, optionally returning one further block.</summary>
-        /// <returns>The first frame and, when requested, an obsolete frame that must never be written.</returns>
+        // <summary>Cancels after the first consumed block, optionally returning one further block.</summary>
+        // <returns>The first frame and, when requested, an obsolete frame that must never be written.</returns>
         IEnumerable<ReadOnlyMemory<short>> Blocks()
         {
             try
@@ -260,8 +260,8 @@ public sealed class Pcm16BlockWaveExporterTests
         var expected = new IOException("Original PCM producer failure.");
         var disposed = false;
 
-        /// <summary>Produces one complete block and then fails with the exact original source error.</summary>
-        /// <returns>Only the completed first block before source failure.</returns>
+        // <summary>Produces one complete block and then fails with the exact original source error.</summary>
+        // <returns>Only the completed first block before source failure.</returns>
         IEnumerable<ReadOnlyMemory<short>> Blocks()
         {
             try
@@ -288,8 +288,8 @@ public sealed class Pcm16BlockWaveExporterTests
         using var output = new ModelReportTestStream();
         var disposed = false;
 
-        /// <summary>Enables the existing stream fixture's failure only after the first block has been accepted.</summary>
-        /// <returns>One accepted block and one block whose output write must fail.</returns>
+        // <summary>Enables the existing stream fixture's failure only after the first block has been accepted.</summary>
+        // <returns>One accepted block and one block whose output write must fail.</returns>
         IEnumerable<ReadOnlyMemory<short>> Blocks()
         {
             try
@@ -333,8 +333,8 @@ public sealed class Pcm16BlockWaveExporterTests
         var disposed = false;
         Task? canceled = null;
 
-        /// <summary>Fails or cancels after a real PCM block has reached the owned temporary output.</summary>
-        /// <returns>The completed first block, with no later output allowed to publish.</returns>
+        // <summary>Fails or cancels after a real PCM block has reached the owned temporary output.</summary>
+        // <returns>The completed first block, with no later output allowed to publish.</returns>
         IEnumerable<ReadOnlyMemory<short>> Blocks()
         {
             try

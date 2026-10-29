@@ -20,8 +20,8 @@ public sealed class CachedVideoPosterTests
         var validations = 0;
         var decodes = 0;
 
-        /// <summary>Consumes the fixture header while recording the protected stream and exact request token.</summary>
-        /// <param name="input">Borrowed captured input.</param><param name="token">Forwarded request cancellation.</param>
+        // <summary>Consumes the fixture header while recording the protected stream and exact request token.</summary>
+        // <param name="input">Borrowed captured input.</param><param name="token">Forwarded request cancellation.</param>
         async ValueTask Validate(Stream input, CancellationToken token)
         {
             Assert.Equal(TestContext.Current.CancellationToken, token);
@@ -33,9 +33,9 @@ public sealed class CachedVideoPosterTests
             validations++;
         }
 
-        /// <summary>Checks the shared reset boundary and supplies one owned pixel.</summary>
-        /// <param name="input">The same borrowed stream.</param><param name="pixels">Requested bound.</param>
-        /// <param name="token">Forwarded request cancellation.</param><returns>One owned image.</returns>
+        // <summary>Checks the shared reset boundary and supplies one owned pixel.</summary>
+        // <param name="input">The same borrowed stream.</param><param name="pixels">Requested bound.</param>
+        // <param name="token">Forwarded request cancellation.</param><returns>One owned image.</returns>
         ValueTask<DecodedImage?> Decode(Stream input, int pixels, CancellationToken token)
         {
             Assert.Same(validated, input);

@@ -111,8 +111,8 @@ public sealed class SceneMaterialSourceTests
         Assert.Equal(SceneMaterialSource.MaximumLayers + 1, yielded);
         Assert.True(disposed);
 
-        /// <summary>Supplies unlimited occurrences while recording enumeration progress and iterator disposal.</summary>
-        /// <returns>The same immutable layer for every requested occurrence.</returns>
+        // <summary>Supplies unlimited occurrences while recording enumeration progress and iterator disposal.</summary>
+        // <returns>The same immutable layer for every requested occurrence.</returns>
         IEnumerable<SceneTextureLayer> EndlessLayers()
         {
             try

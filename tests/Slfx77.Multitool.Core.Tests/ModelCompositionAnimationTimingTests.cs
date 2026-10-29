@@ -87,8 +87,8 @@ public sealed class ModelCompositionAnimationTimingTests
         Assert.Same(repeated, source.Animations[0].Events[0]);
         Assert.Same(repeated, source.Animations[0].Events[^1]);
 
-        /// <summary>Shares one small source and its event objects while exposing enough placements to exceed reference admission.</summary>
-        /// <returns>Unique placements whose enumeration records its own cleanup without retaining an output collection.</returns>
+        // <summary>Shares one small source and its event objects while exposing enough placements to exceed reference admission.</summary>
+        // <returns>Unique placements whose enumeration records its own cleanup without retaining an output collection.</returns>
         IEnumerable<ModelScenePlacement> Placements()
         {
             try

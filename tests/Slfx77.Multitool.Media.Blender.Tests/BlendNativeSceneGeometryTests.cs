@@ -210,9 +210,9 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.True(withTail.DiagnosticWork > withoutTail.DiagnosticWork,
             $"Complete singleton diagnostics spent {withTail.DiagnosticWork} items with later placements and {withoutTail.DiagnosticWork} without them.");
 
-        /// <summary>Measures the same cold interval and subsequent singleton with an unchanged node hierarchy.</summary>
-        /// <param name="includeRigidPlacements">Whether the later nodes retain their mesh attachments.</param>
-        /// <returns>The charged interval-refusal and complete singleton work, without publishing geometry.</returns>
+        // <summary>Measures the same cold interval and subsequent singleton with an unchanged node hierarchy.</summary>
+        // <param name="includeRigidPlacements">Whether the later nodes retain their mesh attachments.</param>
+        // <returns>The charged interval-refusal and complete singleton work, without publishing geometry.</returns>
         (int RejectedWork, int DiagnosticWork) Measure(bool includeRigidPlacements)
         {
             var (owner, _, factors) = Prepare(Source(profile: 4, includeRigidPlacements: includeRigidPlacements));

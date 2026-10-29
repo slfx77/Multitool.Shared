@@ -282,8 +282,8 @@ public sealed class ModelSceneComposerTests
         Assert.Equal(bytes, source.Images[0].CopyContent());
         Assert.Equal(0, source.Animations[0].MorphTracks[0].NodeIndex);
 
-        /// <summary>Supplies one over-limit placement without retaining an array and records enumerator retirement.</summary>
-        /// <returns>A finite source sequence whose finally block runs when admission stops early.</returns>
+        // <summary>Supplies one over-limit placement without retaining an array and records enumerator retirement.</summary>
+        // <returns>A finite source sequence whose finally block runs when admission stops early.</returns>
         IEnumerable<ModelScenePlacement> TooMany()
         {
             try

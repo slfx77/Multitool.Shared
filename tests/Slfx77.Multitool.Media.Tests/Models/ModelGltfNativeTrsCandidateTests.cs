@@ -141,8 +141,8 @@ public sealed class ModelGltfNativeTrsCandidateTests
         var failure = new NotSupportedException("The caller's native candidate work allowance is exhausted.");
         var charged = 0;
         var calls = 0;
-        /// <summary>Records admitted work and refuses with the caller-owned exception identity.</summary>
-        /// <param name="count">New work charged before the candidate stage executes.</param>
+        // <summary>Records admitted work and refuses with the caller-owned exception identity.</summary>
+        // <param name="count">New work charged before the candidate stage executes.</param>
         void Refuse(int count)
         {
             charged += count;
@@ -163,8 +163,8 @@ public sealed class ModelGltfNativeTrsCandidateTests
         var input = SampleInput(RotationTrack(token), [0, 1], token);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var charged = 0;
-        /// <summary>Cancels after work admission so subsequent numeric preparation must preserve the original token.</summary>
-        /// <param name="count">New work charged before the candidate stage executes.</param>
+        // <summary>Cancels after work admission so subsequent numeric preparation must preserve the original token.</summary>
+        // <param name="count">New work charged before the candidate stage executes.</param>
         void Cancel(int count)
         {
             charged += count;

@@ -51,7 +51,7 @@ public sealed class BlendTransmissionTests
             new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
                 SceneBlendTerm.Zero, clamp: false);
 
-        /// <summary>Builds distinct role occurrences even though their complete sampling bindings are equal.</summary>
+        // <summary>Builds distinct role occurrences even though their complete sampling bindings are equal.</summary>
         SceneTextureLayer Layer(SceneTextureLayerRole role)
         {
             return new SceneTextureLayer(role, binding, SceneTextureSwizzle.Identity, equation, equation, Vector4.One,

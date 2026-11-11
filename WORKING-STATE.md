@@ -486,8 +486,14 @@ and compiled copies match. The writer's returned snapshot version matches the
 actual saved header. The two involved inherited ReSharper diffs were reviewed
 as behavior-preserving; other inherited changes stay unstaged. Evidence and source
 hashes: TestOutput/resume-blender-package-compaction-20261111/snapshot-v2.
-Next, adopt this exact checkpoint in BMT and run the original count once; run the
-full export only if it fits.
+Shared e921c4de5aaa76c57496f695baf914a927b8dcf3 commits this snapshot fallback.
+BMT R5 on that exact clean pin passes its locked portable build: 97 warnings,
+zero errors, 4m23.09s. The original count still refuses newly seen Original image
+payloads: at least75,877,699 bytes versus75,814,364 remaining physical bytes
+before a complete total is known. One failure, zero skips, 11.876s total; no
+Windows/native/export phase. A bounded probe of the existing compiled assembly
+will distinguish repeated payload identities from irreducible structure and
+measure logical replay before another implementation/build decision.
 Decision checkpoint remains 18:33 CST on November11. No saved Blender or fidelity claim.
 
 **FO4 larger capture repaired and accepted in its stated scope.** BMT
@@ -600,8 +606,8 @@ checkpoint. NMT passes locked Fast portable 56 warnings/zero errors, 21 focused
 cases without skips and Windows 46 warnings/zero errors; OTV passes portable
 55 warnings/zero errors, two focused cases without skips and Windows 25 warnings/
 zero errors. Source and compiled-copy guards pass; 207 NMT and four OTV inherited
-paths remain byte-exact. BMT retains its deliberate d2fa2aab checkpoint until the
-current original Blender follow-up is integrated. No current GUI or full saved-file claim.
+paths remain byte-exact. BMT now uses e921c4de for the original Blender
+follow-up recorded above; its parent pin commit and Windows qualification remain open. No current GUI or full saved-file claim.
 
 The next bounded dependency slice replaces ImageSharp format detection only in
 PNG normalization, with BigTIFF support through the existing native decoder. Six
@@ -615,6 +621,20 @@ admission retains its prior BigTIFF refusal; normalization alone opts in.
 Evidence: TestOutput/resume-png-normalization-detection-20261111. This does not
 remove ImageSharp's other uses or close M6; consumer adoption is pending the next
 coherent Shared integration batch.
+
+The next GLB embedded-image admission batch is qualified across four paths. It
+replaces the remaining production ImageSharp identifier in ImageHeaderAdmission
+with bounded managed PNG/JPEG framing and the existing native metadata path.
+The unchanged scene budget is charged before native PNG metadata; uncommon
+JPEG metadata workspace remains additional, not a total-memory guarantee.
+One locked Fast Media.Tests build passes61warnings/zeroerrors in1m06.24s;
+all64focused cases pass without skips in4.098s, including malformed iCCP/zTXt
+acceptance/refusal parity, APNG controls, borrowed cursor and early image budgets.
+Multiple-image APNG now receives an explicit unsupported-animation refusal;
+one default-as-animation frame remains retained. Source/compiled copies match.
+Evidence: TestOutput/resume-glb-image-admission-20261111. Public ImageSharp
+contracts and remaining decoding uses stay open; no whole-dependency removal
+or new consumer acceptance is claimed.
 
 **Linux restart dependency, confirmed by the owner November 11:** WSL setup is
 complete but Windows needs a restart. The owner's long-running file restoration

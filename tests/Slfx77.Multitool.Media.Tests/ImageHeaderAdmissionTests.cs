@@ -13,7 +13,7 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Pins independent metadata facts and the deliberately retained identifier compatibility boundary.</summary>
+/// <summary>Pins independent metadata facts and embedded PNG/JPEG admission behavior.</summary>
 public sealed class ImageHeaderAdmissionTests
 {
     /// <summary>Gets the active xUnit test's cancellation token for metadata admission and fixture I/O.</summary>
@@ -69,7 +69,7 @@ public sealed class ImageHeaderAdmissionTests
         using var input = new MemoryStream(encoded, false);
         Assert.Null(ImageHeaderAdmission.TryRead(input, Token));
         input.Position = 0;
-        var facts = ImageHeaderAdmission.Read(input, null, Token);
+        var facts = ImageHeaderAdmission.ReadFrame(input, null, Token);
         Assert.Equal(-1, facts.Width);
         Assert.Equal(1, facts.Height);
         input.Position = 0;
@@ -132,7 +132,7 @@ public sealed class ImageHeaderAdmissionTests
             Assert.Null(ImageHeaderAdmission.TryRead(input, Token));
             Assert.ThrowsAny<ImageFormatException>(() => Image.Identify(encoded));
             input.Position = 0;
-            Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, null, Token));
+            Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
         }
         else
         {
@@ -165,7 +165,7 @@ public sealed class ImageHeaderAdmissionTests
         Assert.Equal(3, original.Height);
         Assert.Empty(original.FrameMetadataCollection);
         input.Position = 0;
-        var routed = ImageHeaderAdmission.Read(input, null, Token);
+        var routed = ImageHeaderAdmission.Read(input, Token);
         Assert.Equal(facts, routed);
     }
 
@@ -183,7 +183,7 @@ public sealed class ImageHeaderAdmissionTests
         Assert.Null(ImageHeaderAdmission.TryRead(input, Token));
         Assert.ThrowsAny<ImageFormatException>(() => Image.Identify(encoded));
         input.Position = 0;
-        Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, null, Token));
+        Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
     }
 
     /// <summary>Real encoded JPEG tables use the independent path, while pixels remain outside metadata admission.</summary>
@@ -197,54 +197,214 @@ public sealed class ImageHeaderAdmissionTests
         Assert.Equal(new ImageHeaderFacts(7, 3, "JPEG", 0, true), ImageHeaderAdmission.TryRead(encoded, Token));
     }
 
-    /// <summary>Valid APNG pixels and census do not bypass the original identifier's refusal at the GLB boundary.</summary>
-    /// <param name="animateRoot">Whether the APNG default image is also its first animation frame.</param>
+    /// <summary>Single default-frame APNG remains byte-exact; multiple physical images have an intentional GLB refusal.</summary>
+    /// <param name="animateRoot">Whether the default image is also the first animation frame.</param>
+    /// <param name="animationFrames">The number of frames declared in the animation.</param>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void ApngIdentifierRefusalIsRetainedWhileDecodeAndCensusSeeBothFrames(bool animateRoot)
+    [InlineData(false, 1)]
+    [InlineData(false, 2)]
+    [InlineData(true, 1)]
+    [InlineData(true, 2)]
+    public void ApngPhysicalImagesHaveExplicitGlbAdmission(bool animateRoot, int animationFrames)
     {
-        using var image = new Image<Rgba32>(2, 1, new Rgba32(255, 0, 0, 255));
-        using var next = new Image<Rgba32>(2, 1, new Rgba32(0, 0, 255, 255));
-        image.Frames.AddFrame(next.Frames.RootFrame);
-        image.Metadata.GetPngMetadata().AnimateRootFrame = animateRoot;
-        foreach (var sourceFrame in image.Frames)
-        {
-            sourceFrame.Metadata.GetPngMetadata().BlendMethod = PngBlendMethod.Source;
-        }
-
-        using var encoded = new MemoryStream();
-        image.SaveAsPng(encoded);
-        var png = encoded.ToArray();
+        var png = AuthoredApng(animateRoot, animationFrames);
+        var physicalImages = animationFrames + (animateRoot ? 0 : 1);
         using var decodedInput = new MemoryStream(png, false);
-        // The explicit decoder proves that this is a valid two-frame fixture, independently of Identify.
 #pragma warning disable xUnit1051
         using var decoded = PngDecoder.Instance.Decode<Rgba32>(new DecoderOptions(), decodedInput);
 #pragma warning restore xUnit1051
-        Assert.Equal(2, decoded.Frames.Count);
+        Assert.Equal(physicalImages, decoded.Frames.Count);
         Assert.Equal(animateRoot, decoded.Metadata.GetPngMetadata().AnimateRootFrame);
-        for (var x = 0; x < 2; x++)
+        using var input = new MemoryStream(png, false);
+        var facts = ImageHeaderAdmission.Read(input, Token);
+        Assert.Equal(3, facts.Width);
+        Assert.Equal(2, facts.Height);
+        Assert.Equal(Math.Min(physicalImages, 2), facts.LegacyFrameMetadataCount);
+        Assert.Equal(0, input.Position);
+        Assert.True(input.CanRead);
+        if (physicalImages > 1)
         {
-            Assert.Equal(new Rgba32(255, 0, 0, 255), decoded.Frames[0][x, 0]);
-            Assert.Equal(new Rgba32(0, 0, 255, 255), decoded.Frames[1][x, 0]);
+            // This is an adapter capability refusal, not the retired ImageSharp fdAT overskip diagnosis.
+            var error = Assert.Throws<NotSupportedException>(() =>
+                SceneGlbImporter.Read(Glb(png), "authored-apng", cancellationToken: Token));
+            Assert.Contains("frame-aware", error.Message);
+        }
+        else
+        {
+            var scene = SceneGlbImporter.Read(Glb(png), "authored-apng", cancellationToken: Token);
+            Assert.Equal(png, Assert.Single(scene.Images).CopyContent());
+        }
+    }
+
+    /// <summary>Malformed controls are still image failures, even when a valid single-frame APNG would be retained.</summary>
+    /// <param name="defect">The independently altered APNG declaration, sequence or rectangle.</param>
+    [Theory]
+    [InlineData("zero-frames")]
+    [InlineData("sequence")]
+    [InlineData("rectangle")]
+    [InlineData("missing-control")]
+    public void MalformedApngIsNotMistakenForStaticOrUnsupportedAnimation(string defect)
+    {
+        var png = AuthoredApng(true, 1);
+        // Authored layout: IHDR ends at 33, acTL payload starts at 41, fcTL payload starts at 61.
+        // Ancillary CRCs are intentionally ignored by the established identification policy.
+        switch (defect)
+        {
+            case "zero-frames": png.AsSpan(41, 4).Clear(); break;
+            case "sequence": BinaryPrimitives.WriteUInt32BigEndian(png.AsSpan(61), 4); break;
+            case "rectangle": BinaryPrimitives.WriteUInt32BigEndian(png.AsSpan(65), 4); break;
+            case "missing-control": BinaryPrimitives.WriteUInt32BigEndian(png.AsSpan(41), 2); break;
         }
 
-        // ImageSharp 3.1.12 PngDecoderCore.Identify skips fdAT's sequence number and then its full
-        // length again. The four-byte overskip corrupts the next chunk read; Decode subtracts four.
-        var original = Assert.Throws<InvalidImageContentException>(() => Image.Identify(png));
         using var input = new MemoryStream(png, false);
-        Assert.Null(ImageHeaderAdmission.TryRead(input, Token));
-        input.Position = 0;
-        var admitted = Assert.Throws<InvalidImageContentException>(() =>
-            ImageHeaderAdmission.Read(input, null, Token));
-        Assert.Equal(original.Message, admitted.Message);
-        input.Position = 0;
-        var frames = ImageFrameDecoder.InspectFrames(input, new ImageFramePolicy(2, 2, 4, 64), Token);
-        Assert.Equal(2, frames.FrameCount);
-        var imported = Assert.Throws<InvalidDataException>(() =>
-            SceneGlbImporter.Read(Glb(png), "authored-apng", cancellationToken: Token));
-        Assert.Equal(original.Message, Assert.IsType<InvalidImageContentException>(imported.InnerException).Message);
-        Assert.Equal("Invalid GLB scene: " + original.Message, imported.Message);
+        Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
+        Assert.Equal(0, input.Position);
+        Assert.True(input.CanRead);
+        Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(Glb(png), "malformed-apng", cancellationToken: Token));
+    }
+
+    /// <summary>Optional text follows bounded metadata admission while the embedded static PNG bytes stay exact.</summary>
+    [Fact]
+    public void EmbeddedPngMetadataRetainsExactBytesAtPixelBudget()
+    {
+        var png = AuthoredPngWithText();
+        var original = png.ToArray();
+        using var input = new MemoryStream([9, 8, 7, .. png], false);
+        input.Position = 3;
+        var admissions = 0;
+        var facts = ImageHeaderAdmission.Read(input, Token, admitted =>
+        {
+            Assert.Equal(new ImageHeaderFacts(3, 2, "PNG", 0, true), admitted);
+            admissions++;
+        });
+        Assert.Equal(new ImageHeaderFacts(3, 2, "PNG", 0, true), facts);
+        Assert.Equal(1, admissions);
+        Assert.Equal(3, input.Position);
+        Assert.True(input.CanRead);
+        var scene = SceneGlbImporter.Read(Glb(png), "png", limits: new SceneGlbImportLimits { MaximumImagePixels = 6 },
+            cancellationToken: Token);
+        Assert.Equal(png, Assert.Single(scene.Images).CopyContent());
+        var refused = Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(Glb(png), "too-many-pixels",
+            limits: new SceneGlbImportLimits { MaximumImagePixels = 5 }, cancellationToken: Token));
+        Assert.Contains("pixel limit", refused.Message);
+        Assert.Equal(original, png);
+    }
+
+    /// <summary>PNG dimensions and ownership charge can refuse before native metadata reads or output publication.</summary>
+    [Fact]
+    public void EmbeddedPngAdmissionRefusalPrecedesNativeMetadata()
+    {
+        var png = Append(PngHeader(), "iCCP", [65, 0, 0, 1, 2, 3]);
+        using var input = new MemoryStream([9, .. png], false);
+        input.Position = 1;
+        var expected = new InvalidDataException("authored admission refusal");
+        var actual = Assert.Throws<InvalidDataException>(() => ImageHeaderAdmission.Read(input, Token, _ => throw expected));
+        Assert.Same(expected, actual);
+        Assert.Equal(1, input.Position);
+        Assert.True(input.CanRead);
+        var refused = Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(Glb(png), "budget",
+            limits: new SceneGlbImportLimits { MaximumDecodedBytes = 65536 }, cancellationToken: Token));
+        Assert.Contains("decoded-payload limit", refused.Message);
+    }
+
+    /// <summary>Malformed compressed ancillary payloads retain the pinned identifier's acceptance or refusal.</summary>
+    /// <param name="chunk">The compressed profile or text chunk whose zlib header is invalid.</param>
+    [Theory]
+    [InlineData("iCCP")]
+    [InlineData("zTXt")]
+    public void EmbeddedPngMalformedCompressedMetadataRetainsIdentifierDisposition(string chunk)
+    {
+        // A valid keyword and compression method precede an independently malformed zlib header.
+        // Native codecs can report this as a warning, so compare the established admission boundary explicitly.
+        var png = Append(PngHeader(), chunk, [65, 0, 0, 1, 2, 3]);
+        png = Append(png, "IDAT", DeflatedPixels());
+        png = Append(png, "IEND", []);
+        var originalFailure = Record.Exception(() => Image.Identify(png));
+        using var input = new MemoryStream([7, .. png], false);
+        input.Position = 1;
+        if (originalFailure is null)
+        {
+            Assert.Equal(new ImageHeaderFacts(3, 2, "PNG", 0, true), ImageHeaderAdmission.Read(input, Token));
+            var scene = SceneGlbImporter.Read(Glb(png), "ancillary-metadata", cancellationToken: Token);
+            Assert.Equal(png, Assert.Single(scene.Images).CopyContent());
+        }
+        else
+        {
+            Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
+            Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(Glb(png), "ancillary-metadata",
+                cancellationToken: Token));
+        }
+
+        Assert.Equal(1, input.Position);
+        Assert.True(input.CanRead);
+    }
+
+    /// <summary>Critical CRC errors cannot be hidden behind optional metadata that selects the native identification path.</summary>
+    /// <param name="chunk">The corrupted critical chunk.</param>
+    [Theory]
+    [InlineData("IHDR")]
+    [InlineData("IDAT")]
+    [InlineData("PLTE")]
+    public void EmbeddedPngMetadataDoesNotBypassCriticalCrc(string chunk)
+    {
+        var png = Append(PngHeader(chunk == "PLTE" ? (byte)3 : (byte)6), "tEXt", "note\0literal"u8.ToArray());
+        if (chunk == "PLTE") png = Append(png, "PLTE", [17, 33, 65]);
+        png = Append(png, "IDAT", DeflatedPixels());
+        png = Append(png, "IEND", []);
+        CorruptChunkCrc(png, chunk);
+        using var input = new MemoryStream(png, false);
+        Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
+        Assert.Equal(0, input.Position);
+        Assert.True(input.CanRead);
+        Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(Glb(png), "crc", cancellationToken: Token));
+    }
+
+    /// <summary>Optional metadata cannot conceal a truncated chunk extent.</summary>
+    [Fact]
+    public void EmbeddedPngTruncatedMetadataRestoresBorrowedCursor()
+    {
+        var png = Append(PngHeader(), "tEXt", "note\0literal"u8.ToArray());
+        using var input = new MemoryStream([7, .. png[..^2]], false);
+        input.Position = 1;
+        Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
+        Assert.Equal(1, input.Position);
+        Assert.True(input.CanRead);
+    }
+
+    /// <summary>Read-triggered cancellation wins over format detection and restores the caller's source cursor.</summary>
+    [Fact]
+    public void EmbeddedImageReadCancellationRetainsTokenAndBorrowedCursor()
+    {
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        using var input = new SourceReadBoundedTestStream([9, .. AuthoredPngWithText()], maximumRead: 3,
+            cancelAfterFirstRead: cancellation);
+        input.Position = 1;
+        var error = Assert.ThrowsAny<OperationCanceledException>(() => ImageHeaderAdmission.Read(input, cancellation.Token));
+        Assert.Equal(cancellation.Token, error.CancellationToken);
+        Assert.Equal(1, input.Position);
+        Assert.False(input.IsDisposed);
+    }
+
+    /// <summary>Ordinary JPEG dimensions are admitted without entropy decoding; GLB retains its existing PNG conversion.</summary>
+    [Fact]
+    public void EmbeddedJpegKeepsDimensionsAndConversion()
+    {
+        using var image = new Image<Rgb24>(7, 3, new Rgb24(17, 33, 65));
+        using var output = new MemoryStream();
+        image.SaveAsJpeg(output);
+        var jpeg = output.ToArray();
+        var original = jpeg.ToArray();
+        using var input = new SourceReadBoundedTestStream([9, .. jpeg], maximumRead: 3);
+        input.Position = 1;
+        Assert.Equal(new ImageHeaderFacts(7, 3, "JPEG", 0, true), ImageHeaderAdmission.Read(input, Token));
+        Assert.Equal(1, input.Position);
+        Assert.False(input.IsDisposed);
+        var scene = SceneGlbImporter.Read(Glb(jpeg, "image/jpeg"), "jpeg",
+            limits: new SceneGlbImportLimits { MaximumImagePixels = 21 }, cancellationToken: Token);
+        using var decoded = Image.Load<Rgba32>(Assert.Single(scene.Images).CopyContent());
+        Assert.Equal(7, decoded.Width);
+        Assert.Equal(3, decoded.Height);
+        Assert.Equal(original, jpeg);
     }
 
     /// <summary>Uncertified palette placement retains the original full decoder's result or exact failure.</summary>
@@ -307,6 +467,78 @@ public sealed class ImageHeaderAdmissionTests
         Assert.True(input.CanRead);
     }
 
+    /// <summary>Authors a static PNG with optional text outside the original independent-header subset.</summary>
+    private static byte[] AuthoredPngWithText()
+    {
+        var png = Append(PngHeader(), "tEXt", "note\0literal"u8.ToArray());
+        return Append(Append(png, "IDAT", DeflatedPixels()), "IEND", []);
+    }
+
+    /// <summary>Authors complete one/multiple-frame APNG layouts without an animation encoder.</summary>
+    private static byte[] AuthoredApng(bool animateRoot, int frameCount)
+    {
+        byte[] declaration = new byte[8];
+        BinaryPrimitives.WriteInt32BigEndian(declaration, frameCount);
+        var png = Append(PngHeader(), "acTL", declaration);
+        uint sequence = 0;
+        if (animateRoot) png = Append(png, "fcTL", Control(sequence++));
+        png = Append(png, "IDAT", DeflatedPixels());
+        for (var frame = animateRoot ? 1 : 0; frame < frameCount; frame++)
+        {
+            png = Append(png, "fcTL", Control(sequence++));
+            var compressed = DeflatedPixels();
+            var data = new byte[compressed.Length + 4];
+            BinaryPrimitives.WriteUInt32BigEndian(data, sequence++);
+            compressed.CopyTo(data, 4);
+            png = Append(png, "fdAT", data);
+        }
+
+        return Append(png, "IEND", []);
+
+        static byte[] Control(uint sequenceNumber)
+        {
+            var control = new byte[26];
+            BinaryPrimitives.WriteUInt32BigEndian(control, sequenceNumber);
+            BinaryPrimitives.WriteUInt32BigEndian(control.AsSpan(4), 3);
+            BinaryPrimitives.WriteUInt32BigEndian(control.AsSpan(8), 2);
+            BinaryPrimitives.WriteUInt16BigEndian(control.AsSpan(20), 1);
+            BinaryPrimitives.WriteUInt16BigEndian(control.AsSpan(22), 10);
+            return control;
+        }
+    }
+
+    /// <summary>Compresses literal 3x2 RGBA rows with filter zero; source colors are independently specified.</summary>
+    private static byte[] DeflatedPixels()
+    {
+        byte[] row = [0, 17, 33, 65, 255, 17, 33, 65, 255, 17, 33, 65, 255];
+        using var output = new MemoryStream();
+        using (var compressed = new ZLibStream(output, CompressionLevel.Fastest, true))
+        {
+            compressed.Write(row);
+            compressed.Write(row);
+        }
+
+        return output.ToArray();
+    }
+
+    /// <summary>Changes only one critical checksum, leaving exact chunk framing and image declarations intact.</summary>
+    private static void CorruptChunkCrc(byte[] png, string type)
+    {
+        for (var offset = 8; offset < png.Length;)
+        {
+            var length = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(offset));
+            if (Encoding.ASCII.GetString(png, offset + 4, 4) == type)
+            {
+                png[offset + 8 + length] ^= 1;
+                return;
+            }
+
+            offset += 12 + length;
+        }
+
+        throw new InvalidDataException("Missing authored chunk: " + type);
+    }
+
     /// <summary>Writes only a literal 3x2 IHDR using the ordinary PNG sample layout.</summary>
     private static byte[] PngHeader(byte color = 6)
     {
@@ -363,13 +595,13 @@ public sealed class ImageHeaderAdmissionTests
     }
 
     /// <summary>Embeds the original bytes directly in a minimal valid GLB without running an image exporter.</summary>
-    private static byte[] Glb(byte[] png)
+    private static byte[] Glb(byte[] png, string mimeType = "image/png")
     {
         var json = Encoding.UTF8.GetBytes("{\"asset\":{\"version\":\"2.0\"},\"scene\":0,\"scenes\":[{}]," +
                                           "\"buffers\":[{\"byteLength\":" + png.Length +
                                           "}],\"bufferViews\":[{\"buffer\":0,\"byteLength\":" +
                                           png.Length +
-                                          "}],\"images\":[{\"bufferView\":0,\"mimeType\":\"image/png\"}]}");
+                                          "}],\"images\":[{\"bufferView\":0,\"mimeType\":\"" + mimeType + "\"}]}");
         var jsonLength = (json.Length + 3) & ~3;
         var binaryLength = (png.Length + 3) & ~3;
         var bytes = new byte[checked(28 + jsonLength + binaryLength)];

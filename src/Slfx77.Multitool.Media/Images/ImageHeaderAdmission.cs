@@ -2,16 +2,14 @@
 
 using System.Buffers.Binary;
 using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.Formats.Jpeg;
 
 namespace Slfx77.Multitool.Media.Images;
 
-/// <summary>Supplies neutral image admission facts, retaining the original identifier for unproved layouts.</summary>
+/// <summary>Supplies bounded neutral image admission facts before sample decoding or embedded-image retention.</summary>
 /// <remarks>
-///     The managed paths inspect only recognized, structurally clean headers. They never decode pixels or
-///     interpret complete-image metadata. Unrecognized or ambiguous layouts return to the original identifier;
-///     source, cancellation and restoration failures are never caught as format-selection signals.
+///     Managed paths inspect signatures, headers and PNG framing without decoding pixels. Remaining raster
+///     metadata uses the existing forced native identifier. Its workspace is additional to admitted scene
+///     payload; source, cancellation and restoration failures never select a fallback codec.
 /// </remarks>
 internal static class ImageHeaderAdmission
 {
@@ -221,40 +219,63 @@ internal static class ImageHeaderAdmission
         throw new UnknownImageFormatException("The input is not a recognized ordinary raster image.");
     }
 
-    /// <summary>Reads admission facts without transferring or closing the borrowed source.</summary>
-    /// <param name="source">Readable, seekable input at its first image byte.</param>
-    /// <param name="options">The original identification policy, or null for the original default policy.</param>
-    /// <param name="token">Cancels physical header reads and publication.</param>
-    /// <param name="staticOnly">Preserves census rejection before identification of nonstatic formats.</param>
-    /// <returns>Dimensions, format and the original identifier's frame-metadata and JPEG color facts.</returns>
-    internal static ImageHeaderFacts Read(Stream source, DecoderOptions? options, CancellationToken token,
-        bool staticOnly = false)
+    /// <summary>Admits embedded PNG/JPEG headers and counts PNG images without decoding raster samples.</summary>
+    /// <param name="source">Borrowed readable, seekable input at its first image byte; its cursor is restored.</param>
+    /// <param name="token">Cancels bounded source reads, native identification and publication.</param>
+    /// <param name="admit">Charges dimensions and scene ownership before native PNG metadata identification.</param>
+    /// <returns>Dimensions and a PNG image count capped at two for the caller's animated-image refusal.</returns>
+    /// <remarks>
+    ///     Ordinary JPEG dimensions are managed. Uncommon JPEG headers retain the existing forced first-frame
+    ///     native Ping before dimensions are known. Neither path adds a raster decode or claims a total bound
+    ///     on native metadata/workspace. PNG retains the established critical-only CRC policy.
+    /// </remarks>
+    internal static ImageHeaderFacts Read(Stream source, CancellationToken token,
+        Action<ImageHeaderFacts>? admit = null)
     {
         var origin = source.Position;
-        var independent = TryRead(source, token);
-        if (independent is { } facts) return facts;
-        source.Position = origin;
-        if (staticOnly)
+        try
         {
-            var format = Image.DetectFormat(options!, source).Name;
-            source.Position = origin;
-            if (format is not ("JPEG" or "BMP" or "PBM" or "QOI" or "TGA"))
-                return new ImageHeaderFacts(0, 0, format, 0, false);
-        }
+            var independent = TryRead(source, token);
+            if (independent is { Format: "PNG" or "JPEG" } facts)
+            {
+                admit?.Invoke(facts);
+                token.ThrowIfCancellationRequested();
+                return facts;
+            }
 
-        // Deliberate compatibility boundary: arbitrary metadata, animation and uncommon headers are not
-        // reinterpreted by a dimensions-only parser. Default GLB identification also retains its own options.
-        var info = options is null ? Image.Identify(source) : Image.Identify(options, source);
-        token.ThrowIfCancellationRequested();
-        var name = info.Metadata.DecodedImageFormat?.Name;
-        var jpeg = name != "JPEG" || info.Metadata.GetJpegMetadata().ColorType is
-            JpegEncodingColor.Rgb or JpegEncodingColor.Luminance or JpegEncodingColor.YCbCrRatio420 or
-            JpegEncodingColor.YCbCrRatio444 or JpegEncodingColor.YCbCrRatio422 or JpegEncodingColor.YCbCrRatio411 or
-            JpegEncodingColor.YCbCrRatio410;
-        return new ImageHeaderFacts(info.Width, info.Height, name, info.FrameMetadataCollection.Count, jpeg);
+            source.Position = origin;
+            var format = DetectFrameFormat(source, token);
+            if (format is not ("PNG" or "JPEG"))
+            {
+                throw new UnknownImageFormatException("Embedded images require PNG or JPEG admission.");
+            }
+
+            var header = ReadFrame(source, format, token);
+            admit?.Invoke(header);
+            token.ThrowIfCancellationRequested();
+            if (format == "JPEG") return header;
+
+            source.Position = origin;
+            var png = ReadPng(source, false, token, allowAncillary: true)
+                      ?? throw new InvalidImageContentException("The embedded PNG has malformed chunk framing or metadata.");
+            if (png.LegacyFrameMetadataCount > 1) return png;
+            source.Position = origin;
+            var identified = NativeImageFrames.Identify(source, "PNG", token);
+            if (identified.Width != png.Width || identified.Height != png.Height)
+            {
+                throw new InvalidImageContentException("PNG metadata identification changed its admitted dimensions.");
+            }
+
+            token.ThrowIfCancellationRequested();
+            return png;
+        }
+        finally
+        {
+            source.Position = origin;
+        }
     }
 
-    /// <summary>Recognizes only independently supported headers; null leaves validation to the original identifier.</summary>
+    /// <summary>Recognizes independently supported headers; null leaves metadata validation to the caller.</summary>
     /// <param name="source">Borrowed input at its first image byte; the enclosing caller owns cursor restoration.</param>
     /// <param name="token">Cancels every bounded physical read and result publication.</param>
     /// <returns>Independent facts, or null for a layout requiring compatibility identification.</returns>
@@ -310,14 +331,17 @@ internal static class ImageHeaderAdmission
     /// <param name="source">Borrowed PNG positioned at its signature.</param>
     /// <param name="requireComplete">Requires certified eight-bit static framing and every declared CRC for native decoding.</param>
     /// <param name="token">Cancels bounded chunk reads before native admission.</param>
-    /// <returns>Header facts, or null when the original metadata/full-image decoder must handle the input.</returns>
-    private static ImageHeaderFacts? ReadPng(Stream source, bool requireComplete, CancellationToken token)
+    /// <param name="allowAncillary">Scans optional metadata and APNG controls for embedded-image admission.</param>
+    /// <returns>Header facts, or null when framing is malformed or requires a different caller-specific path.</returns>
+    private static ImageHeaderFacts? ReadPng(Stream source, bool requireComplete, CancellationToken token,
+        bool allowAncillary = false)
     {
         source.Position += 8;
         Span<byte> header = stackalloc byte[8];
         Span<byte> payload = stackalloc byte[13];
         Span<byte> crcBytes = stackalloc byte[4];
         Span<byte> scratch = stackalloc byte[4096];
+        Span<byte> animation = stackalloc byte[26];
         var width = 0;
         var height = 0;
         var indexed = false;
@@ -327,6 +351,12 @@ internal static class ImageHeaderAdmission
         var data = false;
         var ended = false;
         var metadata = 0;
+        uint declaredFrames = 0;
+        uint controls = 0;
+        ulong nextSequence = 0;
+        var rootControlled = false;
+        var controlUsesIdat = false;
+        var controlHasData = false;
         while (source.Position < source.Length)
         {
             if (ReadAtMost(source, header, token) != header.Length) return null;
@@ -337,7 +367,8 @@ internal static class ImageHeaderAdmission
             if ((long)length + 4 > source.Length - source.Position) return null;
             var critical = type.SequenceEqual("IHDR"u8) || type.SequenceEqual("IDAT"u8) || type.SequenceEqual("PLTE"u8);
             if (!(critical || type.SequenceEqual("IEND"u8) || type.SequenceEqual("pHYs"u8) ||
-                  type.SequenceEqual("gAMA"u8) || type.SequenceEqual("sRGB"u8))) return null;
+                  type.SequenceEqual("gAMA"u8) || type.SequenceEqual("sRGB"u8) ||
+                  allowAncillary && (type[0] & 32) != 0)) return null;
             if (requireComplete && data && !type.SequenceEqual("IDAT"u8) && !type.SequenceEqual("IEND"u8))
             {
                 return null;
@@ -388,7 +419,9 @@ internal static class ImageHeaderAdmission
                 if (type.SequenceEqual("PLTE"u8)) palette = true;
                 else
                 {
+                    if (allowAncillary && controls > 0 && !controlUsesIdat) return null;
                     data = true;
+                    if (rootControlled && length > 0) controlHasData = true;
                 }
 
                 long remaining = length;
@@ -399,6 +432,53 @@ internal static class ImageHeaderAdmission
                     crc = Crc(crc, scratch[..count]);
                     remaining -= count;
                 }
+            }
+            else if (allowAncillary && !type.SequenceEqual("IEND"u8) && !type.SequenceEqual("pHYs"u8) &&
+                     !type.SequenceEqual("gAMA"u8) && !type.SequenceEqual("sRGB"u8))
+            {
+                var prefixLength = type.SequenceEqual("fcTL"u8) ? 26 : type.SequenceEqual("acTL"u8) ? 8 :
+                    type.SequenceEqual("fdAT"u8) ? 4 : 0;
+                if (length < prefixLength || ReadAtMost(source, animation[..prefixLength], token) != prefixLength)
+                    return null;
+                if (type.SequenceEqual("acTL"u8))
+                {
+                    if (length != 8 || declaredFrames != 0 || data) return null;
+                    declaredFrames = BinaryPrimitives.ReadUInt32BigEndian(animation);
+                    if (declaredFrames == 0) return null;
+                }
+                else if (type.SequenceEqual("fcTL"u8))
+                {
+                    if (length != 26 || declaredFrames == 0 || controls >= declaredFrames ||
+                        controls > 0 && !controlHasData ||
+                        BinaryPrimitives.ReadUInt32BigEndian(animation) != nextSequence++) return null;
+                    var frameWidth = BinaryPrimitives.ReadUInt32BigEndian(animation[4..]);
+                    var frameHeight = BinaryPrimitives.ReadUInt32BigEndian(animation[8..]);
+                    var x = BinaryPrimitives.ReadUInt32BigEndian(animation[12..]);
+                    var y = BinaryPrimitives.ReadUInt32BigEndian(animation[16..]);
+                    if (frameWidth == 0 || frameHeight == 0 || (long)x + frameWidth > width ||
+                        (long)y + frameHeight > height || animation[24] > 2 || animation[25] > 1) return null;
+                    controls++;
+                    controlUsesIdat = !data;
+                    if (controlUsesIdat)
+                    {
+                        if (controls != 1 || x != 0 || y != 0 || frameWidth != width || frameHeight != height)
+                            return null;
+                        rootControlled = true;
+                    }
+
+                    controlHasData = false;
+                }
+                else if (type.SequenceEqual("fdAT"u8))
+                {
+                    if (declaredFrames == 0 || !data || controls == 0 || controlUsesIdat ||
+                        BinaryPrimitives.ReadUInt32BigEndian(animation) != nextSequence++) return null;
+                    if (length > 4) controlHasData = true;
+                }
+
+                // Retain all optional metadata bytes in the original PNG. Native identification validates its
+                // remaining metadata; this walk needs only fixed APNG headers, critical CRCs and exact extents.
+                source.Position += length - prefixLength;
+                token.ThrowIfCancellationRequested();
             }
             else
             {
@@ -457,9 +537,12 @@ internal static class ImageHeaderAdmission
         }
 
         token.ThrowIfCancellationRequested();
-        // ImageSharp's PNG identifier reports no frame metadata and accepts EOF after a valid IHDR.
+        // Static identification historically accepts EOF after a valid IHDR. Animation requires a complete
+        // frame-control/data sequence, including its excluded default image, without decoding any frame.
+        if (declaredFrames > 0 && (!ended || !data || controls != declaredFrames || !controlHasData)) return null;
+        var frameCount = declaredFrames == 0 ? 0 : rootControlled && controls == 1 ? 1 : 2;
         return width > 0 && (!indexed || palette) && (!requireComplete || (data && ended))
-            ? new ImageHeaderFacts(width, height, "PNG", 0, true)
+            ? new ImageHeaderFacts(width, height, "PNG", frameCount, true)
             : null;
     }
 

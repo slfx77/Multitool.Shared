@@ -28,16 +28,19 @@ internal static class GlbImageReader
                 throw new NotSupportedException(
                     "Only embedded PNG, JPEG and supported two-dimensional DDS glTF images are currently represented.");
             using var imageSource = new BorrowedMemoryReadStream(content.Content);
-            var info = ImageHeaderAdmission.Read(imageSource, null, context.CancellationToken);
-            var pixels = checked((long)info.Width * info.Height);
-            if (pixels <= 0 || pixels > context.Limits.MaximumImagePixels)
-                throw new InvalidDataException("An embedded glTF image exceeds the decoded pixel limit.");
+            var info = ImageHeaderAdmission.Read(imageSource, context.CancellationToken, header =>
+            {
+                var pixels = checked((long)header.Width * header.Height);
+                if (pixels <= 0 || pixels > context.Limits.MaximumImagePixels)
+                    throw new InvalidDataException("An embedded glTF image exceeds the decoded pixel limit.");
+                // Charge the existing scene payload before PNG native metadata identification or JPEG decoding.
+                // Uncommon JPEG identification retains its existing additional native workspace boundary.
+                context.Budget.Add(checked(content.Content.Length * 3L + pixels * (content.IsPng ? 4 : 20) + 65536));
+            });
             if (info.LegacyFrameMetadataCount > 1)
                 throw new NotSupportedException("Animated embedded images require a frame-aware glTF adapter.");
-            // Charge decoder pixels, encoder buffers, encoded ownership and construction copies before decoding.
-            context.Budget.Add(checked(content.Content.Length * 3L + pixels * (content.IsPng ? 4 : 20) + 65536));
             context.Check();
-            var encoded = content.IsPng ? content.Content.ToArray() : PngExporter.EnsurePng(content.Content.ToArray());
+            var encoded = content.IsPng ? content.Content.ToArray() : PngExporter.EnsurePng(content.Content.ToArray(), context.CancellationToken);
             context.Check();
             result.Add(new SceneImage(image.Name ?? "", encoded, metadata));
         }

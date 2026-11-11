@@ -2,15 +2,19 @@
 
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 using Domain = Slfx77.Multitool.Core.Models.Export.SceneGranny2DomainInterval;
+using Node = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
+using static Slfx77.Multitool.Core.Models.Export.SceneGranny2ImageRefinement;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Retains normalization correlation across a complete small PC24 quaternion domain.</summary>
+/// <summary>Retains normalization correlation across admitted PC24 quaternion domains.</summary>
 /// <remarks>The original blend, stores and normalization must already have passed finite-domain admission.
 /// XYZ are stored before normalization; W remains in its source register. A PC24 register wholly inside
 /// the normal Float32 range has the same representable significands as Float32, so its complete domain
 /// can reuse stored-component enumeration without inserting a new source store. PC53 and wider-exponent
-/// W domains retain their original bounds. Work is O(K), K at most the existing 256-tuple image cap, with
+/// W domains retain their original bounds. A fixed-size cubic image preserves component/norm dependence
+/// independently of complete tuple enumeration, with every native operation and store error retained.
+/// Work is O(K), K at most the existing 256-tuple image cap, with
 /// constant stack space and no retained allocation. As with pose-finalization images, this fixed work is
 /// part of its enclosing source-cell charge, not an increase to the conversion's source-work allowance.</remarks>
 internal static class SceneGranny2SamplerImages
@@ -23,6 +27,36 @@ internal static class SceneGranny2SamplerImages
     /// <exception cref="ArgumentException">Either span does not contain exactly four components.</exception>
     /// <exception cref="OperationCanceledException">Cancellation leaves all original lanes unchanged.</exception>
     internal static void TryContract(ReadOnlySpan<Domain> blended, SceneGranny2Precision precision,
+        Span<Domain> original, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (blended.Length != 4 || original.Length != 4)
+            throw new ArgumentException("Quaternion normalization requires four components.", nameof(blended));
+        Span<Domain> polynomial = stackalloc Domain[4];
+        Span<Domain> tuples = stackalloc Domain[4];
+        Span<Domain> result = stackalloc Domain[4];
+        original.CopyTo(polynomial);
+        original.CopyTo(tuples);
+        TryContractPolynomial(blended, precision, polynomial, token);
+        TryContractTuples(blended, precision, tuples, token);
+        for (var lane = 0; lane < result.Length; lane++)
+        {
+            var low = polynomial[lane].Low > tuples[lane].Low ? polynomial[lane].Low : tuples[lane].Low;
+            var high = polynomial[lane].High < tuples[lane].High ? polynomial[lane].High : tuples[lane].High;
+            if (!double.IsFinite(low) || !double.IsFinite(high) || low > high) return;
+            result[lane] = new Domain(Bound.FromBounds(low, high), original[lane].QuantumExponent);
+        }
+        token.ThrowIfCancellationRequested();
+        result.CopyTo(original);
+    }
+
+    /// <summary>Intersects the original image with a complete bounded Cartesian normalization image.</summary>
+    /// <param name="blended">Four original interpolation registers.</param>
+    /// <param name="precision">The unchanged source arithmetic policy.</param>
+    /// <param name="original">Private copies of the completed original normalized ranges and grids.</param>
+    /// <param name="token">Cancels preflight, each tuple and publication.</param>
+    /// <remarks>The unchanged 256-tuple preflight either admits the entire product or retains the original.</remarks>
+    private static void TryContractTuples(ReadOnlySpan<Domain> blended, SceneGranny2Precision precision,
         Span<Domain> original, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -88,6 +122,83 @@ internal static class SceneGranny2SamplerImages
         }
         token.ThrowIfCancellationRequested();
         contracted.CopyTo(original);
+    }
+
+    /// <summary>Preserves component/norm dependence in the exact-real sampler cubic, separately from native rounding.</summary>
+    /// <param name="blended">The already admitted interpolation registers, before the sampler's component stores.</param>
+    /// <param name="precision">Only the existing PC24 representable-W domain is eligible.</param>
+    /// <param name="original">Four completed images, changed atomically only after all optional proof steps succeed.</param>
+    /// <param name="token">Cancels each fixed-size traversal and final publication.</param>
+    /// <remarks>
+    ///     For g_i(q)=q_i*(3-q.q)/2, the box gradient is delta_ij*(3-q.q)/2-q_i*q_j.
+    ///     The mean-value theorem encloses every segment from the midpoint to an input in the convex raw box.
+    ///     XYZ are the actual stored inputs; the existing W gate proves its retained PC24 register and store
+    ///     agree. The independent error graph keeps the ordered X/Y/Z/W norm with no imaginary norm store,
+    ///     the factor, each product and each final store. Nothing assumes a unit quaternion or a continuous clock.
+    /// </remarks>
+    private static void TryContractPolynomial(ReadOnlySpan<Domain> blended, SceneGranny2Precision precision,
+        Span<Domain> original, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (precision != SceneGranny2Precision.Pc24 || !HasStoredRegisterDomain(blended[3])) return;
+        Span<Bound> raw = stackalloc Bound[4];
+        Span<Bound> centers = stackalloc Bound[4];
+        Span<Bound> deltas = stackalloc Bound[4];
+        Span<Node> inputs = stackalloc Node[4];
+        Span<Domain> result = stackalloc Domain[4];
+        try
+        {
+            var squaredNorm = Bound.Exact(0);
+            var centerNorm = Bound.Exact(0);
+            for (var lane = 0; lane < raw.Length; lane++)
+            {
+                token.ThrowIfCancellationRequested();
+                raw[lane] = lane == 3 ? blended[lane].Range : SceneGranny2DomainArithmetic.Store(blended[lane]).Range;
+                if (!double.IsFinite(raw[lane].Low) || !double.IsFinite(raw[lane].High) || raw[lane].Low > raw[lane].High ||
+                    !double.IsFinite(original[lane].Low) || !double.IsFinite(original[lane].High) || original[lane].Low > original[lane].High)
+                    return;
+                var center = raw[lane].Center();
+                if (!double.IsFinite(center) || center < raw[lane].Low || center > raw[lane].High) return;
+                centers[lane] = Bound.Exact(center);
+                deltas[lane] = raw[lane] - centers[lane];
+                inputs[lane] = ExactImage(raw[lane]);
+                squaredNorm += raw[lane].Square();
+                centerNorm += centers[lane].Square();
+            }
+            var norm = Round(Round(inputs[0].Multiply(inputs[0]), precision)
+                .Add(Round(inputs[1].Multiply(inputs[1]), precision)), precision);
+            norm = Round(norm.Add(Round(inputs[2].Multiply(inputs[2]), precision)), precision);
+            norm = Round(norm.Add(Round(inputs[3].Multiply(inputs[3]), precision)), precision);
+            var factor = Round(Round(Node.Constant(3).Subtract(norm), precision).Multiply(Node.Constant(.5)), precision);
+            var polynomial = (Bound.Exact(3) - squaredNorm) * Bound.Exact(.5);
+            var centerFactor = (Bound.Exact(3) - centerNorm) * Bound.Exact(.5);
+            for (var lane = 0; lane < result.Length; lane++)
+            {
+                token.ThrowIfCancellationRequested();
+                var reference = centers[lane] * centerFactor;
+                for (var other = 0; other < raw.Length; other++)
+                {
+                    var gradient = other == lane
+                        ? polynomial - raw[lane].Square()
+                        : Bound.Exact(0) - raw[lane] * raw[other];
+                    reference += gradient * deltas[other];
+                }
+                var execution = StoreRoundedRegister(Round(factor.Multiply(inputs[lane]), precision), precision);
+                execution.RequireFinite();
+                var image = reference + Bound.Around(0, execution.Error);
+                var prior = original[lane];
+                var low = image.Low > prior.Low ? image.Low : prior.Low;
+                var high = image.High < prior.High ? image.High : prior.High;
+                if (!double.IsFinite(image.Low) || !double.IsFinite(image.High) || low > high) return;
+                // Every final component is stored. Keep exact Float32 endpoints for the later pose admission.
+                if (!SceneHierarchyFloatImages.TryStoredRange(Bound.FromBounds(low, high), out var first, out var last)) return;
+                result[lane] = new Domain(Bound.FromBounds(first, last), prior.QuantumExponent);
+            }
+            token.ThrowIfCancellationRequested();
+            result.CopyTo(original);
+        }
+        catch (NotSupportedException) { token.ThrowIfCancellationRequested(); }
+        catch (ArithmeticException) { token.ThrowIfCancellationRequested(); }
     }
 
     /// <summary>Proves that PC24 register precision requires no additional values between Float32 numbers.</summary>

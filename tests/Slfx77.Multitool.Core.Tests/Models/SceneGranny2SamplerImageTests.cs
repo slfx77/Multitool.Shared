@@ -87,14 +87,13 @@ public sealed class SceneGranny2SamplerImageTests
         Assert.Equal(inputBefore, blended);
     }
 
-    /// <summary>Unsupported retained-register domains and excessive complete products preserve every prior lane.</summary>
+    /// <summary>Unsupported retained-register domains preserve every prior lane.</summary>
     /// <param name="reason">The source-domain prerequisite intentionally outside the optional image contract.</param>
     [Theory]
     [InlineData("pc53")]
     [InlineData("subnormal-w")]
     [InlineData("wide-exponent-w")]
     [InlineData("cross-zero-w")]
-    [InlineData("tuple-cap")]
     public void UnsupportedImagePreservesOriginal(string reason)
     {
         var blended = HandRegisters();
@@ -112,9 +111,6 @@ public sealed class SceneGranny2SamplerImageTests
                 break;
             case "cross-zero-w":
                 blended[3] = Domain.StoredRange(-float.Epsilon, float.Epsilon);
-                break;
-            case "tuple-cap":
-                blended[0] = Domain.StoredRange(1, BitConverter.Int32BitsToSingle(0x3f800100));
                 break;
         }
         var original = BroadOriginal();
@@ -199,6 +195,158 @@ public sealed class SceneGranny2SamplerImageTests
         Assert.NotNull(error);
         Assert.True(error is NotSupportedException or ArithmeticException, error.ToString());
         Assert.Equal(before, destination);
+    }
+
+    /// <summary>A fixed-size polynomial proof contracts a domain beyond the unchanged tuple cap and retains every output.</summary>
+    [Fact]
+    public void PolynomialImageBeyondTupleCapContainsAll289NativeOutputs()
+    {
+        var zValues = StoredValues(-.6787619f, 17);
+        var wValues = StoredValues(.73435843f, 17);
+        Domain[] blended = [Domain.Exact(0), Domain.Exact(0),
+            Domain.StoredRange(zValues[0], zValues[^1]), Domain.StoredRange(wValues[0], wValues[^1])];
+        var inputBefore = blended.ToArray();
+        var original = IndependentSamplerImage(blended);
+        var before = original.ToArray();
+        Assert.Equal(256, SceneStoredQuaternionDomain.MaximumTuples);
+        Assert.False(SceneStoredQuaternionDomain.TryCreate(blended.Select(lane => lane.Range).ToArray(),
+            new uint[4], new int[4], out _));
+
+        SceneGranny2SamplerImages.TryContract(blended, SceneGranny2Precision.Pc24, original,
+            TestContext.Current.CancellationToken);
+
+        var bounds = original.Select(lane => lane.Range).ToArray();
+        foreach (var z in zValues)
+            foreach (var w in wValues)
+                AssertContained(SceneGranny2QuaternionSampler.Normalize([0d, 0d, z, w],
+                    new SceneGrannyCurveArithmetic(true)), bounds);
+        Assert.True(original[2].High - original[2].Low < before[2].High - before[2].Low);
+        Assert.True(original[3].High - original[3].Low < before[3].High - before[3].Low);
+        AssertIntersectionAndStoredEndpoints(before, original);
+        Assert.Equal(inputBefore, blended);
+    }
+
+    /// <summary>The cubic reference lies below one, but native norm/factor/product rounding returns exactly one.</summary>
+    [Fact]
+    public void PolynomialImageRetainsNativeRoundingAtStationaryAxis()
+    {
+        var xValues = StoredValues(BitConverter.Int32BitsToSingle(0x3f800100), 17);
+        var yValues = StoredValues(1e-8f, 17);
+        Domain[] blended = [Domain.StoredRange(xValues[0], xValues[^1]),
+            Domain.StoredRange(yValues[0], yValues[^1]), Domain.Exact(0), Domain.Exact(0)];
+        var original = IndependentSamplerImage(blended);
+        var before = original.ToArray();
+        Assert.False(SceneStoredQuaternionDomain.TryCreate(blended.Select(lane => lane.Range).ToArray(),
+            new uint[4], new int[4], out _));
+        // The exact-real X polynomial decreases with both positive inputs on this domain.
+        var firstX = (double)xValues[0];
+        var firstY = (double)yValues[0];
+        var referenceMaximum = firstX * (3 - firstX * firstX - firstY * firstY) * .5;
+        Assert.True(referenceMaximum < 1 - 1e-10);
+
+        SceneGranny2SamplerImages.TryContract(blended, SceneGranny2Precision.Pc24, original,
+            TestContext.Current.CancellationToken);
+
+        var bounds = original.Select(lane => lane.Range).ToArray();
+        foreach (var x in xValues)
+            foreach (var y in yValues)
+            {
+                var actual = SceneGranny2QuaternionSampler.Normalize([x, y, 0d, 0d], new SceneGrannyCurveArithmetic(true));
+                Assert.Equal(1f, actual.X);
+                AssertContained(actual, bounds);
+            }
+        Assert.True(original[0].High - original[0].Low < before[0].High - before[0].Low);
+        AssertIntersectionAndStoredEndpoints(before, original);
+    }
+
+    /// <summary>The retained original hand keys exercise the exact v161 attribution window without changing source time.</summary>
+    [Fact]
+    public void OriginalHandAtAttributionWindowRetainsSamplesAndContracts()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var curve = HandCurve();
+        var controls = curve.ControlPoints.ToArray();
+        var first = BitConverter.Int32BitsToSingle(824432395);
+        var last = BitConverter.Int32BitsToSingle(826221965);
+        var independent = new Bound[4];
+        var defined = new Bound[4];
+        SceneGranny2CurveBounds.EncloseQuaternion(curve, first, last, SceneGranny2Precision.Pc24, independent, token);
+        SceneGranny2CurveBounds.EncloseQuaternionDefined(curve, first, last, SceneGranny2Precision.Pc24, defined, token);
+
+        Assert.True(Enumerable.Range(0, 4).Any(lane =>
+            defined[lane].High - defined[lane].Low < independent[lane].High - independent[lane].Low));
+        for (var lane = 0; lane < 4; lane++)
+        {
+            Assert.InRange(defined[lane].Low, independent[lane].Low, independent[lane].High);
+            Assert.InRange(defined[lane].High, independent[lane].Low, independent[lane].High);
+            Assert.Equal(defined[lane].Low, (double)(float)defined[lane].Low);
+            Assert.Equal(defined[lane].High, (double)(float)defined[lane].High);
+        }
+        for (var sample = 0; sample <= 128; sample++)
+        {
+            var seconds = (float)(first + ((double)last - first) * sample / 128);
+            AssertContained(SceneGranny2QuaternionSampler.Sample(curve, seconds, SceneGranny2Precision.Pc24, token), defined);
+        }
+        Assert.Equal(controls, curve.ControlPoints);
+    }
+
+    /// <summary>A disjoint final polynomial lane cannot publish tighter earlier lanes when tuple enumeration is unavailable.</summary>
+    [Fact]
+    public void PolynomialDisjointFinalLanePreservesDestinationBeyondTupleCap()
+    {
+        var zValues = StoredValues(-.6787619f, 17);
+        var wValues = StoredValues(.73435843f, 17);
+        Domain[] blended = [Domain.Exact(0), Domain.Exact(0),
+            Domain.StoredRange(zValues[0], zValues[^1]), Domain.StoredRange(wValues[0], wValues[^1])];
+        var original = BroadOriginal();
+        original[3] = Domain.Exact(17);
+        var before = original.ToArray();
+
+        SceneGranny2SamplerImages.TryContract(blended, SceneGranny2Precision.Pc24, original,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(before, original);
+    }
+
+    /// <summary>Builds the existing independent interval baseline using the admitted original sampler schedule.</summary>
+    /// <param name="blended">The original PC24 interpolation-register ranges.</param>
+    /// <returns>Four stored images after complete original domain admission.</returns>
+    private static Domain[] IndependentSamplerImage(Domain[] blended)
+    {
+        var arithmetic = new SceneGranny2DomainArithmetic(SceneGranny2Precision.Pc24, true);
+        var stored = blended.Select(SceneGranny2DomainArithmetic.Store).ToArray();
+        var norm = arithmetic.Add(arithmetic.Square(stored[0]), arithmetic.Square(stored[1]));
+        norm = arithmetic.Add(norm, arithmetic.Square(stored[2]));
+        norm = arithmetic.Add(norm, arithmetic.Square(blended[3]));
+        var factor = arithmetic.Multiply(arithmetic.Subtract(Domain.Exact(3), norm), Domain.Exact(.5));
+        return stored.Select(lane => SceneGranny2DomainArithmetic.Store(arithmetic.Multiply(factor, lane))).ToArray();
+    }
+
+    /// <summary>Returns a complete small consecutive set of independently enumerable Float32 inputs.</summary>
+    /// <param name="first">The first stored input.</param>
+    /// <param name="count">The positive number of consecutive values.</param>
+    /// <returns>All stored values without gaps or sampling.</returns>
+    private static float[] StoredValues(float first, int count)
+    {
+        var values = new float[count];
+        values[0] = first;
+        for (var index = 1; index < values.Length; index++) values[index] = MathF.BitIncrement(values[index - 1]);
+        return values;
+    }
+
+    /// <summary>Checks monotone contraction, unchanged operation grids and the final stored-endpoint contract.</summary>
+    /// <param name="before">Original admitted sampler images.</param>
+    /// <param name="after">The complete optional contraction.</param>
+    private static void AssertIntersectionAndStoredEndpoints(Domain[] before, Domain[] after)
+    {
+        for (var lane = 0; lane < before.Length; lane++)
+        {
+            Assert.InRange(after[lane].Low, before[lane].Low, before[lane].High);
+            Assert.InRange(after[lane].High, before[lane].Low, before[lane].High);
+            Assert.Equal(before[lane].QuantumExponent, after[lane].QuantumExponent);
+            Assert.Equal(after[lane].Low, (double)(float)after[lane].Low);
+            Assert.Equal(after[lane].High, (double)(float)after[lane].High);
+        }
     }
 
     /// <summary>Recreates the original first three distinct hand keys needed by the retained first source interval.</summary>

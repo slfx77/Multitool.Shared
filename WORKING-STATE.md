@@ -178,6 +178,28 @@ C++x64, Windows SDK, Node/npm, Blender and the retained local Win2D package are
 available. Linux validation waits for a WSL distribution; no incidental WSL
 startup is needed. Record new results here, keeping temporary output bounded.
 
+**AWE native CLI facing closed, November10 23:00CST:** AWE d316784 uses the
+existing source-qualified native viewer frame for ordinary CLI model captures.
+Explicit/copied cameras, levels, unknown sources and thumbnail recipes retain
+their prior behavior. Locked Fast portable and Windows builds pass (69/52warnings,
+0errors); all89 focused camera/source-facing/portrait/admission cases pass with no
+skips. Actual original BFBB and EOM native CLI captures at1920x1080 show the face.
+These are rest-pose camera checks, not animated export or complete appearance
+acceptance; BFBB's separate outfit is not selected. Bounded PNGs and logs are in
+AWE TestOutput/resume-camera-20261110. Exact Shared1776b376 is unchanged; the
+three-file change is committed and AWE is clean. No SDK/capture process remains.
+The serial build window is released. No GUI, WSL or Windows settings changes.
+
+Next bounded AWE work is the initial BFBB SpongeBob idle binding. Static original
+sb3.exe evidence (SHA78090f8c9a5408e40a12c5d9256c12688e2c6fd25b42bf4cc9e1e5d116628a07)
+connects BBPL18 character sb to initial idle1 through the serializer and virtual
+loader; later script/runtime choices, anatomy and outfits are separate. This is
+ordinary MSVC disassembly evidence, not a REA-engine result. Reuse the existing
+source-owned idle profile/compatibility path; production scene admission and rig
+validation still need implementation and tests. Reporter investigation meanwhile
+ruled out repeating the ineffective source-cut/exact-addition experiments; the
+next useful math step needs one reconstructed v155 query, not a full conversion.
+
 ## Previous checkpoint - October 29
 
 **Owner UI direction, October 29 (current acceptance criteria for rows 3/6/14/16/20):**

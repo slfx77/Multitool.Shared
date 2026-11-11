@@ -317,6 +317,69 @@ are in AWE TestOutput/resume-canonical-pin-20261111/point-withdrawal-r1. No full
 conversion rerun, work-cap, tolerance or physical-scale change. The next decision
 must address the remaining conservative interval contribution with a different
 proof approach; whole-clip and saved animated-file acceptance remain open.
+Sharedf55ebd5f commits the fixture selection and this scoped outcome; AWE4f2e217
+adopts it with a clean child. Other consumers remain on the identical fee94 runtime
+until their next coherent batch. The source-only decision review identifies
+independent quaternion component hulls between sampler and pose normalization as
+the remaining lost dependency. Interval XYZ uncertainty radii are0.423485,
+0.317542,0.394080mm versus singleton0.099182,0.167847,0.129700mm. These are proof
+widths, not measured deformation. The retained receipts do not establish the
+pre-sampler coupled-domain cardinality; enumerating1,789,571 clock values is
+already beyond the unchanged total work allowance. New approach, started
+November11 12:18: determine whether a complete coupled quaternion domain fits the
+existing256-tuple admission, then preserve its dependencies through normalization
+if justified. First action is one bounded original preflight through the existing
+query host, not another full conversion or downstream contraction. Four-hour
+decision checkpoint16:18; change approach/report precise blocker after eight
+working hours without measurable progress. November14 remains seriously at risk.
+The original preflight now passes in2.48s after one temporary-host compile
+(zero warnings/errors,2.40s), without tuple/clock enumeration, Blender execution
+or a conversion. Four dynamic ancestors35,34,33,0 refuse the existing sampler
+tuple admission: retained W bounds have non-Float32 endpoints, while the first
+three XYZ products already exceed256. This is a feasibility result, not an export
+certificate or measured deformation. Result SHA256:
+`46ffece7d1093683d291abd4e2b35529ebe45d757f2b7d4fe4b302a0ebb0dd5e`
+at the existing original-query/attempt-sampler-preflight-r1/sampler-preflight.
+The reviewed two-path W-grid correction is retained: under the existing PC24/
+normal-W gate, intersect non-stored interval endpoints with the contained Float32
+lattice without adding a store. It admits the complete140-tuple root domain;
+three hand domains still exceed256. The clean consumer Core build passes62warnings/
+0errors in65.76s; all224 focused Core cases pass with0skips in3.068s. AWE portable
+build passes12warnings/0errors in23.43s. Actual consumer PDBs verify992 Core and644
+AWE authored files, with391/35 virtual generated documents disclosed. Build/test
+logs are in AWE TestOutput/resume-canonical-pin-20261111/sampler-w-grid-r1.
+One original covering-interval query from those binaries improves the bound from
+0.0006783868166996964m to0.0006611306890422299m, still above0.0005m. It runs6.477s
+and13693work, preserving revision0,42curves/3668keys, static factors, source scale,
+1048576work cap and the real qualified Blender executable lease. No singleton or
+full-conversion repeat. Result SHA256 8ab942bbf0087248694ad85cb42d30f4a8f8b421c0a7dc7c98b8932f68e8b929, at
+original-query/attempt-sampler-w-grid-r1/interval/original-query-result.json;
+frozen input manifest9bf4d59b6299eb4cf17d818c0b7624a70a62758ea9553ac31be5bbd03843dbea
+identifies the two-file candidate (the reused query's descriptive six-path wording
+is historical). This is a conservative bound improvement, not measured geometric
+error or whole-clip/saved-file acceptance. Next decision: whether existing coupled
+normalization data can preserve the three hand domains through pose transforms
+within unchanged limits; no new diagnostic framework or unchanged full rerun.
+
+**Next coherent BMT Windows batch.** The independently reviewed five-path standalone
+FO4 world CLI patch remains ignored/unapplied until peer FO4-PRECOMBINE is
+integration-ready with its frozen manifest, completed reviews and explicit open
+findings, estimated13:15 November11. Foundation owns the one fix/integration pass;
+no separate peer fix/verification cycle precedes it. The four agreed
+capture-cache/nullable-actor/art-publication riders are staged. Root's
+four-line native Magick publication exclusion is applied, uncommitted, only in
+src/BethesdaMultitool/BethesdaMultitool.csproj (SHA256c7deb84c). The next Windows
+phase will be one locked Full publish reused for source/PDB/notices/native
+replacement and actual world capture. Root preserves the two inherited paths;
+peer documentation may advance without forcing runtime rebuilds. Existing native
+world capture is orthographic and has no sky draw; the prepared source eligibility
+patch does not claim sky/perspective parity. A focused capture correction is also
+being prepared: selected XCRI-listed references retain their selected physical
+cell owner rather than moving into a neighboring bucket and potentially drawing
+both individually and in combined art. No original retail occurrence is claimed;
+an owner outside the selected region must not import its whole combined mesh.
+No GUI/WSL has been launched. Linux remains deferred until the owner can restart
+after the long-running restoration copies; no settings or copy operations change.
 
 
 **OTV Windows delivery closed in its stated scope.** OTV
@@ -362,10 +425,35 @@ bounded NMT native replacement route; other codecs, GUI, Linux, warning/dependen
 remediation and whole release acceptance remain open. The Full log supplies the current diagnostic
 baseline without another analyzer run. Foundation serializes heavy workloads.
 
+**Remaining image dependency, source assessment November 11.** Media still needs
+ImageSharp3.1.12 for identification, alpha analysis, PNG/Gray16 fallback decoding,
+exception contracts and its explicit-decoder overload; Core.Tests receives it
+through Media, while Core itself does not. No upgrade or warning suppression.
+Existing Q16 paths cannot yet replace the exact Gray16 fallback: a1024-square
+source has a4MiB allocation-group ceiling and2MiB output, versus over22MiB in the
+Q16 conservative admission. These are not total-process-memory comparisons.
+The coherent replacement prerequisite is equivalent portable PNG/Gray16 behavior
+(default frame, Adam7, tRNS samples and low bits), BigTIFF normalization, and an
+explicit neutral exception/API migration. No app uses the explicit-decoder
+overload, but removing it changes the public contract. This bounded source review
+made no edits; native Windows delivery remains the active quality deliverable.
+
 **Linux restart dependency, confirmed by the owner November 11:** WSL setup is
 complete but Windows needs a restart. The owner's long-running file restoration
 must finish uninterrupted. Do not restart Windows, start WSL, or change settings
 to force the validation; resume the scheduled Linux batch after the owner restarts.
+Source-only preparation confirms the existing prepare-linux-acceptance.py and
+run-linux-acceptance.ps1 support the four-app batch. Supply explicit --repository
+and --corpus overrides for canonical AweMultitool/NeversoftMultitool/OTWINRe/
+BethesdaMultitool; historical defaults still name old worktrees. Use --source-only
+and --committed-app for awt,nmt,otv,bmt, then phases prepare,otv,awt,nmt,bmt-publish
+serially. Original AWE mesh/dialogue/audio, NMT pigeon/texture, OTV DLL/MIDI and
+C:/Windows/System32/drivers/gm.dls inputs are present. After restart, first verify
+the distribution (wrapper currently names Ubuntu) and Linux SDK10.0.401 at the
+existing ~/.cache/multitool-modernization-20260909/dotnet path. Neither prerequisite
+has been executed/claimed on the new installation. Select final committed pins
+at the actual batch, after pending BMT integration; no snapshot/payload was copied
+for this preparation. Linux native replacement remains a separate open check.
 Windows implementation and qualification continue meanwhile.
 
 **Preceding completed feature batch: Fallout 4 materials, November 11.** BMT

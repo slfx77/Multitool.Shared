@@ -87,6 +87,66 @@ public sealed class SceneGranny2SamplerImageTests
         Assert.Equal(inputBefore, blended);
     }
 
+    /// <summary>The original root's non-stored W hull admits all 140 signed-zero/register tuples without adding a store.</summary>
+    /// <param name="negativeW">Also checks inward restriction on the negative normal half-line.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FractionalNormalWEndpointsRetainTheCompleteOriginalRootImage(bool negativeW)
+    {
+        var token = TestContext.Current.CancellationToken;
+        const double first = 0.7343582548239592;
+        const double last = 0.7343586049935457;
+        Domain[] blended = [Domain.Exact(0), Domain.Exact(0),
+            Domain.StoredRange(-0.6787620782852173f, -0.6787617206573486f),
+            new Domain(negativeW ? Bound.FromBounds(-last, -first) : Bound.FromBounds(first, last), -24)];
+        var inputBefore = blended.ToArray();
+        var original = IndependentSamplerImage(blended);
+        var before = original.ToArray();
+        var raw = blended.Select(lane => lane.Range).ToArray();
+        Assert.False(SceneStoredQuaternionDomain.TryCreate(raw, new uint[4], new int[4], out _));
+        Assert.True(SceneHierarchyFloatImages.TryStoredRange(raw[3], out var firstW, out var lastW));
+        Assert.True(firstW > raw[3].Low);
+        Assert.True(lastW < raw[3].High);
+        raw[3] = Bound.FromBounds(firstW, lastW);
+        Assert.True(SceneStoredQuaternionDomain.TryCreate(raw, new uint[4], new int[4], out var tuples));
+        Assert.Equal(140, tuples);
+        Assert.Equal(256, SceneStoredQuaternionDomain.MaximumTuples);
+
+        // Independently visit the complete known 2*2*7*5 domain. Both signed zeros belong to
+        // the existing preflight; no actual clock is sampled and no arbitrary tuple is omitted.
+        var zValues = StoredValues(-0.6787620782852173f, 7);
+        var wValues = StoredValues(0.7343583106994629f, 5);
+        var image = new Bound[4];
+        var ordinal = 0;
+        foreach (var x in new[] { -0d, 0d })
+            foreach (var y in new[] { -0d, 0d })
+                foreach (var z in zValues)
+                    foreach (var w in wValues)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        var actual = SceneGranny2QuaternionSampler.Normalize([x, y, z, negativeW ? -w : w],
+                            new SceneGrannyCurveArithmetic(true));
+                        float[] lanes = [actual.X, actual.Y, actual.Z, actual.W];
+                        for (var lane = 0; lane < lanes.Length; lane++)
+                            image[lane] = ordinal == 0 ? Bound.Exact(lanes[lane]) : Bound.FromBounds(
+                                Math.Min(image[lane].Low, lanes[lane]), Math.Max(image[lane].High, lanes[lane]));
+                        ordinal++;
+                    }
+        Assert.Equal(tuples, ordinal);
+
+        SceneGranny2SamplerImages.TryContract(blended, SceneGranny2Precision.Pc24, original, token);
+
+        for (var lane = 0; lane < 4; lane++)
+        {
+            Assert.Equal(image[lane].Low, original[lane].Low);
+            Assert.Equal(image[lane].High, original[lane].High);
+        }
+        Assert.True(original[2].High - original[2].Low < before[2].High - before[2].Low);
+        AssertIntersectionAndStoredEndpoints(before, original);
+        Assert.Equal(inputBefore, blended);
+    }
+
     /// <summary>Unsupported retained-register domains preserve every prior lane.</summary>
     /// <param name="reason">The source-domain prerequisite intentionally outside the optional image contract.</param>
     [Theory]

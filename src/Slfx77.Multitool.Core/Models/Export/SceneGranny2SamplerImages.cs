@@ -79,7 +79,11 @@ internal static class SceneGranny2SamplerImages
         {
             for (var lane = 0; lane < 3; lane++)
                 raw[lane] = SceneGranny2DomainArithmetic.Store(blended[lane]).Range;
-            raw[3] = blended[3].Range;
+            // The PC24/normal-W gate proves every attainable register value is already Float32.
+            // Blend contraction may leave non-stored hull endpoints; restrict to contained values,
+            // without executing an additional store or rounding either endpoint outside that hull.
+            if (!SceneHierarchyFloatImages.TryStoredRange(blended[3].Range, out var firstW, out var lastW)) return;
+            raw[3] = Bound.FromBounds(firstW, lastW);
             if (!SceneStoredQuaternionDomain.TryCreate(raw, starts, counts, out var tuples)) return;
             Span<double> point = stackalloc double[4];
             var arithmetic = new SceneGrannyCurveArithmetic(true);
@@ -204,7 +208,7 @@ internal static class SceneGranny2SamplerImages
     /// <summary>Proves that PC24 register precision requires no additional values between Float32 numbers.</summary>
     /// <param name="retained">The pre-store W range after the source's final PC24 blend operation.</param>
     /// <returns>True for signed zero alone or a finite range wholly within either normal Float32 half-line.</returns>
-    /// <remarks>Endpoint representability is checked separately by complete-domain preflight. A range crossing
+    /// <remarks>Rounded hull endpoints are restricted to contained Float32 values before complete-domain preflight. A range crossing
     /// zero can contain PC24 values below the Float32 exponent range and cannot use this enumeration.</remarks>
     private static bool HasStoredRegisterDomain(Domain retained)
     {

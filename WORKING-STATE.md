@@ -110,7 +110,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 20. M5 DialogueViews (M5.3) | F | Partial / Integrated / Named | Authored table/cell geometry, spans, text, source cancellation and stale publication guards at23463af76 pass27 cases, including an original MIT-authored CK sidecar and folder/ZIP replacement. Portable and Windows builds pass. Strikeout inheritance/native decoration at36244e964 passes29 table cases within36 total affected cases and Full portable/Windows builds. Authored link ARGB at936d62dce passes22cases and portable/Windows builds, including original green/black links. Explicit shape fills and stable authored stacking at96a9b5616 pass53cases and portable/Windows builds. Shape outline/text colors at74f73b310 pass95cases/27methods, Full portable/Tests, Windows publish and original published CLI. Authored label text/color at d33783d60 passes18cases/13methods and affected portable/Windows builds. Accept native presentation and remaining exact legacy styling/layout. | Oct 30 / Nov 7 | Oct 24 / - | Original native DialogueViews presentation accepted October25 after the overlay repair; remaining legacy styles/layout and source-resolved navigation stay open |
 | 21. M6 diagnostics/layering/duplicates (M2.3-2.4, M6.4, M6.6) | F-Q | Partial / Partial / Named | Refresh actionable diagnostics and allowed crossings, repair defects, apply authored type/partial rules, remove superseded copies after parity. Incremental zero-warning builds do not clear historical debt. | Nov 1 / Nov 12 | Inherited / - | Replacement policy ca98182f and distribution fix3afc12f0 pass144 fixture checks; canonical Full baselines remain. Six-file checkpoint5263a466 passes Full targets and8focused cases; Shadowkey required-bounds CS8604 is repaired atfa5f44a30 and qualified by the affected Windows build; October29 role policy classifies1430files/14265dependencies with zero unclassified/issues/allowances;the image-helper repair and current inventory now pass with0violations; broader consumer integration and diagnostic remediation remain open November10 retained-source receipt docs/validation/sonar-replacement-source-adoption-20261110.json confirms Sonar replacement policy adoption in all four exact consumer pins and main/test locks, with no owned Sonar package references. This closes source adoption only; Full diagnostic baselines, manual rule-equivalence reviews and final payload qualification remain open. November 11 AWE Full production graph: 19,185 emitted / 19,158 unique warnings (18,637 IDE0011/IDE0055, 521 others). Current baseline recorded without a separate analyzer rerun; remediation, test/Linux graphs and final payload qualification remain open. |
 | 22. M6 documentation/callables/graphs/performance (M6.1-3, M6.5) | F-Q | Partial / Partial / Named | Finish current authored-method/XML documentation and cost reviews, evaluated dependency/call graphs with exclusions, and required measured bottlenecks using correctness-preserving baselines. | Nov 1 / Nov 12 | Inherited / - | b26468677 closes36 named actor/equipment/terrain XML targets; f6fa349a7 closes11 further production XML warnings through documentation-only corrections and affected builds. BMT e6d9c2f4a checkpoints the named Arena sky private XML,4unchanged record extractions, unsigned-key warning and8source-cost dispositions; the later d9fe6727b Full build and 140 Arena cases qualify that checkpoint. BMTf64a7976c documents and reviews the two new water texture helper contracts; non-XML code equals qualified91d5763e5, so no redundant compile/test. October29 Sharedf35e2b8e qualifies the existing tool with88focused passes and one Full build; the refreshed inventory covers29661callable rows.At that inventory checkpoint281reviews matched and29380needed review/refresh;62additional exact-source review entries are now recorded; the October29 f8ddc840 fresh inventory covers29666callables/20project-frameworks and reports zero missing-documentation findings (29528XML-documented and138structured-local). All3483recorded callable-source hashes match; receipt47c2b667 preserves the successful153.74s child run and the separate wrapper casing failure. The21invalid local XML comments are corrected with exact noncomment/EOL preservation (patch94e0d6be); the WinRT sibling-partial checker repair passes its Full build and focused regression; two unrestored validation graphs and Media reference limitations are disclosed. The new blank ledger is not review acceptance; retain prior exact-source review fragments for consolidation. Consumer review/graphs and performance stay open; avoid unrelated optimizations |
-| 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. October27 text-only recipient attachments qualify all four retained Windows publications against their exact receipts,21 existing materials and67 working relative links; binaries and old bindings remain unchanged. Resolve remaining dependency terms and verify the complete local delivery layout, exact payloads, notices and matching source/relink materials. | Nov 1 / Nov 12 | Oct 23 / - | November11 required companion recovery and bounded Windows receiver/replacement validation pass:59files/344032758bytes include19original inputs and compact records. The modified receiver loads and baseline/replacement/restored AWE PNG outputs match; original app/cache binaries are unchanged. AWE bcd6d0a5 current Windows publication, published replacement and movable material layout pass November 11. OTV8877a64 and NMT21ae41b3 now pass their current Windows publications, original managed-image CLI checks and source/relink material bindings; NMT native BMP replacement also passes with the exact stock restored. OTV published native-thumbnail replacement now passes at737f595 with identical stock/replacement/restored96x65 RGBA and exact stock restoration; BMT payload qualification and reconstructed Linux commands remain open. The1.30GiB disposable workroot is queued for owner cleanup after automatic policy review blocked deletion. Old logs/receipts are not recovery prerequisites. The local guide now specifies one shared movable material set and a component-specific controlled-handoff terms procedure. The AWE local layout is qualified; complete cross-application and Linux delivery remains open. Packaging/hosting and third-party distribution, including actual recipient agreement, remain separately authorized release actions; future distribution does not block local readiness. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
+| 23. M6 ownership/distribution (M6.7) | F-Q | Partial / Partial / Named | Three authored Shared PS2 kernels at 3f7611bb pass 30 cases and NMT adoption passes 59 affected cases. NMT eight-map hardware review is recorded at be741def with bounded conclusions; historical donor notices remain. October27 text-only recipient attachments qualify all four retained Windows publications against their exact receipts,21 existing materials and67 working relative links; binaries and old bindings remain unchanged. Resolve remaining dependency terms and verify the complete local delivery layout, exact payloads, notices and matching source/relink materials. | Nov 1 / Nov 12 | Oct 23 / - | November11 required companion recovery and bounded Windows receiver/replacement validation pass:59files/344032758bytes include19original inputs and compact records. The modified receiver loads and baseline/replacement/restored AWE PNG outputs match; original app/cache binaries are unchanged. AWE bcd6d0a5 current Windows publication, published replacement and movable material layout pass November 11. OTV8877a64 and NMT21ae41b3 now pass their current Windows publications, original managed-image CLI checks and source/relink material bindings; NMT native BMP replacement also passes with the exact stock restored. OTV published native-thumbnail replacement now passes at737f595 with identical stock/replacement/restored96x65 RGBA and exact stock restoration; BMTf97edbbcd now passes its Full Windows publication, exact payload/source/notices, original native PNG replacement and all-four-application material binding/move/restoration checks. Reconstructed Linux commands and execution remain open. The1.30GiB disposable workroot is queued for owner cleanup after automatic policy review blocked deletion. Old logs/receipts are not recovery prerequisites. The local guide now specifies one shared movable material set and a component-specific controlled-handoff terms procedure. All four selected Windows material bindings and the complete movable local layout are qualified; Linux delivery remains open. Packaging/hosting and third-party distribution, including actual recipient agreement, remain separately authorized release actions; future distribution does not block local readiness. Shared NuGet patched-dependency delivery is a separate conditional gate, not a project-reference app blocker. |
 | 24. M6 final platform/release readiness (R1-3, TB6) | F | Partial / Partial / Named | Current locked Windows publishes/startup plus scheduled Linux source builds and published CLI execution; all applicable app acceptance, package identity, notices and delivery docs. Prepare publication separately. | Nov 1 / Nov 14 | Inherited / - | Earlier gates; public visibility/push remains owner-controlled, macOS excluded |
 
 ## Historical October 27 working-day checkpoint
@@ -361,26 +361,104 @@ error or whole-clip/saved-file acceptance. Next decision: whether existing coupl
 normalization data can preserve the three hand domains through pose transforms
 within unchanged limits; no new diagnostic framework or unchanged full rerun.
 
-**Next coherent BMT Windows batch.** The independently reviewed five-path standalone
-FO4 world CLI patch remains ignored/unapplied until peer FO4-PRECOMBINE is
-integration-ready with its frozen manifest, completed reviews and explicit open
-findings, estimated13:15 November11. Foundation owns the one fix/integration pass;
-no separate peer fix/verification cycle precedes it. The four agreed
-capture-cache/nullable-actor/art-publication riders are staged. Root's
-four-line native Magick publication exclusion is applied, uncommitted, only in
-src/BethesdaMultitool/BethesdaMultitool.csproj (SHA256c7deb84c). The next Windows
-phase will be one locked Full publish reused for source/PDB/notices/native
-replacement and actual world capture. Root preserves the two inherited paths;
-peer documentation may advance without forcing runtime rebuilds. Existing native
-world capture is orthographic and has no sky draw; the prepared source eligibility
-patch does not claim sky/perspective parity. A focused capture correction is also
-being prepared: selected XCRI-listed references retain their selected physical
-cell owner rather than moving into a neighboring bucket and potentially drawing
-both individually and in combined art. No original retail occurrence is claimed;
-an owner outside the selected region must not import its whole combined mesh.
-No GUI/WSL has been launched. Linux remains deferred until the owner can restart
-after the long-running restoration copies; no settings or copy operations change.
+**BMT precombined-world integration committed, November 11.** BMT
+`f97edbbcd1911732991227333b3a14bf6628df75` commits the 64 owned source/test
+paths, handoff and exact Shared995eab2a pin. Both inherited paths remain intact.
+Selected-XCRI ownership, standalone original FO4 CLI admission, malformed CSG
+stride refusal, logical EOF against page-rounded mappings and cache-generation
+publication are repaired. The first focused run retained282passes; all29corrected
+header cases and19selected original cases pass across the affected runs. Originals
+cover825precombined models,250bounds checks and exact inline decoder comparisons.
+The final CDX correction masks only the interior flag, retaining all goldens.
+No unchanged passing cases were repeated for that test-only correction. Freeze:
+placed-integration-r3/source-scope.json SHA256
+`dac4b1538238a2f92d716bcb6624f306d33575a63f97a4c932ee8e24ae5afea7`.
+An earlier malformed shell filter was stopped and is not qualification; the
+existing Windows symlink privilege failure remains open.
 
+One Full Windows publish passes22,429reported warnings/zeroerrors in14m35.56s.
+It supplies22,400unique warning records,20,913IDE0011/IDE0055 and1,487others;
+this is the current production-graph baseline, not remediation. Exact nine-owned
+assembly/PDB bindings, notices/shaders/native/SF2 and published CLI pass. Original
+Stormhold PNG conversion matches under stock, rebuilt receiver and restored stock
+Magick. Qualification receiptc119ad06694906265046cf91f31518b5d0372b7a29517de6cfb724418e61d658;
+native replacement58ed241650d77d00175f146579234ddd4811dd0b9e9ef0775b41c87d0dfbccff.
+The existing material binder now covers all four applications and21materials,
+verified at normal, moved and restored roots without payload copies; final inventory
+`30a607b4f8a1e06e7bd6aa0b655dfddbefdb3496d2026fbeb35cd2ba4184632d`.
+The temporary move root is absent and the stock native file is restored.
+
+Actual hardware capture of Commonwealth(7,-4),onecell,at21.5h succeeds with
+2,159placed objects and zero unresolved model paths. The1920x1920PNG was visually
+inspected: precombined textured buildings are visible. It is in
+BethesdaMultitool/TestOutput/resume-fo4-night-cli-20261111/placed-capture-cell-r1/,
+SHA3ca39aab2ecbafe5504278b1abd124022fb15f11fca2b3fc7bdd6bf26b6f381d.
+The3x3capture instead refuses incomplete source evidence; no wide-area acceptance.
+Root's next bounded diagnostic names the failing session flags, retaining all
+receipt caps/gates. Paged CSG reads remain outside current source receipts;
+first-bake filesystem probing needs measured performance work. Capture lacks
+sky,fog,shadows,placed lights and perspective parity. Explicit FO4 load orders
+and actor preparation remain unsupported. Peer reference/matrix docs may proceed;
+LIT-EXPORT READY is received for the next coherent BMT batch. No GUI/WSL; Linux
+awaits the owner's restart after copies. Whole licensing/quality/release stay open.
+
+**Reporter sampler-pose decision, November 11.** The six-file candidate53fd0819
+passed232focused Core cases without skips, Core62warnings/zeroerrors and AWE
+12warnings/zeroerrors. Current assembly/PDB source checks cover992Core and644AWE
+authored documents; qualified output manifest1314bcbb and source summaryf24ef42e.
+The one original covering-interval query returns exactly the previous
+0.0006611306890422299m bound against0.0005m, with13,693work items in6.397s,
+no optional exceptions and no numerical gain. No full conversion or singleton
+repeat was run. All six ineffective candidate paths have been withdrawn from
+AWE's child, now clean at995eab2a; canonical Shared never received the experiment.
+The retained binaries/logs are candidate artifacts, not qualification of the
+restored source. Do not reuse them for a current-source acceptance claim. Source
+review found no propagation defect: independent rounding ranges still discard
+correlated dependencies. This approach is abandoned. Any successor must first
+strictly tighten the reduced hand-domain proof while containing native outputs;
+no unchanged full conversion is justified.
+
+**BMT classic-light export checkpoint committed.** BMT
+`1ff9b2dd2b4177f1724ea4dfd908c42c2595b8e3` commits31owned runtime/test/format
+paths plus the scoped handoff, preserving both inherited paths and Shared995eab2a.
+The source freeze is1195beff96f439f112c26d5adc7fd873f88a6760adff8bc3d8164118b6628571.
+The initial108passing focused cases plus12corrected cases qualify112distinct cases;
+all8selected originals pass without skips. R3 portable48warnings/zeroerrors in
+3m12.61s; corrected Windows invocation48warnings/zeroerrors in5m37.47s. The first
+Windows invocation refused its missing target; the wrapper needs `-Full` in
+addition to the explicit framework. R1/R2failures and this configuration refusal
+remain historical logs, not acceptance. Corrections reject an adjacent option
+masquerading as --light's value and normalize only validated private owner GUIDs
+in test comparisons, retaining all geometry/material/light and ownership checks.
+
+Actual original BattlespireL1 game-light GLB is22,184,804bytes(SHA b9ec1d78f9155aaae73ec30011716e89d423b9282c145cf6bf5c50aa0f66568f);
+plain-color GLB4,742,284bytes(SHA fd247b67e120943a46fe8455e335b8c68d9c716f4aa4ab7f0841b2fcd4e79f87).
+Both pass pinned Khronos with zero errors/warnings and reopen for inspected
+1920x1080 Blender renders at the same camera. Evidence is under
+BethesdaMultitool/TestOutput/resume-classic-lit-export-20261111/saved-r1/glb-evidence.json.
+These are saved GLB renders, not independent Blender-export or original-game parity.
+L1 LEVELS.TXT A1024/dry bake stays Degraded:11,142exact triangles,12,585without a
+proved bound. Arena NearPlayer default equals plain colors in ordinary interiors;
+unused source materials, legacy unlit aliases, embedded light report, per-texel/
+animated light and GUI classic export remain open.
+
+**Independent Blender L1 limit, decision checkpoint14:32 November11.** The attempted
+export refused before Blender launch: source-carrier member index exceeds4MiB.
+No .blend exists. Source diagnosis also proves >16,384members and a >4MiB fidelity
+manifest, so fixing conservative name accounting alone cannot admit the scene.
+Next action is one lossless Shared package compaction deliverable: packed stream
+ranges and interned repeated metadata, preserving exact rows/order/bounds/source
+bytes and existing caps; reduced size/round-trip proof before another full export.
+Do not copy GLB's maximum-bound aggregation where it would lose per-row values.
+Inherited Shared refactors must be preserved. No cap/tolerance reduction.
+
+**FO4 larger capture has a specific failure.** The 3x3 diagnostic returnsCPU4,881
+receipts/truncated, mesh804/untruncated, GPU1,693/untruncated and complete GPU
+receipts. No image accepted. Root's next bounded batch adds a current-source-aware
+selected-material cache with original-receipt replay and retains the4,096history
+limit/refusal, plus four reviewed cancellation-forwarding corrections. The staged
+cache and tests remain unqualified until the affected compiler/tests and one actual
+3x3rerun pass. PagedCSG read coverage remains separately open.
 
 **OTV Windows delivery closed in its stated scope.** OTV
 `8877a64baf517f9ff9f31366b79e4f1e402c7b47` commits the minimal native-library/notice
@@ -777,19 +855,17 @@ count. The baseline includes ownership/cancellation findings, one missing XML
 parameter description and six distinct ImageSharp 3.1.12 advisories. It is not
 remediation or a test/Linux baseline; no second analyzer build was run.
 
-Current continuation: SF-LAYERS PartA is committed in BMT575b80b96 with the
-malformed-slot refusal and affected tests; renderer PartB remains peer-owned.
-Reporter sampler normalization is committed at a02b9201 with a measured source
-bound reduction. Fresh destination R7 remains above the unchanged limit; R8's
-same-candidate exact-first-clock pass supports bounded interval-contraction work,
-not whole-clip acceptance. BMT FO4 CLI terrain parity and the material-chain repair
-are committed at8ed5f0ce; inspected dusk captures await Bethesda publication via
-the checked intake. WSL awaits the owner-controlled restart after restoration
-copies finish. M1 remains the only
-closed milestone (1/6); the missed November7 implementation gate and outstanding
-animated exports, domain/GUI acceptance, diagnostics and Linux qualification put
-November14 at serious risk. No GUI, WSL, Windows-setting or public distribution
-action is authorized by these background checkpoints.
+Current continuation: BMT classic-light1ff9b2dd2 is committed; two actual saved
+GLBs validate/reopen/render, with review intake in preparation. Independent L1
+Blender needs lossless package compaction, not another unchanged export. The
+FO4 selected-material cache repair addresses confirmed CPU receipt truncation;
+SF-LAYERS renderer PartB remains peer-owned, source-only. Reporter W-grid995eab2a
+improved the source bound to0.661130689mm, still above0.500mm; the subsequent
+sampler-pose experiment was withdrawn after zero gain. Linux awaits the owner's
+restart after restoration copies. M1 remains the only closed milestone(1/6);
+the missed November7 feature gate, animated exports, domain/GUI acceptance,
+diagnostics and Linux qualification put November14 at serious risk. No GUI, WSL,
+Windows-setting or public distribution action is authorized by these checkpoints.
 
 ## Previous checkpoint - October 29
 

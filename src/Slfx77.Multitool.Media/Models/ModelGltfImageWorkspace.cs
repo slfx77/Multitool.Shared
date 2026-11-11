@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Buffers.Binary;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -29,6 +30,7 @@ internal sealed class ModelGltfImageWorkspace
     private readonly bool[] _needsPixels;
     private readonly List<SceneImage> _outputImages;
     private readonly Dictionary<int, DecodedImage> _pixels;
+    private readonly Dictionary<int, Rgba16Image> _pixels16;
     private readonly ModelGlbPlan _plan;
     private long _encodedReservation;
     private long _pixelBytes;
@@ -64,6 +66,7 @@ internal sealed class ModelGltfImageWorkspace
         _outputImages = [];
         _fidelity = [];
         _pixels = [];
+        _pixels16 = [];
         _blendImages = [];
         _brightnessAlphaImages = [];
         _needsPixels = PixelDemand(plan, cancellationToken);
@@ -110,15 +113,17 @@ internal sealed class ModelGltfImageWorkspace
             if (_plan.Draw.ImageMap[original] != _preparedSourceImages || _outputImages.Count != _preparedSourceImages)
                 throw new InvalidDataException("The selected image map is not in the recorded compact output order.");
             var encodedBound = image.Recipe == "png-copy" ? image.Content.Length : image.MaximumPngBytes;
-            var retainPixels = _needsPixels[original] && image.CanPreparePixels && image.Recipe != "png-copy" &&
-                               !_pixels.ContainsKey(original);
-            var futurePixels = retainPixels ? checked((long)image.Width * image.Height * 4) : 0;
+            var retainPixels = _needsPixels[original] && image.CanPrepareNormalPixels && image.Recipe != "png-copy" &&
+                               !_pixels.ContainsKey(original) && !_pixels16.ContainsKey(original);
+            var futurePixels = retainPixels
+                ? checked((long)image.Width * image.Height * (image.CanPreparePixels16 ? 8 : 4)) : 0;
             var required = Math.Max(image.RequiredWorkingBytes,
                 checked(EncodedReservationMultiplier * encodedBound + futurePixels));
             var available = Available(required);
             var prepared = ModelGltfImages.Apply(image, available, retainPixels, cancellationToken);
             Append(prepared.Image);
             if (prepared.PreparedPixels is { } pixels) CachePixels(original, pixels);
+            if (prepared.PreparedPixels16 is { } pixels16) CachePixels(original, pixels16);
             _fidelity.AddRange(prepared.Fidelity);
             _preparedSourceImages++;
         }
@@ -149,6 +154,44 @@ internal sealed class ModelGltfImageWorkspace
         return prepared.Image;
     }
 
+    /// <summary>Retains native RGBA16 or an exact word expansion of admitted RGBA8 for normal/scalar processing.</summary>
+    /// <param name="originalIndex">The exact original image identity.</param>
+    /// <param name="cancellationToken">Cancels decode, allocation and every 1,024 expanded samples.</param>
+    /// <returns>Borrowed workspace-owned RGBA16; no source image is replaced or narrowed.</returns>
+    private Rgba16Image GetPixels16(int originalIndex, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var image = ImagePlan(originalIndex);
+        if (!image.CanPrepareNormalPixels)
+            throw new NotSupportedException("The normal or scalar source has no admitted precision-preserving pixel path.");
+        if (_pixels16.TryGetValue(originalIndex, out var cached)) return cached;
+        Rgba16Image prepared;
+        if (image.CanPreparePixels16)
+            prepared = ModelGltfImages.PreparePixels16(image, Available(image.RequiredPixelWorkingBytes),
+                cancellationToken).Image;
+        else
+        {
+            var pixels = GetPixels(originalIndex, cancellationToken)!;
+            var bytes = checked(pixels.Pixels.Length * 2L);
+            _ = Available(bytes);
+            if (bytes > Array.MaxLength)
+                throw new NotSupportedException("Expanded RGBA16 samples exceed the managed array limit.");
+            var expanded = new byte[(int)bytes];
+            var input = pixels.Pixels.Span;
+            for (var offset = 0; offset < input.Length; offset++)
+            {
+                if ((offset & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                BinaryPrimitives.WriteUInt16LittleEndian(expanded.AsSpan(offset * 2), (ushort)(input[offset] * 257));
+            }
+
+            prepared = new Rgba16Image(pixels.Width, pixels.Height, expanded);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        CachePixels(originalIndex, prepared);
+        return prepared;
+    }
+
     /// <summary>Appends an independently encoded normal image after shared green conversion and optional scalar packing.</summary>
     /// <param name="normalPlan">The exact material-indexed normal/companion sampling decision.</param>
     /// <param name="cancellationToken">Cancels source preparation, channel conversion and PNG encoding.</param>
@@ -170,6 +213,9 @@ internal sealed class ModelGltfImageWorkspace
         PrepareImages(cancellationToken);
         if (!normalPlan.RequiresPixelChanges)
             return (ImageMapRemap(normalPlan.Normal).ImageIndex, normalPlan.Fidelity);
+        if (ImagePlan(normalPlan.Normal.ImageIndex).CanPreparePixels16 ||
+            normalPlan.Specular is { } wideScalar && ImagePlan(wideScalar.ImageIndex).CanPreparePixels16)
+            return AddPreparedNormal16(normalPlan, cancellationToken);
         var normal = GetPixels(normalPlan.Normal.ImageIndex, cancellationToken) ??
                      throw new NotSupportedException(
                          "The normal image requires a higher-precision or otherwise unsupported pixel path.");
@@ -189,6 +235,31 @@ internal sealed class ModelGltfImageWorkspace
         var output = new SceneImage(image.Source.Name, encoded);
         var index = _outputImages.Count;
         Append(output);
+        _derivedSources[normalPlan.Normal.ImageIndex] = true;
+        if (normalPlan.Specular is { } sourceScalar) _derivedSources[sourceScalar.ImageIndex] = true;
+        return (index, merged.Fidelity);
+    }
+
+    /// <summary>Applies the same declared normal/scalar operations through full-width PNG16 samples.</summary>
+    /// <param name="normalPlan">The exact admitted material plan.</param>
+    /// <param name="token">Cancels cached input preparation, channel processing and encoding.</param>
+    /// <returns>The appended image identity and resolved material rows.</returns>
+    private (int OutputImageIndex, IReadOnlyList<ModelFidelityRow> Fidelity) AddPreparedNormal16(
+        ModelGltfNormalMapPlan normalPlan, CancellationToken token)
+    {
+        var normal = GetPixels16(normalPlan.Normal.ImageIndex, token);
+        var scalar = normalPlan.Specular is { } companion ? GetPixels16(companion.ImageIndex, token) : null;
+        var image = ImagePlan(normalPlan.Normal.ImageIndex);
+        var maximumPng = checked((long)normal.Pixels.Length + normal.Height + normal.Pixels.Length / 128 + 1024 * 1024);
+        var required = checked(8L * normal.Pixels.Length + (scalar?.Pixels.Length ?? 0) +
+                               6L * maximumPng + 8L * 1024 * 1024);
+        var merged = ModelGltfNormalMaps.Apply(normalPlan, normal, scalar, Available(required), token);
+        var encoded = PngExporter.Encode(merged.Image, token);
+        if (encoded.LongLength > maximumPng)
+            throw new InvalidDataException("The prepared normal PNG16 exceeds its admitted output bound.");
+        token.ThrowIfCancellationRequested();
+        var index = _outputImages.Count;
+        Append(new SceneImage(image.Source.Name, encoded));
         _derivedSources[normalPlan.Normal.ImageIndex] = true;
         if (normalPlan.Specular is { } sourceScalar) _derivedSources[sourceScalar.ImageIndex] = true;
         return (index, merged.Fidelity);
@@ -301,6 +372,7 @@ internal sealed class ModelGltfImageWorkspace
     internal void ReleasePixels()
     {
         _pixels.Clear();
+        _pixels16.Clear();
         _pixelBytes = 0;
     }
 
@@ -348,6 +420,17 @@ internal sealed class ModelGltfImageWorkspace
         var nextBytes = checked(_pixelBytes + pixels.Pixels.Length);
         RequireTotal(checked(RetainedSourceBytes + _encodedReservation + nextBytes));
         _pixels.Add(originalIndex, pixels);
+        _pixelBytes = nextBytes;
+    }
+
+    /// <summary>Charges independent full-width pixel storage under its exact original image identity.</summary>
+    /// <param name="originalIndex">The source image whose normal consumers need the samples.</param>
+    /// <param name="pixels">Already prepared private RGBA16.</param>
+    private void CachePixels(int originalIndex, Rgba16Image pixels)
+    {
+        var nextBytes = checked(_pixelBytes + pixels.Pixels.Length);
+        RequireTotal(checked(RetainedSourceBytes + _encodedReservation + nextBytes));
+        _pixels16.Add(originalIndex, pixels);
         _pixelBytes = nextBytes;
     }
 

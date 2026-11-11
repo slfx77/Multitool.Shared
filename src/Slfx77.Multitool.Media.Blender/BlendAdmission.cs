@@ -54,7 +54,8 @@ internal static class BlendAdmission
         var preparation = new BlendGrannySrtPreparation();
         var nativeAnimation = nativeLayout is null
             ? RequireSupportedAnimation(document, cancellationToken, preparation)
-            : BlendAnimationAdmission.ValidateForNativePreparation(document, nativeLayout, preparation, cancellationToken);
+            : BlendAnimationAdmission.ValidateForNativePreparation(document, nativeLayout, preparation,
+                cancellationToken);
 
         var rows = new List<ModelFidelityRow>();
         var metersPerUnit = document.Units?.MetersPerUnit ?? 1;
@@ -65,7 +66,7 @@ internal static class BlendAdmission
         AddSamplerRows(document, rows, cancellationToken);
         var materials = AddMaterialRows(document, options, packing, rows, cancellationToken);
         var lanes = BlendSkinLaneLowering.Create(document, cancellationToken);
-        IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> laneEvidence = nativeLayout is null
+        var laneEvidence = nativeLayout is null
             ? BlendSkinLaneDisplacement.Measure(document, lanes, nativeAnimation, options.Layers, cancellationToken)
             : new Dictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence>();
         AddMeshRows(document, options.Scale, rootScale, lanes, laneEvidence, rows, cancellationToken);
@@ -99,7 +100,8 @@ internal static class BlendAdmission
                 "The Blender plan's fidelity rows exceed the shared report budget: " + error.Message, error);
         }
 
-        var recipe = new BlendRecipe(rootMatrix, rootScale, rootAxis, rootRadians, packing, materials, bindProjections, preparation);
+        var recipe = new BlendRecipe(rootMatrix, rootScale, rootAxis, rootRadians, packing, materials, bindProjections,
+            preparation);
         return new BlendWritePlan(document, environment, options, report, recipe, nativeLayout, cancellationToken);
     }
 
@@ -148,7 +150,8 @@ internal static class BlendAdmission
         SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
         completedRecipe.RequireNativeSource(plan.Document, plan.Options.Scale, cancellationToken);
         BlendAnimationAdmission.Validate(plan.Document, cancellationToken, completedRecipe.GrannySrtPreparation,
-            completedRecipe.NativeGeometryResult ?? throw new InvalidOperationException("Native resolution requires complete geometry evidence."));
+            completedRecipe.NativeGeometryResult ??
+            throw new InvalidOperationException("Native resolution requires complete geometry evidence."));
         return BlendNativeFidelity.Resolve(plan, completedRecipe, cancellationToken);
     }
 
@@ -375,11 +378,27 @@ internal static class BlendAdmission
             {
                 packing[index] = imageFormat.Packing;
                 var fallback = imageFormat.Packing == BlenderPackageImagePacking.StandardPayload;
+                if (imageFormat.Packing == BlenderPackageImagePacking.Derivation)
+                {
+                    rows.Add(Row(target, "packing", ModelFidelityOutcome.Approximated,
+                        "image-bc5-snorm-float32",
+                        "The adapter's source-bound signed BC5 Float32 derivation is packed as FLOAT EXR; original DDS bytes remain in the source snapshot. The 2^-25 bound applies only to decoded R/G components against the declared canonical rational BC5 palette, not to hardware decoding or rendered normal direction.",
+                        new ModelFidelityBounds("BC5 signed decoded component versus canonical rational palette", "signed-component",
+                            BlendSnormImageAdmission.ComponentBound, BlendSnormImageAdmission.ComponentBound)));
+                    rows.Add(Row(target, "nativePixels", ModelFidelityOutcome.Degraded,
+                        BlendReasonCodes.ImagePixelsUnqualified, imageFormat.Detail));
+                    if (source.Descriptor.MipLevels.Count > 1)
+                        rows.Add(Row(target, "mipLevels", ModelFidelityOutcome.Degraded, "image-bc5-authored-mips-retained",
+                            "Only source level zero is packed as FLOAT EXR. Authored lower levels remain in the original DDS snapshot; Blender filtering and regenerated mip levels do not reproduce the authored chain. Sampling error is unbounded."));
+                    continue;
+                }
                 rows.Add(Row(target, "packing", fallback ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact,
                     fallback ? BlendReasonCodes.ImageStandardPayload : BlendReasonCodes.ImageOriginal,
                     fallback
-                        ? F($"The reader's supplied HALF EXR of '{Clip(image.Name)}' is packed; its original DDS remains in the source snapshot. Note: {Clip(source.StandardPayload!.Note)}; evidence: {Clip(source.StandardPayload.Evidence)}.")
-                        : F($"Original {Clip(original.Container)} bytes of '{Clip(image.Name)}' ({original.ByteLength} bytes, sha256 {original.Sha256}) are retained unchanged; byte retention does not qualify native pixels.")));
+                        ? F(
+                            $"The reader's supplied HALF EXR of '{Clip(image.Name)}' is packed; its original DDS remains in the source snapshot. Note: {Clip(source.StandardPayload!.Note)}; evidence: {Clip(source.StandardPayload.Evidence)}.")
+                        : F(
+                            $"Original {Clip(original.Container)} bytes of '{Clip(image.Name)}' ({original.ByteLength} bytes, sha256 {original.Sha256}) are retained unchanged; byte retention does not qualify native pixels.")));
                 rows.Add(Row(target, "nativePixels", ModelFidelityOutcome.Degraded,
                     fallback ? BlendReasonCodes.ImagePixelsUnqualified : BlendReasonCodes.ImageFormatUnsupported,
                     imageFormat.Detail));
@@ -446,7 +465,8 @@ internal static class BlendAdmission
             if (sampler.Anisotropy is { } anisotropy)
                 rows.Add(Row(target, "filter/anisotropy", ModelFidelityOutcome.Metadata,
                     BlendReasonCodes.SamplerAnisotropyMetadata,
-                    F($"Authored anisotropy maximum {anisotropy.Maximum?.ToString(CultureInfo.InvariantCulture) ?? "unspecified"} is retained in mt_samplers and the original source snapshot. The image-node projection does not apply this request. Appearance loss is unbounded; rendered fidelity remains unqualified.")));
+                    F(
+                        $"Authored anisotropy maximum {anisotropy.Maximum?.ToString(CultureInfo.InvariantCulture) ?? "unspecified"} is retained in mt_samplers and the original source snapshot. The image-node projection does not apply this request. Appearance loss is unbounded; rendered fidelity remains unqualified.")));
         }
     }
 
@@ -480,6 +500,7 @@ internal static class BlendAdmission
         {
             cancellationToken.ThrowIfCancellationRequested();
             var material = document.Materials[index];
+            BlendSnormImageAdmission.RequireNormalLayers(document, material, packing);
             var target = new SceneElementRef(SceneElementKind.Material, index);
             rows.Add(Row(target, "sourceCarrier", ModelFidelityOutcome.Metadata, BlendReasonCodes.MaterialSourceCarrier,
                 "The original material and its image/sampler mappings remain in the immutable document snapshot at their original indices. Native material owners use fake users, including unused resources; no triangle binding is invented."));
@@ -501,13 +522,15 @@ internal static class BlendAdmission
                     F(
                         $"Source values and {source.Layers.Count} layers of '{Clip(material.Name)}' carried verbatim as mt_material_source.")));
             }
+
             if (BlendClearcoat.IsDeclared(material))
             {
                 var limitation = BlendClearcoat.Limitation(material);
                 rows.Add(Row(target, "clearcoat",
                     limitation is null ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Degraded,
                     limitation is null ? BlendReasonCodes.Clearcoat : BlendReasonCodes.ClearcoatUnsupported,
-                    limitation ?? "Independent linear-red coat weight, linear-green roughness and tangent-space normal feed Principled Coat with IOR 1.5 and white tint. An absent coat map uses the surface normal, independently of the base normal map. This is a material conversion; complete rendered parity remains unverified."));
+                    limitation ??
+                    "Independent linear-red coat weight, linear-green roughness and tangent-space normal feed Principled Coat with IOR 1.5 and white tint. An absent coat map uses the surface normal, independently of the base normal map. This is a material conversion; complete rendered parity remains unverified."));
                 if (limitation is null && material.Source is null)
                 {
                     var coatRoute = BlendPremultipliedTexels.Route(material);
@@ -519,6 +542,7 @@ internal static class BlendAdmission
                         "Coat Normal (independent tangent space)", document, packing, coatRoute, rows);
                 }
             }
+
             if (material.Unlit)
                 rows.Add(Row(target, "shading", ModelFidelityOutcome.Exact, BlendReasonCodes.ShadingUnlit,
                     "Unlit surface: emission-only graph with no lighting response."));
@@ -1323,21 +1347,31 @@ internal static class BlendAdmission
         }
     }
 
-    /// <summary>Reports node presentation and all-phase hierarchy bounds without changing source transforms or clip identities.</summary>
-    /// <param name="document">The unchanged source.</param><param name="nativeAnimation">Whether native animation requires direct matrix layout.</param>
+    /// <summary>
+    ///     Reports node presentation and all-phase hierarchy bounds without changing source transforms or clip
+    ///     identities.
+    /// </summary>
+    /// <param name="document">The unchanged source.</param>
+    /// <param name="nativeAnimation">Whether native animation requires direct matrix layout.</param>
     /// <param name="optionScale">The selected scale used by the actual conversion root.</param>
     /// <param name="rows">The source-indexed report receiving complete bounds or explicit limitations.</param>
-    /// <param name="nativeLayout">The proposed native layout, whose transform evidence remains pending until write-time preparation.</param>
+    /// <param name="nativeLayout">
+    ///     The proposed native layout, whose transform evidence remains pending until write-time
+    ///     preparation.
+    /// </param>
     /// <param name="linearTargets">
     ///     Linear-slot targets, whose object TRS is their written components and whose shared linear-rest rows replace the
     ///     transform row; untargeted linear-slot nodes keep the matrix rows.
     /// </param>
     /// <param name="cancellationToken">Cancels local and hierarchy certification and node reporting.</param>
-    private static void AddNodeRows(ModelDocument document, bool nativeAnimation, double optionScale, List<ModelFidelityRow> rows,
+    private static void AddNodeRows(ModelDocument document, bool nativeAnimation, double optionScale,
+        List<ModelFidelityRow> rows,
         BlendNativeHierarchyLayout? nativeLayout, IReadOnlyList<int> linearTargets, CancellationToken cancellationToken)
     {
         var worlds = nativeLayout is null ? WorldMatrices(document) : Array.Empty<Matrix4x4>();
-        var world = nativeLayout is null ? BlendWorldComposition.Analyze(document, optionScale, cancellationToken) : null;
+        var world = nativeLayout is null
+            ? BlendWorldComposition.Analyze(document, optionScale, cancellationToken)
+            : null;
         var targets = new HashSet<int>(linearTargets);
         for (var index = 0; index < document.Nodes.Count; index++)
         {
@@ -1349,25 +1383,33 @@ internal static class BlendAdmission
                     "Authored hidden rest is retained on the transform controller. Native visibility drivers hide its geometry and descendants; animation can change the local value and restores this rest between clips."));
             if (nativeLayout is not null)
             {
-                rows.Add(BlendNativeFidelity.Pending(target, "transform", "The selected mixed native layout requires complete write-time source and destination comparison."));
-                rows.Add(BlendNativeFidelity.Pending(target, "transform/world-composition", "True rest and every original clip require independent complete hierarchy comparison under the selected native layout."));
+                rows.Add(BlendNativeFidelity.Pending(target, "transform",
+                    "The selected mixed native layout requires complete write-time source and destination comparison."));
+                rows.Add(BlendNativeFidelity.Pending(target, "transform/world-composition",
+                    "True rest and every original clip require independent complete hierarchy comparison under the selected native layout."));
             }
             else
             {
-                var ordinaryWorld = world ?? throw new InvalidOperationException("Ordinary hierarchy admission is missing.");
+                var ordinaryWorld =
+                    world ?? throw new InvalidOperationException("Ordinary hierarchy admission is missing.");
                 // A target's matrix branch would describe a direct or shear-residual layout the importer does not build.
                 if (!targets.Contains(index))
-                    rows.Add(TransformRow(target, node, nativeAnimation || ordinaryWorld.Proof is not null, ordinaryWorld.Proof is not null));
+                    rows.Add(TransformRow(target, node, nativeAnimation || ordinaryWorld.Proof is not null,
+                        ordinaryWorld.Proof is not null));
                 if (ordinaryWorld.Limitations.TryGetValue(index, out var worldLimitation))
                     rows.Add(Row(target, "transform/world-composition", ModelFidelityOutcome.Degraded,
                         BlendReasonCodes.NodeWorldCompositionUnsupported, worldLimitation));
                 else if (ordinaryWorld.Proof is { } proof)
                     rows.Add(Row(target, "transform/world-composition", ModelFidelityOutcome.Approximated,
                         BlendReasonCodes.NodeWorldCompositionBounded,
-                        F($"The complete rest phase and all {proof.PhaseCount - 1} original clips have an analytic output-space matrix bound. True rest is restored for absent tracks. Qualified source parent arithmetic is completed before ideal output conversion; Blender executes identity basis times parent-inverse times its actual parent world. The bound includes every local source/clock/native-curve loss, hierarchy amplification and Float32 products, and the output root's component allowance verified before save. It covers independent clip playback, not action blending, skins, vertices or pixels. Raw source policies and controls remain retained."),
-                        new ModelFidelityBounds("maximum absolute output-space world matrix-component error over rest and every clip",
-                            "matrix-component", proof.MaximumAbsoluteComponentErrors[index], proof.MaximumAbsoluteComponentErrors[index])));
+                        F(
+                            $"The complete rest phase and all {proof.PhaseCount - 1} original clips have an analytic output-space matrix bound. True rest is restored for absent tracks. Qualified source parent arithmetic is completed before ideal output conversion; Blender executes identity basis times parent-inverse times its actual parent world. The bound includes every local source/clock/native-curve loss, hierarchy amplification and Float32 products, and the output root's component allowance verified before save. It covers independent clip playback, not action blending, skins, vertices or pixels. Raw source policies and controls remain retained."),
+                        new ModelFidelityBounds(
+                            "maximum absolute output-space world matrix-component error over rest and every clip",
+                            "matrix-component", proof.MaximumAbsoluteComponentErrors[index],
+                            proof.MaximumAbsoluteComponentErrors[index])));
             }
+
             if (node.Role is { } role && role != SceneNodeRole.Transform)
                 rows.Add(Row(target, "role", ModelFidelityOutcome.Metadata, BlendReasonCodes.NodeRole,
                     F($"Role {role} kept as mt_role; the object is created like any other node.")));
@@ -1425,7 +1467,8 @@ internal static class BlendAdmission
 
             // The composition order matters only where a facing constraint may exist and something can animate under it;
             // an unconstrained camera-facing node's presentation child carries no facing and needs no order row.
-            if (nativeLayout is null && nativeAnimation && BlendBillboardConstraints.EmitsConstraint(node, worlds[index]))
+            if (nativeLayout is null && nativeAnimation &&
+                BlendBillboardConstraints.EmitsConstraint(node, worlds[index]))
                 rows.Add(Row(target, "presentation/animation-order", ModelFidelityOutcome.Metadata,
                     BlendReasonCodes.BillboardAnimationOrder,
                     "The node's controller object keeps its exact transform and every action; the camera-facing constraint is on its presentation child '.mt_facing', which Blender evaluates after the animated local transforms of the node and its ancestors and before the node's children and primitives. " +
@@ -1530,9 +1573,16 @@ internal static class BlendAdmission
     }
 
     /// <summary>Describes the actual authored-TRS, direct-matrix or decomposed static layout selected by the importer.</summary>
-    /// <param name="target">The exact original node identity.</param><param name="node">Its unchanged local declaration.</param>
-    /// <param name="directMatrixLayout">Whether native animation or a certified native hierarchy selects evaluation layout four.</param>
-    /// <param name="certifiedNativeHierarchy">Whether every rest/clip phase uses the certified complete-matrix layout, retaining authored TRS as metadata.</param>
+    /// <param name="target">The exact original node identity.</param>
+    /// <param name="node">Its unchanged local declaration.</param>
+    /// <param name="directMatrixLayout">
+    ///     Whether native animation or a certified native hierarchy selects evaluation layout
+    ///     four.
+    /// </param>
+    /// <param name="certifiedNativeHierarchy">
+    ///     Whether every rest/clip phase uses the certified complete-matrix layout,
+    ///     retaining authored TRS as metadata.
+    /// </param>
     /// <returns>The corresponding local-transform fidelity row.</returns>
     private static ModelFidelityRow TransformRow(SceneElementRef target, SceneNode node, bool directMatrixLayout,
         bool certifiedNativeHierarchy)
@@ -1590,9 +1640,13 @@ internal static class BlendAdmission
     /// <param name="rows">The ordered fidelity rows receiving source-indexed animation outcomes.</param>
     /// <param name="cancellationToken">Cancels between clips and source declarations.</param>
     /// <param name="preparation">The plan-owned completed SRT conversions, independent of clip labels and metadata.</param>
-    /// <param name="nativeLayout">The proposed native layout, retaining every original clip as pending until complete geometry is established.</param>
+    /// <param name="nativeLayout">
+    ///     The proposed native layout, retaining every original clip as pending until complete geometry
+    ///     is established.
+    /// </param>
     private static void AddAnimationRows(ModelDocument document, List<ModelFidelityRow> rows,
-        BlendGrannySrtPreparation preparation, BlendNativeHierarchyLayout? nativeLayout, CancellationToken cancellationToken)
+        BlendGrannySrtPreparation preparation, BlendNativeHierarchyLayout? nativeLayout,
+        CancellationToken cancellationToken)
     {
         var skins = nativeLayout is null ? BlendAnimationSkinAdmission.Create(document, cancellationToken) : null;
         var presentation = BlendAnimationPresentationAdmission.Create(document, cancellationToken);
@@ -1603,7 +1657,8 @@ internal static class BlendAdmission
             var clip = document.Animations[index];
             var unsupported = nativeLayout is null
                 ? BlendAnimationAdmission.Unsupported(document, clip, skins!, presentation, cancellationToken)
-                : BlendAnimationAdmission.UnsupportedForNative(document, clip, nativeLayout, presentation, cancellationToken);
+                : BlendAnimationAdmission.UnsupportedForNative(document, clip, nativeLayout, presentation,
+                    cancellationToken);
             var supported = unsupported is null;
             var effects = supported
                 ? presentation.Effects(clip, cancellationToken)
@@ -1611,12 +1666,13 @@ internal static class BlendAdmission
             if (nativeLayout is not null)
                 rows.Add(BlendNativeFidelity.Pending(new SceneElementRef(SceneElementKind.Animation, index), "clip",
                     "This complete original clip requires write-time native hierarchy and geometry comparison before numeric execution can be assessed."));
-            else rows.Add(Row(new SceneElementRef(SceneElementKind.Animation, index), "clip",
-                supported ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Dropped,
-                supported ? BlendReasonCodes.AnimationNativeCurves : BlendReasonCodes.LaterCut1b,
-                supported
-                    ? "Complete admitted channels become editable native actions on independent grids. Seconds map to Float32 frames at 32 FPS; cubic derivatives become free Bezier handles with native Float32 rounding. Animated skins retain affine inverse binds or joint-local identity, authored joint TRS including scale, and normalized complete influence lanes. Engine and renderer fidelity remain separate."
-                    : F($"Clip '{Clip(clip.Name)}' is not written: {unsupported}")));
+            else
+                rows.Add(Row(new SceneElementRef(SceneElementKind.Animation, index), "clip",
+                    supported ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Dropped,
+                    supported ? BlendReasonCodes.AnimationNativeCurves : BlendReasonCodes.LaterCut1b,
+                    supported
+                        ? "Complete admitted channels become editable native actions on independent grids. Seconds map to Float32 frames at 32 FPS; cubic derivatives become free Bezier handles with native Float32 rounding. Animated skins retain affine inverse binds or joint-local identity, authored joint TRS including scale, and normalized complete influence lanes. Engine and renderer fidelity remain separate."
+                        : F($"Clip '{Clip(clip.Name)}' is not written: {unsupported}")));
             var target = new SceneElementRef(SceneElementKind.Animation, index);
             if (effects.Count != 0)
             {
@@ -1690,7 +1746,8 @@ internal static class BlendAdmission
                 if (nativeLayout is not null && clip.MatrixTracks[track].Granny2Srt is not null)
                     rows.Add(BlendNativeFidelity.Pending(target, F($"animation/matrix-tracks/{track}/components"),
                         "Raw Granny 2 controls and source clocks require complete adaptive native-key preparation and phase geometry comparison."));
-                else if (supported && BlendBillboardConstraints.IsCameraFacing(matrixNode) && matrixNode.LocalTrs is null)
+                else if (supported && BlendBillboardConstraints.IsCameraFacing(matrixNode) &&
+                         matrixNode.LocalTrs is null)
                     rows.Add(Row(target, F($"animation/matrix-tracks/{track}/components"),
                         ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationMatrixLocation,
                         "Every key keeps the camera-facing node's rest basis, so the curve's translation lanes (M41..M43) drive the decomposed controller's location F-curves; the constant basis stays in the controller's decomposed rotation and scale and any shear residual on the constant pivot empty, never applied twice. Source endpoint and knot-selection policies are retained on representable Float32 times; discontinuities may use adjacent-float bridges."));
@@ -1726,7 +1783,8 @@ internal static class BlendAdmission
                     else if (curve.TransformTrack?.GrannyCurve is not null)
                         rows.AddRange(BlendAnimationGrannyFidelity.Rows(target, curve, cancellationToken));
                     else if (curve.MatrixTrack?.GrannySrt is not null)
-                        rows.AddRange(BlendAnimationGrannySrtFidelity.Rows(target, curve, cancellationToken, preparation));
+                        rows.AddRange(
+                            BlendAnimationGrannySrtFidelity.Rows(target, curve, cancellationToken, preparation));
                     else if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
                         rows.Add(QuaternionPolynomialRow(target, curve, cancellationToken));
                     else if (BlendAnimationGamebryoCurves.IsGamebryo(curve))

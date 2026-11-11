@@ -22,7 +22,7 @@ internal sealed class ModelGltfImagePlan
     ///     recipes.
     /// </param>
     /// <param name="maximumPngBytes">The encoded PNG output allocation bound.</param>
-    /// <param name="normal">The explicitly admitted unsigned normal-Z rule, if present.</param>
+    /// <param name="normal">The explicitly admitted signed or unsigned normal-Z rule, if present.</param>
     /// <param name="dds">Selected DDS encoded metadata, if applicable.</param>
     /// <param name="limitationCode">A concrete unsupported reason, or null for a supported recipe.</param>
     /// <param name="pixelLimitationCode">A limitation specific to RGBA8 preparation, independent of encoded preservation.</param>
@@ -60,7 +60,7 @@ internal sealed class ModelGltfImagePlan
     /// <summary>The selected original, standard or derived payload; null selects the legacy PNG bytes.</summary>
     internal SceneImagePayload? Payload { get; }
 
-    /// <summary>png-copy, dds-to-png, dds16-to-png or tga-to-png for supported plans.</summary>
+    /// <summary>The explicit preservation, integer conversion or signed-normal PNG16 recipe.</summary>
     internal string Recipe { get; }
 
     /// <summary>The validated level-zero width.</summary>
@@ -81,7 +81,7 @@ internal sealed class ModelGltfImagePlan
     /// <summary>The conservative encoded-output bound, covering preserved PNG or sample-precision-matched PNG encoding.</summary>
     internal long MaximumPngBytes { get; }
 
-    /// <summary>The single explicitly admitted unsigned-RG normal reconstruction rule, if any.</summary>
+    /// <summary>The single explicitly admitted RG normal reconstruction rule, if any.</summary>
     internal SceneNormalZReconstruction? Normal { get; }
 
     /// <summary>The selected DDS metadata, without a source payload owner.</summary>
@@ -92,6 +92,12 @@ internal sealed class ModelGltfImagePlan
 
     /// <summary>Whether the selected recipe admits RGBA8 preparation, independently of encoded preservation support.</summary>
     internal bool CanPreparePixels => IsSupported && PixelLimitationCode is null;
+
+    /// <summary>Whether DDS16 or explicitly interpreted signed BC5 admits independent RGBA16 preparation.</summary>
+    internal bool CanPreparePixels16 => IsSupported && Recipe is "dds16-to-png" or "dds-snorm-normal-to-png16";
+
+    /// <summary>Whether normal channel processing can retain the selected sample precision.</summary>
+    internal bool CanPrepareNormalPixels => CanPreparePixels || CanPreparePixels16;
 
     /// <summary>An explicit higher-precision or allocation limitation for pixel preparation, or null.</summary>
     internal string? PixelLimitationCode { get; }

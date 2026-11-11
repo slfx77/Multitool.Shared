@@ -26,6 +26,9 @@ public static class DdsImageFormatIds
     /// <summary>Legacy BC5U unsigned two-channel blocks.</summary>
     public const string Bc5U = "dds.bc5u";
 
+    /// <summary>Legacy BC5S signed two-channel blocks, admitted only by explicit signed inspection and Float32 decoding.</summary>
+    public const string Bc5S = "dds.bc5s";
+
     /// <summary>Legacy RGB or RGBA data interpreted through validated masks.</summary>
     public const string RgbMasks = "dds.rgb-masks";
 
@@ -85,6 +88,9 @@ public static class DdsImageFormatIds
 
     /// <summary>DXGI 83: BC5_UNORM.</summary>
     public const string Bc5Unorm = "dds.dxgi.bc5-unorm";
+
+    /// <summary>DXGI 84: BC5_SNORM, admitted only by explicit signed inspection and Float32 decoding.</summary>
+    public const string Bc5Snorm = "dds.dxgi.bc5-snorm";
 
     /// <summary>DXGI 85: B5G6R5_UNORM.</summary>
     public const string Bgr565Unorm = "dds.dxgi.b5g6r5-unorm";

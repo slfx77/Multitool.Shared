@@ -889,6 +889,13 @@ def _image_color_space(entry, image_index):
     the sample in the node graph. Alpha-mode variants retain that same
     color space. An unbound image (no value) follows its descriptor's declared color space.
     """
+    original = entry.get("descriptor") or {}
+    selected = entry.get("payloadDescriptor") or {}
+    if (entry.get("packing") == "Derivation" and
+            (original.get("pixelFormatNamespace"), original.get("pixelFormatCode")) in (("DXGI", "84"), ("FourCC", "BC5S")) and
+            selected.get("pixelFormatNamespace") == "OpenEXR" and selected.get("pixelFormatCode") == "FLOAT"):
+        # Signed numeric lanes cannot round-trip through a color transform, including on a mixed-role image.
+        return "Non-Color"
     declared = entry.get("colorSpace")
     if declared is not None:
         text = str(declared).replace("-", "").replace("_", "").replace(" ", "").lower()
@@ -2247,6 +2254,61 @@ def _material_property(g, kind, original):
     return g.combine(*sockets) if len(sockets) == 3 else sockets[0]
 
 
+def _signed_normal_rule(ctx, binding):
+    """Identify the admitted signed numeric projection; unrelated bindings retain their original sample domain."""
+    if ctx is None:
+        return None
+    entries = ctx.manifest.get("images") or []
+    index = _optional_int((binding or {}).get("image"), -1)
+    if not 0 <= index < len(entries):
+        raise PackageError("A normal binding names an absent image.")
+    image = entries[index]
+    descriptor = image.get("descriptor") or {}
+    selected = image.get("payloadDescriptor") or {}
+    identity = (descriptor.get("pixelFormatNamespace"), descriptor.get("pixelFormatCode"))
+    if (image.get("packing") != "Derivation" or identity not in (("DXGI", "84"), ("FourCC", "BC5S"))
+            or selected.get("pixelFormatNamespace") != "OpenEXR" or selected.get("pixelFormatCode") != "FLOAT"):
+        return None
+    transforms = image.get("displayTransforms") or []
+    if (len(transforms) != 1 or transforms[0].get("type") != "SceneNormalZReconstruction"
+            or transforms[0].get("inputSigned") is not True or type(transforms[0].get("positiveZ")) is not bool):
+        raise PackageError("Signed BC5 normals require their explicit signed NormalZ declaration.")
+    return transforms[0]
+
+
+def _signed_normal_color(g, ctx, binding, sampled):
+    """Reconstruct Z after filtering signed XY, then encode for Blender's ordinary tangent normal node."""
+    rule = _signed_normal_rule(ctx, binding)
+    if rule is None:
+        return sampled
+    x, y, _ = g.separate(sampled)
+    length2 = _add_f(g, _mul_f(g, x, x), _mul_f(g, y, y))
+    z = g.math("SQRT", g.math("MAXIMUM", _sub_f(g, 1.0, length2), 0.0))
+    if not rule["positiveZ"]:
+        z = _mul_f(g, z, -1.0)
+    return g.combine(_mul_f(g, _add_f(g, x, 1.0), 0.5),
+                     _mul_f(g, _add_f(g, y, 1.0), 0.5),
+                     _mul_f(g, _add_f(g, z, 1.0), 0.5))
+
+
+def _signed_normal_chain_color(g, ctx, layers, chain, sampled):
+    """Only a single identity normal occurrence can preserve this signed image's declared interpretation."""
+    if ctx is None:
+        return sampled
+    occurrences = [layer for layer in layers if ROLE_CHAIN.get(_enum(layer.get("role"), LAYER_ROLES,
+                  what="layer role")) == chain]
+    signed = [layer for layer in occurrences if _signed_normal_rule(ctx, layer.get("binding")) is not None]
+    if not signed:
+        return sampled
+    layer = signed[0]
+    if (len(occurrences) != 1 or layer.get("coordinateGenerator") is not None or layer.get("vertexFactor") is not None
+            or layer.get("clampSample", False) or any(
+                (projection := _clearcoat_layer_projection(layer, channel)) is None or projection[1] != 1.0
+                for channel in range(3))):
+        raise PackageError("Signed BC5 normals require one unscaled identity-channel normal layer.")
+    return _signed_normal_color(g, ctx, layer.get("binding"), sampled)
+
+
 def _layered_surface(g, ctx, entry, source, surface):
     """Fill the surface from the ordered source layers with Shared's per-role accumulators."""
     layers = _material_layers(entry)
@@ -2263,6 +2325,7 @@ def _layered_surface(g, ctx, entry, source, surface):
 
     normal, _, normal_layers = _run_chain(g, ctx, layers, "normal", (1.0, 1.0, 1.0), 1.0)
     if normal_layers:
+        normal = _signed_normal_chain_color(g, ctx, layers, "normal", normal)
         green = ((source.get("normalGreen") or {}).get("green"))
         scale = _optional_float(source.get("normalScale"), _optional_float(entry.get("normalScale"), 1.0))
         surface.normal = _normal_map(g, normal, _first_chain_uv_set(layers, "normal"),
@@ -2313,7 +2376,8 @@ def _portable_surface(g, ctx, entry, surface):
 
     sampled = _sample(g, ctx, entry["normalTexture"], False) if entry.get("normalTexture") else None
     if sampled is not None:
-        surface.normal = _normal_map(g, sampled[0], _binding_uv_set(entry["normalTexture"]), False,
+        normal = _signed_normal_color(g, ctx, entry["normalTexture"], sampled[0])
+        surface.normal = _normal_map(g, normal, _binding_uv_set(entry["normalTexture"]), False,
                                      _optional_float(entry.get("normalScale"), 1.0))
 
     surface.roughness = _optional_float(entry.get("roughnessFactor"), 1.0)
@@ -2360,6 +2424,7 @@ def _clearcoat_surface(g, ctx, entry, surface):
         surface.coat_weight, surface.coat_roughness = _component(g, coat, 0), _component(g, rough, 1)
         normal, _, occurrences = _run_chain(g, ctx, layers, "clearcoatNormal", (1.0, 1.0, 1.0), 1.0)
         if occurrences:
+            normal = _signed_normal_chain_color(g, ctx, layers, "clearcoatNormal", normal)
             surface.coat_normal = _normal_map(g, normal, _first_chain_uv_set(layers, "clearcoatNormal"), False,
                                              _optional_float(source.get("clearcoatNormalScale"), 1.0))
         return
@@ -2375,7 +2440,8 @@ def _clearcoat_surface(g, ctx, entry, surface):
     binding = entry.get("clearcoatNormalTexture")
     sampled = _sample(g, ctx, binding, False) if binding else None
     if sampled is not None:
-        surface.coat_normal = _normal_map(g, sampled[0], _binding_uv_set(binding), False,
+        normal = _signed_normal_color(g, ctx, binding, sampled[0])
+        surface.coat_normal = _normal_map(g, normal, _binding_uv_set(binding), False,
                                          _optional_float(entry.get("clearcoatNormalScale"), 1.0))
     # Unlinked Coat Normal uses the surface normal, never the base's independently perturbed normal.
 

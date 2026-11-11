@@ -12,7 +12,8 @@ def _load_functions():
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
     wanted = {"_Surface", "_portable_surface", "_layered_surface", "_run_chain", "_principled_closure",
-              "_ordinary_transmission_limitation", "_source_transmission_declared", "_transmission_layer_projection"}
+              "_ordinary_transmission_limitation", "_source_transmission_declared", "_transmission_layer_projection",
+              "_signed_normal_rule", "_signed_normal_color", "_signed_normal_chain_color"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in wanted]
     if {node.name for node in selected} != wanted:
         raise AssertionError("The importer no longer exposes the expected transmission construction functions.")

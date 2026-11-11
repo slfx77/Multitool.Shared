@@ -47,16 +47,25 @@ internal static class ModelGltfAdmission
         if (!coordinates.IsSupported) limitations.Add(coordinates.Description);
         if (!layers.IsSupported) limitations.Add(layers.Limitation!);
         if (!draw.IsSupported) limitations.Add(draw.Limitation!);
-        var granny2Rows = new ModelFidelityReport(ModelGltfGranny2Admission.Rows(source, cancellationToken), cancellationToken);
+        var granny2Rows =
+            new ModelFidelityReport(ModelGltfGranny2Admission.Rows(source, cancellationToken), cancellationToken);
         ModelDocument? granny2Static = null;
         if (granny2Rows.Rows.Count != 0)
         {
-            try { granny2Static = ModelGltfGranny2StaticLowering.Prepare(source, draw, cancellationToken); }
-            catch (NotSupportedException error) { limitations.Add(error.Message); }
+            try
+            {
+                granny2Static = ModelGltfGranny2StaticLowering.Prepare(source, draw, cancellationToken);
+            }
+            catch (NotSupportedException error)
+            {
+                limitations.Add(error.Message);
+            }
+
             if (granny2Static is null)
                 return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images,
                     new Dictionary<int, ModelGltfAffineNode>(), granny2Rows, limitations, cancellationToken);
         }
+
         var representation = granny2Static ?? source;
         var linearTargets = SceneLinearRestFidelity.Targets(source, cancellationToken);
         var linearTargetSet = new HashSet<int>(linearTargets);
@@ -71,7 +80,8 @@ internal static class ModelGltfAdmission
         ModelGltfHierarchyProof? hierarchy = null;
         string? hierarchyFailure = null;
         if (granny2Static is null && (grannySrt.Targets.Count != 0 ||
-            source.Nodes.Any(static node => node.WorldComposition != SceneWorldComposition.Standard)))
+                                      source.Nodes.Any(static node =>
+                                          node.WorldComposition != SceneWorldComposition.Standard)))
         {
             if (linearTargets.Count != 0)
             {
@@ -80,12 +90,21 @@ internal static class ModelGltfAdmission
             }
             else
             {
-                try { hierarchy = ModelGltfHierarchyProof.Analyze(source, coordinates, layers, draw, grannySrt, options, cancellationToken); }
-                catch (NotSupportedException error) { hierarchyFailure = error.Message; limitations.Add(error.Message); }
+                try
+                {
+                    hierarchy = ModelGltfHierarchyProof.Analyze(source, coordinates, layers, draw, grannySrt, options,
+                        cancellationToken);
+                }
+                catch (NotSupportedException error)
+                {
+                    hierarchyFailure = error.Message;
+                    limitations.Add(error.Message);
+                }
             }
         }
         else if (granny2Static is not null && linearTargets.Count != 0)
             limitations.Add(LinearRestHierarchyLimitation);
+
         var storedScales = new Dictionary<(int Clip, int Node), Vector3>();
         var negatedScales = new HashSet<(int Clip, int Node)>();
         ReflectedScaleKeys(source, linearTargets, storedScales, negatedScales, cancellationToken);
@@ -101,11 +120,14 @@ internal static class ModelGltfAdmission
         var rows = new ModelFidelityReport(featureRows, cancellationToken);
         return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images, affineNodes,
             rows,
-            limitations, cancellationToken) { SignedLanes = signedLanes, GrannySrt = grannySrt, HierarchyProof = hierarchy,
-                Granny2StaticDestination = granny2Static,
-                Granny2PreparationWork = SceneSourcePoseBounds.MaximumWorkItems - preparationBudget.RemainingSourceWork,
-                LinearRestTargets = linearTargets, LinearRestStoredScales = storedScales,
-                LinearRestNegatedScales = negatedScales };
+            limitations, cancellationToken)
+        {
+            SignedLanes = signedLanes, GrannySrt = grannySrt, HierarchyProof = hierarchy,
+            Granny2StaticDestination = granny2Static,
+            Granny2PreparationWork = SceneSourcePoseBounds.MaximumWorkItems - preparationBudget.RemainingSourceWork,
+            LinearRestTargets = linearTargets, LinearRestStoredScales = storedScales,
+            LinearRestNegatedScales = negatedScales
+        };
     }
 
     /// <summary>
@@ -201,12 +223,18 @@ internal static class ModelGltfAdmission
     /// <param name="affineNodes">Measured static matrix factorization recipes.</param>
     /// <param name="signedLanes">The measured displacement of each drawn primitive's signed-lane lowering.</param>
     /// <param name="grannySrt">Exact typed-source factors and local certificates, before hierarchy admission.</param>
-    /// <param name="hierarchy">Completed selected hierarchy, rigid/skin position and authored-direction evidence, when required and supported.</param>
+    /// <param name="hierarchy">
+    ///     Completed selected hierarchy, rigid/skin position and authored-direction evidence, when
+    ///     required and supported.
+    /// </param>
     /// <param name="hierarchyFailure">The actual missing certificate or exceeded bound, without replacing the source.</param>
     /// <param name="options">Output scaling used by the pending static position budget.</param>
     /// <param name="limitations">Receives unsupported source behaviors.</param>
     /// <param name="token">Cancels feature traversal.</param>
-    /// <param name="representation">Same-index destination candidate for explicitly converted native rest/skin representations.</param>
+    /// <param name="representation">
+    ///     Same-index destination candidate for explicitly converted native rest/skin
+    ///     representations.
+    /// </param>
     /// <param name="linearTargets">Linear-slot targets, written as components and reported by the linear-rest rows.</param>
     /// <param name="linearRest">The shared linear-rest rows and any derived reflected-slot scale rows.</param>
     /// <returns>Original-indexed fixed feature keys, with pixel work explicitly pending.</returns>
@@ -223,7 +251,8 @@ internal static class ModelGltfAdmission
         foreach (var row in draw.Fidelity) yield return row;
         foreach (var row in grannySrt.Fidelity) yield return row;
         if (hierarchy is not null)
-            foreach (var row in hierarchy.Rows(options, token)) yield return row;
+            foreach (var row in hierarchy.Rows(options, token))
+                yield return row;
         foreach (var row in ModelGltfCarriers.Plan(source, token)) yield return row;
         foreach (var row in ModelGltfSamplerFidelity.Rows(source, token)) yield return row;
         foreach (var row in ModelGltfCameras.Plan(source, coordinates.RoundedFactor, limitations, token))
@@ -284,14 +313,14 @@ internal static class ModelGltfAdmission
             // fire; the two pixel-precision limitations still apply.
             if (!images.TryGetValue(normal.Normal.ImageIndex, out var normalImage))
                 limitations.Add("The normal-map conversion requires a normal image whose content is unresolved.");
-            else if (!normalImage.CanPreparePixels)
+            else if (!normalImage.CanPrepareNormalPixels)
                 limitations.Add(
                     "The normal-map conversion requires pixels at a precision this writer cannot yet prepare.");
             if (normal.Specular is not { } companion) continue;
             if (!images.TryGetValue(companion.ImageIndex, out var companionImage))
                 limitations.Add(
                     "The normal-map scalar companion requires an image whose content is unresolved.");
-            else if (!companionImage.CanPreparePixels)
+            else if (!companionImage.CanPrepareNormalPixels)
                 limitations.Add(
                     "The normal-map scalar companion requires pixels at a precision this writer cannot yet prepare.");
         }
@@ -309,7 +338,8 @@ internal static class ModelGltfAdmission
                         "Ordinary rest and animation helpers retain original node identities. Separate complete rest and clip geometry rows bound the retained drawn placements against original native worlds; they do not establish independent matrix equality or geometry fidelity for detached nodes. Original policies and controls remain source metadata.");
                 else if (hierarchy is null)
                 {
-                    var reason = hierarchyFailure ?? "No complete native GLB hierarchy and geometry bound is established.";
+                    var reason = hierarchyFailure ??
+                                 "No complete native GLB hierarchy and geometry bound is established.";
                     limitations.Add(reason);
                     yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
                         "transform/world-composition", ModelFidelityOutcome.Degraded,
@@ -321,6 +351,7 @@ internal static class ModelGltfAdmission
                         "node.world-composition-unselected",
                         "The node is outside all selected scenes. Its original policy is retained as nonexecuting source metadata; no output-space hierarchy or position bound is claimed for this detached node.");
             }
+
             if (!node.Visible)
                 yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "visibility/rest",
                     ModelFidelityOutcome.Converted,
@@ -464,8 +495,10 @@ internal static class ModelGltfAdmission
             var metadataOnly = (selectionChanged || animation.Clock is not null || animation.Events.Count != 0 ||
                                 declaredChannels) &&
                                animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 && !playback;
-            var unsupported = animation.MatrixTracks.Any(static track => track.GrannySrt is null && track.Granny2Srt is null &&
-                                  !ModelGltfSingletonMatrix.IsSupported(track)) || animation.TransformBases.Count != 0 ||
+            var unsupported = animation.MatrixTracks.Any(static track =>
+                                  track.GrannySrt is null && track.Granny2Srt is null &&
+                                  !ModelGltfSingletonMatrix.IsSupported(track)) ||
+                              animation.TransformBases.Count != 0 ||
                               (!playback && !metadataOnly);
             if (unsupported)
                 limitations.Add(

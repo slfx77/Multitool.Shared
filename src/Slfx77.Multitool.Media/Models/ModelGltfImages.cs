@@ -63,8 +63,8 @@ internal static class ModelGltfImages
     ///     allocations.
     /// </param>
     /// <param name="retainPreparedPixels">
-    ///     Retains already decoded RGBA8 DDS/TGA pixels for another admitted consumer; never
-    ///     narrows DDS16 or forces PNG-copy decoding.
+    ///     Retains already decoded DDS/TGA pixels at their prepared width for another admitted consumer;
+    ///     never narrows DDS16/signed normals or forces PNG-copy decoding.
     /// </param>
     /// <param name="cancellationToken">Cancels decoding, normalization and PNG encoding.</param>
     /// <returns>A PNG-only image with no native source object, unused mips or display rules.</returns>
@@ -89,16 +89,17 @@ internal static class ModelGltfImages
             return new ModelGltfImageResult(preserved, plan.Fidelity);
         }
 
-        var wide = plan.Recipe == "dds16-to-png";
+        var wide = plan.CanPreparePixels16;
         byte[] png;
         ModelFidelityRow[] rows;
         DecodedImage? retainedPixels = null;
+        Rgba16Image? retainedPixels16 = null;
         if (wide)
         {
-            var decoded = DdsImageDecoder.DecodeRgba16(plan.Content,
-                checked((long)plan.Width * plan.Height * 8), cancellationToken);
-            png = PngExporter.Encode(decoded, cancellationToken);
-            rows = plan.Fidelity.ToArray();
+            var prepared = PreparePixels16(plan, maximumWorkingBytes, cancellationToken);
+            png = PngExporter.Encode(prepared.Image, cancellationToken);
+            rows = prepared.Fidelity.ToArray();
+            if (retainPreparedPixels) retainedPixels16 = prepared.Image;
         }
         else
         {
@@ -110,13 +111,58 @@ internal static class ModelGltfImages
 
         if (png.LongLength > plan.MaximumPngBytes)
             throw new InvalidDataException("The PNG encoder exceeded its admitted encoded-output bound.");
-        ReplaceRow(rows, "pixels", Row(plan.SourceImageIndex, "pixels", ModelFidelityOutcome.Converted,
-            "image.level-zero-png", wide
-                ? "Selected level-zero unsigned sixteen-bit RGBA samples are encoded as PNG16 exactly, including transparent RGB, without color-space conversion or alpha rewriting."
-                : "Selected level-zero samples are encoded as PNG; shared integer component expansion is retained without color-space conversion."));
+        if (plan.Recipe != "dds-snorm-normal-to-png16")
+            ReplaceRow(rows, "pixels", Row(plan.SourceImageIndex, "pixels", ModelFidelityOutcome.Converted,
+                "image.level-zero-png", wide
+                    ? "Selected level-zero unsigned sixteen-bit RGBA samples are encoded as PNG16 exactly, including transparent RGB, without color-space conversion or alpha rewriting."
+                    : "Selected level-zero samples are encoded as PNG; shared integer component expansion is retained without color-space conversion."));
         var output = new SceneImage(plan.Source.Name, png);
         cancellationToken.ThrowIfCancellationRequested();
-        return new ModelGltfImageResult(output, rows, retainedPixels);
+        return new ModelGltfImageResult(output, rows, retainedPixels, retainedPixels16);
+    }
+
+    /// <summary>Prepares admitted DDS16 or explicitly declared signed-BC5 normal samples without RGBA8 narrowing.</summary>
+    /// <param name="plan">The exact source-bound higher-precision recipe.</param>
+    /// <param name="maximumWorkingBytes">The complete inclusive preparation and encoding allowance.</param>
+    /// <param name="cancellationToken">Cancels admission, decoding and signed-normal reconstruction.</param>
+    /// <returns>Owned RGBA16 with exact integer conversion or measured signed-normal quantization rows.</returns>
+    /// <exception cref="NotSupportedException">The source has no admitted sixteen-bit preparation path.</exception>
+    internal static ModelGltfPixel16Result PreparePixels16(ModelGltfImagePlan plan, long maximumWorkingBytes,
+        CancellationToken cancellationToken = default)
+    {
+        Admit(plan, maximumWorkingBytes, cancellationToken);
+        if (!plan.CanPreparePixels16)
+            throw new NotSupportedException("The selected image has no admitted RGBA16 preparation path.");
+        var rows = plan.Fidelity.ToArray();
+        Rgba16Image image;
+        if (plan.Recipe == "dds-snorm-normal-to-png16")
+        {
+            var decoded = DdsImageDecoder.DecodeRgbaFloat(plan.Content,
+                checked((long)plan.Width * plan.Height * 16), cancellationToken);
+            var prepared = ModelGltfSignedNormalPixels.Prepare(decoded, plan.Normal!.PositiveZ, cancellationToken);
+            image = prepared.Image;
+            foreach (var feature in new[] { "pixels", "pixels/signed-store" })
+                ReplaceRow(rows, feature, Row(plan.SourceImageIndex, feature, ModelFidelityOutcome.Approximated,
+                    "image.signed-normal-png16-quantized",
+                    "Decoded signed Float32 R/G and declared reconstructed Z are mapped to PNG16 without RGBA8 narrowing or color transfer. The measured error covers stored normal components only; runtime filtering and mip behavior are not bounded.",
+                    SignedNormalBounds(prepared.MaximumError)));
+            ReplaceRow(rows, "display/0/normal-z", Row(plan.SourceImageIndex, "display/0/normal-z",
+                ModelFidelityOutcome.Approximated, "image.signed-normal-z-quantized",
+                "The declared signed-RG hemisphere supplies Z. Its PNG16 store error is measured against binary64 reconstruction; this does not establish source rendering or filtering parity.",
+                SignedNormalBounds(prepared.MaximumZError)));
+        }
+        else
+        {
+            image = DdsImageDecoder.DecodeRgba16(plan.Content, checked((long)plan.Width * plan.Height * 8),
+                cancellationToken);
+            ReplaceRow(rows, "pixels", Row(plan.SourceImageIndex, "pixels", ModelFidelityOutcome.Converted,
+                "image.level-zero-rgba16", "Selected unsigned sixteen-bit RGBA samples are retained exactly without color transfer or alpha rewriting."));
+        }
+
+        if (image.Width != plan.Width || image.Height != plan.Height)
+            throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
+        cancellationToken.ThrowIfCancellationRequested();
+        return new ModelGltfPixel16Result(image, Array.AsReadOnly(rows));
     }
 
     /// <summary>Decodes admitted PNG/DDS/TGA pixels once for optional material-dependent processing before PNG encoding.</summary>
@@ -221,6 +267,8 @@ internal static class ModelGltfImages
                         "The image has no supported original, lossless standard or explicit produced PNG/DDS/TGA representation.");
         DdsImageInfo? dds = null;
         string? pixelLimitationCode = null;
+        var signedNormal = source?.DisplayTransforms.Count == 1 &&
+                           source.DisplayTransforms[0] is SceneNormalZReconstruction { InputSigned: true };
         (int Width, int Height) dimensions;
         if (recipe == "png-copy")
         {
@@ -232,12 +280,21 @@ internal static class ModelGltfImages
         else if (recipe == "tga-to-png") dimensions = ModelGltfImageHeaders.Tga(bytes, cancellationToken);
         else
         {
-            dds = DdsImageDecoder.Inspect(bytes, cancellationToken);
+            dds = signedNormal
+                ? DdsImageDecoder.InspectBc5Snorm(bytes, cancellationToken)
+                : DdsImageDecoder.Inspect(bytes, cancellationToken);
             if (dds.AlphaMode is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
                 throw new NotSupportedException(
                     "DDS alpha interpretation requires explicit material-dependent lowering.");
             var layout = dds.Layout;
-            if (dds.FormatId == DdsImageFormatIds.Rgba16Unorm)
+            if (signedNormal)
+            {
+                if (descriptor?.ColorSpace == SceneColorSpace.Srgb)
+                    throw new NotSupportedException("Signed normal data cannot also declare an sRGB color transfer.");
+                recipe = "dds-snorm-normal-to-png16";
+                pixelLimitationCode = "image.signed-normal-higher-precision";
+            }
+            else if (dds.FormatId == DdsImageFormatIds.Rgba16Unorm)
             {
                 recipe = "dds16-to-png";
                 pixelLimitationCode = "image.dds-higher-precision";
@@ -261,9 +318,9 @@ internal static class ModelGltfImages
         {
             if (source.DisplayTransforms.Count != 1 ||
                 source.DisplayTransforms[0] is not SceneNormalZReconstruction declared ||
-                declared.InputSigned || dds?.Compression != "BC5")
+                (declared.InputSigned ? recipe != "dds-snorm-normal-to-png16" : dds?.Compression != "BC5"))
                 throw new NotSupportedException(
-                    "Image preparation supports only one explicit unsigned BC5 normal-Z rule; other display rules need material-dependent lowering.");
+                    "Image preparation requires one explicit BC5 normal-Z rule matching its signed or unsigned storage; other display rules need material-dependent lowering.");
             normal = declared;
         }
 
@@ -278,6 +335,17 @@ internal static class ModelGltfImages
                     ? "The selected complete PNG is preserved byte-for-byte, including its palette and encoded metadata."
                     : "The admitted selected level zero still requires shared pixel decoding and PNG encoding.")
         };
+        if (signedNormal)
+        {
+            rows.Add(Row(index, "pixels/signed-decode", ModelFidelityOutcome.Approximated,
+                "image.bc5-snorm-float32-rounded",
+                "The shared signed BC5 decoder rounds each rational R/G sample to Float32. The established signed-component store bound is 2^-25; this separate bound does not include nonlinear Z propagation or runtime filtering. Subsequent PNG16 errors reference those decoded Float32 samples.",
+                new ModelFidelityBounds("bc5-snorm-float32-store", "signed-normal-component",
+                    1d / 33554432, 1d / 33554432)));
+            rows.Add(Row(index, "pixels/signed-store", null, "image.signed-normal-png16-pending",
+                "PNG16 sample quantization must be measured independently of whether the initial PNG survives material-specific channel preparation and resource compaction.",
+                SignedNormalBounds()));
+        }
         if (selection == "standard")
             rows.Add(Row(index, "representation", ModelFidelityOutcome.Converted, "image.reader-lossless-standard",
                 "The reader supplied a lossless standard representation. Its encoded structure and known dimensions were checked; the reader owns equivalence with the original payload."));
@@ -301,10 +369,15 @@ internal static class ModelGltfImages
                 "The prepared image omits source extras instead of embedding native or unneeded payload metadata."));
         if (normal is not null)
             rows.Add(Row(index, "display/0/normal-z", null, "image.normal-z-pending",
-                "The typed unsigned-RG rule selects the Z hemisphere; output quantization must be measured during preparation.",
-                new ModelFidelityBounds("normalized-z-quantization", "normalized-channel", NormalZError)));
+                "The typed RG rule selects the component domain and Z hemisphere; output quantization must be measured during preparation.",
+                signedNormal ? SignedNormalBounds() :
+                    new ModelFidelityBounds("normalized-z-quantization", "normalized-channel", NormalZError)));
         var retained = RetainedBytes(image);
-        var rgbaBytes = checked((long)dimensions.Width * dimensions.Height * (recipe == "dds16-to-png" ? 8 : 4));
+        var rgbaBytes = checked((long)dimensions.Width * dimensions.Height *
+                                (recipe is "dds16-to-png" or "dds-snorm-normal-to-png16" ? 8 : 4));
+        var floatBytes = signedNormal ? checked((long)dimensions.Width * dimensions.Height * 16) : 0;
+        if (floatBytes > Array.MaxLength)
+            throw new NotSupportedException("Signed normal Float32 pixels exceed the managed array limit.");
         var maximumPng = checked(rgbaBytes + dimensions.Height + rgbaBytes / 128 + 1024 * 1024);
         if (recipe == "png-copy") maximumPng = Math.Max(bytes.Length, maximumPng);
         if (rgbaBytes > Array.MaxLength)
@@ -316,7 +389,7 @@ internal static class ModelGltfImages
 
         // Eight pixel-sized buffers cover decoder storage, normal output, filters and IDAT staging; six PNG-sized
         // buffers cover compressed staging, growing memory-stream capacities, returned bytes and SceneImage's copy.
-        var requiredPixels = checked(retained + bytes.Length + 8 * rgbaBytes + 6 * maximumPng + 8L * 1024 * 1024);
+        var requiredPixels = checked(retained + bytes.Length + floatBytes + 8 * rgbaBytes + 6 * maximumPng + 8L * 1024 * 1024);
         var required = recipe == "png-copy" ? checked(retained + bytes.Length) : requiredPixels;
         cancellationToken.ThrowIfCancellationRequested();
         return new ModelGltfImagePlan(image, index, payload, recipe, dimensions.Width, dimensions.Height, required,
@@ -410,8 +483,8 @@ internal static class ModelGltfImages
     {
         return container.Equals(format, StringComparison.OrdinalIgnoreCase) ||
                container.Equals("image/" + format, StringComparison.OrdinalIgnoreCase) ||
-               format == "dds" && container.Equals("image/vnd-ms.dds", StringComparison.OrdinalIgnoreCase) ||
-               format == "tga" && container.Equals("image/x-tga", StringComparison.OrdinalIgnoreCase);
+               (format == "dds" && container.Equals("image/vnd-ms.dds", StringComparison.OrdinalIgnoreCase)) ||
+               (format == "tga" && container.Equals("image/x-tga", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Recognizes source content that does not exist, which <see cref="Plan" /> refuses as unresolved.</summary>
@@ -460,7 +533,10 @@ internal static class ModelGltfImages
         return bytes;
     }
 
-    /// <summary>Uses admitted static Q16 pixels when its buffers fit the existing plan, retaining the prior compatibility path otherwise.</summary>
+    /// <summary>
+    ///     Uses admitted static Q16 pixels when its buffers fit the existing plan, retaining the prior compatibility path
+    ///     otherwise.
+    /// </summary>
     /// <param name="plan">The selected PNG/TGA recipe already admitted for lossless RGBA8 preparation.</param>
     /// <param name="cancellationToken">Cancels library decoding and output-row copying.</param>
     /// <returns>Owned tightly packed RGBA8 in the decoded image's display orientation.</returns>
@@ -545,6 +621,15 @@ internal static class ModelGltfImages
             bounds);
     }
 
+    /// <summary>Names the stored signed-component quantization budget independently of filtering or source interpretation.</summary>
+    /// <param name="observed">The measured maximum, or null while pixels remain unprepared.</param>
+    /// <returns>A finite signed-sample store bound for PNG16 preparation.</returns>
+    private static ModelFidelityBounds SignedNormalBounds(double? observed = null)
+    {
+        return new ModelFidelityBounds("signed-normal-sample-quantization", "signed-normal-component",
+            ModelGltfSignedNormalPixels.MaximumComponentError, observed);
+    }
+
     /// <summary>Checks cancellation, recipe support and total working-byte admission before an output allocation.</summary>
     /// <param name="plan">The exact immutable recipe.</param>
     /// <param name="maximumWorkingBytes">The caller's positive inclusive limit.</param>
@@ -559,7 +644,8 @@ internal static class ModelGltfImages
         if (!plan.IsSupported) throw new NotSupportedException(plan.Description);
         if (preparingPixels && !plan.CanPreparePixels)
             throw new NotSupportedException(
-                plan.PixelLimitationCode is "image.png-higher-precision" or "image.dds-higher-precision"
+                plan.PixelLimitationCode is "image.png-higher-precision" or "image.dds-higher-precision" or
+                    "image.signed-normal-higher-precision"
                     ? "Sixteen-bit image channel rewriting requires an explicit higher-precision path."
                     : "Prepared RGBA pixels exceed the managed array limit.");
         if ((preparingPixels ? plan.RequiredPixelWorkingBytes : plan.RequiredWorkingBytes) > maximumWorkingBytes)

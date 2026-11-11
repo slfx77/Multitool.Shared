@@ -14,14 +14,16 @@ internal sealed class ModelGltfImageResult
     /// <param name="fidelity">Resolved evidence associated with the original source index.</param>
     /// <param name="preparedPixels">
     ///     Optional already produced RGBA8 retained for another admitted consumer; null preserves the
-    ///     prior lifetime.
+    ///     prior lifetime. Higher-precision preparation uses its separate field.
     /// </param>
+    /// <param name="preparedPixels16">Optional independent RGBA16 retained without an RGBA8 conversion.</param>
     internal ModelGltfImageResult(SceneImage image, IEnumerable<ModelFidelityRow> fidelity,
-        DecodedImage? preparedPixels = null)
+        DecodedImage? preparedPixels = null, Rgba16Image? preparedPixels16 = null)
     {
         Image = image;
         Fidelity = Array.AsReadOnly(fidelity.ToArray());
         PreparedPixels = preparedPixels;
+        PreparedPixels16 = preparedPixels16;
     }
 
     /// <summary>The legacy PNG image with no original container, source display rules or unused mip payloads.</summary>
@@ -35,4 +37,7 @@ internal sealed class ModelGltfImageResult
     ///     produce narrowed pixels for this field.
     /// </summary>
     internal DecodedImage? PreparedPixels { get; }
+
+    /// <summary>Already produced independent RGBA16, retained only on explicit request.</summary>
+    internal Rgba16Image? PreparedPixels16 { get; }
 }

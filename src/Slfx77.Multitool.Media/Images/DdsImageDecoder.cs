@@ -12,12 +12,14 @@ namespace Slfx77.Multitool.Media.Images;
 ///     implementations.
 /// </summary>
 /// <remarks>
-///     Supports one two-dimensional image. Cubes, volumes, arrays, typeless/signed/floating-point formats,
+///     Supports one two-dimensional image. Signed BC5 has separate explicitly typed inspection and Float32 decoding;
+///     the ordinary inspection and unsigned decode paths retain their unsigned-only format contract.
+///     Cubes, volumes, arrays, other signed formats, typeless/floating-point formats,
 ///     BC6 and ambiguous numeric FourCC variants remain explicitly unsupported. sRGB samples are not linearized.
 ///     Header layout and flag tolerances follow Microsoft's DDS_HEADER, DDS_PIXELFORMAT, DDS_HEADER_DXT10 and
 ///     DDS programming guide. No application rendering rules, normal reconstruction or imported decoder code are included.
 /// </remarks>
-public static class DdsImageDecoder
+public static partial class DdsImageDecoder
 {
     private const uint FourCcFlag = 0x4;
     private const uint RgbFlag = 0x40;
@@ -96,11 +98,22 @@ public static class DdsImageDecoder
     /// </remarks>
     public static DdsMipChainInfo InspectMipChain(Stream input, CancellationToken cancellationToken = default)
     {
+        return InspectMipChainCore(input, false, cancellationToken);
+    }
+
+    /// <summary>Shares the same complete extent validation with the explicit signed-BC5 inspection route.</summary>
+    /// <param name="input">Borrowed seekable source, restored before return or failure.</param>
+    /// <param name="allowBc5Snorm">Whether the signed-only caller also admits the two explicit BC5 SNORM identities.</param>
+    /// <param name="cancellationToken">Cancels header reads and each declared level.</param>
+    /// <returns>Validated source extents without retaining or reading image payloads.</returns>
+    private static DdsMipChainInfo InspectMipChainCore(Stream input, bool allowBc5Snorm,
+        CancellationToken cancellationToken)
+    {
         var start = RequireStream(input, cancellationToken);
         try
         {
             var available = input.Length - start;
-            var header = ReadStreamHeader(input, available, cancellationToken);
+            var header = ReadStreamHeader(input, available, cancellationToken, allowBc5Snorm);
             var count = (int)Math.Max(1u, header.DeclaredMipCount);
             var first = header.Levels[0];
             if (count > 1 && header.Layout.BlockBytes == 0 &&
@@ -385,8 +398,10 @@ public static class DdsImageDecoder
     /// <param name="input">Borrowed stream currently at DDS magic, advanced past the header.</param>
     /// <param name="available">Source extent relative to DDS magic, including the header.</param>
     /// <param name="cancellationToken">Cancels every bounded read.</param>
+    /// <param name="allowBc5Snorm">Explicit opt-in to signed BC5 header metadata; unsigned callers leave it false.</param>
     /// <returns>Parsed top-level layout without reading pixel data or lower levels.</returns>
-    private static DdsMipChainInfo ReadStreamHeader(Stream input, long available, CancellationToken cancellationToken)
+    private static DdsMipChainInfo ReadStreamHeader(Stream input, long available, CancellationToken cancellationToken,
+        bool allowBc5Snorm = false)
     {
         Span<byte> bytes = stackalloc byte[148];
         ReadExactly(input, bytes[..128], cancellationToken);
@@ -397,7 +412,7 @@ public static class DdsImageDecoder
             headerLength = 148;
         }
 
-        return ReadHeader(bytes[..headerLength], available);
+        return ReadHeader(bytes[..headerLength], available, allowBc5Snorm);
     }
 
     /// <summary>Decodes an already admitted extent using bounded tiles shared by top-only and selected-mip operations.</summary>
@@ -501,10 +516,11 @@ public static class DdsImageDecoder
     /// <summary>Reads the container header and validates level zero without reading or classifying pixel content.</summary>
     /// <param name="content">At least the legacy header and any declared DX10 header.</param>
     /// <param name="available">Source bytes remaining from DDS magic, including its header; null inspects declarations only.</param>
+    /// <param name="allowBc5Snorm">Explicit opt-in to BC5S/DXGI84 metadata for the signed decoder.</param>
     /// <returns>A private header description containing only level zero; chain inspection admits lower levels separately.</returns>
     /// <exception cref="InvalidDataException">Header fields or level-zero storage are malformed or truncated.</exception>
     /// <exception cref="NotSupportedException">The surface or storage interpretation requires an explicit adapter.</exception>
-    private static DdsMipChainInfo ReadHeader(ReadOnlySpan<byte> content, long? available)
+    private static DdsMipChainInfo ReadHeader(ReadOnlySpan<byte> content, long? available, bool allowBc5Snorm = false)
     {
         if (content.Length < 128 || !content[..4].SequenceEqual("DDS "u8) || Read(content, 4) != 124 ||
             Read(content, 76) != 32)
@@ -542,10 +558,15 @@ public static class DdsImageDecoder
                     4 => SceneAlphaMeaning.Auxiliary,
                     _ => SceneAlphaMeaning.Unknown
                 };
-                layout = DxgiLayout(Read(content, 128));
+                var format = Read(content, 128);
+                layout = allowBc5Snorm && format == 84
+                    ? Block(DdsImageFormatIds.Bc5Snorm, "BC5", 16, "RG")
+                    : DxgiLayout(format);
                 offset = 148;
             }
-            else layout = LegacyBlocks(code);
+            else layout = allowBc5Snorm && code == 0x53354342
+                ? Block(DdsImageFormatIds.Bc5S, "BC5", 16, "RG")
+                : LegacyBlocks(code);
         }
         else layout = LegacyMasks(content, pixelFlags);
 

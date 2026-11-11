@@ -2,14 +2,17 @@
 
 using System.Buffers.Binary;
 using System.Globalization;
+using System.Text;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Blender.Package;
 
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>Selects a supplied half-float recontainerization for measured DDS loader failures without decoding pixels.</summary>
-/// <remarks>Header eligibility and a reader's lossless declaration are not native pixel qualification. Signed
-/// normalized conversion remains unsupported until source-bound precision evidence has an explicit contract.</remarks>
+/// <summary>Selects bounded supplied numeric image projections for measured DDS loader failures.</summary>
+/// <remarks>
+///     HALF storage retains its original words. BC5 signed Float32 derivations additionally compare every level-zero
+///     component to the original block equations. Neither path qualifies Blender loading, filtering or rendered fidelity.
+/// </remarks>
 internal static class BlendImageFormatAdmission
 {
     private const int MaximumDimension = 32768;
@@ -17,19 +20,19 @@ internal static class BlendImageFormatAdmission
     private const int MaximumHeaderBytes = 65536;
     private const uint Dx10 = 0x30315844;
 
-    private enum Format { Other, Bc5Snorm, Rgba8Snorm, Rgba16FloatDx10, Rgba16FloatLegacy }
-
     /// <summary>Returns a narrowly applicable candidate decision, or null for an unrelated existing image path.</summary>
     /// <param name="source">Original immutable bytes and separately declared alternatives.</param>
     /// <param name="token">Cancellation between bounded header attributes and scanline records.</param>
-    /// <returns>A selected packing and its native-qualification limitation; no pixels or external files are read.</returns>
-    internal static (BlenderPackageImagePacking Packing, string Detail)? Select(SceneImageSource source, CancellationToken token)
+    /// <returns>A selected packing and its native-qualification limitation; no external files or tools are accessed.</returns>
+    internal static (BlenderPackageImagePacking Packing, string Detail)? Select(SceneImageSource source,
+        CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (source.Original is not { } original || !IsContainer(original.Container, "dds")) return null;
         var bytes = original.Content;
         if (bytes.Length < 128 || U32(bytes, 0) != 0x20534444)
-            return Refused("The declared DDS has no complete DDS header; packed bytes do not establish a usable native image.");
+            return Refused(
+                "The declared DDS has no complete DDS header; packed bytes do not establish a usable native image.");
         if (U32(bytes, 4) != 124 || U32(bytes, 76) != 32)
             return Refused("The DDS header or pixel-format record has an inconsistent size.");
         var fourCc = (U32(bytes, 80) & 4) != 0 ? U32(bytes, 84) : 0;
@@ -37,9 +40,11 @@ internal static class BlendImageFormatAdmission
             return Refused("The DDS declares DX10 but its format header is truncated.");
         var code = fourCc == Dx10 ? U32(bytes, 128) : 0;
         if (!HasMatchingDdsIdentity(source.Descriptor, fourCc, code))
-            return Refused("The DDS descriptor's format identity contradicts the retained header; unrelated-format routing cannot qualify it.");
+            return Refused(
+                "The DDS descriptor's format identity contradicts the retained header; unrelated-format routing cannot qualify it.");
         var format = fourCc switch
         {
+            0x53354342 => Format.Bc5Snorm,
             113 => Format.Rgba16FloatLegacy,
             Dx10 => code switch
             {
@@ -53,11 +58,19 @@ internal static class BlendImageFormatAdmission
         if (format == Format.Other) return null;
         try
         {
+            if (format == Format.Bc5Snorm)
+            {
+                BlendSnormImageAdmission.Require(source, token);
+                return (BlenderPackageImagePacking.Derivation,
+                    "Source-bound BC5 SNORM level zero is lowered to signed Float32 RG in FLOAT EXR. Comparing every stored component to the original block equations establishes the rational-decoder component bound of 2^-25; hardware decoding, image filtering, normal reconstruction and rendered direction are not covered. Original DDS bytes and all authored mip levels remain in the source snapshot; Blender uses its own sampling/mip behavior.");
+            }
             var (width, height) = RequireSourceHeader(bytes, source.Descriptor, format, token);
             if (format is Format.Bc5Snorm or Format.Rgba8Snorm)
-                return Refused("The measured SNORM DDS loader failed. No source-bound precision contract admits a signed-to-EXR fallback; the original numeric domain remains retained and unsupported.");
+                return Refused(
+                    "The measured SNORM DDS loader failed. No source-bound precision contract admits a signed-to-EXR fallback; the original numeric domain remains retained and unsupported.");
             if (source.StandardPayload is not { } standard || !IsContainer(standard.Payload.Container, "exr"))
-                return Refused("The measured half-float DDS loader failed and no explicitly supplied HALF EXR standard payload is eligible.");
+                return Refused(
+                    "The measured half-float DDS loader failed and no explicitly supplied HALF EXR standard payload is eligible.");
             RequireSelectedAlpha(bytes, source.Descriptor, standard.Descriptor, format);
             RequireHalfExr(standard.Payload.Content, standard.Descriptor, width, height, token);
             return (BlenderPackageImagePacking.StandardPayload,
@@ -65,13 +78,15 @@ internal static class BlendImageFormatAdmission
         }
         catch (InvalidDataException failure)
         {
-            return Refused(failure.Message);
+            return Refused(format == Format.Bc5Snorm ? "BC5 SNORM unsupported: " + failure.Message : failure.Message);
         }
     }
 
     /// <summary>Retains the source payload while reporting missing native qualification.</summary>
-    private static (BlenderPackageImagePacking Packing, string Detail) Refused(string detail) =>
-        (BlenderPackageImagePacking.Original, detail);
+    private static (BlenderPackageImagePacking Packing, string Detail) Refused(string detail)
+    {
+        return (BlenderPackageImagePacking.Original, detail);
+    }
 
     /// <summary>Checks known DXGI and FourCC identities before an unrelated-format branch can hide a contradiction.</summary>
     private static bool HasMatchingDdsIdentity(SceneTextureDescriptor descriptor, uint fourCc, uint code)
@@ -79,15 +94,17 @@ internal static class BlendImageFormatAdmission
         if (descriptor.PixelFormatNamespace is null) return true;
         if (fourCc == Dx10 || descriptor.PixelFormatNamespace.Equals("DXGI", StringComparison.OrdinalIgnoreCase))
         {
-            return fourCc == Dx10 && descriptor.PixelFormatNamespace.Equals("DXGI", StringComparison.OrdinalIgnoreCase) &&
-                descriptor.PixelFormatCode == code.ToString(CultureInfo.InvariantCulture);
+            return fourCc == Dx10 &&
+                   descriptor.PixelFormatNamespace.Equals("DXGI", StringComparison.OrdinalIgnoreCase) &&
+                   descriptor.PixelFormatCode == code.ToString(CultureInfo.InvariantCulture);
         }
+
         if (!descriptor.PixelFormatNamespace.Equals("FourCC", StringComparison.OrdinalIgnoreCase)) return true;
         Span<byte> literal = stackalloc byte[4];
         BinaryPrimitives.WriteUInt32LittleEndian(literal, fourCc);
         var printable = fourCc != 0;
         foreach (var value in literal) printable &= value is >= 32 and <= 126;
-        var identity = printable ? System.Text.Encoding.ASCII.GetString(literal) : fourCc.ToString(CultureInfo.InvariantCulture);
+        var identity = printable ? Encoding.ASCII.GetString(literal) : fourCc.ToString(CultureInfo.InvariantCulture);
         return fourCc != 0 && descriptor.PixelFormatCode == identity;
     }
 
@@ -104,7 +121,7 @@ internal static class BlendImageFormatAdmission
         var dx10 = format != Format.Rgba16FloatLegacy;
         Require(!dx10 || bytes.Length >= 148, "The measured DDS has a truncated DX10 header.");
         Require(U32(bytes, 24) <= 1 && U32(bytes, 28) <= 1 && (U32(bytes, 112) & 0x20fe00) == 0 &&
-            (!dx10 || U32(bytes, 132) == 3 && U32(bytes, 140) == 1 && (U32(bytes, 136) & 4) == 0),
+                (!dx10 || (U32(bytes, 132) == 3 && U32(bytes, 140) == 1 && (U32(bytes, 136) & 4) == 0)),
             "A HALF EXR fallback cannot replace authored DDS mip chains, cube faces, volumes or arrays.");
         var code = dx10 ? U32(bytes, 128) : 113;
         RequireFormatDescriptor(descriptor, dx10 ? "DXGI" : "FourCC", code.ToString(CultureInfo.InvariantCulture));
@@ -116,7 +133,7 @@ internal static class BlendImageFormatAdmission
             _ => descriptor.BitsPerPixel is null or 64
         };
         Require((descriptor.Channels == SceneTextureChannels.Unknown || descriptor.Channels == channels) &&
-            bitDepthMatches,
+                bitDepthMatches,
             "The DDS descriptor contradicts the typed source channels or bits per pixel.");
         if (format is Format.Rgba16FloatDx10 or Format.Rgba16FloatLegacy)
         {
@@ -126,6 +143,7 @@ internal static class BlendImageFormatAdmission
                 "The declared HALF DDS row pitch differs from its tightly packed source surface.");
             _ = RequireSourceAlpha(bytes, descriptor, format);
         }
+
         RequireSurface(descriptor, width, height, token);
         var length = format switch
         {
@@ -154,12 +172,14 @@ internal static class BlendImageFormatAdmission
                 2 => SceneAlphaMeaning.Premultiplied,
                 3 => SceneAlphaMeaning.Opaque,
                 4 when descriptor.AlphaMeaning == SceneAlphaMeaning.Auxiliary => SceneAlphaMeaning.Auxiliary,
-                4 => throw new InvalidDataException("DDS custom alpha needs an explicit compatible original Auxiliary declaration."),
+                4 => throw new InvalidDataException(
+                    "DDS custom alpha needs an explicit compatible original Auxiliary declaration."),
                 _ => throw new InvalidDataException("The HALF DDS alpha mode or reserved flags are unsupported.")
             };
         }
+
         Require(encoded == SceneAlphaMeaning.Unknown || descriptor.AlphaMeaning == SceneAlphaMeaning.Unknown ||
-            descriptor.AlphaMeaning == encoded,
+                descriptor.AlphaMeaning == encoded,
             "The HALF DDS alpha mode contradicts its original descriptor.");
         return descriptor.AlphaMeaning == SceneAlphaMeaning.Unknown ? encoded : descriptor.AlphaMeaning;
     }
@@ -177,35 +197,46 @@ internal static class BlendImageFormatAdmission
     private static void RequireHalfExr(ReadOnlySpan<byte> bytes, SceneTextureDescriptor descriptor,
         int width, int height, CancellationToken token)
     {
+        RequireExr(bytes, descriptor, width, height, false, token);
+    }
+
+    /// <summary>Checks the shared fixed scanline profile; sample precision is explicit, never inferred from the container.</summary>
+    internal static void RequireExr(ReadOnlySpan<byte> bytes, SceneTextureDescriptor descriptor,
+        int width, int height, bool float32, CancellationToken token)
+    {
         Require(bytes.Length >= 9 && U32(bytes, 0) == 20000630 && U32(bytes, 4) == 2,
             "The fallback must be an unflagged single-part OpenEXR version 2 scanline image.");
         RequireSurface(descriptor, width, height, token);
-        RequireFormatDescriptor(descriptor, "OpenEXR", "HALF");
+        RequireFormatDescriptor(descriptor, "OpenEXR", float32 ? "FLOAT" : "HALF");
         Require(descriptor.Channels is SceneTextureChannels.Unknown or SceneTextureChannels.Rgba &&
-            (descriptor.BitsPerPixel is null or 64), "The HALF EXR descriptor contradicts its four half-float channels.");
+                (descriptor.BitsPerPixel is null || descriptor.BitsPerPixel == (float32 ? 128 : 64)),
+            "The EXR descriptor contradicts its four declared numeric channels.");
         var offset = 8;
         var names = new HashSet<string>(StringComparer.Ordinal);
         while (true)
         {
             token.ThrowIfCancellationRequested();
-            Require(offset < Math.Min(bytes.Length, MaximumHeaderBytes), "The EXR header is truncated or exceeds its allowance.");
+            Require(offset < Math.Min(bytes.Length, MaximumHeaderBytes),
+                "The EXR header is truncated or exceeds its allowance.");
             var name = Name(bytes, ref offset);
             if (name.Length == 0) break;
-            Require(names.Count < 64 && names.Add(name), "The EXR header repeats an attribute or exceeds its attribute allowance.");
+            Require(names.Count < 64 && names.Add(name),
+                "The EXR header repeats an attribute or exceeds its attribute allowance.");
             var type = Name(bytes, ref offset);
             var length = U32(bytes, offset);
             offset += 4;
-            Require(length <= MaximumHeaderBytes && offset <= Math.Min(bytes.Length, MaximumHeaderBytes) - (long)length,
+            Require(length <= MaximumHeaderBytes && offset <= Math.Min(bytes.Length, MaximumHeaderBytes) - length,
                 "The EXR attribute exceeds its bounded header or retained bytes.");
             var value = bytes.Slice(offset, (int)length);
             offset += (int)length;
-            RequireAttribute(name, type, value, width, height, token);
+            RequireAttribute(name, type, value, width, height, float32, token);
         }
+
         Require(names.Count == 8,
             "The EXR fallback omits a required scanline attribute.");
         var table = offset;
-        var rowBytes = checked(width * 8);
-        var next = (long)table + height * 8L;
+        var rowBytes = checked(width * (float32 ? 16 : 8));
+        var next = table + height * 8L;
         Require(next <= bytes.Length, "The EXR scanline offset table is truncated.");
         for (var row = 0; row < height; row++)
         {
@@ -217,18 +248,19 @@ internal static class BlendImageFormatAdmission
                 "The EXR scanline identity or byte count differs from the declared surface.");
             next += 8L + rowBytes;
         }
+
         Require(next == bytes.Length, "The EXR fallback has unaccounted trailing data.");
     }
 
     /// <summary>Admits only the eight required attributes; duplicate names are separately refused before this call.</summary>
     private static void RequireAttribute(string name, string type, ReadOnlySpan<byte> value,
-        int width, int height, CancellationToken token)
+        int width, int height, bool float32, CancellationToken token)
     {
         switch (name)
         {
             case "channels":
                 Require(type == "chlist", "The EXR channels attribute has the wrong type.");
-                RequireChannels(value, token);
+                RequireChannels(value, float32, token);
                 break;
             case "compression":
                 Require(type == "compression" && value.Length == 1 && value[0] == 0,
@@ -237,7 +269,7 @@ internal static class BlendImageFormatAdmission
             case "dataWindow":
             case "displayWindow":
                 Require(type == "box2i" && value.Length == 16 && U32(value, 0) == 0 && U32(value, 4) == 0 &&
-                    U32(value, 8) == width - 1 && U32(value, 12) == height - 1,
+                        U32(value, 8) == width - 1 && U32(value, 12) == height - 1,
                     "The EXR windows must match the original zero-origin surface dimensions.");
                 break;
             case "lineOrder":
@@ -254,12 +286,13 @@ internal static class BlendImageFormatAdmission
                     "The EXR fallback carries an unsupported screen origin.");
                 break;
             default:
-                throw new InvalidDataException("An EXR fallback attribute is outside the bounded source-preserving profile.");
+                throw new InvalidDataException(
+                    "An EXR fallback attribute is outside the bounded source-preserving profile.");
         }
     }
 
     /// <summary>Requires ordered A/B/G/R HALF channels without subsampling or unrecognized channel semantics.</summary>
-    private static void RequireChannels(ReadOnlySpan<byte> bytes, CancellationToken token)
+    private static void RequireChannels(ReadOnlySpan<byte> bytes, bool float32, CancellationToken token)
     {
         var offset = 0;
         foreach (var expected in "ABGR")
@@ -268,27 +301,31 @@ internal static class BlendImageFormatAdmission
             var name = Name(bytes, ref offset);
             Require(name.Length == 1 && name[0] == expected && offset <= bytes.Length - 16,
                 "The EXR fallback channel order or cardinality differs from A/B/G/R.");
-            Require(U32(bytes, offset) == 1 && U32(bytes, offset + 4) == 0 &&
-                U32(bytes, offset + 8) == 1 && U32(bytes, offset + 12) == 1,
-                "The EXR fallback must retain four HALF channels at unit sampling.");
+            Require(U32(bytes, offset) == (float32 ? 2 : 1) && U32(bytes, offset + 4) == 0 &&
+                    U32(bytes, offset + 8) == 1 && U32(bytes, offset + 12) == 1,
+                "The EXR fallback must retain four channels at the declared precision and unit sampling.");
             offset += 16;
         }
-        Require(offset == bytes.Length - 1 && bytes[offset] == 0, "The EXR channel list has extra or missing channels.");
+
+        Require(offset == bytes.Length - 1 && bytes[offset] == 0,
+            "The EXR channel list has extra or missing channels.");
     }
 
     /// <summary>Checks descriptor agreement without filling any previously unknown source fields.</summary>
-    private static void RequireSurface(SceneTextureDescriptor descriptor, int width, int height, CancellationToken token)
+    private static void RequireSurface(SceneTextureDescriptor descriptor, int width, int height,
+        CancellationToken token)
     {
         Require((descriptor.Width is null || descriptor.Width == width) &&
-            (descriptor.Height is null || descriptor.Height == height) &&
-            descriptor.Depth is null or 1 && descriptor.ArrayLayers is null or 1 && descriptor.IsCube != true,
+                (descriptor.Height is null || descriptor.Height == height) &&
+                descriptor.Depth is null or 1 && descriptor.ArrayLayers is null or 1 && descriptor.IsCube != true,
             "The texture descriptor contradicts the fallback's single 2D surface.");
         foreach (var mip in descriptor.MipLevels)
         {
             token.ThrowIfCancellationRequested();
             Require(mip.Level == 0 && mip.Presence == SceneTextureMipPresence.Authored &&
-                (mip.Width is null || mip.Width == width) && (mip.Height is null || mip.Height == height) &&
-                mip.Depth is null or 1, "A fallback cannot discard a source mip or replace missing/unknown authored coverage.");
+                    (mip.Width is null || mip.Width == width) && (mip.Height is null || mip.Height == height) &&
+                    mip.Depth is null or 1,
+                "A fallback cannot discard a source mip or replace missing/unknown authored coverage.");
         }
     }
 
@@ -296,8 +333,8 @@ internal static class BlendImageFormatAdmission
     private static void RequireFormatDescriptor(SceneTextureDescriptor descriptor, string space, string code)
     {
         Require(descriptor.PixelFormatNamespace is null ||
-            string.Equals(descriptor.PixelFormatNamespace, space, StringComparison.OrdinalIgnoreCase) &&
-            string.Equals(descriptor.PixelFormatCode, code, StringComparison.OrdinalIgnoreCase),
+                (string.Equals(descriptor.PixelFormatNamespace, space, StringComparison.OrdinalIgnoreCase) &&
+                 string.Equals(descriptor.PixelFormatCode, code, StringComparison.OrdinalIgnoreCase)),
             "The texture descriptor's format identity contradicts the retained encoded header.");
     }
 
@@ -310,8 +347,10 @@ internal static class BlendImageFormatAdmission
             Require(bytes[offset] is >= 32 and <= 126, "An EXR header name is not bounded printable ASCII.");
             offset++;
         }
-        Require(offset < bytes.Length && offset - start <= 31 && bytes[offset] == 0, "An EXR header name is unterminated or too long.");
-        var name = System.Text.Encoding.ASCII.GetString(bytes[start..offset]);
+
+        Require(offset < bytes.Length && offset - start <= 31 && bytes[offset] == 0,
+            "An EXR header name is unterminated or too long.");
+        var name = Encoding.ASCII.GetString(bytes[start..offset]);
         offset++;
         return name;
     }
@@ -331,12 +370,23 @@ internal static class BlendImageFormatAdmission
     }
 
     /// <summary>Normalizes only the conventional container label, never encoded format identity.</summary>
-    private static bool IsContainer(string actual, string expected) =>
-        actual.Trim().TrimStart('.').Equals(expected, StringComparison.OrdinalIgnoreCase);
+    private static bool IsContainer(string actual, string expected)
+    {
+        return actual.Trim().TrimStart('.').Equals(expected, StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>Reports an unsupported candidate while preserving all immutable source declarations.</summary>
     private static void Require(bool condition, string message)
     {
         if (!condition) throw new InvalidDataException(message);
+    }
+
+    private enum Format
+    {
+        Other,
+        Bc5Snorm,
+        Rgba8Snorm,
+        Rgba16FloatDx10,
+        Rgba16FloatLegacy
     }
 }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Buffers.Binary;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -112,6 +113,53 @@ internal static class ModelGltfNormalMaps
         return new ModelGltfNormalMapResult(new DecodedImage(normal.Width, normal.Height, output), rows.AsReadOnly());
     }
 
+    /// <summary>Reflects green and copies a declared scalar using complete sixteen-bit words without narrowing.</summary>
+    /// <param name="plan">The exact sampling and channel decision.</param>
+    /// <param name="normal">Prepared RGBA16 normal data.</param>
+    /// <param name="specular">An optional equal-sized RGBA16 scalar source, including exact RGBA8 promotion.</param>
+    /// <param name="maximumWorkingBytes">Inclusive borrowed inputs and owned output allowance.</param>
+    /// <param name="cancellationToken">Cancels admission and every 1,024 pixels.</param>
+    /// <returns>An independently owned RGBA16 image with resolved green and scalar rows.</returns>
+    internal static ModelGltfNormalMap16Result Apply(ModelGltfNormalMapPlan plan, Rgba16Image normal,
+        Rgba16Image? specular = null, long maximumWorkingBytes = 512L * 1024 * 1024,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(normal);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!plan.IsSupported) throw new NotSupportedException(plan.Limitation);
+        if (plan.Specular is not null != specular is not null)
+            throw new ArgumentException("The supplied scalar companion must match the plan's presence.", nameof(specular));
+        if (specular is not null && (normal.Width != specular.Width || normal.Height != specular.Height))
+            throw new NotSupportedException("Normal and scalar companion dimensions differ; packing would require an unapproved resampling step.");
+        if ((long)normal.Pixels.Length * 2 + (specular?.Pixels.Length ?? 0) > maximumWorkingBytes)
+            throw new InvalidDataException("Normal-map channel preparation exceeds its simultaneous pixel-byte budget.");
+        var output = normal.Pixels.ToArray();
+        var scalar = specular is null ? [] : specular.Pixels.Span;
+        var invert = plan.Green?.Green == SceneNormalGreen.Down;
+        for (var offset = 0; offset < output.Length; offset += 8)
+        {
+            if ((offset & 8191) == 0) cancellationToken.ThrowIfCancellationRequested();
+            if (invert)
+            {
+                var green = BinaryPrimitives.ReadUInt16LittleEndian(output.AsSpan(offset + 2));
+                BinaryPrimitives.WriteUInt16LittleEndian(output.AsSpan(offset + 2), (ushort)(ushort.MaxValue - green));
+            }
+
+            if (specular is not null)
+                BinaryPrimitives.WriteUInt16LittleEndian(output.AsSpan(offset + 6), Select16(scalar, offset, plan.Channel));
+        }
+
+        var rows = new List<ModelFidelityRow> { GreenRow(plan.MaterialIndex, plan.Green) };
+        if (specular is not null)
+            rows.Add(Row(plan.MaterialIndex, "normal-map/specular-alpha", ModelFidelityOutcome.Converted,
+                "normal-map.scalar-packed",
+                "Equal-sized data samples share one sampling domain. The declared scalar word is copied exactly into RGBA16 alpha; any RGBA8 promotion is exact over 65535. RGB retains only the declared green reflection, without further quantization."));
+        cancellationToken.ThrowIfCancellationRequested();
+        return new ModelGltfNormalMap16Result(new Rgba16Image(normal.Width, normal.Height, output), rows.AsReadOnly());
+    }
+
     /// <summary>Compares original sampler identity and exact UV operations without rounding distinct transforms together.</summary>
     /// <param name="first">The normal texture binding.</param>
     /// <param name="second">The proposed scalar companion binding.</param>
@@ -153,6 +201,24 @@ internal static class ModelGltfNormalMaps
         };
     }
 
+    /// <summary>Reads the selected full-width scalar or exact unsigned sixteen-bit constant.</summary>
+    /// <param name="pixels">Tightly packed little-endian RGBA16.</param>
+    /// <param name="offset">The current pixel's first byte.</param>
+    /// <param name="channel">The declared scalar component or constant.</param>
+    /// <returns>The exact scalar word.</returns>
+    private static ushort Select16(ReadOnlySpan<byte> pixels, int offset, SceneTextureChannel channel)
+    {
+        if (channel == SceneTextureChannel.Zero) return 0;
+        if (channel == SceneTextureChannel.One) return ushort.MaxValue;
+        var component = channel switch
+        {
+            SceneTextureChannel.Red => 0, SceneTextureChannel.Green => 2,
+            SceneTextureChannel.Blue => 4, SceneTextureChannel.Alpha => 6,
+            _ => throw new InvalidDataException("The scalar channel is not admitted.")
+        };
+        return BinaryPrimitives.ReadUInt16LittleEndian(pixels[(offset + component)..]);
+    }
+
     /// <summary>Classifies the declared channel conversion separately from whether its source interpretation is established.</summary>
     /// <param name="materialIndex">The original material identity.</param>
     /// <param name="green">The declared direction and evidence, if available.</param>
@@ -162,7 +228,7 @@ internal static class ModelGltfNormalMaps
         var known = green is { Provenance: not SceneValueProvenance.Unknown };
         var invert = green?.Green == SceneNormalGreen.Down;
         var description = invert
-            ? "Green is inverted as 255 - G; red, blue and existing alpha remain unchanged before any companion packing."
+            ? "Green is reflected across its full unsigned sample range (one minus normalized green); red, blue and existing alpha remain unchanged before any companion packing."
             : "Prepared normal samples retain their green channel; the output uses glTF's increasing-green tangent Y convention.";
         if (!known)
             description +=

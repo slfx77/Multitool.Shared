@@ -44,6 +44,32 @@ public static class BlenderPackageWriter
         return BlenderPackageManifestBuilder.Build(request, cancellationToken).Manifest;
     }
 
+    /// <summary>Measures exact bounded transport bytes without creating a package or launching Blender.</summary>
+    /// <param name="request">The exact admitted document, report and image packing used by package writing.</param>
+    /// <param name="cancellationToken">Cancels every metadata traversal and original entry callback.</param>
+    /// <returns>Exact lengths and index/chunk totals after all unchanged source-carrier limits pass.</returns>
+    /// <exception cref="ArgumentNullException">The request is null.</exception>
+    /// <exception cref="NotSupportedException">The exact transport cannot fit the unchanged carrier limits.</exception>
+    /// <exception cref="InvalidDataException">An original entry has an invalid or reserved identity.</exception>
+    public static async Task<BlenderPackageTransportMeasurement> MeasureAsync(BlenderPackageRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+        var layout = BlenderPackageManifestBuilder.Build(request, cancellationToken);
+        var transport = await BlenderPackageTransport.CreateAsync(layout, cancellationToken).ConfigureAwait(false);
+        return transport.Measurement;
+    }
+
+    /// <summary>Measures the same plan and packing accepted by the package writer, without any output file.</summary>
+    /// <param name="plan">The admitted plan and its retained exact-source preparation.</param>
+    /// <param name="imagePacking">The admission's original per-image packing decisions.</param>
+    /// <param name="cancellationToken">Cancels planning and count-only callbacks.</param>
+    /// <returns>Exact bounded transport byte and identity measurements.</returns>
+    public static Task<BlenderPackageTransportMeasurement> MeasureAsync(ModelWritePlan plan,
+        IEnumerable<BlenderPackageImagePacking> imagePacking, CancellationToken cancellationToken = default) =>
+        MeasureAsync(BlenderPackageRequest.FromPlan(plan, imagePacking), cancellationToken);
+
     /// <summary>Writes the package for an admitted plan.</summary>
     /// <param name="plan">The plan holding the document, options and report.</param>
     /// <param name="imagePacking">The admission's per-image packing decisions, in image order.</param>

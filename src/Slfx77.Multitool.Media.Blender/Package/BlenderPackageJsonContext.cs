@@ -17,4 +17,6 @@ namespace Slfx77.Multitool.Media.Blender.Package;
     WriteIndented = false,
     Converters = new[] { typeof(BlenderPackageDoubleConverter), typeof(BlenderPackageSingleConverter) })]
 [JsonSerializable(typeof(BlenderPackageManifest))]
+[JsonSerializable(typeof(BlenderPackageMeshManifest))]
+[JsonSerializable(typeof(BlenderPackageFidelityManifest))]
 public sealed partial class BlenderPackageJsonContext : JsonSerializerContext;

@@ -322,6 +322,29 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         return BlendAdmission.Resolve(blendPlan, blendEnvironment, cancellationToken);
     }
 
+    /// <summary>Measures exact bounded package transport using the package writer's native preparation, with no output.</summary>
+    /// <param name="plan">A plan produced by this writer, including one using <see cref="PreflightPackage" />.</param>
+    /// <param name="cancellationToken">Cancels preparation, semantic serialization and original-byte counting.</param>
+    /// <returns>Exact byte/count admission under the unchanged source-carrier limits.</returns>
+    /// <exception cref="ArgumentNullException">The plan is null.</exception>
+    /// <exception cref="ArgumentException">The plan was not produced by this writer.</exception>
+    /// <exception cref="NotSupportedException">Preparation or the bounded transport cannot preserve the admitted source.</exception>
+    public static Task<BlenderPackageTransportMeasurement> MeasurePackageAsync(ModelWritePlan plan,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        if (plan is not BlendWritePlan blendPlan)
+            throw new ArgumentException("The plan was not produced by the Blender writer.", nameof(plan));
+        cancellationToken.ThrowIfCancellationRequested();
+        SceneValidation.RequirePreparedMaterials(blendPlan.Document, cancellationToken);
+        var recipe = BlendNativeWriterPreparation.PrepareWithoutNativeProcess(blendPlan, cancellationToken);
+        var report = blendPlan.NativeLayout is null
+            ? blendPlan.Fidelity
+            : BlendAdmission.Resolve(blendPlan, recipe, cancellationToken);
+        var packageRequest = BlenderPackageRequest.FromPreparedPlan(blendPlan, recipe, report, cancellationToken);
+        return BlenderPackageWriter.MeasureAsync(packageRequest, cancellationToken);
+    }
+
     /// <summary>Writes only the package for a plan, for inspection commands, without locating or running Blender.</summary>
     /// <param name="plan">A plan produced by this writer, including one using <see cref="PreflightPackage" />.</param>
     /// <param name="packagePath">The fully qualified destination zip path.</param>

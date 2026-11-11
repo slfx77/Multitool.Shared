@@ -7,7 +7,7 @@ checkpoints. After the Windows reinstall omitted the old `TestOutput` directory,
 the required inputs were recovered at
 `TestOutput/deadline-platform-20261024/magick-relink-inputs/`: 15 source ZIPs,
 both dependency ZIPs, the Configure executable and the original package notice,
-343,917,557 bytes before the accompanying text files. The source ZIPs match
+343,917,557 bytes before guides, the manifest and validation records. The source ZIPs match
 their pinned commit roots/comments and total the recorded 104,150,418 bytes;
 their individual SHA-256 values are current observations. Recorded release
 asset, package, stock-native and notice hashes were verified. The 88 MB NuGet
@@ -15,14 +15,38 @@ package and stock binaries remain in the existing cache rather than being copied
 
 The current `inventory-provenance.json` identifies the recovered files and
 unchanged inputs. The missing authored receiver instructions were reconstructed
-from the pinned sources in `receiver-windows-x64.md`; those commands remain
-unverified. No downloaded tool, native build or replacement test was executed.
-Validate the reconstructed commands, bind the selected application identities
+from the pinned sources in `receiver-windows-x64.md`. Recovery itself executed
+no downloaded tool, native build or replacement test. A subsequent isolated
+Windows check passed Configure and the modified-lqr, MagickCore, MagickWand and
+coders static builds, then stopped with MSB1009: the final command incorrectly
+selected `src/Magick.Native.sln`, while the pinned solution is at the source
+root. The corrected root-level wrapper build then passed, followed by a fresh
+load/initializer probe and baseline/replacement/restored AWE PNG conversions.
+Linux reconstructed commands remain unverified. Bind the selected application identities
 and check the final movable layout before local readiness. The recorded hashes
 and historical acceptance limits below remain unchanged. A current manifest is
 not a reconstructed historical receipt: restoring the October 27/28 attachment
 receipts, old build logs or diagnostic receiver binaries is not a readiness
-prerequisite. This recovery claims no new build result or completed delivery.
+prerequisite. Recovery alone claims no build result; the separate Windows check below does not establish completed delivery.
+
+The November Windows validation is a separate, bounded result. Its diagnostic
+Q16/non-HDRI/non-OpenMP receiver is 24,718,336 bytes, SHA-256
+`cf16803e9b00a251259de319abac8ca531a585b185d37f2222705979a2f3c66c`.
+A fresh Python loader reported its actual module path/hash and exact lqr
+initializer marker. A disposable copy of the existing portable AWE application
+converted the pinned ImageMagick `www/image/rose.png` with `canvas --frame 0`;
+baseline, replacement and restored outputs were each 8,095 bytes, SHA-256
+`88c98cb853924211aa045a503152e3e3bd9c27dafbff29671a9d20706b6484bc`.
+The managed replacement child produced the same initializer marker. All four
+runtime children exited normally; the copied stock DLL was restored exactly,
+and the original application output and package cache were unchanged.
+
+The current inventory binds the input, application, modified source and receiver
+identities to `windows-validation-20261111/` scripts, logs and results. The
+failed first wrapper command is retained separately. This proves the recorded
+modified-object initialization and one image comparison, not lqr's algorithm,
+other codecs or current Linux behavior. The diagnostic binary is not selected
+for delivery. It adds no new whole-application or final-layout acceptance.
 
 ## Win2D source-package adoption candidate, October 24
 

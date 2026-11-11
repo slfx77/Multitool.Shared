@@ -1,25 +1,30 @@
 # Native image source and relink guide
 
 **Restoration status, November 11, 2026: the pinned material inputs are recovered;
-reconstructed receiver commands remain unverified.** The old `TestOutput`
+the bounded Windows receiver command check passed.** The old `TestOutput`
 directory was not restored after the Windows reinstall. The existing location
 `TestOutput/deadline-platform-20261024/magick-relink-inputs/` now holds all 15
 source archives, both dependency archives, the Configure executable and the
-unchanged package notice: 343,917,557 bytes before the guide, instructions and
-current manifest. Commit ZIP roots/comments, archive integrity and recorded
+unchanged package notice: 343,917,557 bytes before guides, the current manifest
+and validation records. Commit ZIP roots/comments, archive integrity and recorded
 release/package hashes were checked; the 15 source ZIPs total the recorded
 104,150,418 bytes. Individual source ZIP hashes are current observations, since
 the historical manifest is unavailable.
 
 `inventory-provenance.json` records those recovered identities. The original
 authored receiver instructions were unavailable, so `receiver-windows-x64.md`
-was reconstructed from the pinned sources and is explicitly unverified. No
-downloaded tool, native build or replacement test was run. Check those commands
-and the final delivery links/layout before claiming local readiness. This
+was reconstructed from the pinned sources. Recovery itself ran no downloaded
+tool, native build or replacement test. Subsequent isolated Windows validation
+built the modified lqr, ImageMagick libraries and native wrapper, then passed a
+fresh initializer/module-identity probe and one AWE PNG baseline/replacement/
+restored comparison. The first wrapper invocation failed with MSB1009; using
+the pinned root-level `Magick.Native.sln` fixed the reconstructed command.
+The failure remains recorded. Linux reconstructed commands remain unverified;
+final application binding and movable delivery links/layout remain open. This
 current manifest does not recreate a historical receipt; restoring the October
 27/28 attachment receipts, old logs or diagnostic receiver binaries is not a
 readiness prerequisite. Historical replacement checks retain their recorded
-scope and do not qualify the reconstructed commands.
+scope; the new Windows check qualifies only the recorded corrected sequence.
 
 The set has not been attached to an application release or public download.
 This guide does not supply the archives by itself. The distributor must provide
@@ -160,10 +165,11 @@ recipient has received the application yet.
 1. Verify the material manifest. Stage source archives into a new work directory
    outside the bundle, installed application and package cache. Strip only each
    recorded archive root. Keep original inputs unchanged.
-2. Review `receiver-windows-x64.md` and validate its reconstructed commands in a
-   disposable work directory before relying on them. It gives a bounded lqr
+2. Follow `receiver-windows-x64.md` in a disposable work directory. It gives a bounded lqr
    Windows source-project generation/relink recipe and Linux configure/CMake
-   recipe, explicit archive search paths and required private headers. Its
+   recipe, explicit archive search paths and required private headers. The
+   Windows sequence has the bounded check described above; the reconstructed
+   Linux commands remain unverified. Its
    broader-family notes identify the pinned build order, generated GLib tools,
    Cairo configuration substitution and refusal of implicit fallback downloads;
    those additional family builds are also unverified. Modify the chosen library and
@@ -207,10 +213,12 @@ requires GLIBC 2.38, versus symbols through 2.29 in the stock library, and is no
 selected for distribution. Choose a toolchain compatible with the target platform
 when producing a recipient replacement.
 
-Remaining work is concrete: validate the reconstructed receiver commands, bind
-the recovered set and source-access instructions to the selected release, preserve
+Remaining work is concrete: bind the recovered set and source-access instructions
+to the selected release, preserve
 applicable component/tool/platform
-terms, and inspect the final published files and access links. No currently observed
+terms, and inspect the final published files and access links. The reconstructed
+Linux commands still need qualification if selected for a current delivery; the
+historical Linux check retains its original scope. No currently observed
 missing modification is being held open as an additional source-reconstruction gate. Local retention and this guide do not
 establish completed delivery, whole-application licensing or release readiness.
 The delivery's `inventory-provenance.json` must record the exact material identities

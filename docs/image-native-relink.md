@@ -144,6 +144,41 @@ Reuse the existing Windows/Linux replacement demonstrations unless the native
 payload or replacement path changes. A local attachment with developer-relative
 links does not pass this movable-layout check.
 
+The text-only helper `tools/validation/native_image_delivery.py` binds an already
+prepared layout; it does not copy materials or binaries, build, publish or launch
+an application. Run it against a delivery root outside Git checkouts and package
+caches. Its `native-image-source/` directory must already contain the required
+layout and existing schema-1 inventory above. Select the trusted input inventory
+hash independently, then repeat `--application` for each new or replaced
+application/platform; executable and native paths are relative to the delivery
+root:
+
+```text
+python tools/validation/native_image_delivery.py bind --root C:/delivery --inventory-sha256 <trusted-input-sha256> --application AweMultitool win-x64 <application-checkpoint> AweMultitool/win-x64/AweMultitool.exe AweMultitool/win-x64/Magick.Native-Q16-x64.dll
+python tools/validation/native_image_delivery.py check --root C:/delivery --inventory-sha256 <reported-final-sha256>
+```
+
+Binding verifies the material inputs, selected stock-native identities and original
+package notices. It preserves historical inventory fields, appends replaced
+bindings to `deliveryBindingHistory`, and records current `deliveryBindings`.
+Previously selected applications remain included and must still match unless
+explicitly replaced. The final inventory is serialized before all sidecars receive
+its hash; every retained application's sidecar is refreshed. Unknown authored
+sidecars are refused rather than overwritten. Only the inventory and generated
+sidecars change. An interrupted multi-file text replacement can leave stale
+sidecars; `check` refuses that state, and an intentional rebind using the newly
+selected inventory hash repairs it. `check` is read-only and should be repeated
+after moving the complete layout outside the development location. These checks
+establish file identities and relative links, not executable/source equivalence,
+native behavior, other component terms or final published-output acceptance.
+
+`bind` requires exclusive caller ownership of the complete delivery until it
+finishes; do not run simultaneous bind operations or edit its inputs. It compares
+the selected inventory bytes again before staging text and immediately before the
+first replacement, refusing observed provenance changes without overwriting them.
+These checks do not serialize concurrent writers or make the multi-file update
+atomic.
+
 The planned Windows distribution procedure is a controlled handoff: provide
 the versioned component terms before sending the binaries and obtain the
 recipient's explicit agreement to the applicable component-specific terms.

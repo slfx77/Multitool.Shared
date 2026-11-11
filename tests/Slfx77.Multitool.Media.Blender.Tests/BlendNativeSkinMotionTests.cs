@@ -31,7 +31,10 @@ public sealed class BlendNativeSkinMotionTests
         var token = TestContext.Current.CancellationToken;
         // This conditional proof covers the exact measured executable profile used by a qualified write.
         // The separate unqualified case below keeps the broader reciprocal uncertainty.
-        var measured = BlendRuntimeQualification.Measured.Single();
+        var measured = Assert.Single(BlendRuntimeQualification.Measured, static entry =>
+            entry.Version == "5.1.1" && entry.BuildHash == "b70da489d7f4" && entry.Length == 108_686_296 &&
+            entry.Sha256 == "b952b58cafe44050ae016bda94c91de0968b028b1c7082a824d7087985619642" &&
+            entry.Schedule == BlendInverseReciprocalSchedule.Division);
         var fixture = Prepare(inverseProfile: BlendInverseProfile.Qualified(measured.Schedule, measured.Sha256));
         var old = fixture.Geometry.Enclose(fixture.Window, fixture.Palette, token);
         Assert.True(old.MaximumPositionError > BlendFidelityBounds.PositionMaximumMeters);

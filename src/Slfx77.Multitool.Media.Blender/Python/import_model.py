@@ -515,7 +515,7 @@ COMPONENT_DTYPES = {
 
 
 class _PagedRows:
-    """Read exact ordered mesh/fidelity pages with one parsed page cached per section.
+    """Read exact ordered semantic pages with one parsed page cached per section.
 
     References cannot alias pages, repeat ranges or expand one page repeatedly in
     the logical array. The physical 128 MiB budget therefore also bounds the
@@ -608,12 +608,13 @@ class _PagedRows:
             raise PackageError("Sparse fidelity updates exceed the unchanged 4 MiB metadata allowance.")
         self._updates[index], self._update_bytes = text, total
 
-    def json_text(self):
-        """Serialize one bounded native property without expanding all source row dictionaries."""
+    def json_text(self, indices=None):
+        """Serialize one bounded native property, optionally selecting original ordinals for its owner."""
         result = io.StringIO()
         result.write("[")
         length = 2
-        for index, row in enumerate(self):
+        selected = self if indices is None else (self[index] for index in indices)
+        for index, row in enumerate(selected):
             text = _json(row)
             length += (1 if index else 0) + len(text.encode("utf-8"))
             if length > SOURCE_CARRIER_MAXIMUM_BYTES:
@@ -715,7 +716,8 @@ def _read_transport_manifest(package, wrapper):
     sections = wrapper["sections"]
     if (not isinstance(manifest, dict) or type(manifest.get("packageVersion")) is not int
             or not 2 <= manifest["packageVersion"] <= 18 or not isinstance(sections, dict)
-            or not {"meshes", "fidelity"} <= set(sections) <= {"meshes", "fidelity", "materials", "images"}
+            or not {"meshes", "fidelity"} <= set(sections) <= {
+                "meshes", "fidelity", "materials", "images", "nativeStates", "scenes", "layerSets", "samplers", "cameras"}
             or any(manifest.get(section) != [] for section in sections)
             or wrapper["streamRanges"] != "streams/ranges.json"):
         raise PackageError("Transport must retain the original construction schema and page only its declared row arrays.")
@@ -5666,13 +5668,19 @@ def _attach_native_states(ctx):
     """``mt_native`` on every element with native states: the rows verbatim, in source order."""
     rows_by_owner = {}
     owners = {}
-    for row in ctx.manifest.get("nativeStates") or []:
+    source_rows = ctx.manifest.get("nativeStates") or []
+    paged = isinstance(source_rows, _PagedRows)
+    for ordinal, row in enumerate(source_rows):
         for owner in _native_owners(ctx, row.get("target") or {}):
             key = owner.as_pointer()
             owners[key] = owner
-            rows_by_owner.setdefault(key, []).append(row)
+            # Retain only ordinals for paged metadata, not all parsed native payloads.
+            rows_by_owner.setdefault(key, []).append(ordinal if paged else row)
     for key, rows in rows_by_owner.items():
-        _set_prop(owners[key], "mt_native", rows)
+        if paged:
+            owners[key]["mt_native"] = source_rows.json_text(rows)
+        else:
+            _set_prop(owners[key], "mt_native", rows)
 
 
 def _apply_document_metadata(ctx):

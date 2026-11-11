@@ -442,30 +442,28 @@ proved bound. Arena NearPlayer default equals plain colors in ordinary interiors
 unused source materials, legacy unlit aliases, embedded light report, per-texel/
 animated light and GUI classic export remain open.
 
-**Independent Blender L1 limit, decision checkpoint 15:29 November 11.**
+**Independent Blender L1 limit, decision checkpoint 15:44 November 11.**
 The first saved export refused before Blender launch because its source-member
 index exceeded 4 MiB; no independent .blend has qualified. Shared
-`55d8f67a97eaa72550b730f95b283d827be6abd6` now provides exact count-only
-package admission. Four focused synthetic cases pass; production writing is
-unchanged in that commit. The full packed-stream and paged-JSON writer/importer/
-readback candidate now passes 58 distinct managed cases and 12 Python reader
-checks. The first batch passed 54 cases; four new fixtures were corrected for
-original image packing and reflection-disabled JSON, then all four passed.
-Builds: 8 warnings/zero errors (36.65s), affected test rebuild zero warnings/
-errors (11.71s). Ordinary admitted packages retain their existing layout.
+`55d8f67a97eaa72550b730f95b283d827be6abd6` added exact count-only package admission.
+Shared `6fe1b77c2c70546dea0b263588b5c80ab32f218f` commits packed streams and exact
+paged mesh/fidelity/material/image metadata, with 58 distinct managed cases and
+12 Python reader cases passed. Ordinary admitted packages retain their layout.
 
-The original L1 count gate at that pin fails before producing any output:
-440 meshes, 3,428 primitives, 4,600 images and 48,694 fidelity rows still leave
-a manifest header above the unchanged 4 MiB limit after mesh/fidelity paging.
-The corrected BMT portable build passes (47 warnings, zero errors); the actual
-one-case original test fails with zero skips. Its failure is preserved in
-`BethesdaMultitool/TestOutput/resume-classic-lit-export-20261111/l1-count-preflight-candidate/l1-count-r2-tests.log`.
-The correction pages exact material/image rows only when that header exceeds
-4 MiB; a remaining oversized inline header still refuses before payload reads.
-Next action: adopt the qualified transport in BMT, run the original count gate
-and affected portable/Windows builds, then attempt one independent saved file.
-The existing 128 MiB total, 16,384-member/chunk and 4 MiB JSON caps stay unchanged.
-Inherited Shared refactors remain unstaged. No saved Blender or fidelity claim.
+BMT adopts that clean pin locally; R3 portable build passes 97 warnings/zero
+errors in 3m55.89s with matching compiled copies. The one original L1 count
+still fails, zero skips: its remaining header is 5,525,456 bytes after paging,
+above the unchanged 4 MiB limit. No ZIP is written, Blender is not launched,
+and the Windows phase is skipped. Original source: 440 meshes, 3,428 primitives,
+4,600 images, 48,694 fidelity rows. The failure is preserved in
+`BethesdaMultitool/TestOutput/resume-classic-lit-export-20261111/l1-count-preflight-candidate/l1-count-r3-tests.log`.
+The remaining scene-metadata correction passes 64 managed cases with zero
+skips and 14 Python reader cases; affected build 8 warnings/zero errors in
+48.64s. It measures all remaining arrays, pages only supported scene metadata
+when needed, and preserves native graph/animation arrays inline. Next: adopt
+this checkpoint and rerun the changed original count gate before a saved file.
+The 128 MiB total, 16,384-member/chunk and 4 MiB JSON caps remain unchanged.
+Inherited Shared refactors stay unstaged. No saved Blender or fidelity claim.
 
 **FO4 larger capture repaired and accepted in its stated scope.** BMT
 `62531367f212245556d79e53831dee35b3d7c78b` commits four owned runtime/test paths
@@ -557,8 +555,9 @@ Q16 conservative admission. These are not total-process-memory comparisons.
 The coherent replacement prerequisite is equivalent portable PNG/Gray16 behavior
 (default frame, Adam7, tRNS samples and low bits), BigTIFF normalization, and an
 explicit neutral exception/API migration. No app uses the explicit-decoder
-overload, but removing it changes the public contract. This bounded source review
-made no edits; native Windows delivery remains the active quality deliverable.
+overload, but removing it changes the public contract. A bounded portable Gray16 replacement is now being staged behind the existing
+API with exact sample, filter, interlace, admission and cancellation coverage.
+It is not integrated or tested yet; all other dependency uses remain open.
 
 **Linux restart dependency, confirmed by the owner November 11:** WSL setup is
 complete but Windows needs a restart. The owner's long-running file restoration

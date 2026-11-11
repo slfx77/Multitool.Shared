@@ -937,7 +937,8 @@ def _source_transport(bpy, entries, wrapper):
     manifest, sections = wrapper["manifest"], wrapper["sections"]
     if (not isinstance(manifest, dict) or type(manifest.get("packageVersion")) is not int
             or not 2 <= manifest["packageVersion"] <= 18 or not isinstance(sections, dict)
-            or not {"meshes", "fidelity"} <= set(sections) <= {"meshes", "fidelity", "materials", "images"}
+            or not {"meshes", "fidelity"} <= set(sections) <= {
+                "meshes", "fidelity", "materials", "images", "nativeStates", "scenes", "layerSets", "samplers", "cameras"}
             or any(manifest.get(section) != [] for section in sections)):
         raise ValueError("saved transport changed the original construction schema")
     table = _source_transport_json(bpy, entries[wrapper["streamRanges"]])
@@ -1278,7 +1279,9 @@ def read_source_carrier(bpy, include_values=False, expected_package=None, expect
         result.update({"sourceIdentity": manifest.get("sourceIdentity"), "sourceFormat": manifest.get("sourceFormat"),
                        "geometry": _source_geometry(bpy, entries, manifest, include_values),
                        "materials": manifest.get("materials") or [], "images": manifest.get("images") or [],
-                       "samplers": manifest.get("samplers") or [], "nativeStates": manifest.get("nativeStates") or []})
+                       "samplers": manifest.get("samplers") or [], "nativeStates": manifest.get("nativeStates") or [],
+                       "scenes": manifest.get("scenes") or [], "layerSets": manifest.get("layerSets") or [],
+                       "cameras": manifest.get("cameras") or []})
         result["failures"].extend(_source_resource_failures(bpy, manifest, entries))
         result["sourceSnapshot"] = _source_snapshot(bpy, entries, manifest, include_values,
                                                      expected_source_dump, result["failures"])

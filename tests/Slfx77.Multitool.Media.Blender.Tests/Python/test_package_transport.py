@@ -43,7 +43,7 @@ def encoded(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
 
 
-def fixture(header_sections=False):
+def fixture(header_sections=False, remaining_sections=False):
     payloads = {"streams/first.bin": bytes(range(251)) * 280,
                 "streams/empty.bin": b"", "streams/last.bin": bytes(range(250, -1, -1)) * 280}
     members, ranges, offset = {}, [], 0
@@ -72,13 +72,29 @@ def fixture(header_sections=False):
         sections["fidelity"].append({"path": path, "first": ordinal, "count": 1, "byteLength": len(members[path])})
     manifest = {"packageVersion": 2, "name": "source", "meshes": [], "fidelity": [],
                 "sourceSnapshotPath": "source/model-document.json", "sourceSnapshotSchemaVersion": 1}
-    if header_sections:
-        for section in ("materials", "images"):
+    selected = ("materials", "images") if header_sections else ()
+    if remaining_sections:
+        selected += ("nativeStates", "scenes", "layerSets", "samplers", "cameras")
+    if selected:
+        for section in selected:
             manifest[section], sections[section] = [], []
             for ordinal in range(3):
                 row = {"name": section + "-%d" % ordinal, "source": {"ordinal": ordinal, "text": "Exact café provenance"}}
                 if section == "materials":
                     row["texture"] = {"image": 2 - ordinal}
+                elif section == "nativeStates":
+                    row = {"target": {"kind": "Node", "index": ordinal % 2}, "kind": "source-%d" % ordinal,
+                           "version": 1, "payload": {"negative": -0.0, "small": 1.2345678901234567e-12,
+                                                     "path": "streams/opaque.bin", "componentType": "opaque"},
+                           "hasRawContent": False, "rawByteLength": 0}
+                elif section == "scenes":
+                    row["rootNodes"] = [ordinal]
+                elif section == "layerSets":
+                    row.update({"id": "layer-%d" % ordinal, "members": [ordinal, ordinal], "defaultOn": ordinal == 0})
+                elif section == "samplers":
+                    row.update({"wrapU": "Repeat", "wrapV": "Clamp", "minFilter": "Linear", "magFilter": "Linear"})
+                elif section == "cameras":
+                    row["perspective"] = {"verticalFieldOfViewRadians": 0.9, "nearPlane": 0.01}
                 path = "metadata/%s-%04d.json" % (section, ordinal)
                 members[path] = encoded({section: [row]})
                 sections[section].append({"path": path, "first": ordinal, "count": 1, "byteLength": len(members[path])})
@@ -93,7 +109,7 @@ class TransportTests(unittest.TestCase):
         names = {"Package", "PackageError", "RawJson", "AnimationMetadataJson", "_PagedRows", "_PackedRangeReader",
                  "_transport_json_guard", "_transport_validate_descriptors", "_read_transport_manifest",
                  "_parse_manifest_text", "_check_source_carrier_budget", "_stream_path", "_optional_int",
-                 "_json", "_json_write", "_RAW_MEMBERS", "_FAST_MEMBERS", "_WHITESPACE",
+                 "_json", "_json_write", "_attach_native_states", "_RAW_MEMBERS", "_FAST_MEMBERS", "_WHITESPACE",
                  "SOURCE_CARRIER_CHUNK_BYTES", "SOURCE_CARRIER_MAXIMUM_BYTES", "SOURCE_CARRIER_MAXIMUM_JSON_BYTES",
                  "SOURCE_CARRIER_MAXIMUM_ENTRIES", "SOURCE_CARRIER_MAXIMUM_CHUNKS", "ANIMATION_SOURCE_MAXIMUM_VISITS",
                  "ANIMATION_SOURCE_MAXIMUM_DEPTH"}
@@ -140,8 +156,49 @@ class TransportTests(unittest.TestCase):
             image = manifest["images"][material["texture"]["image"]]
             self.assertEqual(2 - material["source"]["ordinal"], image["source"]["ordinal"])
 
-    def test_independent_readback_streams_paged_material_image_report_without_copy(self):
-        members, _ = fixture(header_sections=True)
+    def test_remaining_metadata_keeps_indices_raw_payload_and_owner_order_after_eviction(self):
+        members, _ = fixture(remaining_sections=True)
+        manifest = self.package(members).read_manifest()
+        sections = ("nativeStates", "scenes", "layerSets", "samplers", "cameras")
+        for section in sections:
+            rows = manifest[section]
+            for ordinal in (2, 0, 1, 2):
+                expected = json.loads(members["metadata/%s-%04d.json" % (section, ordinal)])[section][0]
+                self.assertEqual(expected, json.loads(self.ns["_json"](rows[ordinal])))
+                self.assertEqual(1, len(rows._cached_rows))
+        native = manifest["nativeStates"]
+        self.assertIn('"negative":-0.0', str(native[0]["payload"]))
+
+        class Owner(dict):
+            def __init__(self, pointer):
+                super().__init__()
+                self.pointer = pointer
+            def as_pointer(self):
+                return self.pointer
+
+        owners = [Owner(1), Owner(2)]
+        self.ns["_native_owners"] = lambda ctx, target: [owners[target["index"]]]
+        self.ns["_attach_native_states"](types.SimpleNamespace(manifest=manifest))
+        self.assertEqual(["source-0", "source-2"], [row["kind"] for row in json.loads(owners[0]["mt_native"])])
+        self.assertEqual(["source-1"], [row["kind"] for row in json.loads(owners[1]["mt_native"])])
+        self.assertIn('"negative":-0.0', owners[0]["mt_native"])
+        self.ns["SOURCE_CARRIER_MAXIMUM_BYTES"] = 16
+        with self.assertRaisesRegex(self.error, "Reconstructed metadata text"):
+            native.json_text([0, 2])
+
+    def test_unsupported_native_animation_array_paging_is_not_silently_admitted(self):
+        for section in ("nodes", "skins", "animations", "animationSources"):
+            with self.subTest(section=section):
+                members, _ = fixture()
+                wrapper = json.loads(members["manifest.json"])
+                wrapper["manifest"][section] = []
+                wrapper["sections"][section] = []
+                members["manifest.json"] = encoded(wrapper)
+                with self.assertRaisesRegex(self.error, "page only its declared row arrays"):
+                    self.package(members).read_manifest()
+
+    def test_independent_readback_streams_all_paged_metadata_without_copy(self):
+        members, _ = fixture(header_sections=True, remaining_sections=True)
         texts, entries = {}, {}
         for ordinal, (name, data) in enumerate(members.items()):
             chunks = []
@@ -159,16 +216,17 @@ class TransportTests(unittest.TestCase):
                  "SOURCE_CARRIER_MAXIMUM_CHUNKS", "SOURCE_CARRIER_MAXIMUM_VALUES"}
         ns = load(READBACK, names, {"json": json, "hashlib": hashlib, "base64": base64})
         manifest, _ = ns["_source_transport"](bpy, entries, json.loads(members["manifest.json"]))
-        for section in ("materials", "images"):
+        sections = ("materials", "images", "nativeStates", "scenes", "layerSets", "samplers", "cameras")
+        for section in sections:
             rows = manifest[section]
             self.assertEqual(0, list.__len__(rows)) # No full row list is retained underneath the lazy reader.
-            self.assertEqual(2, rows[2]["source"]["ordinal"])
-            self.assertEqual(0, rows[0]["source"]["ordinal"])
+            self.assertEqual(json.loads(members["metadata/%s-0002.json" % section])[section][0], rows[2])
+            self.assertEqual(json.loads(members["metadata/%s-0000.json" % section])[section][0], rows[0])
         output = io.StringIO()
-        json.dump({section: manifest[section] for section in ("materials", "images")}, output,
+        json.dump({section: manifest[section] for section in sections}, output,
                   indent=1, sort_keys=True, ensure_ascii=True)
         decoded = json.loads(output.getvalue())
-        for section in ("materials", "images"):
+        for section in sections:
             expected = [json.loads(members["metadata/%s-%04d.json" % (section, index)])[section][0] for index in range(3)]
             self.assertEqual(expected, decoded[section])
             self.assertEqual([expected[-1]], manifest[section]._cached_rows)

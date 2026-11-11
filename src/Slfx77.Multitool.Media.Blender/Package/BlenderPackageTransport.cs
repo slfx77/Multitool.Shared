@@ -41,6 +41,22 @@ internal static class BlenderPackageTransport
     private static ValueTask WriteJsonAsync<T>(Stream destination, T value, JsonTypeInfo<T> type,
         CancellationToken token) => new(JsonSerializer.SerializeAsync(destination, value, type, token));
 
+    /// <summary>Counts a remaining typed array exactly, without decoding or retaining its serialized rows.</summary>
+    private static async Task<long> MeasureRowsAsync<T>(IReadOnlyList<T>? rows, JsonTypeInfo<T> type,
+        CancellationToken token)
+    {
+        if (rows is null) return 0; // Omitted optional member, distinct from an empty array.
+        long bytes = 2;
+        for (var index = 0; index < rows.Count; index++)
+        {
+            var row = rows[index];
+            if (index > 0) bytes++;
+            bytes += await MeasureAsync((stream, ct) => WriteJsonAsync(stream, row, type, ct),
+                BlenderPackageSourceSnapshot.MaximumBytes - bytes, token).ConfigureAwait(false);
+        }
+        return bytes;
+    }
+
     /// <summary>Builds bounded page descriptions without retaining serialized row buffers.</summary>
     private static async Task AddPagesAsync<T>(List<Page> pages, string section, IReadOnlyList<T> rows,
         JsonTypeInfo<T> type, CancellationToken token)
@@ -103,9 +119,9 @@ internal static class BlenderPackageTransport
         await stream.WriteAsync(",\"sections\":"u8.ToArray(), token).ConfigureAwait(false);
         using var writer = new Utf8JsonWriter(stream);
         writer.WriteStartObject();
-        foreach (var section in new[] { "meshes", "fidelity", "materials", "images" })
+        foreach (var section in new[] { "meshes", "fidelity", "materials", "images", "nativeStates", "scenes", "layerSets", "samplers", "cameras" })
         {
-            if ((section is "materials" or "images") && !pages.Any(page => page.Section == section)) continue;
+            if (section is not ("meshes" or "fidelity") && !pages.Any(page => page.Section == section)) continue;
             writer.WriteStartArray(section);
             foreach (var page in pages)
             {
@@ -216,10 +232,60 @@ internal static class BlenderPackageTransport
                 BlenderPackageJsonContext.Default.BlenderPackageImageManifest, token).ConfigureAwait(false);
             header = header with { Materials = Array.Empty<BlenderPackageMaterialManifest>(), Images = Array.Empty<BlenderPackageImageManifest>() };
             manifestBytes = await MeasureAsync(manifestWrite, BlenderPackageSourceSnapshot.MaximumBytes, token).ConfigureAwait(false);
+        }
+        if (manifestBytes > BlenderPackageSourceSnapshot.MaximumJsonBytes)
+        {
+            // Diagnose every remaining collection together. Native scene rows can be large even
+            // for a static document; native animation's list/identity contracts remain unchanged.
+            var context = BlenderPackageJsonContext.Default;
+            var sizes = new (string Name, long Bytes)[]
+            {
+                ("nativeStates", await MeasureRowsAsync(original.NativeStates, context.BlenderPackageNativeStateManifest, token).ConfigureAwait(false)),
+                ("scenes", await MeasureRowsAsync(original.Scenes, context.BlenderPackageSceneManifest, token).ConfigureAwait(false)),
+                ("layerSets", await MeasureRowsAsync(original.LayerSets, context.BlenderPackageLayerSetManifest, token).ConfigureAwait(false)),
+                ("samplers", await MeasureRowsAsync(original.Samplers, context.BlenderPackageSamplerManifest, token).ConfigureAwait(false)),
+                ("cameras", await MeasureRowsAsync(original.Cameras, context.BlenderPackageCameraManifest, token).ConfigureAwait(false)),
+                ("nodes", await MeasureRowsAsync(original.Nodes, context.BlenderPackageNodeManifest, token).ConfigureAwait(false)),
+                ("skins", await MeasureRowsAsync(original.Skins, context.BlenderPackageSkinManifest, token).ConfigureAwait(false)),
+                ("animations", await MeasureRowsAsync(original.Animations, context.BlenderPackageAnimationManifest, token).ConfigureAwait(false)),
+                ("animationSources", await MeasureRowsAsync(original.AnimationSources, context.BlenderPackageAnimationSourceManifest, token).ConfigureAwait(false))
+            };
+            foreach (var size in sizes)
+                progress?.Report(new ModelWriteProgress("package/header/" + size.Name, "bytes", size.Bytes));
+            // Only these metadata arrays have existing iteration/index-only consumers. Select
+            // their largest exact payloads first, and stop as soon as the original cap admits it.
+            foreach (var size in sizes.Take(5).Where(static size => size.Bytes > 2).OrderByDescending(static size => size.Bytes))
+            {
+                switch (size.Name)
+                {
+                    case "nativeStates":
+                        await AddPagesAsync(pages, size.Name, original.NativeStates, context.BlenderPackageNativeStateManifest, token).ConfigureAwait(false);
+                        header = header with { NativeStates = [] };
+                        break;
+                    case "scenes":
+                        await AddPagesAsync(pages, size.Name, original.Scenes, context.BlenderPackageSceneManifest, token).ConfigureAwait(false);
+                        header = header with { Scenes = [] };
+                        break;
+                    case "layerSets":
+                        await AddPagesAsync(pages, size.Name, original.LayerSets, context.BlenderPackageLayerSetManifest, token).ConfigureAwait(false);
+                        header = header with { LayerSets = [] };
+                        break;
+                    case "samplers":
+                        await AddPagesAsync(pages, size.Name, original.Samplers, context.BlenderPackageSamplerManifest, token).ConfigureAwait(false);
+                        header = header with { Samplers = [] };
+                        break;
+                    case "cameras":
+                        await AddPagesAsync(pages, size.Name, original.Cameras!, context.BlenderPackageCameraManifest, token).ConfigureAwait(false);
+                        header = header with { Cameras = [] };
+                        break;
+                }
+                manifestBytes = await MeasureAsync(manifestWrite, BlenderPackageSourceSnapshot.MaximumBytes, token).ConfigureAwait(false);
+                if (manifestBytes <= BlenderPackageSourceSnapshot.MaximumJsonBytes) break;
+            }
             if (manifestBytes > BlenderPackageSourceSnapshot.MaximumJsonBytes)
-                throw new NotSupportedException($"Blender transport remaining header requires {manifestBytes} bytes after mesh, fidelity, material and image paging " +
-                    $"(before material/image paging: {inlineHeaderBytes}); the unchanged limit is {BlenderPackageSourceSnapshot.MaximumJsonBytes} bytes. " +
-                    "Nodes, native states, scene/layer declarations, animation metadata and document extras remain exact and inline.");
+                throw new NotSupportedException($"Blender transport remaining header requires {manifestBytes} bytes; the unchanged limit is {BlenderPackageSourceSnapshot.MaximumJsonBytes} bytes. " +
+                    "Exact original collection bytes: " + string.Join(", ", sizes.Select(static size => size.Name + "=" + size.Bytes.ToString(CultureInfo.InvariantCulture))) +
+                    ". Nodes, skins, animation arrays and scalar document declarations remain inline; no metadata was dropped.");
         }
 
         var ranges = new List<Range>();

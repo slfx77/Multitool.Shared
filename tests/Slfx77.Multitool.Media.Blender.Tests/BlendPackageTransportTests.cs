@@ -238,6 +238,84 @@ public sealed class BlendPackageTransportTests
         Assert.Equal(images.Length, imageIndex);
     }
 
+    /// <summary>Remaining scene metadata uses the same ordered bounded pages, including a two-collection overflow.</summary>
+    [Theory]
+    [InlineData("nativeStates")]
+    [InlineData("scenes")]
+    [InlineData("layerSets")]
+    [InlineData("samplers")]
+    [InlineData("cameras")]
+    [InlineData("nativeStates+scenes")]
+    public async Task LargeRemainingMetadataArraysRetainExactRowsAndInlineNativeGraph(string section)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Minimal());
+        var layout = BlenderPackageManifestBuilder.Build(BlenderPackageRequest.FromPlan(plan, []), token);
+        var text = new string('x', 1200);
+        var payload = "{\"source\":\"" + text + "\",\"negative\":-0.0,\"small\":1.2345678901234567e-12}";
+        var context = BlenderPackageJsonContext.Default;
+        var expected = new Dictionary<string, (int Count, Func<int, string> Row)>();
+        if (section.Contains("nativeStates", StringComparison.Ordinal))
+        {
+            var rows = Enumerable.Range(0, 3600).Select(index => new BlenderPackageNativeStateManifest(
+                new BlenderPackageTargetManifest("Document", null, null, null), "original-" + index,
+                1, payload, null, false, 0)).ToArray();
+            layout = layout with { Manifest = layout.Manifest with { NativeStates = rows } };
+            expected.Add("nativeStates", (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageNativeStateManifest)));
+        }
+        if (section.Contains("scenes", StringComparison.Ordinal))
+        {
+            var rows = Enumerable.Range(0, 3600).Select(index => new BlenderPackageSceneManifest("scene-" + index, [0], payload)).ToArray();
+            layout = layout with { Manifest = layout.Manifest with { Scenes = rows } };
+            expected.Add("scenes", (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageSceneManifest)));
+        }
+        if (section == "layerSets")
+        {
+            var rows = Enumerable.Range(0, 3600).Select(index => new BlenderPackageLayerSetManifest("layer-" + index, text, [0, 0], true, null, "original")).ToArray();
+            layout = layout with { Manifest = layout.Manifest with { LayerSets = rows } };
+            expected.Add(section, (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageLayerSetManifest)));
+        }
+        if (section == "samplers")
+        {
+            var rows = Enumerable.Range(0, 50000).Select(index => new BlenderPackageSamplerManifest(
+                index % 2 == 0 ? "Repeat" : "Clamp", "Repeat", "Linear", "Linear", false)).ToArray();
+            layout = layout with { Manifest = layout.Manifest with { Samplers = rows } };
+            expected.Add(section, (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageSamplerManifest)));
+        }
+        if (section == "cameras")
+        {
+            var rows = Enumerable.Range(0, 3600).Select(index => new BlenderPackageCameraManifest("camera-" + index,
+                new BlenderPackagePerspectiveCameraManifest(0.9, 0.01, null, null, null), null, null, payload)).ToArray();
+            layout = layout with { Manifest = layout.Manifest with { Cameras = rows } };
+            expected.Add(section, (rows.Length, index => JsonSerializer.Serialize(rows[index], context.BlenderPackageCameraManifest)));
+        }
+        var transport = await BlenderPackageTransport.CreateAsync(layout, token);
+        Assert.True(transport.Measurement.SemanticManifestBytes > BlenderPackageSourceSnapshot.MaximumJsonBytes);
+        Assert.InRange(transport.Measurement.ManifestBytes, 1, BlenderPackageSourceSnapshot.MaximumJsonBytes);
+        var ordinals = expected.Keys.ToDictionary(static key => key, static _ => 0);
+        foreach (var entry in transport.Entries.Where(static entry => entry.Path.StartsWith("metadata/", StringComparison.Ordinal)))
+        {
+            using var bytes = new MemoryStream();
+            await entry.Write(bytes, token);
+            Assert.InRange(bytes.Length, 1, BlenderPackageSourceSnapshot.MaximumJsonBytes);
+            using var page = JsonDocument.Parse(bytes.ToArray());
+            var member = page.RootElement.EnumerateObject().Single();
+            if (!expected.TryGetValue(member.Name, out var source)) continue;
+            foreach (var row in member.Value.EnumerateArray())
+                Assert.Equal(source.Row(ordinals[member.Name]++), row.GetRawText());
+        }
+        foreach (var (name, source) in expected) Assert.Equal(source.Count, ordinals[name]);
+        using var headerBytes = new MemoryStream();
+        await transport.Entries[0].Write(headerBytes, token);
+        using var wrapper = JsonDocument.Parse(headerBytes.ToArray());
+        var header = wrapper.RootElement.GetProperty("manifest");
+        Assert.Equal(layout.Manifest.Nodes.Count, header.GetProperty("nodes").GetArrayLength());
+        Assert.False(wrapper.RootElement.GetProperty("sections").TryGetProperty("nodes", out _));
+        Assert.False(wrapper.RootElement.GetProperty("sections").TryGetProperty("animations", out _));
+        Assert.Equal(transport.EntryLengths.Sum(), transport.Measurement.TotalOriginalBytes);
+    }
+
     /// <summary>Unpaged source metadata still refuses under the same cap before any payload callback runs.</summary>
     [Fact]
     public async Task OversizedRemainingHeaderReportsExactRefusalBeforePayloadReads()
@@ -259,6 +337,9 @@ public sealed class BlendPackageTransportTests
         var failure = await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageTransport.CreateAsync(layout, token));
         Assert.Contains("remaining header requires", failure.Message, StringComparison.Ordinal);
         Assert.Contains("unchanged limit is 4194304", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("Exact original collection bytes:", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("nodes=", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("animationSources=0", failure.Message, StringComparison.Ordinal);
         Assert.Equal(0, payloadReads);
     }
 }

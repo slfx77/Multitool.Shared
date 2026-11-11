@@ -354,6 +354,51 @@ Receipt: `blender-inverse-qualification-20261003.tar.gz` (SHA-256
 `blender-inverse-qualification-20261003.json` in the run folder. It holds this
 session's probes, cases, Blender outputs, replay programs and reports.
 
+### Blender inverse requalification 2026-11-11
+
+After the Windows reinstall, the official portable Blender 5.1.1 executable is
+108,686,296 bytes with SHA-256
+`1a74baefdff10661368a2a544a90a8a41273fea268baccbc7e86c02423501abb`, build
+`b70da489d7f4`. Its different executable hash did not inherit the October qualification.
+A reconstructed, bounded native probe independently observed the writer-used inverse
+sites and compared their stored results with a standalone Float32 scalar replay of
+the pinned Eigen graph. Four retained October input/output vectors first checked the
+replay. No Multitool inverse implementation or `mathutils.Matrix.inverted()` supplied
+the expected outputs.
+
+| Native path | Cases | Discriminated division from RCPPS/two-FMA | Numeric mismatches |
+| --- | ---: | ---: | ---: |
+| Object parent inverse | 9 | 9 | 0 |
+| Child Of inverse | 9 | 9 | 0 |
+| Pose bone rest inverse through `matrix_channel` | 9 | 9 | 0 |
+| Cached world inverse through WORLD-to-WORLD bone constraint | 9 | 9 | 0 |
+| Armature modifier `target_to_armature` | 18 | 10 | 0 |
+| Armature modifier cached mesh-world inverse | 18 | 18 | 0 |
+
+The two modifier comparisons use the same 144 evaluated vertices and independently
+replace only the named inverse schedule. Replay retains paired matrix products,
+sequential point transforms, displacement accumulation and every terminal store.
+The pinned native source confirms these are the inverse sites consumed by the writer;
+the historical geometry-node probe is additional coverage, not a writer dependency.
+Every finite nonzero lane matches Float32 bits. Three parent lanes and two retained
+October-vector lanes differ only in zero sign; this receipt establishes numeric
+Float32 equality, not unconditional bit identity. The existing singular-safe handling,
+subnormal/flush bounds, unsupported-domain refusals and 0.500 mm acceptance limit are
+unchanged. The additional Division entry applies only while the existing executable
+lease holds this exact image. Other binaries retain the admitted reciprocal hull.
+
+Retained receipt directory:
+`TestOutput/reporter-shared-sse-products-20261111/runtime-qualification/attempt-r1`.
+`comparison.json` SHA-256:
+`c08d88d7aa9b823081e856dec928278b03413ff45e5f78a4cf9e4feb4e9c312c`;
+`observations.json` SHA-256:
+`c5225378fdfaaeec8196810c30bc0d61bf455d52b9267fb8d538058aaff07d5a`.
+The adjacent `source-inputs.json` (SHA-256
+`004b52c5bab90b7d2a30ef49957768350a59956a86c04dfc10bdcd2576fbf010`)
+binds the reconstructed capture, replay and retained vectors. Native capture took
+0.878 seconds; the temporary replay build passed with zero warnings/errors. This
+qualification does not establish Reporter geometry acceptance or a completed export.
+
 ### Commits and checks
 
 | Commit | Change |

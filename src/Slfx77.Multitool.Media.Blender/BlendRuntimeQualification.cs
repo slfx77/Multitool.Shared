@@ -22,11 +22,17 @@ internal static class BlendRuntimeQualification
     /// Every discriminating input matched packet division on all sixteen lanes and none matched RCPPS refinement:
     /// 127 through EIG_invert_m4_m4 (object parent inverse, Child Of inverse and BKE_pose_bone_done chan_mat),
     /// 72 through math::invert (the Invert Matrix node), and 595 premat and 251 world_to_object objects through
-    /// the Armature modifier itself. The build targets x86-64-v2 without FMA, so Eigen's preciprocal is pdiv.</remarks>
+    /// the Armature modifier itself. The build targets x86-64-v2 without FMA, so Eigen's preciprocal is pdiv.
+    /// The separately hashed official portable image was measured on 2026-11-11 through the same writer-used
+    /// native sites. Its evidence records finite numeric equality and signed-zero differences separately.</remarks>
     internal static IReadOnlyList<Entry> Measured { get; } = Array.AsReadOnly(new[]
     {
         new Entry("5.1.1", "b70da489d7f4", 108_686_296,
             "b952b58cafe44050ae016bda94c91de0968b028b1c7082a824d7087985619642",
-            BlendInverseReciprocalSchedule.Division, "docs/foundation-handoff-2026-10-02.md#blender-inverse-qualification")
+            BlendInverseReciprocalSchedule.Division, "docs/foundation-handoff-2026-10-02.md#blender-inverse-qualification"),
+        new Entry("5.1.1", "b70da489d7f4", 108_686_296,
+            "1a74baefdff10661368a2a544a90a8a41273fea268baccbc7e86c02423501abb",
+            BlendInverseReciprocalSchedule.Division,
+            "docs/foundation-handoff-2026-10-02.md#blender-inverse-requalification-2026-11-11")
     });
 }

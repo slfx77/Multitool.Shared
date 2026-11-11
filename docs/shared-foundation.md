@@ -1047,12 +1047,17 @@ native replacements preserve the supported behavior. Their pending extraction is
 isolated and is not being adopted. Portable scene and processing contracts remain
 independent of any Windows or GPU implementation.
 
-## Source builds
+## Source builds during migration
 
-Each application owns a Git submodule at `shared/Multitool.Shared`, pinned by its
+During migration, each application owns a Git submodule at `shared/Multitool.Shared`, pinned by its
 gitlink. Its projects reference Core, Media and, for Windows targets, WinUI directly.
 Portable builds must not acquire a WinUI or GPU dependency. No sibling checkout or
-private shared-package feed is part of the consumer build.
+private shared-package feed is part of these migration builds.
+
+All applications must converge on the latest canonical Shared implementation through
+reviewed gitlink updates; consumer-specific backport lines are temporary migration
+history. Once complete adoption is stable, versioned NuGet packages replace submodule
+consumption. Package creation and publication remain separately authorized operations.
 
 `build/Multitool.Dependencies.props` is the authority for common production package
 versions and is imported by consumer central dependency files before restore.

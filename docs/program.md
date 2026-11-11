@@ -3,9 +3,11 @@
 **Current execution authority (October 23, 2026):** [WORKING-STATE.md](../WORKING-STATE.md) contains the single finite checklist, November 1 target and November 14 hard deadline. Historical status and sequencing below retain their recorded evidence; they are not the current backlog. Windows GUI/CLI and Linux CLI are in scope; macOS support and validation are excluded. Original requirement IDs and TB1-TB6 remain required.
 
 The [shared GUI and processing foundation](shared-foundation.md) is the current
-architecture and component-adoption ledger. It replaces mandatory shared-package
-adoption with pinned submodule source builds and requires actual common control
-and controller implementations. Rows below retain prior feature evidence; an
+architecture and component-adoption ledger. During migration, every application
+must converge on the latest canonical Shared through reviewed submodule updates.
+Once complete consumer adoption is stable, versioned NuGet packages replace
+submodule consumption. Actual common control and controller implementations
+remain required. Rows below retain prior feature evidence; an
 application-owned view preserved by Explore is not a completed shared component.
 
 This ledger tracks the approved program against implementation and verification.

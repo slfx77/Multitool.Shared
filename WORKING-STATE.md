@@ -75,6 +75,13 @@ consumer pins. Bethesda resumed October 26 and prepares row12/BMT row14 parity
 packages source-only for Foundation integration; it owns README/CLAUDE catch-up.
 Foundation retains actor portraits, actor/HKX/speech and all Shared changes.
 
+November11 owner clarification: all consumers must converge on the latest canonical
+Shared implementation. Consumer-specific backport lines are temporary migration
+history, not a supported long-term version split. Foundation integrates one exact
+canonical checkpoint across the applications with affected checks; after stability
+and complete adoption, a versioned NuGet package replaces Git-submodule delivery.
+Package creation/publication remains a separately authorized operation.
+
 Actual dates below record the new closure work, not invented historical start
 dates. `Inherited` means implementation predates this schedule and its exact start
 has not been reconstructed. A dash means no closure date yet.
@@ -307,6 +314,27 @@ independent writers and existing fidelity requirements remain intact. Foundation
 owns the Shared image/export files and BMT's conversion-only texture adapter;
 no source pin has moved yet. Native Assets/world LOD and texture-array binding
 remain open, as do larger block budgets and original-game shading parity.
+
+**Signed-normal integration update, November11:** Shared7d023bdf commits the26
+owned signedBC5/FLOATEXR/GLBPNG16/Blender paths.278Media,143Blender and44Python cases
+are qualified across the initial and affected correction runs. BMT07da73559 commits
+the conversion-only adapter and tests with exact canonical7d023bdf pin;
+all11 commits unique to its historical8afe6a75 backport line were compared and
+their behavior is retained in canonical. Final affected portable/test compilation
+passes29warnings/0errors and the corrected texture-domain suite passes47/47.
+Together with unaffected earlier cases,380distinct focused cases are qualified
+without skips. Windows passes52warnings/0errors in5m48.87s.
+The other signed/floating formats retain their refusal checks. Actual independent
+three-tree Blender export now succeeds (4748537bytes), and Blender5.3 reopens it
+for an inspected1920x1080 render without material overrides. It has5mesh objects
+and322evaluated vertices representing3placements; original-game lighting remains
+unqualified. GLB signed decode passes but its normal/scalar dimension mismatch
+still blocks packing; no GLB file or validator result is claimed. Khronos glTF Validator's
+pinned2.0.0-dev.3.10 executable was restored and hash-verified in the per-user
+cache; actual GLB validation is included. Remaining consumer pins are being
+compared for canonical adoption; all AWE/NMT/OTV unique backports are also retained
+in canonical, with no source-level consumed-API blocker found. Their affected
+builds/checks and deliberate pin updates remain; no other pin has moved.
 
 SF-LAYERS PartA remains queued: malformed authored float/bool overrides can
 silently inherit valid base values; track malformed slot presence and refuse

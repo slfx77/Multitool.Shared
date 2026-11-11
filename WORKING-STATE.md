@@ -368,6 +368,16 @@ Khronos2.0.0-dev.3.10 validations reporting zero errors and warnings. The other
 commits the exact pin and two corrections; all207 inherited paths remain byte-exact
 and uncommitted, so this is not a clean release-candidate qualification.
 
+NMT1385b82f records one actual original Tony Hawk's Pro Skater 2X (Xbox, 2001)
+Warehouse capture from that same candidate. Existing windowless mesh-render exited
+zero and produced an inspected 3840x3742 PNG (7,465,649 bytes) with textured walls,
+ramps, rails and placed props. Evidence remains in
+NeversoftMultitool/TestOutput/resume-ddm-native-20261111/warehouse. All 207 inherited
+paths and seven original companions stayed byte-exact. The existing approved
+review card remains archived; a picture-only draft preserves feedback and awaits
+Bethesda's optional NMT repository declaration. Original GPU parity, picking,
+browser thumbnails, Vans, GUI and exported scenes are not qualified by this image.
+
 BMTd7d77feea commits the21-path standalone-map workflow plus its acceptance
 receipt, preserving peer documentation1d2af65e4. Portable/test31warnings/0errors,
 155functional synthetic cases and9original-file cases pass. Only the explicit
@@ -375,9 +385,13 @@ accessibility baseline generator skipped; Windows51/0 passes. Original Arena
 START.MIF produced an inspected3200x3200 textured top PNG (1021981bytes), using
 existing CLI export without GUI or media copies. The ready existing-card intake20261111-arena-start-textured-top references
 that original image without copying it; Bethesda applies it through normal review. GUI first-draw/card/rapid-replacement
-acceptance remains open. Source review found failed map disposal can lose an old
-owner and close can release its prerequisite; the bounded lifecycle correction is
-active in the same map workflow, reusing Shared RetiredResourceDisposal.
+acceptance remains open. BMT4068a44ff now closes the demonstrated map disposal
+and source-retirement defect: failed releases stay owned, failed opening cleanup
+transfers its private mount to the browse session, and window retirement requires
+successful browser disposal. One locked Fast batch passed portable/test compilation
+(30 warnings, zero errors, 3m34.54s), all 44 focused cases without skips (5.420s),
+and Windows compilation (47 warnings, zero errors, 5m13.79s). Peer documentation
+51c83236b and both inherited files were preserved. No GUI acceptance is implied.
 
 The licensing track's relative inventory/sidecar binder passes16bounded fixture
 checks and source review, including refusal of observed concurrent inventory edits.

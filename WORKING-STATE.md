@@ -491,10 +491,18 @@ BMT R5 on that exact clean pin passes its locked portable build: 97 warnings,
 zero errors, 4m23.09s. The original count still refuses newly seen Original image
 payloads: at least75,877,699 bytes versus75,814,364 remaining physical bytes
 before a complete total is known. One failure, zero skips, 11.876s total; no
-Windows/native/export phase. A bounded probe of the existing compiled assembly
-will distinguish repeated payload identities from irreducible structure and
-measure logical replay before another implementation/build decision.
-Decision checkpoint remains 18:33 CST on November11. No saved Blender or fidelity claim.
+Windows/native/export phase. The bounded existing-assembly original probe passes in6.44s and settles the
+limit conflict: logical v1 source is167,119,437 bytes,32,901,709 above128MiB.
+The exact placeholder structure is60,566,871 bytes; identity-unique payload JSON
+adds63,271,677 bytes, before its index. Even hypothetical equal-content storage
+would require86,354,395 source bytes,10,540,031 more than the remaining physical
+allowance. There are5,809 payload references,3,145 object identities and1,719
+container/hash groups. Hash interning cannot solve either unchanged cap.
+The four-hour decision is therefore made early: STOP this L1 compaction approach,
+preserve the failed test and limits, and continue independent deliverables.
+No additional full conversion or saved Blender/fidelity acceptance is claimed.
+Evidence: snapshot-v2/l1-diagnosis.json, from exact R5 assemblies; the runtime
+lease was released and no source/export files were written.
 
 **FO4 larger capture repaired and accepted in its stated scope.** BMT
 `62531367f212245556d79e53831dee35b3d7c78b` commits four owned runtime/test paths

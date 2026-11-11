@@ -781,22 +781,220 @@ def _source_text_within(text, maximum):
     return True
 
 
+def _source_chunk_data(bpy, name):
+    """Decode one actual saved persistent Text chunk under its existing 64 KiB source bound."""
+    if not isinstance(name, str):
+        raise ValueError("invalid carrier chunk identity")
+    text = bpy.data.texts.get(name)
+    if text is None or not text.use_fake_user:
+        raise ValueError("missing or nonpersistent carrier text: " + name)
+    if not _source_text_within(text, 87384):
+        raise ValueError("carrier chunk exceeds the encoded 64 KiB limit")
+    data = base64.b64decode(text.as_string(), validate=True)
+    if not data or len(data) > 65536:
+        raise ValueError("invalid carrier chunk length: " + name)
+    return data
+
+
 def _source_carrier_chunks(bpy, entry):
-    """Decode actual saved Text data; no importer code or recorded hash is used as the byte source."""
+    """Decode saved bytes independently, resolving logical ranges without scanning their entire packed member."""
+    if "_physicalRange" in entry:
+        yield from _source_range_chunks(bpy, entry)
+        return
     seen = set()
-    for name in entry["chunks"]:
+    for ordinal, name in enumerate(entry["chunks"]):
         if not isinstance(name, str) or name in seen:
             raise ValueError("duplicate or invalid carrier chunk identity")
         seen.add(name)
-        text = bpy.data.texts.get(name)
-        if text is None or not text.use_fake_user:
-            raise ValueError("missing or nonpersistent carrier text: " + name)
-        if not _source_text_within(text, 87384):
-            raise ValueError("carrier chunk exceeds the encoded 64 KiB limit")
-        data = base64.b64decode(text.as_string(), validate=True)
-        if not data or len(data) > 65536:
-            raise ValueError("invalid carrier chunk length: " + name)
+        data = _source_chunk_data(bpy, name)
+        if len(data) != min(65536, entry["byteLength"] - ordinal * 65536):
+            raise ValueError("source carrier chunks do not form the canonical 64 KiB partition")
         yield data
+
+
+class _SourceTransportRows(list):
+    """Independently read one saved metadata page at a time in its declared original order."""
+
+    def __init__(self, bpy, entries, section, references, assigned):
+        # list identity lets the existing json.dump stream this iterable without
+        # materializing another full copy of material/image provenance in the report.
+        super().__init__()
+        self.bpy, self.entries, self.section, self.references = bpy, entries, section, references
+        self.count = 0
+        self._cached_index, self._cached_rows = None, None
+        if not isinstance(references, list) or len(references) > SOURCE_CARRIER_MAXIMUM_ENTRIES:
+            raise ValueError("invalid saved transport page references")
+        for ordinal, row in enumerate(references):
+            if (not isinstance(row, dict) or set(row) != {"path", "first", "count", "byteLength"}
+                    or row["path"] != "metadata/%s-%04d.json" % (section, ordinal)
+                    or row["path"] in assigned or row["path"] not in entries
+                    or type(row["first"]) is not int or row["first"] != self.count
+                    or type(row["count"]) is not int or row["count"] < 1
+                    or type(row["byteLength"]) is not int
+                    or not 1 <= row["byteLength"] <= SOURCE_CARRIER_MAXIMUM_JSON_BYTES
+                    or row["count"] > row["byteLength"] // 2
+                    or entries[row["path"]]["byteLength"] != row["byteLength"]):
+                raise ValueError("saved transport pages are missing, duplicated or inconsistent")
+            assigned.add(row["path"])
+            self.count += row["count"]
+            if self.count > SOURCE_CARRIER_MAXIMUM_VALUES:
+                raise ValueError("saved transport row count exceeds its bounded work domain")
+
+    def _load(self, page_index):
+        if self._cached_index != page_index:
+            reference = self.references[page_index]
+            page = _source_transport_json(self.bpy, self.entries[reference["path"]])
+            if (not isinstance(page, dict) or set(page) != {self.section}
+                    or not isinstance(page[self.section], list)
+                    or len(page[self.section]) != reference["count"]
+                    or any(not isinstance(row, dict) for row in page[self.section])):
+                raise ValueError("saved transport page rows differ from their declared section")
+            self._cached_index, self._cached_rows = page_index, page[self.section]
+        return self._cached_rows
+
+    def __iter__(self):
+        for page_index in range(len(self.references)):
+            yield from self._load(page_index)
+
+    def __getitem__(self, index):
+        if type(index) is not int or not 0 <= index < self.count:
+            raise IndexError("saved transport row index is outside its declared section")
+        low, high = 0, len(self.references)
+        while low + 1 < high:
+            middle = (low + high) // 2
+            if self.references[middle]["first"] <= index:
+                low = middle
+            else:
+                high = middle
+        return self._load(low)[index - self.references[low]["first"]]
+
+    def __len__(self):
+        return self.count
+
+
+class _SourceTransportEntries(dict):
+    """Physical identities remain authoritative; only descriptor lookup resolves validated logical ranges."""
+
+    def __init__(self, physical, ranges):
+        super().__init__(physical)
+        self.ranges = ranges
+
+    def __missing__(self, key):
+        if key not in self.ranges:
+            raise KeyError(key)
+        return self.ranges[key]
+
+
+def _source_transport_json(bpy, entry):
+    """Bound bytes and object nesting before independently parsing a saved physical JSON member."""
+    if not 0 <= entry["byteLength"] <= SOURCE_CARRIER_MAXIMUM_JSON_BYTES:
+        raise ValueError("saved transport JSON exceeds 4 MiB")
+    data = b"".join(_source_carrier_chunks(bpy, entry))
+    text = data.decode("utf-8")
+    quoted = escaped = False
+    depth = visits = 0
+    for char in text:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+            visits += 1
+        elif char in "[{":
+            depth += 1
+            visits += 1
+        elif char in "]}":
+            depth -= 1
+        elif char in ",:":
+            visits += 1
+        if depth > 64 or visits > SOURCE_CARRIER_MAXIMUM_VALUES:
+            raise ValueError("saved transport JSON exceeds the bounded nesting/work domain")
+
+    def object_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate saved transport JSON member")
+            result[key] = value
+        return result
+
+    def invalid_constant(value):
+        raise ValueError("nonfinite saved transport JSON value: " + value)
+
+    return json.loads(text, object_pairs_hook=object_pairs, parse_constant=invalid_constant)
+
+
+def _source_transport(bpy, entries, wrapper):
+    """Resolve a saved v19 envelope without using importer code, claimed geometry or recorded stream hashes."""
+    if (set(wrapper) != {"packageVersion", "transportVersion", "manifest", "sections", "streamRanges"}
+            or type(wrapper.get("transportVersion")) is not int or wrapper["transportVersion"] != 1
+            or wrapper.get("streamRanges") != "streams/ranges.json"):
+        raise ValueError("unsupported saved transport envelope")
+    manifest, sections = wrapper["manifest"], wrapper["sections"]
+    if (not isinstance(manifest, dict) or type(manifest.get("packageVersion")) is not int
+            or not 2 <= manifest["packageVersion"] <= 18 or not isinstance(sections, dict)
+            or not {"meshes", "fidelity"} <= set(sections) <= {"meshes", "fidelity", "materials", "images"}
+            or any(manifest.get(section) != [] for section in sections)):
+        raise ValueError("saved transport changed the original construction schema")
+    table = _source_transport_json(bpy, entries[wrapper["streamRanges"]])
+    if (not isinstance(table, dict) or set(table) != {"schemaVersion", "path", "byteLength", "ranges"}
+            or type(table.get("schemaVersion")) is not int or table["schemaVersion"] != 1
+            or table.get("path") != "streams/packed.bin" or table["path"] not in entries
+            or type(table.get("byteLength")) is not int
+            or table["byteLength"] != entries[table["path"]]["byteLength"]
+            or not isinstance(table.get("ranges"), list)):
+        raise ValueError("invalid saved packed stream table")
+    packed = entries[table["path"]]
+    ranges, offset = {}, 0
+    for row in table["ranges"]:
+        if (not isinstance(row, list) or len(row) != 3 or not isinstance(row[0], str)
+                or not row[0].startswith("streams/") or len(row[0]) > 1024
+                or row[0] in entries or row[0] in ranges or type(row[1]) is not int or row[1] != offset
+                or type(row[2]) is not int or not 0 <= row[2] <= table["byteLength"] - offset):
+            raise ValueError("saved logical ranges are duplicated, overlapping or outside packed bytes")
+        ranges[row[0]] = {"byteLength": row[2], "_physicalRange": packed, "_offset": offset}
+        offset += row[2]
+    if offset != table["byteLength"]:
+        raise ValueError("saved ranges do not cover the entire original packed member")
+    assigned = {"manifest.json", "source/model-document.json", table["path"], wrapper["streamRanges"]}
+    for section, references in sections.items():
+        manifest[section] = _SourceTransportRows(bpy, entries, section, references, assigned)
+    # Independent row traversal confirms that every referenced saved page exists and matches its count.
+    for section in sections:
+        for _ in manifest[section]:
+            pass
+    return manifest, _SourceTransportEntries(entries, ranges)
+
+
+def _source_range_chunks(bpy, entry):
+    """Seek directly to the affected saved 64 KiB chunks, with a two-chunk bounded decoded cache."""
+    physical = entry["_physicalRange"]
+    offset, remaining = entry["_offset"], entry["byteLength"]
+    if type(offset) is not int or type(remaining) is not int or offset < 0 or remaining < 0 or offset + remaining > physical["byteLength"]:
+        raise ValueError("saved logical range exceeds its physical source")
+    cache = physical.setdefault("_rangeChunkCache", {})
+    while remaining:
+        ordinal, inside = divmod(offset, 65536)
+        if ordinal not in cache:
+            name = physical["chunks"][ordinal]
+            data = _source_chunk_data(bpy, name)
+            if len(data) != min(65536, physical["byteLength"] - ordinal * 65536):
+                raise ValueError("saved source chunk is not the canonical bounded partition")
+            if len(cache) == 2:
+                cache.pop(next(iter(cache)))
+            cache[ordinal] = data
+        data = cache[ordinal]
+        take = min(remaining, len(data) - inside)
+        if take <= 0:
+            raise ValueError("saved range cannot advance within its declared bytes")
+        yield data[inside:inside + take]
+        offset += take
+        remaining -= take
+
 
 
 def _source_stream(bpy, entries, descriptor, include_values, value_budget):
@@ -812,6 +1010,11 @@ def _source_stream(bpy, entries, descriptor, include_values, value_budget):
     entry = entries[descriptor["path"]]
     if entry["byteLength"] != descriptor["byteLength"] or entry["byteLength"] != count * stride:
         raise ValueError("source stream byte length does not match its declared domain")
+    if "_physicalRange" in entry and "sha256" not in entry:
+        digest = hashlib.sha256()
+        for chunk in _source_range_chunks(bpy, entry):
+            digest.update(chunk)
+        entry["sha256"] = digest.hexdigest()
     result = {"componentType": descriptor["componentType"], "components": components, "count": count,
               "byteStride": stride, "sha256": entry["sha256"]}
     if include_values and count * components <= value_budget[0] and entry["byteLength"] <= value_budget[1]:
@@ -1058,7 +1261,20 @@ def read_source_carrier(bpy, include_values=False, expected_package=None, expect
             if length != entry["byteLength"] or digest.hexdigest() != entry["sha256"]:
                 raise ValueError("source member length/hash mismatch: " + path)
             result["entries"].append({"path": path, "byteLength": length, "sha256": digest.hexdigest()})
-        manifest = json.loads(b"".join(_source_carrier_chunks(bpy, entries["manifest.json"])))
+        manifest = _source_transport_json(bpy, entries["manifest.json"])
+        if manifest.get("packageVersion") == 19:
+            manifest, entries = _source_transport(bpy, entries, manifest)
+            result["packageTransportVersion"] = 19
+            result["semanticPackageVersion"] = manifest["packageVersion"]
+            digest, count = hashlib.sha256(), 0
+            digest.update(b"[")
+            for row in manifest["fidelity"]:
+                if count:
+                    digest.update(b",")
+                digest.update(json.dumps(row, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8"))
+                count += 1
+            digest.update(b"]")
+            result["sourceFidelity"] = {"rowCount": count, "orderedSemanticSha256": digest.hexdigest()}
         result.update({"sourceIdentity": manifest.get("sourceIdentity"), "sourceFormat": manifest.get("sourceFormat"),
                        "geometry": _source_geometry(bpy, entries, manifest, include_values),
                        "materials": manifest.get("materials") or [], "images": manifest.get("images") or [],

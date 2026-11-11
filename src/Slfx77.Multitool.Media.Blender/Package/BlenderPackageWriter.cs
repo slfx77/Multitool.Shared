@@ -111,11 +111,13 @@ public static class BlenderPackageWriter
         cancellationToken.ThrowIfCancellationRequested();
 
         var layout = BlenderPackageManifestBuilder.Build(request, cancellationToken);
-        var budget = new BlenderPackageSourceSnapshot.Budget(
-            new[] { ManifestEntryName }.Concat(layout.Streams.Select(static entry => entry.Path))
-                .Concat(layout.Images.Select(static entry => entry.Path)), cancellationToken);
+        var transport = await BlenderPackageTransport.RequiredAsync(layout, cancellationToken, progress).ConfigureAwait(false);
+        var budget = new BlenderPackageSourceSnapshot.Budget(transport is null
+            ? new[] { ManifestEntryName }.Concat(layout.Streams.Select(static entry => entry.Path))
+                .Concat(layout.Images.Select(static entry => entry.Path))
+            : transport.Entries.Select(static entry => entry.Path), cancellationToken);
         var fullPath = Path.GetFullPath(zipPath);
-        var entryCount = 1 + layout.Streams.Count + layout.Images.Count;
+        var entryCount = transport?.Entries.Count ?? 1 + layout.Streams.Count + layout.Images.Count;
         var hierarchy = request.NativeHierarchyResult;
         if (hierarchy is not null && File.Exists(fullPath))
             throw new IOException("The package destination already exists.");
@@ -129,27 +131,47 @@ public static class BlenderPackageWriter
         try
         {
             archive = new ZipArchive(file, ZipArchiveMode.Create, true);
-            await WriteEntryAsync(archive, ManifestEntryName,
-                (stream, token) => new ValueTask(JsonSerializer.SerializeAsync(stream, layout.Manifest,
-                    BlenderPackageJsonContext.Default.BlenderPackageManifest, token)), budget, cancellationToken,
-                BlenderPackageSourceSnapshot.MaximumJsonBytes).ConfigureAwait(false);
-
-            var primitivesDone = 0;
-            foreach (var entry in layout.Streams)
+            if (transport is null)
             {
-                await WriteEntryAsync(archive, entry.Path, entry.Write, budget, cancellationToken).ConfigureAwait(false);
-                if (!entry.EndsPrimitive) continue;
-                primitivesDone++;
-                progress?.Report(new ModelWriteProgress("package", "primitives", primitivesDone,
-                    layout.PrimitiveCount));
+                await WriteEntryAsync(archive, ManifestEntryName,
+                    (stream, token) => new ValueTask(JsonSerializer.SerializeAsync(stream, layout.Manifest,
+                        BlenderPackageJsonContext.Default.BlenderPackageManifest, token)), budget, cancellationToken,
+                    BlenderPackageSourceSnapshot.MaximumJsonBytes).ConfigureAwait(false);
+
+                var primitivesDone = 0;
+                foreach (var entry in layout.Streams)
+                {
+                    await WriteEntryAsync(archive, entry.Path, entry.Write, budget, cancellationToken)
+                        .ConfigureAwait(false);
+                    if (!entry.EndsPrimitive) continue;
+                    primitivesDone++;
+                    progress?.Report(new ModelWriteProgress("package", "primitives", primitivesDone,
+                        layout.PrimitiveCount));
+                }
+
+                var imagesDone = 0;
+                foreach (var entry in layout.Images)
+                {
+                    await WriteEntryAsync(archive, entry.Path, entry.Write, budget, cancellationToken)
+                        .ConfigureAwait(false);
+                    imagesDone++;
+                    progress?.Report(new ModelWriteProgress("package", "images", imagesDone, layout.Images.Count));
+                }
             }
-
-            var imagesDone = 0;
-            foreach (var entry in layout.Images)
+            else
             {
-                await WriteEntryAsync(archive, entry.Path, entry.Write, budget, cancellationToken).ConfigureAwait(false);
-                imagesDone++;
-                progress?.Report(new ModelWriteProgress("package", "images", imagesDone, layout.Images.Count));
+                var imagesDone = 0;
+                for (var index = 0; index < transport.Entries.Count; index++)
+                {
+                    var entry = transport.Entries[index];
+                    var isJson = entry.Path == ManifestEntryName || entry.Path == BlenderPackageTransport.RangePath ||
+                                 entry.Path.StartsWith("metadata/", StringComparison.Ordinal);
+                    await WriteEntryAsync(archive, entry.Path, entry.Write, budget, cancellationToken,
+                        isJson ? BlenderPackageSourceSnapshot.MaximumJsonBytes : BlenderPackageSourceSnapshot.MaximumBytes,
+                        transport.EntryLengths[index]).ConfigureAwait(false);
+                    if (entry.Path.StartsWith("images/", StringComparison.Ordinal))
+                        progress?.Report(new ModelWriteProgress("package", "images", ++imagesDone, layout.Images.Count));
+                }
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -203,11 +225,12 @@ public static class BlenderPackageWriter
     /// <param name="budget">The shared aggregate source-carrier allowance.</param>
     /// <param name="cancellationToken">Cancellation checked before the entry is created.</param>
     /// <param name="maximumEntryBytes">The independent manifest or member byte allowance.</param>
+    /// <param name="expectedBytes">For bounded transport, the exact preflight length that must be emitted.</param>
     /// <returns>Completion of the entry.</returns>
     private static async Task WriteEntryAsync(ZipArchive archive, string path,
         Func<Stream, CancellationToken, ValueTask> write,
         BlenderPackageSourceSnapshot.Budget budget, CancellationToken cancellationToken,
-        long maximumEntryBytes = BlenderPackageSourceSnapshot.MaximumBytes)
+        long maximumEntryBytes = BlenderPackageSourceSnapshot.MaximumBytes, long? expectedBytes = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var entry = archive.CreateEntry(path, CompressionLevel.NoCompression);
@@ -216,7 +239,14 @@ public static class BlenderPackageWriter
         try
         {
             using var bounded = budget.Borrow(stream, cancellationToken, maximumEntryBytes);
-            await write(bounded, cancellationToken).ConfigureAwait(false);
+            if (expectedBytes is { } expected)
+            {
+                using var measured = new BlenderPackageMeasuredWriteStream(bounded, expected, cancellationToken);
+                await write(measured, cancellationToken).ConfigureAwait(false);
+                measured.VerifyComplete();
+            }
+            else
+                await write(bounded, cancellationToken).ConfigureAwait(false);
         }
         catch
         {

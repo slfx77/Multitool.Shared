@@ -442,18 +442,30 @@ proved bound. Arena NearPlayer default equals plain colors in ordinary interiors
 unused source materials, legacy unlit aliases, embedded light report, per-texel/
 animated light and GUI classic export remain open.
 
-**Independent Blender L1 limit, decision checkpoint14:32 November11.** The attempted
-export refused before Blender launch: source-carrier member index exceeds4MiB.
-No .blend exists. Source diagnosis also proves >16,384members and a >4MiB fidelity
-manifest, so fixing conservative name accounting alone cannot admit the scene.
-Next action is one lossless Shared package compaction deliverable: packed stream
-ranges and exact ordered JSON pages, preserving every row/bound/source byte and
-all existing caps. A reduced 48,694-row/10,000-stream prototype round-trips exact
-bytes with ten malformed/budget refusal controls; its 15.1 MB semantic manifest
-fits in 14 bounded pages plus a small wrapper/range table. This is synthetic
-feasibility, not actual L1 admission. Production writer/importer/readback staging
-and an exact count-only L1 layout gate are active before another full export.
-Inherited Shared refactors must be preserved. No cap/tolerance reduction.
+**Independent Blender L1 limit, decision checkpoint 15:29 November 11.**
+The first saved export refused before Blender launch because its source-member
+index exceeded 4 MiB; no independent .blend has qualified. Shared
+`55d8f67a97eaa72550b730f95b283d827be6abd6` now provides exact count-only
+package admission. Four focused synthetic cases pass; production writing is
+unchanged in that commit. The full packed-stream and paged-JSON writer/importer/
+readback candidate now passes 58 distinct managed cases and 12 Python reader
+checks. The first batch passed 54 cases; four new fixtures were corrected for
+original image packing and reflection-disabled JSON, then all four passed.
+Builds: 8 warnings/zero errors (36.65s), affected test rebuild zero warnings/
+errors (11.71s). Ordinary admitted packages retain their existing layout.
+
+The original L1 count gate at that pin fails before producing any output:
+440 meshes, 3,428 primitives, 4,600 images and 48,694 fidelity rows still leave
+a manifest header above the unchanged 4 MiB limit after mesh/fidelity paging.
+The corrected BMT portable build passes (47 warnings, zero errors); the actual
+one-case original test fails with zero skips. Its failure is preserved in
+`BethesdaMultitool/TestOutput/resume-classic-lit-export-20261111/l1-count-preflight-candidate/l1-count-r2-tests.log`.
+The correction pages exact material/image rows only when that header exceeds
+4 MiB; a remaining oversized inline header still refuses before payload reads.
+Next action: adopt the qualified transport in BMT, run the original count gate
+and affected portable/Windows builds, then attempt one independent saved file.
+The existing 128 MiB total, 16,384-member/chunk and 4 MiB JSON caps stay unchanged.
+Inherited Shared refactors remain unstaged. No saved Blender or fidelity claim.
 
 **FO4 larger capture repaired and accepted in its stated scope.** BMT
 `62531367f212245556d79e53831dee35b3d7c78b` commits four owned runtime/test paths
@@ -474,13 +486,23 @@ It remains orthographic without sky/fog/shadows/local lights/water; missing asse
 warnings and pagedCSG read coverage remain open. This replaces the earlier CPU
 4,881-receipt truncation failure for this same input, not all world acceptance.
 
-The lit/plain L1 saved GLBs have inspected camera-only rerenders at1920x1080
-under framed-r2, with exact source bytes/materials/lighting unchanged. Update33
-already publishes the original GLB pair; one combined intake is being prepared
-for the better-framed pair plus widerFO4 image, preserving questions/feedback.
-The next M6 bounded batch stages NMT bitmap thumbnail decoder retirement and
-Pak companion cancellation, with meaningful ownership/cancellation regressions;
-no unrelated cleanup or extra analyzer baseline run.
+The lit/plain L1 saved GLBs have inspected camera-only rerenders at 1920x1080
+under framed-r2, with source bytes, materials and lighting unchanged. Review
+update 35 publishes both better-framed images and the wider Fallout 4 image;
+older images are retained behind them and questions/feedback remain unchanged.
+
+**NMT ownership and cancellation batch committed.**
+`eb9fdc92ca4ec7b747e80ada3d6714ebb3196caf` commits six runtime/test paths and
+the existing handoff. Bitmap thumbnail loaders now retire their decoder owner;
+failed admission also retires the decoder/input pair. PAK companion preparation
+forwards cancellation. All 207 inherited paths remain unchanged, with Shared
+`995eab2a` retained. One locked Full portable build passes (13,783 warnings,
+zero errors); 58 focused synthetic cases pass, while four original corpus
+cases are explicitly excluded. The Full Windows build passes (4,827 warnings,
+zero errors), with matching runtime, object and test copies and no MSB3026.
+Existing ownership-analysis reports and broader M6 diagnostic debt remain open.
+Receipts: `NeversoftMultitool/TestOutput/resume-owner-cancellation-20261111`;
+application handoff: `NeversoftMultitool/docs/foundation-common-workflow-handoff-20261008.md`.
 
 **OTV Windows delivery closed in its stated scope.** OTV
 `8877a64baf517f9ff9f31366b79e4f1e402c7b47` commits the minimal native-library/notice
@@ -877,20 +899,23 @@ count. The baseline includes ownership/cancellation findings, one missing XML
 parameter description and six distinct ImageSharp 3.1.12 advisories. It is not
 remediation or a test/Linux baseline; no second analyzer build was run.
 
-Current continuation: BMT classic-light1ff9b2dd2 and selected-material cache
-62531367f are committed. Two actual saved GLBs validate/reopen/render; original
-FO4 3x3 now captures13,895objects under unchanged limits. Review33 is published;
-a combined three-image replacement intake is in preparation. Independent L1
-Blender needs lossless package compaction and actual bounded layout admission,
-not another unchanged export. NMT ownership/cancellation is the bounded quality
-batch. SF-LAYERS renderer PartB remains peer-owned/source-only; NifTextureResolver
-is released for staging against the committed cache. Reporter W-grid995eab2a
-improved the bound to0.661130689mm, still above0.500mm; the subsequent sampler-pose
-experiment was withdrawn after zero gain. Linux awaits the owner's restart after
-restoration copies. M1 remains the only closed milestone(1/6); the missed
-November7 feature gate, animated exports, domain/GUI acceptance, diagnostics and
-Linux qualification put November14 at serious risk. No GUI, WSL, Windows-setting
-or public distribution action is authorized by these checkpoints.
+Current continuation: BMT classic-light `1ff9b2dd2` and selected-material cache
+`62531367f` are committed. Two actual saved GLBs validate, reopen and render;
+the original Fallout 4 3x3 capture shows 13,895 objects under unchanged limits.
+Review update 35 publishes the three replacement pictures with feedback preserved.
+NMT ownership/cancellation is committed as `eb9fdc92`. Independent L1 Blender
+remains active: count-only Shared `55d8f67a` identifies a remaining oversized
+manifest header on real input. The corrected transport passes its 58 managed
+and 12 Python checks and is ready for BMT adoption and original admission. BMT temporarily consumes that exact clean pin;
+other consumers retain `995eab2a` pending a qualified full transport checkpoint.
+SF-LAYERS Part B and Fallout 76 terrain LOD staging remain peer-owned/source-only.
+Reporter W-grid `995eab2a` improves the bound to 0.661130689 mm, still above
+0.500 mm; the subsequent sampler-pose experiment was withdrawn after zero gain.
+Linux awaits the owner's restart after restoration copies. M1 remains the only
+closed milestone (1/6). The missed November 7 feature gate, animated exports,
+domain/GUI acceptance, diagnostics and Linux qualification put November 14 at
+serious risk. These checkpoints authorize no GUI, WSL, Windows-setting or public
+distribution action.
 
 ## Previous checkpoint - October 29
 

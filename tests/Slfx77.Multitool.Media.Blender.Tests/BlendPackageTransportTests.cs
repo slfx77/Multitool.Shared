@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
+using System.Numerics;
 using System.Text.Json;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 
@@ -121,5 +124,141 @@ public sealed class BlendPackageTransportTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ModelBlendWriter.MeasurePackageAsync(plan, cancellation.Token));
+    }
+
+    /// <summary>A callback cannot shift its measured logical range into its neighbour during the actual packed write.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public async Task ChangedLogicalStreamLengthRefusesBeforeFollowingRange(int actualBytes)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Minimal());
+        var layout = BlenderPackageManifestBuilder.Build(BlenderPackageRequest.FromPlan(plan, []), token);
+        var writes = 0;
+        var followingWrites = 0;
+        var changing = new BlenderPackageEntry("streams/changing.bin", (stream, ct) =>
+            stream.WriteAsync(new byte[++writes == 1 ? 2 : actualBytes], ct), false);
+        var following = new BlenderPackageEntry("streams/following.bin", (stream, ct) =>
+        {
+            followingWrites++;
+            return stream.WriteAsync(new byte[] { 91 }, ct);
+        }, false);
+        layout = layout with { Streams = [layout.Streams[0], changing, following] };
+        var transport = await BlenderPackageTransport.CreateAsync(layout, token);
+        using var packed = new MemoryStream();
+        await Assert.ThrowsAsync<InvalidDataException>(() => transport.Entries
+            .Single(entry => entry.Path == BlenderPackageTransport.PackedPath).Write(packed, token).AsTask());
+        Assert.Equal(1, followingWrites); // Counting only; no following bytes were published.
+        Assert.Equal(actualBytes < 2 ? actualBytes : 0, packed.Length);
+    }
+
+    /// <summary>Physical entries enforce exact lengths without owning or closing the borrowed destination.</summary>
+    [Fact]
+    public async Task PhysicalMeasuredWriteRefusesShortAndExcessBytes()
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var destination = new MemoryStream();
+        using (var measured = new BlenderPackageMeasuredWriteStream(destination, 2, token))
+        {
+            measured.WriteByte(7);
+            Assert.Throws<InvalidDataException>(measured.VerifyComplete);
+            await measured.WriteAsync(new byte[] { 8 }, token);
+            measured.VerifyComplete();
+            Assert.Throws<InvalidDataException>(() => measured.WriteByte(9));
+        }
+        Assert.Equal(new byte[] { 7, 8 }, destination.ToArray());
+        Assert.True(destination.CanWrite);
+    }
+
+    /// <summary>Small admitted packages keep the existing manifest version and ordinary archive layout.</summary>
+    [Fact]
+    public async Task OrdinaryAdmittedLayoutDoesNotSelectTransport()
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Minimal());
+        var layout = BlenderPackageManifestBuilder.Build(BlenderPackageRequest.FromPlan(plan, []), token);
+        Assert.Null(await BlenderPackageTransport.RequiredAsync(layout, token, null));
+        Assert.InRange(layout.Manifest.PackageVersion, 2, 18);
+    }
+
+    /// <summary>Original-sized material/image provenance cannot overflow the remaining header after other rows are paged.</summary>
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task LargeMaterialAndImageHeadersRetainExactOrderedRows(bool largeMaterials, bool largeImages)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var tree = new BlendTestTree();
+        var document = BlendTestScenes.WithMaterial(new SceneMaterial("material", Vector4.One));
+        var plan = await BlendTestWriter.PlanAsync(tree, document);
+        var layout = BlenderPackageManifestBuilder.Build(
+            BlenderPackageRequest.FromPlan(plan, [BlenderPackageImagePacking.Original]), token);
+        var provenance = new string('x', 1200);
+        var materials = Enumerable.Range(0, largeMaterials ? 3428 : 1).Select(index => layout.Manifest.Materials[0] with
+        {
+            Name = "material-" + index,
+            Extras = "{\"source\":\"" + provenance + "\",\"ordinal\":" + index.ToString(CultureInfo.InvariantCulture) + "}"
+        }).ToArray();
+        var images = Enumerable.Range(0, largeImages ? 4600 : 1).Select(index => layout.Manifest.Images[0] with
+        {
+            Name = "image-" + index,
+            Extras = "{\"source\":\"" + provenance + "\",\"ordinal\":" + index.ToString(CultureInfo.InvariantCulture) + "}"
+        }).ToArray();
+        layout = layout with { Manifest = layout.Manifest with { Materials = materials, Images = images } };
+        var oldHeader = layout.Manifest with { Meshes = [], Fidelity = [] };
+        using (var bounded = new BlenderPackageCountingStream(BlenderPackageSourceSnapshot.MaximumJsonBytes, token))
+            await Assert.ThrowsAsync<NotSupportedException>(() => JsonSerializer.SerializeAsync(bounded, oldHeader,
+                BlenderPackageJsonContext.Default.BlenderPackageManifest, token));
+        var transport = await BlenderPackageTransport.CreateAsync(layout, token);
+        Assert.InRange(transport.Measurement.ManifestBytes, 1, BlenderPackageSourceSnapshot.MaximumJsonBytes);
+        var materialIndex = 0;
+        var imageIndex = 0;
+        foreach (var entry in transport.Entries)
+        {
+            var materialPage = entry.Path.StartsWith("metadata/materials-", StringComparison.Ordinal);
+            var imagePage = entry.Path.StartsWith("metadata/images-", StringComparison.Ordinal);
+            if (!materialPage && !imagePage) continue;
+            using var bytes = new MemoryStream();
+            await entry.Write(bytes, token);
+            Assert.InRange(bytes.Length, 1, BlenderPackageSourceSnapshot.MaximumJsonBytes);
+            using var page = JsonDocument.Parse(bytes.ToArray());
+            foreach (var row in page.RootElement.GetProperty(materialPage ? "materials" : "images").EnumerateArray())
+            {
+                var expected = materialPage
+                    ? JsonSerializer.Serialize(materials[materialIndex++], BlenderPackageJsonContext.Default.BlenderPackageMaterialManifest)
+                    : JsonSerializer.Serialize(images[imageIndex++], BlenderPackageJsonContext.Default.BlenderPackageImageManifest);
+                Assert.Equal(expected, row.GetRawText());
+            }
+        }
+        Assert.Equal(materials.Length, materialIndex);
+        Assert.Equal(images.Length, imageIndex);
+    }
+
+    /// <summary>Unpaged source metadata still refuses under the same cap before any payload callback runs.</summary>
+    [Fact]
+    public async Task OversizedRemainingHeaderReportsExactRefusalBeforePayloadReads()
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Minimal());
+        var layout = BlenderPackageManifestBuilder.Build(BlenderPackageRequest.FromPlan(plan, []), token);
+        var payloadReads = 0;
+        layout = layout with
+        {
+            Manifest = layout.Manifest with { Extras = "{\"retained\":\"" + new string('x', BlenderPackageSourceSnapshot.MaximumJsonBytes) + "\"}" },
+            Streams = layout.Streams.Select(entry => entry with { Write = (stream, ct) =>
+            {
+                payloadReads++;
+                return entry.Write(stream, ct);
+            } }).ToArray()
+        };
+        var failure = await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageTransport.CreateAsync(layout, token));
+        Assert.Contains("remaining header requires", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("unchanged limit is 4194304", failure.Message, StringComparison.Ordinal);
+        Assert.Equal(0, payloadReads);
     }
 }

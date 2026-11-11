@@ -210,6 +210,7 @@ Requires Blender 5.0 or newer (checked before any bpy data call).
 """
 
 import json
+import io
 import base64
 import hashlib
 import math
@@ -404,7 +405,7 @@ _FAST_MEMBERS = frozenset(("fidelity",))
 _WHITESPACE = re.compile(r"[ \t\n\r]*")
 
 
-def _parse_manifest_text(text):
+def _parse_manifest_text(text, strict_fast_members=False):
     """Parse manifest JSON, keeping the exact text of payload/extras/details values.
 
     Objects keep member order. A duplicate member name is refused: the C#
@@ -455,7 +456,7 @@ def _parse_manifest_text(text):
                 _, end = leaf(index)
                 result[key] = RawJson(text[index:end])
                 index = end
-            elif key in _FAST_MEMBERS:
+            elif key in _FAST_MEMBERS and not strict_fast_members:
                 result[key], index = leaf(index)
             else:
                 start = index
@@ -508,6 +509,249 @@ COMPONENT_DTYPES = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Bounded package transport (construction semantics remain versions 2 through 18)
+# ---------------------------------------------------------------------------
+
+
+class _PagedRows:
+    """Read exact ordered mesh/fidelity pages with one parsed page cached per section.
+
+    References cannot alias pages, repeat ranges or expand one page repeatedly in
+    the logical array. The physical 128 MiB budget therefore also bounds the
+    logical metadata bytes before any page is parsed. Fidelity updates are sparse
+    serialized rows with a separate unchanged 4 MiB retained-text ceiling.
+    """
+
+    class _FidelityRow(dict):
+        """Carry an internal row identity without adding any serialized metadata member."""
+
+    _package_rows = True
+
+    def __init__(self, package, section, references, occupied):
+        self._package = package
+        self._section = section
+        self._references = references
+        self._count = 0
+        self._cached_index = None
+        self._cached_rows = None
+        self._updates = {}
+        self._update_bytes = 0
+        if not isinstance(references, list) or len(references) > SOURCE_CARRIER_MAXIMUM_ENTRIES:
+            raise PackageError("Invalid transport page references.")
+        for ordinal, reference in enumerate(references):
+            if not isinstance(reference, dict) or set(reference) != {"path", "first", "count", "byteLength"}:
+                raise PackageError("Invalid transport page declaration.")
+            path = reference["path"]
+            if (path != "metadata/%s-%04d.json" % (section, ordinal) or path in occupied
+                    or type(reference["first"]) is not int or reference["first"] != self._count
+                    or type(reference["count"]) is not int or reference["count"] < 1
+                    or type(reference["byteLength"]) is not int
+                    or not 1 <= reference["byteLength"] <= SOURCE_CARRIER_MAXIMUM_JSON_BYTES
+                    or reference["count"] > reference["byteLength"] // 2
+                    or package._physical_length(path) != reference["byteLength"]):
+                raise PackageError("Transport pages must be unique, exact-length and contiguous.")
+            occupied.add(path)
+            self._count += reference["count"]
+            if self._count > ANIMATION_SOURCE_MAXIMUM_VISITS:
+                raise PackageError("Transport row count exceeds the existing metadata work domain.")
+
+    def __len__(self):
+        return self._count
+
+    def _load(self, page_index):
+        if self._cached_index != page_index:
+            reference = self._references[page_index]
+            parsed = self._package._read_transport_json(reference["path"])
+            if set(parsed) != {self._section}:
+                raise PackageError("Transport page has unexpected sections.")
+            values = parsed[self._section]
+            if (not isinstance(values, list) or len(values) != reference["count"]
+                    or any(not isinstance(row, dict) for row in values)):
+                raise PackageError("Transport page row count/type does not match its declaration.")
+            self._cached_index, self._cached_rows = page_index, values
+        return self._cached_rows
+
+    def _row(self, index, row):
+        changed = self._updates.get(index)
+        result = json.loads(changed) if changed is not None else row
+        if self._section == "fidelity":
+            result = self._FidelityRow(result)
+            result._transport_row_index = index
+        return result
+
+    def __iter__(self):
+        for page_index, reference in enumerate(self._references):
+            for ordinal, row in enumerate(self._load(page_index)):
+                yield self._row(reference["first"] + ordinal, row)
+
+    def __getitem__(self, index):
+        if type(index) is not int or not 0 <= index < self._count:
+            raise IndexError("Transport row index is outside its declared section.")
+        low, high = 0, len(self._references)
+        while low + 1 < high:
+            middle = (low + high) // 2
+            if self._references[middle]["first"] <= index:
+                low = middle
+            else:
+                high = middle
+        reference = self._references[low]
+        return self._row(index, self._load(low)[index - reference["first"]])
+
+    def replace(self, index, row):
+        """Retain the existing bind verifier's measured fidelity update after its source page is evicted."""
+        if self._section != "fidelity" or type(index) is not int or not 0 <= index < self._count or not isinstance(row, dict):
+            raise PackageError("Invalid sparse fidelity update.")
+        text = _json(row)
+        total = self._update_bytes - len(self._updates.get(index, "").encode("utf-8")) + len(text.encode("utf-8"))
+        if total > SOURCE_CARRIER_MAXIMUM_JSON_BYTES:
+            raise PackageError("Sparse fidelity updates exceed the unchanged 4 MiB metadata allowance.")
+        self._updates[index], self._update_bytes = text, total
+
+    def json_text(self):
+        """Serialize one bounded native property without expanding all source row dictionaries."""
+        result = io.StringIO()
+        result.write("[")
+        length = 2
+        for index, row in enumerate(self):
+            text = _json(row)
+            length += (1 if index else 0) + len(text.encode("utf-8"))
+            if length > SOURCE_CARRIER_MAXIMUM_BYTES:
+                raise PackageError("Reconstructed metadata text exceeds the unchanged 128 MiB source domain.")
+            if index:
+                result.write(",")
+            result.write(text)
+        result.write("]")
+        return result.getvalue()
+
+
+class _PackedRangeReader:
+    """Own a ZIP_STORED member handle while exposing only one checked logical stream range."""
+
+    def __init__(self, source, offset, length):
+        self._source, self._remaining = source, length
+        try:
+            source.seek(offset)
+        except Exception:
+            source.close()
+            raise
+
+    def read(self, size=-1):
+        if size is None or size < 0:
+            size = self._remaining
+        data = self._source.read(min(size, self._remaining))
+        if not data and self._remaining:
+            raise PackageError("Packed source range ended before its declared length.")
+        self._remaining -= len(data)
+        return data
+
+    def close(self):
+        self._source.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, _kind, _value, _traceback):
+        self.close()
+
+
+def _transport_json_guard(text):
+    """Bound nesting/work before decoding a page; escaped strings do not contribute structural tokens."""
+    depth = visits = 0
+    in_string = escaped = False
+    for character in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                in_string = False
+            continue
+        if character == '"':
+            in_string = True
+            visits += 1
+        elif character in "[{":
+            depth += 1
+            visits += 1
+            if depth > ANIMATION_SOURCE_MAXIMUM_DEPTH:
+                raise PackageError("Transport metadata exceeds the existing nesting limit.")
+        elif character in "]}":
+            depth -= 1
+        elif character in ",:":
+            visits += 1
+        if visits > ANIMATION_SOURCE_MAXIMUM_VISITS:
+            raise PackageError("Transport metadata exceeds the existing per-page work limit.")
+
+
+def _transport_validate_descriptors(value, ranges):
+    """Check only executable descriptors, never interpreting opaque extras/payload JSON as stream bindings."""
+    pending = [value]
+    visits = 0
+    while pending:
+        item = pending.pop()
+        visits += 1
+        if visits > ANIMATION_SOURCE_MAXIMUM_VISITS:
+            raise PackageError("Transport descriptor traversal exceeds its bounded metadata work domain.")
+        if isinstance(item, dict):
+            if "path" in item and "componentType" in item:
+                if set(item) != {"path", "componentType", "components", "count", "byteStride", "byteLength"}:
+                    raise PackageError("Invalid executable stream descriptor in bounded transport.")
+                declared = item.get("byteLength")
+                span = ranges.get(item.get("path"))
+                if type(declared) is not int or span is None or declared != span[1]:
+                    raise PackageError("Executable stream length differs from its retained packed range.")
+            else:
+                pending.extend(child for key, child in item.items() if key not in _RAW_MEMBERS and key != "metadata")
+        elif isinstance(item, list):
+            pending.extend(item)
+
+
+def _read_transport_manifest(package, wrapper):
+    """Unwrap only a fully bounded v19 transport; preserve every original semantic-version check."""
+    if set(wrapper) != {"packageVersion", "transportVersion", "manifest", "sections", "streamRanges"} or type(wrapper.get("transportVersion")) is not int or wrapper["transportVersion"] != 1:
+        raise PackageError("Unsupported bounded package transport envelope.")
+    manifest = wrapper["manifest"]
+    sections = wrapper["sections"]
+    if (not isinstance(manifest, dict) or type(manifest.get("packageVersion")) is not int
+            or not 2 <= manifest["packageVersion"] <= 18 or not isinstance(sections, dict)
+            or not {"meshes", "fidelity"} <= set(sections) <= {"meshes", "fidelity", "materials", "images"}
+            or any(manifest.get(section) != [] for section in sections)
+            or wrapper["streamRanges"] != "streams/ranges.json"):
+        raise PackageError("Transport must retain the original construction schema and page only its declared row arrays.")
+    table = package._read_transport_json(wrapper["streamRanges"])
+    if (set(table) != {"schemaVersion", "path", "byteLength", "ranges"}
+            or type(table.get("schemaVersion")) is not int or table["schemaVersion"] != 1
+            or table.get("path") != "streams/packed.bin" or type(table.get("byteLength")) is not int
+            or table["byteLength"] != package._physical_length(table["path"])
+            or package._zip.getinfo(table["path"]).compress_type != zipfile.ZIP_STORED
+            or not isinstance(table.get("ranges"), list)):
+        raise PackageError("Invalid packed stream table or physical member.")
+    ranges, end = {}, 0
+    for row in table["ranges"]:
+        if (not isinstance(row, list) or len(row) != 3 or not isinstance(row[0], str)
+                or not row[0].startswith("streams/") or len(row[0]) > 1024 or row[0] in ranges
+                or row[0] in package._names or type(row[1]) is not int or row[1] != end
+                or type(row[2]) is not int or row[2] < 0 or row[2] > table["byteLength"] - end):
+            raise PackageError("Packed ranges must have unique identities and exact contiguous coverage.")
+        ranges[row[0]] = (end, row[2])
+        end += row[2]
+    if end != table["byteLength"]:
+        raise PackageError("Packed ranges do not cover the complete original stream member.")
+    occupied = {"manifest.json", "source/model-document.json", table["path"], wrapper["streamRanges"]}
+    paged = {section: _PagedRows(package, section, references, occupied)
+             for section, references in sections.items()}
+    # Read every metadata page once and validate every executable range before native construction.
+    _transport_validate_descriptors(manifest, ranges)
+    for section, rows in paged.items():
+        for row in rows:
+            if section == "meshes":
+                _transport_validate_descriptors(row, ranges)
+    package._ranges = ranges
+    manifest.update(paged)
+    return manifest
+
+
 class Package:
     """Reads manifest and streams from the package zip by entry path."""
 
@@ -517,6 +761,7 @@ class Package:
         except (OSError, zipfile.BadZipFile) as error:
             raise PackageError("The package '%s' cannot be opened: %s" % (path, error))
         self._names = frozenset(self._zip.namelist())
+        self._ranges = {}
 
     def close(self):
         """Close the underlying archive."""
@@ -524,21 +769,45 @@ class Package:
 
     def has(self, name):
         """Whether an entry exists under exactly this path."""
-        return name in self._names
+        return name in self._names or name in self._ranges
 
     def read(self, name):
         """Return an entry's bytes or raise a PackageError naming the entry."""
+        if name in self._ranges:
+            offset, length = self._ranges[name]
+            with _PackedRangeReader(self._zip.open("streams/packed.bin", "r"), offset, length) as source:
+                return source.read()
         if name not in self._names:
             raise PackageError("The package has no entry '%s'." % name)
         return self._zip.read(name)
 
+    def _physical_length(self, name):
+        """Inspect physical entry length without loading data or accepting logical aliases."""
+        return self._zip.getinfo(name).file_size if name in self._names else -1
+
+    def _read_transport_json(self, name):
+        """Validate the unchanged per-JSON allocation/work bounds before decoding one physical member."""
+        if not 0 <= self._physical_length(name) <= SOURCE_CARRIER_MAXIMUM_JSON_BYTES:
+            raise PackageError("Missing or oversized transport JSON member: " + name)
+        try:
+            text = self._zip.read(name).decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise PackageError("Transport JSON is not UTF-8: %s" % error)
+        _transport_json_guard(text)
+        return _parse_manifest_text(text, strict_fast_members=True)
+
     def read_manifest(self):
-        """Parse manifest.json with member order and verbatim payloads preserved."""
+        """Parse ordinary semantic JSON or a completely bounded lossless transport wrapper."""
+        _check_source_carrier_budget(self)
         try:
             text = self.read("manifest.json").decode("utf-8")
         except UnicodeDecodeError as error:
             raise PackageError("manifest.json is not UTF-8: %s" % error)
-        return _parse_manifest_text(text)
+        _transport_json_guard(text)
+        manifest = _parse_manifest_text(text)
+        if manifest.get("packageVersion") == 19:
+            return _read_transport_manifest(self, manifest)
+        return manifest
 
     def open_stream(self, stream, component_type, components, count, what):
         """Open a checked packed stream for bounded sequential reads; the caller owns its lifetime."""
@@ -551,6 +820,11 @@ class Package:
                 or _optional_int(stream.get("byteStride")) != stride
                 or _optional_int(stream.get("byteLength")) != count * stride):
             raise PackageError("%s has a mismatched packed stream declaration." % what)
+        if path in self._ranges:
+            offset, length = self._ranges[path]
+            if length != count * stride:
+                raise PackageError("%s has mismatched packed range bytes." % what)
+            return _PackedRangeReader(self._zip.open("streams/packed.bin", "r"), offset, length)
         if path not in self._names or self._zip.getinfo(path).file_size != count * stride:
             raise PackageError("%s has missing or mismatched encoded bytes." % what)
         return self._zip.open(path, "r")
@@ -628,6 +902,8 @@ def _stream_path(stream, what):
 
 def _json(value):
     """Compact JSON text for a custom property; RawJson values are embedded verbatim."""
+    if getattr(value, "_package_rows", False):
+        return value.json_text()
     parts = []
     _json_write(value, parts)
     return "".join(parts)
@@ -649,7 +925,7 @@ def _json_write(value, out):
             out.append(":")
             _json_write(item, out)
         out.append("}")
-    elif isinstance(value, (list, tuple)):
+    elif isinstance(value, (list, tuple)) or getattr(value, "_package_rows", False):
         out.append("[")
         for position, item in enumerate(value):
             if position:
@@ -740,7 +1016,9 @@ def _set_prop(owner, name, value):
     """Store a custom property; dictionaries and lists are stored as JSON text, None is skipped."""
     if value is None:
         return
-    if isinstance(value, (dict, list, tuple)) and not _is_number_list(value):
+    if getattr(value, "_package_rows", False):
+        owner[name] = value.json_text()
+    elif isinstance(value, (dict, list, tuple)) and not _is_number_list(value):
         owner[name] = _json(value)
     elif isinstance(value, tuple):
         owner[name] = list(value)
@@ -4350,6 +4628,9 @@ def _verify_bind_projections(ctx):
         row = ctx.bind_projections[skin_index]["row"]
         row["observedError"] = error
         row["description"] = row.get("description", "") + description
+        fidelity = ctx.manifest.get("fidelity")
+        if getattr(fidelity, "_package_rows", False):
+            fidelity.replace(row._transport_row_index, row)
         _set_prop(ctx.armatures[skin_index][0], "mt_bind_projection_error_meters", error)
     _set_prop(ctx.root, "mt_fidelity", ctx.manifest.get("fidelity"))
     ctx.bind_projection_errors = [{"skinIndex": index, "maximumErrorMeters": error} for index, error in errors.items()]
@@ -5898,7 +6179,7 @@ def _animation_normal_manifest(manifest):
                                  for mesh in meshes if isinstance(mesh, dict)
                                  for primitive in mesh.get("primitives") or []):
         return []
-    if (not isinstance(meshes, list) or not isinstance(nodes, list) or not isinstance(skins, list)
+    if ((not isinstance(meshes, list) and not getattr(meshes, "_package_rows", False)) or not isinstance(nodes, list) or not isinstance(skins, list)
             or len(meshes) + len(nodes) + len(skins) > ANIMATION_NORMAL_MAXIMUM_VISITS):
         raise PackageError("Original normal transport exceeds its bounded manifest domain.")
     palettes = {}
@@ -6237,7 +6518,7 @@ def _animation_skin_points(package, primitive, count, lanes):
 def _animation_native_geometry(manifest):
     """Validate complete original-phase evidence before changing any ordinary skin or empty-clip admission rule."""
     fidelity = manifest.get("fidelity") or []
-    if not isinstance(fidelity, list) or any(not isinstance(row, dict) for row in fidelity):
+    if (not isinstance(fidelity, list) and not getattr(fidelity, "_package_rows", False)) or any(not isinstance(row, dict) for row in fidelity):
         raise PackageError("Native geometry evidence requires bounded fidelity row objects.")
     specifications = {
         "geometry/native-position": ("native-geometry-position-bounded", "position", "m"),
@@ -6897,7 +7178,7 @@ def _animation_rigid_skin_binding(manifest, index, node):
         raise PackageError("A rigid skin binding requires an unskinned standard direct-matrix mesh node without TRS or native rest metadata.")
     mesh_index = _animation_integer(node.get("mesh"), "rigid skin binding mesh")
     meshes = manifest.get("meshes")
-    if not isinstance(meshes, list) or mesh_index >= len(meshes) or not isinstance(meshes[mesh_index], dict):
+    if (not isinstance(meshes, list) and not getattr(meshes, "_package_rows", False)) or mesh_index >= len(meshes) or not isinstance(meshes[mesh_index], dict):
         raise PackageError("A rigid skin binding requires its original mesh.")
     skin_index = _animation_integer(binding["skinIndex"], "rigid skin binding skinIndex")
     joint_index = _animation_integer(binding["jointIndex"], "rigid skin binding jointIndex")
@@ -6940,7 +7221,7 @@ def _animation_native_layout(manifest):
             or any(not isinstance(node, dict) for node in nodes)):
         raise PackageError("An explicit native layout requires evaluationVersion 4 and at most 65,536 nodes.")
     fidelity = manifest.get("fidelity") or []
-    if not isinstance(fidelity, list) or len(fidelity) > 65_536 or any(not isinstance(row, dict) for row in fidelity):
+    if (not isinstance(fidelity, list) and not getattr(fidelity, "_package_rows", False)) or len(fidelity) > 65_536 or any(not isinstance(row, dict) for row in fidelity):
         raise PackageError("Explicit native hierarchy evidence exceeds its bounded row domain.")
     if any(not isinstance(row.get("target"), dict) for row in fidelity
            if row.get("featureId") == "transform/world-composition"):

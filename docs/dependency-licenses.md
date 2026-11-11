@@ -1,5 +1,19 @@
 # Package license evidence
 
+## Native-image material recovery after restoration, November 11
+
+The October source/relink assembly and replacement checks below are historical
+checkpoints. The old `TestOutput` directory was not restored after the Windows
+reinstall. Its documented
+`TestOutput/deadline-platform-20261024/magick-relink-inputs/inventory-provenance.json`,
+21 retained inputs and October 27/28 attachment receipts are absent from this
+checkout; no alternate retained location is known. The recorded hashes and
+acceptance limits below remain unchanged, but they do not establish current
+local availability. Recover the exact existing materials and receipts, verify
+their identities against the recorded inventory, and check the final links and
+layout before local readiness. This recovery remains open; no replacement
+inventory, new build result or completed delivery is claimed here.
+
 ## Win2D source-package adoption candidate, October 24
 
 Canonical Shared now selects the independently built x64 package
@@ -61,10 +75,10 @@ that exact notice, and the Gallery's x64 native DLL matches the restored package
 Final published-output delivery remains to be qualified. The
 [native image source and relink guide](image-native-relink.md) identifies the
 selected stock Windows/Linux files, required material layout and replacement
-directions. Its source/relink material set is assembled locally and has not yet
-been attached to a final application delivery or public download. The existing
-companion now includes the recipient guide and exact original notice alongside
-its retained source archives, configuration, relink inputs and tool. No source
+directions. Its source/relink material set was assembled locally in October and
+has not yet been attached to a final application delivery or public download.
+The companion at that checkpoint included the recipient guide and exact original
+notice alongside its retained source archives, configuration, relink inputs and tool. No source
 archive was duplicated or new package created for this assembly.
 
 The new pixel adapter is authored 0BSD code and copies no decoder implementation.
@@ -220,9 +234,9 @@ The successful same-guest replacement therefore does not preserve or qualify
 the original minimum Linux platform. Both marker builds remain test artifacts;
 no package or distributed application was replaced.
 
-The current material manifest selects the unchanged stock Windows/Linux payloads
+The October material manifest selected the unchanged stock Windows/Linux payloads
 listed in the [recipient guide](image-native-relink.md), excluding both diagnostic
-receivers. It binds the exact package entries, source/configuration pins and
+receivers. It bound the exact package entries, source/configuration pins and
 retained inputs. Eleven selected source files match receiver PDB checksums
 (ten after line-ending conversion only), ten unchanged covered Windows archives
 match the retained dependency ZIP, and the notices remain intact. The upstream

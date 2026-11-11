@@ -1,9 +1,20 @@
 # Native image source and relink guide
 
-**Delivery state: the local material set is assembled; it is not yet attached to
-an application release or public download.** This guide does not supply the archives
-by itself. The distributor must provide the material set below, with a manifest
-bound to the delivered native files and a clear source-access location beside
+**Restoration status, November 11, 2026: recovery of the local material set is
+open.** The October checkpoint recorded an assembled set, but the old
+`TestOutput` material directory was not restored after the Windows reinstall.
+The documented
+`TestOutput/deadline-platform-20261024/magick-relink-inputs/inventory-provenance.json`,
+its 21 retained inputs and the linked October 27/28 attachment receipts are absent
+from this checkout. No alternate retained location is known. Recover those exact
+existing files and verify their recorded identities and links before claiming
+local readiness; do not substitute a new manifest for the missing evidence.
+Historical replacement checks remain scoped to their recorded inputs.
+
+The set has not been attached to an application release or public download.
+This guide does not supply the archives by itself. The distributor must provide
+the material set below, with a manifest bound to the delivered native files and
+a clear source-access location beside
 the binary download. A general upstream project link is not that delivery.
 
 ## Selected stock files
@@ -28,8 +39,8 @@ Magick.Native `4dcdad28530c14c8d35687fdeb1ecc8d39b01e30`, ImageMagick
 
 The delivered manifest must include the immutable sizes/hashes and exact commits
 of all source/input archives and tools, selected native identities above, actual
-modifications, and applicable notice paths. The existing inventory records those
-inputs and distinguishes upstream-declared corresponding inputs from independently
+modifications, and applicable notice paths. The October inventory recorded those
+inputs and distinguished upstream-declared corresponding inputs from independently
 checked file/library matches. No specific missing source modification was identified
 in the bounded local review. The complete source-to-object history is unproved;
 that limitation and the missing stock PDB do not create a requirement to reconstruct
@@ -184,12 +195,13 @@ requires GLIBC 2.38, versus symbols through 2.29 in the stock library, and is no
 selected for distribution. Choose a toolchain compatible with the target platform
 when producing a recipient replacement.
 
-Remaining work is concrete: attach the identified material set and source-access
-instructions to the selected release, preserve applicable component/tool/platform
+Remaining work is concrete: recover and verify the recorded material set, then
+attach that set and source-access instructions to the selected release, preserve
+applicable component/tool/platform
 terms, and inspect the final published files and access links. No currently observed
 missing modification is being held open as an additional source-reconstruction gate. Local retention and this guide do not
 establish completed delivery, whole-application licensing or release readiness.
-The supplied `inventory-provenance.json` records the exact material identities
+The delivery's `inventory-provenance.json` must record the exact material identities
 and qualification limits. The repository also retains its wider declaration
 history in `docs/dependency-licenses.md`; that history is not needed to locate
 the source archives, notices or relink inputs in this material set.

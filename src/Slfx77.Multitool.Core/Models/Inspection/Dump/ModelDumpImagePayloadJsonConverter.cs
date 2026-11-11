@@ -24,6 +24,7 @@ internal sealed class ModelDumpImagePayloadJsonConverter : JsonConverter<SceneIm
     {
         var session = ModelDumpJsonSession.Get(options);
         session.Check(writer);
+        if (session.WriteImagePayloadPlaceholder(writer, value)) return;
         writer.WriteStartObject();
         session.WriteStringProperty(writer, "container", value.Container);
         writer.WriteNumber("byteLength", value.ByteLength);

@@ -1177,6 +1177,160 @@ def _source_resource_failures(bpy, manifest, entries):
     return failures
 
 
+def _source_snapshot_null_tokens(chunks, references):
+    """Validate actual value tokens in one bounded pass, never accepting a null substring inside source text."""
+    position = ordinal = remaining = 0
+    quoted = escaped = need_delimiter = False
+    previous = None
+    for chunk in chunks:
+        for byte in chunk:
+            if ordinal < len(references) and position == references[ordinal][0]:
+                if quoted or previous not in (ord("["), ord(":"), ord(",")):
+                    raise ValueError("Source snapshot reference is not an unquoted JSON value token.")
+                remaining = 4
+                ordinal += 1
+            if remaining:
+                if byte != b"null"[4 - remaining]:
+                    raise ValueError("Source snapshot reference is not the exact null token.")
+                remaining -= 1
+                if remaining == 0:
+                    need_delimiter = True
+            elif need_delimiter and byte not in b" \t\r\n":
+                if byte not in b",]}":
+                    raise ValueError("Source snapshot null token lacks its value delimiter.")
+                need_delimiter = False
+            if quoted:
+                if escaped:
+                    escaped = False
+                elif byte == 92:
+                    escaped = True
+                elif byte == 34:
+                    quoted = False
+            elif byte == 34:
+                quoted = True
+            if not quoted and byte not in b" \t\r\n":
+                previous = byte
+            position += 1
+        yield chunk
+    if ordinal != len(references) or remaining or need_delimiter or quoted:
+        raise ValueError("Source snapshot structure ended before its declared value tokens.")
+
+
+def _source_snapshot_parts(bpy, entries, index_entry):
+    """Validate a flat saved v2 index before allocating values or replaying any logical source bytes."""
+    index = _source_transport_json(bpy, index_entry)
+    if (not isinstance(index, dict) or set(index) != {"schemaVersion", "encoding", "logicalSchemaVersion",
+            "logicalByteLength", "structure", "payloads", "references"}
+            or type(index.get("schemaVersion")) is not int or index["schemaVersion"] != 2
+            or index.get("encoding") != "image-payload-null-spans/1"
+            or type(index.get("logicalSchemaVersion")) is not int or index["logicalSchemaVersion"] != 1
+            or type(index.get("logicalByteLength")) is not int
+            or not 1 <= index["logicalByteLength"] <= SOURCE_CARRIER_MAXIMUM_BYTES
+            or not isinstance(index.get("payloads"), list) or len(index["payloads"]) > SOURCE_CARRIER_MAXIMUM_ENTRIES
+            or not isinstance(index.get("references"), list) or len(index["references"]) > SOURCE_CARRIER_MAXIMUM_ENTRIES):
+        raise ValueError("invalid bounded source snapshot replay index")
+    parts = [index["structure"]] + index["payloads"]
+    identities, physical = set(), index_entry["byteLength"]
+    for ordinal, part in enumerate(parts):
+        expected = ("source/model-document.structure.bin" if ordinal == 0
+                    else "source/model-document.payload-%05d.bin" % (ordinal - 1))
+        if (not isinstance(part, dict) or set(part) != {"path", "byteLength", "sha256"}
+                or part.get("path") != expected or expected in identities or expected not in entries
+                or type(part.get("byteLength")) is not int or not 1 <= part["byteLength"] <= SOURCE_CARRIER_MAXIMUM_BYTES
+                or entries[expected]["byteLength"] != part["byteLength"]
+                or not isinstance(part.get("sha256"), str) or len(part["sha256"]) != 64
+                or any(value not in "0123456789abcdef" for value in part["sha256"])
+                or entries[expected]["sha256"] != part["sha256"]):
+            raise ValueError("saved source snapshot part is missing, duplicated or has altered bytes")
+        identities.add(expected)
+        physical += part["byteLength"]
+    if physical > SOURCE_CARRIER_MAXIMUM_BYTES:
+        raise ValueError("saved source snapshot physical parts exceed 128 MiB")
+    structure, payloads = index["structure"], index["payloads"]
+    end, logical, used = 0, structure["byteLength"], set()
+    for ref in index["references"]:
+        if (not isinstance(ref, list) or len(ref) != 2 or any(type(value) is not int for value in ref)
+                or ref[0] < end or ref[0] > structure["byteLength"] - 4 or not 0 <= ref[1] < len(payloads)):
+            raise ValueError("saved source snapshot references overlap, cycle or exceed their source")
+        end = ref[0] + 4
+        used.add(ref[1])
+        logical += payloads[ref[1]]["byteLength"] - 4
+        if logical > SOURCE_CARRIER_MAXIMUM_BYTES:
+            raise ValueError("saved source snapshot logical replay exceeds 128 MiB")
+    if logical != index["logicalByteLength"] or used != set(range(len(payloads))):
+        raise ValueError("saved source snapshot logical count or reference coverage is inconsistent")
+    for _ in _source_snapshot_null_tokens(_source_carrier_chunks(bpy, entries[structure["path"]]), index["references"]):
+        pass
+    return index, physical
+
+
+def _source_snapshot_replay(bpy, entries, index):
+    """Replay already-admitted exact v1 bytes in 64 KiB pieces, retaining only the structure's two-chunk cache."""
+    structure = entries[index["structure"]["path"]]
+    position, emitted = 0, 0
+    for offset, payload_index in index["references"]:
+        span = {"_physicalRange": structure, "_offset": position, "byteLength": offset - position}
+        for chunk in _source_range_chunks(bpy, span):
+            emitted += len(chunk)
+            if emitted > index["logicalByteLength"]:
+                raise ValueError("source snapshot replay exceeds its admitted logical length")
+            yield chunk
+        for chunk in _source_carrier_chunks(bpy, entries[index["payloads"][payload_index]["path"]]):
+            emitted += len(chunk)
+            if emitted > index["logicalByteLength"]:
+                raise ValueError("source snapshot replay exceeds its admitted logical length")
+            yield chunk
+        position = offset + 4
+    span = {"_physicalRange": structure, "_offset": position, "byteLength": structure["byteLength"] - position}
+    for chunk in _source_range_chunks(bpy, span):
+        emitted += len(chunk)
+        if emitted > index["logicalByteLength"]:
+            raise ValueError("source snapshot replay exceeds its admitted logical length")
+        yield chunk
+    if emitted != index["logicalByteLength"]:
+        raise ValueError("source snapshot replay is shorter than its admitted logical length")
+
+
+def _source_snapshot_v2(bpy, entries, path, include_values, expected_source_dump, failures):
+    """Compare logical source independently; physical hashes have already been checked over every saved member."""
+    index, physical = _source_snapshot_parts(bpy, entries, entries[path])
+    digest, length, differs = hashlib.sha256(), 0, False
+    values = bytearray() if include_values and index["logicalByteLength"] <= SOURCE_CARRIER_MAXIMUM_JSON_BYTES else None
+    original = open(expected_source_dump, "rb") if expected_source_dump is not None else None
+    try:
+        for chunk in _source_snapshot_replay(bpy, entries, index):
+            digest.update(chunk)
+            length += len(chunk)
+            if original is not None:
+                differs = original.read(len(chunk)) != chunk or differs
+            if values is not None:
+                values.extend(chunk)
+        if original is not None:
+            differs = bool(original.read(1)) or differs
+    finally:
+        if original is not None:
+            original.close()
+    result = {"present": True, "schemaVersion": 2, "logicalSchemaVersion": 1, "path": path,
+              "byteLength": length, "sha256": digest.hexdigest(), "physicalByteLength": physical,
+              "indexByteLength": entries[path]["byteLength"], "payloadCount": len(index["payloads"]),
+              "payloadReferenceCount": len(index["references"])}
+    if expected_source_dump is not None:
+        result["originalCompared"] = True
+        if differs:
+            failures.append("original ModelDocument bytes differ")
+    if values is not None:
+        try:
+            source = json.loads(values)
+        except RecursionError as error:
+            raise ValueError("reconstructed source snapshot exceeds parser nesting") from error
+        if source.get("schemaVersion") != 1 or not isinstance(source.get("document"), dict):
+            raise ValueError("invalid reconstructed original ModelDocument snapshot content")
+        result["document"] = source["document"]
+    elif include_values:
+        result["valuesOmitted"] = "source JSON exceeds the 4 MiB inspection limit; streaming comparison remains available"
+    return result
+
+
 def _source_snapshot(bpy, entries, manifest, include_values, expected_source_dump, failures):
     """Compare recovered original source bytes independently of native package projections and carrier hashes."""
     path = manifest.get("sourceSnapshotPath")
@@ -1185,8 +1339,10 @@ def _source_snapshot(bpy, entries, manifest, include_values, expected_source_dum
             failures.append("saved carrier has no original ModelDocument snapshot")
         return {"present": False}
     if (type(manifest.get("sourceSnapshotSchemaVersion")) is not int
-            or manifest["sourceSnapshotSchemaVersion"] != 1 or path != "source/model-document.json" or path not in entries):
+            or manifest["sourceSnapshotSchemaVersion"] not in (1, 2) or path != "source/model-document.json" or path not in entries):
         raise ValueError("invalid original ModelDocument snapshot declaration")
+    if manifest["sourceSnapshotSchemaVersion"] == 2:
+        return _source_snapshot_v2(bpy, entries, path, include_values, expected_source_dump, failures)
     entry = entries[path]
     result = {"present": True, "schemaVersion": 1, "path": path,
               "byteLength": entry["byteLength"], "sha256": entry["sha256"]}

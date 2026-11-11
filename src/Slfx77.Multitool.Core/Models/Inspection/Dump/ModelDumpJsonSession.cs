@@ -14,11 +14,16 @@ internal sealed class ModelDumpJsonSession : IDisposable
     private const int SegmentSize = 4096;
     private static readonly ConditionalWeakTable<JsonSerializerOptions, ModelDumpJsonSession> Sessions = new();
     private readonly CancellationToken _cancellationToken;
+    private readonly Action<SceneImagePayload, long>? _payloadPlaceholder;
+    private readonly Action? _drain;
 
     /// <summary>Creates private serializer metadata and converter state for one independent write.</summary>
-    internal ModelDumpJsonSession(CancellationToken cancellationToken)
+    internal ModelDumpJsonSession(CancellationToken cancellationToken,
+        Action<SceneImagePayload, long>? payloadPlaceholder = null, Action? drain = null)
     {
         _cancellationToken = cancellationToken;
+        _payloadPlaceholder = payloadPlaceholder;
+        _drain = drain;
         // Parameterless contexts use bare runtime options, not the generated attribute defaults.
         // Copy those defaults so every write retains its converter set and private session identity.
         Context = new ModelDumpJsonContext(new JsonSerializerOptions(ModelDumpJsonContext.Default.Options));
@@ -47,6 +52,18 @@ internal sealed class ModelDumpJsonSession : IDisposable
     {
         _cancellationToken.ThrowIfCancellationRequested();
         if (writer.BytesPending >= FlushBytes) writer.Flush();
+    }
+
+    /// <summary>Substitutes only a known null token, preserving all JSON writer context and exact surrounding punctuation.</summary>
+    internal bool WriteImagePayloadPlaceholder(Utf8JsonWriter writer, SceneImagePayload payload)
+    {
+        if (_payloadPlaceholder is null) return false;
+        _cancellationToken.ThrowIfCancellationRequested();
+        writer.WriteNullValue();
+        writer.Flush();
+        _drain!();
+        _payloadPlaceholder(payload, checked(writer.BytesCommitted - 4));
+        return true;
     }
 
     /// <summary>Writes one explicitly generated type while retaining its original generic contract.</summary>

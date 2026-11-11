@@ -291,7 +291,7 @@ internal static class BlenderPackageTransport
         var ranges = new List<Range>();
         var geometry = new List<BlenderPackageEntry>();
         BlenderPackageEntry? snapshot = null;
-        long snapshotBytes = 0, packedBytes = 0;
+        long snapshotBytes = 0, packedBytes = 0, logicalSnapshotBytes = 0;
         var identities = new HashSet<string>(StringComparer.Ordinal) { BlenderPackageWriter.ManifestEntryName, PackedPath, RangePath };
         foreach (var page in pages)
             if (!identities.Add(page.Path)) throw new InvalidDataException("Duplicate Blender transport page identity.");
@@ -303,14 +303,14 @@ internal static class BlenderPackageTransport
             token.ThrowIfCancellationRequested();
             if (entry.Path.Length > 1024 || !identities.Add(entry.Path))
                 throw new InvalidDataException("Duplicate or reserved Blender stream identity.");
-            var length = await MeasureAsync(entry.Write, BlenderPackageSourceSnapshot.MaximumBytes - total, token).ConfigureAwait(false);
-            total += length;
             if (entry.Path == BlenderPackageSourceSnapshot.EntryName)
             {
                 snapshot = entry;
-                snapshotBytes = length;
+                continue; // Count source last so its remaining physical allowance includes all other entries.
             }
-            else if (entry.Path.StartsWith("streams/", StringComparison.Ordinal))
+            var length = await MeasureAsync(entry.Write, BlenderPackageSourceSnapshot.MaximumBytes - total, token).ConfigureAwait(false);
+            total += length;
+            if (entry.Path.StartsWith("streams/", StringComparison.Ordinal))
             {
                 ranges.Add(new Range(entry.Path, packedBytes, length));
                 packedBytes += length;
@@ -333,9 +333,35 @@ internal static class BlenderPackageTransport
             total += length;
         }
 
+        if (total >= BlenderPackageSourceSnapshot.MaximumBytes)
+            throw new NotSupportedException("Blender transport has no remaining allowance for its required source snapshot.");
+        BlenderPackageSourceSnapshotPlan? sourcePlan = null;
+        try
+        {
+            snapshotBytes = await MeasureAsync(snapshot.Write,
+                BlenderPackageSourceSnapshot.MaximumBytes - total, token).ConfigureAwait(false);
+            logicalSnapshotBytes = snapshotBytes;
+        }
+        catch (NotSupportedException) when (snapshot.SourceDocument is not null)
+        {
+            sourcePlan = BlenderPackageSourceSnapshotPlan.Create(snapshot.SourceDocument,
+                BlenderPackageSourceSnapshot.MaximumBytes - total, token);
+            header = header with { SourceSnapshotSchemaVersion = 2 };
+            var previousManifestBytes = manifestBytes;
+            manifestBytes = await MeasureAsync(manifestWrite, BlenderPackageSourceSnapshot.MaximumJsonBytes, token).ConfigureAwait(false);
+            total += manifestBytes - previousManifestBytes;
+            snapshotBytes = sourcePlan.PhysicalBytes;
+            logicalSnapshotBytes = sourcePlan.LogicalBytes;
+            foreach (var part in sourcePlan.Entries.Skip(1))
+                if (!identities.Add(part.Path)) throw new InvalidDataException("Duplicate source snapshot part identity.");
+        }
+        total += snapshotBytes;
+        RequireTotal(total);
+        progress?.Report(new ModelWriteProgress("package/source/logical", "bytes", logicalSnapshotBytes));
+        progress?.Report(new ModelWriteProgress("package/source/physical", "bytes", snapshotBytes));
         var entries = new List<BlenderPackageEntry>
         {
-            new(BlenderPackageWriter.ManifestEntryName, manifestWrite, false), snapshot,
+            new(BlenderPackageWriter.ManifestEntryName, manifestWrite, false),
             new(PackedPath, async (stream, ct) =>
             {
                 var primitivesDone = 0;
@@ -352,7 +378,17 @@ internal static class BlenderPackageTransport
             }, false),
             new(RangePath, rangesWrite, false)
         };
-        var lengths = new List<long> { manifestBytes, snapshotBytes, packedBytes, rangeBytes };
+        var lengths = new List<long> { manifestBytes, packedBytes, rangeBytes };
+        if (sourcePlan is null)
+        {
+            entries.Insert(1, snapshot);
+            lengths.Insert(1, snapshotBytes);
+        }
+        else
+        {
+            entries.InsertRange(1, sourcePlan.Entries);
+            lengths.InsertRange(1, sourcePlan.Lengths);
+        }
         entries.AddRange(pages.Select(static page => new BlenderPackageEntry(page.Path, page.Write, false)));
         lengths.AddRange(pages.Select(static page => page.ByteLength));
         entries.AddRange(layout.Images);
@@ -365,7 +401,8 @@ internal static class BlenderPackageTransport
             throw new NotSupportedException("Blender transport preflight exceeds the unchanged carrier chunk/index allowance.");
         var measurement = new BlenderPackageTransportMeasurement(original.PackageVersion, semanticBytes, manifestBytes,
             snapshotBytes, packedBytes, imageLengths.Sum(), rangeBytes, pages.Select(static page => page.ByteLength).ToArray(),
-            ranges.Count, entries.Count, chunks, indexBound, total);
+            ranges.Count, entries.Count, chunks, indexBound, total)
+        { SourceSnapshotLogicalBytes = logicalSnapshotBytes, SourceSnapshotSchemaVersion = sourcePlan is null ? 1 : 2 };
         return new Plan(measurement, entries.AsReadOnly(), lengths.AsReadOnly());
     }
 

@@ -465,10 +465,30 @@ native graph/animation arrays inline. BMT R4 portable passes 97 warnings/zero
 errors in 3m53.18s with exact copies. Its original L1 count clears the metadata
 header gate, then refuses the source model-document snapshot: it exceeds the
 96,271,113 bytes remaining under the 128 MiB total cap. One failure, zero skips;
-no ZIP, Blender process or Windows phase. The R4 log is beside R3. Next is
-a bounded diagnosis of duplicated snapshot data before another original run.
-The 128 MiB total, 16,384-member/chunk and 4 MiB JSON caps remain unchanged.
-Inherited Shared refactors stay unstaged. No saved Blender or fidelity claim.
+no ZIP, Blender process or Windows phase. The R4 log is beside R3.
+
+The source diagnosis identifies repeated immutable image payload identities in
+the retained image rows. The reviewed snapshot-v2 candidate is integrated across
+14 paths: the existing dump writer emits exact null spans; a bounded index stores
+unique payload identities and reconstructs byte-identical v1 JSON. Equal bytes in
+distinct payload objects remain distinct. Ordinary admitted v1 output is unchanged.
+Both the stored package and logical replay retain the 128 MiB bound, with existing
+16,384-member/chunk and 4 MiB parsed-JSON limits. Both readers reject references
+inside text/identifiers, altered hashes, overlaps, invalid indices and counts.
+Twenty frozen Python cases pass. The locked Fast Blender build passes eight
+warnings/zero errors in 46.21s: 71 of 72 cases pass and the new actual-writer
+fixture is correctly refused for its self-derived image cycle. Only that fixture
+is corrected to valid original-only resources; its single rerun passes in 1.031s
+(build zero warnings/errors, 14.66s). All 72 Blender cases are qualified across
+those runs. Core's locked Fast build passes 54 warnings/zero errors in 48.71s;
+all 24 exact-writer/streaming/payload cases pass without skips in 2.349s. Source
+and compiled copies match. The writer's returned snapshot version matches the
+actual saved header. The two involved inherited ReSharper diffs were reviewed
+as behavior-preserving; other inherited changes stay unstaged. Evidence and source
+hashes: TestOutput/resume-blender-package-compaction-20261111/snapshot-v2.
+Next, adopt this exact checkpoint in BMT and run the original count once; run the
+full export only if it fits.
+Decision checkpoint remains 18:33 CST on November11. No saved Blender or fidelity claim.
 
 **FO4 larger capture repaired and accepted in its stated scope.** BMT
 `62531367f212245556d79e53831dee35b3d7c78b` commits four owned runtime/test paths

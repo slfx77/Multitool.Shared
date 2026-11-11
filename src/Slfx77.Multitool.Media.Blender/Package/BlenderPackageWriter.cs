@@ -11,7 +11,8 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 ///     streams and images.
 /// </summary>
 /// <remarks>
-///     Entry order is fixed (<c>manifest.json</c>, original source snapshot, streams in document order, images by SHA-256), every entry is
+///     Entry order is fixed (<c>manifest.json</c>, original source snapshot, streams in document order, images by
+///     SHA-256), every entry is
 ///     stored uncompressed with the MS-DOS epoch timestamp, and identical documents produce identical bytes. The plan
 ///     is built completely before the file is created; any failure after that deletes the partial file. Requests carrying
 ///     completed hierarchy evidence stage beside their destination and atomically publish under its candidate revision
@@ -178,7 +179,9 @@ public static class BlenderPackageWriter
             archive.Dispose();
             archive = null;
             var bytesWritten = file.Length;
-            var result = new BlenderPackageWriteResult(layout.Manifest, fullPath, bytesWritten, entryCount);
+            var resultManifest = transport is null ? layout.Manifest : layout.Manifest with
+            { SourceSnapshotSchemaVersion = transport.Measurement.SourceSnapshotSchemaVersion };
+            var result = new BlenderPackageWriteResult(resultManifest, fullPath, bytesWritten, entryCount);
             progress?.Report(new ModelWriteProgress("package", "bytes", bytesWritten, bytesWritten));
             cancellationToken.ThrowIfCancellationRequested();
             await file.DisposeAsync().ConfigureAwait(false);
@@ -191,6 +194,7 @@ public static class BlenderPackageWriter
                     File.Move(writePath, fullPath);
                 });
             }
+
             return result;
         }
         catch

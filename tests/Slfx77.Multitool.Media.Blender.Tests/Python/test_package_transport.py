@@ -106,14 +106,14 @@ def fixture(header_sections=False, remaining_sections=False):
 
 class TransportTests(unittest.TestCase):
     def setUp(self):
-        names = {"Package", "PackageError", "RawJson", "AnimationMetadataJson", "_PagedRows", "_PackedRangeReader",
+        names = {"_snapshot_null_tokens", "_check_source_snapshot", "Package", "PackageError", "RawJson", "AnimationMetadataJson", "_PagedRows", "_PackedRangeReader",
                  "_transport_json_guard", "_transport_validate_descriptors", "_read_transport_manifest",
                  "_parse_manifest_text", "_check_source_carrier_budget", "_stream_path", "_optional_int",
                  "_json", "_json_write", "_attach_native_states", "_RAW_MEMBERS", "_FAST_MEMBERS", "_WHITESPACE",
                  "SOURCE_CARRIER_CHUNK_BYTES", "SOURCE_CARRIER_MAXIMUM_BYTES", "SOURCE_CARRIER_MAXIMUM_JSON_BYTES",
                  "SOURCE_CARRIER_MAXIMUM_ENTRIES", "SOURCE_CARRIER_MAXIMUM_CHUNKS", "ANIMATION_SOURCE_MAXIMUM_VISITS",
                  "ANIMATION_SOURCE_MAXIMUM_DEPTH"}
-        self.ns = load(IMPORTER, names, {"json": json, "io": io, "re": re, "zipfile": zipfile,
+        self.ns = load(IMPORTER, names, {"json": json, "io": io, "re": re, "zipfile": zipfile, "hashlib": hashlib,
                                         "COMPONENT_DTYPES": {"Int32": types.SimpleNamespace(itemsize=4)}})
         self.error = self.ns["PackageError"]
         self.temp = tempfile.TemporaryDirectory(prefix="mt-transport-test-")
@@ -338,6 +338,174 @@ class TransportTests(unittest.TestCase):
             actual = ns["_source_stream"](bpy, resolved, descriptor, False, [100, 1000])
             self.assertEqual(hashlib.sha256(payloads[descriptor["path"]]).hexdigest(), actual["sha256"])
         self.assertLessEqual(len(entries["streams/packed.bin"]["_rangeChunkCache"]), 2)
+
+
+    def snapshot_fixture(self, payload_size=17):
+        members, _ = fixture()
+        raw = bytes(range(251)) * (payload_size // 251) + bytes(range(payload_size % 251))
+        value = {"container": "source\\quoted\"", "byteLength": len(raw),
+                 "sha256": hashlib.sha256(raw).hexdigest(), "content": base64.b64encode(raw).decode("ascii")}
+        payload = encoded(value)
+        structure = bytearray(b'{"schemaVersion":1,"document":{"literal":null,"rows":[')
+        refs = []
+        for prefix, suffix, index in ((b"", b"", 0), (b',{"payload":', b"}", 0), (b",", b"", 1)):
+            structure += prefix
+            refs.append([len(structure), index])
+            structure += b"null" + suffix
+        structure += b"]}}"
+        original = encoded({"schemaVersion": 1, "document": {"literal": None,
+                           "rows": [value, {"payload": value}, value]}})
+        parts = [("source/model-document.structure.bin", bytes(structure)),
+                 ("source/model-document.payload-00000.bin", payload),
+                 ("source/model-document.payload-00001.bin", payload)]
+        declarations = []
+        for path, data in parts:
+            members[path] = data
+            declarations.append({"path": path, "byteLength": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+        index = {"schemaVersion": 2, "encoding": "image-payload-null-spans/1", "logicalSchemaVersion": 1,
+                 "logicalByteLength": len(original), "structure": declarations[0],
+                 "payloads": declarations[1:], "references": refs}
+        members["source/model-document.json"] = encoded(index)
+        wrapper = json.loads(members["manifest.json"])
+        wrapper["manifest"]["sourceSnapshotSchemaVersion"] = 2
+        members["manifest.json"] = encoded(wrapper)
+        return members, original, index
+
+    def snapshot_readback(self, members):
+        texts, entries = {}, {}
+        for ordinal, (name, data) in enumerate(members.items()):
+            chunks = []
+            for start in range(0, len(data), 65536):
+                key = "snapshot_%d_%d" % (ordinal, start)
+                text = base64.b64encode(data[start:start + 65536]).decode("ascii")
+                texts[key] = types.SimpleNamespace(use_fake_user=True, lines=[types.SimpleNamespace(body=text)],
+                                                   as_string=lambda value=text: value)
+                chunks.append(key)
+            entries[name] = {"path": name, "byteLength": len(data), "chunks": chunks,
+                             "sha256": hashlib.sha256(data).hexdigest()}
+        bpy = types.SimpleNamespace(data=types.SimpleNamespace(texts=texts))
+        names = {"_source_snapshot_null_tokens", "_source_snapshot", "_source_snapshot_parts", "_source_snapshot_replay", "_source_snapshot_v2",
+                 "_source_transport_json", "_source_carrier_chunks", "_source_range_chunks", "_source_chunk_data",
+                 "_source_text_within", "SOURCE_CARRIER_MAXIMUM_BYTES", "SOURCE_CARRIER_MAXIMUM_JSON_BYTES",
+                 "SOURCE_CARRIER_MAXIMUM_ENTRIES", "SOURCE_CARRIER_MAXIMUM_VALUES"}
+        ns = load(READBACK, names, {"json": json, "base64": base64, "hashlib": hashlib})
+        return ns, bpy, entries
+
+    def test_source_snapshot_v2_preserves_exact_replay_and_distinct_equal_pool_rows(self):
+        members, original, _ = self.snapshot_fixture()
+        package = self.package(members)
+        manifest = package.read_manifest()
+        self.ns["_check_source_snapshot"](package, manifest)
+        ns, bpy, entries = self.snapshot_readback(members)
+        path = Path(self.temp.name) / "independent-source.json"
+        path.write_bytes(original)
+        failures = []
+        report = ns["_source_snapshot"](bpy, entries, manifest, True, str(path), failures)
+        self.assertFalse(failures)
+        self.assertEqual(2, report["schemaVersion"])
+        self.assertEqual(1, report["logicalSchemaVersion"])
+        self.assertEqual(2, report["payloadCount"])
+        self.assertEqual(3, report["payloadReferenceCount"])
+        self.assertEqual(len(original), report["byteLength"])
+        self.assertEqual(hashlib.sha256(original).hexdigest(), report["sha256"])
+        self.assertEqual(json.loads(original)["document"], report["document"])
+        self.assertTrue(report["originalCompared"])
+        output = io.StringIO()
+        json.dump(report, output, indent=1)
+        self.assertEqual(report, json.loads(output.getvalue()))
+        self.assertLessEqual(len(entries["source/model-document.structure.bin"]["_rangeChunkCache"]), 2)
+        for name, entry in entries.items():
+            if name.startswith("source/model-document.payload-"):
+                self.assertNotIn("_rangeChunkCache", entry)
+
+    def test_source_snapshot_v2_refuses_malformed_refs_and_lengths_in_both_readers(self):
+        changes = {
+            "logical cap": lambda x: x.update(logicalByteLength=134217729),
+            "understated": lambda x: x.update(logicalByteLength=x["logicalByteLength"] - 1),
+            "out of range": lambda x: x["references"][0].__setitem__(1, 2),
+            "overlap": lambda x: x["references"].__setitem__(1, x["references"][0]),
+            "cycle": lambda x: x["references"][0].__setitem__(1, [0]),
+            "bool offset": lambda x: x["references"][0].__setitem__(0, True),
+            "non-token": lambda x: x["references"][0].__setitem__(0, 0),
+            "unused pool": lambda x: x["references"].pop(),
+            "duplicate identity": lambda x: x["payloads"][1].update(path=x["payloads"][0]["path"]),
+            "missing identity": lambda x: x["structure"].update(path="source/missing.bin"),
+            "altered digest": lambda x: x["payloads"][0].update(sha256="0" * 64),
+            "too many refs": lambda x: x.update(references=[x["references"][0]] * 16385),
+            "unknown schema": lambda x: x.update(encoding="recursive-tree/1"),
+        }
+        for name, change in changes.items():
+            with self.subTest(name=name):
+                members, _, index = self.snapshot_fixture()
+                change(index)
+                members["source/model-document.json"] = encoded(index)
+                package = self.package(members)
+                manifest = package.read_manifest()
+                with self.assertRaises(self.error):
+                    self.ns["_check_source_snapshot"](package, manifest)
+                ns, bpy, entries = self.snapshot_readback(members)
+                with self.assertRaises(ValueError):
+                    ns["_source_snapshot"](bpy, entries, manifest, False, None, [])
+                package.close()
+
+    def test_source_snapshot_v2_refuses_null_substrings_inside_retained_text(self):
+        for replacement, offset_in_text in ((b'"null"', 1), (b'nullify', 0)):
+            with self.subTest(replacement=replacement):
+                members, _, index = self.snapshot_fixture()
+                path = index["structure"]["path"]
+                first_offset = index["references"][0][0]
+                old = members[path]
+                members[path] = old[:first_offset] + replacement + old[first_offset + 4:]
+                growth = len(replacement) - 4
+                index["references"][0][0] += offset_in_text
+                for reference in index["references"][1:]:
+                    reference[0] += growth
+                index["structure"].update(byteLength=len(members[path]), sha256=hashlib.sha256(members[path]).hexdigest())
+                index["logicalByteLength"] += growth
+                members["source/model-document.json"] = encoded(index)
+                package = self.package(members)
+                manifest = package.read_manifest()
+                with self.assertRaisesRegex(self.error, "token"):
+                    self.ns["_check_source_snapshot"](package, manifest)
+                ns, bpy, entries = self.snapshot_readback(members)
+                with self.assertRaisesRegex(ValueError, "token"):
+                    ns["_source_snapshot"](bpy, entries, manifest, False, None, [])
+                package.close()
+
+    def test_source_snapshot_v2_checks_actual_unique_payload_bytes(self):
+        members, _, _ = self.snapshot_fixture()
+        path = "source/model-document.payload-00000.bin"
+        members[path] = members[path][:-1] + b" "
+        package = self.package(members)
+        manifest = package.read_manifest()
+        with self.assertRaisesRegex(self.error, "part bytes"):
+            self.ns["_check_source_snapshot"](package, manifest)
+        ns, bpy, entries = self.snapshot_readback(members)
+        with self.assertRaisesRegex(ValueError, "altered bytes"):
+            ns["_source_snapshot"](bpy, entries, manifest, False, None, [])
+
+    def test_source_snapshot_v2_large_fragment_stays_streamed_and_omits_full_values(self):
+        members, original, _ = self.snapshot_fixture(3 * 1024 * 1024 + 1)
+        self.assertGreater(len(members["source/model-document.payload-00000.bin"]), 4 * 1024 * 1024)
+        package = self.package(members)
+        manifest = package.read_manifest()
+        self.ns["_check_source_snapshot"](package, manifest)
+        ns, bpy, entries = self.snapshot_readback(members)
+        report = ns["_source_snapshot"](bpy, entries, manifest, True, None, [])
+        self.assertNotIn("document", report)
+        self.assertIn("valuesOmitted", report)
+        self.assertEqual(len(original), report["byteLength"])
+        self.assertEqual(hashlib.sha256(original).hexdigest(), report["sha256"])
+
+    def test_source_snapshot_v1_behavior_remains_exact(self):
+        original = encoded({"schemaVersion": 1, "document": {"literal": None}})
+        members = {"source/model-document.json": original}
+        ns, bpy, entries = self.snapshot_readback(members)
+        manifest = {"sourceSnapshotSchemaVersion": 1, "sourceSnapshotPath": "source/model-document.json"}
+        report = ns["_source_snapshot"](bpy, entries, manifest, True, None, [])
+        self.assertEqual(1, report["schemaVersion"])
+        self.assertEqual(len(original), report["byteLength"])
+        self.assertEqual({"literal": None}, report["document"])
 
 
 if __name__ == "__main__":

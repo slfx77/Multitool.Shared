@@ -457,11 +457,16 @@ above the unchanged 4 MiB limit. No ZIP is written, Blender is not launched,
 and the Windows phase is skipped. Original source: 440 meshes, 3,428 primitives,
 4,600 images, 48,694 fidelity rows. The failure is preserved in
 `BethesdaMultitool/TestOutput/resume-classic-lit-export-20261111/l1-count-preflight-candidate/l1-count-r3-tests.log`.
-The remaining scene-metadata correction passes 64 managed cases with zero
-skips and 14 Python reader cases; affected build 8 warnings/zero errors in
-48.64s. It measures all remaining arrays, pages only supported scene metadata
-when needed, and preserves native graph/animation arrays inline. Next: adopt
-this checkpoint and rerun the changed original count gate before a saved file.
+Shared `d2fa2aab0ededcd122a42d911c09d8e77c7f239f` commits the remaining
+scene-metadata correction: 64 managed cases with zero skips and 14 Python
+reader cases; affected build 8 warnings/zero errors in 48.64s. It measures all
+remaining arrays, pages supported scene metadata when needed, and preserves
+native graph/animation arrays inline. BMT R4 portable passes 97 warnings/zero
+errors in 3m53.18s with exact copies. Its original L1 count clears the metadata
+header gate, then refuses the source model-document snapshot: it exceeds the
+96,271,113 bytes remaining under the 128 MiB total cap. One failure, zero skips;
+no ZIP, Blender process or Windows phase. The R4 log is beside R3. Next is
+a bounded diagnosis of duplicated snapshot data before another original run.
 The 128 MiB total, 16,384-member/chunk and 4 MiB JSON caps remain unchanged.
 Inherited Shared refactors stay unstaged. No saved Blender or fidelity claim.
 
@@ -557,7 +562,15 @@ The coherent replacement prerequisite is equivalent portable PNG/Gray16 behavior
 explicit neutral exception/API migration. No app uses the explicit-decoder
 overload, but removing it changes the public contract. A bounded portable Gray16 replacement is now being staged behind the existing
 API with exact sample, filter, interlace, admission and cancellation coverage.
-It is not integrated or tested yet; all other dependency uses remain open.
+The three reviewed paths are integrated and qualified: one locked Fast Media.Tests
+build passes with 61 warnings/zero errors in 1m12.19s; all 39 focused Gray16
+cases pass without skips in 4.636s. Exact source and compiled copies match.
+The portable fallback preserves all 65,536 sample values, filters, Adam7, default
+APNG image, tRNS and existing admission/cancellation behavior without ImageSharp
+pixel decoding. Exception/API and other image uses still retain the dependency.
+Existing unchanged raw-sample expansion checks are reused; pending consumer
+Windows builds compile the actual SceneTexturePixels caller. Receipts are under
+TestOutput/resume-gray16-decoder-20261111. Consumer pin adoption is next.
 
 **Linux restart dependency, confirmed by the owner November 11:** WSL setup is
 complete but Windows needs a restart. The owner's long-running file restoration

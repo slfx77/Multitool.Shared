@@ -447,18 +447,40 @@ export refused before Blender launch: source-carrier member index exceeds4MiB.
 No .blend exists. Source diagnosis also proves >16,384members and a >4MiB fidelity
 manifest, so fixing conservative name accounting alone cannot admit the scene.
 Next action is one lossless Shared package compaction deliverable: packed stream
-ranges and interned repeated metadata, preserving exact rows/order/bounds/source
-bytes and existing caps; reduced size/round-trip proof before another full export.
-Do not copy GLB's maximum-bound aggregation where it would lose per-row values.
+ranges and exact ordered JSON pages, preserving every row/bound/source byte and
+all existing caps. A reduced 48,694-row/10,000-stream prototype round-trips exact
+bytes with ten malformed/budget refusal controls; its 15.1 MB semantic manifest
+fits in 14 bounded pages plus a small wrapper/range table. This is synthetic
+feasibility, not actual L1 admission. Production writer/importer/readback staging
+and an exact count-only L1 layout gate are active before another full export.
 Inherited Shared refactors must be preserved. No cap/tolerance reduction.
 
-**FO4 larger capture has a specific failure.** The 3x3 diagnostic returnsCPU4,881
-receipts/truncated, mesh804/untruncated, GPU1,693/untruncated and complete GPU
-receipts. No image accepted. Root's next bounded batch adds a current-source-aware
-selected-material cache with original-receipt replay and retains the4,096history
-limit/refusal, plus four reviewed cancellation-forwarding corrections. The staged
-cache and tests remain unqualified until the affected compiler/tests and one actual
-3x3rerun pass. PagedCSG read coverage remains separately open.
+**FO4 larger capture repaired and accepted in its stated scope.** BMT
+`62531367f212245556d79e53831dee35b3d7c78b` commits four owned runtime/test paths
+plus the handoff, preserving both inherited paths and Shared995eab2a. Its
+source-aware 4,096-entry selected-material LRU replays original receipts into
+active scopes without growing read history; fresh identity probes, failure retry,
+source replacement, texture dependencies and legacy behavior remain intact.
+Four CLI operations now forward their existing cancellation tokens. Source freeze
+8272a4ba9ee2e82730434e1f213677f385c42efbb6b4c785877d896ac229658b qualifies:
+portable48warnings/0errors (3m20.50s), all64focused cases/0skips (27.760s,17newcache
+cases), Windows47warnings/0errors (4m46.89s), matching compiled copies.
+The original 3x3 now passes in38.909s with the unchanged4,096history refusal:
+13,895placed objects,7unresolved paths,1920x1920 hardware image. It covers
+Commonwealth cellsx7..9/y-4..-2 at21.5h/CommonwealthClear/automatic imagespace.
+The inspected image isSHA08ec2679124b9c9e71b0d8fd30421ffceb0eafda37185f608dbd3d662c7c9735,
+under BMT TestOutput/resume-classic-lit-export-20261111/material-cache-r1/capture.
+It remains orthographic without sky/fog/shadows/local lights/water; missing asset
+warnings and pagedCSG read coverage remain open. This replaces the earlier CPU
+4,881-receipt truncation failure for this same input, not all world acceptance.
+
+The lit/plain L1 saved GLBs have inspected camera-only rerenders at1920x1080
+under framed-r2, with exact source bytes/materials/lighting unchanged. Update33
+already publishes the original GLB pair; one combined intake is being prepared
+for the better-framed pair plus widerFO4 image, preserving questions/feedback.
+The next M6 bounded batch stages NMT bitmap thumbnail decoder retirement and
+Pak companion cancellation, with meaningful ownership/cancellation regressions;
+no unrelated cleanup or extra analyzer baseline run.
 
 **OTV Windows delivery closed in its stated scope.** OTV
 `8877a64baf517f9ff9f31366b79e4f1e402c7b47` commits the minimal native-library/notice
@@ -855,17 +877,20 @@ count. The baseline includes ownership/cancellation findings, one missing XML
 parameter description and six distinct ImageSharp 3.1.12 advisories. It is not
 remediation or a test/Linux baseline; no second analyzer build was run.
 
-Current continuation: BMT classic-light1ff9b2dd2 is committed; two actual saved
-GLBs validate/reopen/render, with review intake in preparation. Independent L1
-Blender needs lossless package compaction, not another unchanged export. The
-FO4 selected-material cache repair addresses confirmed CPU receipt truncation;
-SF-LAYERS renderer PartB remains peer-owned, source-only. Reporter W-grid995eab2a
-improved the source bound to0.661130689mm, still above0.500mm; the subsequent
-sampler-pose experiment was withdrawn after zero gain. Linux awaits the owner's
-restart after restoration copies. M1 remains the only closed milestone(1/6);
-the missed November7 feature gate, animated exports, domain/GUI acceptance,
-diagnostics and Linux qualification put November14 at serious risk. No GUI, WSL,
-Windows-setting or public distribution action is authorized by these checkpoints.
+Current continuation: BMT classic-light1ff9b2dd2 and selected-material cache
+62531367f are committed. Two actual saved GLBs validate/reopen/render; original
+FO4 3x3 now captures13,895objects under unchanged limits. Review33 is published;
+a combined three-image replacement intake is in preparation. Independent L1
+Blender needs lossless package compaction and actual bounded layout admission,
+not another unchanged export. NMT ownership/cancellation is the bounded quality
+batch. SF-LAYERS renderer PartB remains peer-owned/source-only; NifTextureResolver
+is released for staging against the committed cache. Reporter W-grid995eab2a
+improved the bound to0.661130689mm, still above0.500mm; the subsequent sampler-pose
+experiment was withdrawn after zero gain. Linux awaits the owner's restart after
+restoration copies. M1 remains the only closed milestone(1/6); the missed
+November7 feature gate, animated exports, domain/GUI acceptance, diagnostics and
+Linux qualification put November14 at serious risk. No GUI, WSL, Windows-setting
+or public distribution action is authorized by these checkpoints.
 
 ## Previous checkpoint - October 29
 

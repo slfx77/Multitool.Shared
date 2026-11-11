@@ -95,7 +95,8 @@ internal static class ModelGltfPropertyMaterialAdmission
             SceneTextureLayerRole.Specular => 8,
             _ => throw new NotSupportedException("The animated source layer has no ordinary material map: " + role)
         };
-        var proof = Project(material, plan.PortableMaterial, role, channels, 1, 0, token);
+        var proof = Project(material, plan.PortableMaterial, role, channels, 1, 0, token,
+            role == SceneTextureLayerRole.Specular ? plan.ScalarAlphaPlan : null);
         if (proof.SourceLayerIndex != index || proof.Binding is null)
             throw new NotSupportedException(
                 "An animated source layer cannot be dropped or mapped to another equal binding.");
@@ -113,9 +114,11 @@ internal static class ModelGltfPropertyMaterialAdmission
     /// <param name="width">The property-local output width.</param>
     /// <param name="first">The first RGBA coefficient used by a local component.</param>
     /// <param name="token">Cancels each bounded source occurrence check.</param>
+    /// <param name="scalarAlpha">An exact independently prepared scalar occurrence, only for UV transport.</param>
     /// <returns>The coefficient proof and exact source occurrence, or identity without a source map.</returns>
     private static ModelGltfPropertyMaterialProof Project(SceneMaterial material, SceneMaterial portable,
-        SceneTextureLayerRole role, int channels, int width, int first, CancellationToken token)
+        SceneTextureLayerRole role, int channels, int width, int first, CancellationToken token,
+        ModelGltfScalarAlphaPlan? scalarAlpha = null)
     {
         var binding = Binding(portable, role);
         if (material.Source is null)
@@ -144,6 +147,14 @@ internal static class ModelGltfPropertyMaterialAdmission
         if (binding != layer.Binding)
             throw new NotSupportedException(
                 "Animated source sampling differs from its prepared portable material binding.");
+        if (scalarAlpha is not null)
+        {
+            if (role != SceneTextureLayerRole.Specular || channels != 8 ||
+                selected != scalarAlpha.SourceLayerIndex || !ReferenceEquals(layer, scalarAlpha.SourceLayer) ||
+                binding != scalarAlpha.Binding)
+                throw new NotSupportedException("Animated scalar preparation requires its exact original source occurrence.");
+            layer = ModelGltfNormalCompanion.WithAlphaSelector(layer);
+        }
         if (!SceneTextureLayerProjection.TryCreate(layer, channels, out var projection))
             throw new NotSupportedException(
                 "Animated material layers require unclamped independent sampled-channel projection.");

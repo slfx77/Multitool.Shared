@@ -3,6 +3,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using SharpGLTF.Schema2;
+using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -16,13 +17,13 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>
 ///     Checks, through the public writer registry and an actual GLB file, the three lowerings that need the writer's
 ///     coordinated call sites: unread tangents omitted, non-opacity vertex alpha written as one, and missing images
-///     omitted instead of refusing the model, a packed scalar companion's missing normal image included.
+///     omitted instead of refusing the model while resolved scalar maps retain independent preparation.
 /// </summary>
 /// <remarks>
 ///     Each test fails without its call-site change. Without the admission edits the writer refuses the model; without
 ///     the lowering edit the tangent model throws while writing and the grass model is written with its wind weight as
 ///     COLOR_0 alpha, which the assertions reject; without the draw-selection edit the missing images refuse the model
-///     and the orphaned companion image is planned although nothing samples it.
+///     and an independent scalar loses its required sampled source image.
 /// </remarks>
 public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
 {
@@ -156,34 +157,31 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
     }
 
     /// <summary>
-    ///     A material whose normal map would carry a scalar companion's red channel in its alpha, with the normal image
-    ///     missing, is written with its base color only: the existing companion image is neither planned nor embedded,
-    ///     its binding is Dropped as carrier-unresolved and its image as unsampled. Control: with the normal image
-    ///     resolved, draw selection plans all three images, so the plan assertion cannot pass on a material that never
-    ///     packs.
+    ///     A missing normal image leaves its independent scalar intact. Actual GLB readback samples the scalar's red
+    ///     channel from prepared alpha rather than silently using its original alpha or omitting the map.
     /// </summary>
     [Fact]
-    public async Task PackedCompanionWithoutItsNormalImageIsWrittenWithDroppedRows()
+    public async Task ScalarWithoutItsNormalImageIsWrittenIndependently()
     {
         var images = new[] { new SceneImage("heart", Png()), Unresolved("heart_n"), new SceneImage("heart_s", Png()) };
         var (plan, result, graph) =
             await WriteAsync(Document(PackedMaterial(), TrianglePrimitive(), images), "orphaned-companion");
 
-        Assert.Equal([0], plan.Draw.UsedImageIndices);
-        Assert.Single(graph.LogicalImages);
-        Assert.Single(graph.LogicalTextures);
-        Assert.NotNull(Assert.Single(graph.LogicalMaterials).FindChannel("BaseColor")?.Texture);
+        Assert.Equal([0, 2], plan.Draw.UsedImageIndices);
+        Assert.Equal(2, graph.LogicalImages.Count);
+        var material = Assert.Single(graph.LogicalMaterials);
+        Assert.NotNull(material.FindChannel("BaseColor")?.Texture);
+        var scalar = material.FindChannel("SpecularFactor")!.Value.Texture!;
+        using var pixels = SixLabors.ImageSharp.Image.Load<Rgba32>(scalar.PrimaryImage.Content.Content.ToArray());
+        Assert.Equal(new Rgba32(128, 128, 255, 128), pixels[0, 0]);
         Assert.Equal("material.unresolved-image-omitted",
             Row(result.Fidelity.Rows, Material0, "material/bindings/normal").ReasonCode);
-        var companion = Row(result.Fidelity.Rows, Material0, "material/bindings/specular");
-        Assert.Equal(ModelFidelityOutcome.Dropped, companion.Outcome);
-        Assert.Equal("material.companion-carrier-unresolved", companion.ReasonCode);
-        Assert.Contains(Missing, companion.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain(result.Fidelity.Rows, row => row.FeatureId == "material/bindings/specular");
+        Assert.Equal("specular-map.channel-to-alpha", Row(result.Fidelity.Rows, Material0, "specular-map/alpha").ReasonCode);
         Assert.Equal("draw.image-unresolved",
             Row(result.Fidelity.Rows, new SceneElementRef(SceneElementKind.Image, 1), "draw/image").ReasonCode);
-        var unsampled = Row(result.Fidelity.Rows, new SceneElementRef(SceneElementKind.Image, 2), "draw/image");
-        Assert.Equal(ModelFidelityOutcome.Dropped, unsampled.Outcome);
-        Assert.Equal("draw.image-unsampled", unsampled.ReasonCode);
+        Assert.DoesNotContain(result.Fidelity.Rows, row => row.Target == new SceneElementRef(SceneElementKind.Image, 2) &&
+            row.Outcome == ModelFidelityOutcome.Dropped);
 
         var resolved = new[]
         {
@@ -194,11 +192,11 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
     }
 
     /// <summary>
-    ///     An orphaned scalar binding is omitted without suppressing the same image used by a retained base-color
-    ///     binding. The written GLB keeps that image verbatim, and the fidelity row describes only the omitted use.
+    ///     Scalar alpha preparation leaves an independent base-color use of the original image byte-for-byte intact,
+    ///     including when no normal image exists.
     /// </summary>
     [Fact]
-    public async Task OrphanedCompanionImageUsedByBaseColorIsRetained()
+    public async Task ScalarImageUsedByBaseColorRetainsBothIndependentUses()
     {
         var companionPng = Png();
         var images = new[]
@@ -209,20 +207,16 @@ public sealed class ModelGlbCoordinatedLoweringTests : IDisposable
             await WriteAsync(Document(PackedMaterial(2), TrianglePrimitive(), images), "shared-orphaned-companion");
 
         Assert.Equal([2], plan.Draw.UsedImageIndices);
-        var image = Assert.Single(graph.LogicalImages);
-        Assert.Equal(companionPng, image.Content.Content.ToArray());
-        Assert.Single(graph.LogicalTextures);
+        Assert.Equal(2, graph.LogicalImages.Count);
         var material = Assert.Single(graph.LogicalMaterials);
         var color = material.FindChannel("BaseColor")!.Value;
         Assert.NotNull(color.Texture);
-        Assert.Same(image, color.Texture!.PrimaryImage);
-        Assert.Null(material.FindChannel("SpecularFactor")?.Texture);
-        var companion = Row(result.Fidelity.Rows, Material0, "material/bindings/specular");
-        Assert.Equal(ModelFidelityOutcome.Dropped, companion.Outcome);
-        Assert.Equal("material.companion-carrier-unresolved", companion.ReasonCode);
-        Assert.DoesNotContain("the companion image is not embedded", companion.Description, StringComparison.Ordinal);
-        Assert.Contains("Other retained bindings may still embed the companion image", companion.Description,
-            StringComparison.Ordinal);
+        Assert.Equal(companionPng, color.Texture!.PrimaryImage.Content.Content.ToArray());
+        var scalar = material.FindChannel("SpecularFactor")!.Value.Texture!;
+        Assert.NotSame(color.Texture.PrimaryImage, scalar.PrimaryImage);
+        using var pixels = SixLabors.ImageSharp.Image.Load<Rgba32>(scalar.PrimaryImage.Content.Content.ToArray());
+        Assert.Equal(new Rgba32(128, 128, 255, 128), pixels[0, 0]);
+        Assert.DoesNotContain(result.Fidelity.Rows, row => row.FeatureId == "material/bindings/specular");
         Assert.DoesNotContain(result.Fidelity.Rows, row => row.FeatureId == "material/bindings/base-color");
         Assert.DoesNotContain(result.Fidelity.Rows, row =>
             row.Target == new SceneElementRef(SceneElementKind.Image, 2) && row.Outcome == ModelFidelityOutcome.Dropped);

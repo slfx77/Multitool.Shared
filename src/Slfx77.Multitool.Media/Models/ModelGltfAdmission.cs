@@ -306,6 +306,15 @@ internal static class ModelGltfAdmission
         foreach (var material in materials.Values)
         {
             token.ThrowIfCancellationRequested();
+            if (material.ScalarAlphaPlan is { } scalar)
+            {
+                if (!images.TryGetValue(scalar.Binding.ImageIndex, out var scalarImage))
+                    limitations.Add("The scalar-alpha conversion requires a resolved source image.");
+                else if (scalarImage.Recipe == "dds-snorm-normal-to-png16")
+                    limitations.Add("Signed normal reconstruction cannot represent an independent signed scalar in unsigned alpha.");
+                else if (!scalarImage.CanPrepareNormalPixels)
+                    limitations.Add("The scalar-alpha conversion requires pixels at a precision this writer cannot yet prepare.");
+            }
             if (material.NormalMapPlan is not { RequiresPixelChanges: true } normal) continue;
             // Draw selection plans no image whose content is unresolved. Material planning omits every binding to such
             // an image, and a packed scalar companion keeps its packing only while both of its images exist, so the two

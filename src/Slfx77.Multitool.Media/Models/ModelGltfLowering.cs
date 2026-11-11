@@ -139,7 +139,14 @@ internal static class ModelGltfLowering
                 foreach (var row in prepared.Fidelity) fidelity.Replace(row);
             }
 
-            result.Add(ModelGltfMaterials.Apply(material, images.ImageMapRemap, normalIndex, token));
+            int? scalarIndex = null;
+            if (material.ScalarAlphaPlan is { } scalar)
+            {
+                var prepared = images.AddPreparedScalar(scalar, token);
+                scalarIndex = prepared.OutputImageIndex;
+                fidelity.Replace(prepared.Fidelity);
+            }
+            result.Add(ModelGltfMaterials.Apply(material, images.ImageMapRemap, normalIndex, token, scalarIndex));
         }
 
         return result;

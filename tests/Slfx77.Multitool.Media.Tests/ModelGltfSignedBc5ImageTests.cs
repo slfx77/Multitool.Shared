@@ -97,6 +97,21 @@ public sealed class ModelGltfSignedBc5ImageTests
             Assert.False(ModelGltfImages.Plan(image, 0, TestContext.Current.CancellationToken).IsSupported);
     }
 
+    /// <summary>A signed normal interpretation cannot silently remap the same signed data into unsigned scalar alpha.</summary>
+    [Fact]
+    public void SignedNormalReusedAsScalarIsRefused()
+    {
+        var source = Document(signedAsScalar: true);
+        var original = source.Images[0].Source!.Original!.CopyContent();
+        var plan = ModelGltfAdmission.Plan(source,
+            new ModelGlbEnvironment(new ModelGlbWriter(ImageBudget), ImageBudget), new ModelConvertOptions(),
+            TestContext.Current.CancellationToken);
+        Assert.False(plan.IsSupported);
+        Assert.Contains(plan.Limitations, limitation => limitation.Contains("signed scalar", StringComparison.Ordinal));
+        Assert.Equal(original, source.Images[0].Source!.Original!.CopyContent());
+        Assert.Null(source.Images[0].Source!.StandardPayload);
+    }
+
     /// <summary>Word-level green inversion and scalar selection preserve non-byte-aligned low bits at the exact pixel budget.</summary>
     [Fact]
     public void FullWidthNormalProcessingKeepsLowBitsAndExactBudget()
@@ -117,7 +132,7 @@ public sealed class ModelGltfSignedBc5ImageTests
         Assert.All(result.Fidelity, row => Assert.Equal(ModelFidelityOutcome.Converted, row.Outcome));
     }
 
-    /// <summary>The real lowering workspace preserves PNG16 while exactly promoting an eight-bit scalar into alpha.</summary>
+    /// <summary>The real lowering workspace preserves PNG16 normals and an independent, differently sized scalar image.</summary>
     [Fact]
     public void NormalGreenAndByteScalarStayWideThroughLowering()
     {
@@ -128,10 +143,15 @@ public sealed class ModelGltfSignedBc5ImageTests
         Assert.True(plan.IsSupported, string.Join("; ", plan.Limitations));
         var result = ModelGltfLowering.Apply(plan, ImageBudget, TestContext.Current.CancellationToken);
         var material = Assert.Single(result.Document.Materials);
-        Assert.Equal(material.NormalTexture, material.SpecularTexture);
+        Assert.NotEqual(material.NormalTexture!.Value.ImageIndex, material.SpecularTexture!.Value.ImageIndex);
         var image = result.Document.Images[material.NormalTexture!.Value.ImageIndex];
         using var decoded = Image.Load<Rgba64>(image.CopyContent());
-        AssertNormal(decoded[0, 0], true, true, 53 * 257);
+        Assert.Equal((4, 4), (decoded.Width, decoded.Height));
+        AssertNormal(decoded[0, 0], true, true, ushort.MaxValue);
+        using var scalar = Image.Load<Rgba32>(result.Document.Images[material.SpecularTexture.Value.ImageIndex].CopyContent());
+        Assert.Equal((2, 1), (scalar.Width, scalar.Height));
+        Assert.Equal(new Rgba32(19, 53, 107, 53), scalar[0, 0]);
+        Assert.Equal(new Rgba32(71, 89, 131, 89), scalar[1, 0]);
         Assert.Equal(0, result.Fidelity.PendingCount);
         Assert.Contains(result.Fidelity.Rows, row => row.FeatureId == "pixels/signed-store" &&
                                                      row.ReasonCode == "image.signed-normal-png16-quantized" &&
@@ -140,12 +160,13 @@ public sealed class ModelGltfSignedBc5ImageTests
                                                      row.Outcome == ModelFidelityOutcome.Approximated && row.Bounds!.IsWithinLimit);
         Assert.Contains(result.Fidelity.Rows, row => row.FeatureId == "pixels" &&
                                                      row.ReasonCode == "image.only-derived-output");
-        Assert.Contains(result.Fidelity.Rows, row => row.ReasonCode == "normal-map.scalar-packed");
+        Assert.Contains(result.Fidelity.Rows, row => row.ReasonCode == "specular-map.channel-to-alpha" &&
+                                                     row.Outcome == ModelFidelityOutcome.Converted);
         Assert.Null(source.Images[0].Source!.StandardPayload);
         Assert.Equal(SignedDds(), source.Images[0].Source!.Original!.CopyContent());
     }
 
-    /// <summary>Registered GLB writing binds the actual sixteen-bit normal/scalar PNG and resolves image fidelity.</summary>
+    /// <summary>Registered GLB writing binds independent normal and scalar PNGs with their own source dimensions.</summary>
     /// <returns>Completion after independent GLB/PNG readback and retirement of the unique test directory.</returns>
     [Fact]
     public async Task RegisteredWriterPublishesSignedNormalAsPng16()
@@ -166,11 +187,21 @@ public sealed class ModelGltfSignedBc5ImageTests
             var graph = ModelRoot.Load(output);
             var material = Assert.Single(graph.LogicalMaterials);
             var normal = material.FindChannel("Normal")!.Value.Texture!;
-            Assert.Same(normal.PrimaryImage, material.FindChannel("SpecularFactor")!.Value.Texture!.PrimaryImage);
+            var scalar = material.FindChannel("SpecularFactor")!.Value.Texture!;
+            Assert.NotSame(normal.PrimaryImage, scalar.PrimaryImage);
             var encoded = normal.PrimaryImage.Content.Content.ToArray();
             Assert.Equal(16, encoded[24]);
             using var decoded = Image.Load<Rgba64>(encoded);
-            AssertNormal(decoded[0, 0], true, true, 53 * 257);
+            Assert.Equal((4, 4), (decoded.Width, decoded.Height));
+            AssertNormal(decoded[0, 0], true, true, ushort.MaxValue);
+            using var scalarPixels = Image.Load<Rgba32>(scalar.PrimaryImage.Content.Content.ToArray());
+            Assert.Equal((2, 1), (scalarPixels.Width, scalarPixels.Height));
+            Assert.Equal(new Rgba32(19, 53, 107, 53), scalarPixels[0, 0]);
+            Assert.Equal(new Rgba32(71, 89, 131, 89), scalarPixels[1, 0]);
+            Assert.Contains(result.Fidelity.Rows, row => row.FeatureId == "pixels/signed-store" &&
+                                                         row.Outcome == ModelFidelityOutcome.Approximated && row.Bounds!.IsWithinLimit);
+            Assert.Contains(result.Fidelity.Rows, row => row.FeatureId == "pixels/signed-decode" &&
+                                                         row.Outcome == ModelFidelityOutcome.Approximated && row.Bounds!.IsWithinLimit);
             Assert.DoesNotContain("MSFT_texture_dds", graph.ExtensionsUsed);
         }
         finally
@@ -235,16 +266,17 @@ public sealed class ModelGltfSignedBc5ImageTests
         return bytes;
     }
 
-    /// <summary>Declares a normal and a distinct scalar sampling the same domain on a drawn triangle.</summary>
+    /// <summary>Declares a normal and a distinct scalar with unequal image dimensions on a drawn triangle.</summary>
+    /// <param name="signedAsScalar">Whether to deliberately reuse the signed normal as unsupported scalar input.</param>
     /// <returns>A complete source-material document for real lowering and GLB publication.</returns>
-    private static ModelDocument Document()
+    private static ModelDocument Document(bool signedAsScalar = false)
     {
         var multiply = new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero);
         var layers = new[]
         {
             new SceneTextureLayer(SceneTextureLayerRole.Normal, new SceneTextureBinding(0, 0),
                 SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One),
-            new SceneTextureLayer(SceneTextureLayerRole.Specular, new SceneTextureBinding(1, 0),
+            new SceneTextureLayer(SceneTextureLayerRole.Specular, new SceneTextureBinding(signedAsScalar ? 0 : 1, 0),
                 new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Green, SceneTextureChannel.Blue, SceneTextureChannel.Green),
                 multiply, multiply, Vector4.One, Vector4.One)
         };
@@ -254,17 +286,14 @@ public sealed class ModelGltfSignedBc5ImageTests
         var material = SceneMaterial.FromSource("normal", new SceneMaterialSource(Vector4.One, false,
             SceneLightingModel.Lambert, layers, specularFactor: .25f,
             normalGreen: new SceneNormalGreenConvention(SceneNormalGreen.Down, SceneValueProvenance.Authored)), state);
-        var scalar = new byte[64];
-        byte[] sample = [19, 53, 107, 197];
-        for (var offset = 0; offset < scalar.Length; offset += 4)
-            sample.CopyTo(scalar, offset);
+        byte[] scalar = [19, 53, 107, 197, 71, 89, 131, 211];
         return new ModelDocument("fixture", "signed BC5 normal", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [new ScenePrimitive("triangle",
                 [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
                     new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
                     new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], 0)])],
-            [material], [SignedImage(true), new SceneImage("scalar", PngExporter.Encode(new DecodedImage(4, 4, scalar), TestContext.Current.CancellationToken))],
+            [material], [SignedImage(true), new SceneImage("scalar", PngExporter.Encode(new DecodedImage(2, 1, scalar), TestContext.Current.CancellationToken))],
             [new SceneSampler()], units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));

@@ -336,14 +336,14 @@ public sealed class ModelExtendedPropertyExportTests
     }
 
     /// <summary>
-    ///     Normal/specular image packing cannot keep two independently animated source sampling domains in one derived
-    ///     image.
+    ///     Independent normal and scalar images preserve separately animated source sampling domains even when their
+    ///     original image bindings are equal.
     /// </summary>
     /// <param name="layerIndex">The normal or specular source occurrence being independently animated.</param>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
-    public async Task CoupledNormalSpecularPreparationRefusesAnimatedSampling(int layerIndex)
+    public async Task IndependentNormalSpecularPreparationRetainsAnimatedSampling(int layerIndex)
     {
         var ordinary = Layer(SceneTextureLayerRole.Specular, new SceneTextureBinding(0, 0));
         var scalar = new SceneTextureLayer(SceneTextureLayerRole.Specular, ordinary.Binding,
@@ -359,8 +359,17 @@ public sealed class ModelExtendedPropertyExportTests
             [Track(ScenePropertyKind.LayerOffsetU, new SceneCurve(1, [0, 2], [0, 1]), layer: layerIndex)]));
         var materialPlan = ModelGltfMaterials.Plan(source, 0, TestContext.Current.CancellationToken);
         Assert.True(materialPlan.IsSupported);
-        Assert.NotNull(materialPlan.NormalMapPlan!.Specular);
-        await AssertRefused(source);
+        Assert.Null(materialPlan.NormalMapPlan!.Specular);
+        Assert.NotNull(materialPlan.ScalarAlphaPlan);
+        var graph = await Export(source);
+        var path = layerIndex == 0
+            ? "/materials/0/normalTexture/extensions/KHR_texture_transform/offset"
+            : "/materials/0/extensions/KHR_materials_specular/specularTexture/extensions/KHR_texture_transform/offset";
+        var sampler = Sampler(graph, path);
+        foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 }) AssertSample(graph, sampler, time, [time * .5f, 0]);
+        var output = Assert.Single(graph.LogicalMaterials);
+        Assert.NotSame(output.FindChannel("Normal")!.Value.Texture!.PrimaryImage,
+            output.FindChannel("SpecularFactor")!.Value.Texture!.PrimaryImage);
         Assert.Equal(Png, source.Images[0].CopyContent());
     }
 

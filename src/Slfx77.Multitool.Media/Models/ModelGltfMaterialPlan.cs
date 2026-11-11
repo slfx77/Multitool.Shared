@@ -23,10 +23,11 @@ internal sealed class ModelGltfMaterialPlan
     /// <param name="fidelity">Owned fixed-key rows, including normal-map preparation evidence.</param>
     /// <param name="limitations">Owned blocking rows; degraded but admitted defaults need not block writing.</param>
     /// <param name="blendPlan">Optional RGB blend recipe resolved separately for each primitive's color domain.</param>
+    /// <param name="scalarAlphaPlan">Optional independent scalar-channel conversion retaining its source occurrence.</param>
     internal ModelGltfMaterialPlan(SceneMaterial source, int materialIndex, SceneMaterial portableMaterial,
         ModelGltfNormalMapPlan? normalMapPlan, bool requiresDocumentLightingApproximation,
         IReadOnlyList<ModelFidelityRow> fidelity, IReadOnlyList<ModelFidelityRow> limitations,
-        ModelGltfBlendPlan? blendPlan = null)
+        ModelGltfBlendPlan? blendPlan = null, ModelGltfScalarAlphaPlan? scalarAlphaPlan = null)
     {
         Source = source;
         MaterialIndex = materialIndex;
@@ -36,6 +37,7 @@ internal sealed class ModelGltfMaterialPlan
         Fidelity = fidelity;
         Limitations = limitations;
         BlendPlan = blendPlan;
+        ScalarAlphaPlan = scalarAlphaPlan;
     }
 
     /// <summary>The original source material, retained without mutation or attached live resources.</summary>
@@ -50,13 +52,16 @@ internal sealed class ModelGltfMaterialPlan
     /// <summary>The optional normal recipe; downward green requires a prepared output image.</summary>
     internal ModelGltfNormalMapPlan? NormalMapPlan { get; }
 
+    /// <summary>The optional scalar rewrite, sampled independently of every normal binding.</summary>
+    internal ModelGltfScalarAlphaPlan? ScalarAlphaPlan { get; }
+
     /// <summary>The optional transmission/emission recipe; vertex-dependent preparation is still required.</summary>
     internal ModelGltfBlendPlan? BlendPlan { get; }
 
     /// <summary>Whether the enclosing writer must account once for lit source Phong/Blinn-Phong becoming PBR.</summary>
     internal bool RequiresDocumentLightingApproximation { get; }
 
-    /// <summary>Whether every required material conversion is implemented, apart from separately planned normal pixels.</summary>
+    /// <summary>Whether every material conversion is implemented, apart from separately planned normal and scalar pixels.</summary>
     internal bool IsSupported => Limitations.Count == 0;
 
     /// <summary>Every fixed-key decision, including admitted degraded defaults and pixel preparation rows.</summary>

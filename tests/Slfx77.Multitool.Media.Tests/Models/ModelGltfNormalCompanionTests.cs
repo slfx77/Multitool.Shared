@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Buffers.Binary;
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SixLabors.ImageSharp;
@@ -31,7 +32,7 @@ public sealed class ModelGltfNormalCompanionTests
     [InlineData(SceneTextureChannel.Blue, 107)]
     [InlineData(SceneTextureChannel.Zero, 0)]
     [InlineData(SceneTextureChannel.One, 255)]
-    public void SelectedChannelReachesPreparedNormalAndSpecularBindings(SceneTextureChannel channel, byte expectedAlpha)
+    public void SelectedChannelReachesIndependentSpecularAlpha(SceneTextureChannel channel, byte expectedAlpha)
     {
         var source = Fixture(channel);
         var originalMaterial = source.Materials[0];
@@ -48,12 +49,15 @@ public sealed class ModelGltfNormalCompanionTests
 
         var material = Assert.Single(result.Document.Materials);
         var normal = Assert.IsType<SceneTextureBinding>(material.NormalTexture);
-        Assert.Equal(normal, Assert.IsType<SceneTextureBinding>(material.SpecularTexture));
+        var scalar = Assert.IsType<SceneTextureBinding>(material.SpecularTexture);
+        Assert.NotEqual(normal.ImageIndex, scalar.ImageIndex);
         Assert.Equal(.25f, material.SpecularFactor);
-        Assert.Equal(new Rgba32(11, 233, 33, expectedAlpha),
+        Assert.Equal(new Rgba32(11, 233, 33, 44),
             Pixel(result.Document.Images[normal.ImageIndex].CopyContent()));
-        Assert.Single(result.Document.Images);
-        Assert.Contains(result.Fidelity.Rows, row => row.ReasonCode == "normal-map.scalar-packed" &&
+        Assert.Equal(new Rgba32(19, 53, 107, expectedAlpha),
+            Pixel(result.Document.Images[scalar.ImageIndex].CopyContent()));
+        Assert.Equal(2, result.Document.Images.Count);
+        Assert.Contains(result.Fidelity.Rows, row => row.ReasonCode == "specular-map.channel-to-alpha" &&
                                                      row.Outcome == ModelFidelityOutcome.Converted &&
                                                      row.Target == new SceneElementRef(SceneElementKind.Material, 0));
         Assert.Equal(0, result.Fidelity.PendingCount);
@@ -69,13 +73,20 @@ public sealed class ModelGltfNormalCompanionTests
     }
 
     /// <summary>
-    ///     Actual GLB readback uses the packed image for scalar alpha without rewriting an independent RGB use of that
-    ///     companion.
+    ///     Actual GLB readback preserves unequal dimensions and independent sampling without rewriting another RGB
+    ///     consumer of the original companion.
     /// </summary>
     [Fact]
-    public async Task RegisteredWriterPublishesPackedScalarAndRetainsIndependentSpecularColor()
+    public async Task RegisteredWriterPreservesUnequalExtentsSamplingAndIndependentSpecularColor()
     {
-        var source = Fixture(SceneTextureChannel.Red, true);
+        var scalarBinding = new SceneTextureBinding(1, 1)
+        {
+            Transform = new SceneTextureTransform(new Vector2(.25f, .125f), new Vector2(2, .5f))
+        };
+        var scalarBytes = PngExporter.Encode(new DecodedImage(2, 1,
+            new byte[] { 19, 53, 107, 197, 71, 89, 131, 211 }), TestContext.Current.CancellationToken);
+        var source = Fixture(SceneTextureChannel.Red, true, scalarBinding,
+            scalarImage: new SceneImage("two scalar samples", scalarBytes));
         var registry = new ModelWriterRegistry([new ModelGlbWriter(ImageBudget)]);
         var options = new ModelConvertOptions();
         var environment = await registry.PreflightAsync(options, TestContext.Current.CancellationToken);
@@ -92,11 +103,30 @@ public sealed class ModelGltfNormalCompanionTests
             var normal = material.FindChannel("Normal")!.Value;
             var scalar = material.FindChannel("SpecularFactor")!.Value;
             var color = material.FindChannel("SpecularColor")!.Value;
-            Assert.Same(normal.Texture!.PrimaryImage, scalar.Texture!.PrimaryImage);
-            Assert.NotSame(normal.Texture.PrimaryImage, color.Texture!.PrimaryImage);
-            Assert.Equal(new Rgba32(11, 233, 33, 19), Pixel(normal.Texture.PrimaryImage.Content.Content.ToArray()));
+            Assert.NotSame(normal.Texture!.PrimaryImage, scalar.Texture!.PrimaryImage);
+            Assert.NotSame(scalar.Texture.PrimaryImage, color.Texture!.PrimaryImage);
+            Assert.Equal(new Rgba32(11, 233, 33, 44), Pixel(normal.Texture.PrimaryImage.Content.Content.ToArray()));
+            using var scalarPixels = Image.Load<Rgba32>(scalar.Texture.PrimaryImage.Content.Content.ToArray());
+            using var normalPixels = Image.Load<Rgba32>(normal.Texture.PrimaryImage.Content.Content.ToArray());
+            using var colorPixels = Image.Load<Rgba32>(color.Texture.PrimaryImage.Content.Content.ToArray());
+            Assert.Equal((1, 1), (normalPixels.Width, normalPixels.Height));
+            Assert.Equal((2, 1), (scalarPixels.Width, scalarPixels.Height));
+            Assert.Equal((2, 1), (colorPixels.Width, colorPixels.Height));
+            Assert.Equal(new Rgba32(19, 53, 107, 19), scalarPixels[0, 0]);
+            Assert.Equal(new Rgba32(71, 89, 131, 71), scalarPixels[1, 0]);
+            Assert.Equal(new Rgba32(71, 89, 131, 211), colorPixels[1, 0]);
             Assert.Equal(new Rgba32(19, 53, 107, 197), Pixel(color.Texture.PrimaryImage.Content.Content.ToArray()));
             var json = JsonNode.Parse(graph.GetJsonPreview())!;
+            var scalarInfo = json["materials"]![0]!["extensions"]!["KHR_materials_specular"]!["specularTexture"]!;
+            var transform = scalarInfo["extensions"]!["KHR_texture_transform"]!;
+            Assert.Equal(.25f, transform["offset"]![0]!.GetValue<float>());
+            Assert.Equal(.125f, transform["offset"]![1]!.GetValue<float>());
+            Assert.Equal(2f, transform["scale"]![0]!.GetValue<float>());
+            Assert.Equal(.5f, transform["scale"]![1]!.GetValue<float>());
+            var scalarTexture = json["textures"]![scalarInfo["index"]!.GetValue<int>()]!;
+            var scalarSampler = json["samplers"]![scalarTexture["sampler"]!.GetValue<int>()]!;
+            Assert.Equal(33071, scalarSampler["wrapS"]!.GetValue<int>());
+            Assert.Equal(33071, scalarSampler["wrapT"]!.GetValue<int>());
             Assert.Equal(.25f,
                 json["materials"]![0]!["extensions"]!["KHR_materials_specular"]!["specularFactor"]!.GetValue<float>());
             Assert.Equal("models/companion.fixture",
@@ -113,14 +143,13 @@ public sealed class ModelGltfNormalCompanionTests
     }
 
     /// <summary>
-    ///     Different sampling operations cannot silently be merged, even when both independent images decode
-    ///     successfully.
+    ///     Different sampling operations remain independent after scalar selection, instead of blocking or merging.
     /// </summary>
     /// <param name="differentUv">Selects a UV offset mismatch instead of a sampler identity mismatch.</param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void IncompatibleSamplingBlocksPacking(bool differentUv)
+    public void DifferentSamplingRemainsIndependent(bool differentUv)
     {
         var binding = differentUv
             ? new SceneTextureBinding(1, 0) { Transform = new SceneTextureTransform(new Vector2(.25f, 0), Vector2.One) }
@@ -129,10 +158,14 @@ public sealed class ModelGltfNormalCompanionTests
 
         var plan = ModelGltfMaterials.Plan(source, 0, TestContext.Current.CancellationToken);
 
-        Assert.False(plan.IsSupported);
-        Assert.Contains(plan.Limitations, row => row.ReasonCode == "normal-map.incompatible-sampling");
-        Assert.Throws<NotSupportedException>(() => ModelGltfMaterials.Apply(plan, value => value, 2,
-            TestContext.Current.CancellationToken));
+        Assert.True(plan.IsSupported);
+        Assert.Null(plan.NormalMapPlan!.Specular);
+        var result = ModelGltfLowering.Apply(Plan(source), ImageBudget, TestContext.Current.CancellationToken);
+        var scalar = result.Document.Materials[0].SpecularTexture!.Value;
+        Assert.Equal(binding.SamplerIndex, scalar.SamplerIndex);
+        Assert.Equal(binding.Transform, scalar.Transform);
+        Assert.NotEqual(result.Document.Materials[0].NormalTexture!.Value.ImageIndex, scalar.ImageIndex);
+        Assert.Equal(new Rgba32(19, 53, 107, 19), Pixel(result.Document.Images[scalar.ImageIndex].CopyContent()));
         Assert.Equal(binding, source.Materials[0].Layers[1].Binding);
     }
 
@@ -154,18 +187,71 @@ public sealed class ModelGltfNormalCompanionTests
         Assert.NotEqual(normal.SamplerIndex, scalar.SamplerIndex);
         Assert.Equal(new Rgba32(11, 233, 33, 44), Pixel(result.Document.Images[normal.ImageIndex].CopyContent()));
         Assert.Equal(new Rgba32(19, 53, 107, 197), Pixel(result.Document.Images[scalar.ImageIndex].CopyContent()));
-        Assert.DoesNotContain(result.Fidelity.Rows, row => row.FeatureId == "normal-map/specular-alpha");
+        Assert.DoesNotContain(result.Fidelity.Rows, row => row.FeatureId == "specular-map/alpha");
     }
 
     /// <summary>Companion routing does not turn unknown game normal interpretation into verified evidence.</summary>
     [Fact]
-    public void UnknownGreenRemainsExplicitAfterCompanionPacking()
+    public void UnknownGreenRemainsExplicitAfterIndependentScalarConversion()
     {
         var source = Fixture(SceneTextureChannel.Red, greenProvenance: SceneValueProvenance.Unknown);
         var result = ModelGltfLowering.Apply(Plan(source), ImageBudget, TestContext.Current.CancellationToken);
         Assert.Contains(result.Fidelity.Rows, row => row.ReasonCode == "normal-map.green-unknown" &&
                                                      row.Outcome == ModelFidelityOutcome.Degraded);
-        Assert.Contains(result.Fidelity.Rows, row => row.ReasonCode == "normal-map.scalar-packed");
+        Assert.Contains(result.Fidelity.Rows, row => row.ReasonCode == "specular-map.channel-to-alpha");
+    }
+
+    /// <summary>Scalar conversion copies all sixteen source bits, keeps RGB and leaves another consumer's alpha unchanged.</summary>
+    [Fact]
+    public void FullWidthScalarRemainsIndependentOfByteNormal()
+    {
+        ushort[] words = [19, 4097, 60003, 197, 71, 8195, 40001, 211];
+        var original = Rgba16DdsFixture.Dds(2, 1, words);
+        var descriptor = new SceneTextureDescriptor(2, 1, bitsPerPixel: 64, channels: SceneTextureChannels.Rgba,
+            alphaMeaning: SceneAlphaMeaning.Straight, layout: "linear");
+        var source = Fixture(SceneTextureChannel.Green, true,
+            scalarImage: new SceneImage("wide scalar", new SceneImageSource("DDS", descriptor,
+                new SceneImagePayload("DDS", original))));
+        var result = ModelGltfLowering.Apply(Plan(source), ImageBudget, TestContext.Current.CancellationToken);
+        var material = result.Document.Materials[0];
+        var scalarBytes = result.Document.Images[material.SpecularTexture!.Value.ImageIndex].CopyContent();
+        Assert.Equal(16, scalarBytes[24]);
+        using var scalar = Image.Load<Rgba64>(scalarBytes);
+        using var color = Image.Load<Rgba64>(result.Document.Images[material.SpecularColorTexture!.Value.ImageIndex].CopyContent());
+        Assert.Equal((2, 1), (scalar.Width, scalar.Height));
+        Assert.Equal(new Rgba64(19, 4097, 60003, 4097), scalar[0, 0]);
+        Assert.Equal(new Rgba64(71, 8195, 40001, 8195), scalar[1, 0]);
+        Assert.Equal(new Rgba64(19, 4097, 60003, 197), color[0, 0]);
+        Assert.Equal(new Rgba64(71, 8195, 40001, 211), color[1, 0]);
+        Assert.Equal(new Rgba32(11, 233, 33, 44),
+            Pixel(result.Document.Images[material.NormalTexture!.Value.ImageIndex].CopyContent()));
+        Assert.Equal(original, source.Images[1].Source!.Original!.CopyContent());
+        Assert.Equal(0, result.Fidelity.PendingCount);
+    }
+
+    /// <summary>Both component widths admit exactly input plus output storage and reject cancellation before copying.</summary>
+    [Fact]
+    public void ScalarAlphaRequiresExactBudgetAndHonorsPreCancellation()
+    {
+        var layer = Layer(SceneTextureLayerRole.Specular, new SceneTextureBinding(1, 0), SceneTextureChannel.Green);
+        var plan = new ModelGltfScalarAlphaPlan(0, 1, layer);
+        byte[] bytes = [19, 53, 107, 197];
+        var source = new DecodedImage(1, 1, bytes);
+        byte[] wide = [19, 0, 1, 16, 107, 0, 197, 0];
+        var source16 = new Rgba16Image(1, 1, wide);
+        var token = TestContext.Current.CancellationToken;
+        Assert.Throws<InvalidDataException>(() => ModelGltfScalarAlpha.Apply(plan, source, 7, token));
+        Assert.Throws<InvalidDataException>(() => ModelGltfScalarAlpha.Apply(plan, source16, 15, token));
+        Assert.Equal(new byte[] { 19, 53, 107, 53 }, ModelGltfScalarAlpha.Apply(plan, source, 8, token).Pixels.ToArray());
+        var result16 = ModelGltfScalarAlpha.Apply(plan, source16, 16, token);
+        Assert.Equal((ushort)4097, BinaryPrimitives.ReadUInt16LittleEndian(result16.Pixels.Span[6..]));
+        Assert.Equal(wide.AsSpan(0, 6).ToArray(), result16.Pixels.Span[..6].ToArray());
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        Assert.Throws<OperationCanceledException>(() => ModelGltfScalarAlpha.Apply(plan, source, 8, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() => ModelGltfScalarAlpha.Apply(plan, source16, 16, canceled.Token));
+        Assert.Equal(new byte[] { 19, 53, 107, 197 }, bytes);
+        Assert.Equal(new byte[] { 19, 0, 1, 16, 107, 0, 197, 0 }, wide);
     }
 
     /// <summary>
@@ -176,10 +262,11 @@ public sealed class ModelGltfNormalCompanionTests
     /// <param name="includeSpecularColor">Whether scalar RGB also has an independent color consumer.</param>
     /// <param name="specularBinding">Optional different sampling for the scalar layer.</param>
     /// <param name="greenProvenance">Evidence for the explicitly retained downward normal convention.</param>
+    /// <param name="scalarImage">Optional owned scalar image with discriminating dimensions or component precision.</param>
     /// <returns>A drawn triangle with exact source identities and small owned PNG inputs.</returns>
     private static ModelDocument Fixture(SceneTextureChannel channel, bool includeSpecularColor = false,
         SceneTextureBinding? specularBinding = null,
-        SceneValueProvenance greenProvenance = SceneValueProvenance.Authored)
+        SceneValueProvenance greenProvenance = SceneValueProvenance.Authored, SceneImage? scalarImage = null)
     {
         var layers = new List<SceneTextureLayer>
         {
@@ -208,7 +295,7 @@ public sealed class ModelGltfNormalCompanionTests
         return new ModelDocument("fixture", "normal companion", [new SceneDefinition("scene", [0])],
                 [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
                 [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2], 0)])],
-                [material], [new SceneImage("normal", normal), new SceneImage("scalar", scalar)],
+                [material], [new SceneImage("normal", normal), scalarImage ?? new SceneImage("scalar", scalar)],
                 [
                     new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
                     new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge)

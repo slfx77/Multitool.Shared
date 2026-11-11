@@ -31,6 +31,7 @@ internal sealed class ModelGltfImageWorkspace
     private readonly List<SceneImage> _outputImages;
     private readonly Dictionary<int, DecodedImage> _pixels;
     private readonly Dictionary<int, Rgba16Image> _pixels16;
+    private readonly Dictionary<(int ImageIndex, SceneTextureChannel Channel), int> _scalarAlphaImages;
     private readonly ModelGlbPlan _plan;
     private long _encodedReservation;
     private long _pixelBytes;
@@ -67,6 +68,7 @@ internal sealed class ModelGltfImageWorkspace
         _fidelity = [];
         _pixels = [];
         _pixels16 = [];
+        _scalarAlphaImages = [];
         _blendImages = [];
         _brightnessAlphaImages = [];
         _needsPixels = PixelDemand(plan, cancellationToken);
@@ -265,6 +267,54 @@ internal sealed class ModelGltfImageWorkspace
         return (index, merged.Fidelity);
     }
 
+    /// <summary>Prepares a scalar at its own dimensions and precision without coupling its sampling to a normal image.</summary>
+    /// <param name="scalarPlan">The original scalar occurrence and explicitly selected channel.</param>
+    /// <param name="token">Cancels admission, sample copying and PNG encoding before output publication.</param>
+    /// <returns>An independent output image index and resolved source-material evidence.</returns>
+    internal (int OutputImageIndex, ModelFidelityRow Fidelity) AddPreparedScalar(
+        ModelGltfScalarAlphaPlan scalarPlan, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(scalarPlan);
+        token.ThrowIfCancellationRequested();
+        if (!_plan.Materials.TryGetValue(scalarPlan.MaterialIndex, out var material) ||
+            !ReferenceEquals(material.ScalarAlphaPlan, scalarPlan))
+            throw new ArgumentException("Scalar preparation requires the exact selected material plan.", nameof(scalarPlan));
+        var original = scalarPlan.Binding.ImageIndex;
+        var image = ImagePlan(original);
+        if (image.Recipe == "dds-snorm-normal-to-png16")
+            throw new NotSupportedException("Signed normal reconstruction cannot represent an independent signed scalar in unsigned alpha.");
+        var key = (original, scalarPlan.Channel);
+        if (_scalarAlphaImages.TryGetValue(key, out var cached)) return (cached, scalarPlan.Fidelity(true));
+        PrepareImages(token);
+        byte[] encoded;
+        if (image.CanPreparePixels16)
+        {
+            var pixels = GetPixels16(original, token);
+            var maximumPng = checked((long)pixels.Pixels.Length + pixels.Height + pixels.Pixels.Length / 128 + 1024 * 1024);
+            var required = checked(8L * pixels.Pixels.Length + 6L * maximumPng + 8L * 1024 * 1024);
+            var prepared = ModelGltfScalarAlpha.Apply(scalarPlan, pixels, Available(required), token);
+            encoded = PngExporter.Encode(prepared, token);
+            if (encoded.LongLength > maximumPng)
+                throw new InvalidDataException("The prepared scalar PNG16 exceeds its admitted output bound.");
+        }
+        else
+        {
+            var pixels = GetPixels(original, token) ??
+                         throw new NotSupportedException("The scalar source has no admitted precision-preserving pixel path.");
+            var required = checked(8L * pixels.Pixels.Length + 6L * image.MaximumPngBytes + 8L * 1024 * 1024);
+            var prepared = ModelGltfScalarAlpha.Apply(scalarPlan, pixels, Available(required), token);
+            encoded = PngExporter.Encode(prepared, token);
+            if (encoded.LongLength > image.MaximumPngBytes)
+                throw new InvalidDataException("The prepared scalar PNG exceeds its admitted output bound.");
+        }
+        token.ThrowIfCancellationRequested();
+        var index = _outputImages.Count;
+        Append(new SceneImage(image.Source.Name, encoded));
+        _derivedSources[original] = true;
+        _scalarAlphaImages.Add(key, index);
+        return (index, scalarPlan.Fidelity(true));
+    }
+
     /// <summary>Appends or reuses one opaque PNG for an exact source-image, blend-recipe and alpha-factor tuple.</summary>
     /// <param name="originalIndex">The exact original document image identity.</param>
     /// <param name="recipe">The admitted stored-texel equation; sampling fidelity is handled by material admission.</param>
@@ -391,6 +441,7 @@ internal sealed class ModelGltfImageWorkspace
             token.ThrowIfCancellationRequested();
             if (material.BlendPlan is not null && material.PortableMaterial.Texture is { } blendTexture)
                 needed[blendTexture.ImageIndex] = true;
+            if (material.ScalarAlphaPlan is { } scalarAlpha) needed[scalarAlpha.Binding.ImageIndex] = true;
             if (material.NormalMapPlan is not { RequiresPixelChanges: true } normal) continue;
             needed[normal.Normal.ImageIndex] = true;
             if (normal.Specular is { } scalar) needed[scalar.ImageIndex] = true;

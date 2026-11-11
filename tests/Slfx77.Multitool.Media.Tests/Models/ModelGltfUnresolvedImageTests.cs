@@ -85,9 +85,7 @@ public sealed class ModelGltfUnresolvedImageTests
 
     /// <summary>
     ///     A scalar specular companion whose own image is missing is omitted with Dropped binding and layer rows, and the
-    ///     normal map is written alone, without packing. Control: with the companion resolved the same material packs it
-    ///     (the normal-map plan carries image 2 and the layer is routed), so the omission assertions cannot pass on a
-    ///     material that never packed; the former refusal fails the support assertion.
+    ///     normal map is written alone. Control: a resolved companion receives its independent scalar-alpha plan.
     /// </summary>
     [Fact]
     public void PackedCompanionWithAMissingImageIsDroppedAndTheNormalMapStays()
@@ -110,25 +108,22 @@ public sealed class ModelGltfUnresolvedImageTests
         var layer = Row(plan.Fidelity, "material/source/layers/1");
         Assert.Equal(ModelFidelityOutcome.Dropped, layer.Outcome);
         Assert.Equal("material.unresolved-layer-omitted", layer.ReasonCode);
-        Assert.DoesNotContain(plan.Fidelity, row => row.FeatureId == "normal-map/specular-alpha");
+        Assert.Null(plan.ScalarAlphaPlan);
         Assert.DoesNotContain(plan.Fidelity, row => row.FeatureId == "material/bindings/normal");
         Assert.True(ModelGltfMaterials.ReadsTangents(document, 0));
 
         Assert.Equal(new SceneTextureBinding(2, 0),
-            Assert.IsType<ModelGltfNormalMapPlan>(packed.NormalMapPlan).Specular);
+            Assert.IsType<ModelGltfScalarAlphaPlan>(packed.ScalarAlphaPlan).Binding);
         Assert.Equal("material.scalar-channel-routed", Row(packed.Fidelity, "material/source/layers/1").ReasonCode);
         Assert.DoesNotContain(packed.Fidelity, row => row.FeatureId == "material/bindings/specular");
     }
 
     /// <summary>
-    ///     A scalar specular companion whose normal image is missing has no carrier: glTF's specular texture reads alpha
-    ///     and only normal preparation routes the declared red channel there. The normal binding is Dropped as unresolved
-    ///     and the existing companion's binding as carrier-unresolved, naming both images; neither is kept. Control: the
-    ///     near miss of binding the companion directly would keep a specular texture on image 2, which the null assertion
-    ///     rejects, and the former refusal fails the support assertion.
+    ///     A missing normal image does not discard a resolved scalar. The retained binding requires its independent
+    ///     red-to-alpha conversion, so direct use of the original alpha cannot satisfy material application.
     /// </summary>
     [Fact]
-    public void PackedCompanionWithAMissingNormalImageIsDroppedWithItsCarrier()
+    public void ScalarWithAMissingNormalImageRetainsIndependentPreparation()
     {
         var document = PackedDocument(true, false);
 
@@ -136,20 +131,20 @@ public sealed class ModelGltfUnresolvedImageTests
 
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations.Select(row => row.Description)));
         Assert.Null(plan.PortableMaterial.NormalTexture);
-        Assert.Null(plan.PortableMaterial.SpecularTexture);
+        Assert.Equal(new SceneTextureBinding(2, 0), plan.PortableMaterial.SpecularTexture);
         Assert.Null(plan.NormalMapPlan);
         Assert.Equal("material.unresolved-image-omitted", Row(plan.Fidelity, "material/bindings/normal").ReasonCode);
-        var companion = Row(plan.Fidelity, "material/bindings/specular");
-        Assert.Equal(ModelFidelityOutcome.Dropped, companion.Outcome);
-        Assert.Equal("material.companion-carrier-unresolved", companion.ReasonCode);
-        Assert.Contains("samples image 2 'heart_s' (original SHA-256 ", companion.Description, StringComparison.Ordinal);
-        Assert.Contains("normal image 1 'heart_n' (unresolved content: " + Missing + ")", companion.Description,
-            StringComparison.Ordinal);
+        Assert.DoesNotContain(plan.Fidelity, row => row.FeatureId == "material/bindings/specular");
         Assert.Equal("material.unresolved-layer-omitted", Row(plan.Fidelity, "material/source/layers/0").ReasonCode);
         var layer = Row(plan.Fidelity, "material/source/layers/1");
-        Assert.Equal(ModelFidelityOutcome.Dropped, layer.Outcome);
-        Assert.Equal("material.companion-layer-omitted", layer.ReasonCode);
-        Assert.Contains("samples image 2 'heart_s' ", layer.Description, StringComparison.Ordinal);
+        Assert.Equal(ModelFidelityOutcome.Converted, layer.Outcome);
+        Assert.Equal("material.scalar-channel-routed", layer.ReasonCode);
+        var scalar = Assert.IsType<ModelGltfScalarAlphaPlan>(plan.ScalarAlphaPlan);
+        Assert.Equal(1, scalar.SourceLayerIndex);
+        Assert.Same(document.Materials[0].Layers[1], scalar.SourceLayer);
+        Assert.Equal(SceneTextureChannel.Red, scalar.Channel);
+        Assert.Throws<NotSupportedException>(() => ModelGltfMaterials.Apply(plan, binding => binding,
+            cancellationToken: TestContext.Current.CancellationToken));
         Assert.False(ModelGltfMaterials.ReadsTangents(document, 0));
     }
 

@@ -86,11 +86,10 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
     }
 
     /// <summary>
-    ///     A pointwise normal green flip preserves a UV domain, while packed normal/specular pixels couple two source
-    ///     occurrences.
+    ///     Pointwise normal and scalar conversions retain each source occurrence's independent UV domain.
     /// </summary>
     [Fact]
-    public void NormalGreenFlipAllowsUvButCompanionPackingRefusesBothOccurrences()
+    public void NormalAndScalarPreparationRetainBothUvOccurrences()
     {
         var normal = Layer(SceneTextureLayerRole.Normal);
         var flip = Material([normal], SceneNormalGreen.Down);
@@ -103,11 +102,30 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
                 alphaChannel: SceneTextureChannel.Red)
         ], SceneNormalGreen.Down);
         var companionPlan = Plan(companion);
-        Assert.NotNull(companionPlan.NormalMapPlan!.Specular);
-        Assert.Throws<NotSupportedException>(() =>
-            Analyze(companion, companionPlan, ScenePropertyKind.LayerOffsetU, 0));
-        Assert.Throws<NotSupportedException>(() =>
-            Analyze(companion, companionPlan, ScenePropertyKind.LayerOffsetU, 1));
+        Assert.Null(companionPlan.NormalMapPlan!.Specular);
+        Assert.NotNull(companionPlan.ScalarAlphaPlan);
+        Assert.Equal(0, Analyze(companion, companionPlan, ScenePropertyKind.LayerOffsetU, 0).SourceLayerIndex);
+        var scalar = Analyze(companion, companionPlan, ScenePropertyKind.LayerOffsetU, 1);
+        Assert.Equal(1, scalar.SourceLayerIndex);
+        Assert.Equal(companion.Layers[1].Binding, scalar.Binding);
+        Assert.Equal(SceneTextureLayerRole.Specular, scalar.Role);
+    }
+
+    /// <summary>An equal scalar binding cannot substitute a different source occurrence in the animation proof.</summary>
+    [Fact]
+    public void ScalarUvPreparationRequiresExactSourceOccurrence()
+    {
+        var original = Layer(SceneTextureLayerRole.Specular, alphaChannel: SceneTextureChannel.Red);
+        var material = Material([original]);
+        var plan = Plan(material);
+        var differentOccurrence = Layer(SceneTextureLayerRole.Specular, alphaChannel: SceneTextureChannel.Red);
+        Assert.Equal(original.Binding, differentOccurrence.Binding);
+        var substituted = new ModelGltfMaterialPlan(material, 0, plan.PortableMaterial, plan.NormalMapPlan,
+            plan.RequiresDocumentLightingApproximation, plan.Fidelity, plan.Limitations,
+            scalarAlphaPlan: new ModelGltfScalarAlphaPlan(0, 0, differentOccurrence));
+
+        Assert.Throws<NotSupportedException>(() => Analyze(material, substituted, ScenePropertyKind.LayerOffsetU, 0));
+        Assert.Equal(0, Analyze(material, plan, ScenePropertyKind.LayerOffsetU, 0).SourceLayerIndex);
     }
 
     /// <summary>Static blend preparation cannot be reused when an animated factor changes its source pixels or formula.</summary>

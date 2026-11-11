@@ -126,7 +126,7 @@ internal static class ModelGltfMaterials
         if (original.Source?.RequiredPreparation is { } preparation)
             throw new NotSupportedException(FormattableString.Invariant(
                 $"Material {materialIndex}: {preparation.Code}: {preparation.Reason}"));
-        var summary = ModelGltfNormalCompanion.Derive(original, out var packedSpecularLayer, out var scalarChannel,
+        var summary = ModelGltfNormalCompanion.Derive(original, out var packedSpecularLayer, out _,
             cancellationToken);
         var candidate = summary?.Material ?? original;
         var rows = new List<ModelFidelityRow>();
@@ -140,7 +140,7 @@ internal static class ModelGltfMaterials
 
         Add(rows, materialIndex, "material/ordinary-fields", ModelFidelityOutcome.Exact, "material.fields-retained",
             "Ordinary factors and independent texture sampling identities are retained. This row covers field transport, not lighting, sampled pixels or complete source rendering.");
-        var unresolved = OmitUnresolved(source, candidate, materialIndex, packedSpecularLayer, rows,
+        var unresolved = OmitUnresolved(source, candidate, materialIndex, rows,
             cancellationToken);
         if (summary is not null)
         {
@@ -170,23 +170,29 @@ internal static class ModelGltfMaterials
         Alpha(original, materialIndex, rows, limitations, blendPlan, ref alphaMode, ref alphaCutoff);
         Raster(original, materialIndex, rows, limitations, coordinateWinding, coordinateVertexAlpha, ref doubleSided);
         var portable = Clone(candidate, null, alphaMode, alphaCutoff, doubleSided, roughness, null, null,
-            cancellationToken, omittedImages: unresolved,
-            omitSpecular: OrphanedCompanion(source, candidate, packedSpecularLayer));
+            cancellationToken, omittedImages: unresolved);
         ValidateOrdinary(source, portable, materialIndex, rows, limitations, cancellationToken);
         ModelGltfNormalMapPlan? normal = null;
         if (original.Source is not null && portable.NormalTexture is { } binding)
         {
             normal = ModelGltfNormalMaps.Plan(materialIndex, binding, original.NormalGreen,
-                packedSpecularLayer is not null ? portable.SpecularTexture : null, scalarChannel, cancellationToken);
+                cancellationToken: cancellationToken);
             rows.AddRange(normal.Fidelity);
             if (!normal.IsSupported)
                 limitations.AddRange(normal.Fidelity.Where(row => row.Outcome == ModelFidelityOutcome.Degraded));
         }
 
+        ModelGltfScalarAlphaPlan? scalar = null;
+        if (packedSpecularLayer is { } layerIndex && portable.SpecularTexture is not null)
+        {
+            scalar = new ModelGltfScalarAlphaPlan(materialIndex, layerIndex, original.Layers[layerIndex]);
+            rows.Add(scalar.Fidelity(false));
+        }
+
         var fidelity = new ModelFidelityReport(rows, cancellationToken).Rows;
         cancellationToken.ThrowIfCancellationRequested();
         return new ModelGltfMaterialPlan(original, materialIndex, portable, normal, documentLighting, fidelity,
-            limitations.AsReadOnly(), blendPlan);
+            limitations.AsReadOnly(), blendPlan, scalar);
     }
 
     /// <summary>Maps every admitted texture occurrence into the output graph and applies a separately prepared normal image.</summary>
@@ -197,6 +203,7 @@ internal static class ModelGltfMaterials
     ///     is needed.
     /// </param>
     /// <param name="cancellationToken">Cancellation observed before and between binding remaps.</param>
+    /// <param name="preparedScalarImageIndex">The independently prepared scalar-alpha image, when required.</param>
     /// <returns>A new ordinary material without source form, render-state declarations or arbitrary extras.</returns>
     /// <exception cref="ArgumentNullException">The plan or remapping function is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The prepared image index is negative.</exception>
@@ -205,11 +212,13 @@ internal static class ModelGltfMaterials
     /// <exception cref="OperationCanceledException">Cancellation is requested; no partial material is returned.</exception>
     internal static SceneMaterial Apply(ModelGltfMaterialPlan plan,
         Func<SceneTextureBinding, SceneTextureBinding> remap,
-        int? preparedNormalImageIndex = null, CancellationToken cancellationToken = default)
+        int? preparedNormalImageIndex = null, CancellationToken cancellationToken = default,
+        int? preparedScalarImageIndex = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(remap);
         if (preparedNormalImageIndex < 0) throw new ArgumentOutOfRangeException(nameof(preparedNormalImageIndex));
+        if (preparedScalarImageIndex < 0) throw new ArgumentOutOfRangeException(nameof(preparedScalarImageIndex));
         cancellationToken.ThrowIfCancellationRequested();
         if (!plan.IsSupported)
             throw new NotSupportedException(string.Join("; ",
@@ -219,10 +228,15 @@ internal static class ModelGltfMaterials
                 nameof(preparedNormalImageIndex));
         if (plan.NormalMapPlan?.RequiresPixelChanges == true && preparedNormalImageIndex is null)
             throw new NotSupportedException("The material requires prepared normal-map pixels before application.");
+        if (plan.ScalarAlphaPlan is not null && preparedScalarImageIndex is null)
+            throw new NotSupportedException("The material requires independent scalar-alpha pixels before application.");
+        if (preparedScalarImageIndex is not null && plan.ScalarAlphaPlan is null)
+            throw new ArgumentException("A prepared scalar image requires its exact scalar-alpha plan.",
+                nameof(preparedScalarImageIndex));
         var source = plan.PortableMaterial;
         return Clone(source, remap, source.AlphaMode, source.AlphaCutoff, source.DoubleSided,
             source.RoughnessFactor, preparedNormalImageIndex, null, cancellationToken,
-            plan.NormalMapPlan?.Specular is not null);
+            plan.NormalMapPlan?.Specular is not null, preparedScalarImageIndex: preparedScalarImageIndex);
     }
 
     /// <summary>
@@ -267,8 +281,7 @@ internal static class ModelGltfMaterials
     /// <param name="summary">The shared algebraic projection, which does not itself admit source rendering.</param>
     /// <param name="index">The source material identity.</param>
     /// <param name="packedSpecularLayer">
-    ///     A single scalar layer whose declared channel is explicitly packed by normal-map
-    ///     preparation.
+    ///     A single scalar layer whose declared channel is explicitly routed by independent alpha preparation.
     /// </param>
     /// <param name="omittedImages">The unresolved images whose ordinary bindings the portable material omits.</param>
     /// <param name="rows">The accumulating evidence.</param>
@@ -301,24 +314,16 @@ internal static class ModelGltfMaterials
             .Select(group => group.Key).ToHashSet();
         var blockedBase = original.Layers.Any(layer =>
             layer.Role is SceneTextureLayerRole.Detail or SceneTextureLayerRole.Dark or SceneTextureLayerRole.Decal);
-        var orphanedCompanion = OrphanedCompanion(document, summary.Material, packedSpecularLayer);
         for (var layerIndex = 0; layerIndex < original.Layers.Count; layerIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var key = "layers/" + layerIndex;
             if (blockedLayers.Contains(key)) continue;
-            if (layerIndex == packedSpecularLayer && orphanedCompanion)
-                Add(rows, index, "material/source/" + key, ModelFidelityOutcome.Dropped,
-                    "material.companion-layer-omitted",
-                    "This single role samples image " +
-                    original.Layers[layerIndex].Binding.ImageIndex.ToString(CultureInfo.InvariantCulture) + " " +
-                    ModelGltfImages.Identity(document.Images[original.Layers[layerIndex].Binding.ImageIndex]) +
-                    ". Its declared scalar channel reaches the output only through the normal image's alpha, and that normal image's content does not exist, so the ordinary binding it projects to is omitted and reported under material/bindings; no placeholder pixels are invented.");
-            else if (layerIndex == packedSpecularLayer &&
+            if (layerIndex == packedSpecularLayer &&
                      !omittedImages.Contains(original.Layers[layerIndex].Binding.ImageIndex))
                 Add(rows, index, "material/source/" + key, ModelFidelityOutcome.Converted,
                     "material.scalar-channel-routed",
-                    "This single specular layer retains its scalar multiplier and declared source channel. Normal-map companion preparation separately validates and packs that channel into output alpha before material application.");
+                    "This single specular layer retains its scalar multiplier, declared source channel and independent sampling. Separate scalar preparation copies that channel into its own output alpha before material application.");
             else if (repeatedRoles.Contains(original.Layers[layerIndex].Role) ||
                      (blockedBase && original.Layers[layerIndex].Role == SceneTextureLayerRole.BaseColor))
                 Block(rows, limitations, index, "material/source/" + key, "material.layer-stack-unavailable",
@@ -401,19 +406,16 @@ internal static class ModelGltfMaterials
     /// <param name="document">The original image domain.</param>
     /// <param name="candidate">The ordinary candidate whose bindings are examined.</param>
     /// <param name="index">The source material identity.</param>
-    /// <param name="packedSpecularLayer">The specular layer whose channel normal preparation packs into normal alpha, if any.</param>
     /// <param name="rows">All material evidence.</param>
     /// <param name="cancellationToken">Cancellation observed for each binding.</param>
     /// <returns>The unresolved image indices the portable material omits; empty when every sampled image exists.</returns>
     /// <remarks>
     ///     A missing image has no pixels to approximate, so the binding is dropped and reported instead of refusing the
-    ///     model; no placeholder is invented. A packed scalar companion follows the same rule: when its own image is
-    ///     missing the normal map is written alone, and when the normal image is missing the existing companion loses
-    ///     its only carrier in this writer, so <see cref="OrphanedCompanion" /> omits its binding too and it is
-    ///     reported as Dropped.
+    ///     model; no placeholder is invented. Scalar and normal images are independent, so an absent map never removes
+    ///     another resolved map.
     /// </remarks>
     private static HashSet<int> OmitUnresolved(ModelDocument document, SceneMaterial candidate, int index,
-        int? packedSpecularLayer, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+        List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
         var omitted = new HashSet<int>();
         foreach (var (key, binding) in Bindings(candidate))
@@ -428,40 +430,7 @@ internal static class ModelGltfMaterials
                 ". That content does not exist, so the output material omits this binding instead of refusing the model. No placeholder pixels are invented; the drawn surface lacks this map.");
         }
 
-        if (OrphanedCompanion(document, candidate, packedSpecularLayer) &&
-            candidate is { SpecularTexture: { } companion, NormalTexture: { } normal })
-            Add(rows, index, "material/bindings/specular", ModelFidelityOutcome.Dropped,
-                "material.companion-carrier-unresolved",
-                "The specular binding samples image " + companion.ImageIndex.ToString(CultureInfo.InvariantCulture) +
-                " " + ModelGltfImages.Identity(document.Images[companion.ImageIndex]) +
-                ". Its declared scalar channel reaches the output only through the alpha of normal image " +
-                normal.ImageIndex.ToString(CultureInfo.InvariantCulture) + " " +
-                ModelGltfImages.Identity(document.Images[normal.ImageIndex]) +
-                ", whose content does not exist. Binding the companion directly would sample its alpha instead of the declared channel, and this writer has no derived single-image route for that channel yet, so the output material omits this binding instead of refusing the model; the drawn surface lacks this scalar map. Other retained bindings may still embed the companion image.");
         return omitted;
-    }
-
-    /// <summary>
-    ///     Recognizes a packed scalar companion whose own image exists while its only carrier, the normal image, does
-    ///     not.
-    /// </summary>
-    /// <param name="document">The original image domain.</param>
-    /// <param name="candidate">The writer-local candidate whose specular binding is the companion.</param>
-    /// <param name="packedSpecularLayer">The packed specular layer, or null when nothing is packed.</param>
-    /// <returns>
-    ///     True only when the companion's normal image is unresolved and its own in-domain image exists; false otherwise,
-    ///     including an out-of-range companion, which stays for domain validation.
-    /// </returns>
-    /// <remarks>
-    ///     glTF's specular texture reads alpha, and the companion's declared channel reaches alpha only through normal
-    ///     preparation. Without the normal image this writer prepares no image to carry it, and binding the companion
-    ///     directly would sample a different channel, so the planned material omits the binding.
-    /// </remarks>
-    private static bool OrphanedCompanion(ModelDocument document, SceneMaterial candidate, int? packedSpecularLayer)
-    {
-        return packedSpecularLayer is not null && Unresolved(document, candidate.NormalTexture) &&
-               candidate.SpecularTexture is { } companion &&
-               (uint)companion.ImageIndex < (uint)document.Images.Count && !Unresolved(document, companion);
     }
 
     /// <summary>Lists the ordinary bindings in their fixed report order.</summary>
@@ -839,20 +808,17 @@ internal static class ModelGltfMaterials
     ///     alpha.
     /// </param>
     /// <param name="omittedImages">Unresolved source images whose bindings the planned material omits, or null.</param>
-    /// <param name="omitSpecular">
-    ///     Whether the specular binding is a packed companion whose normal image is unresolved
-    ///     (<see cref="OrphanedCompanion" />), which the planned material omits although its own image exists.
-    /// </param>
+    /// <param name="preparedScalarImageIndex">Optional scalar output whose original sampler and UV operation are retained.</param>
     /// <returns>A new source-free material with all standard channels retained except explicitly omitted bindings.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     private static SceneMaterial Clone(SceneMaterial source, Func<SceneTextureBinding, SceneTextureBinding>? remap,
         SceneAlphaMode alphaMode, float alphaCutoff, bool doubleSided, float roughness, int? preparedNormalImageIndex,
         (Vector4 Color, SceneTextureBinding? Texture)? baseOverride, CancellationToken cancellationToken,
-        bool packSpecular = false, IReadOnlySet<int>? omittedImages = null, bool omitSpecular = false)
+        bool packSpecular = false, IReadOnlySet<int>? omittedImages = null, int? preparedScalarImageIndex = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var normal = Map(source.NormalTexture, remap, cancellationToken, omittedImages);
-        var specular = omitSpecular ? null : Map(source.SpecularTexture, remap, cancellationToken, omittedImages);
+        var specular = Map(source.SpecularTexture, remap, cancellationToken, omittedImages);
         if (preparedNormalImageIndex is { } prepared && normal is { } mappedNormal)
         {
             normal = mappedNormal with { ImageIndex = prepared };
@@ -860,6 +826,8 @@ internal static class ModelGltfMaterials
                 specular is { } mappedSpecular)
                 specular = mappedSpecular with { ImageIndex = prepared };
         }
+        if (preparedScalarImageIndex is { } scalar && specular is { } mappedScalar)
+            specular = mappedScalar with { ImageIndex = scalar };
 
         var result = new SceneMaterial(source.Name, baseOverride?.Color ?? source.BaseColor,
             baseOverride is { } replacement

@@ -95,15 +95,8 @@ internal static class ModelGltfDrawSelection
             Include(document, source.ClearcoatRoughnessTexture, usedImages);
             Include(document, source.ClearcoatNormalTexture, usedImages);
             var companion = ModelGltfNormalCompanion.Derive(source, out var packedLayer, out _, cancellationToken);
-            if (packedLayer is not null && companion!.Material.NormalTexture is { } packedNormal)
-            {
-                // The packed companion reaches the output only through its normal image's alpha. Material admission
-                // omits the companion binding when that normal image is unresolved, so the companion image is planned
-                // only beside a normal image that exists.
-                RequireIndex(packedNormal.ImageIndex, usedImages.Length, "sampled image");
-                if (!ModelGltfImages.IsUnresolved(document.Images[packedNormal.ImageIndex]))
-                    Include(document, companion.Material.SpecularTexture, usedImages);
-            }
+            if (packedLayer is not null)
+                Include(document, companion!.Material.SpecularTexture, usedImages);
         }
 
         var meshMap = Map(usedMeshes, cancellationToken, out var meshIndices);

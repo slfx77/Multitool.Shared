@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 1,
+  "observedUtc": "2026-11-11T05:34:44.7522301Z",
+  "scope": "Source-only verification of the already-implemented SonarAnalyzer.CSharp removal and replacement-policy adoption in four committed consumer graphs and their exact pinned Shared trees.",
+  "disposition": "Established for the recorded source commits and pins only. This does not establish restored analyzer inputs, analyzer execution, rule equivalence, diagnostic remediation or publication acceptance.",
+  "networkAccessed": false,
+  "sdkRestoreBuildTestsNativeOrGuiExecuted": false,
+  "dependenciesRuntimeSourcesConsumerPinsOrNoticesChanged": false,
+  "onlyNewFile": "docs/validation/sonar-replacement-source-adoption-20261110.json",
+  "evidenceMethod": {
+    "consumerContracts": "Read Directory.Build.props, Directory.Packages.props and the main/test packages.lock.json files. Recorded Git HEAD blob IDs and SHA-256 of current checked-out bytes; git diff HEAD for each named contract was empty.",
+    "sharedContracts": "Read the analyzer policy, version policy and globalconfig at each committed consumer gitlink. Each submodule working HEAD equals that gitlink; git diff against the pin was empty for each named contract.",
+    "sonarSearch": "git grep -n -F SonarAnalyzer.CSharp at each consumer HEAD and separately at each exact Shared gitlink over *.props, *.targets, *.csproj and **/packages.lock.json, excluding **/third_party/**. All eight committed searches returned no matches.",
+    "hashMeaning": "sha256 hashes identify observed checked-out bytes, including their line endings. committedBlob identifies normalized Git content at the recorded commit. Empty contract diffs do not claim byte-identical checkout line endings across machines.",
+    "scopeExclusions": [
+      "Third-party projects with their own independent build policy",
+      "Generated obj/bin assets and per-user package caches",
+      "Historic commits, publish folders and shipped binaries",
+      "Unrelated working-tree changes"
+    ]
+  },
+  "canonicalSharedContext": {
+    "head": "e1faee18e63d09d477b599f5f737781663f672c8",
+    "trackedWorkingTreeDirty": true,
+    "disposition": "The canonical Shared checkout contains inherited owner work. Its overall working tree is not qualified by this receipt, and consumer pins are not advanced to canonical HEAD."
+  },
+  "consumers": [
+    {
+      "repository": "AweMultitool",
+      "head": "ece8aaec2185c9a6b451848d27ad001036e30023",
+      "sharedPin": "1776b3766775e36799783499ea64ac380e3e774a",
+      "sharedWorkingHead": "1776b3766775e36799783499ea64ac380e3e774a",
+      "trackedWorkingTreeDirty": false,
+      "contracts": [
+        {
+          "path": "Directory.Build.props",
+          "sha256": "4fe865579de82b16523427c086f053faa14aaf2166d8d3a26a486a9ec5613867",
+          "committedBlob": "930dc05c5517f41eb1eb23159b189bdce32d1ea1",
+          "workingTreeMatchesHead": true,
+          "roslynator": []
+        },
+        {
+          "path": "Directory.Packages.props",
+          "sha256": "27ed420d34fa197bae4a6c1c9a75f752905924fb3e37dc5361797659320d3437",
+          "committedBlob": "efbf27a4491102ce5441329b0269663b2f473353",
+          "workingTreeMatchesHead": true,
+          "roslynator": []
+        },
+        {
+          "path": "src/AweMultitool/packages.lock.json",
+          "sha256": "3746ecedd0731d53ec419b468ee104262ab0b1750e7edfe57b052c45e2d4fe07",
+          "committedBlob": "54c5a3fb6ebdbfb0fe09741ad8ab347bb389c331",
+          "workingTreeMatchesHead": true,
+          "roslynator": [
+            {
+              "framework": "net10.0",
+              "type": "Direct",
+              "resolved": "5.0.0"
+            },
+            {
+              "framework": "net10.0-windows10.0.26100",
+              "type": "Direct",
+              "resolved": "5.0.0"
+            }
+          ]
+        },
+        {
+          "path": "tests/AweMultitool.Tests/packages.lock.json",
+          "sha256": "8d0cae6f4af38b80428aa6d34f57dc72b03cf43fb80e05ccc19d66da96064d0c",
+          "committedBlob": "6d9f3746af5a99e1252e96f3a4757a3969879fbe",
+          "workingTreeMatchesHead": true,
+          "roslynator": [
+            {
+              "framework": "net10.0",
+              "type": "Direct",
+              "resolved": "5.0.0"
+            }
+          ]
+        }
+      ],
+      "sharedContracts": [
+        {
+          "path": "build/Multitool.Analyzers.props",
+          "sha256": "7dc8a1c9889b14e899adc510989d4666f87b2b4772ad4a83287384e77e4b7dbf",
+          "committedBlob": "8eb9ee13a94a4257b821deffb799627d2b6cd672",
+          "workingTreeMatchesPinnedCommit": true
+        },
+        {
+          "path": "build/Multitool.Analyzers.Versions.props",
+          "sha256": "8123af948c9ed67786426697e1ce8838e0baff6422bb1004c84d329077eeeeb6",
+          "committedBlob": "ea5fc7cc726555e9da321e401d2e3dbc2a333919",
+          "workingTreeMatchesPinnedCommit": true
+        },
+        {
+          "path": "build/Multitool.Quality.globalconfig",
+          "sha256": "062ac75abc57161616c2a993b8d3a735c4b5ac8259755d92bc5d3f40b65cc8f0",
+          "committedBlob": "a0507af1033c5d99f229d6d1510845d29246554b",
+          "workingTreeMatchesPinnedCommit": true
+        }
+      ],
+      "committedOwnedSonarReferenceCount": 0,
+      "committedPinnedSharedSonarReferenceCount": 0
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "head": "2fe13c711cd525d30e727dff49f302fcb7c1e61d",
+      "sharedPin": "3aa8ca99840569d3d540945ee95acc5ef5d42f66",
+      "sharedWorkingHead": "3aa8ca99840569d3d540945ee95acc5ef5d42f66",
+      "trackedWorkingTreeDirty": true,
+      "contracts": [
+        {
+          "path": "Directory.Build.props",
+          "sha256": "3f2592dd96db3c688072c6b1386e530643364e135fd02f2223cd859b689fd687",
+          "committedBlob": "aa853517e5315d81109d0f9e4f8edccc41bf4c38",
+          "workingTreeMatchesHead": true,
+          "roslynator": []
+        },
+        {
+          "path": "Directory.Packages.props",
+          "sha256": "e848d0d6dc16d30de11141eb072ae18c6878a7b9bec67167086c5062e008c1ad",
+          "committedBlob": "abcbf1535ac0ce6ee6c3a9edd2d5285cdf458041",
+          "workingTreeMatchesHead": true,
+          "roslynator": []
+        },
+        {
+          "path": "src/NeversoftMultitool/packages.lock.json",
+          "sha256": "1ec2c3df69f1533c978080b452259b88b74d29a0d38db7a48013e1b02dc83506",
+          "committedBlob": "ca02661dcf6e251f05b7fd86970bbd8727b5cd09",
+          "workingTreeMatchesHead": true,
+          "roslynator": [
+            {
+              "framework": "net10.0",
+              "type": "Direct",
+              "resolved": "5.0.0"
+            },
+            {
+              "framework": "net10.0-windows10.0.19041",
+              "type": "Direct",
+              "resolved": "5.0.0"
+            }
+          ]
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+          "sha256": "d5d6fba97f1f92e1357021cd32bf6a55c5f67065ba359f2b80dcd3f0ad7ba5e9",
+          "committedBlob": "433241caab0b8daab959738d83cf4411dbcdc8a9",
+          "workingTreeMatchesHead": true,
+          "roslynator": [
+            {
+              "framework": "net10.0",
+              "type": "Direct",
+              "resolved": "5.0.0"
+            }
+          ]
+        }
+      ],
+      "sharedContracts": [
+        {
+          "path": "build/Multitool.Analyzers.props",
+          "sha256": "7dc8a1c9889b14e899adc510989d4666f87b2b4772ad4a83287384e77e4b7dbf",
+          "committedBlob": "8eb9ee13a94a4257b821deffb799627d2b6cd672",
+          "workingTreeMatchesPinnedCommit": true
+        },
+        {
+          "path": "build/Multitool.Analyzers.Versions.props",
+          "sha256": "8123af948c9ed67786426697e1ce8838e0baff6422bb1004c84d329077eeeeb6",
+          "committedBlob": "ea5fc7cc726555e9da321e401d2e3dbc2a333919",
+          "workingTreeMatchesPinnedCommit": true
+        },
+        {
+          "path": "build/Multitool.Quality.globalconfig",
+          "sha256": "062ac75abc57161616c2a993b8d3a735c4b5ac8259755d92bc5d3f40b65cc8f0",
+          "committedBlob": "a0507af1033c5d99f229d6d1510845d29246554b",
+          "workingTreeMatchesPinnedCommit": true
+        }
+      ],
+      "committedOwnedSonarReferenceCount": 0,
+      "committedPinnedSharedSonarReferenceCount": 0
+    },
+    {
+      "repository": "OTWINRe",
+      "head": "b9d338989b1e125d7671ae2d46aeee729cd9c780",
+      "sharedPin": "b9b337b7f3707a6bc9fb6ec651b8ad06ad2323d4",
+      "sharedWorkingHead": "b9b337b7f3707a6bc9fb6ec651b8ad06ad2323d4",
+      "trackedWorkingTreeDirty": true,
+      "contracts": [
+        {
+          "path": "Directory.Build.props",
+          "sha256": "b8efe8de96d214ae19ace78bf94647e2762afe3fb268be0812de56b28571d3fc",
+          "committedBlob": "68993569d355327f751e61aff4d5239dce461aee",
+          "workingTreeMatchesHead": true,
+          "roslynator": []
+        },
+        {
+          "path": "Directory.Packages.props",
+          "sha256": "2e42680db2c2bf51bd12642e34fea4820395584deffafdaa210f82c76be74fc0",
+          "committedBlob": "10cc10483db46843e987a34038c4201d2c1aa4f1",
+          "workingTreeMatchesHead": true,
+          "roslynator": []
+        },
+        {
+          "path": "src/OregonTrailViewer/packages.lock.json",
+          "sha256": "c2cc6ec3596917e288029eaea99bcf20dd982bd275e4e2fed01b8d04cd0fc336",
+          "committedBlob": "8588447677a0677c16c223901f8f37f288544cf7",
+          "workingTreeMatchesHead": true,
+          "roslynator": [
+            {
+              "framework": "net10.0",
+              "type": "Direct",
+              "resolved": "4.12.10"
+            },
+            {
+              "framework": "net10.0-windows10.0.19041",
+              "type": "Direct",
+              "resolved": "4.12.10"
+            }
+          ]
+        },
+        {
+          "path": "tests/OregonTrailViewer.Tests/packages.lock.json",
+          "sha256": "a3941a1d027d8e21ab37396bc1756276332bfd5a3f7e4fac100f4225caa024ef",
+          "committedBlob": "d26c3d9aae0e7ccae2ca3b9809294b131ddb329a",
+          "workingTreeMatchesHead": true,
+          "roslynator": [
+            {
+              "framework": "net10.0",
+              "type": "Direct",
+              "resolved": "4.12.10"
+            }
+          ]
+        }
+      ],
+      "sharedContracts": [
+        {
+          "path": "build/Multitool.Analyzers.props",
+          "sha256": "7dc8a1c9889b14e899adc510989d4666f87b2b4772ad4a83287384e77e4b7dbf",
+          "committedBlob": "8eb9ee13a94a4257b821deffb799627d2b6cd672",
+          "workingTreeMatchesPinnedCommit": true
+        },
+        {
+          "path": "build/Multitool.Analyzers.Versions.props",
+          "sha256": "8123af948c9ed67786426697e1ce8838e0baff6422bb1004c84d329077eeeeb6",
+          "committedBlob": "ea5fc7cc726555e9da321e401d2e3dbc2a333919",
+          "workingTreeMatchesPinnedCommit": true
+        },
+        {
+          "path": "build/Multitool.Quality.globalconfig",
+          "sha256": "062ac75abc57161616c2a993b8d3a735c4b5ac8259755d92bc5d3f40b65cc8f0",
+          "committedBlob": "a0507af1033c5d99f229d6d1510845d29246554b",
+          "workingTreeMatchesPinnedCommit": true
+        }
+      ],
+      "committedOwnedSonarReferenceCount": 0,
+      "committedPinnedSharedSonarReferenceCount": 0
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "head": "3842b1a7eca1a69629bff4d394f4d30ba21234fc",
+      "sharedPin": "8afe6a755ff9899244605277162865553f8de85c",
+      "sharedWorkingHead": "8afe6a755ff9899244605277162865553f8de85c",
+      "trackedWorkingTreeDirty": true,
+      "contracts": [
+        {
+          "path": "Directory.Build.props",
+          "sha256": "3e9c66e96187650677280272d5a0e15eadae16791d53324387db13a18de461c9",
+          "committedBlob": "4c78ba0c50f00092010e630bbcc5111579100013",
+          "workingTreeMatchesHead": true,
+          "roslynator": []
+        },
+        {
+          "path": "Directory.Packages.props",
+          "sha256": "bd2b4e844c16fa4c2ea9510df3c4ff2d570f9984b74991209ab3f91e2e0b41c6",
+          "committedBlob": "881ba7bf950c0f844f315530a6790d56c41e6230",
+          "workingTreeMatchesHead": true,
+          "roslynator": []
+        },
+        {
+          "path": "src/BethesdaMultitool/packages.lock.json",
+          "sha256": "2c6601d5162ae36644d7ddf018660a727797aa808c45a374f55cda747f4cb355",
+          "committedBlob": "f90572d88e5a966f3a661b6bc2073d8ededebcf8",
+          "workingTreeMatchesHead": true,
+          "roslynator": [
+            {
+              "framework": "net10.0",
+              "type": "Direct",
+              "resolved": "5.0.0"
+            },
+            {
+              "framework": "net10.0-windows10.0.19041",
+              "type": "Direct",
+              "resolved": "5.0.0"
+            }
+          ]
+        },
+        {
+          "path": "tests/BethesdaMultitool.Tests/packages.lock.json",
+          "sha256": "fe717bb6c72107eeb180adad3d7f1986e5f823480d1b5a0b79c2a6b25ca96b61",
+          "committedBlob": "3da5440bbd84a4bedb5bc76f2576a0491014a811",
+          "workingTreeMatchesHead": true,
+          "roslynator": [
+            {
+              "framework": "net10.0",
+              "type": "Direct",
+              "resolved": "5.0.0"
+            }
+          ]
+        }
+      ],
+      "sharedContracts": [
+        {
+          "path": "build/Multitool.Analyzers.props",
+          "sha256": "7dc8a1c9889b14e899adc510989d4666f87b2b4772ad4a83287384e77e4b7dbf",
+          "committedBlob": "8eb9ee13a94a4257b821deffb799627d2b6cd672",
+          "workingTreeMatchesPinnedCommit": true
+        },
+        {
+          "path": "build/Multitool.Analyzers.Versions.props",
+          "sha256": "8123af948c9ed67786426697e1ce8838e0baff6422bb1004c84d329077eeeeb6",
+          "committedBlob": "ea5fc7cc726555e9da321e401d2e3dbc2a333919",
+          "workingTreeMatchesPinnedCommit": true
+        },
+        {
+          "path": "build/Multitool.Quality.globalconfig",
+          "sha256": "062ac75abc57161616c2a993b8d3a735c4b5ac8259755d92bc5d3f40b65cc8f0",
+          "committedBlob": "a0507af1033c5d99f229d6d1510845d29246554b",
+          "workingTreeMatchesPinnedCommit": true
+        }
+      ],
+      "committedOwnedSonarReferenceCount": 0,
+      "committedPinnedSharedSonarReferenceCount": 0
+    }
+  ],
+  "established": [
+    "Each recorded consumer imports its pinned Shared Multitool.Analyzers.props from Directory.Build.props.",
+    "The four pinned replacement policies have SHA-256 7dc8a1c9889b14e899adc510989d4666f87b2b4772ad4a83287384e77e4b7dbf and reference Roslynator.Analyzers with PrivateAssets=all instead of SonarAnalyzer.CSharp.",
+    "Main and test lock graphs resolve Roslynator.Analyzers 5.0.0 for AWE, NMT and BMT, and the intentionally retained 4.12.10 for OTV.",
+    "No SonarAnalyzer.CSharp reference is present in the scoped committed consumer or pinned Shared project/package contracts.",
+    "The scoped source-adoption evidence is independent of unrelated dirty tracked files in canonical Shared, NMT, OTV and BMT. AWE had no tracked changes at observation; untracked content was not used to claim repository cleanliness."
+  ],
+  "remainingGates": [
+    "Verify actual restored analyzer inputs and take the required meaningful Full diagnostic baseline for each affected application and Shared.",
+    "Preserve the non-equivalent source/callable review obligations listed in docs/analyzer-profiles.md, including floating-point comparisons, induction variables, cognitive complexity, coupling, regex bounds, cancellation/resource ownership and test intent.",
+    "Do not infer Sonar rule equivalence, zero-warning quality, completed diagnostic remediation or permission to use historical Sonar payloads.",
+    "Verify final current Windows/Linux publication identities, component notices, matching source/relink materials and applicable recipient terms under the existing M6 disposition.",
+    "No historical receipt, final distribution gate or third-party license is superseded by this source-only receipt."
+  ],
+  "references": [
+    "docs/analyzer-profiles.md",
+    "docs/dependency-licenses.md",
+    "WORKING-STATE.md"
+  ]
+}

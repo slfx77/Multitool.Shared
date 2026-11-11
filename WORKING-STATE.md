@@ -504,6 +504,21 @@ No additional full conversion or saved Blender/fidelity acceptance is claimed.
 Evidence: snapshot-v2/l1-diagnosis.json, from exact R5 assemblies; the runtime
 lease was released and no source/export files were written.
 
+The independent static-object workflow is now qualified on the existing original
+Battlespire ARMOR.3D fixture (34,556 bytes; committed fixture SHA001e797f...).
+One CLI conversion, actual saved-file readback and1920x1080 render complete
+in12.77s using exact R5 BMT CLI9c2190b2... and Shared e921c4de. ARMOR.blend is
+248,910 bytes, SHA4927ec3e83c5771cecf065518bf573d8fd2be833b4d20bc2ee60650bc79b855b.
+Readback validates13source members,1geometry primitive,1material,1image,8native
+states and21fidelity rows (12exact,4converted,5metadata; zero degraded/dropped/
+pending). The existing source warning for one fan triangle folding against its
+Newell normal is retained. This is the equipment mesh, not a constructed actor
+or original-game visual parity claim. Native processes exit normally, source
+bytes stay unchanged, and the build lease is released. Render peak is0.486GiB.
+Evidence: BethesdaMultitool/TestOutput/resume-classic-lit-export-20261111/
+saved-armor-r1. The L1 saved-Blender review slot remains empty; do not substitute
+this model for its failed whole-level obligation.
+
 **FO4 larger capture repaired and accepted in its stated scope.** BMT
 `62531367f212245556d79e53831dee35b3d7c78b` commits four owned runtime/test paths
 plus the handoff, preserving both inherited paths and Shared995eab2a. Its
@@ -643,6 +658,19 @@ one default-as-animation frame remains retained. Source/compiled copies match.
 Evidence: TestOutput/resume-glb-image-admission-20261111. Public ImageSharp
 contracts and remaining decoding uses stay open; no whole-dependency removal
 or new consumer acceptance is claimed.
+
+The remaining Shared production decode inventory is finite: three Image.Load
+calls in scene texture/export preparation, one encoded-alpha call, and the
+public supplied-decoder overload. The three texture calls are one staged batch,
+not yet accepted. No owned production consumer uses DecodeFirstFrame with
+IImageDecoder/DecoderOptions; nine test call sites exercise that SDK contract.
+Removing it and migrating exceptions must be documented as an explicit SDK
+break, while preserving owned CLI behavior. Unrecognized/malformed bytes stay
+data failures; representability refusals stay NotSupported (OTV distinguishes
+them). Cancellation, original I/O and cursor-restoration failures stay intact.
+Shared removal alone cannot close application advisories: AWE, NMT and OTV
+retain direct image APIs; BMT also compiles its separate DDXConv dependency.
+These consumer replacements and final runtime/lock/notice checks remain open.
 
 **Linux restart dependency, confirmed by the owner November 11:** WSL setup is
 complete but Windows needs a restart. The owner's long-running file restoration

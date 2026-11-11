@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
-using System.Runtime.InteropServices;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -74,7 +70,7 @@ internal static class ModelGltfImages
     ///     plan.
     /// </exception>
     /// <remarks>
-    ///     Budget admission covers retained source payloads, input copies for ImageSharp, raw RGBA, optional normal
+    ///     Budget admission covers retained source payloads, bounded encoded input copies, raw RGBA, optional normal
     ///     output, decoder/encoder buffers and multiple simultaneous encoded copies. The shared process memory gate remains
     ///     responsible for unrelated allocations and library pools. This helper does not claim a process-wide memory ceiling.
     /// </remarks>
@@ -533,36 +529,18 @@ internal static class ModelGltfImages
         return bytes;
     }
 
-    /// <summary>
-    ///     Uses admitted static Q16 pixels when its buffers fit the existing plan, retaining the prior compatibility path
-    ///     otherwise.
-    /// </summary>
+    /// <summary>Decodes the previously admitted complete static PNG/TGA with its existing Q16 workspace allowance.</summary>
     /// <param name="plan">The selected PNG/TGA recipe already admitted for lossless RGBA8 preparation.</param>
-    /// <param name="cancellationToken">Cancels library decoding and output-row copying.</param>
+    /// <param name="cancellationToken">Cancels native decoding and bounded output-row copying.</param>
     /// <returns>Owned tightly packed RGBA8 in the decoded image's display orientation.</returns>
     private static DecodedImage DecodeStandardImage(ModelGltfImagePlan plan, CancellationToken cancellationToken)
     {
         using var stream = new MemoryStream(plan.Content.ToArray(), false);
         var format = plan.Recipe == "tga-to-png" ? "TGA" : "PNG";
         var allowance = checked((long)plan.Width * plan.Height * 32 + plan.Content.Length * 2L + 65536);
-        if (StaticImagePixels.Fits(plan.Width, plan.Height, 4, plan.Content.Length, allowance) &&
-            StaticImagePixels.Supports(stream, format, cancellationToken))
-            return StaticImagePixels.Decode(stream, format, plan.Width, plan.Height, allowance, cancellationToken);
-
-        using var decoded = Image.LoadAsync<Rgba32>(new DecoderOptions { SkipMetadata = true, MaxFrames = 1 },
-            stream, cancellationToken).GetAwaiter().GetResult();
-        if (decoded.Width != plan.Width || decoded.Height != plan.Height || decoded.Frames.Count != 1)
-            throw new InvalidDataException("Standard image decoding changed the admitted dimensions or frame count.");
-        var pixels = new byte[checked(plan.Width * plan.Height * 4)];
-        decoded.ProcessPixelRows(accessor =>
-        {
-            for (var y = 0; y < accessor.Height; y++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                MemoryMarshal.AsBytes(accessor.GetRowSpan(y)).CopyTo(pixels.AsSpan(y * plan.Width * 4));
-            }
-        });
-        return new DecodedImage(plan.Width, plan.Height, pixels);
+        // Planning already rejects APNG, incomplete PNG and unsupported TGA layouts. For every admitted
+        // positive canvas, 24 bytes/pixel plus one RGBA row fits the existing 32-byte/pixel allowance.
+        return StaticImagePixels.Decode(stream, format, plan.Width, plan.Height, allowance, cancellationToken);
     }
 
     /// <summary>Preserves raw R/G and alpha while quantizing the declared missing Z component and measuring its error.</summary>

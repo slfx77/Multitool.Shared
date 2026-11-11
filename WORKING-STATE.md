@@ -659,10 +659,34 @@ Evidence: TestOutput/resume-glb-image-admission-20261111. Public ImageSharp
 contracts and remaining decoding uses stay open; no whole-dependency removal
 or new consumer acceptance is claimed.
 
-The remaining Shared production decode inventory is finite: three Image.Load
-calls in scene texture/export preparation, one encoded-alpha call, and the
-public supplied-decoder overload. The three texture calls are one staged batch,
-not yet accepted. No owned production consumer uses DecodeFirstFrame with
+The scene texture/export replacement is now qualified across six exact paths.
+It removes three production ImageSharp loads using existing native PNG/static
+image seams. The texture-only PNG view keeps constant metadata for fragmented
+IDAT/fdAT and preserves authored RGBA8/RGBA16 samples, transparency, cancellation
+and unchanged DDS32p/64p allowances. No source payload is duplicated per chunk;
+normal playback/normalization behavior remains unchanged. Existing involved
+ReSharper formatting in three files was reviewed and adopted; other inherited
+work remains unstaged.
+
+One locked Fast build passes61warnings/zeroerrors in70.26s. Initial151cases gave
+147passes/four failures in5.517s: four new oracle assertions incorrectly expected
+ImageSharp3.1.12 to examine a later APNG frame under MaxFrames2. A test-only
+correction independently verifies literal controls/sequences/zlib rows and full
+valid two-frame decoding. R2 gives8/10passes (732ms; build12/0,27.11s); two old
+complete-decoder assertions still incorrectly expected rejection of truncated
+later zlib data. R3 records its observed acceptance without inventing a cause,
+and runs the unchanged production refusal first: all4affected cases pass in765ms
+(build12/0,29.99s). All151 distinct cases are qualified across these runs; the147
+unaffected cases were not repeated. Source/compiled-copy guards pass.
+
+Two deliberate malformed/animation tightenings are explicit, not old-decoder
+parity: DDS rejects missing IEND as malformed, and refuses actual two-image APNG
+and malformed selected later data even where ImageSharp accidentally accepted
+the default image. No valid static texture feature or memory cap is removed.
+Evidence: TestOutput/resume-scene-texture-png-20261111 and its oracle-correction
+and oracle-correction-r3 subfolders. Consumer adoption joins the next coherent
+Shared pin batch. Remaining Shared decode uses are the encoded-alpha call and
+the public supplied-decoder overload. No owned production consumer uses DecodeFirstFrame with
 IImageDecoder/DecoderOptions; nine test call sites exercise that SDK contract.
 Removing it and migrating exceptions must be documented as an explicit SDK
 break, while preserving owned CLI behavior. Unrecognized/malformed bytes stay

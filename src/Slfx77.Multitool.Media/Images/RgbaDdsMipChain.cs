@@ -1,9 +1,4 @@
 using System.Buffers.Binary;
-using System.Runtime.InteropServices;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.Memory;
-using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 
@@ -262,25 +257,8 @@ internal static class RgbaDdsMipChain
             return;
         }
 
-        using var image = Image.LoadAsync<Rgba32>(new DecoderOptions { SkipMetadata = true, MaxFrames = 2 },
-            stream, cancellationToken).GetAwaiter().GetResult();
-        if (image.Width != width || image.Height != height)
-            throw new InvalidDataException("Decoded PNG dimensions differ from the admitted image header.");
-        if (image.Frames.Count != 1)
-            throw new NotSupportedException("Animated PNGs cannot represent one authored DDS mip level.");
-        image.ProcessPixelRows(accessor =>
-        {
-            for (var y = 0; y < height; y++)
-            {
-                var row = MemoryMarshal.AsBytes(accessor.GetRowSpan(y));
-                for (var start = 0; start < row.Length; start += 65536)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var length = Math.Min(65536, row.Length - start);
-                    row.Slice(start, length).CopyTo(destination.AsSpan(offset + y * width * 4 + start, length));
-                }
-            }
-        });
+        var frame = PngAnimationDecoder.ReadTexture(stream, width, height, 4, allowance, cancellationToken);
+        CopyDecodedPixels(frame, destination, offset, cancellationToken);
     }
 
     /// <summary>
@@ -318,46 +296,24 @@ internal static class RgbaDdsMipChain
                     BinaryPrimitives.WriteUInt16LittleEndian(target[6..], matches ? (ushort)0 : ushort.MaxValue);
                 }
             }
+
             return;
         }
 
-        var configuration = Configuration.Default.Clone();
-        configuration.MaxDegreeOfParallelism = 1;
-        configuration.MemoryAllocator = MemoryAllocator.Create(new MemoryAllocatorOptions
+        var frame = PngAnimationDecoder.ReadTexture(stream, width, height, 8, allowance, cancellationToken);
+        CopyDecodedPixels(frame, destination, offset, cancellationToken);
+        if (transparent is { } fallbackMarker)
         {
-            AllocationLimitMegabytes = Math.Max(4, (int)(((long)width * height * 8 + 1048575) / 1048576)),
-            MaximumPoolSizeMegabytes = 0
-        });
-        using var borrowed = new ImageFramePrefixStream(stream, 0, null, cancellationToken);
-        using var image = Image.Load<Rgba64>(new DecoderOptions
-            { Configuration = configuration, SkipMetadata = true, MaxFrames = 2 }, borrowed);
-        if (image.Width != width || image.Height != height)
-            throw new InvalidDataException("Decoded PNG dimensions differ from the admitted image header.");
-        if (image.Frames.Count != 1)
-            throw new NotSupportedException("Animated PNGs cannot represent one authored DDS mip level.");
-        image.ProcessPixelRows(accessor =>
-        {
-            for (var y = 0; y < height; y++)
+            for (var pixel = 0; pixel < checked(width * height); pixel++)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                var row = accessor.GetRowSpan(y);
-                var target = destination.AsSpan(offset + y * width * 8, width * 8);
-                for (var x = 0; x < row.Length; x++)
-                {
-                    if ((x & 127) == 0) cancellationToken.ThrowIfCancellationRequested();
-                    var pixel = row[x];
-                    BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8, 2), pixel.R);
-                    BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8 + 2, 2), pixel.G);
-                    BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8 + 4, 2), pixel.B);
-                    var alpha = transparent is { } marker
-                        ? pixel.R == marker.Red && pixel.G == marker.Green && pixel.B == marker.Blue
-                            ? (ushort)0
-                            : ushort.MaxValue
-                        : pixel.A;
-                    BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8 + 6, 2), alpha);
-                }
+                if ((pixel & 127) == 0) cancellationToken.ThrowIfCancellationRequested();
+                var target = destination.AsSpan(checked(offset + pixel * 8), 8);
+                var matches = BinaryPrimitives.ReadUInt16LittleEndian(target) == fallbackMarker.Red &&
+                              BinaryPrimitives.ReadUInt16LittleEndian(target[2..]) == fallbackMarker.Green &&
+                              BinaryPrimitives.ReadUInt16LittleEndian(target[4..]) == fallbackMarker.Blue;
+                BinaryPrimitives.WriteUInt16LittleEndian(target[6..], matches ? (ushort)0 : ushort.MaxValue);
             }
-        });
+        }
     }
 
     /// <summary>Copies independently decoded words or bytes without changing the authored output layout.</summary>
@@ -374,6 +330,7 @@ internal static class RgbaDdsMipChain
             var count = Math.Min(65536, pixels.Length - start);
             pixels.Span.Slice(start, count).CopyTo(destination.AsSpan(checked(offset + start), count));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -453,6 +410,4 @@ internal static class RgbaDdsMipChain
     {
         return BinaryPrimitives.ReadUInt32LittleEndian(source[offset..]);
     }
-
-
 }

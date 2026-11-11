@@ -26,7 +26,9 @@ internal static class PngAnimationDecoder
     /// <param name="token">Cancels container reads, frame reconstruction, native decoding and canvas operations.</param>
     /// <returns>The default image and every animation frame with exact authored delay fractions.</returns>
     internal static PngImageSequence Read(Stream source, bool quantizeToRgba8, CancellationToken token)
-        => ReadCore(source, quantizeToRgba8, null, false, false, token);
+    {
+        return ReadCore(source, quantizeToRgba8, null, false, false, token);
+    }
 
     /// <summary>Decodes a complete image or selected prefix as unchanged working RGBA8 samples, without profile transforms.</summary>
     /// <param name="source">The original borrowed PNG at its signature.</param>
@@ -36,7 +38,26 @@ internal static class PngAnimationDecoder
     /// <returns>Independent sample canvases; an excluded default image retains index zero.</returns>
     internal static PngImageSequence ReadFrames(Stream source, int? maximumFrames, bool skipMetadata,
         CancellationToken token)
-        => ReadCore(source, true, maximumFrames, true, skipMetadata, token);
+    {
+        return ReadCore(source, true, maximumFrames, true, skipMetadata, token);
+    }
+
+    /// <summary>Decodes one authored DDS texture without a compositing canvas or retained previous frame.</summary>
+    /// <param name="source">The original borrowed PNG, with its complete default image at the current position.</param>
+    /// <param name="width">The admitted root width.</param>
+    /// <param name="height">The admitted root height.</param>
+    /// <param name="pixelBytes">Four for RGBA8 or eight for exact little-endian RGBA16, including promoted eight-bit samples.</param>
+    /// <param name="maximumWorkingBytes">The existing DDS allowance, including the destination level and native pixel buffers.</param>
+    /// <param name="token">Cancels framing, native decoding and publication.</param>
+    /// <returns>Owned root samples; two decoded physical images are refused as an animated mip.</returns>
+    internal static ReadOnlyMemory<byte> ReadTexture(Stream source, int width, int height, int pixelBytes,
+        long maximumWorkingBytes, CancellationToken token)
+    {
+        if (pixelBytes is not (4 or 8)) throw new ArgumentOutOfRangeException(nameof(pixelBytes));
+        var result = ReadCore(source, pixelBytes == 4, 2, true, true, token, pixelBytes,
+            maximumWorkingBytes, width, height);
+        return result.Frames[0].Pixels;
+    }
 
     /// <summary>Shares framing and composition while separating complete normalization from bounded sample selection.</summary>
     /// <param name="source">The stable borrowed PNG cursor.</param>
@@ -45,9 +66,14 @@ internal static class PngAnimationDecoder
     /// <param name="samplesOnly">Preserves numeric samples without applying a gray profile.</param>
     /// <param name="skipMetadata">Omits optional metadata parsing in the sample-only route.</param>
     /// <param name="token">Cancels all source and managed work.</param>
+    /// <param name="texturePixelBytes">Optional DDS sample width; zero preserves ordinary frame composition.</param>
+    /// <param name="textureWorkingBytes">The admitted DDS workspace, used only by texture preparation.</param>
+    /// <param name="textureWidth">The already admitted DDS level width.</param>
+    /// <param name="textureHeight">The already admitted DDS level height.</param>
     /// <returns>Decoded independent canvases and any requested metadata.</returns>
     private static PngImageSequence ReadCore(Stream source, bool quantizeToRgba8, int? maximumFrames,
-        bool samplesOnly, bool skipMetadata, CancellationToken token)
+        bool samplesOnly, bool skipMetadata, CancellationToken token, int texturePixelBytes = 0,
+        long textureWorkingBytes = 0, int textureWidth = 0, int textureHeight = 0)
     {
         ArgumentNullException.ThrowIfNull(source);
         token.ThrowIfCancellationRequested();
@@ -55,21 +81,29 @@ internal static class PngAnimationDecoder
         {
             throw new NotSupportedException("PNG animation decoding requires readable, seekable input.");
         }
+
         Span<byte> signature = stackalloc byte[8];
         ReadExactly(source, signature, token);
         if (!signature.SequenceEqual(Signature))
         {
             throw Invalid("Invalid PNG signature.");
         }
-        var header = ReadChunk(source, PngColorProfile.MaximumProfileBytes, false, token);
+
+        var header = ReadChunk(source, PngColorProfile.MaximumProfileBytes, false, token, texturePixelBytes != 0);
         if (header.Type != "IHDR" || header.Data.Length != 13)
         {
             throw Invalid("PNG must begin with IHDR.");
         }
+
         ValidateHeader(header.Data);
         var width = checked((int)BinaryPrimitives.ReadUInt32BigEndian(header.Data));
         var height = checked((int)BinaryPrimitives.ReadUInt32BigEndian(header.Data.AsSpan(4)));
-        var bits = !quantizeToRgba8 && header.Data[8] == 16 ? 16 : 8;
+        if (texturePixelBytes != 0 && (width != textureWidth || height != textureHeight))
+        {
+            throw Invalid("Decoded PNG dimensions differ from the admitted image header.");
+        }
+
+        var bits = texturePixelBytes == 8 || (!quantizeToRgba8 && header.Data[8] == 16) ? 16 : 8;
         _ = CanvasByteCount(width, height, bits / 2);
         var frames = new List<EncodedFrame>();
         var root = new EncodedFrame(width, height);
@@ -106,13 +140,16 @@ internal static class PngAnimationDecoder
                     ? !type.SequenceEqual("IDAT"u8)
                     : type.SequenceEqual("fcTL"u8) || type.SequenceEqual("IEND"u8);
             }
+
             var chunk = prefixComplete
                 ? new Chunk("IEND", [], source.Position, 0, 0)
-                : ReadChunk(source, PngColorProfile.MaximumProfileBytes - retainedMetadataBytes, skipMetadata, token);
+                : ReadChunk(source, PngColorProfile.MaximumProfileBytes - retainedMetadataBytes, skipMetadata, token,
+                    texturePixelBytes != 0);
             if (seenData && chunk.Type != "IDAT")
             {
                 endedIdat = true;
             }
+
             switch (chunk.Type)
             {
                 case "IHDR":
@@ -122,14 +159,19 @@ internal static class PngAnimationDecoder
                     {
                         throw Invalid("Invalid or misplaced PNG animation control.");
                     }
+
                     expectedFrames = ReadPngUInt(chunk.Data);
                     repeatCount = BinaryPrimitives.ReadUInt32BigEndian(chunk.Data.AsSpan(4));
                     if (expectedFrames == 0)
                     {
                         throw Invalid("PNG animation has no frames.");
                     }
-                    NativePngTransform.AdmitCanvases(width, height,
-                        maximumFrames is { } limit ? (int)Math.Min(expectedFrames, (uint)limit) : checked((int)expectedFrames), bits);
+
+                    if (texturePixelBytes == 0)
+                        NativePngTransform.AdmitCanvases(width, height,
+                            maximumFrames is { } limit
+                                ? (int)Math.Min(expectedFrames, (uint)limit)
+                                : checked((int)expectedFrames), bits);
                     hasAnimation = true;
                     break;
                 case "fcTL":
@@ -137,30 +179,37 @@ internal static class PngAnimationDecoder
                     {
                         throw Invalid("PNG frame control has no valid animation declaration.");
                     }
+
                     ValidateSequence(BinaryPrimitives.ReadUInt32BigEndian(chunk.Data), ref nextSequence);
                     if (controls > 0 && current.CompressedBytes == 0)
                     {
                         throw Invalid("PNG frame control replaces a frame without image data.");
                     }
+
                     controls = checked(controls + 1);
                     if (controls > expectedFrames)
                     {
                         throw Invalid("PNG has more frames than declared.");
                     }
+
                     var frame = ReadControl(chunk.Data, width, height);
                     if (controls == 1)
                     {
                         // A default image excluded from animation consumes an additional retained canvas.
-                        var count = (long)expectedFrames + (seenData ? 1 : 0);
-                        NativePngTransform.AdmitCanvases(width, height,
-                            checked((int)(maximumFrames is { } requested ? Math.Min(count, requested) : count)), bits);
+                        var count = expectedFrames + (seenData ? 1 : 0);
+                        if (texturePixelBytes == 0)
+                            NativePngTransform.AdmitCanvases(width, height,
+                                checked((int)(maximumFrames is { } requested ? Math.Min(count, requested) : count)), bits);
                     }
+
                     if (!seenData)
                     {
-                        if (animateRoot || frame.X != 0 || frame.Y != 0 || frame.Width != width || frame.Height != height)
+                        if (animateRoot || frame.X != 0 || frame.Y != 0 || frame.Width != width ||
+                            frame.Height != height)
                         {
                             throw Invalid("The PNG default frame must cover the complete canvas.");
                         }
+
                         animateRoot = true;
                         root = frame;
                         frames[0] = root;
@@ -171,8 +220,10 @@ internal static class PngAnimationDecoder
                         {
                             throw Invalid("PNG frame has no image data.");
                         }
+
                         frames.Add(frame);
                     }
+
                     current = frame;
                     break;
                 case "IDAT":
@@ -180,31 +231,38 @@ internal static class PngAnimationDecoder
                     {
                         throw Invalid("PNG IDAT chunks are not consecutive.");
                     }
+
                     if (header.Data[9] == 3 && !hasPalette)
                     {
                         throw Invalid("Indexed PNG has no palette.");
                     }
+
                     seenData = true;
-                    root.AddData(chunk.PayloadOffset, chunk.Length);
+                    root.AddData(chunk.PayloadOffset, chunk.Length, texturePixelBytes == 0);
                     break;
                 case "fdAT":
                     if (!hasAnimation || !seenData || ReferenceEquals(current, root) || chunk.Length < 4)
                     {
                         throw Invalid("PNG frame data has no preceding frame control.");
                     }
+
                     ValidateSequence(chunk.Sequence, ref nextSequence);
-                    current.AddData(checked(chunk.PayloadOffset + 4), chunk.Length - 4);
+                    current.AddData(checked(chunk.PayloadOffset + 4), chunk.Length - 4,
+                        texturePixelBytes == 0, true);
                     break;
                 case "IEND":
                     if (chunk.Length != 0 || !seenData || root.CompressedBytes == 0 || current.CompressedBytes == 0)
                     {
                         throw Invalid("PNG has no complete image-data layout.");
                     }
+
                     if (!prefixComplete && hasAnimation && controls != expectedFrames)
                     {
                         throw Invalid("PNG animation frame count differs from acTL.");
                     }
-                    NativePngTransform.AdmitCanvases(width, height, frames.Count, bits);
+
+                    if (texturePixelBytes == 0)
+                        NativePngTransform.AdmitCanvases(width, height, frames.Count, bits);
                     var end = source.Position;
                     var result = new PngImageSequence
                     {
@@ -219,14 +277,19 @@ internal static class PngAnimationDecoder
                     };
                     result.Metadata.AddRange(metadata);
                     result.MetadataAfterImageData.UnionWith(metadataAfterData);
-                    var profile = !samplesOnly && quantizeToRgba8 && (result.SourceColorType is 0 or 4) &&
-                        result.Metadata.Any(chunk => chunk.Type == "iCCP")
-                        ? PngColorProfile.ReadPngProfile(result, token) : null;
-                    DecodeFrames(source, header.Data, frames, result, profile, token);
+                    var profile = !samplesOnly && quantizeToRgba8 && result.SourceColorType is 0 or 4 &&
+                                  result.Metadata.Any(chunk => chunk.Type == "iCCP")
+                        ? PngColorProfile.ReadPngProfile(result, token)
+                        : null;
+                    if (texturePixelBytes == 0)
+                        DecodeFrames(source, header.Data, frames, result, profile, token);
+                    else
+                        DecodeTextureFrames(source, header.Data, frames, result, textureWorkingBytes, token);
                     if (profile is not null)
                     {
                         PngColorProfile.ReplaceWithSrgb(result, profile, token);
                     }
+
                     token.ThrowIfCancellationRequested();
                     source.Position = end;
                     token.ThrowIfCancellationRequested();
@@ -236,31 +299,38 @@ internal static class PngAnimationDecoder
                     {
                         break;
                     }
+
                     if (chunk.Type == "PLTE")
                     {
-                        if (hasPalette || hasTransparency || seenData || header.Data[9] is 0 or 4 || chunk.Length is 0 or > 768 || chunk.Length % 3 != 0)
+                        if (hasPalette || hasTransparency || seenData || header.Data[9] is 0 or 4 ||
+                            chunk.Length is 0 or > 768 || chunk.Length % 3 != 0)
                         {
                             throw Invalid("Invalid PNG palette.");
                         }
+
                         paletteEntries = chunk.Length / 3;
                         if (header.Data[9] == 3 && paletteEntries > 1 << header.Data[8])
                         {
                             throw Invalid("PNG palette exceeds its index depth.");
                         }
+
                         hasPalette = true;
                     }
                     else if (chunk.Type == "tRNS")
                     {
-                        if (hasTransparency || seenData || !ValidTransparency(header.Data[9], chunk.Length, paletteEntries))
+                        if (hasTransparency || seenData ||
+                            !ValidTransparency(header.Data[9], chunk.Length, paletteEntries))
                         {
                             throw Invalid("Invalid PNG transparency metadata.");
                         }
+
                         hasTransparency = true;
                     }
                     else if ((chunk.Type[0] & 32) == 0)
                     {
                         throw Invalid("Unknown critical PNG chunk: " + chunk.Type);
                     }
+
                     ValidateMetadata(chunk.Type, chunk.Data, header.Data, metadata, hasPalette, seenData);
                     ValidateCompressedMetadata(chunk.Type, chunk.Data, ref expandedMetadataBytes, token);
                     retainedMetadataBytes = checked(retainedMetadataBytes + chunk.Data.Length + 12);
@@ -268,6 +338,7 @@ internal static class PngAnimationDecoder
                     {
                         metadataAfterData.Add(metadata.Count);
                     }
+
                     metadata.Add((chunk.Type, chunk.Data));
                     break;
             }
@@ -285,6 +356,7 @@ internal static class PngAnimationDecoder
                 throw Invalid("PNG color metadata is duplicated or misplaced.");
             }
         }
+
         if (type is "pHYs" or "bKGD" or "hIST")
         {
             if (imageData || previous.Any(chunk => chunk.Type == type))
@@ -292,6 +364,7 @@ internal static class PngAnimationDecoder
                 throw Invalid("PNG sample metadata is duplicated or misplaced.");
             }
         }
+
         var valid = type switch
         {
             "cHRM" => data.Length == 32,
@@ -301,16 +374,17 @@ internal static class PngAnimationDecoder
             "mDCV" => data.Length == 24,
             "cLLI" => data.Length == 8,
             "pHYs" => data.Length == 9 && data[8] <= 1,
-            "bKGD" => data.Length == (header[9] switch { 3 => 1, 0 or 4 => 2, _ => 6 }) && (header[9] != 3 || palette),
+            "bKGD" => data.Length == header[9] switch { 3 => 1, 0 or 4 => 2, _ => 6 } && (header[9] != 3 || palette),
             "hIST" => palette && data.Length == previous.First(chunk => chunk.Type == "PLTE").Data.Length / 3 * 2,
-            "sBIT" => data.Length == (header[9] switch { 0 => 1, 2 or 3 => 3, 4 => 2, _ => 4 }) &&
-                data.All(bits => bits > 0 && bits <= (header[9] == 3 ? 8 : header[8])),
+            "sBIT" => data.Length == header[9] switch { 0 => 1, 2 or 3 => 3, 4 => 2, _ => 4 } &&
+                      data.All(bits => bits > 0 && bits <= (header[9] == 3 ? 8 : header[8])),
             _ => true
         };
         if (!valid)
         {
             throw Invalid("Invalid PNG metadata payload: " + type);
         }
+
         if (type == "bKGD")
         {
             if (header[9] == 3)
@@ -341,6 +415,7 @@ internal static class PngAnimationDecoder
         {
             throw Invalid("PNG dimensions must be positive.");
         }
+
         var validDepth = header[9] switch
         {
             0 => header[8] is 1 or 2 or 4 or 8 or 16,
@@ -355,13 +430,16 @@ internal static class PngAnimationDecoder
     }
 
     /// <summary>Checks the transparency shape required by the original color type.</summary>
-    private static bool ValidTransparency(byte colorType, int length, int paletteEntries) => colorType switch
+    private static bool ValidTransparency(byte colorType, int length, int paletteEntries)
     {
-        0 => length == 2,
-        2 => length == 6,
-        3 => paletteEntries > 0 && length > 0 && length <= paletteEntries,
-        _ => false
-    };
+        return colorType switch
+        {
+            0 => length == 2,
+            2 => length == 6,
+            3 => paletteEntries > 0 && length > 0 && length <= paletteEntries,
+            _ => false
+        };
+    }
 
     /// <summary>Reads the restricted four-byte integer used by PNG dimensions and animation controls.</summary>
     private static uint ReadPngUInt(ReadOnlySpan<byte> bytes)
@@ -371,6 +449,7 @@ internal static class PngAnimationDecoder
         {
             throw Invalid("PNG integer exceeds its specified range.");
         }
+
         return value;
     }
 
@@ -381,6 +460,7 @@ internal static class PngAnimationDecoder
         {
             throw Invalid("PNG animation sequence is discontinuous.");
         }
+
         expected++;
     }
 
@@ -391,10 +471,12 @@ internal static class PngAnimationDecoder
         var height = (int)ReadPngUInt(data.AsSpan(8));
         var x = (int)ReadPngUInt(data.AsSpan(12));
         var y = (int)ReadPngUInt(data.AsSpan(16));
-        if (width == 0 || height == 0 || (long)x + width > canvasWidth || (long)y + height > canvasHeight || data[24] > 2 || data[25] > 1)
+        if (width == 0 || height == 0 || (long)x + width > canvasWidth || (long)y + height > canvasHeight ||
+            data[24] > 2 || data[25] > 1)
         {
             throw Invalid("Invalid PNG animation frame rectangle or operation.");
         }
+
         return new EncodedFrame(width, height)
         {
             X = x,
@@ -408,7 +490,7 @@ internal static class PngAnimationDecoder
 
     /// <summary>Reads and validates a complete chunk while retaining compressed image data only as source ranges.</summary>
     private static Chunk ReadChunk(Stream source, int remainingMetadataBytes, bool skipMetadata,
-        CancellationToken token)
+        CancellationToken token, bool criticalCrcOnly = false)
     {
         Span<byte> header = stackalloc byte[8];
         ReadExactly(source, header, token);
@@ -420,6 +502,7 @@ internal static class PngAnimationDecoder
                 throw Invalid("Invalid PNG chunk type.");
             }
         }
+
         var type = Encoding.ASCII.GetString(header[4..]);
         if ((type == "IHDR" && length != 13) || (type == "acTL" && length != 8) ||
             (type == "fcTL" && length != 26) || (type == "IEND" && length != 0) ||
@@ -427,11 +510,13 @@ internal static class PngAnimationDecoder
         {
             throw Invalid("PNG control chunk has an invalid length.");
         }
+
         var offset = source.Position;
         if (offset < 0 || length > source.Length - offset - 4)
         {
             throw Invalid("Truncated PNG chunk.");
         }
+
         var retained = type is not ("IDAT" or "fdAT");
         var metadata = type is not ("IHDR" or "acTL" or "fcTL" or "IEND" or "IDAT" or "fdAT");
         if (skipMetadata && metadata && type is not ("PLTE" or "tRNS") && (type[0] & 32) != 0)
@@ -441,14 +526,17 @@ internal static class PngAnimationDecoder
             token.ThrowIfCancellationRequested();
             return new Chunk(type, [], offset, length, 0);
         }
+
         if (metadata && (long)length + 12 > remainingMetadataBytes)
         {
             throw new NotSupportedException("PNG metadata exceeds the aggregate sixteen-MiB allowance.");
         }
+
         if (retained && length > Array.MaxLength)
         {
             throw new NotSupportedException("PNG metadata exceeds the managed array limit.");
         }
+
         var data = retained ? new byte[length] : [];
         Span<byte> buffer = stackalloc byte[4096];
         var crc = UpdateCrc(uint.MaxValue, header[4..]);
@@ -462,14 +550,18 @@ internal static class PngAnimationDecoder
             {
                 sequence = BinaryPrimitives.ReadUInt32BigEndian(target);
             }
+
             crc = UpdateCrc(crc, target);
             done += count;
         }
+
         ReadExactly(source, header[..4], token);
-        if (BinaryPrimitives.ReadUInt32BigEndian(header) != ~crc)
+        if ((!criticalCrcOnly || type is "IHDR" or "PLTE" or "IDAT") &&
+            BinaryPrimitives.ReadUInt32BigEndian(header) != ~crc)
         {
             throw Invalid("PNG chunk CRC does not match its payload.");
         }
+
         return new Chunk(type, data, offset, length, sequence);
     }
 
@@ -481,11 +573,13 @@ internal static class PngAnimationDecoder
         {
             return;
         }
+
         var keywordEnd = data.AsSpan().IndexOf((byte)0);
         if (keywordEnd is < 1 or > 79 || keywordEnd + 2 > data.Length)
         {
             throw Invalid("PNG metadata has an invalid keyword or compression header.");
         }
+
         var offset = keywordEnd + 2;
         var compressed = true;
         if (type == "iTXt")
@@ -494,6 +588,7 @@ internal static class PngAnimationDecoder
             {
                 throw Invalid("PNG international text has an invalid compression header.");
             }
+
             compressed = data[keywordEnd + 1] != 0;
             offset++;
             for (var field = 0; field < 2; field++)
@@ -503,6 +598,7 @@ internal static class PngAnimationDecoder
                 {
                     throw Invalid("PNG international text has an unterminated language or keyword.");
                 }
+
                 offset = checked(offset + end + 1);
             }
         }
@@ -510,15 +606,18 @@ internal static class PngAnimationDecoder
         {
             throw Invalid("PNG metadata uses an unsupported compression method.");
         }
+
         if (!compressed)
         {
             return;
         }
-        if (data.Length - offset < 6 || (data[offset] & 15) != 8 || (data[offset] >> 4) > 7 ||
+
+        if (data.Length - offset < 6 || (data[offset] & 15) != 8 || data[offset] >> 4 > 7 ||
             ((data[offset] << 8) | data[offset + 1]) % 31 != 0 || (data[offset + 1] & 32) != 0)
         {
             throw Invalid("PNG compressed metadata has no valid zlib header and trailer.");
         }
+
         try
         {
             using var input = new MemoryStream(data, offset, data.Length - offset, false);
@@ -535,18 +634,23 @@ internal static class PngAnimationDecoder
                 {
                     break;
                 }
+
                 expandedBytes = checked(expandedBytes + read);
                 if (expandedBytes > PngColorProfile.MaximumProfileBytes)
                 {
-                    throw new NotSupportedException("Expanded PNG metadata exceeds the aggregate sixteen-MiB allowance.");
+                    throw new NotSupportedException(
+                        "Expanded PNG metadata exceeds the aggregate sixteen-MiB allowance.");
                 }
+
                 foreach (var value in buffer[..read])
                 {
                     checksumLow = (checksumLow + value) % 65521;
                     checksumHigh = (checksumHigh + checksumLow) % 65521;
                 }
             }
-            if (((checksumHigh << 16) | checksumLow) != BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(data.Length - 4)))
+
+            if (((checksumHigh << 16) | checksumLow) !=
+                BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(data.Length - 4)))
             {
                 throw Invalid("PNG compressed metadata has an invalid Adler checksum.");
             }
@@ -556,6 +660,32 @@ internal static class PngAnimationDecoder
             // This input is owned metadata, so an original caller I/O error cannot be mistaken for format damage.
             throw new InvalidImageContentException("Invalid compressed PNG metadata.", error);
         }
+    }
+
+    /// <summary>Validates at most two raw patches sequentially; only a single default image can become a DDS mip.</summary>
+    private static void DecodeTextureFrames(Stream source, byte[] header, List<EncodedFrame> frames,
+        PngImageSequence result, long maximumWorkingBytes, CancellationToken token)
+    {
+        // The DDS destination is already alive. Unlike playback, texture admission needs neither a canvas nor
+        // a retained predecessor. Multiple frames are decoded sequentially only to retain malformed-frame refusal.
+        var available = checked(maximumWorkingBytes -
+                                (long)result.Width * result.Height * (result.BitsPerSample / 2));
+        if (frames.Count != 1)
+        {
+            foreach (var frame in frames)
+            {
+                token.ThrowIfCancellationRequested();
+                _ = DecodePatch(source, header, frame, result, null, token, available, true);
+            }
+
+            token.ThrowIfCancellationRequested();
+            throw new NotSupportedException("Animated PNGs cannot represent one authored DDS mip level.");
+        }
+
+        result.Frames.Add(new PngImageFrame
+        {
+            Pixels = DecodePatch(source, header, frames[0], result, null, token, available, true)
+        });
     }
 
     /// <summary>Constructs complete canvases while retaining only one reconstructed encoded frame at a time.</summary>
@@ -590,8 +720,10 @@ internal static class PngAnimationDecoder
                 {
                     canvas = previous;
                 }
+
                 animationIndex++;
             }
+
             result.Frames.Add(new PngImageFrame
             {
                 Pixels = pixels,
@@ -605,7 +737,8 @@ internal static class PngAnimationDecoder
 
     /// <summary>Presents the current compressed frame through borrowed ranges and small required PNG envelopes.</summary>
     private static byte[] DecodePatch(Stream source, byte[] header, EncodedFrame frame,
-        PngImageSequence result, byte[]? profile, CancellationToken token)
+        PngImageSequence result, byte[]? profile, CancellationToken token, long maximumWorkingBytes = long.MaxValue,
+        bool compactChunks = false)
     {
         _ = CanvasByteCount(frame.Width, frame.Height, result.BitsPerSample / 2);
         using var prefix = new MemoryStream();
@@ -621,20 +754,30 @@ internal static class PngAnimationDecoder
                 WriteChunk(prefix, type, data, token);
             }
         }
-        using var encoded = new PngFrameReadStream(source, prefix.ToArray(), frame.Ranges, token);
+
+        using var encoded = compactChunks
+            ? new PngFrameReadStream(source, prefix.ToArray(), frame.DataStart, frame.DataEnd,
+                frame.CompressedBytes, frame.IsFrameData, token)
+            : new PngFrameReadStream(source, prefix.ToArray(), frame.Ranges, token);
         if (profile is not null)
         {
             return NativePngTransform.DecodeProfiledPngPatch(encoded, frame.Width, frame.Height, profile, token);
         }
+
         return result.BitsPerSample == 16
-            ? CopyPixels(StaticImagePixels.DecodeRgba16(encoded, frame.Width, frame.Height, long.MaxValue, token).Pixels.Span, token)
-            : CopyPixels(StaticImagePixels.Decode(encoded, "PNG", frame.Width, frame.Height, long.MaxValue, token).Pixels.Span, token);
+            ? CopyPixels(
+                StaticImagePixels.DecodeRgba16(encoded, frame.Width, frame.Height, maximumWorkingBytes, token).Pixels.Span,
+                token)
+            : CopyPixels(
+                StaticImagePixels.Decode(encoded, "PNG", frame.Width, frame.Height, maximumWorkingBytes, token).Pixels.Span,
+                token);
     }
 
     /// <summary>Uses the common PNG chunk writer without duplicating a raster encoder.</summary>
     private static void WriteChunk(Stream output, string type, ReadOnlyMemory<byte> data, CancellationToken token)
     {
-        RawPngEncoder.WriteChunkAsync(output, Encoding.ASCII.GetBytes(type), data, token).AsTask().GetAwaiter().GetResult();
+        RawPngEncoder.WriteChunkAsync(output, Encoding.ASCII.GetBytes(type), data, token).AsTask().GetAwaiter()
+            .GetResult();
     }
 
     /// <summary>Applies SOURCE or exact-integer straight-alpha OVER at the sequence's chosen sample precision.</summary>
@@ -654,6 +797,7 @@ internal static class PngAnimationDecoder
                 {
                     token.ThrowIfCancellationRequested();
                 }
+
                 var from = patch.AsSpan(input + x * pixelBytes, pixelBytes);
                 var to = canvas.AsSpan(destination + x * pixelBytes, pixelBytes);
                 var alpha = Sample(from[(3 * channelBytes)..], word);
@@ -662,10 +806,12 @@ internal static class PngAnimationDecoder
                     from.CopyTo(to);
                     continue;
                 }
+
                 if (alpha == 0)
                 {
                     continue;
                 }
+
                 var backgroundAlpha = Sample(to[(3 * channelBytes)..], word);
                 var denominator = alpha * maximum + backgroundAlpha * (maximum - alpha);
                 for (var channel = 0; channel < 3; channel++)
@@ -675,14 +821,17 @@ internal static class PngAnimationDecoder
                                     Sample(to[start..], word) * backgroundAlpha * (maximum - alpha);
                     PutSample(to[start..], (numerator + denominator / 2) / denominator, word);
                 }
+
                 PutSample(to[(3 * channelBytes)..], (denominator + maximum / 2) / maximum, word);
             }
         }
     }
 
     /// <summary>Reads one owned RGBA channel without changing precision.</summary>
-    private static ulong Sample(ReadOnlySpan<byte> data, bool word) =>
-        word ? BinaryPrimitives.ReadUInt16LittleEndian(data) : data[0];
+    private static ulong Sample(ReadOnlySpan<byte> data, bool word)
+    {
+        return word ? BinaryPrimitives.ReadUInt16LittleEndian(data) : data[0];
+    }
 
     /// <summary>Stores one rounded channel in the owned output layout.</summary>
     private static void PutSample(Span<byte> data, ulong value, bool word)
@@ -703,7 +852,8 @@ internal static class PngAnimationDecoder
     {
         for (var y = 0; y < frame.Height; y++)
         {
-            var row = canvas.AsSpan(checked(((y + frame.Y) * width + frame.X) * pixelBytes), checked(frame.Width * pixelBytes));
+            var row = canvas.AsSpan(checked(((y + frame.Y) * width + frame.X) * pixelBytes),
+                checked(frame.Width * pixelBytes));
             for (var position = 0; position < row.Length;)
             {
                 token.ThrowIfCancellationRequested();
@@ -725,6 +875,7 @@ internal static class PngAnimationDecoder
             pixels.Slice(offset, count).CopyTo(copy.AsSpan(offset));
             offset += count;
         }
+
         return copy;
     }
 
@@ -736,6 +887,7 @@ internal static class PngAnimationDecoder
         {
             throw new NotSupportedException("PNG canvas exceeds the managed array limit.");
         }
+
         return checked((int)(pixels * pixelBytes));
     }
 
@@ -751,6 +903,7 @@ internal static class PngAnimationDecoder
             {
                 throw Invalid("Truncated PNG datastream.");
             }
+
             target = target[read..];
         }
     }
@@ -762,6 +915,7 @@ internal static class PngAnimationDecoder
         {
             crc = CrcTable[(crc ^ value) & 255] ^ (crc >> 8);
         }
+
         return crc;
     }
 
@@ -776,13 +930,18 @@ internal static class PngAnimationDecoder
             {
                 crc = (crc >> 1) ^ ((crc & 1) != 0 ? 0xedb88320U : 0);
             }
+
             table[value] = crc;
         }
+
         return table;
     }
 
     /// <summary>Creates a framing failure distinct from a native pixel decoder failure.</summary>
-    private static InvalidImageContentException Invalid(string message) => new(message);
+    private static InvalidImageContentException Invalid(string message)
+    {
+        return new InvalidImageContentException(message);
+    }
 
     /// <summary>Retains one source chunk's ownership or compressed byte range.</summary>
     private sealed record Chunk(string Type, byte[] Data, long PayloadOffset, int Length, uint Sequence);
@@ -799,13 +958,23 @@ internal static class PngAnimationDecoder
         internal byte DisposalMethod { get; init; }
         internal byte BlendMethod { get; init; }
         internal long CompressedBytes { get; private set; }
+        internal long DataStart { get; private set; } = -1;
+        internal long DataEnd { get; private set; }
+        internal bool IsFrameData { get; private set; }
         internal List<(long Offset, int Length)> Ranges { get; } = [];
 
         /// <summary>Records one compressed range, preserving checked aggregate extent.</summary>
-        internal void AddData(long offset, int length)
+        internal void AddData(long offset, int length, bool retainRange = true, bool frameData = false)
         {
+            if (DataStart < 0)
+            {
+                DataStart = checked(offset - (frameData ? 12 : 8));
+                IsFrameData = frameData;
+            }
+
+            DataEnd = checked(offset + length + 4);
             CompressedBytes = checked(CompressedBytes + length);
-            Ranges.Add((offset, length));
+            if (retainRange) Ranges.Add((offset, length));
         }
     }
 }

@@ -1,15 +1,25 @@
 # Native image source and relink guide
 
-**Restoration status, November 11, 2026: recovery of the local material set is
-open.** The October checkpoint recorded an assembled set, but the old
-`TestOutput` material directory was not restored after the Windows reinstall.
-The documented
-`TestOutput/deadline-platform-20261024/magick-relink-inputs/inventory-provenance.json`,
-its 21 retained inputs and the linked October 27/28 attachment receipts are absent
-from this checkout. No alternate retained location is known. Recover those exact
-existing files and verify their recorded identities and links before claiming
-local readiness; do not substitute a new manifest for the missing evidence.
-Historical replacement checks remain scoped to their recorded inputs.
+**Restoration status, November 11, 2026: the pinned material inputs are recovered;
+reconstructed receiver commands remain unverified.** The old `TestOutput`
+directory was not restored after the Windows reinstall. The existing location
+`TestOutput/deadline-platform-20261024/magick-relink-inputs/` now holds all 15
+source archives, both dependency archives, the Configure executable and the
+unchanged package notice: 343,917,557 bytes before the guide, instructions and
+current manifest. Commit ZIP roots/comments, archive integrity and recorded
+release/package hashes were checked; the 15 source ZIPs total the recorded
+104,150,418 bytes. Individual source ZIP hashes are current observations, since
+the historical manifest is unavailable.
+
+`inventory-provenance.json` records those recovered identities. The original
+authored receiver instructions were unavailable, so `receiver-windows-x64.md`
+was reconstructed from the pinned sources and is explicitly unverified. No
+downloaded tool, native build or replacement test was run. Check those commands
+and the final delivery links/layout before claiming local readiness. This
+current manifest does not recreate a historical receipt; restoring the October
+27/28 attachment receipts, old logs or diagnostic receiver binaries is not a
+readiness prerequisite. Historical replacement checks retain their recorded
+scope and do not qualify the reconstructed commands.
 
 The set has not been attached to an application release or public download.
 This guide does not supply the archives by itself. The distributor must provide
@@ -48,7 +58,7 @@ every upstream build.
 
 ## Required material layout
 
-The planned layout reuses the retained files without duplicating source trees:
+The recovered layout retains the original inputs without duplicating source trees:
 
 ```text
 image-native-relink.md
@@ -150,11 +160,13 @@ recipient has received the application yet.
 1. Verify the material manifest. Stage source archives into a new work directory
    outside the bundle, installed application and package cache. Strip only each
    recorded archive root. Keep original inputs unchanged.
-2. Follow `receiver-windows-x64.md`. It gives Windows source-project generation,
-   serial build/link commands, and Linux configure/CMake commands with explicit
-   archive search paths and required private headers. It also records the exact
-   covered-family order, generated GLib tools, Cairo configuration substitution,
-   and refusal of implicit fallback downloads. Modify the chosen library and
+2. Review `receiver-windows-x64.md` and validate its reconstructed commands in a
+   disposable work directory before relying on them. It gives a bounded lqr
+   Windows source-project generation/relink recipe and Linux configure/CMake
+   recipe, explicit archive search paths and required private headers. Its
+   broader-family notes identify the pinned build order, generated GLib tools,
+   Cairo configuration substitution and refusal of implicit fallback downloads;
+   those additional family builds are also unverified. Modify the chosen library and
    retain the changes and dates required by its terms. Rebuild that library and
    source-dependent consumers, then ImageMagick and Magick.Native. Compatible
    unchanged relink inputs may be retained.
@@ -195,8 +207,8 @@ requires GLIBC 2.38, versus symbols through 2.29 in the stock library, and is no
 selected for distribution. Choose a toolchain compatible with the target platform
 when producing a recipient replacement.
 
-Remaining work is concrete: recover and verify the recorded material set, then
-attach that set and source-access instructions to the selected release, preserve
+Remaining work is concrete: validate the reconstructed receiver commands, bind
+the recovered set and source-access instructions to the selected release, preserve
 applicable component/tool/platform
 terms, and inspect the final published files and access links. No currently observed
 missing modification is being held open as an additional source-reconstruction gate. Local retention and this guide do not

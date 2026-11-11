@@ -3,16 +3,26 @@
 ## Native-image material recovery after restoration, November 11
 
 The October source/relink assembly and replacement checks below are historical
-checkpoints. The old `TestOutput` directory was not restored after the Windows
-reinstall. Its documented
-`TestOutput/deadline-platform-20261024/magick-relink-inputs/inventory-provenance.json`,
-21 retained inputs and October 27/28 attachment receipts are absent from this
-checkout; no alternate retained location is known. The recorded hashes and
-acceptance limits below remain unchanged, but they do not establish current
-local availability. Recover the exact existing materials and receipts, verify
-their identities against the recorded inventory, and check the final links and
-layout before local readiness. This recovery remains open; no replacement
-inventory, new build result or completed delivery is claimed here.
+checkpoints. After the Windows reinstall omitted the old `TestOutput` directory,
+the required inputs were recovered at
+`TestOutput/deadline-platform-20261024/magick-relink-inputs/`: 15 source ZIPs,
+both dependency ZIPs, the Configure executable and the original package notice,
+343,917,557 bytes before the accompanying text files. The source ZIPs match
+their pinned commit roots/comments and total the recorded 104,150,418 bytes;
+their individual SHA-256 values are current observations. Recorded release
+asset, package, stock-native and notice hashes were verified. The 88 MB NuGet
+package and stock binaries remain in the existing cache rather than being copied.
+
+The current `inventory-provenance.json` identifies the recovered files and
+unchanged inputs. The missing authored receiver instructions were reconstructed
+from the pinned sources in `receiver-windows-x64.md`; those commands remain
+unverified. No downloaded tool, native build or replacement test was executed.
+Validate the reconstructed commands, bind the selected application identities
+and check the final movable layout before local readiness. The recorded hashes
+and historical acceptance limits below remain unchanged. A current manifest is
+not a reconstructed historical receipt: restoring the October 27/28 attachment
+receipts, old build logs or diagnostic receiver binaries is not a readiness
+prerequisite. This recovery claims no new build result or completed delivery.
 
 ## Win2D source-package adoption candidate, October 24
 

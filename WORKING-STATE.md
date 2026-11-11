@@ -1,6 +1,6 @@
 # Shared Foundation completion record
 
-Updated October 29, 2026 (America/Chicago). **Target November 1; hard deadline
+Updated November 10, 2026 (America/Chicago). **Target November 1; hard deadline
 November 14. Whole milestones accepted: 1 of 6 (M1, October 24).** This is the one authoritative
 current checklist. The owner approved the deadline plan on October 23; earlier
 sequencing and status tables are historical references, not competing backlogs.
@@ -14,10 +14,10 @@ packages and releases remain separately authorized.
 
 October 25 owner priority: **mesh and map rendering and their thumbnails, including
 complete actors, take precedence in the feature lanes.** Use the existing CLI and
-windowless capture paths while the owner is at the computer. Latest owner permission:
-GUI testing is authorized October29 until the owner returns. Foundation is
-using the current qualified BMT build for a bounded rendering, picking and actor
-gallery acceptance batch. Do not change Windows settings. During away windows, run unattended checks: do not ask the
+windowless capture paths while the owner is at the computer.
+The October29 GUI window is historical; after the Windows reinstall, current work
+uses CLI and windowless checks until a new desktop window is available.
+Do not change Windows settings. During away windows, run unattended checks: do not ask the
 owner to operate pickers. Confirm dialog focus and try supported filename-field
 keyboard entry; if input is rejected, defer that check and continue independent work.
 CLI and GUI should expose the same supported operations wherever
@@ -32,8 +32,9 @@ Microsoft/Figma/Shneiderman principles support these choices. NMT's observed
 300px preview in a 1436px window was repaired at NMT9d4c5afb and verified near490px. Camera fit and
 native thumbnail availability are separate correctness gates; hiding side panes
 alone does not close either. REA is an optional investigation tool for specific
-unresolved game bindings, not an actor-construction implementation; no installation
-or new reverse-engineering workflow has been started.
+unresolved game bindings, not an actor-construction implementation. REA6.8.0 is
+installed and its local MCP handshake passed; this chat still needs to acquire its
+tools after restart. Native decompilation prerequisites remain separate.
 
 ## Schedule and closure rules
 
@@ -122,7 +123,62 @@ remains unsupported as a reliable completion forecast. Animated-export bounds,
 remaining game/domain qualification and full quality closure threaten November14;
 feature scope and the November7 implementation gate remain unchanged.
 
-## Current work - October 29
+## Current work - November 10
+
+**Resumed after the Windows reinstall.** The owner explicitly resumed the existing
+goal. The November1 target was missed; November14 remains the hard deadline with
+five whole milestones open and the November7 feature gate missed. The remaining feature, quality and integrated
+acceptance scope makes that deadline at serious risk; no scope or tolerance has
+been reduced. Historical acceptance below retains its recorded source and date.
+
+The canonical repositories and exact consumer pins survived. Shared9a6900f7,
+BMT4496d9cba/pin8afe6a75, AWEc37d4e77, NMT2fe13c71 and OTVb9d33898 remain the
+restored checkpoints. Preserve the large inherited Shared/NMT formatter changes
+and BMT's unrelated AGENTS.md and ActorSpeechScenePreparationRetailTests.cs.
+The owner intentionally omitted TestOutput; do not restore its bulk or treat its
+missing logs as current evidence. Old process IDs, build reservations and GUI
+permissions are historical. The review server is not running. On the owner's
+confirmation that Bethesda resumed, Foundation re-registered its existing thread
+with the live canonical listener (watcher4380); Bethesda's external registration
+is present. The claimed UI paths and serial build window are published there.
+
+The inherited18-path BMT native UI batch is committed as3842b1a (compact inventory,
+separate Dialogue Views and searchable animation discovery). Both unrelated BMT
+files and exact Shared8afe6a75 remain unchanged. Source-lifetime review and the
+focused portable checks pass; desktop acceptance remains open.
+Review found and corrected missing behavior: the NIF
+Animation tab now filters discovered catalog rows while retaining original indices
+and clearing filtered-out selections. The first resumed build stopped before restore
+or compilation because only SDK11.0.100 was installed. SDK10.0.404 then failed locked
+restore because it changes the implicit ILLink package from10.0.12 to10.0.15.
+Exact SDK10.0.401 is installed at C:/dev/tools/dotnet10.0.401. Locked portable build
+passes86warnings/0errors; the focused UI cohort passes85cases with0failures and
+1intentionally skipped baseline generator. The first Windows build passed and
+produced the application plus127shader permutations. Its deployed Win2D native
+DLL is verified x64. Review then found routine inventory provenance still above
+the table: three informational notices are now suppressed, and mode/seed/level
+details sit inside the existing collapsed preview options. Actual failure notices
+remain. The final affected Windows build passes51warnings/0errors in8m43.40s;
+portable tests are retained because their compiled behavior did not change.
+Logs are BMT TestOutput/resume-20261110/ui-tests.log and
+windows-final-msbuild.log. No SDK/test child remains from this batch; the serial
+build window is released. Existing ImageSharp advisories and other diagnostic
+debt remain open; these Fast builds do not close M6. GUI acceptance and current
+Linux qualification remain pending.
+No lock file or persistent PATH was changed.
+The unused C:/dev/tools/dotnet10 (10.0.404) remains because automatic approval review
+blocked its bounded cleanup without a specific reason; do not bypass that rejection.
+Per the owner's new cleanup rule, exact deferred paths go in pending-cleanup.csv
+(one Path field per line). tools/scripts/clear-pending-cleanup.ps1 previews by default;
+the owner runs -Apply to delete and remove successful/absent entries. -WhatIf preserves
+the queue. Root/reparse/CSV validation and non-destructive checks pass; no actual
+deletion was performed. Sharedad1c8f6 commits only the CSV and script. The unused
+SDK is the first queued entry.
+C++x64, Windows SDK, Node/npm, Blender and the retained local Win2D package are
+available. Linux validation waits for a WSL distribution; no incidental WSL
+startup is needed. Record new results here, keeping temporary output bounded.
+
+## Previous checkpoint - October 29
 
 **Owner UI direction, October 29 (current acceptance criteria for rows 3/6/14/16/20):**
 Future GUI review captures must be actual 1920x1080 or larger, with the navigation

@@ -30,7 +30,14 @@ public sealed class SceneGranny2NormalizedPointImageTests
         var original = Original(plain, coefficients);
         var baseline = original.ToArray();
         var result = original.ToArray();
+        var evidence = Assert.IsType<SceneGranny2NormalizedRotationEvidence>(tagged.NormalizedRotationEvidence);
+        Assert.True(evidence.HasSeparatedErrors);
+        var legacyFrame = new SceneGranny2FrameBounds(tagged.Lanes, tagged.Components, tagged.Precision,
+            tagged.RotationSigns, [], tagged.SseRotationImage!.ToArray(),
+            new SceneGranny2NormalizedRotationEvidence(evidence.Raw, evidence.SseErrors));
+        var legacy = original.ToArray();
         Assert.True(SceneGranny2SsePointImages.TryContract(plain, coefficients, baseline, token));
+        Assert.True(SceneGranny2SsePointImages.TryContract(legacyFrame, coefficients, legacy, token));
         Assert.True(SceneGranny2SsePointImages.TryContract(tagged, coefficients, result, token));
         Assert.True(Width(result[0]) < .8 * Width(baseline[0]),
             $"Complete normalized point width {Width(result[0]):R} must improve prior point width {Width(baseline[0]):R}.");
@@ -38,6 +45,8 @@ public sealed class SceneGranny2NormalizedPointImageTests
         {
             Assert.True(result[axis].Low >= baseline[axis].Low);
             Assert.True(result[axis].High <= baseline[axis].High);
+            Assert.True(result[axis].Low >= legacy[axis].Low);
+            Assert.True(result[axis].High <= legacy[axis].High);
         }
         foreach (var z in Samples(raw[2]))
             foreach (var w in Samples(raw[3]))
@@ -46,6 +55,141 @@ public sealed class SceneGranny2NormalizedPointImageTests
         Assert.Equal(plain.SseRotationImage, tagged.SseRotationImage);
         Assert.Null(plain.NormalizedRotationEvidence);
         Assert.NotNull(tagged.NormalizedRotationEvidence);
+    }
+
+    /// <summary>A point on the raw rotation axis cancels a common radial error without erasing its off-axis effect.</summary>
+    [Fact]
+    public void CommonFactorResidualCancelsForAnAxialPoint()
+    {
+        Bound[] raw = [Bound.Exact(.5), Bound.Exact(.5), Bound.Exact(.5), Bound.Exact(.5)];
+        const double factorError = 1d / 1024;
+        var evidence = new SceneGranny2NormalizedRotationEvidence(raw, new double[9], factorError,
+            new double[4], new double[9]);
+        var token = TestContext.Current.CancellationToken;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.True(SceneGranny2SsePointImages.TryEncloseNormalizationResidual(evidence,
+                Point(new Vector3(.5f)), axis, [], out var radial, token));
+            Assert.InRange(0, radial.Low, radial.High);
+            Assert.True(radial.Magnitude() < 1e-14,
+                "The common factor must cancel on the rotation axis before independent errors are charged.");
+        }
+
+        Assert.True(SceneGranny2SsePointImages.TryEncloseNormalizationResidual(evidence,
+            Point(Vector3.UnitX), 0, [], out var offAxis, token));
+        // Exact diagonal is 1 - (1+e)^2 here; the ideal normalized diagonal is zero.
+        Assert.InRange(-2 * factorError - factorError * factorError, offAxis.Low, offAxis.High);
+        Assert.InRange(2 * factorError - factorError * factorError, offAxis.Low, offAxis.High);
+    }
+
+    /// <summary>Independent stores and SSE execution remain bounded after radial cancellation and linear projection.</summary>
+    /// <param name="negate">Global raw sign; symmetric component residuals must remain valid for both signs.</param>
+    /// <param name="projected">Whether to retain a non-orthonormal stored Float32 output transform.</param>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void IndependentResidualsSurviveRadialCancellation(bool negate, bool projected)
+    {
+        var sign = negate ? -1d : 1d;
+        var raw = Enumerable.Repeat(Bound.Exact(sign * .5), 4).ToArray();
+        const double factorError = 1d / 1024;
+        var point = Point(new Vector3(.5f));
+        // Actual stored output coefficients are not replaced by their nearby exact axis permutation.
+        double[] projection = [1, 0, 0, 0, -1.3435885648505064e-7, 1.0000001192092896,
+            0, -1.0000001192092896, -1.3435885648505064e-7];
+        for (var errorCase = 0; errorCase < 3; errorCase++)
+        {
+            double[] componentErrors = errorCase == 1 ? new double[4] : [1d / 4096, 1d / 8192, 1d / 16384, 1d / 32768];
+            var sseErrors = new double[9];
+            if (errorCase != 0) sseErrors[3] = 1d / 33554432;
+            var evidence = new SceneGranny2NormalizedRotationEvidence(raw, new double[9], factorError,
+                componentErrors, sseErrors);
+            for (var axis = 0; axis < 3; axis++)
+            {
+                Bound[] column = projected
+                    ? [Bound.Exact(projection[axis]), Bound.Exact(projection[3 + axis]), Bound.Exact(projection[6 + axis])]
+                    : [];
+                Assert.True(SceneGranny2SsePointImages.TryEncloseNormalizationResidual(evidence, point, axis,
+                    column, out var residual, TestContext.Current.CancellationToken));
+                foreach (var factorSign in new[] { -1, 1 })
+                for (var corner = 0; corner < 16; corner++)
+                foreach (var sseSign in new[] { -1, 1 })
+                {
+                    var q = new double[4];
+                    for (var lane = 0; lane < 4; lane++)
+                        q[lane] = sign * .5 * (1 + factorSign * factorError) +
+                                  ((corner & (1 << lane)) == 0 ? -1 : 1) * componentErrors[lane];
+                    // Independent ordinary matrix polynomial, rather than the residual's factored expression.
+                    var actual = MatrixPointCoordinate(q, axis, column);
+                    var reference = projected ? .5 * (column[0].Low + column[1].Low + column[2].Low) : .5;
+                    var sseLoss = .5 * sseSign * sseErrors[3] * (projected ? column[0].Low : axis == 0 ? 1 : 0);
+                    Assert.InRange(actual - reference + sseLoss, residual.Low, residual.High);
+                }
+            }
+        }
+    }
+
+    /// <summary>Missing or invalid optional separation never fabricates evidence or escapes its immutable owner.</summary>
+    [Fact]
+    public void SeparatedResidualEvidenceRejectsUnsupportedInputsAndOwnsItsErrors()
+    {
+        var raw = RootBox();
+        var point = Point(Vector3.UnitX);
+        var token = TestContext.Current.CancellationToken;
+        var legacy = new SceneGranny2NormalizedRotationEvidence(raw, new double[9]);
+        Assert.False(SceneGranny2SsePointImages.TryEncloseNormalizationResidual(legacy, point, 0, [], out _, token));
+        var components = new double[4];
+        var sse = new double[9];
+        sse[0] = .001;
+        var evidence = new SceneGranny2NormalizedRotationEvidence(raw, new double[9], 0, components, sse);
+        Assert.True(SceneGranny2SsePointImages.TryEncloseNormalizationResidual(evidence, point, 0, [],
+            out var before, token));
+        components[0] = double.NaN;
+        sse[0] = double.NaN;
+        raw[0] = Bound.Exact(double.NaN);
+        Assert.True(SceneGranny2SsePointImages.TryEncloseNormalizationResidual(evidence, point, 0, [],
+            out var after, token));
+        Assert.Equal(before, after);
+        Assert.InRange(-.001, after.Low, after.High);
+        Assert.InRange(.001, after.Low, after.High);
+        Assert.False(SceneGranny2SsePointImages.TryEncloseNormalizationResidual(evidence, [], 0, [], out _, token));
+        Assert.False(SceneGranny2SsePointImages.TryEncloseNormalizationResidual(evidence, point, 3, [], out _, token));
+        Assert.False(SceneGranny2SsePointImages.TryEncloseNormalizationResidual(evidence, point, 0,
+            [Bound.Exact(double.NaN), Bound.Exact(0), Bound.Exact(0)], out _, token));
+        Assert.Throws<ArgumentException>(() => new SceneGranny2NormalizedRotationEvidence(RootBox(), new double[9],
+            -1, new double[4], new double[9]));
+        Assert.Throws<ArgumentException>(() => new SceneGranny2NormalizedRotationEvidence(RootBox(), new double[9],
+            0, components, new double[9]));
+        Assert.Throws<ArgumentException>(() => new SceneGranny2NormalizedRotationEvidence(RootBox(), new double[9],
+            0, new double[4], sse));
+        Assert.Throws<OperationCanceledException>(() => SceneGranny2SsePointImages.TryEncloseNormalizationResidual(
+            evidence, point, 0, [], out _, new CancellationToken(true)));
+    }
+
+    /// <summary>Evaluates an ordinary quaternion matrix at the fixed axial point (.5,.5,.5) in double arithmetic.</summary>
+    /// <param name="q">One quaternion, including the chosen independent residual values.</param>
+    /// <param name="axis">Local output axis when no projection is supplied.</param>
+    /// <param name="column">Optional exact stored output column.</param>
+    /// <returns>The exact polynomial's floating evaluation, independent of the residual-bound factoring.</returns>
+    private static double MatrixPointCoordinate(double[] q, int axis, Bound[] column)
+    {
+        var x = q[0];
+        var y = q[1];
+        var z = q[2];
+        var w = q[3];
+        double[] matrix = [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w),
+            2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w),
+            2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)];
+        var result = 0d;
+        for (var component = 0; component < 3; component++)
+        {
+            var coefficient = column.Length == 0 ? component == axis ? 1 : 0 : column[component].Low;
+            result += .5 * (matrix[component] + matrix[3 + component] + matrix[6 + component]) * coefficient;
+        }
+
+        return result;
     }
 
     /// <summary>The native polynomial's retained nonunit amplitude remains distinct from an exact unit projection.</summary>

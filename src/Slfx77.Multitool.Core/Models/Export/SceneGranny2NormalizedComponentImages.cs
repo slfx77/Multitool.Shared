@@ -13,7 +13,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// arithmetic and stores. It assumes no curve or time correlation and changes no source values or derivatives.
 /// Factor-error refinement visits at most 256 complete stored norms; total work is O(K) for K at most 256,
 /// with O(1) scratch and optional immutable raw-box/basis-error evidence. No new tolerance or source-work
-/// allowance is introduced; retaining that evidence repeats no native operation or enumeration.</remarks>
+/// allowance is introduced. Optional separated point errors repeat only the fixed-size component and SSE
+/// graphs with zero incoming error; they repeat no norm enumeration or source sample.</remarks>
 internal static class SceneGranny2NormalizedComponentImages
 {
     /// <summary>Atomically intersects four completed rotation images with a correlated polynomial image.</summary>
@@ -70,8 +71,9 @@ internal static class SceneGranny2NormalizedComponentImages
     /// <exception cref="ArgumentException">A supplied image has an invalid cardinality.</exception>
     /// <exception cref="OperationCanceledException">The supplied images retain their original contents.</exception>
     /// <remarks>The existing stable-sign and full stored-norm polynomial gates remain authoritative. Retaining
-    /// four raw intervals and nine already computed errors adds O(1) work and storage, with no extra native graph,
-    /// norm enumeration or source sample. The consumer must still complete its original SSE and point proof.</remarks>
+    /// four raw intervals and complete plus separated errors adds O(1) work and storage. Only the local
+    /// component and SSE graphs repeat; norm enumeration and source sampling do not. The consumer must still
+    /// complete its original SSE and point proof, retained when the optional separation is unavailable.</remarks>
     internal static bool TryContractWithSseRotation(ReadOnlySpan<Bound> raw, SceneGranny2Precision precision,
         int rotationSigns, Span<Bound> original, Span<Bound> sseRotation,
         out SceneGranny2NormalizedRotationEvidence? evidence, CancellationToken token)
@@ -93,7 +95,7 @@ internal static class SceneGranny2NormalizedComponentImages
     /// <param name="token">Cancels bounded arithmetic and the combined publication boundary.</param>
     /// <returns>Whether a complete optional SSE basis image was also published.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
-        "Shares one admitted normalization graph across optional component, basis and immutable point evidence without repeating its work.")]
+        "Shares admitted normalization and bounded local-error preparation across component, basis and immutable point evidence.")]
     private static bool TryContractCore(ReadOnlySpan<Bound> raw, SceneGranny2Precision precision, int rotationSigns,
         Span<Bound> original, Span<Bound> sseRotation, bool retainEvidence,
         out SceneGranny2NormalizedRotationEvidence? evidence, CancellationToken token)
@@ -112,6 +114,10 @@ internal static class SceneGranny2NormalizedComponentImages
         Span<Bound> image = stackalloc Bound[4];
         Span<Bound> rotationImage = stackalloc Bound[9];
         Span<double> sseErrors = stackalloc double[9];
+        Span<double> componentErrors = stackalloc double[4];
+        Span<double> sseOperationErrors = stackalloc double[9];
+        var factorError = 0d;
+        var hasSeparatedErrors = false;
         var hasRotation = false;
         for (var lane = 0; lane < raw.Length; lane++)
         {
@@ -167,6 +173,12 @@ internal static class SceneGranny2NormalizedComponentImages
             if (!sseRotation.IsEmpty)
                 hasRotation = SceneGranny2NormalizedRotationImages.TryEnclose(raw, normalized, rotationImage,
                     retainEvidence ? sseErrors : [], token);
+            if (hasRotation && retainEvidence)
+            {
+                hasSeparatedErrors = TrySeparateErrors(inputs, factor, image, precision,
+                    componentErrors, sseOperationErrors, token);
+                factorError = factor.Error;
+            }
         }
         catch (NotSupportedException)
         {
@@ -179,12 +191,70 @@ internal static class SceneGranny2NormalizedComponentImages
             return false;
         }
         var completedEvidence = hasRotation && retainEvidence
-            ? new SceneGranny2NormalizedRotationEvidence(raw, sseErrors) : null;
+            ? hasSeparatedErrors
+                ? new SceneGranny2NormalizedRotationEvidence(raw, sseErrors, factorError,
+                    componentErrors, sseOperationErrors)
+                : new SceneGranny2NormalizedRotationEvidence(raw, sseErrors)
+            : null;
         token.ThrowIfCancellationRequested();
         image.CopyTo(original);
         if (hasRotation) rotationImage.CopyTo(sseRotation);
         evidence = completedEvidence;
         return hasRotation;
+    }
+
+    /// <summary>Separates component stores and SSE operations by directly seeding their actual input images.</summary>
+    /// <param name="raw">Four original raw nodes with no preceding execution error.</param>
+    /// <param name="factor">The admitted common factor graph, retaining its complete incoming norm error.</param>
+    /// <param name="stored">Four completed actual stored component images.</param>
+    /// <param name="precision">The original multiplication and store policy.</param>
+    /// <param name="componentErrors">Four local multiplication/store residuals, used only on complete success.</param>
+    /// <param name="sseErrors">Nine local SSE residuals, used only on complete success.</param>
+    /// <param name="token">Cancels the bounded local graphs.</param>
+    /// <returns>Whether every separated error was enclosed finitely.</returns>
+    /// <remarks>
+    ///     Global negation preserves each round-to-nearest error magnitude. The unsigned raw image therefore
+    ///     bounds either admitted fixed sign; the point residual uses correspondingly symmetric component errors.
+    ///     No bound is subtracted from another. Optional failure preserves the original completed basis evidence.
+    /// </remarks>
+    private static bool TrySeparateErrors(ReadOnlySpan<Node> raw, Node factor, ReadOnlySpan<Bound> stored,
+        SceneGranny2Precision precision, Span<double> componentErrors, Span<double> sseErrors, CancellationToken token)
+    {
+        try
+        {
+            factor.RequireFinite();
+            var actualFactor = ExactImage(Bound.FromBounds(factor.LowInclusive, factor.HighInclusive));
+            Span<Node> inputs = stackalloc Node[4];
+            Span<Node> basis = stackalloc Node[9];
+            for (var lane = 0; lane < raw.Length; lane++)
+            {
+                token.ThrowIfCancellationRequested();
+                var component = StoreRoundedRegister(Round(actualFactor.Multiply(raw[lane]), precision), precision);
+                component.RequireFinite();
+                componentErrors[lane] = component.Error;
+                inputs[lane] = ExactImage(stored[lane]);
+            }
+
+            SceneGranny2TransformTaylor.CopySseRotation(inputs, basis, token);
+            for (var lane = 0; lane < basis.Length; lane++)
+            {
+                basis[lane].RequireFinite();
+                sseErrors[lane] = basis[lane].Error;
+            }
+
+            token.ThrowIfCancellationRequested();
+            return true;
+        }
+        catch (NotSupportedException)
+        {
+            token.ThrowIfCancellationRequested();
+            return false;
+        }
+        catch (ArithmeticException)
+        {
+            token.ThrowIfCancellationRequested();
+            return false;
+        }
     }
 
     /// <summary>Encloses the native z-squared, y-squared, x-squared, w-squared norm and every ordered rounding.</summary>

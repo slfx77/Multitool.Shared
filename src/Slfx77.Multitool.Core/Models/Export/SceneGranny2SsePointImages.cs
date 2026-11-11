@@ -177,6 +177,17 @@ internal static class SceneGranny2SsePointImages
                 var translation = projection.IsEmpty ? frame.Translation[axis] : ProjectedTranslation(frame.Translation, column);
                 var image = translation + reference + Bound.Around(0, error.High);
                 if (!Finite(image)) return;
+                if (TryEncloseNormalizationResidual(evidence, point, axis, column, out var residual, token))
+                {
+                    var separated = translation + reference + residual;
+                    if (Finite(separated))
+                    {
+                        var separatedLow = separated.Low > image.Low ? separated.Low : image.Low;
+                        var separatedHigh = separated.High < image.High ? separated.High : image.High;
+                        if (separatedLow <= separatedHigh) image = Bound.FromBounds(separatedLow, separatedHigh);
+                    }
+                }
+
                 var low = image.Low > original[axis].Low ? image.Low : original[axis].Low;
                 var high = image.High < original[axis].High ? image.High : original[axis].High;
                 if (low > high) return;
@@ -195,6 +206,70 @@ internal static class SceneGranny2SsePointImages
         }
         token.ThrowIfCancellationRequested();
         candidate.CopyTo(original);
+    }
+
+    /// <summary>Encloses the native point residual while retaining the normalization factor shared by all four lanes.</summary>
+    /// <param name="evidence">Completed raw evidence and separately derived local operation errors.</param>
+    /// <param name="point">Three independent point coefficients.</param>
+    /// <param name="axis">One local output axis.</param>
+    /// <param name="column">Empty for that axis, or three complete linear projection coefficients.</param>
+    /// <param name="residual">Deviation from the exact-real normalized point polynomial, only valid on success.</param>
+    /// <param name="token">Cancels the bounded residual graph and publication.</param>
+    /// <returns>Whether the complete optional residual is finite and ordered.</returns>
+    /// <remarks>
+    ///     With q=(P+e)r+eta and homogeneous quadratic point term G, the residual is
+    ///     (2Pe+e²)G(r)+(P+e)sum(dG/dr-j*eta-j)+G(eta), followed by the separately charged SSE errors.
+    ///     The one factor error e is retained through the complete scalar contraction; the four eta lanes remain
+    ///     independent, symmetric multiplication/store residuals. Negating both r and eta leaves G unchanged.
+    ///     Nothing is projected to unit length, and no prior error bound is subtracted or lost. The existing
+    ///     complete normalized proof remains authoritative when this optional finite image is unavailable.
+    /// </remarks>
+    internal static bool TryEncloseNormalizationResidual(SceneGranny2NormalizedRotationEvidence evidence,
+        ReadOnlySpan<Bound> point, int axis, ReadOnlySpan<Bound> column, out Bound residual, CancellationToken token)
+    {
+        residual = default;
+        token.ThrowIfCancellationRequested();
+        if (point.Length != 3 || axis is < 0 or > 2 || column.Length is not (0 or 3) ||
+            !evidence.HasSeparatedErrors) return false;
+        foreach (var value in point)
+            if (!Finite(value)) return false;
+        foreach (var value in column)
+            if (!Finite(value)) return false;
+        try
+        {
+            var raw = evidence.Raw;
+            var factor = SceneGranny2NormalizationImages.PolynomialReference(
+                SceneGranny2NormalizedRotationImages.SquaredNorm(raw));
+            var factorResidual = Bound.Around(0, evidence.FactorError);
+            Span<Bound> components = stackalloc Bound[4];
+            var linear = Bound.Exact(0);
+            for (var lane = 0; lane < components.Length; lane++)
+            {
+                token.ThrowIfCancellationRequested();
+                components[lane] = Bound.Around(0, evidence.ComponentErrors[lane]);
+                linear += Gradient(raw, point, axis, lane, column) * components[lane];
+            }
+
+            var common = (Bound.Exact(2) * factor * factorResidual + factorResidual.Square()) *
+                         QuadraticCoordinate(raw, point, axis, column);
+            var error = BasisError(point, evidence.SseOperationErrors, axis, column);
+            var candidate = common + (factor + factorResidual) * linear +
+                            QuadraticCoordinate(components, point, axis, column) + Bound.Around(0, error.High);
+            if (!Finite(candidate)) return false;
+            token.ThrowIfCancellationRequested();
+            residual = candidate;
+            return true;
+        }
+        catch (NotSupportedException)
+        {
+            token.ThrowIfCancellationRequested();
+            return false;
+        }
+        catch (ArithmeticException)
+        {
+            token.ThrowIfCancellationRequested();
+            return false;
+        }
     }
 
     /// <summary>Encloses one complete quaternion alternative without separating the three basis rows first.</summary>

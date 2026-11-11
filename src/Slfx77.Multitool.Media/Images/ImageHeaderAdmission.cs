@@ -28,8 +28,10 @@ internal static class ImageHeaderAdmission
         var name = DetectFrameFormat(source, token);
         if (forcedFormat is not null && name != forcedFormat)
         {
-            throw new InvalidImageContentException("The image does not match the explicitly selected " + forcedFormat + " format.");
+            throw new InvalidImageContentException("The image does not match the explicitly selected " + forcedFormat +
+                                                   " format.");
         }
+
         source.Position = origin;
         if (name == "PNG")
         {
@@ -38,10 +40,12 @@ internal static class ImageHeaderAdmission
             token.ThrowIfCancellationRequested();
             if (BinaryPrimitives.ReadUInt32BigEndian(header[8..]) != 13 ||
                 !header[12..16].SequenceEqual("IHDR"u8) ||
-                BinaryPrimitives.ReadUInt32BigEndian(header[29..]) != ~Crc(Crc(uint.MaxValue, header[12..16]), header[16..29]))
+                BinaryPrimitives.ReadUInt32BigEndian(header[29..]) !=
+                ~Crc(Crc(uint.MaxValue, header[12..16]), header[16..29]))
             {
                 throw new InvalidImageContentException("PNG has an invalid image header.");
             }
+
             var width = BinaryPrimitives.ReadUInt32BigEndian(header[16..]);
             var height = BinaryPrimitives.ReadUInt32BigEndian(header[20..]);
             var validDepth = header[25] switch
@@ -56,8 +60,10 @@ internal static class ImageHeaderAdmission
             {
                 throw new InvalidImageContentException("PNG has invalid dimensions or sample layout.");
             }
+
             return new ImageHeaderFacts((int)width, (int)height, name, 0, true);
         }
+
         if (name == "BMP")
         {
             var bitmap = TryReadBitmapFrame(source, token);
@@ -65,13 +71,16 @@ internal static class ImageHeaderAdmission
             {
                 return bitmapFacts;
             }
+
             source.Position = origin;
         }
+
         var independent = TryRead(source, token);
         if (independent is { } facts)
         {
             return facts;
         }
+
         source.Position = origin;
         if (name == "GIF")
         {
@@ -81,6 +90,7 @@ internal static class ImageHeaderAdmission
             return new ImageHeaderFacts(BinaryPrimitives.ReadUInt16LittleEndian(header[6..]),
                 BinaryPrimitives.ReadUInt16LittleEndian(header[8..]), name, 0, true);
         }
+
         if (name == "QOI")
         {
             Span<byte> header = stackalloc byte[14];
@@ -90,10 +100,12 @@ internal static class ImageHeaderAdmission
             {
                 throw new InvalidImageContentException("QOI has an invalid sample layout.");
             }
+
             // Keep the existing dimension admission's signed overflow refusal without decoding any pixels.
             return new ImageHeaderFacts(unchecked((int)BinaryPrimitives.ReadUInt32BigEndian(header[4..])),
                 unchecked((int)BinaryPrimitives.ReadUInt32BigEndian(header[8..])), name, 0, true);
         }
+
         return NativeImageFrames.Identify(source, name, token);
     }
 
@@ -108,16 +120,19 @@ internal static class ImageHeaderAdmission
         {
             return null;
         }
+
         var size = BinaryPrimitives.ReadUInt32LittleEndian(header[14..]);
         if (size is not (40 or 52 or 56 or 108 or 124))
         {
             return null;
         }
+
         var remaining = (int)size - 4;
         if (ReadAtMost(source, header.Slice(18, remaining), token) != remaining)
         {
             return null;
         }
+
         var width = BinaryPrimitives.ReadInt32LittleEndian(header[18..]);
         var height = BinaryPrimitives.ReadInt32LittleEndian(header[22..]);
         var bits = BinaryPrimitives.ReadUInt16LittleEndian(header[28..]);
@@ -138,9 +153,10 @@ internal static class ImageHeaderAdmission
     /// <summary>Recognizes the existing ordinary raster set from fixed signatures, without native delegate discovery.</summary>
     /// <param name="source">The borrowed stream at its first image byte.</param>
     /// <param name="token">Cancels bounded signature reads.</param>
+    /// <param name="allowBigTiff">Enables BigTIFF for complete normalization without changing indexed-frame admission.</param>
     /// <returns>A neutral format name accepted by the in-process raster decoder.</returns>
     /// <exception cref="UnknownImageFormatException">No supported ordinary image signature is present.</exception>
-    internal static string DetectFrameFormat(Stream source, CancellationToken token)
+    internal static string DetectFrameFormat(Stream source, CancellationToken token, bool allowBigTiff = false)
     {
         var origin = source.Position;
         Span<byte> header = stackalloc byte[18];
@@ -150,41 +166,58 @@ internal static class ImageHeaderAdmission
         {
             return "PNG";
         }
+
         if (count >= 6 && (header[..6].SequenceEqual("GIF87a"u8) || header[..6].SequenceEqual("GIF89a"u8)))
         {
             return "GIF";
         }
+
         if (count >= 2 && header[0] == 0xff && header[1] == 0xd8)
         {
             return "JPEG";
         }
+
         if (count >= 2 && header[..2].SequenceEqual("BM"u8))
         {
             return "BMP";
         }
+
         if (count >= 4 && (header[..4].SequenceEqual(new byte[] { 73, 73, 42, 0 }) ||
-                          header[..4].SequenceEqual(new byte[] { 77, 77, 0, 42 })))
+                           header[..4].SequenceEqual(new byte[] { 77, 77, 0, 42 })))
         {
             return "TIFF";
         }
+
+        // Full normalization already decodes BigTIFF with the native TIFF codec. The directory widths,
+        // offsets and complete frame set remain that codec's responsibility; indexed admission stays unchanged.
+        if (allowBigTiff && count >= 4 && (header[..4].SequenceEqual(new byte[] { 73, 73, 43, 0 }) ||
+                                         header[..4].SequenceEqual(new byte[] { 77, 77, 0, 43 })))
+        {
+            return "TIFF";
+        }
+
         if (count >= 12 && header[..4].SequenceEqual("RIFF"u8) && header[8..12].SequenceEqual("WEBP"u8))
         {
             return "WEBP";
         }
+
         if (count >= 4 && header[..4].SequenceEqual("qoif"u8))
         {
             return "QOI";
         }
+
         if (count >= 3 && header[0] == 'P' && header[1] is >= (byte)'1' and <= (byte)'7' &&
             header[2] is 9 or 10 or 13 or 32)
         {
             return "PBM";
         }
+
         if (count == 18 && header[1] <= 1 && header[2] is 1 or 2 or 3 or 9 or 10 or 11 &&
             header[16] is 8 or 16 or 24 or 32)
         {
             return "TGA";
         }
+
         throw new UnknownImageFormatException("The input is not a recognized ordinary raster image.");
     }
 
@@ -227,7 +260,7 @@ internal static class ImageHeaderAdmission
     /// <returns>Independent facts, or null for a layout requiring compatibility identification.</returns>
     internal static ImageHeaderFacts? TryRead(Stream source, CancellationToken token)
     {
-        return TryRead(source, requireCompleteStaticPng: false, token);
+        return TryRead(source, false, token);
     }
 
     /// <summary>Optionally certifies complete static PNG structure for callers replacing a full-image decode.</summary>
@@ -249,10 +282,12 @@ internal static class ImageHeaderAdmission
         {
             return ReadPng(source, requireCompleteStaticPng, token);
         }
+
         if (requireCompleteStaticPng)
         {
             return null;
         }
+
         if (read >= 4 && signature[..4].SequenceEqual("qoif"u8)) return ReadQoi(source, token);
         if (read >= 2 && signature[0] == 0xff && signature[1] == 0xd8) return ReadJpeg(source, token);
         return null;
@@ -307,6 +342,7 @@ internal static class ImageHeaderAdmission
             {
                 return null;
             }
+
             if (first && !type.SequenceEqual("IHDR"u8)) return null;
             first = false;
             var crc = Crc(0xffffffff, type);
@@ -320,6 +356,7 @@ internal static class ImageHeaderAdmission
                 {
                     return null;
                 }
+
                 var validDepth = payload[9] switch
                 {
                     0 => depth is 1 or 2 or 4 or 8 or 16,
@@ -342,15 +379,18 @@ internal static class ImageHeaderAdmission
                 {
                     return null;
                 }
+
                 if (requireComplete && type.SequenceEqual("IDAT"u8) && indexed && !palette)
                 {
                     return null;
                 }
+
                 if (type.SequenceEqual("PLTE"u8)) palette = true;
                 else
                 {
                     data = true;
                 }
+
                 long remaining = length;
                 while (remaining > 0)
                 {
@@ -362,20 +402,22 @@ internal static class ImageHeaderAdmission
             }
             else
             {
-                var expected = type.SequenceEqual("pHYs"u8) ? 9u : type.SequenceEqual("gAMA"u8) ? 4u :
+                var expected = type.SequenceEqual("pHYs"u8) ? 9u :
+                    type.SequenceEqual("gAMA"u8) ? 4u :
                     type.SequenceEqual("sRGB"u8) ? 1u : 0u;
                 if (length != expected || ReadAtMost(source, payload[..(int)length], token) != length) return null;
                 // Ancillary metadata is deliberately not decoded here. Recognize only ordinary values;
                 // malformed and more specialized values retain the original metadata parser and failures.
-                if (type.SequenceEqual("pHYs"u8) && payload[8] > 1 ||
-                    type.SequenceEqual("gAMA"u8) && BinaryPrimitives.ReadUInt32BigEndian(payload) == 0 ||
-                    type.SequenceEqual("sRGB"u8) && payload[0] > 3) return null;
+                if ((type.SequenceEqual("pHYs"u8) && payload[8] > 1) ||
+                    (type.SequenceEqual("gAMA"u8) && BinaryPrimitives.ReadUInt32BigEndian(payload) == 0) ||
+                    (type.SequenceEqual("sRGB"u8) && payload[0] > 3)) return null;
                 if (requireComplete)
                 {
                     if (palette && (type.SequenceEqual("gAMA"u8) || type.SequenceEqual("sRGB"u8)))
                     {
                         return null;
                     }
+
                     var flag = 0;
                     if (type.SequenceEqual("pHYs"u8))
                     {
@@ -389,10 +431,12 @@ internal static class ImageHeaderAdmission
                     {
                         flag = 4;
                     }
+
                     if ((metadata & flag) != 0)
                     {
                         return null;
                     }
+
                     metadata |= flag;
                     crc = Crc(crc, payload[..(int)length]);
                 }
@@ -404,6 +448,7 @@ internal static class ImageHeaderAdmission
             {
                 return null;
             }
+
             if (type.SequenceEqual("IEND"u8))
             {
                 ended = true;
@@ -413,8 +458,9 @@ internal static class ImageHeaderAdmission
 
         token.ThrowIfCancellationRequested();
         // ImageSharp's PNG identifier reports no frame metadata and accepts EOF after a valid IHDR.
-        return width > 0 && (!indexed || palette) && (!requireComplete || data && ended)
-            ? new ImageHeaderFacts(width, height, "PNG", 0, true) : null;
+        return width > 0 && (!indexed || palette) && (!requireComplete || (data && ended))
+            ? new ImageHeaderFacts(width, height, "PNG", 0, true)
+            : null;
     }
 
     /// <summary>Reads recognized JPEG markers up to SOS, keeping APP14-before-SOF color classification.</summary>
@@ -446,10 +492,11 @@ internal static class ImageHeaderAdmission
                 for (var index = 0; index < components; index++)
                 {
                     var sample = payload[7 + index * 3];
-                    if ((sample >> 4) is < 1 or > 4 || (sample & 15) is < 1 or > 4 ||
+                    if (sample >> 4 is < 1 or > 4 || (sample & 15) is < 1 or > 4 ||
                         payload[8 + index * 3] > 3) return null;
                     for (var previous = 0; previous < index; previous++)
-                        if (payload[6 + previous * 3] == payload[6 + index * 3]) return null;
+                        if (payload[6 + previous * 3] == payload[6 + index * 3])
+                            return null;
                 }
             }
             else if (prefix[1] == 0xe0)
@@ -486,6 +533,7 @@ internal static class ImageHeaderAdmission
                 // Pinned identify-only parsing skips Huffman and restart payloads without pixel validation.
             }
             else return null;
+
             source.Position = end;
             token.ThrowIfCancellationRequested();
         }
@@ -526,15 +574,7 @@ internal static class ImageHeaderAdmission
             for (var bit = 0; bit < 8; bit++) crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0u : 0xedb88320u);
             table[index] = crc;
         }
+
         return table;
     }
 }
-
-/// <summary>Neutral admission facts, distinct from a truthful animation-frame census or decoded-image metadata.</summary>
-/// <param name="Width">Original canvas width.</param>
-/// <param name="Height">Original canvas height.</param>
-/// <param name="Format">Original identifier's format name.</param>
-/// <param name="LegacyFrameMetadataCount">Original identifier's metadata-entry count, not an inferred frame count.</param>
-/// <param name="StaticJpegColorSupported">Whether the existing static-pixel route admits this JPEG color organization.</param>
-internal readonly record struct ImageHeaderFacts(int Width, int Height, string? Format,
-    int LegacyFrameMetadataCount, bool StaticJpegColorSupported);

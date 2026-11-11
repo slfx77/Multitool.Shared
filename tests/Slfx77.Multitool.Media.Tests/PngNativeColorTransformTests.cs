@@ -15,7 +15,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks native normalization against authored samples, independent color equations and PNG profile rules.</summary>
 public sealed class PngNativeColorTransformTests
 {
-    /// <summary>Linear gray becomes sRGB before brightness is baked, and the original profile survives as non-active provenance.</summary>
+    /// <summary>
+    ///     Linear gray becomes sRGB before brightness is baked, and the original profile survives as non-active
+    ///     provenance.
+    /// </summary>
     [Fact]
     public void LinearGrayProfileBakeUsesSrgbSamplesAndRetainsOriginalProfile()
     {
@@ -62,7 +65,8 @@ public sealed class PngNativeColorTransformTests
         Assert.Equal((ushort)13, BinaryPrimitives.ReadUInt16BigEndian(controls[1].Data.AsSpan(20)));
         Assert.All(controls, control => Assert.Equal((ushort)100,
             BinaryPrimitives.ReadUInt16BigEndian(control.Data.AsSpan(22))));
-        Assert.Equal(3u, BinaryPrimitives.ReadUInt32BigEndian(Assert.Single(chunks, chunk => chunk.Type == "acTL").Data.AsSpan(4)));
+        Assert.Equal(3u,
+            BinaryPrimitives.ReadUInt32BigEndian(Assert.Single(chunks, chunk => chunk.Type == "acTL").Data.AsSpan(4)));
         AssertRgbProfileAndProvenance(actual, [profile]);
     }
 
@@ -85,7 +89,8 @@ public sealed class PngNativeColorTransformTests
         Assert.Equal((ushort)0x1234, decoded[0, 0].PackedValue);
         Assert.Equal(profile, ActiveProfile(actual));
         Assert.DoesNotContain(Chunks(actual), chunk => chunk.Type == "iTXt" &&
-            chunk.Data.AsSpan().StartsWith("Multitool original color profiles\0"u8));
+                                                       chunk.Data.AsSpan()
+                                                           .StartsWith("Multitool original color profiles\0"u8));
         Assert.True(source.CanRead);
         Assert.True(destination.CanWrite);
     }
@@ -116,6 +121,7 @@ public sealed class PngNativeColorTransformTests
             Assert.InRange(Math.Abs(pixel.B - expected[patch].B), 0, 3);
             Assert.Equal((byte)255, pixel.A);
         }
+
         Assert.Equal(original, encoded);
     }
 
@@ -142,6 +148,7 @@ public sealed class PngNativeColorTransformTests
                 Assert.Equal(new Rgba64(sample, sample, sample, 65535), decoded.Frames[frame][x, 0]);
             }
         }
+
         var density = Assert.Single(Chunks(actual), chunk => chunk.Type == "pHYs").Data;
         Assert.Equal(11811u, BinaryPrimitives.ReadUInt32BigEndian(density));
         Assert.Equal(5906u, BinaryPrimitives.ReadUInt32BigEndian(density.AsSpan(4)));
@@ -162,7 +169,8 @@ public sealed class PngNativeColorTransformTests
         Assert.Equal(new Rgba64(0x4567, 0x4567, 0x4567, 65535), decoded.Frames[1][0, 0]);
         Assert.Equal(new Rgba64(0, 0, 0, 0), decoded.Frames[1][1, 0]);
         var chunk = Assert.Single(Chunks(actual), item => item.Type == "iTXt" &&
-            item.Data.AsSpan().StartsWith("Multitool source pages\0"u8)).Data;
+                                                          item.Data.AsSpan().StartsWith("Multitool source pages\0"u8))
+            .Data;
         using var provenance = JsonDocument.Parse(chunk.AsMemory("Multitool source pages".Length + 5));
         var pages = provenance.RootElement.GetProperty("pages").EnumerateArray().ToArray();
         Assert.Equal(2, pages.Length);
@@ -176,6 +184,80 @@ public sealed class PngNativeColorTransformTests
             Assert.Equal(300, page.GetProperty("densityX").GetDouble());
             Assert.Equal(150, page.GetProperty("densityY").GetDouble());
         });
+    }
+
+    /// <summary>Both BigTIFF byte orders retain exact low bits, unequal page extents and authored density.</summary>
+    /// <param name="bigEndian">Whether the fixture uses big-endian BigTIFF directory and sample fields.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BigTiffRetainsSixteenBitPagesAndDensity(bool bigEndian)
+    {
+        ushort[][] samples =
+        [
+            Enumerable.Range(0, 256).Select(value => (ushort)((value << 8) | (255 - value))).ToArray(),
+            [0, 0x1234, ushort.MaxValue]
+        ];
+        var encoded = GrayBigTiff(samples, bigEndian);
+        var original = encoded.ToArray();
+
+        var actual = PngExporter.EnsurePng(encoded, TestContext.Current.CancellationToken);
+
+        Assert.Equal((byte)16, actual[24]);
+        using var decoded = Image.Load<Rgba64>(actual);
+        Assert.Equal(2, decoded.Frames.Count);
+        Assert.Equal(256, decoded.Width);
+        Assert.Equal(1, decoded.Height);
+        for (var frame = 0; frame < samples.Length; frame++)
+        {
+            for (var x = 0; x < samples[frame].Length; x++)
+            {
+                var value = samples[frame][x];
+                Assert.Equal(new Rgba64(value, value, value, ushort.MaxValue), decoded.Frames[frame][x, 0]);
+            }
+        }
+
+        for (var x = samples[1].Length; x < decoded.Width; x++)
+        {
+            Assert.Equal(new Rgba64(0, 0, 0, 0), decoded.Frames[1][x, 0]);
+        }
+
+        var density = Assert.Single(Chunks(actual), chunk => chunk.Type == "pHYs").Data;
+        Assert.Equal(11811u, BinaryPrimitives.ReadUInt32BigEndian(density));
+        Assert.Equal(5906u, BinaryPrimitives.ReadUInt32BigEndian(density.AsSpan(4)));
+        Assert.Equal((byte)1, density[8]);
+        var provenance = Assert.Single(Chunks(actual), chunk => chunk.Type == "iTXt" &&
+            chunk.Data.AsSpan().StartsWith("Multitool source pages\0"u8)).Data;
+        using var document = JsonDocument.Parse(provenance.AsMemory("Multitool source pages".Length + 5));
+        var pages = document.RootElement.GetProperty("pages").EnumerateArray().ToArray();
+        Assert.Equal(2, pages.Length);
+        Assert.Equal(256, pages[0].GetProperty("width").GetInt32());
+        Assert.Equal(3, pages[1].GetProperty("width").GetInt32());
+        Assert.All(pages, page =>
+        {
+            Assert.Equal(1, page.GetProperty("height").GetInt32());
+            Assert.Equal(300, page.GetProperty("densityX").GetDouble());
+            Assert.Equal(150, page.GetProperty("densityY").GetDouble());
+        });
+        Assert.Equal(original, encoded);
+    }
+
+    /// <summary>BigTIFF follows the same brightness-to-alpha route with independently known neutral samples.</summary>
+    /// <param name="bigEndian">Whether the fixture uses big-endian directory and sample fields.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BigTiffBrightnessBakeUsesKnownNeutralSamples(bool bigEndian)
+    {
+        var encoded = GrayBigTiff([[0, 0x8080, ushort.MaxValue]], bigEndian);
+
+        var actual = PngExporter.BakeBrightnessIntoAlpha(encoded, TestContext.Current.CancellationToken);
+
+        using var decoded = Image.Load<Rgba32>(actual);
+        Assert.Equal(1, decoded.Frames.Count);
+        Assert.Equal(new Rgba32(0, 0, 0, 0), decoded[0, 0]);
+        Assert.Equal(new Rgba32(128, 128, 128, 128), decoded[1, 0]);
+        Assert.Equal(new Rgba32(255, 255, 255, 255), decoded[2, 0]);
     }
 
     /// <summary>Different TIFF page profiles require a common active RGB profile, with both originals retained separately.</summary>
@@ -231,7 +313,8 @@ public sealed class PngNativeColorTransformTests
         BinaryPrimitives.WriteUInt32BigEndian(description.AsSpan(8), (uint)descriptionText.Length);
         descriptionText.CopyTo(description, 12);
         byte[] copyright = [.. "text\0\0\0\0Authored test data\0"u8];
-        (string Signature, byte[] Data)[] tags = [("desc", description), ("cprt", copyright), ("wtpt", white), ("kTRC", curve)];
+        (string Signature, byte[] Data)[] tags =
+            [("desc", description), ("cprt", copyright), ("wtpt", white), ("kTRC", curve)];
         var size = 128 + 4 + 12 * tags.Length + tags.Sum(tag => (tag.Data.Length + 3) & ~3);
         var profile = new byte[size];
         BinaryPrimitives.WriteUInt32BigEndian(profile, (uint)size);
@@ -253,6 +336,7 @@ public sealed class PngNativeColorTransformTests
             tags[index].Data.CopyTo(profile, offset);
             offset += (tags[index].Data.Length + 3) & ~3;
         }
+
         return profile;
     }
 
@@ -274,12 +358,14 @@ public sealed class PngNativeColorTransformTests
             WriteChunk(output, "acTL", animation);
             WriteChunk(output, "fcTL", FrameControl(0, 7, false));
         }
+
         var row = new byte[animated ? 5 : 3];
         BinaryPrimitives.WriteUInt16BigEndian(row.AsSpan(1), sample);
         if (animated)
         {
             BinaryPrimitives.WriteUInt16BigEndian(row.AsSpan(3), 65535);
         }
+
         WriteChunk(output, "IDAT", Deflate(row));
         if (animated)
         {
@@ -288,6 +374,7 @@ public sealed class PngNativeColorTransformTests
             BinaryPrimitives.WriteUInt16BigEndian(row.AsSpan(3), 0x8000);
             WriteChunk(output, "fdAT", [0, 0, 0, 2, .. Deflate(row)]);
         }
+
         WriteChunk(output, "IEND", []);
         return output.ToArray();
     }
@@ -305,10 +392,14 @@ public sealed class PngNativeColorTransformTests
         return data;
     }
 
-    /// <summary>Creates large constant CMYK patches; the test oracle is fixed subtractive-color endpoints, not an RGB conversion.</summary>
+    /// <summary>
+    ///     Creates large constant CMYK patches; the test oracle is fixed subtractive-color endpoints, not an RGB
+    ///     conversion.
+    /// </summary>
     private static byte[] YcckJpeg()
     {
-        byte[][] inks = [[0, 0, 0, 0], [0, 0, 0, 255], [0, 255, 255, 0], [255, 0, 255, 0], [255, 255, 0, 0], [255, 0, 0, 0]];
+        byte[][] inks =
+            [[0, 0, 0, 0], [0, 0, 0, 255], [0, 255, 255, 0], [255, 0, 255, 0], [255, 255, 0, 0], [255, 0, 0, 0]];
         var pixels = new byte[96 * 16 * 4];
         for (var y = 0; y < 16; y++)
         {
@@ -317,6 +408,7 @@ public sealed class PngNativeColorTransformTests
                 inks[x / 16].CopyTo(pixels, (y * 96 + x) * 4);
             }
         }
+
         var settings = new PixelReadSettings(96, 16, StorageType.Char, "CMYK");
         settings.ReadSettings.ColorSpace = ColorSpace.CMYK;
         using var image = new MagickImage();
@@ -342,22 +434,94 @@ public sealed class PngNativeColorTransformTests
             {
                 break;
             }
+
             var length = BinaryPrimitives.ReadUInt16BigEndian(jpeg.AsSpan(offset));
             var payload = jpeg.AsSpan(offset + 2, length - 2);
             if (marker == 0xee && payload.StartsWith("Adobe"u8))
             {
                 return payload[11];
             }
+
             offset += length;
         }
+
         throw new InvalidDataException("The authored JPEG did not contain an Adobe transform marker.");
     }
 
-    /// <summary>Authors little-endian, uncompressed gray TIFF pages with exact words, explicit density and optional per-page ICC data.</summary>
+    /// <summary>Authors BigTIFF directly, including 64-bit IFD fields and inline rational density, without an image encoder.</summary>
+    /// <param name="samples">One nonempty one-row array of literal unsigned gray words per page.</param>
+    /// <param name="bigEndian">Whether every directory field and sample uses big-endian ordering.</param>
+    /// <returns>Complete independent uncompressed BigTIFF bytes with eight-byte-aligned page starts.</returns>
+    internal static byte[] GrayBigTiff(ushort[][] samples, bool bigEndian)
+    {
+        using var output = new MemoryStream();
+        output.Write(bigEndian ? "MM"u8 : "II"u8);
+        Number(43, 2);
+        Number(8, 2);
+        Number(0, 2);
+        Number(16, 8);
+        for (var frame = 0; frame < samples.Length; frame++)
+        {
+            const int entryCount = 13;
+            var directoryEnd = checked((ulong)output.Position + 8 + entryCount * 20 + 8);
+            var pixels = (directoryEnd + 7) & ~7ul;
+            var next = checked((pixels + (ulong)samples[frame].Length * 2 + 7) & ~7ul);
+            Number(entryCount, 8);
+            Entry(256, 4, (uint)samples[frame].Length);
+            Entry(257, 4, 1);
+            Entry(258, 3, 16);
+            Entry(259, 3, 1);
+            Entry(262, 3, 1);
+            Entry(273, 16, pixels);
+            Entry(277, 3, 1);
+            Entry(278, 4, 1);
+            Entry(279, 16, (ulong)samples[frame].Length * 2);
+            Entry(282, 5, 300);
+            Entry(283, 5, 150);
+            Entry(296, 3, 2);
+            Entry(339, 3, 1);
+            Number(frame + 1 < samples.Length ? next : 0, 8);
+            Pad(pixels);
+            foreach (var sample in samples[frame]) Number(sample, 2);
+            Pad(next);
+        }
+
+        return output.ToArray();
+
+        void Entry(ushort tag, ushort type, ulong value)
+        {
+            Number(tag, 2);
+            Number(type, 2);
+            Number(1, 8);
+            var length = type == 3 ? 2 : type is 4 or 5 ? 4 : 8;
+            Number(value, length);
+            if (type == 5) Number(1, 4);
+            else for (var index = length; index < 8; index++) output.WriteByte(0);
+        }
+
+        void Number(ulong value, int length)
+        {
+            for (var index = 0; index < length; index++)
+            {
+                var shift = (bigEndian ? length - index - 1 : index) * 8;
+                output.WriteByte((byte)(value >> shift));
+            }
+        }
+
+        void Pad(ulong end)
+        {
+            while ((ulong)output.Position < end) output.WriteByte(0);
+        }
+    }
+
+    /// <summary>
+    ///     Authors little-endian, uncompressed gray TIFF pages with exact words, explicit density and optional per-page
+    ///     ICC data.
+    /// </summary>
     private static byte[] GrayTiff(ushort[][] samples, byte[]?[] profiles)
     {
         using var output = new MemoryStream();
-        using var writer = new BinaryWriter(output, Encoding.ASCII, leaveOpen: true);
+        using var writer = new BinaryWriter(output, Encoding.ASCII, true);
         writer.Write((byte)'I');
         writer.Write((byte)'I');
         writer.Write((ushort)42);
@@ -390,6 +554,7 @@ public sealed class PngNativeColorTransformTests
             {
                 TiffEntry(writer, 34675, 7, (uint)profile.Length, profileOffset);
             }
+
             writer.Write(frame + 1 < samples.Length ? nextIfd : 0u);
             writer.Write(300u);
             writer.Write(1u);
@@ -399,12 +564,15 @@ public sealed class PngNativeColorTransformTests
             {
                 writer.Write(profileBytes);
             }
+
             foreach (var sample in samples[frame])
             {
                 writer.Write(sample);
             }
-            Assert.Equal((long)nextIfd, output.Position);
+
+            Assert.Equal(nextIfd, output.Position);
         }
+
         return output.ToArray();
     }
 
@@ -424,7 +592,9 @@ public sealed class PngNativeColorTransformTests
         Assert.True(active.AsSpan(16, 4).SequenceEqual("RGB "u8));
         Assert.True(active.AsSpan(36, 4).SequenceEqual("acsp"u8));
         var provenance = Assert.Single(Chunks(png), chunk => chunk.Type == "iTXt" &&
-            chunk.Data.AsSpan().StartsWith("Multitool original color profiles\0"u8)).Data;
+                                                             chunk.Data.AsSpan()
+                                                                 .StartsWith("Multitool original color profiles\0"u8))
+            .Data;
         var keywordEnd = provenance.AsSpan().IndexOf((byte)0);
         Assert.Equal((byte)1, provenance[keywordEnd + 1]);
         Assert.Equal((byte)0, provenance[keywordEnd + 2]);
@@ -438,7 +608,8 @@ public sealed class PngNativeColorTransformTests
         for (var index = 0; index < expectedProfiles.Length; index++)
         {
             Assert.Equal(index, profiles[index].GetProperty("frame").GetInt32());
-            Assert.Equal(expectedProfiles[index], Convert.FromBase64String(profiles[index].GetProperty("base64").GetString()!));
+            Assert.Equal(expectedProfiles[index],
+                Convert.FromBase64String(profiles[index].GetProperty("base64").GetString()!));
             Assert.False(active.AsSpan().SequenceEqual(expectedProfiles[index]));
         }
     }
@@ -457,10 +628,11 @@ public sealed class PngNativeColorTransformTests
     private static byte[] Deflate(byte[] bytes)
     {
         using var output = new MemoryStream();
-        using (var compressor = new ZLibStream(output, CompressionLevel.Optimal, leaveOpen: true))
+        using (var compressor = new ZLibStream(output, CompressionLevel.Optimal, true))
         {
             compressor.Write(bytes);
         }
+
         return output.ToArray();
     }
 
@@ -483,7 +655,7 @@ public sealed class PngNativeColorTransformTests
         var typeBytes = Encoding.ASCII.GetBytes(type);
         output.Write(typeBytes);
         output.Write(data);
-        uint crc = 0xffffffff;
+        var crc = 0xffffffff;
         foreach (var value in typeBytes.Concat(data))
         {
             crc ^= value;
@@ -492,6 +664,7 @@ public sealed class PngNativeColorTransformTests
                 crc = (crc >> 1) ^ ((crc & 1) != 0 ? 0xedb88320u : 0);
             }
         }
+
         BinaryPrimitives.WriteUInt32BigEndian(number, ~crc);
         output.Write(number);
     }
@@ -507,6 +680,7 @@ public sealed class PngNativeColorTransformTests
             chunks.Add((Encoding.ASCII.GetString(png, offset + 4, 4), png.AsSpan(offset + 8, count).ToArray()));
             offset = checked(offset + count + 12);
         }
+
         Assert.Equal(png.Length, offset);
         return chunks;
     }

@@ -16,6 +16,31 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Pins independent metadata facts and the deliberately retained identifier compatibility boundary.</summary>
 public sealed class ImageHeaderAdmissionTests
 {
+    /// <summary>Gets the active xUnit test's cancellation token for metadata admission and fixture I/O.</summary>
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    /// <summary>BigTIFF normalization detection is bounded, origin-relative and explicitly separate from frame admission.</summary>
+    /// <param name="bigEndian">Whether the independently authored BigTIFF header uses most-significant-byte order.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BigTiffDetectionRequiresNormalizationOptIn(bool bigEndian)
+    {
+        byte[] signature = bigEndian
+            ? [77, 77, 0, 43, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16]
+            : [73, 73, 43, 0, 8, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0];
+        using var input = new SourceReadBoundedTestStream([9, 8, 7, .. signature, 0, 0, 0, 0], maximumRead: 3);
+        input.Position = 3;
+
+        Assert.Throws<UnknownImageFormatException>(() => ImageHeaderAdmission.DetectFrameFormat(input, Token));
+        Assert.Equal(3, input.Position);
+        Assert.Equal("TIFF", ImageHeaderAdmission.DetectFrameFormat(input, Token, allowBigTiff: true));
+        Assert.Equal(3, input.Position);
+        Assert.All(input.ReadRequests, requested => Assert.InRange(requested, 1, 18));
+        Assert.Equal(12, input.ReadRequests.Count);
+        Assert.False(input.IsDisposed);
+    }
+
     /// <summary>QOI admission reads its literal header without requiring pixels or its end marker.</summary>
     /// <param name="channels">The authored channel-count declaration.</param>
     [Theory]
@@ -99,6 +124,7 @@ public sealed class ImageHeaderAdmissionTests
             };
             encoded = Append(encoded, chunk, payload);
         }
+
         encoded[^1] ^= 1;
         using var input = new MemoryStream(encoded, false);
         if (rejects)
@@ -186,6 +212,7 @@ public sealed class ImageHeaderAdmissionTests
         {
             sourceFrame.Metadata.GetPngMetadata().BlendMethod = PngBlendMethod.Source;
         }
+
         using var encoded = new MemoryStream();
         image.SaveAsPng(encoded);
         var png = encoded.ToArray();
@@ -201,6 +228,7 @@ public sealed class ImageHeaderAdmissionTests
             Assert.Equal(new Rgba32(255, 0, 0, 255), decoded.Frames[0][x, 0]);
             Assert.Equal(new Rgba32(0, 0, 255, 255), decoded.Frames[1][x, 0]);
         }
+
         // ImageSharp 3.1.12 PngDecoderCore.Identify skips fdAT's sequence number and then its full
         // length again. The four-byte overskip corrupts the next chunk read; Decode subtracts four.
         var original = Assert.Throws<InvalidImageContentException>(() => Image.Identify(png));
@@ -237,28 +265,32 @@ public sealed class ImageHeaderAdmissionTests
         {
             encoded = Append(encoded, "PLTE", palette);
         }
+
         if (metadata is not null)
         {
             byte[] value = metadata == "gAMA" ? [0, 0, 177, 143] : [0];
             encoded = Append(encoded, metadata, value);
         }
+
         using var compressed = new MemoryStream();
-        using (var zlib = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
+        using (var zlib = new ZLibStream(compressed, CompressionLevel.Optimal, true))
         {
             // Two filter-zero rows: grayscale/index samples are zero; gray-alpha samples also have zero alpha.
             zlib.Write(new byte[2 * (1 + 3 * (color == 4 ? 2 : 1))]);
         }
+
         encoded = Append(encoded, "IDAT", compressed.ToArray());
         if (latePalette)
         {
             encoded = Append(encoded, "PLTE", palette);
         }
+
         encoded = Append(encoded, "IEND", []);
 
         using var input = new MemoryStream(encoded, false);
         Assert.Equal(new ImageHeaderFacts(3, 2, "PNG", 0, true), ImageHeaderAdmission.TryRead(input, Token));
         input.Position = 0;
-        Assert.Null(ImageHeaderAdmission.TryRead(input, requireCompleteStaticPng: true, Token));
+        Assert.Null(ImageHeaderAdmission.TryRead(input, true, Token));
 
         ImageAlphaFacts expected = default;
         var originalFailure = Record.Exception(() =>
@@ -274,9 +306,6 @@ public sealed class ImageHeaderAdmissionTests
         Assert.Equal(expected, actual);
         Assert.True(input.CanRead);
     }
-
-    /// <summary>Gets the active xUnit test's cancellation token for metadata admission and fixture I/O.</summary>
-    private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     /// <summary>Writes only a literal 3x2 IHDR using the ordinary PNG sample layout.</summary>
     private static byte[] PngHeader(byte color = 6)
@@ -297,12 +326,13 @@ public sealed class ImageHeaderAdmissionTests
         var type = Encoding.ASCII.GetBytes(tag);
         output.Write(type);
         output.Write(payload);
-        uint crc = uint.MaxValue;
+        var crc = uint.MaxValue;
         foreach (var value in type.Concat(payload))
         {
             crc ^= value;
-            for (var bit = 0; bit < 8; bit++) crc = (crc & 1) == 0 ? crc >> 1 : crc >> 1 ^ 0xedb88320;
+            for (var bit = 0; bit < 8; bit++) crc = (crc & 1) == 0 ? crc >> 1 : (crc >> 1) ^ 0xedb88320;
         }
+
         BinaryPrimitives.WriteUInt32BigEndian(word, ~crc);
         output.Write(word);
         return output.ToArray();
@@ -313,12 +343,14 @@ public sealed class ImageHeaderAdmissionTests
     {
         using var output = new MemoryStream();
         output.Write([255, 216]);
+
         // <summary>Appends the literal Adobe APP14 marker with the captured transform byte at the chosen point in the JPEG fixture.</summary>
         // <remarks>Writes to the enclosing borrowed output without closing it; the caller decides whether the marker precedes or follows SOF.</remarks>
         void Adobe()
         {
             output.Write([255, 238, 0, 14, 65, 100, 111, 98, 101, 0, 100, 0, 0, 0, 0, (byte)adobe]);
         }
+
         if (adobe >= 0 && !lateAdobe) Adobe();
         output.Write([255, 219, 0, 67, 0]);
         output.Write(Enumerable.Repeat((byte)1, 64).ToArray());
@@ -334,8 +366,10 @@ public sealed class ImageHeaderAdmissionTests
     private static byte[] Glb(byte[] png)
     {
         var json = Encoding.UTF8.GetBytes("{\"asset\":{\"version\":\"2.0\"},\"scene\":0,\"scenes\":[{}]," +
-            "\"buffers\":[{\"byteLength\":" + png.Length + "}],\"bufferViews\":[{\"buffer\":0,\"byteLength\":" +
-            png.Length + "}],\"images\":[{\"bufferView\":0,\"mimeType\":\"image/png\"}]}");
+                                          "\"buffers\":[{\"byteLength\":" + png.Length +
+                                          "}],\"bufferViews\":[{\"buffer\":0,\"byteLength\":" +
+                                          png.Length +
+                                          "}],\"images\":[{\"bufferView\":0,\"mimeType\":\"image/png\"}]}");
         var jsonLength = (json.Length + 3) & ~3;
         var binaryLength = (png.Length + 3) & ~3;
         var bytes = new byte[checked(28 + jsonLength + binaryLength)];

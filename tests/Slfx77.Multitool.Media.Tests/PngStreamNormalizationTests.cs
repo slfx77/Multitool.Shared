@@ -47,6 +47,47 @@ public sealed class PngStreamNormalizationTests
         Assert.Equal(new Rgba32(0, 0, 255, 255), image.Frames[1][0, 0]);
     }
 
+    /// <summary>BigTIFF offsets remain image-relative through short reads from a borrowed stream at a nonzero origin.</summary>
+    /// <param name="bigEndian">Whether the independent fixture uses big-endian fields and samples.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BigTiffAtNonzeroOriginRetainsBorrowedInput(bool bigEndian)
+    {
+        var encoded = PngNativeColorTransformTests.GrayBigTiff([[0x1234, 0x89ab]], bigEndian);
+        byte[] container = [11, 22, 33, .. encoded];
+        var original = container.ToArray();
+        using var source = new SourceReadBoundedTestStream(container, maximumRead: 7);
+        source.Position = 3;
+
+        var actual = PngExporter.EnsurePng(source, TestContext.Current.CancellationToken);
+
+        using var decoded = Image.Load<Rgba64>(actual);
+        Assert.Equal(2, decoded.Width);
+        Assert.Equal(1, decoded.Height);
+        Assert.Equal(new Rgba64(0x1234, 0x1234, 0x1234, 65535), decoded[0, 0]);
+        Assert.Equal(new Rgba64(0x89ab, 0x89ab, 0x89ab, 65535), decoded[1, 0]);
+        Assert.False(source.IsDisposed);
+        Assert.Equal(original, container);
+    }
+
+    /// <summary>A valid first BigTIFF page cannot hide a truncated later directory during complete normalization.</summary>
+    /// <param name="bigEndian">Whether the independent fixture uses big-endian directory fields.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TruncatedLaterBigTiffPageRetainsImageFailureAndBorrowedInput(bool bigEndian)
+    {
+        var encoded = PngNativeColorTransformTests.GrayBigTiff([[0x1234], [0x5678]], bigEndian);
+        // The first page points to byte 304; retain its eight-byte entry count but none of its entries.
+        using var source = new MemoryStream(encoded[..312], false);
+
+        Assert.ThrowsAny<ImageFormatException>(() =>
+            PngExporter.EnsurePng(source, TestContext.Current.CancellationToken));
+
+        Assert.True(source.CanRead);
+    }
+
     /// <summary>Direct decode does not consume an unrelated large tail that ImageSharp's asynchronous staging reads in full.</summary>
     /// <returns>Completion after comparing independently observed source IO for the two decoder paths.</returns>
     [Fact]

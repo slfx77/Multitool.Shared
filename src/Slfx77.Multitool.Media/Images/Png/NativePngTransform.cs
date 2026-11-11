@@ -30,7 +30,7 @@ internal static class NativePngTransform
         ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
         using var relative = new ImageFramePrefixStream(source, source.Position, null, cancellationToken);
-        var formatName = Image.DetectFormat(relative).Name;
+        var formatName = ImageHeaderAdmission.DetectFrameFormat(relative, cancellationToken, allowBigTiff: true);
         relative.Position = 0;
         if (formatName == "PNG")
         {

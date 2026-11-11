@@ -570,7 +570,31 @@ APNG image, tRNS and existing admission/cancellation behavior without ImageSharp
 pixel decoding. Exception/API and other image uses still retain the dependency.
 Existing unchanged raw-sample expansion checks are reused; pending consumer
 Windows builds compile the actual SceneTexturePixels caller. Receipts are under
-TestOutput/resume-gray16-decoder-20261111. Consumer pin adoption is next.
+TestOutput/resume-gray16-decoder-20261111. Shared is committed at
+`f8aba1f96b890beec363d4be793e594726e31428`. AWE `ba5425a66f7ef2b9305130e1a3b14d0cb5a70b70`
+adopts that exact checkpoint: locked Fast portable 69 warnings/zero errors,
+24 focused package/PNG cases passed without skips, Windows 52 warnings/zero
+errors, exact compiled copies. NMT `15253a4a63c83f69ecb113ae306b42f244c6bb16`
+and OTV `bdae5db0f9560b74cbbb516ec4305e2f2d72f1c1` adopt the same exact
+checkpoint. NMT passes locked Fast portable 56 warnings/zero errors, 21 focused
+cases without skips and Windows 46 warnings/zero errors; OTV passes portable
+55 warnings/zero errors, two focused cases without skips and Windows 25 warnings/
+zero errors. Source and compiled-copy guards pass; 207 NMT and four OTV inherited
+paths remain byte-exact. BMT retains its deliberate d2fa2aab checkpoint until the
+current original Blender follow-up is integrated. No current GUI or full saved-file claim.
+
+The next bounded dependency slice replaces ImageSharp format detection only in
+PNG normalization, with BigTIFF support through the existing native decoder. Six
+reviewed paths include the exact existing ImageHeaderFacts type extraction; the
+remaining inherited refactors stay untouched. The locked Fast Media.Tests build
+passes 61 warnings/zero errors in 1m07.90s; all 52 focused cases pass without
+skips in 3.576s. Source and compiled copies match. Independent little-/big-endian
+fixtures cover exact 16-bit values, unequal pages, density, brightness alpha,
+origin-relative short reads and a malformed later directory. Ordinary frame
+admission retains its prior BigTIFF refusal; normalization alone opts in.
+Evidence: TestOutput/resume-png-normalization-detection-20261111. This does not
+remove ImageSharp's other uses or close M6; consumer adoption is pending the next
+coherent Shared integration batch.
 
 **Linux restart dependency, confirmed by the owner November 11:** WSL setup is
 complete but Windows needs a restart. The owner's long-running file restoration

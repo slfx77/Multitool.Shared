@@ -10,7 +10,7 @@ namespace Slfx77.Multitool.Media.Images;
 ///     metadata uses the existing forced native identifier. Its workspace is additional to admitted scene
 ///     payload; source, cancellation and restoration failures never select a fallback codec.
 /// </remarks>
-internal static class ImageHeaderAdmission
+internal static partial class ImageHeaderAdmission
 {
     private static readonly uint[] CrcTable = CreateCrcTable();
 
@@ -159,27 +159,37 @@ internal static class ImageHeaderAdmission
         Span<byte> header = stackalloc byte[18];
         var count = ReadAtMost(source, header, token);
         source.Position = origin;
-        if (count >= 8 && header[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }))
+        return DetectFrameFormat(header[..count], allowBigTiff)
+            ?? throw new InvalidDataException("The input is not a recognized ordinary raster image.");
+    }
+
+    /// <summary>Recognizes ordinary raster signatures without requiring dimension metadata or a source stream.</summary>
+    /// <param name="header">Available leading bytes; only the existing fixed signatures are inspected.</param>
+    /// <param name="allowBigTiff">Whether the caller already supports BigTIFF metadata.</param>
+    /// <returns>The neutral recognized format, or null when more bytes or a different decoder are required.</returns>
+    internal static string? DetectFrameFormat(ReadOnlySpan<byte> header, bool allowBigTiff)
+    {
+        if (header.Length >= 8 && header[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }))
         {
             return "PNG";
         }
 
-        if (count >= 6 && (header[..6].SequenceEqual("GIF87a"u8) || header[..6].SequenceEqual("GIF89a"u8)))
+        if (header.Length >= 6 && (header[..6].SequenceEqual("GIF87a"u8) || header[..6].SequenceEqual("GIF89a"u8)))
         {
             return "GIF";
         }
 
-        if (count >= 2 && header[0] == 0xff && header[1] == 0xd8)
+        if (header.Length >= 2 && header[0] == 0xff && header[1] == 0xd8)
         {
             return "JPEG";
         }
 
-        if (count >= 2 && header[..2].SequenceEqual("BM"u8))
+        if (header.Length >= 2 && header[..2].SequenceEqual("BM"u8))
         {
             return "BMP";
         }
 
-        if (count >= 4 && (header[..4].SequenceEqual(new byte[] { 73, 73, 42, 0 }) ||
+        if (header.Length >= 4 && (header[..4].SequenceEqual(new byte[] { 73, 73, 42, 0 }) ||
                            header[..4].SequenceEqual(new byte[] { 77, 77, 0, 42 })))
         {
             return "TIFF";
@@ -187,35 +197,35 @@ internal static class ImageHeaderAdmission
 
         // Full normalization already decodes BigTIFF with the native TIFF codec. The directory widths,
         // offsets and complete frame set remain that codec's responsibility; indexed admission stays unchanged.
-        if (allowBigTiff && count >= 4 && (header[..4].SequenceEqual(new byte[] { 73, 73, 43, 0 }) ||
+        if (allowBigTiff && header.Length >= 4 && (header[..4].SequenceEqual(new byte[] { 73, 73, 43, 0 }) ||
                                          header[..4].SequenceEqual(new byte[] { 77, 77, 0, 43 })))
         {
             return "TIFF";
         }
 
-        if (count >= 12 && header[..4].SequenceEqual("RIFF"u8) && header[8..12].SequenceEqual("WEBP"u8))
+        if (header.Length >= 12 && header[..4].SequenceEqual("RIFF"u8) && header[8..12].SequenceEqual("WEBP"u8))
         {
             return "WEBP";
         }
 
-        if (count >= 4 && header[..4].SequenceEqual("qoif"u8))
+        if (header.Length >= 4 && header[..4].SequenceEqual("qoif"u8))
         {
             return "QOI";
         }
 
-        if (count >= 3 && header[0] == 'P' && header[1] is >= (byte)'1' and <= (byte)'7' &&
+        if (header.Length >= 3 && header[0] == 'P' && header[1] is >= (byte)'1' and <= (byte)'7' &&
             header[2] is 9 or 10 or 13 or 32)
         {
             return "PBM";
         }
 
-        if (count == 18 && header[1] <= 1 && header[2] is 1 or 2 or 3 or 9 or 10 or 11 &&
+        if (header.Length >= 18 && header[1] <= 1 && header[2] is 1 or 2 or 3 or 9 or 10 or 11 &&
             header[16] is 8 or 16 or 24 or 32)
         {
             return "TGA";
         }
 
-        throw new InvalidDataException("The input is not a recognized ordinary raster image.");
+        return null;
     }
 
     /// <summary>Admits embedded PNG/JPEG headers and counts PNG images without decoding raster samples.</summary>

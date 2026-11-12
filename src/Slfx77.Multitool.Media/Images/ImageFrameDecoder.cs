@@ -20,6 +20,46 @@ namespace Slfx77.Multitool.Media.Images;
 /// </remarks>
 public static class ImageFrameDecoder
 {
+    /// <summary>Recognizes an ordinary raster signature without requiring dimensions or decoding samples.</summary>
+    /// <param name="prefix">The available leading bytes, independent of the filename.</param>
+    /// <param name="format">The neutral format name when recognized; otherwise null.</param>
+    /// <returns>True when a supported ordinary raster signature is present.</returns>
+    /// <remarks>Recognition alone does not validate the remaining header, image data or animation.</remarks>
+    public static bool TryDetectFormat(ReadOnlySpan<byte> prefix, out string? format)
+    {
+        format = ImageHeaderAdmission.DetectFrameFormat(prefix, allowBigTiff: true);
+        // P7/PAM is supported by complete native normalization, not by the established ordinary
+        // source-metadata detector used for archive admission.
+        if (format == "PBM" && prefix[1] == (byte)'7') format = null;
+        return format is not null;
+    }
+
+    /// <summary>Reads first-image dimensions, stored bit depth and available transparency declarations without pixels.</summary>
+    /// <param name="input">Borrowed readable, seekable image at its first byte; its incoming cursor is restored.</param>
+    /// <param name="cancellationToken">Cancels metadata reads and prevents obsolete publication.</param>
+    /// <returns>Independent source metadata; unknown transparency is explicitly distinguished from no transparency.</returns>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="NotSupportedException">The source cannot read/seek or its metadata layout is unsupported.</exception>
+    /// <exception cref="InvalidDataException">The required source header is malformed or unrecognized.</exception>
+    /// <exception cref="EndOfStreamException">Required header bytes are truncated.</exception>
+    /// <exception cref="OperationCanceledException">The original request was canceled.</exception>
+    /// <exception cref="AggregateException">Both metadata work and restoration of the borrowed cursor fail.</exception>
+    /// <remarks>
+    /// This is a header probe, not raster validation or an animation census. It does not infer transparency
+    /// from pixel usage, apply orientation or ICC profiles, or require later images to be traversable.
+    /// </remarks>
+    public static ImageHeaderInfo IdentifyHeader(Stream input, CancellationToken cancellationToken = default)
+    {
+        ValidateInput(input, int.MaxValue, int.MaxValue, cancellationToken);
+        return WithRestoredPosition(input, () =>
+        {
+            using var borrowed = new ImageFramePrefixStream(input, input.Position, null, cancellationToken);
+            var result = ImageHeaderAdmission.ReadSourceHeader(borrowed, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            return result;
+        });
+    }
+
     /// <summary>Checks first-frame dimensions without decoding its pixel data.</summary>
     /// <param name="input">Borrowed encoded image positioned at its first byte; its position is restored.</param>
     /// <param name="maximumPixels">Positive inclusive limit for the first frame's pixel count.</param>

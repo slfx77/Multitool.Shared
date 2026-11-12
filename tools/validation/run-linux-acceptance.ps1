@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Label,
     [Parameter(Mandatory)][ValidateSet('prepare', 'consumer', 'otv', 'awt', 'nmt', 'bmt', 'bmt-publish', 'shared', 'workflow', 'awt-dialogue', 'awt-archive', 'neutral-scenes', 'neutral-consumer')][string]$Phase,
-    [ValidateNotNullOrEmpty()][string]$Distribution
+    [ValidateNotNullOrEmpty()][string]$Distribution,
+    [ValidateNotNullOrEmpty()][string]$User
 )
 $ErrorActionPreference = 'Stop'
 # An omitted distribution uses the owner's configured WSL default.

@@ -299,6 +299,42 @@ Scope SHA256c29bc0daad5ba8f15e53813b271ee0b4d4d45502255d1384da0925f7ea793ebb,
 runner SHA256febab73dc9ba2a9342669e7eeb2ed2f005ad00751b2421656ccfa30cba06f69f.
 Full-suite, GUI, saved material/animated export and performance acceptance are separate open gates.
 
+Current consumer convergence: AWEbfb841ef778b346a7039d261e658453a36a3b0d4,
+NMT30dbae4c4d5f1cc4bbd18c1a45c6b402dd5cbd55 and
+OTVb87a693d0fb16696a3d5dccae83e4c29b0538d68 select
+Shared96076f5dcf7c7b8e4a6f4b0a30dfd96a68476397. NMT portable50warnings/0errors
+2m56.58s and Windows4warnings/0errors4m02.04s pass. Its207 inherited changes
+remain unchanged;271 prior image passes are retained,193bulk GBC cases remain open.
+OTV portable49warnings/0errors53.84s, Windows1warning/0errors57.84s and78distinct
+cases pass with zero skips:69 affected image cases plus9 header cases. The two
+new header cases qualify complete final empty data chunks and odd fmt RIFF padding.
+Four inherited OTV files and all seven consumer locks remain unchanged.
+Evidence: TestOutput/resume-imagesharp-removal-20261111/nmt-otv-pin-convergence-20261112-results.
+The preflight initially stopped before any SDK launch because canonical PngExporter
+retains CRLF while clean consumers use the exact committed LF blob. Byte comparison
+proved only line endings differed; separate exact expected hashes corrected the
+check. No production source was changed for that preflight correction.
+
+The Linux wrapper now declares both Distribution and User parameters. The retained
+Ubuntu-Local image is C:/WSL/Ubuntu/ext4.vhdx; run scheduled validation explicitly
+as slfx77, whose existing cache supplies SDK10.0.401. Linux source qualification
+is still pending. This wrapper correction changes no application runtime behavior.
+
+A second sedan export supplies the documented explicit material/texture archive
+options; --data-root alone intentionally searches loose files. The actual saved
+GLB contains5primitives/19672triangles,15images/19textures and5materials;
+SHA2565184a652cbafb91032b666dcbe208405f757716bcdcda5e6d4a86bca9258d072,
+18077652bytes, pinned Khronos0errors/0warnings. Evidence:
+BMT/TestOutput/resume-fo4-mesh-detail-20261112/export-textured-r1.
+This establishes geometry and embedded texture presence, not material appearance
+or animated export parity. No converter change was required for the invocation fix.
+
+Next BMT batch combines OBL-RECOLOR10paths and OBL-OPNAMES6disjoint paths into one
+portable/Windows build pair and209distinct cases (130default,45China,32English,
+2browser). Prepared combined runner/scope under BMT/TestOutput/mobile-20261111/
+OBL-RECOLOR; package source inspection passed, application/execution still pending.
+The three peer FO4 documentation hunks are the only concurrently released BMT edits.
+
 AWE `7dd22526fe81faf0b7093d5201bcfda59aa5d4b3` closes the bounded canvas-name
 sorting correction and adopts canonical Shared18db9450. The former generated
 expression had no match timeout and received OMT names without a local length

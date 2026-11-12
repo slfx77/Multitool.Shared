@@ -132,17 +132,45 @@ feature scope and the November7 implementation gate remain unchanged.
 
 ## Current work - November 12
 
-**Current integration: actor-thumbnail CLI, NMT image migration, Starfield layers,
-Performance P1 and BMT mobile/CLI routes committed; both GS resize migrations withdrawn.**
-AWE `7dd22526fe81faf0b7093d5201bcfda59aa5d4b3` now adopts qualified Shared
-`18db9450f8cfdffbbc8b4a0cea0ea3afa374102c`; its existing actor CLI acceptance is retained.
-NMT retains its committed `da18cda6` / Shared `1dc750ea` image batch; the owned
-GS caller/API trials and trial pin were restored after exact-parity failures. BMT `a3b6e358e` adopts clean
-Shared `59265afb0c61465236156d76269fd6236589b7d9`. Other consumers adopt the next
-canonical checkpoint with their affected batch; published binaries retain their
-recorded source identity.
+**Current integration: all four consumers converge on Shared aa09b468;
+FO4 mesh detail and mobile palette/opcode corrections are committed.**
+AWE fa93cdb65230932cfd334184ce774016517cddc5 and NMT
+2e1f1a98 retain their qualified runtime changes and select the tools/docs-only
+canonical successor. BMT 82b4f73d7a2beac2b77e8342cc7998c0d31d0d97 commits
+the combined mobile batch at the same pin; ca1f4b88a adds only two mobile documentation paths.
+OTV 6f9a539ac4851d78100782f10bf208d08b9d0d3d commits six DLS/SF2 source/test
+fixes and their scoped review: all85 cases pass, portable49warnings/0errors
+1m02.42s and Windows1warning/0errors1m09.97s. Four inherited files remain intact.
+Both NMT GS resize trials remain withdrawn after exact parity failures.
+The permanent Ubuntu-Local image and retained SDK10.0.401 are recovered.
+Scheduled source-only Linux snapshot source-linux-20261112-final1 fixes OTV6f9a539,
+AWEfa93cdb,NMT2e1f1a98,BMT82b4f73d7 and all four Sharedaa09 pins. Preparation passes.
+First OTV Full build stopped at the missing otassetaudit helper restore (10048warnings,
+2errors,2m23.86s). The maintained harness now restores the complete source test graph
+and checks its helper lock; the incremental Full build passes. Full-suite result:
+724passed,2failed,11platform/fixture skips in15.305s. Both failures expose physical SF2
+header EOF being translated to InvalidDataException instead of the preserved
+EndOfStreamException contract; correction is staged, not yet applied or accepted.
+The OTV publish remains open; AWE-dialogue Linux qualification proceeds independently,
+then NMT/BMT. No immutable snapshot source or lock was changed.
+No Windows settings or GUI automation changed. Published binaries retain their
+recorded source identity. Root owns Shared/pins and serial heavy workloads.
 The 24-row checklist above remains authoritative; historical receipts retain
 acceptance only for their recorded sources and scope.
+
+Active uncommitted corrections (November12,04:22): OTV Sf2InputValidation.cs,
+ExploreWorkspace.cs and their two existing test files preserve physical EOF and
+retry failed source cleanup. Exact applied hashes are in
+OTWINRe/TestOutput/sf2-admission-retirement-20261112/applied-source-bindings.json;
+55 affected cases plus one portable/Windows pair follow the serial Linux slot.
+The earlier85 DLS/SF2 cases remain accepted and are not a routine repeat.
+Shared SceneGranny2BlendImages.cs, SceneGranny2CurveBounds.cs,
+SceneGranny2SrtBounds.cs and SceneGranny2BlendImageBoundsTests.cs carry the new
+rounded-complement candidate over the owner's exact inherited refactor bytes.
+It is not built or accepted. Review found a possible late-failure double tuple
+allowance; an explicit attempted-work guard is being staged before its focused
+checks and reduced node35 contraction gate. No full Reporter export is queued.
+
 
 AWE `e86924ffd518638cc45a48d6bd23e30151e674e6` qualifies the install-root
 `generate-actor-thumbnails` command: 21 focused cases, portable build (56.161s)
@@ -233,8 +261,9 @@ BMT mobile/CLI integration commits at `a3b6e358e95235bd87efcb80b2448735e2d52da1`
 paths preserved. Classic text dispatch/unsupported refusal, Redguard loose-root
 text, archive failure exits and exact member lookup are corrected. Both Chinese
 Oblivion mobile builds expose their616/655 records and17/18 maps from original
-JAR/unpacked inputs. The 2007-9-10 palette pairs remain unapplied; GUI and the
-broad all-corpus leaf sweep remain open. The two packages pass312 distinct cases
+JAR/unpacked inputs. At that checkpoint the 2007-9-10 palette pairs were unapplied; the later
+82b4f73d7 correction below supersedes that gap. GUI and broad all-corpus leaf
+sweeps remain open. The two packages pass312 distinct cases
 with zero skips:244 retained plus70 current executions minus two repeated rows.
 The sole r1 test defect rejected legitimate Daggerfall text containing "Error:";
 removing that payload assertion preserves exit/header/footer success checks.
@@ -299,7 +328,7 @@ Scope SHA256c29bc0daad5ba8f15e53813b271ee0b4d4d45502255d1384da0925f7ea793ebb,
 runner SHA256febab73dc9ba2a9342669e7eeb2ed2f005ad00751b2421656ccfa30cba06f69f.
 Full-suite, GUI, saved material/animated export and performance acceptance are separate open gates.
 
-Current consumer convergence: AWEbfb841ef778b346a7039d261e658453a36a3b0d4,
+Retained runtime convergence: AWEbfb841ef778b346a7039d261e658453a36a3b0d4,
 NMT30dbae4c4d5f1cc4bbd18c1a45c6b402dd5cbd55 and
 OTVb87a693d0fb16696a3d5dccae83e4c29b0538d68 select
 Shared96076f5dcf7c7b8e4a6f4b0a30dfd96a68476397. NMT portable50warnings/0errors
@@ -329,11 +358,33 @@ BMT/TestOutput/resume-fo4-mesh-detail-20261112/export-textured-r1.
 This establishes geometry and embedded texture presence, not material appearance
 or animated export parity. No converter change was required for the invocation fix.
 
-Next BMT batch combines OBL-RECOLOR10paths and OBL-OPNAMES6disjoint paths into one
-portable/Windows build pair and209distinct cases (130default,45China,32English,
-2browser). Prepared combined runner/scope under BMT/TestOutput/mobile-20261111/
-OBL-RECOLOR; package source inspection passed, application/execution still pending.
-The three peer FO4 documentation hunks are the only concurrently released BMT edits.
+BMT 82b4f73d7a2beac2b77e8342cc7998c0d31d0d97 accepts OBL-RECOLOR10paths
+and OBL-OPNAMES6disjoint paths with exact Sharedaa09b468. One portable/Windows
+pair passes:91/0 warnings/errors4m58.41s and6/0 6m53.50s; all209distinct
+cases pass0skips (130default,45China,32English,2browser). Source scope
+79f51682f13d532a61cad5f359658ee6ef63f9ef0492bd9903014909a574ddab preserves
+118 prior accepted paths,3inherited files and3locks. Evidence:
+BMT/TestOutput/mobile-20261111/OBL-RECOLOR/qualification-combined-r1.
+The per-entry palette correction changes997placed tiles across5levels;
+60script mnemonics now reflect the interpreter without changing80operand layouts.
+Actor-atlas consumer, GUI and consolidated acceptance remain open. FO4 docsbb257e36
+landed during validation under the explicit documentation-only allowance;
+no repeat builds were needed. Both mobile documentation handoffs are released.
+
+The actual saved textured sedan GLB was independently reopened in Blender5.1.1,
+CyclesCPU32samples, with no material overrides. Its1920x1080 transparent PNG
+is604853bytes/SHA2568be1025a41c678282026183ccfccb76d74963ec38ff638c535e2f61c4a537976;
+root visually inspected the textured vehicle. Evidence:
+BMT/TestOutput/resume-fo4-mesh-detail-20261112/export-textured-r1/blender-r1.
+This qualifies static saved-file reopening and visible textures for this sample,
+not complete material/original-game parity or animated export fidelity.
+
+Bethesda's04:00 source-grounded finding supersedes the earlier lack of a Starfield
+before pair: its retained November11 binary rendered both same assets/cameras to
+byte-identical PNGs. Draw-count logs and these pictures therefore do not demonstrate
+visible upper-layer contributions. Existing861 CPU/shader/material cases retain
+their recorded scope; visible layering remains unqualified. Peer owns a bounded
+source/mask diagnosis and a discriminating control, with no repeated native run yet.
 
 AWE `7dd22526fe81faf0b7093d5201bcfda59aa5d4b3` closes the bounded canvas-name
 sorting correction and adopts canonical Shared18db9450. The former generated
@@ -356,8 +407,9 @@ OTV has no production sites; the AWE finding is repaired above. BMT's38 pattern
 sites include nine potentially nonlinear patterns across five files that remain
 queued for one bounded correction batch. This is source analysis, not a measured
 runtime-vulnerability claim or closure of all manual/analyzer obligations.
-Bethesda's owner-authorized Fallout76 runtime capture is reserved03:00-03:10CST,
-November12, and must release its process before the next heavy integration.
+Bethesda's owner-authorized Fallout76 runtime capture retired03:04CST; its later
+17headless capture runs retired03:29:31 and the slot was released03:30. Those
+reservations are historical and provide no new desktop authorization.
 
 The dependency-license inventory now credits AWE and OTV production source and
 all application lock targets as ImageSharp-free at their recorded commits;
@@ -370,7 +422,8 @@ The preset table returns for owner review before implementation; the missing-art
 rule and far-detail correction are separate source packages. P1 is unchanged.
 Review update47 carries the two actual Starfield images with their open limits.
 Do not rerun the unchanged GBC timeout group. Heavy workloads remain serialized
-under measured per-job limits. No Windows settings change or new GUI/WSL action.
+under measured per-job limits. No Windows settings change or GUI action; WSL runs only
+the explicitly scheduled source-build and published-CLI qualification batch.
 M1 alone is closed (**1 of 6 milestones**). The authoritative remaining requirements
 leave November 14 seriously at risk; no scope, fidelity or deadline reduction.
 

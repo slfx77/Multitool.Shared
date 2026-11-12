@@ -433,6 +433,9 @@ import hashlib,json
 from pathlib import Path
 manifest=json.loads(Path('source-manifest.json').read_text());checked={}
 expected={'src/OregonTrailViewer/packages.lock.json','tests/OregonTrailViewer.Tests/packages.lock.json'}
+tool_lock='tools/otassetaudit/packages.lock.json'
+if any(entry['path']==tool_lock for entry in manifest['sources']['otv']['files']):
+    expected.add(tool_lock)
 for entry in manifest['sources']['otv']['files']:
     if entry['path'] not in expected: continue
     path=Path('otv')/entry['path'];actual=hashlib.sha256(path.read_bytes()).hexdigest()
@@ -454,7 +457,11 @@ PYLOCKS
         --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
         "${otv_frameworks[@]}" -p:Configuration=Release \
         "${restore_parallel[@]}" | tee evidence/otv-app-locked-restore.log
-    dotnet restore "${source_restore[@]}" otv/tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj --locked-mode --no-dependencies \
+    otv_test_restore=(--no-dependencies)
+    if [ "$dependency_mode" = source-only ]; then
+        otv_test_restore=(-p:EnableWindowsTargeting=true)
+    fi
+    dotnet restore "${source_restore[@]}" otv/tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj --locked-mode "${otv_test_restore[@]}" \
         --configfile "$validation_root/NuGet.Config" -p:Configuration=Release \
         "${restore_parallel[@]}" | tee evidence/otv-tests-locked-restore.log
     verify_otv_committed_locks | tee evidence/otv-locks-after-restore.json

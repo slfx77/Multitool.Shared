@@ -266,8 +266,8 @@ the independent regression source and failure details remain bounded in
 and `TestOutput/resume-imagesharp-removal-20261111/bicubic-resizer`.
 GS presentation, PixelDiff, Xbox all-frame composition and GIF remain open runtime
 dependency replacements. Resume with a changed approach, not another coefficient
-or epsilon experiment. The next feature integration is Bethesda's staged Fallout4
-model-detail package1 (awaiting its final READY), correcting the backwards far-detail interpretation.
+or epsilon experiment. The next feature integration is Bethesda's Fallout4
+model-detail package1, correcting the backwards far-detail interpretation.
 Its existing accepted CLI binary now has a before control:
 `../BethesdaMultitool/TestOutput/resume-fo4-mesh-detail-20261112/native-before-r2/sedan-before.png`,
 1024 square,438785 bytes,SHA256e88733749d48570184a6eb7a5223434d540a0217a5f785aa37a8ac6a93ae9576.
@@ -276,8 +276,28 @@ the image was inspected. Use the explicit `Fallout4 - Meshes.ba2` source, asset
 `meshes/vehicles/automotive/sedan03_postwar.nif`,size1024,time0 for the after control.
 The package's Data-folder example failed exact asset discovery; that failed command
 is preserved in native-before-r1. No GUI acceptance or corrected output is claimed.
-Bethesda02:09 still requires its final READY verification; only the next focused
-qualification scope/runner is being prepared before that frozen handoff.
+Bethesda's02:41 READY is read and its37 manifest entries match
+`ba2fab3e4f6ed188b34d37d78193c338e957d56d73137b8bc334fe712b788d6d`.
+All29 source/test paths are applied on BMTff794a459 with clean Shared
+`ec6517353204e862378188a8af638cd1cdb85e3e`; three inherited paths,98 accepted
+source paths and three locks remain unchanged. Final test additions increase the
+focused batch to299 cases. All299 pass with zero skips; locked Fast portable
+build passes91warnings/0errors in5m25.22s and Windows19041 passes6warnings/0errors
+in7m19.58s after the peer released its runtime slot. BMT753d372bd506132f6e7b1aeb5aaf5d2c58f66624
+commits exactly29 owned paths plus Shared ec651735; inherited three remain exact.
+The matching native after image is native-after-r1/sedan-after.png,438386bytes,
+SHA256dfe0379d780c12e9314481283e62ef9335a1a55659448f10580df6ec53449028.
+Both images were inspected; the after capture reports five parts. Actual exported
+sedan.glb (880668bytes,2b04e47700da7bf2f51e11471f8168deb825b9f5460605aabbcb8e9238914adb)
+has five mesh primitives/19,672triangles, including the restored214-triangle part.
+Independent saved-file inspection and direct pinned Khronos validation pass
+0errors/0warnings/10informational unused tangent/UV notices. This is geometry
+acceptance; saved material/animation fidelity remains open. The CLI validator
+helper still searches historical paths and silently skips an unavailable validator;
+its shared-locator adoption and report admission are a concrete remaining defect.
+Scope SHA256c29bc0daad5ba8f15e53813b271ee0b4d4d45502255d1384da0925f7ea793ebb,
+runner SHA256febab73dc9ba2a9342669e7eeb2ed2f005ad00751b2421656ccfa30cba06f69f.
+Full-suite, GUI, saved material/animated export and performance acceptance are separate open gates.
 
 AWE `7dd22526fe81faf0b7093d5201bcfda59aa5d4b3` closes the bounded canvas-name
 sorting correction and adopts canonical Shared18db9450. The former generated
@@ -1013,20 +1033,29 @@ Shared removal alone cannot close application advisories: AWE, NMT and OTV
 retain direct image APIs; BMT also compiles its separate DDXConv dependency.
 These consumer replacements and final runtime/lock/notice checks remain open.
 
-**Linux restart dependency, confirmed by the owner November 11:** WSL setup is
-complete but Windows needs a restart. The owner's long-running file restoration
-must finish uninterrupted. Do not restart Windows, start WSL, or change settings
-to force the validation; resume the scheduled Linux batch after the owner restarts.
+**Linux restart completed, owner confirmation November12:** the restored Ubuntu
+image is `C:/WSL/Ubuntu/ext4.vhdx` (75,432,460,288bytes). It is now registered as
+`Ubuntu-Local`, selected as the default, and stopped pending the scheduled batch.
+Registration first failed because the copied image lacked the current user's
+full-control permission; the owner applied the single-file permission correction,
+and import-in-place then succeeded. No image was downloaded or copied. Root first
+registered the older F: image too soon; its separate `Ubuntu` registration remains
+stopped to preserve that original (unregister deletes its backing image). Never
+use `-d Ubuntu` for current qualification. The existing wrapper now accepts
+`-Distribution Ubuntu-Local -User slfx77`; omission uses the configured WSL
+default/user instead of hard-coded Ubuntu. Its change joins the next Shared checkpoint. Windows settings were not changed.
 Source-only preparation confirms the existing prepare-linux-acceptance.py and
 run-linux-acceptance.ps1 support the four-app batch. Supply explicit --repository
 and --corpus overrides for canonical AweMultitool/NeversoftMultitool/OTWINRe/
 BethesdaMultitool; historical defaults still name old worktrees. Use --source-only
 and --committed-app for awt,nmt,otv,bmt, then phases prepare,otv,awt,nmt,bmt-publish
 serially. Original AWE mesh/dialogue/audio, NMT pigeon/texture, OTV DLL/MIDI and
-C:/Windows/System32/drivers/gm.dls inputs are present. After restart, first verify
-the distribution (wrapper currently names Ubuntu) and Linux SDK10.0.401 at the
-existing ~/.cache/multitool-modernization-20260909/dotnet path. Neither prerequisite
-has been executed/claimed on the new installation. Select final committed pins
+C:/Windows/System32/drivers/gm.dls inputs are present. At the scheduled batch,
+the bounded environment check now confirms Ubuntu-Local execution and Linux
+SDK10.0.401 at /home/slfx77/.cache/multitool-modernization-20260909/dotnet.
+Import-in-place defaults to root; use explicit -User slfx77 for qualification
+without changing system/user settings. Guest retired after the check. Actual
+Linux source-build/published CLI qualification remains open. Select final committed pins
 at the actual batch, after pending BMT integration; no snapshot/payload was copied
 for this preparation. Linux native replacement remains a separate open check.
 Windows implementation and qualification continue meanwhile.

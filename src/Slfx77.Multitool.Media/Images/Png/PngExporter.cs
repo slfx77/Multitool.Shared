@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Operations;
 using Slfx77.Multitool.Media.IO;
@@ -309,6 +310,89 @@ public static class PngExporter
         cancellationToken.ThrowIfCancellationRequested();
         if (source.Length != length) throw new IOException("The encoded image changed length while reading.");
         return result;
+    }
+
+    /// <summary>Edits only a PNG's default image in RGBA8 while retaining its complete animation and metadata.</summary>
+    /// <param name="png">Complete PNG/APNG bytes, kept stable by the caller and never modified by this method.</param>
+    /// <param name="edit">
+    ///     Synchronous callback receiving width, height and an owned top-left straight-alpha RGBA8 canvas.
+    ///     The memory is borrowed only during the callback and must not be retained or accessed concurrently.
+    /// </param>
+    /// <param name="cancellationToken">Cancels complete decoding, bounded digest work, encoding and result publication.</param>
+    /// <returns>The original array if root pixels are unchanged; otherwise an independently owned RGBA PNG/APNG.</returns>
+    /// <exception cref="ArgumentNullException">The source array or edit callback is null.</exception>
+    /// <exception cref="InvalidDataException">The PNG or any declared animation frame is malformed.</exception>
+    /// <exception cref="NotSupportedException">The existing PNG sample or metadata admission is exceeded.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation wins before the result is returned.</exception>
+    /// <remarks>
+    ///     Call from a processing worker. Complete validation precedes the callback, with no ICC/gamma transform,
+    ///     orientation or resizing. Callback failures propagate unchanged. The callback owns cooperation during
+    ///     its synchronous work; cancellation is checked immediately before and after it. SHA256 digests in 64 KiB
+    ///     blocks detect a no-op without a second root canvas. An unchanged image retains every original encoded
+    ///     byte, including ancillary data and trailing bytes. Changed output preserves later displayed RGBA8
+    ///     canvases, exact delay fractions, play count and default-image participation using full SOURCE frames.
+    ///     Sixteen-bit sources are quantized before editing/composition and expand each working byte by 257 into
+    ///     sixteen-bit output, matching generic RGBA8 processing rather than claiming preserved original low bits.
+    ///     Other sources produce RGBA8. Existing metadata adaptation applies to direct-color output; an actual edit
+    ///     drops sBIT because arbitrary replacement samples invalidate the old significant-bit declaration.
+    ///     Compressed bytes and sample layout may change. Owned complete canvases and encoded output remain allocated; this
+    ///     API introduces no new pixel or process-memory allowance.
+    /// </remarks>
+    public static byte[] TransformRootRgba8(byte[] png, Action<int, int, Memory<byte>> edit,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(png);
+        ArgumentNullException.ThrowIfNull(edit);
+        cancellationToken.ThrowIfCancellationRequested();
+        using var source = new MemoryStream(png, false);
+        var image = PngAnimationDecoder.ReadFrames(source, null, false, cancellationToken);
+        var pixels = image.Frames[0].Pixels;
+        var originalDigest = RootDigest(pixels, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        edit(image.Width, image.Height, pixels);
+        cancellationToken.ThrowIfCancellationRequested();
+        var editedDigest = RootDigest(pixels, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (originalDigest.AsSpan().SequenceEqual(editedDigest)) return png;
+
+        // Arbitrary RGB/alpha edits invalidate sBIT. Preserve all other metadata and its IDAT-side ordering.
+        for (var index = image.Metadata.Count - 1; index >= 0; index--)
+        {
+            if (image.Metadata[index].Type != "sBIT") continue;
+            image.Metadata.RemoveAt(index);
+            image.MetadataAfterImageData.Remove(index);
+            foreach (var following in image.MetadataAfterImageData.Where(value => value > index).Order().ToArray())
+            {
+                image.MetadataAfterImageData.Remove(following);
+                image.MetadataAfterImageData.Add(following - 1);
+            }
+        }
+        image.AlphaWasReplaced = true;
+        using var output = new MemoryStream();
+        RawPngEncoder.EncodeSequenceAsync(image, 6, image.SourceBitDepth == 16 ? 16 : 8,
+            output, cancellationToken).GetAwaiter().GetResult();
+        cancellationToken.ThrowIfCancellationRequested();
+        var result = output.ToArray();
+        cancellationToken.ThrowIfCancellationRequested();
+        return result;
+    }
+
+    /// <summary>Hashes an owned root canvas with bounded cancellation intervals and no second image-sized buffer.</summary>
+    /// <param name="pixels">The immutable canvas during this digest pass.</param>
+    /// <param name="cancellationToken">Cancels before each bounded block and digest publication.</param>
+    /// <returns>An independently owned SHA256 digest.</returns>
+    private static byte[] RootDigest(ReadOnlySpan<byte> pixels, CancellationToken cancellationToken)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        for (var offset = 0; offset < pixels.Length;)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var count = Math.Min(65536, pixels.Length - offset);
+            hash.AppendData(pixels.Slice(offset, count));
+            offset += count;
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return hash.GetHashAndReset();
     }
 
     /// <summary>Replaces alpha with the maximum RGB channel for additive-art interchange export.</summary>

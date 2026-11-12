@@ -150,26 +150,57 @@ First OTV Full build stopped at the missing otassetaudit helper restore (10048wa
 and checks its helper lock; the incremental Full build passes. Full-suite result:
 724passed,2failed,11platform/fixture skips in15.305s. Both failures expose physical SF2
 header EOF being translated to InvalidDataException instead of the preserved
-EndOfStreamException contract; correction is staged, not yet applied or accepted.
-The OTV publish remains open; AWE-dialogue Linux qualification proceeds independently,
-then NMT/BMT. No immutable snapshot source or lock was changed.
+EndOfStreamException contract; the correction is now qualified on Windows at24589e as recorded below.
+Corrected OTV source/publish qualification is accepted below. AWE-dialogue Full Linux build passes17062warnings/0errors
+4m46.92s; eight dialogue cases pass, self-contained publish and original audio/overwrite
+refusal pass (mono22050Hz/49338frames, SHA9019ca3385dbf7c7ad6bbc0950274a714aaf242b4eb0e76fc6a538e84ce81f63).
+Published binary SHA3a6756fa1c0c56e3a8371dced520c07a41f9412cec780b510b5db7dce0bec82a.
+NMT Linux was interrupted at04:34 after the guest stopped responding and a diagnostic
+command failed with Wsl/Service/WSAETIMEDOUT; no build/test/publish conclusion. Only
+the validation guest was terminated. BMT Linux remains queued. The exact failed
+console and nmt-vm-failure.json are retained; process-local compiler bounds are
+prepared before another scheduled attempt. OTV Windows55-case correction
+is accepted; its corrected Linux-only snapshot is being prepared independently. No immutable snapshot source or lock was changed;
+broader AWE suites/GUI/fidelity and existing diagnostic debt remain open.
 No Windows settings or GUI automation changed. Published binaries retain their
 recorded source identity. Root owns Shared/pins and serial heavy workloads.
 The 24-row checklist above remains authoritative; historical receipts retain
 acceptance only for their recorded sources and scope.
 
-Active uncommitted corrections (November12,04:22): OTV Sf2InputValidation.cs,
-ExploreWorkspace.cs and their two existing test files preserve physical EOF and
-retry failed source cleanup. Exact applied hashes are in
-OTWINRe/TestOutput/sf2-admission-retirement-20261112/applied-source-bindings.json;
-55 affected cases plus one portable/Windows pair follow the serial Linux slot.
-The earlier85 DLS/SF2 cases remain accepted and are not a routine repeat.
+OTV24589e727aef48a4a1393d59a3bdb5ebcfc45e78 commits the four-path physical EOF/failed
+source-retirement correction plus its scoped review. All55affected cases pass0skips
+in2.444s; portable0warnings/0errors16.09s, Windows1warning/0errors33.22s. Four inherited
+paths remain exact. Prior85cases are retained unchanged. Corrected Linux snapshot
+source-linux-otv-20261112-r2 accepts24589e/Sharedaa09: Full10367warnings/0errors
+2m47.19s; default743total,732passed,11platform/fixture skips,0failed in45.678s.
+Published binary SHA c97e02ac8b2b5c3a2d8efe92713c7cfc3e237d3981ca524f724cb7faa1f1c30c
+scans521original resources and converts421 with0failures. Explicit gm.dls MIDI
+produces stereo44100Hz PCM,2015998frames,16bit. The owned guest retired normally;
+no settings changed. Historical skips and diagnostic debt stay open.
+Reporter reduced node35 batch passes242focused cases0skips (11.49s).
+Core tests build50warnings/0errors83.97s, existing probe0/0 4.97s. The actual node35
+window admits the complement proof, all16final lanes are subsets and rotation
+strictly contracts without fallback. This is a local proof improvement; the failing
+v161 window now passes:0.416310002mm versus prior0.661130689mm at unchanged0.500mm
+threshold, same revision0/42curves/3668keys/static factors/work cap. One existing
+compiled-host query took8.4seconds wall; no build repeat. Whole animated GLB/Blender
+outputs remain open, but the observed failure is addressed and permits a bounded
+actual export attempt.
+BMT MAP-EXPORT4paths plus its cancellation test and FO4-BLOOM-LUT13paths plus the
+dimension-overflow correction are applied unbuilt; Resources.resw help hunks wait
+have merged after PERF-P2:42owned paths applied, manifest b9ecf49e345785763cdb7d8aad311ee433f8221c45e218282a6ce0afa09c9282.
+Bethesda04:48 confirms the owner-reviewed On/On/Off merged-model row stands;
+two-build/focused batch is prepared. Commonwealth(7,-4)1920px before-capture hit
+the existing private-memory/time guard beforePNG; visual parity remains open. No renderer parity is
+claimed for the behavior-neutral CPU reference/settings slice.
 Shared SceneGranny2BlendImages.cs, SceneGranny2CurveBounds.cs,
 SceneGranny2SrtBounds.cs and SceneGranny2BlendImageBoundsTests.cs carry the new
 rounded-complement candidate over the owner's exact inherited refactor bytes.
-It is not built or accepted. Review found a possible late-failure double tuple
-allowance; an explicit attempted-work guard is being staged before its focused
-checks and reduced node35 contraction gate. No full Reporter export is queued.
+The focused and reduced gates above pass. Review found a possible late-failure double
+tuple allowance; the tested attempted-work guard preserves the aggregate256tuple
+cap. The selective four-file index patch excludes all inherited owner refactors;
+working-tree hashes stay exact. Next action is deliberate consumer adoption and
+a bounded actual animated export with independent GLB/Blender acceptance.
 
 
 AWE `e86924ffd518638cc45a48d6bd23e30151e674e6` qualifies the install-root

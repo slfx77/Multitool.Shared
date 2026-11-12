@@ -190,6 +190,38 @@ public static class SceneGranny2CurveBounds
         output[..curve.ComponentCount].CopyTo(destination);
     }
 
+    /// <summary>Contracts a completely admitted quadratic pose before independently boxing its blend choices.</summary>
+    /// <param name="source">The unchanged original pose track after definedness and sign admission.</param>
+    /// <param name="start">Inclusive stored source time.</param>
+    /// <param name="stop">Later inclusive stored source time on the same selector.</param>
+    /// <param name="sampledDomain">Four complete sampler bounds from the original definedness proof.</param>
+    /// <param name="original">Four admitted final pose lanes, changed only after complete optional evidence.</param>
+    /// <param name="attemptedTuples">Whether the optional image spent native tuple work, including before late refusal.</param>
+    /// <param name="token">Cancels original blend evaluation, each cell and each native tuple.</param>
+    /// <returns>Whether the bounded complete-domain refinement succeeded.</returns>
+    /// <remarks>Original controls are only read; unavailable optional evidence leaves the admitted pose unchanged.</remarks>
+    internal static bool TryContractRoundedBlendPose(SceneGranny2SrtCurve source, float start, float stop,
+        ReadOnlySpan<Bound> sampledDomain, Span<Bound> original, out bool attemptedTuples, CancellationToken token)
+    {
+        attemptedTuples = false;
+        token.ThrowIfCancellationRequested();
+        if (source.Rotation is not { Degree: 2, ControlPointCount: > 1 } curve || !(start < stop) ||
+            source.SamplingPrecision != SceneGranny2Precision.Pc24) return false;
+        try
+        {
+            var selected = Validate(curve, start, stop, source.SamplingPrecision, 4, true, token);
+            Span<float> controls = stackalloc float[12];
+            Span<Domain> blended = stackalloc Domain[4];
+            SceneGranny2QuaternionSampler.Gather(curve, selected, controls, new SceneGrannyCurveArithmetic(true));
+            var weights = Blend(curve, selected, start, stop, controls, blended,
+                new SceneGranny2DomainArithmetic(source.SamplingPrecision, true));
+            return SceneGranny2BlendImages.TryContractQuaternionPose(weights.First, weights.Second, controls,
+                source, sampledDomain, original, out attemptedTuples, token);
+        }
+        catch (NotSupportedException) { token.ThrowIfCancellationRequested(); return false; }
+        catch (ArithmeticException) { token.ThrowIfCancellationRequested(); return false; }
+    }
+
     /// <summary>Admits a stable selector and destination before allocating result scratch.</summary>
     private static int Validate(SceneGrannyCurve curve, float start, float stop, SceneGranny2Precision precision,
         int capacity, bool quaternion, CancellationToken token)

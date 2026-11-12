@@ -114,7 +114,10 @@ public static class SceneGranny2SrtBounds
         }
         if (requireDefinedDomain && startSeconds < stopSeconds && !bothSigns)
         {
-            SceneGranny2RotationImages.TryContract(rawRotation, source, lanes.AsSpan(3, 4), cancellationToken);
+            // A late optional refusal retains the original proof; it must not spend a second tuple allowance.
+            if (!SceneGranny2CurveBounds.TryContractRoundedBlendPose(source, startSeconds, stopSeconds,
+                    rawRotation, lanes.AsSpan(3, 4), out var attemptedTuples, cancellationToken) && !attemptedTuples)
+                SceneGranny2RotationImages.TryContract(rawRotation, source, lanes.AsSpan(3, 4), cancellationToken);
             if ((source.Components & SceneGranny2TransformComponents.Rotation) != 0 &&
                 (source.Components & SceneGranny2TransformComponents.ScaleShear) == 0)
                 hasSseRotation = SceneGranny2NormalizedComponentImages.TryContractWithSseRotation(rawRotation,

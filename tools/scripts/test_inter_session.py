@@ -91,7 +91,7 @@ class RelayTests(unittest.TestCase):
         self.relay.dispatch()
 
     def test_exact_roles_and_registration_validation(self):
-        self.assertEqual(relay.load_roles(relay.ROLE_FILE), ("foundation", "bethesda", "documents"))
+        self.assertEqual(relay.load_roles(relay.ROLE_FILE), ("foundation", "bethesda", "documents", "mobile"))
         self.assertEqual(relay.ROLES, ("foundation", "bethesda"))
         with self.assertRaises(ValueError):
             self.relay.register("unexpected", THREADS[0])

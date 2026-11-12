@@ -256,3 +256,11 @@ unchanged with two roles and again with a third rostered role present, alongside
 roster validation, prefix-safe role matching, stable hashes for existing roles,
 routing among three roles, a new role joining through publication, and rejection
 of state that names a removed role. No live notification was sent.
+
+November 11 roster addition: the owner authorized a `mobile` role for a second
+Claude Code session in BethesdaMultitool, which stages source-only packages for the
+mobile titles (the Elder Scrolls Travels games). Like Bethesda it registers an
+explicit author UUID with `--delivery external` and reads the canonical file
+itself. The roster gained the role, the watcher was gracefully restarted to load
+it, `status` confirmed the two existing registrations, and only then was the new
+role registered, as the Role roster section requires.

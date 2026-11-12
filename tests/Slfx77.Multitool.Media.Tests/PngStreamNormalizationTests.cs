@@ -82,7 +82,7 @@ public sealed class PngStreamNormalizationTests
         // The first page points to byte 304; retain its eight-byte entry count but none of its entries.
         using var source = new MemoryStream(encoded[..312], false);
 
-        Assert.ThrowsAny<ImageFormatException>(() =>
+        Assert.Throws<InvalidDataException>(() =>
             PngExporter.EnsurePng(source, TestContext.Current.CancellationToken));
 
         Assert.True(source.CanRead);
@@ -146,7 +146,7 @@ public sealed class PngStreamNormalizationTests
         encoded[39] = 0;
         using var source = new MemoryStream(encoded, false);
 
-        Assert.ThrowsAny<ImageFormatException>(() =>
+        Assert.Throws<InvalidDataException>(() =>
             PngExporter.EnsurePng(source, TestContext.Current.CancellationToken));
 
         Assert.True(source.CanRead);

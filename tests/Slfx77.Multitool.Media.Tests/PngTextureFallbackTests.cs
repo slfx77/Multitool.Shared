@@ -146,7 +146,7 @@ public sealed class PngTextureFallbackTests
             corruptPhysicalFrame: frame);
         AssertLiteralTwoFrameLayout(png, depth, frame);
         var source = new SceneImage("corrupt", png);
-        Assert.ThrowsAny<ImageFormatException>(() => RgbaDdsMipChain.Encode(source, static _ => { }, Token));
+        Assert.Throws<InvalidDataException>(() => RgbaDdsMipChain.Encode(source, static _ => { }, Token));
         Assert.Equal(png, source.CopyContent());
         if (frame == 0)
             Assert.ThrowsAny<ImageFormatException>(() => Image.Load<Rgba64>(
@@ -186,7 +186,7 @@ public sealed class PngTextureFallbackTests
         var source = new SceneImage("crc", png);
         if (refused)
         {
-            Assert.ThrowsAny<ImageFormatException>(() => RgbaDdsMipChain.Encode(source, static _ => { }, Token));
+            Assert.Throws<InvalidDataException>(() => RgbaDdsMipChain.Encode(source, static _ => { }, Token));
         }
         else
         {
@@ -208,7 +208,7 @@ public sealed class PngTextureFallbackTests
         var png = complete[..^12];
         using var original = Image.Load<Rgba32>(new DecoderOptions { SkipMetadata = true, MaxFrames = 2 }, png);
         Assert.Single(original.Frames);
-        Assert.Throws<InvalidImageContentException>(() =>
+        Assert.Throws<InvalidDataException>(() =>
             RgbaDdsMipChain.Encode(new SceneImage("no IEND", png), static _ => { }, Token));
     }
 

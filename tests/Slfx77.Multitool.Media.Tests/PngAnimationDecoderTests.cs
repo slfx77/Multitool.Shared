@@ -21,11 +21,11 @@ public sealed class PngAnimationDecoderTests
     public void CompositionAndDisposalRetainEveryFrameAndExactDelays()
     {
         var encoded = Animation(2, 1, 8, true, 7,
-            new Patch(2, 1, 0, 0, [255, 0, 0, 255, 0, 0, 255, 255], 1, 0, 0, 0),
+            new Patch(2, 1, 0, 0, [255, 0, 0, 255, 0, 0, 255, 255], 1, 0),
             new Patch(1, 1, 0, 0, [0, 255, 0, 128], 7, 60, 2, 1),
-            new Patch(1, 1, 1, 0, [255, 255, 0, 255], 13, 100, 1, 0),
-            new Patch(1, 1, 0, 0, [255, 255, 255, 255], 0, 65535, 0, 0),
-            new Patch(1, 1, 1, 0, [19, 31, 47, 0], 9, 11, 0, 0));
+            new Patch(1, 1, 1, 0, [255, 255, 0, 255], 13, 100, 1),
+            new Patch(1, 1, 0, 0, [255, 255, 255, 255], 0, 65535),
+            new Patch(1, 1, 1, 0, [19, 31, 47, 0], 9, 11));
         using var source = new MemoryStream(encoded, false);
         var sequence = PngAnimationDecoder.Read(source, false, TestContext.Current.CancellationToken);
 
@@ -56,7 +56,7 @@ public sealed class PngAnimationDecoderTests
         var encoded = Animation(2, 1, 8, false, 0,
             new Patch(2, 1, 0, 0, [255, 0, 0, 255, 255, 0, 0, 255]),
             new Patch(1, 1, 0, 0, [0, 255, 0, 128], 1, 5, 2, 1),
-            new Patch(1, 1, 1, 0, [0, 0, 255, 255], 2, 5, 0, 0));
+            new Patch(1, 1, 1, 0, [0, 0, 255, 255], 2, 5));
         using var source = new MemoryStream(encoded, false);
         var sequence = PngAnimationDecoder.Read(source, false, TestContext.Current.CancellationToken);
 
@@ -217,17 +217,20 @@ public sealed class PngAnimationDecoderTests
                 chunks.Insert(1, ("zTXt", text));
                 break;
         }
+
         var encoded = Pack(chunks);
         if (fault == "crc")
         {
             encoded[^1] ^= 1;
         }
+
         if (fault == "truncated")
         {
             encoded = encoded[..^1];
         }
+
         using var source = new MemoryStream(encoded, false);
-        Assert.Throws<InvalidImageContentException>(() =>
+        Assert.Throws<InvalidDataException>(() =>
             PngAnimationDecoder.Read(source, false, TestContext.Current.CancellationToken));
         Assert.True(source.CanRead);
     }
@@ -238,7 +241,8 @@ public sealed class PngAnimationDecoderTests
     {
         var encoded = Animation(1, 1, 8, true, 1, new Patch(1, 1, 0, 0, [1, 2, 3, 4]));
         using var source = new GuardedStream(encoded, encoded.Length);
-        Assert.ThrowsAny<OperationCanceledException>(() => PngAnimationDecoder.Read(source, true, new CancellationToken(true)));
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            PngAnimationDecoder.Read(source, true, new CancellationToken(true)));
         Assert.Equal(0, source.Position);
         Assert.Equal(0, source.ReadCalls);
 
@@ -260,8 +264,10 @@ public sealed class PngAnimationDecoderTests
     public async Task RgbBackgroundDisposalRetainsTransparentCanvasInNormalizedOutput()
     {
         var chunks = AnimationChunks(2, 1, 8, true, 1,
-            [new Patch(2, 1, 0, 0, [255, 0, 0, 255, 0, 0, 255, 255], Disposal: 1),
-                new Patch(1, 1, 0, 0, [0, 255, 0, 255])]);
+        [
+            new Patch(2, 1, 0, 0, [255, 0, 0, 255, 0, 0, 255, 255], Disposal: 1),
+            new Patch(1, 1, 0, 0, [0, 255, 0, 255])
+        ]);
         chunks[0].Data[9] = 2;
         var firstData = chunks.FindIndex(chunk => chunk.Type == "IDAT");
         chunks[firstData] = ("IDAT", CompressBytes([0, 255, 0, 0, 0, 0, 255]));
@@ -328,7 +334,7 @@ public sealed class PngAnimationDecoderTests
     public void ExpandedMetadataBudgetRejectsCompressedOversize()
     {
         using var compressed = new MemoryStream();
-        using (var compressor = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
+        using (var compressor = new ZLibStream(compressed, CompressionLevel.Optimal, true))
         {
             var block = new byte[65536];
             for (var index = 0; index <= PngColorProfile.MaximumProfileBytes / block.Length; index++)
@@ -336,6 +342,7 @@ public sealed class PngAnimationDecoderTests
                 compressor.Write(block);
             }
         }
+
         byte[] metadata = [.. "Bounded text\0\0"u8, .. compressed.ToArray()];
         using var source = new MemoryStream(Pack([("IHDR", Header(1, 1, 8)), ("zTXt", metadata)]), false);
 
@@ -347,8 +354,11 @@ public sealed class PngAnimationDecoderTests
     }
 
     /// <summary>Serializes a literal APNG fixture without using production PNG framing or an image encoder.</summary>
-    private static byte[] Animation(int width, int height, byte depth, bool animateRoot, uint repeat, params Patch[] patches) =>
-        Pack(AnimationChunks(width, height, depth, animateRoot, repeat, patches));
+    private static byte[] Animation(int width, int height, byte depth, bool animateRoot, uint repeat,
+        params Patch[] patches)
+    {
+        return Pack(AnimationChunks(width, height, depth, animateRoot, repeat, patches));
+    }
 
     /// <summary>Builds separately mutable fixture chunks for malformed-container cases.</summary>
     private static List<(string Type, byte[] Data)> AnimationChunks(int width, int height, byte depth,
@@ -357,7 +367,8 @@ public sealed class PngAnimationDecoderTests
         var animation = new byte[8];
         BinaryPrimitives.WriteUInt32BigEndian(animation, checked((uint)(patches.Length - (animateRoot ? 0 : 1))));
         BinaryPrimitives.WriteUInt32BigEndian(animation.AsSpan(4), repeat);
-        var chunks = new List<(string Type, byte[] Data)> { ("IHDR", Header(width, height, depth)), ("acTL", animation) };
+        var chunks = new List<(string Type, byte[] Data)>
+            { ("IHDR", Header(width, height, depth)), ("acTL", animation) };
         uint sequence = 0;
         for (var index = 0; index < patches.Length; index++)
         {
@@ -376,6 +387,7 @@ public sealed class PngAnimationDecoderTests
                 control[25] = patch.Blend;
                 chunks.Add(("fcTL", control));
             }
+
             var compressed = CompressRows(patch, depth);
             if (index == 0)
             {
@@ -389,6 +401,7 @@ public sealed class PngAnimationDecoderTests
                 chunks.Add(("fdAT", data));
             }
         }
+
         chunks.Add(("IEND", []));
         return chunks;
     }
@@ -417,6 +430,7 @@ public sealed class PngAnimationDecoderTests
                 compressor.Write(patch.Pixels.AsSpan(row * rowBytes, rowBytes));
             }
         }
+
         return output.ToArray();
     }
 
@@ -428,6 +442,7 @@ public sealed class PngAnimationDecoderTests
         {
             compressor.Write(bytes);
         }
+
         return output.ToArray();
     }
 
@@ -453,9 +468,11 @@ public sealed class PngAnimationDecoderTests
                     crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0 : 0xedb88320U);
                 }
             }
+
             BinaryPrimitives.WriteUInt32BigEndian(number, ~crc);
             output.Write(number);
         }
+
         return output.ToArray();
     }
 
@@ -467,6 +484,7 @@ public sealed class PngAnimationDecoderTests
         {
             BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(index * 2), words[index]);
         }
+
         return bytes;
     }
 
@@ -478,12 +496,21 @@ public sealed class PngAnimationDecoderTests
         {
             words[index] = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(index * 2));
         }
+
         return words;
     }
 
     /// <summary>Describes literal frame samples and authored APNG controls.</summary>
-    private sealed record Patch(int Width, int Height, int X, int Y, byte[] Pixels,
-        ushort Numerator = 1, ushort Denominator = 100, byte Disposal = 0, byte Blend = 0);
+    private sealed record Patch(
+        int Width,
+        int Height,
+        int X,
+        int Y,
+        byte[] Pixels,
+        ushort Numerator = 1,
+        ushort Denominator = 100,
+        byte Disposal = 0,
+        byte Blend = 0);
 
     /// <summary>Rejects original-stream tail reads and exposes controlled cancellation or caller I/O failures.</summary>
     // Both references borrow the same array; direct reads keep this fault-injection seam independent of base virtual dispatch.
@@ -505,10 +532,12 @@ public sealed class PngAnimationDecoderTests
             {
                 throw Failure;
             }
+
             if (Position + buffer.Length > end)
             {
                 throw new IOException("Read beyond the PNG IEND boundary.");
             }
+
             ReadCalls++;
             var read = Math.Min(buffer.Length, bytes.Length - checked((int)Position));
             bytes.AsSpan(checked((int)Position), read).CopyTo(buffer);
@@ -522,6 +551,9 @@ public sealed class PngAnimationDecoderTests
         /// <param name="offset">The first destination byte to fill.</param>
         /// <param name="count">The requested extent, checked before any bytes are copied.</param>
         /// <returns>The copied byte count; invalid segments and guarded-read failures propagate.</returns>
-        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            return Read(buffer.AsSpan(offset, count));
+        }
     }
 }

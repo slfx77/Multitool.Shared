@@ -2,7 +2,6 @@
 
 using System.Buffers.Binary;
 using System.Text;
-using SixLabors.ImageSharp;
 
 namespace Slfx77.Multitool.Media.Images;
 
@@ -31,10 +30,14 @@ internal static class PngTransformMetadata
             var data = new byte[6];
             for (var channel = 0; channel < 3; channel++)
             {
-                BinaryPrimitives.WriteUInt16BigEndian(data.AsSpan(channel * 2), Scale(background[channel], 8, bitDepth));
+                BinaryPrimitives.WriteUInt16BigEndian(data.AsSpan(channel * 2),
+                    Scale(background[channel], 8, bitDepth));
             }
-            await RawPngEncoder.WriteChunkAsync(destination, "bKGD"u8.ToArray(), data, cancellationToken).ConfigureAwait(false);
+
+            await RawPngEncoder.WriteChunkAsync(destination, "bKGD"u8.ToArray(), data, cancellationToken)
+                .ConfigureAwait(false);
         }
+
         for (var index = 0; index < image.Metadata.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -42,12 +45,14 @@ internal static class PngTransformMetadata
             {
                 continue;
             }
+
             var (type, data) = image.Metadata[index];
             if (type is "PLTE" or "tRNS" or "hIST")
             {
                 continue;
             }
-            byte[]? payload = type switch
+
+            var payload = type switch
             {
                 "bKGD" => Background(image, data, colorType, bitDepth),
                 "sBIT" => SignificantBits(image, data, colorType, bitDepth),
@@ -65,8 +70,8 @@ internal static class PngTransformMetadata
     private static bool Copyable(string type)
     {
         return type is "cHRM" or "gAMA" or "iCCP" or "sRGB" or "cICP" or "mDCV" or "cLLI" or
-            "pHYs" or "eXIf" or "tIME" or "tEXt" or "zTXt" or "iTXt" or "sPLT" ||
-            (type.Length == 4 && char.IsAsciiLetterLower(type[0]) && char.IsAsciiLetterLower(type[3]));
+                   "pHYs" or "eXIf" or "tIME" or "tEXt" or "zTXt" or "iTXt" or "sPLT" ||
+               (type.Length == 4 && char.IsAsciiLetterLower(type[0]) && char.IsAsciiLetterLower(type[3]));
     }
 
     /// <summary>Translates a background suggestion from gray/palette/direct samples without changing its color.</summary>
@@ -81,8 +86,9 @@ internal static class PngTransformMetadata
             var palette = image.Metadata.Find(chunk => chunk.Type == "PLTE").Data;
             if (data.Length != 1 || palette is null || data[0] * 3 + 2 >= palette.Length)
             {
-                throw new InvalidImageContentException("The PNG background palette index is invalid.");
+                throw new InvalidDataException("The PNG background palette index is invalid.");
             }
+
             red = palette[data[0] * 3];
             green = palette[data[0] * 3 + 1];
             blue = palette[data[0] * 3 + 2];
@@ -92,20 +98,23 @@ internal static class PngTransformMetadata
         {
             if (data.Length != 2)
             {
-                throw new InvalidImageContentException("The grayscale PNG background has an invalid extent.");
+                throw new InvalidDataException("The grayscale PNG background has an invalid extent.");
             }
+
             red = green = blue = BinaryPrimitives.ReadUInt16BigEndian(data);
         }
         else
         {
             if (data.Length != 6)
             {
-                throw new InvalidImageContentException("The RGB PNG background has an invalid extent.");
+                throw new InvalidDataException("The RGB PNG background has an invalid extent.");
             }
+
             red = BinaryPrimitives.ReadUInt16BigEndian(data);
             green = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(2));
             blue = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(4));
         }
+
         var result = new byte[colorType is 0 or 4 ? 2 : 6];
         BinaryPrimitives.WriteUInt16BigEndian(result, Scale(red, sourceDepth, bitDepth));
         if (result.Length == 6)
@@ -113,6 +122,7 @@ internal static class PngTransformMetadata
             BinaryPrimitives.WriteUInt16BigEndian(result.AsSpan(2), Scale(green, sourceDepth, bitDepth));
             BinaryPrimitives.WriteUInt16BigEndian(result.AsSpan(4), Scale(blue, sourceDepth, bitDepth));
         }
+
         return result;
     }
 
@@ -120,15 +130,19 @@ internal static class PngTransformMetadata
     private static byte[] SignificantBits(PngImageSequence image, byte[] data, int colorType, int bitDepth)
     {
         var expected = image.SourceColorType switch { 0 => 1, 2 or 3 => 3, 4 => 2, _ => 4 };
-        if (data.Length != expected || data.Any(bits => bits == 0 || bits > (image.SourceColorType == 3 ? 8 : image.SourceBitDepth)))
+        if (data.Length != expected ||
+            data.Any(bits => bits == 0 || bits > (image.SourceColorType == 3 ? 8 : image.SourceBitDepth)))
         {
-            throw new InvalidImageContentException("The PNG significant-bit declaration is invalid.");
+            throw new InvalidDataException("The PNG significant-bit declaration is invalid.");
         }
+
         var workingDepth = Math.Min(bitDepth, image.BitsPerSample);
         var red = Math.Min(data[0], workingDepth);
         var green = image.SourceColorType is 0 or 4 ? red : Math.Min(data[1], workingDepth);
         var blue = image.SourceColorType is 0 or 4 ? red : Math.Min(data[2], workingDepth);
-        var alpha = !image.AlphaWasReplaced && (image.SourceColorType is 4 or 6) ? Math.Min(data[^1], workingDepth) : workingDepth;
+        var alpha = !image.AlphaWasReplaced && image.SourceColorType is 4 or 6
+            ? Math.Min(data[^1], workingDepth)
+            : workingDepth;
         return colorType switch
         {
             0 => [checked((byte)red)],
@@ -144,8 +158,9 @@ internal static class PngTransformMetadata
         var sourceMaximum = (1u << sourceDepth) - 1;
         if (value > sourceMaximum)
         {
-            throw new InvalidImageContentException("A PNG metadata sample exceeds its declared bit depth.");
+            throw new InvalidDataException("A PNG metadata sample exceeds its declared bit depth.");
         }
+
         var destinationMaximum = (1u << destinationDepth) - 1;
         return checked((ushort)(((ulong)value * destinationMaximum + sourceMaximum / 2) / sourceMaximum));
     }

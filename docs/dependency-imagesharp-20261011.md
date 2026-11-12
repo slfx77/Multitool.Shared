@@ -1,8 +1,9 @@
 # ImageSharp dependency decision and historical upgrade review
 
 Reviewed October 11, 2026 against canonical Shared `47aeba88` and Neversoft
-`9bd5e827` (exact Shared runtime pin `42cdb1d3`). This is an outstanding
-M2/M6 dependency gate; no dependency or consumer pin has changed.
+`9bd5e827` (exact Shared runtime pin `42cdb1d3`). That review changed no
+dependency or consumer pin. The subsequent replacement scope is recorded below;
+remaining application dependencies keep the M2/M6 gate open.
 
 ## Owner decision (October 11)
 
@@ -13,11 +14,50 @@ dependency or replace ImageSharp. The upgrade proposal below is historical
 research, not an active task or a build prerequisite. The recorded advisories
 and broader dependency review remain open; this decision does not clear them.
 
-## Fixed version
+## Shared runtime replacement, November 11
+
+Shared production decoding, PNG normalization, texture/export preparation and
+alpha inspection now use the existing native image adapter and authored bounded
+PNG paths. The Media runtime package reference is removed rather than upgraded.
+Media.Tests and Media.Blender.Tests retain explicit test-only ImageSharp 3.1.12
+references for independent historical pixel and malformed-input oracles.
+
+Three ImageSharp-typed public entry points are removed:
+
+- `ImageFrameDecoder.DecodeFirstFrame(Stream, IImageDecoder, DecoderOptions, CancellationToken)`.
+- `PngExporter.WriteImage(Image, Stream, CancellationToken)`.
+- `PngExporter.WriteImage(Image, string, CancellationToken)`.
+
+This is an explicit source/binary SDK break. No owned app calls the supplied-decoder
+overload; its arbitrary decoder, allocator and options behavior is not represented
+by the retained format-name overload. The 18 NMT and four OTV typed PNG-write calls
+move to their existing direct ImageSharp encoder, preserving borrowed image/output
+ownership and OTV's before/after token checks. No new compatibility assembly keeps
+the vulnerable dependency in Shared runtime. Neutral/raw APIs and actual owned
+application CLI behavior remain the acceptance boundary.
+
+Shared malformed or unrecognized image input now throws `InvalidDataException`
+instead of ImageSharp exception types. Explicit unsupported-capability refusals
+remain `NotSupportedException`; source I/O and caller cancellation retain their
+existing propagation. Callers catching ImageSharp exceptions for Shared operations
+must migrate their catches. Decode-time missing-IEND tolerance is confined to
+alpha inspection; texture decoding requires IEND. Signature-only original-PNG
+passthrough remains unchanged and does not validate the container. Malformed later
+APNG frame data is now explicitly refused where the historical decoder tolerated it.
+
+AWE, NMT and OTV still have direct ImageSharp operations and their own package
+references; BMT also retains ImageSharp through its compiled-in DDXConv code.
+This Shared removal does not remove those dependencies, close their
+security advisories, establish new license eligibility or qualify every consumer
+and release. Test-only dependencies also retain their own maintenance obligations.
+The final removal and consumer adoption require their scoped validation; historical
+receipts below remain evidence for their original versions only.
+
+## Historical fixed-version proposal
 
 The centrally declared `SixLabors.ImageSharp` version is **3.1.12**.
 **3.2.0** is the smallest fixed v3 release for all five advisories surfaced by
-the current Neversoft restore:
+the October 11 Neversoft restore:
 
 - [ICC allocation: GHSA-gwg2-r3hj-4w44](https://github.com/SixLabors/ImageSharp/security/advisories/GHSA-gwg2-r3hj-4w44)
 - [Histogram indexing: GHSA-j3p4-wp97-rph4](https://github.com/SixLabors/ImageSharp/security/advisories/GHSA-j3p4-wp97-rph4)
@@ -29,7 +69,7 @@ The package retains its net6.0 target. Its stricter malformed-image validation
 needs the existing decoding/export checks; this does not add a native codec.
 [Release notes](https://github.com/SixLabors/ImageSharp/releases/tag/v3.2.0).
 
-## Build prerequisite
+## Historical upgrade build prerequisite
 
 The license text is unchanged between 3.1.12 and 3.2.0; the upstream LICENSE
 blob is `a68eb6783459854cdd4c79cb9ea68cd523576636`. Eligible open-source use
@@ -42,10 +82,10 @@ then `SixLaborsLicenseFile`, otherwise a recursive project-local
 `**/sixlabors.lic` search. No issued key or existing configuration was found
 locally. A community key must cover the direct-reference assembly names:
 `Slfx77.Multitool.Media`, `NeversoftMultitool`, `NeversoftMultitool.Tests`,
-and `ThawZoneTexAnalyzer` for the current adoption scope. Other consumers keep
-their recorded pins until deliberately migrated.
+and `ThawZoneTexAnalyzer` for that proposed adoption scope. No such upgrade was
+applied; consumers keep their recorded pins until deliberately migrated.
 
-Current upstream guidance allows public assembly-scoped community keys;
+The guidance captured in that review allowed public assembly-scoped community keys;
 unrestricted keys remain private. Keys require renewal. The owner has been
 asked for an existing license-file path and declined the upgrade. No account or key request was made,
 and validation will not be disabled. The packaged validator's offline/network
@@ -70,5 +110,6 @@ Do not repeat unrelated native-retirement or corpus suites. New validation
 must identify the exact source, pin and package. Public publication remains
 separate.
 
-The current dependency still has the five advisories. Research and a candidate
-version do not close the remediation gate or global dependency/licensing work.
+Remaining ImageSharp 3.1.12 uses retain the recorded advisory obligations.
+Historical upgrade research and removal from Shared runtime do not close the
+remaining application remediation gate or global dependency/licensing work.

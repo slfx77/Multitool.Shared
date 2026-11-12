@@ -92,7 +92,7 @@ public sealed class ImageThumbnailDecoderTests
         using var input = new MemoryStream(BitmapHeader(2, 2), false);
 
         Assert.True(ImageThumbnailDecoder.Fits(input, 4, 2, TestContext.Current.CancellationToken));
-        Assert.ThrowsAny<ImageFormatException>(() =>
+        Assert.Throws<InvalidDataException>(() =>
             ImageThumbnailDecoder.Decode(input, 4, 2, TestContext.Current.CancellationToken));
         Assert.Equal(0, input.Position);
         Assert.True(input.CanRead);

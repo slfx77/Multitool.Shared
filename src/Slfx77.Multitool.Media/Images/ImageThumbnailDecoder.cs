@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: 0BSD
 
-using SixLabors.ImageSharp;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Images;
@@ -25,7 +24,7 @@ public static class ImageThumbnailDecoder
     /// <exception cref="ArgumentNullException">The input is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A policy limit is not positive.</exception>
     /// <exception cref="NotSupportedException">The input is not readable and seekable.</exception>
-    /// <exception cref="ImageFormatException">The image cannot be identified.</exception>
+    /// <exception cref="InvalidDataException">The image cannot be identified.</exception>
     /// <exception cref="OperationCanceledException">The request was canceled.</exception>
     /// <exception cref="AggregateException">Both image work and cursor restoration fail.</exception>
     public static bool Fits(Stream input, int maximumPixels, int maximumEdge,
@@ -43,7 +42,7 @@ public static class ImageThumbnailDecoder
     /// <exception cref="ArgumentNullException">The input is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A policy limit is not positive.</exception>
     /// <exception cref="NotSupportedException">The stream cannot read/seek or dimensions exceed the supplied policy.</exception>
-    /// <exception cref="ImageFormatException">The image or first frame is malformed or unsupported.</exception>
+    /// <exception cref="InvalidDataException">The image or first frame is malformed or unsupported.</exception>
     /// <exception cref="InvalidDataException">Decoded dimensions differ from admitted metadata.</exception>
     /// <exception cref="OperationCanceledException">The request was canceled.</exception>
     /// <exception cref="AggregateException">Both image work and cursor restoration fail.</exception>

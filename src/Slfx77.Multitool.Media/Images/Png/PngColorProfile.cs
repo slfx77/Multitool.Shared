@@ -4,7 +4,6 @@ using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text.Json;
 using ImageMagick;
-using SixLabors.ImageSharp;
 
 namespace Slfx77.Multitool.Media.Images;
 
@@ -25,14 +24,16 @@ internal static class PngColorProfile
         var profiles = image.Metadata.Where(chunk => chunk.Type == "iCCP").ToArray();
         if (profiles.Length != 1)
         {
-            throw new InvalidImageContentException("PNG must contain exactly one active ICC profile.");
+            throw new InvalidDataException("PNG must contain exactly one active ICC profile.");
         }
+
         var data = profiles[0].Data;
         var nameEnd = data.AsSpan().IndexOf((byte)0);
         if (nameEnd < 1 || nameEnd + 2 >= data.Length || data[nameEnd + 1] != 0)
         {
-            throw new InvalidImageContentException("The PNG ICC profile has invalid framing.");
+            throw new InvalidDataException("The PNG ICC profile has invalid framing.");
         }
+
         using var input = new MemoryStream(data, nameEnd + 2, data.Length - nameEnd - 2, false);
         using var inflate = new ZLibStream(input, CompressionMode.Decompress);
         using var output = new MemoryStream();
@@ -45,12 +46,15 @@ internal static class PngColorProfile
             {
                 break;
             }
+
             if (output.Length + read > MaximumProfileBytes)
             {
                 throw new NotSupportedException("Original ICC profiles exceed the sixteen-MiB provenance allowance.");
             }
+
             output.Write(buffer, 0, read);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return output.ToArray();
     }
@@ -64,35 +68,43 @@ internal static class PngColorProfile
         {
             if (background.Length != 2)
             {
-                throw new InvalidImageContentException("The grayscale PNG background has an invalid extent.");
+                throw new InvalidDataException("The grayscale PNG background has an invalid extent.");
             }
+
             var maximum = (1u << image.SourceBitDepth) - 1;
             var sample = BinaryPrimitives.ReadUInt16BigEndian(background);
             if (sample > maximum)
             {
-                throw new InvalidImageContentException("The PNG background sample exceeds its source precision.");
+                throw new InvalidDataException("The PNG background sample exceeds its source precision.");
             }
+
             var word = checked((ushort)(((ulong)sample * 65535 + maximum / 2) / maximum));
             var pixels = new byte[8];
             for (var channel = 0; channel < 3; channel++)
             {
                 BinaryPrimitives.WriteUInt16LittleEndian(pixels.AsSpan(channel * 2), word);
             }
+
             BinaryPrimitives.WriteUInt16LittleEndian(pixels.AsSpan(6), ushort.MaxValue);
-            var singleton = new PngImageSequence { Width = 1, Height = 1, BitsPerSample = 16, SourceBitDepth = 16, SourceColorType = 0 };
+            var singleton = new PngImageSequence
+                { Width = 1, Height = 1, BitsPerSample = 16, SourceBitDepth = 16, SourceColorType = 0 };
             singleton.Frames.Add(new PngImageFrame { Pixels = pixels });
             using var encoded = new MemoryStream();
             RawPngEncoder.EncodeSequenceAsync(singleton, 0, 16, encoded, cancellationToken).GetAwaiter().GetResult();
             encoded.Position = 0;
-            image.ConvertedBackground = NativePngTransform.DecodeProfiledPngPatch(encoded, 1, 1, originalProfile, cancellationToken)[..3];
+            image.ConvertedBackground =
+                NativePngTransform.DecodeProfiledPngPatch(encoded, 1, 1, originalProfile, cancellationToken)[..3];
         }
+
         var originalColors = image.Metadata.Where(chunk => IsColorDeclaration(chunk.Type) && chunk.Type != "iCCP")
             .Select(chunk => (chunk.Type, Base64: Convert.ToBase64String(chunk.Data))).ToArray();
         if (originalColors.Sum(chunk => (long)chunk.Base64.Length) > MaximumProfileBytes * 2L)
         {
             throw new NotSupportedException("Original color declarations exceed the bounded provenance allowance.");
         }
-        var retained = image.Metadata.Select((chunk, index) => (Chunk: chunk, After: image.MetadataAfterImageData.Contains(index)))
+
+        var retained = image.Metadata
+            .Select((chunk, index) => (Chunk: chunk, After: image.MetadataAfterImageData.Contains(index)))
             .Where(item => !IsColorDeclaration(item.Chunk.Type)).ToArray();
         image.Metadata.Clear();
         image.MetadataAfterImageData.Clear();
@@ -102,8 +114,10 @@ internal static class PngColorProfile
             {
                 image.MetadataAfterImageData.Add(image.Metadata.Count);
             }
+
             image.Metadata.Add(item.Chunk);
         }
+
         AddActiveProfile(image, ColorProfiles.SRGB.ToByteArray(), cancellationToken);
         AddProvenance(image, [(0, originalProfile)], originalColors, cancellationToken);
     }
@@ -115,6 +129,7 @@ internal static class PngColorProfile
         {
             throw new NotSupportedException("The active ICC profile exceeds the sixteen-MiB metadata allowance.");
         }
+
         using var output = new MemoryStream();
         output.Write("ICC profile\0\0"u8);
         Compress(output, profile, cancellationToken);
@@ -130,16 +145,19 @@ internal static class PngColorProfile
         {
             length = checked(length + item.Profile.Length);
         }
+
         if (length > MaximumProfileBytes)
         {
             throw new NotSupportedException("Original ICC profiles exceed the sixteen-MiB provenance allowance.");
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         using var text = new MemoryStream();
         using (var writer = new Utf8JsonWriter(text))
         {
             writer.WriteStartObject();
-            writer.WriteString("policy", "original profiles are provenance only; active samples use the PNG ICC profile");
+            writer.WriteString("policy",
+                "original profiles are provenance only; active samples use the PNG ICC profile");
             writer.WriteStartArray("profiles");
             foreach (var item in profiles)
             {
@@ -149,6 +167,7 @@ internal static class PngColorProfile
                 writer.WriteBase64String("base64", item.Profile);
                 writer.WriteEndObject();
             }
+
             writer.WriteEndArray();
             if (originalColorDeclarations is null)
             {
@@ -165,10 +184,13 @@ internal static class PngColorProfile
                     writer.WriteString("Base64", declaration.Base64);
                     writer.WriteEndObject();
                 }
+
                 writer.WriteEndArray();
             }
+
             writer.WriteEndObject();
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         using var output = new MemoryStream();
         output.Write("Multitool original color profiles\0\x01\0\0\0"u8);
@@ -179,16 +201,19 @@ internal static class PngColorProfile
     /// <summary>Compresses only bounded owned metadata, checking cancellation between physical input blocks.</summary>
     private static void Compress(Stream destination, byte[] data, CancellationToken cancellationToken)
     {
-        using var compressor = new ZLibStream(destination, CompressionLevel.Optimal, leaveOpen: true);
+        using var compressor = new ZLibStream(destination, CompressionLevel.Optimal, true);
         for (var offset = 0; offset < data.Length; offset += 65536)
         {
             cancellationToken.ThrowIfCancellationRequested();
             compressor.Write(data.AsSpan(offset, Math.Min(65536, data.Length - offset)));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>Recognizes active color declarations that would contradict an explicit ICC conversion to sRGB.</summary>
-    private static bool IsColorDeclaration(string type) =>
-        type is "iCCP" or "gAMA" or "cHRM" or "sRGB" or "cICP" or "mDCV" or "cLLI" or "bKGD" or "sBIT" or "sPLT";
+    private static bool IsColorDeclaration(string type)
+    {
+        return type is "iCCP" or "gAMA" or "cHRM" or "sRGB" or "cICP" or "mDCV" or "cLLI" or "bKGD" or "sBIT" or "sPLT";
+    }
 }

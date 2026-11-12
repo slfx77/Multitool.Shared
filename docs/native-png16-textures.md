@@ -2,8 +2,11 @@
 
 Native scene preparation preserves all source channel bits for PNG grayscale,
 RGB, grayscale-alpha and RGBA at depth 16. Windows reconstructs straight RGBA16
-for RGB, grayscale-alpha and RGBA. Grayscale without alpha uses the already pinned
-portable image codec to recover original Gray16 words, followed by exact expansion.
+for RGB, grayscale-alpha and RGBA. Grayscale without alpha uses
+`PngGray16Decoder` to recover original Gray16 words, followed by exact expansion.
+It uses the existing native Q16 path only when that path fits the retained
+allowance; otherwise authored IDAT scanline/Adam7 decoding preserves the words
+without an ImageSharp dependency.
 Shared normalizes its little-endian samples into linear RGBA float32. Color roles
 decode the sRGB transfer function before filtering; data and alpha stay linear.
 Original encoded images are unchanged. Ordinary eight-bit chains keep their
@@ -33,13 +36,24 @@ Each float level occupies 16 bytes per pixel. Both requested interpretations and
 all retained lower levels count toward the existing pixel budget before Windows
 decoding. Conversion temporarily holds an integer RGBA buffer (eight bytes per
 pixel for depth 16) beside the retained output; grayscale expansion also borrows
-the two-byte-per-pixel Gray16 result until expansion completes. The portable grayscale
-decoder uses one worker and a private allocator without pooling; its decoded frame
-and copied Gray16 result each occupy two bytes per pixel. Encoded data, codec
-working memory and aligned GPU/upload allocations remain separately accounted.
+the two-byte-per-pixel Gray16 result until expansion completes. The authored
+grayscale fallback holds that result, two scanline buffers and bounded inflater
+workspace; it does not retain a second complete decoded frame. Native Q16 is
+admitted only when its conservative buffers fit the prior decoded-payload
+allowance rounded to MiB, with the existing 4 MiB minimum. Encoded data, native
+codec workspace and aligned GPU/upload allocations remain separately accounted.
 Cancellation never abandons an in-flight Windows operation or its stream.
 
-## Acceptance
+## Gray16 replacement, November 11, 2026
+
+Shared `f8aba1f9` qualifies the replacement with 39 focused cases and no skips.
+The locked Fast Media build reports 61 warnings and no errors. Literal filters,
+Adam7 passes, default-image framing, transparent-key words and cancellation are
+covered. This changes the grayscale decoder, not the float expansion, shader or
+GPU filtering contract; the historical native receipts below are not a fresh
+GPU run of the replacement.
+
+## Historical acceptance
 
 Verified Shared runtime: `efb7de1`; AWE runtime: `21a5200`, pinning that exact
 commit. Focused Media checks pass 57 cases, including all 65,536 grayscale words
@@ -75,10 +89,12 @@ installation: grayscale source words 32768 and 32769 both emerge as 32769 when
 requesting RGBA16. RGB16, grayscale-alpha16 and RGBA16 preserve the expected
 samples, including nonzero RGB at zero alpha. The attempted native Gray16 request
 in `Png16Native03` fails because WinRT rejects that output format with
-`E_INVALIDARG`. Its RGB16 transparent-key check passes. The grayscale path instead
-uses ImageSharp's direct `L16`/`La32` channel handling, duplicates exact words and
-applies the original PNG `tRNS` marker before float conversion. The corrected
-native run above passes. Earlier failures and decoded-value evidence remain.
+`E_INVALIDARG`. Its RGB16 transparent-key check passes. At that checkpoint the
+grayscale path used ImageSharp's direct `L16`/`La32` channel handling, duplicated
+exact words and applied the original PNG `tRNS` marker before float conversion.
+The corrected native run above passed. The current decoder replacement preserves
+the original words and caller-applied transparent key; earlier failures and
+decoded-value evidence remain historical.
 
 The dedicated `--native-scene-png16-probe` checks actual native preparation for the
 four legal layouts, transparent RGB, low-byte differences, color/data ownership,

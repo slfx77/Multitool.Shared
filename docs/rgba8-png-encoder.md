@@ -1,5 +1,24 @@
 # Managed raw PNG encoding
 
+## Current source contract, November 11, 2026
+
+`RawPngEncoder` handles RGB24, RGBA8 and little-endian RGBA16. Ordinary arrays
+retain the row/chunk path below. Manager-backed RGBA16 sources first complete an
+owned whole-image copy through bounded row reads, then use the same encoder.
+Every borrowed row read completes before output; faults or cancellation during
+that copy leave output untouched. There is no ImageSharp fallback or change to
+caller ownership.
+
+Encoded normalization uses the existing native image adapter and authored
+PNG/APNG framing/compositing. The two `WriteImage` overloads accepting an
+ImageSharp `Image` are removed as an explicit breaking SDK change; owned callers
+that still own such images retain their app dependency and save through it.
+The neutral `DecodedImage`, `Rgba16Image` and raw-pixel APIs remain. See the
+[dependency decision](dependency-imagesharp-20261011.md) for API and exception
+migration, test-only historical oracles and the remaining application scope.
+
+## Historical ordinary-array qualification (`9594ac43`)
+
 The canonical portable Media ordinary-array RGBA16 extension is qualified by
 two Release/Full net10.0 builds: Media **206 warnings / 0 errors**, Tests
 **291 / 0**, with **zero changed-line diagnostics**. One fresh cohort passed
@@ -15,8 +34,8 @@ no separate clean-checkout or consumer rerun. Raw `consumerQualified=false`
 remains. The inherited PngExporter S6966 warning is outside changed lines;
 this is not zero-warning or repository-debt clearance.
 
-The internal class is now `RawPngEncoder`. Its existing RGB24 and RGBA8 routes
-retain their public signatures and policy. RGBA16 stream output validates its
+At this checkpoint the internal class became `RawPngEncoder`. Its existing
+RGB24 and RGBA8 routes retain their public signatures and policy. RGBA16 stream output validates its
 arguments and pre-cancellation first, excludes **every MemoryManager** before
 attempting array projection, and admits only an ordinary array or its exact
 slice. Merely exposing an array never admits a manager. No unsafe code, Pin,
@@ -28,12 +47,14 @@ compression at every size and default physical density (`pHYs`: 3780 x 3780
 pixels/metre). The focused cases preserve exact words, straight alpha and RGB
 at zero alpha, with no color transform or authored-metadata processing.
 
-Every memory-manager source retains the exact prior ImageSharp path: the whole
-Rgba64 copy and every borrowed row read finish before any output is written.
+At this checkpoint every memory-manager source retained the prior ImageSharp
+path: the whole Rgba64 copy and every borrowed row read finished before any
+output was written.
 Regressions verify second-row faults/cancellation for both opaque and
 array-exposing managers, preserving the original error or cancellation,
 untouched output and live caller ownership. First-row preparation alone would
-not preserve this boundary. The fallback remains deliberate and required.
+not preserve this boundary. The later authored copy-before-output path preserves
+that boundary without retaining the decoder dependency.
 
 For arrays, the production kernel retains two rows and bounded IDAT storage:
 `16W + 1 + clamp(8W*H, 1024, 1048576)` byte-array payload, plus framing and
@@ -63,7 +84,8 @@ distinct cases / 41 methods through 61 retained plus four fresh passes (69
 executions). Their original diagnostic histories remain in the corresponding
 qualification records. The current 71-case result is one new full cohort.
 
-ImageSharp **3.1.12** remains for every manager-backed RGBA16 input, complete
-images, normalization and decoding. Packages and consumer pins are unchanged.
-No consumer build, Windows producer, native, GUI, corpus, advisory clearance,
-full ImageSharp removal, whole-image fidelity or release acceptance is claimed.
+At the `9594ac43` checkpoint ImageSharp **3.1.12** still served manager-backed
+RGBA16 input, complete images, normalization and decoding; package and consumer
+pins were unchanged. Those historical receipts do not qualify the later removal
+or establish consumer, Windows producer, native, GUI, corpus, advisory,
+whole-image fidelity or release acceptance.

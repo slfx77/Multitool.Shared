@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
-using SixLabors.ImageSharp;
 
 namespace Slfx77.Multitool.Media.Images;
 
@@ -36,7 +35,7 @@ public static class PngGray16Decoder
     ///     The header, decoded dimensions, frame count or output allocation disagrees with
     ///     admission.
     /// </exception>
-    /// <exception cref="ImageFormatException">The admitted PNG cannot be decoded.</exception>
+    /// <exception cref="InvalidDataException">The admitted PNG cannot be decoded.</exception>
     /// <exception cref="OperationCanceledException">Decoding or output copying was canceled.</exception>
     public static byte[] Decode(byte[] admittedPng, int width, int height, CancellationToken cancellationToken)
     {
@@ -141,7 +140,7 @@ public static class PngGray16Decoder
         }
         catch (InvalidDataException error)
         {
-            throw new InvalidImageContentException("Invalid grayscale16 PNG image data.", error);
+            throw new InvalidDataException("Invalid grayscale16 PNG image data.", error);
         }
 
         token.ThrowIfCancellationRequested();

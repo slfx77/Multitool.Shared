@@ -27,7 +27,10 @@ public sealed class PngNormalizationTests
         Assert.Equal(original, encoded);
     }
 
-    /// <summary>Animation conversion preserves original displayed frames, authored timing and plays independently of encoder bytes.</summary>
+    /// <summary>
+    ///     Animation conversion preserves original displayed frames, authored timing and plays independently of encoder
+    ///     bytes.
+    /// </summary>
     [Fact]
     public void AnimatedNormalizationMatchesThePriorCompleteImagePath()
     {
@@ -79,7 +82,7 @@ public sealed class PngNormalizationTests
         encoded[39] = 0;
         var original = encoded.ToArray();
 
-        Assert.ThrowsAny<ImageFormatException>(() =>
+        Assert.Throws<InvalidDataException>(() =>
             PngExporter.EnsurePng(encoded, TestContext.Current.CancellationToken));
         Assert.Equal(original, encoded);
     }

@@ -3,7 +3,6 @@
 using System.Buffers.Binary;
 using ImageMagick;
 using ImageMagick.Formats;
-using SixLabors.ImageSharp;
 using Slfx77.Multitool.Core.IO;
 using Slfx77.Multitool.Core.Media;
 
@@ -39,7 +38,8 @@ internal static class StaticImagePixels
         ArgumentOutOfRangeException.ThrowIfNegative(encodedBytes);
         if (outputPixelBytes is not (2 or 4 or 8)) throw new ArgumentOutOfRangeException(nameof(outputPixelBytes));
         var output = checked((long)width * height * outputPixelBytes);
-        if (output > Array.MaxLength) throw new NotSupportedException("Decoded image pixels exceed the managed array limit.");
+        if (output > Array.MaxLength)
+            throw new NotSupportedException("Decoded image pixels exceed the managed array limit.");
         return checked((long)width * height * NativePixelBytes + output + (long)width * outputPixelBytes +
                        encodedBytes * 2 + PngMetadataBytes);
     }
@@ -104,9 +104,11 @@ internal static class StaticImagePixels
                     if (data && length == 0) extent = checked(source.Position + 4 - origin);
                     break;
                 }
+
                 source.Seek((long)length + 4, SeekOrigin.Current);
             }
         }
+
         source.Position = origin;
         cancellationToken.ThrowIfCancellationRequested();
         return extent;
@@ -124,7 +126,7 @@ internal static class StaticImagePixels
         long maximumWorkingBytes, CancellationToken cancellationToken)
     {
         Admit(source, width, height, 4, maximumWorkingBytes, cancellationToken);
-        using var observed = new SourceReadObservationStream(source, allowSeek: true);
+        using var observed = new SourceReadObservationStream(source, true);
         using var image = Read(observed, formatName, width, height, cancellationToken);
         if (image.ColorSpace == ColorSpace.CMYK)
             throw new NotSupportedException("CMYK image conversion retains the existing decoder's color policy.");
@@ -139,10 +141,12 @@ internal static class StaticImagePixels
                 var count = Math.Min(16384, width - x);
                 var row = pixels.ToByteArray(x, y, (uint)count, 1, PixelMapping.RGBA)
                           ?? throw new InvalidDataException("The static image decoder returned no RGBA pixels.");
-                if (row.Length != count * 4) throw new InvalidDataException("The static image decoder changed the RGBA layout.");
+                if (row.Length != count * 4)
+                    throw new InvalidDataException("The static image decoder changed the RGBA layout.");
                 row.CopyTo(output.AsSpan(checked((y * width + x) * 4)));
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new DecodedImage(width, height, output);
     }
@@ -179,7 +183,7 @@ internal static class StaticImagePixels
         CancellationToken cancellationToken)
     {
         Admit(source, width, height, pixelBytes, maximumWorkingBytes, cancellationToken);
-        using var observed = new SourceReadObservationStream(source, allowSeek: true);
+        using var observed = new SourceReadObservationStream(source, true);
         using var image = Read(observed, "PNG", width, height, cancellationToken);
         var output = new byte[checked(width * height * pixelBytes)];
         using var pixels = image.GetPixels();
@@ -193,12 +197,14 @@ internal static class StaticImagePixels
                 // R selects the original grayscale channel; I/intensity would perform a luminance conversion.
                 var row = pixels.ToShortArray(x, y, (uint)count, 1, channels == 1 ? "R" : "RGBA")
                           ?? throw new InvalidDataException("The static PNG decoder returned no sample words.");
-                if (row.Length != count * channels) throw new InvalidDataException("The static PNG decoder changed its sample layout.");
+                if (row.Length != count * channels)
+                    throw new InvalidDataException("The static PNG decoder changed its sample layout.");
                 var target = output.AsSpan(checked((y * width + x) * pixelBytes));
                 for (var channel = 0; channel < row.Length; channel++)
                     BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(channel * 2, 2), row[channel]);
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return output;
     }
@@ -216,7 +222,8 @@ internal static class StaticImagePixels
     private static MagickImage Read(SourceReadObservationStream source, string formatName, int width, int height,
         CancellationToken cancellationToken)
     {
-        var format = Format(formatName) ?? throw new NotSupportedException("The image format has no admitted static pixel decoder.");
+        var format = Format(formatName) ??
+                     throw new NotSupportedException("The image format has no admitted static pixel decoder.");
         var image = new MagickImage();
         try
         {
@@ -251,8 +258,9 @@ internal static class StaticImagePixels
             image.Dispose();
             source.ThrowIfSourceFailed();
             cancellationToken.ThrowIfCancellationRequested();
-            // Existing callers still catch ImageFormatException while their ImageSharp compatibility APIs remain.
-            throw new InvalidImageContentException("The admitted static image cannot be decoded: " + error.Message, error);
+            // Malformed native image data uses the same dependency-neutral category as managed framing.
+            throw new InvalidDataException("The admitted static image cannot be decoded: " + error.Message,
+                error);
         }
         catch
         {
@@ -262,14 +270,17 @@ internal static class StaticImagePixels
     }
 
     /// <summary>Maps only existing ordinary static codecs; unknown/delegate formats are never auto-detected natively.</summary>
-    private static MagickFormat? Format(string? name) => name switch
+    private static MagickFormat? Format(string? name)
     {
-        "PNG" => MagickFormat.Png,
-        "JPEG" => MagickFormat.Jpeg,
-        "BMP" => MagickFormat.Bmp,
-        "PBM" => MagickFormat.Pnm,
-        "QOI" => MagickFormat.Qoi,
-        "TGA" => MagickFormat.Tga,
-        _ => null
-    };
+        return name switch
+        {
+            "PNG" => MagickFormat.Png,
+            "JPEG" => MagickFormat.Jpeg,
+            "BMP" => MagickFormat.Bmp,
+            "PBM" => MagickFormat.Pnm,
+            "QOI" => MagickFormat.Qoi,
+            "TGA" => MagickFormat.Tga,
+            _ => null
+        };
+    }
 }

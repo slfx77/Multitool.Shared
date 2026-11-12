@@ -14,7 +14,7 @@ internal sealed class ImageFrameCensus
 {
     private readonly Stream _input;
     private readonly long _origin;
-    private readonly ImageFramePolicy _policy;
+    private readonly ImageFramePolicy? _policy;
     private readonly int? _requestedCount;
     private readonly CancellationToken _token;
     private int _count;
@@ -24,7 +24,7 @@ internal sealed class ImageFrameCensus
     private int _width;
 
     /// <summary>Captures a borrowed cursor and bounded metadata-only scan configuration.</summary>
-    private ImageFrameCensus(Stream input, ImageFramePolicy policy, int? requestedCount, CancellationToken token)
+    private ImageFrameCensus(Stream input, ImageFramePolicy? policy, int? requestedCount, CancellationToken token)
     {
         _input = input;
         _policy = policy;
@@ -99,9 +99,25 @@ internal sealed class ImageFrameCensus
         return scan;
     }
 
+    /// <summary>Validates all GIF framing without imposing indexed-selection canvas or storage policy.</summary>
+    /// <param name="input">Borrowed seekable GIF at its first byte; the scan advances its cursor.</param>
+    /// <param name="token">Cancels each metadata read and payload skip.</param>
+    /// <remarks>
+    ///     The complete alpha decoder retains its existing pixel admission. This scan only rejects malformed
+    ///     frame dimensions, markers and truncated sub-block extents before a native codec can repair them.
+    ///     LZW, disposal and clipping remain owned by that complete decoder. No pixel buffers are allocated.
+    /// </remarks>
+    internal static void ValidateCompleteGif(Stream input, CancellationToken token)
+    {
+        var scan = new ImageFrameCensus(input, null, null, token);
+        scan.ReadGif();
+        token.ThrowIfCancellationRequested();
+    }
+
     /// <summary>Admits one uniform canvas before pixel allocation, reserving scratch and returned pixels.</summary>
     private bool AddFrame(int width, int height, uint decoderLimit, long? nextIfd = null)
     {
+        var policy = _policy ?? throw new InvalidOperationException("Frame admission requires an indexed policy.");
         if (_count == 0)
         {
             _width = width;
@@ -109,13 +125,13 @@ internal sealed class ImageFrameCensus
         }
 
         if (width != _width || height != _height ||
-            !ImageFramePolicy.FitsDimensions(width, height, _policy.MaximumPixels, _policy.MaximumEdge))
+            !ImageFramePolicy.FitsDimensions(width, height, policy.MaximumPixels, policy.MaximumEdge))
             return Unsupported("Frame dimensions are nonuniform, invalid or exceed the image policy.");
         var frameBytes = (long)width * height * 4;
-        if (_count >= _policy.MaximumFrames)
+        if (_count >= policy.MaximumFrames)
             return Limit(ImageFrameInspectionStatus.FrameLimit,
                 "Additional image frames exceed the frame-count limit.");
-        if ((long)_count + 3 > _policy.MaximumDecodedBytes / frameBytes)
+        if ((long)_count + 3 > policy.MaximumDecodedBytes / frameBytes)
             return Limit(ImageFrameInspectionStatus.MemoryLimit,
                 "Additional image frames exceed the decoded-pixel storage budget.");
         _count++;
@@ -165,13 +181,13 @@ internal sealed class ImageFrameCensus
             var frameWidth = BinaryPrimitives.ReadUInt16LittleEndian(descriptor[4..]);
             var frameHeight = BinaryPrimitives.ReadUInt16LittleEndian(descriptor[6..]);
             if (frameWidth == 0 || frameHeight == 0) throw new InvalidDataException("Invalid GIF frame dimensions.");
-            if ((long)left + frameWidth > width || (long)top + frameHeight > height)
+            if (_policy is not null && ((long)left + frameWidth > width || (long)top + frameHeight > height))
             {
                 Unsupported("GIF frame rectangles outside the logical canvas are not admitted for indexed inspection.");
                 return;
             }
 
-            var continueScan = AddFrame(width, height, checked((uint)_count + 1));
+            var continueScan = _policy is null || AddFrame(width, height, checked((uint)_count + 1));
             if (!continueScan && _requestedCount != _count)
             {
                 return;
@@ -261,7 +277,7 @@ internal sealed class ImageFrameCensus
         }
     }
 
-    /// <summary>Counts WebP frames while rejecting metadata layouts the pinned animation decoder cannot traverse safely.</summary>
+    /// <summary>Counts WebP frames within the retained indexed-animation layout boundary.</summary>
     private void ReadWebp()
     {
         Span<byte> header = stackalloc byte[12];
@@ -323,10 +339,10 @@ internal sealed class ImageFrameCensus
                 }
                 else if (type.SequenceEqual("EXIF"u8) || type.SequenceEqual("XMP "u8))
                 {
-                    // ImageSharp 3.1.12 ParseOptionalChunks skips and then rereads metadata when
-                    // SkipMetadata is set, and consumes following chunks without reading their type.
+                    // Preserve the qualified indexed-frame boundary for inter-frame metadata.
+                    // Supporting this additional layout requires separate prefix/replay validation.
                     Unsupported(
-                        "ImageSharp 3.1.12 cannot safely traverse WebP animation metadata; only the preceding frame prefix is admitted.");
+                        "WebP inter-frame metadata is outside the supported indexed layout; only the preceding frame prefix is admitted.");
                     return;
                 }
                 else

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Buffers.Binary;
+
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Borrows encoded bytes at a relative origin and optionally hides one TIFF next-directory pointer.</summary>
@@ -10,15 +12,16 @@ namespace Slfx77.Multitool.Media.Images;
 /// </remarks>
 internal sealed class ImageFramePrefixStream : Stream
 {
+    private readonly bool _allowSeekPastEnd;
     private readonly CancellationToken _cancellation;
+    private readonly bool _gifTrailer;
+    private readonly bool _pngTrailer;
     private readonly Stream _input;
     private readonly long _length;
-    private readonly long _sourceLength;
-    private readonly bool _gifTrailer;
-    private readonly byte[]? _riffLength;
     private readonly long? _mask;
     private readonly long _origin;
-    private readonly bool _allowSeekPastEnd;
+    private readonly byte[]? _riffLength;
+    private readonly long _sourceLength;
     private bool _disposed;
     private long _position;
 
@@ -79,18 +82,35 @@ internal sealed class ImageFramePrefixStream : Stream
         {
             return;
         }
+
         if (extent < 0 || extent > _length)
         {
             throw new InvalidDataException("The selected image prefix exceeds its source.");
         }
+
         _sourceLength = extent;
         _gifTrailer = census.FormatName == "GIF";
         _length = checked(extent + (_gifTrailer ? 1 : 0));
         if (census.FormatName == "WEBP")
         {
             _riffLength = new byte[4];
-            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(_riffLength, checked((uint)(extent - 8)));
+            BinaryPrimitives.WriteUInt32LittleEndian(_riffLength, checked((uint)(extent - 8)));
         }
+    }
+
+    /// <summary>Bounds complete PNG alpha reads and optionally supplies a missing final IEND without copying payloads.</summary>
+    /// <param name="input">The original borrowed PNG.</param>
+    /// <param name="origin">Its signature offset.</param>
+    /// <param name="pngLength">The validated original extent, ending at IEND or immediately after complete data.</param>
+    /// <param name="appendPngTrailer">Whether the alpha-only compatibility path needs a synthetic IEND.</param>
+    /// <param name="token">Cancels each physical or synthetic read.</param>
+    internal ImageFramePrefixStream(Stream input, long origin, long pngLength, bool appendPngTrailer,
+        CancellationToken token) : this(input, origin, null, token)
+    {
+        if (pngLength < 0 || pngLength > _length) throw new ArgumentOutOfRangeException(nameof(pngLength));
+        _sourceLength = pngLength;
+        _pngTrailer = appendPngTrailer;
+        _length = checked(pngLength + (appendPngTrailer ? 12 : 0));
     }
 
     /// <summary>Whether the borrowed view still admits reads.</summary>
@@ -125,7 +145,7 @@ internal sealed class ImageFramePrefixStream : Stream
             ThrowIfDisposed();
             if (value < 0 || (!_allowSeekPastEnd && value > _length))
                 throw new ArgumentOutOfRangeException(nameof(value));
-            _input.Position = checked(_origin + value);
+            _input.Position = checked(_origin + (_pngTrailer ? Math.Min(value, _sourceLength) : value));
             _position = value;
         }
     }
@@ -142,6 +162,7 @@ internal sealed class ImageFramePrefixStream : Stream
         {
             return ReadTrailer(buffer);
         }
+
         var count = (int)Math.Min(buffer.Length, _sourceLength - _position);
         _input.Position = checked(_origin + _position);
         var read = _input.Read(buffer[..count]);
@@ -184,6 +205,7 @@ internal sealed class ImageFramePrefixStream : Stream
         {
             return ReadTrailer(buffer.Span);
         }
+
         var count = (int)Math.Min(buffer.Length, _sourceLength - _position);
         _input.Position = checked(_origin + _position);
         var read = await _input.ReadAsync(buffer[..count], token).ConfigureAwait(false);
@@ -231,6 +253,7 @@ internal sealed class ImageFramePrefixStream : Stream
                 _riffLength.AsSpan((int)(first - 4), (int)(end - first)).CopyTo(bytes[(int)(first - start)..]);
             }
         }
+
         if (_mask is not { } pointer) return;
         var overlapStart = Math.Max(start, pointer);
         var overlapEnd = Math.Min(start + bytes.Length, pointer + 4);
@@ -238,15 +261,26 @@ internal sealed class ImageFramePrefixStream : Stream
             bytes.Slice((int)(overlapStart - start), (int)(overlapEnd - overlapStart)).Clear();
     }
 
-    /// <summary>Supplies only a synthetic GIF terminator after the final selected payload, never an unselected byte.</summary>
+    /// <summary>Supplies only an admitted synthetic PNG/GIF terminator, never an unselected source byte.</summary>
     /// <param name="buffer">The caller's borrowed read destination.</param>
-    /// <returns>One trailer byte, or zero at the bounded end.</returns>
+    /// <returns>Remaining trailer bytes, or zero at the bounded end.</returns>
     private int ReadTrailer(Span<byte> buffer)
     {
+        if (_pngTrailer)
+        {
+            ReadOnlySpan<byte> iend = [0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130];
+            var offset = (int)(_position - _sourceLength);
+            var count = Math.Min(buffer.Length, iend.Length - offset);
+            iend.Slice(offset, count).CopyTo(buffer);
+            _position += count;
+            return count;
+        }
+
         if (!_gifTrailer || _position != _sourceLength || buffer.IsEmpty)
         {
             return 0;
         }
+
         buffer[0] = 0x3b;
         _position++;
         return 1;

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Buffers.Binary;
-using SixLabors.ImageSharp;
 
 namespace Slfx77.Multitool.Media.Images;
 
@@ -157,5 +156,5 @@ internal sealed class PngDefaultImageDataStream : Stream
     /// <summary>Rejects mutation of borrowed input.</summary>
     public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     /// <summary>Preserves the current image-format failure family for malformed pixel input.</summary>
-    private static InvalidImageContentException Invalid(string message) => new(message);
+    private static InvalidDataException Invalid(string message) => new(message);
 }

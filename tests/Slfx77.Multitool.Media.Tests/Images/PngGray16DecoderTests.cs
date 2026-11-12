@@ -206,7 +206,7 @@ public sealed class PngGray16DecoderTests
         WriteHeader(output, 2, 1, false);
         Chunk(output, "IDAT"u8, compressed);
         Chunk(output, "IEND"u8, []);
-        Assert.Throws<InvalidImageContentException>(() => PngGray16Decoder.DecodeDefaultImage(output.ToArray(), 2, 1,
+        Assert.Throws<InvalidDataException>(() => PngGray16Decoder.DecodeDefaultImage(output.ToArray(), 2, 1,
             TestContext.Current.CancellationToken));
     }
 
@@ -228,7 +228,7 @@ public sealed class PngGray16DecoderTests
         var encoded = output.ToArray();
         if (damage == "crc") encoded[41] ^= 1;
         if (damage == "truncated-chunk") encoded = encoded[..^1];
-        Assert.Throws<InvalidImageContentException>(() => PngGray16Decoder.DecodeDefaultImage(encoded, 2, 1,
+        Assert.Throws<InvalidDataException>(() => PngGray16Decoder.DecodeDefaultImage(encoded, 2, 1,
             TestContext.Current.CancellationToken));
     }
 

@@ -1,6 +1,5 @@
 using Windows.Storage;
 using Windows.Storage.FileProperties;
-using SixLabors.ImageSharp;
 using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Images;
@@ -108,7 +107,7 @@ public static class NativeFileAudioArtwork
                 decoded = ImageThumbnailDecoder.Decode(imageStream, MaximumPixels, VideoPoster.MaximumDimension,
                     deadline.Token);
             }
-            catch (ImageFormatException error)
+            catch (InvalidDataException error)
             {
                 throw new InvalidDataException("Windows returned malformed or unsupported audio artwork.", error);
             }

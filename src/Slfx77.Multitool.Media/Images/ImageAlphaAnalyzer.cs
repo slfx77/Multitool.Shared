@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: 0BSD
 
-using System.Runtime.InteropServices;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
+using Slfx77.Multitool.Core.IO;
 
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Measures root-frame or borrowed RGBA transparency through one cancellable pixel scan.</summary>
 /// <remarks>
 ///     Certified eight-bit static PNGs use the existing native pixel decoder within its shared workspace allowance.
-///     Other inputs retain the complete ImageSharp decode, including later-frame validation and metadata. Only
-///     root-frame pixels contribute alpha facts; this is not an all-frame animation summary. No caller-owned bytes
-///     are modified. Native output is scanned directly; the compatibility path does not create a decoded-frame copy.
+///     Other inputs use complete native decoding and bounded root-row scans; PNG animation patches are validated
+///     separately through the existing framing reader. Only root-frame pixels contribute alpha facts. Seekable
+///     inputs remain borrowed; forward inputs retain the original decoder's EOF consumption through a temporary
+///     seekable snapshot. No second root-frame array or new aggregate pixel acceptance limit is introduced.
 /// </remarks>
 public static class ImageAlphaAnalyzer
 {
@@ -46,7 +45,7 @@ public static class ImageAlphaAnalyzer
     /// <param name="cancellationToken">Cancels decoding, row scans and return of obsolete facts.</param>
     /// <returns>Root-frame transparency, preserving the existing full-decode failure behavior.</returns>
     /// <exception cref="ArgumentNullException">The encoded array is null.</exception>
-    /// <exception cref="ImageFormatException">The image or any decoded frame is malformed or unsupported.</exception>
+    /// <exception cref="InvalidDataException">The image or any decoded frame is malformed or unsupported.</exception>
     /// <exception cref="OperationCanceledException">The request was canceled.</exception>
     public static ImageAlphaFacts AnalyzeEncoded(byte[] encoded, CancellationToken cancellationToken = default)
     {
@@ -56,12 +55,12 @@ public static class ImageAlphaAnalyzer
         return AnalyzeEncoded(source, cancellationToken);
     }
 
-    /// <summary>Runs the same encoded scan over a borrowed source without closing it or creating an encoded-payload copy.</summary>
+    /// <summary>Runs the encoded scan without closing the source; only forward input needs a temporary seekable snapshot.</summary>
     /// <param name="source">Readable encoded input at its first byte, consumed by the decoder and left open.</param>
     /// <param name="cancellationToken">Cancels source reads, full decoding and root-frame scans.</param>
     /// <returns>Measured root-frame facts; the source cursor is not restored.</returns>
     /// <exception cref="ArgumentNullException">The source is null.</exception>
-    /// <exception cref="ImageFormatException">The encoded image cannot be fully decoded.</exception>
+    /// <exception cref="InvalidDataException">The encoded image cannot be fully decoded.</exception>
     /// <exception cref="OperationCanceledException">The request was canceled.</exception>
     internal static ImageAlphaFacts AnalyzeEncoded(Stream source, CancellationToken cancellationToken)
     {
@@ -72,31 +71,33 @@ public static class ImageAlphaAnalyzer
             return nativeFacts;
         }
 
-        using var image = Image.LoadAsync<Rgba32>(source, cancellationToken).GetAwaiter().GetResult();
-        cancellationToken.ThrowIfCancellationRequested();
-        var any = false;
-        var soft = false;
-        image.ProcessPixelRows(accessor =>
+        if (!source.CanSeek)
         {
-            for (var y = 0; y < accessor.Height && !soft; y++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var row = Analyze(MemoryMarshal.AsBytes(accessor.GetRowSpan(y)), cancellationToken);
-                any |= row.HasTransparency;
-                soft |= row.HasSoftAlpha;
-            }
-        });
-        cancellationToken.ThrowIfCancellationRequested();
-        return new ImageAlphaFacts(any, soft);
+            // ImageSharp's original WithSeekableStreamAsync copied forward input through EOF before decoding.
+            // Reuse the existing bounded-memory snapshot rather than retaining the complete encoded payload in RAM.
+            using var snapshot = SeekableInputSnapshot.Create(source, long.MaxValue, cancellationToken);
+            return AnalyzeSeekable(snapshot.Stream, cancellationToken);
+        }
+
+        return AnalyzeSeekable(source, cancellationToken);
+    }
+
+    /// <summary>Forces an existing raster codec over the borrowed origin and preserves complete-image validation.</summary>
+    private static ImageAlphaFacts AnalyzeSeekable(Stream source, CancellationToken token)
+    {
+        var format = ImageHeaderAdmission.DetectFrameFormat(source, token, true);
+        if (format == "PNG") return PngAnimationDecoder.ReadAlpha(source, token);
+        using var input = new ImageFramePrefixStream(source, source.Position, null, true, token);
+        return NativeImageFrames.AnalyzeAlpha(input, format, token);
     }
 
     /// <summary>Measures certified static PNG pixels without changing compatibility admission for other sources.</summary>
     /// <param name="source">Borrowed input; nonseekable sources are not probed and declines restore the initial position.</param>
     /// <param name="cancellationToken">Cancels structural reads, native decoding and the final alpha scan.</param>
-    /// <returns>Measured facts, or null when the original complete-image decoder must retain ownership of validation.</returns>
+    /// <returns>Measured facts, or null when complete-image decoding must retain ownership of validation.</returns>
     /// <remarks>
     ///     The existing first-frame workspace policy bounds this optional native path. Larger images, sixteen-bit
-    ///     samples, animation and uncertified metadata keep the original decoder without a new acceptance limit.
+    ///     samples, animation and uncertified metadata use complete decoding without a new acceptance limit.
     ///     Source, cancellation and native decode failures propagate rather than triggering another decode attempt.
     /// </remarks>
     private static ImageAlphaFacts? TryAnalyzeStaticPng(Stream source, CancellationToken cancellationToken)

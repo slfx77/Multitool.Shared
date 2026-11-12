@@ -8,7 +8,8 @@ introduced. Original-file exports remain independent of preview selection.
 `ImageFramePolicy` bounds canvas dimensions, selectable prefix length and decoded
 RGBA storage. `InspectFrames` reports an admitted prefix and whether discovery is
 complete, limited or unsupported. `DecodeFrame` replays that prefix through the
-existing ImageSharp decoder, returning owned composited straight-alpha pixels.
+native Q16 decoder and the authored PNG/APNG patch compositor, returning owned
+composited straight-alpha pixels.
 GIF, PNG/APNG, WebP animation and uniform classic TIFF pages are supported.
 Nonuniform TIFF pages, BigTIFF and WebP metadata before a later selected frame
 remain explicit layout limits. Compressed-pixel failures remain possible after
@@ -18,16 +19,17 @@ The portable census reads fixed headers and seeks over payloads. A borrowed stre
 view gives decoders a relative image origin and cancellation checks at reads; for
 TIFF it masks the selected page's next-directory pointer in returned buffers.
 Strips remain addressable, original bytes are unchanged and the source is never
-closed. Position restoration runs after success, failure and cancellation. Pinned
-ImageSharp 3.1.12's async path copies non-memory streams; synchronous decoder calls
-through the cancellable view avoid that whole-source staging. Codec CPU work
-between reads does not become independently interruptible.
+closed. Position restoration runs after success, failure and cancellation.
+`NativeImageFrames` reads the bounded borrowed view directly; it does not stage a
+whole-source managed copy. Native codec workspace remains additional, and codec
+CPU work between reads does not become independently interruptible.
 
-Pixel decoding/compositing remains ImageSharp's implementation. New metadata and
-stream code is authored under the root 0BSD license; no upstream decoder bodies
-are copied. The pinned WebP metadata reader's skip/read behavior prevents safe
-indexed admission across inter-frame metadata. The limitation is reported instead
-of rewriting containers or silently discarding content.
+GIF, WebP and TIFF pixels use the existing Magick.NET Q16 adapter. PNG/APNG uses
+authored chunk validation, bounded frame views, native patch decoding and managed
+compositing. Metadata and stream code is authored under the root 0BSD license;
+no upstream decoder bodies are copied. The existing indexed WebP inter-frame
+metadata refusal remains a policy boundary inherited from the earlier decoder;
+this replacement does not expand that admission.
 
 AWE Archive selects at most 256 frames with a 256 MiB decoded-pixel budget, retaining its
 64 MiB encoded-image and 16,777,216-pixel first-frame limits. Prefix storage reserves
@@ -43,7 +45,40 @@ AWE sends frame/mip choices through its one serialized input and latest-only job
 rejects stale source/results, restores the displayed choice on failure and drains
 work before releasing prepared input and its original lease.
 
-## Validation
+## Shared SDK migration, November 11, 2026
+
+The replacement removes the public overload
+`DecodeFirstFrame(Stream, IImageDecoder, DecoderOptions, CancellationToken)`.
+No owned application calls that overload. The retained format-name overload
+continues to serve the owned NMT callers; it is not a substitute for an arbitrary
+external decoder, allocator or `DecoderOptions` configuration. External SDK
+callers must migrate explicitly: this is a source and binary compatibility break.
+
+Malformed or unrecognized Shared image input now reports `InvalidDataException`;
+capability refusals retain `NotSupportedException`. Caller cancellation and source
+I/O failures retain their existing propagation and ownership behavior. Owned app
+CLI behavior is preserved separately from the removed SDK surface. Historical
+ImageSharp comparisons remain test-only; applications still using ImageSharp
+directly retain their own dependency and advisory obligations. See the
+[dependency decision](dependency-imagesharp-20261011.md) for the complete API scope.
+
+The decode-time tolerance for an absent final PNG IEND is confined to alpha
+inspection; texture decoding requires IEND. Signature-only original-PNG
+passthrough remains unchanged and does not validate the container. Alpha
+inspection now rejects malformed later APNG pixel data even where the previous
+full-load decoder tolerated it; this is an explicit malformed-input tightening,
+not a change to valid frame identities or animation compositing.
+
+Alpha inspection also corrects the previous ImageSharp 3.1.12 decoder's
+little-endian reading of sixteen-bit PNG tRNS keys. Keys and source pixels are
+compared in the full big-endian sample domain before RGBA8 quantization:
+an exact key is transparent, while a different low byte remains opaque.
+This intentionally corrects the old result for non-byte-symmetric keys;
+byte-symmetric keys retain their prior result. See the PNG specification's
+[integer byte order](https://www.w3.org/TR/png-3/#7Integers-and-byte-order) and
+[transparency rules](https://www.w3.org/TR/png-3/#11tRNS).
+
+## Historical validation
 
 Shared **69850e5** passes Release and all **76** focused frame/thumbnail cases,
 including encoded GIF/APNG/WebP, both TIFF byte orders, the explicit WebP metadata

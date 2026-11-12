@@ -4,7 +4,6 @@ using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
 using ImageMagick;
-using SixLabors.ImageSharp;
 using Slfx77.Multitool.Core.IO;
 
 namespace Slfx77.Multitool.Media.Images;
@@ -47,7 +46,7 @@ internal static class NativePngTransform
             "TGA" => MagickFormat.Tga,
             "PBM" => MagickFormat.Pnm,
             "QOI" => MagickFormat.Qoi,
-            _ => throw new UnknownImageFormatException("No in-process PNG normalization codec is registered for " +
+            _ => throw new InvalidDataException("No in-process PNG normalization codec is registered for " +
                                                        formatName + ".")
         };
         using var observed = new SourceReadObservationStream(relative, true);
@@ -70,7 +69,7 @@ internal static class NativePngTransform
                 cancellationToken.ThrowIfCancellationRequested();
                 if (headers.Count == 0)
                 {
-                    throw new InvalidImageContentException("The image contains no frame headers.");
+                    throw new InvalidDataException("The image contains no frame headers.");
                 }
 
                 var width = checked((int)headers.Max(image => Math.Max(image.Width, image.Page.Width)));
@@ -85,12 +84,12 @@ internal static class NativePngTransform
             cancellationToken.ThrowIfCancellationRequested();
             if (corrupt is not null)
             {
-                throw new InvalidImageContentException("The complete image contains corrupt frame data.", corrupt);
+                throw new InvalidDataException("The complete image contains corrupt frame data.", corrupt);
             }
 
             if (images.Count == 0)
             {
-                throw new InvalidImageContentException("The image contains no decoded frames.");
+                throw new InvalidDataException("The image contains no decoded frames.");
             }
 
             return CopySequence(images, format, quantizeToRgba8, cancellationToken);
@@ -99,7 +98,7 @@ internal static class NativePngTransform
         {
             observed.ThrowIfSourceFailed();
             cancellationToken.ThrowIfCancellationRequested();
-            throw new InvalidImageContentException("The complete image cannot be normalized: " + error.Message, error);
+            throw new InvalidDataException("The complete image cannot be normalized: " + error.Message, error);
         }
     }
 
@@ -114,7 +113,7 @@ internal static class NativePngTransform
         if (!ImageFramePolicy.FitsDimensions(width, height, CompletePolicy.MaximumPixels,
                 CompletePolicy.MaximumEdge) || count <= 0)
         {
-            throw new InvalidImageContentException("The complete image has invalid canvas dimensions or frame count.");
+            throw new InvalidDataException("The complete image has invalid canvas dimensions or frame count.");
         }
 
         var bytes = checked((long)width * height * (bits / 2));
@@ -136,13 +135,13 @@ internal static class NativePngTransform
             cancellationToken.ThrowIfCancellationRequested();
             if (image.Width != width || image.Height != height)
             {
-                throw new InvalidImageContentException("The profiled PNG frame changed dimensions during decoding.");
+                throw new InvalidDataException("The profiled PNG frame changed dimensions during decoding.");
             }
 
             image.SetProfile(new ColorProfile(profile));
             if (!image.TransformColorSpace(ColorProfiles.SRGB))
             {
-                throw new InvalidImageContentException("The PNG profile cannot be converted to active sRGB.");
+                throw new InvalidDataException("The PNG profile cannot be converted to active sRGB.");
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -151,7 +150,7 @@ internal static class NativePngTransform
         catch (MagickException error)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            throw new InvalidImageContentException("The PNG color profile cannot be applied.", error);
+            throw new InvalidDataException("The PNG color profile cannot be applied.", error);
         }
     }
 
@@ -243,7 +242,7 @@ internal static class NativePngTransform
             {
                 if (!image.TransformColorSpace(ColorProfiles.SRGB))
                 {
-                    throw new InvalidImageContentException("An image profile cannot be converted to active sRGB.");
+                    throw new InvalidDataException("An image profile cannot be converted to active sRGB.");
                 }
             }
             else if (convert)
@@ -389,13 +388,13 @@ internal static class NativePngTransform
                 if (bits == 8)
                 {
                     var data = pixels.ToByteArray(x, y, (uint)count, 1, PixelMapping.RGBA)
-                               ?? throw new InvalidImageContentException("The native image has no RGBA samples.");
+                               ?? throw new InvalidDataException("The native image has no RGBA samples.");
                     data.CopyTo(target);
                 }
                 else
                 {
                     var data = pixels.ToShortArray(x, y, (uint)count, 1, "RGBA")
-                               ?? throw new InvalidImageContentException("The native image has no RGBA sample words.");
+                               ?? throw new InvalidDataException("The native image has no RGBA sample words.");
                     for (var channel = 0; channel < data.Length; channel++)
                     {
                         BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(channel * 2, 2), data[channel]);

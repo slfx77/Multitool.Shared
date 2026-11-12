@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Buffers.Binary;
-using SixLabors.ImageSharp;
 
 namespace Slfx77.Multitool.Media.Images;
 
@@ -26,7 +25,7 @@ internal static class ImageHeaderAdmission
         var name = DetectFrameFormat(source, token);
         if (forcedFormat is not null && name != forcedFormat)
         {
-            throw new InvalidImageContentException("The image does not match the explicitly selected " + forcedFormat +
+            throw new InvalidDataException("The image does not match the explicitly selected " + forcedFormat +
                                                    " format.");
         }
 
@@ -41,7 +40,7 @@ internal static class ImageHeaderAdmission
                 BinaryPrimitives.ReadUInt32BigEndian(header[29..]) !=
                 ~Crc(Crc(uint.MaxValue, header[12..16]), header[16..29]))
             {
-                throw new InvalidImageContentException("PNG has an invalid image header.");
+                throw new InvalidDataException("PNG has an invalid image header.");
             }
 
             var width = BinaryPrimitives.ReadUInt32BigEndian(header[16..]);
@@ -56,7 +55,7 @@ internal static class ImageHeaderAdmission
             if (width is 0 or > int.MaxValue || height is 0 or > int.MaxValue || !validDepth ||
                 header[26] != 0 || header[27] != 0 || header[28] > 1)
             {
-                throw new InvalidImageContentException("PNG has invalid dimensions or sample layout.");
+                throw new InvalidDataException("PNG has invalid dimensions or sample layout.");
             }
 
             return new ImageHeaderFacts((int)width, (int)height, name, 0, true);
@@ -96,7 +95,7 @@ internal static class ImageHeaderAdmission
             token.ThrowIfCancellationRequested();
             if (header[12] is not (3 or 4) || header[13] > 1)
             {
-                throw new InvalidImageContentException("QOI has an invalid sample layout.");
+                throw new InvalidDataException("QOI has an invalid sample layout.");
             }
 
             // Keep the existing dimension admission's signed overflow refusal without decoding any pixels.
@@ -153,7 +152,7 @@ internal static class ImageHeaderAdmission
     /// <param name="token">Cancels bounded signature reads.</param>
     /// <param name="allowBigTiff">Enables BigTIFF for complete normalization without changing indexed-frame admission.</param>
     /// <returns>A neutral format name accepted by the in-process raster decoder.</returns>
-    /// <exception cref="UnknownImageFormatException">No supported ordinary image signature is present.</exception>
+    /// <exception cref="InvalidDataException">No supported ordinary image signature is present.</exception>
     internal static string DetectFrameFormat(Stream source, CancellationToken token, bool allowBigTiff = false)
     {
         var origin = source.Position;
@@ -216,7 +215,7 @@ internal static class ImageHeaderAdmission
             return "TGA";
         }
 
-        throw new UnknownImageFormatException("The input is not a recognized ordinary raster image.");
+        throw new InvalidDataException("The input is not a recognized ordinary raster image.");
     }
 
     /// <summary>Admits embedded PNG/JPEG headers and counts PNG images without decoding raster samples.</summary>
@@ -247,7 +246,7 @@ internal static class ImageHeaderAdmission
             var format = DetectFrameFormat(source, token);
             if (format is not ("PNG" or "JPEG"))
             {
-                throw new UnknownImageFormatException("Embedded images require PNG or JPEG admission.");
+                throw new InvalidDataException("Embedded images require PNG or JPEG admission.");
             }
 
             var header = ReadFrame(source, format, token);
@@ -257,13 +256,13 @@ internal static class ImageHeaderAdmission
 
             source.Position = origin;
             var png = ReadPng(source, false, token, allowAncillary: true)
-                      ?? throw new InvalidImageContentException("The embedded PNG has malformed chunk framing or metadata.");
+                      ?? throw new InvalidDataException("The embedded PNG has malformed chunk framing or metadata.");
             if (png.LegacyFrameMetadataCount > 1) return png;
             source.Position = origin;
             var identified = NativeImageFrames.Identify(source, "PNG", token);
             if (identified.Width != png.Width || identified.Height != png.Height)
             {
-                throw new InvalidImageContentException("PNG metadata identification changed its admitted dimensions.");
+                throw new InvalidDataException("PNG metadata identification changed its admitted dimensions.");
             }
 
             token.ThrowIfCancellationRequested();

@@ -132,6 +132,59 @@ feature scope and the November7 implementation gate remain unchanged.
 
 ## Current work - November 11
 
+**Active integration: Fallout 76 terrain planning and SpongeBob portraits.**
+Foundation has applied the frozen FO76 terrain package A to BMT (26 paths;
+manifest7bd836226c077b8e3b853c01800dc12d73990d1e5044c8c24b74cdaec5e7d973).
+The narrow independent integration review found no blocker. BMT consumes clean
+Shared0a91f0be3b2a1b50628748b193af70395e1e3ef6. The locked portable build
+passes97warnings/zeroerrors in8m20.56s; all136test executions (135distinct cases)
+pass without failures/skips, including17original terrain and5object-selection
+cases. BMT76cdbf5a5c9260e8782dba35c84b1e8014784c1a commits the package;
+Windows passes48warnings/zeroerrors in18m27.35s with exact source/copy guards.
+The original all-block
+object census is excluded from the focused regression. This package supplies
+terrain planning, coarser BTD patches and CLI reporting; native view B and
+original-game seam/material/fade/water acceptance remain open. BMT inherited
+AGENTS/ActorSpeech changes and the failed L1 count case are preserved.
+
+AWE has the ten-path BFBB face/torso portrait candidate at the same exact Shared
+pin. Its locked portable build passed69warnings/zeroerrors in7m52.51s. One
+bounded test-only run (1GiB heap,2GiB commit admission,1.5GiB private watchdog)
+completed all28cases in7.308s:26pass,2fail,0skipped. The original complete
+outfit-and-idle case passes; two synthetic fixtures omitted explicit handedness.
+That test-only fixture correction is applied and awaits the next coherent batch.
+The candidate measures the authored Head chain, Neck and Spine while retaining
+every body/outfit mesh. The reviewed nine-path preview-memory correction is now applied: retain
+geometry/image/animation maxima, measure actual section expansion, admit texture
+and palette workspace before allocation, and propagate memory-observer failures.
+The original initial estimate drops6.5013to4.5015GiB before texture stages; the
+full re-admission remains explicitly conservative and all reserves stay intact.
+Its89affected cases join the portrait correction in the next coherent batch. Windows,
+two-time native captures, GUI/cache and runtime deformation/export stay open. Staging/evidence folders:
+BMT TestOutput/resume-fo76-terrain-a-20261111 and
+AWE TestOutput/resume-bfbb-portrait-20261111. The alpha decoder and final Shared runtime ImageSharp removal are now applied
+as one reviewed37-path source batch. Its252 retained cases include the original
+86 alpha cases; the intermediate alpha-only build remains unexecuted. Three
+ImageSharp-typed SDK overloads and29 tests solely for those retired APIs are
+removed deliberately;17 application caller/assertion changes are now applied, pending qualification.
+Both Shared dependency restores now pass (12warnings/zeroerrors18.16s and
+zero/zero2.69s) under1GiBheap/2GiBcommit admission. Exactly nine semantic lock
+changes remove runtime ImageSharp and retain two explicit private test oracles.
+NuGet line-ending drift outside those locks was repaired only after normalized
+equality to HEAD/index; no restore was repeated. Successful current-lock receipt:
+192ebf0ec4de2dedb005e843f743210b269423d703a53a478064cfc6e20eebf7.
+Shared runtime ImageSharp removal is qualified for the scoped portable contracts. Both original locked builds passed: Media.Tests55warnings/zeroerrors3m03.64s and Media.Blender.Tests6/zero1m13.98s. R1's247/250passes exposed one genuine malformed-later-GIF defect and two old-oracle16-bit PNG endian assumptions. Four reviewed corrections retain complete GIF validation and standards-correct transparency; no tolerance changed. R2 admission expired before SDK at0.91GiB commit free. The measured R3 compile passes6warnings/zeroerrors3m42.85s at1GiBheap/1.5GiBcommit admission/1GiBaggregate watchdog; observed peak578342912bytes. All250class cases pass14.458s and both exporter facts pass1.130s, zero skips/failures, under256MiBtestheap/1GiBcommit/512MiBprivate cap. Original restore, unchanged Blender build and source/copy identities remain valid. Evidence: TestOutput/resume-imagesharp-removal-20261111/removal-r3-measured-*. The17consumer caller/assertion changes are applied, including OTV's image-only error translation, but consumer qualification and pins remain pending. AWE has23source paths and171distinct focused cases ready for one portable/Windows adoption batch. Direct application ImageSharp and two explicit test-only oracles remain open; production Shared no longer references the package. No GUI, WSL or Windows settings action.
+
+The FO76 test waiter was retired before any test child started: its compiler-sized
+6GiB commit requirement unnecessarily blocked the mapped-BTD/sequential-patch
+workload. All136executions passed with2GiB managed heap/4GiB commit admission and
+the unchanged1GiB physical floor. The Windows wrapper also retired before compiler
+startup; its one application-only compile uses3GiB heap/4.5GiB commit admission,
+one node, with source/copy guards retained. These are workload-specific limits,
+not global guard or Windows-setting changes; the completed portable build and
+passing tests are reused. No acceptance or fidelity limit changed.
+
+
 **Completed NMT feature batch: native v6 surface colors.** NMT
 `9cbf733ca7125ada92e091d43733bd3cebad0a77` commits ten implementation/test paths
 and scoped development acceptance; all 207 inherited paths remain byte-exact.
@@ -676,8 +729,9 @@ valid two-frame decoding. R2 gives8/10passes (732ms; build12/0,27.11s); two old
 complete-decoder assertions still incorrectly expected rejection of truncated
 later zlib data. R3 records its observed acceptance without inventing a cause,
 and runs the unchanged production refusal first: all4affected cases pass in765ms
-(build12/0,29.99s). All151 distinct cases are qualified across these runs; the147
-unaffected cases were not repeated. Source/compiled-copy guards pass.
+(build12/0,29.99s). All151 distinct cases are qualified across these runs:141unaffected initial
+cases, six valid-APNG R2 cases and four malformed-APNG R3 cases. The141
+unaffected initial cases were not repeated. Source/compiled-copy guards pass.
 
 Two deliberate malformed/animation tightenings are explicit, not old-decoder
 parity: DDS rejects missing IEND as malformed, and refuses actual two-image APNG

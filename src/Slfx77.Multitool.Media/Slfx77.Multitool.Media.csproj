@@ -8,7 +8,6 @@
     <PackageReference Include="BCnEncoder.Net" />
     <PackageReference Include="CommunityToolkit.HighPerformance" />
     <PackageReference Include="Magick.NET-Q16-AnyCPU" GeneratePathProperty="true" />
-    <PackageReference Include="SixLabors.ImageSharp" />
     <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
     <ProjectReference Include="../Slfx77.Multitool.Media.Processing/Slfx77.Multitool.Media.Processing.csproj" />
     <ProjectReference Include="../../third_party/SharpGLTF/SharpGLTF.Core.csproj" />

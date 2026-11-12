@@ -70,9 +70,9 @@ acceptance limits are maintained in `WORKING-STATE.md`. Final integrated
 publication and distribution review remain open; the source-license provenance
 alone does not complete those gates.
 
-## Current ImageSharp 3.1.12 grant
+## Recorded ImageSharp 3.1.12 grant and remaining uses
 
-The project's current open-source use selects **Apache-2.0** under the first
+The recorded project decision selects **Apache-2.0** under the first
 qualifying-use branch of ImageSharp 3.1.12's packaged license. Shared and the
 four application roots declare 0BSD; Media also retains MIT for its applicable
 imports. This decision uses those software licenses, without a revenue or
@@ -87,10 +87,21 @@ already records the selected grant and Six Labors attribution, with the
 [Apache terms](../src/Slfx77.Multitool.Media/Images/Png/LICENSE.ImageSharp.txt)
 included by Media's scoped build/publish copy rule.
 
-This resolves the license-applicability question for the current use. The
-recorded security advisories and verification of notices in each final published
-application remain open. Historical conditional-license captures below retain
-their original scope.
+That decision and its exact license evidence remain recorded; this update makes
+no new eligibility determination. Shared's November 11 replacement removes
+ImageSharp from production Media and keeps explicit test-only references in
+Media.Tests and Media.Blender.Tests for independent historical oracles. Three
+ImageSharp-typed SDK entry points are removed, and Shared malformed-input errors
+use `InvalidDataException`; the [dependency decision](dependency-imagesharp-20261011.md)
+records the exact API migration.
+
+AWE, NMT and OTV retain direct ImageSharp code and package references; BMT
+retains it through compiled-in DDXConv code. Their recorded security advisories
+and final published-notice checks remain open;
+Shared removal does not establish whole-application remediation or distribution
+readiness. The retained PNG notice and license preserve historical attribution
+and the test dependency's evidence. Historical conditional-license captures
+below retain their original scope.
 
 ## Static image migration candidate, October 24
 
@@ -106,19 +117,22 @@ ImageMagick7.1.2-33 and bundled native-library notices. Media copies that file
 unchanged to `notices/Magick.NET/Notice.txt` in build and publish outputs, outside
 single-file bundles. The Full Media/Tests and ControlGallery build outputs retain
 that exact notice, and the Gallery's x64 native DLL matches the restored package.
-Final published-output delivery remains to be qualified. The
+Final published-output delivery remained unqualified at that checkpoint. The
 [native image source and relink guide](image-native-relink.md) identifies the
 selected stock Windows/Linux files, required material layout and replacement
 directions. Its source/relink material set was assembled locally in October and
-has not yet been attached to a final application delivery or public download.
+had not then been attached to a final application delivery or public download.
+Current delivery bindings and replacement limits are recorded in that guide and
+`WORKING-STATE.md`; the October assembly alone does not prove them.
 The companion at that checkpoint included the recipient guide and exact original
 notice alongside its retained source archives, configuration, relink inputs and tool. No source
 archive was duplicated or new package created for this assembly.
 
 The new pixel adapter is authored 0BSD code and copies no decoder implementation.
-The migration does not change supplier terms or remove ImageSharp yet. Current
-consumer adoption, remaining runtime qualification, published native payloads and
-remaining distribution obligations remain open for this candidate.
+That migration did not change supplier terms or yet remove ImageSharp. Its
+October candidate left consumer adoption, remaining runtime qualification,
+published native payloads and distribution obligations open; later scoped
+checkpoints do not alter the supplier terms.
 
 The exact native dependency record selects Magick.Native
 `4dcdad28530c14c8d35687fdeb1ecc8d39b01e30`. Its
@@ -407,9 +421,10 @@ importer and notice are copied to build/publish output. Blender is an externally
 located tool, minimum version 5.0, and is not bundled. The source provenance and
 owner-authorized 0BSD scope are recorded in
 [the Blender notice](../src/Slfx77.Multitool.Media.Blender/NOTICE.md). Its test project
-uses the existing centrally pinned xUnit and Roslyn packages; these test dependencies
-do not add a Media/SharpGLTF runtime path to the writer. Application distribution
-checks remain required when a consumer adopts it.
+uses the existing centrally pinned xUnit and Roslyn packages, plus an explicit
+test-only ImageSharp reference for historical image oracles. These test
+dependencies do not add a Media/SharpGLTF/ImageSharp runtime path to the writer.
+Application distribution checks remain required when a consumer adopts it.
 
 Examples from the restored manifests:
 

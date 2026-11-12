@@ -21,8 +21,8 @@ public sealed class NativeImageFrameDecoderTests
         using var source = new ImageFrameBoundaryTestStream(original);
         source.Position = 1;
 
-        Assert.Throws<InvalidImageContentException>(() => ImageFrameDecoder.DecodeFirstFrame(source, "JPEG",
-            validateCompleteImage: false, skipMetadata: true, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() => ImageFrameDecoder.DecodeFirstFrame(source, "JPEG",
+            false, true, TestContext.Current.CancellationToken));
 
         AssertBorrowed(source);
         Assert.Equal(original, source.ToArray());
@@ -33,19 +33,22 @@ public sealed class NativeImageFrameDecoderTests
     public void GifFirstFrameSurvivesMalformedLaterDescriptorButCompleteValidationFails()
     {
         // Two-color table and clear-per-pixel three-bit LZW codes: clear, red, clear, blue, end.
-        byte[] gif = [.. "GIF89a"u8, 2, 0, 1, 0, 0x80, 0, 0, 255, 0, 0, 0, 0, 255,
-            0x2C, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 0x04, 0x53, 0, 0x2C, 0];
+        byte[] gif =
+        [
+            .. "GIF89a"u8, 2, 0, 1, 0, 0x80, 0, 0, 255, 0, 0, 0, 0, 255,
+            0x2C, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 0x04, 0x53, 0, 0x2C, 0
+        ];
         using var source = new ImageFrameBoundaryTestStream([0xCC, .. gif]);
         source.Position = 1;
 
-        var first = ImageFrameDecoder.DecodeFirstFrame(source, "GIF", validateCompleteImage: false,
-            skipMetadata: false, TestContext.Current.CancellationToken);
+        var first = ImageFrameDecoder.DecodeFirstFrame(source, "GIF", false,
+            false, TestContext.Current.CancellationToken);
 
         Assert.Equal((2, 1), (first.Width, first.Height));
         Assert.Equal(new byte[] { 255, 0, 0, 255, 0, 0, 255, 255 }, first.Pixels.ToArray());
         AssertBorrowed(source);
         Assert.Throws<EndOfStreamException>(() => ImageFrameDecoder.DecodeFirstFrame(source, "GIF",
-            validateCompleteImage: true, skipMetadata: false, TestContext.Current.CancellationToken));
+            true, false, TestContext.Current.CancellationToken));
         AssertBorrowed(source);
     }
 
@@ -60,8 +63,8 @@ public sealed class NativeImageFrameDecoderTests
         using var source = new ImageFrameBoundaryTestStream([0xCC, .. encoded], boundary + 1);
         source.Position = 1;
 
-        var first = ImageFrameDecoder.DecodeFirstFrame(source, "PNG", validateCompleteImage: false,
-            skipMetadata: true, TestContext.Current.CancellationToken);
+        var first = ImageFrameDecoder.DecodeFirstFrame(source, "PNG", false,
+            true, TestContext.Current.CancellationToken);
 
         Assert.Equal((1, 1), (first.Width, first.Height));
         Assert.Equal(new byte[] { 20, 40, 60, 128 }, first.Pixels.ToArray());
@@ -70,8 +73,8 @@ public sealed class NativeImageFrameDecoderTests
         AssertBorrowed(source);
         using var complete = new ImageFrameBoundaryTestStream([0xCC, .. encoded]);
         complete.Position = 1;
-        Assert.Throws<InvalidImageContentException>(() => ImageFrameDecoder.DecodeFirstFrame(complete, "PNG",
-            validateCompleteImage: true, skipMetadata: true, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() => ImageFrameDecoder.DecodeFirstFrame(complete, "PNG",
+            true, true, TestContext.Current.CancellationToken));
         AssertBorrowed(complete);
         Assert.Equal(encoded, complete.ToArray().AsSpan(1).ToArray());
     }
@@ -85,7 +88,7 @@ public sealed class NativeImageFrameDecoderTests
         source.Position = 1;
 
         var actual = Assert.Throws<IOException>(() => ImageFrameDecoder.DecodeFirstFrame(source, "PNG",
-            validateCompleteImage: false, skipMetadata: true, TestContext.Current.CancellationToken));
+            false, true, TestContext.Current.CancellationToken));
 
         Assert.Same(expected, actual);
         Assert.True(source.ReadCount > 0);
@@ -101,7 +104,8 @@ public sealed class NativeImageFrameDecoderTests
         {
             // The callback borrows Cancel; this using scope disposes the source before its token owner on every path.
 #pragma warning disable CA2000
-            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            using var cancellation =
+                CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
 #pragma warning restore CA2000
             using var source = new ImageFrameBoundaryTestStream([0xCC, .. GrayPng(false)],
                 afterRead: duringRead ? cancellation.Cancel : null);
@@ -112,7 +116,7 @@ public sealed class NativeImageFrameDecoderTests
             }
 
             var actual = Assert.ThrowsAny<OperationCanceledException>(() => ImageFrameDecoder.DecodeFirstFrame(source,
-                "PNG", validateCompleteImage: false, skipMetadata: true, cancellation.Token));
+                "PNG", false, true, cancellation.Token));
 
             Assert.Equal(cancellation.Token, actual.CancellationToken);
             Assert.Equal(duringRead, source.ReadCount > 0);
@@ -130,7 +134,7 @@ public sealed class NativeImageFrameDecoderTests
             using var source = new ImageFrameBoundaryTestStream([0xCC, .. encoded]);
             source.Position = 1;
 
-            var frame = ImageFrameDecoder.DecodeFirstFrame(source, "PNG", validateCompleteImage: false,
+            var frame = ImageFrameDecoder.DecodeFirstFrame(source, "PNG", false,
                 skipMetadata, TestContext.Current.CancellationToken);
 
             Assert.Equal((1, 1), (frame.Width, frame.Height));
@@ -149,8 +153,8 @@ public sealed class NativeImageFrameDecoderTests
         using var source = new ImageFrameBoundaryTestStream([0xCC, .. encoded]);
         source.Position = 1;
 
-        var frame = ImageFrameDecoder.DecodeFirstFrame(source, "JPEG", validateCompleteImage: true,
-            skipMetadata: false, TestContext.Current.CancellationToken);
+        var frame = ImageFrameDecoder.DecodeFirstFrame(source, "JPEG", true,
+            false, TestContext.Current.CancellationToken);
 
         Assert.Equal((96, 16), (frame.Width, frame.Height));
         byte[][] expected = [[255, 255, 255], [0, 0, 0], [255, 0, 0], [0, 255, 0], [0, 0, 255], [0, 255, 255]];
@@ -161,8 +165,10 @@ public sealed class NativeImageFrameDecoderTests
             {
                 Assert.InRange(Math.Abs(pixel[channel] - expected[patch][channel]), 0, 3);
             }
+
             Assert.Equal((byte)255, pixel[3]);
         }
+
         AssertBorrowed(source);
         Assert.Equal(encoded, source.ToArray().AsSpan(1).ToArray());
     }
@@ -175,8 +181,8 @@ public sealed class NativeImageFrameDecoderTests
         using var source = new ImageFrameBoundaryTestStream([0xCC, .. encoded]);
         source.Position = 1;
 
-        var frame = ImageFrameDecoder.DecodeFirstFrame(source, "TIFF", validateCompleteImage: true,
-            skipMetadata: false, TestContext.Current.CancellationToken);
+        var frame = ImageFrameDecoder.DecodeFirstFrame(source, "TIFF", true,
+            false, TestContext.Current.CancellationToken);
 
         Assert.Equal((6, 1), (frame.Width, frame.Height));
         Assert.Equal(new byte[]
@@ -198,6 +204,7 @@ public sealed class NativeImageFrameDecoderTests
         {
             _ = ImageFrameDecoder.DecodeFrame(warm, 0, policy, token);
         }
+
         var encoded = PaddedGrayPng();
         using var source = new ImageFrameBoundaryTestStream([0xCC, .. encoded]);
         source.Position = 1;
@@ -221,8 +228,8 @@ public sealed class NativeImageFrameDecoderTests
         using var source = new ImageFrameBoundaryTestStream(original, first.Length + 1);
         source.Position = 1;
 
-        var frame = ImageFrameDecoder.DecodeFirstFrame(source, "PBM", validateCompleteImage: true,
-            skipMetadata: false, TestContext.Current.CancellationToken);
+        var frame = ImageFrameDecoder.DecodeFirstFrame(source, "PBM", true,
+            false, TestContext.Current.CancellationToken);
 
         Assert.Equal((1, 1), (frame.Width, frame.Height));
         Assert.Equal(new byte[] { 20, 40, 60, 255 }, frame.Pixels.ToArray());
@@ -247,6 +254,7 @@ public sealed class NativeImageFrameDecoderTests
             compressed[offset + 3] = 0xFF;
             compressed[offset + 4] = 0xFF;
         }
+
         compressed[offset++] = 1;
         BinaryPrimitives.WriteUInt16LittleEndian(compressed.AsSpan(offset), 3);
         BinaryPrimitives.WriteUInt16LittleEndian(compressed.AsSpan(offset + 2), 0xFFFC);
@@ -284,6 +292,7 @@ public sealed class NativeImageFrameDecoderTests
             WriteChunk(output, "gAMA", [0, 1, 0x86, 0xA0]);
             WriteChunk(output, "iCCP", [.. "Linear gray\0\0"u8, .. Deflate(LinearGrayProfile())]);
         }
+
         WriteChunk(output, "IDAT", Deflate([0, 64, 128]));
         WriteChunk(output, "IEND", []);
         return output.ToArray();
@@ -306,7 +315,8 @@ public sealed class NativeImageFrameDecoderTests
         {
             BinaryPrimitives.WriteUInt32BigEndian(control.AsSpan(4), 0);
         }
-        WriteChunk(output, "fcTL", control, corruptCrc: !invalidDimensions);
+
+        WriteChunk(output, "fcTL", control, !invalidDimensions);
         WriteChunk(output, "fdAT", [0, 0, 0, 2, .. Deflate([0, 0, 0, 255, 255])]);
         WriteChunk(output, "IEND", []);
         return output.ToArray();
@@ -353,8 +363,11 @@ public sealed class NativeImageFrameDecoderTests
         "desc"u8.CopyTo(description);
         BinaryPrimitives.WriteUInt32BigEndian(description.AsSpan(8), (uint)text.Length);
         text.CopyTo(description, 12);
-        (string Name, byte[] Data)[] tags = [("desc", description),
-            ("cprt", [.. "text\0\0\0\0Authored test data\0"u8]), ("wtpt", white), ("kTRC", curve)];
+        (string Name, byte[] Data)[] tags =
+        [
+            ("desc", description),
+            ("cprt", [.. "text\0\0\0\0Authored test data\0"u8]), ("wtpt", white), ("kTRC", curve)
+        ];
         var profile = new byte[132 + tags.Length * 12 + tags.Sum(tag => (tag.Data.Length + 3) & ~3)];
         BinaryPrimitives.WriteUInt32BigEndian(profile, (uint)profile.Length);
         BinaryPrimitives.WriteUInt32BigEndian(profile.AsSpan(8), 0x02100000);
@@ -375,6 +388,7 @@ public sealed class NativeImageFrameDecoderTests
             tags[index].Data.CopyTo(profile, offset);
             offset += (tags[index].Data.Length + 3) & ~3;
         }
+
         return profile;
     }
 
@@ -382,7 +396,8 @@ public sealed class NativeImageFrameDecoderTests
     /// <returns>A JPEG whose Adobe transform is checked separately before any production decode.</returns>
     private static byte[] YcckJpeg()
     {
-        byte[][] inks = [[0, 0, 0, 0], [0, 0, 0, 255], [0, 255, 255, 0], [255, 0, 255, 0], [255, 255, 0, 0], [255, 0, 0, 0]];
+        byte[][] inks =
+            [[0, 0, 0, 0], [0, 0, 0, 255], [0, 255, 255, 0], [255, 0, 255, 0], [255, 255, 0, 0], [255, 0, 0, 0]];
         var pixels = new byte[96 * 16 * 4];
         for (var y = 0; y < 16; y++)
         {
@@ -391,6 +406,7 @@ public sealed class NativeImageFrameDecoderTests
                 inks[x / 16].CopyTo(pixels, (y * 96 + x) * 4);
             }
         }
+
         var settings = new PixelReadSettings(96, 16, StorageType.Char, "CMYK");
         settings.ReadSettings.ColorSpace = ColorSpace.CMYK;
         using var image = new MagickImage();
@@ -428,13 +444,18 @@ public sealed class NativeImageFrameDecoderTests
             BinaryPrimitives.WriteUInt32LittleEndian(entry[4..], entries[index].Count);
             BinaryPrimitives.WriteUInt32LittleEndian(entry[8..], entries[index].Value);
         }
+
         // The zero-initialized next-IFD pointer terminates this sole page before its four bits-per-sample words.
         for (var channel = 0; channel < 4; channel++)
         {
             BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan((int)bitsOffset + channel * 2), 8);
         }
-        byte[] inks = [0, 0, 0, 0, 0, 0, 0, 255, 0, 255, 255, 0,
-            255, 0, 255, 0, 255, 255, 0, 0, 255, 0, 0, 0];
+
+        byte[] inks =
+        [
+            0, 0, 0, 0, 0, 0, 0, 255, 0, 255, 255, 0,
+            255, 0, 255, 0, 255, 255, 0, 0, 255, 0, 0, 0
+        ];
         inks.CopyTo(bytes, (int)pixelOffset);
         return bytes;
     }
@@ -455,14 +476,17 @@ public sealed class NativeImageFrameDecoderTests
             {
                 break;
             }
+
             var length = BinaryPrimitives.ReadUInt16BigEndian(jpeg.AsSpan(offset));
             var payload = jpeg.AsSpan(offset + 2, length - 2);
             if (marker == 0xEE && payload.StartsWith("Adobe"u8))
             {
                 return payload[11];
             }
+
             offset += length;
         }
+
         throw new InvalidDataException("The authored JPEG has no Adobe transform marker.");
     }
 
@@ -472,10 +496,11 @@ public sealed class NativeImageFrameDecoderTests
     private static byte[] Deflate(byte[] bytes)
     {
         using var output = new MemoryStream();
-        using (var compressor = new ZLibStream(output, CompressionLevel.Optimal, leaveOpen: true))
+        using (var compressor = new ZLibStream(output, CompressionLevel.Optimal, true))
         {
             compressor.Write(bytes);
         }
+
         return output.ToArray();
     }
 
@@ -492,7 +517,7 @@ public sealed class NativeImageFrameDecoderTests
         var typeBytes = Encoding.ASCII.GetBytes(type);
         output.Write(typeBytes);
         output.Write(data);
-        uint crc = 0xFFFFFFFF;
+        var crc = 0xFFFFFFFF;
         foreach (var value in typeBytes.Concat(data))
         {
             crc ^= value;
@@ -501,6 +526,7 @@ public sealed class NativeImageFrameDecoderTests
                 crc = (crc >> 1) ^ ((crc & 1) != 0 ? 0xEDB88320u : 0);
             }
         }
+
         BinaryPrimitives.WriteUInt32BigEndian(number, ~crc ^ (corruptCrc ? 1u : 0u));
         output.Write(number);
     }

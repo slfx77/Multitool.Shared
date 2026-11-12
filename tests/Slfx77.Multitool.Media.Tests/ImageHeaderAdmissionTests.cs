@@ -32,7 +32,7 @@ public sealed class ImageHeaderAdmissionTests
         using var input = new SourceReadBoundedTestStream([9, 8, 7, .. signature, 0, 0, 0, 0], maximumRead: 3);
         input.Position = 3;
 
-        Assert.Throws<UnknownImageFormatException>(() => ImageHeaderAdmission.DetectFrameFormat(input, Token));
+        Assert.Throws<InvalidDataException>(() => ImageHeaderAdmission.DetectFrameFormat(input, Token));
         Assert.Equal(3, input.Position);
         Assert.Equal("TIFF", ImageHeaderAdmission.DetectFrameFormat(input, Token, allowBigTiff: true));
         Assert.Equal(3, input.Position);
@@ -132,7 +132,7 @@ public sealed class ImageHeaderAdmissionTests
             Assert.Null(ImageHeaderAdmission.TryRead(input, Token));
             Assert.ThrowsAny<ImageFormatException>(() => Image.Identify(encoded));
             input.Position = 0;
-            Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
+            Assert.Throws<InvalidDataException>(() => ImageHeaderAdmission.Read(input, Token));
         }
         else
         {
@@ -183,7 +183,7 @@ public sealed class ImageHeaderAdmissionTests
         Assert.Null(ImageHeaderAdmission.TryRead(input, Token));
         Assert.ThrowsAny<ImageFormatException>(() => Image.Identify(encoded));
         input.Position = 0;
-        Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
+        Assert.Throws<InvalidDataException>(() => ImageHeaderAdmission.Read(input, Token));
     }
 
     /// <summary>Real encoded JPEG tables use the independent path, while pixels remain outside metadata admission.</summary>
@@ -257,7 +257,7 @@ public sealed class ImageHeaderAdmissionTests
         }
 
         using var input = new MemoryStream(png, false);
-        Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
+        Assert.Throws<InvalidDataException>(() => ImageHeaderAdmission.Read(input, Token));
         Assert.Equal(0, input.Position);
         Assert.True(input.CanRead);
         Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(Glb(png), "malformed-apng", cancellationToken: Token));
@@ -330,7 +330,7 @@ public sealed class ImageHeaderAdmissionTests
         }
         else
         {
-            Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
+            Assert.Throws<InvalidDataException>(() => ImageHeaderAdmission.Read(input, Token));
             Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(Glb(png), "ancillary-metadata",
                 cancellationToken: Token));
         }
@@ -353,7 +353,7 @@ public sealed class ImageHeaderAdmissionTests
         png = Append(png, "IEND", []);
         CorruptChunkCrc(png, chunk);
         using var input = new MemoryStream(png, false);
-        Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
+        Assert.Throws<InvalidDataException>(() => ImageHeaderAdmission.Read(input, Token));
         Assert.Equal(0, input.Position);
         Assert.True(input.CanRead);
         Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(Glb(png), "crc", cancellationToken: Token));
@@ -366,7 +366,7 @@ public sealed class ImageHeaderAdmissionTests
         var png = Append(PngHeader(), "tEXt", "note\0literal"u8.ToArray());
         using var input = new MemoryStream([7, .. png[..^2]], false);
         input.Position = 1;
-        Assert.ThrowsAny<ImageFormatException>(() => ImageHeaderAdmission.Read(input, Token));
+        Assert.Throws<InvalidDataException>(() => ImageHeaderAdmission.Read(input, Token));
         Assert.Equal(1, input.Position);
         Assert.True(input.CanRead);
     }
@@ -407,7 +407,7 @@ public sealed class ImageHeaderAdmissionTests
         Assert.Equal(original, jpeg);
     }
 
-    /// <summary>Uncertified palette placement retains the original full decoder's result or exact failure.</summary>
+    /// <summary>Uncertified palette placement retains the original full decoder's result or public format-failure category.</summary>
     /// <param name="color">The original PNG color type.</param>
     /// <param name="metadata">Optional color metadata placed after PLTE.</param>
     /// <param name="latePalette">Whether indexed pixels precede their required palette.</param>
@@ -461,9 +461,16 @@ public sealed class ImageHeaderAdmissionTests
         });
         ImageAlphaFacts actual = default;
         var actualFailure = Record.Exception(() => actual = ImageAlphaAnalyzer.AnalyzeEncoded(encoded, Token));
-        Assert.Equal(originalFailure?.GetType(), actualFailure?.GetType());
-        Assert.Equal(originalFailure?.Message, actualFailure?.Message);
-        Assert.Equal(expected, actual);
+        if (originalFailure is null)
+        {
+            Assert.Null(actualFailure);
+            Assert.Equal(expected, actual);
+        }
+        else
+        {
+            Assert.IsAssignableFrom<ImageFormatException>(originalFailure);
+            Assert.IsType<InvalidDataException>(actualFailure);
+        }
         Assert.True(input.CanRead);
     }
 

@@ -1,7 +1,6 @@
 using System.Text.Json;
 using SharpGLTF.Schema2;
 using SharpGLTF.Validation;
-using SixLabors.ImageSharp;
 using Slfx77.Multitool.Core.IO;
 using Slfx77.Multitool.Core.Models;
 
@@ -50,8 +49,7 @@ public static class SceneGlbImporter
         catch (Exception error) when (error is JsonException or FormatException or OverflowException or
                                           ArgumentException or InvalidOperationException or IndexOutOfRangeException
                                           or KeyNotFoundException or
-                                          ModelException or UnknownImageFormatException or
-                                          InvalidImageContentException)
+                                          ModelException)
         {
             throw new InvalidDataException("Invalid GLB scene: " + error.Message, error);
         }

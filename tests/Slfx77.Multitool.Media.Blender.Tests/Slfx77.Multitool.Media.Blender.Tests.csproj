@@ -10,6 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <!-- Independent fixture encoders and historical compatibility oracles; not a runtime SDK dependency. -->
+    <PackageReference Include="SixLabors.ImageSharp" PrivateAssets="all" />
     <!-- Source scans in MediaBlenderArchitectureTests; version pinned centrally (DevTools uses the same package). -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Media.Blender/Slfx77.Multitool.Media.Blender.csproj" />

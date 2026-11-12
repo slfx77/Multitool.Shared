@@ -134,7 +134,8 @@ feature scope and the November7 implementation gate remain unchanged.
 
 **Current integration: actor-thumbnail CLI, NMT image migration, Starfield layers,
 Performance P1 and BMT mobile/CLI routes committed; both GS resize migrations withdrawn.**
-AWE retains qualified Shared `a673918ef814c96203a3bf070fb3957d15425a72`.
+AWE `7dd22526fe81faf0b7093d5201bcfda59aa5d4b3` now adopts qualified Shared
+`18db9450f8cfdffbbc8b4a0cea0ea3afa374102c`; its existing actor CLI acceptance is retained.
 NMT retains its committed `da18cda6` / Shared `1dc750ea` image batch; the owned
 GS caller/API trials and trial pin were restored after exact-parity failures. BMT `a3b6e358e` adopts clean
 Shared `59265afb0c61465236156d76269fd6236589b7d9`. Other consumers adopt the next
@@ -265,8 +266,42 @@ the independent regression source and failure details remain bounded in
 and `TestOutput/resume-imagesharp-removal-20261111/bicubic-resizer`.
 GS presentation, PixelDiff, Xbox all-frame composition and GIF remain open runtime
 dependency replacements. Resume with a changed approach, not another coefficient
-or epsilon experiment. The next feature integration is Bethesda's ready Fallout4
-model-detail package1, correcting the backwards far-detail interpretation.
+or epsilon experiment. The next feature integration is Bethesda's staged Fallout4
+model-detail package1 (awaiting its final READY), correcting the backwards far-detail interpretation.
+Its existing accepted CLI binary now has a before control:
+`../BethesdaMultitool/TestOutput/resume-fo4-mesh-detail-20261112/native-before-r2/sedan-before.png`,
+1024 square,438785 bytes,SHA256e88733749d48570184a6eb7a5223434d540a0217a5f785aa37a8ac6a93ae9576.
+The original Sedan03_Postwar NIF (primary320ee78c...) currently renders four parts;
+the image was inspected. Use the explicit `Fallout4 - Meshes.ba2` source, asset
+`meshes/vehicles/automotive/sedan03_postwar.nif`,size1024,time0 for the after control.
+The package's Data-folder example failed exact asset discovery; that failed command
+is preserved in native-before-r1. No GUI acceptance or corrected output is claimed.
+Bethesda02:09 still requires its final READY verification; only the next focused
+qualification scope/runner is being prepared before that frozen handoff.
+
+AWE `7dd22526fe81faf0b7093d5201bcfda59aa5d4b3` closes the bounded canvas-name
+sorting correction and adopts canonical Shared18db9450. The former generated
+expression had no match timeout and received OMT names without a local length
+bound. Its replacement scans the suffix in linear time, preserving Unicode-digit,
+newline, culture/overflow and original-name fallback behavior. Exactly three
+source/test files plus the pin are committed; the checkout is clean and three
+locks are unchanged. All166 focused cases pass (147 affected image/header cases,
+19 ordering cases, zero skips); portable Fast passes57warnings/zeroerrors in
+3m04.05s and Windows26100 passes4warnings/zeroerrors in3m43.78s. Existing stale-copy
+and bin/obj guards pass. Receipt: `../AweMultitool/TestOutput/resume-regex-bounds-20261112/qualification-r1/result.json`,
+SHA256 `796bc433f622914a8104afca19f1a9c0f5489c0597a42879fdfe8f3222d8240e`.
+No GUI, full analyzer, final publication or Linux acceptance is added.
+
+The required regex-execution-bounds review now has exact-source dispositions in
+`docs/complexity/shared-consumer-regex-bounds-20261112.json` and
+`docs/complexity/bmt-regex-bounds-20261112.json`: Shared's two execution sites have
+one-second timeouts; NMT's remaining fixed suffix pattern has a linear bound;
+OTV has no production sites; the AWE finding is repaired above. BMT's38 pattern
+sites include nine potentially nonlinear patterns across five files that remain
+queued for one bounded correction batch. This is source analysis, not a measured
+runtime-vulnerability claim or closure of all manual/analyzer obligations.
+Bethesda's owner-authorized Fallout76 runtime capture is reserved03:00-03:10CST,
+November12, and must release its process before the next heavy integration.
 
 The dependency-license inventory now credits AWE and OTV production source and
 all application lock targets as ImageSharp-free at their recorded commits;

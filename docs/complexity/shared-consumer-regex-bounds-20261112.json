@@ -1,0 +1,246 @@
+{
+  "schema": "scoped-callable-review-v1",
+  "recordedUtc": "2026-11-12T08:29:38.524734+00:00",
+  "scope": "M6 analyzer-replacement regex-execution-bounds obligation only: canonical Shared owned production matchers, plus AWE/NMT/OTV production src lexical coverage. BMT is reviewed separately in this same bounded review batch. This is not a general callable or whole-repository acceptance.",
+  "policyReference": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\analyzer-profiles.md:91",
+  "status": {
+    "implementation": "Original source review below; AWE correction is qualified in rootIntegration. Other patterns retain source-only dispositions.",
+    "build": "not run",
+    "tests": "not run",
+    "inventoryEvaluation": "rg lexical source enumeration only; no MSBuild evaluated graph",
+    "analyzerDebt": "Not cleared; no overall M6 or all-regex closure claim"
+  },
+  "sourceNormalization": "Full sourceSha256 hashes raw reviewed bytes. Inclusive callable ranges hash UTF-8 after CRLF-to-LF normalization including ending LF. AWE original checkout bytes verified against committed blob and independently observed raw pre-edit hash.",
+  "repositories": [
+    {
+      "repository": "C:\\dev\\Multitool\\Multitool.Shared",
+      "head": "18db9450f8cfdffbbc8b4a0cea0ea3afa374102c",
+      "enumeratedCSharpPathCount": 2182,
+      "sortedPathListSha256": "f57b0b4167e98a50266ac7f58ded35ddb55cb87f9a1eec9f29283f487537e9cf",
+      "note": "Path-list census taken while root edits AWE. Reviewed file hashes above, not HEAD alone, identify accepted source. Enumeration honors repository ignore rules."
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\AweMultitool",
+      "head": "e86924ffd518638cc45a48d6bd23e30151e674e6",
+      "enumeratedCSharpPathCount": 735,
+      "sortedPathListSha256": "933754c695f6cbc58cb9345d2d640b5027bd4d5f1be1fe6b7df29d21d7152eea",
+      "note": "Path-list census taken while root edits AWE. Reviewed file hashes above, not HEAD alone, identify accepted source. Enumeration honors repository ignore rules."
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "head": "da18cda6523b95dc828ea2c3280581e6d37f0e6c",
+      "enumeratedCSharpPathCount": 2095,
+      "sortedPathListSha256": "5be432aee223ea03641fa041fa71b37e5dab9ef88f98cdbcd02b4a79543609d3",
+      "note": "Path-list census taken while root edits AWE. Reviewed file hashes above, not HEAD alone, identify accepted source. Enumeration honors repository ignore rules."
+    },
+    {
+      "repository": "C:\\dev\\Multitool\\OTWINRe",
+      "head": "667bced30fd2037119eb1cf0d750d63839c149ba",
+      "enumeratedCSharpPathCount": 106,
+      "sortedPathListSha256": "6ec6973f5f1ab8b97bc43159ab9fa563a8caaddc88c0ca646c4061d103fa7319",
+      "note": "Path-list census taken while root edits AWE. Reviewed file hashes above, not HEAD alone, identify accepted source. Enumeration honors repository ignore rules."
+    }
+  ],
+  "sources": [
+    {
+      "source": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\PathGlob.cs",
+      "sourceSha256": "bf927bdcc4390c97f0dfc97a943e619ff3665c25a3e3078e57e5658c05f12d67",
+      "rawByteLength": 3952,
+      "rawLineEndings": "LF",
+      "lfNormalizedSha256": "bf927bdcc4390c97f0dfc97a943e619ff3665c25a3e3078e57e5658c05f12d67",
+      "sourceOrigin": "working tree read during source review"
+    },
+    {
+      "source": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\DependencyChecks.cs",
+      "sourceSha256": "439d18b78c4708996018e19fa650ec20c39fc7eac741b53934050c1bb325edd8",
+      "rawByteLength": 7526,
+      "rawLineEndings": "LF",
+      "lfNormalizedSha256": "439d18b78c4708996018e19fa650ec20c39fc7eac741b53934050c1bb325edd8",
+      "sourceOrigin": "working tree read during source review"
+    },
+    {
+      "source": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceAnalyzer.cs",
+      "sourceSha256": "593e79230dec3105b8e4b0f870da1111866ecb288aed02a86570921650a0adf7",
+      "rawByteLength": 51728,
+      "rawLineEndings": "LF",
+      "lfNormalizedSha256": "593e79230dec3105b8e4b0f870da1111866ecb288aed02a86570921650a0adf7",
+      "sourceOrigin": "working tree read during source review"
+    },
+    {
+      "source": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\CanvasSourceRow.cs",
+      "sourceSha256": "df1ab6cc6f8a2980f8904892eaa1836a29952fd20f5c53e39ebed47158bff54e",
+      "rawByteLength": 4165,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "29a44615c17620d62ceecff431436f8974191416229457e1a48a8492218c2b21",
+      "sourceOrigin": "pre-correction working tree hash read before root edit; bytes verified against e86924f git blob with checkout CRLF"
+    },
+    {
+      "source": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\Core\\Formats\\Canvas\\CanvasCatalog.cs",
+      "sourceSha256": "aee76d6b7b471d724f4e547c03ef9b02e6116fb772058e0bf1848a2925a18a1d",
+      "rawByteLength": 9862,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "385a13c29223a1e315e2ddff16295f8a5c9d91ba121d47c15131db91b0d38fd5",
+      "sourceOrigin": "working tree read during source review"
+    },
+    {
+      "source": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\Core\\Formats\\Omt\\OmtFile.cs",
+      "sourceSha256": "50267e2d99f4fd2dae2ed3438b2bc3ba64ecb67df73072e97144c9012fc73eb1",
+      "rawByteLength": 21693,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "f978f00bb63d43b7afe31e3255c3cb2b2593823a4730143cde9c717cfabc6a7e",
+      "sourceOrigin": "working tree read during source review"
+    },
+    {
+      "source": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\TexturesTab.xaml.cs",
+      "sourceSha256": "3d25efc19e5d8962727e5434e7c0ca25f2620a828c8d73f2a13f4c5926f5f219",
+      "rawByteLength": 47819,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "62e5d8c043f561decec8aeb6830fc5451bff4dc04ca75b95ffae7a0f8bdf7cf3",
+      "sourceOrigin": "working tree read during source review"
+    },
+    {
+      "source": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshCompanionResolver.cs",
+      "sourceSha256": "979a65741c30ad5106fe5b9a9fb6f9b8a4e8c0023f7f686e349aeff60a53ab79",
+      "rawByteLength": 66976,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "d4439f460e42a6a8375be0570199403576d82d5a62639786aa0cd730520f6199",
+      "sourceOrigin": "working tree read during source review"
+    }
+  ],
+  "namedCallableCount": 4,
+  "namedCallables": [
+    {
+      "source": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\PathGlob.cs",
+      "sourceSha256": "bf927bdcc4390c97f0dfc97a943e619ff3665c25a3e3078e57e5658c05f12d67",
+      "callable": "IsMatch / cached Compile",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 24,
+        "lineEnd": 29,
+        "rangeSha256": "9315483327ce444108706b0d9b7945c20545f4e7ca8b611ed76b51a0bdbb95a7",
+        "normalizedByteLength": 266
+      },
+      "pattern": "glob translated by Compile at lines 54-93",
+      "options": "CultureInvariant",
+      "matchTimeout": "1 second, constructor line 92",
+      "input": "Repository-relative path and explicit LayeringPolicy scope/layer/allowance globs; callers LayeringChecks lines 183-199, 328-332.",
+      "regexExecutionDisposition": "finite-match-timeout-established",
+      "reason": "All cached Regex instances are created by Compile with an explicit finite match timeout. Nonlinear backtracking remains possible for complex globs, but matching is guarded. Regex.Escape at line 70 is escaping, not pattern execution.",
+      "coverageLimits": "Runtime timeout checks are periodic, not a hard wall-clock service guarantee. Pattern construction, arbitrary policy size and unbounded cache cardinality are outside the match timeout and outside this narrow acceptance."
+    },
+    {
+      "source": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\DependencyChecks.cs",
+      "sourceSha256": "439d18b78c4708996018e19fa650ec20c39fc7eac741b53934050c1bb325edd8",
+      "callable": "Validate",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 93,
+        "lineEnd": 106,
+        "rangeSha256": "2e5d6df81588e5c57b284123447615e2bb20dc85c20a1210a112f979eb79495b",
+        "normalizedByteLength": 990
+      },
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "options": "CultureInvariant",
+      "matchTimeout": "1 second, invocation lines 101-103",
+      "input": "Package values from the explicitly supplied dependency-policy JSON; no local value-length cap.",
+      "regexExecutionDisposition": "finite-match-timeout-established",
+      "reason": "Fixed anchored version grammar is evaluated using the overload with an explicit finite timeout.",
+      "coverageLimits": "Whole-file JSON reading and policy entry counts are outside regex-match bounds. No runtime execution or exception-path qualification was performed."
+    },
+    {
+      "source": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\CanvasSourceRow.cs",
+      "sourceSha256": "df1ab6cc6f8a2980f8904892eaa1836a29952fd20f5c53e39ebed47158bff54e",
+      "callable": "SplitTrailingNumber / TrailingNumber",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 83,
+        "lineEnd": 92,
+        "rangeSha256": "30541f9b88d44932152337c26d08517044a6f60e1a7c441b2f910be459c4bcc0",
+        "normalizedByteLength": 388
+      },
+      "pattern": "^(.*?)(\\d+)$",
+      "options": "GeneratedRegex defaults; no NonBacktracking",
+      "matchTimeout": "No finite timeout specified; no owned-source default override found.",
+      "input": "CanvasSourceRow.Sorted lines 73-81 runs for the Textures UI at TexturesTab:598. CanvasCatalog.ReadLive:101/110 passes OMT entry names. OmtFile.ReadOmString:369-379 accepts 32-bit file-fitting names, and ReadName:391-393 only applies strict name budgets when capture is supplied; ReadLive supplies none.",
+      "regexExecutionDisposition": "open-at-reviewed-source; root correction pending validation",
+      "reason": "Lazy dot repetition and trailing greedy digit repetition overlap. A long digit run ending in a nondigit admits repeated suffix trials in a backtracking implementation, with no local input limit or cancellation. Source generation alone does not establish a finite or linear bound.",
+      "coverageLimits": "No adversarial runtime benchmark was run; compiler optimizations can affect observed complexity. Root is replacing this matcher with a linear suffix scan plus semantic tests. This report retains the exact pre-correction finding and does not certify that later code/build."
+    },
+    {
+      "source": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshCompanionResolver.cs",
+      "sourceSha256": "979a65741c30ad5106fe5b9a9fb6f9b8a4e8c0023f7f686e349aeff60a53ab79",
+      "callable": "BuildRwTxdTextureProvider suffix replacement only",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 874,
+        "lineEnd": 925,
+        "rangeSha256": "c407a192392b36a89906af252114fed2039bc9247b59975799c3dd3c88a7bd61",
+        "normalizedByteLength": 1914
+      },
+      "pattern": "_LOD\\d+$",
+      "options": "IgnoreCase",
+      "matchTimeout": "No finite timeout specified.",
+      "input": "stem = Path.GetFileNameWithoutExtension(fileName); may originate from a virtual archive name; no local length cap.",
+      "regexExecutionDisposition": "justified-linear-pattern; explicit timeout absent",
+      "reason": "The pattern has a fixed literal prefix followed by one decimal-digit repetition and an end anchor. Failed digit runs cannot contain the underscore that starts another candidate prefix, so rescanning/backtracking over those runs is disjoint and linear in input length. No nested or overlapping unbounded repetition was found. This meets the manual policy alternative of justified bounded/non-backtracking behavior for the regex slice.",
+      "coverageLimits": "No strict duration cap, adversarial runtime benchmark or assessment of the rest of the texture-provider method. Historical S6444 remains an analyzer warning; this narrow manual disposition does not erase that diagnostic or establish whole-method bounds."
+    }
+  ],
+  "excludedFalsePositives": [
+    {
+      "source": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\SourceAnalyzer.cs",
+      "lines": "463-474",
+      "disposition": "SourceAnalyzer compares GeneratedRegex attribute-name strings; it does not create or execute a regex."
+    }
+  ],
+  "zeroSites": [
+    {
+      "repository": "C:\\dev\\Multitool\\OTWINRe",
+      "scope": "src production C# scan",
+      "disposition": "No Regex, GeneratedRegex, RegexOptions or System.Text.RegularExpressions execution sites found."
+    }
+  ],
+  "existingEvidenceReused": [
+    {
+      "reference": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\validation\\devtools-windows-target-binding-20261017.json",
+      "disposition": "PathGlob and DependencyChecks inventory only, no regex safety acceptance."
+    },
+    {
+      "reference": "C:\\dev\\Multitool\\AweMultitool\\docs\\complexity\\browser-filter-awt-v1.json",
+      "disposition": "Explicitly excludes inherited natural-sort regex from reviewed complexity; not credited as bound evidence."
+    },
+    {
+      "reference": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\validation\\nmt-thumbnail-companion-stream-20261015.json",
+      "disposition": "Retains inherited MeshCompanionResolver S6444 warning; no prior regex bound disposition."
+    }
+  ],
+  "coverageLimits": [
+    "Production .cs lexical search under src, excluding obj/bin/vendor/third_party/ThirdParty. Matching sites were inspected as owned code. Consumer submodule trees, imported/generated dependency implementations, tests, scripts, native code and runtime dynamic loading are excluded.",
+    "No SDK/restore/analyzers, GUI, WSL or production edits were performed by this reviewer.",
+    "No source-level default regex timeout override or NonBacktracking use was found in the scanned source. Runtime/host defaults outside these trees were not assumed.",
+    "No strict total-work, memory, cache-size or file-size guarantee follows from finite regex match timeouts."
+  ],
+  "rootIntegration": {
+    "commit": "7dd22526fe81faf0b7093d5201bcfda59aa5d4b3",
+    "shared": "18db9450f8cfdffbbc8b4a0cea0ea3afa374102c",
+    "status": "AWE finding corrected and qualified; other source dispositions unchanged; BMT findings remain separate and open",
+    "files": [
+      {
+        "path": "src/AweMultitool/App/Tabs/CanvasSourceRow.cs",
+        "sha256": "d7d74076f4a1fd96ec6f64c5185c632b4d3271d3175b8ef0abffd64fc931b3da"
+      },
+      {
+        "path": "src/AweMultitool/Core/Browsing/CanvasNameOrdering.cs",
+        "sha256": "7ee61e0b08560c1358f0c59c8952f61c0edb811fda1cf450f4b8c25e4c0c2a84"
+      },
+      {
+        "path": "tests/AweMultitool.Tests/Core/Browsing/CanvasNameOrderingTests.cs",
+        "sha256": "d05b454ef11b53e9d6715e20181c87530357900d77af5c003fc5b195442cc816"
+      }
+    ],
+    "disposition": "Linear bounded suffix scan preserves old sort key, Unicode Nd grouping, one final LF and internal-LF rejection, current-culture Int64 parsing and original-name fallback; GUI ordering pipeline otherwise unchanged. Source-reviewed independently before qualification.",
+    "qualification": "166 cases passed, no skips; portable Fast57warnings/0errors/184.05s; Windows Fast4warnings/0errors/223.78s. No GUI/Full/Linux claim.",
+    "receipt": "C:/dev/Multitool/AweMultitool/TestOutput/resume-regex-bounds-20261112/qualification-r1/result.json",
+    "receiptSha256": "796bc433f622914a8104afca19f1a9c0f5489c0597a42879fdfe8f3222d8240e"
+  }
+}

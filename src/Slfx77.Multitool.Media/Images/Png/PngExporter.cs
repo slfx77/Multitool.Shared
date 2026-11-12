@@ -345,7 +345,9 @@ public static class PngExporter
         ArgumentNullException.ThrowIfNull(edit);
         cancellationToken.ThrowIfCancellationRequested();
         using var source = new MemoryStream(png, false);
-        var image = PngAnimationDecoder.ReadFrames(source, null, false, cancellationToken);
+        // A root edit republishes retained metadata, so keep strict ICC termination/checksum admission.
+        var image = PngAnimationDecoder.ReadFrames(source, null, false, cancellationToken,
+            requireCompleteMetadata: true);
         var pixels = image.Frames[0].Pixels;
         var originalDigest = RootDigest(pixels, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();

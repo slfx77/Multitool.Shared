@@ -34,11 +34,18 @@ internal static class PngAnimationDecoder
     /// <param name="maximumFrames">The selected prefix length, or null for deliberate complete validation.</param>
     /// <param name="skipMetadata">Skips optional metadata payloads while retaining palette and transparency.</param>
     /// <param name="token">Cancels source reads, reconstruction and composition.</param>
+    /// <param name="requireCompleteMetadata">Requires strict compressed metadata when a caller may republish it.</param>
     /// <returns>Independent sample canvases; an excluded default image retains index zero.</returns>
+    /// <remarks>
+    ///     Sample decoding retains a legacy iCCP whose unfinished zlib stream still produces its complete
+    ///     self-declared ICC bytes. It never applies that profile. Callers that republish encoded metadata
+    ///     require complete metadata; tolerated source metadata is not qualified for normalization/conversion.
+    /// </remarks>
     internal static PngImageSequence ReadFrames(Stream source, int? maximumFrames, bool skipMetadata,
-        CancellationToken token)
+        CancellationToken token, bool requireCompleteMetadata = false)
     {
-        return ReadCore(source, true, maximumFrames, true, skipMetadata, token);
+        return ReadCore(source, true, maximumFrames, true, skipMetadata, token,
+            requireCompleteMetadata: requireCompleteMetadata);
     }
 
     /// <summary>Decodes one authored DDS texture without a compositing canvas or retained previous frame.</summary>
@@ -81,11 +88,12 @@ internal static class PngAnimationDecoder
     /// <param name="textureWidth">The already admitted DDS level width.</param>
     /// <param name="textureHeight">The already admitted DDS level height.</param>
     /// <param name="alphaConsumer">Optional root-row projection; no managed compositing canvas is then admitted or retained.</param>
+    /// <param name="requireCompleteMetadata">Keeps compressed metadata strict for sample-only republishing callers.</param>
     /// <returns>Decoded independent canvases and any requested metadata.</returns>
     private static PngImageSequence ReadCore(Stream source, bool quantizeToRgba8, int? maximumFrames,
         bool samplesOnly, bool skipMetadata, CancellationToken token, int texturePixelBytes = 0,
         long textureWorkingBytes = 0, int textureWidth = 0, int textureHeight = 0,
-        Action<ImageAlphaFacts>? alphaConsumer = null)
+        Action<ImageAlphaFacts>? alphaConsumer = null, bool requireCompleteMetadata = false)
     {
         ArgumentNullException.ThrowIfNull(source);
         token.ThrowIfCancellationRequested();
@@ -352,7 +360,8 @@ internal static class PngAnimationDecoder
                     }
 
                     ValidateMetadata(chunk.Type, chunk.Data, header.Data, metadata, hasPalette, seenData);
-                    ValidateCompressedMetadata(chunk.Type, chunk.Data, ref expandedMetadataBytes, token);
+                    ValidateCompressedMetadata(chunk.Type, chunk.Data, ref expandedMetadataBytes,
+                        samplesOnly && !requireCompleteMetadata, token);
                     retainedMetadataBytes = checked(retainedMetadataBytes + chunk.Data.Length + 12);
                     if (seenData)
                     {
@@ -587,7 +596,7 @@ internal static class PngAnimationDecoder
 
     /// <summary>Checks compressed metadata without retaining its potentially much larger decompressed payload.</summary>
     private static void ValidateCompressedMetadata(string type, byte[] data, ref long expandedBytes,
-        CancellationToken token)
+        bool samplesOnly, CancellationToken token)
     {
         if (type is not ("iCCP" or "zTXt" or "iTXt"))
         {
@@ -643,6 +652,11 @@ internal static class PngAnimationDecoder
             using var input = new MemoryStream(data, offset, data.Length - offset, false);
             using var inflate = new ZLibStream(input, CompressionMode.Decompress);
             Span<byte> buffer = stackalloc byte[4096];
+            // Only samples-only ICC compatibility may accept absent compression termination. Keep the
+            // complete declared profile requirement without retaining the expanded profile itself.
+            Span<byte> profileHeader = stackalloc byte[40];
+            var profileHeaderBytes = 0;
+            long profileBytes = 0;
             uint checksumLow = 1;
             uint checksumHigh = 0;
             while (true)
@@ -655,6 +669,10 @@ internal static class PngAnimationDecoder
                     break;
                 }
 
+                var headerBytes = Math.Min(read, profileHeader.Length - profileHeaderBytes);
+                buffer[..headerBytes].CopyTo(profileHeader[profileHeaderBytes..]);
+                profileHeaderBytes += headerBytes;
+                profileBytes = checked(profileBytes + read);
                 expandedBytes = checked(expandedBytes + read);
                 if (expandedBytes > PngColorProfile.MaximumProfileBytes)
                 {
@@ -672,6 +690,13 @@ internal static class PngAnimationDecoder
             if (((checksumHigh << 16) | checksumLow) !=
                 BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(data.Length - 4)))
             {
+                // ZLibStream already rejects a present bad checksum or invalid deflate. Its EOF tolerance
+                // matches the historical decoder for incomplete compression around a complete ICC profile.
+                // Text chunks and normalization remain strict; incomplete/invalid ICC bytes do not qualify.
+                if (samplesOnly && type == "iCCP" && profileBytes >= 128 && profileHeaderBytes == 40 &&
+                    BinaryPrimitives.ReadUInt32BigEndian(profileHeader) == profileBytes &&
+                    profileHeader[36..40].SequenceEqual("acsp"u8))
+                    return;
                 throw Invalid("PNG compressed metadata has an invalid Adler checksum.");
             }
         }

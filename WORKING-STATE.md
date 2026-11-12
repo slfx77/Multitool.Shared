@@ -132,9 +132,10 @@ feature scope and the November7 implementation gate remain unchanged.
 
 ## Current work - November 11
 
-**Current integration: actor-thumbnail CLI complete; NMT image migration next.**
-Qualified consumer Shared pin is `a673918ef814c96203a3bf070fb3957d15425a72`,
-the documentation-only successor to the qualified `13683105` implementation.
+**Current integration: actor-thumbnail CLI complete; NMT image migration in qualification.**
+AWE/BMT retain qualified Shared `a673918ef814c96203a3bf070fb3957d15425a72`;
+NMT deliberately advances to the current canonical PNG compatibility checkpoint
+for its coherent image integration. Other consumers adopt it with their next affected batch.
 The 24-row checklist above remains authoritative; historical receipts retain
 acceptance only for their recorded sources and scope.
 
@@ -167,17 +168,31 @@ focused cases and one locked Fast Media.Tests build (55 warnings, zero errors,
 original bytes; edited PNG/APNG preserves supported metadata and later displayed
 frames, with unchanged work limits. Source scope is two paths; receipt:
 `TestOutput/resume-imagesharp-removal-20261111/root-png-transform/qualification-shared-r1`.
-NMT now has90 applied image workflow paths (bitmap10, GBC70, model10), with457
-distinct planned cases and207 inherited paths preserved. The one test-only
-regional-resource wrapper correction is included. This pending NMT batch has
-not been built or accepted yet. GIF and
-resampling callers remain explicit gaps; do not remove NMT's direct dependency
-until those callers are migrated. BMT's DDX ImageSharp obligation remains open.
+NMT has90 applied image workflow paths (bitmap10, GBC70, model10), preserving207
+inherited paths. Its portable build passes (one warning, zero errors,4m31.18s).
+Across bounded cohorts270 distinct cases pass; one original PNG corpus method
+fails on112/5822 legacy iCCP payloads.193 bulk GBC/catalog cases remain explicitly
+open after a600s wall limit; unidentified partial completions receive no credit.
+The narrow Shared raw-sample compatibility fix passes31 PNG decoder and15 root
+transform cases unchanged in the first combined qualification (55 warnings,
+zero compile errors,1m08.20s). It accepts complete self-declared ICC output with
+legacy compressed framing only for unapplied raw samples; strict normalization
+and root transforms, inflater errors, CRCs and16MiB aggregate bounds remain.
+Receipt: `TestOutput/resume-imagesharp-removal-20261111/png-icc-compatibility/qualification-shared-icc-gif-r1`.
+That run's sole failure is the proposed GIF encoder's partial-alpha parity case.
+Two bounded corrections/diagnostics show palette/dither-dependent legacy alpha;
+the proposed GIF slice is withdrawn from canonical source and NMT keeps its
+existing encoder. Its staged candidate/evidence remain for the next decision;
+no pixel oracle or tolerance was weakened. GIF and three resize/composite callers
+remain open; do not remove NMT's direct dependency. BMT's DDX obligation remains open.
+NMT now qualifies265 affected cases plus six retained original BMP/TGA/TIFF passes
+and its portable/Windows builds using the new exact Shared pin.193 bulk GBC cases
+remain open independently of this delivery checkpoint.
 OTV `667bced30fd2037119eb1cf0d750d63839c149ba` retains its previous 69 passing
 cases and runtime ImageSharp removal; final application/platform gates stay open.
 
-Next: integrate the prepared Shared/NMT image batch, run its affected tests and
-portable/Windows builds once, and checkpoint accepted scope. Bethesda prepares
+Next: finish the coherent NMT image batch, including the failed PNG corpus method,
+and checkpoint accepted scope. Do not rerun the unchanged bulk timeout group. Bethesda prepares
 Performance/Starfield packages from the committed BMT base. Heavy workloads
 remain serialized under measured per-job limits. No Windows settings change or
 new GUI/WSL action is part of this batch.

@@ -2,6 +2,7 @@
 
 using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
@@ -351,6 +352,185 @@ public sealed class PngAnimationDecoderTests
 
         Assert.Contains("Expanded PNG metadata", error.Message, StringComparison.Ordinal);
         Assert.True(source.CanRead);
+    }
+
+    [Fact]
+    public void SamplesOnlyRetainsCompleteIccWithUnfinishedCompression()
+    {
+        var encoded = IccPng(UnfinishedIccCompression(CompatibilityIccProfile()), out var metadata);
+        var original = (byte[])encoded.Clone();
+        using var source = new MemoryStream(encoded, false);
+        var sequence = PngAnimationDecoder.ReadFrames(source, null, false, TestContext.Current.CancellationToken);
+        Assert.Equal(metadata, Assert.Single(sequence.Metadata, item => item.Type == "iCCP").Data);
+        Assert.Equal(new byte[] { 1, 2, 3, 4 }, Assert.Single(sequence.Frames).Pixels);
+        using var legacy = Image.Load<Rgba32>(encoded);
+        Assert.Equal(new Rgba32(1, 2, 3, 4), legacy[0, 0]);
+        Assert.Equal(original, encoded);
+        Assert.True(source.CanRead);
+        using var strict = new MemoryStream(encoded, false);
+        Assert.Throws<InvalidDataException>(() =>
+            PngAnimationDecoder.Read(strict, true, TestContext.Current.CancellationToken));
+    }
+
+    [Theory]
+    [InlineData("incomplete-profile")]
+    [InlineData("bad-signature")]
+    [InlineData("bad-declared-length")]
+    [InlineData("bad-zlib-header")]
+    [InlineData("bad-checksum")]
+    [InlineData("bad-deflate")]
+    public void SamplesOnlyIccCompatibilityStillRejectsDamage(string fault)
+    {
+        var profile = CompatibilityIccProfile();
+        if (fault == "incomplete-profile") profile = profile[..^1];
+        if (fault == "bad-signature") profile[36] ^= 1;
+        if (fault == "bad-declared-length") BinaryPrimitives.WriteUInt32BigEndian(profile, 128);
+        var compressed = UnfinishedIccCompression(profile);
+        if (fault == "bad-zlib-header") compressed[0] = 0;
+        if (fault == "bad-checksum")
+        {
+            compressed = CompressBytes(profile);
+            compressed[^1] ^= 1;
+        }
+        if (fault == "bad-deflate") compressed = [0x78, 0x01, 0x07, 0, 0, 0, 0];
+        var encoded = IccPng(compressed, out _);
+        using var source = new MemoryStream(encoded, false);
+        Assert.Throws<InvalidDataException>(() =>
+            PngAnimationDecoder.ReadFrames(source, null, false, TestContext.Current.CancellationToken));
+        Assert.True(source.CanRead);
+    }
+
+    [Fact]
+    public void SamplesOnlyIccCompatibilityRetainsTheExpandedMetadataLimit()
+    {
+        using var compressed = new MemoryStream();
+        using (var compressor = new ZLibStream(compressed, CompressionLevel.Optimal, true))
+        {
+            var block = new byte[65536];
+            BinaryPrimitives.WriteUInt32BigEndian(block, PngColorProfile.MaximumProfileBytes + 65536u);
+            "acsp"u8.CopyTo(block.AsSpan(36));
+            for (var index = 0; index <= PngColorProfile.MaximumProfileBytes / block.Length; index++)
+                compressor.Write(block);
+        }
+        // Missing trailer must not turn oversized complete-looking profile bytes into an admitted profile.
+        var encoded = IccPng(compressed.ToArray()[..^4], out _);
+        using var source = new MemoryStream(encoded, false);
+        var error = Assert.Throws<NotSupportedException>(() =>
+            PngAnimationDecoder.ReadFrames(source, null, false, TestContext.Current.CancellationToken));
+        Assert.Contains("Expanded PNG metadata", error.Message, StringComparison.Ordinal);
+        Assert.True(source.CanRead);
+    }
+
+    [Fact]
+    public void RootPixelEditKeepsStrictIccMetadataAdmission()
+    {
+        var encoded = IccPng(UnfinishedIccCompression(CompatibilityIccProfile()), out _);
+        var original = (byte[])encoded.Clone();
+        var called = false;
+        Assert.Throws<InvalidDataException>(() =>
+            PngExporter.TransformRootRgba8(encoded, (_, _, _) => called = true));
+        Assert.False(called);
+        Assert.Throws<InvalidDataException>(() =>
+            PngExporter.TransformRootRgba8(encoded, (_, _, pixels) => pixels.Span[0] = 19));
+        Assert.Equal(original, encoded);
+    }
+
+    [Fact]
+    [Trait("Category", "Original")]
+    public void OriginalThps3PngRetainsLegacyPixelsAndBorrowedBytes()
+    {
+        const string relative = "NeversoftMultitool/Sample/Builds/Tony Hawk's Pro Skater 3 (2001-10-25, PS2 - Final)/SKATE3/Intermediate/Textures/A-23.png";
+        string? path = null;
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, relative);
+            if (!File.Exists(candidate)) continue;
+            path = candidate;
+            break;
+        }
+        Assert.SkipWhen(path is null, "Original THPS3 A-23.png is not available.");
+        var encoded = File.ReadAllBytes(path!);
+        Assert.Equal("0b4e0b6fdce331824d78dabacb3893d51aab3858d109689c99545d1440cbe011",
+            Convert.ToHexStringLower(SHA256.HashData(encoded)));
+        var original = (byte[])encoded.Clone();
+        using var legacy = Image.Load<Rgba32>(encoded);
+        var expected = new byte[legacy.Width * legacy.Height * 4];
+        legacy.CopyPixelDataTo(expected);
+        using var source = new MemoryStream([0xCC, .. encoded], false);
+        source.Position = 1;
+        var image = ImageFrameDecoder.DecodeFirstFrame(source, "PNG", true, false,
+            TestContext.Current.CancellationToken);
+        Assert.Equal((legacy.Width, legacy.Height), (image.Width, image.Height));
+        Assert.Equal(expected, image.Pixels.ToArray());
+        Assert.Equal(1, source.Position);
+        Assert.True(source.CanRead);
+        Assert.Equal(original, source.ToArray().AsSpan(1).ToArray());
+        Assert.Equal(original, File.ReadAllBytes(path!));
+    }
+
+    // A non-final stored DEFLATE block contains all profile bytes, but deliberately lacks the next
+    // block and Adler trailer. This pins the observed historical EOF compatibility independently.
+    private static byte[] UnfinishedIccCompression(byte[] profile)
+    {
+        var result = new byte[7 + profile.Length];
+        result[0] = 0x78;
+        result[1] = 0x01;
+        BinaryPrimitives.WriteUInt16LittleEndian(result.AsSpan(3), checked((ushort)profile.Length));
+        BinaryPrimitives.WriteUInt16LittleEndian(result.AsSpan(5), unchecked((ushort)~profile.Length));
+        profile.CopyTo(result, 7);
+        return result;
+    }
+
+    private static byte[] IccPng(byte[] compressed, out byte[] metadata)
+    {
+        metadata = [.. "Authored ICC\0\0"u8, .. compressed];
+        return Pack([("IHDR", Header(1, 1, 8)), ("iCCP", metadata),
+            ("IDAT", CompressRows(new Patch(1, 1, 0, 0, [1, 2, 3, 4]), 8)), ("IEND", [])]);
+    }
+
+    private static byte[] CompatibilityIccProfile()
+    {
+        var white = new byte[20];
+        "XYZ "u8.CopyTo(white);
+        BinaryPrimitives.WriteUInt32BigEndian(white.AsSpan(8), 0x0000F6D6);
+        BinaryPrimitives.WriteUInt32BigEndian(white.AsSpan(12), 0x00010000);
+        BinaryPrimitives.WriteUInt32BigEndian(white.AsSpan(16), 0x0000D32D);
+        var curve = new byte[16];
+        "curv"u8.CopyTo(curve);
+        BinaryPrimitives.WriteUInt32BigEndian(curve.AsSpan(8), 1);
+        BinaryPrimitives.WriteUInt16BigEndian(curve.AsSpan(12), 256);
+        var text = "Authored linear gray\0"u8.ToArray();
+        var description = new byte[12 + text.Length + 78];
+        "desc"u8.CopyTo(description);
+        BinaryPrimitives.WriteUInt32BigEndian(description.AsSpan(8), (uint)text.Length);
+        text.CopyTo(description, 12);
+        (string Name, byte[] Data)[] tags =
+        [
+            ("desc", description),
+            ("cprt", [.. "text\0\0\0\0Authored test data\0"u8]), ("wtpt", white), ("kTRC", curve)
+        ];
+        var profile = new byte[132 + tags.Length * 12 + tags.Sum(tag => (tag.Data.Length + 3) & ~3)];
+        BinaryPrimitives.WriteUInt32BigEndian(profile, (uint)profile.Length);
+        BinaryPrimitives.WriteUInt32BigEndian(profile.AsSpan(8), 0x02100000);
+        "mntrGRAYXYZ "u8.CopyTo(profile.AsSpan(12));
+        BinaryPrimitives.WriteUInt16BigEndian(profile.AsSpan(24), 2026);
+        BinaryPrimitives.WriteUInt16BigEndian(profile.AsSpan(26), 1);
+        BinaryPrimitives.WriteUInt16BigEndian(profile.AsSpan(28), 1);
+        "acsp"u8.CopyTo(profile.AsSpan(36));
+        white.AsSpan(8, 12).CopyTo(profile.AsSpan(68));
+        BinaryPrimitives.WriteUInt32BigEndian(profile.AsSpan(128), (uint)tags.Length);
+        var offset = 132 + tags.Length * 12;
+        for (var index = 0; index < tags.Length; index++)
+        {
+            var entry = profile.AsSpan(132 + index * 12, 12);
+            Encoding.ASCII.GetBytes(tags[index].Name).CopyTo(entry);
+            BinaryPrimitives.WriteUInt32BigEndian(entry[4..], (uint)offset);
+            BinaryPrimitives.WriteUInt32BigEndian(entry[8..], (uint)tags[index].Data.Length);
+            tags[index].Data.CopyTo(profile, offset);
+            offset += (tags[index].Data.Length + 3) & ~3;
+        }
+
+        return profile;
     }
 
     /// <summary>Serializes a literal APNG fixture without using production PNG framing or an image encoder.</summary>

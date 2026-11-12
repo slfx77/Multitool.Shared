@@ -40,6 +40,8 @@ internal static class PngAnimationDecoder
     ///     Sample decoding retains a legacy iCCP whose unfinished zlib stream still produces its complete
     ///     self-declared ICC bytes. It never applies that profile. Callers that republish encoded metadata
     ///     require complete metadata; tolerated source metadata is not qualified for normalization/conversion.
+    ///     Forbidden tRNS on inline-alpha types4/6 is ignored only in this raw-sample compatibility mode;
+    ///     inline alpha remains authoritative and strict republishing routes still reject it.
     /// </remarks>
     internal static PngImageSequence ReadFrames(Stream source, int? maximumFrames, bool skipMetadata,
         CancellationToken token, bool requireCompleteMetadata = false)
@@ -346,8 +348,18 @@ internal static class PngAnimationDecoder
                     }
                     else if (chunk.Type == "tRNS")
                     {
-                        if (hasTransparency || seenData ||
-                            !ValidTransparency(header.Data[9], chunk.Length, paletteEntries))
+                        if (hasTransparency || seenData)
+                            throw Invalid("Invalid PNG transparency metadata.");
+                        if (samplesOnly && !requireCompleteMetadata && header.Data[9] is 4 or 6)
+                        {
+                            // Legacy sample decoders ignore forbidden tRNS when alpha is already inline.
+                            // Keep framing/CRC, duplicate/order and aggregate work limits, but never forward
+                            // this redundant payload into native decoding or republished metadata.
+                            hasTransparency = true;
+                            retainedMetadataBytes = checked(retainedMetadataBytes + chunk.Data.Length + 12);
+                            break;
+                        }
+                        if (!ValidTransparency(header.Data[9], chunk.Length, paletteEntries))
                         {
                             throw Invalid("Invalid PNG transparency metadata.");
                         }

@@ -171,7 +171,7 @@ frames, with unchanged work limits. Source scope is two paths; receipt:
 NMT has90 applied image workflow paths (bitmap10, GBC70, model10), preserving207
 inherited paths. Its portable build passes (one warning, zero errors,4m31.18s).
 Across bounded cohorts270 distinct cases pass; one original PNG corpus method
-fails on112/5822 legacy iCCP payloads.193 bulk GBC/catalog cases remain explicitly
+initially fails on112/5822 legacy metadata records.193 bulk GBC/catalog cases remain explicitly
 open after a600s wall limit; unidentified partial completions receive no credit.
 The narrow Shared raw-sample compatibility fix passes31 PNG decoder and15 root
 transform cases unchanged in the first combined qualification (55 warnings,
@@ -185,8 +185,18 @@ the proposed GIF slice is withdrawn from canonical source and NMT keeps its
 existing encoder. Its staged candidate/evidence remain for the next decision;
 no pixel oracle or tolerance was weakened. GIF and three resize/composite callers
 remain open; do not remove NMT's direct dependency. BMT's DDX obligation remains open.
-NMT now qualifies265 affected cases plus six retained original BMP/TGA/TIFF passes
-and its portable/Windows builds using the new exact Shared pin.193 bulk GBC cases
+The first ICC consumer retry passes its portable build (50 warnings, zero errors,
+3m18.49s) and264 affected cases, reducing original PNG failures from112 to three
+copies of CS_NN_Scar_arm03.png. Those copies contain a redundant one-byte tRNS
+beside inline RGBA8. The follow-up raw-sample fix ignores that forbidden tag only
+for inline-alpha types4/6, keeping CRC/order/duplicate/256-byte and aggregate limits;
+normalization and metadata-preserving root edits still reject it. All46 decoder
+cases pass, including the exact original and15 new boundary cases; the unchanged15
+root cases retain their earlier acceptance. Locked Fast build:55 warnings, zero
+errors,1m04.75s. Receipt: `TestOutput/resume-imagesharp-removal-20261111/png-inline-alpha-trns/qualification-shared-inline-alpha-r1`.
+NMT's continuation rebuilds against the new exact pin, reruns only the one failed
+original PNG method and then performs its first Windows build.264 affected passes
+plus six unaffected BMP/TGA/TIFF original passes remain credited;193 bulk GBC cases
 remain open independently of this delivery checkpoint.
 OTV `667bced30fd2037119eb1cf0d750d63839c149ba` retains its previous 69 passing
 cases and runtime ImageSharp removal; final application/platform gates stay open.

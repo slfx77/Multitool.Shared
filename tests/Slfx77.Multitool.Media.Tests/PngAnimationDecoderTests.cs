@@ -533,6 +533,139 @@ public sealed class PngAnimationDecoderTests
         return profile;
     }
 
+    [Theory]
+    [InlineData(4, false)]
+    [InlineData(4, true)]
+    [InlineData(6, false)]
+    [InlineData(6, true)]
+    public void InlineAlphaIgnoresRedundantTrnsOnlyForRawSamples(int colorType, bool skipMetadata)
+    {
+        var encoded = InlineAlphaPng(colorType);
+        var original = (byte[])encoded.Clone();
+        using var legacy = Image.Load<Rgba32>(encoded);
+        var expected = new byte[legacy.Width * legacy.Height * 4];
+        legacy.CopyPixelDataTo(expected);
+        byte[] literal = colorType == 4
+            ? [17,17,17,0, 39,39,39,127, 63,63,63,255]
+            : [17,33,65,0, 101,151,201,127, 7,9,11,255];
+        Assert.Equal(literal, expected);
+        using var source = new MemoryStream([0xCC, .. encoded], false);
+        source.Position = 1;
+        var image = ImageFrameDecoder.DecodeFirstFrame(source, "PNG", true, skipMetadata,
+            TestContext.Current.CancellationToken);
+        Assert.Equal(literal, image.Pixels.ToArray());
+        Assert.Equal(1, source.Position);
+        Assert.True(source.CanRead);
+        Assert.Equal(original, source.ToArray().AsSpan(1).ToArray());
+        using var raw = new MemoryStream(encoded, false);
+        var sequence = PngAnimationDecoder.ReadFrames(raw, null, skipMetadata, TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(sequence.Metadata, item => item.Type == "tRNS");
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void InlineAlphaTrnsStillRejectsNormalizationAndRootRepublishing(int colorType)
+    {
+        var encoded = InlineAlphaPng(colorType);
+        using var source = new MemoryStream(encoded, false);
+        Assert.Throws<InvalidDataException>(() =>
+            PngAnimationDecoder.Read(source, true, TestContext.Current.CancellationToken));
+        var called = false;
+        Assert.Throws<InvalidDataException>(() =>
+            PngExporter.TransformRootRgba8(encoded, (_, _, _) => called = true));
+        Assert.False(called);
+    }
+
+    [Theory]
+    [InlineData("duplicate")]
+    [InlineData("after-data")]
+    [InlineData("crc")]
+    [InlineData("oversized")]
+    public void InlineAlphaTrnsCompatibilityKeepsFramingAndOrderChecks(string fault)
+    {
+        using var source = new MemoryStream(InlineAlphaPng(6, fault), false);
+        Assert.Throws<InvalidDataException>(() =>
+            PngAnimationDecoder.ReadFrames(source, null, false, TestContext.Current.CancellationToken));
+        Assert.True(source.CanRead);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void NonInlineAlphaTypesStillRejectMalformedTrns(int colorType)
+    {
+        using var source = new MemoryStream(InlineAlphaPng(colorType), false);
+        Assert.Throws<InvalidDataException>(() =>
+            PngAnimationDecoder.ReadFrames(source, null, false, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void IgnoredInlineAlphaTrnsStillConsumesTheAggregateMetadataAllowance()
+    {
+        using var source = new MemoryStream(Pack([
+            ("IHDR", Header(1, 1, 8)),
+            ("vpAg", new byte[PngColorProfile.MaximumProfileBytes - 25]),
+            ("tRNS", [0]), ("vpBg", [1])]), false);
+        Assert.Throws<NotSupportedException>(() =>
+            PngAnimationDecoder.ReadFrames(source, null, false, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    [Trait("Category", "Original")]
+    public void OriginalThps3InlineAlphaTrnsRetainsPixelsAndBorrowedBytes()
+    {
+        const string relative = "NeversoftMultitool/Sample/Builds/Tony Hawk's Pro Skater 3 (2001-10-25, PS2 - Final)/SKATE3/Textures/skater_m/CS_NN_Scar_arm03.png";
+        string? path = null;
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, relative);
+            if (!File.Exists(candidate)) continue;
+            path = candidate;
+            break;
+        }
+        Assert.SkipWhen(path is null, "Original THPS3 inline-alpha PNG is not available.");
+        var encoded = File.ReadAllBytes(path!);
+        Assert.Equal("0a445e760dbba42967c9796986f1323f684c06dc51ffee0603bc670addc1e482",
+            Convert.ToHexStringLower(SHA256.HashData(encoded)));
+        using var legacy = Image.Load<Rgba32>(encoded);
+        var expected = new byte[legacy.Width * legacy.Height * 4];
+        legacy.CopyPixelDataTo(expected);
+        using var source = new MemoryStream([0xCC, .. encoded], false);
+        source.Position = 1;
+        var image = ImageFrameDecoder.DecodeFirstFrame(source, "PNG", true, false,
+            TestContext.Current.CancellationToken);
+        Assert.Equal((32, 32), (image.Width, image.Height));
+        Assert.Equal(expected, image.Pixels.ToArray());
+        Assert.Equal(1, source.Position);
+        Assert.True(source.CanRead);
+        Assert.Equal(encoded, source.ToArray().AsSpan(1).ToArray());
+        Assert.Equal(encoded, File.ReadAllBytes(path!));
+    }
+
+    private static byte[] InlineAlphaPng(int colorType, string? fault = null)
+    {
+        var header = Header(3, 1, 8);
+        header[9] = checked((byte)colorType);
+        byte[] pixels = colorType switch
+        {
+            0 => [17,39,63], 2 => [17,33,65, 101,151,201, 7,9,11], 3 => [0,0,0],
+            4 => [17,0, 39,127, 63,255], _ => [17,33,65,0, 101,151,201,127, 7,9,11,255]
+        };
+        byte[] transparency = fault == "oversized" ? new byte[257] : colorType == 3 ? [0, 127] : [0];
+        List<(string Type, byte[] Data)> chunks = [("IHDR", header)];
+        if (colorType == 3) chunks.Add(("PLTE", [17,33,65]));
+        if (fault != "after-data") chunks.Add(("tRNS", transparency));
+        if (fault == "duplicate") chunks.Add(("tRNS", transparency));
+        chunks.Add(("IDAT", CompressBytes([0, .. pixels])));
+        if (fault == "after-data") chunks.Add(("tRNS", transparency));
+        chunks.Add(("IEND", []));
+        var encoded = Pack(chunks);
+        if (fault == "crc") encoded[42] ^= 1; // First tRNS CRC after signature and IHDR.
+        return encoded;
+    }
+
     /// <summary>Serializes a literal APNG fixture without using production PNG framing or an image encoder.</summary>
     private static byte[] Animation(int width, int height, byte depth, bool animateRoot, uint repeat,
         params Patch[] patches)

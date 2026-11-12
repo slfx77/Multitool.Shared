@@ -426,7 +426,7 @@ public static class PngExporter
     ///     that cannot be active PNG metadata remain identified provenance. Q16/PNG cannot preserve floating-point
     ///     or greater-than-sixteen-bit sample precision. Native synchronous work between callbacks is not preemptible.
     /// </remarks>
-    internal static async Task NormalizeAsync(Stream source, Stream destination, CancellationToken cancellationToken)
+    public static async Task NormalizeAsync(Stream source, Stream destination, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(destination);

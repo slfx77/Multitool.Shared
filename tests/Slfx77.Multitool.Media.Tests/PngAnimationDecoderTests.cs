@@ -551,6 +551,10 @@ public sealed class PngAnimationDecoderTests
         Assert.Equal(literal, expected);
         using var source = new MemoryStream([0xCC, .. encoded], false);
         source.Position = 1;
+        var header = ImageFrameDecoder.IdentifyHeader(source, TestContext.Current.CancellationToken);
+        Assert.Equal(("PNG", 3, 1, colorType == 4 ? 16 : 32, ImageHeaderTransparency.AlphaChannel),
+            (header.Format, header.Width, header.Height, header.BitsPerPixel, header.Transparency));
+        Assert.Equal(1, source.Position);
         var image = ImageFrameDecoder.DecodeFirstFrame(source, "PNG", true, skipMetadata,
             TestContext.Current.CancellationToken);
         Assert.Equal(literal, image.Pixels.ToArray());
@@ -591,6 +595,24 @@ public sealed class PngAnimationDecoderTests
     }
 
     [Theory]
+    [InlineData("duplicate")]
+    [InlineData("crc")]
+    [InlineData("oversized")]
+    [InlineData("truncated")]
+    public void InlineAlphaHeaderCompatibilityKeepsFramingChecks(string fault)
+    {
+        var encoded = InlineAlphaPng(6, fault);
+        if (fault == "truncated") encoded = encoded[..42]; // tRNS data without its CRC.
+        using var source = new MemoryStream([0xCC, .. encoded], false);
+        source.Position = 1;
+        Assert.Throws<InvalidDataException>(() =>
+            ImageFrameDecoder.IdentifyHeader(source, TestContext.Current.CancellationToken));
+        Assert.Equal(1, source.Position);
+        Assert.True(source.CanRead);
+        Assert.Equal(encoded, source.ToArray().AsSpan(1).ToArray());
+    }
+
+    [Theory]
     [InlineData(0)]
     [InlineData(2)]
     [InlineData(3)]
@@ -599,6 +621,9 @@ public sealed class PngAnimationDecoderTests
         using var source = new MemoryStream(InlineAlphaPng(colorType), false);
         Assert.Throws<InvalidDataException>(() =>
             PngAnimationDecoder.ReadFrames(source, null, false, TestContext.Current.CancellationToken));
+        source.Position = 0;
+        Assert.Throws<InvalidDataException>(() =>
+            ImageFrameDecoder.IdentifyHeader(source, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -634,6 +659,10 @@ public sealed class PngAnimationDecoderTests
         legacy.CopyPixelDataTo(expected);
         using var source = new MemoryStream([0xCC, .. encoded], false);
         source.Position = 1;
+        var header = ImageFrameDecoder.IdentifyHeader(source, TestContext.Current.CancellationToken);
+        Assert.Equal(("PNG", 32, 32, 32, ImageHeaderTransparency.AlphaChannel),
+            (header.Format, header.Width, header.Height, header.BitsPerPixel, header.Transparency));
+        Assert.Equal(1, source.Position);
         var image = ImageFrameDecoder.DecodeFirstFrame(source, "PNG", true, false,
             TestContext.Current.CancellationToken);
         Assert.Equal((32, 32), (image.Width, image.Height));

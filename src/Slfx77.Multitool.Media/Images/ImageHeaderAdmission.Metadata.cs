@@ -45,6 +45,7 @@ internal static partial class ImageHeaderAdmission
         Span<byte> metadata = stackalloc byte[768];
         Span<byte> checksum = stackalloc byte[4];
         var paletteEntries = 0;
+        var ignoredInlineTransparency = false;
         while (source.Position < source.Length)
         {
             ReadHeaderBytes(source, header, token);
@@ -68,8 +69,22 @@ internal static partial class ImageHeaderAdmission
             }
             else if (type.SequenceEqual("tRNS"u8))
             {
+                if (color is 4 or 6)
+                {
+                    // Match samples-only decoding: inline alpha remains authoritative over a redundant
+                    // legacy tRNS declaration. This header probe never qualifies metadata for republishing.
+                    if (ignoredInlineTransparency || length > 256)
+                        throw new InvalidDataException("The PNG transparency declaration is invalid.");
+                    var ignored = metadata[..(int)length];
+                    ReadHeaderBytes(source, ignored, token);
+                    ReadHeaderBytes(source, checksum, token);
+                    if (BinaryPrimitives.ReadUInt32BigEndian(checksum) != ~Crc(Crc(uint.MaxValue, type), ignored))
+                        throw new InvalidDataException("The PNG transparency checksum is invalid.");
+                    ignoredInlineTransparency = true;
+                    continue;
+                }
                 if ((color == 0 && length != 2) || (color == 2 && length != 6) ||
-                    (color == 3 && (length > 256 || length > paletteEntries)) || color is 4 or 6)
+                    (color == 3 && (length > 256 || length > paletteEntries)))
                     throw new InvalidDataException("The PNG transparency declaration is invalid.");
                 var alpha = metadata[..(int)length];
                 ReadHeaderBytes(source, alpha, token);

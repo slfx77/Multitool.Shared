@@ -1,6 +1,6 @@
 # Shared Foundation completion record
 
-Updated November 11, 2026 (America/Chicago). **Target November 1; hard deadline
+Updated November 12, 2026 (America/Chicago). **Target November 1; hard deadline
 November 14. Whole milestones accepted: 1 of 6 (M1, October 24).** This is the one authoritative
 current checklist. The owner approved the deadline plan on October 23; earlier
 sequencing and status tables are historical references, not competing backlogs.
@@ -130,7 +130,7 @@ remains unsupported as a reliable completion forecast. Animated-export bounds,
 remaining game/domain qualification and full quality closure threaten November14;
 feature scope and the November7 implementation gate remain unchanged.
 
-## Current work - November 11
+## Current work - November 12
 
 **Current integration: actor-thumbnail CLI complete; NMT image migration in qualification.**
 AWE/BMT retain qualified Shared `a673918ef814c96203a3bf070fb3957d15425a72`;
@@ -194,10 +194,17 @@ normalization and metadata-preserving root edits still reject it. All46 decoder
 cases pass, including the exact original and15 new boundary cases; the unchanged15
 root cases retain their earlier acceptance. Locked Fast build:55 warnings, zero
 errors,1m04.75s. Receipt: `TestOutput/resume-imagesharp-removal-20261111/png-inline-alpha-trns/qualification-shared-inline-alpha-r1`.
-NMT's continuation rebuilds against the new exact pin, reruns only the one failed
-original PNG method and then performs its first Windows build.264 affected passes
-plus six unaffected BMP/TGA/TIFF original passes remain credited;193 bulk GBC cases
-remain open independently of this delivery checkpoint.
+The second NMT retry passes its portable build (3m07.97s) and converts the three
+images, but its same original-image test exposes a remaining header-probe mismatch:
+IdentifyHeader rejects the redundant tag, so DetectWidth returns zero. The narrow
+header correction now passes all50 PNG cases, including public header dimensions,
+alpha, borrowed cursor and exact original pixels, with four new malformed-header
+cases. Strict normalization/root edits and the raster decoder remain unchanged.
+Locked Fast Media.Tests build:55 warnings, zero errors,1m17.23s. Receipt:
+`TestOutput/resume-imagesharp-removal-20261111/png-inline-alpha-header/qualification-shared-inline-alpha-header-r1`.
+NMT next rebuilds against that exact pin, reruns only the one failed original PNG
+method and performs its first Windows build.264 affected passes plus six unaffected
+BMP/TGA/TIFF original passes remain credited;193 bulk GBC cases remain open.
 OTV `667bced30fd2037119eb1cf0d750d63839c149ba` retains its previous 69 passing
 cases and runtime ImageSharp removal; final application/platform gates stay open.
 

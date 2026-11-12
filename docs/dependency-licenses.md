@@ -95,13 +95,19 @@ ImageSharp-typed SDK entry points are removed, and Shared malformed-input errors
 use `InvalidDataException`; the [dependency decision](dependency-imagesharp-20261011.md)
 records the exact API migration.
 
-AWE, NMT and OTV retain direct ImageSharp code and package references; BMT
-retains it through compiled-in DDXConv code. Their recorded security advisories
-and final published-notice checks remain open;
-Shared removal does not establish whole-application remediation or distribution
-readiness. The retained PNG notice and license preserve historical attribution
-and the test dependency's evidence. Historical conditional-license captures
-below retain their original scope.
+Source-only reconciliation on November 12 confirms AWE `e86924ffd518` / Shared
+`a673918ef814` and OTV `667bced30fd2` / Shared `c7235b4270ad` have no ImageSharp
+references in production source or application projects, and no ImageSharp package
+or dependency edge in any application lock-file target. Their test projects keep
+explicit `PrivateAssets="all"` references for the independent image oracles.
+This credits source and locked-graph removal, not fresh published-payload or
+whole-application security acceptance.
+
+NMT still retains direct runtime ImageSharp uses; BMT retains it through compiled-in
+DDXConv code. Remaining runtime replacements, the retained test dependencies'
+recorded advisories and final published-notice checks stay open. The retained PNG
+notice and license preserve historical attribution and the test dependency's
+evidence. Historical conditional-license captures below retain their original scope.
 
 ## Static image migration candidate, October 24
 

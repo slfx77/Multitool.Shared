@@ -132,11 +132,14 @@ feature scope and the November7 implementation gate remain unchanged.
 
 ## Current work - November 12
 
-**Current integration: actor-thumbnail CLI, NMT image migration, Starfield layers and Performance P1 committed; bicubic oracle passed, caller adoption prepared.**
-AWE retains qualified Shared `a673918ef814c96203a3bf070fb3957d15425a72`;
-NMT uses the current canonical PNG compatibility checkpoint, and BMT now adopts
-the same clean `1dc750ea0b51df6aeb129bc7bf85991078c3bd61` for its Starfield batch.
-Other consumers adopt it with their next affected batch.
+**Current integration: actor-thumbnail CLI, NMT image migration, Starfield layers,
+Performance P1 and BMT mobile/CLI routes committed; both GS resize migrations withdrawn.**
+AWE retains qualified Shared `a673918ef814c96203a3bf070fb3957d15425a72`.
+NMT retains its committed `da18cda6` / Shared `1dc750ea` image batch; the owned
+GS caller/API trials and trial pin were restored after exact-parity failures. BMT `a3b6e358e` adopts clean
+Shared `59265afb0c61465236156d76269fd6236589b7d9`. Other consumers adopt the next
+canonical checkpoint with their affected batch; published binaries retain their
+recorded source identity.
 The 24-row checklist above remains authoritative; historical receipts retain
 acceptance only for their recorded sources and scope.
 
@@ -224,16 +227,52 @@ No Shared interface/dependency change was required. The native settings card add
 Fallout4 Merged models (default on); GUI/Narrator/live-reload acceptance and later
 CLI detail-setting parity remain open. Peer documentation hold is released.
 
-The narrow RGBA8 bicubic trial passes all23 independent legacy
-pixel/ownership/bounds cases, with exact bytes and zero skips. One NMT portable
-build passes in2m34.37s (observed build-tree peak2001616896bytes); tests6.869s.
-The qualified resizer is adopted as an additive Shared API with this checkpoint;
-its r2 source adds19 private XML-comment lines and is otherwise byte-identical to
-the qualified implementation. No application caller migration is accepted yet.
-NMT's trial test and prior207 inherited changes are preserved for the next batch. Two GsDump audit
-caller changes and their composition oracle are prepared for a coherent adoption
-batch; the animation-bearing Xbox compositor and existing GIF remain separate.
-Evidence: `TestOutput/resume-imagesharp-removal-20261111/bicubic-resizer/oracle-r1`.
+BMT mobile/CLI integration commits at `a3b6e358e95235bd87efcb80b2448735e2d52da1`:
+29 owned paths plus clean Shared59265, with three inherited and81 accepted SF/P1
+paths preserved. Classic text dispatch/unsupported refusal, Redguard loose-root
+text, archive failure exits and exact member lookup are corrected. Both Chinese
+Oblivion mobile builds expose their616/655 records and17/18 maps from original
+JAR/unpacked inputs. The 2007-9-10 palette pairs remain unapplied; GUI and the
+broad all-corpus leaf sweep remain open. The two packages pass312 distinct cases
+with zero skips:244 retained plus70 current executions minus two repeated rows.
+The sole r1 test defect rejected legitimate Daggerfall text containing "Error:";
+removing that payload assertion preserves exit/header/footer success checks.
+Portable r1:91warnings/zeroerrors,5m00.98; affected portable r2:41warnings/zeroerrors,
+1m58.09. Windows19041:6warnings/zeroerrors,7m42.83, with apphost/bin/obj/source
+identity checks passed. Evidence:
+`../BethesdaMultitool/TestOutput/resume-mobile-batch-20261112/qualification-r1`
+and `qualification-r2`. BMT's documentation hold is released.
+
+Shared `59265afb` adds bounded alpha-weighted bicubic resizing after23 exact
+legacy pixel/ownership/bounds cases; generic legacy-resize parity is not accepted.
+Both NMT GS caller migrations are withdrawn. Crop/resize/composite comparisons
+exposed alpha rounding: r3 passed23 resizer/five PixelDiff cases but failed four
+of17 presentation cases; r4 passed those28 plus14 of17, with bottom-row legacy
+alpha127 versus128 (first resized byte4515). Source-over is exact when given
+identical resized bytes. Ideal half-alpha preservation is not the historical
+rounding contract. PixelDiff ignores alpha in its statistics, so this exact
+fixture does not prove changed audit numbers; however it accepts arbitrary RGBA
+references/dimensions and the same resizer's generic compatibility remains
+unqualified. Five passing small fixtures do not justify declaring that migration
+complete. The partial PixelDiff build was stopped before acceptance.
+
+No further precision experiment is scheduled. All four caller/test paths, the
+owned child API and trial pin are restored to original hashes; the23-case trial
+working copy was removed after verifying its retained staging copy. NMT is back
+to exactly207 inherited changes and three unchanged locks. Rejected candidates,
+the independent regression source and failure details remain bounded in
+`../NeversoftMultitool/TestOutput/resume-imagesharp-removal-20261111/gs-audit-resize`
+and `TestOutput/resume-imagesharp-removal-20261111/bicubic-resizer`.
+GS presentation, PixelDiff, Xbox all-frame composition and GIF remain open runtime
+dependency replacements. Resume with a changed approach, not another coefficient
+or epsilon experiment. The next feature integration is Bethesda's ready Fallout4
+model-detail package1, correcting the backwards far-detail interpretation.
+
+The dependency-license inventory now credits AWE and OTV production source and
+all application lock targets as ImageSharp-free at their recorded commits;
+private test oracles, NMT runtime uses, BMT DDX and final payload/notice checks
+remain explicit. This source-only correction does not claim a fresh publish.
+
 Bethesda's01:28 handoff records the owner's proposed Faithful/Performance/Quality
 presets and chosen hiding of references when Fallout4 merged models are absent.
 The preset table returns for owner review before implementation; the missing-art

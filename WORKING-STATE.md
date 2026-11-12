@@ -147,22 +147,23 @@ terrain planning, coarser BTD patches and CLI reporting; native view B and
 original-game seam/material/fade/water acceptance remain open. BMT inherited
 AGENTS/ActorSpeech changes and the failed L1 count case are preserved.
 
-AWE has23 applied source paths:10 BFBB face/torso portrait paths,9 preview-memory
-paths and4 dependency-neutral exception assertions. The authored Head/Neck/Spine
-crop retains every body/outfit mesh; no invented eyes or gaze. The preview plan
-retains geometry/image/animation reserves, measures actual section expansion and
-admits texture/palette workspace before allocation. Its original initial estimate
-drops6.5013to4.5015GiB before textures. The earlier two synthetic handedness fixture
-failures are corrected. Current working Shared pin is2fe5b811, deliberately selected.
-Both ordinary restores pass and are retained. The current portable build passes
-63warnings/zeroerrors in6m54.65s, observed owned-tree peak675164160bytes. Combined171
-cases give167passes/4failures/zero skips in14.555s: BMPs with unused trailing extent
-are rejected by the new native decoder in two Granny texture and two loose-image
-streaming cases. The declared-BMP-extent correction and zero-size compatibility
-are now qualified in Shared; AWE adoption follows. Windows did not run. Keep original
-feature passes; no repeated restore or unchanged build. Native two-time capture,
-GUI/cache, original-runtime deformation and animated exports remain open. Evidence:
-AweMultitool/TestOutput/resume-bfbb-portrait-20261111/qualification-adoption-r1.
+AWE068cf12f4a283d0bb83072215a9bbd3d4d2d36cd commits23 source/test/resource
+paths, two semantic locks and exact clean Sharedf31851295faffbcfe6110499ccabf936a5dec509.
+The authored Head/Neck/Spine portrait crop retains every body/outfit mesh; no
+invented eyes or gaze. Preview admission retains geometry/image/animation reserves,
+measures actual section expansion and admits texture/palette workspace before
+allocation. Its original initial estimate drops6.5013to4.5015GiB before textures.
+Corrected locked Fast portable build passes63warnings/zeroerrors in3m12.40s;
+all171focused cases pass with zero failures/skips in11.880s. Windows passes
+10warnings/zeroerrors in9m58.20s, no MSB3026; source and compiled-copy guards pass.
+Observed owned-process peaks are667025408bytes portable and636436480bytes Windows.
+Both successful original restores are retained. R1's167/171 BMP failure remains
+historical; Shared's declared-extent/zero-size correction resolves all four cases.
+Native1920x1080 two-time portraits remain pending5GiB commit admission; GUI/cache,
+original-runtime deformation and animated exports remain open. AWE's direct
+ImageSharp metadata dependency is still open; a header-only Shared API and five
+caller migrations are being staged without modifying this qualified build.
+Evidence: AweMultitool/TestOutput/resume-bfbb-portrait-20261111/qualification-adoption-r2.
 
 Shared runtime ImageSharp removal is committed at2fe5b8118c6177a6538e0bb93ecb863f1332d81c.
 The scoped252cases pass after four reviewed GIF/PNG-oracle corrections. R3 locked
@@ -182,12 +183,12 @@ locked Fast build passes6warnings/zeroerrors in1m24.78s. Declared BMP ranges hid
 unrelated tails; zero-size headers retain complete native validation; prior BMP
 density defaults and signed-axis handling are retained. Production fixes and15
 new regression cases follow the demonstrated consumer failure. Both original
-restores remain valid. Consumer qualification of the new API/fix follows. NMT has10 applied caller/texture/test paths and36
+restores remain valid. AWE adoption is qualified above. NMT has10 applied caller/texture/test paths and36
 focused cases prepared; its direct runtime dependency remains open. OTV has14
 combined source/test/doc/tool paths applied and68 distinct cases prepared. Its
 production source no longer references ImageSharp; native BMP density, alpha,
-RGB565, cancellation and exact-language behavior remain runtime gates. The4 OTV
-locks will be refreshed by ordinary restores. NMT207 and OTV4 unrelated inherited
+RGB565, cancellation and exact-language behavior remain runtime gates. OTV68 qualification is now running in the serial slot; its4
+locks are refreshed by ordinary restores. NMT207 and OTV4 unrelated inherited
 paths are preserved. Consumer pins stay deliberate; BMT stays peer-coordinated.
 No GUI, WSL or Windows settings action. M1 alone remains closed (1/6); the
 November14 deadline is seriously at risk. Root retains the serial SDK slot.

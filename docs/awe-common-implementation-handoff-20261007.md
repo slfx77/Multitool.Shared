@@ -1,6 +1,32 @@
 # AWE common implementation handoff
 
-Current distribution checkpoint: October17 source `06ac99b` and Git byte-preservation
+## November 11 integration checkpoint
+
+AWE `068cf12f4a283d0bb83072215a9bbd3d4d2d36cd` adopts exact Shared
+`f31851295faffbcfe6110499ccabf936a5dec509` with 23 source/test/resource paths and
+two refreshed locks. BFBB portraits use the authored hierarchy and posed bounds
+while retaining complete geometry, outfit and idle behavior. Preview admission
+uses measured source/header evidence and checks OMT texture/palette requirements
+before allocation; conservative fallback and Shared reserves remain. Four image
+assertions follow Shared's neutral malformed-input exception contract. The locks
+remove Shared Media's ImageSharp dependency edge; AWE's own dependency remains.
+
+Locked Fast portable qualification passes with 63 warnings and zero errors in 3m12.40s;
+171/171 focused cases pass without skips in 11.880s. Windows passes with 10 warnings and
+zero errors in 9m58.20s, no copy retries; source and assembly-copy guards pass.
+Both original restores were reused. Evidence remains under
+`AweMultitool/TestOutput/resume-bfbb-portrait-20261111/qualification-adoption-r2`.
+
+**Open:** native 1920x1080 portrait captures at t0/t1, GUI/cache acceptance, original
+runtime deformation, animated exports, Full diagnostics and release qualification.
+The native capture waits for 5 GiB commit headroom; smaller consumer integrations
+continue. No current native portrait, GUI or full milestone acceptance is claimed.
+Windows GUI/CLI and Linux CLI remain the platform scope; macOS is excluded.
+
+## Historical distribution and UI checkpoints
+
+
+Historical distribution checkpoint: October17 source `06ac99b` and Git byte-preservation
 `183665c`, unchanged exact clean Shared `9ab17410`. Actual locked Windows
 self-contained single-file publication now keeps the resolved Shared notices
 readable beside the executable and adds20exact dependency texts, a source catalog

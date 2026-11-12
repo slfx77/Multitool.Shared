@@ -132,75 +132,75 @@ feature scope and the November7 implementation gate remain unchanged.
 
 ## Current work - November 12
 
-**Current integration: all four consumers converge on Shared aa09b468;
-FO4 mesh detail and mobile palette/opcode corrections are committed.**
-AWE fa93cdb65230932cfd334184ce774016517cddc5 and NMT
-2e1f1a98 retain their qualified runtime changes and select the tools/docs-only
-canonical successor. BMT 82b4f73d7a2beac2b77e8342cc7998c0d31d0d97 commits
-the combined mobile batch at the same pin; ca1f4b88a adds only two mobile documentation paths.
-OTV 6f9a539ac4851d78100782f10bf208d08b9d0d3d commits six DLS/SF2 source/test
-fixes and their scoped review: all85 cases pass, portable49warnings/0errors
-1m02.42s and Windows1warning/0errors1m09.97s. Four inherited files remain intact.
-Both NMT GS resize trials remain withdrawn after exact parity failures.
-The permanent Ubuntu-Local image and retained SDK10.0.401 are recovered.
-Scheduled source-only Linux snapshot source-linux-20261112-final1 fixes OTV6f9a539,
-AWEfa93cdb,NMT2e1f1a98,BMT82b4f73d7 and all four Sharedaa09 pins. Preparation passes.
-First OTV Full build stopped at the missing otassetaudit helper restore (10048warnings,
-2errors,2m23.86s). The maintained harness now restores the complete source test graph
-and checks its helper lock; the incremental Full build passes. Full-suite result:
-724passed,2failed,11platform/fixture skips in15.305s. Both failures expose physical SF2
-header EOF being translated to InvalidDataException instead of the preserved
-EndOfStreamException contract; the correction is now qualified on Windows at24589e as recorded below.
-Corrected OTV source/publish qualification is accepted below. AWE-dialogue Full Linux build passes17062warnings/0errors
-4m46.92s; eight dialogue cases pass, self-contained publish and original audio/overwrite
-refusal pass (mono22050Hz/49338frames, SHA9019ca3385dbf7c7ad6bbc0950274a714aaf242b4eb0e76fc6a538e84ce81f63).
-Published binary SHA3a6756fa1c0c56e3a8371dced520c07a41f9412cec780b510b5db7dce0bec82a.
-NMT Linux was interrupted at04:34 after the guest stopped responding and a diagnostic
-command failed with Wsl/Service/WSAETIMEDOUT; no build/test/publish conclusion. Only
-the validation guest was terminated. BMT Linux remains queued. The exact failed
-console and nmt-vm-failure.json are retained; process-local compiler bounds are
-prepared before another scheduled attempt. OTV Windows55-case correction
-is accepted; its corrected Linux-only snapshot is being prepared independently. No immutable snapshot source or lock was changed;
-broader AWE suites/GUI/fidelity and existing diagnostic debt remain open.
-No Windows settings or GUI automation changed. Published binaries retain their
-recorded source identity. Root owns Shared/pins and serial heavy workloads.
-The 24-row checklist above remains authoritative; historical receipts retain
-acceptance only for their recorded sources and scope.
+**M1 remains the only closed milestone (1/6). Full completion by November 14 is
+unlikely with the remaining M4/M5/M6 obligations; scope and deadline are unchanged.**
+Root owns Shared boundaries, exact pins and the serialized heavy workload. The
+24-row checklist above is authoritative; evidence applies only to its named source.
 
-OTV24589e727aef48a4a1393d59a3bdb5ebcfc45e78 commits the four-path physical EOF/failed
-source-retirement correction plus its scoped review. All55affected cases pass0skips
-in2.444s; portable0warnings/0errors16.09s, Windows1warning/0errors33.22s. Four inherited
-paths remain exact. Prior85cases are retained unchanged. Corrected Linux snapshot
-source-linux-otv-20261112-r2 accepts24589e/Sharedaa09: Full10367warnings/0errors
-2m47.19s; default743total,732passed,11platform/fixture skips,0failed in45.678s.
-Published binary SHA c97e02ac8b2b5c3a2d8efe92713c7cfc3e237d3981ca524f724cb7faa1f1c30c
-scans521original resources and converts421 with0failures. Explicit gm.dls MIDI
-produces stereo44100Hz PCM,2015998frames,16bit. The owned guest retired normally;
-no settings changed. Historical skips and diagnostic debt stay open.
-Reporter reduced node35 batch passes242focused cases0skips (11.49s).
-Core tests build50warnings/0errors83.97s, existing probe0/0 4.97s. The actual node35
-window admits the complement proof, all16final lanes are subsets and rotation
-strictly contracts without fallback. This is a local proof improvement; the failing
-v161 window now passes:0.416310002mm versus prior0.661130689mm at unchanged0.500mm
-threshold, same revision0/42curves/3668keys/static factors/work cap. One existing
-compiled-host query took8.4seconds wall; no build repeat. Whole animated GLB/Blender
-outputs remain open, but the observed failure is addressed and permits a bounded
-actual export attempt.
-BMT MAP-EXPORT4paths plus its cancellation test and FO4-BLOOM-LUT13paths plus the
-dimension-overflow correction are applied unbuilt; Resources.resw help hunks wait
-have merged after PERF-P2:42owned paths applied, manifest b9ecf49e345785763cdb7d8aad311ee433f8221c45e218282a6ce0afa09c9282.
-Bethesda04:48 confirms the owner-reviewed On/On/Off merged-model row stands;
-two-build/focused batch is prepared. Commonwealth(7,-4)1920px before-capture hit
-the existing private-memory/time guard beforePNG; visual parity remains open. No renderer parity is
-claimed for the behavior-neutral CPU reference/settings slice.
-Shared SceneGranny2BlendImages.cs, SceneGranny2CurveBounds.cs,
-SceneGranny2SrtBounds.cs and SceneGranny2BlendImageBoundsTests.cs carry the new
-rounded-complement candidate over the owner's exact inherited refactor bytes.
-The focused and reduced gates above pass. Review found a possible late-failure double
-tuple allowance; the tested attempted-work guard preserves the aggregate256tuple
-cap. The selective four-file index patch excludes all inherited owner refactors;
-working-tree hashes stay exact. Next action is deliberate consumer adoption and
-a bounded actual animated export with independent GLB/Blender acceptance.
+All four clean consumer children now select Shared
+`db0501cefdc127c5fa5891d07f0e6aca595970ef`:
+AWE `0c2cd7aee92e4259e17771bf6cfe62a653eb6cbe`,
+NMT `a39891481ba62e9797f97aa2e75743cf5fd06cdb`,
+OTV `82eae57961e9775dde6ac768b6120c9b336e4953`, and
+BMT `8ceb7e9394723e2635c8cfd6bf2f65a737d642e0` (pin adoption at81b24a008).
+These are deliberate pin checkpoints, not blanket consumer acceptance. The Shared
+commit selectively includes four Reporter proof/test deltas; inherited refactors
+remain untouched. NMT207, OTV4 and BMT3 inherited regular paths remain preserved.
+
+The permanent `C:\WSL\Ubuntu\ext4.vhdx` is registered as Ubuntu-Local with the
+retained SDK10.0.401. No Windows setting changed; the removable F: image is unused.
+AWE's immutable Linux checkpoint fa93cdb/aa09 passes its Full build (17062 warnings,
+0 errors; 4m46.92s), eight dialogue cases, self-contained publish and original
+mono22050Hz/49338-frame audio export plus overwrite refusal. Evidence is under
+`TestOutput/linux-acceptance/source-linux-20261112-final1`; broader acceptance and
+diagnostic debt remain open. NMT's first Full Linux attempt made the guest
+unresponsive and was interrupted at04:34; logs and nmt-vm-failure.json are retained.
+One CPU1/1.25GiB process-local bounded trial on that unchanged snapshot is running;
+BMT Linux is queued. Neither has current Linux acceptance yet.
+
+OTV24589e727aef48a4a1393d59a3bdb5ebcfc45e78 fixes physical SF2 EOF exception identity
+and retries failed source retirement. All55 affected cases pass0skips; portable
+0warnings/0errors16.09s, Windows1warning/0errors33.22s. Four inherited paths remain
+exact. Its corrected Linux24589/aa09 checkpoint is accepted in
+`TestOutput/linux-acceptance/source-linux-otv-20261112-r2`: Full10367warnings/0errors
+2m47.19s;732passed/11platform-fixture skips/0failed45.678s. Published CLI scans521
+original resources and converts421 with0failures; explicit gm.dls MIDI produces
+stereo44100Hz/2015998frames/16bit. Binary SHA
+`c97e02ac8b2b5c3a2d8efe92713c7cfc3e237d3981ca524f724cb7faa1f1c30c`.
+The validation guest retired normally. Existing skips and diagnostic debt stay open.
+
+Reporter rounded-complement bounds pass242 focused cases0skips11.49s. Core test
+build50warnings/0errors83.97s and existing probe0/0 4.97s. The actual failing v161
+window now bounds0.416310002mm instead of0.661130689mm, below the unchanged0.500mm
+limit, with revision0/42curves/3668keys/static factors/work limits unchanged. The
+existing compiled-host query took8.4s. Whole animated GLB/Blender acceptance remains
+open. The ordinary AWE0c2cd7a/db050 consumer build passes49warnings/0errors56.74s.
+Its changed full Blender attempt still exhausts the unchanged persistent work
+allowance in14.0737s, before Blender: zero saved files,144pending fidelity rows.
+The owned process tree peaks at402444288bytes; neither memory nor time caused
+this refusal. No unchanged complete conversion retry is queued. Next: use the
+existing diagnostic to identify the new last failing interval/revision on this
+compiled consumer, then decide the next bounded proof change. GLB remains separate.
+Evidence: `TestOutput/reporter-shared-sse-products-20261111/complement-cell-candidate`.
+
+BMT8ceb7e939 commits42 map-export/preset/bloom product/test paths plus the scoped
+callable-cost review. Three inherited paths and all locks remain exact. The first
+portable build's missing test namespace was repaired; r2 portable41warnings/0errors
+109.92s, Windows6warnings/0errors361.38s,514focused cases12.787s and16original
+mobile JAR/folder cases15.589s all pass with zero skips/failures. One post-test XML
+line describes between-stage cancellation accurately; executable code is unchanged.
+Scope SHA `522a9504b11d335d0d444b407976026d1607eae8b3d73468b416a5567d407c92`.
+Evidence: `../BethesdaMultitool/TestOutput/resume-map-presets-bloom-20261112`.
+An actual installed-folder CLI export now saves the original China2007-9-10 l01_1
+floor, overlay, passability and composed PNGs; the inspected composed image is
+1568x808/160447bytes. The owner-reviewed Faithful/Performance/Quality merged-model
+row On/On/Off is implemented. Bloom/LUT S1/S2 prepares CPU/settings seams; S3 GPU
+binding and visual acceptance remain open. The two earlier native FO4 captures
+hit a fixed4GiBprivate guard; a single higher8GiB bounded1920 capture is prepared
+using available host headroom and the peer's successful1280 reference. No Windows
+settings change. Starfield's prepared layer stack did not select its shader on
+the checked single-model path; Bethesda owns the narrow SF-FAMILY-GATE correction.
+Its review claim has been corrected with feedback preserved.
 
 
 AWE `e86924ffd518638cc45a48d6bd23e30151e674e6` qualifies the install-root

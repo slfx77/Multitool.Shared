@@ -132,10 +132,11 @@ feature scope and the November7 implementation gate remain unchanged.
 
 ## Current work - November 12
 
-**Current integration: actor-thumbnail CLI complete; NMT image migration in qualification.**
-AWE/BMT retain qualified Shared `a673918ef814c96203a3bf070fb3957d15425a72`;
-NMT deliberately advances to the current canonical PNG compatibility checkpoint
-for its coherent image integration. Other consumers adopt it with their next affected batch.
+**Current integration: actor-thumbnail CLI, NMT image migration, Starfield layers and Performance P1 committed; bicubic oracle passed, caller adoption prepared.**
+AWE retains qualified Shared `a673918ef814c96203a3bf070fb3957d15425a72`;
+NMT uses the current canonical PNG compatibility checkpoint, and BMT now adopts
+the same clean `1dc750ea0b51df6aeb129bc7bf85991078c3bd61` for its Starfield batch.
+Other consumers adopt it with their next affected batch.
 The 24-row checklist above remains authoritative; historical receipts retain
 acceptance only for their recorded sources and scope.
 
@@ -162,57 +163,84 @@ fidelity, GUI/cache, directed gaze, deformation parity or animated exported file
 The public commands reuse each application's existing portrait producer; current
 format/game boundaries are documented in each application's actor-thumbnail CLI guide.
 
-The narrow root-frame transform in Shared's existing PNG pipeline passes all15
-focused cases and one locked Fast Media.Tests build (55 warnings, zero errors,
-1m07.91s), with exact production/test DLL/PDB copies. No-op output retains the
-original bytes; edited PNG/APNG preserves supported metadata and later displayed
-frames, with unchanged work limits. Source scope is two paths; receipt:
-`TestOutput/resume-imagesharp-removal-20261111/root-png-transform/qualification-shared-r1`.
-NMT has90 applied image workflow paths (bitmap10, GBC70, model10), preserving207
-inherited paths. Its portable build passes (one warning, zero errors,4m31.18s).
-Across bounded cohorts270 distinct cases pass; one original PNG corpus method
-initially fails on112/5822 legacy metadata records.193 bulk GBC/catalog cases remain explicitly
-open after a600s wall limit; unidentified partial completions receive no credit.
-The narrow Shared raw-sample compatibility fix passes31 PNG decoder and15 root
-transform cases unchanged in the first combined qualification (55 warnings,
-zero compile errors,1m08.20s). It accepts complete self-declared ICC output with
-legacy compressed framing only for unapplied raw samples; strict normalization
-and root transforms, inflater errors, CRCs and16MiB aggregate bounds remain.
-Receipt: `TestOutput/resume-imagesharp-removal-20261111/png-icc-compatibility/qualification-shared-icc-gif-r1`.
-That run's sole failure is the proposed GIF encoder's partial-alpha parity case.
-Two bounded corrections/diagnostics show palette/dither-dependent legacy alpha;
-the proposed GIF slice is withdrawn from canonical source and NMT keeps its
-existing encoder. Its staged candidate/evidence remain for the next decision;
-no pixel oracle or tolerance was weakened. GIF and three resize/composite callers
-remain open; do not remove NMT's direct dependency. BMT's DDX obligation remains open.
-The first ICC consumer retry passes its portable build (50 warnings, zero errors,
-3m18.49s) and264 affected cases, reducing original PNG failures from112 to three
-copies of CS_NN_Scar_arm03.png. Those copies contain a redundant one-byte tRNS
-beside inline RGBA8. The follow-up raw-sample fix ignores that forbidden tag only
-for inline-alpha types4/6, keeping CRC/order/duplicate/256-byte and aggregate limits;
-normalization and metadata-preserving root edits still reject it. All46 decoder
-cases pass, including the exact original and15 new boundary cases; the unchanged15
-root cases retain their earlier acceptance. Locked Fast build:55 warnings, zero
-errors,1m04.75s. Receipt: `TestOutput/resume-imagesharp-removal-20261111/png-inline-alpha-trns/qualification-shared-inline-alpha-r1`.
-The second NMT retry passes its portable build (3m07.97s) and converts the three
-images, but its same original-image test exposes a remaining header-probe mismatch:
-IdentifyHeader rejects the redundant tag, so DetectWidth returns zero. The narrow
-header correction now passes all50 PNG cases, including public header dimensions,
-alpha, borrowed cursor and exact original pixels, with four new malformed-header
-cases. Strict normalization/root edits and the raster decoder remain unchanged.
-Locked Fast Media.Tests build:55 warnings, zero errors,1m17.23s. Receipt:
-`TestOutput/resume-imagesharp-removal-20261111/png-inline-alpha-header/qualification-shared-inline-alpha-header-r1`.
-NMT next rebuilds against that exact pin, reruns only the one failed original PNG
-method and performs its first Windows build.264 affected passes plus six unaffected
-BMP/TGA/TIFF original passes remain credited;193 bulk GBC cases remain open.
+NMT `da18cda6523b95dc828ea2c3280581e6d37f0e6c` commits90 image-workflow
+paths (bitmap10, GBC70, model10) plus exact Shared
+`1dc750ea0b51df6aeb129bc7bf85991078c3bd61`, preserving207 inherited paths
+and all three unchanged dependency locks. The final portable build passes in
+5m02.33s and Windows19041 in4m35.53s, both with zero errors. Its original PNG
+method passes all5,822 records; combined with270 retained distinct cases,271
+cases are accepted.193 bulk GBC/catalog cases remain open after the earlier600s
+wall limit; partial unidentified completions receive no credit. Receipt:
+`../NeversoftMultitool/TestOutput/resume-imagesharp-removal-20261111/bitmap-integration/qualification-combined-icc-r3`.
+
+Shared root-image transformation, legacy raw ICC framing and redundant inline-alpha
+PNG metadata are qualified at their recorded checkpoints. The final header/probe
+correction passes50 PNG cases, including exact original pixels, dimensions, borrowed
+cursor and malformed-header boundaries (Fast build55 warnings, zero errors,
+1m17.23s);15 unchanged root-transform cases retain their earlier acceptance.
+Strict normalization/root edits retain the previous refusal and limits. Receipts:
+`TestOutput/resume-imagesharp-removal-20261111/root-png-transform/qualification-shared-r1`,
+`png-icc-compatibility/qualification-shared-icc-gif-r1`,
+`png-inline-alpha-trns/qualification-shared-inline-alpha-r1`, and
+`png-inline-alpha-header/qualification-shared-inline-alpha-header-r1`
+under the same dated evidence root. The consumer retries corrected112 legacy PNG
+metadata failures, then three redundant-tRNS copies, then their header/width mismatch.
+
+The proposed GIF replacement remains withdrawn after measured palette/dither-dependent
+partial-alpha differences; NMT keeps its existing encoder. GIF and three resize/composite
+callers remain open, so NMT's direct ImageSharp dependency is retained. BMT DDX also
+remains open. No pixel oracle, tolerance or work limit was weakened.
 OTV `667bced30fd2037119eb1cf0d750d63839c149ba` retains its previous 69 passing
 cases and runtime ImageSharp removal; final application/platform gates stay open.
 
-Next: finish the coherent NMT image batch, including the failed PNG corpus method,
-and checkpoint accepted scope. Do not rerun the unchanged bulk timeout group. Bethesda prepares
-Performance/Starfield packages from the committed BMT base. Heavy workloads
-remain serialized under measured per-job limits. No Windows settings change or
-new GUI/WSL action is part of this batch.
+Starfield Part B commits at BMT `fbdc9b49657eb4faf68625bea42caf4eeaccd04b`:
+64 package paths plus exact clean Shared1dc750ea, preserving allthree inherited
+changes.837 CPU cases pass; one telemetry case stays open because the restored
+checkout lacks gitignored `scratchpad/live_profiles/run_live.ps1`. Four initial
+native failures exposed HLSL's reserved `unorm` identifier. Renaming it
+`signedNormal` without changing mathematics repairs shader family availability.
+The affected portable rebuild passes1warning/zeroerrors in3m23.90s;
+all21 shader/WARP and three original-material methods pass (861 distinct cases).
+Windows19041 passes6warnings/zeroerrors in10m29.50s. CPU passes were retained.
+Receipts: `../BethesdaMultitool/TestOutput/resume-sf-layers-b-20261112/qualification-r1`
+and `qualification-r2`.
+The public CLI rendered the original Starfield MeshesPatch two-layer Akila floor
+and four-layer cave rock at1024/time0; both exit0 and logs explicitly report the
+drawn layer counts. Both images were visually inspected as textured surfaces.
+Evidence: `../BethesdaMultitool/TestOutput/resume-sf-layers-b-20261112/native-original-r1`.
+Floor634900bytes, SHA256a4f29fc70851c47de50d1ee631e72b8b72bb5b3ba268aaab758e122584a3b851;
+rock533836bytes, SHA256df074c6008c63e3df1724ae970e479b28a47527631539deee7ffad154b6218f9.
+No same-camera before pair is claimed; the old Windows binary was replaced before
+source paths arrived. RockTint, original-game parity and ring-full D3D12 validation
+remain open. Missing-color WHITE / missing-UV2 (0,1) / plants findings are assigned
+to Bethesda's separate follow-up package, not retroactively accepted in this batch.
+
+PerformanceP1 commits at BMT `25271ec10b85b79857e0970c920012ee10a79db8`:
+18 exact paths, the three inherited changes preserved, clean Shared1dc750ea.
+Portable Fast passes42warnings/zeroerrors in4m19.19s; all172 focused cases pass
+with zero skips. Windows19041 passes5warnings/zeroerrors in5m34.74s with no stale-copy warning.
+Receipt: `../BethesdaMultitool/TestOutput/resume-performance-p1-20261112/qualification-r1`.
+No Shared interface/dependency change was required. The native settings card adds
+Fallout4 Merged models (default on); GUI/Narrator/live-reload acceptance and later
+CLI detail-setting parity remain open. Peer documentation hold is released.
+
+The narrow RGBA8 bicubic trial passes all23 independent legacy
+pixel/ownership/bounds cases, with exact bytes and zero skips. One NMT portable
+build passes in2m34.37s (observed build-tree peak2001616896bytes); tests6.869s.
+The qualified resizer is adopted as an additive Shared API with this checkpoint;
+its r2 source adds19 private XML-comment lines and is otherwise byte-identical to
+the qualified implementation. No application caller migration is accepted yet.
+NMT's trial test and prior207 inherited changes are preserved for the next batch. Two GsDump audit
+caller changes and their composition oracle are prepared for a coherent adoption
+batch; the animation-bearing Xbox compositor and existing GIF remain separate.
+Evidence: `TestOutput/resume-imagesharp-removal-20261111/bicubic-resizer/oracle-r1`.
+Bethesda's01:28 handoff records the owner's proposed Faithful/Performance/Quality
+presets and chosen hiding of references when Fallout4 merged models are absent.
+The preset table returns for owner review before implementation; the missing-art
+rule and far-detail correction are separate source packages. P1 is unchanged.
+Review update47 carries the two actual Starfield images with their open limits.
+Do not rerun the unchanged GBC timeout group. Heavy workloads remain serialized
+under measured per-job limits. No Windows settings change or new GUI/WSL action.
 M1 alone is closed (**1 of 6 milestones**). The authoritative remaining requirements
 leave November 14 seriously at risk; no scope, fidelity or deadline reduction.
 

@@ -15,6 +15,49 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks native normalization against authored samples, independent color equations and PNG profile rules.</summary>
 public sealed class PngNativeColorTransformTests
 {
+    /// <summary>BMP density retains both authored positive axes, or the established 96-dpi default on both axes.</summary>
+    /// <param name="xPerMeter">The signed horizontal pixels-per-meter field in the original BMP.</param>
+    /// <param name="yPerMeter">The signed vertical pixels-per-meter field in the original BMP.</param>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 11811)]
+    [InlineData(5906, 0)]
+    [InlineData(-1, 11811)]
+    [InlineData(5906, -1)]
+    [InlineData(5906, 11811)]
+    public void BmpDensityRetainsAuthoredAxesOrExistingDefault(int xPerMeter, int yPerMeter)
+    {
+        // Complete 1x1 BGR24 BMP with a 40-byte DIB, one padding byte, and a literal red sample.
+        byte[] encoded =
+        [
+            66, 77, 58, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0,
+            40, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24, 0,
+            0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 191
+        ];
+        BinaryPrimitives.WriteInt32LittleEndian(encoded.AsSpan(38), xPerMeter);
+        BinaryPrimitives.WriteInt32LittleEndian(encoded.AsSpan(42), yPerMeter);
+        var original = encoded.ToArray();
+
+        var actual = PngExporter.EnsurePng(encoded, TestContext.Current.CancellationToken);
+
+        var density = Assert.Single(Chunks(actual), chunk => chunk.Type == "pHYs").Data;
+        Assert.Equal(9, density.Length);
+        var authored = xPerMeter > 0 && yPerMeter > 0;
+        Assert.Equal(authored ? (uint)xPerMeter : 3780u, BinaryPrimitives.ReadUInt32BigEndian(density));
+        Assert.Equal(authored ? (uint)yPerMeter : 3780u, BinaryPrimitives.ReadUInt32BigEndian(density.AsSpan(4)));
+        Assert.Equal((byte)1, density[8]);
+        using var pixels = Image.Load<Rgba32>(actual);
+        Assert.Equal(new Rgba32(255, 0, 0, 255), pixels[0, 0]);
+        Assert.Equal(original, encoded);
+
+        // Preserve the old policy observation after exercising production; this is a parity assertion, not a new default.
+        using var previous = Image.Load(encoded);
+        using var previousOutput = new MemoryStream();
+        previous.SaveAsPng(previousOutput);
+        Assert.Equal(Assert.Single(Chunks(previousOutput.ToArray()), chunk => chunk.Type == "pHYs").Data, density);
+    }
+
     /// <summary>
     ///     Linear gray becomes sRGB before brightness is baked, and the original profile survives as non-active
     ///     provenance.

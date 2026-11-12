@@ -50,7 +50,12 @@ internal static class NativePngTransform
                                                        formatName + ".")
         };
         using var observed = new SourceReadObservationStream(relative, true);
-        using var nativeInput = new BorrowedReadOnlyRangeStream(observed, 0, relative.Length, cancellationToken);
+        var encodedLength = NativeImageFrames.GetEncodedLength(observed, formatName, cancellationToken,
+            out var sizeUnspecified);
+        using var nativeInput = new BorrowedReadOnlyRangeStream(observed, 0,
+            encodedLength, cancellationToken);
+        var settings = new MagickReadSettings { Format = format };
+        if (sizeUnspecified) settings.SetDefine("bmp:ignore-filesize", "true");
         using var images = new MagickImageCollection();
         MagickCorruptImageWarningException? corrupt = null;
         images.Warning += (_, warning) =>
@@ -64,7 +69,7 @@ internal static class NativePngTransform
         {
             using (var headers = new MagickImageCollection())
             {
-                headers.Ping(nativeInput, new MagickReadSettings { Format = format });
+                headers.Ping(nativeInput, settings);
                 observed.ThrowIfSourceFailed();
                 cancellationToken.ThrowIfCancellationRequested();
                 if (headers.Count == 0)
@@ -79,7 +84,7 @@ internal static class NativePngTransform
             }
 
             nativeInput.Position = 0;
-            images.Read(nativeInput, new MagickReadSettings { Format = format });
+            images.Read(nativeInput, settings);
             observed.ThrowIfSourceFailed();
             cancellationToken.ThrowIfCancellationRequested();
             if (corrupt is not null)
@@ -278,7 +283,7 @@ internal static class NativePngTransform
             AnimateRootFrame = true,
             RepeatCount = format is MagickFormat.Gif or MagickFormat.WebP ? checked(images[0].AnimationIterations) : 1
         };
-        AddMetadata(result, images[0], sourceProfiles, cancellationToken);
+        AddMetadata(result, images[0], sourceProfiles, format, cancellationToken);
         AddText(result, "Multitool source attributes", WriteMetadataJson(writer =>
         {
             writer.WriteStartObject();
@@ -439,7 +444,7 @@ internal static class NativePngTransform
 
     /// <summary>Retains standard active metadata and exact other/per-page profiles as identified provenance.</summary>
     private static void AddMetadata(PngImageSequence result, IMagickImage<ushort> root,
-        List<(int Frame, string Name, byte[] Data)> profiles, CancellationToken cancellationToken)
+        List<(int Frame, string Name, byte[] Data)> profiles, MagickFormat format, CancellationToken cancellationToken)
     {
         var provenance = new List<(int Frame, string Name, byte[] Data)>();
         foreach (var item in profiles)
@@ -504,16 +509,27 @@ internal static class NativePngTransform
         }
 
         var density = root.Density;
-        if (density.X > 0 && density.Y > 0)
+        var unit = density.Units == DensityUnit.Undefined ? (byte)0 : (byte)1;
+        var scale = density.Units switch
         {
-            var unit = density.Units == DensityUnit.Undefined ? (byte)0 : (byte)1;
-            var scale = density.Units switch
-            {
-                DensityUnit.PixelsPerInch => 100d / 2.54, DensityUnit.PixelsPerCentimeter => 100d, _ => 1d
-            };
+            DensityUnit.PixelsPerInch => 100d / 2.54, DensityUnit.PixelsPerCentimeter => 100d, _ => 1d
+        };
+        var densityX = density.X * scale;
+        var densityY = density.Y * scale;
+        if (format == MagickFormat.Bmp &&
+            (densityX <= 0 || densityY <= 0 || densityX > int.MaxValue || densityY > int.MaxValue))
+        {
+            // Preserve the previous BMP decoder's 96-dpi default when either signed pels/m field is missing.
+            // The native decoder exposes negative signed fields as uint values. Keep its original facts in
+            // source provenance; this fallback controls only the established normalized PNG density policy.
+            densityX = densityY = 3780;
+            unit = 1;
+        }
+        if (densityX > 0 && densityY > 0)
+        {
             var data = new byte[9];
-            BinaryPrimitives.WriteUInt32BigEndian(data, checked((uint)Math.Round(density.X * scale)));
-            BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(4), checked((uint)Math.Round(density.Y * scale)));
+            BinaryPrimitives.WriteUInt32BigEndian(data, checked((uint)Math.Round(densityX)));
+            BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(4), checked((uint)Math.Round(densityY)));
             data[8] = unit;
             result.Metadata.Add(("pHYs", data));
         }

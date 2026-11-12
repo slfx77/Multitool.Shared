@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Buffers.Binary;
 using ImageMagick;
 using ImageMagick.Formats;
 using Slfx77.Multitool.Core.IO;
@@ -16,6 +17,41 @@ namespace Slfx77.Multitool.Media.Images;
 /// </remarks>
 internal static class NativeImageFrames
 {
+    /// <summary>Bounds a BMP decoder to its declared file, rather than an enclosing stream's unused tail.</summary>
+    /// <param name="source">Borrowed seekable input at the encoded origin; header reads restore its cursor.</param>
+    /// <param name="formatName">The already identified ordinary raster format.</param>
+    /// <param name="token">Cancels the bounded header read.</param>
+    /// <param name="sizeUnspecified">True only when the BMP header explicitly declares a zero file size.</param>
+    /// <returns>The declared BMP extent, or the available extent when no size is declared or for other formats.</returns>
+    /// <exception cref="InvalidDataException">A declared BMP extent or pixel offset escapes the file header or source.</exception>
+    internal static long GetEncodedLength(Stream source, string formatName, CancellationToken token, out bool sizeUnspecified)
+    {
+        sizeUnspecified = false;
+        var origin = source.Position;
+        var available = source.Length - origin;
+        if (formatName != "BMP") return available;
+        token.ThrowIfCancellationRequested();
+        if (available < 14) throw new InvalidDataException("The BMP file header is truncated.");
+        Span<byte> header = stackalloc byte[14];
+        using (var input = new BorrowedReadOnlyRangeStream(source, origin, 14, token))
+            input.ReadExactly(header);
+        token.ThrowIfCancellationRequested();
+        if (!header[..2].SequenceEqual("BM"u8))
+            throw new InvalidDataException("The image does not contain a BMP file header.");
+        var declared = BinaryPrimitives.ReadUInt32LittleEndian(header[2..]);
+        // A zero file-size field retains complete-image compatibility without inventing an encoded extent.
+        // Nonzero sizes include the DIB, pixels and any profile; native validation still checks their contents.
+        if (declared == 0)
+        {
+            sizeUnspecified = true;
+            return available;
+        }
+        var pixels = BinaryPrimitives.ReadUInt32LittleEndian(header[10..]);
+        if (declared < 26 || declared > available || pixels < 26 || pixels > declared)
+            throw new InvalidDataException("The declared BMP file extent or pixel offset is invalid.");
+        return declared;
+    }
+
     /// <summary>Identifies one forced raster header without invoking a delegate or transferring source ownership.</summary>
     /// <param name="source">Borrowed input, with its image at relative position zero.</param>
     /// <param name="formatName">A previously recognized ordinary raster format.</param>
@@ -24,13 +60,16 @@ internal static class NativeImageFrames
     internal static ImageHeaderFacts Identify(Stream source, string formatName, CancellationToken token)
     {
         using var observed = new SourceReadObservationStream(source, true);
+        var encodedLength = GetEncodedLength(observed, formatName, token, out var sizeUnspecified);
         using var range = new BorrowedReadOnlyRangeStream(observed, source.Position,
-            source.Length - source.Position, token);
+            encodedLength, token);
+        var settings = new MagickReadSettings { Format = Format(formatName), FrameIndex = 0, FrameCount = 1 };
+        if (sizeUnspecified) settings.SetDefine("bmp:ignore-filesize", "true");
         using var image = new MagickImage();
         image.Progress += (_, progress) => progress.Cancel = token.IsCancellationRequested;
         try
         {
-            image.Ping(range, new MagickReadSettings { Format = Format(formatName), FrameIndex = 0, FrameCount = 1 });
+            image.Ping(range, settings);
             observed.ThrowIfSourceFailed();
             token.ThrowIfCancellationRequested();
             return new ImageHeaderFacts(checked((int)image.Width), checked((int)image.Height), formatName, 0,
@@ -108,8 +147,14 @@ internal static class NativeImageFrames
         using var observed = new SourceReadObservationStream(source, true);
         // Alpha receives an already bounded, cancellable view and publishes the native decoder's consumed cursor.
         // Pixel decoding keeps its existing independent range and source-position restoration behavior.
+        var encodedLength = GetEncodedLength(observed, formatName, token, out var sizeUnspecified);
         using var range = consumeSource ? null : new BorrowedReadOnlyRangeStream(observed, source.Position,
-            source.Length - source.Position, token);
+            encodedLength, token);
+        // Alpha publishes the consumed cursor. Its BMP view must therefore forward positions rather than
+        // restore them per read as the independent pixel-decoding range above deliberately does.
+        using var bitmap = consumeSource && format == MagickFormat.Bmp
+            ? new ImageFramePrefixStream(observed, source.Position, encodedLength, false, token)
+            : null;
         using var images = new MagickImageCollection();
         MagickCorruptImageWarningException? corrupt = null;
         images.Warning += (_, warning) =>
@@ -120,6 +165,9 @@ internal static class NativeImageFrames
             }
         };
         var settings = new MagickReadSettings { Format = format, FrameIndex = 0 };
+        // Only the explicitly unspecified size bypasses the redundant native equality check.
+        // Nonzero sizes remain bounded above; dimensions, pixels and profiles still require native validation.
+        if (sizeUnspecified) settings.SetDefine("bmp:ignore-filesize", "true");
         if (!complete || format is not (MagickFormat.Gif or MagickFormat.WebP or MagickFormat.Tiff))
         {
             // Existing ordinary formats expose one image, even when native codecs accept concatenated streams.
@@ -158,7 +206,7 @@ internal static class NativeImageFrames
                 observed.Position = origin;
                 token.ThrowIfCancellationRequested();
             }
-            images.Read((Stream?)range ?? observed, settings);
+            images.Read((Stream?)range ?? (Stream?)bitmap ?? observed, settings);
             observed.ThrowIfSourceFailed();
             token.ThrowIfCancellationRequested();
             // The native Read call can synchronously raise Warning and assign the captured local above.

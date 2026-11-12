@@ -98,10 +98,10 @@ internal sealed class ImageFramePrefixStream : Stream
         }
     }
 
-    /// <summary>Bounds complete PNG alpha reads and optionally supplies a missing final IEND without copying payloads.</summary>
-    /// <param name="input">The original borrowed PNG.</param>
-    /// <param name="origin">Its signature offset.</param>
-    /// <param name="pngLength">The validated original extent, ending at IEND or immediately after complete data.</param>
+    /// <summary>Bounds complete image reads and optionally supplies a missing PNG IEND without copying payloads.</summary>
+    /// <param name="input">The original borrowed BMP or PNG.</param>
+    /// <param name="origin">Its image signature offset.</param>
+    /// <param name="pngLength">The validated original encoded extent, excluding an unrelated enclosing tail.</param>
     /// <param name="appendPngTrailer">Whether the alpha-only compatibility path needs a synthetic IEND.</param>
     /// <param name="token">Cancels each physical or synthetic read.</param>
     internal ImageFramePrefixStream(Stream input, long origin, long pngLength, bool appendPngTrailer,

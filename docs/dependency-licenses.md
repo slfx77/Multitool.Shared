@@ -22,9 +22,18 @@ coders static builds, then stopped with MSB1009: the final command incorrectly
 selected `src/Magick.Native.sln`, while the pinned solution is at the source
 root. The corrected root-level wrapper build then passed, followed by a fresh
 load/initializer probe and baseline/replacement/restored AWE PNG conversions.
-Linux reconstructed commands remain unverified. Bind the selected application identities
-and check the final movable layout before local readiness. The recorded hashes
-and historical acceptance limits below remain unchanged. A current manifest is
+The November 12 follow-up passed the reconstructed Linux commands and selected
+AWE/OTV stock/replacement/restored checks; see the
+[Linux application receipt](../TestOutput/linux-native-relink-20261112/applications-r2/result.json)
+(SHA-256 `1791e11409bc5aeb3eb8829f359b3a7d6a771f908b9ee013cb7874300c565f9d`).
+The [qualified-layout receipt](../TestOutput/linux-native-relink-20261112/post-success-proposal/execution/result.json)
+(SHA-256 `3c37b817c06bd7527380f2304a4d1f8b3976bd6a5296fbeca27fe161cc103cd3`)
+preserves all four Windows and two Linux bindings and passes the original,
+moved and restored material layouts. These results qualify those selected
+identities only; other/current-source platform selections, component-specific
+terms and final release outputs remain separately qualified under the
+[native-image relink guide](image-native-relink.md#local-readiness-and-later-distribution).
+The recorded hashes and historical acceptance limits below remain unchanged. A current manifest is
 not a reconstructed historical receipt: restoring the October 27/28 attachment
 receipts, old build logs or diagnostic receiver binaries is not a readiness
 prerequisite. Recovery alone claims no build result; the separate Windows check below does not establish completed delivery.

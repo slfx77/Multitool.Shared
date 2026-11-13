@@ -1,0 +1,93 @@
+{
+  "schema": "scoped-callable-review-v1",
+  "recordedDate": "2026-11-13",
+  "reviewedCommit": "b13c6335a8e93c3846513ded02633550a5d32b2b",
+  "scope": "Explicit native media seek intent for dependent actor preview state. Five functional files only; inherited canonical formatting remains outside this reviewed committed source.",
+  "sourceSha256": {
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaPreview.cs": "0400441b58efc85e05acb27db8e40966fde3f3450e0e730a97c02d777f6991a2",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeAudioWaveform.cs": "92b3b7a660504284c1bea80a6a4182e7b15225c7c203cc56bff0ba2a95ec2470",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaTimeline.cs": "1bd3e7cdccb474ea14e36b17c07cc08ee12ce0d21f0b9de55e9bc31bea3ac6a4",
+    "src/Slfx77.Multitool.WinUI/Playback/PreviewMediaTransportControls.cs": "44db572179cc5ca675ab7486384c3a15bf31871cbc7f6f287b039745a279a85a",
+    "src/Slfx77.Multitool.WinUI/Playback/PlaybackTimelinePresentation.cs": "77a1701b7b66753f11b566c6054dcc1b84e2e377b378eddf4b15df0c8780cadb"
+  },
+  "callables": [
+    {
+      "file": "PlaybackTimelinePresentation.cs",
+      "members": [
+        "constructor",
+        "Dispose",
+        "CancelDrag",
+        "OnDragCompleted",
+        "OnSeekPointerPressed",
+        "OnSeekPointerCanceled",
+        "OnSeekTapped",
+        "OnSeekKeyDown",
+        "OnSeekKeyUp",
+        "OnSeekFocusLost",
+        "CanCompleteSeek"
+      ],
+      "contract": "Observe actual current pointer/key gestures without issuing seek commands. Cancellation, unload, source replacement and disposal clear pending intent. Key completion pairs its own release; unrelated releases do not consume it.",
+      "cost": "Constant state, handlers and work per gesture; no timer, per-frame polling or retained source payload."
+    },
+    {
+      "file": "NativeAudioWaveform.cs",
+      "members": [
+        "constructor",
+        "Dispose",
+        "SetSession",
+        "OnSeek",
+        "SeekToValue",
+        "OnSeekGestureCompleted"
+      ],
+      "contract": "Only ValueChanged writes Position, once. Notify after a successful setter outside its failure handler. Same-value completion may notify only for current seekable paused exact-position state, without writing Position. Failed setter remains a failure; duplicate intent notifications are permitted.",
+      "cost": "O(1) added state/work; existing waveform data, drawing, clock and ownership unchanged."
+    },
+    {
+      "file": "NativeMediaTimeline.cs",
+      "members": [
+        "Dispose",
+        "SetSession",
+        "AttachTemplate",
+        "CancelSeekGesture",
+        "OnSeekGestureCompleted"
+      ],
+      "contract": "Retain the existing stock transport and observe completed gesture intent, not seek-success acknowledgement. Cancel pending old-session intent before replacement.",
+      "cost": "O(1) subscription/state; no native position writes or native owner transfer."
+    },
+    {
+      "file": "PreviewMediaTransportControls.cs",
+      "members": [
+        "constructor",
+        "Dispose",
+        "OnNativeSeek",
+        "OnNativeStop"
+      ],
+      "contract": "Forward only current timeline intent; cancel it before reporting the SDK Stop. Stock SDK command execution remains authoritative.",
+      "cost": "O(1); one subscription on the owned timeline."
+    },
+    {
+      "file": "NativeMediaPreview.cs",
+      "members": [
+        "constructor",
+        "Dispose",
+        "NativeSeekRequested",
+        "OnNativeSeekRequested"
+      ],
+      "contract": "Forward only mounted waveform/stock timeline intent while the current player and presentation are active; detach observers before disposing children. Consumers must treat intent idempotently.",
+      "cost": "O(1) subscription and event forwarding; existing source ownership unchanged."
+    }
+  ],
+  "review": "Independent source review found and corrected duplicate waveform Position writes, unrelated-key release pairing and subscriber exceptions misclassified as seek failure. Root review agrees. Initial compilation found Windows-versus-WinUI PointerDeviceType mismatch; corrected single line in reviewed commit.",
+  "validation": {
+    "windows": "AWE34ffc612 combined locked Full Windows build passed176.51s/19505emitted graph warnings/0errors using this exact clean consumer pin. Log hash7444db6a99accf49952a3e00fca5b047d7424ec30cb8b6cd38e9a57af1cf94d9; actual DLL/PDB obj/bin copies equal; noMSB3026.",
+    "remaining": "All four consumer pins and affected Windows builds are integrated. Native pointer/key/same-zero/Stop/source-replacement interaction acceptance remains open. Stock UIA same-value SetValue without genuine gesture or ValueChanged is not claimed. Neither passing builds nor this scoped review clears broader diagnostic debt.",
+    "notClaimed": [
+      "Exactly-once seek-success notification",
+      "Native GUI acceptance",
+      "Whole diagnostic or milestone closure"
+    ],
+    "bethesda": "BMT4d91991b7 passes locked Full portable (763.55s/15069warnings) and Windows (756.12s/11196warnings), zero errors;55 combined speech/BTD tests pass. Windows log4a36b3d08d9cabd9a548f0b4a8147e3b946af9bfb18281aa3e9a52cc083830b0, noMSB3026 and obj/bin DLL437fd816 agrees.",
+    "oregonTrail": "OTV9aa0c32a752416f06213e031794d122f07b3ffbe passes the affected locked Full Windows build (219.34s/12345emitted graph warnings/0errors). Log083d95a70423a287ad918280b6e2f6586c250446d4240b8cc887ee801cd7e36b; noMSB3026; exact obj/bin DLL/PDB agree. No unchanged portable tests repeated.",
+    "neversoft": "NMTa0e360be4feb6d547dbfb91e52bf619f682cc72a commits the same pin with an explicitly incomplete native-animation candidate. Full Windows passes378.02s/4850warnings/0errors, logfaa5256fc0d04f6743ab3ce851a959936ca9c3091448fa87c47f2672e44d5a43; noMSB3026 and exact obj/bin DLL/PDB match. Original native source admission remains failing; separate export regression passes."
+  }
+}

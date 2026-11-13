@@ -149,8 +149,8 @@ completed export-validator and camera work.
 **November14 full delivery is unlikely.** The November7 feature-complete gate was
 missed. No scope reduction or extension is assumed. Today's SDK/native/WSL runs
 were active execution with recorded durations; source preparation continued while
-serialized workloads ran. The current peer REA import window through23:00CST is
-explicit waiting for that peer, with no new root heavy run during the window.
+serialized workloads ran. The peer REA import window through23:00CST was released
+then retired without a peer workload; it is not a current wait.
 
 ## Current work - November 13
 
@@ -181,9 +181,10 @@ Windows integration build below passes compilation of the exact-selection correc
 Scoped review: BMT docs/complexity/esm-dump-exact-selection-callable-cost-20261113.json.
 The owner-requested current Windows build passed November13 01:39 CST:
 3existing WIN2D0001 warnings/0errors,513.88s, no stale-copy warning, matching
-obj/bin DLL/PDB. GUI41740 is responsive with a main window and clean startup log.
-Preserve the owner GUI and its loaded Windows output. SDK work is retired; coordinate
-peer SDK/native/REA starts through the canonical mailbox. Pending review-page framing/material intake remains the
+obj/bin DLL/PDB. GUI41740 launched with a main window and clean startup log.
+On November13 the owner clarified that the launch request was stale; Foundation
+closed only that identified instance gracefully at02:06. No desktop input or Windows
+settings changed. Coordinate peer SDK/native/REA starts through the canonical mailbox. Pending review-page framing/material intake remains the
 next source-only handoff; no duplicate render or unchanged Reporter/Linux retry.
 Two inherited test edits and untracked BMT AGENTS.md remain preserved. Shared/pins
 are unchanged. The material review delta is staged pending the prior framing intake;
@@ -198,18 +199,41 @@ The initial missing Full test-assets failure happened before compilation; the co
 locked restore preserved all4locks,4inherited files and Shared db050. Scoped review:
 OTV docs/complexity/dls-public-inputs-review-20261113.json. This does not close M6.
 
-FO4-DEFAULT-DIFFUSE11path candidate is integrated but unqualified at BMT00ffd40a4:
+FO4-DEFAULT-DIFFUSE11path candidate is integrated but not fully qualified at BMT00ffd40a4:
 existing typed empty lighting-slot defaults now reach native/CPU/GPU sprites and
 linear exports, with FO4-only thumbnail invalidation. Named missing images remain
 unchanged. Independent source review passes. One original1920-square church baseline
 from Windows973031435 is retained (43parts; original NIF a0891b01779e989670f8df9dad82978b05864334d8c71a8e8571b95b26a19043).
-Windows build passes at this eleven-path candidate; focused tests and fidelity
-acceptance remain unqualified. Evidence: BMT TestOutput/re-wave-20261029-newgen/
-FO4-DEFAULT-DIFFUSE/package/qualification-windows-20261113. Next: one affected
-portable build and focused/opt-in GPU/retail checks, then same-camera output
-comparison after the owner GUI is no longer using these outputs. Reuse the passed
-Windows build unless source changes; do not compile it again for reassurance. Original-game visibility of the
-unresolved-material shapes remains unproved. No complete shader/game parity claim.
+Windows build passes at this eleven-path candidate; the later portable build passes
+41warnings/0errors357.16s and100focused/retail/GPU cases pass with0failures/skips.
+The current original1920-square church capture is byte-identical to the baseline,
+SHA13569db482b79962f6661e00900c581098a455753df21989e66abae83a27c504;
+it establishes no visible improvement. Ordinary model GLB conversion refuses the
+existing Ignore vertex-color policy; independent Blender conversion reaches its
+unchanged240s deadline after object creation and publishes no file. No tolerance,
+budget or fidelity claim changes. Evidence: BMT TestOutput/re-wave-20261029-newgen/
+FO4-DEFAULT-DIFFUSE/{package/qualification-*,saved-native-20261113}. A minimal four-path
+Shared Ignore-policy lowering repair is source-reviewed and staged only under
+package/shared-ignore (manifest35173b281d1ec92deaad7525232498f5e96f10118057d91f6174f5575d88db94).
+Original-game visibility of unresolved-material shapes remains unproved.
+
+November13 owner regression intake takes feature priority: severe Morrowind viewer
+stutter, FO76 motion heartbeat, Arena maps lacking the usual2D/3D split and generated
+towns/overworld, right inspector default-expanded/broken collapsed, oversized gaps
+between compact navigation icons and misplaced title/source controls. These remain
+open acceptance failures in rows3,6,11,14,22. Foundation owns two feature workflows:
+viewer performance, and Arena/UI routing/layout. Source-only investigation precedes
+one coherent integration batch; no speculative fidelity or broad redesign changes.
+The separate Bethesda session is unavailable per the owner; do not wait for its reply.
+OTV4b9b255 commits the seven-path resource-retirement repair plus scoped callable
+review: Full incremental portable655warnings/0errors36.614s and Windows538/0
+48.191s;36focused cases pass0failed/skipped3.614s. Read/cancellation errors remain
+primary, failed disposal retains the original owner, and palette/scanner fallback
+cannot swallow pending retirement. Locks and four inherited files are preserved.
+These incremental emitted counts do not clear prior whole-repository diagnostics.
+Evidence: OTV TestOutput/quality-20261113/resource-module-retirement/qualification-r1.
+Portrait gaze
+and the Shared Ignore package are checkpointed while these regressions are addressed.
 
 Full November14 delivery remains unlikely: current NMT/BMT Linux qualification,
 whole-clip Reporter bounds, remaining material/actor/domain strata, consolidated

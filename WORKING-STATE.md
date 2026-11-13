@@ -61,7 +61,7 @@ A completed milestone keeps its dated acceptance. Later changes require affected
 regressions, not reopening every accepted requirement. Historical results apply to
 their recorded source; current builds alone do not establish GUI or fidelity parity.
 
-November13 export-memory correction: exact ignored-color primitives no longer retain decoded base pixels solely for vertex-color lowering they do not use. Other material/primitive consumers still retain them;512MiB ceiling and every reservation multiplier remain unchanged. Two-file Shared candidate passes18focused cases after one31.01s Fast test build (6dependency warnings/0errors); one namespace correction ran only7omitted cases without recompiling. Actual Church GLB and affected consumer integration remain pending. Scoped review: docs/validation/image-workspace-demand-callable-review-20261113.json.
+November13 export-memory correction is committed in Shared1ef99085071e43aaef61911dd20a9101b639e176: exact ignored-color primitives no longer retain decoded base pixels solely for lowering they do not use. Other consumers still retain them;512MiB ceiling and all reservation multipliers are unchanged. One31.01s Shared Fast test build (6dependency warnings/0errors) and18focused cases pass; a namespace correction ran only7omitted cases, without another build. BMT portable integration passed116.56s after a pre-SDK argument-binding failure. The changed original Church GLB still fails: normal-RGBA8 image1,1024x1024;source23421168 +PNG372798896 +pixels75497472 +helper73603072 =545320608 bytes, above536870912. It identifies accumulated output reservations rather than a4K single-image requirement. Prepared-normal exact-operation reuse now passes one30.10s Shared Fast build (six existing dependency advisories/zero errors) and45focused cases, zero failures/skips, including eight new actual PNG/identity/lifetime cases. Root and independent source reviews pass. Only successfully appended exact source/binding/channel/direction/precision operations are reused; per-material fidelity rows remain fresh. Actual Church retry and four-consumer Windows/profiler integration are pending; no pixel/value/name dedup or reservation relaxation. Scoped review: docs/validation/prepared-normal-reuse-callable-review-20261113.json. All four child checkouts select clean1ef99085; parent pin records remain atba2 pending the coherent affected integration. Scoped review: docs/validation/image-workspace-demand-callable-review-20261113.json.
 
 ## Finite delivery checklist
 
@@ -316,14 +316,13 @@ NMT207, OTV4 and BMT3 inherited regular paths remain preserved; canonical Shared
 refactoring remains untouched. These are scoped integration checkpoints, not full
 consumer acceptance.
 
-Next: qualify the two-file image-workspace candidate in BMT's Shared child, retaining
-the acceptedba2b346c base. It avoids caching base pixels solely for ignored colors
-and adds exact image/stage/charge details to the existing aggregate rejection.
-The512MiB limit and every reservation multiplier are unchanged. Staged manifest:
-BMT TestOutput/re-wave-20261029-newgen/FO4-DEFAULT-DIFFUSE/package/image-workspace-budget/
-manifest.json (f5e918916778b054834851a6d987d4bddac14bf03c03abe82436e5c93bb64381).
-Run its18focused cases once, then actual original GLB before any new broad consumer
-qualification. No unchanged renderer/Reporter/Linux retry or new GUI input is queued.
+Next: integrate the source-reviewed prepared-normal output reuse candidate, run its
+focused cases and one changed original Church GLB, then the affected consumer build
+batch. Reuse is keyed by exact operation/source identities and keeps per-material
+fidelity rows. Normal-map pixels, budgets and tolerances stay unchanged. GUI startup
+comparison is prepared at BMT TestOutput/viewer-regressions-20261113/startup-comparison/PLAN.txt;
+it requires matched current binaries and usable desktop/GPU conditions. No unchanged
+renderer/Reporter/Linux retry or new GUI input is queued.
 
 The permanent `C:\WSL\Ubuntu\ext4.vhdx` is registered as Ubuntu-Local with the
 retained SDK10.0.401. No Windows setting changed; the removable F: image is unused.

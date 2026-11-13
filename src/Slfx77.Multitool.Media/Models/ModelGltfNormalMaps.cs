@@ -104,13 +104,9 @@ internal static class ModelGltfNormalMaps
             output[offset + 3] = specular is null ? input[offset + 3] : Select(scalar, offset, plan.Channel);
         }
 
-        var rows = new List<ModelFidelityRow> { GreenRow(plan.MaterialIndex, plan.Green) };
-        if (specular is not null)
-            rows.Add(Row(plan.MaterialIndex, "normal-map/specular-alpha", ModelFidelityOutcome.Converted,
-                "normal-map.scalar-packed",
-                "Equal-sized data samples share one sampling domain. The declared scalar channel is copied byte-for-byte into normal-map alpha; RGB retains only the declared green conversion."));
         cancellationToken.ThrowIfCancellationRequested();
-        return new ModelGltfNormalMapResult(new DecodedImage(normal.Width, normal.Height, output), rows.AsReadOnly());
+        return new ModelGltfNormalMapResult(new DecodedImage(normal.Width, normal.Height, output),
+            ResolvedFidelity(plan, false));
     }
 
     /// <summary>Reflects green and copies a declared scalar using complete sixteen-bit words without narrowing.</summary>
@@ -151,13 +147,25 @@ internal static class ModelGltfNormalMaps
                 BinaryPrimitives.WriteUInt16LittleEndian(output.AsSpan(offset + 6), Select16(scalar, offset, plan.Channel));
         }
 
-        var rows = new List<ModelFidelityRow> { GreenRow(plan.MaterialIndex, plan.Green) };
-        if (specular is not null)
-            rows.Add(Row(plan.MaterialIndex, "normal-map/specular-alpha", ModelFidelityOutcome.Converted,
-                "normal-map.scalar-packed",
-                "Equal-sized data samples share one sampling domain. The declared scalar word is copied exactly into RGBA16 alpha; any RGBA8 promotion is exact over 65535. RGB retains only the declared green reflection, without further quantization."));
         cancellationToken.ThrowIfCancellationRequested();
-        return new ModelGltfNormalMap16Result(new Rgba16Image(normal.Width, normal.Height, output), rows.AsReadOnly());
+        return new ModelGltfNormalMap16Result(new Rgba16Image(normal.Width, normal.Height, output),
+            ResolvedFidelity(plan, true));
+    }
+
+    /// <summary>Creates occurrence-local evidence after exact normal/scalar inputs have been successfully prepared.</summary>
+    /// <param name="plan">The requesting material's own green convention, provenance and scalar declaration.</param>
+    /// <param name="wide">Whether the successful output used complete RGBA16 words rather than RGBA8 bytes.</param>
+    /// <returns>Fresh rows with the requesting material identity and unchanged precision-specific descriptions.</returns>
+    /// <remarks>Call only after application or a cache hit for the same immutable input bindings and pixel operation.</remarks>
+    internal static IReadOnlyList<ModelFidelityRow> ResolvedFidelity(ModelGltfNormalMapPlan plan, bool wide)
+    {
+        var rows = new List<ModelFidelityRow> { GreenRow(plan.MaterialIndex, plan.Green) };
+        if (plan.Specular is not null)
+            rows.Add(Row(plan.MaterialIndex, "normal-map/specular-alpha", ModelFidelityOutcome.Converted,
+                "normal-map.scalar-packed", wide
+                    ? "Equal-sized data samples share one sampling domain. The declared scalar word is copied exactly into RGBA16 alpha; any RGBA8 promotion is exact over 65535. RGB retains only the declared green reflection, without further quantization."
+                    : "Equal-sized data samples share one sampling domain. The declared scalar channel is copied byte-for-byte into normal-map alpha; RGB retains only the declared green conversion."));
+        return rows.AsReadOnly();
     }
 
     /// <summary>Compares original sampler identity and exact UV operations without rounding distinct transforms together.</summary>

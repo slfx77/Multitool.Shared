@@ -28,6 +28,8 @@ internal sealed class ModelGltfImageWorkspace
     private readonly List<ModelFidelityRow> _fidelity;
     private readonly long _maximumWorkingBytes;
     private readonly bool[] _needsPixels;
+    private readonly Dictionary<(SceneTextureBinding Normal, SceneTextureBinding? Scalar,
+        SceneTextureChannel Channel, SceneNormalGreen? Green, bool Wide), int> _normalImages;
     private readonly List<SceneImage> _outputImages;
     private readonly Dictionary<int, DecodedImage> _pixels;
     private readonly Dictionary<int, Rgba16Image> _pixels16;
@@ -69,6 +71,7 @@ internal sealed class ModelGltfImageWorkspace
         _pixels = [];
         _pixels16 = [];
         _scalarAlphaImages = [];
+        _normalImages = [];
         _blendImages = [];
         _brightnessAlphaImages = [];
         _needsPixels = PixelDemand(plan, cancellationToken);
@@ -77,7 +80,7 @@ internal sealed class ModelGltfImageWorkspace
         Fidelity = _fidelity.AsReadOnly();
     }
 
-    /// <summary>Prepared ordinary images in ImageMap order, followed by explicitly appended material-specific derived images.</summary>
+    /// <summary>Prepared ordinary images in ImageMap order, followed by exact-operation derived outputs shared by their material occurrences.</summary>
     internal IReadOnlyList<SceneImage> OutputImages { get; }
 
     /// <summary>
@@ -196,11 +199,11 @@ internal sealed class ModelGltfImageWorkspace
         return prepared;
     }
 
-    /// <summary>Appends an independently encoded normal image after shared green conversion and optional scalar packing.</summary>
+    /// <summary>Appends or reuses an exact normal operation after shared green conversion and optional scalar packing.</summary>
     /// <param name="normalPlan">The exact material-indexed normal/companion sampling decision.</param>
     /// <param name="cancellationToken">Cancels source preparation, channel conversion and PNG encoding.</param>
     /// <returns>
-    ///     The appended compact output image index and resolved rows with the normal plan's exact fixed feature
+    ///     The appended or reused compact output image index and fresh rows with the normal plan's exact fixed feature
     ///     identities.
     /// </returns>
     /// <exception cref="NotSupportedException">
@@ -217,9 +220,18 @@ internal sealed class ModelGltfImageWorkspace
         PrepareImages(cancellationToken);
         if (!normalPlan.RequiresPixelChanges)
             return (ImageMapRemap(normalPlan.Normal).ImageIndex, normalPlan.Fidelity);
-        if (ImagePlan(normalPlan.Normal.ImageIndex).CanPreparePixels16 ||
-            normalPlan.Specular is { } wideScalar && ImagePlan(wideScalar.ImageIndex).CanPreparePixels16)
-            return AddPreparedNormal16(normalPlan, cancellationToken);
+        var wide = ImagePlan(normalPlan.Normal.ImageIndex).CanPreparePixels16 ||
+                   normalPlan.Specular is { } wideScalar && ImagePlan(wideScalar.ImageIndex).CanPreparePixels16;
+        // Source identities and sampling declarations stay exact; caller provenance belongs to fresh fidelity rows.
+        var key = (normalPlan.Normal, normalPlan.Specular, normalPlan.Channel, normalPlan.Green?.Green, wide);
+        if (_normalImages.TryGetValue(key, out var cached))
+            return (cached, ModelGltfNormalMaps.ResolvedFidelity(normalPlan, wide));
+        if (wide)
+        {
+            var prepared = AddPreparedNormal16(normalPlan, cancellationToken);
+            _normalImages.Add(key, prepared.OutputImageIndex);
+            return prepared;
+        }
         var normal = GetPixels(normalPlan.Normal.ImageIndex, cancellationToken) ??
                      throw new NotSupportedException(
                          "The normal image requires a higher-precision or otherwise unsupported pixel path.");
@@ -240,6 +252,7 @@ internal sealed class ModelGltfImageWorkspace
         var output = new SceneImage(image.Source.Name, encoded);
         var index = _outputImages.Count;
         Append(output);
+        _normalImages.Add(key, index);
         _derivedSources[normalPlan.Normal.ImageIndex] = true;
         if (normalPlan.Specular is { } sourceScalar) _derivedSources[sourceScalar.ImageIndex] = true;
         return (index, merged.Fidelity);

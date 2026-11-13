@@ -1,0 +1,86 @@
+{
+  "status": "SOURCE_REVIEW_AND_FOCUSED_TESTS_PASSED_ACTUAL_EXPORT_PENDING",
+  "manifestSha256": "a69f0db8a9b7bf359f1a322b6d10a7a5156428498593c3dde3e7eb67b59b3893",
+  "baseHead": "1ef99085071e43aaef61911dd20a9101b639e176",
+  "observedFailure": {
+    "log": "C:/dev/Multitool/BethesdaMultitool/TestOutput/fo4-glb-workspace-r1/glb/convert.stdout.log",
+    "stage": "prepare-normal-rgba8",
+    "sourceImage": 1,
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "retainedSourceBytes": 23421168,
+    "pngReservationBytes": 372798896,
+    "decodedPixelBytes": 75497472,
+    "helperBytes": 73603072,
+    "requestedTotal": 545320608,
+    "maximum": 536870912
+  },
+  "decision": "Reuse only an already successfully appended output for the same original source bindings and pixel operation. This addresses repeated derived PNG ownership, not the threshold or helper allowance. Actual Church acceptance remains pending.",
+  "callables": [
+    {
+      "name": "ModelGltfImageWorkspace constructor",
+      "change": "Creates one empty operation-to-output-index dictionary per workspace; does not decode or acquire any source owner.",
+      "cost": "O(1) startup; O(U) entries where U is successful distinct prepared normal operations."
+    },
+    {
+      "name": "ModelGltfImageWorkspace.AddPreparedNormal",
+      "change": "After existing cancellation, supported-plan and selected ordinary-image preparation checks, preserves no-change passthrough. Computes exact normal binding, optional scalar binding, scalar channel, nullable green direction and wide route. A hit returns existing immutable PNG index plus freshly regenerated rows. Misses execute unchanged preparation/admission/encoding/append and only then publish an index.",
+      "cost": "O(1) fixed-size lookup per occurrence. Miss keeps prior pixel/PNG cost plus insertion; hit removes redundant whole-image conversion, compression, output copy and fourfold PNG reservation. No string/content hashes or name matching.",
+      "ownership": "Same workspace and immutable document/image plans only; source replacement creates a new workspace. Cache stores only index, never source handles, decoded buffers or material rows. ReleasePixels continues to clear pixels only; output PNG is still legitimately owned."
+    },
+    {
+      "name": "ModelGltfImageWorkspace.AddPreparedNormal16",
+      "change": "No body changes. Existing successful result is cached by its caller; wide route remains explicit in the key.",
+      "precision": "Normal/scalar full-width words and exact RGBA8 promotion are unchanged."
+    },
+    {
+      "name": "ModelGltfNormalMaps.Apply (RGBA8/RGBA16)",
+      "change": "Replaces only each duplicated final fidelity-row construction with ResolvedFidelity(plan,wide). Pixel loops, dimensions/presence checks, working-byte checks and cancellation remain.",
+      "evidence": "The existing literal descriptions/classifications and fixed feature names are unchanged."
+    },
+    {
+      "name": "ModelGltfNormalMaps.ResolvedFidelity",
+      "change": "Builds fresh GreenRow using this occurrence material index, full caller convention/provenance, plus an optional scalar-packed row with the existing byte/word wording. Only called after successful application or an exact immutable-operation cache hit.",
+      "cost": "At most two rows and a small read-only list per call, as before; no cached row rebinding or full-row dedup."
+    }
+  ],
+  "invariants": [
+    "No memory ceiling, reservation multiplier, helper charge, pixel/PNG bound, tolerance, original image selection or source payload is changed.",
+    "Exact original indices prevent same-name/same-bytes source merging. Exact sampler/UV/transform binding fields conservatively isolate separate occurrences.",
+    "Green direction affects pixels; provenance affects only fresh per-material evidence and is intentionally not a pixel-cache discriminator.",
+    "Scalar identity, absence/presence and selected component are distinct keys. Width is selected from immutable image plans and retained explicitly as RGBA8/RGBA16.",
+    "No failed/canceled conversion publishes a cache entry. A canceled token is checked before a cache hit. Successful derived-source flags remain set for every identical-source hit.",
+    "Output name remains the same normal source name; all original images/metadata remain owned and immutable. Only duplicate derived outputs are avoided."
+  ],
+  "qualification": {
+    "executed": true,
+    "class": "ModelGltfPreparedNormalReuseTests",
+    "cases": 8,
+    "coverage": [
+      "RGBA8 and RGBA16 actual PNG sample readback",
+      "same operation with distinct material IDs and Unknown/Authored provenance",
+      "unchanged input bytes and PNG reservation on hit",
+      "canceled hit publishes nothing",
+      "output reuse after pixel release without repopulating decoded caches",
+      "normal/scalar original identity isolation including equal names/bytes",
+      "channel and direction isolation",
+      "optional companion presence isolation preserves original alpha",
+      "wide scalar promotion stays exact and distinct"
+    ],
+    "related": "Existing ModelGltfImageWorkspaceTests and ModelGltfNormalMapTests retain underlying admission/pixel-operation coverage.",
+    "result": {
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "buildSeconds": 30.1,
+      "buildWarnings": 6,
+      "buildErrors": 0,
+      "warningScope": "Existing ImageSharp 3.1.12 advisories",
+      "logs": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\normal-output-reuse\\qualification-shared-r1"
+    },
+    "sourceReview": "Root and independent reviewer inspected final manifest a69f0db8; no blocking findings."
+  },
+  "integration": "Three exact manifest paths applied after clean 1ef99085 base checks. Focused tests passed in the BMT consumer child. Changed original Church GLB and the coherent four-consumer Windows/profiler batch remain pending; no broader acceptance claimed."
+}

@@ -323,8 +323,12 @@ results stay historical. Visible magenta foliage is unqualified material behavio
 not an established missing-texture diagnosis; actual archive reads succeeded and
 missing placeholders are white. No speculative texture change follows. Original-game
 materials, actors/water/atmosphere/distantLOD/runtime state and GUI remain separate.
-Review intake is being prepared for this single framing correction, preserving all
-prior feedback. Both feature commits preserve all3inherited paths and exact Shared pin.
+Review intake20261112-fo76-world-framing is READY after the existing intake check
+passed; Bethesda owns its publication/link-back in update57. Existing feedback is
+untouched. Root has released the requested REA import window through23:00CST.
+Next material action is to identify one affected draw/texture using existing source
+receipts and profiler hooks before any new compile or correction; no missing
+binding is established by the visible magenta alone. Both feature commits preserve all3inherited paths and exact Shared pin.
 The unchanged2GiB Linux receiver native rebuild passes in208.649s, peak group
 RSS497516KiB, with one compiler job and the1.5GiB group bound. Rebuilt ELF SHA
 fbbe8a2103e6564b891014fc411e2114973b4b27185c32972f9f28e73f4c05bc,

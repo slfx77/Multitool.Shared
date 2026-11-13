@@ -176,11 +176,14 @@ selection correction. Portable Fast41warnings/0errors469.34s,19focused cases pas
 with0failures/skips10.004s, and original REFR00791944 resolves at0x2EEC1A58 with
 NAME001A9777 in3.506s. The post-test wrapper timing write failed after the successful
 test process; source and obj/bin/test copies were reconciled without rerunning.
-Missing wrapper timing/peak metrics are not reconstructed. Windows regression stays
-open until a coherent batch can run after the owner closes the loaded application.
+Missing wrapper timing/peak metrics are not reconstructed. The November13 01:39
+Windows integration build below passes compilation of the exact-selection correction.
 Scoped review: BMT docs/complexity/esm-dump-exact-selection-callable-cost-20261113.json.
-Root retains the serialized SDK/native slot for the FO4 empty-diffuse integration
-batch; coordinate peer SDK/native/REA starts through the canonical mailbox. Pending review-page framing/material intake remains the
+The owner-requested current Windows build passed November13 01:39 CST:
+3existing WIN2D0001 warnings/0errors,513.88s, no stale-copy warning, matching
+obj/bin DLL/PDB. GUI41740 is responsive with a main window and clean startup log.
+Preserve the owner GUI and its loaded Windows output. SDK work is retired; coordinate
+peer SDK/native/REA starts through the canonical mailbox. Pending review-page framing/material intake remains the
 next source-only handoff; no duplicate render or unchanged Reporter/Linux retry.
 Two inherited test edits and untracked BMT AGENTS.md remain preserved. Shared/pins
 are unchanged. The material review delta is staged pending the prior framing intake;
@@ -200,8 +203,12 @@ existing typed empty lighting-slot defaults now reach native/CPU/GPU sprites and
 linear exports, with FO4-only thumbnail invalidation. Named missing images remain
 unchanged. Independent source review passes. One original1920-square church baseline
 from Windows973031435 is retained (43parts; original NIF a0891b01779e989670f8df9dad82978b05864334d8c71a8e8571b95b26a19043).
-Next: one combined affected portable/Windows build and focused/opt-in GPU/retail
-checks, then same-camera output comparison. Original-game visibility of the
+Windows build passes at this eleven-path candidate; focused tests and fidelity
+acceptance remain unqualified. Evidence: BMT TestOutput/re-wave-20261029-newgen/
+FO4-DEFAULT-DIFFUSE/package/qualification-windows-20261113. Next: one affected
+portable build and focused/opt-in GPU/retail checks, then same-camera output
+comparison after the owner GUI is no longer using these outputs. Reuse the passed
+Windows build unless source changes; do not compile it again for reassurance. Original-game visibility of the
 unresolved-material shapes remains unproved. No complete shader/game parity claim.
 
 Full November14 delivery remains unlikely: current NMT/BMT Linux qualification,

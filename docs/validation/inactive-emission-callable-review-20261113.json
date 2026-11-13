@@ -38,7 +38,31 @@
     "firstRun": "Root reports build passed: 31.91 seconds, six existing warnings, zero errors; 59 cases executed, 58 passed. One new MaterialBaseColor fixture had incorrect four-component source curve.",
     "fixtureCorrection": "MaterialBaseColor carries three RGB components; packed glTF baseColorFactor remains four components with unchanged Rest.W = 0.625. Only the staged test was corrected.",
     "targetedRerun": "Corrected test-only build22.88s,6existing dependency warnings,0errors; three selected theory cases passed,0failures/skips. Prior58passes retained:59unique cases accepted, not61.",
-    "actualChurch": "Pending changed application build and original Church strict-validator retry."
+    "actualChurch": {
+      "status": "SavedAndChecked; strict Khronos validation passed",
+      "sharedCommit": "715bdc576c40f90524617fbcca4f513972b9a001",
+      "imageBudgetBytes": 536870912,
+      "outputSha256": "1b4a491f8b9c827ce186b3f7d96536671bbcc8c5578d6b32c39fcab8e7530d85",
+      "validator": "Khronos glTF Validator 2.0.0-dev.3.10",
+      "issues": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "hints": 0
+      },
+      "preservation": "All 32646908 BIN bytes and 18 images unchanged; 43 meshes preserved; material19 color/alpha unchanged. Exactly42 inactive strength extensions and42 ordinary-fields rows converted, original scalars retained as metadata. All856 other rows including327 loss rows unchanged.",
+      "evidence": [
+        {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-glb-final-715bdc57\\glb\\result.json",
+          "sha256": "683a4268948fbb7a58b670a13fa7748cbfeff35b6b9b3087d02967242954353f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-glb-final-715bdc57\\glb\\independent-saved-glb-comparison.json",
+          "sha256": "6e04bfc353cf3ddb0a342ef36e74a23077a941b4a97d9bd3c8a13563033621a1"
+        }
+      ],
+      "limits": "No native/game visual, animated, raw-builder or whole-material acceptance. Independent Blender evidence remains separate."
+    }
   },
   "limits": [
     "No generic raw-builder scalar round-trip change.",

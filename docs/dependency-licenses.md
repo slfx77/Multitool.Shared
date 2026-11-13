@@ -350,18 +350,19 @@ Final delivery, whole-application licensing and release readiness remain open.
 
 The October 20 local refresh records 104 exact package versions from 49 lock
 files in the canonical Shared, AWE, Neversoft, Bethesda and Oregon Trail
-checkouts. Restored metadata is available for every version: 79 license
-expressions, 21 license-file declarations with recorded file hashes, and four
-legacy-URL declarations. The original 25-item review queue is preserved. The
-October 21 [local-text classification](validation/dependency-license-local-classification-20261021.json)
-identifies the 21 file declarations across nine distinct texts; four legacy-URL
-declarations remain unresolved. This does not complete ownership or distribution
-review. [Capture receipt](validation/dependency-license-declarations-20261020.json),
-[exact review queue](../TestOutput/dependency-license-declarations-20261020/review-queue.json).
+checkouts. At that checkpoint, metadata was available for every version: 79
+license expressions, 21 license-file declarations with recorded file hashes,
+and four legacy-URL declarations. The October 21
+[local-text classification](validation/dependency-license-local-classification-20261021.json)
+retains all 25 review-queue package entries and identifies the 21 file declarations
+across nine distinct texts; four legacy-URL declarations remained unresolved at
+that checkpoint. This does not complete ownership or distribution review.
 
-The original local-only inspection found no packaged license text for the four
-legacy-URL declarations. Its evidence remains in the
-[local declaration review](../TestOutput/dependency-license-declarations-20261020/declaration-review.json).
+The [capture receipt](validation/dependency-license-declarations-20261020.json)
+retains the original queue and local declaration review hashes and records four
+unresolved local-only reviews. Those two original TestOutput artifacts are not
+present in the restored checkout. The local-only inspection recorded no packaged
+license text for those four legacy-URL declarations.
 The October 22 [publisher-source follow-up](validation/dependency-license-source-followup-20261022.json)
 revalidates those four exact nuspecs and records these additional findings:
 

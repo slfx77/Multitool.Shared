@@ -673,6 +673,23 @@ the owner's authorization. The notice records the review basis; this is not a
 clean-room assertion or relicensing of historical imports. Consumer pins still
 using those imports and the separate NMT PCSX2-influenced scope remain open.
 
+November 13 bounded history follow-up: NMT's generalized `Ps2GsVram` and
+`Ps2GsVramTables` first appear in `3bb426f002ebfad03ed5d23363bf1f0494f1ab19`
+(March 18), then move from `Formats/Psx` to `Formats/Texture/Ps2` in
+`fa82a32e1db193dd47caa3545d78a07bfd983bc4`. The March parent already contains
+THUG-attributed inline VRAM simulation in `Ps2TexSwizzle`; absence of the new
+class and method names there does not establish independent origin.
+`WritePixel` and `ReadPixelRgba` enter in
+`2958222c970876e50a8a293e13202926a2bbe987` (May 12, described as
+PCSX2-faithful), and the Z-address/raw-depth changes enter in
+`85c7c77660fe3992738b4d5890536b533301b9be`.
+`3b6c48989053301ce1fc143f9f49cd58c4be55af` (May 28) extracts existing methods
+into the current `PixelFormats` and `WritePixel` partial files; it is not their
+implementation's origin. This closes the targeted lineage search, not the
+copying-extent or distribution-terms decision. Preserve the existing notices;
+the eight hardware-map checks are not authorship evidence. No additional
+relicensing is made by this follow-up.
+
 
 ### Packed sixteen-bit DDS serialization
 

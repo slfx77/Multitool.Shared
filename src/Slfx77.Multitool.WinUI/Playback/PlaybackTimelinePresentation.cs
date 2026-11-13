@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using Windows.System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -28,6 +29,8 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     private string _automationId;
     private bool _disposed;
     private bool _dragging;
+    private uint? _seekPointer;
+    private VirtualKey? _seekKey;
     private Thumb? _thumb;
     private ToolTip? _toolTip;
 
@@ -47,6 +50,12 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         slider.IsThumbToolTipEnabled = true;
         slider.Loaded += OnLoaded;
         slider.Unloaded += OnUnloaded;
+        slider.LostFocus += OnSeekFocusLost;
+        slider.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnSeekPointerPressed), true);
+        slider.AddHandler(UIElement.PointerCanceledEvent, new PointerEventHandler(OnSeekPointerCanceled), true);
+        slider.AddHandler(UIElement.TappedEvent, new TappedEventHandler(OnSeekTapped), true);
+        slider.AddHandler(UIElement.PreviewKeyDownEvent, new KeyEventHandler(OnSeekKeyDown), true);
+        slider.AddHandler(UIElement.KeyUpEvent, new KeyEventHandler(OnSeekKeyUp), true);
         ToolTipService.SetToolTip(slider, null);
         if (slider.IsLoaded) AttachThumb();
     }
@@ -79,11 +88,18 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
         DetachThumb();
         _slider.Loaded -= OnLoaded;
         _slider.Unloaded -= OnUnloaded;
+        _slider.LostFocus -= OnSeekFocusLost;
+        _slider.RemoveHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnSeekPointerPressed));
+        _slider.RemoveHandler(UIElement.PointerCanceledEvent, new PointerEventHandler(OnSeekPointerCanceled));
+        _slider.RemoveHandler(UIElement.TappedEvent, new TappedEventHandler(OnSeekTapped));
+        _slider.RemoveHandler(UIElement.PreviewKeyDownEvent, new KeyEventHandler(OnSeekKeyDown));
+        _slider.RemoveHandler(UIElement.KeyUpEvent, new KeyEventHandler(OnSeekKeyUp));
         _slider.ThumbToolTipValueConverter = null;
         _slider.IsThumbToolTipEnabled = false;
         DragStarted = null;
         DragCompleted = null;
         TrackLayoutChanged = null;
+        SeekGestureCompleted = null;
     }
 
     /// <summary>Formats the current native slider value for its existing timestamp tooltip.</summary>
@@ -118,6 +134,9 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <summary>Raised after the actual native thumb completes or cancels its drag.</summary>
     internal event EventHandler? DragCompleted;
 
+    /// <summary>Completes an explicit non-canceled seek gesture, never a passive range update.</summary>
+    internal event EventHandler? SeekGestureCompleted;
+
     /// <summary>Closes hover or drag timestamp presentation without changing the native gesture.</summary>
     internal void DismissTransientUi()
     {
@@ -131,6 +150,8 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     {
         if (IsCancelingDrag) return;
         IsCancelingDrag = true;
+        _seekPointer = null;
+        _seekKey = null;
         try
         {
             DismissTransientUi();
@@ -269,9 +290,56 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     {
         if (_disposed || !ReferenceEquals(sender, _thumb)) return;
         _dragging = false;
+        _seekPointer = null;
         if (args.Canceled) DismissTransientUi();
+        if (!args.Canceled && CanCompleteSeek()) SeekGestureCompleted?.Invoke(this, EventArgs.Empty);
         DragCompleted?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Admits only a left-button, touch or pen gesture on the current enabled timeline.</summary>
+    private void OnSeekPointerPressed(object sender, PointerRoutedEventArgs args)
+    {
+        if (!CanCompleteSeek() || (args.Pointer.PointerDeviceType == Windows.Devices.Input.PointerDeviceType.Mouse &&
+            !args.GetCurrentPoint(_slider).Properties.IsLeftButtonPressed)) return;
+        _seekPointer = args.Pointer.PointerId;
+    }
+
+    /// <summary>Rejects a canceled pointer before it can become a same-position seek.</summary>
+    private void OnSeekPointerCanceled(object sender, PointerRoutedEventArgs args)
+    {
+        if (_seekPointer == args.Pointer.PointerId) _seekPointer = null;
+    }
+
+    /// <summary>Observes a completed SDK track tap, including one that leaves the slider value unchanged.</summary>
+    private void OnSeekTapped(object sender, TappedRoutedEventArgs args)
+    {
+        var pending = _seekPointer is not null;
+        _seekPointer = null;
+        if (pending && !IsDragging && CanCompleteSeek()) SeekGestureCompleted?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Pairs only native slider navigation keys with their later key-up, before SDK value changes.</summary>
+    private void OnSeekKeyDown(object sender, KeyRoutedEventArgs args)
+    {
+        if (!CanCompleteSeek() || args.Key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or
+            VirtualKey.Down or VirtualKey.Home or VirtualKey.End or VirtualKey.PageUp or VirtualKey.PageDown)) return;
+        if (_seekKey == args.Key) return;
+        _seekKey = args.Key;
+    }
+
+    /// <summary>Observes an actual navigation gesture, including Home when already at zero.</summary>
+    private void OnSeekKeyUp(object sender, KeyRoutedEventArgs args)
+    {
+        if (_seekKey != args.Key) return;
+        _seekKey = null;
+        if (CanCompleteSeek()) SeekGestureCompleted?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Prevents a key begun in an old focused surface from becoming a later seek.</summary>
+    private void OnSeekFocusLost(object sender, RoutedEventArgs args) => _seekKey = null;
+
+    /// <summary>Excludes retirement, disabled controls and native drag cancellation from seek intent.</summary>
+    private bool CanCompleteSeek() => !_disposed && !IsCancelingDrag && _slider.IsEnabled && _canShow();
 
     /// <summary>Borrows the pinned horizontal thumb and its converter-backed native tooltip.</summary>
     private void AttachThumb()

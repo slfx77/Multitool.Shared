@@ -20,6 +20,7 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
     public PreviewMediaTransportControls()
     {
         DefaultStyleKey = typeof(MediaTransportControls);
+        _timeline.SeekRequested += OnNativeSeek;
     }
 
     /// <summary>Retires shared timeline observers when its owning preview is permanently disposed.</summary>
@@ -29,12 +30,22 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
         _disposed = true;
         DetachStopButton();
         NativeStopRequested = null;
+        NativeSeekRequested = null;
         _timeline.Dispose();
         GC.SuppressFinalize(this);
     }
 
     /// <summary>Identifies an explicit activation of the stock Stop action after its normal SDK handler.</summary>
     internal event EventHandler? NativeStopRequested;
+
+    /// <summary>Observes explicit seek gestures on the current SDK timeline.</summary>
+    internal event EventHandler? NativeSeekRequested;
+
+    /// <summary>Forwards the retained timeline's completed gesture without replacing its native action.</summary>
+    private void OnNativeSeek(object? sender, EventArgs args)
+    {
+        if (!_disposed && ReferenceEquals(sender, _timeline)) NativeSeekRequested?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <summary>Removes only the casting action after the SDK has initialized its current template.</summary>
     protected override void OnApplyTemplate()
@@ -77,7 +88,11 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
     /// <param name="args">The SDK routed event; its handling state remains unchanged.</param>
     private void OnNativeStop(object sender, RoutedEventArgs args)
     {
-        if (!_disposed && ReferenceEquals(sender, _stopButton)) NativeStopRequested?.Invoke(this, EventArgs.Empty);
+        if (!_disposed && ReferenceEquals(sender, _stopButton))
+        {
+            _timeline.CancelSeekGesture();
+            NativeStopRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Releases the old template before replacement or permanent disposal.</summary>

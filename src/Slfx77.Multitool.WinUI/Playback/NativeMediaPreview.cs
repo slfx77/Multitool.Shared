@@ -94,11 +94,13 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
             ShowAndHideAutomatically = false
         };
         ((PreviewMediaTransportControls)NativeElement.TransportControls).NativeStopRequested += OnNativeStopRequested;
+        ((PreviewMediaTransportControls)NativeElement.TransportControls).NativeSeekRequested += OnNativeSeekRequested;
         _hostStretch = NativeElement.Stretch;
         _videoLayout = new NativeVideoLayout(NativeElement);
         _videoLayout.TemplateArranged += OnTemplateArranged;
         AudioWaveform = new NativeAudioWaveform(() => IsPresentationActive) { Visibility = Visibility.Collapsed };
         AudioWaveform.SeekOverlayAvailabilityChanged += OnWaveformSeekOverlayAvailabilityChanged;
+        AudioWaveform.SeekRequested += OnNativeSeekRequested;
         _filtering.IsChecked = FilteringEnabled;
         _filtering.Checked += OnFilteringToggled;
         _filtering.Unchecked += OnFilteringToggled;
@@ -241,12 +243,14 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         if (NativeElement.TransportControls is PreviewMediaTransportControls controls)
         {
             controls.NativeStopRequested -= OnNativeStopRequested;
+            controls.NativeSeekRequested -= OnNativeSeekRequested;
             controls.Dispose();
         }
 
         _disposed = true;
         _activity.Dispose();
         AudioWaveform.SeekOverlayAvailabilityChanged -= OnWaveformSeekOverlayAvailabilityChanged;
+        AudioWaveform.SeekRequested -= OnNativeSeekRequested;
         AudioWaveform.Dispose();
         _videoLayout.TemplateArranged -= OnTemplateArranged;
         _videoLayout.Dispose();
@@ -271,6 +275,10 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <summary>Lets the current source owner retire pending intent after an explicit stock Stop activation.</summary>
     /// <remarks>The SDK performs Stop; this event does not replace the action or infer it from a zero seek.</remarks>
     public event EventHandler? NativeStopRequested;
+
+    /// <summary>Reports an explicit current waveform seek or completed native timeline gesture.</summary>
+    /// <remarks>Includes same-value pointer/key seeks; excludes passive clock updates and playback restoration.</remarks>
+    public event EventHandler? NativeSeekRequested;
 
     /// <summary>
     ///     Requests an explicit supported track change; the owning session confirms state through
@@ -431,6 +439,14 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
             AudioWaveform.CancelGesture();
             NativeStopRequested?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    /// <summary>Forwards only the mounted timeline's explicit seek while its current player remains active.</summary>
+    private void OnNativeSeekRequested(object? sender, EventArgs args)
+    {
+        if (!_disposed && _player is not null && IsPresentationActive &&
+            (ReferenceEquals(sender, AudioWaveform) || ReferenceEquals(sender, NativeElement.TransportControls)))
+            NativeSeekRequested?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Finds the retained window-owned display service and display scale after the view is mounted.</summary>

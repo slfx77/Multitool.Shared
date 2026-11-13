@@ -38,6 +38,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     private bool _seekOverlayAvailable;
     private IStringCatalog _strings = SharedStrings.Create();
     private bool _updating;
+    private bool _seekFailed;
 
     /// <summary>Builds native range input above the existing transport, with independent per-channel geometry.</summary>
     /// <param name="isActive">The owning preview's existing pane-activity state.</param>
@@ -67,6 +68,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
             "Playback.Waveform.PositionToolTip");
         _timeline.DragStarted += OnDragStarted;
         _timeline.DragCompleted += OnDragCompleted;
+        _timeline.SeekGestureCompleted += OnSeekGestureCompleted;
         _timeline.TrackLayoutChanged += OnTrackLayoutChanged;
         _position.ValueChanged += OnSeek;
         _position.PointerMoved += OnPointerMoved;
@@ -84,6 +86,9 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// <summary>Changes only when the current waveform gains or loses its usable seek overlay.</summary>
     internal event EventHandler? SeekOverlayAvailabilityChanged;
 
+    /// <summary>Reports a successful explicit seek or a same-value gesture on the currently borrowed session.</summary>
+    internal event EventHandler? SeekRequested;
+
     /// <summary>Detaches all borrowed-session and UI observers without changing or disposing the player.</summary>
     public void Dispose()
     {
@@ -98,6 +103,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
         _position.PointerExited -= OnPointerExited;
         Unloaded -= OnUnloaded;
         SeekOverlayAvailabilityChanged = null;
+        SeekRequested = null;
     }
 
     /// <summary>Moves all native state observation to a new player before the old player can be disposed.</summary>
@@ -113,6 +119,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
         }
 
         _session = session;
+        _seekFailed = false;
         Envelope = null;
         _plot.Visibility = Visibility.Collapsed;
         _failure = null;
@@ -233,20 +240,40 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     private void OnSeek(object sender, RangeBaseValueChangedEventArgs args)
     {
         if (_updating || _disposed || _timeline.IsCancelingDrag || !CanSeek()) return;
+        SeekToValue(args.NewValue);
+    }
+
+    /// <summary>Commits one explicit waveform position before notifying dependent preview owners.</summary>
+    private void SeekToValue(double value)
+    {
         var session = _session!;
         var duration = session.NaturalDuration;
         if (_timeline.IsDragging && (!ReferenceEquals(_dragSession, session) || _dragDuration != duration)) return;
-        var fraction = Math.Clamp(args.NewValue / 1000, 0, 1);
-        _hoverTime.Text = FormatPosition(args.NewValue);
+        var fraction = Math.Clamp(value / 1000, 0, 1);
+        _hoverTime.Text = FormatPosition(value);
         _drawing.SetPosition(fraction);
         try
         {
             session.Position = TimeSpan.FromTicks((long)((decimal)fraction * duration.Ticks));
+            _seekFailed = false;
         }
         catch (Exception error)
         {
+            _seekFailed = true;
             if (ReferenceEquals(session, _session)) SetFailure(error.Message);
+            return;
         }
+        if (ReferenceEquals(session, _session)) SeekRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Observes an explicit same-position gesture without issuing a duplicate native seek.</summary>
+    private void OnSeekGestureCompleted(object? sender, EventArgs args)
+    {
+        if (_seekFailed || !CanSeek() || _timeline.IsCancelingDrag ||
+            _session is not { PlaybackState: MediaPlaybackState.Paused } session) return;
+        var fraction = Math.Clamp(_position.Value / 1000, 0, 1);
+        var target = TimeSpan.FromTicks((long)((decimal)fraction * session.NaturalDuration.Ticks));
+        if (session.Position == target) SeekRequested?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Shows live source time under a pointer; the native thumb keeps its existing scrubbing tooltip.</summary>

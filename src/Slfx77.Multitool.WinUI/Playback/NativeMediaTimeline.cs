@@ -27,6 +27,9 @@ internal sealed class NativeMediaTimeline : IDisposable
     private MediaPlaybackSession? _session;
     private Slider? _slider;
 
+    /// <summary>Reports explicit SDK seek gestures, including same-value pointer and keyboard intent.</summary>
+    internal event EventHandler? SeekRequested;
+
     /// <summary>Creates retained presentation objects whose displayed position comes from the native slider.</summary>
     internal NativeMediaTimeline()
     {
@@ -41,6 +44,7 @@ internal sealed class NativeMediaTimeline : IDisposable
         SetSession(null);
         DetachTemplate();
         _disposed = true;
+        SeekRequested = null;
     }
 
     /// <summary>Moves duration observation to the current borrowed player without changing its playback state.</summary>
@@ -49,6 +53,7 @@ internal sealed class NativeMediaTimeline : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (ReferenceEquals(_session, session)) return;
+        _presentation?.CancelDrag();
         if (_session is not null) _session.NaturalDurationChanged -= OnDurationChanged;
         _session = session;
         if (_session is not null) _session.NaturalDurationChanged += OnDurationChanged;
@@ -69,6 +74,7 @@ internal sealed class NativeMediaTimeline : IDisposable
         commands.Content = _captionHost;
         _presentation = new PlaybackTimelinePresentation(slider, FormatPosition,
             () => (_session?.NaturalDuration ?? TimeSpan.Zero) > TimeSpan.Zero, "Playback.PositionToolTip");
+        _presentation.SeekGestureCompleted += OnSeekGestureCompleted;
         slider.ValueChanged += OnSliderValueChanged;
         Refresh();
     }
@@ -94,6 +100,9 @@ internal sealed class NativeMediaTimeline : IDisposable
     {
         _presentation?.DismissTransientUi();
     }
+
+    /// <summary>Retires pending pointer/key seek intent before a stock Stop resets the current source.</summary>
+    internal void CancelSeekGesture() => _presentation?.CancelDrag();
 
     /// <summary>Converts a native range position to a duration-bound timestamp without writing to the slider or player.</summary>
     /// <param name="value">A current native slider value.</param>
@@ -132,6 +141,13 @@ internal sealed class NativeMediaTimeline : IDisposable
     private void OnSliderValueChanged(object sender, RangeBaseValueChangedEventArgs args)
     {
         Refresh();
+    }
+
+    /// <summary>Observes native seek intent without writing a position or substituting for the SDK command.</summary>
+    private void OnSeekGestureCompleted(object? sender, EventArgs args)
+    {
+        if (!_disposed && _session is { CanSeek: true, NaturalDuration.Ticks: > 0 } &&
+            ReferenceEquals(sender, _presentation)) SeekRequested?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Rechecks duration on the UI thread and rejects notifications from a replaced source.</summary>

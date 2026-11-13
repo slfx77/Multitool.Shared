@@ -168,11 +168,19 @@ The earlier88/90 fixture failure and interrupted portable r2 remain historical;
 the corrected fixture and current successful r3 replace neither history nor bounds.
 Scoped review: BMT docs/complexity/fo76-material-swap-callable-cost-20261113.json.
 
-The owner requested BMT build/launch; Windows GUI PID44960 is open for the owner.
-Do not stop it or overwrite loaded Windows outputs. Root has applied only the next
-three-path exact ESM dump selection correction and is building its separate portable
-CLI/test target. Its acceptance requires late-record/duplicate/offset tests and the
-original REFR00791944 at0x2EEC1A58; Windows regression waits for the loaded app to close.
+The owner requested BMT build/launch; Windows GUI PID44960 is open for the owner
+at qualified material checkpoint973031435. Do not stop it or overwrite loaded
+Windows outputs. November13 01:03 CST: BMT00ffd40a4 commits the exact ESM dump
+selection correction. Portable Fast41warnings/0errors469.34s,19focused cases pass
+with0failures/skips10.004s, and original REFR00791944 resolves at0x2EEC1A58 with
+NAME001A9777 in3.506s. The post-test wrapper timing write failed after the successful
+test process; source and obj/bin/test copies were reconciled without rerunning.
+Missing wrapper timing/peak metrics are not reconstructed. Windows regression stays
+open until a coherent batch can run after the owner closes the loaded application.
+Scoped review: BMT docs/complexity/esm-dump-exact-selection-callable-cost-20261113.json.
+Root heavy workloads are retired; coordinate the next SDK/native/REA slot through
+the canonical mailbox. Pending review-page framing/material intake remains the
+next source-only handoff; no duplicate render or unchanged Reporter/Linux retry.
 Two inherited test edits and untracked BMT AGENTS.md remain preserved. Shared/pins
 are unchanged. The material review delta is staged pending the prior framing intake;
 feedback and published questions remain intact.
@@ -193,7 +201,7 @@ All four clean consumer children now select Shared
 AWE `0c2cd7aee92e4259e17771bf6cfe62a653eb6cbe`,
 NMT `a39891481ba62e9797f97aa2e75743cf5fd06cdb`,
 OTV `82eae57961e9775dde6ac768b6120c9b336e4953`, and
-BMT `9730314356cb577603fad4dfc6ef9ced35b539bb` (FO76 material correction after
+BMT `00ffd40a4f755734c34f255d8fffc9d1d8dcc3d4` (portable exact ESM selection after FO76 material973031435,
 GLTF validator6e04706f4 and projected native camera67538b2d6; pin adoption81b24a008).
 These are deliberate pin checkpoints, not blanket consumer acceptance. The Shared
 commit selectively includes four Reporter proof/test deltas; inherited refactors

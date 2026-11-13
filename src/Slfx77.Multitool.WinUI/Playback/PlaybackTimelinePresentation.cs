@@ -299,7 +299,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <summary>Admits only a left-button, touch or pen gesture on the current enabled timeline.</summary>
     private void OnSeekPointerPressed(object sender, PointerRoutedEventArgs args)
     {
-        if (!CanCompleteSeek() || (args.Pointer.PointerDeviceType == Windows.Devices.Input.PointerDeviceType.Mouse &&
+        if (!CanCompleteSeek() || (args.Pointer.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Mouse &&
             !args.GetCurrentPoint(_slider).Properties.IsLeftButtonPressed)) return;
         _seekPointer = args.Pointer.PointerId;
     }

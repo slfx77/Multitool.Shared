@@ -461,6 +461,106 @@ public sealed class ModelExtendedPropertyExportTests
         Assert.Same(material, source.Materials[0]);
     }
 
+    /// <summary>Static black emission omits only an inactive multiplier and records its exact source value in the saved report.</summary>
+    /// <param name="strength">The original independent scalar.</param>
+    /// <param name="mapped">Whether a real emissive texture must remain bound.</param>
+    /// <param name="black">Whether the color is exactly black.</param>
+    /// <param name="omitted">Whether this source requires an inactive-scalar retention row.</param>
+    [Theory]
+    [InlineData(0f, false, true, true)]
+    [InlineData(3f, false, true, true)]
+    [InlineData(3f, true, true, true)]
+    [InlineData(1f, false, true, false)]
+    [InlineData(3f, false, false, false)]
+    public async Task StaticEmissionOmissionRetainsSourceScalar(float strength, bool mapped, bool black, bool omitted)
+    {
+        var material = new SceneMaterial("static emission", Rest, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            EmissiveFactor = black ? Vector3.Zero : new Vector3(.125f, .25f, .375f),
+            EmissiveStrength = strength,
+            EmissiveTexture = mapped ? new SceneTextureBinding(0, 0) : null
+        };
+        var source = Document(material);
+        var writer = new ModelGlbWriter();
+        var plan = await Plan(writer, source);
+        var resolved = ModelGlbWriter.ResolvePlan(plan, plan.Environment, TestContext.Current.CancellationToken);
+        var graph = await Export(source);
+        var json = JsonNode.Parse(graph.GetJsonPreview())!;
+        var output = json["materials"]![0]!;
+        const string extension = "KHR_materials_emissive_strength";
+        if (black)
+        {
+            Assert.Null(output["extensions"]?[extension]);
+            Assert.DoesNotContain(extension, graph.ExtensionsUsed);
+        }
+        else Assert.Equal(strength, output["extensions"]![extension]!["emissiveStrength"]!.GetValue<float>());
+        Assert.Equal(mapped, output["emissiveTexture"] is not null);
+        var channel = graph.LogicalMaterials[0].FindChannel("Emissive")!.Value;
+        Assert.Equal(material.EmissiveFactor * strength,
+            new Vector3(channel.Color.X, channel.Color.Y, channel.Color.Z) * channel.GetFactor("EmissiveStrength"));
+        const string reason = "material.inactive-emissive-strength";
+        var rows = json["extras"]!["multitoolFidelity"]!["rows"]!.AsArray();
+        if (omitted)
+        {
+            var row = Assert.Single(resolved.Rows, item => item.ReasonCode == reason);
+            var saved = Assert.Single(rows, item => item!["reasonCode"]!.GetValue<string>() == reason)!;
+            Assert.Equal(ModelFidelityOutcome.Converted, row.Outcome);
+            Assert.Equal("material/ordinary-fields", row.FeatureId);
+            Assert.Equal(plan.Fidelity.Rows.Count, resolved.Rows.Count);
+            Assert.DoesNotContain(resolved.Rows, item => item.Target == row.Target &&
+                item.FeatureId == "material/ordinary-fields" && item.Outcome == ModelFidelityOutcome.Exact);
+            Assert.Equal(0, row.Target.Index);
+            Assert.Equal(row.Description, saved["description"]!.GetValue<string>());
+            Assert.Contains(FormattableString.Invariant($"emissive strength {strength:R} "), row.Description);
+        }
+        else
+        {
+            Assert.DoesNotContain(resolved.Rows, item => item.ReasonCode == reason);
+            Assert.DoesNotContain(rows, item => item!["reasonCode"]!.GetValue<string>() == reason);
+        }
+        Assert.Same(material, source.Materials[0]);
+        Assert.Equal(strength, material.EmissiveStrength);
+    }
+
+    /// <summary>Any source clip preserves the original black rest multiplier and its independent sampled property.</summary>
+    /// <param name="kind">An emissive factor, emissive multiplier, or unrelated material property.</param>
+    [Theory]
+    [InlineData(ScenePropertyKind.MaterialEmissiveColor)]
+    [InlineData(ScenePropertyKind.MaterialEmissiveStrength)]
+    [InlineData(ScenePropertyKind.MaterialBaseColor)]
+    public async Task AnimatedBlackEmissionKeepsItsOriginalStrength(ScenePropertyKind kind)
+    {
+        var material = new SceneMaterial("animated black", Rest, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            EmissiveFactor = Vector3.Zero, EmissiveStrength = 3
+        };
+        var curve = kind switch
+        {
+            ScenePropertyKind.MaterialEmissiveStrength => new SceneCurve(1, [0, 2], [3, 5]),
+            ScenePropertyKind.MaterialEmissiveColor => new SceneCurve(3, [0, 2], [0, 0, 0, .25f, .5f, .75f]),
+            _ => new SceneCurve(3, [0, 2], [1, 1, 1, .5f, .5f, .5f])
+        };
+        var graph = await Export(Document(material,
+            new SceneAnimation("preserved rest", [], propertyTracks: [Track(kind, curve)])));
+        var output = JsonNode.Parse(graph.GetJsonPreview())!;
+        Assert.Equal(3, output["materials"]![0]!["extensions"]!["KHR_materials_emissive_strength"]!
+            ["emissiveStrength"]!.GetValue<float>());
+        Assert.DoesNotContain(output["extras"]!["multitoolFidelity"]!["rows"]!.AsArray(),
+            item => item!["reasonCode"]!.GetValue<string>() == "material.inactive-emissive-strength");
+        var pointer = kind == ScenePropertyKind.MaterialBaseColor
+            ? "/materials/0/pbrMetallicRoughness/baseColorFactor" : Pointer(kind);
+        double[] expected = kind switch
+        {
+            ScenePropertyKind.MaterialEmissiveStrength => [4],
+            ScenePropertyKind.MaterialEmissiveColor => [.125, .25, .375],
+            _ => [.75, .75, .75, Rest.W]
+        };
+        AssertSample(graph, Sampler(graph, pointer), 1, expected);
+        Assert.Equal(3, material.EmissiveStrength);
+    }
+
     /// <summary>Creates an ordinary lit surface with independent maps and optional default-valued lighting factors.</summary>
     private static SceneMaterial LitMaterial(bool defaults)
     {
@@ -506,7 +606,7 @@ public sealed class ModelExtendedPropertyExportTests
     }
 
     /// <summary>Creates a drawable document with a valid owned PNG and authored coordinate interpretation.</summary>
-    private static ModelDocument Document(SceneMaterial material, SceneAnimation clip)
+    private static ModelDocument Document(SceneMaterial material, SceneAnimation? clip = null)
     {
         var primitive = new ScenePrimitive("triangle",
             [
@@ -522,7 +622,7 @@ public sealed class ModelExtendedPropertyExportTests
         return new ModelDocument("fixture", "extended properties", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
             [new SceneMesh("mesh", [primitive])], [material], [new SceneImage("image", Png)],
-            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)], [clip],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)], clip is null ? [] : [clip],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: new SceneSourceBasis(Vector3.UnitY,
                 Vector3.UnitZ,
                 SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored));

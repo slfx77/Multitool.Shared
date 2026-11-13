@@ -152,10 +152,13 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         if (timeline is not null)
             ModelGltfTimelineAdmission.Validate(plan.Document, prepared.Document, timeline,
                 prepared.AnimationMap, cancellationToken);
+        var inactiveEmission = ModelGltfInactiveEmission.Find(plan, prepared, cancellationToken);
+        var preparedFidelity = ModelGltfInactiveEmission.ResolveFidelity(prepared.Fidelity, inactiveEmission,
+            cancellationToken);
         var fidelity = UnverifiedGranny2Diagnostic
-            ? ModelGltfUnverifiedDiagnostic.Label(prepared.Fidelity, cancellationToken)
-            : prepared.Fidelity;
-        var unverified = !ReferenceEquals(fidelity, prepared.Fidelity);
+            ? ModelGltfUnverifiedDiagnostic.Label(preparedFidelity, cancellationToken)
+            : preparedFidelity;
+        var unverified = !ReferenceEquals(fidelity, preparedFidelity);
         if (timeline is not null)
             fidelity = ModelGltfTimelineMetadata.AddFidelity(fidelity, cancellationToken);
         // Composed before publication, so nothing after the commit can fail.
@@ -167,6 +170,7 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         if (pointers)
             ModelGltfPropertyAnimationBuilder.Apply(graph.Model, plan.Document, prepared,
                 cancellationToken);
+        ModelGltfInactiveEmission.Apply(graph.Model, inactiveEmission, cancellationToken);
         prepared.AnimationMap.RequireCounts(plan.Document.Animations.Count, prepared.Document.Animations.Count,
             graph.Model.LogicalAnimations.Count);
         ModelGltfCarriers.Apply(graph.Model, plan.Document, fidelity.Rows, plan.Layers, plan.AffineNodes,
@@ -220,8 +224,9 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
             throw new ArgumentException("The environment is not the exact GLB preflight used by this plan.",
                 nameof(environment));
         cancellationToken.ThrowIfCancellationRequested();
-        var resolved = ModelGltfLowering.Apply(glbPlan, glbEnvironment.MaximumImageWorkingBytes, cancellationToken)
-            .Fidelity;
+        var prepared = ModelGltfLowering.Apply(glbPlan, glbEnvironment.MaximumImageWorkingBytes, cancellationToken);
+        var inactiveEmission = ModelGltfInactiveEmission.Find(glbPlan, prepared, cancellationToken);
+        var resolved = ModelGltfInactiveEmission.ResolveFidelity(prepared.Fidelity, inactiveEmission, cancellationToken);
         return glbEnvironment.Owner.UnverifiedGranny2Diagnostic
             ? ModelGltfUnverifiedDiagnostic.Label(resolved, cancellationToken)
             : resolved;

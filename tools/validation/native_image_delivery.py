@@ -267,7 +267,7 @@ def sidecar_bytes(row: dict, inventory_sha256: str) -> bytes:
               link("Exact material inventory", f"{MATERIALS}/{INVENTORY}"),
               f"Inventory SHA-256: `{inventory_sha256}`.", "", SCOPE,
               "Application checkpoint/version is a caller declaration; file hashes identify the actual selected bytes.",
-              "Historical provenance paths in the inventory are not recipient access links. Preserve its recorded qualification limits, including the unverified reconstructed Linux commands.",
+              "Historical provenance paths in the inventory are not recipient access links. Preserve the recorded qualification scope and limits for each platform and receiver.",
               "Other component/platform terms, final publication and any external handoff remain separate requirements.", ""]
     return "\n".join(lines).encode("utf-8")
 

@@ -19,8 +19,8 @@ built the modified lqr, ImageMagick libraries and native wrapper, then passed a
 fresh initializer/module-identity probe and one AWE PNG baseline/replacement/
 restored comparison. The first wrapper invocation failed with MSB1009; using
 the pinned root-level `Magick.Native.sln` fixed the reconstructed command.
-The failure remains recorded. Linux reconstructed commands remain unverified;
-final application binding and movable delivery links/layout remain open. This
+The failure remains recorded. Current Linux receiver and selected local delivery
+qualification are recorded below. This
 current manifest does not recreate a historical receipt; restoring the October
 27/28 attachment receipts, old logs or diagnostic receiver binaries is not a
 readiness prerequisite. Historical replacement checks retain their recorded
@@ -203,8 +203,8 @@ recipient has received the application yet.
 2. Follow `receiver-windows-x64.md` in a disposable work directory. It gives a bounded lqr
    Windows source-project generation/relink recipe and Linux configure/CMake
    recipe, explicit archive search paths and required private headers. The
-   Windows sequence has the bounded check described above; the reconstructed
-   Linux commands remain unverified. Its
+   Windows sequence and reconstructed Linux lqr sequence have the bounded checks
+   described in this guide. Its
    broader-family notes identify the pinned build order, generated GLib tools,
    Cairo configuration substitution and refusal of implicit fallback downloads;
    those additional family builds are also unverified. Modify the chosen library and
@@ -243,17 +243,25 @@ chosen delivery provisions require.
 
 Modified-lqr rebuild/relink and fresh application replacement passed on Windows
 and Linux. These bounded demonstrations need no repeat merely to prepare the
-materials. They do not prove every codec's behavior. The Linux test receiver
-requires GLIBC 2.38, versus symbols through 2.29 in the stock library, and is not
-selected for distribution. Choose a toolchain compatible with the target platform
+materials. They do not prove every codec's behavior. The historical Linux test
+receiver required GLIBC 2.38, versus symbols through 2.29 in the stock library,
+and was not selected for distribution. Choose a toolchain compatible with the target platform
 when producing a recipient replacement.
 
-Remaining work is concrete: bind the recovered set and source-access instructions
-to the selected release, preserve
-applicable component/tool/platform
-terms, and inspect the final published files and access links. The reconstructed
-Linux commands still need qualification if selected for a current delivery; the
-historical Linux check retains its original scope. No currently observed
+On 2026-11-12, the reconstructed Linux lqr, ImageMagick and
+Magick.Native commands passed in the unchanged 2 GiB Ubuntu guest with one build
+job. Fresh published AWE `fa93cdb6` canvas and OTV `24589e72` cold-thumbnail
+operations passed the modified initializer and stock/replacement/restored output
+comparisons; both consumed Shared `aa09b468`. The exact stock sidecars were
+restored. The diagnostic receiver required GLIBC 2.38 and is
+not selected for distribution. Exact native, application and receipt identities
+are recorded in the inventory's `linuxCommandValidation`; the historical Linux
+check retains its original scope. This is not lqr algorithm or other-codec proof.
+
+The selected local layout passed binding and move/restore checks for its four
+Windows and two Linux publications. Existing Windows bindings were preserved.
+Other application/platform selections, applicable component/tool/platform terms
+and final release outputs remain separately qualified. No currently observed
 missing modification is being held open as an additional source-reconstruction gate. Local retention and this guide do not
 establish completed delivery, whole-application licensing or release readiness.
 The delivery's `inventory-provenance.json` must record the exact material identities

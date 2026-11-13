@@ -12,8 +12,8 @@
         </Grid.RowDefinitions>
         <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" />
-                <ColumnDefinition Width="*" MaxWidth="240" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" MaxWidth="240" />
             </Grid.ColumnDefinitions>
             <Grid ColumnSpacing="8" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
@@ -30,7 +30,7 @@
             </Grid>
             <CommandBar x:Name="SourceCommands" Grid.Column="1" IsDynamicOverflowEnabled="True"
                         DefaultLabelPosition="Collapsed" ClosedDisplayMode="Compact"
-                        HorizontalContentAlignment="Stretch"
+                        HorizontalAlignment="Right" HorizontalContentAlignment="Stretch"
                         AutomationProperties.AutomationId="Explore.SourceCommands" />
         </Grid>
         <ContentPresenter Grid.Row="1" Content="{Binding ContextContent, ElementName=ToolbarRoot}"

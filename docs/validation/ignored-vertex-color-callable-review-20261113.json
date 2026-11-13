@@ -1,0 +1,727 @@
+{
+  "scope": "Coordinated glTF lowering of explicitly ignored vertex RGBA; three production files and one regression class only.",
+  "status": "SCOPED_SOURCE_TESTS_AND_CONSUMER_INTEGRATION_PASSED_ACTUAL_EXPORT_ACCEPTANCE_OPEN",
+  "reviewer": "foundation/otv_quality_closure",
+  "reviewedUtc": "2026-11-13T09:28:05.426466+00:00",
+  "manifest": "manifest.json",
+  "manifestSha256": "35173b281d1ec92deaad7525232498f5e96f10118057d91f6174f5575d88db94",
+  "baseHead": "0cfa1de270dbff1f4b75a591809cfb12c5d22347",
+  "bindingNote": "This review binds staged-versus-base bytes. Three production bases contain inherited changes. The integrator must preserve those changes and bind its separate HEAD-based commit candidate; this is not acceptance of unrelated inherited work.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfMaterials.cs",
+      "baseSha256": "d5e36e8cc94decc8189f5c3ef38028a236640fab39d0bb4e71efc91f06769590",
+      "reviewedStagedSha256": "8b148760da0a040293cded756b373bae3502c800292975e8b424ffef53433552"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfPrimitives.cs",
+      "baseSha256": "73a5abc423361d35e5c279fbda55e632068a191ff088f2fee7536df22c244bb5",
+      "reviewedStagedSha256": "0533f6a3fbc0729267c0229ac506100b91c491b4a68218470d3da386db18faed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfLowering.cs",
+      "baseSha256": "d2bf4e55711aad2164d86c08595e6f76585273477ed11b7d80c2f98ae40eb03b",
+      "reviewedStagedSha256": "3a8d649c4ff9b9edf564ee39463c86c4f37aa866626e9d8af7d0f3c0e34f4f3c"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfIgnoredVertexColorTests.cs",
+      "baseSha256": null,
+      "reviewedStagedSha256": "9426fa2a2120dcd41c9883bb191f52080abfd936894633e407524df688c11a7c"
+    }
+  ],
+  "findings": [],
+  "callables": [
+    {
+      "symbols": [
+        "ModelGltfMaterials.WritesUnitVertexColor",
+        "ModelGltfMaterials.UnitVertexColor",
+        "ModelGltfMaterials.Raster"
+      ],
+      "behavior": "Admits only Ignore plus EmissiveAmbientDiffuse, exact Vector4.One neutral scale, and UseAlphaForOpacity=false. Raster admission still requires the coordinated writer promise; material-only callers stay blocked.",
+      "cost": "O(1) material lookup/predicate and one bounded fidelity row per admitted material; no source buffer allocation.",
+      "contracts": "Null/material-index guards reuse Material. No source mutation or ownership transfer. AmbientDiffuse unit-alpha behavior and all adjacent refusal domains remain unchanged."
+    },
+    {
+      "symbols": [
+        "ModelGltfPrimitives.PlanDetailed(document,...)",
+        "ModelGltfPrimitives.Apply(document,...)",
+        "ModelGltfPrimitives.PlanCore",
+        "ModelGltfPrimitives.ApplyCore"
+      ],
+      "behavior": "Planning and application pass the same material predicates. Color storage admission and geometry/tangent admission run before replacement; unsupported/nonfinite primary color storage remains refused. Unit-color takes precedence over the separate unit-alpha branch.",
+      "cost": "Adds one O(V) omission scan and one fidelity row when ignored colors are admitted. Application retains existing primary-color conversion/geometry costs and allocates the derived vertex snapshot; no new retained cache or native resource.",
+      "contracts": "Original vertices, source attributes, material, indices and authored tangent inputs are never mutated. Derived ScenePrimitive keeps geometry fields from the existing lowerer. Tangent demand still comes independently from ReadsTangents. Counts must match the retained vertex domain. Existing entry and construction cancellation checks remain active."
+    },
+    {
+      "symbols": [
+        "ModelGltfPrimitives.IgnoredColorRow"
+      ],
+      "behavior": "Measures original legacy RGBA or the explicitly selected admitted primary source stream, including point-domain mapping. All-one inputs report Exact; otherwise Dropped counts changed visible vertices and maximum source-component distance. This is source omission, not a visual-error tolerance.",
+      "cost": "O(V) time, O(1) scalar working memory plus one bounded description/row. Repeated point tuples count per visible vertex; no derived color array is allocated by this scan.",
+      "contracts": "ReadSourceColor is used only after storage admission. Cancellation checked each 1024 vertices. Original buffers remain unchanged."
+    },
+    {
+      "symbols": [
+        "ModelGltfPrimitives.ReplaceColors"
+      ],
+      "behavior": "Writes Vector4.One only for the explicit unit-color branch; otherwise preserves the prior unit-alpha or ordinary color behavior.",
+      "cost": "O(V) streamed value-type replacements into the primitive constructor snapshot, with O(1) iterator state; no intermediate complete vertex array introduced.",
+      "contracts": "Checks cancellation for every emitted vertex. Non-color vertex fields are copied unchanged from the geometry result."
+    },
+    {
+      "symbols": [
+        "ModelGltfLowering.Shading"
+      ],
+      "behavior": "For an admitted explicit ignored primary stream, resolves the pending multiplication row as Exact because no vertex-color multiplication is executed. The separate ignored-value row records omission; material/lighting limitations stay independently classified.",
+      "cost": "New branch is O(1) and avoids unnecessary vertex/texture multiplication sampling for this route. Existing pixel-demand preparation is unchanged; no claim of eliminating all image decode work.",
+      "contracts": "Only the source document material predicate selects this branch. Legacy colors retain no primary-shading row. No texture, stream, or document is disposed or mutated."
+    }
+  ],
+  "coordination": [
+    "ModelGltfAdmission enumerates selected primitives with the document-aware PlanDetailed overload and material plans with coordinateVertexAlpha=true.",
+    "ModelGltfLowering.Meshes uses the matching document-aware Apply overload, then resolves the primary shading row; SceneGltfBuilder writes the resulting SceneVertex.Color values.",
+    "The existing primitive-only overloads pass unitColor=false. Independent material-only admission still refuses Ignore routing without the coordinated promise.",
+    "Material base RGB/alpha, alpha-test behavior, normals and tangent demand are unchanged by this patch; later independent blend preparation retains its existing limitations."
+  ],
+  "regressionCoverage": {
+    "newClass": "Slfx77.Multitool.Media.Tests.Models.ModelGltfIgnoredVertexColorTests",
+    "newCaseCount": 11,
+    "cases": [
+      "Coordinated admission versus three uncoordinated/material-only calls",
+      "Five neighboring refusal declarations: opacity, lighting, RGB scale, alpha scale, emissive routing",
+      "Actual saved GLB inspection for primary linear, primary sRGB and legacy colors; unit COLOR_0, unchanged base color/alpha, no pending fidelity, source buffers unchanged",
+      "Already-neutral legacy RGBA reports Exact",
+      "Unknown primary color transfer storage remains refused"
+    ],
+    "existingAffectedClasses": [
+      "ModelGltfNonOpacityVertexAlphaTests",
+      "ModelGltfUnreadTangentTests",
+      "ModelGltfPrimaryColorReportingTests",
+      "ModelGltfPrimitiveAdmissionTests"
+    ],
+    "executionStatus": "ROOT_EXECUTED_11_OF_11_PASSED_NO_SKIPS"
+  },
+  "remainingAcceptance": [
+    "Qualify actual FO4 GLB output independently: current aggregate image workspace refusal remains unresolved; validators and material/visual review have not run on a saved output.",
+    "Independent Blender save/readback and the selected AmbientDiffuse surface connected default color passed. Required rendered, whole-material and original-game fidelity remain open; this surface is not validation of the Shared Ignore route.",
+    "BMT parent pin commit remains pending at the recorded evidence snapshot; all four working child checkouts match ba2b346c and AWE/NMT/OTV parent pins are committed.",
+    "Retain unrelated document-wide source-lighting/material/animation limitations and final GUI/platform/release obligations."
+  ],
+  "diagnosticScope": "Scoped callable/source review only. No claim of repository-wide diagnostic, performance, licensing or full M6 closure.",
+  "history": [
+    {
+      "previousReviewSha256": "a72d6cb03f1ee936c2ad7ea5fbfddaad764d4603afb287ea35d980f6b8c5e2cb",
+      "status": "SOURCE_REVIEW_PASSED_VALIDATION_PENDING",
+      "note": "Original staged/base hashes and source review retained above; additive committed-source and executed qualification binding follows."
+    },
+    {
+      "previousReviewSha256": "d0404ccc23b69cdd62360a718c25a8976c4100a551604480ec8cdc204220a71f",
+      "status": "SOURCE_REVIEW_AND_FOCUSED_TESTS_PASSED_REAL_EXPORT_ACCEPTANCE_PENDING",
+      "note": "Added executed consumer integration and actual failed-save boundaries; retained prior committed-source and 11+32 focused tests."
+    },
+    {
+      "previousReviewSha256": "2de3317da49838234709ddab89860931069e4ea30649a1f9edca44dc2281afd8",
+      "status": "SCOPED_SOURCE_TESTS_AND_CONSUMER_INTEGRATION_PASSED_ACTUAL_EXPORT_ACCEPTANCE_OPEN",
+      "note": "Linked the later saved target graph verification with explicit AmbientDiffuse-versus-Ignore distinction. Ignore callable scope and test attribution are unchanged."
+    }
+  ],
+  "finalBinding": {
+    "updatedUtc": "2026-11-13T09:37:38.129181+00:00",
+    "commit": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+    "cleanQualificationCheckout": "C:\\dev\\Multitool\\BethesdaMultitool\\shared\\Multitool.Shared",
+    "checkoutHeadVerified": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+    "checkoutDirty": false,
+    "headSelectiveManifest": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\shared-ignore\\head-selective-20261113\\manifest.json",
+    "headSelectiveManifestSha256": "92042aa31754b456e47f655e95a3479be83ce605818edc8a24a2f93cf3ceaf1f",
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfMaterials.cs",
+        "committedBlobSha256": "e44faf24a09378eb8897cbaab20d4f8b848be35d73e0cfc9a5963ad194109d99",
+        "cleanQualificationCheckoutSha256": "e44faf24a09378eb8897cbaab20d4f8b848be35d73e0cfc9a5963ad194109d99"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfPrimitives.cs",
+        "committedBlobSha256": "55d4f5d0927ae8fd775df2eb91d866e39202f323dcc49862f9df24000b4a80a4",
+        "cleanQualificationCheckoutSha256": "55d4f5d0927ae8fd775df2eb91d866e39202f323dcc49862f9df24000b4a80a4"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfLowering.cs",
+        "committedBlobSha256": "f1ee1f7be6eb18202e68a98036b070b08083a762309fd5e9dbf0238b11d1068c",
+        "cleanQualificationCheckoutSha256": "f1ee1f7be6eb18202e68a98036b070b08083a762309fd5e9dbf0238b11d1068c"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfIgnoredVertexColorTests.cs",
+        "committedBlobSha256": "9426fa2a2120dcd41c9883bb191f52080abfd936894633e407524df688c11a7c",
+        "cleanQualificationCheckoutSha256": "9426fa2a2120dcd41c9883bb191f52080abfd936894633e407524df688c11a7c"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/Python/import_model.py",
+        "committedBlobSha256": "3f4364800821e392d7e812f9ae2d3bde7e37fe3b9a59c847f4c4e9e0761fc8fc",
+        "cleanQualificationCheckoutSha256": "3f4364800821e392d7e812f9ae2d3bde7e37fe3b9a59c847f4c4e9e0761fc8fc"
+      }
+    ],
+    "note": "Committed semantic postimages match the independently prepared HEAD-only manifest. Historical staged bytes and inherited working edits remain distinct; no claim of qualifying unrelated inherited source."
+  },
+  "blenderProgressMarkerReview": {
+    "status": "SOURCE_REVIEW_PASSED_RUNTIME_SAVE_AND_READBACK_OBSERVED_FIDELITY_PENDING",
+    "path": "src/Slfx77.Multitool.Media.Blender/Python/import_model.py",
+    "changedCallables": [
+      "_build",
+      "_save",
+      "_import"
+    ],
+    "supportCallable": "_progress",
+    "addedCallCount": 7,
+    "behavior": "Adds fixed progress lines before/after native state attachment, document metadata, source carrier retention and save. The saved-file success marker is emitted only after FINISHED and non-empty-file checks. No bpy state changes, branch changes, payload transformations, output paths or return values are introduced.",
+    "outputContract": "Existing _progress writes and flushes stderr; stdout remains the structured JSON summary channel. Existing exception and cleanup scopes are preserved.",
+    "cost": "Seven fixed messages and flush calls per import, O(1) additional text/memory and bounded call count. Underlying stderr I/O may block as before; no per-vertex or per-image logging loop is added.",
+    "ownershipCancellation": "No new resource owner, thread, task or cancellation policy. Markers run inside existing try/finally and temporary-directory scopes.",
+    "validation": "Initial actual-game attempt reached saving and failed opening the 275-character temporary path. Short-path retry with the same qualified binary succeeded and independent Blender readback found 43 meshes/43 materials. Marker-only changes do not establish evaluated graph or visual fidelity."
+  },
+  "qualification": {
+    "outputDirectory": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\shared-ignore\\qualification-shared-r1",
+    "sourceCommit": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+    "build": {
+      "project": "C:\\dev\\Multitool\\BethesdaMultitool\\shared\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj",
+      "configuration": "Release",
+      "targetFramework": "net10.0",
+      "restoreLockedMode": true,
+      "analyzerProfile": "Fast",
+      "skipAnalyzers": true,
+      "warningCount": 55,
+      "errorCount": 0,
+      "elapsedSeconds": 48.64,
+      "result": "PASSED",
+      "limitation": "This is a focused compile, not Full analyzer or repository-wide diagnostic closure."
+    },
+    "tests": {
+      "newIgnoredColorCases": {
+        "label": "ignored-colors",
+        "total": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "classes": [
+          "Slfx77.Multitool.Media.Tests.Models.ModelGltfIgnoredVertexColorTests"
+        ]
+      },
+      "relatedCases": {
+        "label": "color-regressions",
+        "total": 32,
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "classes": [
+          "Slfx77.Multitool.Media.Tests.Models.ModelGlbCoordinatedLoweringTests",
+          "Slfx77.Multitool.Media.Tests.Models.ModelGltfNonOpacityVertexAlphaTests",
+          "Slfx77.Multitool.Media.Tests.Models.ModelGltfUnreadTangentTests",
+          "Slfx77.Multitool.Media.Tests.Models.ModelGltfPrimaryColorReportingTests",
+          "Slfx77.Multitool.Media.Tests.Models.ModelGltfPrimitiveAdmissionTests",
+          "Slfx77.Multitool.Media.Tests.Models.ModelGltfVertexShadingTests",
+          "Slfx77.Multitool.Media.Tests.ModelGltfVertexAttributeTests"
+        ]
+      },
+      "total": 43,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "newTestHostMetrics": {
+        "result": "passed",
+        "observedPeakPrivateBytes": 48726016,
+        "samples": 27,
+        "privateByteLimit": 2147483648,
+        "heapBytes": 2147483648,
+        "commitGiB": 4,
+        "physicalGiB": 1,
+        "admissionSeconds": 120,
+        "timeLimitSeconds": 600,
+        "elapsedSeconds": 7.406
+      },
+      "relatedTestHostMetrics": {
+        "result": "passed",
+        "observedPeakPrivateBytes": 50749440,
+        "samples": 7,
+        "privateByteLimit": 2147483648,
+        "heapBytes": 2147483648,
+        "commitGiB": 4,
+        "physicalGiB": 1,
+        "admissionSeconds": 120,
+        "timeLimitSeconds": 600,
+        "elapsedSeconds": 1.984
+      },
+      "note": "Executed by root on the clean BMT Shared checkout. New tests include synthetic saved-GLB accessor/material inspection; no actual-game export acceptance is inferred."
+    },
+    "logBindings": [
+      {
+        "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\shared-ignore\\qualification-shared-r1\\shared-build.log",
+        "sha256": "8108d5d59a14fa64221cc1fdbfd09e0379495572a5195eef7737cdc61def331a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\shared-ignore\\qualification-shared-r1\\shared-msbuild.log",
+        "sha256": "e231c36600172f0b85edceb871b8d2c4a941de8ee25d1240fe5c8e97aff327b4"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\shared-ignore\\qualification-shared-r1\\ignored-colors-counts.json",
+        "sha256": "b6066e8c0459d7e59aaf552466791fb0b1b7beafedb09bd4f99fdc7ea75d9c0f"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\shared-ignore\\qualification-shared-r1\\color-regressions-counts.json",
+        "sha256": "acc20ffeb3760bf37da51f7ae90f1822a75bda375f81523d74f7c62cbc05eeb3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\shared-ignore\\qualification-shared-r1\\ignored-colors-tests.log",
+        "sha256": "0209c05fd1adbf2451466309aacd5afd04ca537f32b00f5d772407dc74eae235"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\shared-ignore\\qualification-shared-r1\\color-regressions-tests.log",
+        "sha256": "5a0613996688af4aa82f6a9ecd2c37abc1819b27df6c75fa36c12d5f98aa9702"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\shared-ignore\\qualification-shared-r1\\ignored-colors-tests.log.metrics.json",
+        "sha256": "676b6fd7a6eccc9e383a65a3ca7ed991989ea001b76798aab2650ed9ad7f062a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\shared-ignore\\qualification-shared-r1\\color-regressions-tests.log.metrics.json",
+        "sha256": "d60c23e60690eb2ab13fe5998d55409257ffdfd9ce77fa4beb8e459fc8857778"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\shared-ignore\\qualification-shared-r1\\timings.txt",
+        "sha256": "f52ea421aa72ca32f879b8c345d758bea49da76ef1353db56b5136fcf6ea22b9"
+      }
+    ],
+    "integratedConsumerBatch": {
+      "status": "PASSED_FAST_INTEGRATION_NOT_FULL_DIAGNOSTICS",
+      "recordedUtc": "2026-11-13T10:06:30.922410+00:00",
+      "sharedCommit": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+      "sourceInputs": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-ui-regression-20261113\\export-ignore-inputs-20261113.json",
+        "sha256": "ebc9e4ea4f249e4f1d30bed6396f24abdb43f40b7aae4f8a20f8f3488c5bf60e"
+      },
+      "sourceContext": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-ui-regression-20261113\\integrated-qualification-export-ignore-r1-all\\source-context.txt",
+        "sha256": "33102d97d82c21407494ad41b4d889aa9305bfa6650ebddbb2085e2652815788"
+      },
+      "builds": [
+        {
+          "target": "BMT-portable",
+          "status": "PASSED",
+          "warnings": 41,
+          "errors": 0,
+          "elapsedSeconds": 195.3,
+          "log": {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-ui-regression-20261113\\integrated-qualification-export-ignore-r1-all\\BMT-portable-msbuild.log",
+            "sha256": "c53a4472c4f766d41bf9fd1256963a6b1d1978b77e5e31405e733e90e1ab3525"
+          }
+        },
+        {
+          "target": "BMT-windows",
+          "status": "PASSED",
+          "warnings": 4,
+          "errors": 0,
+          "elapsedSeconds": 304.88,
+          "log": {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-ui-regression-20261113\\integrated-qualification-export-ignore-r1-all\\BMT-windows-msbuild.log",
+            "sha256": "df7961c5660fc4656161acf9770cb2aa18dd6151e8ac19a989794d5614436ed3"
+          }
+        },
+        {
+          "target": "AWE-windows",
+          "status": "PASSED",
+          "warnings": 53,
+          "errors": 0,
+          "elapsedSeconds": 139.24,
+          "log": {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-ui-regression-20261113\\integrated-qualification-export-ignore-r1-all\\AWE-windows-msbuild.log",
+            "sha256": "f435f88d79396ace1ebd2fbe8fb92921607629ee1a95f8b3c2352968ab5afd14"
+          }
+        },
+        {
+          "target": "NMT-windows",
+          "status": "PASSED",
+          "warnings": 53,
+          "errors": 0,
+          "elapsedSeconds": 227.84,
+          "log": {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-ui-regression-20261113\\integrated-qualification-export-ignore-r1-all\\NMT-windows-msbuild.log",
+            "sha256": "4b0ee4d19b75703a43341f0b45753748c44f8e87c17e36a295ac3d233df88877"
+          }
+        },
+        {
+          "target": "OTV-windows",
+          "status": "PASSED",
+          "warnings": 50,
+          "errors": 0,
+          "elapsedSeconds": 77.75,
+          "log": {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-ui-regression-20261113\\integrated-qualification-export-ignore-r1-all\\OTV-windows-msbuild.log",
+            "sha256": "479bbe586c5a79c8a5538ca962e208be42b070d099045a6057487e2d40b8c010"
+          }
+        }
+      ],
+      "bmtFocusedTests": {
+        "label": "BMT-owner-regressions",
+        "total": 42,
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "classes": [
+          "BethesdaMultitool.Tests.Core.Modeling.Nif.NifK6MaterialTests",
+          "BethesdaMultitool.Tests.Core.Formats.Nif.Materials.Fallout4DefaultDiffuseTests",
+          "BethesdaMultitool.Tests.Core.Formats.Nif.Rendering.Export.NifGlbExportDefaultsTests"
+        ]
+      },
+      "testCounts": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-ui-regression-20261113\\integrated-qualification-export-ignore-r1-all\\BMT-owner-regressions-counts.json",
+        "sha256": "4d9f629abf469cf6b2cdf2c589b25fb480fa0feae1183133807ec2b270e7fff2"
+      },
+      "testLog": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-ui-regression-20261113\\integrated-qualification-export-ignore-r1-all\\BMT-owner-regressions-tests.log",
+        "sha256": "406ebcfef0c873bf2e7e86272dfdcfe77726f818113124d5d61ccd526327889d"
+      },
+      "testMetrics": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-ui-regression-20261113\\integrated-qualification-export-ignore-r1-all\\BMT-owner-regressions-tests.log.metrics.json",
+        "sha256": "583b1edfcd68a326b47b5d5629d7b2ec426091ec946fb95eb36c92e70190c863"
+      },
+      "consumerPinsAtEvidenceUpdate": [
+        {
+          "application": "AWE",
+          "parentHead": "8379964481b564b3e8457de8230fbd60d604d0c5",
+          "committedGitlink": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+          "workingSharedHead": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+          "sharedCheckoutDirty": false,
+          "pinCommitStatus": "COMMITTED"
+        },
+        {
+          "application": "NMT",
+          "parentHead": "35d8ce5e4e0a31ef732685b00b5e486577016bba",
+          "committedGitlink": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+          "workingSharedHead": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+          "sharedCheckoutDirty": false,
+          "pinCommitStatus": "COMMITTED"
+        },
+        {
+          "application": "OTV",
+          "parentHead": "4e79b90f650ef0eb02eaf3dc0fbb76d1e7124dbc",
+          "committedGitlink": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+          "workingSharedHead": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+          "sharedCheckoutDirty": false,
+          "pinCommitStatus": "COMMITTED"
+        },
+        {
+          "application": "BMT",
+          "parentHead": "0566089ae40d60df390082c8c895d6552ce2b383",
+          "committedGitlink": "f838df408894f4920906a7fc10bcfdc5c6fc565a",
+          "workingSharedHead": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+          "sharedCheckoutDirty": false,
+          "pinCommitStatus": "PENDING"
+        }
+      ],
+      "scope": "One serial locked/no-restore Fast Release batch. No GUI, Linux, publish or comprehensive analyzer claim. Source input manifest is authoritative for build bytes; four later XML-only postimages are separately bound below."
+    },
+    "actualGameSavedOutputs": {
+      "status": "GLB_BUDGET_REFUSED_BLEND_CONNECTED_DIFFUSE_QUALIFIED_RENDER_FIDELITY_OPEN",
+      "sharedCommit": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+      "binaryManifest": {
+        "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\qualified-export-binaries-ba2b346c.json",
+        "sha256": "fc2d680affce31eeb286aad183dd87058a4b42a804e29b3b0ba4b8ab9d79b569"
+      },
+      "sourceAsset": "Meshes/Architecture/Buildings/Church/ChurchMainATowerA01.nif",
+      "attempts": [
+        {
+          "format": "glb",
+          "status": "FAILED_BEFORE_SAVED_OUTPUT_ACCEPTANCE",
+          "sharedCommit": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+          "receipt": {
+            "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\qualification-saved-ba2b346c-20261113\\glb\\result.json",
+            "sha256": "ae6eff3cb0d6abd8827f5b9d41a6bc931c030a5e9d2d1386a8cba5d12d2c5ba1"
+          },
+          "stdout": {
+            "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\qualification-saved-ba2b346c-20261113\\glb\\convert.stdout.log",
+            "sha256": "84b0f68f084d72cfbf746f4999692a2878b7c36776fb1de1c3fbcfcb12d060bc"
+          },
+          "stderr": {
+            "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\qualification-saved-ba2b346c-20261113\\glb\\convert.stderr.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "startedUtc": "2026-11-13T09:53:49.1002058Z",
+          "finishedUtc": "2026-11-13T09:53:58.9340110Z",
+          "conversionExitCode": 1,
+          "savedFileSha256": null,
+          "validationExecuted": false,
+          "failure": "Aggregate source/PNG-copy/decoded-pixel/active-helper image workspace budget refused conversion.",
+          "workingByteBudget": 536870912,
+          "budgetBasis": "ModelGlbWriter default maximumImageWorkingBytes remains 512 MiB; no limit was raised.",
+          "fidelityRowsAtFailure": {
+            "exact": 195,
+            "converted": 271,
+            "approximated": 79,
+            "degraded": 175,
+            "metadata": 45,
+            "dropped": 32,
+            "pending": 101
+          }
+        },
+        {
+          "format": "blend",
+          "status": "FAILED_BEFORE_SAVED_OUTPUT_ACCEPTANCE",
+          "sharedCommit": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+          "receipt": {
+            "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\qualification-saved-ba2b346c-20261113\\blend\\result.json",
+            "sha256": "39adfe05446c69df9c80e7c4384a491c39673e54b01532e51adcc29008d286e7"
+          },
+          "stdout": {
+            "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\qualification-saved-ba2b346c-20261113\\blend\\convert.stdout.log",
+            "sha256": "8e32f1b7a51d15f9fb3fbfe6403d4f89cdf632bdec3f2ef8d8f96086ff67733c"
+          },
+          "stderr": {
+            "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\qualification-saved-ba2b346c-20261113\\blend\\convert.stderr.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "startedUtc": "2026-11-13T09:53:58.9378200Z",
+          "finishedUtc": "2026-11-13T09:56:57.3132520Z",
+          "conversionExitCode": 1,
+          "savedFileSha256": null,
+          "validationExecuted": false,
+          "failure": "Blender reached file saving but could not open the long temporary output path; save_as_mainfile raised No such file or directory.",
+          "temporaryOutputPath": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\qualification-saved-ba2b346c-20261113\\blend\\converted\\Fallout4 - Meshes\\Meshes\\Architecture\\Buildings\\Church\\.ChurchMainATowerA01.nif.blend.13ac12a395184e469b14a1e97b09af44.tmp@",
+          "temporaryOutputCharacters": 275,
+          "progressObserved": [
+            "20 images",
+            "43 materials",
+            "43 primitive meshes",
+            "44 nodes, 43 primitive objects",
+            "native states attached; applying document metadata",
+            "document metadata applied",
+            "source carrier retained",
+            "saving blend file"
+          ],
+          "saveCompletionMarkerObserved": false,
+          "fidelityRowsAtFailure": {
+            "exact": 584,
+            "converted": 2,
+            "approximated": 0,
+            "degraded": 3,
+            "metadata": 174,
+            "dropped": 0,
+            "pending": 0
+          }
+        }
+      ],
+      "receiptNamingLimitation": "The initial runner expected a filename without .nif. ModelOutputPlanner retains the container entry extension before appending .glb/.blend. Both conversions failed before saved-output lookup; short-path retry uses the corrected .nif.blend convention.",
+      "retry": {
+        "status": "SAVED_READBACK_AND_CONNECTED_DEFAULT_DIFFUSE_QUALIFIED_RENDER_FIDELITY_OPEN",
+        "receipt": {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\result.json",
+          "sha256": "3dbcba96831d7ba3e10185062b5c9dafea997789b65cd60a53c3798dcb54bede"
+        },
+        "runner": {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\run-short-blend-save-20261113.ps1",
+          "sha256": "28152a5a5982dfc6a0d36b10c1e9abeaa96214c34cd752fe0d83e2a2960d5759"
+        },
+        "startedUtc": "2026-11-13T10:01:32.8512295Z",
+        "finishedUtc": "2026-11-13T10:04:31.1979519Z",
+        "savedFile": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\converted\\Fallout4 - Meshes\\Meshes\\Architecture\\Buildings\\Church\\ChurchMainATowerA01.nif.blend",
+        "savedFileSha256": "211f0cb8c09598df12a313705a2546d511af4dd1699a2346c77eff097db29353",
+        "savedFileBytes": 59109743,
+        "blender": "5.3.0",
+        "meshCount": 43,
+        "materialCount": 43,
+        "convertSeconds": 176.586,
+        "readbackSeconds": 1.636,
+        "materialReadback": {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\blend-materials.json",
+          "sha256": "bcb989352ca47f9201f9f961fb90e1c9349fb738cfad36abf517e752f1f582e7"
+        },
+        "stdout": {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\convert.stdout.log",
+          "sha256": "2a65755c7ae3169178c667b4cda38df6d3486c1910cfd203010317487f44ad80"
+        },
+        "stderr": {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\convert.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "readbackStdout": {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\readback.stdout.log",
+          "sha256": "a12451ef6c6cfa15592972a7787c3d9937e38542eec1f9ca567e53ec16dd420f"
+        },
+        "readbackStderr": {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\readback.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "timings": {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\timings.txt",
+          "sha256": "796ca34f53171cc0d0ca6df46ffbfe1d7d6b60170627b3ff33e0cf56af69c86d"
+        },
+        "qualifiedBinaryManifest": {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\qualified-export-binaries-ba2b346c.json",
+          "sha256": "fc2d680affce31eeb286aad183dd87058a4b42a804e29b3b0ba4b8ab9d79b569"
+        },
+        "limits": "Same qualified binaries and conversion child 2 GiB/240 s; readback 4 GiB/90 s. Shorter output root and corrected .nif.blend destination; no Windows settings or budget change.",
+        "sampleBinding": {
+          "mesh": "ChurchMainATowerA01:6",
+          "material": "C:\\Projects\\Fallout4\\Build\\PC\\Data\\materials\\Architecture\\Buildings\\BldStreaks01.BGSM",
+          "nominalDiffuseColor": [
+            0.501960813999176,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "expectedLinearDefault": [
+            0.5019607843137255,
+            0,
+            1,
+            1
+          ],
+          "principledBaseColorLinked": true,
+          "observedLinks": [
+            {
+              "from": "mt_001_vertex_color",
+              "out": "Color",
+              "to": "mt_002_multiply",
+              "in": "Vector"
+            },
+            {
+              "from": "mt_002_multiply",
+              "out": "Vector",
+              "to": "mt_003_mt_srgb_decode",
+              "in": "Color"
+            },
+            {
+              "from": "mt_003_mt_srgb_decode",
+              "out": "Color",
+              "to": "mt_004_principled",
+              "in": "Base Color"
+            },
+            {
+              "from": "mt_004_principled",
+              "out": "BSDF",
+              "to": "mt_005_output",
+              "in": "Surface"
+            }
+          ],
+          "interpretation": "Initial nominal-factor readback is supplemented by exact connected graph readback below. White source RGB multiplied by the encoded default and decoded to linear reaches Principled Base Color; the operative default color is qualified for this surface. Rendering and whole-material fidelity remain open."
+        },
+        "operativeColorReadback": {
+          "status": "SAVED_CONNECTED_DEFAULT_DIFFUSE_COLOR_QUALIFIED",
+          "recordedUtc": "2026-11-13T10:13:15.879800+00:00",
+          "savedFileSha256": "211f0cb8c09598df12a313705a2546d511af4dd1699a2346c77eff097db29353",
+          "graphReadback": {
+            "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\color-readback\\graph.json",
+            "sha256": "e2413cd8f9ad57679d85e723604f60675cb04086aaef476ec548337056247ed2"
+          },
+          "stdout": {
+            "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\color-readback\\graph-readback.stdout.log",
+            "sha256": "a12451ef6c6cfa15592972a7787c3d9937e38542eec1f9ca567e53ec16dd420f"
+          },
+          "stderr": {
+            "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\color-readback\\graph-readback.stderr.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "timings": {
+            "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-save-r2\\blend\\color-readback\\timings.txt",
+            "sha256": "75d0384f26c571b22344b991fd512ba891fe92074e479ebc76bfdbed9427cfec"
+          },
+          "readbackSeconds": 1.635,
+          "blender": "5.3.0",
+          "mesh": "ChurchMainATowerA01:6",
+          "material": "C:\\Projects\\Fallout4\\Build\\PC\\Data\\materials\\Architecture\\Buildings\\BldStreaks01.BGSM",
+          "sourceMaterialIndex": 19,
+          "sourceVertexColorRoute": "AmbientDiffuse; this target is not the Shared Ignore case.",
+          "colorAttribute": {
+            "name": "Color",
+            "domain": "POINT",
+            "type": "FLOAT_COLOR",
+            "count": 98,
+            "rgbaMin": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "rgbaMax": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "colorSrgbMin": [
+              0.9999715685844421,
+              0.9999715685844421,
+              0.9999715685844421,
+              0.0
+            ],
+            "colorSrgbMax": [
+              0.9999715685844421,
+              0.9999715685844421,
+              0.9999715685844421,
+              1.0
+            ]
+          },
+          "multiplyInput0": [
+            0.7366469502449036,
+            0.0,
+            1.0
+          ],
+          "connectedRoute": [
+            {
+              "from": "mt_001_vertex_color",
+              "outIndex": 0,
+              "out": "Color",
+              "to": "mt_002_multiply",
+              "inIndex": 1,
+              "in": "Vector"
+            },
+            {
+              "from": "mt_002_multiply",
+              "outIndex": 0,
+              "out": "Vector",
+              "to": "mt_003_mt_srgb_decode",
+              "inIndex": 0,
+              "in": "Color"
+            },
+            {
+              "from": "mt_003_mt_srgb_decode",
+              "outIndex": 0,
+              "out": "Color",
+              "to": "mt_004_principled",
+              "inIndex": 0,
+              "in": "Base Color"
+            },
+            {
+              "from": "mt_004_principled",
+              "outIndex": 0,
+              "out": "BSDF",
+              "to": "mt_005_output",
+              "inIndex": 0,
+              "in": "Surface"
+            }
+          ],
+          "decode": "Complete three-channel piecewise sRGB decode group: nonnegative input; x/12.92 below 0.04045, ((x+0.055)/1.055)^2.4 otherwise; branch results combined and connected to Principled Base Color. All node constants and links are retained in graph.json.",
+          "expectedLinearRgb": [
+            0.5019607843137255,
+            0,
+            1
+          ],
+          "staticSavedConstantEvaluationRgb": [
+            0.501960842628315,
+            0.0,
+            1.0000001186443315
+          ],
+          "maximumAbsoluteStoredConstantError": 1.1864433147046327e-07,
+          "numericInterpretation": "Arithmetic from persisted node constants and white source RGB, not a rendered-pixel measurement or relaxed fidelity tolerance. Float storage yields approximately 1.19e-7 maximum absolute component error.",
+          "alpha": {
+            "sourceMinimum": 0.0,
+            "sourceMaximum": 1.0,
+            "principledLinked": false,
+            "principledValue": 1,
+            "sourceReview": "Parent and rendering agent confirmed the original source has no NiAlphaProperty; retained vertex alpha is not substituted for opaque surface alpha."
+          },
+          "qualificationBoundary": "Actual saved shader connections and operative default diffuse color are qualified for this mesh/material. Rendering, whole-material lighting/shader parity, original-game draw visibility and broader export fidelity remain open."
+        }
+      },
+      "acceptance": "GLB has no successful saved output. Independent Blender save, readback and this target surface connected default diffuse color passed; rendered and whole-material/game fidelity remain open. The Blender target uses AmbientDiffuse, not the Shared ignored-color route.",
+      "scopeDistinction": "The actual Blender target has AmbientDiffuse routing with source alpha retained. Shared Ignore correctness remains supported by its separate 11 new + 32 related tests; do not attribute this Blender surface to Ignore lowering."
+    }
+  },
+  "updatedUtc": "2026-11-13T10:13:15.879800+00:00"
+}

@@ -121,7 +121,7 @@ internal sealed class ModelGltfImageWorkspace
                 ? checked((long)image.Width * image.Height * (image.CanPreparePixels16 ? 8 : 4)) : 0;
             var required = Math.Max(image.RequiredWorkingBytes,
                 checked(EncodedReservationMultiplier * encodedBound + futurePixels));
-            var available = Available(required);
+            var available = Available(required, original, "prepare-image");
             var prepared = ModelGltfImages.Apply(image, available, retainPixels, cancellationToken);
             Append(prepared.Image);
             if (prepared.PreparedPixels is { } pixels) CachePixels(original, pixels);
@@ -151,7 +151,8 @@ internal sealed class ModelGltfImageWorkspace
         if (!image.CanPreparePixels) return null;
         if (_pixels.TryGetValue(originalIndex, out var cached)) return cached;
         var prepared =
-            ModelGltfImages.PreparePixels(image, Available(image.RequiredPixelWorkingBytes), cancellationToken);
+            ModelGltfImages.PreparePixels(image,
+                Available(image.RequiredPixelWorkingBytes, originalIndex, "decode-rgba8"), cancellationToken);
         CachePixels(originalIndex, prepared.Image);
         return prepared.Image;
     }
@@ -169,13 +170,14 @@ internal sealed class ModelGltfImageWorkspace
         if (_pixels16.TryGetValue(originalIndex, out var cached)) return cached;
         Rgba16Image prepared;
         if (image.CanPreparePixels16)
-            prepared = ModelGltfImages.PreparePixels16(image, Available(image.RequiredPixelWorkingBytes),
+            prepared = ModelGltfImages.PreparePixels16(image,
+                Available(image.RequiredPixelWorkingBytes, originalIndex, "decode-rgba16"),
                 cancellationToken).Image;
         else
         {
             var pixels = GetPixels(originalIndex, cancellationToken)!;
             var bytes = checked(pixels.Pixels.Length * 2L);
-            _ = Available(bytes);
+            _ = Available(bytes, originalIndex, "expand-rgba16");
             if (bytes > Array.MaxLength)
                 throw new NotSupportedException("Expanded RGBA16 samples exceed the managed array limit.");
             var expanded = new byte[(int)bytes];
@@ -229,7 +231,8 @@ internal sealed class ModelGltfImageWorkspace
         var image = ImagePlan(normalPlan.Normal.ImageIndex);
         var required = checked(8L * normal.Pixels.Length + (scalar?.Pixels.Length ?? 0) +
                                6L * image.MaximumPngBytes + 8L * 1024 * 1024);
-        var merged = ModelGltfNormalMaps.Apply(normalPlan, normal, scalar, Available(required), cancellationToken);
+        var merged = ModelGltfNormalMaps.Apply(normalPlan, normal, scalar,
+            Available(required, normalPlan.Normal.ImageIndex, "prepare-normal-rgba8"), cancellationToken);
         var encoded = PngExporter.Encode(merged.Image, cancellationToken);
         if (encoded.LongLength > image.MaximumPngBytes)
             throw new InvalidDataException("The prepared normal PNG exceeds its admitted output bound.");
@@ -255,7 +258,8 @@ internal sealed class ModelGltfImageWorkspace
         var maximumPng = checked((long)normal.Pixels.Length + normal.Height + normal.Pixels.Length / 128 + 1024 * 1024);
         var required = checked(8L * normal.Pixels.Length + (scalar?.Pixels.Length ?? 0) +
                                6L * maximumPng + 8L * 1024 * 1024);
-        var merged = ModelGltfNormalMaps.Apply(normalPlan, normal, scalar, Available(required), token);
+        var merged = ModelGltfNormalMaps.Apply(normalPlan, normal, scalar,
+            Available(required, normalPlan.Normal.ImageIndex, "prepare-normal-rgba16"), token);
         var encoded = PngExporter.Encode(merged.Image, token);
         if (encoded.LongLength > maximumPng)
             throw new InvalidDataException("The prepared normal PNG16 exceeds its admitted output bound.");
@@ -292,7 +296,8 @@ internal sealed class ModelGltfImageWorkspace
             var pixels = GetPixels16(original, token);
             var maximumPng = checked((long)pixels.Pixels.Length + pixels.Height + pixels.Pixels.Length / 128 + 1024 * 1024);
             var required = checked(8L * pixels.Pixels.Length + 6L * maximumPng + 8L * 1024 * 1024);
-            var prepared = ModelGltfScalarAlpha.Apply(scalarPlan, pixels, Available(required), token);
+            var prepared = ModelGltfScalarAlpha.Apply(scalarPlan, pixels,
+                Available(required, original, "prepare-scalar-alpha"), token);
             encoded = PngExporter.Encode(prepared, token);
             if (encoded.LongLength > maximumPng)
                 throw new InvalidDataException("The prepared scalar PNG16 exceeds its admitted output bound.");
@@ -302,7 +307,8 @@ internal sealed class ModelGltfImageWorkspace
             var pixels = GetPixels(original, token) ??
                          throw new NotSupportedException("The scalar source has no admitted precision-preserving pixel path.");
             var required = checked(8L * pixels.Pixels.Length + 6L * image.MaximumPngBytes + 8L * 1024 * 1024);
-            var prepared = ModelGltfScalarAlpha.Apply(scalarPlan, pixels, Available(required), token);
+            var prepared = ModelGltfScalarAlpha.Apply(scalarPlan, pixels,
+                Available(required, original, "prepare-scalar-alpha"), token);
             encoded = PngExporter.Encode(prepared, token);
             if (encoded.LongLength > image.MaximumPngBytes)
                 throw new InvalidDataException("The prepared scalar PNG exceeds its admitted output bound.");
@@ -344,7 +350,8 @@ internal sealed class ModelGltfImageWorkspace
                      throw new NotSupportedException(
                          "The blend image requires a higher-precision or otherwise unsupported pixel path.");
         var required = ModelGltfBlendPixels.RequiredWorkingBytes(pixels.Width, pixels.Height);
-        var prepared = ModelGltfBlendPixels.Apply(pixels, recipe, alphaFactor, Available(required), cancellationToken);
+        var prepared = ModelGltfBlendPixels.Apply(pixels, recipe, alphaFactor,
+            Available(required, originalIndex, "prepare-blend"), cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         var index = _outputImages.Count;
         Append(new SceneImage(image.Source.Name, prepared.Png));
@@ -381,7 +388,7 @@ internal sealed class ModelGltfImageWorkspace
                 "Brightness-to-alpha preparation requires a selected ordinary output image.");
         PrepareImages(cancellationToken);
         var required = checked(8L * image.Width * image.Height * 4 + 6L * image.MaximumPngBytes + 8L * 1024 * 1024);
-        _ = Available(required);
+        _ = Available(required, originalIndex, "prepare-brightness-alpha");
         var encoded =
             PngExporter.BakeBrightnessIntoAlpha(_outputImages[ordinaryIndex].CopyContent(), cancellationToken);
         if (encoded.LongLength > image.MaximumPngBytes)
@@ -454,6 +461,7 @@ internal sealed class ModelGltfImageWorkspace
             var primitive = plan.Document.Meshes[meshIndex].Primitives[primitiveIndex];
             if (primitive.PrimaryColorAttributeIndex is not { } attribute ||
                 primitive.Attributes[attribute].ColorSpace != SceneColorSpace.Srgb ||
+                ModelGltfMaterials.WritesUnitVertexColor(plan.Document, primitive.MaterialIndex) ||
                 primitive.MaterialIndex is not { } materialIndex ||
                 plan.Materials[materialIndex].PortableMaterial.Texture is not { } texture) continue;
             needed[texture.ImageIndex] = true;
@@ -500,10 +508,18 @@ internal sealed class ModelGltfImageWorkspace
 
     /// <summary>Admits active helper buffers in addition to every retained source, completed PNG reservation and cached pixel.</summary>
     /// <param name="required">The current helper's conservative simultaneous requirement.</param>
+    /// <param name="originalIndex">The selected source image whose preparation requested the allowance.</param>
+    /// <param name="operation">The bounded preparation stage used only when reporting a rejected allowance.</param>
     /// <returns>The remaining positive byte allowance passed unchanged to the shared helper.</returns>
-    private long Available(long required)
+    private long Available(long required, int originalIndex, string operation)
     {
-        RequireTotal(checked(ReservedWorkingBytes + required));
+        var total = checked(ReservedWorkingBytes + required);
+        if (total > _maximumWorkingBytes)
+        {
+            var image = ImagePlan(originalIndex);
+            throw new InvalidDataException(FormattableString.Invariant(
+                $"Aggregate source, PNG-copy, decoded-pixel and active-helper image memory exceeds the working-byte budget. Stage={operation}; sourceImage={originalIndex}; size={image.Width}x{image.Height}; recipe={image.Recipe}; retainedSourceBytes={RetainedSourceBytes}; pngReservationBytes={_encodedReservation}; decodedPixelBytes={_pixelBytes}; helperBytes={required}; totalBytes={total}; maximumBytes={_maximumWorkingBytes}."));
+        }
         return checked(_maximumWorkingBytes - ReservedWorkingBytes);
     }
 

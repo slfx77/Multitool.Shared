@@ -153,12 +153,59 @@ public sealed class ModelGltfImageWorkspaceTests
         Assert.Null(copiedOnly.PreparedPixels);
     }
 
+    /// <summary>Ignored source colors keep base pixels only when another material operation actually needs them.</summary>
+    /// <param name="otherColorConsumer">Whether another primitive still samples base pixels with authored sRGB colors.</param>
+    /// <param name="expectedPixelBytes">The live pixel charge retained for actual consumers after ordinary preparation.</param>
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 64)]
+    public void IgnoredVertexColorsRetainOnlyIndependentlyDemandedBasePixels(bool otherColorConsumer, int expectedPixelBytes)
+    {
+        var plan = Plan([Unused(4096), Dds("ordinary-normal"), Dds("color-base")],
+            srgbColors: true, ignoredColors: true, otherColorConsumer: otherColorConsumer);
+        var workspace = new ModelGltfImageWorkspace(plan, 128L * 1024 * 1024, TestContext.Current.CancellationToken);
+
+        workspace.PrepareImages(TestContext.Current.CancellationToken);
+
+        var encoded = workspace.OutputImages.Sum(image => image.ByteLength * 4L);
+        Assert.Equal(workspace.RetainedSourceBytes + encoded + expectedPixelBytes, workspace.ReservedWorkingBytes);
+        Assert.Equal(2, workspace.OutputImages.Count);
+        var before = workspace.ReservedWorkingBytes;
+        var requested = workspace.GetPixels(2, TestContext.Current.CancellationToken);
+        Assert.Equal(new byte[] { 255, 0, 0, 255 }, requested!.Pixels[..4].ToArray());
+        Assert.Equal(before + 64 - expectedPixelBytes, workspace.ReservedWorkingBytes);
+        workspace.ReleasePixels();
+    }
+
+    /// <summary>An aggregate failure identifies the rejected image and retained charges without changing the byte gate.</summary>
+    [Fact]
+    public void BudgetFailureReportsImageAndChargedComponents()
+    {
+        var image = Png("same", 11, 22, 33, 44);
+        var plan = Plan([Unused(4096), image, new SceneImage("same", image.CopyContent())]);
+        var sourceBytes = 4096L + image.ByteLength * 2L;
+        var budget = sourceBytes + 4L * image.ByteLength;
+        var workspace = new ModelGltfImageWorkspace(plan, budget, TestContext.Current.CancellationToken);
+
+        var error = Assert.Throws<InvalidDataException>(() =>
+            workspace.PrepareImages(TestContext.Current.CancellationToken));
+
+        Assert.Contains("Stage=prepare-image; sourceImage=2; size=1x1; recipe=png-copy;", error.Message);
+        Assert.Contains($"retainedSourceBytes={sourceBytes};", error.Message);
+        Assert.Contains($"pngReservationBytes={4L * image.ByteLength}; decodedPixelBytes=0;", error.Message);
+        Assert.Contains($"maximumBytes={budget}.", error.Message);
+        Assert.Single(workspace.OutputImages);
+    }
+
     /// <summary>Builds a real metadata-only GLB plan whose sampled images are original indices one and two.</summary>
     /// <param name="images">An unsampled original followed by the normal and ordinary base/scalar image.</param>
     /// <param name="companion">Whether the second sampled image is also an explicit scalar binding.</param>
     /// <param name="srgbColors">Whether explicit source colors require base-image stored-value comparison.</param>
+    /// <param name="ignoredColors">Whether the material explicitly reads neither vertex RGB nor alpha.</param>
+    /// <param name="otherColorConsumer">Whether a second primitive still uses the same base image with sRGB colors.</param>
     /// <returns>The actual writer admission plan with compact image map [-1,0,1].</returns>
-    private static ModelGlbPlan Plan(SceneImage[] images, bool companion = false, bool srgbColors = false)
+    private static ModelGlbPlan Plan(SceneImage[] images, bool companion = false, bool srgbColors = false,
+        bool ignoredColors = false, bool otherColorConsumer = false)
     {
         SceneVertex[] vertices =
         [
@@ -169,7 +216,11 @@ public sealed class ModelGltfImageWorkspaceTests
         var material = new SceneMaterial("sampled", Vector4.One, new SceneTextureBinding(2, 0), unlit: false)
         {
             NormalTexture = new SceneTextureBinding(1, 0),
-            SpecularTexture = companion ? new SceneTextureBinding(2, 0) : null
+            SpecularTexture = companion ? new SceneTextureBinding(2, 0) : null,
+            RenderState = ignoredColors
+                ? new SceneRenderState(vertexColorUse: new SceneVertexColorUse(SceneVertexColorSource.Ignore,
+                    SceneVertexLightingMode.EmissiveAmbientDiffuse, Vector4.One, false))
+                : null
         };
         var primitive = new ScenePrimitive("triangle", vertices, [0, 1, 2], 0)
         {
@@ -184,10 +235,21 @@ public sealed class ModelGltfImageWorkspaceTests
                 : Array.Empty<SceneAttributeStream>(),
             PrimaryColorAttributeIndex = srgbColors ? 0 : null
         };
+        var primitives = new List<ScenePrimitive> { primitive };
+        var materials = new List<SceneMaterial> { material };
+        if (otherColorConsumer)
+        {
+            materials.Add(new SceneMaterial("other color consumer", Vector4.One, new SceneTextureBinding(2, 0),
+                unlit: false));
+            primitives.Add(new ScenePrimitive("other triangle", vertices, [0, 1, 2], 1)
+            {
+                Attributes = primitive.Attributes, PrimaryColorAttributeIndex = primitive.PrimaryColorAttributeIndex
+            });
+        }
         var document = new ModelDocument("fixture", "images", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("mesh", [primitive])],
-            [material], images, [new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge)],
+            [new SceneMesh("mesh", primitives)],
+            materials, images, [new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge)],
             units: new SceneUnits(1, SceneValueProvenance.Authored));
         var writer = new ModelGlbWriter();
         return ModelGltfAdmission.Plan(document, new ModelGlbEnvironment(writer, 128L * 1024 * 1024),

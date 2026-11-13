@@ -61,6 +61,8 @@ A completed milestone keeps its dated acceptance. Later changes require affected
 regressions, not reopening every accepted requirement. Historical results apply to
 their recorded source; current builds alone do not establish GUI or fidelity parity.
 
+November13 export-memory correction: exact ignored-color primitives no longer retain decoded base pixels solely for vertex-color lowering they do not use. Other material/primitive consumers still retain them;512MiB ceiling and every reservation multiplier remain unchanged. Two-file Shared candidate passes18focused cases after one31.01s Fast test build (6dependency warnings/0errors); one namespace correction ran only7omitted cases without recompiling. Actual Church GLB and affected consumer integration remain pending. Scoped review: docs/validation/image-workspace-demand-callable-review-20261113.json.
+
 ## Finite delivery checklist
 
 The row number is a scheduling reference; parenthesized IDs preserve the original
@@ -93,7 +95,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 3. M2 shell/settings/localization (M1.1, M4.1-4.2) | F | Partial / Partial / Named | Accept source/history/load-order, pickers, window isolation, keyboard, themes, DPI and pseudo-localized layout; finish applicable en-US extraction and invariant machine output. | Oct 26 / Oct 28 | Inherited / - | AWE narrow texture preview accepted at717px on a9955e9; published loaded-source isolation accepted October26, scoped keyboard/live-localization checks retained at013b4a6; actual higher-DPI pass for all4 remains open (both monitors are100%; owner prohibits settings changes); NMT QB/TRG runtime captions accepted at1b854061 and recursive-unpack captions atbc0162b0 (19 cases, portable/Windows builds); 97-file CLI runtime-message batch is accepted at7427fecb (479resources,134distinct affected cases, Windows build); remaining shell acceptance stays open; BMT plain Actors startup accepted at07d6d2975. Dependency dialog accepted atf7f03d41d. Accepted scoped shell journeys remain credited. November13 native layout repair is compiled at326aa978e/f838df40; actual GUI/DPI acceptance remains open. |
 | 4. M3 AWE common journeys (M3.1, M3.5, TB6) | F | Implemented / Integrated / Accepted Oct 25 | Supported common journey accepted at647b0d1: browsing, checked partial conversion, source replacement, nested-OMT selector/picker cancellation, independent Recovery/setup inputs, actual preview/export and setup apply/restore, active cancellation and shutdown. Retain accepted portable contracts. | Oct 28 / Oct 31 | Inherited / Oct 25 | Closed named application journey; separate M2 shell, M4 fidelity and M6 quality/platform rows remain open |
 | 5. M3 NMT common journeys (M3.2, M3.5, TB6) | F | Implemented / Integrated / Named | October26 accepts original Archive extraction, palette/filtered checked texture export, scripts, Unpack partial success, separate inputs, pixel-exact checked bitmap export/manual width, stereo paused seek/resume, export source replacement and active-work shutdown. Hash first-accept/export/queue completion and retryable video cancellation are repaired and GUI-qualified at bd095575. Native 48kHz VID startup/seek/replacement and replay are accepted at ba60bcf3. Audio conversion shutdown retry at7cca6bb2 now passes all6 actual-controller cases within the retained15-observation native probe (October29 result18de5a41), with normal exit and lease release. Current7a3d76eb/pin3aa8ca99 is preserved; its newer integrated payload remains unqualified by that retained-probe run. Finish current integrated acceptance and audio/video sync/listening. | Oct 28 / Oct 31 | Oct 23 / - | Remaining named GUI cases; inherited test inputs |
-| 6. M3 BMT common journeys (M1.1, M3.5, TB6) | F | Partial / Integrated / Named | Accept Data/Records, Assets/Maps transitions, retained checks/selection, actual exports, replacement/shutdown and independent recovery. Preserve saves, reports, load order and cross-record navigation. The historical FM-versus-GM volume explanation was accepted Oct 21; do not reopen it as an unexplained defect. | Oct 28 / Oct 31 | Inherited / - | Current application acceptance, including matched-source music export/listening. November13 hidden-Raw load deferral is committed at7212c7928 after the affected Windows build; BA2 browser/viewer reader reuse follows at0566089ae after54focused cases and portable/Windows builds. GUI source-replacement/offset and startup timing acceptance remain open. |
+| 6. M3 BMT common journeys (M1.1, M3.5, TB6) | F | Partial / Integrated / Named | Accept Data/Records, Assets/Maps transitions, retained checks/selection, actual exports, replacement/shutdown and independent recovery. Preserve saves, reports, load order and cross-record navigation. The historical FM-versus-GM volume explanation was accepted Oct 21; do not reopen it as an unexplained defect. | Oct 28 / Oct 31 | Inherited / - | Current application acceptance, including matched-source music export/listening. November13 hidden-Raw load deferral is committed at7212c7928 after the affected Windows build; BA2 browser/viewer reader reuse follows at0566089ae after54focused cases and portable/Windows builds. Hidden Assets tree/gallery preparation is also deferred atbf0429562 after24existing source-wiring cases and the corrected Windows build (0emitted warnings/0errors255.75s, unchanged references reused). Actual GUI lifecycle and matched startup timing remain open; enumeration/check-index work is still eager. |
 | 7. M3 OTV common journeys (M3.3-3.5, TB6) | F | Implemented / Integrated / Accepted Oct 25 | Supported common workflow journey accepted: hidden/category/recursive selection, export, partial success, DLS/SF2 selection and conversion, cancellation, source replacement, grouped language output, accessibility and active-work shutdown. Retain accepted portable contracts. No unsupported destinations. | Oct 28 / Oct 31 | Inherited / Oct 25 | Closed named application journey; separate higher-DPI, listening, quality and final platform rows remain open |
 | 8. M3 browsers/thumbnails (M1.3, TB1-3) | F | Partial / Partial / Named | Per supported browser, accept modes/search, focus/scroll/check retention, complete accessible metadata, artwork/poster identity and invalidation, bounded workers and the October27 owner cache policy: default512MiB, configurable0/off..16GiB in16MiB steps, stop disk writes at the limit, clear and cross-process Off invalidation. | Oct 28 / Oct 31 | Inherited / - | BMT named-NIF previews atbc2b46cbf and native isometric model tiles at4d59fcebc are accepted for original Fallout3 barrel/Vertibird assets, reload and shutdown. Static inline NIF disk reuse/content invalidation is accepted at1d2af62bd with32focused cases and a real GUI restart. Native named-NIF CLI capture is accepted at48d99367b with24cases and an original transparent512px barrel render. Companion-dependent initial-pose identity is implemented at7983d86bc with43passing cases and an original512px bear CLI capture; actual original bear/black-bear companion-model GUI warm reuse and normal shutdown accepted October27 (cold18596/fresh36116, two verified96px disk hits). Matching original-source KF selection, playback, paused seek and replacement are accepted at79db4e8e4 with51affected cases and original bear GUI/CLI. Generated textures, unsupported multiplicative transparent blends, animated posters and remaining families stay open. NMTafedc6d5 adds original Apocalypse pickup-bank native thumbnail/cache/replacement acceptance after217focused cases and Full builds; broader families/GUI remain open. Shared8233e511 and BMT4a1bfc90e implement the configurable cache/Off/clear policy; AWEc37d4e77/NMT7a3d76eb/OTVb9d33898 adopt it through exact stable pins and affected locked Windows builds. Shared197cases plus all8process scenarios (including actual512MiB default) and BMT262combined cases pass. Interactive settings/cache acceptance remains open. Other cross-consumer acceptance remains; do not rerun unchanged accepted paths |
 | 9. M3 media correctness (M2.2, TB5, G-CUSTOM-VIDEO) | F | Partial / Integrated / Named | Timestamped custom-video playback already uses Shared's native clock; do not reopen the old timer migration. Verify named tracks, readiness/timestamps, seek/sync/listening, waveform interaction, retirement and remaining whole-payload buffering. Credit the accepted BMT FM-versus-GM explanation and existing GM calibration; qualify current exports against the matching arrangement/device. BMT FM playback/export is committed at3c64ae032 with183 passing cases, Full portable/Windows builds and an original83.34s application export; native/listening acceptance remains. Windows first; unsupported-codec refusal can fall back, I/O/malformed failures stay distinct. | Oct 28 / Oct 31 | Inherited / - | Listening/real-codec cases; duplicate native seek bar fixed in Sharedafd1f5d0/stable389f3e4c and BMT540a5109;33 native probe checks and actual Addvar centered seek/Stop/shutdown pass; AWEfd21080/NMTf9956a5f/OTVa700533 adopt identical controls with locked Windows builds and deployed-output equality; their GUI acceptance and FM native playback/listening remain open independently of the resolved volume report |
@@ -199,23 +201,32 @@ The initial missing Full test-assets failure happened before compilation; the co
 locked restore preserved all4locks,4inherited files and Shared db050. Scoped review:
 OTV docs/complexity/dls-public-inputs-review-20261113.json. This does not close M6.
 
-FO4-DEFAULT-DIFFUSE11path candidate is integrated but not fully qualified at BMT00ffd40a4:
-existing typed empty lighting-slot defaults now reach native/CPU/GPU sprites and
-linear exports, with FO4-only thumbnail invalidation. Named missing images remain
-unchanged. Independent source review passes. One original1920-square church baseline
-from Windows973031435 is retained (43parts; original NIF a0891b01779e989670f8df9dad82978b05864334d8c71a8e8571b95b26a19043).
-Windows build passes at this eleven-path candidate; the later portable build passes
-41warnings/0errors357.16s and100focused/retail/GPU cases pass with0failures/skips.
-The current original1920-square church capture is byte-identical to the baseline,
-SHA13569db482b79962f6661e00900c581098a455753df21989e66abae83a27c504;
-it establishes no visible improvement. Ordinary model GLB conversion refuses the
-existing Ignore vertex-color policy; independent Blender conversion reaches its
-unchanged240s deadline after object creation and publishes no file. No tolerance,
-budget or fidelity claim changes. Evidence: BMT TestOutput/re-wave-20261029-newgen/
-FO4-DEFAULT-DIFFUSE/{package/qualification-*,saved-native-20261113}. A minimal four-path
-Shared Ignore-policy lowering repair is source-reviewed and staged only under
-package/shared-ignore (manifest35173b281d1ec92deaad7525232498f5e96f10118057d91f6174f5575d88db94).
-Original-game visibility of unresolved-material shapes remains unproved.
+FO4 empty-diffuse behavior is committed at BMTca087614953b278048bc3624665c78b3a39451eb,
+including the exact Sharedba2b346c pin and scoped callable/XML review. Seven production
+paths and four test paths preserve named-missing-image behavior while applying the
+BS130 empty diffuse default and invalidating only FO4 model thumbnails. The retained
+100focused/retail/GPU cases pass; the later integration runs42affected cases with no
+failures/skips, portable41warnings/0errors195.30s and Windows4/0 304.88s. Counts are
+separate executions, not142distinct tests. Four final XML-only changes preserve
+noncomment code; the subsequent Windows build qualifies their final postimages.
+The original1920-square church native before/after is byte-identical
+(13569db482b79962f6661e00900c581098a455753df21989e66abae83a27c504), so no visual benefit
+is claimed. Sharedba2b346c admits only the exact ignored-vertex-color policy;43focused
+Shared cases and affected consumer Windows builds pass. Actual Church GLB now passes
+that former refusal but hits the unchanged512MiB aggregate image-memory gate.
+
+Independent Blender now saves and reopens the actual source model:43meshes/43materials,
+176.586s conversion plus1.636s readback, saved SHA211f0cb8c09598df12a313705a2546d511af4dd1699a2346c77eff097db29353.
+The first marked attempt completed construction but failed at a275-character save
+temporary path; the short workspace output succeeds without changing Windows settings
+or the2GiB/240s limits. This identifies an output-path limitation, not universal long-path
+support. One further readback verifies the actual connected BldStreaks01/Church:6
+multiply -> sRGB decode -> Principled -> output path carries linear[128/255,0,1].
+White vertex RGB and original alpha[0,1] survive; this target is AmbientDiffuse,
+not one of the other shapes using Ignore. Saved color behavior is accepted; full
+material/render/game fidelity is open. Evidence: BMT TestOutput/fo4-save-r2/blend,
+re-wave-20261029-newgen/FO4-DEFAULT-DIFFUSE/package/qualification-saved-ba2b346c-20261113
+and docs/complexity/fo4-default-diffuse-callable-cost-20261113.json.
 
 November13 owner regressions are integrated at BMT326aa978e9eefad35181a9f40da191a9cdb95625:
 outer Arena install-folder routing, compact navigation captions, default-collapsed
@@ -264,8 +275,7 @@ new lease, precedence and replacement cases. One Windows main build passes three
 WIN2D0001 warnings/0 errors in 265.71s. Frozen 31 source inputs, 18 locks, clean
 Shared pin and exact output-copy checks pass. Evidence: Shared TestOutput/
 bmt-ui-regression-20261113/integrated-qualification-browse-archive-r1-bmt.
-No measured GUI startup improvement is claimed. Full archive enumeration/UI tree
-construction remains; other workspace routes borrow the same source. The profiler
+No measured GUI startup improvement is claimed. BMTbf0429562244669c407039e3e98292946c6c272e now defers hidden native Assets tree/gallery projection until first demand. Six source/test paths plus the scoped review are committed;24existing wiring checks pass and the corrected Windows-only retry passes0warnings/0errors255.75s. The first command failed before compilation (MSB1008); the next compile found a string/DocumentText mismatch, then the typed error path was corrected. Retain the passed portable test assembly41warnings/0errors90.98s and24checks; they do not establish runtime GUI behavior. Final frozen inputs/locks/output copies pass. Full archive enumeration and check-index construction remain eager; other workspace routes borrow the same source. The profiler
 still contains the prior application checkpoint and must be built through its
 project graph before any new same-source comparison; do not copy DLLs manually.
 Next action is consolidated GUI lifecycle/startup and motion acceptance when usable
@@ -293,19 +303,27 @@ unlikely with the remaining M4/M5/M6 obligations; scope and deadline are unchang
 Root owns Shared boundaries, exact pins and the serialized heavy workload. The
 24-row checklist above is authoritative; evidence applies only to its named source.
 
-All four clean consumer children now select Shared
-`f838df408894f4920906a7fc10bcfdc5c6fc565a`:
-AWE `4543ffb7183cfc49e015f07d9055bb64b35aa7ab`,
-NMT `b4f519aa8280c1d296e6ddbc63706b6280055ce5`,
-OTV `a6d4d34db6071b205ba14b6ca007e66f90ec6616`, and
-BMT `0566089ae40d60df390082c8c895d6552ce2b383` (pin adopted at326aa978e).
-Shared runtime delta from db050 is two native layout XAML files; intervening
-commits are documentation/tools. AWE/NMT/OTV affected Windows builds pass once
-(53/53/50warnings,0errors;181.21/272.66/91.07s). BMT results are above. Exact pinned
-children and locks are preserved; canonical inherited refactors remain untouched.
-These are deliberate integration checkpoints, not blanket consumer acceptance.
-NMT207, OTV4 and BMT3 inherited regular paths remain preserved; the separately
-qualified eleven-path FO4 candidate is still working and is not included in326aa978e.
+All four recorded consumer pins now select Shared
+`ba2b346c351f467ae0bce81b7da115813f3e5053`:
+AWE `8379964481b564b3e8457de8230fbd60d604d0c5`,
+NMT `35d8ce5e4e0a31ef732685b00b5e486577016bba`,
+OTV `4e79b90f650ef0eb02eaf3dc0fbb76d1e7124dbc`, and
+BMT `bf0429562244669c407039e3e98292946c6c272e` (pin adopted atca0876149).
+Runtime delta fromf838df40 is coordinated ignored-color GLB lowering and seven
+Blender progress markers. Shared43cases pass; AWE/NMT/OTV affected Windows builds
+pass53/53/50warnings,0errors in139.24/227.84/77.75s. BMT results are above.
+NMT207, OTV4 and BMT3 inherited regular paths remain preserved; canonical Shared
+refactoring remains untouched. These are scoped integration checkpoints, not full
+consumer acceptance.
+
+Next: qualify the two-file image-workspace candidate in BMT's Shared child, retaining
+the acceptedba2b346c base. It avoids caching base pixels solely for ignored colors
+and adds exact image/stage/charge details to the existing aggregate rejection.
+The512MiB limit and every reservation multiplier are unchanged. Staged manifest:
+BMT TestOutput/re-wave-20261029-newgen/FO4-DEFAULT-DIFFUSE/package/image-workspace-budget/
+manifest.json (f5e918916778b054834851a6d987d4bddac14bf03c03abe82436e5c93bb64381).
+Run its18focused cases once, then actual original GLB before any new broad consumer
+qualification. No unchanged renderer/Reporter/Linux retry or new GUI input is queued.
 
 The permanent `C:\WSL\Ubuntu\ext4.vhdx` is registered as Ubuntu-Local with the
 retained SDK10.0.401. No Windows setting changed; the removable F: image is unused.

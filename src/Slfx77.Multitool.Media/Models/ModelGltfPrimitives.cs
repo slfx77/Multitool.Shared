@@ -11,6 +11,9 @@ internal static class ModelGltfPrimitives
     /// <summary>The primitive feature reporting COLOR_0 alpha written as one for a material whose vertex alpha is not opacity.</summary>
     internal const string VertexAlphaFeatureId = "vertex-colors/alpha";
 
+    /// <summary>The primitive feature reporting RGBA-one output for explicitly ignored vertex colors.</summary>
+    internal const string IgnoredColorFeatureId = "vertex-colors/ignored";
+
     /// <summary>
     ///     Combines geometry measurements and color-storage admission without allocating derived geometry or color
     ///     arrays.
@@ -71,7 +74,7 @@ internal static class ModelGltfPrimitives
         double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes,
         CancellationToken cancellationToken)
     {
-        return PlanCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes, true, false,
+        return PlanCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes, true, false, false,
             cancellationToken);
     }
 
@@ -102,7 +105,8 @@ internal static class ModelGltfPrimitives
         ArgumentNullException.ThrowIfNull(source);
         var plan = PlanCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes,
             ModelGltfMaterials.ReadsTangents(document, source.MaterialIndex),
-            ModelGltfMaterials.WritesUnitVertexAlpha(document, source.MaterialIndex), cancellationToken);
+            ModelGltfMaterials.WritesUnitVertexAlpha(document, source.MaterialIndex),
+            ModelGltfMaterials.WritesUnitVertexColor(document, source.MaterialIndex), cancellationToken);
         var limitation = ModelGltfMaterials.ClearcoatBasisLimitation(document, source);
         if (limitation is null) return plan;
         var row = new ModelFidelityRow(primitiveTarget, "material/clearcoat-normal-basis", ModelFidelityOutcome.Degraded,
@@ -157,7 +161,7 @@ internal static class ModelGltfPrimitives
         double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes,
         CancellationToken cancellationToken)
     {
-        return ApplyCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes, true, false,
+        return ApplyCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes, true, false, false,
             cancellationToken);
     }
 
@@ -190,7 +194,8 @@ internal static class ModelGltfPrimitives
             throw new InvalidDataException(limitation);
         return ApplyCore(source, primitiveTarget, outputMetersPerUnit, reverseWinding, signedLanes,
             ModelGltfMaterials.ReadsTangents(document, source.MaterialIndex),
-            ModelGltfMaterials.WritesUnitVertexAlpha(document, source.MaterialIndex), cancellationToken);
+            ModelGltfMaterials.WritesUnitVertexAlpha(document, source.MaterialIndex),
+            ModelGltfMaterials.WritesUnitVertexColor(document, source.MaterialIndex), cancellationToken);
     }
 
     /// <summary>Plans geometry and color storage with explicit material-dependent tangent and vertex-alpha decisions.</summary>
@@ -201,11 +206,12 @@ internal static class ModelGltfPrimitives
     /// <param name="signedLanes">The document-level measurement of this primitive's signed-lane lowering, or null.</param>
     /// <param name="tangentsRead">Whether the consuming material samples a normal texture.</param>
     /// <param name="unitAlpha">Whether COLOR_0 alpha is written as one because the material's vertex alpha is not opacity.</param>
+    /// <param name="unitColor">Whether explicit ignored RGB and non-opacity alpha require RGBA-one output.</param>
     /// <param name="cancellationToken">Cancellation during every source scan.</param>
     /// <returns>Combined geometry and color evidence with the same rows that ApplyCore resolves.</returns>
     private static ModelGltfPrimitivePlan PlanCore(ScenePrimitive source, SceneElementRef primitiveTarget,
         double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes, bool tangentsRead,
-        bool unitAlpha, CancellationToken cancellationToken)
+        bool unitAlpha, bool unitColor, CancellationToken cancellationToken)
     {
         ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
         var colors = ModelGltfVertexColors.Plan(source, primitiveTarget.Index!.Value,
@@ -220,7 +226,9 @@ internal static class ModelGltfPrimitives
         }
 
         var colorRows = colors.Fidelity;
-        if (unitAlpha && colors.IsSupported)
+        if (unitColor && colors.IsSupported)
+            colorRows = [.. colors.Fidelity, IgnoredColorRow(source, primitiveTarget, colors, cancellationToken)];
+        else if (unitAlpha && colors.IsSupported)
             colorRows = [.. colors.Fidelity, UnitAlphaRow(source, primitiveTarget, colors, cancellationToken)];
         return new ModelGltfPrimitivePlan(Combine(geometry.Fidelity, colorRows, cancellationToken), limitation);
     }
@@ -233,13 +241,14 @@ internal static class ModelGltfPrimitives
     /// <param name="signedLanes">The document-level measurement of this primitive's signed-lane lowering, or null.</param>
     /// <param name="tangentsRead">Whether the consuming material samples a normal texture.</param>
     /// <param name="unitAlpha">Whether COLOR_0 alpha is written as one because the material's vertex alpha is not opacity.</param>
+    /// <param name="unitColor">Whether explicit ignored RGB and non-opacity alpha require RGBA-one output.</param>
     /// <param name="cancellationToken">Cancellation during every source scan and any output construction.</param>
     /// <returns>A derived primitive with unchanged non-color geometry channels and combined fidelity evidence.</returns>
     /// <exception cref="NotSupportedException">An explicitly selected primary color stream cannot be interpreted.</exception>
     /// <exception cref="InvalidDataException">Safe geometry cannot be produced or lowerers disagree about the vertex domain.</exception>
     private static ModelGltfPrimitiveResult ApplyCore(ScenePrimitive source, SceneElementRef primitiveTarget,
         double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes, bool tangentsRead,
-        bool unitAlpha, CancellationToken cancellationToken)
+        bool unitAlpha, bool unitColor, CancellationToken cancellationToken)
     {
         ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
         var colors = ModelGltfVertexColors.Apply(source, primitiveTarget.Index!.Value,
@@ -251,7 +260,9 @@ internal static class ModelGltfPrimitives
             colors.StorageFidelity, reverseWinding, signedLanes, tangentsRead, cancellationToken);
         var colorRows = colors.Fidelity;
         var replaceAlpha = false;
-        if (unitAlpha)
+        if (unitColor)
+            colorRows = [.. colors.Fidelity, IgnoredColorRow(source, primitiveTarget, colors, cancellationToken)];
+        else if (unitAlpha)
         {
             var alphaRow = UnitAlphaRow(source, primitiveTarget, colors, cancellationToken);
             colorRows = [.. colors.Fidelity, alphaRow];
@@ -259,12 +270,12 @@ internal static class ModelGltfPrimitives
         }
 
         var fidelity = Combine(geometry.Fidelity, colorRows, cancellationToken);
-        if (colors.Colors is null && !replaceAlpha) return new ModelGltfPrimitiveResult(geometry.Primitive, fidelity);
+        if (colors.Colors is null && !replaceAlpha && !unitColor) return new ModelGltfPrimitiveResult(geometry.Primitive, fidelity);
         var lowered = geometry.Primitive;
         if (colors.Colors is not null && colors.Colors.Count != lowered.Vertices.Count)
             throw new InvalidDataException("Geometry and primary colors disagree about the retained vertex domain.");
         var result = new ScenePrimitive(lowered.Name,
-            ReplaceColors(lowered.Vertices, colors.Colors, replaceAlpha, cancellationToken),
+            ReplaceColors(lowered.Vertices, colors.Colors, replaceAlpha, unitColor, cancellationToken),
             lowered.Indices, lowered.MaterialIndex, colors.ColorEncoding, lowered.MorphTargets, lowered.ExtrasJson,
             lowered.SkinInfluences, lowered.Tangents, lowered.AdditionalTextureCoordinates, lowered.NormalMode)
         {
@@ -345,20 +356,51 @@ internal static class ModelGltfPrimitives
                     $"The consuming material declares that vertex alpha is not opacity, but glTF multiplies COLOR_0 alpha into base-color alpha. COLOR_0 alpha is therefore written as one: {replaced} of {source.Vertices.Count} vertices carry another source alpha (largest difference {largest:R}), whose meaning, such as a wind weight, is not drawn by glTF and is not carried. RGB is unchanged, so the drawn color and coverage follow the source."));
     }
 
+    /// <summary>Reports source RGBA that the material ignores and the coordinated writer replaces with one.</summary>
+    /// <param name="source">The original primitive, including any explicitly selected primary color stream.</param>
+    /// <param name="target">The exact primitive identity.</param>
+    /// <param name="colors">The already admitted color storage; unknown or nonfinite primary storage stays refused.</param>
+    /// <param name="cancellationToken">Cancels at bounded vertex intervals.</param>
+    /// <returns>Exact for all-one source RGBA; otherwise Dropped with changed-vertex count and source-component distance.</returns>
+    private static ModelFidelityRow IgnoredColorRow(ScenePrimitive source, SceneElementRef target,
+        ModelGltfVertexColorResult colors, CancellationToken cancellationToken)
+    {
+        var replaced = 0;
+        double largest = 0;
+        for (var vertex = 0; vertex < source.Vertices.Count; vertex++)
+        {
+            if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var color = colors.SourceAttributeIndex is null
+                ? source.Vertices[vertex].Color
+                : ModelGltfVertexColors.ReadSourceColor(source, vertex);
+            if (color == Vector4.One) continue;
+            replaced++;
+            largest = Math.Max(largest, Math.Max(Math.Max(Math.Abs(1d - color.X), Math.Abs(1d - color.Y)),
+                Math.Max(Math.Abs(1d - color.Z), Math.Abs(1d - color.W))));
+        }
+
+        return new ModelFidelityRow(target, IgnoredColorFeatureId,
+            replaced == 0 ? ModelFidelityOutcome.Exact : ModelFidelityOutcome.Dropped,
+            replaced == 0 ? "colors.ignored-rgba-unit" : "colors.ignored-rgba-omitted",
+            string.Create(CultureInfo.InvariantCulture,
+                $"The consuming material ignores vertex RGB and declares vertex alpha not to be opacity. COLOR_0 RGBA is written as one: {replaced} of {source.Vertices.Count} source vertices differ (largest source-component difference {largest:R}). Original vertex and attribute buffers remain unchanged in the input document; ignored values are not retained in output COLOR_0. Material color and opacity are unchanged. This is source-data omission, not a lighting-equivalence bound."));
+    }
+
     /// <summary>Streams color-only replacements into the primitive constructor's single owned vertex snapshot.</summary>
     /// <param name="vertices">The geometry lowerer's unchanged vertex order and non-color fields.</param>
     /// <param name="colors">The parallel owned linear colors from the original source stream, or null for legacy colors.</param>
     /// <param name="unitAlpha">Whether every written alpha becomes one because the material's vertex alpha is not opacity.</param>
+    /// <param name="unitColor">Whether the material ignores all RGBA, requiring the neutral output tuple.</param>
     /// <param name="cancellationToken">Cancels at each copied vertex.</param>
     /// <returns>Value-type vertices that differ only in Color; no intermediate complete vertex array is retained here.</returns>
     private static IEnumerable<SceneVertex> ReplaceColors(IReadOnlyList<SceneVertex> vertices,
-        IReadOnlyList<Vector4>? colors, bool unitAlpha, CancellationToken cancellationToken)
+        IReadOnlyList<Vector4>? colors, bool unitAlpha, bool unitColor, CancellationToken cancellationToken)
     {
         for (var index = 0; index < vertices.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var color = colors?[index] ?? vertices[index].Color;
-            yield return vertices[index] with { Color = unitAlpha ? color with { W = 1 } : color };
+            yield return vertices[index] with { Color = unitColor ? Vector4.One : unitAlpha ? color with { W = 1 } : color };
         }
     }
 }

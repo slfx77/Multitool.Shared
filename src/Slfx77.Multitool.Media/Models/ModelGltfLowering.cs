@@ -207,6 +207,10 @@ internal static class ModelGltfLowering
         ModelGltfImageWorkspace images, CancellationToken token)
     {
         if (primitive.PrimaryColorAttributeIndex is not { } colorIndex) return null;
+        if (ModelGltfMaterials.WritesUnitVertexColor(plan.Document, primitive.MaterialIndex))
+            return new ModelFidelityRow(target, ModelGltfVertexColors.ShadingFeatureId, ModelFidelityOutcome.Exact,
+                "colors.shading-ignored",
+                "The consuming material ignores vertex RGB and does not use vertex alpha for opacity. Output COLOR_0 is neutral RGBA one; no source vertex-color multiplication is performed or claimed. Source-value omission is reported separately by vertex-colors/ignored.");
         if (primitive.Attributes[colorIndex].ColorSpace == SceneColorSpace.Linear)
             return ModelGltfVertexShading.Apply(primitive, null, target, token);
         var binding = primitive.MaterialIndex is { } materialIndex

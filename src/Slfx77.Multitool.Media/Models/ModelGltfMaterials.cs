@@ -52,7 +52,8 @@ internal static class ModelGltfMaterials
     /// <param name="coordinateVertexAlpha">
     ///     Whether the enclosing writer writes COLOR_0 alpha as one on every primitive consuming a material for which
     ///     <see cref="WritesUnitVertexAlpha" /> is true. Without that promise such a material stays blocking, because glTF
-    ///     multiplies COLOR_0 alpha into coverage.
+    ///     multiplies COLOR_0 alpha into coverage. The same coordinated primitive calls also write RGBA one for
+    ///     <see cref="WritesUnitVertexColor" />; the promise includes that ignored-color lowering.
     /// </param>
     /// <param name="cancellationToken">Cancels material planning.</param>
     /// <returns>A material plan whose clockwise and vertex-alpha admission requires coordinated geometry lowering.</returns>
@@ -105,6 +106,17 @@ internal static class ModelGltfMaterials
     internal static bool WritesUnitVertexAlpha(ModelDocument source, int? materialIndex)
     {
         return Material(source, materialIndex)?.RenderState?.VertexColorUse is { } use && UnitVertexAlpha(use);
+    }
+
+    /// <summary>Reports the narrow routing that reads neither vertex RGB nor vertex alpha.</summary>
+    /// <param name="source">The original document supplying the material domain.</param>
+    /// <param name="materialIndex">The consuming primitive's material, or null for the glTF default.</param>
+    /// <returns>True only for Ignore, ordinary lighting, unit scale and non-opacity alpha.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The material index is outside the document.</exception>
+    internal static bool WritesUnitVertexColor(ModelDocument source, int? materialIndex)
+    {
+        return Material(source, materialIndex)?.RenderState?.VertexColorUse is { } use && UnitVertexColor(use);
     }
 
     /// <summary>Plans the same material rules with explicit caller promises of coordinated geometry conversion.</summary>
@@ -476,6 +488,18 @@ internal static class ModelGltfMaterials
         return source.Materials[index];
     }
 
+    /// <summary>Recognizes ignored RGB and non-opacity alpha under the established unit-scale lighting profile.</summary>
+    /// <param name="use">The authored routing, kept unchanged in the source document.</param>
+    /// <returns>True when coordinated RGBA-one output preserves drawn color and coverage.</returns>
+    private static bool UnitVertexColor(SceneVertexColorUse use)
+    {
+        return use is
+               {
+                   Source: SceneVertexColorSource.Ignore,
+                   Lighting: SceneVertexLightingMode.EmissiveAmbientDiffuse, UseAlphaForOpacity: false
+               } && use.NeutralScale == Vector4.One;
+    }
+
     /// <summary>Recognizes ordinary RGB modulation whose vertex alpha is declared not to be opacity.</summary>
     /// <param name="use">The source vertex-color routing.</param>
     /// <returns>True for ambient/diffuse RGB, emissive/ambient/diffuse lighting, unit scale and non-opacity alpha.</returns>
@@ -707,6 +731,10 @@ internal static class ModelGltfMaterials
                 Add(rows, index, "render-state/vertex-color-use", ModelFidelityOutcome.Converted,
                     "material.vertex-color-base-modulation",
                     "Ordinary COLOR_0 modulates base RGB and alpha with unit scale. Source lighting and color-space shading discrepancies remain separately classified.");
+            else if (coordinateVertexAlpha && UnitVertexColor(color))
+                Add(rows, index, "render-state/vertex-color-use", ModelFidelityOutcome.Converted,
+                    "material.vertex-color-ignore-to-unit",
+                    "The source reads neither vertex RGB nor vertex alpha. The enclosing writer writes COLOR_0 RGBA as one on every consuming primitive and reports replaced source values there (vertex-colors/ignored). Material color and opacity remain unchanged.");
             else if (coordinateVertexAlpha && UnitVertexAlpha(color))
                 Add(rows, index, "render-state/vertex-color-use", ModelFidelityOutcome.Converted,
                     "material.vertex-color-rgb-modulation",

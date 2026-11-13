@@ -7933,8 +7933,11 @@ def _build(ctx):
     _apply_billboards(ctx)
     _apply_reflected_faces(ctx)
     _make_layer_collections(ctx)
+    _progress("import_model: binding and presentation complete; attaching native states")
     _attach_native_states(ctx)
+    _progress("import_model: native states attached; applying document metadata")
     _apply_document_metadata(ctx)
+    _progress("import_model: document metadata applied")
     if _construction_version(ctx.manifest) == 17:
         _verify_armature_rest_channels(ctx)
     _make_animations(ctx)
@@ -8001,11 +8004,13 @@ def _retain_source_carrier(ctx):
 def _save(output_path):
     """Save the staged .blend (zstd-compressed) and confirm a non-empty file exists."""
     path = os.path.abspath(output_path)
+    _progress("import_model: saving blend file")
     result = bpy.ops.wm.save_as_mainfile(filepath=path, compress=True, check_existing=False)
     if "FINISHED" not in result:
         raise PackageError("Blender did not save '%s' (%s)." % (path, ", ".join(sorted(result))))
     if not os.path.isfile(path) or os.path.getsize(path) == 0:
         raise PackageError("Blender reported a save but '%s' is missing or empty." % path)
+    _progress("import_model: saved non-empty blend file")
 
 
 def _snapshot_null_tokens(chunks, references):
@@ -8125,7 +8130,9 @@ def _import(package_path, output_path):
         with tempfile.TemporaryDirectory(prefix="mt-import-", ignore_cleanup_errors=True) as directory:
             ctx = _BuildContext(manifest, package, directory)
             _build(ctx)
+            _progress("import_model: scene construction complete; retaining source carrier")
             _retain_source_carrier(ctx)
+            _progress("import_model: source carrier retained")
         _save(output_path)
         return _summary(ctx, output_path)
     finally:

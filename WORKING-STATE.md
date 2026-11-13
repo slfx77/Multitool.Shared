@@ -1,6 +1,6 @@
 # Shared Foundation completion record
 
-Updated November 12, 2026 (America/Chicago). **Target November 1; hard deadline
+Updated November 13, 2026 (America/Chicago). **Target November 1; hard deadline
 November 14. Whole milestones accepted: 1 of 6 (M1, October 24).** This is the one authoritative
 current checklist. The owner approved the deadline plan on October 23; earlier
 sequencing and status tables are historical references, not competing backlogs.
@@ -152,7 +152,36 @@ were active execution with recorded durations; source preparation continued whil
 serialized workloads ran. The current peer REA import window through23:00CST is
 explicit waiting for that peer, with no new root heavy run during the window.
 
-## Current work - November 12
+## Current work - November 13
+
+**November13 00:49 CST:** BMT `9730314356cb577603fad4dfc6ef9ced35b539bb`
+commits the finite authored FO76 material-swap expansion, complete original-material
+fallback when a swapped material is missing, handled native CLI input failure, and
+one equivalent unsigned placement expression. The actual selected cell uses the
+straight/island bases with MSWP0017F1AB; original ForestGrass01 replaces TEMP purple
+patches. Root inspected the same-camera1920-square before/after;161placed objects,
+zero missing models,90.923s/8.32GB peak. This is native near-terrain/static evidence,
+not original-game parity, GUI acceptance or saved GLB/Blender fidelity. Qualification:
+portable Fast41warnings/0errors182.02s;90focused cases pass with0skips8.217s;
+Windows Fast3warnings/0errors513.35s; missing-NIF CLI returns handled exit1/noPNG.
+The earlier88/90 fixture failure and interrupted portable r2 remain historical;
+the corrected fixture and current successful r3 replace neither history nor bounds.
+Scoped review: BMT docs/complexity/fo76-material-swap-callable-cost-20261113.json.
+
+The owner requested BMT build/launch; Windows GUI PID44960 is open for the owner.
+Do not stop it or overwrite loaded Windows outputs. Root has applied only the next
+three-path exact ESM dump selection correction and is building its separate portable
+CLI/test target. Its acceptance requires late-record/duplicate/offset tests and the
+original REFR00791944 at0x2EEC1A58; Windows regression waits for the loaded app to close.
+Two inherited test edits and untracked BMT AGENTS.md remain preserved. Shared/pins
+are unchanged. The material review delta is staged pending the prior framing intake;
+feedback and published questions remain intact.
+
+Full November14 delivery remains unlikely: current NMT/BMT Linux qualification,
+whole-clip Reporter bounds, remaining material/actor/domain strata, consolidated
+GUI/media acceptance and full quality closure remain open. M1 alone is closed1/6.
+No deadline extension, reduced scope or relaxed acceptance is assumed.
+
 
 **M1 remains the only closed milestone (1/6). Full completion by November 14 is
 unlikely with the remaining M4/M5/M6 obligations; scope and deadline are unchanged.**
@@ -164,7 +193,7 @@ All four clean consumer children now select Shared
 AWE `0c2cd7aee92e4259e17771bf6cfe62a653eb6cbe`,
 NMT `a39891481ba62e9797f97aa2e75743cf5fd06cdb`,
 OTV `82eae57961e9775dde6ac768b6120c9b336e4953`, and
-BMT `38a4db39ce45197fe461cdec25cb17718ccaaff9` (documentation after
+BMT `9730314356cb577603fad4dfc6ef9ced35b539bb` (FO76 material correction after
 GLTF validator6e04706f4 and projected native camera67538b2d6; pin adoption81b24a008).
 These are deliberate pin checkpoints, not blanket consumer acceptance. The Shared
 commit selectively includes four Reporter proof/test deltas; inherited refactors

@@ -168,9 +168,10 @@ The earlier88/90 fixture failure and interrupted portable r2 remain historical;
 the corrected fixture and current successful r3 replace neither history nor bounds.
 Scoped review: BMT docs/complexity/fo76-material-swap-callable-cost-20261113.json.
 
-The owner requested BMT build/launch; Windows GUI PID44960 is open for the owner
-at qualified material checkpoint973031435. Do not stop it or overwrite loaded
-Windows outputs. November13 01:03 CST: BMT00ffd40a4 commits the exact ESM dump
+The owner-requested BMT build/launch succeeded at qualified material checkpoint
+973031435. GUI PID44960 was responsive at01:12 and had exited by01:16 without
+Foundation input or stop commands. Recheck for another owner instance before
+writing Windows outputs. November13 01:03 CST: BMT00ffd40a4 commits the exact ESM dump
 selection correction. Portable Fast41warnings/0errors469.34s,19focused cases pass
 with0failures/skips10.004s, and original REFR00791944 resolves at0x2EEC1A58 with
 NAME001A9777 in3.506s. The post-test wrapper timing write failed after the successful
@@ -178,12 +179,30 @@ test process; source and obj/bin/test copies were reconciled without rerunning.
 Missing wrapper timing/peak metrics are not reconstructed. Windows regression stays
 open until a coherent batch can run after the owner closes the loaded application.
 Scoped review: BMT docs/complexity/esm-dump-exact-selection-callable-cost-20261113.json.
-Root heavy workloads are retired; coordinate the next SDK/native/REA slot through
-the canonical mailbox. Pending review-page framing/material intake remains the
+Root retains the serialized SDK/native slot for the FO4 empty-diffuse integration
+batch; coordinate peer SDK/native/REA starts through the canonical mailbox. Pending review-page framing/material intake remains the
 next source-only handoff; no duplicate render or unchanged Reporter/Linux retry.
 Two inherited test edits and untracked BMT AGENTS.md remain preserved. Shared/pins
 are unchanged. The material review delta is staged pending the prior framing intake;
 feedback and published questions remain intact.
+
+November13 01:23 CST: OTV97b575727a3755b352aa6df3bbfabd808ea80217 closes the
+named DLS public-input quality slice:5files,8reader/search methods,10constant-cost
+guards and16documented overloads. Initial cancellation still wins. Full portable/test
+10380warnings/0errors and Windows2582/0;66focused cases pass with0failures/skips.
+All9targeted CA1062 warnings are absent in both logs; broader diagnostic debt remains.
+The initial missing Full test-assets failure happened before compilation; the corrected
+locked restore preserved all4locks,4inherited files and Shared db050. Scoped review:
+OTV docs/complexity/dls-public-inputs-review-20261113.json. This does not close M6.
+
+FO4-DEFAULT-DIFFUSE11path candidate is integrated but unqualified at BMT00ffd40a4:
+existing typed empty lighting-slot defaults now reach native/CPU/GPU sprites and
+linear exports, with FO4-only thumbnail invalidation. Named missing images remain
+unchanged. Independent source review passes. One original1920-square church baseline
+from Windows973031435 is retained (43parts; original NIF a0891b01779e989670f8df9dad82978b05864334d8c71a8e8571b95b26a19043).
+Next: one combined affected portable/Windows build and focused/opt-in GPU/retail
+checks, then same-camera output comparison. Original-game visibility of the
+unresolved-material shapes remains unproved. No complete shader/game parity claim.
 
 Full November14 delivery remains unlikely: current NMT/BMT Linux qualification,
 whole-clip Reporter bounds, remaining material/actor/domain strata, consolidated

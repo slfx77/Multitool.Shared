@@ -746,6 +746,20 @@ analysis, recorded at `c24d4df3`. AMOD, sixteen-bit alpha approximation and orig
 hardware fidelity remain open. These functional results do not establish source
 authorship or change the PS2 files' licensing disposition.
 
+November 14, 2026 bounded F: recovery retained three exact NMT agent memory notes, with
+source paths, SHA-256 hashes and line anchors in
+`TestOutput/nmt-ps2-provenance-20261114/manifest.json`. The May 10-12 notes name session
+`7594b1f2-992e-4d7d-ac92-d67fa603abe6` and record interpreter changes using PCSX2
+references: per-draw cache invalidation cites `GSRendererSW.cpp:667`, and the added
+`WriteDepthToVram` cites `GSRegs.h:948-957`. The May 30 note names session
+`2697718d-e9d7-41a7-90f7-123f04f950ed` and records Z-swizzle/read/write helpers with
+explicit `WritePixel16Z` semantics. The owner recalled, "Possibly on F? I assume it did
+come from PCSX2." That remains recollection. Original creation transcripts were not
+found in the targeted locations; the notes document reference-guided changes but do not
+establish the extent of copied implementation. Existing PCSX2 GPL-3.0+ identification,
+references and historical notices remain; no permission, clearance or 0BSD eligibility
+is inferred.
+
 ### Packed sixteen-bit DDS serialization
 
 The owner-authorized 0BSD scope includes the fixed DDS header/mask and raw ushort

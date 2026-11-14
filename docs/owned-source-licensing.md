@@ -739,6 +739,13 @@ NMT also explicitly ignores AMOD at lines 42-44, whereas PCSX2 handles it at
 lines 1985-1986. These presentation differences are not eligibility evidence;
 no correction or fidelity acceptance is claimed here.
 
+Subsequent functional work, November 14: NMT `1a89630c` corrects the MMOD
+selector and preserves raw PSMCT32 alpha. The focused run passed 92 cases with
+two missing-original-capture skips; the unchanged source passed Full portable
+analysis, recorded at `c24d4df3`. AMOD, sixteen-bit alpha approximation and original
+hardware fidelity remain open. These functional results do not establish source
+authorship or change the PS2 files' licensing disposition.
+
 ### Packed sixteen-bit DDS serialization
 
 The owner-authorized 0BSD scope includes the fixed DDS header/mask and raw ushort

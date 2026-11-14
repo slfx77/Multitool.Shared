@@ -760,6 +760,24 @@ establish the extent of copied implementation. Existing PCSX2 GPL-3.0+ identific
 references and historical notices remain; no permission, clearance or 0BSD eligibility
 is inferred.
 
+November 14 conservative disposition: NMT
+`266d721aee32dc84c85846fc7eec3d9756fae94b` commits only `LICENSE.md` and
+`THIRD-PARTY-NOTICES.md`, both from clean baselines. The root grant now explicitly
+excludes the four `Ps2GsVram` files and six `GsGifInterpreter` files listed in the
+component notice from default 0BSD coverage. That notice records potential PCSX2
+derivation and the known upstream GPL-3.0-or-later identification without assigning
+a new license to these files or to the application. No README, implementation or
+build changed. The exact staged exception, base/post hashes and patch remain in
+`TestOutput/nmt-ps2-provenance-20261114/potential-derived-exclusion/`.
+
+The historical imported revision and copying extent remain unknown. Further
+transcript hunting is not a prerequisite for this conservative exclusion. The
+remaining gate is the applicable terms, including earlier THUG-attributed ancestry,
+combined-work/dependency compatibility, and qualification of matching-source,
+build-input and notice delivery for the selected binary. Existing owned-source
+grants and unrelated notices remain unchanged; this is not an app-wide GPL grant,
+an independent-authorship finding or distribution clearance.
+
 ### Packed sixteen-bit DDS serialization
 
 The owner-authorized 0BSD scope includes the fixed DDS header/mask and raw ushort

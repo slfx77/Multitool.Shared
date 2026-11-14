@@ -691,6 +691,54 @@ the eight hardware-map checks are not authorship evidence. No additional
 relicensing is made by this follow-up.
 
 
+#### NMT GIF interpreter comparison - November 13, 2026
+
+A bounded source comparison covered the six current `GsGifInterpreter` files
+(`.cs`, `.State.cs`, `.Vertex.cs`, `.TextureResolve.cs`, `.PixelPipeline.cs`, and
+`.Present.cs`) under NMT's `src/NeversoftMultitool/Core/Formats/GsDump/`. The local
+comparison sources are under NMT's `Sample/pcsx2/pcsx2/GS/`. The anchors below refer
+to those two roots and the source snapshot reviewed on November 13; the local
+PCSX2 source headers identify GPL-3.0+. This comparison does not replace the
+earlier four-file VRAM/map assessment or reopen the completed lineage search.
+
+- **Short expressions and explicit references:** `GsGifInterpreter.PixelPipeline.cs:683`
+  matches the minification predicate in `GSRegs.h:854`; its alpha-failure
+  condition at line 567 matches `GSRegs.h:785`. The attributed explanation at
+  lines 341-347 quotes the `modulate16` expression from `GSVector4i.h:1014` and its
+  high-multiply helper at lines 953-955; NMT's executable helper at lines 348-350
+  instead uses scalar `MathF.Floor` and clamping. These are concrete references
+  and short matches, not an independent-authorship finding.
+- **Register/vertex operations:** `GsGifInterpreter.State.cs:101-107` and
+  `GSState.cpp:1872-1888` use the equivalent TEX2 field mask, merge, and TEX0
+  handler. `GsGifInterpreter.Vertex.cs:112-120` explicitly references the three
+  duplicate-XY comparisons in `GSState.cpp:5970-5976`. Register-defined field
+  selection and a simple duplicate-vertex test account for these compact
+  similarities; they do not establish copying of a larger implementation.
+- **Different implementation structure:** NMT's scalar blend at
+  `GsGifInterpreter.PixelPipeline.cs:144-190` differs from the packed-channel,
+  SIMD and format-specialized flow in `Renderers/SW/GSDrawScanline.cpp:1451-1565`.
+  NMT's span parser at `GsGifInterpreter.cs:421-505` differs from the persistent
+  GIF-path state and handler dispatch in `GSState.cpp:3335-3495`. Its dictionary
+  texture cache at `GsGifInterpreter.TextureResolve.cs:15-39` and framebuffer
+  invalidation at `GsGifInterpreter.PixelPipeline.cs:7-83` differ from the
+  page-indexed entries and validity masks in
+  `Renderers/SW/GSTextureCacheSW.cpp:17-86`. NMT's list/barycentric rasterization at
+  `GsGifInterpreter.Vertex.cs:447-476` differs from the sorted scanline sections
+  in `Renderers/SW/GSRasterizer.cpp:883-950`.
+
+No nontrivial copied routine was established in these reviewed pairs. This is
+not proof of original authorship, a clean-room assertion, or distribution
+clearance. The creation history and applicable terms remain unresolved; retain
+the references, license identification and historical notices. No code or
+license was changed, and no build or map test was repeated for this assessment.
+
+**Separate fidelity finding:** `GsGifInterpreter.Present.cs:29` decodes MMOD bit 5,
+then line 139 selects per-pixel alpha when that bit is set.
+`Renderers/OpenGL/GSDeviceOGL.cpp:1989-1999` selects constant alpha when MMOD is 1.
+NMT also explicitly ignores AMOD at lines 42-44, whereas PCSX2 handles it at
+lines 1985-1986. These presentation differences are not eligibility evidence;
+no correction or fidelity acceptance is claimed here.
+
 ### Packed sixteen-bit DDS serialization
 
 The owner-authorized 0BSD scope includes the fixed DDS header/mask and raw ushort

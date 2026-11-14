@@ -778,6 +778,40 @@ build-input and notice delivery for the selected binary. Existing owned-source
 grants and unrelated notices remain unchanged; this is not an app-wide GPL grant,
 an independent-authorship finding or distribution clearance.
 
+November 14 bounded compatibility disposition (technical review only): the current
+NMT `src/NeversoftMultitool/packages.lock.json` separates the portable `net10.0`
+graph from the Windows graph. The portable graph has no Windows App SDK, Windows
+ML, WebView2 or Win2D dependency. The inspected permissive, selected Apache-2.0 and
+LGPL grant paths identify no additional portable GPLv3 compatibility conflict;
+this does not establish the PS2 inputs' grant or qualify a distribution.
+
+The remaining decisions are:
+
+- Establish an applicable grant for surviving THUG-attributed implementation, or
+  qualify its replacement. Unknown historical revision/copying extent remains
+  recorded; further transcript hunting is not the next acceptance action.
+- Determine whether the actual linked Windows App SDK 2.4.0 and Windows ML 2.1.74
+  components satisfy GPLv3's System Library criteria, or require additional
+  permission. The packaged App SDK and separate ML agreements' sections 3(b),
+  3(c)(ii) and 4(b) contain recipient-terms and modification restrictions. Their
+  Microsoft origin, notice delivery and included open-source exceptions do not
+  establish that determination for every component. This record assigns no
+  app-wide GPL grant and claims no legal clearance.
+- Bind each selected current NMT binary to its exact application/Shared source,
+  build inputs, component notices and native-image materials. The existing local
+  material manifest binds NMT Windows checkpoint `21ae41b377b59e900beec71c88aaf93e044dea60`,
+  not current source, and contains no NMT Linux binding.
+
+Reuse the current source-built MIT Win2D
+`1.4.0-multitool.source.x64.20261024.2`, Pfim 0.11.2 MIT notice, and Windows ML
+2.1.74 `SOURCE.md` with its pinned Eigen source/patches. Reuse the accepted native
+material bindings and Windows/Linux replacement checks; no unchanged relink run
+is required for this disposition. ImageSharp 3.1.12's recorded Apache-2.0 branch,
+external-tool separation and other existing grants remain unchanged. Exact source,
+package and delivery evidence is retained in [the dependency record](dependency-licenses.md)
+and [native-image guide](image-native-relink.md); their scoped evidence does not
+clear the combined Windows application or a future delivery.
+
 ### Packed sixteen-bit DDS serialization
 
 The owner-authorized 0BSD scope includes the fixed DDS header/mask and raw ushort

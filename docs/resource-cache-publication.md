@@ -172,25 +172,26 @@ performance/fidelity remain requirements of the existing program.
 
 ## Complete component callable review - November 15, 2026
 
-Reviewer: Codex agent `/root/nmt_mmod_defect_check`. This source-only review binds
+Reviewer: Codex agent `/root/nmt_mmod_defect_check`. The original source-only review binds
 to Shared revision `db860d081a12d039b9caa5e9f26ff8961381648f`; the four files below
 are unchanged from the initially reviewed revision `291ba6897aae8f23375be74eadca5d8b61c34d0f`.
-The working tree additionally corrects only the cache class's XML cost comment
-to distinguish retained capacity from live entries and include disposer costs
-and hash assumptions. Executable bodies, tests and dependencies are unchanged.
+That review corrected the cache class's XML cost comment to distinguish retained
+capacity from live entries and include disposer costs and hash assumptions. The
+November 15 callback-reuse update below extends this review for its changed bodies.
 
 - [ResourceResidencyCache.cs](../src/Slfx77.Multitool.Core/Lifetime/ResourceResidencyCache.cs)
 - [ResourceResidencyEntry.cs](../src/Slfx77.Multitool.Core/Lifetime/ResourceResidencyEntry.cs)
 - [ResourceResidencyPin.cs](../src/Slfx77.Multitool.Core/Lifetime/ResourceResidencyPin.cs)
 - [ResourceResidencySlot.cs](../src/Slfx77.Multitool.Core/Lifetime/ResourceResidencySlot.cs)
 
-The tables cover all 48 authored callables: 30 cache constructors/methods/explicit
-getters, 13 entry callables, four pin callables and the slot constructor. Every
+The tables cover all 50 authored callables: 31 cache constructors/methods/explicit
+getters, the callback-bundle constructor, 13 entry callables, four pin callables
+and the slot constructor. Every
 ordinary callable has a nonempty XML summary, including property summaries for
-explicit getters. The nine automatic properties on entry/slot types have no
+explicit getters. The 13 automatic properties on entry/slot/bundle types have no
 separate authored accessor bodies; their state contract is covered below. There
-are no authored local functions. The two closures created by `CreatePin` are
-included in that method and the named return/retain targets, not counted again.
+are no authored local functions. The two callback lambdas created by `CreatePinCallbacks` share one closure and
+are included in that method and the named return/retain targets, not counted again.
 
 ### Cost model and shared assumptions
 
@@ -238,10 +239,12 @@ listed after the tables; this is a derivation, not a new test result.
 | Constructor | Constant; O(1) empty collection objects | Validates positive byte/entry limits. Retains the comparer without invoking it; allocates no resource. |
 | `MaximumBytes.get`, `MaximumEntries.get`, `EntryCount.get`, `ReservedBytes.get`, `ResidentBytes.get`, `RetiringBytes.get`, `PinnedBytes.get`, `TotalBytes.get` | Constant | Thread check then scalar/collection count. Values remain observable after closure; pinned charge is a subset, not an addition to total charge. |
 | `Reserve` | Map + Q; O(1) new entry/optional slot, up to O(H) collection-growth allocation | Limits and generation exhaustion are checked before changing current ownership. Capacity preparation and key insertion precede candidate supersession and charge publication. Existing residents stay current; the prior pending entry becomes retiring. No resource is allocated or disposed. Rejected logical admission leaves the old candidate and charges unchanged; capacity may grow before a later failure. |
-| `TryAcquire` | Map + Q; O(1) returned pin/closures on success | Only current resident lookup is eligible. Missing keys return false/null; pending and retired entries are not discovered. Pin allocation precedes counters. |
-| `AcquirePreparedPin` | Constant; O(1) returned pin/closures | Requires an attached, exact current prepared candidate and an open cache. Does not publish or call key comparers. |
-| `CreatePin` | Constant; O(1) returned pin/closures | Rejects `int.MaxValue` pin count before allocation/mutation. Charges pinned bytes only on the first pin. Closures retain this exact entry and route to `ReturnPin`/`RetainPin`. |
-| `RetainPin` | Constant; O(1) returned pin/closures | Requires an existing live pin and attached resource. Permitted after replacement, removal or closure; never looks up a newer key owner. |
+| `TryAcquire` | Map + Q; O(1) returned pin; first pin also creates O(1) entry callbacks on success | Only current resident lookup is eligible. Missing keys return false/null; pending and retired entries are not discovered. Pin allocation precedes counters. |
+| `AcquirePreparedPin` | Constant; O(1) returned pin; first pin also creates O(1) entry callbacks | Requires an attached, exact current prepared candidate and an open cache. Does not publish or call key comparers. |
+| `CreatePin` | Constant; O(1) returned pin; first pin also creates O(1) entry callbacks | Rejects `int.MaxValue` pin count before allocation/mutation. Lazily creates the complete callback bundle before allocating the independent pin and changing counters. Charges pinned bytes only on the first active pin; callbacks remain reusable after all pins return. |
+| `CreatePinCallbacks` | Constant; O(1) bundle, closure and delegates once per pinned entry | Cold helper captures the exact cache/entry, never a particular pin. Separating it from `CreatePin` avoids allocating a capture on warmed calls. Construction invokes no callbacks. |
+| `PinCallbacks` constructor | Constant; O(1) bundle | Stores verify/return/retain delegates before publication; each returned pin still owns independent disposal state. |
+| `RetainPin` | Constant; O(1) returned pin; first pin also creates O(1) entry callbacks | Requires an existing live pin and attached resource. Permitted after replacement, removal or closure; never looks up a newer key owner. |
 | `Remove` | Map + Q; O(1) scratch | Detaches the exact slot, then retires at most its pending and resident entries. Returns no byte or entry capacity and invokes no disposer. |
 | `Attach` | Map, without Q; O(1) scratch, up to O(H) resource-set growth | Checks a current unattached reservation and unique resource reference before transfer. Rejection leaves the supplied resource caller-owned. Successful attachment precedes the caller's fallible initialization. |
 | `MarkPrepared` | Constant | Requires current reserved identity and an attached resource; changes readiness only. No publication or external callback. |
@@ -268,19 +271,20 @@ listed after the tables; this is a derivation, not a new test result.
 | Entry `Resource` expression getter | Constant | Forwards to `Borrow`; does not dispose or pin the resource. |
 | Entry `Attach` | Cache `Attach` bound | Sole transfer path; rejected incoming resource remains with its caller. |
 | Entry `MarkPrepared` | Constant | Forwards this exact token to the cache; no independent state machine. |
-| Entry `AcquirePreparedPin` | Constant; O(1) returned pin/closures | Uses the cache's exact prepared-identity checks and single pinned-charge accounting. |
+| Entry `AcquirePreparedPin` | Constant; O(1) returned pin; first pin also creates O(1) entry callbacks | Uses the cache's exact prepared-identity checks and single pinned-charge accounting. |
 | Entry `PublishPrepared` | Constant | Forwards the synchronous-ready decision without fabricating submission or retirement. |
 | Entry `OnSubmissionOutcome` | Constant | Forwards the actual outcome to `Report`; preserves one-shot, stale and closed-state handling. |
 | Entry `ReleaseAfterRetirement`, `Dispose` | Cache `ReleaseCore` bound individually | Both require caller-proven retirement of all users. Neither ordinary scope exit nor an abandoned replacement proves retirement of earlier uses. |
 | Pin constructor | Constant; O(1) token | Captures the resource and cache-owned verify/release/retain delegates; invokes none. |
 | Pin `Resource.get` | Constant | Verifies thread and this pin's disposal state. The same resource stays borrowable through key replacement/removal/cache closure. |
 | Pin `Dispose` | Constant | Verifies thread even on repeated disposal; calls the exact return delegate before marking itself disposed. A rejected return leaves the pin retryable. No resource disposal. |
-| Pin `Retain` | Constant; O(1) returned pin/closures | Checks this pin, then invokes exact-entry retention. A disposed source cannot borrow through another live pin. No key lookup or disposer. |
+| Pin `Retain` | Constant; O(1) returned pin; first pin also creates O(1) entry callbacks | Checks this pin, then invokes exact-entry retention. A disposed source cannot borrow through another live pin. No key lookup or disposer. |
 | Slot constructor | Constant; O(1) slot | Stores the key; `IsCurrent` starts true before insertion. Does not hash, publish or acquire a resource. |
 
 Entry automatic properties `Slot`, `CurrentState`, `AttachedResource`, `PinCount`
-and `PublicationResolved`, and slot automatic properties `Key`, `IsCurrent`,
-`Pending` and `Resident`, are constant-time field accessors without their own
+`CachedPinCallbacks` and `PublicationResolved`, slot automatic properties `Key`,
+`IsCurrent`, `Pending` and `Resident`, and callback-bundle getters `VerifyAccess`,
+`Release` and `Retain`, are constant-time field accessors without their own
 guards. Their internal callers own thread, identity and mutation validation.
 External callers cannot set this bookkeeping through the public token API.
 
@@ -308,3 +312,20 @@ completes the named four-file documentation/callable-cost review, not the whole
 review ledger, evaluated dependency/call graphs, resource implementation review,
 native retirement proof or real-game memory/pacing acceptance. No build or test
 was needed for this documentation-only addition.
+
+### Callback reuse - November 15, 2026
+
+Repeated exact-entry retention previously allocated a closure and delegates for
+every independent pin. The entry now lazily retains one callback bundle, while
+every borrow still allocates its own pin token. Unpinned entries allocate no
+bundle. The bundle captures no individual pin and adds O(1) retained metadata per
+entry, within the existing O(H + T) bookkeeping bound. Pin exhaustion is rejected
+before callback allocation; a later allocation failure changes no pin counters.
+Supersession, cache closure, thread/reentry checks and retirement rules are unchanged.
+
+Focused coverage adds lazy initialization, first-pin exhaustion, reacquisition
+after all pins return, and warmed prepared/resident retention loops using the
+current thread allocation counter. Each loop retains 4,096 escaping, independent
+pins and allows 96 bytes per pin plus 4 KiB, enough for the pin but below the old
+callback churn. This is an allocation regression gate, not a frame-time benchmark
+or proof that all viewer stutter is resolved. Execution results follow qualification.

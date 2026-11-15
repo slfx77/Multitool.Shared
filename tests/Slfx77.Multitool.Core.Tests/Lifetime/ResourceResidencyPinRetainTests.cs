@@ -28,6 +28,8 @@ public sealed class ResourceResidencyPinRetainTests
         replacement.PublishPrepared();
         var retained = source.Retain();
         var recording = retained.Retain();
+        Assert.NotSame(source, retained);
+        Assert.NotSame(retained, recording);
         Assert.Equal(ResourceResidencyState.Retiring, original.State);
         Assert.Same(originalResource, retained.Resource);
         Assert.Same(originalResource, recording.Resource);
@@ -215,6 +217,88 @@ public sealed class ResourceResidencyPinRetainTests
 
         using var retained = source.Retain();
         Assert.Equal(2, entry.PinCount);
+    }
+
+    /// <summary>Unpinned entries allocate no callback bundle, and returning every pin preserves callback reuse.</summary>
+    [Fact]
+    public void CallbacksAreLazyAndReusableAfterEveryPinReturns()
+    {
+        using var cache = new ResourceResidencyCache<string, ResourceResidencyTestResource>(100, 2);
+        var entry = Prepare(cache, "mesh", 20, new ResourceResidencyTestResource());
+        var unpinned = Prepare(cache, "unpinned", 30, new ResourceResidencyTestResource());
+        Assert.Null(entry.CachedPinCallbacks);
+        Assert.Null(unpinned.CachedPinCallbacks);
+
+        entry.PinCount = int.MaxValue;
+        try
+        {
+            Assert.Throws<InvalidOperationException>(() => entry.AcquirePreparedPin());
+            Assert.Null(entry.CachedPinCallbacks);
+            Assert.Equal(int.MaxValue, entry.PinCount);
+            Assert.Equal(0, cache.PinnedBytes);
+        }
+        finally
+        {
+            entry.PinCount = 0;
+        }
+
+        var first = entry.AcquirePreparedPin();
+        var callbacks = entry.CachedPinCallbacks;
+        Assert.NotNull(callbacks);
+        first.Dispose();
+        Assert.Equal(0, entry.PinCount);
+        Assert.Equal(0, cache.PinnedBytes);
+
+        using var second = entry.AcquirePreparedPin();
+        Assert.NotSame(first, second);
+        Assert.Same(callbacks, entry.CachedPinCallbacks);
+        Assert.Null(unpinned.CachedPinCallbacks);
+        Assert.Equal(1, entry.PinCount);
+        Assert.Equal(20, cache.PinnedBytes);
+    }
+
+    /// <summary>Warmed retains allocate independent pin objects without recreating entry-bound delegates.</summary>
+    /// <param name="publishFirst">Whether the original pin is acquired through resident lookup.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WarmRetainAndReturnAllocatesOnlyIndependentPins(bool publishFirst)
+    {
+        using var cache = new ResourceResidencyCache<string, ResourceResidencyTestResource>(100, 2);
+        var resource = new ResourceResidencyTestResource();
+        var entry = Prepare(cache, "mesh", 20, resource);
+        using var source = Acquire(cache, entry, publishFirst);
+        var retained = new ResourceResidencyPin<ResourceResidencyTestResource>[4096];
+        RetainAndReturn(source, retained);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+
+        RetainAndReturn(source, retained);
+
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        // A pin has four references and one bool: 56 bytes on x64. Allow 96 bytes per pin
+        // plus 4 KiB slack, still below a pin plus the former closure and captured delegates.
+        // The preallocated array makes every pin escape; neither assertions nor setup enter the counter.
+        Assert.InRange(allocated, 0L, (96L * retained.Length) + 4096);
+        Assert.NotSame(source, retained[0]);
+        Assert.NotSame(retained[0], retained[^1]);
+        Assert.Equal(1, entry.PinCount);
+        Assert.Equal(20, cache.PinnedBytes);
+        Assert.Equal(0, resource.Attempts);
+        GC.KeepAlive(retained);
+    }
+
+    /// <summary>Creates escaping pins and returns each on the same thread without allocating test bookkeeping.</summary>
+    /// <param name="source">Original pin retained throughout the loop.</param>
+    /// <param name="retained">Preallocated storage keeping each independent pin observable.</param>
+    private static void RetainAndReturn(ResourceResidencyPin<ResourceResidencyTestResource> source,
+        ResourceResidencyPin<ResourceResidencyTestResource>[] retained)
+    {
+        for (var index = 0; index < retained.Length; index++)
+        {
+            var pin = source.Retain();
+            retained[index] = pin;
+            pin.Dispose();
+        }
     }
 
     /// <summary>Acquires the original pin through the selected public candidate or resident path.</summary>

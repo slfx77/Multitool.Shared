@@ -270,10 +270,21 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
     private ResourceResidencyPin<TResource> CreatePin(ResourceResidencyEntry<TKey, TResource> entry)
     {
         if (entry.PinCount == int.MaxValue) throw new InvalidOperationException("Resource pin counts are exhausted.");
-        var pin = new ResourceResidencyPin<TResource>(entry.AttachedResource!, VerifyAccess,
-            () => ReturnPin(entry), () => RetainPin(entry));
+        var callbacks = entry.CachedPinCallbacks ??= CreatePinCallbacks(entry);
+        var pin = new ResourceResidencyPin<TResource>(entry.AttachedResource!, callbacks.VerifyAccess,
+            callbacks.Release, callbacks.Retain);
         if (entry.PinCount++ == 0) _pinnedBytes += entry.AllocationBytes;
         return pin;
+    }
+
+    /// <summary>Creates exact-entry callbacks only for the first pin, before any pin count changes.</summary>
+    /// <param name="entry">Immutable entry identity retained by every callback in this bundle.</param>
+    /// <returns>Callbacks shared by independent pins on this exact entry.</returns>
+    private PinCallbacks CreatePinCallbacks(ResourceResidencyEntry<TKey, TResource> entry)
+    {
+        // Keep captures in this cold helper: a lambda in CreatePin would allocate its closure on
+        // every call even when the entry already has callbacks. Each pin still has its own disposal state.
+        return new PinCallbacks(VerifyAccess, () => ReturnPin(entry), () => RetainPin(entry));
     }
 
     /// <summary>Duplicates an existing exact-entry borrow without requiring current visibility or an open cache.</summary>
@@ -537,5 +548,29 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
     {
         if (Environment.CurrentManagedThreadId != _threadId)
             throw new InvalidOperationException("Resource residency belongs to its creating thread.");
+    }
+
+    /// <summary>Retains invariant ownership callbacks without retaining an individual pin or resource value.</summary>
+    internal sealed class PinCallbacks
+    {
+        /// <summary>Creates a complete bundle before the entry publishes it or changes its pin accounting.</summary>
+        /// <param name="verifyAccess">Checks the cache's creating thread.</param>
+        /// <param name="release">Returns one pin to this exact entry.</param>
+        /// <param name="retain">Acquires a separate pin on this exact entry.</param>
+        internal PinCallbacks(Action verifyAccess, Action release, Func<ResourceResidencyPin<TResource>> retain)
+        {
+            VerifyAccess = verifyAccess;
+            Release = release;
+            Retain = retain;
+        }
+
+        /// <summary>Gets the creating-thread check shared by this entry's pins.</summary>
+        internal Action VerifyAccess { get; }
+
+        /// <summary>Gets the callback returning one independent borrow.</summary>
+        internal Action Release { get; }
+
+        /// <summary>Gets the callback acquiring one independent borrow.</summary>
+        internal Func<ResourceResidencyPin<TResource>> Retain { get; }
     }
 }

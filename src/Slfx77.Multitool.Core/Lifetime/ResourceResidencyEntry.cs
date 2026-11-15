@@ -92,6 +92,9 @@ public sealed class ResourceResidencyEntry<TKey, TResource> : ISubmissionPartici
     /// <summary>Gets or sets the active borrow count without storing individual pins in the cache.</summary>
     internal int PinCount { get; set; }
 
+    /// <summary>Gets or sets exact-entry callbacks allocated lazily before this entry's first pin.</summary>
+    internal ResourceResidencyCache<TKey, TResource>.PinCallbacks? CachedPinCallbacks { get; set; }
+
     /// <summary>Gets or sets whether synchronous publication or one submission outcome resolved this candidate.</summary>
     internal bool PublicationResolved { get; set; }
 

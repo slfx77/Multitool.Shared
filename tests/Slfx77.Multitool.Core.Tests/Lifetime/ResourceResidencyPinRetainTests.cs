@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Lifetime;
 using Xunit;
 
@@ -221,6 +222,8 @@ public sealed class ResourceResidencyPinRetainTests
 
     /// <summary>Unpinned entries allocate no callback bundle, and returning every pin preserves callback reuse.</summary>
     [Fact]
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
+        Justification = "Prepare transfers both resources to the cache; its using lifetime releases them after the pins return.")]
     public void CallbacksAreLazyAndReusableAfterEveryPinReturns()
     {
         using var cache = new ResourceResidencyCache<string, ResourceResidencyTestResource>(100, 2);
@@ -262,6 +265,8 @@ public sealed class ResourceResidencyPinRetainTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
+        Justification = "Prepare transfers the resource to the cache; its using lifetime releases it after the source pin returns.")]
     public void WarmRetainAndReturnAllocatesOnlyIndependentPins(bool publishFirst)
     {
         using var cache = new ResourceResidencyCache<string, ResourceResidencyTestResource>(100, 2);

@@ -1,6 +1,6 @@
 # Shared Foundation completion record
 
-Updated November 14, 2026 (America/Chicago). **Target November 1; hard deadline
+Updated November 15, 2026 (America/Chicago). **Target November 1; hard deadline
 November 14. Whole milestones accepted: 1 of 6 (M1, October 24).** This is the one authoritative
 current checklist. The owner approved the deadline plan on October 23; earlier
 sequencing and status tables are historical references, not competing backlogs.
@@ -197,6 +197,18 @@ build time or completed development. Current builds/tests are serialized; source
 review and documentation continue alongside the single heavy job. November14 work
 continues within the existing deadline, but the precise open obligations above
 remain a delivery gap rather than an assumed extension.
+
+## Current work - November 15
+
+- **2026-11-15T00:00:00-06:00 - November 14 delivery deadline MISSED.**
+  The entire approved plan was not delivered by its hard deadline. M1 remains the only closed milestone (1/6); checklist groups1/4/7 are accepted and the other21unequal groups remain open, not a completion percentage. The exact unfinished requirements and acceptance failures remain in the single checklist above and the November14 23:43 gap report below. No deadline extension, scope reduction, tolerance relaxation or automatic acceptance is asserted. Work continues under the existing authorization and priorities. Active implementation/qualification and waiting remain distinguished; the owner's active game prevents GUI/GPU checks, and the unchanged2GiB Linux limitation is not retried.
+
+- **2026-11-15T00:04:00-06:00 - S2 revision2 source review completed; adoption still held.**
+  Read Bethesda's November14 23:51 delivery and November15 00:00 documentation update. Independent source review and integrator inspection found no concrete defect in the two requested corrections: grid resolution adds no wait, reuses only a same-world snapshot, coalesces the cached Ready task's follow-up, and guards only View-row application by world identity and cell size. Merged-model reconciliation remains before that guard. Eventual saved rows and a Merged rebuild acting as a new world's first grid are explicitly accepted source behavior. All six staged files match the manifest (SHA ae56ac5cfec21c26de0a764c844d7180b265284ac9fac5b8e2c346314902677c); this is not build/test/native acceptance. S2 stays staged until the existing P4 R61/global-memory/Morrowind-FO76 motion and affected-application gates pass. Documentation-only BMT f4ca8c30c/f7f108d8b follows source checkpoint3b8321270; runtimeb13 is unchanged. No owner-page publication requested.
+
+- **2026-11-15T00:04:00-06:00 - SSE continuation investigation has a concrete native timing difference; no production change.**
+  BMT TestOutput/sse-idle-continuation-20261114 retains bounded original-executable reads against SHA846efccf0c1374d71f892907f46549560f2fcb0a75cb87a3eed438baa0f1402f. RTTI connects hkbClipGenerator to vtable1419e3418 and hkaDefaultAnimationControl to141a09e38. The latter's slot4 at140bf61f0 uses separate SUBSS/ADDSS/MULSS/DIVSS rounding; copying the existing x86 double-intermediate clock would be wrong. One synthetic arithmetic discriminator differs at update10 (0x3e1e0989 versus0x3e1e0988); it is not a game-motion sample. Original clip update140ae8210 copies the old clip time into the control, calls140aea1b0, then directly writes the next local time only when clip byte+104 is zero; the helper's mode1 path dispatches control slot4. Activation140ae7b20 passes maxCycles2 to constructor140bf5ca0, which zeroes the counters. No complete continuation qualification yet: speed/start/reset helper semantics, exact selected-state transition metadata and event-bound semantics still need qualification; do not enable PreparedPlayback by deleting the static-only guard.
+  Three retained-project, no-auto-analysis native reads finished in20.136/13.319/12.615 seconds, peak job about1.324GiB under4GiB/180CPU-second bounds. One initial metadata selection refused a leaf without unwind data before any Ghidra launch; its observed entry/final return was then bounded explicitly. The first15-byte activation fragment's decompiler output extended beyond its window and is not evidence; the second read's complete contiguous original assembly replaces it. Unselected calls and tail jumps remain unknown. All analysis children are retired, no GUI/GPU/SDK run and no settings change. Four-hour decision checkpoint remains03:48CST; next work is the named clock helpers and exact transition-array metadata, not a new architecture survey.
 
 ## Current work - November 14
 

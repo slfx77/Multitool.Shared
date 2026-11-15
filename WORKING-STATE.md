@@ -200,6 +200,24 @@ remain a delivery gap rather than an assumed extension.
 
 ## Current work - November 15
 
+- **NMT published Linux CLI - November15, NMT9bdf3624 / Shared61eaa714.**
+  Corrected the publish invocation after an early RID/locked-restore failure:
+  Full locked graph restore, then Full linux-x64 publish without another restore.
+  Publish passed in364.10s. Actual Ubuntu-Local published help/capabilities and the
+  original Pigeon mesh export passed in10s; Khronos found no errors or warnings.
+  Current local native-material binding passed. Task-started WSL retired normally;
+  no settings changed. Existing logs/result: NMT/TestOutput/current-linux-delivery-20261115.
+  Full Linux analysis, complete notice/source-delivery review and distribution terms
+  remain open. The earlier current Linux Fast source-build pass remains credited.
+
+- **Viewer memory recovery source complete, uncompiled - November15.** Seventeen
+  implementation/test files complete sustained-Watch progress using current-demand
+  identities, existing dwell and retirement gates. Inactive-history traversal was
+  removed in the one source review. Requested radius/exact-mode behavior is retained.
+  Keep these changes for the complete S2-S5 integration build; no separate leaf build
+  or acceptance bundle. Actual settlement and Morrowind/FO76 motion remain open.
+
+
 - **Mobile generated floor plans - November15, BMT9e0f9b439.** Complete generator,
   map/browser/inspection and CLI integration was coded before its first build.
   Fast portable passes (279.45s,52warnings,0errors);177selected cases pass with no

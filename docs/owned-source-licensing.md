@@ -881,7 +881,8 @@ checks where unchanged. No legal clearance or release acceptance is asserted.
 The selected NMT `9bdf3624` / Shared `61eaa714` Linux output passes the locked Full
 Windows-hosted cross-publish, actual Ubuntu published CLI and original Pigeon mesh
 export, and Khronos validation without errors or warnings. Separate actual Linux
-Fast source builds and 63 focused cases pass; Full Linux analysis remains open.
+Fast source builds and 63 focused cases pass. Linux-hosted Full analysis was not run;
+the source/analysis requirement disposition below explains the covered scope.
 Six assembly/PDB checks, 45 authored/package notice bindings, 46 published external
 files and the existing native-material binding pass for this selection.
 
@@ -902,7 +903,26 @@ inventory, source tree or retained backup binary was created by this check.
 
 This closes the selected local application-source/notice delivery and modified-IDCT
 rebuild checks. It does not settle the imported-code grants, combined-work eligibility,
-Windows component questions, Full Linux analysis or final application acceptance.
+Windows component questions, outstanding diagnostic remediation or final application
+acceptance.
+
+The original [M6.6 and R2 requirements](program.md) separately require current
+analyzer triage and actual platform execution. Neither requires repeating the same
+analyzers on each compiler host. The [analyzer policy](analyzer-profiles.md) requires
+Full for publication and CI while retaining source generation in Fast builds.
+For this NMT selection, the Windows Full `linux-x64` publication and Ubuntu Fast
+source/test builds use the same `9bdf3624` / `61eaa714` source selection and SDK
+10.0.401. The retained run compared Full/Fast restored targets and libraries.
+Source inclusion and GUI constants are selected by target framework; inspection
+found no Linux-host-only compilation branch in the relevant project files.
+The Full publication covers Linux RID, trimming and single-file analysis; Ubuntu
+compilation, focused tests and published CLI execution cover the Linux host.
+
+Consequently, another Linux-hosted Full run is not an independent missing gate for
+this checkpoint. This credits the existing complementary checks, not a new run or
+a clean diagnostic baseline. Required warning remediation, broader callable review,
+GUI workflows and distribution terms remain open. Changed sources, generated inputs
+or platform-specific compilation still require their affected checks.
 
 ### Packed sixteen-bit DDS serialization
 

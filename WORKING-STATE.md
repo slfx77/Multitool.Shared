@@ -5495,15 +5495,79 @@ was rewritten, media copied or browser forcibly reloaded for this update.
 
 ## Execution discipline
 
+### November 15 delivery correction
+
+The November 14 deadline was missed. M1 alone remains accepted (1/6).
+Foundation owns the scheduling failure: component work and repeated qualification
+continued without closing the planned application workflows. Existing acceptance
+criteria, all original scope, and the required quality/platform checks remain.
+No replacement completion date is implied.
+
+A bounded sample of 40 completed receipts in nine November 13-15 batches totals
+4h21m47s: 13 BMT builds (3h16m07s), eight NMT builds (37m40s), 14 BMT/NMT test
+runs (11m07s), one Shared build/test pair (2m40s), one NMT publish/delivery batch
+(12m06s), and two native actor runs (1m47s). Selected receipt intervals do not
+overlap. This is not a full-project labor account; cancelled/active/unselected
+runs, investigation, preparation and waiting are excluded. Three adjacent memory
+admission batches alone used six Full builds (63m17s) and 29.8s of focused tests.
+The actor workflow had four builds (70m26s) and three failed test receipts before
+its final native checks. References remain in existing BMT TestOutput batches
+texture-pressure-20261115, geometry-memory-admission-20261115,
+terrain-memory-admission-20261115 and sse-actor-workflow-20261114; NMT
+nmt-sfd-cleanup-20261114 retains the additional diagnostic-correction round.
+The Mobile staging-helper wait from 05:03 until the 13:05 release was about eight
+elapsed hours. The usage interruption was external; the unnecessarily broad
+reservation was Foundation-controlled. Its subsequent helpers took about one
+second and at most 28 MiB. Do not count that wait as active development.
+
+Effective immediately:
+
+- Keep the existing two feature lanes plus one quality/platform track. Each lane
+  must name one user-visible acceptance gate, its remaining actions, next actual
+  application/original-data check and estimated active hours before new work.
+  Prioritize dependencies blocking ready work; a component pass is not a gate closure.
+- Use the supported Fast or Development affected-target build and focused tests
+  for implementation iterations. Run Full analysis/platform rounds at coherent
+  workflow acceptance candidates, mandatory publish/pack/CI gates and final
+  qualification. Never disable a Full guard. Do not run another broad round for
+  unchanged behavior, documentation, or a merely new checkpoint identifier.
+- Check original fixture selection and expected behavior early. Schedule the
+  representative application check as soon as prerequisites and permission allow,
+  before expanding adjacent components. Batch related fixes for the same workflow.
+- Use one designated independent review for a risk-bearing batch; repeat it only
+  for changed behavior, a concrete unresolved finding, or a required quality check.
+  Retain existing source-bound reviews. No review-of-review chain or duplicate
+  manifests/receipts unless a demonstrated failure requires one. Record the result
+  once in this checklist; historical detail belongs in existing logs/references.
+- Separate canonical source freezes from workload admission. Serialize only the
+  constrained heavy SDK/native/GPU/WSL jobs. Already-capped staging-only helpers
+  may proceed alongside them. Reservations name the job, owner and retirement or
+  timeout condition; an interrupted chat must not leave safe peer work blocked.
+- Enforce the existing four-hour decision and eight-hour approach-change rules
+  using active time, without restarting the clock for each related subcomponent.
+  At the checkpoint choose a bounded next test/implementation, an alternative,
+  or an explicit blocking decision. Continue independent work.
+- Report gates closed, exact remaining acceptance failures, active execution time,
+  external waiting and forecast changes. Do not substitute commit/test counts for
+  delivered workflows. Estimate the remaining dependency chain before proposing
+  another whole-scope completion date; do not silently extend the missed deadline.
+
+Current sequence: finish the already-running BMT fourteen-path qualification;
+then use the same bounded R61 check to assess honest terrain demand and changed
+light preparation. Mobile GEN+PLAN is READY for one combined integration batch,
+not separate unused-component builds. NMT Full Linux cross-publish/runtime scripts
+are prepared for the serialized quality slot. No additional feature lane opens.
+
+
 - Work in canonical main checkouts and exact submodule pins. Use explicit-path
   Git checkpoints; preserve unrelated work and genuine third-party obligations.
 - Compile affected targets once per coherent integration batch; focused tests
   once, then only repeat for changes, failures or a concrete unresolved concern.
   Run comprehensive checks at integrated candidates and final qualification.
 - Serialize heavy work under existing memory limits. Background builds during
-  gaming are authorized when limits pass. The owner explicitly reopened GUI
-  testing October25 while away; this permission persists until withdrawn. Keep
-  Windows memory checks local. Do not start WSL implicitly.
+  gaming are authorized when limits pass. Current desktop testing requires the
+  applicable user authorization; historical away windows are not fresh permission.
+  Keep Windows memory checks local. Do not start WSL implicitly.
 - Time uncertain investigations: decision at four working hours; after eight
   hours without measurable progress, change approach or report the blocking
   decision while independent work continues. Waiting time is not active work.

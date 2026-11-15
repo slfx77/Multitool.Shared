@@ -840,9 +840,9 @@ original-console or GUI rendering acceptance.
 Current NMT `9bdf3624` changes only its Shared pin to
 `61eaa71472c9aada1439bd31c7660610e08c5580`. That revision adds the read-only
 `ByteArenaAllocator.PlanAllocation` query and tests; NMT has no call to it.
-No NMT rebuild or new binary qualification is claimed after this pin adoption.
-The preceding build/test evidence remains bound to `b13c6335`, and neither
-checkpoint refreshes the separate Windows publication/material binding above.
+The pin-only commit itself did not rebuild or qualify a new binary. Its preceding
+build/test evidence remains bound to `b13c6335`; the subsequent Linux qualification
+below does not refresh the separate Windows publication/material binding above.
 
 This adapter replacement does not establish a clean-room process, exclusive
 authorship, permission or distribution clearance. Its range predicates preserve
@@ -857,10 +857,37 @@ Existing grants, exclusions and notices are unchanged.
 The remaining delivery actions above also stand: determine actual Windows App
 SDK 2.4.0/Windows ML 2.1.74 System Library eligibility or obtain the applicable
 additional permission; bind the selected current application/Shared source,
-build inputs, notices and native materials to any new delivery; and qualify
-current NMT Linux delivery. Reuse the recorded native materials and replacement
-checks where unchanged. No new provenance hunt, unchanged relink, legal clearance
-or release acceptance is asserted by this documentation checkpoint.
+build inputs, notices and native materials to any new delivery. The selected Linux
+binding is now qualified below. Reuse the recorded native materials and replacement
+checks where unchanged. No legal clearance or release acceptance is asserted.
+
+#### Current Linux source delivery - November 15, 2026
+
+The selected NMT `9bdf3624` / Shared `61eaa714` Linux output passes the locked Full
+Windows-hosted cross-publish, actual Ubuntu published CLI and original Pigeon mesh
+export, and Khronos validation without errors or warnings. Separate actual Linux
+Fast source builds and 63 focused cases pass; Full Linux analysis remains open.
+Six assembly/PDB checks, 45 authored/package notice bindings, 46 published external
+files and the existing native-material binding pass for this selection.
+
+The existing matching archive and manifest were moved, without another copy, to
+`_local-delivery-20261111/NeversoftMultitool-9bdf3624/source` beside the selected
+`linux-x64` output. Its `APPLICATION-SOURCE.md` provides relative links, exact
+identities and corrected rebuild instructions. The captured source remains unchanged;
+NMT documentation commit `5c43a010` corrects the restore/RID guidance separately.
+
+The required modified-MDEC workflow also passes: the actual application rebuilt in
+Ubuntu after one diagnostic `Idct1D` expression change, and the existing authored
+fixture changed 162 of 768 RGB bytes. Restoring the original source and binaries
+restored the original pixel and assembly hashes. The app rebuild took 86.46 seconds;
+the whole batch took 95.73 seconds. Published output was untouched. Ordinary logs
+and the tiny reproducer remain in NMT's existing
+`TestOutput/current-linux-delivery-20261115/modified-idct` directory. No duplicate
+inventory, source tree or retained backup binary was created by this check.
+
+This closes the selected local application-source/notice delivery and modified-IDCT
+rebuild checks. It does not settle the imported-code grants, combined-work eligibility,
+Windows component questions, Full Linux analysis or final application acceptance.
 
 ### Packed sixteen-bit DDS serialization
 

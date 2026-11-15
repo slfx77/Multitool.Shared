@@ -200,6 +200,37 @@ remain a delivery gap rather than an assumed extension.
 
 ## Current work - November 14
 
+- **2026-11-14T21:13:00-06:00 - Broader SSE actor investigation checkpoint.**
+  Source inspection began about20:38; no production change or acceptance is
+  claimed. The installed SSE master independently confirms Addvar00013255,
+  male Nord, weight75, with MerchantClothesOutfit01NoHat0007144A. Its boots and
+  torso addons00042239/00042238 enable male endpoint pairing and declare no
+  clothing texture-set override. All ten body/hands/feet/boots/outfit endpoint
+  members were found in original Skyrim - Meshes0.bsa, extracted exactly and
+  inspected by the existing CLI. All are BS100 with matching per-pair vertex/
+  face counts; this does not prove interpolation, correspondence or final slot
+  visibility. Inputs and metadata are under BMT TestOutput/
+  sse-interior-weight-20261114/source-inspection/endpoint-members.json.
+  Original SkyrimSE.exe1.7.104.0 SHA846efccf0c1374d71f892907f46549560f2fcb0a75cb87a3eed438baa0f1402f
+  has a confirmed body-morph type registration, GetRTTI leaf140FEAF50 and
+  constructor140FEAC00. These do not establish the interpolation routine.
+  Two REA cold imports reached their330s startup deadlines (11minutes combined);
+  the second, restricted to one byte-identical code page, still analyzed retained
+  unrelated exception/RTTI data. Neither returned procedure evidence or confirmed
+  an out-of-memory error. Both sessions and native leases were closed. Smaller
+  guarded PE inspections succeeded in25.826s,9.075s,9.359s and9.745s; no game,
+  desktop, GPU or Windows setting was changed. Do not repeat these cold imports;
+  next use a bounded no-auto-analysis read of the actual interpolation range.
+  Addvar's next separate guard is male dagger/no-shield startup context(2,0),
+  whereas the current SSE pose qualification admits only(1,10). Its selected
+  graph path and armor-adjusted value need original-source qualification before
+  admission. Interior weights, this pose and the final native portrait stay open.
+  Bethesda review74/post23 now quote the corrected P4 trigger and all remaining
+  acceptance gaps; Lydia's review72 publication is recorded below. BMT source,
+  HEADcc687c4e0 and runtimeb13c6335 remain unchanged; all heavy work is retired.
+  M1 alone remains1/6, and fullNovember14 delivery remains infeasible without
+  unauthorized scope reduction. No deadline extension or milestone closure.
+
 - **2026-11-14T20:35:00-06:00 - BMT live-memory source checkpoint qualified.** Commit
   `cc687c4e04a060440eb1ea09711cb56725f8fa3c` owns25 source/test/resource paths
   plus the scoped review; all three inherited files, three dependency locks and
@@ -248,9 +279,10 @@ transparency; original-game appearance equivalence is not claimed.
 Only22 owned source/test paths and two scoped callable reviews are committed.
 Reviews: BMT docs/complexity/sse-actor-composition-20261114.json and
 sse-initial-pose-20261114.json. Evidence: TestOutput/sse-actor-workflow-20261114.
-The new owner card is ready in Shared TestOutput/owner-review-intake/
-20261114-sse-lydia-thumbnail after the existing intake check passed. Bethesda alone
-publishes it; existing feedback is preserved. No GUI/WSL/settings change.
+Bethesda published the new owner card as review update72 at18:54 on November14
+from Shared TestOutput/owner-review-intake/20261114-sse-lydia-thumbnail. The
+existing intake check passed and all66 existing answers were preserved. No
+GUI/WSL/settings change.
 Full Windows analysis, broader SSE behavior/export and whole-scope quality stay open.
 M1 alone remains1/6; full November14 delivery remains unattainable with the exact
 remaining requirements below, without scope reduction or deadline extension.

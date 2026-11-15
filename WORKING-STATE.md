@@ -207,8 +207,11 @@ remain a delivery gap rather than an assumed extension.
   original Pigeon mesh export passed in10s; Khronos found no errors or warnings.
   Current local native-material binding passed. Task-started WSL retired normally;
   no settings changed. Existing logs/result: NMT/TestOutput/current-linux-delivery-20261115.
-  Full Linux analysis, complete notice/source-delivery review and distribution terms
-  remain open. The earlier current Linux Fast source-build pass remains credited.
+  The existing source/PDB check and notice comparison now pass: six assemblies,
+  45 source/package notice bindings and 46 published external files. No new inventory
+  bundle was retained. Application-source recipient guidance and the required modified
+  MDEC rebuild demonstration remain open, along with Full Linux analysis and terms.
+  The earlier current Linux Fast source-build pass remains credited.
 
 - **Viewer memory recovery source complete, uncompiled - November15.** Seventeen
   implementation/test files complete sustained-Watch progress using current-demand

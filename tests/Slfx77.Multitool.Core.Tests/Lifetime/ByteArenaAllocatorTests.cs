@@ -53,6 +53,74 @@ public sealed class ByteArenaAllocatorTests
         Assert.True(arena.IsBlockEmpty(0));
     }
 
+    /// <summary>An oversized query cannot leave a virtual slot, peak or identity that changes a later small allocation.</summary>
+    [Fact]
+    public void ColdPlanDoesNotPublishAnOversizedSlot()
+    {
+        var arena = new ByteArenaAllocator(256);
+        Assert.Equal((0, 528L), arena.PlanAllocation(513));
+        Assert.Equal((0, 256L), arena.PlanAllocation(16));
+        Assert.Equal(0, arena.BlockCount);
+        Assert.Equal(0, arena.AllocationCount);
+        Assert.Equal(0L, arena.AllocatedBytes);
+        Assert.Equal(0L, arena.PeakAllocatedBytes);
+
+        var allocation = arena.Allocate(16);
+        Assert.Equal(0, allocation.BlockIndex);
+        Assert.Equal(256L, arena.BlockSizeOf(0));
+        Assert.Equal(0L, allocation.Offset);
+        Assert.Equal(1UL, allocation.AllocationId);
+        Assert.Equal(16L, arena.PeakAllocatedBytes);
+    }
+
+    /// <summary>A nonmutating plan uses the same global best fit while preserving the larger empty slot.</summary>
+    [Fact]
+    public void PlanSelectsTheTightestExistingSpanWithoutConsumingIt()
+    {
+        var arena = new ByteArenaAllocator(256);
+        var whole = arena.Allocate(256);
+        var partial = arena.Allocate(200);
+        arena.Free(whole);
+
+        Assert.Equal((1, 256L), arena.PlanAllocation(33));
+        Assert.Equal((1, 256L), arena.PlanAllocation(48));
+        Assert.Equal(2, arena.BlockCount);
+        Assert.Equal(1, arena.AllocationCount);
+        Assert.Equal(208L, arena.AllocatedBytes);
+        Assert.Equal(464L, arena.PeakAllocatedBytes);
+        Assert.Equal(48L, arena.FreeBytesInBlock(1));
+        Assert.True(arena.IsBlockEmpty(0));
+        Assert.Equal(ByteArenaLiveness.Live, arena.QueryLiveness(partial));
+
+        var actual = arena.Allocate(33);
+        Assert.Equal(1, actual.BlockIndex);
+        Assert.Equal(208L, actual.Offset);
+        Assert.Equal(partial.AllocationId + 1, actual.AllocationId);
+        Assert.True(arena.IsBlockEmpty(0));
+    }
+
+    /// <summary>Queries retain dedicated slot extents and reject malformed sizes without changing placement.</summary>
+    [Fact]
+    public void PlanRetainsDedicatedExtentAndRejectsInvalidSizesWithoutMutation()
+    {
+        var arena = new ByteArenaAllocator(256);
+        var dedicated = arena.Allocate(513);
+        arena.Free(dedicated);
+        Assert.Equal((0, 528L), arena.PlanAllocation(16));
+        Assert.Throws<ArgumentOutOfRangeException>(() => arena.PlanAllocation(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => arena.PlanAllocation(-1));
+        Assert.Throws<OverflowException>(() => arena.PlanAllocation(long.MaxValue));
+        Assert.Equal(1, arena.BlockCount);
+        Assert.Equal(0, arena.AllocationCount);
+        Assert.Equal(0L, arena.AllocatedBytes);
+        Assert.Equal(528L, arena.PeakAllocatedBytes);
+        Assert.Equal(528L, arena.FreeBytesInBlock(0));
+
+        var next = arena.Allocate(16);
+        Assert.Equal(0, next.BlockIndex);
+        Assert.Equal(dedicated.AllocationId + 1, next.AllocationId);
+    }
+
     /// <summary>Both neighbors coalesce regardless of return order, allowing one full-block allocation at the old slot.</summary>
     /// <param name="firstIndex">First returned quarter.</param>
     /// <param name="secondIndex">Second returned quarter.</param>
@@ -276,9 +344,11 @@ public sealed class ByteArenaAllocatorTests
         var arena = new ByteArenaAllocator(256);
         var allocation = arena.Allocate(64);
         Exception? allocateFailure = null, freeFailure = null, queryFailure = null, diagnosticFailure = null;
+        Exception? planFailure = null;
         long observedBytes = -1;
         var thread = new Thread(() =>
         {
+            planFailure = Record.Exception(() => arena.PlanAllocation(16));
             allocateFailure = Record.Exception(() => arena.Allocate(16));
             freeFailure = Record.Exception(() => arena.Free(allocation));
             queryFailure = Record.Exception(() => arena.QueryLiveness(allocation));
@@ -287,6 +357,7 @@ public sealed class ByteArenaAllocatorTests
         });
         thread.Start();
         thread.Join();
+        Assert.IsType<InvalidOperationException>(planFailure);
         Assert.IsType<InvalidOperationException>(allocateFailure);
         Assert.IsType<InvalidOperationException>(freeFailure);
         Assert.IsType<InvalidOperationException>(queryFailure);

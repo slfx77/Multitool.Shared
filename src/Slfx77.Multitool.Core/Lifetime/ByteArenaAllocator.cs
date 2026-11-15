@@ -87,6 +87,25 @@ public sealed class ByteArenaAllocator
         return _blockSizes[blockIndex];
     }
 
+    /// <summary>Inspects the next best-fit block without reserving a range or changing allocator metadata.</summary>
+    /// <param name="size">Positive requested bytes before alignment.</param>
+    /// <returns>The selected existing slot and its usable extent, or the next slot and required new extent.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The requested size is not positive.</exception>
+    /// <exception cref="OverflowException">The aligned request would exceed Int64.</exception>
+    /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
+    /// <remarks>The result remains valid only until the next mutation. Like allocation, this query takes O(F)
+    /// time for F free spans; it allocates no storage and changes no slots, counters, peaks or identities.</remarks>
+    public (int BlockIndex, long BlockSize) PlanAllocation(long size)
+    {
+        VerifyAccess();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size);
+        var alignedSize = AlignUp(size);
+        FindBestSpan(alignedSize, out var blockIndex, out _);
+        return blockIndex < 0
+            ? (_blocks.Count, Math.Max(BlockSize, alignedSize))
+            : (blockIndex, _blockSizes[blockIndex]);
+    }
+
     /// <summary>Reserves the tightest free span across all blocks, appending a block only when no span fits.</summary>
     /// <param name="size">Positive requested bytes before alignment.</param>
     /// <returns>An immutable exact-owner token with a new monotonic identity.</returns>

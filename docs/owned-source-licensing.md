@@ -824,6 +824,44 @@ package and delivery evidence is retained in [the dependency record](dependency-
 and [native-image guide](image-native-relink.md); their scoped evidence does not
 clear the combined Windows application or a future delivery.
 
+#### NMT PS2 adapter checkpoint - November 15, 2026
+
+NMT `6d556ad0` replaces the three local PS2 upload adapters' eligibility matrices
+and byte/nibble transport expressions while retaining the existing Shared mapping
+kernels, historical references and compatibility contracts. The exact source
+bindings and limits are in NMT's
+[scoped review](../../NeversoftMultitool/docs/complexity/ps2-swizzle-adapter-20261115.json).
+Locked Full portable and Windows builds passed against Shared `b13c6335`, with
+zero owned-file diagnostics. The focused run passed 83 cases, including five
+pinned PS2 RGBA fixtures and two independent PSP RGB comparisons; one explicit
+whole-corpus sweep was not run. These are decoder compatibility results, not
+original-console or GUI rendering acceptance.
+
+Current NMT `9bdf3624` changes only its Shared pin to
+`61eaa71472c9aada1439bd31c7660610e08c5580`. That revision adds the read-only
+`ByteArenaAllocator.PlanAllocation` query and tests; NMT has no call to it.
+No NMT rebuild or new binary qualification is claimed after this pin adoption.
+The preceding build/test evidence remains bound to `b13c6335`, and neither
+checkpoint refreshes the separate Windows publication/material binding above.
+
+This adapter replacement does not establish a clean-room process, exclusive
+authorship, permission or distribution clearance. Its range predicates preserve
+THUG-family and THAW-referenced eligibility behavior; inherited cache and
+forwarding bodies remain. Current-source provenance and applicable permission
+still require disposition for those retained portions and any surviving
+THUG-attributed implementation, alongside the ten conservatively excluded
+`Ps2GsVram`/`GsGifInterpreter` files. The historical imported revision and copying
+extent remain unresolved; passing tests or deleting tables does not resolve them.
+Existing grants, exclusions and notices are unchanged.
+
+The remaining delivery actions above also stand: determine actual Windows App
+SDK 2.4.0/Windows ML 2.1.74 System Library eligibility or obtain the applicable
+additional permission; bind the selected current application/Shared source,
+build inputs, notices and native materials to any new delivery; and qualify
+current NMT Linux delivery. Reuse the recorded native materials and replacement
+checks where unchanged. No new provenance hunt, unchanged relink, legal clearance
+or release acceptance is asserted by this documentation checkpoint.
+
 ### Packed sixteen-bit DDS serialization
 
 The owner-authorized 0BSD scope includes the fixed DDS header/mask and raw ushort

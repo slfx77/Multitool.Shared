@@ -200,6 +200,21 @@ remain a delivery gap rather than an assumed extension.
 
 ## Current work - November 15
 
+- **Starfield plants and optional Xbox texture dependency - November15.**
+  BMT94047f521 isolates DDXConv behind non-inlined conversion calls; ordinary DDS
+  decoding and PC normal maps work when that assembly is unavailable. BMT12eb562b2
+  integrates the complete SF-PLANTS-STILL source, cache invalidation and captions.
+  One locked Fast portable/test build passed509.49s (44 warnings,0 errors); all174
+  focused cases passed,0 failures/skips,16.884s, including three dependency-refusal
+  cases and the actual Starfield material database. Windows/visual acceptance is
+  pending the combined viewer batch; no new milestone closes. The owner disabled
+  Smart App Control; four existing-binary CLI captures regained textures with no
+  new DDXConv block. Invalid old captures/logs are queued for cleanup after removal
+  was rejected. Existing missing-opacity warnings remain separate. Two requested
+  Dawnstar screen exports (gate and ice corridor) were generated and inspected
+  from the current CLI, using the existing mobile-screen-20261115 output root.
+
+
 - **NMT published Linux CLI - November15, NMT9bdf3624 / Shared61eaa714.**
   Corrected the publish invocation after an early RID/locked-restore failure:
   Full locked graph restore, then Full linux-x64 publish without another restore.

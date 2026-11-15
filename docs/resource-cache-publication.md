@@ -169,3 +169,142 @@ be retained until the adapter supplies equivalent proof covering all prior uses.
 
 Full world streaming, source-replacement corpus checks and game-world
 performance/fidelity remain requirements of the existing program.
+
+## Complete component callable review - November 15, 2026
+
+Reviewer: Codex agent `/root/nmt_mmod_defect_check`. This source-only review binds
+to Shared revision `db860d081a12d039b9caa5e9f26ff8961381648f`; the four files below
+are unchanged from the initially reviewed revision `291ba6897aae8f23375be74eadca5d8b61c34d0f`.
+The working tree additionally corrects only the cache class's XML cost comment
+to distinguish retained capacity from live entries and include disposer costs
+and hash assumptions. Executable bodies, tests and dependencies are unchanged.
+
+- [ResourceResidencyCache.cs](../src/Slfx77.Multitool.Core/Lifetime/ResourceResidencyCache.cs)
+- [ResourceResidencyEntry.cs](../src/Slfx77.Multitool.Core/Lifetime/ResourceResidencyEntry.cs)
+- [ResourceResidencyPin.cs](../src/Slfx77.Multitool.Core/Lifetime/ResourceResidencyPin.cs)
+- [ResourceResidencySlot.cs](../src/Slfx77.Multitool.Core/Lifetime/ResourceResidencySlot.cs)
+
+The tables cover all 48 authored callables: 30 cache constructors/methods/explicit
+getters, 13 entry callables, four pin callables and the slot constructor. Every
+ordinary callable has a nonempty XML summary, including property summaries for
+explicit getters. The nine automatic properties on entry/slot types have no
+separate authored accessor bodies; their state contract is covered below. There
+are no authored local functions. The two closures created by `CreatePin` are
+included in that method and the named return/retain targets, not counted again.
+
+### Cost model and shared assumptions
+
+`N` is live entries, including reserved and retiring owners; `K` is current key
+slots; `H` is retained collection capacity/high-water traversal extent across the
+entry set, resource set and slot dictionary. `N` and `K` are bounded by
+`MaximumEntries`; `H` scales with peak entries and need not fall after release.
+`T` counts caller-retained entry and pin tokens, including disposed tokens.
+`F` is the number of failures collected during one cache disposal, at most `N`.
+
+In the tables, **Map** means expected amortized O(1) managed hash-table work,
+worst-case O(H) for collisions or growth. Add **Q**, the total actual cost of
+caller key hashing/equality invoked by that operation; a lookup can perform O(K)
+comparisons. Reference-identity sets do not invoke `TResource` overrides. **D(r)**
+and **S(r)** are the time and temporary space of resource `r`'s disposer. They are
+caller-supplied costs, not constant-time native-release claims. Constant rows
+have O(1) time and auxiliary space, and no caller/external costs unless stated.
+Returned tokens and collection growth are listed separately from scratch space.
+
+The retained-capacity qualification follows the [.NET 10 `HashSet.CopyTo`
+implementation](https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.CoreLib/src/System/Collections/Generic/HashSet.cs#L1064-L1089):
+it walks the occupied-storage high-water extent while skipping freed entries.
+Removal does not make that traversal proportional only to the current live count.
+Expected/amortized bounds assume well-distributed hashes; they are not collision
+worst-case guarantees, including the reference-set removals during disposal.
+
+All mutation and public observations require the creating thread. Keys must keep
+stable hashing/equality while retained; declared byte charges must accurately
+represent the caller's budget. Resource owners must retain failed cleanup for
+retry. These classes neither verify GPU completion nor schedule it. Ordinary
+managed allocation/GC costs and exception construction remain runtime costs;
+there is no allocation-failure injection or latency measurement in this review.
+Total retained bookkeeping is O(H + T), excluding resources and key payloads.
+Disposed tokens can still hold managed references; disposal is not a promise of
+immediate garbage collection.
+
+### Cache callables
+
+Each grouped name below has the stated bound individually. Evidence is the
+complete source bodies at the revision above plus the discriminating test groups
+listed after the tables; this is a derivation, not a new test result.
+
+| Callable | Time / auxiliary space | Ownership, failure and callback contract |
+| --- | --- | --- |
+| Constructor | Constant; O(1) empty collection objects | Validates positive byte/entry limits. Retains the comparer without invoking it; allocates no resource. |
+| `MaximumBytes.get`, `MaximumEntries.get`, `EntryCount.get`, `ReservedBytes.get`, `ResidentBytes.get`, `RetiringBytes.get`, `PinnedBytes.get`, `TotalBytes.get` | Constant | Thread check then scalar/collection count. Values remain observable after closure; pinned charge is a subset, not an addition to total charge. |
+| `Reserve` | Map + Q; O(1) new entry/optional slot, up to O(H) collection-growth allocation | Limits and generation exhaustion are checked before changing current ownership. Capacity preparation and key insertion precede candidate supersession and charge publication. Existing residents stay current; the prior pending entry becomes retiring. No resource is allocated or disposed. Rejected logical admission leaves the old candidate and charges unchanged; capacity may grow before a later failure. |
+| `TryAcquire` | Map + Q; O(1) returned pin/closures on success | Only current resident lookup is eligible. Missing keys return false/null; pending and retired entries are not discovered. Pin allocation precedes counters. |
+| `AcquirePreparedPin` | Constant; O(1) returned pin/closures | Requires an attached, exact current prepared candidate and an open cache. Does not publish or call key comparers. |
+| `CreatePin` | Constant; O(1) returned pin/closures | Rejects `int.MaxValue` pin count before allocation/mutation. Charges pinned bytes only on the first pin. Closures retain this exact entry and route to `ReturnPin`/`RetainPin`. |
+| `RetainPin` | Constant; O(1) returned pin/closures | Requires an existing live pin and attached resource. Permitted after replacement, removal or closure; never looks up a newer key owner. |
+| `Remove` | Map + Q; O(1) scratch | Detaches the exact slot, then retires at most its pending and resident entries. Returns no byte or entry capacity and invokes no disposer. |
+| `Attach` | Map, without Q; O(1) scratch, up to O(H) resource-set growth | Checks a current unattached reservation and unique resource reference before transfer. Rejection leaves the supplied resource caller-owned. Successful attachment precedes the caller's fallible initialization. |
+| `MarkPrepared` | Constant | Requires current reserved identity and an attached resource; changes readiness only. No publication or external callback. |
+| `RequireCandidate` | Constant | Rejects released, non-reserved, detached or superseded exact identities. Uses references, not key comparison. |
+| `RequirePreparedCandidate` | Constant | Additionally requires prepared state, unresolved publication and attachment. Invalid operations do not consume a valid later decision. |
+| `PublishPrepared` | Constant | Validates first, records the one publication decision, then delegates to `PublishPreparedCore`. Requires caller-established synchronous readiness. |
+| `PublishPreparedCore` | Constant | Retires at most one old resident, installs the prepared entry and moves its charge between categories. No allocation, key callback, disposal or fence inference. |
+| `Report` | Constant | Validates the outcome and one-shot decision. Only submitted/current/prepared/open entries publish; all other valid outcomes retire the exact entry. Closed caches cannot be resurrected. No comparer or disposer runs. |
+| `Borrow` | Constant | Allows attached reserved/prepared/resident entries; rejects retiring/released ones. A bare resource reference transfers no ownership and does not replace a pin or completion proof. |
+| `ReturnPin` | Constant | Returns one borrow; the last return removes only pinned-byte attribution. Does not dispose or free the entry's total charge. |
+| `Retire` | Constant | Idempotently moves a live charge to retiring and clears matching slot references. Total and pinned charges remain unchanged. |
+| `Release` | Bound of `ReleaseCore`, plus constant guard work | Runs the exact release under the mutation guard, including retries after closure. Resets the guard in `finally`. |
+| `ReleaseCore` | Map + Q + D(r) when attached; O(1) scratch + S(r) | Released entries return immediately; pinned entries reject before disposal. Retires first. A throwing disposer keeps its resource and full charge. After successful disposal, clears the resource reference before fallible key removal; bookkeeping failure retains the charge and token, so retry does not dispose that resource again. Only completed bookkeeping removes the live entry and its charge. |
+| `Dispose` | Expected O(H + N) + sum D(r); conservative collision bound O(H + N*H) + sum D(r). O(N + F) scratch plus maximum S(r) | Snapshots live entries, closes admission, invalidates/clears slots, retires all entries, then attempts independent releases and aggregates failures. No caller key comparer runs after slots become noncurrent. Pinned/failed entries remain for retry. Snapshot allocation precedes closure. Retained hash-table traversal/clearing can cost O(H) even after live counts shrink; the corrected class XML includes this retained-capacity cost under the stated hash assumption. |
+| `BeginMutation` | Constant | Checks thread, reentry and optional closed state before setting the guard. Nested failures cannot clear an outer guard. Closure still permits exact return/release/late-outcome paths. |
+| `VerifyAccess` | Constant | Compares the current managed thread ID; does not acquire a lock or marshal work. |
+
+### Entry, pin and slot callables
+
+| Type and callable | Time / auxiliary space | Ownership and forwarding contract |
+| --- | --- | --- |
+| Entry constructor | Constant; O(1) token | Captures exact owner/slot/key/generation/charge before reservation publication. Internal construction trusts the cache's validated inputs. |
+| Entry `Key.get`, `Generation.get`, `AllocationBytes.get`, `State.get` | Constant | Calls owner thread validation; immutable identity/charge remain readable after release. |
+| Entry `Resource` expression getter | Constant | Forwards to `Borrow`; does not dispose or pin the resource. |
+| Entry `Attach` | Cache `Attach` bound | Sole transfer path; rejected incoming resource remains with its caller. |
+| Entry `MarkPrepared` | Constant | Forwards this exact token to the cache; no independent state machine. |
+| Entry `AcquirePreparedPin` | Constant; O(1) returned pin/closures | Uses the cache's exact prepared-identity checks and single pinned-charge accounting. |
+| Entry `PublishPrepared` | Constant | Forwards the synchronous-ready decision without fabricating submission or retirement. |
+| Entry `OnSubmissionOutcome` | Constant | Forwards the actual outcome to `Report`; preserves one-shot, stale and closed-state handling. |
+| Entry `ReleaseAfterRetirement`, `Dispose` | Cache `ReleaseCore` bound individually | Both require caller-proven retirement of all users. Neither ordinary scope exit nor an abandoned replacement proves retirement of earlier uses. |
+| Pin constructor | Constant; O(1) token | Captures the resource and cache-owned verify/release/retain delegates; invokes none. |
+| Pin `Resource.get` | Constant | Verifies thread and this pin's disposal state. The same resource stays borrowable through key replacement/removal/cache closure. |
+| Pin `Dispose` | Constant | Verifies thread even on repeated disposal; calls the exact return delegate before marking itself disposed. A rejected return leaves the pin retryable. No resource disposal. |
+| Pin `Retain` | Constant; O(1) returned pin/closures | Checks this pin, then invokes exact-entry retention. A disposed source cannot borrow through another live pin. No key lookup or disposer. |
+| Slot constructor | Constant; O(1) slot | Stores the key; `IsCurrent` starts true before insertion. Does not hash, publish or acquire a resource. |
+
+Entry automatic properties `Slot`, `CurrentState`, `AttachedResource`, `PinCount`
+and `PublicationResolved`, and slot automatic properties `Key`, `IsCurrent`,
+`Pending` and `Resident`, are constant-time field accessors without their own
+guards. Their internal callers own thread, identity and mutation validation.
+External callers cannot set this bookkeeping through the public token API.
+
+### Evidence and limits
+
+The following existing test sources were read in full, including helpers. Their
+historical execution results above remain tied to their original checkpoints;
+this review did not execute them or claim a new pass.
+
+| Source | Discriminators supporting this review |
+| --- | --- |
+| [ResourceResidencyCacheTests](../tests/Slfx77.Multitool.Core.Tests/Lifetime/ResourceResidencyCacheTests.cs) | Rejected replacement preserves admitted work; zero-byte entry limits; pinned old-resource identity; abandoned/uncertain submission; late attachment and recreated-key refusal; duplicate resource identity; throwing release retains charge; independent shutdown retries; publication avoids comparers/disposal; reentry and foreign-thread rejection. |
+| [ResourceResidencyPreparedEntryTests](../tests/Slfx77.Multitool.Core.Tests/Lifetime/ResourceResidencyPreparedEntryTests.cs) | Private prepared pins, zero-byte accounting, synchronous replacement, rejected unprepared/stale requests, all three outcomes, closure, comparer/disposer exclusion and foreign-thread refusal. |
+| [ResourceResidencyPinRetainTests](../tests/Slfx77.Multitool.Core.Tests/Lifetime/ResourceResidencyPinRetainTests.cs) | Prepared/resident and removed/current permutations; retention after closure; returned-pin refusal; no key lookup/disposal; comparer/disposer reentry rejection; wrong-thread retention and explicit pin-count exhaustion. |
+| [ResourceResidencyTestResource](../tests/Slfx77.Multitool.Core.Tests/Lifetime/ResourceResidencyTestResource.cs) | Separates attempted disposal from successful release and preserves the injected exception path. |
+
+Source inspection additionally establishes guard reset on exceptions, allocation
+before pin accounting, and the resource-cleared/charge-retained retry path after
+successful disposal but failed bookkeeping. The listed tests do not directly
+inject allocation exhaustion, generation exhaustion or a key-comparer failure
+specifically after successful native release. No new coverage is inferred.
+
+No concrete ownership defect was found under the stated caller contracts. This
+completes the named four-file documentation/callable-cost review, not the whole
+review ledger, evaluated dependency/call graphs, resource implementation review,
+native retirement proof or real-game memory/pacing acceptance. No build or test
+was needed for this documentation-only addition.

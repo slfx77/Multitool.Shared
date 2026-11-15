@@ -12,10 +12,13 @@ namespace Slfx77.Multitool.Core.Lifetime;
 ///     resources; eviction never creates byte headroom until release succeeds. This is not an LRU, queue, fence,
 ///     decoder or source owner. The caller supplies measured charges and decides demand, eviction and retirement.
 ///     Shared physical allocations must be charged once separately from per-entry attribution.
-///     Dictionary operations take amortized O(1) time, excluding caller key hashing/comparison and resource disposal;
-///     prepared publication, submission notification and pin operations take O(1). Disposal takes O(N) time and temporary
-///     storage for N live
-///     entries. Retained metadata is O(peak live entries), bounded by MaximumEntries, plus externally owned pins.
+///     With well-distributed hashes, dictionary operations take expected amortized O(1) time, excluding caller
+///     hashing/comparison costs; collisions or table growth can take linear time in retained capacity H.
+///     Prepared publication, submission notification and pin operations take O(1). Under the same hash assumption,
+///     disposal takes O(H + the sum of attempted resource-disposal costs) time and O(N) temporary storage for N live
+///     entries. H includes retained hash-table storage after removals, not only currently live entries.
+///     Retained metadata is O(peak live entries), limited by MaximumEntries with table-capacity overhead, plus
+///     externally owned pins.
 ///     If bookkeeping fails after native release succeeds, the entry conservatively keeps its full charge until
 ///     retry finishes; its resource reference is already cleared so native release is not repeated.
 /// </remarks>

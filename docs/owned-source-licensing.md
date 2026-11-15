@@ -797,10 +797,22 @@ The remaining decisions are:
   Microsoft origin, notice delivery and included open-source exceptions do not
   establish that determination for every component. This record assigns no
   app-wide GPL grant and claims no legal clearance.
-- Bind each selected current NMT binary to its exact application/Shared source,
-  build inputs, component notices and native-image materials. The existing local
-  material manifest binds NMT Windows checkpoint `21ae41b377b59e900beec71c88aaf93e044dea60`,
-  not current source, and contains no NMT Linux binding.
+- Qualify current NMT Linux source/notice/native-material delivery. The current
+  Windows binding passed for the exact checkpoint below; future selected binaries
+  still require their own application/Shared source, build-input and material binding.
+
+November 14 current Windows binding: NMT
+`0cbd7fd85c3f2a90dc266f12af13613119068c3f` with Shared
+`b13c6335a8e93c3846513ded02633550a5d32b2b` passed the locked Full Windows
+publication and local source/notice/material checks. The existing
+`NeversoftMultitool/TestOutput/current-windows-delivery-20261114/result.json`
+records eight PDB/source checks, twelve matching source/bin/published notices,
+77 external files and seven material bindings; `binding-result.json` binds
+21 material inputs. The historical Windows checkpoint
+`21ae41b377b59e900beec71c88aaf93e044dea60` remains retained. Unchanged qualified
+native payloads were reused without another relink run. This closes the selected
+current Windows binding only; current NMT Linux delivery, applicable distribution
+terms and release acceptance remain open, with no app-wide GPL grant or legal clearance.
 
 Reuse the current source-built MIT Win2D
 `1.4.0-multitool.source.x64.20261024.2`, Pfim 0.11.2 MIT notice, and Windows ML

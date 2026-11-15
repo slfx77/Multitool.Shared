@@ -18,12 +18,14 @@ prove that pending copies and submitted draws have retired before freeing backin
 The allocator does not replace Shared residency, submission retirement or BMT's
 device-reported physical-block budget.
 
-Allocation scans free intervals in O(F) time. Return uses binary position lookup
-and O(F_b) list movement within the affected block. Retained metadata capacity is
-O(F_peak + L_peak + B), for peak free intervals, peak live identities and historical
-block slots. The always-on identity
-map adds managed bookkeeping compared with BMT's default diagnostic mode; no
-performance improvement is claimed without measurement.
+Placement search visits historical block slots as well as free intervals: its
+bound is O(B + F + 1), including when every block is full and F is zero. Return
+uses binary position lookup and O(F_b + 1) list movement within the affected block,
+plus live-map lookup. Retained capacity is O(C_free + C_live + B): aggregate
+free-list capacity, live-map capacity and historical block slots. Different lists
+can retain peaks reached at different times, so the peak simultaneous free-span
+count alone is not a storage bound. Detailed costs and failure behavior follow
+below; no measured performance improvement is claimed.
 
 BMT mesh and terrain arenas now consume this implementation; the application-local
 allocator has been removed. Runtime commit `a4fd3803` pins Shared
@@ -56,3 +58,48 @@ Remaining acceptance includes actual GUI/world interaction and fidelity, direct
 cached-cell lifecycle coverage, terrain cache failure retention, partial native
 upload ownership, native-release failure injection, and complete platform/publish
 checks. The successful extraction and focused tests do not close these gaps.
+
+## Callable and cost review - November 15, 2026
+
+This covers the complete allocator, allocation token, free-span value and liveness
+enum at the `61eaa714` runtime, including `PlanAllocation`. The current inherited
+formatting edits change no branch or operation; this checkpoint changes comments
+and this document only. Historical runs above retain their original scope.
+
+Let B be historical block slots, F current free spans across all blocks, F_b free
+spans in the affected block, and L current live allocations. C_free is the sum of
+retained free-list capacities; C_live is retained dictionary capacity. Dictionary
+keys contain only an integer slot and long offset: hash/equality costs are constant,
+expected lookup is O(1), and a collision chain is conservatively O(L + 1).
+Bounds include managed metadata but exclude runtime GC/exception machinery.
+
+| Callable (each listed member has this bound) | Cost and contract |
+| --- | --- |
+| Allocator constructor | O(1) time/storage. Validates a positive extent and power-of-two alignment before returning; no native allocation. |
+| `StrictValidation.get/set`, `BlockSize.get`, `BlockCount.get`, `AllocatedBytes.get`, `AllocationCount.get`, `PeakAllocatedBytes.get` | O(1). Setter checks the owner thread; the four aggregate counters use volatile reads but do not form an atomic snapshot. `StrictValidation.get` is an ordinary field read, not a freshness guarantee. |
+| `BlockSizeOf`, `IsBlockEmpty` | O(1), owner-thread only. Missing slots throw for the first and return false for the second. Logical emptiness grants no native-retirement proof. |
+| `PlanAllocation`, `FindBestSpan` | O(B + F + 1) worst-case time, O(1) scratch. Exact fits exit early; equal fits preserve block/offset order. Planning validates alignment but reserves no identity or slot; later mutation invalidates the plan. |
+| `Allocate` | Expected amortized O(B + F + 1); one call can cost O(B + F + L + 1) from metadata growth or collisions. Extra allocation is O(B + L + 1) only when global tables grow, otherwise O(1). Checked size/count/identity arithmetic precedes mutation. Capacity preparation and the live-map insertion precede block/span/counter publication; capacity may remain larger after a failed allocation, but no admitted range is published. The returned token is a value. |
+| `Free` | Expected O(F_b + 1), conservative O(F_b + L + 1); O(F_b + 1) transient storage if its free list grows, otherwise O(1). Exact owner/identity, arithmetic, optional overlap scan and capacity growth precede mutation. Neighbor coalescing then removes the live identity and updates counts. It neither disposes backing nor infers GPU completion. |
+| `QueryLiveness` | Expected O(1), conservative O(L + 1), O(1) scratch. Default is Untracked; foreign owners throw; returned/recycled/live identities stay distinct. Owner-thread only. |
+| `FreeBytesInBlock`, `ValidateFreeSpans` | O(F_b + 1), O(1) scratch. The first checks the slot and sums free bytes; the second rejects overlap before a strict-mode return mutates state. |
+| `TakeFromSpan` | O(F_b + 1) on exact removal because the list shifts; otherwise O(1). No new metadata allocation; trusts the validated fitting span. |
+| `FindInsertionIndex` | O(log(F_b + 1) + 1), O(1) scratch. Binary search preserves sorted free intervals. |
+| `AlignUp`, `ValidateOwner`, `ValidateBlockIndex`, `VerifyAccess` | O(1). Checked rounding, exact allocator identity, slot range and creating-thread checks respectively; failure mutates nothing. |
+| Allocation-token constructor, five property getters, `BelongsTo` | O(1) value operations. Internal construction trusts the allocator; coordinates remain readable after return. Copies retain identity and the allocator reference, not another range. |
+| Generated allocation/free-span record members; free-span constructor/getters | Constant work over a fixed number of primitive/reference fields. Equality/hash compare values; formatting allocates bounded strings. The free-span type adds no validation or ownership. The enum adds no callables. |
+
+The existing `ByteArenaAllocatorTests` source checks nonmutating planning,
+dedicated-block reuse, best-fit/tie placement, all-neighbor coalescing, exact owner
+and recycled-token rejection, alignment/live-byte overflow, foreign-thread access
+and a seeded 1,200-operation partition/conservation workload. Its assertions pin
+independent offsets, identities and byte totals rather than only comparing helper
+outputs. No new run, timing claim or allocation-failure coverage is implied.
+Generation/count exhaustion and forced managed allocation failures are not directly
+injected by these tests. Source ordering supports the documented failure contract;
+external memory corruption and reflection-forged internal tokens are outside it.
+
+No runtime correction was required by this review. The previous O(F) search and
+peak-free-span storage claims were incomplete and are corrected here and in the
+class XML. This closes this named callable/cost review; application retirement,
+live-viewer pacing and the rest of the repository-wide quality work remain open.

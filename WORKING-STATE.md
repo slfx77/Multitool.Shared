@@ -38,6 +38,25 @@ only its existing Ghidra12.1.4 and Java25 paths to the Codex registration; readi
 checks pass and the recovery backup is preserved. The running MCP process retains
 its old environment until reconnection. No installation or Windows settings changed.
 
+## November 15 current integration checkpoint
+
+Shared `53ca2211` (runtime `6beb44c2`) reuses exact-entry residency callbacks while
+preserving independent pin lifetimes. Locked Full Core/tests: 485.60s; 41 focused
+passes, zero failures/skips. Test-only ownership annotations pass a 164.97s Full
+check; unchanged bodies were not rerun. ByteArena callable/cost review is committed
+at `d0213ae6`; no runtime change or repeated tests for that documentation.
+
+All four consumer pins now agree on `53ca2211`: BMT `8e76923ef`, AWE `f4c2cba`,
+NMT `88dddc34`, OTV `d64192e`. BMT includes the complete S2-S5 preset feature and
+previous P4/plant changes; its locked Fast portable build passes 591.23s/93 warnings/
+zero errors. 234 relevant cases pass, including four actual WARP cases; the sole
+excluded baseline generator is not a product test. No changed-preset compiler
+warning, analyzer exception or copy-lock failure. Full Windows qualification is
+running; UI, R61 pacing and plant after-renders remain open. NMT's window now retries
+retained native cleanup after a deferred close; its Windows qualification and
+native failure acceptance remain open. AWE/OTV have source-pin adoption only at this
+checkpoint, with affected builds still owed. No additional milestone closes.
+
 ## Schedule and closure rules
 
 | Milestone | Target closure | Latest planned closure | Current state |

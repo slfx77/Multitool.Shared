@@ -328,4 +328,11 @@ after all pins return, and warmed prepared/resident retention loops using the
 current thread allocation counter. Each loop retains 4,096 escaping, independent
 pins and allows 96 bytes per pin plus 4 KiB, enough for the pin but below the old
 callback churn. This is an allocation regression gate, not a frame-time benchmark
-or proof that all viewer stutter is resolved. Execution results follow qualification.
+or proof that all viewer stutter is resolved.
+
+Runtime `6beb44c2` passes the locked Full Core/test build (485.60 seconds) and all
+41 focused ownership/allocation cases (zero failures or skips). Test-only
+`53ca2211` documents cache ownership for three CA2000 false positives; its Full
+test-project-only build passes (164.97 seconds) with no new-code diagnostics.
+Existing warning debt remains. All four consumers pin `53ca2211`; application
+qualification and actual frame pacing remain separate gates.

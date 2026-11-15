@@ -787,8 +787,10 @@ this does not establish the PS2 inputs' grant or qualify a distribution.
 
 The remaining decisions are:
 
-- Establish an applicable grant for surviving THUG-attributed implementation, or
-  qualify its replacement. Unknown historical revision/copying extent remains
+- Settle the applicable grant or replacement for the retained, conservatively
+  excluded `Ps2GsVram`/`GsGifInterpreter` implementation. The current adapter
+  inventory below distinguishes this scope from the completed `Ps2TexSwizzle`
+  transport/gate replacement. Unknown historical revision/copying extent remains
   recorded; further transcript hunting is not the next acceptance action.
 - Determine whether the actual linked Windows App SDK 2.4.0 and Windows ML 2.1.74
   components satisfy GPLv3's System Library criteria, or require additional
@@ -797,8 +799,8 @@ The remaining decisions are:
   Microsoft origin, notice delivery and included open-source exceptions do not
   establish that determination for every component. This record assigns no
   app-wide GPL grant and claims no legal clearance.
-- Qualify current NMT Linux source/notice/native-material delivery. The current
-  Windows binding passed for the exact checkpoint below; future selected binaries
+- Preserve the selected Linux source/notice/native-material qualification below.
+  The Windows binding passed for its exact checkpoint; future selected binaries
   still require their own application/Shared source, build-input and material binding.
 
 November 14 current Windows binding: NMT
@@ -844,15 +846,28 @@ The pin-only commit itself did not rebuild or qualify a new binary. Its precedin
 build/test evidence remains bound to `b13c6335`; the subsequent Linux qualification
 below does not refresh the separate Windows publication/material binding above.
 
-This adapter replacement does not establish a clean-room process, exclusive
-authorship, permission or distribution clearance. Its range predicates preserve
-THUG-family and THAW-referenced eligibility behavior; inherited cache and
-forwarding bodies remain. Current-source provenance and applicable permission
-still require disposition for those retained portions and any surviving
-THUG-attributed implementation, alongside the ten conservatively excluded
-`Ps2GsVram`/`GsGifInterpreter` files. The historical imported revision and copying
-extent remain unresolved; passing tests or deleting tables does not resolve them.
-Existing grants, exclusions and notices are unchanged.
+The current-source inventory separates the completed adapter replacement from
+the remaining VRAM/interpreter scope. `Ps2TexSwizzle.GetOrBuildMapping` retains
+dictionary/lock/publication glue; its eligibility forwarding and the two mapping
+builders retain three dimension-range predicates and three calls to accepted
+Shared mapping implementations. The production eligibility matrices and local
+conversion transport were replaced. Former gate rows remain as compatibility
+expectations in `Ps2TexSwizzleTests`. This inspection identifies no remaining
+imported conversion/page/block kernel in these three application adapter files;
+it does not assign independent authorship or a new grant to their retained glue.
+
+Eight hardware maps remain in `Ps2GsVramTables`: `Block32`, `ColumnOffset32`,
+`Block16`, `Block16S`, `Block4`, `ColumnOffset4`, `Block8` and `ColumnOffset8`.
+Their consumers are the address/read/write methods in `Ps2GsVram.PixelFormats`.
+These are a separate implementation already covered by the committed ten-file
+`Ps2GsVram`/`GsGifInterpreter` exclusion. Its applicable grant or qualified
+replacement remains open. Another adapter rewrite is not supported by an
+identified surviving kernel in this inventory.
+
+The replacement and inventory establish neither a clean-room process nor
+distribution clearance. Historical imported revision and copying extent remain
+unresolved. Existing grants, historical references, exclusions and notices stay
+unchanged; passing compatibility tests does not resolve those questions.
 
 The remaining delivery actions above also stand: determine actual Windows App
 SDK 2.4.0/Windows ML 2.1.74 System Library eligibility or obtain the applicable

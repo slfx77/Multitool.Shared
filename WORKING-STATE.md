@@ -245,6 +245,23 @@ qualification is deferred to substantive native integration; animation admission
 selected-SKA precedence and visual fidelity remain open. Scoped callable review:
 NMT docs/complexity/thps3-frame-animation-storage-20261114.json.
 
+November14 bounded original-ELF follow-up establishes that embedded frame channels
+write frame+0x10, apply quaternion rotation before translation, and use a reset
+priority field. Three connected read-only inspections took about ten working
+minutes; all processes retired and the original ELF remained unchanged. The
+selected external SKA palette is separately updated, but its execution order and
+relationship to the skinned atomic world transform remain unproven. No plugin
+bypass or native-admission change is justified. Static call-chain work stops here.
+The next acceptance witness requires ordered paused-game captures of both the
+palette and actual atomic frame/world matrix. The retained PINE client only reads
+individual words and cannot prove ordering; the emulator executable and original
+saved state were not found in checked restored locations. Original CHD/ELF/SKN/SKA
+remain available. Reuse the existing debugger/matrix-dump setup when recovered;
+no emulator, GUI or GPU run is scheduled while the owner is gaming. Detailed
+anchors: NMT TestOutput/dff-original-plugins-20261114/binding-setup/BINDING-NOTES.txt
+(SHA80447408fcb6d0ca94e57c0cfd696ba4ece12c05ae6a7388464f15ad4ceae28c).
+
+
 Historical R1/R2 qualification failures are retained in both scoped BMT reviews.
 Two test expectations were corrected to actual bone naming and source armature
 order. R2 then exposed a real missing male-source admission for Lydia, corrected

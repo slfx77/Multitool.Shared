@@ -135,7 +135,15 @@ if ($Apply -and -not $WhatIfPreference -and $changed) {
     }
     $lines = if ($remaining.Count) { @($remaining | ConvertTo-Csv -NoTypeInformation) } else { @('"Path"') }
     $temporaryQueue = $queuePath + '.' + [Guid]::NewGuid().ToString('N') + '.tmp'
-    [IO.File]::WriteAllLines($temporaryQueue, [string[]]$lines, [Text.UTF8Encoding]::new($false))
-    [IO.File]::Replace($temporaryQueue, $queuePath, $null)
+    try {
+        [IO.File]::WriteAllLines($temporaryQueue, [string[]]$lines, [Text.UTF8Encoding]::new($false))
+        # PowerShell converts $null to an empty string for this string parameter.
+        # A typed null requests replacement without a backup path.
+        [IO.File]::Replace($temporaryQueue, $queuePath, [NullString]::Value)
+    } finally {
+        if (Test-Path -LiteralPath $temporaryQueue) {
+            Remove-Item -LiteralPath $temporaryQueue -Force -Confirm:$false -WhatIf:$false
+        }
+    }
 }
 if (-not $Apply) { Write-Host 'Preview only. Use -Apply -WhatIf to rehearse, or -Apply to delete and update the CSV.' }

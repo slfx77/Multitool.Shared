@@ -5526,19 +5526,25 @@ Effective immediately:
   must name one user-visible acceptance gate, its remaining actions, next actual
   application/original-data check and estimated active hours before new work.
   Prioritize dependencies blocking ready work; a component pass is not a gate closure.
-- Use the supported Fast or Development affected-target build and focused tests
-  for implementation iterations. Run Full analysis/platform rounds at coherent
-  workflow acceptance candidates, mandatory publish/pack/CI gates and final
-  qualification. Never disable a Full guard. Do not run another broad round for
-  unchanged behavior, documentation, or a merely new checkpoint identifier.
+- Owner correction, November15: finish coding the complete feature, including its
+  intended user workflow and integrations, BEFORE its first build. Do not compile
+  successive unfinished subcomponents. Then fix compilation errors and bugs in
+  that complete implementation, rebuilding affected targets as necessary. Use the
+  supported profiles; retain Full analysis at mandatory publish/pack/CI and final
+  feature/platform qualification. No new build for documentation or a checkpoint ID.
 - Check original fixture selection and expected behavior early. Schedule the
   representative application check as soon as prerequisites and permission allow,
   before expanding adjacent components. Batch related fixes for the same workflow.
 - Use one designated independent review for a risk-bearing batch; repeat it only
   for changed behavior, a concrete unresolved finding, or a required quality check.
-  Retain existing source-bound reviews. No review-of-review chain or duplicate
-  manifests/receipts unless a demonstrated failure requires one. Record the result
-  once in this checklist; historical detail belongs in existing logs/references.
+  Retain useful existing reviews. Stop per-change acceptance bundles, duplicate
+  manifests, copied source trees and repeated proof/hash inventories. Keep one
+  compact per-feature result in this record, ordinary diagnostic logs, necessary
+  failure reproducers and outputs needed for owner review. Reuse required quality
+  evidence instead of generating another receipt hierarchy. Keep only necessary
+  current generated outputs; preserve original inputs, feedback and user files.
+  Use the owner's existing exact-path cleanup CSV/script for discard items that
+  cannot be removed. Do not start a new evidence or storage-audit project.
 - Separate canonical source freezes from workload admission. Serialize only the
   constrained heavy SDK/native/GPU/WSL jobs. Already-capped staging-only helpers
   may proceed alongside them. Reservations name the job, owner and retirement or
@@ -5552,11 +5558,12 @@ Effective immediately:
   delivered workflows. Estimate the remaining dependency chain before proposing
   another whole-scope completion date; do not silently extend the missed deadline.
 
-Current sequence: finish the already-running BMT fourteen-path qualification;
-then use the same bounded R61 check to assess honest terrain demand and changed
-light preparation. Mobile GEN+PLAN is READY for one combined integration batch,
-not separate unused-component builds. NMT Full Linux cross-publish/runtime scripts
-are prepared for the serialized quality slot. No additional feature lane opens.
+Current sequence: let the already-running BMT build finish and retain its ordinary
+result. Before another viewer build or profiling round, finish the remaining coding
+for the selected viewer feature and its integrations. Mobile GEN+PLAN is READY for
+one complete browser/export integration, not separate unused-component builds.
+Prepared NMT Linux publishing follows complete source implementation. No additional
+feature lane opens; feature-complete coding precedes the next new build.
 
 
 - Work in canonical main checkouts and exact submodule pins. Use explicit-path

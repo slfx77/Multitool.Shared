@@ -89,14 +89,18 @@ the November15 Ground/Travels batch. Original Stormhold map 1 and Dawnstar map 2
 CLI scene info, GLB and Blender export. Khronos reports zero errors/warnings for
 both GLBs. Blender 5.3 independently opens three exports; the floor is hidden by
 default and visible with `--include terrain`. Three 1920x1080 diagnostic Blender
-renders were viewed. These show generated approximate geometry, not original-game
-or native GUI parity. Ordinary outputs remain in BMT `TestOutput/mobile-d3d4`.
+renders were viewed. Both 1920x1080 windowless native captures subsequently pass,
+with discriminating horizontal-mirror controls and both selected CLI/viewer
+composition tests passing (2/2, no skips). These show generated approximate
+geometry, not original-game pixel parity. Ordinary outputs remain in BMT `TestOutput/mobile-d3d4`.
 `--layers all` still refuses shared-root hierarchy variants in the deployed runtime.
 Shared `37028de7` implements bounded choice-local hierarchy, skin and animation
 instances, with source-index correspondence and repeated-text admission. One review
 found the text reservation gap; its correction and focused regressions are included.
 Only feature hunks were committed; pre-existing canonical formatting remains
-unstaged. This feature has not yet been built or adopted; consumer pins remain `53ca2211`.
+unstaged. Its first Full Media/tests build is active in the temporarily selected,
+otherwise-clean AWE Shared checkout; restore that checkout to `53ca2211` after
+qualification. Consumer gitlinks remain `53ca2211`; adoption has not occurred.
 
 BMT `1582ee471` commits the entire Fallout 76 ground feature in 124 paths, including
 five clipmap grids, bounded resource admission, Ground detail controls and separate
@@ -109,14 +113,24 @@ it replaces a device-dependent bootstrap test with deterministic descriptor
 exhaustion. Its Fast correction build passes317.02s/44warnings/zero errors; all56
 affected tests pass with no skips, including real WARP rejection and retry. Eight new
 application diagnostic sites are addressed; all 26 scoped test sites are inherited.
-The Full Windows main/profiler build is active. Runtime appearance/performance remain unaccepted. The
-existing CLI capture route does not yet exercise the grids; Bethesda is preparing
-the smallest reusable route. Mobile D5 waits for its complete object-card feature.
-No new milestone closes and no system settings change. The owner now authorizes
-exactly two self-closing Fallout 76 profiler checks on the new Windows build:
-memory recovery, then motion only if the first settles; 2048x1200, no input
-automation, at most eight minutes each. This does not authorize general desktop
-automation. Ground staging/application reviews are reused rather than repeated.
+The Full Windows main/profiler build passes1693.04s/7570warnings/zero errors;
+DLL/PDB and shader copies match, with no analyzer exception or copy-lock warning.
+Five Windows-only ownership/static diagnostics receive narrow annotations in the
+next complete integration. Both approved profiler windows ran and closed normally;
+their authorization is spent. Static and motion settle at the requested61.035156
+cell radius in69.33s and74.65s, with Ground detail at its separate four-cell default.
+The static2032x1093 image was viewed. Static aggregate rate is25.19FPS, with two
+Gen2-associated pauses1761/942ms. Motion reproduces severe stutter:13frames in31.31s,
+0.415FPS, mean reference CPU2372.78ms, GPU30.42ms, process-wide allocation293MiB/frame.
+Existing timing subdivisions do not yet explain most reference time. Neither run
+exercises pressure recovery: VRAM remains Relaxed and radius never shrinks.
+Performance remains unaccepted; ordinary logs are under BMT
+`TestOutput/terrain-settlement-lights-20261115/r61-ground-{recovery,motion}`.
+Bethesda investigates the reference hot path source-only. Its complete windowless
+perspective Ground CLI package and annotations are committed at BMT `6cccb3d98`
+(13 paths); build/runtime qualification remains pending.
+Mobile D5 waits for its complete object-card feature. No new milestone closes;
+no system settings change. Existing source reviews are reused rather than repeated.
 
 ## Schedule and closure rules
 
@@ -5691,13 +5705,16 @@ Effective immediately:
   delivered workflows. Estimate the remaining dependency chain before proposing
   another whole-scope completion date; do not silently extend the missed deadline.
 
-Current sequence: the terrain lane completes its Windows build, then the two
-authorized recovery/motion profiler checks; allow roughly one active hour for
-this bounded application check, subject to actual failures. Its separate CLI grid
-route is being staged by Bethesda. The Travels lane completes native captures and
-structural parity for its built D3/D4 feature, then qualifies Shared's complete
-All-layer implementation before adoption; allow one to two active hours for that
-build/test/export chain. D5 remains a whole-feature source package, including cards.
+Current sequence: the terrain lane's Windows build and both authorized profiler
+checks are finished. Motion remains severely impaired; Bethesda is identifying
+the source cause before a complete correction and another bounded measurement.
+Its separate CLI grid route is source-complete and integrated, pending the next
+coherent BMT build. Travels native capture and structural parity are finished;
+Shared's complete All-layer implementation is now in its first build, before
+focused tests and adoption. Allow one to two active hours for that remaining
+build/test/export chain, subject to actual failures. D5 remains a whole-feature
+source package, including cards. No completion estimate for the motion correction
+is established until its unexplained reference-path cost is identified.
 The quality/platform track retains the current-source Linux and licensing gaps;
 the selected AWE modified-Bink demonstration is already complete and is not repeated.
 These are work estimates for named checks, not a new completion deadline.

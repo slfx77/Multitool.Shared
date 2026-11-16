@@ -27,6 +27,7 @@ param(
     [double]$ServerBudgetGB = 2,
     [switch]$ShutdownAfter,
     [int]$TimeoutMinutes = 90,
+    [string]$MultitoolBuildSessionId,
     [switch]$DryRun,
     [string[]]$Property,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$BuildArgs

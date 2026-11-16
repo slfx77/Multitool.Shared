@@ -2,6 +2,8 @@
 Set-StrictMode -Version Latest
 # Production callers share this fixed pool. Tests replace it only inside their module instance.
 $script:MultitoolBuildMutexPrefix = 'Global\Multitool.Build.v1'
+$script:MultitoolBuildQueueDirectory = [IO.Path]::Combine(
+    [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData), 'Multitool', 'BuildAdmission')
 
 function Get-MultitoolBuildKey {
     <# .SYNOPSIS Returns the stable mutex/compiler identity for an existing checkout. #>
@@ -180,18 +182,137 @@ function Get-MultitoolBuildMemoryStatus {
     return $status
 }
 
+function Resolve-MultitoolBuildSessionId {
+    <# .SYNOPSIS Resolves an explicit root-thread identity; absent/invalid ambient Codex identity is anonymous. #>
+    param([string]$MultitoolBuildSessionId)
+    $explicit = $MultitoolBuildSessionId
+    if ([string]::IsNullOrWhiteSpace($explicit)) {
+        $explicit = [Environment]::GetEnvironmentVariable('MULTITOOL_BUILD_SESSION_ID', 'Process')
+    }
+    $parsed = [Guid]::Empty
+    if (-not [string]::IsNullOrWhiteSpace($explicit)) {
+        if (-not [Guid]::TryParse($explicit, [ref]$parsed) -or $parsed -eq [Guid]::Empty) {
+            throw 'MultitoolBuildSessionId must be a nonempty root-thread GUID.'
+        }
+        return $parsed.ToString('D')
+    }
+    $ambient = [Environment]::GetEnvironmentVariable('CODEX_THREAD_ID', 'Process')
+    if ([Guid]::TryParse($ambient, [ref]$parsed) -and $parsed -ne [Guid]::Empty) {
+        return $parsed.ToString('D')
+    }
+    return $null
+}
+
+function Get-MultitoolBuildQueuePath {
+    <# .SYNOPSIS Names the same per-user host queue from every checkout, independent of product/profile. #>
+    $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData(
+        [Text.Encoding]::UTF8.GetBytes($script:MultitoolBuildMutexPrefix))).ToLowerInvariant()
+    return [IO.Path]::Combine($script:MultitoolBuildQueueDirectory, "$hash.json")
+}
+
+function Read-MultitoolBuildQueue {
+    <# .SYNOPSIS Reads committed state under the arbiter and removes only expired or exact dead process requests. #>
+    param([string]$Path)
+    if (-not [IO.File]::Exists($Path)) {
+        return [pscustomobject]@{ Version = 1; NextTicket = 0L; LastSession = $null; Requests = @(); Dirty = $false }
+    }
+    $state = ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($Path)) -ErrorAction Stop
+    if ($state.Version -ne 1 -or $state.NextTicket -lt 0 -or $null -eq $state.Requests) {
+        throw 'Invalid build admission queue state; refusing to discard live ordering.'
+    }
+    $live = [Collections.Generic.List[object]]::new()
+    foreach ($request in $state.Requests) {
+        if ([Environment]::TickCount64 -ge [long]$request.Deadline) { continue }
+        $process = $null
+        try {
+            $process = [Diagnostics.Process]::GetProcessById([int]$request.Pid)
+            if ($process.StartTime.ToUniversalTime().Ticks.ToString() -eq $request.Started) {
+                $live.Add($request)
+            }
+        }
+        catch [ArgumentException] { }
+        catch [InvalidOperationException] { }
+        finally { if ($null -ne $process) { $process.Dispose() } }
+    }
+    $dirty = $live.Count -ne @($state.Requests).Count
+    $state.Requests = $live.ToArray()
+    $state | Add-Member -NotePropertyName Dirty -NotePropertyValue $dirty
+    return $state
+}
+
+function Write-MultitoolBuildQueue {
+    <# .SYNOPSIS Atomically replaces one compact queue snapshot; a dead writer cannot publish a partial JSON document. #>
+    param([string]$Path, $State)
+    $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($Path))
+    $temporary = "$Path.next"
+    $snapshot = [ordered]@{
+        Version = 1; NextTicket = $State.NextTicket; LastSession = $State.LastSession; Requests = @($State.Requests)
+    }
+    $bytes = [Text.UTF8Encoding]::new($false).GetBytes((ConvertTo-Json -InputObject $snapshot -Depth 8 -Compress))
+    try {
+        $stream = [IO.FileStream]::new($temporary, [IO.FileMode]::Create, [IO.FileAccess]::Write, [IO.FileShare]::None)
+        try { $stream.Write($bytes); $stream.Flush($true) }
+        finally { $stream.Dispose() }
+        [IO.File]::Move($temporary, $Path, $true)
+        $State.Dirty = $false
+    }
+    finally { if ([IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) } }
+}
+
+function Get-MultitoolBuildCandidates {
+    <# .SYNOPSIS Orders one queued turn: distinct known sessions may pass the last launch's pending turn once each. #>
+    param($State)
+    $requests = @($State.Requests)
+    if ($requests.Count -eq 0) { return }
+    $head = $requests[0]
+    # Retain this turn while its checkout is busy, including after another session launches in slot two.
+    if ($head.Session -and $head.Session -eq $State.LastSession -and -not $head.Yield) {
+        $head.Yield = $true
+        $State.Dirty = $true
+    }
+    if ($head.Yield -and $head.Session) {
+        $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        $null = $seen.Add($head.Session)
+        foreach ($request in @($requests | Select-Object -Skip 1)) {
+            if (-not $request.Session) { break }
+            if ($seen.Add($request.Session) -and $request.Session -notin @($head.Passed)) { $request }
+        }
+    }
+    # Anonymous requests keep FIFO position and never gain an overtaking identity from PID or checkout changes.
+    $head
+}
+
+function Remove-MultitoolBuildRequest {
+    <# .SYNOPSIS Retires the exact waiting ticket under the arbiter; active slot ownership is independent. #>
+    param($Lease)
+    if (-not $Lease.RequestId) { return }
+    $held = $false
+    try {
+        try { $held = $Lease.Arbiter.WaitOne() }
+        catch [Threading.AbandonedMutexException] { $held = $true }
+        $state = Read-MultitoolBuildQueue $Lease.QueuePath
+        $state.Requests = @($state.Requests | Where-Object Id -ne $Lease.RequestId)
+        Write-MultitoolBuildQueue $Lease.QueuePath $state
+        $Lease.RequestId = $null
+    }
+    finally { if ($held) { $Lease.Arbiter.ReleaseMutex() } }
+}
+
 function Enter-MultitoolBuildSlot {
     <#
-    .SYNOPSIS Acquires checkout exclusion and one of two machine-wide build slots.
-    .DESCRIPTION Mutexes recover abandoned owners. A single deadline covers checkout,
-    slot and memory admission. Release the returned lease on the acquiring thread.
+    .SYNOPSIS Queues before checkout exclusion, then acquires one of the unchanged two machine-wide slots.
+    .DESCRIPTION Known root sessions alternate with one pass per distinct session over a pending turn.
+    Dead/expired tickets are removed. One deadline covers queue, checkout, slots and memory admission;
+    external memory/file calls retain their existing external duration. Release on the acquiring thread.
     #>
     param(
         [Parameter(Mandatory)][string]$RepoRoot,
         [ValidateRange(0.01, 86400)][double]$TimeoutSeconds = 5400,
         [ValidateRange(0, 1024)][double]$MinFreeGB = $(if ($IsWindows) { 0 } else { 4 }),
-        [ValidateRange(0, 1024)][double]$MinCommitHeadroomGB = 4
+        [ValidateRange(0, 1024)][double]$MinCommitHeadroomGB = 4,
+        [string]$MultitoolBuildSessionId
     )
+    $session = Resolve-MultitoolBuildSessionId $MultitoolBuildSessionId
     $key = Get-MultitoolBuildKey $RepoRoot
     $lease = [pscustomobject]@{
         Key = $key; Checkout = [Threading.Mutex]::new($false, "${script:MultitoolBuildMutexPrefix}.repo.$key")
@@ -199,47 +320,100 @@ function Enter-MultitoolBuildSlot {
         CommittedGB = $null; CommitLimitGB = $null; CommitHeadroomGB = $null
         MinFreeGB = $MinFreeGB
         MinCommitHeadroomGB = $(if ($IsWindows) { $MinCommitHeadroomGB } else { $null })
+        Arbiter = $null; QueuePath = Get-MultitoolBuildQueuePath; RequestId = $null; SessionId = $session
     }
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $memory = $null
+    $checkoutBlocked = $false
     try {
-        try { $lease.CheckoutHeld = $lease.Checkout.WaitOne([TimeSpan]::FromSeconds($TimeoutSeconds)) }
-        catch [Threading.AbandonedMutexException] { $lease.CheckoutHeld = $true }
-        if (-not $lease.CheckoutHeld) { throw 'Timed out waiting for the checkout build lock.' }
+        $lease.Arbiter = [Threading.Mutex]::new($false, "${script:MultitoolBuildMutexPrefix}.queue")
         while ($null -eq $lease.Slot) {
-            if ($clock.Elapsed.TotalSeconds -ge $TimeoutSeconds) {
+            $remaining = $TimeoutSeconds - $clock.Elapsed.TotalSeconds
+            if ($remaining -le 0) {
+                if ($checkoutBlocked) { throw 'Timed out waiting for the checkout build lock.' }
                 $status = Get-MultitoolBuildMemoryStatus $memory $MinFreeGB $MinCommitHeadroomGB
                 throw "Timed out waiting for build admission. Last slot-held sample: $status."
             }
-            for ($i = 0; $i -lt 2; $i++) {
-                $index = 1 + (($PID + $i) % 2)
-                $candidate = [Threading.Mutex]::new($false, "${script:MultitoolBuildMutexPrefix}.slot$index")
-                $held = $false
-                try {
-                    try { $held = $candidate.WaitOne(0) }
-                    catch [Threading.AbandonedMutexException] { $held = $true }
-                    if ($held) {
-                        # Measure under the slot; no compiler/process cleanup is part of admission.
+            $queueHeld = $false
+            try {
+                try { $queueHeld = $lease.Arbiter.WaitOne([TimeSpan]::FromSeconds($remaining)) }
+                catch [Threading.AbandonedMutexException] { $queueHeld = $true }
+                if (-not $queueHeld) { throw 'Timed out waiting for build admission queue.' }
+                $state = Read-MultitoolBuildQueue $lease.QueuePath
+                if (-not $lease.RequestId) {
+                    if ([long]$state.NextTicket -eq [long]::MaxValue) { throw 'Build admission ticket space exhausted.' }
+                    $state.NextTicket = [long]$state.NextTicket + 1
+                    $process = [Diagnostics.Process]::GetCurrentProcess()
+                    try { $started = $process.StartTime.ToUniversalTime().Ticks.ToString() }
+                    finally { $process.Dispose() }
+                    $lease.RequestId = [Guid]::NewGuid().ToString('N')
+                    $state.Requests = @($state.Requests) + [pscustomobject]@{
+                        Id = $lease.RequestId; Ticket = $state.NextTicket; Pid = $PID; Started = $started
+                        Deadline = [Environment]::TickCount64 + [long][Math]::Ceiling($remaining * 1000)
+                        Key = $key; Session = $session; Yield = $false; Passed = @()
+                        MinFreeGB = $MinFreeGB; MinCommitHeadroomGB = $MinCommitHeadroomGB
+                    }
+                    Write-MultitoolBuildQueue $lease.QueuePath $state
+                }
+                $candidates = @(Get-MultitoolBuildCandidates $state)
+                for ($i = 0; $i -lt 2 -and $null -eq $lease.Slot; $i++) {
+                    $index = 1 + (($PID + $i) % 2)
+                    $slot = [Threading.Mutex]::new($false, "${script:MultitoolBuildMutexPrefix}.slot$index")
+                    $slotHeld = $false
+                    try {
+                        try { $slotHeld = $slot.WaitOne(0) }
+                        catch [Threading.AbandonedMutexException] { $slotHeld = $true }
+                        if (-not $slotHeld) { continue }
                         $memory = Get-MultitoolBuildMemory
                         $lease.FreeGB = $memory.FreeGB
                         $lease.CommittedGB = $memory.CommittedGB
                         $lease.CommitLimitGB = $memory.CommitLimitGB
                         $lease.CommitHeadroomGB = $memory.CommitHeadroomGB
-                        if ($lease.FreeGB -ge $MinFreeGB -and
-                            (-not $IsWindows -or $lease.CommitHeadroomGB -ge $MinCommitHeadroomGB)) {
-                            $lease.Slot = $candidate
-                            $lease.SlotIndex = $index
-                            break
+                        foreach ($request in $candidates) {
+                            if ($memory.FreeGB -lt $request.MinFreeGB -or
+                                ($IsWindows -and $memory.CommitHeadroomGB -lt $request.MinCommitHeadroomGB)) { continue }
+                            $own = $request.Id -eq $lease.RequestId
+                            $checkout = if ($own) { $lease.Checkout } else {
+                                [Threading.Mutex]::new($false, "${script:MultitoolBuildMutexPrefix}.repo.$($request.Key)")
+                            }
+                            $held = $false
+                            try {
+                                try { $held = $checkout.WaitOne(0) }
+                                catch [Threading.AbandonedMutexException] { $held = $true }
+                                if ($own) { $checkoutBlocked = -not $held }
+                                if (-not $held) { continue }
+                                if ($own) {
+                                    $lease.CheckoutHeld = $true
+                                    $lease.Slot = $slot
+                                    $lease.SlotIndex = $index
+                                    $head = @($state.Requests)[0]
+                                    if ($head.Id -ne $request.Id) {
+                                        $head.Passed = @($head.Passed) + $session
+                                    }
+                                    $state.LastSession = $session
+                                    $state.Requests = @($state.Requests | Where-Object Id -ne $request.Id)
+                                    Write-MultitoolBuildQueue $lease.QueuePath $state
+                                    $lease.RequestId = $null
+                                }
+                                # The first ready request owns this turn; another process cannot steal it.
+                                break
+                            }
+                            finally {
+                                if ($held -and -not ($own -and $lease.CheckoutHeld)) { $checkout.ReleaseMutex() }
+                                if (-not $own) { $checkout.Dispose() }
+                            }
+                        }
+                    }
+                    finally {
+                        if ($slot -ne $lease.Slot) {
+                            if ($slotHeld) { $slot.ReleaseMutex() }
+                            $slot.Dispose()
                         }
                     }
                 }
-                finally {
-                    if ($candidate -ne $lease.Slot) {
-                        if ($held) { $candidate.ReleaseMutex() }
-                        $candidate.Dispose()
-                    }
-                }
+                if ($state.Dirty) { Write-MultitoolBuildQueue $lease.QueuePath $state }
             }
+            finally { if ($queueHeld) { $lease.Arbiter.ReleaseMutex() } }
             if ($null -eq $lease.Slot) { Start-Sleep -Milliseconds 200 }
         }
         return $lease
@@ -248,21 +422,27 @@ function Enter-MultitoolBuildSlot {
 }
 
 function Exit-MultitoolBuildSlot {
-    <# .SYNOPSIS Releases a build lease once, including admission-failure cleanup. #>
+    <# .SYNOPSIS Releases a waiting request and build lease once, even when queue cleanup fails. #>
     param([Parameter(Mandatory)]$Lease)
     if ($Lease.Released) { return }
-    try {
-        if ($null -ne $Lease.Slot) {
-            try { $Lease.Slot.ReleaseMutex() }
-            finally { $Lease.Slot.Dispose() }
-        }
-    }
+    try { Remove-MultitoolBuildRequest $Lease }
     finally {
         try {
-            try { if ($Lease.CheckoutHeld) { $Lease.Checkout.ReleaseMutex() } }
-            finally { $Lease.Checkout.Dispose() }
+            if ($null -ne $Lease.Slot) {
+                try { $Lease.Slot.ReleaseMutex() }
+                finally { $Lease.Slot.Dispose() }
+            }
         }
-        finally { $Lease.Released = $true }
+        finally {
+            try {
+                try { if ($Lease.CheckoutHeld) { $Lease.Checkout.ReleaseMutex() } }
+                finally { $Lease.Checkout.Dispose() }
+            }
+            finally {
+                try { if ($null -ne $Lease.Arbiter) { $Lease.Arbiter.Dispose() } }
+                finally { $Lease.Released = $true }
+            }
+        }
     }
 }
 
@@ -524,8 +704,10 @@ function Invoke-MultitoolBuild {
         [switch]$Full, [switch]$Isolated, [switch]$Shared,
         [ValidateRange(0, 1024)][double]$ServerBudgetGB = 2,
         [switch]$ShutdownAfter, [ValidateRange(1, 1440)][int]$TimeoutMinutes = 90,
+        [string]$MultitoolBuildSessionId,
         [switch]$DryRun, [string[]]$Property = @(), [string[]]$BuildArgs = @()
     )
+    $session = Resolve-MultitoolBuildSessionId $MultitoolBuildSessionId
     $parameters = @{}
     foreach ($name in 'RepoRoot','Profile','Action','Project','Framework','Configuration','MaxNodes',
         'CompilerHeapCapGB','Full','Isolated','Shared','SkipAnalyzers','CompilerParallel','Property','BuildArgs') { $parameters[$name] = Get-Variable -Name $name -ValueOnly }
@@ -552,11 +734,13 @@ function Invoke-MultitoolBuild {
     $cleanupFailures = [Collections.Generic.List[Exception]]::new()
     try {
         $lease = Enter-MultitoolBuildSlot -RepoRoot $RepoRoot -TimeoutSeconds ($TimeoutMinutes * 60) `
-            -MinFreeGB $MinFreeGB -MinCommitHeadroomGB $MinCommitHeadroomGB
+            -MinFreeGB $MinFreeGB -MinCommitHeadroomGB $MinCommitHeadroomGB -MultitoolBuildSessionId $session
         $parameters.FreeGB = $lease.FreeGB
         $plan = Get-MultitoolBuildPlan @parameters
         $memoryStatus = Get-MultitoolBuildMemoryStatus $lease $MinFreeGB $MinCommitHeadroomGB
-        Write-Host "Build slot $($lease.SlotIndex)/2; $memoryStatus."
+        $sessionStatus = if ($session) { $session } else { 'anonymous (FIFO, no bypass)' }
+        Write-Host "Build slot $($lease.SlotIndex)/2; session $sessionStatus; $memoryStatus."
+        if ($session) { $plan.Environment['MULTITOOL_BUILD_SESSION_ID'] = $session }
         foreach ($entry in $plan.Environment.GetEnumerator()) {
             $saved[$entry.Key] = [Environment]::GetEnvironmentVariable($entry.Key, 'Process')
             [Environment]::SetEnvironmentVariable($entry.Key, $entry.Value, 'Process')

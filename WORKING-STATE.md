@@ -78,13 +78,18 @@ The live checks cover resize, current-DPI pixel mapping, camera-preserving toggl
 Walk rebinding/navigation, and restored source/selection/clock. They exposed and
 fixed selected-Walk removal during a camera-controls rebind. OS DPI transitions
 and synthetic keyboard/pointer input were not exercised.
-The full viewer probe still FAILS later at a pre-existing sampler-count fixture
-that predates descriptor/table deduplication (47db66aa). Its cap fixture also no
-longer reaches the claimed physical limit; repairing that fixture remains required.
-The run releases its native resources. This does not invalidate the separate
-framing gates or establish a whole-viewer/milestone pass. All four apps adopt the
-same framing runtime; app-level source-default activation and actual Travels look
-review remain in the complete Mobile integration. No additional milestone closes.
+The full viewer probe initially exposed stale fixtures predating descriptor/table
+deduplication (47db66aa). Probe-only 8e67f3f9 corrects exact physical counts and
+constructs distinct role tables for the real 2048/2049 sampler boundary. All 779
+checks now pass, zero failures, native resources released, in 98.005 seconds.
+A formatting-only initializer correction follows its one new style diagnostic.
+All four apps adopt Shared 883b8248: AWE824f753, BMT069b10b03, NMT5d66dcfe,
+OTV4bd71d5. This is scoped viewer/probe validation, not whole-app or milestone
+acceptance. BMT15f240509 integrates Mobile's complete neighbors, game-screen panel
+with nine resources, and derived Travels appearance, plus two stale source-contract
+test corrections (50 owned paths; three inherited changes preserved). Its next
+complete build and actual app checks remain pending. Mobile's source-default
+framing activation and Faithful/3D option remain in work. No milestone closes.
 
 Shared `53ca2211` (runtime `6beb44c2`) reuses exact-entry residency callbacks while
 preserving independent pin lifetimes. Locked Full Core/tests: 485.60s; 41 focused

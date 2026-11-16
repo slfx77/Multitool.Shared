@@ -967,8 +967,11 @@ internal static class WorldViewerProbeSceneComponents
             Nodes = document.Nodes.Select(n => new { n.Name, n.Visible, n.LocalTransform, n.Children, n.MeshIndex }),
             Meshes = document.Meshes.Select(m => new { m.Name, Primitives = m.Primitives.Select(p => new
                 { p.Name, p.Vertices, p.Indices, p.MaterialIndex, p.ColorEncoding, p.NormalMode, p.Purpose }) }),
-            Materials = document.Materials.Select(m => new { m.Name, m.BaseColor, m.Texture, m.AlphaMode,
-                m.AlphaCutoff, m.DoubleSided, m.Unlit, m.LightingModel, m.OcclusionTexture, m.OcclusionStrength, m.EmissiveTexture }),
+            Materials = document.Materials.Select(m => new
+            {
+                m.Name, m.BaseColor, m.Texture, m.AlphaMode, m.AlphaCutoff, m.DoubleSided, m.Unlit,
+                m.LightingModel, m.OcclusionTexture, m.OcclusionStrength, m.EmissiveTexture
+            }),
             document.Samplers,
             Images = document.Images.Select(i => new { i.Name, Bytes = i.CopyContent(),
                 Mips = i.MipLevels.Select(m => new { m.Width, m.Height, Bytes = m.CopyContent() }) })

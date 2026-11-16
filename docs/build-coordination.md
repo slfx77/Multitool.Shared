@@ -9,14 +9,51 @@ No sibling repository or private package feed is required.
 ## Admission and compiler ownership
 
 The installed build wrappers and the Windows launchers for Linux acceptance and
-Bethesda tests use the same two-slot mutex pool. Each invocation first acquires exclusive
-access to its normalized checkout path, then a machine slot and sufficient current
+Bethesda tests use the same two-slot mutex pool. Each invocation registers its queued request before waiting for exclusive
+access to its normalized checkout path, a machine slot and sufficient current
 memory capacity. Windows defaults require **4 GiB of current commit headroom**.
 Available physical RAM remains measured and controls automatic compiler concurrency;
 it is not a separate admission veto for pageable SDK work. Other hosts retain the
 4 GiB physical-memory default.
 One deadline covers admission. Interrupted mutex owners are recoverable; no
 persistent semaphore permits can be lost.
+
+### Alternating queued sessions
+
+A request registers before waiting for its checkout. A busy checkout therefore cannot
+hide a queued follow-up from another session. Requests use arrival tickets. If the
+next request belongs to the most recently admitted session, each other identified
+session may pass that pending turn once. The turn retains those pass credits while
+its checkout is busy, even after a passer uses the other slot. A second request from
+that passer waits behind it; a distinct session can pass once. Completing or removing
+the pending request retires its credits; the next queued turn starts fresh. With no
+other ready session, the same session proceeds. No separate coordinator approves work.
+
+Pass a stable **root-thread GUID** as -MultitoolBuildSessionId or set process-local
+MULTITOOL_BUILD_SESSION_ID for the session's launchers. The explicit argument wins;
+a valid nonempty CODEX_THREAD_ID is the final fallback. Foundation, Bethesda and
+Mobile supply their actual root IDs; product profiles, clone paths and PIDs do not
+identify a session. An unknown caller stays FIFO and cannot acquire passing privileges
+by restarting; an anonymous request also blocks later overtakers. The selected ID is inherited by the SDK child and the caller's environment
+is restored afterward. Invalid explicit IDs fail before admission; dry runs write no queue.
+
+One short-lived named arbiter protects compact, atomically replaced runtime state under
+the user's local application data Multitool/BuildAdmission directory. All checkouts
+of that account use the same pool key. Request ownership includes PID and process
+creation time; dead owners and expired admission deadlines are removed. An interrupted
+write cannot replace the last complete state, and corrupt committed state fails closed.
+Timed-out requests are removed even if their shell remains alive. Queue state does not
+own a semaphore permit: existing abandoned mutex recovery still releases capacity.
+Memory observations and file operations have external duration, as described below. Admission
+bookkeeping is O(Q) time and space for Q live queued requests, plus filesystem,
+process-liveness and mutex operations; the two-slot count remains fixed.
+
+The existing Global\Multitool.Build.v1 checkout and two slot mutexes are unchanged.
+Older wrappers can still occupy either slot and cannot create extra capacity. Ordered
+fairness applies only to updated participants sharing the user queue; it cannot order
+legacy, direct SDK, IDE or other-account launches. Keep the existing output-tree
+exclusion rules. Adoption changes tooling only, not machine settings or memory gates.
+
 
 Windows reads `PhysicalAvailable`, `PhysicalTotal`, `CommitTotal`, `CommitLimit`
 and `PageSize` together through System32 `kernel32!K32GetPerformanceInfo`, using

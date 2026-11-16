@@ -1,6 +1,7 @@
 """Exercise real build mutexes and invocation policy without launching the SDK."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -19,6 +20,7 @@ MEMORY_FIXTURE = r"""
     & (Get-Module Multitool.Build) {
         if ($script:MultitoolBuildMutexPrefix -ne 'Global\Multitool.Build.v1') { throw 'Production pool identity changed' }
         $script:MultitoolBuildMutexPrefix = $env:TEST_BUILD_MUTEX_PREFIX
+        $script:MultitoolBuildQueueDirectory = $env:TEST_BUILD_ROOT
         $script:MemoryCounters = [pscustomobject]@{
             AvailableBytes = 16GB; CommittedBytes = 8GB; CommitLimit = 64GB
         }
@@ -46,6 +48,7 @@ class BuildCoordinationTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.children = []
         self.env = {**os.environ, "CI": "", "ContinuousIntegrationBuild": "",
+                    "CODEX_THREAD_ID": "", "MULTITOOL_BUILD_SESSION_ID": "",
                     "TEST_BUILD_MODULE": str(MODULE), "TEST_BUILD_ROOT": str(self.root),
                     "TEST_BUILD_MUTEX_PREFIX": "Local\\Multitool.Build.Tests." + uuid.uuid4().hex}
 
@@ -65,16 +68,16 @@ class BuildCoordinationTests(unittest.TestCase):
             env=self.env, capture_output=True, text=True, timeout=timeout,
             creationflags=subprocess.CREATE_NO_WINDOW)
 
-    def worker(self, name):
+    def worker(self, name, *, session=None, checkout_name=None, wait=True):
         """Hold a real lease until released, publishing readiness only after admission."""
-        checkout = self.root / name
+        checkout = self.root / (checkout_name or name)
         checkout.mkdir(exist_ok=True)
-        env = {**self.env, "TEST_CHECKOUT": str(checkout), "TEST_READY": str(self.root / (name + ".ready")),
+        env = {**self.env, "TEST_SESSION_ID": session or "", "TEST_CHECKOUT": str(checkout), "TEST_READY": str(self.root / (name + ".ready")),
                "TEST_RELEASE": str(self.root / (name + ".release"))}
         script = """
             $ErrorActionPreference='Stop'; Import-Module $env:TEST_BUILD_MODULE -Force
         """ + MEMORY_FIXTURE + """
-            $lease = Enter-MultitoolBuildSlot -RepoRoot $env:TEST_CHECKOUT -TimeoutSeconds 6 -MinFreeGB 0
+            $lease = Enter-MultitoolBuildSlot -RepoRoot $env:TEST_CHECKOUT -TimeoutSeconds 20 -MinFreeGB 0 -MultitoolBuildSessionId $env:TEST_SESSION_ID
             try {
                 [IO.File]::WriteAllText($env:TEST_READY, "$($lease.SlotIndex)")
                 while (-not (Test-Path -LiteralPath $env:TEST_RELEASE)) { Start-Sleep -Milliseconds 50 }
@@ -84,12 +87,274 @@ class BuildCoordinationTests(unittest.TestCase):
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                                  creationflags=subprocess.CREATE_NO_WINDOW)
         self.children.append(child)
+        return child, self.wait_ready(name, child) if wait else None
+
+    def wait_ready(self, name, child):
+        """Wait for actual admission of an already launched synthetic process."""
         deadline = time.monotonic() + 8
-        ready = Path(env["TEST_READY"])
+        ready = self.root / (name + ".ready")
         while not ready.exists() and child.poll() is None and time.monotonic() < deadline:
             time.sleep(0.03)
         self.assertTrue(ready.exists(), "Synthetic lease holder failed to enter")
-        return child, int(ready.read_text())
+        return int(ready.read_text())
+
+
+    def wait_queued(self, child):
+        """Observe an actual registered request without using a fixed worker-start delay."""
+        path = self.root / (hashlib.sha256(self.env["TEST_BUILD_MUTEX_PREFIX"].encode()).hexdigest() + ".json")
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline and child.poll() is None:
+            try:
+                state = json.loads(path.read_text())
+                if any(item["Pid"] == child.pid for item in state["Requests"]):
+                    return
+            except FileNotFoundError:
+                pass
+            time.sleep(0.03)
+        self.fail("Synthetic waiter never registered")
+
+    def release_worker(self, name, child):
+        """Retire one admitted synthetic worker while preserving its reported failures."""
+        (self.root / (name + ".release")).touch()
+        stdout, stderr = child.communicate(timeout=8)
+        self.assertEqual(child.returncode, 0, stdout + stderr)
+
+    def test_session_identity_is_explicit_then_environment_then_valid_codex(self):
+        """Root GUIDs survive child invocation; neither checkout names nor invalid ambient text create identities."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                $f='11111111-1111-1111-1111-111111111111'
+                $s='22222222-2222-2222-2222-222222222222'
+                $env:CODEX_THREAD_ID='not-a-thread'
+                if ($null -ne (Resolve-MultitoolBuildSessionId)) { throw 'Invalid ambient identity accepted' }
+                $env:CODEX_THREAD_ID=$f
+                if ((Resolve-MultitoolBuildSessionId) -ne $f) { throw 'Valid Codex fallback lost' }
+                $env:MULTITOOL_BUILD_SESSION_ID=$s
+                if ((Resolve-MultitoolBuildSessionId) -ne $s -or (Resolve-MultitoolBuildSessionId $f) -ne $f) {
+                    throw 'Explicit identity precedence lost'
+                }
+                try { Resolve-MultitoolBuildSessionId 'bad'; throw 'Bad explicit identity accepted' }
+                catch { if ($_.Exception.Message -notlike '*root-thread GUID*') { throw } }
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_session_argument_reaches_child_and_restores_caller(self):
+        """Public invocation carries the explicit root identity without changing the caller environment."""
+        result = self.invoke("""
+            $env:MULTITOOL_BUILD_SESSION_ID='22222222-2222-2222-2222-222222222222'
+            function global:dotnet {
+                if ($env:MULTITOOL_BUILD_SESSION_ID -ne '11111111-1111-1111-1111-111111111111') {
+                    throw 'Child did not receive the selected identity'
+                }
+                $global:LASTEXITCODE=0
+            }
+            $code=Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -Isolated -MinFreeGB 0 -MultitoolBuildSessionId '11111111-1111-1111-1111-111111111111'
+            if ($code -ne 0 -or $env:MULTITOOL_BUILD_SESSION_ID -ne '22222222-2222-2222-2222-222222222222') {
+                throw 'Caller identity was changed'
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_busy_checkout_keeps_one_pass_per_other_session(self):
+        """F's queued same-checkout build is visible: S and C pass once, while a second S must wait."""
+        f, s, c = (str(uuid.UUID(int=value)) for value in (1, 2, 3))
+        first, _ = self.worker("first", session=f, checkout_name="f")
+        pending, _ = self.worker("pending", session=f, checkout_name="f", wait=False)
+        self.wait_queued(pending)
+        overtaker, _ = self.worker("s1", session=s)
+        self.release_worker("s1", overtaker)
+        second, _ = self.worker("s2", session=s, wait=False)
+        self.wait_queued(second)
+        third, _ = self.worker("c1", session=c)
+        self.assertFalse((self.root / "s2.ready").exists(), "S passed the same waiting F twice")
+        self.release_worker("c1", third)
+        time.sleep(0.3)
+        self.assertFalse((self.root / "s2.ready").exists(), "Releasing C reset F's still-busy turn")
+        self.release_worker("first", first)
+        self.wait_ready("pending", pending)
+        self.wait_ready("s2", second)
+        self.release_worker("s2", second)
+        self.release_worker("pending", pending)
+
+    def test_uncontended_same_session_and_next_turn_reset(self):
+        """F can proceed alone; its next pending turn grants S a fresh single pass."""
+        f, s = (str(uuid.UUID(int=value)) for value in (1, 2))
+        first, _ = self.worker("f1", session=f, checkout_name="f")
+        self.release_worker("f1", first)
+        next_build, _ = self.worker("f2", session=f, checkout_name="f")
+        queued, _ = self.worker("f3", session=f, checkout_name="f", wait=False)
+        self.wait_queued(queued)
+        passing, _ = self.worker("s1", session=s)
+        self.release_worker("s1", passing)
+        self.release_worker("f2", next_build)
+        self.wait_ready("f3", queued)
+        fourth, _ = self.worker("f4", session=f, checkout_name="f", wait=False)
+        self.wait_queued(fourth)
+        passing_again, _ = self.worker("s2", session=s)
+        self.release_worker("s2", passing_again)
+        self.release_worker("f3", queued)
+        self.wait_ready("f4", fourth)
+        self.release_worker("f4", fourth)
+
+    def test_anonymous_waiter_keeps_fifo_without_bypass(self):
+        """Unknown callers do not manufacture a new passing identity from every PID."""
+        f = str(uuid.UUID(int=1))
+        occupied, _ = self.worker("occupied", session=f)
+        blocker, _ = self.worker("blocker", session=f)
+        anonymous, _ = self.worker("anonymous", wait=False)
+        self.wait_queued(anonymous)
+        later, _ = self.worker("later", session=str(uuid.UUID(int=2)), wait=False)
+        self.wait_queued(later)
+        self.release_worker("blocker", blocker)
+        self.wait_ready("anonymous", anonymous)
+        self.assertFalse((self.root / "later.ready").exists())
+        self.release_worker("anonymous", anonymous)
+        self.wait_ready("later", later)
+        self.release_worker("later", later)
+        self.release_worker("occupied", occupied)
+
+    def test_dead_waiter_does_not_block_next_request(self):
+        """An abandoned waiting process is pruned by PID and creation time, without releasing active builds."""
+        first, _ = self.worker("a")
+        second, _ = self.worker("b")
+        dead, _ = self.worker("dead", wait=False)
+        self.wait_queued(dead)
+        dead.kill()
+        dead.communicate(timeout=5)
+        next_worker, _ = self.worker("next", wait=False)
+        self.wait_queued(next_worker)
+        self.release_worker("a", first)
+        self.wait_ready("next", next_worker)
+        self.release_worker("next", next_worker)
+        self.release_worker("b", second)
+
+    def test_atomic_state_survives_dead_arbiter_and_uncommitted_write(self):
+        """A crashed arbiter's partial next file never replaces the valid committed queue."""
+        result = self.invoke("""
+            $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -MinFreeGB 0
+            Exit-MultitoolBuildSlot $lease
+            & (Get-Module Multitool.Build) {
+                $mutex=[Threading.Mutex]::new($false, "${script:MultitoolBuildMutexPrefix}.queue")
+                $null=$mutex.WaitOne()
+                [IO.File]::WriteAllText((Get-MultitoolBuildQueuePath)+'.next', '{partial')
+                [Environment]::Exit(42)
+            }
+        """)
+        self.assertEqual(result.returncode, 42, result.stderr)
+        result = self.invoke("""
+            $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 2 -MinFreeGB 0
+            Exit-MultitoolBuildSlot $lease
+            & (Get-Module Multitool.Build) {
+                $path=Get-MultitoolBuildQueuePath
+                $state=Read-MultitoolBuildQueue $path
+                if (@($state.Requests).Count -ne 0 -or (Test-Path -LiteralPath ($path+'.next'))) {
+                    throw 'Interrupted writer or completed request survived'
+                }
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_failed_memory_admission_removes_live_waiting_ticket(self):
+        """A timeout removes its request even though the requesting host process remains alive."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) { $script:MemoryCounters.AvailableBytes=0 }
+            try {
+                Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 0.2 -MinFreeGB 1
+                throw 'Unexpected admission'
+            }
+            catch { if ($_.Exception.Message -notlike '*Timed out*') { throw } }
+            & (Get-Module Multitool.Build) {
+                $state=Read-MultitoolBuildQueue (Get-MultitoolBuildQueuePath)
+                if (@($state.Requests).Count -ne 0) { throw 'Timed-out request remained alive' }
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_pid_reuse_and_expired_requests_are_removed(self):
+        """A live PID with another creation time, and an expired request, cannot retain queue priority."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                $state=[pscustomobject]@{Version=1;NextTicket=2L;LastSession=$null;Dirty=$true;Requests=@(
+                    [pscustomobject]@{Pid=$PID;Started='0';Deadline=([Environment]::TickCount64+10000)},
+                    [pscustomobject]@{Pid=$PID;Started='0';Deadline=0}
+                )}
+                $path=Get-MultitoolBuildQueuePath
+                Write-MultitoolBuildQueue $path $state
+                $read=Read-MultitoolBuildQueue $path
+                if (@($read.Requests).Count -ne 0 -or -not $read.Dirty) { throw 'Dead request retained' }
+            }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_corrupt_committed_state_fails_closed(self):
+        """Unreadable ordering does not authorize bypass or leak checkout/slot mutexes."""
+        result = self.invoke("""
+            & (Get-Module Multitool.Build) {
+                [IO.File]::WriteAllText((Get-MultitoolBuildQueuePath), '{broken')
+            }
+            try {
+                Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1
+                throw 'Corrupt ordering accepted'
+            } catch { if ($_.Exception.Message -eq 'Corrupt ordering accepted') { throw } }
+            & (Get-Module Multitool.Build) { [IO.File]::Delete((Get-MultitoolBuildQueuePath)) }
+            $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1 -MinFreeGB 0
+            Exit-MultitoolBuildSlot $lease
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
+    def test_legacy_v1_holder_keeps_the_same_two_slot_limit(self):
+        """An unchanged old wrapper still occupies the existing global capacity."""
+        env = {**self.env, "TEST_READY": str(self.root / "legacy.ready"),
+               "TEST_RELEASE": str(self.root / "legacy.release")}
+        script = """
+            $ErrorActionPreference='Stop'
+            $mutex=[Threading.Mutex]::new($false, ($env:TEST_BUILD_MUTEX_PREFIX+'.slot1'))
+            $null=$mutex.WaitOne()
+            try {
+                [IO.File]::WriteAllText($env:TEST_READY, '1')
+                while (-not (Test-Path -LiteralPath $env:TEST_RELEASE)) { Start-Sleep -Milliseconds 50 }
+            } finally { $mutex.ReleaseMutex(); $mutex.Dispose() }
+        """
+        legacy = subprocess.Popen([PWSH, "-NoProfile", "-NonInteractive", "-Command", script], env=env,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                  creationflags=subprocess.CREATE_NO_WINDOW)
+        self.children.append(legacy)
+        self.assertEqual(self.wait_ready("legacy", legacy), 1)
+        current, slot = self.worker("current")
+        self.assertEqual(slot, 2)
+        result = self.invoke("""
+            try {
+                Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 0.4 -MinFreeGB 0
+                throw 'Third build exceeded v1 capacity'
+            } catch { if ($_.Exception.Message -like '*Timed out*') { exit 0 }; throw }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.release_worker("current", current)
+        self.release_worker("legacy", legacy)
+
+
+    def test_anonymous_between_yielding_head_and_known_session_is_fifo_barrier(self):
+        """S cannot jump an anonymous request behind F, even while F's checkout remains busy."""
+        f, s = (str(uuid.UUID(int=value)) for value in (1, 2))
+        active, _ = self.worker("active", session=f, checkout_name="f")
+        queued, _ = self.worker("queued", session=f, checkout_name="f", wait=False)
+        self.wait_queued(queued)
+        anonymous, _ = self.worker("anonymous", wait=False)
+        self.wait_queued(anonymous)
+        later, _ = self.worker("later", session=s, wait=False)
+        self.wait_queued(later)
+        time.sleep(0.3)
+        self.assertFalse((self.root / "later.ready").exists(), "Known S jumped an anonymous FIFO request")
+        self.release_worker("active", active)
+        self.wait_ready("queued", queued)
+        self.wait_ready("anonymous", anonymous)
+        self.assertFalse((self.root / "later.ready").exists())
+        self.release_worker("anonymous", anonymous)
+        self.wait_ready("later", later)
+        self.release_worker("later", later)
+        self.release_worker("queued", queued)
 
     def test_checkout_policies_and_argument_ownership(self):
         """Preserve profile defaults while preventing a caller from redirecting the compiler pipe."""

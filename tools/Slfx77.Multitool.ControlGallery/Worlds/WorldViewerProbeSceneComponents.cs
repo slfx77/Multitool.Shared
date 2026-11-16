@@ -40,8 +40,10 @@ internal static class WorldViewerProbeSceneComponents
             await CheckPreparedIdentityAsync(trace, document, sharing, token);
             var result = await CaptureAsync(trace, capture, document, Output.Load, true,
                 "share-" + sharing, token);
+            // Display aliases share physical descriptions; Primary also shares its declared component.
+            // Three complete role tables remain distinct: fallback, base color, and base color plus occlusion.
             CheckCounts(trace, result, sharing == Sharing.Separate ? 4 : 3, 56,
-                sharing == Sharing.Primary ? 37 : 38);
+                sharing == Sharing.Primary ? 36 : 37);
             Require(trace, "component-original-" + sharing, Pixel(result.Result.Image, 12, 28, 255, 0, 0),
                 "Load(0,0) must retain the red original; generated display window is green.");
             Require(trace, "component-stock-window-" + sharing, Pixel(result.Result.Image, 44, 28, 0, 255, 0));
@@ -95,19 +97,23 @@ internal static class WorldViewerProbeSceneComponents
                 aliases = checked(aliases + (color.Count > 1 ? 1 : 0) + (data.Count > 1 ? 1 : 0));
             }
             var tuples = materials.Select(index => SamplerTuple(index < 0 ? null : document.Materials[index])).Distinct().Count();
-            var componentSamplers = samplers.Append(-1).Count(index => SceneDisplaySampler.NeedsDeclaredComponentSampler(
-                index < 0 ? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat) : document.Samplers[index],
-                pixels.FilteringForSampler(index)));
+            var defaultDescription = SceneDisplaySampler.Create(
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat), pixels.FilteringForSampler(-1));
+            var levelZeroDescription = SceneDisplaySampler.Create(document.Samplers[0], pixels.FilteringForSampler(0));
+            var mipDescription = SceneDisplaySampler.Create(document.Samplers[1], pixels.FilteringForSampler(1));
+            Require(trace, "declared-mip-physical-sampler-identities", tuples == 3
+                && levelZeroDescription.Equals(mipDescription) && !defaultDescription.Equals(levelZeroDescription),
+                "Nearest and NearestMipmapNearest share a descriptor; their separate SRVs still expose different mip counts.");
             textureCount = checked(pixels.Images.Count + 1);
             viewCount = checked(textureCount * 3 + aliases + materials.Count * NativeSceneMaterialLayout.TextureCount
                 + SceneTextureResources.OpaqueDescriptorCount);
-            samplerCount = checked(samplers.Count + 1 + componentSamplers + tuples * NativeSceneMaterialLayout.SamplerCount);
+            samplerCount = checked(2 + 2 * NativeSceneMaterialLayout.SamplerCount);
         }
         Require(trace, "declared-mip-preparation-preserves-source", source == Fingerprint(document));
         var actual = await CaptureAsync(trace, capture, document, Output.DeclaredMipViews, false,
             "declared-mip-views", token);
         // White plus two shared authored color/data resources; nine original image slots, four aliases,
-        // four eleven-role material tables and seventeen opaque slots. Three sampler identities and three tuples.
+        // four eleven-role texture tables and seventeen opaque slots. Two physical sampler descriptions and two tables.
         CheckCounts(trace, actual, textureCount, viewCount, samplerCount);
         (byte R, byte G, byte B)[] expected =
         [
@@ -172,7 +178,7 @@ internal static class WorldViewerProbeSceneComponents
         return new Observed(result, snapshot, backgroundBytes);
     }
 
-    /// <summary>Exact graph counts include white/default identities and every eleven-role table.</summary>
+    /// <summary>Exact graph counts include white/default resources and deduplicated physical eleven-role sampler tables.</summary>
     private static void CheckCounts(WorldViewerProbeTrace trace, Observed observed, int textures, int views, int samplers)
     {
         var s = observed.Snapshot;
@@ -309,14 +315,14 @@ internal static class WorldViewerProbeSceneComponents
         await CheckPreparedIdentityAsync(trace, document, Sharing.Separate, token);
         var declared = await CaptureAsync(trace, capture, document, Output.Load, false, "budget-declared", token);
         var full = await CaptureAsync(trace, capture, document, Output.Load, true, "budget-full-measure", token);
-        CheckCounts(trace, declared, 2, 56, 36);
-        CheckCounts(trace, full, 4, 56, 38);
+        CheckCounts(trace, declared, 2, 56, 35);
+        CheckCounts(trace, full, 4, 56, 37);
         var d = declared.Snapshot.TotalBytes; var f = full.Snapshot.TotalBytes;
         Require(trace, "component-budget-thresholds", d > 0 && f > d, $"D={d}; F={f}");
         RequireGeneration(trace, full.Result.DisplayFiltering, true);
         var low = await CaptureAsync(trace, capture, document, Output.Load, true, "budget-F-minus-1", f - 1, token);
         RequireGeneration(trace, low.Result.DisplayFiltering, false);
-        CheckCounts(trace, low, 2, 56, 38);
+        CheckCounts(trace, low, 2, 56, 37);
         Require(trace, "component-budget-fallback", low.Snapshot.TotalBytes == d && low.Snapshot.TextureCount == 2
             && low.Result.DisplayFiltering.ExtraTextureBytes == 0 && low.Result.DisplayFiltering.ExtraStagingBytes == 0
             && Pixel(low.Result.Image, 12, 28, 255, 0, 0));
@@ -368,12 +374,12 @@ internal static class WorldViewerProbeSceneComponents
         var declaredBackground = new SolidBackground();
         var declared = await CaptureAsync(trace, capture, document, Output.Load, false, "background-budget-declared",
             4 * (ulong)Megabyte, declaredBackground, new Ownership(), token);
-        CheckCounts(trace, declared, 2, 57, 36);
+        CheckCounts(trace, declared, 2, 57, 35);
         CheckBackgroundFrame(trace, declared, declaredBackground, "declared");
         var fullBackground = new SolidBackground();
         var full = await CaptureAsync(trace, capture, document, Output.Load, true, "background-budget-full",
             4 * (ulong)Megabyte, fullBackground, new Ownership(), token);
-        CheckCounts(trace, full, 4, 57, 38);
+        CheckCounts(trace, full, 4, 57, 37);
         CheckBackgroundFrame(trace, full, fullBackground, "full");
         RequireGeneration(trace, full.Result.DisplayFiltering, true);
         var d = declared.Snapshot.TotalBytes;
@@ -386,7 +392,7 @@ internal static class WorldViewerProbeSceneComponents
         var lowBackground = new SolidBackground();
         var low = await CaptureAsync(trace, capture, document, Output.Load, true, "background-budget-D-plus-B",
             combined, lowBackground, new Ownership(), token);
-        CheckCounts(trace, low, 2, 57, 38);
+        CheckCounts(trace, low, 2, 57, 37);
         CheckBackgroundFrame(trace, low, lowBackground, "D-plus-B");
         RequireGeneration(trace, low.Result.DisplayFiltering, false);
         Require(trace, "component-background-budget-required-storage-wins", low.Snapshot.TotalBytes == d
@@ -563,11 +569,11 @@ internal static class WorldViewerProbeSceneComponents
         CancellationToken token)
     {
         var allowed = CapDocument(false);
-        await CheckCapPredicatesAsync(trace, allowed, 152, token);
+        await CheckCapPredicatesAsync(trace, allowed, false, token);
         var captured = await CaptureAsync(trace, capture, allowed, Output.Load, true, "samplers-2048", token);
-        CheckCounts(trace, captured, 2, 1761, 2048);
+        CheckCounts(trace, captured, 2, 2058, 2048);
         var rejected = CapDocument(true);
-        await CheckCapPredicatesAsync(trace, rejected, 153, token);
+        await CheckCapPredicatesAsync(trace, rejected, true, token);
         Route? route = null; Exception? capFailure = null; var source = Fingerprint(rejected);
         try
         {
@@ -581,29 +587,53 @@ internal static class WorldViewerProbeSceneComponents
         trace.Skip("component-million-texture-scene", "Native sampler boundary is covered; million-texture scene allocation is not performed. Source/managed texture-cap qualification remains separate.");
     }
 
-    /// <summary>Derives the exact selected sampler/table counts from production-prepared policies.</summary>
+    /// <summary>Independently pins distinct effective descriptions and ordered role tuples before native cap admission.</summary>
     private static async Task CheckCapPredicatesAsync(WorldViewerProbeTrace trace, ModelDocument document,
-        int expectedExtra, CancellationToken token)
+        bool overflow, CancellationToken token)
     {
         await using var prepared = await PreparedScene.CreateAsync(
             _ => Task.FromResult(NativeSceneInput.CreateInSourceCoordinates(document, 0)), Preparation(true), token);
         var defaultSampler = new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat);
         CheckSamplerDescriptions(trace, "cap-default", defaultSampler, prepared.Pixels.FilteringForSampler(-1), Filter.MinMagLinearMipPoint);
-        var extras = SceneDisplaySampler.NeedsDeclaredComponentSampler(defaultSampler, prepared.Pixels.FilteringForSampler(-1)) ? 1 : 0;
+        var displayDescriptions = new HashSet<SamplerDescription>
+        {
+            SceneDisplaySampler.Create(defaultSampler, prepared.Pixels.FilteringForSampler(-1))
+        };
+        var physicalDescriptions = new HashSet<SamplerDescription>(displayDescriptions)
+        {
+            SceneDisplaySampler.CreateComponentView(defaultSampler)
+        };
         for (var index = 0; index < document.Samplers.Count; index++)
         {
-            CheckSamplerDescriptions(trace, "cap-" + index, document.Samplers[index], prepared.Pixels.FilteringForSampler(index),
-                document.Samplers[index].UsesMipmaps ? Filter.MinLinearMagPointMipLinear : Filter.MinMagMipPoint);
-            if (SceneDisplaySampler.NeedsDeclaredComponentSampler(document.Samplers[index], prepared.Pixels.FilteringForSampler(index))) extras++;
+            token.ThrowIfCancellationRequested();
+            var sampler = document.Samplers[index];
+            var declaredFilter = sampler.MagFilter == SceneTextureFilter.Nearest
+                ? Filter.MinLinearMagPointMipLinear : Filter.MinMagMipLinear;
+            if (overflow && index == 10)
+            {
+                declaredFilter = Filter.MinMagLinearMipPoint;
+            }
+            CheckSamplerDescriptions(trace, "cap-" + index, sampler,
+                prepared.Pixels.FilteringForSampler(index), declaredFilter);
+            var display = SceneDisplaySampler.Create(sampler, prepared.Pixels.FilteringForSampler(index));
+            displayDescriptions.Add(display);
+            physicalDescriptions.Add(display);
+            physicalDescriptions.Add(SceneDisplaySampler.CreateComponentView(sampler));
         }
-        var materials = prepared.Pixels.Pose.Instances.Select(i => document.Meshes[i.MeshIndex].Primitives[i.PrimitiveIndex].MaterialIndex!.Value).ToHashSet();
-        var indices = materials.Select(i => document.Materials[i].Texture!.Value.SamplerIndex).ToHashSet();
-        var tuples = materials.Select(i => SamplerTuple(document.Materials[i])).Append(SamplerTuple(null)).Distinct().Count();
-        Require(trace, "component-cap-identities", materials.SetEquals(Enumerable.Range(0, 157))
-            && indices.SetEquals(Enumerable.Range(0, 157)) && tuples == 158
-            && document.Materials.Count == 157 && document.Samplers.Count == 157 && extras == expectedExtra
+        var materials = prepared.Pixels.Pose.Instances.Select(instance =>
+            document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].MaterialIndex!.Value).ToHashSet();
+        var indices = materials.Select(index => document.Materials[index].Texture)
+            .Where(binding => binding.HasValue).Select(binding => binding!.Value.SamplerIndex).ToHashSet();
+        var tuples = materials.Select(index => SamplerTuple(document.Materials[index])).Append(SamplerTuple(null)).Distinct().Count();
+        var expectedDescriptions = overflow ? 14 : 13;
+        // Each nondefault display description is distinct, so these source-index tuples are also distinct physical tables.
+        // Only the last sampler's declared component changes in the rejected fixture; every display table stays identical.
+        Require(trace, "component-cap-identities", materials.SetEquals(Enumerable.Range(0, 184))
+            && indices.SetEquals(Enumerable.Range(0, 11)) && tuples == 185
+            && document.Materials.Count == 184 && document.Samplers.Count == 11
+            && displayDescriptions.Count == 12 && physicalDescriptions.Count == expectedDescriptions
             && prepared.Pixels.Images.Count == 1 && prepared.Pixels.DisplayFilteringReport.FloatImageCount == 0,
-            $"source=157; material/default tuples=158; extra={extras}; total={157 + 1 + extras + 158 * 11}");
+            $"display=12; physical={expectedDescriptions}; role tables=185; total={expectedDescriptions + 185 * 11}");
     }
 
     /// <summary>Enumerates all eleven source sampler identities, including the absent-material tuple.</summary>
@@ -797,20 +827,52 @@ internal static class WorldViewerProbeSceneComponents
         return Document(id, image, [sampler], materials, [Quad(-1, 0, 0, start, scale), Quad(0, 1, 1, start, scale)]);
     }
 
-    /// <summary>One tiny texture and exact distinct sampler identities; the fallback material is added by production.</summary>
+    /// <summary>One tiny texture and 185 distinct effective role tables reach the physical sampler boundary exactly.</summary>
     private static ModelDocument CapDocument(bool overflow)
     {
-        var filteredSamplerCount = overflow ? 5 : 6;
-        var samplers = Enumerable.Range(0, 157).Select(index => new SceneSampler(SceneTextureWrap.ClampToEdge,
-            SceneTextureWrap.ClampToEdge, index < filteredSamplerCount ? SceneTextureFilter.LinearMipmapLinear : SceneTextureFilter.Nearest,
-            SceneTextureFilter.Nearest)).ToArray();
-        var materials = Enumerable.Range(0, 157).Select(index => new SceneMaterial("sampler" + index, Vector4.One,
-            new SceneTextureBinding(0, index), doubleSided: true)).ToArray();
-        // Every material is selected, even the tiny stock triangles outside the camera; no frustum selection is assumed.
+        SceneTextureWrap[] wraps = [SceneTextureWrap.ClampToEdge, SceneTextureWrap.Repeat, SceneTextureWrap.MirroredRepeat];
+        SceneTextureFilter[] magnifications = [SceneTextureFilter.Nearest, SceneTextureFilter.Linear];
+        var samplers = (from u in wraps
+                        from v in wraps
+                        from magnification in magnifications
+                        where u != SceneTextureWrap.Repeat || v != SceneTextureWrap.Repeat
+                            || magnification != SceneTextureFilter.Linear
+                        select new SceneSampler(u, v, SceneTextureFilter.LinearMipmapLinear, magnification))
+            .Take(11).ToArray();
+        if (overflow)
+        {
+            // Index ten is Repeat/MirroredRepeat/Linear: changing only its component's mip filter adds one descriptor.
+            // Distance filtering keeps the same display description and every material table.
+            samplers[10] = samplers[10] with { MinFilter = SceneTextureFilter.Linear };
+        }
+        var materials = new SceneMaterial[184];
+        for (var index = 0; index < materials.Length; index++)
+        {
+            var key = index + 1;
+            var color = Binding(key % 12);
+            var occlusion = Binding(key / 12 % 12);
+            var emissive = Binding(key / 144);
+            materials[index] = new SceneMaterial("role tuple " + key, Vector4.One, color,
+                doubleSided: true, unlit: index == 0)
+            {
+                OcclusionTexture = occlusion,
+                EmissiveTexture = emissive
+            };
+        }
+        // Keys 1..184 encode different base/occlusion/emissive slots; all other roles are default.
+        // Key zero is the renderer's fallback. The first custom quad has only its base-color texture.
         var primitives = new List<ScenePrimitive> { Quad(-1, 0, 0, Vector2.Zero, Vector2.One) };
-        for (var index = 1; index < 157; index++)
+        for (var index = 1; index < materials.Length; index++)
+        {
+            // Keep every stock primitive selected, outside the camera, as in the original cap witness.
             primitives.Add(Quad(2 + index / 128f, 2 + (index + .5f) / 128f, index, Vector2.Zero, Vector2.One));
+        }
         return Document("sampler-cap", Image(1, [255, 255, 255, 255]), samplers, materials, primitives);
+
+        // <summary>Maps a radix-twelve digit to a nondefault source description, reserving zero for an absent role.</summary>
+        // <param name="digit">Zero through eleven from the fixture's bounded material key.</param>
+        // <returns>The shared texel and exact sampler identity, or the role's default binding.</returns>
+        static SceneTextureBinding? Binding(int digit) => digit == 0 ? null : new SceneTextureBinding(0, digit - 1);
     }
 
     /// <summary>Builds a two-triangle quad at Z zero spanning Y from minus one to one with explicit horizontal bounds and UV extent.</summary>
@@ -906,7 +968,7 @@ internal static class WorldViewerProbeSceneComponents
             Meshes = document.Meshes.Select(m => new { m.Name, Primitives = m.Primitives.Select(p => new
                 { p.Name, p.Vertices, p.Indices, p.MaterialIndex, p.ColorEncoding, p.NormalMode, p.Purpose }) }),
             Materials = document.Materials.Select(m => new { m.Name, m.BaseColor, m.Texture, m.AlphaMode,
-                m.AlphaCutoff, m.DoubleSided, m.Unlit, m.LightingModel, m.OcclusionTexture, m.OcclusionStrength }),
+                m.AlphaCutoff, m.DoubleSided, m.Unlit, m.LightingModel, m.OcclusionTexture, m.OcclusionStrength, m.EmissiveTexture }),
             document.Samplers,
             Images = document.Images.Select(i => new { i.Name, Bytes = i.CopyContent(),
                 Mips = i.MipLevels.Select(m => new { m.Width, m.Height, Bytes = m.CopyContent() }) })

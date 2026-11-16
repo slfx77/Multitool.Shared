@@ -29,7 +29,7 @@ public sealed class ModelGltfNormalCompanionTests
     {
         var color = new Vector3(.5f, .25f, 1f);
         var source = Fixture(SceneTextureChannel.Red, lightingModel: lightingModel, specularFactor: 3,
-            specularColor: color);
+            specularColor: color, clampSpecular: false);
         var original = source.Materials[0];
         var registry = new ModelWriterRegistry([new ModelGlbWriter(ImageBudget)]);
         var options = new ModelConvertOptions();
@@ -322,17 +322,19 @@ public sealed class ModelGltfNormalCompanionTests
     /// <param name="lightingModel">The declared source lighting model.</param>
     /// <param name="specularFactor">The original source scalar before writer conversion.</param>
     /// <param name="specularColor">Optional original source RGB factor.</param>
+    /// <param name="clampSpecular">Whether the source scalar multiplication clamps its intermediate result.</param>
     /// <returns>A drawn triangle with exact source identities and small owned PNG inputs.</returns>
     private static ModelDocument Fixture(SceneTextureChannel channel, bool includeSpecularColor = false,
         SceneTextureBinding? specularBinding = null,
         SceneValueProvenance greenProvenance = SceneValueProvenance.Authored, SceneImage? scalarImage = null,
         SceneLightingModel lightingModel = SceneLightingModel.Lambert, float specularFactor = .25f,
-        Vector3? specularColor = null)
+        Vector3? specularColor = null, bool clampSpecular = true)
     {
         var layers = new List<SceneTextureLayer>
         {
             Layer(SceneTextureLayerRole.Normal, new SceneTextureBinding(0, 0), SceneTextureChannel.Alpha),
-            Layer(SceneTextureLayerRole.Specular, specularBinding ?? new SceneTextureBinding(1, 0), channel)
+            Layer(SceneTextureLayerRole.Specular, specularBinding ?? new SceneTextureBinding(1, 0), channel,
+                clampSpecular)
         };
         if (includeSpecularColor)
             layers.Add(Layer(SceneTextureLayerRole.SpecularColor, new SceneTextureBinding(1, 0),
@@ -372,12 +374,14 @@ public sealed class ModelGltfNormalCompanionTests
     /// <param name="role">The independent material role.</param>
     /// <param name="binding">The original image and sampling identity.</param>
     /// <param name="channel">The alpha output selector; RGB remains identity.</param>
+    /// <param name="clamp">Whether the source multiplication clamps its intermediate result.</param>
     /// <returns>An immutable source-layer occurrence.</returns>
     private static SceneTextureLayer Layer(SceneTextureLayerRole role, SceneTextureBinding binding,
-        SceneTextureChannel channel)
+        SceneTextureChannel channel, bool clamp = true)
     {
         var multiply = new SceneBlendEquation(
-            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero);
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero,
+            clamp: clamp);
         return new SceneTextureLayer(role, binding,
             new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Green, SceneTextureChannel.Blue,
                 channel),

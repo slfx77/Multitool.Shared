@@ -269,14 +269,18 @@ public sealed class ModelGltfMaterialTests
     [InlineData("duplicate")]
     [InlineData("equation clamp")]
     [InlineData("result clamp")]
+    [InlineData("alpha equation clamp")]
+    [InlineData("alpha result clamp")]
     [InlineData("scale")]
     [InlineData("sample clamp")]
     [InlineData("vertex factor")]
     [InlineData("generated coordinates")]
     public void ComplexPhongMasksKeepTheirRefusal(string failure)
     {
-        var multiply = Layer(SceneTextureLayerRole.Specular, new SceneTextureBinding(0, 0)).AlphaOp;
-        var equation = failure == "equation clamp"
+        var multiply = new SceneBlendEquation(
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+            SceneBlendTerm.Zero, clamp: false);
+        var equation = failure is "equation clamp" or "alpha equation clamp"
             ? new SceneBlendEquation(multiply.SourceFactor, multiply.DestinationFactor, clamp: true)
             : multiply;
         var generator = failure == "generated coordinates"
@@ -287,9 +291,12 @@ public sealed class ModelGltfMaterialTests
             : null;
         var layer = new SceneTextureLayer(SceneTextureLayerRole.Specular, new SceneTextureBinding(0, 0),
             new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Green,
-                SceneTextureChannel.Blue, SceneTextureChannel.Red), multiply, equation,
+                SceneTextureChannel.Blue,
+                failure.StartsWith("alpha", StringComparison.Ordinal)
+                    ? SceneTextureChannel.Alpha
+                    : SceneTextureChannel.Red), multiply, equation,
             failure == "scale" ? new Vector4(2) : Vector4.One, Vector4.One,
-            failure == "result clamp", generator,
+            failure is "result clamp" or "alpha result clamp", generator,
             failure == "vertex factor" ? new SceneVertexAttributeSelection(null, 0, 4) : null,
             failure == "sample clamp");
         var layers = new List<SceneTextureLayer> { layer };

@@ -258,7 +258,8 @@ internal static class ModelGltfMaterials
                 continue;
             }
 
-            if (foundMask || layer.CoordinateGenerator is not null || layer.VertexFactor is not null || layer.ClampSample)
+            if (foundMask || layer.CoordinateGenerator is not null || layer.VertexFactor is not null ||
+                layer.ClampSample || layer.AlphaOp.Clamp || layer.ClampResult)
             {
                 return null;
             }

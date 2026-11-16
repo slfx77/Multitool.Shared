@@ -106,9 +106,10 @@ errors. The focused batch passes 721 of 726 cases, with no skips, including enab
 WARP, shader compilation and retail fixtures. BMT `4a4c1df3a` fixes decompression
 fallback lifetime, standalone CLI value grammar and rejected GPU-copy ownership;
 it replaces a device-dependent bootstrap test with deterministic descriptor
-exhaustion. Its correction build and affected test rerun are pending. Eight new
+exhaustion. Its Fast correction build passes317.02s/44warnings/zero errors; all56
+affected tests pass with no skips, including real WARP rejection and retry. Eight new
 application diagnostic sites are addressed; all 26 scoped test sites are inherited.
-The affected Windows build and runtime appearance/performance remain unaccepted. The
+The Full Windows main/profiler build is active. Runtime appearance/performance remain unaccepted. The
 existing CLI capture route does not yet exercise the grids; Bethesda is preparing
 the smallest reusable route. Mobile D5 waits for its complete object-card feature.
 No new milestone closes and no system settings change. The owner now authorizes
@@ -5690,11 +5691,16 @@ Effective immediately:
   delivered workflows. Estimate the remaining dependency chain before proposing
   another whole-scope completion date; do not silently extend the missed deadline.
 
-Current sequence: S2-S5/P4 and bark-layer integration pass their coherent BMT
-build/test/render batch. Qualify the other consumers' affected Windows builds;
-complete the demonstrated leaf-opacity path/cache correction before its first
-build. Current FO76 profiler permission is pending; continue independent work.
-AWE's selected Linux source-delivery decoder replacement check is prepared.
+Current sequence: the terrain lane completes its Windows build, then the two
+authorized recovery/motion profiler checks; allow roughly one active hour for
+this bounded application check, subject to actual failures. Its separate CLI grid
+route is being staged by Bethesda. The Travels lane completes native captures and
+structural parity for its built D3/D4 feature, then qualifies Shared's complete
+All-layer implementation before adoption; allow one to two active hours for that
+build/test/export chain. D5 remains a whole-feature source package, including cards.
+The quality/platform track retains the current-source Linux and licensing gaps;
+the selected AWE modified-Bink demonstration is already complete and is not repeated.
+These are work estimates for named checks, not a new completion deadline.
 Peer source preparation continues under the owner's explicit direction without
 waiting for an integrator slot; constrained execution remains coordinated.
 

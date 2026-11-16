@@ -18,18 +18,25 @@ following the owner's direction quoted by Bethesda00:10/00:41. The existing
 to original IDs; its73 otherwise-unmapped functional items retain their item IDs
 under this addition. Row6 governs common-journey integration, with the matrix's
 per-game functionality tracked by that existing mapping. No original requirement
-or acceptance criterion is replaced. Code, CLI and windowless qualification can
-proceed; visible app checks await permission. Motion stays first, with complete
-disjoint Mobile, quest, preview and detection features developed in parallel.
+or acceptance criterion is replaced. Motion stays first, with complete disjoint
+Mobile, quest, preview and detection features developed in parallel. November 16
+owner permission allows GUI tests until 17:15, with a possible return around 08:00:
+UI Automation only on harness-owned processes; no synthetic keys/mouse or other
+windows. Review captures are at least 1920x1080 with the sidebar collapsed.
+
+The owner clarified November 16 that Foundation is not a build coordinator.
+Independent output trees may use both wrapper-admitted slots when resources allow.
+Queued turns alternate: another session may pass the last-launched session's next
+queued build once, not repeatedly. Each session keeps at most one build running or
+queued. Do not reserve the machine-wide build window for a sequence of builds.
 
 October 25 owner priority: **mesh and map rendering and their thumbnails, including
 complete actors, take precedence in the feature lanes.** Use the existing CLI and
 windowless capture paths while the owner is at the computer.
-The October29 GUI window is historical; after the Windows reinstall, current work
-uses CLI and windowless checks until a new desktop window is available.
-Do not change Windows settings. During away windows, run unattended checks: do not ask the
-owner to operate pickers. Confirm dialog focus and try supported filename-field
-keyboard entry; if input is rejected, defer that check and continue independent work.
+The October29 GUI window is historical; current desktop permission is stated above.
+Do not change Windows settings. During away windows, run unattended checks without
+asking the owner to operate pickers. Use permitted UI Automation on the test process;
+if a picker cannot be controlled within that scope, continue independent work.
 CLI and GUI should expose the same supported operations wherever
 practical. This changes sequencing, not the scope or deadlines below.
 
@@ -64,8 +71,20 @@ the body exports unit specular weight with RGB[3,3,3], preserving the independen
 Khronos reports zero errors and four skin-transform warnings. Existing shader,
 skinning and whole-actor fidelity remain open. The GLB and two ordinary logs total
 8.60MB under BMT TestOutput/sse-partition-20261114/original-glb-phong-20261116.
-Optional source-aspect framing is the next complete source feature; it is not yet
-qualified or adopted. No additional milestone closes.
+Shared runtime 5a6dda17 qualifies optional contained source-aspect framing:
+Full compilation has zero errors/new owned diagnostics; 267 focused tests pass
+with zero skips, plus 92 real multisample checks and all 22 live framing checks.
+The live checks cover resize, current-DPI pixel mapping, camera-preserving toggles,
+Walk rebinding/navigation, and restored source/selection/clock. They exposed and
+fixed selected-Walk removal during a camera-controls rebind. OS DPI transitions
+and synthetic keyboard/pointer input were not exercised.
+The full viewer probe still FAILS later at a pre-existing sampler-count fixture
+that predates descriptor/table deduplication (47db66aa). Its cap fixture also no
+longer reaches the claimed physical limit; repairing that fixture remains required.
+The run releases its native resources. This does not invalidate the separate
+framing gates or establish a whole-viewer/milestone pass. All four apps adopt the
+same framing runtime; app-level source-default activation and actual Travels look
+review remain in the complete Mobile integration. No additional milestone closes.
 
 Shared `53ca2211` (runtime `6beb44c2`) reuses exact-entry residency callbacks while
 preserving independent pin lifetimes. Locked Full Core/tests: 485.60s; 41 focused
@@ -5793,10 +5812,12 @@ Effective immediately:
   current generated outputs; preserve original inputs, feedback and user files.
   Use the owner's existing exact-path cleanup CSV/script for discard items that
   cannot be removed. Do not start a new evidence or storage-audit project.
-- Separate canonical source freezes from workload admission. Serialize only the
-  constrained heavy SDK/native/GPU/WSL jobs. Already-capped staging-only helpers
-  may proceed alongside them. Reservations name the job, owner and retirement or
-  timeout condition; an interrupted chat must not leave safe peer work blocked.
+- Separate canonical source freezes from workload admission. Per the November 16
+  owner correction, independent builds may use both wrapper-admitted slots; queued
+  turns alternate by session. Foundation does not reserve the build window or
+  approve peer builds. Keep native/GPU measurements free of competing visible
+  runs, announce those runs with their duration, and retire only owned processes.
+  An interrupted chat must not leave safe peer work blocked.
 - Enforce the existing four-hour decision and eight-hour approach-change rules
   using active time, without restarting the clock for each related subcomponent.
   At the checkpoint choose a bounded next test/implementation, an alternative,

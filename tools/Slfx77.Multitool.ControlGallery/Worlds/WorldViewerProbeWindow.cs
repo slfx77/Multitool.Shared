@@ -79,7 +79,8 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
 
     private readonly ContentControl _root = new()
     {
-        Padding = new Thickness(12), HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        Padding = new Thickness(12),
+        HorizontalContentAlignment = HorizontalAlignment.Stretch,
         VerticalContentAlignment = VerticalAlignment.Stretch
     };
 
@@ -346,7 +347,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var keep = narrowed && tree.RootNodes[0].Children.Count == 1 ? tree.RootNodes[0].Children[0] : null;
         _trace.Check("search-keeps-matches-and-ancestors",
             narrowed && keep is { IsExpanded: true, Children.Count: 2 } &&
-            Equals(keep.Content, "Probe Keep (KEEP_01)"),
+            Equals(keep.Content, "Probe Keep"),
             Format($"roots={tree.RootNodes.Count}; keep={keep?.Content}; levels={keep?.Children.Count}"));
         SetText(search, "");
         _trace.Check("clearing-search-restores-catalog", await WaitUntilAsync(() => tree.RootNodes.Count == 4),
@@ -630,7 +631,48 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             var parented = new Border();
             var parent = new Grid();
             parent.Children.Add(parented);
-            _trace.Check("scene-cover-invalid-parent-is-atomic", Refuses(parented) && ReferenceEquals(parented.Parent, parent));
+            // The detached child collection establishes ownership even when parent getters expose no Grid wrapper.
+            var logicalParentBefore = parented.Parent;
+            var visualParentBefore = VisualTreeHelper.GetParent(parented);
+            var ownedBefore = parent.Children.Count == 1 && parent.Children.IndexOf(parented) == 0;
+            var refused = Refuses(parented);
+            var logicalParentAfter = parented.Parent;
+            var visualParentAfter = VisualTreeHelper.GetParent(parented);
+            var ownedAfter = parent.Children.Count == 1 && parent.Children.IndexOf(parented) == 0 &&
+                ReferenceEquals(logicalParentBefore, logicalParentAfter) && ReferenceEquals(visualParentBefore, visualParentAfter);
+            _trace.Check("scene-cover-invalid-parent-is-atomic", ownedBefore && refused && ownedAfter,
+                Format($"ownedBefore={ownedBefore}; refused={refused}; ownedAfter={ownedAfter}; children={parent.Children.Count}; ") +
+                Format($"logicalParentIsGrid={ReferenceEquals(logicalParentAfter, parent)}; visualParentIsGrid={ReferenceEquals(visualParentAfter, parent)}; ") +
+                Format($"coverRetained={ReferenceEquals(slot.Child, cover)}"));
+            var liveRoot = _host.Content as Panel
+                ?? throw new InvalidOperationException("The cover probe requires the mounted host root panel.");
+            var liveParent = new Grid { Width = 0, Height = 0, IsHitTestVisible = false };
+            var liveChild = new Border();
+            liveParent.Children.Add(liveChild);
+            try
+            {
+                liveRoot.Children.Add(liveParent);
+                var connected = await WaitUntilAsync(() => liveChild.IsLoaded && liveChild.XamlRoot is not null &&
+                    (liveChild.Parent is not null || VisualTreeHelper.GetParent(liveChild) is not null));
+                var liveLogicalBefore = liveChild.Parent;
+                var liveVisualBefore = VisualTreeHelper.GetParent(liveChild);
+                var liveOwnedBefore = liveRoot.Children.IndexOf(liveParent) >= 0 &&
+                    liveParent.Children.Count == 1 && liveParent.Children.IndexOf(liveChild) == 0;
+                var liveRefused = Refuses(liveChild);
+                var liveOwnedAfter = liveRoot.Children.IndexOf(liveParent) >= 0 &&
+                    liveParent.Children.Count == 1 && liveParent.Children.IndexOf(liveChild) == 0 &&
+                    ReferenceEquals(liveLogicalBefore, liveChild.Parent) &&
+                    ReferenceEquals(liveVisualBefore, VisualTreeHelper.GetParent(liveChild));
+                _trace.Check("scene-cover-live-parent-is-atomic", connected && liveOwnedBefore && liveRefused &&
+                    liveOwnedAfter && ReferenceEquals(slot.Child, cover),
+                    Format($"connected={connected}; ownedBefore={liveOwnedBefore}; refused={liveRefused}; ownedAfter={liveOwnedAfter}; ") +
+                    Format($"coverRetained={ReferenceEquals(slot.Child, cover)}"));
+            }
+            finally
+            {
+                liveRoot.Children.Remove(liveParent);
+                liveParent.Children.Clear();
+            }
             _trace.Check("scene-cover-self-and-ancestor-are-refused", Refuses(_host) && Refuses(_root));
             parent.Children.Clear();
             var crossThreadRefused = await Task.Run(() =>
@@ -1272,8 +1314,11 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var document = new WorldSceneDocument(source.Coordinates, source.WorldUp, source.Units, source.Bounds,
             source.Legend)
         {
-            Instances = source.Instances, Content = source.Content, StartPose = source.StartPose,
-            MotionOptions = source.MotionOptions, WalkBody = source.WalkBody,
+            Instances = source.Instances,
+            Content = source.Content,
+            StartPose = source.StartPose,
+            MotionOptions = source.MotionOptions,
+            WalkBody = source.WalkBody,
             GroundCollision = new WorldSceneGroundCollision(ground, WorldViewerProbeContent.TerrainSetId)
         };
         return new WorldScenePresentation(keep.Entry, document) { DescribeElement = keep.DescribeElement };
@@ -1461,7 +1506,9 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var view = map.ViewState ?? throw new InvalidOperationException("The map has no view.");
         return new MapInspectionContext(point, map.ViewOptions.HitTolerance / view.Scale, map.VisibleLayers)
         {
-            Scale = view.Scale, VisibleCategories = map.VisibleCategories, IncludeDisabled = map.IncludeDisabled
+            Scale = view.Scale,
+            VisibleCategories = map.VisibleCategories,
+            IncludeDisabled = map.IncludeDisabled
         };
     }
 

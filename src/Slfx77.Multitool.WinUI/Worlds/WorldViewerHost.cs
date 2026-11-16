@@ -53,7 +53,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private readonly Border _catalogCard = new() { Padding = new Thickness(8) };
 
     private readonly ColumnDefinition _catalogColumn = new()
-        { Width = new GridLength(CatalogWidth), MinWidth = CatalogMinimumWidth };
+    { Width = new GridLength(CatalogWidth), MinWidth = CatalogMinimumWidth };
 
     private readonly ColumnDefinition _catalogGap = new() { Width = new GridLength(8) };
     private readonly GridSplitter _catalogSplitter = new();
@@ -94,7 +94,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private readonly HashSet<Task> _operations = [];
 
     private readonly ColumnDefinition _panelColumn = new()
-        { Width = new GridLength(PanelWidth), MinWidth = PanelMinimumWidth };
+    { Width = new GridLength(PanelWidth), MinWidth = PanelMinimumWidth };
 
     private readonly Border _panelCard = new();
     private readonly PanelCollapseController _panelCollapse;
@@ -107,8 +107,10 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
 
     private readonly TextBlock _placeholder = new()
     {
-        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-        TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12)
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+        TextWrapping = TextWrapping.Wrap,
+        Margin = new Thickness(12)
     };
 
     private readonly List<CancellationTokenSource> _retiredCancellations = [];
@@ -122,12 +124,13 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
 
     private readonly TextBlock _status = new()
     {
-        VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
+        VerticalAlignment = VerticalAlignment.Center,
+        TextTrimming = TextTrimming.CharacterEllipsis,
         TextWrapping = TextWrapping.NoWrap
     };
 
     private readonly ColumnDefinition _viewerColumn = new()
-        { Width = new GridLength(1, GridUnitType.Star), MinWidth = ViewerMinimumWidth };
+    { Width = new GridLength(1, GridUnitType.Star), MinWidth = ViewerMinimumWidth };
 
     private readonly ComboBox _viewMode = new() { MinWidth = 120, Visibility = Visibility.Collapsed };
     private readonly Dictionary<WorldCapabilities, (string Key, object?[] Arguments)> _viewStatuses = [];
@@ -162,7 +165,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     public WorldViewerHost()
     {
         Resources.MergedDictionaries.Add(new ResourceDictionary
-            { Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml") });
+        { Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml") });
         _catalog = new WorldCatalogPane(OnEntryRequested);
         _sceneInspection = new MapInspectionPanel(() => { }, () => SelectElement(null));
         Map = new MapPreviewControl { ViewOptions = _mapOptions };
@@ -374,12 +377,12 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
         if (cover is not null)
         {
-            if (cover.Parent is not null || VisualTreeHelper.GetParent(cover) is not null)
+            if (GetElementParent(cover) is not null)
             {
                 throw new ArgumentException("A scene cover must not already have a parent.", nameof(cover));
             }
             for (DependencyObject? ancestor = this; ancestor is not null;
-                 ancestor = (ancestor as FrameworkElement)?.Parent ?? VisualTreeHelper.GetParent(ancestor))
+                 ancestor = GetElementParent(ancestor))
             {
                 if (ReferenceEquals(cover, ancestor))
                 {
@@ -389,6 +392,16 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
         _sceneCover.SetCover(cover);
         UpdateSceneCover();
+    }
+
+    /// <summary>Gets the logical parent, falling back to the visual parent.</summary>
+    /// <param name="element">The element whose parent is required.</param>
+    /// <returns>The parent, or null at the root.</returns>
+    private static DependencyObject? GetElementParent(DependencyObject element)
+    {
+        return element is FrameworkElement { Parent: { } parent }
+            ? parent
+            : VisualTreeHelper.GetParent(element);
     }
 
     /// <summary>Updates only the cover's wrapper, preserving the presenter's input and presentation activity.</summary>
@@ -607,7 +620,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         return new ContentControl
         {
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            VerticalContentAlignment = VerticalAlignment.Stretch, IsTabStop = false
+            VerticalContentAlignment = VerticalAlignment.Stretch,
+            IsTabStop = false
         };
     }
 

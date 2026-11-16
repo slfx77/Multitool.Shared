@@ -136,11 +136,20 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     /// <param name="view">The window-owned native view.</param>
     /// <param name="clips">Original clip indices and authored or explicitly verified interval ends.</param>
     /// <param name="sourceCancellation">The same source lifetime supplied when the view was opened.</param>
+    /// <exception cref="ArgumentException">An index is duplicated or absent from the exact document.</exception>
+    /// <exception cref="InvalidOperationException">The view has no usable adopted source.</exception>
+    public void Bind(NativeSceneView view, IEnumerable<NativeSceneAnimationClip> clips,
+        CancellationToken sourceCancellation = default) => Bind(view, clips, null, sourceCancellation);
+
+    /// <summary>Binds explicit clip intervals with copied display labels while retaining original clip identities.</summary>
+    /// <param name="view">The window-owned native view.</param>
+    /// <param name="clips">Original clip indices and authored or explicitly verified interval ends.</param>
     /// <param name="animationLabels">Optional immutable labels in original document order; null retains authored names.</param>
+    /// <param name="sourceCancellation">The same source lifetime supplied when the view was opened.</param>
     /// <exception cref="ArgumentException">An index is duplicated or absent, or the label count differs from the exact document.</exception>
     /// <exception cref="InvalidOperationException">The view has no usable adopted source.</exception>
     public void Bind(NativeSceneView view, IEnumerable<NativeSceneAnimationClip> clips,
-        CancellationToken sourceCancellation = default, NativeSceneAnimationLabels? animationLabels = null)
+        NativeSceneAnimationLabels? animationLabels, CancellationToken sourceCancellation)
     {
         VerifyAlive();
         ArgumentNullException.ThrowIfNull(view);

@@ -307,7 +307,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     private void InvokeInspectorCommand(string command)
     {
         var button = Require<Button>("World.InspectorPanel." + command);
-        if (FrameworkElementAutomationPeer.CreatePeerForElement(button)?.GetPattern(PatternInterface.Invoke) is
+        if (FrameworkElementAutomationPeer.CreatePeerForElement(button).GetPattern(PatternInterface.Invoke) is
             not IInvokeProvider invoke)
         {
             throw new InvalidOperationException("The inspector command has no invoke provider.");

@@ -659,7 +659,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             throw _view.Snapshot.Failure ??
                   new InvalidOperationException("The initial animation sample is unavailable.");
         RequireCurrent(operation, cancellationToken);
-        _animationControls.Bind(_view, clips, cancellationToken, presentation.AnimationLabels);
+        _animationControls.Bind(_view, clips, presentation.AnimationLabels, cancellationToken);
         RequireCurrent(operation, cancellationToken);
         _animationControls.Visibility = Visibility.Visible;
     }

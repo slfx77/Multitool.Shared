@@ -371,33 +371,52 @@ internal sealed class SceneMultisampleProbe : IAsyncDisposable
             var whitePixels = 0;
             var bluePixels = 0;
             for (var y = 0; y < height; y++)
-            for (var x = 0; x < width; x++)
             {
-                var offset = (y * width + x) * 4;
-                var red = pixels[offset];
-                var green = pixels[offset + 1];
-                var blue = pixels[offset + 2];
-                var alpha = pixels[offset + 3];
-                // Literal independent oracle: square 64-pixel content, with three black columns on either side.
-                if (x < 3 || x >= 67)
+                for (var x = 0; x < width; x++)
                 {
-                    if (red != 0 || green != 0 || blue != 0 || alpha != 255) badBars++;
+                    var offset = (y * width + x) * 4;
+                    var red = pixels[offset];
+                    var green = pixels[offset + 1];
+                    var blue = pixels[offset + 2];
+                    var alpha = pixels[offset + 3];
+                    // Literal independent oracle: square 64-pixel content, with three black columns on either side.
+                    if (x < 3 || x >= 67)
+                    {
+                        if (red != 0 || green != 0 || blue != 0 || alpha != 255)
+                        {
+                            badBars++;
+                        }
+                    }
+                    else
+                    {
+                        if (blue != 255 || alpha != 255 || red != green)
+                        {
+                            badContent++;
+                        }
+                        if (red == 255 && green == 255 && blue == 255)
+                        {
+                            whitePixels++;
+                        }
+                        if (red == 0 && green == 0 && blue == 255)
+                        {
+                            bluePixels++;
+                        }
+                    }
+                    (pixels[offset], pixels[offset + 2]) = (pixels[offset + 2], pixels[offset]);
                 }
-                else
-                {
-                    if (blue != 255 || alpha != 255 || red != green) badContent++;
-                    if (red == 255 && green == 255 && blue == 255) whitePixels++;
-                    if (red == 0 && green == 0 && blue == 255) bluePixels++;
-                }
-                (pixels[offset], pixels[offset + 2]) = (pixels[offset + 2], pixels[offset]);
             }
             Save(ids[sample], pixels, width, height, "contained public capture: white geometry, blue content, opaque black bars",
                 4, separateDevice: true);
             Check(badBars == 0 && badContent == 0 && whitePixels > 1000 && bluePixels > 1000,
                 ids[sample] + ": literal geometry and background stay inside odd-inset opaque black bars",
-                new JsonObject { ["badBarPixels"] = badBars, ["badContentPixels"] = badContent,
-                    ["whitePixels"] = whitePixels, ["bluePixels"] = bluePixels,
-                    ["captureState"] = sample == 1 ? JsonNode.Parse(json) : null });
+                new JsonObject
+                {
+                    ["badBarPixels"] = badBars,
+                    ["badContentPixels"] = badContent,
+                    ["whitePixels"] = whitePixels,
+                    ["bluePixels"] = bluePixels,
+                    ["captureState"] = sample == 1 ? JsonNode.Parse(json) : null
+                });
         }
         Check(_pixels[ids[0]].AsSpan().SequenceEqual(_pixels[ids[1]]),
             "serialized contained capture replays every output byte");

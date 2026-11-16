@@ -21,7 +21,9 @@ internal sealed class SceneFramingProbeBackground : IScreenBackgroundSource
     public ScreenBackgroundImage Describe(in ScreenBackgroundRequest request)
     {
         if (request.ViewportWidth != 64 || request.ViewportHeight != 64 || request.Camera.AspectRatio != 1)
+        {
             throw new InvalidOperationException("The contained background must receive the 64-by-64 camera and content rectangle.");
+        }
         return Image;
     }
 
@@ -32,7 +34,9 @@ internal sealed class SceneFramingProbeBackground : IScreenBackgroundSource
     public void Fill(in ScreenBackgroundRequest request, in ScreenBackgroundImage image, ScreenBackgroundPixels pixels)
     {
         if (Describe(in request) != image || pixels.Width != 1 || pixels.Height != 1)
+        {
             throw new InvalidOperationException("The contained background requires its exact described pixel.");
+        }
         pixels.Row(0)[0] = ScreenBackgroundPixels.Pack(0, 0, 255);
     }
 }

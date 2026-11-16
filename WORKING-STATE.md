@@ -84,20 +84,31 @@ BMT `513b9fd84` integrates the complete Travels D3/D4 scene and export feature.
 `44f4917cd` fixes its image-layout contract and test fixture/lifetimes. The original
 285-case run passed 275; the affected correction run passed 27 of 28. The remaining
 case expected fields outside Shared's typed GLB carriers; test-only `fe2d1a60e`
-now checks the exact retained path/digest and declared fidelity. Its rerun joins the
-next complete batch. Original Stormhold map 1 and Dawnstar map 2 now pass public
+now checks the exact retained path/digest and declared fidelity; its case passes in
+the November15 Ground/Travels batch. Original Stormhold map 1 and Dawnstar map 2 now pass public
 CLI scene info, GLB and Blender export. Khronos reports zero errors/warnings for
 both GLBs. Blender 5.3 independently opens three exports; the floor is hidden by
 default and visible with `--include terrain`. Three 1920x1080 diagnostic Blender
 renders were viewed. These show generated approximate geometry, not original-game
 or native GUI parity. Ordinary outputs remain in BMT `TestOutput/mobile-d3d4`.
-`--layers all` still refuses shared-root hierarchy variants; that remains open.
+`--layers all` still refuses shared-root hierarchy variants in the deployed runtime.
+Shared `37028de7` implements bounded choice-local hierarchy, skin and animation
+instances, with source-index correspondence and repeated-text admission. One review
+found the text reservation gap; its correction and focused regressions are included.
+Only feature hunks were committed; pre-existing canonical formatting remains
+unstaged. This feature has not yet been built or adopted; consumer pins remain `53ca2211`.
 
 BMT `1582ee471` commits the entire Fallout 76 ground feature in 124 paths, including
 five clipmap grids, bounded resource admission, Ground detail controls and separate
 shadow-version domains. Source coding/integration finished before its build.
-The locked Full portable/test build is active; compilation, WARP/shader/retail tests,
-affected Windows build and runtime appearance/performance remain unaccepted. The
+The locked Full portable/test build passes in 1506.33s with 15152 warnings and zero
+errors. The focused batch passes 721 of 726 cases, with no skips, including enabled
+WARP, shader compilation and retail fixtures. BMT `4a4c1df3a` fixes decompression
+fallback lifetime, standalone CLI value grammar and rejected GPU-copy ownership;
+it replaces a device-dependent bootstrap test with deterministic descriptor
+exhaustion. Its correction build and affected test rerun are pending. Eight new
+application diagnostic sites are addressed; all 26 scoped test sites are inherited.
+The affected Windows build and runtime appearance/performance remain unaccepted. The
 existing CLI capture route does not yet exercise the grids; Bethesda is preparing
 the smallest reusable route. Mobile D5 waits for its complete object-card feature.
 No new milestone closes and no system settings change. The owner now authorizes

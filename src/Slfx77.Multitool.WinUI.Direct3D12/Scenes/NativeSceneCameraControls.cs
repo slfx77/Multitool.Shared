@@ -214,8 +214,21 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         try
         {
             var canWalk = current && input!.CanWalk;
-            if (canWalk && !_mode.Items.Contains(_walk)) _mode.Items.Add(_walk);
-            else if (!canWalk && _mode.Items.Contains(_walk)) _mode.Items.Remove(_walk);
+            if (canWalk && !_mode.Items.Contains(_walk))
+            {
+                _mode.Items.Add(_walk);
+            }
+            else if (!canWalk && _mode.Items.Contains(_walk))
+            {
+                // WinUI must detach its selection before the selected Walk row is removed during a rebind.
+                // The update guard keeps this programmatic clear from issuing another camera command.
+                _mode.SelectedItem = null;
+                if (generation != _generation)
+                {
+                    return;
+                }
+                _mode.Items.Remove(_walk);
+            }
             if (generation != _generation) return;
             _mode.SelectedItem = current
                 ? input!.Mode switch

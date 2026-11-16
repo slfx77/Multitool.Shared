@@ -80,6 +80,29 @@ restore byte-exact, and the restored PNG equals the baseline. Published output i
 untouched. This named replacement obligation is complete; newer-source platform
 qualification and component terms remain open. The task-started WSL guest is retired.
 
+BMT `513b9fd84` integrates the complete Travels D3/D4 scene and export feature.
+`44f4917cd` fixes its image-layout contract and test fixture/lifetimes. The original
+285-case run passed 275; the affected correction run passed 27 of 28. The remaining
+case expected fields outside Shared's typed GLB carriers; test-only `fe2d1a60e`
+now checks the exact retained path/digest and declared fidelity. Its rerun joins the
+next complete batch. Original Stormhold map 1 and Dawnstar map 2 now pass public
+CLI scene info, GLB and Blender export. Khronos reports zero errors/warnings for
+both GLBs. Blender 5.3 independently opens three exports; the floor is hidden by
+default and visible with `--include terrain`. Three 1920x1080 diagnostic Blender
+renders were viewed. These show generated approximate geometry, not original-game
+or native GUI parity. Ordinary outputs remain in BMT `TestOutput/mobile-d3d4`.
+`--layers all` still refuses shared-root hierarchy variants; that remains open.
+
+BMT `1582ee471` commits the entire Fallout 76 ground feature in 124 paths, including
+five clipmap grids, bounded resource admission, Ground detail controls and separate
+shadow-version domains. Source coding/integration finished before its build.
+The locked Full portable/test build is active; compilation, WARP/shader/retail tests,
+affected Windows build and runtime appearance/performance remain unaccepted. The
+existing CLI capture route does not yet exercise the grids; Bethesda is preparing
+the smallest reusable route. Mobile D5 waits for its complete object-card feature.
+No new milestone closes, no system settings change, and no desktop permission is
+assumed. Ground staging/application reviews are reused rather than repeated.
+
 ## Schedule and closure rules
 
 | Milestone | Target closure | Latest planned closure | Current state |

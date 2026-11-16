@@ -98,9 +98,16 @@ Shared `37028de7` implements bounded choice-local hierarchy, skin and animation
 instances, with source-index correspondence and repeated-text admission. One review
 found the text reservation gap; its correction and focused regressions are included.
 Only feature hunks were committed; pre-existing canonical formatting remains
-unstaged. Its first Full Media/tests build is active in the temporarily selected,
-otherwise-clean AWE Shared checkout; restore that checkout to `53ca2211` after
-qualification. Consumer gitlinks remain `53ca2211`; adoption has not occurred.
+unstaged. Full Media/tests passes391.53s/11728warnings/zero errors. The first
+176-case focused run passes174; the two failures expose an invalid unused test PNG
+and reflection-dependent integer JSON serialization. `bf5a9522` corrects both and
+the new formatting sites. Affected Full Media/test rebuilds pass96.14s with
+3994/1971warnings and zero errors, reusing unchanged dependencies. All14affected
+cases pass; the other162passing cases were not repeated. No new owned warning remains.
+All four apps deliberately adopt this same qualified Shared revision: BMT `8491d3575`,
+AWE `7013c786`, NMT `18bf41bd`, OTV `f8bf09a5`. The temporary AWE checkout is now its
+recorded pin. Application qualification follows; original-game export fidelity
+and the broader warning backlog remain open.
 
 BMT `1582ee471` commits the entire Fallout 76 ground feature in 124 paths, including
 five clipmap grids, bounded resource admission, Ground detail controls and separate
@@ -129,7 +136,11 @@ Performance remains unaccepted; ordinary logs are under BMT
 Bethesda investigates the reference hot path source-only. Its complete windowless
 perspective Ground CLI package and annotations are committed at BMT `6cccb3d98`
 (13 paths); build/runtime qualification remains pending.
-Mobile D5 waits for its complete object-card feature. No new milestone closes;
+The complete D5 object feature is committed at BMT `384650045` in49paths: generated
+objects, screen placement, map markers and 3D cards. All four packages and their
+resource edits landed together before building; unrelated dirty work is preserved.
+One locked Full portable/test build of BMT `8491d3575` now combines Ground CLI,
+D5 and Shared `bf5a9522`; it is the sole heavy job. No new milestone closes;
 no system settings change. Existing source reviews are reused rather than repeated.
 
 ## Schedule and closure rules
@@ -5710,10 +5721,11 @@ checks are finished. Motion remains severely impaired; Bethesda is identifying
 the source cause before a complete correction and another bounded measurement.
 Its separate CLI grid route is source-complete and integrated, pending the next
 coherent BMT build. Travels native capture and structural parity are finished;
-Shared's complete All-layer implementation is now in its first build, before
-focused tests and adoption. Allow one to two active hours for that remaining
-build/test/export chain, subject to actual failures. D5 remains a whole-feature
-source package, including cards. No completion estimate for the motion correction
+Shared's All-layer implementation has passed its focused checks and all four apps
+now pin it. The combined BMT Ground CLI/D5/Shared build is active, followed by scoped
+tests and original-data exports/captures. Allow one to two active hours for that
+remaining build/test/export chain, subject to actual failures. D5 includes cards
+in the same completed source batch. No completion estimate for the motion correction
 is established until its unexplained reference-path cost is identified.
 The quality/platform track retains the current-source Linux and licensing gaps;
 the selected AWE modified-Bink demonstration is already complete and is not repeated.

@@ -136,10 +136,11 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
     /// <param name="view">The window-owned native view.</param>
     /// <param name="clips">Original clip indices and authored or explicitly verified interval ends.</param>
     /// <param name="sourceCancellation">The same source lifetime supplied when the view was opened.</param>
-    /// <exception cref="ArgumentException">An index is duplicated or absent from the exact document.</exception>
+    /// <param name="animationLabels">Optional immutable labels in original document order; null retains authored names.</param>
+    /// <exception cref="ArgumentException">An index is duplicated or absent, or the label count differs from the exact document.</exception>
     /// <exception cref="InvalidOperationException">The view has no usable adopted source.</exception>
     public void Bind(NativeSceneView view, IEnumerable<NativeSceneAnimationClip> clips,
-        CancellationToken sourceCancellation = default)
+        CancellationToken sourceCancellation = default, NativeSceneAnimationLabels? animationLabels = null)
     {
         VerifyAlive();
         ArgumentNullException.ThrowIfNull(view);
@@ -154,6 +155,7 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         if (snapshot.AnimationTimeline is not null)
             throw new ArgumentException("Use timeline binding for an independently timed clip selection.",
                 nameof(view));
+        animationLabels?.RequireClipCount(document.Animations.Count);
         var rows = clips.ToArray();
         var indices = new HashSet<int>();
         foreach (var clip in rows)
@@ -181,7 +183,11 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
             throw new ArgumentException("The selected clip interval differs from the configured scene clock.",
                 nameof(clips));
         var items = rows.Select(clip => new ComboBoxItem
-            { Tag = clip, Content = document.Animations[clip.ClipIndex].Name }).ToArray();
+        {
+            Tag = clip,
+            Content = animationLabels?.GetDisplayName(clip.ClipIndex, document.Animations[clip.ClipIndex].Name)
+                ?? document.Animations[clip.ClipIndex].Name
+        }).ToArray();
         RequireGeneration(generation);
         generation = ClearBindingCore();
         RequireGeneration(generation);

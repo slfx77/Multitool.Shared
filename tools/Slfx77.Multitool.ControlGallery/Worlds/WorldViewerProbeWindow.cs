@@ -61,7 +61,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     [
         "World.Host", "World.Catalog", "World.Catalog.Search", "World.Catalog.Tree", "World.CatalogSplitter",
         "World.PanelSplitter", "World.ViewMode", "World.Status", "World.Map", "World.Panels", "World.Scene",
-        "WorldScene.Viewport"
+        "WorldScene.Viewport", "World.InspectorPanel", "World.InspectorPanel.Expand", "World.InspectorPanel.Collapse"
     ];
 
     private static readonly IStringCatalog English = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
@@ -177,6 +177,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         try
         {
             await CheckCatalogAsync();
+            await CheckInspectorAsync();
             await CheckSearchAsync();
             await CheckMapAsync();
             await CheckEntriesAsync();
@@ -231,6 +232,105 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             Format($"roots={tree.RootNodes.Count}"));
         _trace.Check("view-mode-offered-for-two-views",
             Require<ComboBox>("World.ViewMode").Visibility == Visibility.Visible);
+    }
+
+    /// <summary>Exercises retained inspector commands, real column width, localization and constrained resize.</summary>
+    /// <returns>Completion after restoring the host width and opening the existing settings for subsequent stages.</returns>
+    private async Task CheckInspectorAsync()
+    {
+        var columns = (Grid)_host.Content;
+        var column = columns.ColumnDefinitions[^1];
+        var card = Require<Border>("World.InspectorPanel.Content");
+        var strip = Require<Border>("World.InspectorPanel.Strip");
+        var splitter = Require<FrameworkElement>("World.PanelSplitter");
+        var slot = Require<ContentControl>("World.Panel.Content");
+        var retained = slot.Content;
+        var presentation = _host.MapPresentation;
+        var entry = _host.CurrentEntry;
+        var width = _host.Width;
+        var language = _localization.Language.Language;
+        _trace.Check("inspector-default-collapsed-releases-width",
+            await WaitUntilAsync(() => card.Visibility == Visibility.Collapsed && strip.Visibility == Visibility.Visible &&
+                Math.Abs(column.ActualWidth - 36) < .5) && column.MinWidth == 36 && column.MaxWidth == 36 &&
+            splitter.Visibility == Visibility.Collapsed);
+        var viewer = Require<Grid>("World.Viewer");
+        var collapsedViewerWidth = viewer.ActualWidth;
+        try
+        {
+            await SetInspectorCollapsedAsync(false);
+            _trace.Check("inspector-expands-with-native-command",
+                column.ActualWidth >= 380 && splitter.Visibility == Visibility.Visible &&
+                viewer.ActualWidth < collapsedViewerWidth && ReferenceEquals(slot.Content, retained));
+            // This is the same column property the existing splitter updates.
+            column.Width = new GridLength(400);
+            _trace.Check("inspector-user-width-is-laid-out", await WaitUntilAsync(() => Math.Abs(column.ActualWidth - 400) < .5));
+            await SetInspectorCollapsedAsync(true);
+            _trace.Check("inspector-collapse-returns-space-to-viewer",
+                Math.Abs(column.ActualWidth - 36) < .5 && viewer.ActualWidth > collapsedViewerWidth - .5 &&
+                ReferenceEquals(slot.Content, retained) && ReferenceEquals(_host.MapPresentation, presentation) &&
+                ReferenceEquals(_host.CurrentEntry, entry));
+            await SetInspectorCollapsedAsync(false);
+            _trace.Check("inspector-restores-user-width-and-minimum",
+                column.Width.Value == 400 && column.MinWidth == 380 && Math.Abs(column.ActualWidth - 400) < .5);
+            await SetInspectorCollapsedAsync(true);
+            _localization.Language.SetLanguage(DisplayLanguage.PseudoLanguage);
+            var pseudo = SharedStrings.Create(_localization.Language.Culture, true);
+            _trace.Check("inspector-commands-follow-display-language",
+                AutomationProperties.GetName(Require<Button>("World.InspectorPanel.Expand")) ==
+                    pseudo.Format("Layout.Panel.Expand", pseudo.GetString("World.Panels")) &&
+                AutomationProperties.GetName(Require<Button>("World.InspectorPanel.Collapse")) ==
+                    pseudo.Format("Layout.Panel.Collapse", pseudo.GetString("World.Panels")) &&
+                card.Visibility == Visibility.Collapsed);
+            _localization.Language.SetLanguage(language);
+            _host.Width = 900;
+            _host.UpdateLayout();
+            InvokeInspectorCommand("Expand");
+            await Task.Delay(50);
+            _trace.Check("inspector-yields-when-expanded-minima-do-not-fit",
+                await WaitUntilAsync(() => card.Visibility == Visibility.Collapsed && Math.Abs(column.ActualWidth - 36) < .5) &&
+                ReferenceEquals(_host.MapPresentation, presentation) && ReferenceEquals(_host.CurrentEntry, entry));
+            _host.Width = width;
+            _host.UpdateLayout();
+            _trace.Check("inspector-does-not-reopen-on-window-growth", card.Visibility == Visibility.Collapsed);
+        }
+        finally
+        {
+            _host.Width = width;
+            _localization.Language.SetLanguage(language);
+            _host.UpdateLayout();
+            await SetInspectorCollapsedAsync(false);
+        }
+    }
+
+    /// <summary>Invokes an existing inspector button through its real native automation peer.</summary>
+    /// <param name="command">The stable Expand or Collapse action suffix.</param>
+    private void InvokeInspectorCommand(string command)
+    {
+        var button = Require<Button>("World.InspectorPanel." + command);
+        if (FrameworkElementAutomationPeer.CreatePeerForElement(button)?.GetPattern(PatternInterface.Invoke) is
+            not IInvokeProvider invoke)
+        {
+            throw new InvalidOperationException("The inspector command has no invoke provider.");
+        }
+        invoke.Invoke();
+    }
+
+    /// <summary>Changes inspector state using its button and waits for native layout, without replacing its contents.</summary>
+    /// <param name="collapsed">The requested state.</param>
+    /// <returns>Completion after the retained card and strip have exchanged visibility.</returns>
+    private async Task SetInspectorCollapsedAsync(bool collapsed)
+    {
+        var card = Require<Border>("World.InspectorPanel.Content");
+        if ((card.Visibility == Visibility.Collapsed) != collapsed)
+        {
+            InvokeInspectorCommand(collapsed ? "Collapse" : "Expand");
+        }
+        await Task.Delay(50);
+        _host.UpdateLayout();
+        if (!await WaitUntilAsync(() => (card.Visibility == Visibility.Collapsed) == collapsed))
+        {
+            throw new InvalidOperationException("The inspector did not reach the requested collapse state.");
+        }
     }
 
     /// <summary>Searches the catalog through its text input and waits for the production debounce.</summary>
@@ -399,6 +499,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     /// <returns>The stage.</returns>
     private async Task CheckSwitchAsync()
     {
+        await SetInspectorCollapsedAsync(true);
         var map = _host.Map;
         _trace.Check("town-map-laid-out", await WaitUntilAsync(() => map.ViewState is not null));
         var boxElement = WorldViewerProbeSource.MarkerId(4);
@@ -413,6 +514,8 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
                                                scene.CaptureCamera() is { } eye &&
                                                Math.Abs(eye.Pose.Position.X - mapCenter.X) <= 1e-3);
         var camera = _host.Scene?.CaptureCamera();
+        _trace.Check("inspector-stays-collapsed-on-3d-switch",
+            ready && Require<Border>("World.InspectorPanel.Content").Visibility == Visibility.Collapsed);
         _trace.Check("switch-to-3d-puts-eye-over-map-center",
             switched && ready && camera is not null && Math.Abs(camera.Pose.Position.X - mapCenter.X) <= 1e-3 &&
             Math.Abs(-camera.Pose.Position.Y - mapCenter.Y) <= 1e-3 && Math.Abs(camera.Pose.Position.Z - 600) <= 1e-3,
@@ -465,6 +568,9 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var mapped = _host.MapPresentation?.ResolveElements() is { } elements &&
                      elements.TryGetElementId(map.SelectedTarget, out var mapElement) && mapElement == otherElement;
         _trace.Check("selection-follows-into-2d", mapped && _host.SelectedElementId == otherElement);
+        _trace.Check("inspector-stays-collapsed-on-2d-return",
+            back && Require<Border>("World.InspectorPanel.Content").Visibility == Visibility.Collapsed);
+        await SetInspectorCollapsedAsync(false);
     }
 
     /// <summary>Exercises opt-in framing, actual viewport resize and retained Walk navigation on the town's real ground.</summary>

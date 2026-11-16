@@ -10,6 +10,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 public sealed class NativeScenePresentation
 {
     private readonly SceneAnimationTimeline? _animationTimeline;
+    private readonly NativeSceneAnimationLabels? _animationLabels;
 
     /// <summary>Retains the exact normalized scene and explicit initial-camera policy after adapter admission.</summary>
     /// <param name="document">Owned immutable normalized scene data.</param>
@@ -111,6 +112,22 @@ public sealed class NativeScenePresentation
 
     /// <summary>Gets exact additional texture uses without creating a native route during preparation.</summary>
     public NativeSceneTextureDeclarations? ApplicationTextures { get; init; }
+
+    /// <summary>Gets optional copied display labels in original document animation order.</summary>
+    /// <remarks>
+    ///     Null retains authored clip names. Blank entries also retain their authored names. Labels affect only the
+    ///     ordinary clip selector; independent timeline binding keeps that selector hidden and unchanged.
+    /// </remarks>
+    /// <exception cref="ArgumentException">The label count differs from this document's animation count.</exception>
+    public NativeSceneAnimationLabels? AnimationLabels
+    {
+        get => _animationLabels;
+        init
+        {
+            value?.RequireClipCount(Document.Animations.Count);
+            _animationLabels = value;
+        }
+    }
 
     /// <summary>Optionally selects independent clip intervals for this exact document instead of the default first clip.</summary>
     /// <remarks>The presenter samples time zero paused, then the existing native transport owns playback.</remarks>

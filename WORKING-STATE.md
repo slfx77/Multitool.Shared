@@ -29,6 +29,10 @@ Independent output trees may use both wrapper-admitted slots when resources allo
 Queued turns alternate: another session may pass the last-launched session's next
 queued build once, not repeatedly. Each session keeps at most one build running or
 queued. Do not reserve the machine-wide build window for a sequence of builds.
+The owner's November16 reply to Bethesda authorizes that session to commit its
+qualified packages to canonical BMT, preserving other writers' paths. Foundation
+still owns Shared and consumer pins. Announce canonical build use so product
+commits do not change its inputs; independent clones remain free to build.
 
 October 25 owner priority: **mesh and map rendering and their thumbnails, including
 complete actors, take precedence in the feature lanes.** Use the existing CLI and
@@ -82,13 +86,27 @@ The full viewer probe initially exposed stale fixtures predating descriptor/tabl
 deduplication (47db66aa). Probe-only 8e67f3f9 corrects exact physical counts and
 constructs distinct role tables for the real 2048/2049 sampler boundary. All 779
 checks now pass, zero failures, native resources released, in 98.005 seconds.
-A formatting-only initializer correction follows its one new style diagnostic.
+The actual fair-queue wrapper run at66366781 passed the Full app-only build in
+93.60s of compilation (593.61s including queue/startup), zero errors, with two
+remaining formatting sites in that initializer. The final whitespace-only correction passes the pinned Roslyn folder-mode
+check at both changed sites (no build/restore); unrelated formatting remains.
+Unchanged native behavior is not rerun for whitespace.
+The fair queue passes all40 SDK-free coordination tests, including12 new cases.
+An independent review corrected and covered an anonymous-caller FIFO barrier.
+Updated wrappers retain both capacity slots and memory admission and use each
+root chat's stable GUID; the real build waited while both slots were occupied,
+then ran alongside the remaining peer in slot2. No machine settings changed.
 All four apps adopt Shared 883b8248: AWE824f753, BMT069b10b03, NMT5d66dcfe,
 OTV4bd71d5. This is scoped viewer/probe validation, not whole-app or milestone
 acceptance. BMT15f240509 integrates Mobile's complete neighbors, game-screen panel
 with nine resources, and derived Travels appearance, plus two stale source-contract
 test corrections (50 owned paths; three inherited changes preserved). Its next
-complete build and actual app checks remain pending. Mobile's source-default
+Full analyzer build and actual app checks remain pending. Mobile's own clean
+15f240509/883b8248 Fast portable and Windows builds pass with zero errors;
+its focused synthetic run passes1253 with423 opt-in skips, and its retail run
+passes1478 with one skip. The two corrected source-contract classes pass19
+with one opt-in shader skip. Those results are credited without duplicating
+the same runs. Mobile's source-default
 framing activation and Faithful/3D option remain in work. No milestone closes.
 
 Shared `53ca2211` (runtime `6beb44c2`) reuses exact-entry residency callbacks while

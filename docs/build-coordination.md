@@ -45,8 +45,11 @@ write cannot replace the last complete state, and corrupt committed state fails 
 Timed-out requests are removed even if their shell remains alive. Queue state does not
 own a semaphore permit: existing abandoned mutex recovery still releases capacity.
 Memory observations and file operations have external duration, as described below. Admission
-bookkeeping is O(Q) time and space for Q live queued requests, plus filesystem,
-process-liveness and mutex operations; the two-slot count remains fixed.
+bookkeeping has a conservative O(Q * (1 + P)) managed-time bound and O(Q + P)
+state/temporary space, where Q is the live request count and P is the head turn's
+recorded passer count. Passer membership uses a linear scan. Filesystem,
+process-liveness and mutex operations add external duration; the two-slot count
+remains fixed.
 
 The existing Global\Multitool.Build.v1 checkout and two slot mutexes are unchanged.
 Older wrappers can still occupy either slot and cannot create extra capacity. Ordered

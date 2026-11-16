@@ -522,6 +522,24 @@ function Get-MultitoolBuildPolicy {
     return [pscustomobject]@{ AnalyzerProfile = $AnalyzerProfile; CompilerParallel = $CompilerParallel; Arguments = $arguments }
 }
 
+function Test-MultitoolMtpRunner {
+    <# .SYNOPSIS Reads the nearest global.json exactly as selected from the wrapper's working directory. #>
+    param([Parameter(Mandatory)][string]$RepoRoot)
+    $directory = [IO.DirectoryInfo]::new($RepoRoot)
+    while ($null -ne $directory) {
+        $path = [IO.Path]::Combine($directory.FullName, 'global.json')
+        if ([IO.File]::Exists($path)) {
+            $settings = ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($path)) -ErrorAction Stop
+            $test = $settings.PSObject.Properties['test']
+            if ($null -eq $test -or $null -eq $test.Value) { return $false }
+            $runner = $test.Value.PSObject.Properties['runner']
+            return $null -ne $runner -and $runner.Value -ceq 'Microsoft.Testing.Platform'
+        }
+        $directory = $directory.Parent
+    }
+    return $false
+}
+
 function Get-MultitoolBuildPlan {
     <#
     .SYNOPSIS Produces arguments and process-scoped environment without running tools or acquiring locks.
@@ -544,9 +562,19 @@ function Get-MultitoolBuildPlan {
     if ($Action -eq 'restore' -and $Framework) {
         throw '-Framework cannot be combined with -Action restore. Omit -Framework to restore the full declared framework graph using the committed lock files.'
     }
-    $policy = Get-MultitoolBuildPolicy -Action $Action -AnalyzerProfile $AnalyzerProfile -SkipAnalyzers:$SkipAnalyzers `
-        -CompilerParallel $CompilerParallel -Property $Property -BuildArgs $BuildArgs
     $root = (Resolve-Path -LiteralPath $RepoRoot).ProviderPath
+    $mtpTest = $Action -eq 'test' -and (Test-MultitoolMtpRunner $root)
+    $policyBuildArgs = $BuildArgs
+    $testApplicationArgs = @()
+    if ($mtpTest) {
+        $separator = [Array]::IndexOf($BuildArgs, '--')
+        if ($separator -ge 0) {
+            $policyBuildArgs = @($BuildArgs | Select-Object -First $separator)
+            $testApplicationArgs = @($BuildArgs | Select-Object -Skip $separator)
+        }
+    }
+    $policy = Get-MultitoolBuildPolicy -Action $Action -AnalyzerProfile $AnalyzerProfile -SkipAnalyzers:$SkipAnalyzers `
+        -CompilerParallel $CompilerParallel -Property $Property -BuildArgs $policyBuildArgs
     $key = Get-MultitoolBuildKey $root
     if ($Project) {
         $target = [IO.Path]::GetFullPath($Project, $root)
@@ -578,24 +606,49 @@ function Get-MultitoolBuildPlan {
         $cap = [Math]::Round([Math]::Max(6, [Math]::Min(12, $FreeGB * 0.5)), 2)
     }
     $pipe = "multitool-v1-$key"
-    $arguments = @($Action, $target, "-m:$MaxNodes", '-nodeReuse:false')
+    if ($mtpTest) {
+        $selector = if ([IO.Path]::GetExtension($target) -in '.sln', '.slnx') { '--solution' } else { '--project' }
+        $arguments = @($Action, $selector, $target)
+        if (-not @($policyBuildArgs | Where-Object { $_ -match '^--max-parallel-test-modules(?:[=:]|$)' }).Count) {
+            $arguments += @('--max-parallel-test-modules', "$MaxNodes")
+        }
+    }
+    else {
+        $arguments = @($Action, $target, "-m:$MaxNodes", '-nodeReuse:false')
+    }
     if ($Action -ne 'restore') { $arguments += @('-c', $Configuration) }
     if ($Profile -eq 'Bethesda' -and -not $Full) { $arguments += '-p:BuildTestsOnly=true' }
-    if ($Framework) { $arguments += "-p:TargetFramework=$Framework" }
+    if ($Framework) {
+        if ($mtpTest) { $arguments += @('--framework', $Framework) }
+        else { $arguments += "-p:TargetFramework=$Framework" }
+    }
     $arguments += @($Property | ForEach-Object { "-p:$_" })
-    $arguments += @($BuildArgs | Where-Object { $_ -ne '--' })
+    if ($mtpTest) { $arguments += @($policyBuildArgs) }
+    else { $arguments += @($BuildArgs | Where-Object { $_ -ne '--' }) }
     $arguments += $policy.Arguments
     # Ownership properties are appended last; callers cannot redirect the owned compiler pipe.
     $arguments += "-p:UseSharedCompilation=$((-not $isolatedCompiler).ToString().ToLowerInvariant())"
     if (-not $isolatedCompiler) { $arguments += "-p:SharedCompilationId=$pipe" }
+    if ($mtpTest) { $arguments += $testApplicationArgs }
+    $environment = @{
+        DOTNET_gcServer = '0'; DOTNET_GCConserveMemory = "$conserve"; MSBUILDDISABLENODEREUSE = '1'
+        DOTNET_GCHeapHardLimit = $(if ($cap -gt 0) { '0x{0:X}' -f [int64]($cap * 1GB) } else { $null })
+    }
+    if ($mtpTest) {
+        # MTP owns MSBuild dispatch; -m/-nodeReuse are forwarded to the test application.
+        # Bound SDK/runtime worker defaults too, not merely concurrent test modules.
+        $processorCount = $MaxNodes
+        $inheritedCount = 0
+        if ([int]::TryParse($env:DOTNET_PROCESSOR_COUNT, [ref]$inheritedCount) -and $inheritedCount -gt 0) {
+            $processorCount = [Math]::Min($processorCount, $inheritedCount)
+        }
+        $environment.DOTNET_PROCESSOR_COUNT = "$processorCount"
+    }
     return [pscustomobject]@{
         Arguments = $arguments; Root = $root; Pipe = $pipe; Isolated = $isolatedCompiler
         Configuration = $Configuration
         AnalyzerProfile = $policy.AnalyzerProfile; CompilerParallel = $policy.CompilerParallel
-        Environment = @{
-            DOTNET_gcServer = '0'; DOTNET_GCConserveMemory = "$conserve"; MSBUILDDISABLENODEREUSE = '1'
-            DOTNET_GCHeapHardLimit = $(if ($cap -gt 0) { '0x{0:X}' -f [int64]($cap * 1GB) } else { $null })
-        }
+        Environment = $environment
     }
 }
 

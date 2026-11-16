@@ -61,6 +61,19 @@ its old environment until reconnection. No installation or Windows settings chan
 
 ## November 15-16 current integration checkpoint
 
+The common tooling/probe pin b9bdb6c4 is adopted by AWEa1bbf018,
+BMTef4f8837b, NMTe4f14b47 and OTV2328674 with matching clean submodules and
+identical installed wrappers; all four explicit-session dry runs pass. Production
+viewer runtime remains5a6dda17. The separate MTP test-command correction now
+uses supported SDK selectors, retains extension arguments and failure exit codes,
+and bounds worker defaults with a restored process-local processor cap. All16
+affected SDK-free cases pass. One real explicit-project --no-build run against
+an existing Full test assembly executes exactly one test, passes with zero skips,
+and exits0 in18.291s including wrapper/SDK startup. This validates routing only;
+it does not qualify newer BMT source. Broad test --help unexpectedly began an
+extension-discovery build; its owned process tree was stopped, and that interrupted
+run is not a build result. No native checks or unchanged product suite repeated.
+
 Shared `2553faea` qualifies the static Phong/Blinn-Phong strength-to-HDR-specular-color
 GLB conversion, explicitly Degraded. Full Media/tests builds pass with no new owned
 diagnostic; all105 focused cases pass with zero skips. The earlier72-case run used

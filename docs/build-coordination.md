@@ -131,8 +131,8 @@ working directory and process environment and preserves the SDK exit code.
 ## Framework selection and locked restore
 
 `-Framework` selects one compilation target for build, test, publish and pack.
-It forwards only `TargetFramework`; the project's declared `TargetFrameworks`
-remains intact. The .NET 10.0.400 CLI
+MSBuild actions forward only `TargetFramework`; MTP test mode uses the SDK's
+`--framework` selector. The project's declared `TargetFrameworks` remains intact. The .NET 10.0.400 CLI
 [removes the selected framework from its separate restore invocation](https://github.com/dotnet/sdk/blob/v10.0.400/src/Cli/dotnet/Commands/Restore/RestoringCommand.cs#L90),
 so restore can validate the complete declared graph against committed lock files.
 The wrapper does not regenerate or relax those locks.
@@ -143,6 +143,38 @@ overrode `TargetFrameworks` and narrowed the restore graph. Explicit
 to restore the full graph. Single-target test projects already declare their
 framework and ordinarily need no `-Framework` option. Advanced raw properties
 remain the caller's responsibility and can still alter the restore graph.
+
+## Microsoft.Testing.Platform test routing
+
+For -Action test, the nearest global.json above the wrapper's checkout selects
+the runner. A Microsoft.Testing.Platform selection uses the .NET 10 SDK's
+--project/--solution and --framework options. The wrapper does not send -m or
+-nodeReuse switches, which MTP would forward as unsupported test-application options.
+All other actions and VSTest retain their existing MSBuild argument handling.
+
+MaxNodes supplies --max-parallel-test-modules unless the caller explicitly supplies
+that option. It also caps process-local DOTNET_PROCESSOR_COUNT, respecting a lower
+valid positive inherited value, to bound SDK/MSBuild worker defaults rather than
+only test-module execution. MSBUILDDISABLENODEREUSE remains enabled. These settings
+apply to the child process tree and are restored in the invoking shell; they are
+not CPU affinity or a limit on arbitrary threads created by test code.
+
+Unknown extension options pass through unchanged. A literal -- and all following
+tokens retain test-application scope; analyzer/ownership properties are emitted
+before that delimiter and post-delimiter tokens do not alter wrapper policy.
+SDK/application errors, including unknown-option and no-tests failures, retain
+their nonzero exit codes. This wrapper does not convert an empty run into success.
+
+For a routing-only check against existing Full outputs, pass an explicit test
+project, AnalyzerProfile Full and BuildArgs containing --no-build,
+--minimum-expected-tests 1 and the runner's narrow filter. Keep SDK options before
+any literal --. Do not use broad dotnet test --help as a read-only probe: MTP can
+evaluate and build projects to discover their extensions. Running previously built
+tests proves routing only, not qualification of a newer source tree.
+
+See the [MTP SDK command contract](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test-mtp)
+and [.NET processor-count override](https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/6.0/environment-processorcount-on-windows).
+The focused coordination tests use a fake SDK; actual SDK routing is a separate check.
 
 ## Preserved defaults
 

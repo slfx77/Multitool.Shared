@@ -496,6 +496,169 @@ class BuildCoordinationTests(unittest.TestCase):
         self.assertIn("-m:1", b["Arguments"])
         self.assertTrue(c["CompilerParallel"])
 
+
+    def write_mtp_global(self):
+        """Select MTP in the synthetic checkout without invoking an SDK resolver."""
+        (self.root / "global.json").write_text(
+            '{"sdk":{"version":"10.0.401"},"test":{"runner":"Microsoft.Testing.Platform"}}')
+
+    def test_mtp_project_uses_sdk_selectors_and_retains_build_policy(self):
+        """MTP receives project/framework selectors rather than app-visible MSBuild switches."""
+        self.write_mtp_global()
+        result = self.invoke("""
+            Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Profile Bethesda -Action test -Project tests/Selected.csproj -Framework net10.0 -MaxNodes 4 -AnalyzerProfile Full -CompilerParallel:$false -Property RestoreLockedMode=true | ConvertTo-Json -Depth 5 -Compress
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plan = json.loads(result.stdout)
+        args = plan["Arguments"]
+        self.assertEqual(args[:3], ["test", "--project", str(self.root / "tests/Selected.csproj")])
+        for option, value in (("--framework", "net10.0"), ("--max-parallel-test-modules", "4"), ("-c", "Release")):
+            self.assertEqual(args[args.index(option) + 1], value)
+        self.assertFalse(any(arg.startswith(("-m:", "-nodeReuse:")) for arg in args))
+        self.assertIn("-p:BuildTestsOnly=true", args)
+        self.assertIn("-p:RestoreLockedMode=true", args)
+        self.assertIn("-p:AnalyzerProfile=Full", args)
+        self.assertTrue(any(arg.startswith("-p:CompilerResponseFile=") and arg.endswith("compiler-serial.rsp") for arg in args))
+        self.assertEqual(args[-1], "-p:UseSharedCompilation=false")
+        self.assertEqual(plan["Environment"]["MSBUILDDISABLENODEREUSE"], "1")
+
+    def test_mtp_solution_and_directory_targets_are_explicit(self):
+        """Root inference and explicit slnx paths remain valid named MTP selectors."""
+        self.write_mtp_global()
+        result = self.invoke("""
+            $plans=@(Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Action test)
+            [IO.File]::WriteAllText((Join-Path $env:TEST_BUILD_ROOT One.sln), '')
+            $plans+=Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Action test
+            $plans+=Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Action test -Project Other.slnx
+            $plans | ConvertTo-Json -Depth 5 -Compress
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        a, b, c = json.loads(result.stdout)
+        self.assertEqual(a["Arguments"][:3], ["test", "--project", str(self.root)])
+        self.assertEqual(b["Arguments"][:3], ["test", "--solution", str(self.root / "One.sln")])
+        self.assertEqual(c["Arguments"][:3], ["test", "--solution", str(self.root / "Other.slnx")])
+
+    def test_mtp_nearest_global_wins_and_malformed_config_fails(self):
+        """A nearer SDK-only global stops ancestor MTP selection; malformed JSON fails closed."""
+        self.write_mtp_global()
+        result = self.invoke("""
+            $child=[IO.Directory]::CreateDirectory((Join-Path $env:TEST_BUILD_ROOT child)).FullName
+            $plans=@(Get-MultitoolBuildPlan -RepoRoot $child -Action test -MaxNodes 2)
+            [IO.File]::WriteAllText((Join-Path $child global.json), '{"sdk":{"version":"10.0.401"}}')
+            $plans+=Get-MultitoolBuildPlan -RepoRoot $child -Action test -MaxNodes 2
+            [IO.File]::WriteAllText((Join-Path $child global.json), '{broken')
+            function global:dotnet { throw 'SDK must not run' }
+            & (Get-Module Multitool.Build) { function script:Enter-MultitoolBuildSlot { throw 'Admission must not run' } }
+            try { Invoke-MultitoolBuild -RepoRoot $child -Action test; throw 'Malformed global accepted' }
+            catch { if ($_.Exception.Message -notlike '*Conversion from JSON failed*') { throw } }
+            $plans | ConvertTo-Json -Depth 5 -Compress
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        a, b = json.loads(result.stdout)
+        self.assertIn("--project", a["Arguments"])
+        self.assertNotIn("--project", b["Arguments"])
+        self.assertIn("-m:2", b["Arguments"])
+
+    def test_mtp_preserves_extension_scope_and_owned_sdk_properties(self):
+        """Unknown extension arguments and every post-delimiter token remain opaque to policy."""
+        self.write_mtp_global()
+        result = self.invoke("""
+            Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Action test -MaxNodes 3 -AnalyzerProfile Full -Shared -BuildArgs @('--no-build','--unknown-extension','two words','-p:SharedCompilationId=foreign','--','-p:AnalyzerProfile=Fast','--max-parallel-test-modules','22','--unknown-app','--') | ConvertTo-Json -Depth 5 -Compress
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plan = json.loads(result.stdout)
+        args = plan["Arguments"]
+        split = args.index("--")
+        self.assertEqual(args[split:], ["--", "-p:AnalyzerProfile=Fast", "--max-parallel-test-modules", "22", "--unknown-app", "--"])
+        self.assertIn("--no-build", args[:split])
+        i = args.index("--unknown-extension")
+        self.assertEqual(args[i + 1], "two words")
+        self.assertEqual(args[args.index("--max-parallel-test-modules") + 1], "3")
+        self.assertEqual(args[split - 1], "-p:SharedCompilationId=" + plan["Pipe"])
+        self.assertIn("-p:AnalyzerProfile=Full", args[:split])
+        self.assertEqual(plan["AnalyzerProfile"], "Full")
+
+    def test_mtp_explicit_module_limit_and_processor_cap(self):
+        """Caller module limits survive; SDK workers use MaxNodes or a lower inherited cap."""
+        self.write_mtp_global()
+        result = self.invoke("""
+            $plans=@()
+            foreach ($existing in @('', '1', '12', 'invalid', '0', '-2')) {
+                $env:DOTNET_PROCESSOR_COUNT=$existing
+                $plans+=Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Action test -MaxNodes 4 -BuildArgs @('--max-parallel-test-modules','2')
+            }
+            $plans+=Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Action test -MaxNodes 4 -BuildArgs '--max-parallel-test-modules=2'
+            $plans | ConvertTo-Json -Depth 5 -Compress
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plans = json.loads(result.stdout)
+        for plan, expected in zip(plans[:6], ("4", "1", "4", "4", "4", "4")):
+            args = plan["Arguments"]
+            self.assertEqual(args.count("--max-parallel-test-modules"), 1)
+            self.assertEqual(args[args.index("--max-parallel-test-modules") + 1], "2")
+            self.assertEqual(plan["Environment"]["DOTNET_PROCESSOR_COUNT"], expected)
+        self.assertIn("--max-parallel-test-modules=2", plans[-1]["Arguments"])
+        self.assertNotIn("--max-parallel-test-modules", plans[-1]["Arguments"])
+
+    def test_mtp_does_not_change_msbuild_or_vstest_actions(self):
+        """Build/restore/pack/publish and explicit VSTest retain their existing argument contract."""
+        self.write_mtp_global()
+        result = self.invoke("""
+            $plans=@()
+            foreach ($action in @('build','restore','pack','publish')) {
+                $plans+=Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Action $action -MaxNodes 4
+            }
+            [IO.File]::WriteAllText((Join-Path $env:TEST_BUILD_ROOT global.json), '{"test":{"runner":"VSTest"}}')
+            $plans+=Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Action test -MaxNodes 4
+            $plans | ConvertTo-Json -Depth 5 -Compress
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for plan in json.loads(result.stdout):
+            self.assertIn("-m:4", plan["Arguments"])
+            self.assertIn("-nodeReuse:false", plan["Arguments"])
+            self.assertNotIn("--max-parallel-test-modules", plan["Arguments"])
+            self.assertNotIn("DOTNET_PROCESSOR_COUNT", plan["Environment"])
+
+    def test_mtp_invocation_preserves_failures_extensions_and_environment(self):
+        """The fake SDK observes bounded no-build routing; option/no-test errors are never success."""
+        self.write_mtp_global()
+        result = self.invoke("""
+            $before=(Get-Location).Path
+            $env:DOTNET_PROCESSOR_COUNT='2'
+            function global:dotnet {
+                if ($args[0] -ne 'test' -or $args[1] -ne '--project' -or
+                    $args -notcontains '--no-build' -or $args -notcontains '--filter-method' -or
+                    $args -notcontains '*ModernSpecializationCarriesNoFallout4Light' -or
+                    $args -notcontains '--future-extension' -or
+                    $args -contains '-m:1' -or $args -contains '-nodeReuse:false' -or
+                    $env:DOTNET_PROCESSOR_COUNT -ne '1' -or $env:MSBUILDDISABLENODEREUSE -ne '1') {
+                    throw 'MTP routing or bounded worker policy changed'
+                }
+                if ($global:ThrowSdk) { throw 'Synthetic SDK failure' }
+                $global:LASTEXITCODE=$global:ExpectedCode
+            }
+            $parameters=@{
+                RepoRoot=$env:TEST_BUILD_ROOT; Action='test'; Project='tests/Selected.csproj'
+                AnalyzerProfile='Full'; MaxNodes=1; Isolated=$true; MinFreeGB=0
+                BuildArgs=@('--no-build','--minimum-expected-tests','1','--filter-method','*ModernSpecializationCarriesNoFallout4Light','--future-extension')
+            }
+            $global:ThrowSdk=$false
+            foreach ($code in @(0,5,8,17)) {
+                $global:ExpectedCode=$code
+                $actual=Invoke-MultitoolBuild @parameters
+                if ($actual -ne $code -or $env:DOTNET_PROCESSOR_COUNT -ne '2' -or (Get-Location).Path -ne $before) {
+                    throw 'SDK status or caller environment was not preserved'
+                }
+            }
+            $global:ThrowSdk=$true
+            try { Invoke-MultitoolBuild @parameters; throw 'SDK exception swallowed' }
+            catch { if ($_.Exception.Message -ne 'Synthetic SDK failure') { throw } }
+            if ($env:DOTNET_PROCESSOR_COUNT -ne '2' -or (Get-Location).Path -ne $before) { throw 'Exception changed caller state' }
+            $lease=Enter-MultitoolBuildSlot -RepoRoot $env:TEST_BUILD_ROOT -TimeoutSeconds 1 -MinFreeGB 0
+            Exit-MultitoolBuildSlot $lease
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_selected_framework_reaches_fake_sdk_without_replacing_restore_graph(self):
         """Build actions retain one compile TFM and locked restore without overriding declared framework lists."""
         result = self.invoke("""

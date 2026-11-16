@@ -100,8 +100,11 @@ The locked Full portable/test build is active; compilation, WARP/shader/retail t
 affected Windows build and runtime appearance/performance remain unaccepted. The
 existing CLI capture route does not yet exercise the grids; Bethesda is preparing
 the smallest reusable route. Mobile D5 waits for its complete object-card feature.
-No new milestone closes, no system settings change, and no desktop permission is
-assumed. Ground staging/application reviews are reused rather than repeated.
+No new milestone closes and no system settings change. The owner now authorizes
+exactly two self-closing Fallout 76 profiler checks on the new Windows build:
+memory recovery, then motion only if the first settles; 2048x1200, no input
+automation, at most eight minutes each. This does not authorize general desktop
+automation. Ground staging/application reviews are reused rather than repeated.
 
 ## Schedule and closure rules
 

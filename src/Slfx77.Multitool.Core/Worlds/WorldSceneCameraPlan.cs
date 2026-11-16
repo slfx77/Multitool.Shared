@@ -12,8 +12,8 @@ namespace Slfx77.Multitool.Core.Worlds;
 ///     112, fly speed 4,096, walk speed 100, at 128 units per 6 feet). A document whose units carry provenance is
 ///     scaled so those constants keep their physical size: unit scale = units per meter / <see cref="ReferenceUnitsPerMeter" />,
 ///     exactly 1 for a Bethesda document. A document whose units are unknown is scaled by its size instead, as the shared
-///     scene preview does (eye height 3.4 percent of the bounds radius). The lens is the World tab's: a 60 degree
-///     vertical field of view and a near plane of 16 scaled units; the far plane reaches twice past the scene from the
+///     scene preview does (eye height 3.4 percent of the bounds radius). The lens uses the document's vertical field
+///     of view, otherwise 60 degrees, and a near plane of 16 scaled units; the far plane reaches twice past the scene from the
 ///     camera. Cameras face their pivot with the given world up, as <see cref="CameraNavigationState" /> requires, and keep
 ///     their view direction at least <see cref="PolarMargin" /> radians from either pole so camera input admits them.
 /// </remarks>
@@ -80,7 +80,10 @@ public static class WorldSceneCameraPlan
     /// <param name="document">The scene document.</param>
     /// <param name="motion">The document's motion options.</param>
     /// <param name="eye">The camera position.</param>
-    /// <returns>A perspective lens: 60 degrees, near 16 scaled units, far twice the farthest scene distance.</returns>
+    /// <returns>
+    ///     A perspective lens using the document's vertical field of view or the 60-degree default,
+    ///     near 16 scaled units, far twice the farthest scene distance.
+    /// </returns>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     public static CameraLens CreateLens(WorldSceneDocument document, CameraMotionOptions motion, Vector3 eye)
     {
@@ -91,7 +94,7 @@ public static class WorldSceneCameraPlan
         var reach = Math.Sqrt(CameraMath.Dot(eye - center, eye - center)) + document.Bounds.Radius;
         var far = Math.Max(reach * 2, near * 1024);
         near = Math.Max(near, far / MaximumDepthRatio);
-        return CameraLens.Perspective(FieldOfViewRadians, (float)near, (float)far);
+        return CameraLens.Perspective(document.VerticalFieldOfViewRadians ?? FieldOfViewRadians, (float)near, (float)far);
     }
 
     /// <summary>Creates the camera a scene opens with.</summary>
@@ -130,8 +133,8 @@ public static class WorldSceneCameraPlan
             var south = -ResolveFront(document, up);
             var direction = Vector3.Normalize(south * (float)Math.Cos(FramingElevation) +
                                               up * (float)Math.Sin(FramingElevation));
-            var frame = CameraFraming.Perspective(document.Bounds, direction, up, FieldOfViewRadians, aspectRatio,
-                motion.EyeHeight);
+            var frame = CameraFraming.Perspective(document.Bounds, direction, up,
+                document.VerticalFieldOfViewRadians ?? FieldOfViewRadians, aspectRatio, motion.EyeHeight);
             eye = frame.Pose.Position;
             pivot = document.Bounds.Center;
         }

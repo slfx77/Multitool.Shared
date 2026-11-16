@@ -31,6 +31,7 @@ public sealed class WorldSceneDocument
     private readonly WorldSceneGroundCollision? _groundCollision;
     private readonly CameraMotionOptions? _motionOptions;
     private readonly SceneWalkBody? _walkBody;
+    private readonly float? _verticalFieldOfViewRadians;
 
     /// <summary>Validates and retains the scene's frame.</summary>
     /// <param name="coordinates">The coordinate space shared with the world's map document.</param>
@@ -154,6 +155,25 @@ public sealed class WorldSceneDocument
 
     /// <summary>Gets the optional camera pose to open the scene with, such as a door's destination or an overview.</summary>
     public CameraPose? StartPose { get; init; }
+
+    /// <summary>
+    ///     Gets the optional opening vertical field of view in radians; null uses
+    ///     <see cref="WorldSceneCameraPlan.FieldOfViewRadians" />.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is non-finite or outside the open interval (0, pi).</exception>
+    public float? VerticalFieldOfViewRadians
+    {
+        get => _verticalFieldOfViewRadians;
+        init
+        {
+            if (value is { } angle && (!float.IsFinite(angle) || angle <= 0 || angle >= Math.PI))
+            {
+                throw new ArgumentOutOfRangeException(nameof(VerticalFieldOfViewRadians));
+            }
+
+            _verticalFieldOfViewRadians = value;
+        }
+    }
 
     /// <summary>Gets the optional borrowed collision queries that admit walk mode; null limits a view to orbit and fly.</summary>
     /// <remarks>

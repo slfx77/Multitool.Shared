@@ -57,7 +57,7 @@ public sealed class NativeSceneCameraInput : IDisposable
     private long _motionTimestamp;
     private bool _notificationQueued;
     private Exception? _observedCameraFailure;
-    private float _perspectiveFieldOfView;
+    private float _perspectiveFieldOfView = MathF.PI / 3;
     private int _platformCallbackDepth;
     private bool _releaseRequested;
     private bool _releasingCapture;
@@ -242,6 +242,7 @@ public sealed class NativeSceneCameraInput : IDisposable
     /// <remarks>
     ///     Only the initial orbit-axis and polar restrictions are skipped for this already valid camera.
     ///     Exact appearance, source, frame, thread and capability checks remain; held input and vertical velocity reset.
+    ///     An orthographic restoration keeps this owner's remembered perspective angle for a later projection switch.
     /// </remarks>
     internal void BindPreserved(CameraNavigationState state, CameraMotionOptions motionOptions,
         ICameraCollisionProvider? collision, CameraMotionMode mode, CancellationToken sourceCancellation)
@@ -293,7 +294,8 @@ public sealed class NativeSceneCameraInput : IDisposable
         _state = state;
         _motion = motion;
         _collision = collision;
-        _perspectiveFieldOfView = state.Lens.IsPerspective ? state.Lens.VerticalExtent : MathF.PI / 3;
+        if (state.Lens.IsPerspective) _perspectiveFieldOfView = state.Lens.VerticalExtent;
+        else if (!preserveCamera) _perspectiveFieldOfView = MathF.PI / 3;
         _sourceCancellation = sourceCancellation;
         _retiringSubscriptions = false;
         try

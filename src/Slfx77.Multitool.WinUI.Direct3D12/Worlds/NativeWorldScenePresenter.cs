@@ -785,15 +785,14 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         Bind(input, state, mode);
     }
 
-    /// <summary>Binds the input to a camera in a mode and rebinds the camera controls.</summary>
+    /// <summary>Rebinds this world's camera and mode while retaining its perspective angle across orthographic navigation.</summary>
     /// <param name="input">The input.</param>
     /// <param name="camera">The camera matching the current appearance.</param>
     /// <param name="mode">The mode; walking falls back to flying without ground queries.</param>
     private void Bind(NativeSceneCameraInput input, CameraNavigationState camera, CameraMotionMode mode)
     {
-        input.Bind(camera, _motion!, _collision, _token);
         var admitted = mode == CameraMotionMode.Walk && !input.CanWalk ? CameraMotionMode.Fly : mode;
-        if (admitted != CameraMotionMode.Orbit) input.SetMode(admitted);
+        input.BindPreserved(camera, _motion!, _collision, admitted, _token);
         _cameraControls.Bind(input, _token);
     }
 

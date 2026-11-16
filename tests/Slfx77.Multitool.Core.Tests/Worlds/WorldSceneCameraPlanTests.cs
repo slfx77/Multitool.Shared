@@ -122,6 +122,94 @@ public sealed class WorldSceneCameraPlanTests
         Assert.True(lens.Far / lens.Near <= 1e6 * (1 + 1e-6));
     }
 
+    /// <summary>A stated lens changes only the field of view when the document already supplies its start pose.</summary>
+    [Fact]
+    public void StatedFieldOfViewKeepsTheAuthoredStartAndClippingPlanes()
+    {
+        var original = Scene(Bethesda(), new CameraPose(new Vector3(10, 20, 30), Vector3.UnitX, Vector3.UnitZ));
+        var stated = WithFieldOfView(original, .5289f);
+        var motion = WorldSceneCameraPlan.CreateMotionOptions(original, Vector3.UnitZ);
+        var expected = WorldSceneCameraPlan.CreateStartCamera(original, Vector3.UnitZ, motion, 16f / 9);
+        var actual = WorldSceneCameraPlan.CreateStartCamera(stated, Vector3.UnitZ, motion, 16f / 9);
+
+        AssertCameraGeometryEqual(expected, actual);
+        Assert.True(actual.Lens.IsPerspective);
+        Assert.False(actual.Lens.IsAuthored);
+        Assert.Equal(.5289f, actual.Lens.VerticalExtent);
+        Assert.Equal(expected.Lens.Near, actual.Lens.Near);
+        Assert.Equal(expected.Lens.Far, actual.Lens.Far);
+        Assert.Equal(expected.Lens.SourceNear, actual.Lens.SourceNear);
+        Assert.Equal(expected.Lens.SourceFar, actual.Lens.SourceFar);
+    }
+
+    /// <summary>
+    ///     Fallback framing fits every corner through the selected narrow lens; keeping the old wider-lens eye would
+    ///     clip at least one corner. The check projects with camera-space dot products, not the framing implementation.
+    /// </summary>
+    [Fact]
+    public void FallbackFramingContainsCornersThroughTheStatedFieldOfView()
+    {
+        const float fieldOfView = .5289f;
+        const float aspect = 16f / 9;
+        var original = Scene(Bethesda());
+        var stated = WithFieldOfView(original, fieldOfView);
+        var motion = WorldSceneCameraPlan.CreateMotionOptions(original, Vector3.UnitZ);
+        var wider = WorldSceneCameraPlan.CreateStartCamera(original, Vector3.UnitZ, motion, aspect);
+        var actual = WorldSceneCameraPlan.CreateStartCamera(stated, Vector3.UnitZ, motion, aspect);
+
+        Assert.Equal(fieldOfView, actual.Lens.VerticalExtent);
+        Assert.Equal(original.Bounds.Center, actual.Pivot);
+        Assert.True(actual.Distance > wider.Distance);
+        var oldEyeMaximum = 0d;
+        for (var index = 0; index < 8; index++)
+        {
+            var bounds = original.Bounds;
+            var corner = new Vector3((index & 1) == 0 ? bounds.Minimum.X : bounds.Maximum.X,
+                (index & 2) == 0 ? bounds.Minimum.Y : bounds.Maximum.Y,
+                (index & 4) == 0 ? bounds.Minimum.Z : bounds.Maximum.Z);
+            var depth = Vector3.Dot(corner - actual.Pose.Position, actual.Pose.Forward);
+            Assert.InRange(depth, actual.Lens.Near, actual.Lens.Far);
+            Assert.InRange(ProjectedExtent(corner, actual.Pose, fieldOfView, aspect), 0d, 1d);
+            oldEyeMaximum = Math.Max(oldEyeMaximum, ProjectedExtent(corner, wider.Pose, fieldOfView, aspect));
+        }
+
+        Assert.True(oldEyeMaximum > 1, "The unchanged wide-lens eye must fail the narrow-lens corner control.");
+    }
+
+    /// <summary>Explicit null and an omitted field of view produce identical camera and lens values on both paths.</summary>
+    /// <param name="hasStartPose">Whether the document declares a start pose instead of using fallback framing.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NullFieldOfViewPreservesTheCompleteDefaultCamera(bool hasStartPose)
+    {
+        var start = hasStartPose
+            ? new CameraPose(new Vector3(10, 20, 30), Vector3.UnitX, Vector3.UnitZ)
+            : null;
+        var original = Scene(Bethesda(), start);
+        var explicitNull = WithFieldOfView(original, null);
+        var motion = WorldSceneCameraPlan.CreateMotionOptions(original, Vector3.UnitZ);
+        var expected = WorldSceneCameraPlan.CreateStartCamera(original, Vector3.UnitZ, motion, 16f / 9);
+        var actual = WorldSceneCameraPlan.CreateStartCamera(explicitNull, Vector3.UnitZ, motion, 16f / 9);
+
+        Assert.Null(original.VerticalFieldOfViewRadians);
+        Assert.Null(explicitNull.VerticalFieldOfViewRadians);
+        AssertCameraGeometryEqual(expected, actual);
+        Assert.Equal((float)(Math.PI / 3), actual.Lens.VerticalExtent);
+        Assert.Equal(expected.Lens.VerticalExtent, actual.Lens.VerticalExtent);
+        Assert.Equal(expected.Lens.IsPerspective, actual.Lens.IsPerspective);
+        Assert.Equal(expected.Lens.IsAuthored, actual.Lens.IsAuthored);
+        Assert.Equal(expected.Lens.Near, actual.Lens.Near);
+        Assert.Equal(expected.Lens.Far, actual.Lens.Far);
+        Assert.Equal(expected.Lens.SourceNear, actual.Lens.SourceNear);
+        Assert.Equal(expected.Lens.SourceFar, actual.Lens.SourceFar);
+        Assert.Equal(expected.Lens.AuthoredFieldOfViewRadians, actual.Lens.AuthoredFieldOfViewRadians);
+        Assert.Equal(expected.Lens.AuthoredAspectRatio, actual.Lens.AuthoredAspectRatio);
+        Assert.Equal(expected.Lens.AuthoredHorizontalHalfExtent, actual.Lens.AuthoredHorizontalHalfExtent);
+        Assert.Equal(expected.Lens.AuthoredVerticalHalfExtent, actual.Lens.AuthoredVerticalHalfExtent);
+        Assert.Equal(expected.CreateFrame(1600, 900).ViewProjection, actual.CreateFrame(1600, 900).ViewProjection);
+    }
+
     /// <summary>The light comes mostly from above; for +Y up and a +Z front it is the shared preview's light.</summary>
     [Fact]
     public void LightMatchesTheScenePreview()
@@ -179,6 +267,52 @@ public sealed class WorldSceneCameraPlanTests
             WorldSceneCameraPlan.CreateStartCamera(scene, Vector3.UnitZ, motion, 0));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             WorldSceneCameraPlan.CreateStartCamera(scene, Vector3.UnitZ, motion, float.NaN));
+    }
+
+    /// <summary>Copies the test scene's framing inputs while explicitly initializing the optional field of view.</summary>
+    /// <param name="source">The scene whose frame and bounds are retained.</param>
+    /// <param name="fieldOfView">The stated angle, or null for the default lens.</param>
+    /// <returns>The scene with the requested optional angle.</returns>
+    private static WorldSceneDocument WithFieldOfView(WorldSceneDocument source, float? fieldOfView)
+    {
+        return new WorldSceneDocument(source.Coordinates, source.WorldUp, source.Units, source.Bounds)
+        {
+            StartPose = source.StartPose,
+            VerticalFieldOfViewRadians = fieldOfView
+        };
+    }
+
+    /// <summary>Checks the complete pose, pivot, distance and navigation limits independently of the chosen lens.</summary>
+    /// <param name="expected">The original camera.</param>
+    /// <param name="actual">The camera built from the optional-angle document.</param>
+    private static void AssertCameraGeometryEqual(CameraNavigationState expected, CameraNavigationState actual)
+    {
+        Assert.Equal(expected.Pose.Position, actual.Pose.Position);
+        Assert.Equal(expected.Pose.Forward, actual.Pose.Forward);
+        Assert.Equal(expected.Pose.Right, actual.Pose.Right);
+        Assert.Equal(expected.Pose.Up, actual.Pose.Up);
+        Assert.Equal(expected.Pivot, actual.Pivot);
+        Assert.Equal(expected.Distance, actual.Distance);
+        Assert.Equal(expected.Limits.MinimumDistance, actual.Limits.MinimumDistance);
+        Assert.Equal(expected.Limits.MaximumDistance, actual.Limits.MaximumDistance);
+        Assert.Equal(expected.Limits.MinimumOrthographicHeight, actual.Limits.MinimumOrthographicHeight);
+        Assert.Equal(expected.Limits.MaximumOrthographicHeight, actual.Limits.MaximumOrthographicHeight);
+    }
+
+    /// <summary>Projects a corner into the symmetric perspective frustum using independent scalar geometry.</summary>
+    /// <param name="corner">The world-space corner.</param>
+    /// <param name="pose">The camera basis and eye.</param>
+    /// <param name="fieldOfView">The vertical angular extent.</param>
+    /// <param name="aspect">The width-to-height ratio.</param>
+    /// <returns>The largest absolute normalized horizontal or vertical extent; values above one are outside.</returns>
+    private static double ProjectedExtent(Vector3 corner, CameraPose pose, float fieldOfView, float aspect)
+    {
+        var delta = corner - pose.Position;
+        var depth = Vector3.Dot(delta, pose.Forward);
+        Assert.True(depth > 0, "Every tested corner must be in front of the camera.");
+        var verticalHalfExtent = depth * Math.Tan(fieldOfView / 2d);
+        return Math.Max(Math.Abs(Vector3.Dot(delta, pose.Right)) / (verticalHalfExtent * aspect),
+            Math.Abs(Vector3.Dot(delta, pose.Up)) / verticalHalfExtent);
     }
 
     /// <summary>Creates Bethesda's reverse-engineered units, 128 per 6 feet.</summary>

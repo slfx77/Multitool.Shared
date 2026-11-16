@@ -252,6 +252,44 @@ public sealed class WorldSceneDocumentTests
         Assert.True(walled.CanWalk);
     }
 
+    /// <summary>A stated vertical field of view rejects the same open-range violations as a perspective lens.</summary>
+    /// <param name="fieldOfView">A non-finite value or one outside zero to mathematical pi.</param>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(-.5f)]
+    [InlineData(float.NaN)]
+    [InlineData(float.PositiveInfinity)]
+    [InlineData(float.NegativeInfinity)]
+    [InlineData(MathF.PI)]
+    public void VerticalFieldOfViewRejectsInvalidValues(float fieldOfView)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+            {
+                VerticalFieldOfViewRadians = fieldOfView
+            });
+    }
+
+    /// <summary>
+    ///     The optional value defaults to null and retains admissible values exactly, including the floats immediately
+    ///     inside both limits; MathF.PI itself is above mathematical pi, so its predecessor is the upper control.
+    /// </summary>
+    [Fact]
+    public void VerticalFieldOfViewKeepsNullAndAdjacentInRangeValues()
+    {
+        Assert.Null(new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+            .VerticalFieldOfViewRadians);
+        ReadOnlySpan<float> values = [float.Epsilon, .5289f, MathF.BitDecrement(MathF.PI)];
+        foreach (var value in values)
+        {
+            var scene = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+            {
+                VerticalFieldOfViewRadians = value
+            };
+            Assert.Equal(value, scene.VerticalFieldOfViewRadians);
+        }
+    }
+
     /// <summary>
     ///     A document declares no screen background by default, so its view keeps the clear color, and keeps the exact
     ///     source it is given, which the view borrows and never copies or disposes.

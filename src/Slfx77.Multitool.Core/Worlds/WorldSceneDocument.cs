@@ -31,6 +31,7 @@ public sealed class WorldSceneDocument
     private readonly WorldSceneGroundCollision? _groundCollision;
     private readonly CameraMotionOptions? _motionOptions;
     private readonly SceneWalkBody? _walkBody;
+    private readonly double? _preferredAspectRatio;
     private readonly float? _verticalFieldOfViewRadians;
 
     /// <summary>Validates and retains the scene's frame.</summary>
@@ -172,6 +173,23 @@ public sealed class WorldSceneDocument
             }
 
             _verticalFieldOfViewRadians = value;
+        }
+    }
+
+    /// <summary>Gets the optional source width/height ratio contained within the view; null fills the full surface.</summary>
+    /// <remarks>
+    ///     A renderer contains this ratio in a centered integer pixel rectangle with surrounding black bars, rather than
+    ///     cropping the source view. Pixel rounding and input mapping use <see cref="SceneViewportFraming" />.
+    ///     The allocated surface and its capture dimensions remain unchanged.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The supplied ratio is nonfinite, zero or negative.</exception>
+    public double? PreferredAspectRatio
+    {
+        get => _preferredAspectRatio;
+        init
+        {
+            SceneViewportFraming.ValidateAspectRatio(value);
+            _preferredAspectRatio = value;
         }
     }
 

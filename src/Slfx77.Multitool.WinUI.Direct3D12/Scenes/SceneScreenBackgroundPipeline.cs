@@ -14,8 +14,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>
 ///     The renderer's pass and the WARP tests build from these same declarations, so the tests run the production root
 ///     signature, pipeline state and draw commands against the production shader. The pass draws one full-target
-///     triangle with its own root signature (four 32-bit constants at b0: image width and height, target width and
-///     height; one shader resource view at t0), no input layout, no sampler, no blending, depth test and writes off
+///     triangle with its own root signature (six 32-bit constants at b0: image width and height, content width and
+///     height, content origin; one shader resource view at t0), no input layout, no sampler, no blending, depth test and writes off
 ///     against the scene's bound D32 depth target, into the scene's sRGB color target at the scene's sample count.
 /// </remarks>
 internal static class SceneScreenBackgroundPipeline
@@ -35,14 +35,14 @@ internal static class SceneScreenBackgroundPipeline
     /// <summary>The pixel shader model, as the scene's.</summary>
     internal const string PixelProfile = "ps_5_1";
 
-    /// <summary>Root parameter of the four 32-bit size constants at b0.</summary>
+    /// <summary>Root parameter of the six 32-bit size and origin constants at b0.</summary>
     internal const uint ConstantsRootParameter = 0;
 
     /// <summary>Root parameter of the one-view table at t0.</summary>
     internal const uint ImageRootParameter = 1;
 
-    /// <summary>The size constants: image width, image height, target width, target height.</summary>
-    internal const uint ConstantCount = 4;
+    /// <summary>The constants: image width and height, content width and height, content X and Y.</summary>
+    internal const uint ConstantCount = 6;
 
     /// <summary>Texture capacity grows in whole 64-texel columns, so every capacity row is a whole 256-byte pitch.</summary>
     internal const int CapacityColumnAlignment = 64;
@@ -60,7 +60,7 @@ internal static class SceneScreenBackgroundPipeline
     internal const Format DepthFormat = Format.D32_Float;
 
     /// <summary>Describes the pass's own root signature.</summary>
-    /// <returns>Four pixel-stage constants at b0 and a pixel-stage table of one view at t0, with no samplers.</returns>
+    /// <returns>Six pixel-stage constants at b0 and a pixel-stage table of one view at t0, with no samplers.</returns>
     internal static RootSignatureDescription1 CreateRootDescription()
     {
         var constants = new RootParameter1(new RootConstants(0, 0, ConstantCount), ShaderVisibility.Pixel);
@@ -146,11 +146,13 @@ internal static class SceneScreenBackgroundPipeline
     /// <param name="image">The described image, whose size the texels are mapped over.</param>
     /// <param name="targetWidth">The bound target's width in pixels.</param>
     /// <param name="targetHeight">The bound target's height in pixels.</param>
+    /// <param name="targetX">Content origin X in complete-target pixels.</param>
+    /// <param name="targetY">Content origin Y in complete-target pixels.</param>
     /// <remarks>The root signature changes, so the caller restores its own bindings before any further draw.</remarks>
     /// <exception cref="ArgumentException">The image is <c>default</c>.</exception>
     internal static void RecordDraw(ID3D12GraphicsCommandList commands, ID3D12RootSignature rootSignature,
         ID3D12PipelineState pipeline, GpuDescriptorHandle view, ScreenBackgroundImage image, uint targetWidth,
-        uint targetHeight)
+        uint targetHeight, uint targetX = 0, uint targetY = 0)
     {
         if (!image.IsValid)
         {
@@ -162,6 +164,8 @@ internal static class SceneScreenBackgroundPipeline
         commands.SetGraphicsRoot32BitConstant(ConstantsRootParameter, (uint)image.Height, 1);
         commands.SetGraphicsRoot32BitConstant(ConstantsRootParameter, targetWidth, 2);
         commands.SetGraphicsRoot32BitConstant(ConstantsRootParameter, targetHeight, 3);
+        commands.SetGraphicsRoot32BitConstant(ConstantsRootParameter, targetX, 4);
+        commands.SetGraphicsRoot32BitConstant(ConstantsRootParameter, targetY, 5);
         commands.SetGraphicsRootDescriptorTable(ImageRootParameter, view);
         commands.SetPipelineState(pipeline);
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);

@@ -1,4 +1,5 @@
 using Windows.Foundation;
+using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Rendering;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -31,6 +32,8 @@ internal sealed class NativeSceneCameraGesture
         Surface = domain.Session.Surface!;
         PixelWidth = Surface.PixelWidth;
         PixelHeight = Surface.PixelHeight;
+        Framing = SceneViewportFraming.Resolve(PixelWidth, PixelHeight,
+            domain.Request.Playback!.Appearance.PreferredAspectRatio);
     }
 
     /// <summary>Gets the exact admitted source/native owner.</summary>
@@ -74,4 +77,10 @@ internal sealed class NativeSceneCameraGesture
 
     /// <summary>Gets the actual surface height at press time.</summary>
     internal uint PixelHeight { get; }
+
+    /// <summary>Gets the content rectangle at press time, keeping full-target pixel and derivative-quad coordinates.</summary>
+    internal SceneViewportFraming Framing { get; }
+
+    /// <summary>Gets the content height in the same DIPs used by pointer deltas.</summary>
+    internal double ContentHeight => Height * Framing.Height / PixelHeight;
 }

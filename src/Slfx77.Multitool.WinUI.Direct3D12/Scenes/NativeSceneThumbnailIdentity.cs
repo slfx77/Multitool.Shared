@@ -28,6 +28,9 @@ internal static class NativeSceneThumbnailIdentity
     /// <summary>Each ordered layer contributes its original index, time and weight as three four-byte fields.</summary>
     private const int LayerBytes = 12;
 
+    /// <summary>Bounds the optional framing-policy string and exact Float64 ratio without changing legacy identity limits.</summary>
+    private const int FramingAllowance = 64;
+
     /// <summary>Hashes a complete bounded capture recipe, or disables persistence when its layer identity exceeds the bound.</summary>
     /// <param name="key">The adapter's complete source, scene, companion and custom recipe digest.</param>
     /// <param name="request">Immutable capture state; custom callbacks are identified by the adapter without invocation.</param>
@@ -48,8 +51,9 @@ internal static class NativeSceneThumbnailIdentity
         cancellationToken.ThrowIfCancellationRequested();
         var layers = request.AnimationLayers;
         var count = layers?.Count ?? 0;
-        if (count > (ThumbnailCacheKey.MaximumIdentityBytes - FixedAllowance) / LayerBytes) return null;
-        using var identity = new MemoryStream(FixedAllowance + count * LayerBytes);
+        var allowance = FixedAllowance + (request.Appearance.PreferredAspectRatio is null ? 0 : FramingAllowance);
+        if (count > (ThumbnailCacheKey.MaximumIdentityBytes - allowance) / LayerBytes) return null;
+        using var identity = new MemoryStream(allowance + count * LayerBytes);
         using (var writer = new BinaryWriter(identity, Encoding.UTF8, true))
         {
             writer.Write(RendererRevision);
@@ -57,6 +61,11 @@ internal static class NativeSceneThumbnailIdentity
             writer.Write(request.Width);
             writer.Write(request.Height);
             var appearance = request.Appearance;
+            if (appearance.PreferredAspectRatio is { } aspect)
+            {
+                writer.Write("preferred-aspect-integer-fit-v1");
+                writer.Write(aspect);
+            }
             WriteVector(writer, appearance.Camera.Position);
             WriteVector(writer, appearance.Camera.Forward);
             WriteVector(writer, appearance.Camera.Right);

@@ -15,7 +15,7 @@ public static class SceneCaptureStateJson
     /// <summary>The unchanged maximum version-one UTF-8 JSON payload, including whitespace.</summary>
     public const int MaximumUtf8Bytes = 16 * 1024;
 
-    /// <summary>The maximum version-two layered or version-three authored UTF-8 JSON payload, including whitespace.</summary>
+    /// <summary>The maximum layered, authored or source-framed UTF-8 JSON payload, including whitespace.</summary>
     public const int MaximumLayeredUtf8Bytes = 512 * 1024;
 
     private static readonly string[] StateFields =
@@ -26,6 +26,7 @@ public static class SceneCaptureStateJson
     ];
 
     private static readonly string[] LayeredStateFields = [.. StateFields, "animationLayers"];
+    private static readonly string[] FramedStateFields = [.. LayeredStateFields, "preferredAspectRatio"];
     private static readonly string[] LayerFields = ["clipIndex", "timeSeconds", "weight"];
     private static readonly string[] CameraFields = ["position", "forward", "right", "up"];
     private static readonly string[] LensFields = ["kind", "verticalExtent", "near", "far"];
@@ -36,7 +37,8 @@ public static class SceneCaptureStateJson
     /// <param name="state">The already validated immutable scene specification.</param>
     /// <returns>
     ///     Unchanged version-one JSON for legacy selection, version two for explicit layers, or version three
-    ///     for exact authored lenses with optional layers; numbers remain culture invariant.
+    ///     for exact authored lenses with optional layers. Version four adds nonnull source framing and retains
+    ///     either lens form and the null-versus-empty layer distinction; numbers remain culture invariant.
     /// </returns>
     /// <exception cref="ArgumentNullException">The state is null.</exception>
     public static string ToJson(SceneCaptureState state)
@@ -44,6 +46,10 @@ public static class SceneCaptureStateJson
         ArgumentNullException.ThrowIfNull(state);
         var version = state.AnimationLayers is null ? 1 : 2;
         if (state.Lens.IsAuthored) version = 3;
+        if (state.PreferredAspectRatio is not null)
+        {
+            version = 4;
+        }
         var buffer = new ArrayBufferWriter<byte>(1024);
         using (var writer = new Utf8JsonWriter(buffer))
         {
@@ -52,6 +58,10 @@ public static class SceneCaptureStateJson
             writer.WriteNumber("sceneIndex", state.SceneIndex);
             writer.WriteNumber("width", state.Width);
             writer.WriteNumber("height", state.Height);
+            if (state.PreferredAspectRatio is { } aspect)
+            {
+                writer.WriteNumber("preferredAspectRatio", aspect);
+            }
             writer.WriteStartObject("camera");
             WriteVector(writer, "position", state.Camera.Position);
             WriteVector(writer, "forward", state.Camera.Forward);
@@ -82,7 +92,10 @@ public static class SceneCaptureStateJson
 
                 writer.WriteEndArray();
             }
-            else if (state.Lens.IsAuthored) writer.WriteNull("animationLayers");
+            else if (state.Lens.IsAuthored || state.PreferredAspectRatio is not null)
+            {
+                writer.WriteNull("animationLayers");
+            }
 
             writer.WriteEndObject();
         }
@@ -92,7 +105,7 @@ public static class SceneCaptureStateJson
 
     /// <summary>Parses one complete supported specification and rejects ambiguous, oversized or unsupported input.</summary>
     /// <param name="json">
-    ///     At most 16 KiB for legacy version one, or 512 KiB for layered version two or authored version three,
+    ///     At most 16 KiB for legacy version one, or 512 KiB for layered, authored or source-framed versions,
     ///     including whitespace.
     /// </param>
     /// <returns>A validated immutable specification, retaining exact serialized camera basis components.</returns>
@@ -117,16 +130,24 @@ public static class SceneCaptureStateJson
                          element.TryGetProperty("version", out var version) &&
                          version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var parsedVersion)
                 ? parsedVersion : 0;
-            var layered = number is 2 or 3;
+            var layered = number is 2 or 3 or 4;
             if (!layered && byteCount > MaximumUtf8Bytes)
                 throw new FormatException("Scene capture state exceeds the 16 KiB JSON limit.");
-            var root = ReadObject(element, layered ? LayeredStateFields : StateFields);
-            if (number is < 1 or > 3)
+            var fields = number switch
+            {
+                4 => FramedStateFields,
+                2 or 3 => LayeredStateFields,
+                _ => StateFields
+            };
+            var root = ReadObject(element, fields);
+            if (number is < 1 or > 4)
                 throw new FormatException("Unsupported scene capture state version.");
             var camera = ReadObject(root["camera"], CameraFields);
             var pose = CameraPose.FromBasis(ReadVector(camera["position"]), ReadVector(camera["forward"]),
                 ReadVector(camera["right"]), ReadVector(camera["up"]));
-            var lens = number == 3 ? ReadAuthoredLens(root["lens"]) : ReadLens(root["lens"]);
+            var authoredLens = number == 3 ||
+                               (number == 4 && !root["lens"].TryGetProperty("verticalExtent", out _));
+            var lens = authoredLens ? ReadAuthoredLens(root["lens"]) : ReadLens(root["lens"]);
             return new SceneCaptureState(root["sceneIndex"].GetInt32(), root["width"].GetInt32(),
                 root["height"].GetInt32(),
                 pose, lens, ReadVector(root["background"]), ReadVector(root["lightDirection"]),
@@ -134,8 +155,9 @@ public static class SceneCaptureStateJson
                 ReadFloat(root["lightIntensity"]), root["wireframe"].GetBoolean(),
                 root["clipIndex"].ValueKind == JsonValueKind.Null ? null : root["clipIndex"].GetInt32(),
                 ReadFloat(root["clipTimeSeconds"]), ReadDouble(root["presentationTimeSeconds"]),
-                layered && !(number == 3 && root["animationLayers"].ValueKind == JsonValueKind.Null)
-                    ? ReadLayers(root["animationLayers"]) : null);
+                layered && !(number >= 3 && root["animationLayers"].ValueKind == JsonValueKind.Null)
+                    ? ReadLayers(root["animationLayers"])
+                    : null, number == 4 ? ReadDouble(root["preferredAspectRatio"]) : null);
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException
                                               or ArithmeticException)

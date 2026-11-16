@@ -193,10 +193,12 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
     /// <param name="textures">The scene's texture graph holding the reserved view.</param>
     /// <param name="targetWidth">The bound target's width in pixels.</param>
     /// <param name="targetHeight">The bound target's height in pixels.</param>
+    /// <param name="targetX">The content's left edge in full-target pixels.</param>
+    /// <param name="targetY">The content's top edge in full-target pixels.</param>
     /// <exception cref="InvalidOperationException">Nothing was staged for this frame, or the recorder is foreign.</exception>
     /// <remarks>The root signature changes, so the caller restores the scene's bindings before any further draw.</remarks>
     internal void Record(ID3D12GraphicsCommandList commands, SceneTextureResources textures, uint targetWidth,
-        uint targetHeight)
+        uint targetHeight, uint targetX = 0, uint targetY = 0)
     {
         VerifyReady();
         _device.VerifyRecording(commands);
@@ -220,7 +222,7 @@ internal sealed class SceneScreenBackgroundPass : IDisposable, ISubmissionPartic
         }
 
         SceneScreenBackgroundPipeline.RecordDraw(commands, _pipelines!.RootSignature, _pipeline!,
-            textures.GetScreenBackgroundGpuDescriptor(), _drawn, targetWidth, targetHeight);
+            textures.GetScreenBackgroundGpuDescriptor(), _drawn, targetWidth, targetHeight, targetX, targetY);
     }
 
     /// <summary>Replaces the texture, banks and staging with larger ones when the image does not fit the capacity.</summary>

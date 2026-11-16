@@ -22,6 +22,52 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class NativeSceneAppearanceTests
 {
+    /// <summary>Contained framing survives every appearance copy without changing the declared lens or source appearance.</summary>
+    [Fact]
+    public void PreferredAspectSurvivesCameraFillAndBackgroundChanges()
+    {
+        var original = Appearance();
+        var framed = original.WithPreferredAspectRatio(4d / 3)
+            .WithCamera(Pose(), Lens()).WithWireframe(true).WithScreenBackground(null);
+        var camera = framed.CreateFrame(101, 60);
+        var parameters = framed.CreateParameters(camera);
+
+        Assert.Null(original.PreferredAspectRatio);
+        Assert.Equal(4d / 3, framed.PreferredAspectRatio);
+        Assert.Equal(80f / 60, camera.AspectRatio);
+        Assert.Equal(4d / 3, parameters.PreferredAspectRatio);
+        Assert.Equal(1f, camera.Lens.VerticalExtent);
+        Assert.True(parameters.Wireframe);
+        Assert.Equal(original.Background, parameters.Background);
+        var unframed = framed.WithPreferredAspectRatio(null);
+        Assert.Equal(101f / 60, unframed.CreateFrame(101, 60).AspectRatio);
+        Assert.Null(unframed.CreateParameters(unframed.CreateFrame(101, 60)).PreferredAspectRatio);
+    }
+
+    /// <summary>The opt-in fit does not replace an authored lens's independent crop-to-fill declaration.</summary>
+    [Fact]
+    public void PreferredAspectDoesNotRewriteAuthoredLens()
+    {
+        var lens = CameraLens.AuthoredPerspective(1, .1, 100, 2);
+        var appearance = Appearance().WithCamera(Pose(), lens).WithPreferredAspectRatio(1);
+        var frame = appearance.CreateFrame(120, 80);
+        Assert.Same(lens, frame.Lens);
+        Assert.Equal(2d, frame.Lens.AuthoredAspectRatio);
+        Assert.Equal(1f, frame.AspectRatio);
+        Assert.Equal(new CameraFrame(Pose(), lens, 1).Projection, frame.Projection);
+    }
+
+    /// <summary>Invalid active ratios fail before an appearance can be published.</summary>
+    [Theory]
+    [InlineData(0d)]
+    [InlineData(-1d)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public void InvalidPreferredAspectIsRefused(double ratio)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Appearance().WithPreferredAspectRatio(ratio));
+    }
+
     /// <summary>Camera movement retains wireframe and its material settings until an explicit fill change.</summary>
     [Fact]
     public void WireframeSurvivesCameraChangesAndFlowsIntoRenderParameters()

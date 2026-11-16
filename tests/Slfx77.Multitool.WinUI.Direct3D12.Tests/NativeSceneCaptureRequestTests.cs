@@ -9,6 +9,46 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// <summary>Pins capture request validation and the clip-local time policy.</summary>
 public sealed class NativeSceneCaptureRequestTests
 {
+    /// <summary>Source framing uses actual fitted pixel dimensions without changing full output dimensions or the lens.</summary>
+    /// <param name="aspect">The requested source ratio.</param>
+    /// <param name="contentWidth">The literal fitted content width.</param>
+    /// <param name="contentHeight">The literal fitted content height.</param>
+    [Theory]
+    [InlineData(4d / 3, 80, 60)]
+    [InlineData(2d, 101, 50)]
+    public void PreferredAspectKeepsFullOutputAndUsesFittedContent(double aspect, int contentWidth, int contentHeight)
+    {
+        var appearance = Appearance().WithPreferredAspectRatio(aspect);
+        var request = new NativeSceneCaptureRequest(101, 60, appearance);
+        Assert.Equal(101, request.Width);
+        Assert.Equal(60, request.Height);
+        Assert.Equal(contentWidth / (float)contentHeight, request.AspectRatio);
+        var frame = appearance.CreateFrame((uint)request.Width, (uint)request.Height);
+        Assert.Equal(new CameraFrame(appearance.Camera, appearance.Lens, request.AspectRatio).ViewProjection,
+            frame.ViewProjection);
+        Assert.Same(appearance.Lens, frame.Lens);
+    }
+
+    /// <summary>Portable saved framing reaches native appearance while keeping authored lens and explicit rest selection.</summary>
+    [Fact]
+    public void PortablePreferredAspectReachesNativeCapture()
+    {
+        var appearance = Appearance();
+        var lens = CameraLens.AuthoredPerspective(1.123456789, .125, null, 1.7);
+        var state = new SceneCaptureState(0, 101, 60, appearance.Camera, lens, appearance.Background,
+            appearance.LightDirection, appearance.Ambient, appearance.LightIntensity, false, null, 0, 17,
+            [], 2);
+        var request = NativeSceneCaptureRequest.FromState(state);
+        Assert.Equal(2d, request.Appearance.PreferredAspectRatio);
+        Assert.Equal(101f / 50, request.AspectRatio);
+        Assert.Same(lens, request.Appearance.Lens);
+        Assert.NotNull(request.AnimationLayers);
+        Assert.Empty(request.AnimationLayers);
+        Assert.Equal(17d, request.TimeSeconds);
+        Assert.Equal(new CameraFrame(state.Camera, state.Lens, 101f / 50).ViewProjection,
+            request.Appearance.CreateFrame((uint)request.Width, (uint)request.Height).ViewProjection);
+    }
+
     /// <summary>Creates a finite perspective appearance looking toward the origin for capture-request validation.</summary>
     private static NativeSceneAppearance Appearance()
     {

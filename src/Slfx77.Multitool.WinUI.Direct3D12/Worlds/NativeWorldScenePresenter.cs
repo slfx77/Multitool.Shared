@@ -168,6 +168,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         ArgumentNullException.ThrowIfNull(graphics);
         _options = options ?? new NativeWorldScenePresenterOptions();
+        UsePreferredAspectRatio = _options.UsePreferredAspectRatio;
         NativeSceneColorPolicy.ValidateProgram(_options.ColorDomain, _options.DrawRouteFactory is not null);
         _view.Configure(graphics);
         _view.ConfigureInspection(new SceneTriangleInspectionLimits(16_384, 65_536, 2_000_000, 16_384), 64);
@@ -283,6 +284,60 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
     /// <summary>Gets whether the presenter requests display mipmaps for distant textures.</summary>
     public bool FilterDistantTextures => _filterDistant;
+
+    /// <summary>Gets the opt-in choice to contain scenes that declare a preferred aspect; null declarations fill the view.</summary>
+    public bool UsePreferredAspectRatio { get; private set; }
+
+    /// <summary>Changes source-aspect framing without replacing geometry, moving the camera or advancing playback.</summary>
+    /// <param name="enabled">Whether to use the current and future documents' optional preferred aspect.</param>
+    /// <returns>True when applied or unchanged; false when retained for the next scene or a camera rebind failed.</returns>
+    /// <exception cref="ObjectDisposedException">The presenter was disposed.</exception>
+    /// <remarks>The application owns the toggle. No Shared control or Windows setting is created.</remarks>
+    public bool SetUsePreferredAspectRatio(bool enabled)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (UsePreferredAspectRatio == enabled) return true;
+        if (!_bound || Presentation is not { } presentation || _appearance is not { } appearance ||
+            _input is not { IsBound: true, State: { } camera } input)
+        {
+            UsePreferredAspectRatio = enabled;
+            Publish();
+            return false;
+        }
+
+        var next = appearance.WithPreferredAspectRatio(enabled ? presentation.Document.PreferredAspectRatio : null);
+        if (next.PreferredAspectRatio == appearance.PreferredAspectRatio)
+        {
+            UsePreferredAspectRatio = enabled;
+            Publish();
+            return true;
+        }
+        var mode = input.Mode;
+        try
+        {
+            ApplyCamera(input, next, camera, mode);
+            UsePreferredAspectRatio = enabled;
+            Publish();
+            return true;
+        }
+        catch (Exception failure) when (failure is ArgumentException or InvalidOperationException or
+                                            ArithmeticException or OperationCanceledException)
+        {
+            try
+            {
+                ApplyCamera(input, appearance, camera, mode);
+            }
+            catch (Exception restoreFailure) when (restoreFailure is ArgumentException or InvalidOperationException or
+                                                       ArithmeticException or OperationCanceledException)
+            {
+                Failure = restoreFailure;
+                _messageText = Message("WorldScene.Failed", restoreFailure.Message);
+                Publish();
+            }
+
+            return false;
+        }
+    }
 
     /// <summary>
     ///     Gets the frame counter the shown scene's screen background draws at, or null while no shown scene declares one.
@@ -530,7 +585,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             var up = _inputUp;
             var motion = WorldSceneCameraPlan.CreateMotionOptions(document, up);
             var camera = WorldSceneCameraPlan.CreateStartCamera(document, up, motion,
-                (float)(_view.ActualWidth / _view.ActualHeight));
+                OpeningAspect(document));
             var light = WorldSceneCameraPlan.ResolveLightDirection(up, WorldSceneCameraPlan.ResolveFront(document, up));
             // The scene opens at the presenter's background counter, which a new scene continues and never resets.
             var background = document.ScreenBackground;
@@ -540,7 +595,8 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             }
 
             var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, _options.ResolveBackground(map.Document), light, .75f,
-                new Vector3(.2f)).WithScreenBackground(background);
+                new Vector3(.2f)).WithScreenBackground(background)
+                .WithPreferredAspectRatio(UsePreferredAspectRatio ? document.PreferredAspectRatio : null);
             _cameraControls.ClearBinding();
             var composed = map.Document;
             // World cameras, placements and collision already share these exact source-coordinate numbers.
@@ -551,6 +607,14 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             if (!replaced)
                 throw _view.Snapshot.Failure ??
                       new InvalidOperationException("The native scene view could not prepare the composed scene.");
+            // A source toggle can arrive while native preparation yields. Adopt the latest choice before binding input.
+            var preferredAspect = UsePreferredAspectRatio ? document.PreferredAspectRatio : null;
+            if (appearance.PreferredAspectRatio != preferredAspect)
+            {
+                camera = WorldSceneCameraPlan.CreateStartCamera(document, up, motion, OpeningAspect(document));
+                appearance = appearance.WithCamera(camera.Pose, camera.Lens).WithPreferredAspectRatio(preferredAspect);
+                SceneView.SetAppearance(appearance);
+            }
             SceneWalkBody? body = null;
             var collision = document.Collision;
             var covered = 0;
@@ -756,9 +820,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             Presentation is not { } presentation || _input?.State is not { } camera) return false;
         var instance = presentation.Document.Instances[composition.InstanceIndices[placement]];
         var bounds = WorldSceneCameraPlan.ResolveElementBounds(instance, motion.UnitScale);
-        var aspect = _view.ActualWidth > 0 && _view.ActualHeight > 0
-            ? (float)(_view.ActualWidth / _view.ActualHeight)
-            : 16f / 9;
+        var aspect = SceneView.Snapshot.PresentedCamera?.AspectRatio ?? OpeningAspect(presentation.Document);
         try
         {
             return TryApplyCamera(CameraViewCommands.Frame(camera, bounds, aspect, motion.EyeHeight * .5));
@@ -791,9 +853,25 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <param name="mode">The mode; walking falls back to flying without ground queries.</param>
     private void Bind(NativeSceneCameraInput input, CameraNavigationState camera, CameraMotionMode mode)
     {
-        var admitted = mode == CameraMotionMode.Walk && !input.CanWalk ? CameraMotionMode.Fly : mode;
+        var admitted = mode == CameraMotionMode.Walk && !CameraMotion.CanUseMode(mode, _collision)
+            ? CameraMotionMode.Fly : mode;
         input.BindPreserved(camera, _motion!, _collision, admitted, _token);
         _cameraControls.Bind(input, _token);
+    }
+
+    /// <summary>Fits the opening camera to the content area before the native surface is mounted.</summary>
+    /// <param name="document">The scene's optional source framing declaration.</param>
+    /// <returns>The legacy layout aspect, or the contained physical aspect at the current root DPI.</returns>
+    private float OpeningAspect(WorldSceneDocument document)
+    {
+        var width = SceneView.ActualWidth;
+        var height = SceneView.ActualHeight;
+        if (width <= 0 || height <= 0) return 16f / 9;
+        if (!UsePreferredAspectRatio || document.PreferredAspectRatio is null) return (float)(width / height);
+        var scale = SceneView.XamlRoot?.RasterizationScale ?? 1;
+        var pixelsWide = checked((uint)Math.Max(1, Math.Round(width * scale)));
+        var pixelsHigh = checked((uint)Math.Max(1, Math.Round(height * scale)));
+        return SceneViewportFraming.Resolve(pixelsWide, pixelsHigh, document.PreferredAspectRatio).AspectRatio;
     }
 
     /// <summary>Creates the camera input for a world up, replacing an input made for another one.</summary>

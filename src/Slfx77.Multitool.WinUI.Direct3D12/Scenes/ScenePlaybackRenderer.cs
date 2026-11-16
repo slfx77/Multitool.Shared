@@ -175,7 +175,8 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
             }
 
             if (_sourceCancellation.IsCancellationRequested) return false;
-            var aspect = surface.PixelWidth / (float)surface.PixelHeight;
+            var aspect = SceneViewportFraming.Resolve(surface.PixelWidth, surface.PixelHeight,
+                Appearance.PreferredAspectRatio).AspectRatio;
             if (_cameraDirty || aspect != _cameraAspect ||
                 (AuthoredCameraNodeIndex.HasValue && _cameraRevision != _prepared.Samples.Revision))
             {

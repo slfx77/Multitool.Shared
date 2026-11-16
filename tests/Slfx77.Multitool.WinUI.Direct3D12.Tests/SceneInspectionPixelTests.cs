@@ -8,6 +8,44 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// <summary>Checks the physical-pixel boundary and untrusted integer readback boundary used by native picking.</summary>
 public sealed class SceneInspectionPixelTests
 {
+    /// <summary>An odd bar offset retains global derivative parity while rays use content-relative pixel centers.</summary>
+    /// <param name="width">Full physical width.</param>
+    /// <param name="height">Full physical height.</param>
+    /// <param name="x">Normalized full-surface pointer X.</param>
+    /// <param name="y">Normalized full-surface pointer Y.</param>
+    /// <param name="pixelX">Original device-pixel column.</param>
+    /// <param name="pixelY">Original device-pixel row.</param>
+    [Theory]
+    [InlineData(10u, 4u, .35f, .125f, 3, 0)]
+    [InlineData(4u, 10u, .125f, .35f, 0, 3)]
+    public void ContainedPixelKeepsGlobalQuadAndLocalRay(uint width, uint height, float x, float y,
+        int pixelX, int pixelY)
+    {
+        var location = new SceneInspectionLocation(new Vector2(x, y), width, height, 1);
+        Assert.Equal(pixelX, location.PixelX);
+        Assert.Equal(pixelY, location.PixelY);
+        Assert.Equal(pixelX & ~1, location.QuadX);
+        Assert.Equal(pixelY & ~1, location.QuadY);
+        Assert.Equal(new Vector2(.125f), location.Center);
+        Assert.Equal(4u, location.Width);
+        Assert.Equal(4u, location.Height);
+        Assert.Equal(width == 10 ? 3 : 0, location.X);
+        Assert.Equal(height == 10 ? 3 : 0, location.Y);
+    }
+
+    /// <summary>Bars cannot manufacture an inspection ray, including a resize that moves the content edge.</summary>
+    [Fact]
+    public void BarClicksAreRejectedAtInspectionBoundary()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneInspectionLocation(new Vector2(.1f, .5f), 10, 4, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneInspectionLocation(new Vector2(.8f, .5f), 10, 4, 1));
+        _ = new SceneInspectionLocation(new Vector2(.2f, .5f), 4, 4, 1);
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneInspectionLocation(new Vector2(.2f, .5f), 12, 4, 1));
+    }
+
     /// <summary>Inclusive panel edges and odd surface sizes retain the containing pixel and original quad parity.</summary>
     /// <param name="x">Normalized pointer column.</param>
     /// <param name="y">Normalized pointer row.</param>

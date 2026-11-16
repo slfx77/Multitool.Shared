@@ -42,6 +42,7 @@ public sealed class SceneCaptureState
     ///     Optional bounded ordered samples; null uses the legacy clip selection, and empty
     ///     explicitly selects rest.
     /// </param>
+    /// <param name="preferredAspectRatio">Optional positive finite source framing ratio; null fills the output.</param>
     /// <exception cref="ArgumentNullException">Camera or lens is null.</exception>
     /// <exception cref="ArgumentException">A legacy clip and explicit animation layers are both selected.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A dimension, identity, color, direction or time is invalid.</exception>
@@ -50,7 +51,7 @@ public sealed class SceneCaptureState
     public SceneCaptureState(int sceneIndex, int width, int height, CameraPose camera, CameraLens lens,
         Vector3 background, Vector3 lightDirection, Vector3 ambient, float lightIntensity, bool wireframe,
         int? clipIndex, float clipTimeSeconds, double presentationTimeSeconds,
-        IEnumerable<SceneAnimationLayer>? animationLayers = null)
+        IEnumerable<SceneAnimationLayer>? animationLayers = null, double? preferredAspectRatio = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(sceneIndex);
         if (width is <= 0 or > MaximumDimension) throw new ArgumentOutOfRangeException(nameof(width));
@@ -59,7 +60,8 @@ public sealed class SceneCaptureState
             throw new ArgumentOutOfRangeException(nameof(width), "Capture pixels exceed the bounded image payload.");
         ArgumentNullException.ThrowIfNull(camera);
         ArgumentNullException.ThrowIfNull(lens);
-        _ = new CameraFrame(camera, lens, width / (float)height);
+        var framing = SceneViewportFraming.Resolve((uint)width, (uint)height, preferredAspectRatio);
+        _ = new CameraFrame(camera, lens, framing.AspectRatio);
         CameraMath.RequireFinite(background, nameof(background));
         if (background.X < 0 || background.Y < 0 || background.Z < 0 || background.X > 1 || background.Y > 1 ||
             background.Z > 1)
@@ -83,6 +85,7 @@ public sealed class SceneCaptureState
         SceneIndex = sceneIndex;
         Width = width;
         Height = height;
+        PreferredAspectRatio = preferredAspectRatio;
         Camera = camera;
         Lens = lens;
         Background = background;
@@ -103,6 +106,9 @@ public sealed class SceneCaptureState
 
     /// <summary>The physical output height.</summary>
     public int Height { get; }
+
+    /// <summary>The optional source framing ratio; physical output dimensions remain independent.</summary>
+    public double? PreferredAspectRatio { get; }
 
     /// <summary>The immutable camera position and full orientation.</summary>
     public CameraPose Camera { get; }

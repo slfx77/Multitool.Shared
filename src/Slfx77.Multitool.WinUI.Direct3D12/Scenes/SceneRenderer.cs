@@ -685,7 +685,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 var node = _pose.Instances[index].NodeIndex;
                 if (_presentation is not null &&
                     (_presentation.IsSky(node) || !_presentation.IsVisible(node))) continue;
-                if (Draw(in context, index, true, faces)) RestoreInspectionBindings(commands, location);
+                if (Draw(in context, index, true, faces, inspectionLocation: location))
+                    RestoreInspectionBindings(commands, location);
             }
             _inspectionTargets.Record(commands, slot);
         }
@@ -698,9 +699,12 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         _textures!.Bind(commands);
         commands.SetGraphicsRootSignature(_pipeline!.RootSignature);
-        commands.RSSetViewport(new Viewport(-location.QuadX, -location.QuadY,
+        commands.RSSetViewport(new Viewport(location.X - location.QuadX, location.Y - location.QuadY,
             location.Width, location.Height, 0, 1));
-        commands.RSSetScissorRect(2, 2);
+        SetScissor(commands, Math.Max(0, location.X - location.QuadX),
+            Math.Max(0, location.Y - location.QuadY),
+            Math.Min(2, location.X + (int)location.Width - location.QuadX),
+            Math.Min(2, location.Y + (int)location.Height - location.QuadY));
         commands.OMSetRenderTargets(_inspectionTargets!.CurrentTarget().Target, _inspectionTargets.DepthTarget);
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         RestoreFixedDefaults(commands);
@@ -838,8 +842,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         // Straight source alpha composes into premultiplied target color, including a translucent clear.
         var alpha = _parameters.BackgroundAlpha;
         var background = NativeSceneColorPolicy.TargetColor(_parameters.Background, _colorDomain) * alpha;
-        commands.ClearRenderTargetView(_targets!.ColorTarget,
-            new Color4(background.X, background.Y, background.Z, alpha));
+        ClearSceneColor(commands, _targets!.ColorTarget,
+            new Color4(background.X, background.Y, background.Z, alpha),
+            SceneViewportFraming.Resolve(target.PixelWidth, target.PixelHeight, _parameters.PreferredAspectRatio));
         commands.ClearDepthStencilView(_targets.DepthTarget, ClearFlags.Depth, 1, 0);
         RecordScreenBackground(commands, target);
         var snapshotRecorded = false;
@@ -900,7 +905,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                      throw new InvalidOperationException("The scene renderer lost its screen background source.");
         var camera = _parameters.Camera ??
                      throw new InvalidOperationException("A screen background requires an explicit camera frame.");
-        var request = new ScreenBackgroundRequest(checked((int)native.PixelWidth), checked((int)native.PixelHeight),
+        var framing = SceneViewportFraming.Resolve(native.PixelWidth, native.PixelHeight,
+            _parameters.PreferredAspectRatio);
+        var request = new ScreenBackgroundRequest(framing.Width, framing.Height,
             camera, BackgroundFrame);
         background.Prepare(source, in request, _budget.TextureBytes, cancellationToken);
     }
@@ -916,7 +923,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             return;
         }
 
-        background.Record(commands, _textures!, target.PixelWidth, target.PixelHeight);
+        var framing = SceneViewportFraming.Resolve(target.PixelWidth, target.PixelHeight,
+            _parameters.PreferredAspectRatio);
+        background.Record(commands, _textures!, (uint)framing.Width, (uint)framing.Height,
+            (uint)framing.X, (uint)framing.Y);
         RestoreSceneBindings(commands, target);
     }
 
@@ -961,8 +971,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OpaqueSamplesRootParameter,
             _textures.GetOpaqueGpuDescriptor(SceneTextureResources.OpaqueSamplesDescriptor));
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-        commands.RSSetViewport(new Viewport(0, 0, target.PixelWidth, target.PixelHeight, 0, 1));
-        commands.RSSetScissorRect(checked((int)target.PixelWidth), checked((int)target.PixelHeight));
+        var framing = SceneViewportFraming.Resolve(target.PixelWidth, target.PixelHeight,
+            _parameters.PreferredAspectRatio);
+        commands.RSSetViewport(new Viewport(framing.X, framing.Y, framing.Width, framing.Height, 0, 1));
+        SetScissor(commands, framing.X, framing.Y, framing.X + framing.Width, framing.Y + framing.Height);
         commands.OMSetRenderTargets(_targets!.ColorTarget, _targets.DepthTarget);
         RestoreFixedDefaults(commands);
     }
@@ -975,15 +987,49 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         commands.OMSetStencilRef(0);
     }
 
+    /// <summary>Binds one integer D3D12_RECT without allocating an array on every restored draw.</summary>
+    /// <param name="commands">The current recorder.</param>
+    /// <param name="left">Inclusive left edge.</param>
+    /// <param name="top">Inclusive top edge.</param>
+    /// <param name="right">Exclusive right edge.</param>
+    /// <param name="bottom">Exclusive bottom edge.</param>
+    private static unsafe void SetScissor(ID3D12GraphicsCommandList commands, int left, int top, int right, int bottom)
+    {
+        int* rectangle = stackalloc int[] { left, top, right, bottom };
+        commands.RSSetScissorRects(1, rectangle);
+    }
+
+    /// <summary>Clears bars opaque black and the contained scene to its declared premultiplied clear.</summary>
+    /// <param name="commands">The current recorder; clears do not obey its viewport or scissor.</param>
+    /// <param name="target">The complete scene color target.</param>
+    /// <param name="color">The scene's ordinary clear, including its capture alpha.</param>
+    /// <param name="framing">The resolved physical content rectangle.</param>
+    private static unsafe void ClearSceneColor(ID3D12GraphicsCommandList commands, CpuDescriptorHandle target,
+        Color4 color, SceneViewportFraming framing)
+    {
+        if (framing.IsFullSurface)
+        {
+            commands.ClearRenderTargetView(target, color);
+            return;
+        }
+
+        commands.ClearRenderTargetView(target, new Color4(0, 0, 0, 1));
+        int* rectangle = stackalloc int[]
+            { framing.X, framing.Y, framing.X + framing.Width, framing.Y + framing.Height };
+        commands.ClearRenderTargetView(target, color, 1, rectangle);
+    }
+
     /// <summary>Records one original indexed primitive with its exact material and prepared normal diagnostic.</summary>
     /// <param name="context">The active recording scope for the current color or integer target.</param>
     /// <param name="instanceIndex">Original source instance index retained by the draw ordering.</param>
     /// <param name="inspection">Selects the integer surface query while borrowing the same geometry and bindings.</param>
     /// <param name="faces">Additional posed-world winding restriction for inspection only.</param>
     /// <param name="opaqueBlend">Selects the exactly opaque color/depth pass for an eligible blended surface.</param>
+    /// <param name="inspectionLocation">Original visible-surface framing and derivative-quad location for inspection.</param>
     /// <returns>True when an application route recorded the primitive and scene-wide bindings require restoration.</returns>
     private bool Draw(in Direct3D12FrameContext context, int instanceIndex, bool inspection = false,
-        InspectionTriangleFaces faces = InspectionTriangleFaces.Both, bool opaqueBlend = false)
+        InspectionTriangleFaces faces = InspectionTriangleFaces.Both, bool opaqueBlend = false,
+        SceneInspectionLocation? inspectionLocation = null)
     {
         var commands = context.CommandList;
         var instance = _pose.Instances[instanceIndex];
@@ -1038,6 +1084,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             {
                 Textures = _textures!, NormalStatus = status,
                 Parameters = _parameters, ViewProjection = projection, LightDirection = light,
+                Framing = inspectionLocation?.Framing ?? SceneViewportFraming.Resolve(context.PixelWidth,
+                    context.PixelHeight, _parameters.PreferredAspectRatio),
+                ViewportTranslation = inspectionLocation is { } location
+                    ? new Vector2(-location.QuadX, -location.QuadY) : Vector2.Zero,
                 ViewDirection = new Vector4(view, perspective ? 1 : 0),
                 BaseColor = sampledMaterial.BaseColor, Emission = sampledMaterial.Emission,
                 SpecularColor = sampledMaterial.SpecularColor, WindingClockwise = winding,

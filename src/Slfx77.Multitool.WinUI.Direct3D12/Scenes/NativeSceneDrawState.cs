@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Media.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -15,6 +16,12 @@ internal readonly struct NativeSceneDrawState
     internal required SceneNormalStatus NormalStatus { get; init; }
     /// <summary>Gets the camera, wireframe and ambient policy borrowed for this draw.</summary>
     internal required SceneRenderParameters Parameters { get; init; }
+
+    /// <summary>Gets the same resolved visible-surface content rectangle used by rendering and input.</summary>
+    internal required SceneViewportFraming Framing { get; init; }
+
+    /// <summary>Gets the translation from visible-surface pixels into this pass's target, zero for color.</summary>
+    internal required Vector2 ViewportTranslation { get; init; }
     /// <summary>Gets the final row-vector transform including billboard or sky correction.</summary>
     internal required Matrix4x4 ViewProjection { get; init; }
     /// <summary>Gets the corrected unit light direction and intensity.</summary>

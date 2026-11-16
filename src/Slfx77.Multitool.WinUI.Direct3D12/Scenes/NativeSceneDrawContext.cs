@@ -3,6 +3,7 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Media.Models;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
@@ -79,6 +80,34 @@ public readonly ref struct NativeSceneDrawContext
     public Direct3D12FrameContext Frame { get { VerifyActive(); return _frame; } }
     /// <summary>Gets the borrowed open command list owned and submitted by Shared.</summary>
     public ID3D12GraphicsCommandList Commands => _frame.CommandList;
+
+    /// <summary>Gets the already resolved content rectangle in the complete visible surface's pixels.</summary>
+    /// <remarks>
+    ///     Use this value for screen projection rather than deriving another aspect from Frame dimensions.
+    ///     During inspection Frame describes the two-by-two query target; this rectangle still describes the visible scene.
+    /// </remarks>
+    public SceneViewportFraming Framing
+    {
+        get
+        {
+            VerifyActive();
+            return _state.Framing;
+        }
+    }
+
+    /// <summary>Gets the translation from visible-surface pixels to the currently bound target's pixels.</summary>
+    /// <remarks>
+    ///     Zero for color; minus the original even derivative-quad origin for inspection. The bound viewport origin is
+    ///     Framing.X/Y plus this translation. Preserve its scissor, or intersect that translated rectangle with the target.
+    /// </remarks>
+    public Vector2 ViewportTranslation
+    {
+        get
+        {
+            VerifyActive();
+            return _state.ViewportTranslation;
+        }
+    }
     /// <summary>Gets the coherent normal outcome; unlit, undefined and surface-derived normals are not authored vectors.</summary>
     /// <remarks>Applications must implement the declared fallback or reject that profile. An unlit material can have
     /// zero prepared normals even when its original source carried normal components. A route can request

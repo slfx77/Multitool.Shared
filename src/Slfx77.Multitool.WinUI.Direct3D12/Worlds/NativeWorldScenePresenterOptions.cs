@@ -165,6 +165,10 @@ public sealed class NativeWorldScenePresenterOptions
     /// <remarks>When true, both filtering overrides remain off and their existing controls are disabled. Defaults stay unchanged.</remarks>
     public bool AuthoredFilteringRequired { get; init; }
 
+    /// <summary>Gets whether a world's optional preferred aspect initially contains its view within black bars.</summary>
+    /// <remarks>False preserves every existing caller. The application owns any control that changes this choice.</remarks>
+    public bool UsePreferredAspectRatio { get; init; }
+
     /// <summary>
     ///     Gets the identities of the layer sets scenes open with turned off (for example a dungeon's ceilings); empty by
     ///     default, so every set is drawn as the world policy draws it. The presenter's Layers settings change them while

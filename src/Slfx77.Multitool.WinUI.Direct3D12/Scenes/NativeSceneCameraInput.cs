@@ -289,7 +289,7 @@ public sealed class NativeSceneCameraInput : IDisposable
                 throw new ArgumentException("The camera lies outside the configured polar interval.", nameof(state));
         }
 
-        if (domain.Session.Surface is { } surface) _ = state.CreateFrame(surface.PixelWidth, surface.PixelHeight);
+        if (domain.Session.Surface is { } surface) _ = appearance.CreateFrame(surface.PixelWidth, surface.PixelHeight);
         _domain = domain;
         _state = state;
         _motion = motion;
@@ -396,7 +396,8 @@ public sealed class NativeSceneCameraInput : IDisposable
         var surface = domain.Session.Surface ??
                       throw new InvalidOperationException("The viewport has no current surface.");
         PublishCamera(domain, binding, CameraViewCommands.Frame(_state!, bounds,
-            (float)surface.PixelWidth / surface.PixelHeight, _state!.Limits.MinimumDistance));
+            SceneViewportFraming.Resolve(surface.PixelWidth, surface.PixelHeight,
+                domain.Request.Playback!.Appearance.PreferredAspectRatio).AspectRatio, _state!.Limits.MinimumDistance));
     }
 
     /// <summary>Frames the exact selected placement in the current pose while retaining playback and selection history.</summary>
@@ -890,7 +891,7 @@ public sealed class NativeSceneCameraInput : IDisposable
                 return;
             }
 
-            if (!Inside(point.Position, domain.Panel.ActualWidth, domain.Panel.ActualHeight)) return;
+            if (!InsideContent(point.Position, domain)) return;
             var pan = button != 1;
             if (ViewportCameraInputPolicy.SwapsLookAndPan(_options.SwapPanWithControlOrShift,
                     !authored && Mode == CameraMotionMode.Orbit,
@@ -970,15 +971,15 @@ public sealed class NativeSceneCameraInput : IDisposable
             {
                 AdvanceMotion(gesture.Domain, gesture.Binding, new CameraMotionInput(Vector3.Zero,
                     ViewportCameraInputPolicy.LookPerHeight(dx, dy, _options.OrbitRadiansPerHeight,
-                        gesture.Height)), 0);
+                        gesture.ContentHeight)), 0);
                 if (GestureCurrent(gesture)) gesture.Last = point.Position;
                 return;
             }
 
             var candidate = gesture.Pan
                 ? CameraNavigation.Pan(state, new Vector2((float)(dx * gesture.PixelWidth / gesture.Width),
-                    (float)(dy * gesture.PixelHeight / gesture.Height)), gesture.PixelWidth, gesture.PixelHeight)
-                : Orbit(state, dx, dy, gesture.Height);
+                    (float)(dy * gesture.PixelHeight / gesture.Height)), gesture.Framing.Width, gesture.Framing.Height)
+                : Orbit(state, dx, dy, gesture.ContentHeight);
             if (gesture.Pan && IsPole(state)) PublishCamera(gesture.Domain, gesture.Binding, candidate);
             else CommitCamera(gesture.Domain, gesture.Binding, candidate);
             if (GestureCurrent(gesture)) gesture.Last = point.Position;
@@ -1351,7 +1352,7 @@ public sealed class NativeSceneCameraInput : IDisposable
             var point = args.GetCurrentPoint(domain.Panel);
             if (!IsBindingCurrent(domain, binding)) return;
             if (point.Properties.IsHorizontalMouseWheel || point.Properties.MouseWheelDelta == 0 ||
-                !Inside(point.Position, domain.Panel.ActualWidth, domain.Panel.ActualHeight)) return;
+                !InsideContent(point.Position, domain)) return;
             args.Handled = true;
             if (_motion!.Mode != CameraMotionMode.Orbit)
             {
@@ -1389,7 +1390,7 @@ public sealed class NativeSceneCameraInput : IDisposable
                         gesture.Button == 1 &&
                         !gesture.Pan && !gesture.Dragged &&
                         ViewportCameraInputPolicy.IsWithinClickDistance(dx, dy, _options.DragThresholdDip) &&
-                        Buttons(point.Properties) == 0 && Inside(point.Position, gesture.Width, gesture.Height);
+                        Buttons(point.Properties) == 0 && InsideContent(point.Position, gesture.Domain);
             if (ReferenceEquals(_gesture, gesture)) CancelGesture();
             DrainCleanup();
             if (click) PublishClick(gesture, point.Position, inputAuthority);
@@ -1416,10 +1417,19 @@ public sealed class NativeSceneCameraInput : IDisposable
             snapshot.SampleRevision != snapshot.PresentedRevision || snapshot.PresentedCamera is not { } camera ||
             snapshot.AuthoredCameraNodeIndex != AuthoredCameraNodeIndex ||
             (!snapshot.AuthoredCameraNodeIndex.HasValue && !SameCamera(state.Pose, state.Lens, camera.Pose, camera.Lens)) ||
-            camera.AspectRatio != gesture.PixelWidth / (float)gesture.PixelHeight) return;
+            camera.AspectRatio != gesture.Framing.AspectRatio) return;
+        var normalized = new Vector2((float)(position.X / gesture.Width), (float)(position.Y / gesture.Height));
+        if (!gesture.Framing.IsFullSurface)
+        {
+            // Quantize the admitted physical pixel before the float packet: rounding an exact inset edge through
+            // normalized Float32 could otherwise move it into the adjacent bar. Full-surface input stays unchanged.
+            if (!gesture.Framing.TryGetPixel(position.X, position.Y, gesture.Width, gesture.Height,
+                    out var column, out var row)) return;
+            normalized = new Vector2((column + .5f) / gesture.PixelWidth, (row + .5f) / gesture.PixelHeight);
+        }
+
         var packet = _controller.CreateCameraClick(this, inputAuthority, gesture.Binding,
-            gesture.CameraCommand, new Vector2((float)(position.X / gesture.Width),
-                (float)(position.Y / gesture.Height)), snapshot);
+            gesture.CameraCommand, normalized, snapshot);
         if (packet is null) return;
         foreach (var handler in ClickRequested?.GetInvocationList() ?? [])
         {
@@ -1538,7 +1548,23 @@ public sealed class NativeSceneCameraInput : IDisposable
                _controller.CanNavigate(this, gesture.Domain) && gesture.Domain.Panel.ActualWidth == gesture.Width &&
                gesture.Domain.Panel.ActualHeight == gesture.Height && gesture.Domain.Session.Surface is { } surface &&
                ReferenceEquals(surface, gesture.Surface) && surface.PixelWidth == gesture.PixelWidth &&
-               surface.PixelHeight == gesture.PixelHeight;
+               surface.PixelHeight == gesture.PixelHeight && gesture.Framing ==
+               SceneViewportFraming.Resolve(surface.PixelWidth, surface.PixelHeight,
+                   gesture.Domain.Request.Playback!.Appearance.PreferredAspectRatio);
+    }
+
+    /// <summary>Admits a pointer only inside the physical scene rectangle, leaving black bars inert.</summary>
+    /// <param name="point">Panel-relative DIPs.</param>
+    /// <param name="domain">The current source and physical surface.</param>
+    /// <returns>True only for a finite point in the fitted scene.</returns>
+    private static bool InsideContent(Point point, NativeSceneCameraInputDomain domain)
+    {
+        if (!Inside(point, domain.Panel.ActualWidth, domain.Panel.ActualHeight) ||
+            domain.Session.Surface is not { } surface) return false;
+        var framing = SceneViewportFraming.Resolve(surface.PixelWidth, surface.PixelHeight,
+            domain.Request.Playback!.Appearance.PreferredAspectRatio);
+        return framing.TryGetPixel(point.X, point.Y, domain.Panel.ActualWidth, domain.Panel.ActualHeight,
+            out _, out _);
     }
 
     /// <summary>Extracts an exact mouse chord so changing or adding a button cancels the initiating gesture.</summary>

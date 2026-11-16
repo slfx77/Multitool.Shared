@@ -57,6 +57,7 @@ public sealed class NativeSceneAppearance
         Ambient = source.Ambient;
         Wireframe = wireframe ?? source.Wireframe;
         ScreenBackground = source.ScreenBackground;
+        PreferredAspectRatio = source.PreferredAspectRatio;
     }
 
     /// <summary>Copies every validated value exactly and replaces only the screen background.</summary>
@@ -72,6 +73,7 @@ public sealed class NativeSceneAppearance
         Ambient = source.Ambient;
         Wireframe = source.Wireframe;
         ScreenBackground = screenBackground;
+        PreferredAspectRatio = source.PreferredAspectRatio;
     }
 
     /// <summary>Restores a portable capture profile without adding another normalization to saved lighting.</summary>
@@ -87,6 +89,7 @@ public sealed class NativeSceneAppearance
         LightIntensity = state.LightIntensity;
         Ambient = state.Ambient;
         Wireframe = state.Wireframe;
+        PreferredAspectRatio = state.PreferredAspectRatio;
     }
 
     /// <summary>Gets the exact immutable camera pose.</summary>
@@ -112,6 +115,20 @@ public sealed class NativeSceneAppearance
 
     /// <summary>Gets the borrowed consumer screen background drawn first in every frame, or null to keep the clear color.</summary>
     public IScreenBackgroundSource? ScreenBackground { get; }
+
+    /// <summary>Gets the optional contained viewport aspect; null fills the physical target as before.</summary>
+    /// <remarks>This presentation policy is separate from an authored lens's crop-to-fill aspect.</remarks>
+    public double? PreferredAspectRatio { get; private init; }
+
+    /// <summary>Changes only the contained viewport aspect, retaining the camera, lighting and background.</summary>
+    /// <param name="aspectRatio">Positive finite preferred width divided by height, or null for the full target.</param>
+    /// <returns>A new appearance whose unused target area is opaque black.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The aspect is not positive and finite.</exception>
+    public NativeSceneAppearance WithPreferredAspectRatio(double? aspectRatio)
+    {
+        SceneViewportFraming.ValidateAspectRatio(aspectRatio);
+        return new NativeSceneAppearance(this, Camera, Lens) { PreferredAspectRatio = aspectRatio };
+    }
 
     /// <summary>Builds the same native parameter input captured from a view, preserving saved direction components exactly.</summary>
     /// <param name="state">Validated portable camera, lighting and rendering options.</param>
@@ -167,6 +184,15 @@ public sealed class NativeSceneAppearance
         return new CameraFrame(Camera, Lens, aspectRatio);
     }
 
+    /// <summary>Calculates a camera at the fitted physical content rectangle, including integer pixel rounding.</summary>
+    /// <param name="width">The complete target's physical width.</param>
+    /// <param name="height">The complete target's physical height.</param>
+    /// <returns>The same frame used by rendering, capture and inspection.</returns>
+    internal CameraFrame CreateFrame(uint width, uint height)
+    {
+        return CreateFrame(SceneViewportFraming.Resolve(width, height, PreferredAspectRatio).AspectRatio);
+    }
+
     /// <summary>Combines one already calculated camera with this immutable lighting profile.</summary>
     /// <param name="frame">The actual frame also retained for inspection.</param>
     /// <param name="backgroundAlpha">Unit-interval clear alpha; visible viewports keep the opaque default.</param>
@@ -175,6 +201,6 @@ public sealed class NativeSceneAppearance
     internal SceneRenderParameters CreateParameters(CameraFrame frame, float backgroundAlpha = 1)
     {
         return new SceneRenderParameters(frame, Background, LightDirection, LightIntensity, Ambient, backgroundAlpha,
-            Wireframe, ScreenBackground);
+            Wireframe, ScreenBackground, PreferredAspectRatio);
     }
 }

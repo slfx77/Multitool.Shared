@@ -52,8 +52,9 @@ public sealed class NativeSceneCaptureRequest
     /// <summary>Gets the output pixel height.</summary>
     public int Height { get; }
 
-    /// <summary>Gets width divided by height, the aspect used for every camera frame.</summary>
-    public float AspectRatio => Width / (float)Height;
+    /// <summary>Gets the actual integer-fitted content aspect used by camera framing, independent of output dimensions.</summary>
+    public float AspectRatio => SceneViewportFraming.Resolve((uint)Width, (uint)Height,
+        Appearance.PreferredAspectRatio).AspectRatio;
 
     /// <summary>Gets the lighting, background and default camera.</summary>
     public NativeSceneAppearance Appearance { get; }
@@ -197,7 +198,7 @@ public sealed class NativeSceneCaptureRequest
     /// <summary>Gets an optional camera policy evaluated at the requested framing pose.</summary>
     /// <remarks>
     ///     By default it receives ordinary posed geometry bounds, or conservative standalone effect
-    ///     bounds when only non-sky billboards/flipbooks exist, and the output aspect.
+    ///     bounds when only non-sky billboards/flipbooks exist, and the fitted content aspect.
     ///     MeasureBounds and FrameFromRestPose override those defaults.
     ///     When null, the appearance camera is used.
     /// </remarks>

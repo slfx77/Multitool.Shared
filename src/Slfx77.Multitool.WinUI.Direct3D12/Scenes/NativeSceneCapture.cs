@@ -266,7 +266,10 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         CancellationToken cancellationToken)
     {
         var aspect = request.AspectRatio;
-        if (request.FrameCamera is not { } frameCamera) return request.Appearance.CreateFrame(aspect);
+        if (request.FrameCamera is not { } frameCamera)
+        {
+            return request.Appearance.CreateFrame((uint)request.Width, (uint)request.Height);
+        }
         var bounds = request.MeasureBounds is { } measureBounds
             ? measureBounds(prepared.Samples.Pose, cancellationToken)
             : ScenePresentationWorkspace.CreateForPose(prepared.Samples.Pose, cancellationToken)
@@ -291,7 +294,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         var device = AcquireDevice();
         // Image bindings belong to the prepared rest sample; construct before publishing another pose.
         var renderer = resources.Own(new SceneRenderer(prepared.Samples, prepared.Pixels, request.Limits.Budget,
-            request.Appearance.CreateParameters(request.Appearance.CreateFrame(request.AspectRatio),
+            request.Appearance.CreateParameters(request.Appearance.CreateFrame((uint)request.Width, (uint)request.Height),
                 request.BackgroundAlpha), 4, drawRouteFactory: prepared.DrawRouteFactory,
             colorDomain: prepared.ColorDomain, drawSchedule: prepared.DrawSchedule, depthFormat: prepared.DepthFormat), 2);
         if (request.Appearance.ScreenBackground is { } background)

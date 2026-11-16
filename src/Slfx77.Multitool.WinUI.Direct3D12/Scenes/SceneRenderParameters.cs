@@ -23,10 +23,11 @@ internal sealed class SceneRenderParameters
     ///     The borrowed consumer screen background drawn first in every frame, or null. It needs this camera frame, so
     ///     only this constructor accepts one.
     /// </param>
+    /// <param name="preferredAspectRatio">Optional contained viewport aspect; null preserves the complete target.</param>
     /// <exception cref="ArgumentException">A screen background is named and the clear alpha is below one.</exception>
     internal SceneRenderParameters(CameraFrame camera, Vector3 background, Vector3 lightDirection,
         float lightIntensity, Vector3 ambient, float backgroundAlpha = 1, bool wireframe = false,
-        IScreenBackgroundSource? screenBackground = null)
+        IScreenBackgroundSource? screenBackground = null, double? preferredAspectRatio = null)
         : this((camera ?? throw new ArgumentNullException(nameof(camera))).ViewProjection,
             camera.Pose.Position, camera.Pose.Forward, background, lightDirection, lightIntensity, ambient,
             backgroundAlpha, wireframe, camera.Lens.IsPerspective)
@@ -40,6 +41,8 @@ internal sealed class SceneRenderParameters
 
         Camera = camera;
         ScreenBackground = screenBackground;
+        SceneViewportFraming.ValidateAspectRatio(preferredAspectRatio);
+        PreferredAspectRatio = preferredAspectRatio;
     }
 
     /// <summary>Validates and retains one complete camera, background and explicit lighting sample.</summary>
@@ -106,6 +109,9 @@ internal sealed class SceneRenderParameters
 
     /// <summary>Gets the borrowed consumer screen background, or null; present only with <see cref="Camera" />.</summary>
     internal IScreenBackgroundSource? ScreenBackground { get; }
+
+    /// <summary>Gets optional contained framing; null preserves the full render target.</summary>
+    internal double? PreferredAspectRatio { get; }
 
     /// <summary>Gets unit light direction XYZ and nonnegative intensity W.</summary>
     internal Vector4 LightDirectionAndIntensity { get; }

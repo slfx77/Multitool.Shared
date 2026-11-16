@@ -19,6 +19,39 @@ public sealed class NativeSceneThumbnailIdentityTests
 {
     private const int MaximumLayers = (ThumbnailCacheKey.MaximumIdentityBytes - 640) / 12;
 
+    /// <summary>Optional source framing is an exact-double policy identity while clearing it restores the legacy key.</summary>
+    [Fact]
+    public void PreferredAspectChangesOnlyOptedInIdentity()
+    {
+        var key = SourceKey("aspect recipe");
+        var appearance = Appearance();
+        var ordinary = Request(101, 60, appearance: appearance);
+        var framed = Request(101, 60, appearance: appearance.WithPreferredAspectRatio(4d / 3));
+        var adjacent = Request(101, 60,
+            appearance: appearance.WithPreferredAspectRatio(Math.BitIncrement(4d / 3)));
+        Assert.Equal(framed.AspectRatio, adjacent.AspectRatio);
+        Assert.NotEqual(Create(key, ordinary), Create(key, framed));
+        Assert.NotEqual(Create(key, framed), Create(key, adjacent));
+        Assert.Equal(Create(key, ordinary), Create(key,
+            Request(101, 60, appearance: framed.Appearance.WithPreferredAspectRatio(null))));
+        var sameExtent = Request(101, 60, appearance: appearance.WithPreferredAspectRatio(101d / 60));
+        Assert.Equal(ordinary.AspectRatio, sameExtent.AspectRatio);
+        Assert.NotEqual(Create(key, ordinary), Create(key, sameExtent));
+    }
+
+    /// <summary>The optional framing payload consumes bounded identity space without truncating ordered layers.</summary>
+    [Fact]
+    public void PreferredAspectReservesItsOwnIdentityBytes()
+    {
+        var key = SourceKey("aspect layer budget");
+        var layers = Enumerable.Repeat(new SceneAnimationLayer(0, 1, .5f), MaximumLayers).ToArray();
+        Assert.NotNull(NativeSceneThumbnailIdentity.Create(key, Request(layers: layers),
+            TestContext.Current.CancellationToken));
+        Assert.Null(NativeSceneThumbnailIdentity.Create(key,
+            Request(appearance: Appearance().WithPreferredAspectRatio(4d / 3), layers: layers),
+            TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Exact authored values distinguish cache recipes even when the legacy Float32 aliases coincide.</summary>
     [Fact]
     public void AuthoredLensDoublesAndProjectionPolicyInvalidateIdentity()

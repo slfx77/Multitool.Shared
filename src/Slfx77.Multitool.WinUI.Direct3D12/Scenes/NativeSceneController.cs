@@ -278,7 +278,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
             camera.Pose, camera.Lens, appearance.Background, appearance.LightDirection, appearance.Ambient,
             appearance.LightIntensity, appearance.Wireframe, snapshot.ClipIndex, snapshot.Position,
             snapshot.PresentationTimeSeconds,
-            layers);
+            layers, appearance.PreferredAspectRatio);
         request.Token.ThrowIfCancellationRequested();
         return state;
     }
@@ -425,7 +425,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 !ReferenceEquals(normals.Instances, pose.Instances))
                 throw new InvalidOperationException("Map projection requires one complete coherent native pose.");
             var map = inspection.CreatePlanMap(request, pose, coordinates,
-                appearance.CreateFrame(width / (float)height), token);
+                appearance.CreateFrame(width, height), token);
             token.ThrowIfCancellationRequested();
             if (!IsInspectionSourceCurrent(request) || !CanPlay(request) ||
                 !ReferenceEquals(request.Prepared, prepared) || !ReferenceEquals(request.Playback, playback) ||
@@ -511,7 +511,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 !ReferenceEquals(normals.Instances, pose.Instances))
                 throw new InvalidOperationException("Selection framing requires one complete coherent native pose.");
             var candidate = inspection.CreateSelectionFrame(request, pose, selected, camera,
-                appearance.CreateFrame(width / (float)height), token);
+                appearance.CreateFrame(width, height), token);
             token.ThrowIfCancellationRequested();
             var current = inspection.Snapshot();
             if (!input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain) ||
@@ -1908,8 +1908,8 @@ internal sealed class NativeSceneController : IAsyncDisposable
         if (_capturing || !input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain) ||
             domain.Request.Playback!.AuthoredCameraNodeIndex.HasValue) return false;
         var surface = domain.Session.Surface!;
-        _ = state.CreateFrame(surface.PixelWidth, surface.PixelHeight);
         var appearance = domain.Request.Playback!.Appearance.WithCamera(state.Pose, state.Lens);
+        _ = appearance.CreateFrame(surface.PixelWidth, surface.PixelHeight);
         var command = ++_cameraCommand;
         InvalidateInspectionEvidence();
         domain.Viewport.ResetPresentation();
@@ -1933,7 +1933,8 @@ internal sealed class NativeSceneController : IAsyncDisposable
         if (_capturing || !input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain)) return false;
         var playback = domain.Request.Playback!;
         var surface = domain.Session.Surface!;
-        var aspect = surface.PixelWidth / (float)surface.PixelHeight;
+        var aspect = SceneViewportFraming.Resolve(surface.PixelWidth, surface.PixelHeight,
+            playback.Appearance.PreferredAspectRatio).AspectRatio;
         var camera = nodeIndex.HasValue
             ? SceneAuthoredCamera.ResolveFrame(domain.Request.Prepared!.Samples.Pose, nodeIndex.Value, aspect,
                 domain.Request.Token)

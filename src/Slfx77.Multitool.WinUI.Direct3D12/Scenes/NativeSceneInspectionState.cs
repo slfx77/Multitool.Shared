@@ -164,7 +164,8 @@ internal sealed class NativeSceneInspectionState
         _presentation?.Update(pose, camera, cancellationToken);
         if (pose.Version != poseVersion) throw new OperationCanceledException("The inspection sample changed.");
         var provider = _provider!;
-        var location = new SceneInspectionLocation(position, width, height);
+        var location = new SceneInspectionLocation(position, width, height,
+            request.Playback!.Appearance.PreferredAspectRatio);
         var candidates =
             SceneInspectionCandidates.Create(provider, pose, _presentation, camera, location, cancellationToken);
         var playback = request.Playback!;

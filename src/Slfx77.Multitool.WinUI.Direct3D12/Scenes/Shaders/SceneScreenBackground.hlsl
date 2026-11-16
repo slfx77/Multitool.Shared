@@ -6,6 +6,7 @@ cbuffer ScreenBackground : register(b0)
 {
     // X, Y: image width and height in texels (the texture may be larger). Z, W: target width and height in pixels.
     uint4 Size;
+    uint2 Origin;
 };
 
 Texture2D<float4> Image : register(t0);
@@ -22,7 +23,7 @@ float4 VSScreenBackground(uint vertex : SV_VertexID) : SV_POSITION
 // receives the same value. The sRGB view decodes the consumer's bytes and the sRGB target encodes them back.
 float4 PSScreenBackground(float4 position : SV_POSITION) : SV_TARGET
 {
-    uint2 pixel = uint2(position.xy);
+    uint2 pixel = uint2(position.xy) - Origin;
     uint2 texel = ((pixel * 2u + 1u) * Size.xy) / (Size.zw * 2u);
     return float4(Image.Load(int3(int2(texel), 0)).rgb, 1.0f);
 }

@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Media.Images;
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12;
@@ -109,6 +110,7 @@ internal sealed class SceneMultisampleProbe : IAsyncDisposable
             await CheckBudgetAsync(diagonal.Document, lease, token);
             foreach (var fixture in fixtures.Where(fixture => fixture.Id is "opaque-diagonal" or "mask-filtered"))
                 await CheckStraightCaptureAsync(fixture.Id, fixture.Document, token);
+            await CheckContainedCaptureAsync(diagonal.Document, token);
             Require(_checks.All(check => check!["passed"]!.GetValue<bool>()), "all multisample checks passed");
             _finished = true;
             _trace.Write("suite-passed", State);
@@ -322,6 +324,85 @@ internal sealed class SceneMultisampleProbe : IAsyncDisposable
         Check(partial >= 24 && halos == 0, id + ": public capture keeps white RGB at partially covered transparent edges",
             new JsonObject { ["partialPixels"] = partial, ["darkEdgePixels"] = halos, ["minimumWhiteByte"] = 253 });
         CheckPixel(id + "-straight", pixels, id.StartsWith("mask", StringComparison.Ordinal) ? 32 : 31, 32, 255, 128);
+    }
+
+    /// <summary>Checks actual renderer clears, geometry/background clipping and portable-state replay at an odd inset.</summary>
+    /// <param name="document">The existing literal white diagonal in a fixed square orthographic view.</param>
+    /// <param name="token">The probe's bounded operation and retirement cancellation.</param>
+    private async Task CheckContainedCaptureAsync(ModelDocument document, CancellationToken token)
+    {
+        const int width = 70;
+        const int height = 64;
+        var appearance = SceneMultisampleProbeInputs.Appearance(Vector3.UnitZ).WithPreferredAspectRatio(1);
+        var state = new SceneCaptureState(0, width, height, appearance.Camera, appearance.Lens,
+            appearance.Background, appearance.LightDirection, appearance.Ambient, appearance.LightIntensity,
+            false, null, 0, 0, preferredAspectRatio: 1);
+        var json = SceneCaptureStateJson.ToJson(state);
+        var replay = SceneCaptureStateJson.FromJson(json);
+        Require(replay.PreferredAspectRatio == 1 && replay.Width == width && replay.Height == height,
+            "contained capture state retains source aspect and full output dimensions through JSON");
+        var requests = new[]
+        {
+            NativeSceneCaptureRequest.FromState(state), NativeSceneCaptureRequest.FromState(replay),
+            new NativeSceneCaptureRequest(width, height,
+                // Red clear distinguishes an omitted background from the expected opaque blue source.
+                SceneMultisampleProbeInputs.Appearance(Vector3.UnitX).WithPreferredAspectRatio(1)
+                    .WithScreenBackground(new SceneFramingProbeBackground()))
+            {
+                Preparation = new NativeScenePreparationOptions(Megabyte, Megabyte, Megabyte),
+                Limits = new NativeSceneLimits(8UL * Megabyte, 4UL * Megabyte, 16UL * Megabyte),
+                MaximumTargetBytes = Megabyte, MaximumReadbackBytes = Megabyte
+            }
+        };
+        string[] ids = ["contained-clear", "contained-state-replay", "contained-screen-background"];
+        _publicCapture ??= new NativeSceneCapture();
+        for (var sample = 0; sample < requests.Length; sample++)
+        {
+            token.ThrowIfCancellationRequested();
+            var result = await _publicCapture.CaptureAsync(cancellationToken =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return Task.FromResult(new NativeSceneInput(document, 0));
+            }, requests[sample], token);
+            Require(result.Width == width && result.Height == height, ids[sample] + ": full target readback dimensions");
+            var pixels = result.Pixels.ToArray(); // Public capture returns straight RGBA.
+            var badBars = 0;
+            var badContent = 0;
+            var whitePixels = 0;
+            var bluePixels = 0;
+            for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+            {
+                var offset = (y * width + x) * 4;
+                var red = pixels[offset];
+                var green = pixels[offset + 1];
+                var blue = pixels[offset + 2];
+                var alpha = pixels[offset + 3];
+                // Literal independent oracle: square 64-pixel content, with three black columns on either side.
+                if (x < 3 || x >= 67)
+                {
+                    if (red != 0 || green != 0 || blue != 0 || alpha != 255) badBars++;
+                }
+                else
+                {
+                    if (blue != 255 || alpha != 255 || red != green) badContent++;
+                    if (red == 255 && green == 255 && blue == 255) whitePixels++;
+                    if (red == 0 && green == 0 && blue == 255) bluePixels++;
+                }
+                (pixels[offset], pixels[offset + 2]) = (pixels[offset + 2], pixels[offset]);
+            }
+            Save(ids[sample], pixels, width, height, "contained public capture: white geometry, blue content, opaque black bars",
+                4, separateDevice: true);
+            Check(badBars == 0 && badContent == 0 && whitePixels > 1000 && bluePixels > 1000,
+                ids[sample] + ": literal geometry and background stay inside odd-inset opaque black bars",
+                new JsonObject { ["badBarPixels"] = badBars, ["badContentPixels"] = badContent,
+                    ["whitePixels"] = whitePixels, ["bluePixels"] = bluePixels,
+                    ["captureState"] = sample == 1 ? JsonNode.Parse(json) : null });
+        }
+        Check(_pixels[ids[0]].AsSpan().SequenceEqual(_pixels[ids[1]]),
+            "serialized contained capture replays every output byte");
+        Check(_pixels[ids[0]].AsSpan().SequenceEqual(_pixels[ids[2]]),
+            "contained screen background matches the same literal blue clear without painting bars");
     }
 
     /// <summary>Saves actual tight native bytes and a viewable PNG, never replacing an earlier capture.</summary>

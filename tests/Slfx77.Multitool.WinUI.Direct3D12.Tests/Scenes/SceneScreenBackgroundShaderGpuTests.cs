@@ -38,6 +38,35 @@ public sealed class SceneScreenBackgroundShaderGpuTests
     /// <summary>Reports whether native calls are available; Windows device and shader failures remain test failures.</summary>
     public static bool IsWindows => OperatingSystem.IsWindows();
 
+    /// <summary>The production background program uses inset-local pixels and leaves the full readback's bars black.</summary>
+    /// <param name="width">Full target width.</param>
+    /// <param name="height">Full target height.</param>
+    /// <param name="samples">One or four color/depth samples.</param>
+    [Theory(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
+    [InlineData(10, 4, 1)]
+    [InlineData(10, 4, 4)]
+    [InlineData(4, 10, 1)]
+    [InlineData(4, 10, 4)]
+    [InlineData(9, 4, 1)]
+    [InlineData(9, 4, 4)]
+    public void ContainedBackgroundKeepsBlackBarsAndTexelOrigin(int width, int height, int samples)
+    {
+        uint[] texels = [ScreenBackgroundPixels.Pack(255, 0, 0), ScreenBackgroundPixels.Pack(0, 255, 0),
+            ScreenBackgroundPixels.Pack(0, 0, 255), ScreenBackgroundPixels.Pack(255, 255, 255)];
+        var pixels = Render(texels, 2, 2, width, height, (uint)samples, true, 1);
+        Assert.Equal(width * height, pixels.Length);
+        var left = (width - 4) / 2;
+        var top = (height - 4) / 2;
+        for (var y = 0; y < height; y++)
+        for (var x = 0; x < width; x++)
+        {
+            var expected = x < left || x >= left + 4 || y < top || y >= top + 4
+                ? ScreenBackgroundPixels.Pack(0, 0, 0)
+                : texels[(y - top) / 2 * 2 + (x - left) / 2];
+            Assert.Equal(expected, pixels[y * width + x]);
+        }
+    }
+
     /// <summary>
     ///     Every target pixel shows exactly the texel <see cref="ScreenBackgroundSampling.SourceIndex" /> names on each axis:
     ///     enlarged, reduced, at the image's own size (an image computed at the viewport's size), portrait and at one and
@@ -166,9 +195,10 @@ public sealed class SceneScreenBackgroundShaderGpuTests
     /// <param name="targetHeight">The target height.</param>
     /// <param name="samples">The target's sample count, one or four.</param>
     /// <param name="warpOnly">Whether WARP is selected explicitly.</param>
+    /// <param name="preferredAspectRatio">Optional contained framing; the full readback retains its black bars.</param>
     /// <returns>The target's pixels, top row first, in the layout of <see cref="ScreenBackgroundPixels.Pack" />.</returns>
     private static uint[] Render(uint[] texels, int imageWidth, int imageHeight, int targetWidth, int targetHeight,
-        uint samples, bool warpOnly)
+        uint samples, bool warpOnly, double? preferredAspectRatio = null)
     {
         var token = TestContext.Current.CancellationToken;
         using var fixture = new ShaderPipelineGpuFixture(warpOnly);
@@ -219,14 +249,17 @@ public sealed class SceneScreenBackgroundShaderGpuTests
         }, depthView.Cpu());
 
         commands.SetDescriptorHeaps([views.Heap]);
-        commands.RSSetViewport(new Viewport(0, 0, targetWidth, targetHeight, 0, 1));
+        var framing = SceneViewportFraming.Resolve((uint)targetWidth, (uint)targetHeight, preferredAspectRatio);
+        commands.RSSetViewport(new Viewport(framing.X, framing.Y, framing.Width, framing.Height, 0, 1));
         commands.RSSetScissorRect(targetWidth, targetHeight);
         commands.OMSetRenderTargets(colorView.Cpu(), depthView.Cpu());
         // The clear's alpha is zero and every texel's is 255, so a pixel the pass left undrawn cannot match.
-        commands.ClearRenderTargetView(colorView.Cpu(), new Color4(1, 0, 1, 0));
+        commands.ClearRenderTargetView(colorView.Cpu(), preferredAspectRatio.HasValue
+            ? new Color4(0, 0, 0, 1) : new Color4(1, 0, 1, 0));
         commands.ClearDepthStencilView(depthView.Cpu(), ClearFlags.Depth, 1, 0);
         SceneScreenBackgroundPipeline.RecordDraw(commands, pipelines.RootSignature, pipeline, view.Gpu(),
-            new ScreenBackgroundImage(imageWidth, imageHeight, 0), (uint)targetWidth, (uint)targetHeight);
+            new ScreenBackgroundImage(imageWidth, imageHeight, 0), (uint)framing.Width, (uint)framing.Height,
+            (uint)framing.X, (uint)framing.Y);
         return ReadBack(fixture, color, colorDescription, samples);
     }
 

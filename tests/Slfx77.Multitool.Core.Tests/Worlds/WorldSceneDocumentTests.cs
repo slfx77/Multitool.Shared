@@ -306,6 +306,34 @@ public sealed class WorldSceneDocumentTests
         Assert.Same(source, scene.ScreenBackground);
     }
 
+    /// <summary>The optional framing ratio preserves null and the exact finite positive source double.</summary>
+    [Fact]
+    public void PreferredAspectRatioDefaultsToNullAndRetainsSourcePrecision()
+    {
+        Assert.Null(new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()).PreferredAspectRatio);
+        foreach (var value in new[] { double.Epsilon, Math.BitIncrement(4d / 3), double.MaxValue })
+        {
+            var scene = new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds())
+            {
+                PreferredAspectRatio = value
+            };
+            Assert.Equal(value, scene.PreferredAspectRatio);
+        }
+    }
+
+    /// <summary>Invalid source ratios refuse at document construction, before native framing or allocation.</summary>
+    [Theory]
+    [InlineData(0d)]
+    [InlineData(-1d)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void PreferredAspectRatioRejectsInvalidValues(double value)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new WorldSceneDocument(Frame(), Vector3.UnitZ, SceneUnits.Unknown, Bounds()) { PreferredAspectRatio = value });
+    }
+
     /// <summary>Creates the north-up frame of a Z-up world.</summary>
     /// <returns>A mapped coordinate space.</returns>
     private static MapCoordinateSpace Frame()

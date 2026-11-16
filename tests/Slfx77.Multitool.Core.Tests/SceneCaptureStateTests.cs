@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json.Nodes;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Xunit;
 
@@ -174,6 +175,126 @@ public sealed class SceneCaptureStateTests
         var exact = new SceneCaptureState(0, 8192, 8192, state.Camera, state.Lens,
             state.Background, state.LightDirection, state.Ambient, 1, false, null, 0, 0);
         Assert.Equal(SceneCaptureState.MaximumPixelBytes, (long)exact.Width * exact.Height * 4);
+    }
+
+    /// <summary>Source framing round-trips every lens family and preserves legacy versus explicit layer selection.</summary>
+    /// <param name="lensKind">Free perspective, free orthographic, authored perspective or authored orthographic.</param>
+    /// <param name="layerMode">Null legacy selection, empty rest selection or explicit ordered samples.</param>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 1)]
+    [InlineData(0, 2)]
+    [InlineData(1, 0)]
+    [InlineData(1, 1)]
+    [InlineData(1, 2)]
+    [InlineData(2, 0)]
+    [InlineData(2, 1)]
+    [InlineData(2, 2)]
+    [InlineData(3, 0)]
+    [InlineData(3, 1)]
+    [InlineData(3, 2)]
+    public void SourceAspectRoundTripKeepsLensAndLayerModes(int lensKind, int layerMode)
+    {
+        var lens = lensKind switch
+        {
+            0 => CameraLens.Perspective(1, .1f, 100),
+            1 => CameraLens.Orthographic(7, .1f, 100),
+            2 => CameraLens.AuthoredPerspective(1.123456789, .125, null, 1.7),
+            _ => CameraLens.AuthoredOrthographic(-4.125, 3.25, .5, 200)
+        };
+        SceneAnimationLayer[]? layers = layerMode switch
+        {
+            0 => null,
+            1 => [],
+            _ => [new SceneAnimationLayer(2, .125f, .75f), new SceneAnimationLayer(2, 1.5f, .25f)]
+        };
+        var original = Create();
+        var state = new SceneCaptureState(3, 101, 60, original.Camera, lens, original.Background,
+            original.LightDirection, original.Ambient, .75f, true, layerMode == 0 ? 5 : null,
+            layerMode == 0 ? .125f : 0, 123.125, layers, 4d / 3);
+        var json = SceneCaptureStateJson.ToJson(state);
+        var restored = SceneCaptureStateJson.FromJson(json);
+
+        Assert.Contains("\"version\":4", json, StringComparison.Ordinal);
+        Assert.Equal(json, SceneCaptureStateJson.ToJson(restored));
+        Assert.Equal(4d / 3, restored.PreferredAspectRatio);
+        Assert.Equal(state.Camera.Position, restored.Camera.Position);
+        Assert.Equal(state.Lens.IsAuthored, restored.Lens.IsAuthored);
+        Assert.Equal(state.ClipIndex, restored.ClipIndex);
+        Assert.Equal(state.ClipTimeSeconds, restored.ClipTimeSeconds);
+        Assert.Equal(state.PresentationTimeSeconds, restored.PresentationTimeSeconds);
+        if (layers is null)
+        {
+            Assert.Null(restored.AnimationLayers);
+        }
+        else
+        {
+            Assert.Equal(layers, restored.AnimationLayers);
+        }
+        Assert.Equal(new CameraFrame(state.Camera, state.Lens, 80f / 60).ViewProjection,
+            new CameraFrame(restored.Camera, restored.Lens, 80f / 60).ViewProjection);
+    }
+
+    /// <summary>Null source framing leaves each historical serialization version byte-for-byte unchanged.</summary>
+    /// <param name="version">The existing legacy, layered or authored-lens schema.</param>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void NullAspectKeepsFrozenLegacyJson(int version)
+    {
+        var state = new SceneCaptureState(0, 8, 4,
+            CameraPose.FromBasis(Vector3.Zero, new Vector3(0, 0, -1), Vector3.UnitX, Vector3.UnitY),
+            version == 3 ? CameraLens.AuthoredPerspective(1, 1, 10, 2) : CameraLens.Perspective(1, 1, 10),
+            Vector3.Zero, Vector3.UnitZ, Vector3.Zero, 1, false, null, 0, 0,
+            version == 2 ? [] : null);
+        const string legacy = """{"version":1,"sceneIndex":0,"width":8,"height":4,"camera":{"position":[0,0,0],"forward":[0,0,-1],"right":[1,0,0],"up":[0,1,0]},"lens":{"kind":"perspective","verticalExtent":1,"near":1,"far":10},"background":[0,0,0],"lightDirection":[0,0,1],"ambient":[0,0,0],"lightIntensity":1,"wireframe":false,"clipIndex":null,"clipTimeSeconds":0,"presentationTimeSeconds":0}""";
+        var expected = version switch
+        {
+            2 => legacy.Replace("\"version\":1", "\"version\":2", StringComparison.Ordinal)[..^1] +
+                 ",\"animationLayers\":[]}",
+            3 => legacy.Replace("\"version\":1", "\"version\":3", StringComparison.Ordinal)
+                     .Replace("\"verticalExtent\":1", "\"fieldOfViewRadians\":1,\"aspectRatio\":2",
+                         StringComparison.Ordinal)[..^1] + ",\"animationLayers\":null}",
+            _ => legacy
+        };
+        Assert.Equal(expected, SceneCaptureStateJson.ToJson(state));
+        Assert.Null(SceneCaptureStateJson.FromJson(expected).PreferredAspectRatio);
+    }
+
+    /// <summary>Nonpositive or nonfinite source aspect is refused before any capture resources exist.</summary>
+    /// <param name="aspect">The invalid preferred ratio.</param>
+    [Theory]
+    [InlineData(0d)]
+    [InlineData(-1d)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void InvalidSourceAspectIsRejected(double aspect)
+    {
+        var original = Create();
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneCaptureState(0, 8, 4,
+            original.Camera, original.Lens, Vector3.Zero, Vector3.UnitZ, Vector3.Zero, 1, false, null, 0, 0,
+            preferredAspectRatio: aspect));
+    }
+
+    /// <summary>Version four requires an explicit numeric aspect and retains exact field-set validation.</summary>
+    /// <param name="replacement">An absent, null, nonnumeric or invalid aspect declaration.</param>
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("null")]
+    [InlineData("\"1.5\"")]
+    [InlineData("0")]
+    public void FramedJsonRejectsInvalidAspect(string replacement)
+    {
+        var node = JsonNode.Parse(SceneCaptureStateJson.ToJson(Create()))!.AsObject();
+        node["version"] = 4;
+        node["animationLayers"] = null;
+        if (replacement != "missing")
+        {
+            node["preferredAspectRatio"] = JsonNode.Parse(replacement);
+        }
+        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(node.ToJsonString()));
     }
 
     /// <summary>Builds a rolled, non-axis-aligned camera whose rounded basis exposes accidental renormalization.</summary>

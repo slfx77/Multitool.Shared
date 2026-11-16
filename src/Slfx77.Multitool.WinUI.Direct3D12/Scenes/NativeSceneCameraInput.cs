@@ -294,8 +294,14 @@ public sealed class NativeSceneCameraInput : IDisposable
         _state = state;
         _motion = motion;
         _collision = collision;
-        if (state.Lens.IsPerspective) _perspectiveFieldOfView = state.Lens.VerticalExtent;
-        else if (!preserveCamera) _perspectiveFieldOfView = MathF.PI / 3;
+        if (state.Lens.IsPerspective)
+        {
+            _perspectiveFieldOfView = state.Lens.VerticalExtent;
+        }
+        else if (!preserveCamera)
+        {
+            _perspectiveFieldOfView = MathF.PI / 3;
+        }
         _sourceCancellation = sourceCancellation;
         _retiringSubscriptions = false;
         try

@@ -528,9 +528,31 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             var moved = new CameraNavigationState(current.Pose.Position + Vector3.UnitX * 32,
                 current.Pivot + Vector3.UnitX * 32, document.WorldUp, current.Lens, current.Limits);
             binding = input.BindingIdentity;
-            if (!presenter.TryApplyCamera(moved))
+            // Observe only this synchronous probe command; production camera behavior and rollback remain unchanged.
+            var commandThread = Environment.CurrentManagedThreadId;
+            var commandFailures = new List<Exception>(8);
+            EventHandler<System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs> observe = (_, args) =>
             {
-                throw new InvalidOperationException("Navigation after the toggle was refused.");
+                if (Environment.CurrentManagedThreadId == commandThread && commandFailures.Count < 8)
+                {
+                    commandFailures.Add(args.Exception);
+                }
+            };
+            bool applied;
+            AppDomain.CurrentDomain.FirstChanceException += observe;
+            try
+            {
+                applied = presenter.TryApplyCamera(moved);
+            }
+            finally
+            {
+                AppDomain.CurrentDomain.FirstChanceException -= observe;
+            }
+            if (!applied)
+            {
+                throw new InvalidOperationException(
+                    Format($"Navigation after the toggle was refused; binding={binding}->{input.BindingIdentity}; bound={input.IsBound}; inputFailure={input.Failure}; presenterFailure={presenter.Failure}; state={view.Snapshot.State}."),
+                    new AggregateException(commandFailures));
             }
             var navigated = await CheckFramingFrameAsync(presenter, "framing-navigated", 1, 360, 560,
                 resized.PresentationGeneration, moved.Pose.Position);

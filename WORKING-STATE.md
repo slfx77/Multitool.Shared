@@ -1,6 +1,6 @@
 # Shared Foundation completion record
 
-Updated November 15, 2026 (America/Chicago). **Target November 1; hard deadline
+Updated November 16, 2026 (America/Chicago). **Target November 1; hard deadline
 November 14. Whole milestones accepted: 1 of 6 (M1, October 24).** This is the one authoritative
 current checklist. The owner approved the deadline plan on October 23; earlier
 sequencing and status tables are historical references, not competing backlogs.
@@ -38,7 +38,7 @@ only its existing Ghidra12.1.4 and Java25 paths to the Codex registration; readi
 checks pass and the recovery backup is preserved. The running MCP process retains
 its old environment until reconnection. No installation or Windows settings changed.
 
-## November 15 current integration checkpoint
+## November 15-16 current integration checkpoint
 
 Shared `53ca2211` (runtime `6beb44c2`) reuses exact-entry residency callbacks while
 preserving independent pin lifetimes. Locked Full Core/tests: 485.60s; 41 focused
@@ -158,9 +158,12 @@ uses the game's middle-distance art; the CPU near view composes separate parts.
 BMT `95407f5d6` addresses four new Windows diagnostics without rendering changes;
 its Fast Windows check passes444.84s/8 warnings/zero errors with matching DLL/PDB
 copies and all five affected source-contract tests passing. Full warning confirmation joins the
-next complete candidate. Before capture admission, rejection followed by source
-disposal failure can still lose reachable cleanup; the retained-owner guarantee
-applies after admission. This inherited edge remains open.
+next complete candidate. BMT `bc377cd7e` closes the pre-admission double-failure
+edge: failed source disposal stays rooted for retry on its creating thread.
+Fast portable/tests passes 240.19s/44 inherited warnings; all 65 focused cases
+pass with no skips. Fast Windows passes 393.37s/7 inherited warnings; both builds
+have zero errors and matching DLL/PDB copies. Automatic retry on another thread
+is not promised; native graph retirement is unchanged.
 Ordinary logs and original outputs stay in existing folders. No new milestone
 closes; unchanged source reviews, successful tests and captures are reused.
 
@@ -176,8 +179,32 @@ Three public CLI PNGs from the original English JAR were viewed: l02_1 default,
 l01_1 default and l01_1 with script l01_1 selected; selection changes the expected
 overlays. Outputs total about533KiB in BMT TestOutput/oblivion-mobile-markers.
 Full analysis/current Windows GUI qualification remain open. Mobile owns the
-separate planned lens/floor/wall improvement; its3D look review card is withdrawn
-pending that correction. The source freeze is released.
+game-specific lens/floor/wall improvement; its 3D look card remains held until
+the complete feature can be shown using app captures. The source freeze is released.
+
+Shared `f93aa2c8` adds optional per-world vertical field of view and preserves it
+through native orthographic rebind; null keeps the existing 60-degree default.
+Full Core/tests passes 219.66s/12256 warnings/zero errors; all 29 focused camera
+and document cases pass, no skips. Full native compilation passes 128.26s;
+`2b15b2f3` fixes its two new brace warnings and passes the affected Full build
+in 222.90s/13499 warnings/zero errors. All 211 remaining scoped native sites are
+inherited. Binaries match and no analyzer exception or copy-lock warning occurs.
+All four apps adopt `2b15b2f3`: BMT `063274237`, AWE `66c4f19`,
+NMT `1f8cb5fe` and OTV `2e6c70b`. BMT also preserves the field when an
+explicit capture pose replaces the document pose. Its Fast portable/test build
+passes 556.58s/93 inherited warnings/zero errors, with exact output copies; all
+95 capture-command cases pass, no skips. No unchanged captures were repeated.
+Actual native projection switching, per-game look fidelity and later full
+application/platform qualification remain open. No new milestone closes.
+
+Bethesda's November 16 matrix-driven plan is received through its quoted owner
+instruction; its concise gap mapping must retain original requirements/TB1-TB6.
+Motion remains first, with independent Mobile source work parallel. Foundation
+requires truthful overflow validity, conservative coverage after resolved-bounds
+growth, requested-key protection at capacity, and no visible-edge culling loss
+in the complete motion package. Per-frame identity memo lifetime alone does not
+prove that a multi-frame census contains current asset identities. These source
+contract decisions do not qualify performance or authorize another visible run.
 
 ## Schedule and closure rules
 

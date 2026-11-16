@@ -164,6 +164,21 @@ applies after admission. This inherited edge remains open.
 Ordinary logs and original outputs stay in existing folders. No new milestone
 closes; unchanged source reviews, successful tests and captures are reused.
 
+BMT `27ef9b8f2` completes the Oblivion Mobile script-start marker package and adds
+CLI parity: `classic map export <install> --world-entry oblivion-mobile/level/STEM
+--colors annotated [--script NAME]`. One placing script is visible by default;
+ambiguous alternatives stay hidden until selected. The action127/128 boundary
+cannot mislabel a disabled action as an exit. Raw textures exports are unchanged.
+The complete16-path source batch precedes one Fast build:276.17s/44 inherited
+warnings/zero errors, no owned compiler warning, matching main/test DLL/PDB copies.
+All93 focused cases pass with no skips, including the three original builds.
+Three public CLI PNGs from the original English JAR were viewed: l02_1 default,
+l01_1 default and l01_1 with script l01_1 selected; selection changes the expected
+overlays. Outputs total about533KiB in BMT TestOutput/oblivion-mobile-markers.
+Full analysis/current Windows GUI qualification remain open. Mobile owns the
+separate planned lens/floor/wall improvement; its3D look review card is withdrawn
+pending that correction. The source freeze is released.
+
 ## Schedule and closure rules
 
 | Milestone | Target closure | Latest planned closure | Current state |

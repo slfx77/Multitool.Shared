@@ -289,7 +289,10 @@ public sealed class NativeSceneCameraInput : IDisposable
                 throw new ArgumentException("The camera lies outside the configured polar interval.", nameof(state));
         }
 
-        if (domain.Session.Surface is { } surface) _ = appearance.CreateFrame(surface.PixelWidth, surface.PixelHeight);
+        if (domain.Session.Surface is { } surface)
+        {
+            _ = appearance.CreateFrame(surface.PixelWidth, surface.PixelHeight);
+        }
         _domain = domain;
         _state = state;
         _motion = motion;
@@ -891,7 +894,10 @@ public sealed class NativeSceneCameraInput : IDisposable
                 return;
             }
 
-            if (!InsideContent(point.Position, domain)) return;
+            if (!InsideContent(point.Position, domain))
+            {
+                return;
+            }
             var pan = button != 1;
             if (ViewportCameraInputPolicy.SwapsLookAndPan(_options.SwapPanWithControlOrShift,
                     !authored && Mode == CameraMotionMode.Orbit,
@@ -1424,7 +1430,10 @@ public sealed class NativeSceneCameraInput : IDisposable
             // Quantize the admitted physical pixel before the float packet: rounding an exact inset edge through
             // normalized Float32 could otherwise move it into the adjacent bar. Full-surface input stays unchanged.
             if (!gesture.Framing.TryGetPixel(position.X, position.Y, gesture.Width, gesture.Height,
-                    out var column, out var row)) return;
+                    out var column, out var row))
+            {
+                return;
+            }
             normalized = new Vector2((column + .5f) / gesture.PixelWidth, (row + .5f) / gesture.PixelHeight);
         }
 
@@ -1560,7 +1569,10 @@ public sealed class NativeSceneCameraInput : IDisposable
     private static bool InsideContent(Point point, NativeSceneCameraInputDomain domain)
     {
         if (!Inside(point, domain.Panel.ActualWidth, domain.Panel.ActualHeight) ||
-            domain.Session.Surface is not { } surface) return false;
+            domain.Session.Surface is not { } surface)
+        {
+            return false;
+        }
         var framing = SceneViewportFraming.Resolve(surface.PixelWidth, surface.PixelHeight,
             domain.Request.Playback!.Appearance.PreferredAspectRatio);
         return framing.TryGetPixel(point.X, point.Y, domain.Panel.ActualWidth, domain.Panel.ActualHeight,

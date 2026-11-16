@@ -22,6 +22,7 @@ using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Maps;
+using Slfx77.Multitool.WinUI.Rendering;
 using Slfx77.Multitool.WinUI.Shell;
 using Slfx77.Multitool.WinUI.Worlds;
 using Windows.Graphics;
@@ -441,6 +442,8 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             await WaitUntilAsync(() => presenter.SceneView.Snapshot.State == NativeSceneViewState.Presented),
             Format($"state={presenter.SceneView.Snapshot.State}; failure={presenter.SceneView.Snapshot.Failure?.Message}"));
 
+        await CheckPresenterFramingAsync(presenter);
+
         var current = presenter.CaptureCamera() ?? throw new InvalidOperationException("The 3D camera is unbound.");
         var moved = new CameraNavigationState(new Vector3(6000, -2500, 400), new Vector3(6000, -2400, 380),
             Vector3.UnitZ, current.Lens, current.Limits);
@@ -462,6 +465,214 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var mapped = _host.MapPresentation?.ResolveElements() is { } elements &&
                      elements.TryGetElementId(map.SelectedTarget, out var mapElement) && mapElement == otherElement;
         _trace.Check("selection-follows-into-2d", mapped && _host.SelectedElementId == otherElement);
+    }
+
+    /// <summary>Exercises opt-in framing, actual viewport resize and retained Walk navigation on the town's real ground.</summary>
+    /// <param name="presenter">The mounted default presenter already showing the town.</param>
+    /// <returns>Completion after restoring its original layout, camera and mode.</returns>
+    private async Task CheckPresenterFramingAsync(NativeWorldScenePresenter presenter)
+    {
+        var view = presenter.SceneView;
+        var original = presenter.CaptureCamera() ?? throw new InvalidOperationException("The town camera is unbound.");
+        var input = presenter.CameraInput ?? throw new InvalidOperationException("The town input is unbound.");
+        var mode = input.Mode;
+        var width = view.Width;
+        var height = view.Height;
+        var actualWidth = view.ActualWidth;
+        var actualHeight = view.ActualHeight;
+        var document = presenter.Presentation!.Document;
+        var collision = presenter.WalkCollision ?? throw new InvalidOperationException("The town has no collision.");
+        var source = view.Snapshot;
+        var loads = _source.Content.ModelLoads;
+        var selection = presenter.SelectedElementId;
+        try
+        {
+            if (!_trace.Check("framing-default-opt-out", !presenter.UsePreferredAspectRatio && document.PreferredAspectRatio == 1))
+            {
+                throw new InvalidOperationException("The town must declare square framing without enabling it.");
+            }
+            // Resize the actual mounted viewport through layout, without changing Windows display settings.
+            view.Width = 560;
+            view.Height = 360;
+            var baseline = await CheckFramingFrameAsync(presenter, "framing-default", null, 560, 360,
+                source.PresentationGeneration, original.Pose.Position);
+            var motion = WorldSceneCameraPlan.CreateMotionOptions(document, document.WorldUp);
+            var floor = collision.SampleGround(original.Pose.Position, document.WorldUp, CancellationToken.None)
+                ?? throw new InvalidOperationException("The town ground did not answer the walk query.");
+            var offset = document.WorldUp * (floor + motion.EyeHeight - Vector3.Dot(original.Pose.Position, document.WorldUp));
+            var seated = new CameraNavigationState(original.Pose.Position + offset, original.Pivot + offset,
+                document.WorldUp, original.Lens, original.Limits);
+            if (!presenter.TryApplyCamera(seated))
+            {
+                throw new InvalidOperationException("The grounded camera was refused.");
+            }
+            input.SetMode(CameraMotionMode.Walk);
+            var binding = input.BindingIdentity;
+            if (!presenter.SetUsePreferredAspectRatio(true))
+            {
+                throw new InvalidOperationException("Source framing was refused.");
+            }
+            _trace.Check("framing-toggle-retains-walk", ReferenceEquals(input, presenter.CameraInput) && input.IsBound &&
+                input.BindingIdentity > binding && input.Mode == CameraMotionMode.Walk && presenter.CanWalk &&
+                ReferenceEquals(collision, presenter.WalkCollision) && presenter.CaptureCamera()?.Pose.Position == seated.Pose.Position);
+            var contained = await CheckFramingFrameAsync(presenter, "framing-contained", 1, 560, 360,
+                baseline.PresentationGeneration, seated.Pose.Position);
+            view.Width = 360;
+            view.Height = 560;
+            var resized = await CheckFramingFrameAsync(presenter, "framing-resized", 1, 360, 560,
+                contained.PresentationGeneration, seated.Pose.Position);
+            _trace.Check("framing-resize-retains-walk", input.IsBound && input.Mode == CameraMotionMode.Walk &&
+                presenter.CanWalk && ReferenceEquals(collision, presenter.WalkCollision));
+
+            var current = presenter.CaptureCamera() ?? throw new InvalidOperationException("Resize lost the camera.");
+            var moved = new CameraNavigationState(current.Pose.Position + Vector3.UnitX * 32,
+                current.Pivot + Vector3.UnitX * 32, document.WorldUp, current.Lens, current.Limits);
+            binding = input.BindingIdentity;
+            if (!presenter.TryApplyCamera(moved))
+            {
+                throw new InvalidOperationException("Navigation after the toggle was refused.");
+            }
+            var navigated = await CheckFramingFrameAsync(presenter, "framing-navigated", 1, 360, 560,
+                resized.PresentationGeneration, moved.Pose.Position);
+            _trace.Check("framing-navigation-retains-walk", input.IsBound && input.BindingIdentity > binding &&
+                input.Mode == CameraMotionMode.Walk && presenter.CanWalk && ReferenceEquals(collision, presenter.WalkCollision));
+            binding = input.BindingIdentity;
+            if (!presenter.SetUsePreferredAspectRatio(false))
+            {
+                throw new InvalidOperationException("Full framing was refused.");
+            }
+            var full = await CheckFramingFrameAsync(presenter, "framing-restored-full", null, 360, 560,
+                navigated.PresentationGeneration, moved.Pose.Position);
+            _trace.Check("framing-toggle-back-retains-walk", !presenter.UsePreferredAspectRatio && input.IsBound &&
+                input.BindingIdentity > binding && input.Mode == CameraMotionMode.Walk && presenter.CanWalk &&
+                ReferenceEquals(collision, presenter.WalkCollision));
+            _trace.Check("framing-retains-source-selection-and-clock", full.RequestIdentity == source.RequestIdentity &&
+                ReferenceEquals(full.Document, source.Document) && full.SampleRevision == source.SampleRevision &&
+                full.Position == source.Position && full.PresentationTimeSeconds == source.PresentationTimeSeconds &&
+                full.IsPlaying == source.IsPlaying && _source.Content.ModelLoads == loads && presenter.SelectedElementId == selection &&
+                ReferenceEquals(full.PresentedCamera?.Lens, original.Lens));
+        }
+        finally
+        {
+            var generation = view.Snapshot.PresentationGeneration;
+            presenter.SetUsePreferredAspectRatio(false);
+            view.Width = width;
+            view.Height = height;
+            presenter.CameraInput?.SetMode(mode);
+            var restored = presenter.TryApplyCamera(original);
+            var ready = await WaitUntilAsync(() => view.Snapshot is { CanCapture: true, PresentedCamera: { } camera } &&
+                view.Snapshot.PresentationGeneration > generation && camera.Pose.Position == original.Pose.Position &&
+                Math.Abs(view.ActualWidth - actualWidth) < .01 && Math.Abs(view.ActualHeight - actualHeight) < .01 &&
+                view.CaptureState().PreferredAspectRatio is null);
+            _trace.Check("framing-restores-probe-state", restored && ready && presenter.CameraInput?.Mode == mode &&
+                view.Width.Equals(width) && view.Height.Equals(height) && ReferenceEquals(collision, presenter.WalkCollision));
+        }
+    }
+
+    /// <summary>Captures only a new acknowledged native generation with the requested layout, framing and camera.</summary>
+    /// <param name="presenter">The mounted presenter.</param><param name="phase">Receipt check prefix.</param>
+    /// <param name="aspect">The expected optional source aspect.</param>
+    /// <param name="widthDip">Requested viewport width in DIPs.</param><param name="heightDip">Requested viewport height in DIPs.</param>
+    /// <param name="afterGeneration">The old generation, which cannot satisfy this check.</param>
+    /// <param name="eye">The expected acknowledged camera position.</param>
+    /// <returns>The snapshot paired with the checked actual image.</returns>
+    private async Task<NativeSceneViewSnapshot> CheckFramingFrameAsync(NativeWorldScenePresenter presenter, string phase,
+        double? aspect, double widthDip, double heightDip, long afterGeneration, Vector3 eye)
+    {
+        var view = presenter.SceneView;
+        if (view.Content is not NativeViewport viewport)
+        {
+            throw new InvalidOperationException("The native viewport is not mounted.");
+        }
+        var panel = viewport.Panel;
+        NativeSceneViewSnapshot? observed = null;
+        SceneCaptureState? state = null;
+        DecodedImage? image = null;
+        var ready = await WaitUntilAsync(() =>
+        {
+            var before = view.Snapshot;
+            if (!before.CanCapture || !before.IsSourceCurrent || before.PresentedCamera is not { } camera ||
+                before.PresentationGeneration <= afterGeneration || before.PresentationGeneration != viewport.Session?.Generation ||
+                before.SampleRevision != before.PresentedRevision || camera.Pose.Position != eye ||
+                Math.Abs(panel.ActualWidth - widthDip) > .01 || Math.Abs(panel.ActualHeight - heightDip) > .01)
+            {
+                return false;
+            }
+            try
+            {
+                var captured = view.CaptureState();
+                if (captured.PreferredAspectRatio != aspect || captured.Width != Math.Round(panel.ActualWidth * panel.CompositionScaleX) ||
+                    captured.Height != Math.Round(panel.ActualHeight * panel.CompositionScaleY))
+                {
+                    return false;
+                }
+                var framing = SceneViewportFraming.Resolve((uint)captured.Width, (uint)captured.Height, aspect);
+                if (camera.AspectRatio != framing.AspectRatio)
+                {
+                    return false;
+                }
+                var pixels = view.CaptureFrame();
+                var after = view.Snapshot;
+                if (!after.CanCapture || after.PresentationGeneration != before.PresentationGeneration ||
+                    after.RequestIdentity != before.RequestIdentity || after.PresentedRevision != before.PresentedRevision ||
+                    after.PresentationGeneration != viewport.Session?.Generation || pixels.Width != captured.Width ||
+                    pixels.Height != captured.Height)
+                {
+                    return false;
+                }
+                state = captured;
+                image = pixels;
+                observed = after;
+                return true;
+            }
+            catch (InvalidOperationException)
+            {
+                // Busy or invalidated frames never become evidence.
+                return false;
+            }
+        });
+        if (!_trace.Check(phase + "-current-frame", ready,
+                Format($"generation={observed?.PresentationGeneration}; after={afterGeneration}; size={state?.Width}x{state?.Height}; scale={panel.CompositionScaleX},{panel.CompositionScaleY}")) ||
+            state is null || image is null || observed is null)
+        {
+            throw new InvalidOperationException("No current frame satisfied " + phase + ".");
+        }
+        var content = SceneViewportFraming.Resolve((uint)state.Width, (uint)state.Height, aspect);
+        var badBars = 0;
+        var colored = 0;
+        var pixelsSpan = image.Pixels.Span;
+        for (var y = 0; y < image.Height; y++)
+        {
+            for (var x = 0; x < image.Width; x++)
+            {
+                var offset = (y * image.Width + x) * 4;
+                var black = pixelsSpan[offset] == 0 && pixelsSpan[offset + 1] == 0 && pixelsSpan[offset + 2] == 0;
+                if (x < content.X || x >= content.X + content.Width || y < content.Y || y >= content.Y + content.Height)
+                {
+                    if (!black || pixelsSpan[offset + 3] != 255)
+                    {
+                        badBars++;
+                    }
+                }
+                else if (!black)
+                {
+                    colored++;
+                }
+            }
+        }
+        _trace.Check(phase + "-pixels", badBars == 0 && colored > 0 && content.IsFullSurface == (aspect is null),
+            Format($"rect={content.X},{content.Y},{content.Width},{content.Height}; badBars={badBars}; colored={colored}"));
+        var column = content.X + content.Width / 2;
+        var row = content.Y + content.Height / 2;
+        var mapped = content.TryGetPixel((column + .5) / image.Width * panel.ActualWidth,
+            (row + .5) / image.Height * panel.ActualHeight, panel.ActualWidth, panel.ActualHeight, out var actualColumn, out var actualRow);
+        var barRejected = content.IsFullSurface || !content.TryGetPixel(
+            (content.X > 0 ? content.X * .5 : column + .5) / image.Width * panel.ActualWidth,
+            (content.Y > 0 ? content.Y * .5 : row + .5) / image.Height * panel.ActualHeight,
+            panel.ActualWidth, panel.ActualHeight, out _, out _);
+        _trace.Check(phase + "-dip-pixel-mapping", mapped && actualColumn == column && actualRow == row && barRejected,
+            Format($"expected={column},{row}; actual={actualColumn},{actualRow}; barRejected={barRejected}"));
+        return observed;
     }
 
     /// <summary>

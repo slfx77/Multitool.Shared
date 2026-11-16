@@ -58,9 +58,13 @@ public readonly record struct SceneViewportFraming
         double? preferredAspectRatio = null)
     {
         if (surfaceWidth is 0 or > SceneCaptureState.MaximumDimension)
+        {
             throw new ArgumentOutOfRangeException(nameof(surfaceWidth));
+        }
         if (surfaceHeight is 0 or > SceneCaptureState.MaximumDimension)
+        {
             throw new ArgumentOutOfRangeException(nameof(surfaceHeight));
+        }
         ValidateAspectRatio(preferredAspectRatio);
         var width = (int)surfaceWidth;
         var height = (int)surfaceHeight;
@@ -70,9 +74,13 @@ public readonly record struct SceneViewportFraming
             // cannot overflow the intermediate; subpixel extents deliberately resolve to one physical pixel.
             var surfaceAspect = surfaceWidth / (double)surfaceHeight;
             if (ratio > surfaceAspect)
+            {
                 height = (int)Math.Max(1, Math.Floor(surfaceWidth / ratio));
+            }
             else if (ratio < surfaceAspect)
+            {
                 width = (int)Math.Max(1, Math.Floor(surfaceHeight * ratio));
+            }
         }
 
         return new SceneViewportFraming(surfaceWidth, surfaceHeight, width, height);
@@ -84,7 +92,9 @@ public readonly record struct SceneViewportFraming
     public static void ValidateAspectRatio(double? preferredAspectRatio)
     {
         if (preferredAspectRatio is { } ratio && (!double.IsFinite(ratio) || ratio <= 0))
+        {
             throw new ArgumentOutOfRangeException(nameof(preferredAspectRatio));
+        }
     }
 
     /// <summary>Tests a surface-pixel coordinate against the drawn content, excluding its bars.</summary>
@@ -98,7 +108,10 @@ public readonly record struct SceneViewportFraming
     public bool Contains(double pixelX, double pixelY)
     {
         if (Width <= 0 || Height <= 0 || !double.IsFinite(pixelX) || !double.IsFinite(pixelY) ||
-            pixelX < X || pixelY < Y) return false;
+            pixelX < X || pixelY < Y)
+        {
+            return false;
+        }
         var right = X + Width;
         var bottom = Y + Height;
         return (pixelX < right || right == SurfaceWidth && pixelX == right) &&
@@ -119,10 +132,15 @@ public readonly record struct SceneViewportFraming
         column = row = -1;
         if (!double.IsFinite(layoutWidth) || !double.IsFinite(layoutHeight) || layoutWidth <= 0 || layoutHeight <= 0 ||
             !double.IsFinite(x) || !double.IsFinite(y) || x < 0 || y < 0 || x > layoutWidth || y > layoutHeight)
+        {
             return false;
+        }
         var pixelX = x / layoutWidth * SurfaceWidth;
         var pixelY = y / layoutHeight * SurfaceHeight;
-        if (!Contains(pixelX, pixelY)) return false;
+        if (!Contains(pixelX, pixelY))
+        {
+            return false;
+        }
         column = Math.Min((int)pixelX, (int)SurfaceWidth - 1);
         row = Math.Min((int)pixelY, (int)SurfaceHeight - 1);
         return true;
@@ -138,7 +156,10 @@ public readonly record struct SceneViewportFraming
         contentNormalized = default;
         var pixelX = (double)surfaceNormalized.X * SurfaceWidth;
         var pixelY = (double)surfaceNormalized.Y * SurfaceHeight;
-        if (!Contains(pixelX, pixelY)) return false;
+        if (!Contains(pixelX, pixelY))
+        {
+            return false;
+        }
         contentNormalized = IsFullSurface ? surfaceNormalized :
             new Vector2((float)((pixelX - X) / Width), (float)((pixelY - Y) / Height));
         return true;

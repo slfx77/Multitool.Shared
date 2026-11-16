@@ -346,6 +346,8 @@ internal sealed class WorldViewerProbeSource : IWorldDocumentSource
             new Bounds3(new Vector3(0, -(float)WorldSize, 0), new Vector3((float)WorldSize, 0, 1024)), Legend)
         {
             Instances = instances, Collision = layered ? null : _ground, Content = Content,
+            // The presenter remains opt-out by default; the town's live framing check opts in explicitly.
+            PreferredAspectRatio = entry.Id == "town" ? 1d : null,
             MotionOptions = layered ? LayeredMotion : null, WalkBody = layered ? LayeredWalkBody : null,
             // Off the town map's default frame center (4096, 4096), which a carried 2D focus would put the eye over, so
             // the probe can tell a scene opened at its start pose from a carried focus.

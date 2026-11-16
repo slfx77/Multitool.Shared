@@ -25,6 +25,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal sealed class SceneRenderer : INativeViewportRenderer
 {
     private readonly SceneRenderBudget _budget;
+    // Recording is serialized; retain the public array-overload argument instead of allocating per clear.
+    private readonly Vortice.RawRect[] _sceneClearRectangles = new Vortice.RawRect[1];
     private readonly NativeSceneColorDomain _colorDomain;
     private readonly NativeSceneDepthFormat _depthFormat;
     private readonly NativeSceneDrawSchedule? _drawSchedule;
@@ -686,7 +688,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 if (_presentation is not null &&
                     (_presentation.IsSky(node) || !_presentation.IsVisible(node))) continue;
                 if (Draw(in context, index, true, faces, inspectionLocation: location))
+                {
                     RestoreInspectionBindings(commands, location);
+                }
             }
             _inspectionTargets.Record(commands, slot);
         }
@@ -701,10 +705,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         commands.SetGraphicsRootSignature(_pipeline!.RootSignature);
         commands.RSSetViewport(new Viewport(location.X - location.QuadX, location.Y - location.QuadY,
             location.Width, location.Height, 0, 1));
-        SetScissor(commands, Math.Max(0, location.X - location.QuadX),
+        commands.RSSetScissorRect(new Vortice.RawRect(Math.Max(0, location.X - location.QuadX),
             Math.Max(0, location.Y - location.QuadY),
             Math.Min(2, location.X + (int)location.Width - location.QuadX),
-            Math.Min(2, location.Y + (int)location.Height - location.QuadY));
+            Math.Min(2, location.Y + (int)location.Height - location.QuadY)));
         commands.OMSetRenderTargets(_inspectionTargets!.CurrentTarget().Target, _inspectionTargets.DepthTarget);
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         RestoreFixedDefaults(commands);
@@ -974,7 +978,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var framing = SceneViewportFraming.Resolve(target.PixelWidth, target.PixelHeight,
             _parameters.PreferredAspectRatio);
         commands.RSSetViewport(new Viewport(framing.X, framing.Y, framing.Width, framing.Height, 0, 1));
-        SetScissor(commands, framing.X, framing.Y, framing.X + framing.Width, framing.Y + framing.Height);
+        commands.RSSetScissorRect(new Vortice.RawRect(framing.X, framing.Y,
+            framing.X + framing.Width, framing.Y + framing.Height));
         commands.OMSetRenderTargets(_targets!.ColorTarget, _targets.DepthTarget);
         RestoreFixedDefaults(commands);
     }
@@ -987,24 +992,12 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         commands.OMSetStencilRef(0);
     }
 
-    /// <summary>Binds one integer D3D12_RECT without allocating an array on every restored draw.</summary>
-    /// <param name="commands">The current recorder.</param>
-    /// <param name="left">Inclusive left edge.</param>
-    /// <param name="top">Inclusive top edge.</param>
-    /// <param name="right">Exclusive right edge.</param>
-    /// <param name="bottom">Exclusive bottom edge.</param>
-    private static unsafe void SetScissor(ID3D12GraphicsCommandList commands, int left, int top, int right, int bottom)
-    {
-        int* rectangle = stackalloc int[] { left, top, right, bottom };
-        commands.RSSetScissorRects(1, rectangle);
-    }
-
     /// <summary>Clears bars opaque black and the contained scene to its declared premultiplied clear.</summary>
     /// <param name="commands">The current recorder; clears do not obey its viewport or scissor.</param>
     /// <param name="target">The complete scene color target.</param>
     /// <param name="color">The scene's ordinary clear, including its capture alpha.</param>
     /// <param name="framing">The resolved physical content rectangle.</param>
-    private static unsafe void ClearSceneColor(ID3D12GraphicsCommandList commands, CpuDescriptorHandle target,
+    private void ClearSceneColor(ID3D12GraphicsCommandList commands, CpuDescriptorHandle target,
         Color4 color, SceneViewportFraming framing)
     {
         if (framing.IsFullSurface)
@@ -1014,9 +1007,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         }
 
         commands.ClearRenderTargetView(target, new Color4(0, 0, 0, 1));
-        int* rectangle = stackalloc int[]
-            { framing.X, framing.Y, framing.X + framing.Width, framing.Y + framing.Height };
-        commands.ClearRenderTargetView(target, color, 1, rectangle);
+        _sceneClearRectangles[0] = new Vortice.RawRect(framing.X, framing.Y,
+            framing.X + framing.Width, framing.Y + framing.Height);
+        commands.ClearRenderTargetView(target, color, 1, _sceneClearRectangles);
     }
 
     /// <summary>Records one original indexed primitive with its exact material and prepared normal diagnostic.</summary>

@@ -58,12 +58,14 @@ public sealed class SceneScreenBackgroundShaderGpuTests
         var left = (width - 4) / 2;
         var top = (height - 4) / 2;
         for (var y = 0; y < height; y++)
-        for (var x = 0; x < width; x++)
         {
-            var expected = x < left || x >= left + 4 || y < top || y >= top + 4
-                ? ScreenBackgroundPixels.Pack(0, 0, 0)
-                : texels[(y - top) / 2 * 2 + (x - left) / 2];
-            Assert.Equal(expected, pixels[y * width + x]);
+            for (var x = 0; x < width; x++)
+            {
+                var expected = x < left || x >= left + 4 || y < top || y >= top + 4
+                    ? ScreenBackgroundPixels.Pack(0, 0, 0)
+                    : texels[(y - top) / 2 * 2 + (x - left) / 2];
+                Assert.Equal(expected, pixels[y * width + x]);
+            }
         }
     }
 

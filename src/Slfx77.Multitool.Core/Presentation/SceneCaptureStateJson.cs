@@ -141,7 +141,9 @@ public static class SceneCaptureStateJson
             };
             var root = ReadObject(element, fields);
             if (number is < 1 or > 4)
+            {
                 throw new FormatException("Unsupported scene capture state version.");
+            }
             var camera = ReadObject(root["camera"], CameraFields);
             var pose = CameraPose.FromBasis(ReadVector(camera["position"]), ReadVector(camera["forward"]),
                 ReadVector(camera["right"]), ReadVector(camera["up"]));

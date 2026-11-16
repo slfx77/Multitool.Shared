@@ -296,7 +296,10 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     public bool SetUsePreferredAspectRatio(bool enabled)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (UsePreferredAspectRatio == enabled) return true;
+        if (UsePreferredAspectRatio == enabled)
+        {
+            return true;
+        }
         if (!_bound || Presentation is not { } presentation || _appearance is not { } appearance ||
             _input is not { IsBound: true, State: { } camera } input)
         {
@@ -330,7 +333,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             catch (Exception restoreFailure) when (restoreFailure is ArgumentException or InvalidOperationException or
                                                        ArithmeticException or OperationCanceledException)
             {
-                Failure = restoreFailure;
+                _failure = restoreFailure;
                 _messageText = Message("WorldScene.Failed", restoreFailure.Message);
                 Publish();
             }
@@ -866,8 +869,14 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     {
         var width = SceneView.ActualWidth;
         var height = SceneView.ActualHeight;
-        if (width <= 0 || height <= 0) return 16f / 9;
-        if (!UsePreferredAspectRatio || document.PreferredAspectRatio is null) return (float)(width / height);
+        if (width <= 0 || height <= 0)
+        {
+            return 16f / 9;
+        }
+        if (!UsePreferredAspectRatio || document.PreferredAspectRatio is null)
+        {
+            return (float)(width / height);
+        }
         var scale = SceneView.XamlRoot?.RasterizationScale ?? 1;
         var pixelsWide = checked((uint)Math.Max(1, Math.Round(width * scale)));
         var pixelsHigh = checked((uint)Math.Max(1, Math.Round(height * scale)));

@@ -22,7 +22,9 @@ internal readonly record struct SceneInspectionLocation
         var framing = SceneViewportFraming.Resolve(width, height, preferredAspectRatio);
         Framing = framing;
         if (!framing.TryNormalize(position, out _))
+        {
             throw new ArgumentOutOfRangeException(nameof(position), "The pointer lies outside the scene content.");
+        }
         Width = (uint)framing.Width;
         Height = (uint)framing.Height;
         X = framing.X;

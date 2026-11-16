@@ -52,7 +52,10 @@ internal static class NativeSceneThumbnailIdentity
         var layers = request.AnimationLayers;
         var count = layers?.Count ?? 0;
         var allowance = FixedAllowance + (request.Appearance.PreferredAspectRatio is null ? 0 : FramingAllowance);
-        if (count > (ThumbnailCacheKey.MaximumIdentityBytes - allowance) / LayerBytes) return null;
+        if (count > (ThumbnailCacheKey.MaximumIdentityBytes - allowance) / LayerBytes)
+        {
+            return null;
+        }
         using var identity = new MemoryStream(allowance + count * LayerBytes);
         using (var writer = new BinaryWriter(identity, Encoding.UTF8, true))
         {

@@ -59,6 +59,12 @@ internal static class ModelGltfPropertyMaterialAdmission
             !plan.RequiresDocumentLightingApproximation)
             throw new NotSupportedException(
                 "Animated specular color requires retained PBR lighting or the declared source lighting approximation.");
+        if (plan.ApproximatesPhongSpecularStrength && kind == ScenePropertyKind.MaterialSpecularColor)
+        {
+            throw new NotSupportedException(
+                "Animated specular color cannot reuse the static Phong strength-to-F0-color approximation.");
+        }
+
         var proof = Project(material, plan.PortableMaterial, role, channels, width, first, token);
         if (role == SceneTextureLayerRole.Glow) RequireIndependentEmission(material, plan.PortableMaterial, proof);
         return kind == ScenePropertyKind.MaterialEmissiveStrength

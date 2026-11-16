@@ -16,6 +16,47 @@ public sealed class ModelMaterialPropertyExportTests
     private const string BaseColorPointer = "/materials/0/pbrMetallicRoughness/baseColorFactor";
     private static readonly Vector4 Rest = new(.125f, .25f, .375f, .625f);
 
+    /// <summary>The public writer refuses coupled source-color animation before publishing any GLB.</summary>
+    [Fact]
+    public async Task StaticPhongStrengthApproximationRefusesAnimatedColorPublication()
+    {
+        var replace = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero);
+        var material = SceneMaterial.FromSource("HDR Phong", new SceneMaterialSource(Vector4.One, false,
+                SceneLightingModel.BlinnPhong, specularFactor: 3, glossiness: 30),
+            new SceneRenderState(new SceneBlendState(replace, replace, false),
+                new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false)));
+        var source = Document([new SceneAnimation("coupled color", [], propertyTracks:
+        [
+            Track(ScenePropertyKind.MaterialSpecularColor,
+                new SceneCurve(3, [0, 1], [1, 1, 1, .25f, .5f, .75f]))
+        ])], material);
+        var registry = new ModelWriterRegistry([new ModelGlbWriter()]);
+        var options = new ModelConvertOptions();
+        var environment = await registry.PreflightAsync(options, TestContext.Current.CancellationToken);
+        var plan = Assert.IsType<ModelGlbPlan>(registry.Plan(source, environment, options,
+            TestContext.Current.CancellationToken));
+        Assert.False(plan.IsSupported);
+        Assert.Contains(plan.Limitations, reason => reason.Contains(
+            "static Phong strength-to-F0-color", StringComparison.Ordinal));
+        var directory = Directory.CreateTempSubdirectory("multitool-phong-property-refusal-").FullName;
+        try
+        {
+            await Assert.ThrowsAsync<NotSupportedException>(() => registry.WriteAsync(
+                new ModelWriteRequest(plan, Path.Combine(directory, "refused.glb")),
+                TestContext.Current.CancellationToken));
+            Assert.Empty(Directory.GetFiles(directory));
+        }
+        finally
+        {
+            var resolved = Path.GetFullPath(directory);
+            var temporaryRoot = Path.GetFullPath(Path.GetTempPath())
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            Assert.True(resolved.StartsWith(temporaryRoot, StringComparison.OrdinalIgnoreCase));
+            Assert.StartsWith("multitool-phong-property-refusal-", Path.GetFileName(resolved), StringComparison.Ordinal);
+            Directory.Delete(directory, true);
+        }
+    }
+
     /// <summary>Independent RGB and alpha key grids become one vector sampler without changing either source curve.</summary>
     /// <param name="interpolation">The common varying interpolation policy.</param>
     [Theory]

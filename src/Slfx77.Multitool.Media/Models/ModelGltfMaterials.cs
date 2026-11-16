@@ -150,14 +150,24 @@ internal static class ModelGltfMaterials
         var documentLighting = original.Source is
             { Unlit: false, LightingModel: SceneLightingModel.Phong or SceneLightingModel.BlinnPhong };
 
+        var phongSpecularColor = PhongSpecularColor(original, packedSpecularLayer, cancellationToken);
+        if (phongSpecularColor is not null)
+        {
+            Add(rows, materialIndex, "material/source/specular-factor", ModelFidelityOutcome.Degraded,
+                "material.phong-strength-to-f0-color",
+                "Static Phong/Blinn-Phong strength above one is multiplied into HDR specular RGB with unit scalar weight. This approximates the source response: KHR_materials_specular clamps F0 and leaves F90 controlled by the unit scalar, so the source highlight coefficient and BRDF are not preserved. The original source document remains unchanged; the mask keeps its independent sampling.");
+        }
+
         Add(rows, materialIndex, "material/ordinary-fields", ModelFidelityOutcome.Exact, "material.fields-retained",
-            "Ordinary factors and independent texture sampling identities are retained. This row covers field transport, not lighting, sampled pixels or complete source rendering.");
+            phongSpecularColor is null
+                ? "Ordinary factors and independent texture sampling identities are retained. This row covers field transport, not lighting, sampled pixels or complete source rendering."
+                : "Other ordinary factors and independent texture sampling identities are retained. Specular strength/color are excluded from this row and classified under material/source/specular-factor; lighting and sampled pixels remain separate.");
         var unresolved = OmitUnresolved(source, candidate, materialIndex, rows,
             cancellationToken);
         if (summary is not null)
         {
             SourceIssues(source, original, summary, materialIndex, packedSpecularLayer, unresolved, rows, limitations,
-                cancellationToken);
+                phongSpecularColor is not null, cancellationToken);
             if (original.Source!.Glossiness is { } gloss)
             {
                 if (gloss < 0)
@@ -182,7 +192,7 @@ internal static class ModelGltfMaterials
         Alpha(original, materialIndex, rows, limitations, blendPlan, ref alphaMode, ref alphaCutoff);
         Raster(original, materialIndex, rows, limitations, coordinateWinding, coordinateVertexAlpha, ref doubleSided);
         var portable = Clone(candidate, null, alphaMode, alphaCutoff, doubleSided, roughness, null, null,
-            cancellationToken, omittedImages: unresolved);
+            cancellationToken, omittedImages: unresolved, phongSpecularColor: phongSpecularColor);
         ValidateOrdinary(source, portable, materialIndex, rows, limitations, cancellationToken);
         ModelGltfNormalMapPlan? normal = null;
         if (original.Source is not null && portable.NormalTexture is { } binding)
@@ -204,7 +214,63 @@ internal static class ModelGltfMaterials
         var fidelity = new ModelFidelityReport(rows, cancellationToken).Rows;
         cancellationToken.ThrowIfCancellationRequested();
         return new ModelGltfMaterialPlan(original, materialIndex, portable, normal, documentLighting, fidelity,
-            limitations.AsReadOnly(), blendPlan, scalar);
+            limitations.AsReadOnly(), blendPlan, scalar, phongSpecularColor is not null);
+    }
+
+    /// <summary>Admits only a static, unclamped Phong strength-to-F0-color approximation.</summary>
+    /// <param name="original">The untouched source, including declarations omitted by shorter projection copies.</param>
+    /// <param name="packedSpecularLayer">The occurrence already admitted for independent scalar channel routing.</param>
+    /// <param name="token">Cancels each source layer check.</param>
+    /// <returns>Finite nonnegative HDR color, or null to retain the existing source refusal or unit-strength behavior.</returns>
+    /// <remarks>O(L) time and O(1) scratch for L layers; no pixels, live resources or source mutations are involved.</remarks>
+    private static Vector3? PhongSpecularColor(SceneMaterial original, int? packedSpecularLayer,
+        CancellationToken token)
+    {
+        if (original.Source is not { Unlit: false,
+                LightingModel: SceneLightingModel.Phong or SceneLightingModel.BlinnPhong,
+                SpecularFactor: { } strength } source ||
+            !float.IsFinite(strength) || strength <= 1 || source.LayerStack is not null || source.PaletteLight is not null)
+        {
+            return null;
+        }
+
+        var color = source.SpecularColor ?? Vector3.One;
+        if (!Nonnegative(color.X) || !Nonnegative(color.Y) || !Nonnegative(color.Z))
+        {
+            return null;
+        }
+
+        var foundMask = false;
+        for (var index = 0; index < original.Layers.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var layer = original.Layers[index];
+            if (layer.Role == SceneTextureLayerRole.SpecularColor)
+            {
+                return null;
+            }
+
+            if (layer.Role != SceneTextureLayerRole.Specular)
+            {
+                continue;
+            }
+
+            if (foundMask || layer.CoordinateGenerator is not null || layer.VertexFactor is not null || layer.ClampSample)
+            {
+                return null;
+            }
+
+            foundMask = true;
+            var projected = index == packedSpecularLayer ? ModelGltfNormalCompanion.WithAlphaSelector(layer) : layer;
+            if (!SceneTextureLayerProjection.TryCreate(projected, 8, out var projection) ||
+                projection.GetComponent(3) != new SceneTextureLayerComponentProjection(true, 1))
+            {
+                return null;
+            }
+        }
+
+        var result = color * strength;
+        return Nonnegative(result.X) && Nonnegative(result.Y) && Nonnegative(result.Z) ? result : null;
     }
 
     /// <summary>Maps every admitted texture occurrence into the output graph and applies a separately prepared normal image.</summary>
@@ -298,15 +364,22 @@ internal static class ModelGltfMaterials
     /// <param name="omittedImages">The unresolved images whose ordinary bindings the portable material omits.</param>
     /// <param name="rows">The accumulating evidence.</param>
     /// <param name="limitations">The accumulating blocking feature rows.</param>
+    /// <param name="approximatesPhongSpecularStrength">Whether the one scalar range issue has explicit approximate lowering.</param>
     /// <param name="cancellationToken">Cancellation observed during bounded issue/layer traversal.</param>
     private static void SourceIssues(ModelDocument document, SceneMaterial original, SceneMaterialSummary summary,
         int index, int? packedSpecularLayer, HashSet<int> omittedImages,
-        List<ModelFidelityRow> rows, List<ModelFidelityRow> limitations, CancellationToken cancellationToken)
+        List<ModelFidelityRow> rows, List<ModelFidelityRow> limitations, bool approximatesPhongSpecularStrength,
+        CancellationToken cancellationToken)
     {
         foreach (var group in summary.Issues.GroupBy(issue => issue.Feature, StringComparer.Ordinal))
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (group.Key is "render-state/alpha" or "normal-green" or "lighting-model" or "glossiness") continue;
+            if (approximatesPhongSpecularStrength && group.Key == "specular-factor")
+            {
+                continue;
+            }
+
             var description = string.Join(" ", group.Select(issue => issue.Description));
             if (group.Key == "ambient-color")
                 Add(rows, index, "material/source/ambient-color", ModelFidelityOutcome.Degraded,
@@ -837,12 +910,14 @@ internal static class ModelGltfMaterials
     /// </param>
     /// <param name="omittedImages">Unresolved source images whose bindings the planned material omits, or null.</param>
     /// <param name="preparedScalarImageIndex">Optional scalar output whose original sampler and UV operation are retained.</param>
+    /// <param name="phongSpecularColor">Optional approximate HDR F0 color; its scalar weight is one.</param>
     /// <returns>A new source-free material with all standard channels retained except explicitly omitted bindings.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     private static SceneMaterial Clone(SceneMaterial source, Func<SceneTextureBinding, SceneTextureBinding>? remap,
         SceneAlphaMode alphaMode, float alphaCutoff, bool doubleSided, float roughness, int? preparedNormalImageIndex,
         (Vector4 Color, SceneTextureBinding? Texture)? baseOverride, CancellationToken cancellationToken,
-        bool packSpecular = false, IReadOnlySet<int>? omittedImages = null, int? preparedScalarImageIndex = null)
+        bool packSpecular = false, IReadOnlySet<int>? omittedImages = null, int? preparedScalarImageIndex = null,
+        Vector3? phongSpecularColor = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var normal = Map(source.NormalTexture, remap, cancellationToken, omittedImages);
@@ -876,9 +951,9 @@ internal static class ModelGltfMaterials
             ClearcoatTexture = Map(source.ClearcoatTexture, remap, cancellationToken, omittedImages),
             ClearcoatRoughnessTexture = Map(source.ClearcoatRoughnessTexture, remap, cancellationToken, omittedImages),
             ClearcoatNormalTexture = Map(source.ClearcoatNormalTexture, remap, cancellationToken, omittedImages),
-            SpecularTexture = specular, SpecularFactor = source.SpecularFactor,
+            SpecularTexture = specular, SpecularFactor = phongSpecularColor is not null ? 1 : source.SpecularFactor,
             SpecularColorTexture = Map(source.SpecularColorTexture, remap, cancellationToken, omittedImages),
-            SpecularColorFactor = source.SpecularColorFactor,
+            SpecularColorFactor = phongSpecularColor ?? source.SpecularColorFactor,
             OcclusionTexture = Map(source.OcclusionTexture, remap, cancellationToken, omittedImages),
             OcclusionStrength = source.OcclusionStrength,
             EmissiveTexture = Map(source.EmissiveTexture, remap, cancellationToken, omittedImages),

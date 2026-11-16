@@ -157,6 +157,39 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
         Assert.Equal(3, Analyze(phong, phongPlan, ScenePropertyKind.MaterialSpecularColor).Width);
     }
 
+    /// <summary>A constant Phong fold keeps independent specular mask UV animation and its exact source occurrence.</summary>
+    /// <param name="kind">An independently transported specular sampling property.</param>
+    [Theory]
+    [InlineData(ScenePropertyKind.LayerOffsetU)]
+    [InlineData(ScenePropertyKind.LayerOffsetV)]
+    [InlineData(ScenePropertyKind.LayerScaleU)]
+    [InlineData(ScenePropertyKind.LayerScaleV)]
+    [InlineData(ScenePropertyKind.LayerRotation)]
+    public void ApproximatePhongStrengthRetainsIndependentMaskAnimation(ScenePropertyKind kind)
+    {
+        var material = SceneMaterial.FromSource("HDR Phong", new SceneMaterialSource(Vector4.One, false,
+            SceneLightingModel.Phong, [Layer(SceneTextureLayerRole.Specular, alphaChannel: SceneTextureChannel.Red)],
+            specularFactor: 3), State());
+        var plan = Plan(material);
+        Assert.True(plan.ApproximatesPhongSpecularStrength);
+        var proof = Analyze(material, plan, kind, 0);
+        Assert.Equal(0, proof.SourceLayerIndex);
+        Assert.Equal(material.Layers[0].Binding, proof.Binding);
+        Assert.Equal(new SceneTextureLayerComponentProjection(true, 1), proof.GetComponent(0));
+        Assert.Equal(3, Analyze(material, plan, ScenePropertyKind.MaterialBaseColor).Width);
+    }
+
+    /// <summary>Source color curves cannot overwrite the static strength folded into portable specular RGB.</summary>
+    [Fact]
+    public void ApproximatePhongStrengthRefusesCoupledColorAnimation()
+    {
+        var material = SceneMaterial.FromSource("HDR Phong", new SceneMaterialSource(Vector4.One, false,
+            SceneLightingModel.Phong, specularFactor: 3), State());
+        var plan = Plan(material);
+        Assert.True(plan.ApproximatesPhongSpecularStrength);
+        Assert.Throws<NotSupportedException>(() => Analyze(material, plan, ScenePropertyKind.MaterialSpecularColor));
+    }
+
     /// <summary>Even zero source strength does not make normalized HDR emission color independent from its multiplier.</summary>
     [Fact]
     public void EmissionNormalizationCannotHideBehindZeroStrength()

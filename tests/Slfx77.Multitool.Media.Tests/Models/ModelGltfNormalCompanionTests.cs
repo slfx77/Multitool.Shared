@@ -20,6 +20,65 @@ public sealed class ModelGltfNormalCompanionTests
 {
     private const long ImageBudget = 128L * 1024 * 1024;
 
+    /// <summary>Saved GLB keeps the static Phong coefficient in HDR color and independently packs its red mask.</summary>
+    /// <param name="lightingModel">The source lighting model permitting approximate PBR conversion.</param>
+    [Theory]
+    [InlineData(SceneLightingModel.Phong)]
+    [InlineData(SceneLightingModel.BlinnPhong)]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S3877",
+        Justification = "Recursive cleanup must reject an invalid temporary-directory boundary.")]
+    public async Task HighPhongStrengthSurvivesPublicationWithIndependentScalarMask(SceneLightingModel lightingModel)
+    {
+        var color = new Vector3(.5f, .25f, 1f);
+        var source = Fixture(SceneTextureChannel.Red, lightingModel: lightingModel, specularFactor: 3,
+            specularColor: color);
+        var original = source.Materials[0];
+        var registry = new ModelWriterRegistry([new ModelGlbWriter(ImageBudget)]);
+        var options = new ModelConvertOptions();
+        var environment = await registry.PreflightAsync(options, TestContext.Current.CancellationToken);
+        var plan = registry.Plan(source, environment, options, TestContext.Current.CancellationToken);
+        const string prefix = "mt-phong-companion-";
+        var directory = Directory.CreateTempSubdirectory(prefix).FullName;
+        try
+        {
+            var output = Path.Combine(directory, "phong.glb");
+            var result = await registry.WriteAsync(new ModelWriteRequest(plan, output),
+                TestContext.Current.CancellationToken);
+            Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+            var graph = ModelRoot.Load(output);
+            var material = Assert.Single(graph.LogicalMaterials);
+            var json = JsonNode.Parse(graph.GetJsonPreview())!;
+            var extension = json["materials"]![0]!["extensions"]!["KHR_materials_specular"]!;
+            Assert.Equal(1f, extension["specularFactor"]?.GetValue<float>() ?? 1f);
+            Assert.Equal(1.5f, extension["specularColorFactor"]![0]!.GetValue<float>());
+            Assert.Equal(.75f, extension["specularColorFactor"]![1]!.GetValue<float>());
+            Assert.Equal(3f, extension["specularColorFactor"]![2]!.GetValue<float>());
+            var scalar = material.FindChannel("SpecularFactor")!.Value;
+            Assert.Equal(new Rgba32(19, 53, 107, 19), Pixel(scalar.Texture!.PrimaryImage.Content.Content.ToArray()));
+            var normal = material.FindChannel("Normal")!.Value;
+            Assert.NotSame(normal.Texture!.PrimaryImage, scalar.Texture.PrimaryImage);
+            Assert.Equal(new Rgba32(11, 233, 33, 44), Pixel(normal.Texture.PrimaryImage.Content.Content.ToArray()));
+            Assert.Contains(result.Fidelity.Rows, row => row.FeatureId == "material/source/specular-factor" &&
+                                                        row.Outcome == ModelFidelityOutcome.Degraded);
+            Assert.Equal(0, result.Fidelity.PendingCount);
+            Assert.Same(original, source.Materials[0]);
+            Assert.Equal(3f, original.Source!.SpecularFactor);
+            Assert.Equal(color, original.Source.SpecularColor);
+            Assert.Equal(SceneTextureChannel.Red, original.Layers[1].Swizzle.Alpha);
+            Assert.Equal(new Rgba32(19, 53, 107, 197), Pixel(source.Images[1].CopyContent()));
+        }
+        finally
+        {
+            var resolved = Path.GetFullPath(directory);
+            var temporaryRoot = Path.GetFullPath(Path.GetTempPath())
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (!resolved.StartsWith(temporaryRoot, StringComparison.OrdinalIgnoreCase) ||
+                !Path.GetFileName(resolved).StartsWith(prefix, StringComparison.Ordinal))
+                throw new InvalidOperationException("Refusing cleanup outside this test's temporary directory.");
+            Directory.Delete(resolved, true);
+        }
+    }
+
     /// <summary>
     ///     Selected companion samples reach alpha while normal RGB, scalar factors, and original declarations remain
     ///     independent.
@@ -263,10 +322,15 @@ public sealed class ModelGltfNormalCompanionTests
     /// <param name="specularBinding">Optional different sampling for the scalar layer.</param>
     /// <param name="greenProvenance">Evidence for the explicitly retained downward normal convention.</param>
     /// <param name="scalarImage">Optional owned scalar image with discriminating dimensions or component precision.</param>
+    /// <param name="lightingModel">The declared source lighting model.</param>
+    /// <param name="specularFactor">The original source scalar before writer conversion.</param>
+    /// <param name="specularColor">Optional original source RGB factor.</param>
     /// <returns>A drawn triangle with exact source identities and small owned PNG inputs.</returns>
     private static ModelDocument Fixture(SceneTextureChannel channel, bool includeSpecularColor = false,
         SceneTextureBinding? specularBinding = null,
-        SceneValueProvenance greenProvenance = SceneValueProvenance.Authored, SceneImage? scalarImage = null)
+        SceneValueProvenance greenProvenance = SceneValueProvenance.Authored, SceneImage? scalarImage = null,
+        SceneLightingModel lightingModel = SceneLightingModel.Lambert, float specularFactor = .25f,
+        Vector3? specularColor = null)
     {
         var layers = new List<SceneTextureLayer>
         {
@@ -280,7 +344,7 @@ public sealed class ModelGltfNormalCompanionTests
         var state = new SceneRenderState(new SceneBlendState(replace, replace, false),
             new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false));
         var material = SceneMaterial.FromSource("explicit companion", new SceneMaterialSource(Vector4.One, false,
-            SceneLightingModel.Lambert, layers, specularFactor: .25f,
+            lightingModel, layers, specularColor: specularColor, specularFactor: specularFactor,
             normalGreen: new SceneNormalGreenConvention(SceneNormalGreen.Down, greenProvenance)), state);
         SceneVertex[] vertices =
         [

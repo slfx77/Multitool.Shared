@@ -30,6 +30,20 @@ parity and reader/visual fidelity remain outstanding. Admitted Euler conversion 
 now recorded in [Euler export](scene-euler-export.md). The native renderer has
 separate admission in [native-animated-properties.md](native-animated-properties.md).
 
+Static source-declared Phong and Blinn-Phong materials with specular strength above
+one can use an approximate GLB conversion: unit specular strength and the original
+strength multiplied into the projected specular RGB. The independent scalar mask
+still samples its declared channel. Original source declarations remain unchanged.
+The [Khronos specular extension](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_specular)
+allows HDR color factors, but clamps their F0 contribution and uses a different
+grazing-angle response. This conversion is reported as Degraded because no
+numerical BRDF error bound is established; it does not
+establish equivalent highlights or game rendering. Nonfinite/overflowing results,
+unsupported layer equations, authored PBR values outside the scalar domain, and
+coupled animated specular-color factors remain refused. Existing unit-range
+strengths keep their previous representation. Independent mask UV animation
+retains its existing binding and channel-conversion checks.
+
 Node visibility (cut-1b writer gaps, unbuilt) is lowered by `ModelGltfVisibilityChannels`: each animated node
 carries a `KHR_node_visibility` extension object at its rest value (visible, the schema default, so SharpGLTF writes
 the object without the field) and one `KHR_animation_pointer` channel on

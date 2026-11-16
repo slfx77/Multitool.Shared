@@ -159,6 +159,170 @@ public sealed class ModelGltfMaterialTests
         Assert.Null(output.RenderState);
     }
 
+    /// <summary>HDR source strength receives explicit approximate F0 transport without changing the exact source.</summary>
+    /// <param name="lighting">The declared source response already requiring PBR approximation.</param>
+    [Theory]
+    [InlineData(SceneLightingModel.Phong)]
+    [InlineData(SceneLightingModel.BlinnPhong)]
+    public void StaticPhongStrengthUsesHdrColorAndUnitScalar(SceneLightingModel lighting)
+    {
+        var source = SceneMaterial.FromSource("HDR specular", new SceneMaterialSource(Vector4.One, false,
+            lighting, specularColor: new Vector3(.5f, .25f, 1), specularFactor: 3, glossiness: 30), DisabledState());
+        var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
+
+        Assert.True(plan.IsSupported);
+        Assert.True(plan.RequiresDocumentLightingApproximation);
+        Assert.True(plan.ApproximatesPhongSpecularStrength);
+        Assert.Equal(1f, plan.PortableMaterial.SpecularFactor);
+        Assert.Equal(new Vector3(1.5f, .75f, 3), plan.PortableMaterial.SpecularColorFactor);
+        var row = Assert.Single(plan.Fidelity, row => row.FeatureId == "material/source/specular-factor");
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+        Assert.Equal("material.phong-strength-to-f0-color", row.ReasonCode);
+        Assert.Contains("clamps F0", row.Description);
+        Assert.Contains("F90", row.Description);
+        Assert.Contains("not preserved", row.Description);
+        Assert.Same(source, plan.Source);
+        Assert.Equal(3f, source.Source!.SpecularFactor);
+        Assert.Equal(new Vector3(.5f, .25f, 1), source.Source.SpecularColor);
+        var output = ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(plan.PortableMaterial.SpecularColorFactor, output.SpecularColorFactor);
+        Assert.Equal(1f, output.SpecularFactor);
+    }
+
+    /// <summary>Existing unit-domain strength keeps its independent scalar and color without the new approximation.</summary>
+    /// <param name="strength">A source factor in the already supported domain.</param>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(.625f)]
+    [InlineData(1f)]
+    public void UnitPhongStrengthKeepsExistingTransport(float strength)
+    {
+        var source = SceneMaterial.FromSource("unit", new SceneMaterialSource(Vector4.One, false,
+            SceneLightingModel.Phong, specularColor: new Vector3(.5f), specularFactor: strength), DisabledState());
+        var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
+        Assert.True(plan.IsSupported);
+        Assert.False(plan.ApproximatesPhongSpecularStrength);
+        Assert.Equal(strength, plan.PortableMaterial.SpecularFactor);
+        Assert.Equal(new Vector3(.5f), plan.PortableMaterial.SpecularColorFactor);
+        Assert.DoesNotContain(plan.Fidelity, row => row.ReasonCode == "material.phong-strength-to-f0-color");
+    }
+
+    /// <summary>Authored PBR and source-free factors do not acquire the source-Phong approximation.</summary>
+    /// <param name="sourceBacked">Whether the invalid PBR scalar belongs to an explicit source declaration.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void NonPhongHdrStrengthKeepsExistingRefusal(bool sourceBacked)
+    {
+        var material = sourceBacked
+            ? SceneMaterial.FromSource("PBR", new SceneMaterialSource(Vector4.One, false,
+                SceneLightingModel.MetallicRoughness, specularFactor: 3), DisabledState())
+            : new SceneMaterial("ordinary", Vector4.One, unlit: false) { SpecularFactor = 3 };
+        var plan = ModelGltfMaterials.Plan(Document(material), 0, TestContext.Current.CancellationToken);
+        Assert.False(plan.IsSupported);
+        Assert.False(plan.ApproximatesPhongSpecularStrength);
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>Negative source values and a finite-input HDR product overflow remain refusals.</summary>
+    /// <param name="failure">The invalid source domain or product.</param>
+    [Theory]
+    [InlineData("negative strength")]
+    [InlineData("negative color")]
+    [InlineData("overflow")]
+    public void InvalidPhongStrengthCannotBeHiddenByColorLowering(string failure)
+    {
+        var color = failure switch
+        {
+            "negative color" => new Vector3(-.5f, 1, 1),
+            "overflow" => new Vector3(float.MaxValue, 1, 1),
+            _ => Vector3.One
+        };
+        var source = SceneMaterial.FromSource("invalid", new SceneMaterialSource(Vector4.One, false,
+            SceneLightingModel.BlinnPhong, specularColor: color,
+            specularFactor: failure == "negative strength" ? -3 : 3), DisabledState());
+        var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
+        Assert.False(plan.IsSupported);
+        Assert.False(plan.ApproximatesPhongSpecularStrength);
+        Assert.Contains(plan.Limitations, row => row.FeatureId == "material/source/specular-factor");
+    }
+
+    /// <summary>The source boundary continues rejecting nonfinite strength and color before any material plan exists.</summary>
+    /// <param name="value">A nonfinite input value.</param>
+    [Theory]
+    [InlineData(float.NaN)]
+    [InlineData(float.PositiveInfinity)]
+    [InlineData(float.NegativeInfinity)]
+    public void NonfinitePhongInputsRemainInvalid(float value)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneMaterialSource(Vector4.One, false,
+            SceneLightingModel.Phong, specularFactor: value));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneMaterialSource(Vector4.One, false,
+            SceneLightingModel.Phong, specularFactor: 3, specularColor: new Vector3(value, 1, 1)));
+    }
+
+    /// <summary>Only a unique unclamped unit mask can use raw source strength as the static scalar coefficient.</summary>
+    /// <param name="failure">The source layer dependency that must not be erased by alpha routing.</param>
+    [Theory]
+    [InlineData("color layer")]
+    [InlineData("duplicate")]
+    [InlineData("equation clamp")]
+    [InlineData("result clamp")]
+    [InlineData("scale")]
+    [InlineData("sample clamp")]
+    [InlineData("vertex factor")]
+    [InlineData("generated coordinates")]
+    public void ComplexPhongMasksKeepTheirRefusal(string failure)
+    {
+        var multiply = Layer(SceneTextureLayerRole.Specular, new SceneTextureBinding(0, 0)).AlphaOp;
+        var equation = failure == "equation clamp"
+            ? new SceneBlendEquation(multiply.SourceFactor, multiply.DestinationFactor, clamp: true)
+            : multiply;
+        var generator = failure == "generated coordinates"
+            ? new SceneTextureCoordinateGenerator(SceneTextureCoordinateGeneratorKind.ViewSphereScreen, "normal",
+                Vector2.Zero, 1, Vector2.One, Vector2.One, Vector2.One,
+                SceneTextureCoordinateInterpolation.ScreenLinear,
+                new SceneMaterialRule("test", SceneValueProvenance.Authored))
+            : null;
+        var layer = new SceneTextureLayer(SceneTextureLayerRole.Specular, new SceneTextureBinding(0, 0),
+            new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Green,
+                SceneTextureChannel.Blue, SceneTextureChannel.Red), multiply, equation,
+            failure == "scale" ? new Vector4(2) : Vector4.One, Vector4.One,
+            failure == "result clamp", generator,
+            failure == "vertex factor" ? new SceneVertexAttributeSelection(null, 0, 4) : null,
+            failure == "sample clamp");
+        var layers = new List<SceneTextureLayer> { layer };
+        if (failure == "duplicate")
+        {
+            layers.Add(layer);
+        }
+        if (failure == "color layer")
+        {
+            layers.Add(Layer(SceneTextureLayerRole.SpecularColor, new SceneTextureBinding(1, 0)));
+        }
+        var source = SceneMaterial.FromSource("layered", new SceneMaterialSource(Vector4.One, false,
+            SceneLightingModel.Phong, layers, specularFactor: 3), DisabledState());
+        var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
+        Assert.False(plan.IsSupported);
+        Assert.False(plan.ApproximatesPhongSpecularStrength);
+    }
+
+    /// <summary>A replacement mask ignores raw source strength and must not spuriously multiply specular color.</summary>
+    [Fact]
+    public void ReplacingPhongMaskDoesNotUseIgnoredSourceStrength()
+    {
+        var layer = new SceneTextureLayer(SceneTextureLayerRole.Specular, new SceneTextureBinding(0, 0),
+            SceneTextureSwizzle.Identity, Replace(), Replace(), Vector4.One, Vector4.One);
+        var source = SceneMaterial.FromSource("replacement", new SceneMaterialSource(Vector4.One, false,
+            SceneLightingModel.Phong, [layer], specularFactor: 3), DisabledState());
+        var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
+        Assert.True(plan.IsSupported);
+        Assert.False(plan.ApproximatesPhongSpecularStrength);
+        Assert.Equal(1f, plan.PortableMaterial.SpecularFactor);
+        Assert.Equal(Vector3.One, plan.PortableMaterial.SpecularColorFactor);
+    }
+
     /// <summary>Only the declared normalized eight-bit strict threshold uses the half-step conversion.</summary>
     /// <param name="raw">The original eight-bit threshold.</param>
     [Theory]

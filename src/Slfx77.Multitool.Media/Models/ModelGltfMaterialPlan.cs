@@ -24,10 +24,12 @@ internal sealed class ModelGltfMaterialPlan
     /// <param name="limitations">Owned blocking rows; degraded but admitted defaults need not block writing.</param>
     /// <param name="blendPlan">Optional RGB blend recipe resolved separately for each primitive's color domain.</param>
     /// <param name="scalarAlphaPlan">Optional independent scalar-channel conversion retaining its source occurrence.</param>
+    /// <param name="approximatesPhongSpecularStrength">Whether static source strength is approximated by HDR F0 color.</param>
     internal ModelGltfMaterialPlan(SceneMaterial source, int materialIndex, SceneMaterial portableMaterial,
         ModelGltfNormalMapPlan? normalMapPlan, bool requiresDocumentLightingApproximation,
         IReadOnlyList<ModelFidelityRow> fidelity, IReadOnlyList<ModelFidelityRow> limitations,
-        ModelGltfBlendPlan? blendPlan = null, ModelGltfScalarAlphaPlan? scalarAlphaPlan = null)
+        ModelGltfBlendPlan? blendPlan = null, ModelGltfScalarAlphaPlan? scalarAlphaPlan = null,
+        bool approximatesPhongSpecularStrength = false)
     {
         Source = source;
         MaterialIndex = materialIndex;
@@ -38,6 +40,7 @@ internal sealed class ModelGltfMaterialPlan
         Limitations = limitations;
         BlendPlan = blendPlan;
         ScalarAlphaPlan = scalarAlphaPlan;
+        ApproximatesPhongSpecularStrength = approximatesPhongSpecularStrength;
     }
 
     /// <summary>The original source material, retained without mutation or attached live resources.</summary>
@@ -60,6 +63,9 @@ internal sealed class ModelGltfMaterialPlan
 
     /// <summary>Whether the enclosing writer must account once for lit source Phong/Blinn-Phong becoming PBR.</summary>
     internal bool RequiresDocumentLightingApproximation { get; }
+
+    /// <summary>Whether static Phong strength is approximated through F0 color; coupled specular animation is not admitted.</summary>
+    internal bool ApproximatesPhongSpecularStrength { get; }
 
     /// <summary>Whether every material conversion is implemented, apart from separately planned normal and scalar pixels.</summary>
     internal bool IsSupported => Limitations.Count == 0;

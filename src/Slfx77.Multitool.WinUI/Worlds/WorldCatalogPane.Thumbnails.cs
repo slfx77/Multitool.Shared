@@ -130,8 +130,8 @@ internal sealed partial class WorldCatalogPane
             {
                 item = new WorldCatalogThumbnailItem
                 {
-                    Reference = entry, DisplayName = entry.Label, Description = provider.Description,
-                    Groups = catalog.GetGroupPath(entry.Id).ToArray(),
+                    Reference = entry,
+                    DisplayName = string.IsNullOrWhiteSpace(entry.Label) ? entry.Id : entry.Label,
                     SupportsArtwork = provider.CanRender(entry)
                 };
                 item.SetStrings(_strings);

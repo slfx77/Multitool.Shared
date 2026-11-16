@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Worlds;
@@ -35,7 +36,8 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 ///     factory the host is 2D only. The 3D view's status line shows the presenter's first warning note
 ///     (<see cref="IWorldScenePresenter.Notes" />), such as models that could not be loaded, while no load failure or
 ///     panel
-///     error of the host owns the line; information notes are never shown and nothing is drawn over the scene. Dispose
+///     error of the host owns the line; information notes are never shown. Only an explicit consumer cover supplied through
+///     <see cref="SetSceneCover" /> is drawn over the scene. Dispose
 ///     with <see cref="DisposeAsync" /> before the window's graphics retire.
 /// </remarks>
 [GeneratedWinRTExposedType]
@@ -112,6 +114,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private readonly List<CancellationTokenSource> _retiredCancellations = [];
     private readonly ComboBoxItem _scene3DItem = new() { Tag = WorldViewerMode.Scene3D };
     private readonly ContentControl _sceneHost = Slot();
+    private readonly WorldSceneCoverPanel _sceneCover;
     private readonly MapInspectionPanel _sceneInspection;
     private readonly WorldViewerSession _session = new();
     private readonly SelectorBarItem _settingsItem = new();
@@ -164,6 +167,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _sceneInspection = new MapInspectionPanel(() => { }, () => SelectElement(null));
         Map = new MapPreviewControl { ViewOptions = _mapOptions };
         _mapSettings.Bind(Map);
+        _sceneCover = new WorldSceneCoverPanel(_sceneHost);
         BuildLayout();
         _panelCollapse = new PanelCollapseController(_panelColumn, _panelSplitter, _panelCard, _panelStrip,
             _collapsePanelButton, _expandPanelButton);
@@ -265,6 +269,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         if (_disposal is not null && (!_disposal.IsFaulted || !_retryThumbnailDisposal))
             return new ValueTask(_disposal);
         _disposed = true;
+        _sceneCover.SetCover(null);
+        _sceneCover.SetCoverVisible(false);
         EntryChanged = null;
         ModeChanged = null;
         SelectionChanged = null;
@@ -340,6 +346,55 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _sceneFactory = factory;
+    }
+
+    /// <summary>Shows a borrowed application element over the current entry's 3D scene without rebinding its presenter.</summary>
+    /// <param name="cover">An unparented element, the already attached cover, or null to detach it.</param>
+    /// <remarks>
+    ///     Call on the owning UI thread. The cover is clipped to the scene rectangle and cannot enlarge it; its own
+    ///     alignment, visibility, hit testing, focus and resources remain application-owned. This method neither moves
+    ///     focus nor pauses native rendering. Native captures and exports still contain the underlying scene, not this
+    ///     XAML cover. The cover is hidden in 2D or while the host is inactive, retained across same-entry view and panel
+    ///     changes, and detached on entry/source retirement or disposal. Reinstall entry-specific content from
+    ///     <see cref="EntryChanged" />. Replacement and detachment never dispose the borrowed element.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The caller is not on the owning UI thread.</exception>
+    /// <exception cref="ObjectDisposedException">The host was disposed.</exception>
+    /// <exception cref="ArgumentException">The element already has a parent, is the host, or contains the host.</exception>
+    public void SetSceneCover(FrameworkElement? cover)
+    {
+        if (!DispatcherQueue.HasThreadAccess)
+        {
+            throw new InvalidOperationException("Scene covers must be changed on the owning UI thread.");
+        }
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (ReferenceEquals(cover, _sceneCover.Cover))
+        {
+            return;
+        }
+        if (cover is not null)
+        {
+            if (cover.Parent is not null || VisualTreeHelper.GetParent(cover) is not null)
+            {
+                throw new ArgumentException("A scene cover must not already have a parent.", nameof(cover));
+            }
+            for (DependencyObject? ancestor = this; ancestor is not null;
+                 ancestor = (ancestor as FrameworkElement)?.Parent ?? VisualTreeHelper.GetParent(ancestor))
+            {
+                if (ReferenceEquals(cover, ancestor))
+                {
+                    throw new ArgumentException("A scene cover cannot contain its host.", nameof(cover));
+                }
+            }
+        }
+        _sceneCover.SetCover(cover);
+        UpdateSceneCover();
+    }
+
+    /// <summary>Updates only the cover's wrapper, preserving the presenter's input and presentation activity.</summary>
+    private void UpdateSceneCover()
+    {
+        _sceneCover.SetCoverVisible(_active && _session.Entry is not null && _session.View == WorldCapabilities.Scene3D);
     }
 
     /// <summary>Sets the consumer's side-panel content provider, or null for the host's own content only.</summary>
@@ -492,7 +547,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         toolbar.Children.Add(_status);
         var views = new Grid();
         views.Children.Add(Map);
-        views.Children.Add(_sceneHost);
+        views.Children.Add(_sceneCover);
         views.Children.Add(_placeholder);
         var viewer = new Grid { RowSpacing = 8 };
         viewer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -636,7 +691,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _inspectionContent = null;
         UpdateView();
         EntryChanged?.Invoke(this, new WorldEntryChangedEventArgs(entry, previous, Mode));
-        var label = WorldCatalogFilter.FormatEntryLabel(entry, _strings);
+        var label = WorldCatalogFilter.FormatEntryCaption(entry, _strings);
         try
         {
             if (entry.HasMap2D)
@@ -707,7 +762,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     {
         if (_session.Entry is not { } entry || _source is not { } source || _sceneRequested) return false;
         _sceneRequested = true;
-        var label = WorldCatalogFilter.FormatEntryLabel(entry, _strings);
+        var label = WorldCatalogFilter.FormatEntryCaption(entry, _strings);
         try
         {
             SetViewStatus(WorldCapabilities.Scene3D, "World.SceneLoading", label);
@@ -1035,6 +1090,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         Map.Visibility = view == WorldCapabilities.Map2D ? Visibility.Visible : Visibility.Collapsed;
         Map.SetPresentationActive(_active && view == WorldCapabilities.Map2D);
         _sceneHost.Visibility = view == WorldCapabilities.Scene3D ? Visibility.Visible : Visibility.Collapsed;
+        UpdateSceneCover();
         Scene?.SetPresentationActive(_active && view == WorldCapabilities.Scene3D);
         _placeholder.Visibility = entry is null ? Visibility.Visible : Visibility.Collapsed;
         _updatingMode = true;
@@ -1288,6 +1344,8 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _retiring = true;
         try
         {
+            _sceneCover.SetCover(null);
+            _sceneCover.SetCoverVisible(false);
             Retire(ref _entryCancellation);
             MapPresentation = null;
             _mapHome = null;

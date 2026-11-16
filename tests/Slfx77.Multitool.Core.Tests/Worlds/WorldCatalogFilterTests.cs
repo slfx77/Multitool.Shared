@@ -161,6 +161,57 @@ public sealed class WorldCatalogFilterTests
         Assert.Equal("id:8", WorldCatalogFilter.FormatEntryLabel(bare, strings));
     }
 
+    /// <summary>GUI captions omit source details while those same details still participate in search.</summary>
+    [Fact]
+    public void EntryCaptionsKeepDetailsSearchableWithoutDisplayingThem()
+    {
+        var strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
+        var catalog = Catalog();
+        var town = Entry(catalog, "town");
+        Assert.Equal("Daggerfall City, 4,096", WorldCatalogFilter.FormatEntryCaption(town, strings));
+        Assert.Equal("Privateer's Hold", WorldCatalogFilter.FormatEntryCaption(Entry(catalog, "keep"), strings));
+        var filter = new WorldCatalogFilter(catalog, "DFCITY");
+        Assert.True(filter.Matches(town));
+        Assert.Same(town, Assert.Single(catalog.Entries, filter.Matches));
+        Assert.Equal("DFCITY", town.Detail);
+    }
+
+    /// <summary>A blank authored name uses the identity even when the entry has detailed source text.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void EntryCaptionsFallBackToIdentity(string name)
+    {
+        var entry = new WorldEntry("id:7", name, WorldEntryKind.Other, "g", WorldCapabilities.Map2D, 0)
+        { Detail = "Source filename and generation information" };
+        Assert.Equal("id:7", WorldCatalogFilter.FormatEntryCaption(entry, SharedStrings.Create()));
+    }
+
+    /// <summary>Counts use the selected display culture without changing the authored name.</summary>
+    [Theory]
+    [InlineData("en-US", "Place, 4,096")]
+    [InlineData("de-DE", "Place, 4.096")]
+    public void EntryCaptionCountsUseTheDisplayCulture(string culture, string expected)
+    {
+        var entry = new WorldEntry("id:8", "Place", WorldEntryKind.Other, "g", WorldCapabilities.Map2D, 0)
+        { ContentCount = 4096 };
+        Assert.Equal(expected, WorldCatalogFilter.FormatEntryCaption(entry,
+            SharedStrings.Create(CultureInfo.GetCultureInfo(culture))));
+    }
+
+    /// <summary>Unavailable entries keep a short marker while their original diagnostic remains in the source.</summary>
+    [Fact]
+    public void EntryCaptionsKeepUnavailableReasonsOutOfTheCaption()
+    {
+        const string reason = "The source file could not be read because its header is incomplete.";
+        var entry = new WorldEntry("id:9", "Place", WorldEntryKind.Other, "g", WorldCapabilities.None, 0)
+        { UnavailableReason = reason };
+        var strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
+        Assert.Equal("Place: no map linked", WorldCatalogFilter.FormatEntryCaption(entry, strings));
+        Assert.Equal(reason, entry.UnavailableReason);
+        Assert.Equal("Place: " + reason, WorldCatalogFilter.FormatEntryLabel(entry, strings));
+    }
+
     /// <summary>Group labels prefer their shared resource, then their label, then their identity.</summary>
     [Fact]
     public void GroupLabelsResolveResourcesFirst()

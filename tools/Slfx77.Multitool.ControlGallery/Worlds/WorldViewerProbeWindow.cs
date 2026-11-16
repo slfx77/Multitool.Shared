@@ -61,7 +61,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     [
         "World.Host", "World.Catalog", "World.Catalog.Search", "World.Catalog.Tree", "World.CatalogSplitter",
         "World.PanelSplitter", "World.ViewMode", "World.Status", "World.Map", "World.Panels", "World.Scene",
-        "WorldScene.Viewport", "World.InspectorPanel", "World.InspectorPanel.Expand", "World.InspectorPanel.Collapse"
+        "WorldScene.Viewport", "World.SceneCover", "World.InspectorPanel", "World.InspectorPanel.Expand", "World.InspectorPanel.Collapse"
     ];
 
     private static readonly IStringCatalog English = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
@@ -432,7 +432,11 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     private async Task CheckEntriesAsync()
     {
         var viewMode = Require<ComboBox>("World.ViewMode");
+        var retiredCover = new Border();
+        _host.SetSceneCover(retiredCover);
         var plain = await _host.SelectEntryAsync("plain");
+        _trace.Check("scene-cover-entry-retirement-detaches", retiredCover.Parent is null &&
+            Require<Border>("World.SceneCover").Child is null);
         _trace.Check("map-only-entry-hides-view-choice",
             plain && _host.CurrentEntry?.Id == "plain" && viewMode.Visibility == Visibility.Collapsed);
         var failed = await _host.SelectEntryAsync("fails");
@@ -546,6 +550,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             Format($"state={presenter.SceneView.Snapshot.State}; failure={presenter.SceneView.Snapshot.Failure?.Message}"));
 
         await CheckPresenterFramingAsync(presenter);
+        await CheckSceneCoverAsync(presenter);
 
         var current = presenter.CaptureCamera() ?? throw new InvalidOperationException("The 3D camera is unbound.");
         var moved = new CameraNavigationState(new Vector3(6000, -2500, 400), new Vector3(6000, -2400, 380),
@@ -571,6 +576,160 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         _trace.Check("inspector-stays-collapsed-on-2d-return",
             back && Require<Border>("World.InspectorPanel.Content").Visibility == Visibility.Collapsed);
         await SetInspectorCollapsedAsync(false);
+    }
+
+    /// <summary>Exercises a borrowed cover without changing scene ownership, viewport sizing or native capture content.</summary>
+    /// <param name="presenter">The mounted town presenter after its framing checks restored the default layout.</param>
+    /// <returns>Completion after removing the cover and restoring the camera and inspector.</returns>
+    private async Task CheckSceneCoverAsync(NativeWorldScenePresenter presenter)
+    {
+        var view = presenter.SceneView;
+        var input = presenter.CameraInput ?? throw new InvalidOperationException("The cover probe requires bound camera input.");
+        var original = presenter.CaptureCamera() ?? throw new InvalidOperationException("The cover probe requires a camera.");
+        var before = view.Snapshot;
+        var capture = view.CaptureState();
+        var binding = input.BindingIdentity;
+        var slot = Require<Border>("World.SceneCover");
+        var ownClip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, 8192, 8192) };
+        var cover = new Border
+        {
+            Width = 8192,
+            Height = 8192,
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Magenta),
+            Clip = ownClip
+        };
+        try
+        {
+            _host.SetSceneCover(cover);
+            _host.UpdateLayout();
+            _trace.Check("scene-cover-attaches-without-rebinding",
+                ReferenceEquals(slot.Child, cover) && slot.Visibility == Visibility.Visible &&
+                ReferenceEquals(_host.Scene, presenter) && ReferenceEquals(view.Snapshot.Document, before.Document) &&
+                view.Snapshot.RequestIdentity == before.RequestIdentity && input.BindingIdentity == binding &&
+                presenter.CaptureCamera()?.Pose.Position == original.Pose.Position &&
+                presenter.CaptureCamera()?.Pose.Forward == original.Pose.Forward && view.CaptureState().Width == capture.Width &&
+                view.CaptureState().Height == capture.Height);
+            _trace.Check("scene-cover-overflow-is-clipped-without-mutating-child",
+                slot.Clip is RectangleGeometry clip && clip.Rect.Width == slot.ActualWidth &&
+                clip.Rect.Height == slot.ActualHeight && slot.ActualWidth < cover.Width && slot.ActualHeight < cover.Height &&
+                ReferenceEquals(cover.Clip, ownClip) && cover.IsHitTestVisible);
+            var bitmap = new RenderTargetBitmap();
+            await bitmap.RenderAsync(slot, 32, 32);
+            var pixels = (await bitmap.GetPixelsAsync()).ToArray();
+            var opaqueMagenta = pixels.Length != 0;
+            for (var offset = 0; offset < pixels.Length; offset += 4)
+            {
+                opaqueMagenta &= pixels[offset] == 255 && pixels[offset + 1] == 0 &&
+                    pixels[offset + 2] == 255 && pixels[offset + 3] == 255;
+            }
+            _trace.Check("scene-cover-renders-borrowed-content", opaqueMagenta);
+            _host.SetSceneCover(cover);
+            _trace.Check("scene-cover-same-instance-is-idempotent",
+                ReferenceEquals(slot.Child, cover) && input.BindingIdentity == binding);
+
+            var parented = new Border();
+            var parent = new Grid();
+            parent.Children.Add(parented);
+            _trace.Check("scene-cover-invalid-parent-is-atomic", Refuses(parented) && ReferenceEquals(parented.Parent, parent));
+            _trace.Check("scene-cover-self-and-ancestor-are-refused", Refuses(_host) && Refuses(_root));
+            parent.Children.Clear();
+            var crossThreadRefused = await Task.Run(() =>
+            {
+                try
+                {
+                    _host.SetSceneCover(parented);
+                    return false;
+                }
+                catch (InvalidOperationException)
+                {
+                    return true;
+                }
+            });
+            _trace.Check("scene-cover-requires-owning-thread", crossThreadRefused && ReferenceEquals(slot.Child, cover));
+
+            var replacement = new Border();
+            _host.SetSceneCover(replacement);
+            _trace.Check("scene-cover-replacement-releases-borrowed-child", cover.Parent is null &&
+                ReferenceEquals(slot.Child, replacement) && input.BindingIdentity == binding);
+            _host.SetSceneCover(null);
+            _trace.Check("scene-cover-null-detaches", replacement.Parent is null && slot.Child is null &&
+                slot.Visibility == Visibility.Collapsed && input.BindingIdentity == binding);
+            _host.SetSceneCover(cover);
+            _host.SetPresentationActive(false);
+            _trace.Check("scene-cover-hides-with-inactive-host", slot.Visibility == Visibility.Collapsed &&
+                ReferenceEquals(slot.Child, cover));
+            _host.SetPresentationActive(true);
+            _trace.Check("scene-cover-restores-with-active-host", slot.Visibility == Visibility.Visible &&
+                ReferenceEquals(slot.Child, cover));
+
+            var map = _host.TrySetMode(WorldViewerMode.Map2D);
+            _trace.Check("scene-cover-hides-in-2d", map && slot.Visibility == Visibility.Collapsed &&
+                ReferenceEquals(slot.Child, cover));
+            var scene = _host.TrySetMode(WorldViewerMode.Scene3D);
+            _trace.Check("scene-cover-restores-in-3d", scene && slot.Visibility == Visibility.Visible &&
+                ReferenceEquals(slot.Child, cover) && ReferenceEquals(_host.Scene, presenter) &&
+                ReferenceEquals(presenter.CameraInput, input));
+            await SetInspectorCollapsedAsync(false);
+            Select(Require<SelectorBarItem>("World.Panel.Inspection"));
+            Select(Require<SelectorBarItem>("World.Panel.Settings"));
+            await SetInspectorCollapsedAsync(true);
+            _trace.Check("scene-cover-survives-inspector-and-settings", ReferenceEquals(slot.Child, cover) &&
+                slot.Visibility == Visibility.Visible && ReferenceEquals(_host.Scene, presenter));
+
+            var moved = new CameraNavigationState(original.Pose.Position + new Vector3(32, 0, 0),
+                original.Pivot + new Vector3(32, 0, 0), original.Pose.Up, original.Lens, original.Limits);
+            var generation = view.Snapshot.PresentationGeneration;
+            var applied = presenter.TryApplyCamera(moved);
+            var acknowledged = await WaitUntilAsync(() => view.Snapshot is
+            { CanCapture: true, IsSourceCurrent: true, PresentedCamera: { } camera } snapshot &&
+                snapshot.PresentationGeneration > generation && snapshot.SampleRevision == snapshot.PresentedRevision &&
+                camera.Pose.Position == moved.Pose.Position);
+            _trace.Check("scene-cover-keeps-native-navigation-live", applied && acknowledged &&
+                ReferenceEquals(slot.Child, cover) && ReferenceEquals(presenter.CameraInput, input) && input.IsBound);
+            if (!applied || !acknowledged)
+            {
+                throw new InvalidOperationException("The covered scene did not acknowledge its updated camera.");
+            }
+            var native = view.CaptureFrame();
+            var nativePixels = native.Pixels.Span;
+            var underlyingScene = false;
+            for (var offset = 0; offset < nativePixels.Length; offset += 4)
+            {
+                if (nativePixels[offset] != 255 || nativePixels[offset + 1] != 0 || nativePixels[offset + 2] != 255)
+                {
+                    underlyingScene = true;
+                    break;
+                }
+            }
+            _trace.Check("scene-cover-is-not-native-capture-content", underlyingScene &&
+                native.Width == capture.Width && native.Height == capture.Height &&
+                view.CaptureState().Camera.Position == moved.Pose.Position);
+        }
+        finally
+        {
+            _host.SetSceneCover(null);
+            _host.SetPresentationActive(true);
+            _host.TrySetMode(WorldViewerMode.Scene3D);
+            await SetInspectorCollapsedAsync(true);
+            var restored = presenter.TryApplyCamera(original);
+            _trace.Check("scene-cover-restores-probe-state", restored && await WaitUntilAsync(() =>
+                view.Snapshot is { CanCapture: true, PresentedCamera: { } camera } && camera.Pose.Position == original.Pose.Position &&
+                Vector3.DistanceSquared(camera.Pose.Forward, original.Pose.Forward) < 1e-10f) &&
+                cover.Parent is null && slot.Child is null);
+        }
+
+        bool Refuses(FrameworkElement invalid)
+        {
+            try
+            {
+                _host.SetSceneCover(invalid);
+                return false;
+            }
+            catch (ArgumentException)
+            {
+                return ReferenceEquals(slot.Child, cover);
+            }
+        }
     }
 
     /// <summary>Exercises opt-in framing, actual viewport resize and retained Walk navigation on the town's real ground.</summary>
@@ -1235,7 +1394,11 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
     private async Task CheckDisposalAsync()
     {
         var changes = _entryChanges;
-        await _host.DisposeAsync();
+        var cover = new Border();
+        _host.SetSceneCover(cover);
+        var retirement = _host.DisposeAsync();
+        _trace.Check("scene-cover-disposal-detaches-synchronously", cover.Parent is null);
+        await retirement;
         _hostReleased = true;
         var refused = false;
         try
@@ -1250,6 +1413,16 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         _trace.Check("dispose-detaches",
             refused && _host.Scene is null && _host.Map.Document is null && _entryChanges == changes &&
             _graphics.LeaseCount == 0, Format($"refused={refused}; leases={_graphics.LeaseCount}"));
+        var coverRefused = false;
+        try
+        {
+            _host.SetSceneCover(cover);
+        }
+        catch (ObjectDisposedException)
+        {
+            coverRefused = true;
+        }
+        _trace.Check("scene-cover-disposed-host-refuses", coverRefused && cover.Parent is null);
         _graphics.Dispose();
         _graphicsReleased = true;
     }

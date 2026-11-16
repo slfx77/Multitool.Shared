@@ -716,6 +716,23 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   consumer's content for the selection, else the map's inspection card (2D) or a shared card
   fed by `WorldScenePresentation.DescribeElement` (3D); Export shows consumer content, else a
   placeholder.
+- `SetSceneCover(FrameworkElement? cover)` borrows an application element over the current
+  entry's scene, without changing its presenter, camera, binding or rendering activity.
+  Call it on the owning UI thread with an unparented element; the same attached instance
+  is a no-op, and null detaches it. Parented elements, the host and its ancestors are
+  rejected before replacing the old cover. The wrapper measures as the scene alone and
+  clips the cover to that rectangle, so even oversized content cannot enlarge the native
+  viewport or overlap the toolbar and inspector. The application retains its element's
+  alignment, visibility, hit testing, focus policy and resource ownership; the host does
+  not move focus or dispose the element. An interactive cover must manage its own focus;
+  a visual-only cover can opt out of hit testing.
+  The cover is visible only while this host is active and its open entry is in 3D. It
+  stays attached across same-entry 2D/3D and inspector/settings changes, and is detached
+  when the entry/source retires. Install the next entry's cover from `EntryChanged`.
+  Disposal detaches it synchronously before asynchronous retirement, including a failed
+  retirement that must be retried. Native rendering and programmatic camera updates
+  continue underneath; native captures and exports contain the underlying scene, not
+  the XAML cover. Applications need not inspect or modify the presenter's private root.
 - The host is `IAsyncDisposable`: it owns the presenters its factory returns and awaits
   their native retirement.
 - Scene warnings (October 19, 2026, an owner request: "way too much verbose information at the

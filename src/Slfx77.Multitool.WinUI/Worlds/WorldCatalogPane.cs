@@ -18,7 +18,7 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 ///     groups until the user opens one. Searching (debounced by 200 milliseconds, as the World tab's browsers are) keeps
 ///     each match with its group path and parent entries through <see cref="WorldCatalogFilter" />, and expands the
 ///     result when it has at most 500 matches. Activating an entry (click or Enter) asks the host to open it; arrow keys
-///     only move the focus, so browsing never loads a world. Labels are "Label (Detail), N"; entries that offer no view
+///     only move the focus, so browsing never loads a world. Labels show the name and count; entries that offer no view
 ///     are marked as having no map. Use on the UI thread.
 /// </remarks>
 [GeneratedWinRTExposedType]
@@ -276,7 +276,7 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     {
         return item is WorldCatalogGroup group
             ? WorldCatalogFilter.FormatGroupLabel(group, _strings)
-            : WorldCatalogFilter.FormatEntryLabel((WorldEntry)item, _strings);
+            : WorldCatalogFilter.FormatEntryCaption((WorldEntry)item, _strings);
     }
 
     /// <summary>Creates a group's or entry's children as the user expands it.</summary>

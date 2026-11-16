@@ -121,6 +121,24 @@ public sealed class WorldCatalogFilter
             : strings.Format("World.Catalog.EntryUnavailableReason", label, entry.UnavailableReason);
     }
 
+    /// <summary>Formats a concise GUI caption from the authored name, optional count and availability.</summary>
+    /// <param name="entry">The entry, whose identity replaces a blank name.</param>
+    /// <param name="strings">The display catalog, whose culture formats the count.</param>
+    /// <returns>The caption without source details or an expanded unavailability reason.</returns>
+    /// <exception cref="ArgumentNullException">An argument is null.</exception>
+    public static string FormatEntryCaption(WorldEntry entry, IStringCatalog strings)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(strings);
+        var name = string.IsNullOrWhiteSpace(entry.Label) ? entry.Id : entry.Label;
+        var caption = entry.ContentCount is { } count
+            ? strings.Format("World.Catalog.EntryCount", name, count)
+            : name;
+        return entry.Capabilities == WorldCapabilities.None
+            ? strings.Format("World.Catalog.EntryUnavailable", caption)
+            : caption;
+    }
+
     /// <summary>Formats a group for a catalog list.</summary>
     /// <param name="group">The group.</param>
     /// <param name="strings">The display catalog resolving the group's resource key.</param>

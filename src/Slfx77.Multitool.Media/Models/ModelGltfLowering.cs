@@ -75,7 +75,12 @@ internal static class ModelGltfLowering
                 foreach (var row in conversion.Rows) fidelity.Replace(row);
             }
             var prepared = new ModelGltfLoweringResult(derived, fidelity.Complete(token), properties, visibility, animationMap)
-                { GrannySrt = finalFactors };
+                {
+                    GrannySrt = finalFactors,
+                    SourceDocument = source,
+                    SkinSourceIndices = Array.AsReadOnly(Enumerable.Range(0, skinMap.Length)
+                        .Where(index => skinMap[index] >= 0).ToArray())
+                };
             prepared = ModelGltfExclusiveMorphTimeline.Apply(source, plan.Layers, prepared, token);
             SceneValidation.ValidateWithVertexAttributes(prepared.Document, token);
             prepared.AnimationMap.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count);

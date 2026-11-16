@@ -16,9 +16,10 @@ internal static class ModelGltfPropertyAnimationBuilder
     /// <param name="source">Original clip identities, names and metadata-only entries.</param>
     /// <param name="prepared">Strict geometry channels and separately certified material and visibility curves.</param>
     /// <param name="token">Cancels between clips and pointer keys before file publication.</param>
+    /// <param name="instances">Optional layer-instance map for node channels; shared material targets stay shared.</param>
     /// <exception cref="InvalidDataException">The prepared animation identity domains are inconsistent.</exception>
     internal static void Apply(ModelRoot model, ModelDocument source, ModelGltfLoweringResult prepared,
-        CancellationToken token)
+        CancellationToken token, ModelGltfLayerInstances? instances = null)
     {
         token.ThrowIfCancellationRequested();
         if (model.LogicalAnimations.Count != 0)
@@ -40,14 +41,27 @@ internal static class ModelGltfPropertyAnimationBuilder
                 animation.Extras = new JsonObject { ["multitoolDurationSeconds"] = duration };
             if (prepared.AnimationMap.PreparedIndex(index) is { } standardIndex)
                 SceneGltfAnimationBuilder.AddStandardChannels(animation, model,
-                    prepared.Document.Animations[standardIndex], token);
+                    prepared.Document.Animations[standardIndex], token, instances);
             foreach (var channel in channels[index])
             {
                 EnsureBacking(model, channel);
                 Add(animation, channel, token);
             }
 
-            foreach (var channel in visibility[index]) AddVisibility(model, animation, channel, token);
+            foreach (var channel in visibility[index])
+            {
+                if (instances is null)
+                {
+                    AddVisibility(model, animation, channel, token);
+                    continue;
+                }
+
+                foreach (var target in instances.Targets(channel.OutputNode))
+                {
+                    token.ThrowIfCancellationRequested();
+                    AddVisibility(model, animation, channel with { OutputNode = target }, token);
+                }
+            }
             if (animation.Channels.Count == 0)
                 throw new InvalidDataException("A playing source clip produced no output channels.");
         }

@@ -23,4 +23,10 @@ internal sealed record ModelGltfLoweringResult(
 {
     /// <summary>Final factors after any native resampling; absent when the original admission factors remain unchanged.</summary>
     internal ModelGltfGrannySrtPlan? GrannySrt { get; init; }
+
+    /// <summary>Original skin ordinal for each compacted prepared palette, before optional layer-instance fanout.</summary>
+    internal IReadOnlyList<int> SkinSourceIndices { get; init; } = [];
+
+    /// <summary>The borrowed exact original document when this result was produced by model-writer lowering.</summary>
+    internal ModelDocument? SourceDocument { get; init; }
 }

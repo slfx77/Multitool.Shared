@@ -36,10 +36,13 @@ internal sealed class ModelGltfLayerPlan
     /// <summary>Produced scene definitions with exact source-scene and layer identities.</summary>
     internal IReadOnlyList<ModelGltfLayerScene> Scenes { get; }
 
-    /// <summary>One decision at every original node index, including disconnected retained source nodes.</summary>
+    /// <summary>One preparation decision per source node; conflicting instance choices use their resource union here.</summary>
     internal IReadOnlyList<ModelGltfLayerNode> Nodes { get; }
 
-    /// <summary>Whether one globally indexed hierarchy can express every requested scene.</summary>
+    /// <summary>Per-choice source decisions when one source hierarchy requires distinct output instances.</summary>
+    internal IReadOnlyList<ModelGltfLayerChoice> InstanceChoices { get; init; } = [];
+
+    /// <summary>Whether shared nodes or bounded independent instances can express every requested scene.</summary>
     internal bool IsSupported => Limitation is null;
 
     /// <summary>The explicit unresolved hierarchy or morph-target limitation, or null.</summary>

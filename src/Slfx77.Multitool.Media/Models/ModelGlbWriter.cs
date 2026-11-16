@@ -164,12 +164,21 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         // Composed before publication, so nothing after the commit can fail.
         var reason = unverified ? ModelGltfUnverifiedDiagnostic.Reason(fidelity, cancellationToken) : null;
         var pointers = prepared.PropertyChannels.Count != 0 || prepared.VisibilityChannels.Count != 0;
-        var graph = SceneGltfBuilder.BuildForModelWriter(prepared.Document, GltfExportIntent.Interchange,
-            cancellationToken,
-            !pointers);
+        var instances = ModelGltfLayerInstances.Create(plan.Layers, prepared, cancellationToken);
+        var graph = SceneGltfBuilder.BuildForModelWriter(instances?.Document ?? prepared.Document,
+            GltfExportIntent.Interchange, cancellationToken,
+            !pointers && instances is null);
         if (pointers)
+        {
             ModelGltfPropertyAnimationBuilder.Apply(graph.Model, plan.Document, prepared,
-                cancellationToken);
+                cancellationToken, instances);
+        }
+        else if (instances is not null)
+        {
+            using var inputs = new SceneGltfAnimationInputs(graph.Model, cancellationToken);
+            SceneGltfAnimationBuilder.AddAnimations(graph.Model, prepared.Document, cancellationToken, instances);
+        }
+
         ModelGltfInactiveEmission.Apply(graph.Model, inactiveEmission, cancellationToken);
         prepared.AnimationMap.RequireCounts(plan.Document.Animations.Count, prepared.Document.Animations.Count,
             graph.Model.LogicalAnimations.Count);
@@ -184,6 +193,7 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
             ModelGltfHierarchyMetadata.Apply(graph.Model, plan.Document, plan.GrannySrt, cancellationToken);
         if (timeline is not null)
             ModelGltfTimelineMetadata.Apply(graph.Model, timeline, prepared.AnimationMap, cancellationToken);
+        instances?.ApplyMetadata(graph.Model, cancellationToken);
         if (unverified) ModelGltfUnverifiedDiagnostic.Stamp(graph.Model, fidelity, cancellationToken);
         request.Progress?.Report(new ModelWriteProgress("stage", "models", 0, 1));
         var published =
@@ -225,6 +235,7 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
                 nameof(environment));
         cancellationToken.ThrowIfCancellationRequested();
         var prepared = ModelGltfLowering.Apply(glbPlan, glbEnvironment.MaximumImageWorkingBytes, cancellationToken);
+        _ = ModelGltfLayerInstances.Create(glbPlan.Layers, prepared, cancellationToken);
         var inactiveEmission = ModelGltfInactiveEmission.Find(glbPlan, prepared, cancellationToken);
         var resolved = ModelGltfInactiveEmission.ResolveFidelity(prepared.Fidelity, inactiveEmission, cancellationToken);
         return glbEnvironment.Owner.UnverifiedGranny2Diagnostic

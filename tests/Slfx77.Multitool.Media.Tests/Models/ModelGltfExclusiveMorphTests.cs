@@ -280,17 +280,27 @@ public sealed class ModelGltfExclusiveMorphTests
         Assert.Single(hidden.MorphTracks);
     }
 
-    /// <summary>All-mode hierarchy conflicts remain an explicit refusal instead of silently merging exclusive alternatives.</summary>
+    /// <summary>All-mode morph alternatives remain separate hierarchies with exact channels in one original clip.</summary>
     [Fact]
-    public async Task AllInternalHierarchyVariantsRemainUnsupported()
+    public async Task AllInternalHierarchyVariantsRetainIndependentMorphChannels()
     {
         var source = Fixture(false, internalChoices: true);
-        var plan = await PlanSelection(new ModelGlbWriter(), source,
+        var (graph, plan, _) = await ExportSelection(source,
             new ModelLayerSelection(ModelLayerSelectionMode.All));
 
-        Assert.False(plan.IsSupported);
-        Assert.Contains(plan.Limitations,
-            limitation => limitation.Contains("different child or mesh bindings", StringComparison.Ordinal));
+        Assert.True(plan.IsSupported);
+        Assert.Equal(3, graph.LogicalScenes.Count);
+        var animation = Assert.Single(graph.LogicalAnimations);
+        for (var scene = 0; scene < graph.LogicalScenes.Count; scene++)
+        {
+            var wrapper = Assert.Single(graph.LogicalScenes[scene].VisualChildren);
+            var root = Assert.Single(wrapper.VisualChildren);
+            var child = Assert.Single(root.VisualChildren);
+            var sampler = animation.FindMorphChannel(child).GetMorphSampler();
+            AssertWeights(sampler, 1, scene == 2 ? [0d, -0.25d] : [0.5d, 0.5d]);
+            Assert.NotNull(animation.FindTranslationChannel(root));
+        }
+
         Assert.Equal([1, 2], source.Nodes[0].Children);
         Assert.Equal(2, source.Animations[0].MorphTracks.Count);
     }

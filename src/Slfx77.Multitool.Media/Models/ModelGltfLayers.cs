@@ -7,14 +7,14 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Turns declared layer choices into static scene membership without a second hierarchy owner.</summary>
+/// <summary>Plans source-bound static membership and any required choice-local output hierarchies.</summary>
 /// <remarks>
 ///     Direct overlapping memberships use any-selected inclusion. Otherwise visibility inherits from
 ///     the parent, starting enabled for unlayered roots. A selected descendant can override a disabled ancestor,
 ///     which survives without its mesh. This is an explicit writer policy, not inferred engine precedence.
 ///     All mode emits defaults followed by one sole-layer selection per source layer and original scene.
-///     Conflicting shared-node variants are unsupported until their original animation and skin identities can be
-///     retained.
+///     Conflicting choices retain a union for numerical preparation and separate source-bound decisions for final
+///     node, skin and animation instancing. The preparation union is never an exported scene choice.
 /// </remarks>
 internal static class ModelGltfLayers
 {
@@ -25,7 +25,7 @@ internal static class ModelGltfLayers
     /// <param name="document">The immutable source document; geometry and material admission remain separate.</param>
     /// <param name="selection">Defaults, exact explicit IDs, or defaults plus individual layer alternatives.</param>
     /// <param name="cancellationToken">Cancels hierarchy, membership, and alternative scans.</param>
-    /// <returns>An immutable plan, including explicit unsupported per-scene hierarchy conflicts.</returns>
+    /// <returns>An immutable plan, including bounded instance choices and any unsupported source semantics.</returns>
     /// <exception cref="ArgumentException">Explicit IDs are unknown or violate a declared exclusive group.</exception>
     /// <exception cref="InvalidDataException">Source hierarchy, layer declarations, or bounded output shape is invalid.</exception>
     internal static ModelGltfLayerPlan Plan(ModelDocument document, ModelLayerSelection selection,
@@ -69,6 +69,9 @@ internal static class ModelGltfLayers
         var active = new bool[count];
         var needed = new bool[count];
         var scenes = new List<ModelGltfLayerScene>();
+        var unionNeeded = new bool[count];
+        var unionActive = new bool[count];
+        var requiresInstances = false;
         string? limitation = null;
         long rootReferences = 0;
         for (var variant = 0; variant < variants; variant++)
@@ -123,8 +126,11 @@ internal static class ModelGltfLayers
                 cancellationToken.ThrowIfCancellationRequested();
                 var root = roots[node];
                 if (!includedRoots[root]) continue;
+                unionNeeded[node] |= needed[node];
+                unionActive[node] |= active[node];
                 if (needed[node] && !active[node] && document.Nodes[node].MeshIndex is not null && morphNodes[node] &&
-                    exclusiveMorphs[node] is null)
+                    exclusiveMorphs[node] is null &&
+                    (selection.Mode != ModelLayerSelectionMode.All || !ownMeshEligibility[node]))
                     limitation ??=
                         "A disabled mesh is required as an ancestor or joint and has morph animation. Removing its mesh would invalidate the unchanged animation target; this visibility case remains unsupported.";
                 if (!chosenRoots[root])
@@ -134,8 +140,7 @@ internal static class ModelGltfLayers
                 }
                 else if (!SameNodeDecision(document.Nodes[node], node, ownMeshEligibility[node], globalNeeded,
                              globalActive, needed, active))
-                    limitation ??=
-                        "Requested layer scenes need different child or mesh bindings within a shared source root. Per-scene hierarchy variants cannot currently preserve the original node, skin, and animation indices; All-mode integration for this case remains outstanding.";
+                    requiresInstances = true;
             }
 
             for (var index = 0; index < count; index++)
@@ -143,6 +148,13 @@ internal static class ModelGltfLayers
                 if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
                 chosenRoots[index] |= includedRoots[index];
             }
+        }
+
+        if (requiresInstances)
+        {
+            ModelGltfLayerInstances.ReserveSourceText(document, checked((int)variants), cancellationToken);
+            globalNeeded = unionNeeded;
+            globalActive = unionActive;
         }
 
         var nodes = new ModelGltfLayerNode[count];
@@ -170,7 +182,13 @@ internal static class ModelGltfLayers
         cancellationToken.ThrowIfCancellationRequested();
         return new ModelGltfLayerPlan(document, selection, scenes.AsReadOnly(), Array.AsReadOnly(nodes), limitation,
                 fidelity)
-            { UnselectedExclusiveLayers = Array.AsReadOnly(exclusiveMorphs) };
+        {
+            UnselectedExclusiveLayers = Array.AsReadOnly(exclusiveMorphs),
+            InstanceChoices = requiresInstances
+                ? ModelGltfLayerChoice.Create(document, selected, parents, order, declared, requiredJoints,
+                    cancellationToken)
+                : []
+        };
     }
 
     /// <summary>Applies an exact source-bound plan without changing node indices, geometry, skins, or animation channels.</summary>
@@ -179,7 +197,7 @@ internal static class ModelGltfLayers
     /// <param name="cancellationToken">Cancels node/scene construction and final document publication.</param>
     /// <returns>A derived document with selected scene membership and no source LayerSets.</returns>
     /// <exception cref="ArgumentException">The plan belongs to another source object.</exception>
-    /// <exception cref="NotSupportedException">Static selections require conflicting hierarchy variants.</exception>
+    /// <exception cref="NotSupportedException">A retained source feature cannot be lowered by the existing policy.</exception>
     internal static ModelDocument Apply(ModelDocument document, ModelGltfLayerPlan plan,
         CancellationToken cancellationToken = default)
     {

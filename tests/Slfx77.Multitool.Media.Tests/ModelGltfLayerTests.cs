@@ -158,9 +158,9 @@ public sealed class ModelGltfLayerTests
         SceneValidation.ValidateStructure(result, TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Conflicting internal alternatives remain unsupported rather than cloning or flattening animated node identity.</summary>
+    /// <summary>Conflicting internal alternatives retain their decisions beside a shared numerical preparation union.</summary>
     [Fact]
-    public void AllInternalVariantsAreExplicitlyUnsupported()
+    public void AllInternalVariantsRetainIndependentInstanceDecisions()
     {
         var source = Document([
                 new SceneNode("root", Matrix4x4.Identity, [1, 2]),
@@ -174,11 +174,16 @@ public sealed class ModelGltfLayerTests
         var plan = ModelGltfLayers.Plan(source, new ModelLayerSelection(ModelLayerSelectionMode.All),
             TestContext.Current.CancellationToken);
 
-        Assert.False(plan.IsSupported);
-        Assert.Contains("different child or mesh bindings", plan.Limitation, StringComparison.Ordinal);
-        Assert.Equal(ModelFidelityOutcome.Degraded, plan.Fidelity[0].Outcome);
-        Assert.Throws<NotSupportedException>(() =>
-            ModelGltfLayers.Apply(source, plan, TestContext.Current.CancellationToken));
+        Assert.True(plan.IsSupported);
+        Assert.Null(plan.Limitation);
+        Assert.Equal(ModelFidelityOutcome.Metadata, plan.Fidelity[0].Outcome);
+        Assert.Equal(3, plan.InstanceChoices.Count);
+        Assert.True(plan.InstanceChoices[1].Needed[1]);
+        Assert.False(plan.InstanceChoices[1].Needed[2]);
+        Assert.False(plan.InstanceChoices[2].Needed[1]);
+        Assert.True(plan.InstanceChoices[2].Needed[2]);
+        var prepared = ModelGltfLayers.Apply(source, plan, TestContext.Current.CancellationToken);
+        Assert.Equal([1, 2], prepared.Nodes[0].Children);
         Assert.Equal([1, 2], source.Nodes[0].Children);
     }
 

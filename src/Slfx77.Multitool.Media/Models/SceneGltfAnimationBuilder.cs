@@ -12,7 +12,9 @@ internal static class SceneGltfAnimationBuilder
     /// <param name="model">The output graph with source-ordered nodes and meshes.</param>
     /// <param name="document">The validated immutable source document.</param>
     /// <param name="cancellationToken">Cancellation checked during every clip and key conversion.</param>
-    internal static void AddAnimations(ModelRoot model, ModelDocument document, CancellationToken cancellationToken)
+    /// <param name="instances">Optional exact layer-instance targets over the prepared node domain.</param>
+    internal static void AddAnimations(ModelRoot model, ModelDocument document, CancellationToken cancellationToken,
+        ModelGltfLayerInstances? instances = null)
     {
         var matrixClips = new JsonArray();
         var basisClips = new JsonArray();
@@ -38,7 +40,7 @@ internal static class SceneGltfAnimationBuilder
                 }
 
                 if (extras.Count > 0) animation.Extras = extras;
-                AddStandardChannels(animation, model, source, cancellationToken);
+                AddStandardChannels(animation, model, source, cancellationToken, instances);
             }
 
             if (source.MatrixTracks.Count > 0)
@@ -75,13 +77,39 @@ internal static class SceneGltfAnimationBuilder
     /// <param name="model">The graph retaining original node identities.</param>
     /// <param name="source">The strict derived clip with ordinary geometry channels.</param>
     /// <param name="token">Cancels key traversal before file publication.</param>
+    /// <param name="instances">Optional choice-local fanout; numeric keys and clip identity remain unchanged.</param>
     internal static void AddStandardChannels(Animation animation, ModelRoot model, SceneAnimation source,
-        CancellationToken token)
+        CancellationToken token, ModelGltfLayerInstances? instances = null)
     {
         foreach (var track in source.MorphTracks)
-            AddMorph(animation, model.LogicalNodes[track.NodeIndex], track, token);
+        {
+            if (instances is null)
+            {
+                AddMorph(animation, model.LogicalNodes[track.NodeIndex], track, token);
+                continue;
+            }
+
+            foreach (var target in instances.Targets(track.NodeIndex, requireMesh: true))
+            {
+                token.ThrowIfCancellationRequested();
+                AddMorph(animation, model.LogicalNodes[target], track, token);
+            }
+        }
+
         foreach (var track in source.TransformTracks)
-            AddTransform(animation, model.LogicalNodes[track.NodeIndex], track, token);
+        {
+            if (instances is null)
+            {
+                AddTransform(animation, model.LogicalNodes[track.NodeIndex], track, token);
+                continue;
+            }
+
+            foreach (var target in instances.Targets(track.NodeIndex))
+            {
+                token.ThrowIfCancellationRequested();
+                AddTransform(animation, model.LogicalNodes[target], track, token);
+            }
+        }
     }
 
     /// <summary>Preserves complete morph vectors, including every cubic tangent and targets beyond sparse-eight storage.</summary>

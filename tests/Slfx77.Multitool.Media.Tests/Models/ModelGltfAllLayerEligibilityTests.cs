@@ -66,17 +66,20 @@ public sealed class ModelGltfAllLayerEligibilityTests
         Assert.Equal(purpose, source.Meshes[0].Primitives[0].Purpose);
     }
 
-    /// <summary>Changing only role/purpose to an actual Render binding restores the original shared-root refusal.</summary>
+    /// <summary>Actual Render bindings require independent choices instead of incorrectly sharing one mesh decision.</summary>
     /// <param name="role">Every ordinary source role remains drawable, including the legacy null default.</param>
     [Theory]
     [InlineData(null)]
     [InlineData(SceneNodeRole.Transform)]
     [InlineData(SceneNodeRole.Joint)]
-    public void ActualOwnMeshDifferencesRemainUnsupported(SceneNodeRole? role)
+    public void ActualOwnMeshDifferencesRequireInstances(SceneNodeRole? role)
     {
         var plan = Layers(Fixture(role, ScenePrimitivePurpose.Render));
-        Assert.False(plan.IsSupported);
-        Assert.Contains("different child or mesh bindings", plan.Limitation, StringComparison.Ordinal);
+        Assert.True(plan.IsSupported);
+        Assert.Equal(3, plan.InstanceChoices.Count);
+        Assert.True(plan.InstanceChoices[0].Active[0]);
+        Assert.True(plan.InstanceChoices[1].Active[0]);
+        Assert.False(plan.InstanceChoices[2].Active[0]);
     }
 
     /// <summary>Suppressing the parent's own mesh never excuses a different retained child edge.</summary>
@@ -89,8 +92,9 @@ public sealed class ModelGltfAllLayerEligibilityTests
             { Role = SceneNodeRole.NoDraw };
         source = Copy(source, nodes: nodes, scenes: [new SceneDefinition("same", [0, 1]), new SceneDefinition("same", [])]);
         var plan = Layers(source);
-        Assert.False(plan.IsSupported);
-        Assert.Contains("different child or mesh bindings", plan.Limitation, StringComparison.Ordinal);
+        Assert.True(plan.IsSupported);
+        Assert.Equal(3, plan.InstanceChoices.Count);
+        Assert.NotEqual(plan.InstanceChoices[1].Needed[2], plan.InstanceChoices[2].Needed[2]);
     }
 
     /// <summary>Invalid trailing declarations cannot disappear behind an early Render match or a suppressed role.</summary>

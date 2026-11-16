@@ -33,10 +33,12 @@ public sealed class ModelGltfAllLayerInstanceTests
     {
         var png = PngExporter.Encode(new DecodedImage(1, 1, new byte[] { 17, 43, 91, 255 }),
             TestContext.Current.CancellationToken);
+        var unusedPng = PngExporter.Encode(new DecodedImage(1, 1, new byte[] { 199, 2, 7, 255 }),
+            TestContext.Current.CancellationToken);
         var source = Copy(Branches(), meshes: [new SceneMesh("used", [Triangle(0)]), new SceneMesh("unused", [Triangle(1)])],
             materials: [new SceneMaterial("used", Vector4.One, new SceneTextureBinding(0, 0)),
                 new SceneMaterial("unused", Vector4.One, new SceneTextureBinding(1, 1))],
-            images: [new SceneImage("used", png), new SceneImage("unused invalid payload", new byte[] { 1 })],
+            images: [new SceneImage("used", png), new SceneImage("unused", unusedPng)],
             samplers: [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
                 new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge)]);
 

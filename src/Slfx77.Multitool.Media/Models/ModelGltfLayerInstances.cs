@@ -286,7 +286,7 @@ internal sealed class ModelGltfLayerInstances
         foreach (var source in _skinSources)
         {
             token.ThrowIfCancellationRequested();
-            skinSources.Add(source);
+            skinSources.Add(JsonValue.Create(source));
         }
 
         var mapping = new JsonObject
@@ -448,14 +448,20 @@ internal sealed class ModelGltfLayerInstances
             ? new SceneNode(source.Name, trs, children, mesh, source.ExtrasJson, skin, source.Presentation, weights,
                 source.CameraIndex)
             {
-                Visible = source.Visible, Role = source.Role, Billboard = source.Billboard,
-                RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition
+                Visible = source.Visible,
+                Role = source.Role,
+                Billboard = source.Billboard,
+                RestPoseProvenance = source.RestPoseProvenance,
+                WorldComposition = source.WorldComposition
             }
             : new SceneNode(source.Name, source.LocalTransform, children, mesh, source.ExtrasJson, skin,
                 source.Presentation, weights, source.CameraIndex)
             {
-                Visible = source.Visible, Role = source.Role, Billboard = source.Billboard,
-                RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition
+                Visible = source.Visible,
+                Role = source.Role,
+                Billboard = source.Billboard,
+                RestPoseProvenance = source.RestPoseProvenance,
+                WorldComposition = source.WorldComposition
             };
     }
 }

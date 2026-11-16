@@ -47,7 +47,7 @@ check; unchanged bodies were not rerun. ByteArena callable/cost review is commit
 at `d0213ae6`; submission-retirement callable/cost review is `3f09bcf9`.
 These documentation-only reviews require no runtime build or pin change.
 
-All four consumer pins now agree on `53ca2211`: BMT `8e76923ef`, AWE `f4c2cba`,
+At that checkpoint all four pins agreed on `53ca2211`: BMT `8e76923ef`, AWE `f4c2cba`,
 NMT `88dddc34`, OTV `d64192e`. BMT includes the complete S2-S5 preset feature and
 previous P4/plant changes; its locked Fast portable build passes 591.23s/93 warnings/
 zero errors. 234 relevant cases pass, including four actual WARP cases; the sole
@@ -93,7 +93,7 @@ renders were viewed. Both 1920x1080 windowless native captures subsequently pass
 with discriminating horizontal-mirror controls and both selected CLI/viewer
 composition tests passing (2/2, no skips). These show generated approximate
 geometry, not original-game pixel parity. Ordinary outputs remain in BMT `TestOutput/mobile-d3d4`.
-`--layers all` still refuses shared-root hierarchy variants in the deployed runtime.
+At BMT `8491d3575`/Shared `bf5a9522`, both original JARs now export with `--layers all`: seven scenes each, Khronos zero errors/warnings. Dawnstar's marker alternative contains 15 monsters and five chests; its default excludes them. Stormhold's camp people still lack card art. The CLI screen at Dawnstar map1/(13,6)/west was viewed with Eustacia's body, head and gloves.
 Shared `37028de7` implements bounded choice-local hierarchy, skin and animation
 instances, with source-index correspondence and repeated-text admission. One review
 found the text reservation gap; its correction and focused regressions are included.
@@ -135,13 +135,34 @@ Performance remains unaccepted; ordinary logs are under BMT
 `TestOutput/terrain-settlement-lights-20261115/r61-ground-{recovery,motion}`.
 Bethesda investigates the reference hot path source-only. Its complete windowless
 perspective Ground CLI package and annotations are committed at BMT `6cccb3d98`
-(13 paths); build/runtime qualification remains pending.
+(13 paths); portable and Windows builds and the public perspective CLI now pass.
 The complete D5 object feature is committed at BMT `384650045` in49paths: generated
 objects, screen placement, map markers and 3D cards. All four packages and their
 resource edits landed together before building; unrelated dirty work is preserved.
-One locked Full portable/test build of BMT `8491d3575` now combines Ground CLI,
-D5 and Shared `bf5a9522`; it is the sole heavy job. No new milestone closes;
-no system settings change. Existing source reviews are reused rather than repeated.
+The combined Full portable/test build of BMT `8491d3575`/Shared `bf5a9522` passes
+898.34s/26655 warnings/zero errors. The 270-case run passes 269 and exposes one
+camera-aim defect. `056ee2b80` fixes large-coordinate direction rounding without
+weakening tolerance, five owned diagnostic sites and the Object cards label.
+Its Fast build passes304.14s/52 warnings/zero errors; all44 affected cases pass,
+zero skips. Full Windows passes957.33s/11188 warnings/zero errors. Binaries match
+and no analyzer exception or copy-lock warning occurs.
+The public Ground perspective CLI passes in40.76s/109 frames, producing1920x1920
+with6564 patches and zero truncation. A reduced preview was viewed; the temporary
+preview was removed. Ground coverage is present, with material boundaries still
+needing fidelity work. This fixed-camera ground-only result does not qualify
+live motion, pressure recovery, objects, water or engine shading.
+Both current1920x1080 Travels start captures are pixel-identical to their earlier
+versions. Eustacia's positive card/control pair differs only within the figure
+(56814 pixels); transparent edges and layer hiding were viewed. The native card
+uses the game's middle-distance art; the CPU near view composes separate parts.
+BMT `95407f5d6` addresses four new Windows diagnostics without rendering changes;
+its Fast Windows check passes444.84s/8 warnings/zero errors with matching DLL/PDB
+copies and all five affected source-contract tests passing. Full warning confirmation joins the
+next complete candidate. Before capture admission, rejection followed by source
+disposal failure can still lose reachable cleanup; the retained-owner guarantee
+applies after admission. This inherited edge remains open.
+Ordinary logs and original outputs stay in existing folders. No new milestone
+closes; unchanged source reviews, successful tests and captures are reused.
 
 ## Schedule and closure rules
 

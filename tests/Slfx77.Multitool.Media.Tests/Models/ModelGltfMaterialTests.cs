@@ -277,6 +277,7 @@ public sealed class ModelGltfMaterialTests
     [InlineData("generated coordinates")]
     public void ComplexPhongMasksKeepTheirRefusal(string failure)
     {
+        ArgumentNullException.ThrowIfNull(failure);
         var multiply = new SceneBlendEquation(
             new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
             SceneBlendTerm.Zero, clamp: false);

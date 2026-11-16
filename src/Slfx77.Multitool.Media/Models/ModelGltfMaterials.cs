@@ -226,9 +226,12 @@ internal static class ModelGltfMaterials
     private static Vector3? PhongSpecularColor(SceneMaterial original, int? packedSpecularLayer,
         CancellationToken token)
     {
-        if (original.Source is not { Unlit: false,
+        if (original.Source is not
+            {
+                Unlit: false,
                 LightingModel: SceneLightingModel.Phong or SceneLightingModel.BlinnPhong,
-                SpecularFactor: { } strength } source ||
+                SpecularFactor: { } strength
+            } source ||
             !float.IsFinite(strength) || strength <= 1 || source.LayerStack is not null || source.PaletteLight is not null)
         {
             return null;
@@ -951,7 +954,8 @@ internal static class ModelGltfMaterials
             ClearcoatTexture = Map(source.ClearcoatTexture, remap, cancellationToken, omittedImages),
             ClearcoatRoughnessTexture = Map(source.ClearcoatRoughnessTexture, remap, cancellationToken, omittedImages),
             ClearcoatNormalTexture = Map(source.ClearcoatNormalTexture, remap, cancellationToken, omittedImages),
-            SpecularTexture = specular, SpecularFactor = phongSpecularColor is not null ? 1 : source.SpecularFactor,
+            SpecularTexture = specular,
+            SpecularFactor = phongSpecularColor is not null ? 1 : source.SpecularFactor,
             SpecularColorTexture = Map(source.SpecularColorTexture, remap, cancellationToken, omittedImages),
             SpecularColorFactor = phongSpecularColor ?? source.SpecularColorFactor,
             OcclusionTexture = Map(source.OcclusionTexture, remap, cancellationToken, omittedImages),

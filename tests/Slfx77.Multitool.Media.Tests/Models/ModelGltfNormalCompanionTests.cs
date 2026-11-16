@@ -25,8 +25,6 @@ public sealed class ModelGltfNormalCompanionTests
     [Theory]
     [InlineData(SceneLightingModel.Phong)]
     [InlineData(SceneLightingModel.BlinnPhong)]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S3877",
-        Justification = "Recursive cleanup must reject an invalid temporary-directory boundary.")]
     public async Task HighPhongStrengthSurvivesPublicationWithIndependentScalarMask(SceneLightingModel lightingModel)
     {
         var color = new Vector3(.5f, .25f, 1f);
@@ -72,9 +70,8 @@ public sealed class ModelGltfNormalCompanionTests
             var resolved = Path.GetFullPath(directory);
             var temporaryRoot = Path.GetFullPath(Path.GetTempPath())
                 .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            if (!resolved.StartsWith(temporaryRoot, StringComparison.OrdinalIgnoreCase) ||
-                !Path.GetFileName(resolved).StartsWith(prefix, StringComparison.Ordinal))
-                throw new InvalidOperationException("Refusing cleanup outside this test's temporary directory.");
+            Assert.StartsWith(temporaryRoot, resolved, StringComparison.OrdinalIgnoreCase);
+            Assert.StartsWith(prefix, Path.GetFileName(resolved), StringComparison.Ordinal);
             Directory.Delete(resolved, true);
         }
     }

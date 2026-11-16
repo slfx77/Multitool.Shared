@@ -51,7 +51,7 @@ public sealed class ModelMaterialPropertyExportTests
             var resolved = Path.GetFullPath(directory);
             var temporaryRoot = Path.GetFullPath(Path.GetTempPath())
                 .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            Assert.True(resolved.StartsWith(temporaryRoot, StringComparison.OrdinalIgnoreCase));
+            Assert.StartsWith(temporaryRoot, resolved, StringComparison.OrdinalIgnoreCase);
             Assert.StartsWith("multitool-phong-property-refusal-", Path.GetFileName(resolved), StringComparison.Ordinal);
             Directory.Delete(directory, true);
         }

@@ -126,6 +126,84 @@ No public NuGet publication, stable release, or macOS validation has been perfor
 
 The bounds distinguish collection enumeration, metadata/geometry sizes, hash-collision cases, retained output buffers, and imported SharpGLTF costs. Registration and accessor validation inside SharpGLTF are explicit additional costs, not assumed constant. Graph validation is iterative; image signature validation examines only eight bytes. The builder stores each mesh definition once even when several nodes instance it. This is source inspection rather than a measured performance guarantee. The exact binding receipt and successful scoped check are `TestOutput/pending-neutral/neutral-review-receipt.json` and `neutral-review-check.log`.
 
+## Model export memory gate: callable cost and lifetime review
+
+Source review, 2026-11-16, at Shared `c1853e94f7637a4bdbab8ca55ae24976875e3550`.
+This covers every authored constructor, method and accessor in the eight files
+below, including internal run state and the writer evidence carrier. It does not
+extend the historical neutral-pilot census or review readers, writers, OS observers
+or external-process watchdog implementations. All eight working files matched
+these committed bytes exactly; SHA-256 values identify Git blob contents.
+
+| File (under `src/Slfx77.Multitool.Core/`) | SHA-256 |
+|---|---|
+| `Models/Export/ModelMemoryGate.cs` | `e5c846fe48c4732182e1750c50cef42f9750c0ce3361118fe3c68e951bba0c04` |
+| `Models/Export/ModelMemoryRunState.cs` | `a666ae779cfc83930f41492743a4364937165cb2885fa4accfcb8d98e6aadfbf` |
+| `Models/Export/ModelMemoryEstimate.cs` | `1816b16c6688a9b4261499b108ece6aff75a8b65bd3c8ed12dec6119680fbc48` |
+| `Models/Export/ModelMemorySample.cs` | `1cb08e98008d1dbc4f47f9b279824b5e74f8d3291e11bbefeadf3792081a248b` |
+| `Models/Export/ModelMemoryUsage.cs` | `9812388105d36210d644a650de29ab2543d9889bc6e4981d664eccc5186167dc` |
+| `Models/Export/ModelMemoryRunResult.cs` | `0af721befae854a089b31df4981b1631185e392b43a702e9c778d64f1d94fb52` |
+| `Models/Export/ModelWriterMemoryUsage.cs` | `ab127e68eede53ef180f3c1193301502fb58c2fd210cef8763d0a9e9ec6f4c43` |
+| `Concurrency/SystemMemoryCapacity.cs` | `eb111fb9771bbdac33b8424ae30148dcba2da47d48eb3c364abf69d9b18694b0` |
+
+Let A be admission observations, M monitor observations, E supplied estimate-text
+length and B item-token cancellation registrations. Bounds below describe local
+managed work; clock/timer operations, thread-pool scheduling, allocation/GC,
+exception construction, the observer, action and cancellation callbacks add their
+own costs. No callback duration or retained result/exception graph is bounded by
+this component.
+
+| Authored callable group | Time and auxiliary/retained space |
+|---|---|
+| `ModelMemoryGate` constructor; `RunAsync` | O(1) validation/reference retention and one worker dispatch. Runs have independent state; the shared observer/clock must support concurrent callers if the caller permits concurrent runs. |
+| `RunWorkerAsync` | O(A) local admission work plus action and monitor work, observation costs and timer waits. O(1) gate state/active task and timer references, plus B runtime cancellation registrations and opaque action/result/failure state. Total task/timer allocation grows with A + M; observation history is not retained. |
+| `MonitorAsync` | O(M) local work, one serialized observer call at a time, plus one five-second delay per ordinary cycle. The immediate sample gates action entry. Cancellation stops polling and drains item callbacks; it is cooperative, not a process kill or allocation limit. |
+| `Capture`; `ModelMemoryRunState.Observe` | One external observation, then O(1) null/policy validation and extrema updates. Policy IDs have fixed length. A changed policy is rejected before replacing accepted evidence; only latest/admission tuples and independent extrema remain. |
+| `CancelItemAsync`; `RunWorkerAsync` cancellation-forwarding callback/finally | O(B) runtime registration dispatch/drain plus callback work, not O(1) elapsed time. Forwarding marks the item token immediately; its callback task and registration are joined before the item CTS is disposed. |
+| `Combine`; `IsFatal` | O(1) local selection/type checks; combining two failures retains two references without flattening their graphs. Exception allocation/stack capture remains external cost. |
+| `ModelMemoryRunState.Snapshot`/state accessors; `ModelMemoryRunResult<T>` constructor/accessors | O(1) local work and fixed-size evidence containers. Results, estimates, capacity tuples and exceptions are retained by reference, not copied or disposed. |
+| `ModelMemoryEstimate` constructor/accessors | O(E) worst-case whitespace validation, checked constant-count arithmetic, O(1) new container space. Accepted evidence is at most 4096 characters; rejected all-whitespace input can be longer because whitespace validation precedes the length check. No copy of the supplied string is made. |
+| Both `ModelMemorySample` constructors/accessors | O(1) counter validation and field access; the physical-only overload creates one capacity tuple. |
+| Both `ModelMemoryUsage` constructors and all getters/init accessor | O(1) count/duration validation and fixed-field retention; derived policy/requirement getters make constant-count capacity checks. Null remains unknown, not zero. |
+| `ModelWriterMemoryUsage` constructor, getters and both validated init accessors | O(1) checks/field retention; optional requirements must be positive and optional measurements nonnegative. Derived getters prefer the latest tuple, then admission. No writer process or memory owner is acquired. |
+| Both `SystemMemoryCapacity` constructors, getters, `MeetsRequirement`, `GetRequiredPhysicalBytes` | O(1) validation/arithmetic and fixed-size state. No OS query, memory reservation or settings mutation. Validated subtraction cannot overflow. Compiler-generated record members are outside the authored-callable scope. |
+
+Admission nominally observes initially and after twelve five-second waits. The source
+has no explicit attempt cap: actual observation count follows clock/timer scheduling
+and the remaining-subinterval delay. It tests capacity before the elapsed-time
+cutoff, so a qualifying last observation can admit even if that observation returns
+after 60 seconds. Blocking observers, timer/scheduler delays and callback drains
+are not bounded by that polling policy. Execution has no gate deadline; polling
+can miss transient peaks between samples. Multiple runs neither reserve memory
+nor serialize one another; batch serialization and stopping after pressure belong
+to callers. R concurrent runs retain O(R) gate bookkeeping plus their own work.
+
+Admission and monitor observation phases do not overlap within a run. After action
+completion, the gate stops and joins the monitor, unregisters/joins caller
+forwarding, then joins its cancellation callback task before snapshot/disposal.
+The action must honor its supplied token and retire all work before returning;
+item callbacks must not wait for the gate's returned task. Immediate caller
+cancellation or a reserve failure can prevent execution after admission, so
+`Admitted` does not mean the action ran. Returned publication survives late
+cancellation/pressure; caller cancellation, memory pressure and failures remain
+separate evidence. Ordinary matching item-token cancellation is not an action
+failure. Source/writer ownership stays with the action/caller.
+
+The estimate remains `max(4 GiB, 8 * sourceBytes + companionBytes + 2 GiB)` and the
+execution reserve 2 GiB. Current Windows pageable admission uses validated current
+commit headroom, with no separate resident-memory veto (`870e1233`); physical-only
+hosts still require the full physical threshold. This does not admit GPU, locked
+or other nonpageable allocations. The earlier
+[processing commit-memory validation](validation/processing-commit-memory-20261006.json)
+retains the six matching gate/evidence file hashes and existing threshold,
+policy-switch, observer-failure, cancellation/drain and reporting evidence; its
+historical 1 GiB Windows resident floor is not the current policy. Existing
+`ModelMemoryGateTests`, `ModelWriterMemoryUsageTests` and `SystemMemoryCapacityTests`
+provide the corresponding behavioral discriminators, including retained publication,
+callback failure/drain, immediate reserve refusal and independent runs. No tests
+were rerun for this source review. No concrete defect was found within this scope;
+this is a callable/cost/ownership review, not a new platform or workload acceptance.
+
 ## NIF adapter: contracts derived 2026-09-12
 
 Derived from source so the implementation does not re-derive them. Full detail in

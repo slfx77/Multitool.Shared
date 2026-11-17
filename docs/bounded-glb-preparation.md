@@ -85,3 +85,55 @@ relative paths. Receipts: `StreamGlbAweBuild01` and `StreamGlbAweTests01`.
 Windows GUI Release passes with zero warnings/errors (`StreamGlbAweGui01`, with
 actual payload hashes). Compiled, not launched for this component. All source and
 pin changes are committed; all associated build/test handles are terminal.
+
+## Memory cursor review — November 16, 2026
+
+This source-only review covers every authored callable in
+`Core/IO/BorrowedMemoryReadStream.cs` and `Core/IO/RetainedMemoryRangeStream.cs`.
+The earlier nested-PKR qualification records the same borrowed-stream hash but
+does not supply this complete callable review. No new build or test was run.
+No correctness defect was found within the documented caller contract.
+
+Let `q` be the requested destination size, `k` the bytes available up to `q`,
+and `N` the declared slice length. Bounds exclude caller-owned storage and
+runtime scheduling. A custom memory manager's span acquisition is an additional
+external cost; neither cursor copies its input during construction.
+
+| Authored callable group | Time and auxiliary storage | Ownership and bounds |
+| --- | --- | --- |
+| Borrowed constructor; capability, length and position accessors; `Seek`; `Flush`; disposal guard | O(1) time and state | Positions remain in `[0,N]`; checked seek arithmetic and validation precede mutation. The stored memory may retain a larger containing allocation. |
+| Borrowed array/span reads, `ReadByte`, both `ReadAsync` overloads | O(k+1) time, O(1) local space | Copy directly to the caller's destination; only the successful read advances position. The array async wrapper may allocate a small task, not a payload buffer. |
+| Borrowed `SetLength` and array `Write` | O(1) rejection | These authored entry points cannot change source bytes or extent. |
+| Borrowed `Dispose` | O(1) | Closes the cursor and drops its memory reference; does not dispose the caller's owner or siblings. |
+| Retained constructor, position accessors and `Seek` | O(1) time and state | Nonexpandable, read-only, nonexposable array slice; offsets and seek results are slice-relative, including exact EOF. |
+| Retained `Dispose` | O(1) local work plus release callback/lock contention | Closes the base cursor before atomically claiming its one release callback. The actual `RetainedReadOnlySource.ReleaseRead` decrements one admission; its memory-backed branch has no file I/O. |
+
+Both cursors require serialized operations on each individual cursor. Independent
+cursors have independent positions. Borrowed memory and any memory manager must
+remain alive and unchanged during reads. A retained source rejects new admissions
+when retired, while existing cursors remain usable until closed; the owner counts
+only successfully constructed cursors and completes retirement after the last
+release. Callers finish reads before disposal. Cancellation is checked before a
+read's synchronous copy, not between copied bytes; cancellation after that check
+need not interrupt it. Retained source admission cancellation is separate from
+tokens supplied to later reads. Neither cursor performs decoding, caching or
+external I/O during ordinary memory reads.
+
+Inherited behavior is runtime-dependent. In [.NET 10 `MemoryStream`](https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.CoreLib/src/System/IO/MemoryStream.cs),
+the retained subclass's `Read(Span<byte>)` uses the
+[`Stream` fallback](https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.CoreLib/src/System/IO/Stream.cs),
+renting a `q`-sized buffer and copying up to `k` bytes twice. Non-array-backed
+`ReadAsync(Memory<byte>)` follows that path; array-backed async reads do not.
+The fallback therefore uses O(q) temporary capacity, even if little data remains;
+pool misses can require O(q) allocation work. Inherited `CopyTo`/`CopyToAsync`
+use a pooled copy buffer plus destination costs. `MemoryStream` retains its array
+reference after disposal; a cast followed by `ToArray()` also allocates/copies
+O(N), even after closure. Thus release of the admission is not release of every
+managed reference or a promise that all inherited APIs allocate O(1).
+
+Exact raw working-file SHA-256 values (a changed file invalidates its scope):
+
+| File under `src/Slfx77.Multitool.Core/IO/` | SHA-256 |
+| --- | --- |
+| `BorrowedMemoryReadStream.cs` | `ba09d91606aa81fc77da9a5e8be8c6fd9960cdc482b1269355e8475e57e74641` |
+| `RetainedMemoryRangeStream.cs` | `109893875508c433d7d71ecfdc3b61f03b518be291962a328ba30e323249e338` |

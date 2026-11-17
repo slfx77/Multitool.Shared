@@ -31,3 +31,33 @@ Lookup, membership, and one-node removal have expected `O(h + v)` dictionary wor
 Trimming is expected `O(e·(h + v))`; clearing is the `e = n` case. Neither shrinks the dictionary's allocated buckets, so retained metadata follows the historical dictionary capacity, including its growth allowance, and is `O(C)` for the configured entry limit `C`. Trimming removes references without disposing values. The byte budget is an application-provided estimate; negative/zero estimates are charged one byte and a single oversized value is rejected after any old value for its key has been removed. Statistics copies five individually atomic counters and is not a transactional snapshot of them.
 
 Behavioral checks: `BrowserSessionTests`, `NewestFirstWorkerTests`, and `BoundedLruCacheTests`. The worker fixture cleanup now releases gates even when startup waits/assertions fail, and workers are disposed before the fixture scope ends. Application acceptance separately demonstrated same-path thumbnail replacement, empty-source clearing, and source replacement disposing the native dialogue player.
+
+## Source-load retirement refresh — November 16, 2026
+
+All 14 authored methods/accessors in `BrowserSnapshot` and `BrowserSourceLoad`
+were reviewed at the identities below. Their bodies still match the implementation
+qualified by the [October 8 retirement checkpoint](validation/preview-retirement-20261008.md)
+after newline normalization. That behavioral evidence is reused. No concrete
+Shared defect was found; a consumer must separately test its opening/retirement
+authority before further reads or publication.
+
+Snapshot construction, acquire/release and retirement-attempt admission use O(1)
+local bookkeeping. Retirement adds cancellation callbacks and source cleanup,
+which have no enforced deadline. Admission closes first; callbacks drain before
+final ownership is assigned, and failed disposal remains retryable.
+
+`EnsureAsync`/`CompleteAsync` use expected amortized O(1) bookkeeping plus load
+and lease cleanup; exact-snapshot joiners share completion through that cleanup.
+Disposal walks A admitted loads in O(A) work/storage. `RetryCleanupAsync` costs
+expected O(F+V+U) per call for retained failures, enrolled leases and new leases;
+repeated overlapping calls can accumulate quadratic bookkeeping.
+`CompleteCleanupAsync` is expected amortized O(1) per lease, with O(E) final
+error aggregation. Collection capacity follows historical peaks. Provider
+payloads, tasks, callbacks, locks and scheduling add their own costs; callbacks
+must not await their enclosing retirement task.
+
+Raw SHA-256: `BrowserSourceLoad.cs`
+`b2a852eb03f66c1550de7beb5d3a28a8ecceda02e9388fe4e09acec002e941ab`;
+`BrowserSnapshot.cs`
+`d3dde1bf8d09ce588c049f1b496e1b978a4529473dfde98b9db7b44f0fb3e7ef`.
+No source change, new build/test, or measured-performance claim accompanies this review.

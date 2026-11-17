@@ -12,6 +12,7 @@ using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.WinUI.Controls;
 using Slfx77.Multitool.WinUI.Images;
+using Slfx77.Multitool.WinUI.Tables;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
 
@@ -30,6 +31,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private readonly long _itemsSourceToken;
     private readonly HashSet<INotifyCollectionChanged> _observedLeaves = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ThumbnailTile, int> _realized = new(ReferenceEqualityComparer.Instance);
+    private bool _measuresUnrealizedRows = true;
 
     private readonly Dictionary<FrameworkElement, ThumbnailTile> _realizedContainers =
         new(ReferenceEqualityComparer.Instance);
@@ -283,7 +285,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <returns>Whether this exact object is present in the native projection.</returns>
     private bool ContainsNativePreviewItem(ThumbnailTile focused)
     {
-        return Tiles.Items.Any(item => ReferenceEquals(item, focused));
+        return TableSourceItems.ContainsReference(Tiles.Items, focused);
     }
 
     /// <summary>Invalidates pending restoration while leaving semantic focus to its explicit caller.</summary>
@@ -309,6 +311,19 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             _listItemTemplate = value;
             if (_viewMode == BrowserViewMode.List)
                 Tiles.ItemTemplate = value ?? (DataTemplate)Resources["ListTemplate"];
+        }
+    }
+
+    /// <summary>Whether a requested column fit measures all source rows, including unrealized rows; defaults to true.</summary>
+    /// <remarks>Set false for a lazy source to measure only the header and realized cells. This does not change
+    /// selection, row membership, sorting or native virtualization. A table host can independently disable the scan.</remarks>
+    public bool MeasuresUnrealizedRows
+    {
+        get => _measuresUnrealizedRows;
+        set
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            _measuresUnrealizedRows = value;
         }
     }
 
@@ -934,23 +949,23 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <summary>Validates a table's captured row against current tile membership, including deferred group updates.</summary>
     /// <param name="container">The realized native row captured when the menu opened.</param>
     /// <param name="item">The exact tile object whose displayed text was captured.</param>
-    /// <returns>Whether the row still holds that tile. A disposed gallery leaves its existing native rows to the table.</returns>
-    internal bool IsCurrentTableItem(FrameworkElement container, object item)
+    /// <param name="originalSource">The table's borrowed source, used only after gallery retirement.</param>
+    /// <returns>Whether the row still holds that tile. A retired gallery preserves the table's source membership check.</returns>
+    internal bool IsCurrentTableItem(FrameworkElement container, object item, IEnumerable? originalSource)
     {
-        return _disposed || TryFindCurrentTile(container, out var tile, out var current) &&
-            ReferenceEquals(tile, item) && ReferenceEquals(current, container);
+        return _disposed
+            ? originalSource is null || TableSourceItems.ContainsReference(originalSource, item)
+            : TryFindCurrentTile(container, out var tile, out var current) &&
+                ReferenceEquals(tile, item) && ReferenceEquals(current, container);
     }
 
     /// <summary>Checks committed source membership even if native recycling has not caught up with a replacement.</summary>
     /// <param name="tile">The exact tile identity carried by the activating control.</param>
-    /// <returns>Whether the current source still contains that tile; flat scans run only for explicit activation.</returns>
+    /// <returns>Whether the current source still contains that exact tile; lazy lists can answer by index lookup.</returns>
     private bool ContainsCurrentTile(ThumbnailTile tile)
     {
         if (_groupView is not null) return _groupMembers.Values.Any(members => members.Contains(tile));
-        foreach (var item in Tiles.ItemsSource as IEnumerable ?? Tiles.Items)
-            if (ReferenceEquals(item, tile))
-                return true;
-        return false;
+        return TableSourceItems.ContainsReference(Tiles.ItemsSource as IEnumerable ?? Tiles.Items, tile);
     }
 
     /// <summary>Snapshots reference membership for bitmap retirement without replacing group or tile objects.</summary>
@@ -1206,9 +1221,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         var absent =
             new HashSet<ThumbnailTile>(args.OldItems.OfType<ThumbnailTile>(), ReferenceEqualityComparer.Instance);
         // Read committed source contents, not native collection-view notification timing.
-        foreach (var current in Tiles.ItemsSource as IEnumerable ?? Tiles.Items)
-            if (current is ThumbnailTile item)
-                absent.Remove(item);
+        TableSourceItems.RemovePresent(absent, Tiles.ItemsSource as IEnumerable ?? Tiles.Items);
         var realized = _realizedContainers.ToArray();
         foreach (var pair in realized.Where(pair => absent.Contains(pair.Value)))
             RetireContainer(pair.Key, pair.Value);

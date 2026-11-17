@@ -11,6 +11,40 @@ XAML template. Repeated display names do not identify a source item. Each tile
 belongs to one gallery, and the application retires its loader before disposing
 the gallery.
 
+Flat lazy sources can implement `IList` and `INotifyCollectionChanged` without
+enumerating only a partial set of rows. Gallery activation, retained focus and
+Remove/Replace reconciliation use `IList.IndexOf(tile)` and check the one returned
+row by reference. Implement efficient `IndexOf` and return the already-created
+tile at its index. A negative index means absent. If an equal-valued different
+row is returned, Shared falls back to reference enumeration so a stale occurrence
+cannot activate its replacement. Non-list sources retain reference enumeration;
+grouped sources retain their existing membership tracking. Surviving duplicate
+references are not retired by a single removal notification.
+
+Set `ThumbnailGallery.MeasuresUnrealizedRows = false` before requesting a column
+fit for a lazy source. The default is `true`, preserving complete source-column
+measurement. `FileTableBehavior.MeasuresUnrealizedRows` is also available as an
+attached property on an ordinary table host. Either opt-out limits fitting to the
+header and currently realized cells; it does not inspect source Count, indices or
+enumeration for sizing. Existing column synchronization, list-mode switching,
+selection, export checks and scrolling remain unchanged. Sorting and filtering
+still have their existing source-wide semantics; this option does not make them
+lazy or change native GridView automation behavior.
+
+For `K` removed rows, efficient exact-identity list lookup adds `K` IndexOf calls
+and at most `K` matched index reads, plus the existing realized-container snapshot.
+Membership checks add one lookup and at most one index read. Their cost depends
+on the supplied list; no constant-time lookup is imposed by `IList`. Equal-value
+collisions can require full reference scans. A non-list removal reconciliation
+still traverses its source once. Disabled source sizing allocates no source-row
+snapshot; enabled sizing retains its existing O(N) snapshot and text measurement.
+The 17 portable `TableSourceItemsTests` pass against these production helpers
+with a lazy list that rejects enumeration and Count reads; 15 existing identity,
+grouping and selection cases also pass. AWE Full integration builds both targets,
+and the two API null guards pass the follow-up Windows Full build with no new
+changed-line diagnostics. Compiled-source checks match the deployed assemblies.
+Native layout qualification remains separate from these behavioral checks.
+
 The control retains AWT's 96-DIP artwork cells, 112-by-136 tile layout, phased
 loading, metadata captions and provenance badges. Device-pixel thumbnail sizing
 is preserved. Native recycling, source replacement and observable collection

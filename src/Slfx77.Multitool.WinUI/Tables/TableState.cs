@@ -469,12 +469,18 @@ internal sealed class TableState : IDisposable
         object?[] items;
         try
         {
-            items = source.Cast<object?>().ToArray();
+            items = TableSourceItems.SnapshotForMeasurement(source,
+                GetMeasuresUnrealizedRows(_host) && _gallery?.MeasuresUnrealizedRows != false);
         }
         catch (InvalidOperationException)
         {
             // A producer may be publishing a scan result on the same turn.
             // Realized rows still provide a useful best-effort fit.
+            return 0;
+        }
+
+        if (items.Length == 0)
+        {
             return 0;
         }
 
@@ -1196,8 +1202,9 @@ internal sealed class TableState : IDisposable
                     (row is null || ReferenceEquals(row, node.Content) || ReferenceEquals(rowContext, node.Content) ||
                         ReferenceEquals(rowContext, node));
             return (row is null || ReferenceEquals(row, item) || ReferenceEquals(rowContext, item)) &&
-                (_sourceItems is null || _sourceItems.Cast<object?>().Any(candidate => ReferenceEquals(candidate, item))) &&
-                (_gallery is null || _gallery.IsCurrentTableItem(container, item));
+                (_gallery is not null
+                    ? _gallery.IsCurrentTableItem(container, item, _sourceItems)
+                    : _sourceItems is null || TableSourceItems.ContainsReference(_sourceItems, item));
         }
         return IsCurrent() ? (container, row, IsCurrent) : null;
     }

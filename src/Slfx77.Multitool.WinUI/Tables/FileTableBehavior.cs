@@ -41,6 +41,10 @@ public sealed class FileTableBehavior : DependencyObject
     public static readonly DependencyProperty ItemsViewProperty = DependencyProperty.RegisterAttached(
         "ItemsView", typeof(ListViewBase), typeof(FileTableBehavior), new PropertyMetadata(null));
 
+    /// <summary>Allows requested column fitting to inspect unrealized source rows; defaults to true.</summary>
+    public static readonly DependencyProperty MeasuresUnrealizedRowsProperty = DependencyProperty.RegisterAttached(
+        "MeasuresUnrealizedRows", typeof(bool), typeof(FileTableBehavior), new PropertyMetadata(true));
+
     /// <summary>Provides a native hierarchy whose node projection remains owned by TreeView and its application.</summary>
     public static readonly DependencyProperty TreeViewProperty = DependencyProperty.RegisterAttached(
         "TreeView", typeof(TreeView), typeof(FileTableBehavior), new PropertyMetadata(null));
@@ -147,6 +151,24 @@ public sealed class FileTableBehavior : DependencyObject
     public static void SetItemsView(DependencyObject element, ListViewBase? value)
     {
         element.SetValue(ItemsViewProperty, value);
+    }
+
+    /// <summary>Reads whether requested column fitting can inspect unrealized source rows.</summary>
+    /// <param name="element">The table host.</param>
+    /// <returns>True by default; a containing gallery can independently disable source measurement.</returns>
+    public static bool GetMeasuresUnrealizedRows(DependencyObject element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        return (bool)element.GetValue(MeasuresUnrealizedRowsProperty);
+    }
+
+    /// <summary>Limits subsequent column fits to header and realized cells when false, preserving row identity and layout.</summary>
+    /// <param name="element">The table host.</param>
+    /// <param name="value">Whether unrealized source rows may contribute to a requested fit.</param>
+    public static void SetMeasuresUnrealizedRows(DependencyObject element, bool value)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        element.SetValue(MeasuresUnrealizedRowsProperty, value);
     }
 
     /// <summary>Reads the explicitly borrowed native hierarchy, if any.</summary>

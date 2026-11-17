@@ -34,8 +34,9 @@ public sealed class BlendNativeSkinClockCellsTests
         {
             Assert.True(differences[axis].Magnitude() < before[axis].Magnitude() * .3);
             Assert.InRange(0d, differences[axis].Low, differences[axis].High);
+            Assert.InRange(differences[axis].Magnitude(), 0, result);
         }
-        Assert.Equal(BlendNativeSkinPositionBounds.DisplacementNorm(differences), result);
+        Assert.InRange(result, 0, BlendNativeSkinPositionBounds.DisplacementNorm(differences));
         var pose = fixture.Evaluator.CreateWorkspace(0, token);
         for (var sample = 0; sample <= 32; sample++)
         {
@@ -49,6 +50,48 @@ public sealed class BlendNativeSkinClockCellsTests
             {
                 Assert.InRange(delta[axis], differences[axis].Low, differences[axis].High);
             }
+            Assert.InRange(Math.Sqrt(delta.Sum(static component => component * component)), 0, result);
+        }
+    }
+
+    /// <summary>A complete real clock-cell cover keeps axis extrema at distinct times instead of inventing a diagonal.</summary>
+    [Fact]
+    public void CompleteCellNormsDoNotCombineAxisExtremaFromDifferentTimes()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Create(turnAxes: true);
+        var differences = new B[3];
+        var coarse = Compare(fixture, differences, out var diagnostic);
+        const double allowance = .04;
+        Assert.True(coarse > allowance);
+        var before = fixture.Phase.WorkItems;
+        var result = fixture.Palette.RefineClockCells(fixture.Window.SourcePose, 0, Slots, Bytes, Groups,
+            Vector3.Zero, Vector3.Zero, 0, allowance, coarse, differences, ref diagnostic, token);
+        // X moves on the first half and Y on the second. Eight cells each cover 1/32 unit of one axis;
+        // hulling both axis ranges invents a simultaneous diagonal that no individual cell needs to cover.
+        Assert.InRange(result, .03, allowance);
+        Assert.True(BlendNativeSkinPositionBounds.DisplacementNorm(differences) > allowance);
+        foreach (var axis in differences)
+        {
+            Assert.InRange(axis.Magnitude(), 0, result);
+        }
+        Assert.True(fixture.Phase.WorkItems > before);
+        Assert.Equal(0, fixture.Preparation.NativeRevision);
+        var pose = fixture.Evaluator.CreateWorkspace(0, token);
+        for (var sample = 0; sample <= 32; sample++)
+        {
+            var time = .5f + .25f * sample / 32;
+            fixture.Evaluator.EvaluateClip(pose, 0, time, token);
+            var actual = SceneGranny2SkinMath.TransformPosition(Vector3.Zero, Slots, Bytes, pose.GetSkinMatrices(0).Span, token);
+            var sourceTime = time + .125f;
+            var expected = new Vector3(MathF.Min(sourceTime, .75f), MathF.Max(sourceTime - .75f, 0), 0);
+            var dx = (double)expected.X - actual.X;
+            var dy = (double)expected.Y - actual.Y;
+            var dz = (double)expected.Z - actual.Z;
+            Assert.InRange(dx, differences[0].Low, differences[0].High);
+            Assert.InRange(dy, differences[1].Low, differences[1].High);
+            Assert.InRange(dz, differences[2].Low, differences[2].High);
+            Assert.InRange(Math.Sqrt(dx * dx + dy * dy + dz * dz), 0, result);
         }
     }
 
@@ -197,11 +240,14 @@ public sealed class BlendNativeSkinClockCellsTests
             fixture.Window.SourcePose, 0);
 
     internal static Fixture Create(Action<int>? charge = null, int jointCount = 1,
-        int ancestorCount = 0, bool separateAncestry = false)
+        int ancestorCount = 0, bool separateAncestry = false, bool turnAxes = false)
     {
         var token = TestContext.Current.CancellationToken;
+        var translation = turnAxes
+            ? new SceneGrannyCurve(1, 3, [0, .75f, 2], [0, 0, 0, .75f, 0, 0, .75f, 1.25f, 0])
+            : new SceneGrannyCurve(1, 3, [0, 2], [0, 0, 0, 2, 4, 6]);
         var curve = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
-            new SceneGrannyCurve(1, 3, [0, 2], [0, 0, 0, 2, 4, 6]), null, null,
+            translation, null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24);
         var influences = SceneSkinInfluences.FromGranny2FourWeightSse(Slots, Bytes);

@@ -241,8 +241,10 @@ internal static class BlendNativeSkinPositionBounds
     }
 
     /// <summary>Compares one fully enclosed cell with the same destination contraction and all XYZ output operations.</summary>
+    /// <returns>The outward Euclidean certificate for this cell. A complete cover takes the maximum of
+    /// these certificates; its diagnostic XYZ hull can have a larger norm because its axis extrema may occur in different cells.</returns>
     [SuppressMessage("Sonar", "S107", Justification = "Keeps independently admitted cell source/destination operands and atomic diagnostic positions explicit.")]
-    internal static void EncloseCell(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
+    internal static double EncloseCell(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
         ReadOnlySpan<B> source, BlendArmatureDestinationPalette palette, SceneAffineMatrixEnvelope idealOutput,
         BlendMatrixEnvelope meshWorld, Span<B> differences, Span<B> sourcePositions, Span<B> destinationPositions,
         CancellationToken token)

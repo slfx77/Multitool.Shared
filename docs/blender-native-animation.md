@@ -1025,8 +1025,10 @@ The optional position-admission refinement conditions both executions on the sam
 closed output-time cells. It tries complete covers of 2, 4 and 8 cells, sharing
 inclusive boundaries between neighbors. Each cell repeats the existing source
 clock partitioning and destination key lookup; neither endpoint sampling nor
-monotonic motion is assumed. Only the hull of all three signed error lanes from
-a completed cover can improve the preceding bound. Continuous destination times
+monotonic motion is assumed. Only a completed cover can improve the preceding
+bound. Its outward Euclidean certificate is the maximum of the cell certificates;
+the separately retained XYZ hull remains a conservative diagnostic box and may
+have a larger norm because different cells can supply its axis extrema. Continuous destination times
 and stored source clock instants have no gap between cells. Keys, static factors,
 source clocks and the position tolerance are unchanged.
 
@@ -1144,3 +1146,25 @@ then check that both deferred and end-of-attempt refinement release them and
 retain all work charges while inserting the requested original keys.
 These are source-complete tests pending the next coordinated build, not evidence
 that the full Reporter export now succeeds.
+
+### Complete-cell Euclidean aggregation (source candidate, 2026-11-17)
+
+`BlendNativeSkinPositionBounds.EncloseCell` now returns the outward Euclidean
+bound already computed by the unchanged source/destination arithmetic. For each
+complete 2/4/8-cell cover, `BlendNativeSkinClockCells.Refine` takes the maximum of
+those bounds instead of taking a norm after hulling error components from
+different times. Every time belongs to at least one closed cell, so this maximum
+is a complete displacement certificate. Signed XYZ/source/destination hulls stay
+available as independently conservative diagnostics; they are not reconstructed
+from or used to inflate that scalar certificate.
+
+Only a completed cover can replace an earlier certificate. Numerical fallback,
+current-query cancellation, observer failure, native-revision checks and atomic
+publication retain their existing behavior. Each maximum update is charged to
+the same persistent owner. There is no new retained storage or owner, no repeated
+norm calculation, and no change to cells, source arithmetic, tolerance, keys,
+normal computations, or work/memory limits. A real prepared piecewise-linear
+fixture moves X and Y on separate half-windows and discriminates a passing
+cellwise norm from the failing cross-time XYZ-box norm; existing failure and
+work-retention cases remain. This source candidate has not been built or run,
+and does not establish that the complete original Reporter export succeeds.

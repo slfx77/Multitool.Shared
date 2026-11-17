@@ -7,12 +7,13 @@ using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>Conditions both actual skin executions on shared closed clock cells before hulling their XYZ errors.</summary>
+/// <summary>Conditions both actual skin executions on shared closed clock cells and combines their complete error certificates.</summary>
 /// <remarks>Only completed 2/4/8-cell covers can replace the earlier proof. Boundaries overlap, so even
 /// continuous destination interpolation has no omitted real-time gap. Each cell runs ordinary source clock
 /// partitioning and destination key lookup, or reuses their identical completed images for the exact
-/// window/support. Point arithmetic is always repeated. No endpoint sampling or monotonicity premise is
-/// used; neither keys, persistent work nor native revision are reset by reuse.</remarks>
+/// window/support. Each completed cover uses the maximum of its cell norms; the XYZ diagnostic hull is
+/// independently conservative and need not have that same norm. Point arithmetic is always repeated.
+/// No endpoint sampling or monotonicity premise is used; neither keys, persistent work nor native revision are reset by reuse.</remarks>
 internal static class BlendNativeSkinClockCells
 {
     [SuppressMessage("Sonar", "S107", Justification = "Retains both original arithmetic inputs, exact owners, and complete earlier proof outputs.")]
@@ -68,6 +69,7 @@ internal static class BlendNativeSkinClockCells
             for (var cells = 2; cells <= 8 && cells <= last - first; cells *= 2)
             {
                 Charge(1);
+                var candidate = 0d;
                 for (var cell = 0; cell < cells; cell++)
                 {
                     token.ThrowIfCancellationRequested();
@@ -87,8 +89,10 @@ internal static class BlendNativeSkinClockCells
                         phase.RequireMotionWindow(window);
                         cache.Retain(start, stop, selected.Source, palette, Charge, token);
                     }
-                    BlendNativeSkinPositionBounds.EncloseCell(writtenPosition, compactGroups[..groups.Length], sourcePoint,
+                    var cellBound = BlendNativeSkinPositionBounds.EncloseCell(writtenPosition, compactGroups[..groups.Length], sourcePoint,
                         palette, window.Output.IdealSourceTransform, binding.MeshWorld, cellError, cellSource, cellDestination, token);
+                    Charge(1);
+                    candidate = Math.Max(candidate, cellBound);
                     for (var axis = 0; axis < 3; axis++)
                     {
                         unionError[axis] = Hull(unionError[axis], cellError[axis], cell == 0);
@@ -98,7 +102,6 @@ internal static class BlendNativeSkinClockCells
                 }
                 phase.RequireMotionWindow(window);
                 token.ThrowIfCancellationRequested();
-                var candidate = BlendNativeSkinPositionBounds.DisplacementNorm(unionError);
                 if (candidate < bound)
                 {
                     bound = candidate;

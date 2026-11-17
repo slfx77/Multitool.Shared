@@ -726,6 +726,17 @@ struct SurfaceOutput
 #endif
 };
 
+// This variant changes framebuffer RGB arithmetic only. Coverage, alpha and inspection use the same surface.
+#ifndef SCENE_DISPLAY_BLEND
+#define SCENE_DISPLAY_BLEND 0
+#endif
+
+float3 EncodeDisplayBlend(float3 value)
+{
+    float3 bounded = saturate(value);
+    return bounded <= 0.0031308f ? bounded * 12.92f : 1.055f * pow(bounded, 1.0f / 2.4f) - 0.055f;
+}
+
 SurfaceOutput PSMain(PixelInput input, bool frontFace : SV_IsFrontFace
 #if SCENE_SAMPLE_COUNT > 1
     , uint rasterCoverage : SV_Coverage
@@ -743,6 +754,9 @@ SurfaceOutput PSMain(PixelInput input, bool frontFace : SV_IsFrontFace
         , sampleIndex
 #endif
     );
+#if SCENE_DISPLAY_BLEND
+    output.Color.rgb = EncodeDisplayBlend(output.Color.rgb);
+#endif
     output.Coverage = coverage.xxxx;
 #if SCENE_VIEW_DEPTH_OFFSET
     output.Depth = RasterTestDepth(input

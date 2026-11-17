@@ -80,6 +80,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneTextureDeclarations.cs" Link="Scenes/NativeSceneTextureDeclarations.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureMipUsage.cs" Link="Scenes/SceneTextureMipUsage.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneColorDomain.cs" Link="Scenes/NativeSceneColorDomain.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayBlends.cs" Link="Scenes/NativeSceneDisplayBlends.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneColorPolicy.cs" Link="Scenes/NativeSceneColorPolicy.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDepthFormat.cs" Link="Scenes/NativeSceneDepthFormat.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDepthPolicy.cs" Link="Scenes/NativeSceneDepthPolicy.cs" />

@@ -15,14 +15,16 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <param name="sampleCount">One or four samples, already admitted for the color/depth formats by the device owner.</param>
 /// <param name="colorDomain">The exact color RTV and resolve interpretation, fixed for this owner's lifetime.</param>
 /// <param name="depthFormat">Exact depth storage shared by the bound view and pipeline.</param>
+/// <param name="displayBlends">Retains paired immutable typed views for stock display blending.</param>
 internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCount = 1,
     NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
-    NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float) : IDisposable
+    NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float, bool displayBlends = false) : IDisposable
 {
     private readonly Format _depthFormat = NativeSceneDepthPolicy.TargetFormat(depthFormat);
     private readonly Format _colorFormat = NativeSceneColorPolicy.TargetFormat(colorDomain);
     private readonly RetiredResourceDisposal _descriptors = new();
     private readonly ID3D12Resource?[] _viewSources = new ID3D12Resource?[Direct3D12Device.FrameSlotCount];
+    private readonly int _viewsPerTarget = displayBlends ? 2 : 1;
     private int _colorView;
     private uint _colorViewIncrement;
     private ID3D12Resource? _borrowedColor;
@@ -83,6 +85,21 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
         {
             VerifyReady();
             return new CpuDescriptorHandle(_renderTargets!.GetCPUDescriptorHandleForHeapStart(), _colorView,
+                _colorViewIncrement);
+        }
+    }
+
+    /// <summary>Gets the paired UNORM view without changing or overwriting an in-flight descriptor.</summary>
+    internal CpuDescriptorHandle DisplayBlendColorTarget
+    {
+        get
+        {
+            VerifyReady();
+            if (!displayBlends)
+            {
+                throw new InvalidOperationException("This target has no display-blend view.");
+            }
+            return new CpuDescriptorHandle(_renderTargets!.GetCPUDescriptorHandleForHeapStart(), _colorView + 1,
                 _colorViewIncrement);
         }
     }
@@ -169,7 +186,7 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
         {
             if (ReferenceEquals(_viewSources[index], color))
             {
-                _colorView = index;
+                _colorView = index * _viewsPerTarget;
                 return;
             }
             if (_viewSources[index] is null && available < 0) available = index;
@@ -182,17 +199,25 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
             available = 0;
         }
 
-        device.Device.CreateRenderTargetView(color, new RenderTargetViewDescription
+        var view = new RenderTargetViewDescription
         {
             Format = _colorFormat,
             ViewDimension = SampleCount > 1
                 ? RenderTargetViewDimension.Texture2DMultisampled
                 : RenderTargetViewDimension.Texture2D,
             Texture2D = new Texture2DRenderTargetView { MipSlice = 0, PlaneSlice = 0 }
-        }, new CpuDescriptorHandle(_renderTargets!.GetCPUDescriptorHandleForHeapStart(), available,
-            _colorViewIncrement));
+        };
+        var first = available * _viewsPerTarget;
+        device.Device.CreateRenderTargetView(color, view,
+            new CpuDescriptorHandle(_renderTargets!.GetCPUDescriptorHandleForHeapStart(), first, _colorViewIncrement));
+        if (displayBlends)
+        {
+            view.Format = Format.B8G8R8A8_UNorm;
+            device.Device.CreateRenderTargetView(color, view,
+                new CpuDescriptorHandle(_renderTargets.GetCPUDescriptorHandleForHeapStart(), first + 1, _colorViewIncrement));
+        }
         _viewSources[available] = color;
-        _colorView = available;
+        _colorView = first;
     }
 
     /// <summary>Resolves scene coverage in the declared arithmetic domain without another output encoding step.</summary>
@@ -235,7 +260,7 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
             throw new InvalidOperationException("Scene target descriptor initialization is one-shot.");
         _descriptorInitializationAttempted = true;
         _renderTargets = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
-            { Type = DescriptorHeapType.RenderTargetView, DescriptorCount = Direct3D12Device.FrameSlotCount });
+        { Type = DescriptorHeapType.RenderTargetView, DescriptorCount = checked((uint)(Direct3D12Device.FrameSlotCount * _viewsPerTarget)) });
         _descriptors.Add(_renderTargets, "scene color descriptor");
         _colorViewIncrement = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
         _depthTargets = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription

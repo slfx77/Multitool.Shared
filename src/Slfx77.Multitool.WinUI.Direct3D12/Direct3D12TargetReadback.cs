@@ -73,9 +73,9 @@ internal sealed class Direct3D12TargetReadback(Direct3D12Device device) : IDispo
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxReadbackBytes);
         device.PrepareResourceUpdates();
         var description = source.Description;
-        // sRGB and UNorm BGRA8 share one byte layout; the copy preserves encoded bytes either way.
+        // Typed views and their typeless BGRA8 backing share one layout; this copy preserves encoded bytes.
         if (description.Dimension != ResourceDimension.Texture2D ||
-            description.Format is not (Format.B8G8R8A8_UNorm or Format.B8G8R8A8_UNorm_SRgb) ||
+            description.Format is not (Format.B8G8R8A8_UNorm or Format.B8G8R8A8_UNorm_SRgb or Format.B8G8R8A8_Typeless) ||
             description.DepthOrArraySize != 1 || description.MipLevels != 1 ||
             description.SampleDescription.Count != 1 ||
             description.SampleDescription.Quality != 0 || description.Width is 0 or > 16384 ||

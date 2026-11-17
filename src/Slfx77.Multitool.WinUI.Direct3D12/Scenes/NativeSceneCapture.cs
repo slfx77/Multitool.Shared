@@ -175,6 +175,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
                 NativeSceneDepthPolicy.ValidateMatch(prepared.DepthFormat, request.DepthFormat);
                 NativeSceneDrawSchedule.ValidateMatch(prepared.DrawSchedule, request.DrawScheduleDigest);
                 NativeSceneTextureDeclarations.ValidateMatch(prepared.ApplicationTextures, request.ApplicationTextureDigest);
+                NativeSceneDisplayBlends.ValidateMatch(prepared.DisplayBlends, request.DisplayBlendsDigest);
                 var bgra = await InvokeAsync(() => RenderNative(prepared, request, resources, cancellationToken))
                     .ConfigureAwait(false);
                 image = new DecodedImage(request.Width, request.Height, request.IgnoreOutputAlpha
@@ -199,7 +200,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
             }
 
             if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
-            return new NativeSceneCaptureResult(image!, filtering!);
+            return new NativeSceneCaptureResult(image!, filtering!) { DisplayBlendsDigest = request.DisplayBlendsDigest };
         }
         finally
         {
@@ -296,7 +297,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         var renderer = resources.Own(new SceneRenderer(prepared.Samples, prepared.Pixels, request.Limits.Budget,
             request.Appearance.CreateParameters(request.Appearance.CreateFrame((uint)request.Width, (uint)request.Height),
                 request.BackgroundAlpha), 4, drawRouteFactory: prepared.DrawRouteFactory,
-            colorDomain: prepared.ColorDomain, drawSchedule: prepared.DrawSchedule, depthFormat: prepared.DepthFormat), 2);
+            colorDomain: prepared.ColorDomain, drawSchedule: prepared.DrawSchedule, depthFormat: prepared.DepthFormat, displayBlends: prepared.DisplayBlends), 2);
         if (request.Appearance.ScreenBackground is { } background)
         {
             // A capture is a pure function of its request: the background draws its explicit or first frame.
@@ -309,7 +310,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         var target = resources.Own(new Direct3D12OffscreenTarget(device), 1);
         var readback = resources.Own(new Direct3D12TargetReadback(device), 0);
         renderer.InitializeOffscreen(device);
-        target.Initialize((uint)request.Width, (uint)request.Height, request.MaximumTargetBytes, prepared.ColorDomain);
+        target.Initialize((uint)request.Width, (uint)request.Height, request.MaximumTargetBytes, prepared.ColorDomain, prepared.DisplayBlends is not null);
         readback.Initialize(target.CurrentTarget().Buffer, request.MaximumReadbackBytes);
         renderer.RenderOffscreen(target, readback, cancellationToken);
         return readback.Read(cancellationToken);

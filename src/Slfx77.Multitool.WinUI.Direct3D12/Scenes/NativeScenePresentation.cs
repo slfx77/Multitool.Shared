@@ -113,6 +113,9 @@ public sealed class NativeScenePresentation
     /// <summary>Gets exact additional texture uses without creating a native route during preparation.</summary>
     public NativeSceneTextureDeclarations? ApplicationTextures { get; init; }
 
+    /// <summary>Gets stock display-blend materials bound to this exact presentation document and scene.</summary>
+    public NativeSceneDisplayBlends? DisplayBlends { get; init; }
+
     /// <summary>Gets optional copied display labels in original document animation order.</summary>
     /// <remarks>
     ///     Null retains authored clip names. Blank entries also retain their authored names. Labels affect only the

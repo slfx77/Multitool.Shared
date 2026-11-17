@@ -1,5 +1,43 @@
 # Native scene material admission
 
+## Opt-in stock display-encoded blending
+
+`NativeSceneDisplayBlends` binds a copied set of `Blend` material ordinals to one
+exact immutable document and selected scene. Assign it to `NativeSceneInput` or
+`NativeScenePresentation`. World presenters use `DisplayBlendsFactory`, invoked
+against each actual composed document: chunk-local ordinals and declarations
+from another composition are not interchangeable. Every declared material must
+occur in the selected scene. Application draw routes may cover other primitives,
+but cannot cover these stock materials.
+
+This opt-in stays within `LinearLightSrgb`. Stock sampling, lighting, billboards,
+animation, sorting, opaque/soft fragment splitting, alpha factors and integer
+inspection retain their existing behavior. Only final source RGB is sRGB encoded
+in the stock color shader, then blended through a matching UNORM PSO/view over
+the same backing resource. The ordinary sRGB view is restored after each draw.
+Paired descriptors remain immutable during GPU use, including multisample
+targets; device admission checks both typed render/blend formats. The scene's
+ordinary sRGB resolve remains responsible for multisample presentation.
+
+The initial scope requires an opaque clear, no screen-background pass, no custom
+draw schedule, and no transmission or view-depth offset on opted-in materials.
+Capture also requires `IgnoreOutputAlpha = true`; unsupported combinations are
+rejected before acquisition or cache lookup. This is factor blending of encoded
+values, not a game's 4-bit framebuffer floor/quantization or pixel-parity claim.
+
+Capture requests must carry `DisplayBlendsDigest` from the declaration. Acquisition
+checks it against the exact retained declaration, and thumbnail identity includes
+it. `NativeSceneCaptureRequest.FromState` accepts the optional digest separately
+because portable camera/time state carries no native material policy. Completed
+`NativeSceneCaptureResult.DisplayBlendsDigest` is the verified value for receipt
+writers to retain alongside complete source identity. Application receipt adoption
+is separate; existing callers continue with a null declaration/digest.
+
+Portable tests exercise declaration binding, refusal and cache identity. Shader
+tests compile the real one/four-sample color variant and verify unchanged vertex
+and inspection bytecode. Native rendering and consumer adoption still require
+their own qualification; these source tests do not establish native pixel parity.
+
 ## Current material boundary
 
 The current shader has explicit metallic-roughness lighting and emissive RGB/maps

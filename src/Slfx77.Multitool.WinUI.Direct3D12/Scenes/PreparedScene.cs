@@ -56,6 +56,9 @@ internal sealed class PreparedScene : IAsyncDisposable
     /// <summary>Gets the exact application texture declaration retained with the source owner.</summary>
     internal NativeSceneTextureDeclarations? ApplicationTextures => _input.ApplicationTextures;
 
+    /// <summary>Gets the exact stock display-blend declaration retained by the prepared input.</summary>
+    internal NativeSceneDisplayBlends? DisplayBlends => _input.DisplayBlends;
+
     /// <summary>Gets the input's resource-free route factory, borrowed until native and source retirement completes.</summary>
     /// <remarks>CPU preparation preserves this delegate without invoking it or constructing native route ownership.</remarks>
     internal Func<INativeSceneDrawRoute>? DrawRouteFactory
@@ -223,6 +226,7 @@ internal sealed class PreparedScene : IAsyncDisposable
             var samples = evaluator.CreateWorkspace(input.SceneIndex, options.MaximumSampleBytes, cancellationToken);
             evaluator.EvaluateRest(samples, cancellationToken);
             NativeSceneColorPolicy.ValidateMaterials(input.ColorDomain, samples.Pose, input.DrawSchedule, cancellationToken);
+            input.DisplayBlends?.ValidatePose(samples.Pose, input.ColorDomain, input.DrawSchedule, cancellationToken);
             Bounds3? previewBounds = null;
             if (measurePreviewBounds)
             {

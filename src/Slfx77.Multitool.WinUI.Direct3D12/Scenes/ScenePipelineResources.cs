@@ -60,6 +60,9 @@ internal sealed class ScenePipelineResources : IDisposable
 
     /// <summary>The exact immutable output view expected from the containing frame-target owner.</summary>
     private readonly Format[] _targetFormats;
+    private static readonly Format[] DisplayBlendTargetFormats = [Format.B8G8R8A8_UNorm];
+    private const int DisplayBlendFirstSlot = 2 * PipelineCount + 2 * InspectionPipelineCount +
+        ScenePipelineVariants.ViewDepthOffsetCount + 2;
 
     /// <summary>Exact instance, triangle and raster-depth bits written by the inspection shader.</summary>
     private static readonly Format[] InspectionTargetFormats = [Format.R32G32B32A32_UInt];
@@ -68,6 +71,9 @@ internal sealed class ScenePipelineResources : IDisposable
     private readonly Format _depthFormat;
     private readonly ID3D12PipelineState?[] _inspectionPipelines = new ID3D12PipelineState?[InspectionPipelineCount];
     private readonly ID3D12PipelineState?[] _pipelines = new ID3D12PipelineState?[PipelineCount];
+    private readonly ID3D12PipelineState?[] _displayBlendPipelines = new ID3D12PipelineState?[PipelineCount];
+    private bool _displayBlendInitializationAttempted;
+    private bool _displayBlendInitialized;
     private readonly RetiredResourceDisposal _resources = new();
     private readonly uint _sampleCount;
     private readonly ID3D12PipelineState?[] _transmissionPipelines = new ID3D12PipelineState?[PipelineCount];
@@ -192,16 +198,45 @@ internal sealed class ScenePipelineResources : IDisposable
         _initialized = true;
     }
 
+    /// <summary>Prepares the stock encoded-output family before any command recording.</summary>
+    /// <remarks>Every PSO is owned by the existing retryable pipeline bank and shares its retained root signature.</remarks>
+    internal void PrepareDisplayBlendPipelines()
+    {
+        VerifyReady();
+        if (_displayBlendInitialized)
+        {
+            return;
+        }
+        if (_displayBlendInitializationAttempted)
+        {
+            throw new InvalidOperationException("Display-blend pipeline preparation previously failed.");
+        }
+        _displayBlendInitializationAttempted = true;
+        _device.PrepareResourceUpdates();
+        var source = SceneShaderCompiler.ReadSource();
+        var pixelSource = "#define SCENE_DISPLAY_BLEND 1\n#define SCENE_SAMPLE_COUNT " +
+            (_sampleCount == 4 ? "4\n" : "1\n") + source;
+        CreateScenePipelineFamily(_displayBlendPipelines, DisplayBlendFirstSlot,
+            SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1"),
+            SceneShaderCompiler.Compile(pixelSource, "PSMain", "ps_5_1"), true);
+        _displayBlendInitialized = true;
+    }
+
     /// <summary>Creates one complete material/raster family with caller-selected shader frequency and fixed ownership slots.</summary>
     /// <param name="pipelines">Preallocated borrowed-handle slots published only after native creation succeeds.</param>
     /// <param name="firstSlot">First slot in the common owner, outside every other pipeline family's range.</param>
     /// <param name="vertexShader">Prepared ordinary scene vertex bytecode.</param>
     /// <param name="pixelShader">Prepared pixel-frequency or sample-frequency scene bytecode.</param>
+    /// <param name="displayBlend">Binds the matching UNORM target for encoded stock shader output.</param>
     private void CreateScenePipelineFamily(ID3D12PipelineState?[] pipelines, int firstSlot,
-        byte[] vertexShader, byte[] pixelShader)
+        byte[] vertexShader, byte[] pixelShader, bool displayBlend = false)
     {
         for (var alpha = 0; alpha < 4; alpha++)
         {
+            if (displayBlend && alpha != (int)SceneAlphaMode.Mask && alpha != (int)SceneAlphaMode.Blend)
+            {
+                continue;
+            }
             for (var sided = 0; sided < 2; sided++)
             {
                 for (var winding = 0; winding < 2; winding++)
@@ -214,7 +249,7 @@ internal sealed class ScenePipelineResources : IDisposable
                                 sided != 0, winding != 0, sky != 0, wireframe != 0);
                             pipelines[index] = _pipelineResources!.CreateGraphics(firstSlot + index,
                                 CreateDescription((SceneAlphaMode)alpha, sided != 0, winding != 0,
-                                    vertexShader, pixelShader, sky != 0, wireframe != 0, _sampleCount));
+                                    vertexShader, pixelShader, sky != 0, wireframe != 0, _sampleCount, displayBlend));
                         }
                     }
                 }
@@ -327,6 +362,7 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="wireframe">Selects precreated triangle-edge rasterization with the same material.</param>
     /// <param name="sampleTransmission">Selects the separately prepared transmission family when four samples are active.</param>
     /// <param name="viewDepthOffset">Selects the admitted explicit test-depth family; excludes sky/transmission.</param>
+    /// <param name="displayBlend">Selects the precreated stock encoded-output program and paired UNORM view format.</param>
     /// <returns>The native pipeline retained until successful owner retirement.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The alpha mode is undefined.</exception>
     /// <exception cref="InvalidOperationException">
@@ -335,9 +371,19 @@ internal sealed class ScenePipelineResources : IDisposable
     /// </exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     internal ID3D12PipelineState GetPipeline(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding,
-        bool sky = false, bool wireframe = false, bool sampleTransmission = false, bool viewDepthOffset = false)
+        bool sky = false, bool wireframe = false, bool sampleTransmission = false, bool viewDepthOffset = false,
+        bool displayBlend = false)
     {
         VerifyReady();
+        if (displayBlend)
+        {
+            if (!_displayBlendInitialized || sampleTransmission || viewDepthOffset ||
+                alphaMode is not (SceneAlphaMode.Mask or SceneAlphaMode.Blend))
+            {
+                throw new InvalidOperationException("The requested stock display-blend pipeline is unavailable.");
+            }
+            return _displayBlendPipelines[ScenePipelineVariants.GetIndex(alphaMode, doubleSided, flipWinding, sky, wireframe)]!;
+        }
         if (viewDepthOffset)
         {
             if (sky || sampleTransmission)
@@ -449,7 +495,7 @@ internal sealed class ScenePipelineResources : IDisposable
     {
         _pipelineResources =
             new ShaderPipelineResources(_device.Device,
-                2 * PipelineCount + 2 * InspectionPipelineCount + ScenePipelineVariants.ViewDepthOffsetCount + 2);
+                DisplayBlendFirstSlot + PipelineCount);
         _pipelineResources.Initialize(new VersionedRootSignatureDescription(CreateRootDescription()));
         _rootSignature = _pipelineResources.RootSignature;
     }
@@ -463,10 +509,11 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="sky">Disables depth testing/writing, retaining BMT's authored-sky depth clipping policy.</param>
     /// <param name="wireframe">Uses the cached triangle-edge rasterizer without replacing material shaders.</param>
     /// <param name="sampleCount">One for inspection/downsampling, or the selected visible color/depth sample count.</param>
+    /// <param name="displayBlend">Selects the paired UNORM view without changing alpha, coverage or depth policy.</param>
     /// <returns>The complete fixed-function descriptor for one bounded variant.</returns>
     private GraphicsPipelineStateDescription CreateDescription(SceneAlphaMode alphaMode, bool doubleSided,
         bool flipWinding, byte[] vertexShader, byte[] pixelShader, bool sky, bool wireframe = false,
-        uint sampleCount = 1)
+        uint sampleCount = 1, bool displayBlend = false)
     {
         return new GraphicsPipelineStateDescription
         {
@@ -499,7 +546,7 @@ internal sealed class ScenePipelineResources : IDisposable
             },
             InputLayout = new InputLayoutDescription(VertexElements),
             PrimitiveTopologyType = PrimitiveTopologyType.Triangle,
-            RenderTargetFormats = _targetFormats,
+            RenderTargetFormats = displayBlend ? DisplayBlendTargetFormats : _targetFormats,
             DepthStencilFormat = _depthFormat,
             SampleDescription = new SampleDescription(sampleCount, 0),
             SampleMask = uint.MaxValue
@@ -584,6 +631,7 @@ internal sealed class ScenePipelineResources : IDisposable
         _pipelineResources?.Dispose();
         _pipelineResources = null;
         Array.Clear(_pipelines);
+        Array.Clear(_displayBlendPipelines);
         Array.Clear(_inspectionPipelines);
         Array.Clear(_transmissionPipelines);
         Array.Clear(_viewDepthPipelines);

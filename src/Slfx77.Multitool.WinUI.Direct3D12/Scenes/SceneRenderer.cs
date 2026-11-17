@@ -30,6 +30,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private readonly NativeSceneColorDomain _colorDomain;
     private readonly NativeSceneDepthFormat _depthFormat;
     private readonly NativeSceneDrawSchedule? _drawSchedule;
+    private readonly NativeSceneDisplayBlends? _displayBlends;
     private readonly Func<INativeSceneDrawRoute>? _drawRouteFactory;
     private IDirect3D12NativeSceneDrawRoute? _drawRoute;
     [SuppressMessage("Usage", "CA2213", Justification =
@@ -104,13 +105,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="colorDomain">Immutable whole-scene color arithmetic; display-space output requires a complete application route.</param>
     /// <param name="drawSchedule">Optional exact static transparent queue, retained without a second resource owner.</param>
     /// <param name="depthFormat">Exact color-pass and inspection depth storage.</param>
+    /// <param name="displayBlends">Optional exact stock materials using display-encoded framebuffer blending.</param>
     /// <exception cref="InvalidOperationException">The sample owner has no complete published sample.</exception>
     internal SceneRenderer(SceneSampleWorkspace samples, SceneTexturePixels pixels,
         SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
         Func<INativeSceneDrawRoute>? drawRouteFactory = null,
         NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
-        NativeSceneDrawSchedule? drawSchedule = null, NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float)
-        : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount, colorDomain, drawSchedule, depthFormat)
+        NativeSceneDrawSchedule? drawSchedule = null, NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
+        NativeSceneDisplayBlends? displayBlends = null)
+        : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount, colorDomain, drawSchedule, depthFormat, displayBlends)
     {
         NativeSceneColorPolicy.ValidateProgram(colorDomain, drawRouteFactory is not null);
         if (drawSchedule is not null && drawRouteFactory is null)
@@ -129,13 +132,15 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="colorDomain">The immutable target arithmetic, validated before native initialization.</param>
     /// <param name="drawSchedule">Optional exact static transparent queue, checked before native allocation.</param>
     /// <param name="depthFormat">Exact depth storage validated before native initialization.</param>
+    /// <param name="displayBlends">Optional exact stock materials using display-encoded framebuffer blending.</param>
     /// <exception cref="ArgumentNullException">A required prepared input is null.</exception>
     /// <exception cref="ArgumentException">Prepared inputs do not share the same exact source domain.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The requested sample count is neither one nor four.</exception>
     internal SceneRenderer(ScenePoseWorkspace pose, SceneNormalWorkspace normals, SceneTexturePixels pixels,
         SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1,
         NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb,
-        NativeSceneDrawSchedule? drawSchedule = null, NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float)
+        NativeSceneDrawSchedule? drawSchedule = null, NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
+        NativeSceneDisplayBlends? displayBlends = null)
     {
         _ = NativeSceneDepthPolicy.TargetFormat(depthFormat);
         ArgumentNullException.ThrowIfNull(pose);
@@ -145,6 +150,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         NativeSceneColorPolicy.ValidateBackground(colorDomain, parameters.BackgroundAlpha,
             parameters.ScreenBackground is not null);
         NativeSceneColorPolicy.ValidateMaterials(colorDomain, pose, drawSchedule, CancellationToken.None);
+        displayBlends?.ValidatePose(pose, colorDomain, drawSchedule, CancellationToken.None);
+        if (displayBlends is not null)
+        {
+            NativeSceneDisplayBlends.ValidateBackground(parameters.BackgroundAlpha, parameters.ScreenBackground is not null);
+        }
         NativeSceneDrawOrderAdmission.ValidateParameters(drawSchedule, parameters);
         if (sampleCount is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(sampleCount));
         if (!ReferenceEquals(pixels.Pose, pose) || !ReferenceEquals(normals.Document, pose.Document) ||
@@ -158,6 +168,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _colorDomain = colorDomain;
         _depthFormat = depthFormat;
         _drawSchedule = drawSchedule;
+        _displayBlends = displayBlends;
         _preferredSampleCount = sampleCount;
         _parameters = parameters;
         _hasScreenBackground = parameters.ScreenBackground is not null;
@@ -302,6 +313,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         NativeSceneColorPolicy.ValidateBackground(_colorDomain, parameters.BackgroundAlpha,
             parameters.ScreenBackground is not null);
         NativeSceneDrawOrderAdmission.ValidateParameters(_drawSchedule, parameters);
+        if (_displayBlends is not null)
+        {
+            NativeSceneDisplayBlends.ValidateBackground(parameters.BackgroundAlpha, parameters.ScreenBackground is not null);
+        }
         if ((parameters.ScreenBackground is not null) != _hasScreenBackground)
         {
             throw new NotSupportedException("A scene renderer keeps the screen background presence it was created with.");
@@ -406,7 +421,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         NativeSceneColorPolicy.ValidateProgram(_colorDomain, _drawRouteFactory is not null);
         if (_drawSchedule is not null && _drawRouteFactory is null)
             throw new NotSupportedException("Scheduled scenes require complete application routes.");
-        SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, _hasTransmission, _colorDomain, _depthFormat);
+        SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, _hasTransmission, _colorDomain, _depthFormat, _displayBlends is not null);
         CaptureSample();
         VerifySamples();
         (int MeshIndex, int PrimitiveIndex)[] sourceNormals = [];
@@ -426,6 +441,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             NativeSceneColorPolicy.ValidateCoverage(_colorDomain, _pose, snapshot);
             NativeSceneDrawOrderAdmission.ValidateRoutes(_pose, _drawSchedule, snapshot);
             _pixels.ApplicationTextures?.ValidateRoutes(snapshot);
+            _displayBlends?.ValidateRoutes(snapshot);
             _attributeBuffers = new SceneAttributeBuffers(device, _pose, snapshot);
             _resources.Add(_attributeBuffers, "application scene source attributes");
             sourceNormals = snapshot.Where(static primitive => primitive.NormalPolicy == NativeSceneNormalPolicy.Source)
@@ -452,10 +468,14 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _pipeline = new ScenePipelineResources(device, SampleCount, _colorDomain, _depthFormat);
         _resources.Add(_pipeline, "scene pipelines");
         _pipeline.Initialize();
+        if (_displayBlends is not null)
+        {
+            _pipeline.PrepareDisplayBlendPipelines();
+        }
         if (_hasTransmission) _pipeline.PrepareTransmissionPipelines();
         if (_hasViewDepthOffsets) _pipeline.PrepareViewDepthOffsetPipelines();
         InitializeScreenBackground(device);
-        _targets = new SceneFrameTargets(device, SampleCount, _colorDomain, _depthFormat);
+        _targets = new SceneFrameTargets(device, SampleCount, _colorDomain, _depthFormat, _displayBlends is not null);
         _resources.Add(_targets, "scene frame targets");
     }
 
@@ -1019,7 +1039,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="faces">Additional posed-world winding restriction for inspection only.</param>
     /// <param name="opaqueBlend">Selects the exactly opaque color/depth pass for an eligible blended surface.</param>
     /// <param name="inspectionLocation">Original visible-surface framing and derivative-quad location for inspection.</param>
-    /// <returns>True when an application route recorded the primitive and scene-wide bindings require restoration.</returns>
+    /// <returns>True when an application route or alternate color view requires scene-wide binding restoration.</returns>
     private bool Draw(in Direct3D12FrameContext context, int instanceIndex, bool inspection = false,
         InspectionTriangleFaces faces = InspectionTriangleFaces.Both, bool opaqueBlend = false,
         SceneInspectionLocation? inspectionLocation = null)
@@ -1117,11 +1137,16 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             SceneShaderConstants.CreateClearcoatFlags(material, primitive),
             SceneViewDepthOffsetParameters.Create(material?.RenderState?.ViewDepthOffset, _parameters.Camera),
             _textures!.GetPointMagnificationMask(primitive.MaterialIndex));
+        var displayBlend = !inspection && _displayBlends?.Contains(primitive.MaterialIndex) == true;
+        if (displayBlend)
+        {
+            commands.OMSetRenderTargets(_targets!.DisplayBlendColorTarget, _targets.DepthTarget);
+        }
         commands.SetPipelineState(inspection
             ? _pipeline!.GetInspectionPipeline(material?.DoubleSided == true, winding, _parameters.Wireframe,
                 material?.RenderState?.ViewDepthOffset is not null)
             : _pipeline!.GetPipeline(pipelineAlphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe,
-                !sky && material?.TransmissionFactor > 0, material?.RenderState?.ViewDepthOffset is not null));
+                !sky && material?.TransmissionFactor > 0, material?.RenderState?.ViewDepthOffset is not null, displayBlend));
         commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter, ref constants, 0);
         var binding = _textures!.GetMaterialBinding(primitive.MaterialIndex);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MaterialTexturesRootParameter, binding.Texture);
@@ -1130,7 +1155,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         commands.IASetVertexBuffers(0, vertices);
         commands.IASetIndexBuffer(_geometry.GetIndexView(instanceIndex));
         commands.DrawIndexedInstanced(checked((uint)primitive.Indices.Count), 1, 0, 0, 0);
-        return false;
+        // The caller restores the ordinary sRGB view before another draw or the selection pass.
+        return displayBlend;
     }
 
     /// <summary>Admits only complete pose/normal samples whose published versions agree.</summary>

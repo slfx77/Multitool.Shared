@@ -42,6 +42,10 @@ public sealed class NativeWorldScenePresenterOptions
     /// <remarks>Return null when no additional texture uses are required; no native route is created here.</remarks>
     public Func<ModelDocument, NativeSceneTextureDeclarations?>? ApplicationTexturesFactory { get; init; }
 
+    /// <summary>Gets stock display-blend declarations created against each actual composed world document.</summary>
+    /// <remarks>Use the composed material ordinals; declarations from an input chunk are rejected by identity.</remarks>
+    public Func<ModelDocument, NativeSceneDisplayBlends?>? DisplayBlendsFactory { get; init; }
+
     /// <summary>Resolves an authored linear framebuffer clear for the exact composed document.</summary>
     /// <remarks>The resource-free synchronous factory returns null to retain <see cref="Background" />.</remarks>
     public Func<ModelDocument, Vector3?>? BackgroundFactory { get; init; }
@@ -74,10 +78,11 @@ public sealed class NativeWorldScenePresenterOptions
             throw new NotSupportedException("World scheduling or textures require an application route.");
         var schedule = DrawScheduleFactory?.Invoke(document);
         var applicationTextures = ApplicationTexturesFactory?.Invoke(document);
+        var displayBlends = DisplayBlendsFactory?.Invoke(document);
         return factory is null
-            ? NativeSceneInput.CreateInSourceCoordinates(document, document.DefaultSceneIndex, depthFormat: DepthFormat)
+            ? NativeSceneInput.CreateInSourceCoordinates(document, document.DefaultSceneIndex, depthFormat: DepthFormat, displayBlends: displayBlends)
             : NativeSceneInput.CreateInSourceCoordinates(document, () => factory(document),
-                document.DefaultSceneIndex, ColorDomain, null, schedule, DepthFormat, applicationTextures);
+                document.DefaultSceneIndex, ColorDomain, null, schedule, DepthFormat, applicationTextures, displayBlends);
     }
 
     /// <summary>

@@ -29,6 +29,7 @@ public sealed class NativeSceneCaptureRequest
     private readonly double _timeSeconds;
     private readonly string? _drawScheduleDigest;
     private readonly string? _applicationTextureDigest;
+    private readonly string? _displayBlendsDigest;
 
     /// <summary>Validates the output size and the lighting/background profile.</summary>
     /// <param name="width">Positive pixel width, at most <see cref="MaximumDimension" />.</param>
@@ -148,6 +149,23 @@ public sealed class NativeSceneCaptureRequest
         }
     }
 
+    /// <summary>Gets the expected stock display-blend digest before acquisition and cache lookup.</summary>
+    /// <remarks>Requires opaque output and backing. Null requires an acquired input without this policy.</remarks>
+    /// <exception cref="ArgumentException">A supplied value is not a complete SHA-256 hexadecimal digest.</exception>
+    public string? DisplayBlendsDigest
+    {
+        get => _displayBlendsDigest;
+        init
+        {
+            if (value is not null && (value.Length != 64 || !value.All(static digit =>
+                    digit is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F')))
+            {
+                throw new ArgumentException("A display-blend digest must be a complete SHA-256 value.", nameof(value));
+            }
+            _displayBlendsDigest = value?.ToUpperInvariant();
+        }
+    }
+
     /// <summary>Gets the original document clip to sample, or null for the rest pose.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The index is negative.</exception>
     public int? ClipIndex
@@ -254,6 +272,7 @@ public sealed class NativeSceneCaptureRequest
 
     /// <summary>Reproduces portable render state using explicit local clip time and an independent scene-effect clock.</summary>
     /// <param name="state">The validated camera, physical dimensions, appearance and source indices.</param>
+    /// <param name="displayBlendsDigest">Optional exact native blend policy, absent from portable camera/time state.</param>
     /// <returns>
     ///     A native request with fixed camera, opaque background, no implicit wrapping and exact selected layers or
     ///     authored rest.
@@ -265,7 +284,7 @@ public sealed class NativeSceneCaptureRequest
     ///     Inspector selection overlays are excluded; live image saving captures those display-only overlays separately.
     ///     A portable state carries no screen background, so neither does the request.
     /// </remarks>
-    public static NativeSceneCaptureRequest FromState(SceneCaptureState state)
+    public static NativeSceneCaptureRequest FromState(SceneCaptureState state, string? displayBlendsDigest = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         return new NativeSceneCaptureRequest(state.Width, state.Height, NativeSceneAppearance.FromCaptureState(state))
@@ -276,7 +295,8 @@ public sealed class NativeSceneCaptureRequest
                                   : []),
             TimeSeconds = state.PresentationTimeSeconds,
             LoopClip = false,
-            IgnoreOutputAlpha = true
+            IgnoreOutputAlpha = true,
+            DisplayBlendsDigest = displayBlendsDigest
         };
     }
 

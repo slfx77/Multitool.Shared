@@ -8,9 +8,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12;
 /// <summary>Owns one bounded fixed-size BGRA8 render target in an explicit color domain, without a window or swap chain.</summary>
 /// <remarks>
 ///     The caller registers this owner before initialization and proves queue retirement before
-///     disposal. SceneFrameTargets continues to own depth. The resource is created fully typed as
-///     in the scene's admitted format because a plain UNorm texture may not be cast to an sRGB view;
-///     only swap-chain buffers guarantee that cast. Failed COM releases remain reachable for retry.
+///     disposal. SceneFrameTargets continues to own depth. Ordinary captures use the admitted typed
+///     format; display-blend captures use typeless backing with explicit sRGB and UNORM views. A plain
+///     UNORM texture does not guarantee the swap-chain-only sRGB cast. Failed COM releases remain reachable for retry.
 /// </remarks>
 /// <param name="device">Borrowed graphics owner retained through all target users and cleanup.</param>
 internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDirect3D12RenderTarget, IDisposable
@@ -68,6 +68,7 @@ internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDire
     /// <param name="height">Positive physical height, at most the D3D12 2D texture limit.</param>
     /// <param name="maximumTargetBytes">Positive limit for aligned color bytes plus the RTV descriptor increment.</param>
     /// <param name="colorDomain">The immutable scene view format; the default preserves the original sRGB resource.</param>
+    /// <param name="allowDisplayBlends">Creates typeless backing for paired sRGB and UNORM views in a linear-light scene.</param>
     /// <exception cref="ArgumentOutOfRangeException">Dimensions or budget are invalid or the allocation exceeds its budget.</exception>
     /// <exception cref="InvalidOperationException">
     ///     Initialization was attempted, the device is unavailable or the adapter
@@ -76,7 +77,7 @@ internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDire
     /// <exception cref="ObjectDisposedException">Target retirement has begun.</exception>
     /// <exception cref="OverflowException">The reported native allocation size cannot be represented.</exception>
     internal void Initialize(uint width, uint height, long maximumTargetBytes,
-        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb)
+        NativeSceneColorDomain colorDomain = NativeSceneColorDomain.LinearLightSrgb, bool allowDisplayBlends = false)
     {
         device.VerifyNoExternalCallback();
         ObjectDisposedException.ThrowIf(_stopping, this);
@@ -86,9 +87,13 @@ internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDire
         if (height is 0 or > 16384) throw new ArgumentOutOfRangeException(nameof(height));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumTargetBytes);
         var colorFormat = NativeSceneColorPolicy.TargetFormat(colorDomain);
+        if (allowDisplayBlends && colorDomain != NativeSceneColorDomain.LinearLightSrgb)
+        {
+            throw new NotSupportedException("Paired display-blend views require a linear-light scene.");
+        }
         device.PrepareResourceUpdates();
         _initializationAttempted = true;
-        var description = ResourceDescription.Texture2D(colorFormat, width, height,
+        var description = ResourceDescription.Texture2D(allowDisplayBlends ? Format.B8G8R8A8_Typeless : colorFormat, width, height,
             1, 1, 1, 0, ResourceFlags.AllowRenderTarget);
         var allocation = device.Device.GetResourceAllocationInfo(0, description);
         var descriptorBytes = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
@@ -105,7 +110,12 @@ internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDire
         _targets = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
             { Type = DescriptorHeapType.RenderTargetView, DescriptorCount = 1 });
         _cleanup.Add(_targets, "offscreen render-target descriptor");
-        device.Device.CreateRenderTargetView(_buffer, null, _targets.GetCPUDescriptorHandleForHeapStart());
+        device.Device.CreateRenderTargetView(_buffer, new RenderTargetViewDescription
+        {
+            Format = colorFormat,
+            ViewDimension = RenderTargetViewDimension.Texture2D,
+            Texture2D = new Texture2DRenderTargetView { MipSlice = 0, PlaneSlice = 0 }
+        }, _targets.GetCPUDescriptorHandleForHeapStart());
         PixelWidth = width;
         PixelHeight = height;
         AllocationBytes = total;

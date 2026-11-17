@@ -20,10 +20,13 @@ internal static class NativeSceneThumbnailIdentity
     ///     four-sample edges, derivative-smoothed cutouts when supported, and the explicit whole-scene color domain.
     ///     Renderer changes invalidate all consumers here; they do not depend on application recipe revisions.
     /// </remarks>
-    private const string RendererRevision = "shared-native-scene-thumbnail-v13";
+    private const string RendererRevision = "shared-native-scene-thumbnail-v14";
 
     /// <summary>Leaves bounded space for the source digest, revision and fixed scalar capture state.</summary>
     private const int FixedAllowance = 640;
+
+    /// <summary>Bounds the optional encoded-blend digest without reducing undeclared recipes' layer allowance.</summary>
+    private const int DisplayBlendsAllowance = 72;
 
     /// <summary>Each ordered layer contributes its original index, time and weight as three four-byte fields.</summary>
     private const int LayerBytes = 12;
@@ -51,7 +54,8 @@ internal static class NativeSceneThumbnailIdentity
         cancellationToken.ThrowIfCancellationRequested();
         var layers = request.AnimationLayers;
         var count = layers?.Count ?? 0;
-        var allowance = FixedAllowance + (request.Appearance.PreferredAspectRatio is null ? 0 : FramingAllowance);
+        var allowance = FixedAllowance + (request.Appearance.PreferredAspectRatio is null ? 0 : FramingAllowance) +
+            (request.DisplayBlendsDigest is null ? 0 : DisplayBlendsAllowance);
         if (count > (ThumbnailCacheKey.MaximumIdentityBytes - allowance) / LayerBytes)
         {
             return null;
@@ -98,6 +102,7 @@ internal static class NativeSceneThumbnailIdentity
             writer.Write((int)request.DepthFormat);
             writer.Write(request.DrawScheduleDigest ?? string.Empty);
             writer.Write(request.ApplicationTextureDigest ?? string.Empty);
+            writer.Write(request.DisplayBlendsDigest ?? string.Empty);
             writer.Write(request.ClipIndex ?? -1);
             writer.Write(request.TimeSeconds);
             writer.Write(request.LoopClip);

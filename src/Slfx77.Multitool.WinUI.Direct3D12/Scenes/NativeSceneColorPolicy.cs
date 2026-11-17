@@ -67,6 +67,7 @@ internal static class NativeSceneColorPolicy
         ArgumentNullException.ThrowIfNull(request);
         NativeSceneDrawSchedule.ValidateCapture(request);
         NativeSceneTextureDeclarations.ValidateCapture(request);
+        NativeSceneDisplayBlends.ValidateCapture(request);
         _ = NativeSceneDepthPolicy.TargetFormat(request.DepthFormat);
         ValidateBackground(request.ColorDomain, request.BackgroundAlpha, request.Appearance.ScreenBackground is not null);
         if (request.ColorDomain == NativeSceneColorDomain.DisplaySrgbOpaque && !request.IgnoreOutputAlpha)

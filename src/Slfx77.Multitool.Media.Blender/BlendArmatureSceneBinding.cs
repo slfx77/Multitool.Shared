@@ -198,6 +198,42 @@ internal sealed class BlendArmatureSceneBinding
         return palette.WithPointBounds(points, _chargeWork, token).WithModifierContraction(_chargeWork, token);
     }
 
+    /// <summary>Evaluates only the actual emitted groups, using their original static factors and selected runtime ancestors.</summary>
+    internal BlendArmatureDestinationPalette EncloseSelected(BlendNativeHierarchyWindow window,
+        IReadOnlyDictionary<int, SceneHierarchyNodeError> hierarchy, ReadOnlySpan<BlendNativeSkinGroup> groups,
+        Action<int> charge, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(window.Layout, Layout) || !ReferenceEquals(window.SourcePose.Document, StaticBounds.Source))
+        {
+            throw new ArgumentException("Selected armature channels require the exact original binding/window.", nameof(window));
+        }
+        StaticBounds.RequireSource(Layout.Source, StaticBounds.SkinIndex, window.OptionScale);
+        charge(checked(groups.Length * 5));
+        var worlds = new BlendMatrixEnvelope[groups.Length];
+        var inverses = new BlendMatrixEnvelope[groups.Length];
+        for (var index = 0; index < groups.Length; index++)
+        {
+            var joint = groups[index].Joint;
+            var parent = hierarchy[StaticBounds.JointNodeIndices[joint]].DestinationRuntimeWorld;
+            worlds[index] = ChildWorld(BlendMatrixEnvelope.FromAffine(parent), _helpers[joint], token);
+            inverses[index] = _inverseBoneRests[joint];
+        }
+        var palette = BlendArmatureDestinationPalette.FromConstraintTargets(worlds, inverses,
+            _armatureWorldInverse, _targetToArmature, _armatureToTarget, token);
+        var points = new BlendArmatureChannelPointBounds?[groups.Length];
+        for (var index = 0; index < groups.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var joint = groups[index].Joint;
+            var node = hierarchy[StaticBounds.JointNodeIndices[joint]];
+            points[index] = BlendArmatureChannelPointBounds.TryCreate(_inverseBoneRests[joint], _helpers[joint],
+                BlendMatrixEnvelope.FromAffine(node.DestinationRuntimeWorld), _armatureWorldInverse,
+                palette.Channels[index], _inverseBoneWitnesses[joint], node, window.Output, token);
+        }
+        return palette.WithPointBounds(points, charge, token).WithModifierContraction(charge, token);
+    }
+
     /// <summary>Extends only this query's completed range proof with the same actual Blender skin/space factors.</summary>
     internal SceneGranny2SkinMotion? TryPrepareMotion(BlendNativeHierarchyWindow window, CancellationToken token)
     {

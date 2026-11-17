@@ -31,13 +31,13 @@ internal static class SceneGranny2WorldPointImages
     /// <remarks>Original pose and source-kernel admission remain caller premises. Work-owner exceptions are never
     /// caught. Optional proof failure, unsupported dispatch and the depth ceiling retain the best complete cut;
     /// no truncated hierarchy is treated as an identity. Per-query time is O(min(depth, 256)), with O(1) storage.</remarks>
-    internal static bool TryEnclose(SceneSourcePoseEnclosure pose, int nodeIndex, ReadOnlySpan<Bound> point,
+    internal static bool TryEnclose(ISceneSourcePoseImages pose, int nodeIndex, ReadOnlySpan<Bound> point,
         Span<Bound> result, Action<int>? chargeWork, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentOutOfRangeException.ThrowIfNegative(nodeIndex);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(nodeIndex, pose.WorldMatrices.Count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(nodeIndex, pose.Document.Nodes.Count);
         if (point.Length != 3 || result.Length < 3)
             throw new ArgumentException("A native world point requires three input and output lanes.");
         Span<Bound> current = stackalloc Bound[3];
@@ -53,7 +53,10 @@ internal static class SceneGranny2WorldPointImages
             token.ThrowIfCancellationRequested();
             chargeWork?.Invoke(1);
             token.ThrowIfCancellationRequested();
-            if (!IncludeCut(current, pose.WorldMatrices[nodeIndex].Components, losses, best, hasImage)) break;
+            if (!IncludeCut(current, pose.GetWorld(nodeIndex).Components, losses, best, hasImage))
+            {
+                break;
+            }
             hasImage = true;
             var parent = pose.GetParentIndex(nodeIndex);
             if (!TryStep(pose, nodeIndex, current, losses, next, nextLosses, token)) break;
@@ -136,11 +139,14 @@ internal static class SceneGranny2WorldPointImages
     /// <param name="nextLosses">Receives complete final-axis losses after this edge.</param>
     /// <param name="token">Cancels shared native basis evaluation.</param>
     /// <returns>False at unsupported dispatch or nonfinite optional proof arithmetic.</returns>
-    private static bool TryStep(SceneSourcePoseEnclosure pose, int node, ReadOnlySpan<Bound> point,
+    private static bool TryStep(ISceneSourcePoseImages pose, int node, ReadOnlySpan<Bound> point,
         ReadOnlySpan<double> losses, Span<Bound> next, Span<double> nextLosses, CancellationToken token)
     {
-        if (pose.Document.Nodes[node].RigidSkinBinding is not null || pose.NativeFrames[node] is not { } frame ||
-            (frame.Components & SceneGranny2TransformComponents.ScaleShear) != 0) return false;
+        if (pose.Document.Nodes[node].RigidSkinBinding is not null || pose.GetFrame(node) is not { } frame ||
+            (frame.Components & SceneGranny2TransformComponents.ScaleShear) != 0)
+        {
+            return false;
+        }
         if (frame.Components == SceneGranny2TransformComponents.None)
         {
             point.CopyTo(next);
@@ -185,17 +191,20 @@ internal static class SceneGranny2WorldPointImages
     /// <remarks>Stored basis and finalizer uncertainty belong to the local coefficient image. They are not charged
     /// again as world rounding. The shared SSE and translation graphs retain their original products, reduction
     /// order, precision and stores. This proof creates no new runtime point operation or source-local composite.</remarks>
-    internal static bool TryPrepareLocal(SceneSourcePoseEnclosure pose, int node, Span<Bound> local,
+    internal static bool TryPrepareLocal(ISceneSourcePoseImages pose, int node, Span<Bound> local,
         Span<double> worldRoundoff, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentOutOfRangeException.ThrowIfNegative(node);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(node, pose.WorldMatrices.Count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(node, pose.Document.Nodes.Count);
         if (local.Length != 16 || worldRoundoff.Length != 16)
             throw new ArgumentException("A native local proof requires sixteen coefficient and error lanes.");
-        if (pose.Document.Nodes[node].RigidSkinBinding is not null || pose.NativeFrames[node] is not { } frame ||
-            (frame.Components & SceneGranny2TransformComponents.ScaleShear) != 0) return false;
+        if (pose.Document.Nodes[node].RigidSkinBinding is not null || pose.GetFrame(node) is not { } frame ||
+            (frame.Components & SceneGranny2TransformComponents.ScaleShear) != 0)
+        {
+            return false;
+        }
         Span<Bound> coefficients = stackalloc Bound[16];
         Span<double> errors = stackalloc double[16];
         coefficients.Clear();
@@ -244,11 +253,11 @@ internal static class SceneGranny2WorldPointImages
     /// <param name="pose">The complete original worlds.</param>
     /// <param name="parentIndex">The original parent or minus one for a root.</param>
     /// <param name="result">Sixteen private affine parent lanes.</param>
-    private static void CopyParent(SceneSourcePoseEnclosure pose, int parentIndex, Span<Bound> result)
+    private static void CopyParent(ISceneSourcePoseImages pose, int parentIndex, Span<Bound> result)
     {
         if (parentIndex >= 0)
         {
-            var source = pose.WorldMatrices[parentIndex].Components;
+            var source = pose.GetWorld(parentIndex).Components;
             for (var lane = 0; lane < 16; lane++) result[lane] = source[lane];
         }
         else

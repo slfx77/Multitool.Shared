@@ -317,7 +317,7 @@ public static class SceneSourcePoseBounds
     /// <returns>A whole-window frame enclosure, with unchanged source flags and precision.</returns>
     /// <remarks>At most two quaternion boxes survive any number of source cells; aggregation uses fixed scratch.</remarks>
     [SuppressMessage("Sonar", "S107", Justification = "Keeps nested clocks and exact source-window bounds separate from local and persistent work accounting.")]
-    private static SceneGranny2FrameBounds NativeFrame(SceneGranny2SrtCurve source,
+    internal static SceneGranny2FrameBounds NativeFrame(SceneGranny2SrtCurve source,
         SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float start, float stop,
         ref int remaining, Action<int>? chargeWork, CancellationToken token)
     {

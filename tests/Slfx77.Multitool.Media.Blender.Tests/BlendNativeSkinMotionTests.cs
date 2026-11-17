@@ -93,11 +93,11 @@ public sealed class BlendNativeSkinMotionTests
         Assert.Same(BlendInverseProfile.Admitted, result.InverseProfile);
     }
 
-    /// <summary>A nonidentity source rate or phase cannot be silently treated as the zero-origin output-second parameter.</summary>
+    /// <summary>A nonidentity source clock refuses the smooth witness while closed-cell range refinement retains its actual mapping.</summary>
     [Theory]
     [InlineData(2f, 0f)]
     [InlineData(1f, .25f)]
-    public void SourceRateOrOffsetKeepsOriginalRangeProof(float frequency, float offset)
+    public void SourceRateOrOffsetKeepsOriginalClockAndRangeAdmission(float frequency, float offset)
     {
         var token = TestContext.Current.CancellationToken;
         var fixture = Prepare(new SceneAnimationClock(frequency, offset, 0, 2, SceneAnimationCycle.Clamp));
@@ -105,7 +105,7 @@ public sealed class BlendNativeSkinMotionTests
         var current = fixture.Geometry.EncloseForAdmission(fixture.Window, fixture.Palette,
             BlendFidelityBounds.PositionMaximumMeters, token);
         Assert.Null(fixture.Window.TryPrepareMotion(token));
-        Assert.Equal(old.MaximumPositionError, current.MaximumPositionError);
+        Assert.InRange(current.MaximumPositionError, 0, old.MaximumPositionError);
         Assert.Equal(old.MaximumNormalErrorDegrees, current.MaximumNormalErrorDegrees);
     }
 

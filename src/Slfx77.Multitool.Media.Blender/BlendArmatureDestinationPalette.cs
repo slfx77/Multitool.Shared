@@ -213,6 +213,26 @@ internal sealed class BlendArmatureDestinationPalette
             originalPosition, writtenPosition, bound, token);
     }
 
+    /// <summary>Attempts joint clock-cell error refinement using this exact palette's retained binding and phase.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification = "Preserves the actual vertex, four source slots and existing proof outputs for optional whole-window refinement.")]
+    internal double RefineClockCells(SceneSourcePoseEnclosure source, int skin, ReadOnlySpan<int> indices,
+        ReadOnlySpan<byte> bytes, ReadOnlySpan<BlendNativeSkinGroup> groups, System.Numerics.Vector3 originalPosition,
+        System.Numerics.Vector3 writtenPosition, int vertex, double allowance, double bound,
+        Span<SceneClockInterval> differences, ref BlendNativePositionDiagnostic diagnostic, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_binding is null || _window?.MotionOwner is not { } phase || source.StartSeconds >= source.StopSeconds || groups.IsEmpty)
+        {
+            return bound;
+        }
+        if (!ReferenceEquals(source, _window.SourcePose) || skin != _binding.StaticBounds.SkinIndex)
+        {
+            throw new ArgumentException("Clock-cell refinement requires the exact original palette window.");
+        }
+        return BlendNativeSkinClockCells.Refine(_binding, phase, _window, indices, bytes, groups,
+            originalPosition, writtenPosition, vertex, allowance, bound, differences, ref diagnostic, token);
+    }
+
     /// <summary>Copies and validates already established runtime channel and object-space ranges.</summary>
     /// <param name="channels">Actual stored chan_mat ranges; one to 65,536 skin joints.</param>
     /// <param name="targetToArmature">The actual modifier inverse of armatureToTarget, not an algebraic cancellation.</param>

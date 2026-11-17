@@ -45,7 +45,6 @@ internal static class SceneSourceWorldBounds
         var results = new SceneAffineMatrixEnvelope[count];
         var state = new byte[count];
         var stack = new int[count];
-        var root = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         for (var index = 0; index < count; index++)
         {
             token.ThrowIfCancellationRequested();
@@ -73,13 +72,9 @@ internal static class SceneSourceWorldBounds
                 SceneAffineMatrixEnvelope world;
                 if (node.RigidSkinBinding is { } rigid)
                     world = ComposeSkin(evaluator.Document.Skins[rigid.SkinIndex], rigid.JointIndex, results, frames, token);
-                else if (frames[current] is { } frame)
-                    world = SceneGranny2TransformBounds.ComposeWorld(frame, parent < 0 ? root : results[parent], token);
-                else if (parent >= 0)
-                    world = Product(local, results[parent],
-                        node.WorldComposition == SceneWorldComposition.Granny1Pc53 || granny1Overrides[current], token);
                 else
-                    world = local;
+                    world = ComposeNode(local, frames[current], parent < 0 ? null : results[parent],
+                        node.WorldComposition == SceneWorldComposition.Granny1Pc53 || granny1Overrides[current], token);
                 results[current] = world;
                 state[current] = 2;
             }
@@ -121,11 +116,31 @@ internal static class SceneSourceWorldBounds
         if (node < 0 || node >= worlds.Count)
             throw new ArgumentException("The selected palette joint is outside the source world list.", nameof(worlds));
         var world = worlds[node] ?? throw new ArgumentException("The selected source joint world is not composed.", nameof(worlds));
+        return ComposeSkin(skin, joint, world, frames[node], token);
+    }
+
+    /// <summary>Shares the exact non-rigid world dispatch with selected ancestry queries.</summary>
+    internal static SceneAffineMatrixEnvelope ComposeNode(SceneAffineMatrixEnvelope local,
+        SceneGranny2FrameBounds? frame, SceneAffineMatrixEnvelope? parent, bool native, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (frame is not null)
+        {
+            return SceneGranny2TransformBounds.ComposeWorld(frame,
+                parent ?? SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity), token);
+        }
+        return parent is null ? local : Product(local, parent, native, token);
+    }
+
+    /// <summary>Composes one admitted original joint without manufacturing an unrelated full palette.</summary>
+    internal static SceneAffineMatrixEnvelope ComposeSkin(SceneSkin skin, int joint,
+        SceneAffineMatrixEnvelope world, SceneGranny2FrameBounds? frame, CancellationToken token)
+    {
         var result = world;
         if (skin.BindMode != SceneSkinBindMode.JointLocalIdentity)
         {
             var inverseBind = skin.InverseBindMatrices[joint];
-            result = frames[node] is { } frame
+            result = frame is not null
                 ? SceneGranny2TransformBounds.ComposeSkinMatrix(inverseBind, world, frame.Components, frame.Precision, token)
                 : Product(SceneAffineMatrixEnvelope.FromMatrix(inverseBind), world, false, token);
         }

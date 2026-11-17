@@ -1017,3 +1017,66 @@ refused where the clip's track kinds forbid dropping) until the package can key 
 keys. No measured retail target is reflected. The exact slot remains in `source/model-document.json`. An exact layout
 (identity basis with the stored composite as the parent inverse) is a Stage 2 follow-up that needs a package version
 and an owner-run Blender check.
+
+
+## Same-clock skin error refinement
+
+The optional position-admission refinement conditions both executions on the same
+closed output-time cells. It tries complete covers of 2, 4 and 8 cells, sharing
+inclusive boundaries between neighbors. Each cell repeats the existing source
+clock partitioning and destination key lookup; neither endpoint sampling nor
+monotonic motion is assumed. Only the hull of all three signed error lanes from
+a completed cover can improve the preceding bound. Continuous destination times
+and stored source clock instants have no gap between cells. Keys, static factors,
+source clocks and the position tolerance are unchanged.
+
+`SceneSourcePoseSelection` borrows the exact admitted pose and evaluator, retaining
+selected original node identities in parent-before-child order. Its ancestry is
+the union of all four original source slots and the actual emitted destination
+groups, including destination joints absent from those slots. Source evaluation
+keeps duplicate joints, inactive lanes and the original ordered four-slot stores
+and reduction; destination grouping keeps its existing weights and order. The
+selection is explicitly incomplete: `ISceneSourcePoseImages` supplies only real
+selected worlds/frames, and unselected lookups fail instead of manufacturing a
+full pose or identity matrices. Driven ordinary/TRS/Euler/basis or non-Granny-2
+matrix selections and rigid bindings are refused; static ordinary ancestors remain
+supported through the existing world-composition dispatch.
+
+Let H be the selected ancestor count, C the clip's track/basis declarations and K
+the destination keys visited by existing range queries. Dictionary/set operations
+below have their ordinary expected cost; source clock partitioning, curve bounds
+and numerical point witnesses retain their existing bounded costs.
+
+| Callable group | Work, storage and lifetime |
+| --- | --- |
+| `SceneSourcePoseSelection.TryCreate`, image getters and shared `ComposeNode`/`ComposeSkin` dispatch | Selection visits at most eight requested chains, stopping an unsupported chain at 256 newly reached nodes, then scans C declarations: expected O(H + C), with O(H) selected tables and at most four source palettes. Getters are expected O(1). Immutable original evidence is borrowed; selected dictionaries/arrays are query-owned. |
+| `SceneSourcePoseSelection.Enclose` / `EnclosePosition`, `BlendNativeHierarchyPhase.SelectPositionAncestry` / `EncloseSelected`, `BlendArmatureSceneBinding.EncloseSelected` | Each cell recomposes H real source and destination ancestors and at most four palette channels: O(H + K) plus the existing source-clock/curve and point-witness work. Only selected node tables and bounded channel witnesses are allocated; no complete pose is rebuilt. Additional cell storage is checked against the existing 256 MiB phase/cache/coordinator allowance before allocation. |
+| `BlendArmatureDestinationPalette.RefineClockCells`, `BlendNativeSkinClockCells.Refine` / `Boundary` / `Hull`, position `EncloseCell` / `DisplacementNorm` | At most 14 cell evaluations across three complete covers, with earlier exit after admission. One selected cell is processed at a time; unions, best XYZ lanes and group scratch are constant-sized. No cell cache, new key set or persistent refinement owner is introduced. |
+
+Selection, cell work and point contractions charge the existing persistent owner;
+the local partition ceiling does not reset or refund its remaining allowance.
+Exact phase/window/revision checks bracket refinement. Cancellation, resource
+refusal and work-observer exceptions escape without publishing partial output;
+optional numerical refusal may retain only a previously completed cover. Final
+cancellation/revision checks precede publishing the bound's XYZ diagnostics.
+
+Independent source review and Full builds pass. The focused Core and Blender
+cohorts each pass 70 cases with 0 skips; six Core and eleven Blender cases are new.
+The corrected fixture preserves a common selected ancestor, and two existing
+clock cases retain their clock assertions while allowing the stronger bound.
+Changed-line diagnostics are clear; primary/deployed source and PDB checks match.
+
+The original Reporter revision 84 / vertex 155 window now bounds error at
+0.3480203409204009 mm, below the unchanged 0.500 mm limit (previously
+0.6308409902171819 mm). Its 42 curves and 3836 source/destination keys are unchanged.
+The full query used 5196 of the 6334 work items remaining after the historical
+rejected query, leaving 1138; setup used 6217 before the conservative precharge.
+The historical query-entry cost is unavailable, but this repeated query still
+passes within the stricter remaining allowance. The 4.001 s replay replaced only
+Core and Media.Blender, retaining 13 other assemblies. One result and compressed
+log remain in the existing quality-20261116 directory. This verifies one retained
+window. A subsequent ordinary full conversion of the original Reporter model and
+idle reached the existing persistent preparation work ceiling after 42.88 s and
+returned Unsupported, with zero bytes written and no memory stop. It used the
+normal writer defaults; no limit or tolerance was raised. Thus whole-clip export,
+saved-output validation and consumer adoption remain open.

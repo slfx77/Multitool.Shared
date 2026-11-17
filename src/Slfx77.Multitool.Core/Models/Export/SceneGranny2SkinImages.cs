@@ -28,7 +28,7 @@ internal static class SceneGranny2SkinImages
     /// Work-owner exceptions propagate unchanged and cannot be mistaken for an optional numerical refusal.</remarks>
     [SuppressMessage("Sonar", "S107", Justification = "Preserves original source slots and pose ownership while adding the caller's persistent hierarchy work budget.")]
     internal static void Refine(Vector3 position, ReadOnlySpan<int> indices, ReadOnlySpan<byte> weights,
-        SceneSourcePoseEnclosure pose, int skinIndex, Span<Bound> original, Action<int>? chargeWork, CancellationToken token)
+        ISceneSourcePoseImages pose, int skinIndex, Span<Bound> original, Action<int>? chargeWork, CancellationToken token)
     {
         var skin = pose.Document.Skins[skinIndex];
         if (!Supports(pose, skin, indices, token)) return;
@@ -86,7 +86,7 @@ internal static class SceneGranny2SkinImages
     /// weight and final pair-reduction graph supplies all remaining error. No interval references are subtracted.
     /// Work and scratch storage are O(1), with no hierarchy traversal, enumeration or retained point cache.</remarks>
     internal static bool TryEncloseReferenceErrors(Vector3 position, ReadOnlySpan<int> indices,
-        ReadOnlySpan<byte> weights, SceneSourcePoseEnclosure pose, int skinIndex, Span<double> errors,
+        ReadOnlySpan<byte> weights, ISceneSourcePoseImages pose, int skinIndex, Span<double> errors,
         CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -158,14 +158,14 @@ internal static class SceneGranny2SkinImages
     /// <param name="indices">Four validated original joint indices.</param>
     /// <param name="token">Cancels each dispatch check.</param>
     /// <returns>Whether all four contributions use the modeled palette schedule.</returns>
-    private static bool Supports(SceneSourcePoseEnclosure pose, SceneSkin skin, ReadOnlySpan<int> indices,
+    private static bool Supports(ISceneSourcePoseImages pose, SceneSkin skin, ReadOnlySpan<int> indices,
         CancellationToken token)
     {
         if (skin.BindMode != SceneSkinBindMode.InverseBind) return false;
         for (var slot = 0; slot < 4; slot++)
         {
             token.ThrowIfCancellationRequested();
-            var frame = pose.NativeFrames[skin.JointNodeIndices[indices[slot]]];
+            var frame = pose.GetFrame(skin.JointNodeIndices[indices[slot]]);
             if (frame is null || (frame.Components & SceneGranny2TransformComponents.ScaleShear) != 0) return false;
         }
         return true;
@@ -180,7 +180,7 @@ internal static class SceneGranny2SkinImages
     /// <param name="result">Three private contribution lanes before the native pair reduction.</param>
     /// <param name="bindPoint">Receives the same exact-real bind point for optional ancestor contraction.</param>
     /// <returns>Whether the original optional finite proof completed; no work-owner callback runs here.</returns>
-    private static bool TryFillContribution(Vector3 position, SceneSourcePoseEnclosure pose, SceneSkin skin,
+    private static bool TryFillContribution(Vector3 position, ISceneSourcePoseImages pose, SceneSkin skin,
         int joint, byte rawWeight, Span<Node> result, Span<Bound> bindPoint)
     {
         try
@@ -190,7 +190,7 @@ internal static class SceneGranny2SkinImages
                 inverse.M21, inverse.M22, inverse.M23, inverse.M24,
                 inverse.M31, inverse.M32, inverse.M33, inverse.M34,
                 inverse.M41, inverse.M42, inverse.M43, inverse.M44];
-            var world = pose.WorldMatrices[skin.JointNodeIndices[joint]].Components;
+            var world = pose.GetWorld(skin.JointNodeIndices[joint]).Components;
             BindPoint(position, bind, bindPoint);
             var weight = StoredWeight(rawWeight);
             for (var axis = 0; axis < 3; axis++)

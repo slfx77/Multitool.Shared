@@ -1,0 +1,226 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Xunit;
+using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+
+namespace Slfx77.Multitool.Media.Blender.Tests;
+
+/// <summary>Exercises complete same-clock error covers through real prepared native/Blender owners.</summary>
+/// <remarks>Static identity factors are synthetic conditions, not original-data or Blender runtime qualification.</remarks>
+public sealed class BlendNativeSkinClockCellsTests
+{
+    private static readonly int[] Slots = [0, 0, 0, 0];
+    private static readonly byte[] Bytes = [255, 0, 0, 0];
+    private static readonly BlendNativeSkinGroup[] Groups = [new(0, 1)];
+
+    [Fact]
+    public void WholeErrorCoverNarrowsAllAxesWithoutNewKeysOrChangingSourceClock()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Create();
+        var differences = new B[3];
+        var coarse = Compare(fixture, differences, out var diagnostic);
+        var before = differences.ToArray();
+        var work = fixture.Phase.WorkItems;
+        var result = fixture.Palette.RefineClockCells(fixture.Window.SourcePose, 0, Slots, Bytes, Groups,
+            Vector3.Zero, Vector3.Zero, 0, 0, coarse, differences, ref diagnostic, token);
+        Assert.True(result < coarse * .3, $"Closed-cell bound {result} did not improve whole-window bound {coarse}.");
+        Assert.True(fixture.Phase.WorkItems > work);
+        Assert.Equal(0, fixture.Preparation.NativeRevision);
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Assert.True(differences[axis].Magnitude() < before[axis].Magnitude() * .3);
+            Assert.InRange(0d, differences[axis].Low, differences[axis].High);
+        }
+        Assert.Equal(BlendNativeSkinPositionBounds.DisplacementNorm(differences), result);
+        var pose = fixture.Evaluator.CreateWorkspace(0, token);
+        for (var sample = 0; sample <= 32; sample++)
+        {
+            var time = .5f + .25f * sample / 32;
+            fixture.Evaluator.EvaluateClip(pose, 0, time, token);
+            var actual = SceneGranny2SkinMath.TransformPosition(Vector3.Zero, Slots, Bytes, pose.GetSkinMatrices(0).Span, token);
+            // The authored LINEAR translation and offset clock give this independently known destination.
+            var nominal = new Vector3(1, 2, 3) * (time + .125f);
+            double[] delta = [(double)nominal.X - actual.X, (double)nominal.Y - actual.Y, (double)nominal.Z - actual.Z];
+            for (var axis = 0; axis < 3; axis++)
+            {
+                Assert.InRange(delta[axis], differences[axis].Low, differences[axis].High);
+            }
+        }
+    }
+
+    [Fact]
+    public void AdmissionUsesCompleteCellsWhenSmoothMotionCannotModelTheClock()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Create();
+        Assert.Null(fixture.Window.TryPrepareMotion(token));
+        var differences = new B[3];
+        var coarse = Compare(fixture, differences, out _);
+        var result = BlendNativeSkinPositionBounds.EncloseForAdmission(fixture.Weights, 0, Vector3.Zero, Vector3.Zero,
+            fixture.Window.SourcePose.SkinMatrices[0], fixture.Palette, fixture.Window.Output.IdealSourceTransform,
+            fixture.Binding.MeshWorld, differences, coarse * .3, out var diagnostic, token, fixture.Window.SourcePose, 0,
+            count => fixture.Phase.ChargeSelectedWork(count, token));
+        Assert.InRange(result, 0, coarse * .3);
+        Assert.Equal(0, diagnostic.Vertex);
+        Assert.False(diagnostic.ReferenceRelative);
+        Assert.Equal(0, fixture.Preparation.NativeRevision);
+    }
+
+    [Theory]
+    [InlineData(853177359, 854966928, 2)]
+    [InlineData(853177359, 854966928, 4)]
+    [InlineData(853177359, 854966928, 8)]
+    [InlineData(1056964608, 1056964609, 2)]
+    [InlineData(1056964608, 1056964611, 8)]
+    public void ClosedCellBoundariesCoverRealIntervalsAndEveryStoredInstant(int first, int last, int count)
+    {
+        Assert.Equal(first, BitConverter.SingleToInt32Bits(BlendNativeSkinClockCells.Boundary(first, last, 0, count)));
+        Assert.Equal(last, BitConverter.SingleToInt32Bits(BlendNativeSkinClockCells.Boundary(first, last, count, count)));
+        var previous = BitConverter.Int32BitsToSingle(first);
+        for (var cell = 0; cell < count; cell++)
+        {
+            var start = BlendNativeSkinClockCells.Boundary(first, last, cell, count);
+            var stop = BlendNativeSkinClockCells.Boundary(first, last, cell + 1, count);
+            Assert.Equal(previous, start); // Equality, not nextfloat: no continuous-time gap.
+            Assert.True(start <= stop);
+            previous = stop;
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FailureAfterACompleteCoverCannotPublishOrRefundAttemptWork(bool cancel)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var completed = Create();
+        var completedDifferences = new B[3];
+        var completedBound = Compare(completed, completedDifferences, out var completedDiagnostic);
+        var completedBefore = completed.Phase.WorkItems;
+        _ = completed.Palette.RefineClockCells(completed.Window.SourcePose, 0, Slots, Bytes, Groups,
+            Vector3.Zero, Vector3.Zero, 0, completedBound, completedBound, completedDifferences,
+            ref completedDiagnostic, token); // A passing allowance stops after the first complete two-cell cover.
+        var coverWork = completed.Phase.WorkItems - completedBefore;
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var countdown = int.MaxValue;
+        var fixture = Create(count =>
+        {
+            countdown -= count;
+            if (cancel && countdown < 0)
+            {
+                stop.Cancel();
+            }
+        });
+        var differences = new B[3];
+        var coarse = Compare(fixture, differences, out var diagnostic);
+        var expected = differences.ToArray();
+        var expectedDiagnostic = diagnostic;
+        countdown = coverWork + 5;
+        if (!cancel)
+        {
+            // Keep enough actual persistent allowance for one completed cover, then fail during the next one.
+            fixture.Phase.ChargeSelectedWork(SceneSourcePoseBounds.MaximumWorkItems - fixture.Phase.WorkItems - countdown, token);
+        }
+        var before = fixture.Phase.WorkItems;
+        var failure = Record.Exception(() => fixture.Palette.RefineClockCells(fixture.Window.SourcePose,
+            0, Slots, Bytes, Groups, Vector3.Zero, Vector3.Zero, 0, 0, coarse, differences, ref diagnostic, stop.Token));
+        if (cancel)
+        {
+            Assert.IsAssignableFrom<OperationCanceledException>(failure);
+        }
+        else
+        {
+            Assert.True(SceneBoundResourceFailure.IsResourceFailure(Assert.IsType<NotSupportedException>(failure)));
+        }
+        Assert.True(fixture.Phase.WorkItems >= before + coverWork);
+        Assert.Equal(expected, differences);
+        Assert.Equal(expectedDiagnostic, diagnostic);
+        var retained = fixture.Phase.WorkItems;
+        Assert.NotNull(Record.Exception(() => fixture.Palette.RefineClockCells(fixture.Window.SourcePose,
+            0, Slots, Bytes, Groups, Vector3.Zero, Vector3.Zero, 0, 0, coarse, differences, ref diagnostic, stop.Token)));
+        Assert.True(fixture.Phase.WorkItems >= retained);
+        Assert.Equal(expected, differences);
+    }
+
+    [Fact]
+    public void AChangedNativeRevisionCannotConsumeOrPublishSelectedEvidence()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = Create();
+        var differences = new B[3];
+        var coarse = Compare(fixture, differences, out var diagnostic);
+        var expected = differences.ToArray();
+        var curve = BlendAnimationCurves.Enumerate(fixture.Evaluator.Document.Animations[0]).First();
+        fixture.Preparation.RefineGranny2(curve, [.6f], token);
+        var before = fixture.Phase.WorkItems;
+        Assert.Throws<InvalidOperationException>(() => fixture.Palette.RefineClockCells(fixture.Window.SourcePose,
+            0, Slots, Bytes, Groups, Vector3.Zero, Vector3.Zero, 0, 0, coarse, differences, ref diagnostic, token));
+        Assert.Equal(before, fixture.Phase.WorkItems);
+        Assert.Equal(expected, differences);
+    }
+
+    [Fact]
+    public void WorkObserverFailureCannotBeMistakenForOptionalNumericalRefusal()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var countdown = int.MaxValue;
+        var failure = new ArithmeticException("Persistent work owner failed.");
+        var fixture = Create(count =>
+        {
+            countdown -= count;
+            if (countdown < 0)
+            {
+                throw failure;
+            }
+        });
+        var differences = new B[3];
+        var coarse = Compare(fixture, differences, out var diagnostic);
+        var expected = differences.ToArray();
+        countdown = 30; // Selection completes; the observer refuses subsequent cell arithmetic work.
+        var before = fixture.Phase.WorkItems;
+        Assert.Same(failure, Record.Exception(() => fixture.Palette.RefineClockCells(fixture.Window.SourcePose,
+            0, Slots, Bytes, Groups, Vector3.Zero, Vector3.Zero, 0, 0, coarse, differences, ref diagnostic, token)));
+        Assert.Equal(expected, differences);
+        Assert.True(fixture.Phase.WorkItems > before);
+    }
+
+    private static double Compare(Fixture fixture, B[] differences, out BlendNativePositionDiagnostic diagnostic)
+        => BlendNativeSkinPositionBounds.Enclose(fixture.Weights, 0, Vector3.Zero, Vector3.Zero,
+            fixture.Window.SourcePose.SkinMatrices[0], fixture.Palette, fixture.Window.Output.IdealSourceTransform,
+            fixture.Binding.MeshWorld, differences, out diagnostic, TestContext.Current.CancellationToken,
+            fixture.Window.SourcePose, 0);
+
+    private static Fixture Create(Action<int>? charge = null)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var curve = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, [0, 2], [0, 0, 0, 2, 4, 6]), null, null,
+            SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
+        var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24);
+        var influences = SceneSkinInfluences.FromGranny2FourWeightSse(Slots, Bytes);
+        var source = new ModelDocument("fixture", "closed clock cells", [new SceneDefinition("scene", [0])],
+            [new SceneNode("joint", frame)], [], skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity])],
+            animations: [new SceneAnimation("offset", [], matrixTracks: [new SceneMatrixTrack(0, curve)],
+                durationSeconds: 1, clock: new SceneAnimationClock(1, .125f, 0, 2, SceneAnimationCycle.Clamp))],
+            units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
+        var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
+        var layout = BlendNativeHierarchyLayout.Create(source, [0], token);
+        var preparation = new BlendGrannySrtPreparation();
+        var phase = BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, preparation, 1, charge, 0, token);
+        var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var binding = BlendArmatureSceneBinding.Prepare(layout,
+            BlendArmatureStaticBounds.Create(source, 0, 1, [identity], [identity], token), token,
+            count => phase.ChargeSelectedWork(count, token));
+        var window = phase.Enclose(.5f, .75f, token);
+        var weights = BlendNativeSkinWeights.Prepare(influences, influences, 1, 1, token);
+        return new Fixture(evaluator, preparation, phase, binding, window, binding.Enclose(window, token), weights);
+    }
+
+    private sealed record Fixture(ScenePoseEvaluator Evaluator, BlendGrannySrtPreparation Preparation,
+        BlendNativeHierarchyPhase Phase, BlendArmatureSceneBinding Binding, BlendNativeHierarchyWindow Window,
+        BlendArmatureDestinationPalette Palette, BlendNativeSkinWeights Weights);
+}

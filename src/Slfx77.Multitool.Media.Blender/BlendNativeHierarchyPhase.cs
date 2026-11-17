@@ -255,6 +255,71 @@ internal sealed class BlendNativeHierarchyPhase
             throw new InvalidOperationException("Native keys changed after this matrix-motion window was prepared.");
     }
 
+    /// <summary>Selects original skin ancestry while retaining this phase's exact source and persistent work owner.</summary>
+    internal SceneSourcePoseSelection? SelectPositionAncestry(BlendNativeHierarchyWindow window, int skin,
+        ReadOnlySpan<int> slots, ReadOnlySpan<BlendNativeSkinGroup> groups, Action<int> charge, CancellationToken token)
+    {
+        RequireMotionWindow(window);
+        Span<int> additional = stackalloc int[4];
+        for (var index = 0; index < groups.Length; index++)
+        {
+            additional[index] = groups[index].Joint;
+        }
+        return SceneSourcePoseSelection.TryCreate(_evaluator, window.SourcePose, skin, slots,
+            additional[..groups.Length], charge, token);
+    }
+
+    /// <summary>Charges optional selected queries through the same owner as full hierarchy admission.</summary>
+    internal void ChargeSelectedWork(int count, CancellationToken token) => Spend(count, token);
+
+    /// <summary>Encloses real selected source/destination ancestry on one closed cell, without a full-pose rebuild.</summary>
+    internal (SceneSourcePoseSelection Source, IReadOnlyDictionary<int, SceneHierarchyNodeError> Hierarchy)
+        EncloseSelected(BlendNativeHierarchyWindow window, SceneSourcePoseSelection selection,
+            float first, float last, Action<int> charge, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        RequireMotionWindow(window);
+        if (!ReferenceEquals(selection.OriginalPose, window.SourcePose))
+        {
+            throw new ArgumentException("Selected hierarchy queries require this exact original window.", nameof(selection));
+        }
+        var count = selection.NodeIndices.Count;
+        // The original full window remains live. Reserve the additional selected source/hierarchy arrays
+        // and four channel witnesses separately; no returned cell is retained across the next query.
+        RequireMemory(checked(_preparation!.RetainedBytes + count * 16_384L +
+            4 * (BlendArmatureChannelPointBounds.RetainedBytes + 8192L) + BlendArmatureChannelPointBounds.WorkingBytes));
+        charge(checked(1 + count * 3));
+        var source = selection.Enclose(first, last, Math.Max(1, MaximumWork - WorkItems), token);
+        var map = new Dictionary<int, int>();
+        var worlds = new SceneAffineMatrixEnvelope[count];
+        var nodes = new SceneHierarchyDestinationNode[count];
+        for (var index = 0; index < count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var node = selection.NodeIndices[index];
+            var parent = _parents[node] is { } originalParent ? map[originalParent] : (int?)null;
+            worlds[index] = source.GetWorld(node);
+            if (_layout.IsDirectMatrix(node))
+            {
+                var local = _matrices.TryGetValue(node, out var curve)
+                    ? curve.Enclose(first, last, token, charge) : _rest[node];
+                nodes[index] = new SceneHierarchyDestinationNode(parent, [Identity, local]);
+            }
+            else
+            {
+                var ordinary = _ordinary[node]!;
+                nodes[index] = new SceneHierarchyDestinationNode(parent,
+                    [ordinary.Enclose(first, last, token), ordinary.ParentInverse]);
+            }
+            map.Add(node, index);
+        }
+        var compact = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, nodes, _output, token);
+        var result = map.ToDictionary(static entry => entry.Key, entry => compact[entry.Value]);
+        RequireMotionWindow(window);
+        token.ThrowIfCancellationRequested();
+        return (source, result);
+    }
+
     /// <summary>Adapts only admitted static/LINEAR matrix factors to the existing same-time native motion proof.</summary>
     internal SceneGranny2MotionComparison? TryCreateMotion(BlendNativeHierarchyWindow window, CancellationToken token)
     {

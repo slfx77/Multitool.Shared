@@ -153,11 +153,16 @@ internal static class BlendNativeSkinPositionBounds
             return coarse;
         }
         var norm = EncloseDestination(vertex, emittedPosition, groups[..count], source, destinationPalette,
-            idealSourceOutput, destinationMeshWorld, result, true, out var context, token);
+            idealSourceOutput, destinationMeshWorld, result, true, out var context, [], [], token);
         if (positionLimit is { } admission && norm > admission && sourcePose is not null)
         {
             norm = destinationPalette.RefineSameTime(sourcePose, sourceSkinIndex, joints, bytes, groups[..count],
                 sourcePosition, emittedPosition, norm, token);
+            if (norm > admission)
+            {
+                norm = destinationPalette.RefineClockCells(sourcePose, sourceSkinIndex, joints, bytes, groups[..count],
+                    sourcePosition, emittedPosition, vertex, admission, norm, result, ref context, token);
+            }
         }
         token.ThrowIfCancellationRequested();
         result.CopyTo(differences);
@@ -178,7 +183,7 @@ internal static class BlendNativeSkinPositionBounds
         try
         {
             norm = EncloseDestination(vertex, emittedPosition, groups, source, destinationPalette,
-                idealSourceOutput, destinationMeshWorld, result, false, out diagnostic, token);
+                idealSourceOutput, destinationMeshWorld, result, false, out diagnostic, [], [], token);
             return double.IsFinite(norm) && norm <= positionLimit;
         }
         catch (NotSupportedException error) when (!SceneBoundResourceFailure.IsResourceFailure(error))
@@ -194,7 +199,8 @@ internal static class BlendNativeSkinPositionBounds
         ReadOnlySpan<BlendNativeSkinGroup> groups, ReadOnlySpan<B> source,
         BlendArmatureDestinationPalette destinationPalette, SceneAffineMatrixEnvelope idealSourceOutput,
         BlendMatrixEnvelope destinationMeshWorld, Span<B> result, bool refine,
-        out BlendNativePositionDiagnostic diagnostic, CancellationToken token)
+        out BlendNativePositionDiagnostic diagnostic, Span<B> sourcePositions, Span<B> destinationPositions,
+        CancellationToken token)
     {
         Span<B> localDestination = stackalloc B[3];
         BlendArmaturePointDiagnostic? armatureDiagnostic;
@@ -215,12 +221,41 @@ internal static class BlendNativeSkinPositionBounds
             for (var component = 0; component < 3; component++)
                 original += source[component] * idealSourceOutput.Components[component * 4 + axis];
             result[axis] = worldDestination[axis] - original;
+            if (!sourcePositions.IsEmpty)
+            {
+                sourcePositions[axis] = original;
+                destinationPositions[axis] = worldDestination[axis];
+            }
             if (!double.IsFinite(result[axis].Low) || !double.IsFinite(result[axis].High) || result[axis].Low > result[axis].High)
                 throw new NotSupportedException("Blender skin displacement has no finite axis bound.");
             if (axis == 0 || result[axis].Magnitude() > maximum)
                 context = new BlendNativePositionDiagnostic(vertex, axis, original, worldDestination[axis],
-                    result[axis].Magnitude(), false) { Armature = armatureDiagnostic };
+                    result[axis].Magnitude(), false)
+                { Armature = armatureDiagnostic };
             maximum = Math.Max(maximum, result[axis].Magnitude());
+        }
+        var norm = DisplacementNorm(result);
+        token.ThrowIfCancellationRequested();
+        diagnostic = context;
+        return norm;
+    }
+
+    /// <summary>Compares one fully enclosed cell with the same destination contraction and all XYZ output operations.</summary>
+    [SuppressMessage("Sonar", "S107", Justification = "Keeps independently admitted cell source/destination operands and atomic diagnostic positions explicit.")]
+    internal static void EncloseCell(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
+        ReadOnlySpan<B> source, BlendArmatureDestinationPalette palette, SceneAffineMatrixEnvelope idealOutput,
+        BlendMatrixEnvelope meshWorld, Span<B> differences, Span<B> sourcePositions, Span<B> destinationPositions,
+        CancellationToken token)
+        => EncloseDestination(-1, position, groups, source, palette, idealOutput, meshWorld, differences, true,
+            out _, sourcePositions, destinationPositions, token);
+
+    /// <summary>Uses the unchanged outward Euclidean norm for a complete three-axis displacement box.</summary>
+    internal static double DisplacementNorm(ReadOnlySpan<B> result)
+    {
+        var maximum = 0d;
+        foreach (var difference in result)
+        {
+            maximum = Math.Max(maximum, difference.Magnitude());
         }
         var norm = 0d;
         if (maximum > 0)
@@ -228,12 +263,15 @@ internal static class BlendNativeSkinPositionBounds
             // Scale before squaring so finite large displacement bounds do not overflow intermediate squares.
             var sum = B.Exact(0);
             foreach (var difference in result)
+            {
                 sum += (B.Exact(difference.Magnitude()) / B.Exact(maximum)).Square();
+            }
             norm = (sum.Sqrt() * B.Exact(maximum)).High;
-            if (!double.IsFinite(norm)) throw new NotSupportedException("Blender skin displacement has no finite Euclidean bound.");
+            if (!double.IsFinite(norm))
+            {
+                throw new NotSupportedException("Blender skin displacement has no finite Euclidean bound.");
+            }
         }
-        token.ThrowIfCancellationRequested();
-        diagnostic = context;
         return norm;
     }
 }

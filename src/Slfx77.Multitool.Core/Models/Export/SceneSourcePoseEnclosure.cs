@@ -6,7 +6,7 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <remarks>These source ranges do not establish destination interpolation, normal transport or pixel fidelity.
 /// They cover stored Float32 output instants and do not admit morph/property sampling or deformation.
 /// Any ordinary animated local ranges retain the supplying callback's whole-window correctness premise.</remarks>
-public sealed class SceneSourcePoseEnclosure
+public sealed class SceneSourcePoseEnclosure : ISceneSourcePoseImages
 {
     private readonly ReadOnlyMemory<int> _parents;
 
@@ -78,4 +78,8 @@ public sealed class SceneSourcePoseEnclosure
     /// <param name="nodeIndex">The original node index within this enclosure's immutable document.</param>
     /// <returns>The parent index, or minus one for an original root.</returns>
     internal int GetParentIndex(int nodeIndex) => _parents.Span[nodeIndex];
+
+    SceneAffineMatrixEnvelope ISceneSourcePoseImages.GetWorld(int node) => WorldMatrices[node];
+    SceneGranny2FrameBounds? ISceneSourcePoseImages.GetFrame(int node) => NativeFrames[node];
+    int ISceneSourcePoseImages.GetParentIndex(int node) => GetParentIndex(node);
 }

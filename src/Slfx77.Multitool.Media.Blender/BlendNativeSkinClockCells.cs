@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
+using Slfx77.Multitool.Core.Models.Export;
+using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Conditions both actual skin executions on shared closed clock cells before hulling their XYZ errors.</summary>
+/// <remarks>Only completed 2/4/8-cell covers can replace the earlier proof. Boundaries overlap, so even
+/// continuous destination interpolation has no omitted real-time gap. Each cell runs ordinary source clock
+/// partitioning and destination key lookup afresh; no endpoint sampling or monotonicity premise is used.
+/// This owner is query-local and neither inserts keys nor resets persistent work or native revision.</remarks>
+internal static class BlendNativeSkinClockCells
+{
+    [SuppressMessage("Sonar", "S107", Justification = "Retains both original arithmetic inputs, exact owners, and complete earlier proof outputs.")]
+    internal static double Refine(BlendArmatureSceneBinding binding, BlendNativeHierarchyPhase phase,
+        BlendNativeHierarchyWindow window, ReadOnlySpan<int> slots, ReadOnlySpan<byte> bytes,
+        ReadOnlySpan<BlendNativeSkinGroup> groups, Vector3 originalPosition, Vector3 writtenPosition,
+        int vertex, double allowance, double bound, Span<B> differences,
+        ref BlendNativePositionDiagnostic diagnostic, CancellationToken token)
+    {
+        phase.RequireMotionWindow(window);
+        var first = BitConverter.SingleToInt32Bits(window.SourcePose.StartSeconds);
+        var last = BitConverter.SingleToInt32Bits(window.SourcePose.StopSeconds);
+        if (last - first < 2)
+        {
+            return bound;
+        }
+        var chargeFailed = false;
+        void Charge(int count)
+        {
+            try
+            {
+                phase.ChargeSelectedWork(count, token);
+            }
+            catch
+            {
+                chargeFailed = true;
+                throw;
+            }
+        }
+        var selection = phase.SelectPositionAncestry(window, binding.StaticBounds.SkinIndex, slots, groups, Charge, token);
+        if (selection is null)
+        {
+            return bound;
+        }
+        Span<BlendNativeSkinGroup> compactGroups = stackalloc BlendNativeSkinGroup[4];
+        for (var group = 0; group < groups.Length; group++)
+        {
+            compactGroups[group] = new BlendNativeSkinGroup(group, groups[group].Weight);
+        }
+        Span<B> sourcePoint = stackalloc B[3];
+        Span<B> cellError = stackalloc B[3];
+        Span<B> cellSource = stackalloc B[3];
+        Span<B> cellDestination = stackalloc B[3];
+        Span<B> unionError = stackalloc B[3];
+        Span<B> unionSource = stackalloc B[3];
+        Span<B> unionDestination = stackalloc B[3];
+        Span<B> best = stackalloc B[3];
+        differences[..3].CopyTo(best);
+        var context = diagnostic;
+        var improved = false;
+        try
+        {
+            for (var cells = 2; cells <= 8 && cells <= last - first; cells *= 2)
+            {
+                Charge(1);
+                for (var cell = 0; cell < cells; cell++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var start = Boundary(first, last, cell, cells);
+                    var stop = Boundary(first, last, cell + 1, cells);
+                    var selected = phase.EncloseSelected(window, selection, start, stop, Charge, token);
+                    selected.Source.EnclosePosition(originalPosition, bytes, sourcePoint, token);
+                    var palette = binding.EncloseSelected(window, selected.Hierarchy, groups, Charge, token);
+                    BlendNativeSkinPositionBounds.EncloseCell(writtenPosition, compactGroups[..groups.Length], sourcePoint,
+                        palette, window.Output.IdealSourceTransform, binding.MeshWorld, cellError, cellSource, cellDestination, token);
+                    for (var axis = 0; axis < 3; axis++)
+                    {
+                        unionError[axis] = Hull(unionError[axis], cellError[axis], cell == 0);
+                        unionSource[axis] = Hull(unionSource[axis], cellSource[axis], cell == 0);
+                        unionDestination[axis] = Hull(unionDestination[axis], cellDestination[axis], cell == 0);
+                    }
+                }
+                phase.RequireMotionWindow(window);
+                token.ThrowIfCancellationRequested();
+                var candidate = BlendNativeSkinPositionBounds.DisplacementNorm(unionError);
+                if (candidate < bound)
+                {
+                    bound = candidate;
+                    unionError.CopyTo(best);
+                    var axis = 0;
+                    for (var next = 1; next < 3; next++)
+                    {
+                        if (unionError[next].Magnitude() > unionError[axis].Magnitude())
+                        {
+                            axis = next;
+                        }
+                    }
+                    context = new BlendNativePositionDiagnostic(vertex, axis, unionSource[axis], unionDestination[axis],
+                        unionError[axis].Magnitude(), false);
+                    improved = true;
+                }
+                if (bound <= allowance)
+                {
+                    break;
+                }
+            }
+        }
+        catch (NotSupportedException error) when (!chargeFailed && !SceneBoundResourceFailure.IsResourceFailure(error))
+        {
+            // Numerical refusal retains only earlier complete covers; callback failures never become fallback.
+        }
+        catch (ArithmeticException) when (!chargeFailed)
+        {
+            // No partially completed level contributes an axis to the retained proof.
+        }
+        phase.RequireMotionWindow(window);
+        token.ThrowIfCancellationRequested();
+        if (improved)
+        {
+            best.CopyTo(differences);
+            diagnostic = context;
+        }
+        return bound;
+    }
+
+    /// <summary>Uses one identical inclusive boundary on both neighboring cells, including adjacent Float32 values.</summary>
+    internal static float Boundary(int firstBits, int lastBits, int index, int count)
+        => BitConverter.Int32BitsToSingle(checked(firstBits + (int)((long)(lastBits - firstBits) * index / count)));
+
+    private static B Hull(B earlier, B current, bool first)
+        => first ? current : B.FromBounds(Math.Min(earlier.Low, current.Low), Math.Max(earlier.High, current.High));
+}

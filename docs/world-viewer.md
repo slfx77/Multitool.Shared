@@ -696,13 +696,17 @@ presenter, the Core logic both rely on, and a ControlGallery probe.
   moves the 3D eye there, keeping height, view direction and lens; from the scene, the eye's
   map position (unclamped) centers the map at its current zoom. A focus for a 3D view that
   is still preparing waits until the presenter reports ready, as `NativeSceneMapCoordinator`
-  defers its focus. A map the user has not moved carries nothing into 3D (follow-up, October 9,
-  2026): the first view a newly installed map document gets is its default framing, and while
-  the view's center stays within half a DIP of that framing's center and nothing is selected,
-  the switch passes no focus, so the scene opens at its own start pose. Carrying the default
-  framing's center put the eye inside a wall in classic levels, whose maps are framed on their
-  bounds while the start point sits elsewhere. A moved map, or a selection, carries its place as
-  before.
+  defers its focus. A map the user has not moved carries nothing into 3D. Its home center is
+  the entry's authored `DefaultFrame`, otherwise the map bounds (corrected November 17,
+  2026). It is independent of the intermediate whole-document fit that can precede entry
+  framing during layout. With no selection and a center less than half a DIP from home on
+  each axis at the current scale, the switch passes no focus and keeps the scene's start pose.
+  Centered zoom and resize preserve home; deliberate pan, off-center zoom and selection
+  still carry a focus. This avoids opening inside a wall when an entry frames one dungeon
+  inside a larger map document. `FromMapView` uses constant time and auxiliary space, no
+  I/O or event-history state, and allocates a transfer only when a place is carried. Missing
+  ground does not reject a deliberate transfer: collision providers may report unknown or
+  absent ground, including valid free-camera positions.
 - Selection is by element identity in both views. A 2D selection maps through the map
   presentation's `IWorldElementTargets`; a 3D pick reports the element of the picked
   placement. `SelectElement` and `NavigateToElement` act on the view shown (the map frames

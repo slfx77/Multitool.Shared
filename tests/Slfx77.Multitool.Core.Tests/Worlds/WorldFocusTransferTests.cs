@@ -137,6 +137,128 @@ public sealed class WorldFocusTransferTests
         Assert.Throws<ArgumentException>(() => WorldFocusTransfer.FrameElement(gridded, default));
     }
 
+    /// <summary>The selected entry's final frame stays home whether document installation already had a surface or awaited layout.</summary>
+    /// <param name="layoutReady">Whether SetDocument first exposes its full-bounds fit before the entry's FrameArea.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void DefaultMapFocusDoesNotDependOnTheFirstLayout(bool layoutReady)
+    {
+        var map = Map(Frame());
+        var area = new MapRectangle(100, 200, 400, 600);
+        var entry = Entry(area);
+        var initial = layoutReady ? MapViewportState.Fit(map.Bounds, 800, 600) : null;
+        if (layoutReady)
+        {
+            // SetDocument can report this transient fit before the host calls FrameArea for the selected entry.
+            Assert.NotNull(WorldFocusTransfer.FromMapView(entry, map, initial, null));
+        }
+        else
+        {
+            Assert.Null(WorldFocusTransfer.FromMapView(entry, map, initial, null));
+        }
+        var framed = initial?.Frame(area) ?? MapViewportState.Fit(area, 800, 600);
+        Assert.Equal(area.Center, framed.Center);
+        Assert.Null(WorldFocusTransfer.FromMapView(entry, map, framed, null));
+        Assert.Null(WorldFocusTransfer.FromMapView(entry, map, framed.Resize(1100, 500), null));
+    }
+
+    /// <summary>Without an entry frame, centered zoom remains home while a pan or cursor-anchored off-center zoom carries its actual place.</summary>
+    [Fact]
+    public void MapFocusPreservesTheExistingCenterOnlyHomePolicy()
+    {
+        var map = Map(Frame());
+        var entry = Entry();
+        var home = MapViewportState.Fit(map.Bounds, 800, 600);
+        Assert.Null(WorldFocusTransfer.FromMapView(entry, map, home.ZoomAt(new MapPoint(400, 300), 2), null));
+        var panned = home.Pan(80, -40);
+        var panFocus = WorldFocusTransfer.FromMapView(entry, map, panned, null);
+        Assert.NotNull(panFocus);
+        Assert.Equal(panned.Center, panFocus.Point);
+        var zoomed = home.ZoomAt(new MapPoint(200, 150), 2);
+        var zoomFocus = WorldFocusTransfer.FromMapView(entry, map, zoomed, null);
+        Assert.NotNull(zoomFocus);
+        Assert.Equal(zoomed.Center, zoomFocus.Point);
+    }
+
+    /// <summary>An explicit selection at the authored home still carries its exact element identity and location.</summary>
+    [Fact]
+    public void SelectedElementAtMapHomeStillCarriesFocus()
+    {
+        var map = Map(Frame());
+        var area = new MapRectangle(100, 200, 400, 600);
+        const ulong selected = 0xFFFF_FFFF_0000_0001;
+        var focus = WorldFocusTransfer.FromMapView(Entry(area), map, MapViewportState.Fit(area, 800, 600), selected);
+        Assert.NotNull(focus);
+        Assert.Equal(selected, focus.ElementId);
+        Assert.Equal(area.Center, focus.Point);
+    }
+
+    /// <summary>Home tolerance remains strictly less than half a DIP on each axis at the current zoom.</summary>
+    /// <param name="vertical">Whether the displacement is on the map's vertical axis.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MapHomeToleranceRetainsItsHalfDipBoundary(bool vertical)
+    {
+        var map = Map(Frame());
+        var entry = Entry();
+        var near = new MapPoint(vertical ? 0 : .24, vertical ? -.24 : 0);
+        var edge = new MapPoint(vertical ? 0 : .25, vertical ? -.25 : 0);
+        Assert.Null(WorldFocusTransfer.FromMapView(entry, map, new MapViewportState(near, 2, 800, 600), null));
+        var focus = WorldFocusTransfer.FromMapView(entry, map, new MapViewportState(edge, 2, 800, 600), null);
+        Assert.NotNull(focus);
+        Assert.Equal(edge, focus.Point);
+    }
+
+    /// <summary>Unknown or unsupported ground does not invalidate a deliberate focus for a flying camera.</summary>
+    /// <param name="canSampleGround">Whether this provider offers queries whose floor is unknown at the destination.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MissingGroundDoesNotRejectDeliberateMapFocus(bool canSampleGround)
+    {
+        var coordinates = Frame();
+        var map = Map(coordinates);
+        var collision = new MissingGroundCollision(canSampleGround);
+        var scene = new WorldSceneDocument(coordinates, Vector3.UnitZ, new SceneUnits(1 / 69.99125),
+            new Bounds3(new Vector3(-4096, -4096, 0), new Vector3(4096, 4096, 1024)))
+        {
+            Collision = collision
+        };
+        var focus = WorldFocusTransfer.FromMapView(Entry(), map,
+            new MapViewportState(new MapPoint(200, 400), 1, 800, 600), null);
+        Assert.NotNull(focus);
+        var camera = Camera();
+        Assert.True(focus.TryApplyToScene(map, scene, camera, out var moved));
+        Assert.Equal(new Vector3(200, -400, 700), moved.Pose.Position);
+        Assert.Equal(camera.Pose.Forward, moved.Pose.Forward);
+        Assert.Same(camera.Lens, moved.Lens);
+        Assert.Equal(0, collision.GroundQueries);
+    }
+
+    /// <summary>Exposes the collision contract's unknown-ground result without constraining free camera placement.</summary>
+    /// <param name="canSampleGround">Whether ground queries are supported.</param>
+    private sealed class MissingGroundCollision(bool canSampleGround) : ICameraCollisionProvider
+    {
+        public bool CanSampleGround => canSampleGround;
+        public bool CanSampleCeiling => false;
+        public bool CanResolveHorizontal => false;
+        public int GroundQueries { get; private set; }
+
+        public float? SampleGround(Vector3 eye, Vector3 worldUp, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            GroundQueries++;
+            return null;
+        }
+
+        public float? SampleCeiling(Vector3 eye, Vector3 worldUp, CancellationToken cancellationToken) => null;
+
+        public Vector3 ResolveHorizontal(Vector3 eye, Vector3 requestedDisplacement, Vector3 worldUp,
+            CancellationToken cancellationToken) => requestedDisplacement;
+    }
+
     /// <summary>Creates the north-up frame of a Z-up world: map X = world X, map Y = -world Y.</summary>
     /// <returns>A new, equal-framed coordinate space.</returns>
     private static MapCoordinateSpace Frame()

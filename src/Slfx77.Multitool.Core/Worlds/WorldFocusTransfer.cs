@@ -71,6 +71,30 @@ public sealed class WorldFocusTransfer
         return new MapPoint(Math.Clamp(point.X, area.X, area.Right), Math.Clamp(point.Y, area.Y, area.Bottom));
     }
 
+    /// <summary>Captures a map view only when it names a place beyond the entry's default framing or selects an element.</summary>
+    /// <param name="entry">The catalog entry the map belongs to.</param>
+    /// <param name="map">The entry's current map document.</param>
+    /// <param name="view">The current viewport, or null before layout.</param>
+    /// <param name="elementId">The selected element, or null.</param>
+    /// <returns>The clamped focus, or null before layout or at the unselected default center.</returns>
+    /// <remarks>
+    /// Default framing uses the entry's authored frame, else the map bounds. It is independent of any intermediate
+    /// full-document fit during installation. Centered zoom and resize preserve home; a center displacement of at
+    /// least half a DIP on either axis carries a focus, as does a selection even at home.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The entry or map is null.</exception>
+    public static WorldFocusTransfer? FromMapView(WorldEntry entry, MapDocument map, MapViewportState? view,
+        ulong? elementId)
+    {
+        var home = ResolveClampArea(entry, map).Center;
+        if (view is null || (elementId is null && Math.Abs(view.Center.X - home.X) * view.Scale < .5 &&
+                            Math.Abs(view.Center.Y - home.Y) * view.Scale < .5))
+        {
+            return null;
+        }
+        return FromMap(entry, map, view.Center, elementId);
+    }
+
     /// <summary>Captures the 2D view as a focus for the 3D scene: the view center clamped into the clamp area.</summary>
     /// <param name="entry">The catalog entry the map belongs to.</param>
     /// <param name="map">The entry's current map document.</param>

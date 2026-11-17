@@ -406,6 +406,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        DetachThumbnailRoot();
+        ThumbnailScaleChanged = null;
         InvalidatePreviewFocusRestore();
         Tiles.SelectionChanged -= OnPreviewSelectionChanged;
         _previewFocusedItem = null;
@@ -541,6 +543,11 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         {
             return;
         }
+        ObserveThumbnailRoot();
+        if (_disposed || !Tiles.IsLoaded)
+        {
+            return;
+        }
         _previewFocusUnmounted = false;
         ObserveScrollViewer();
         UpdateTableViewport();
@@ -550,6 +557,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <summary>Detaches template events while the retained gallery is unmounted.</summary>
     private void OnTilesUnloaded(object sender, RoutedEventArgs args)
     {
+        DetachThumbnailRoot();
         _previewFocusUnmounted = true;
         InvalidatePreviewFocusRestore();
         CancelScrollRestore();

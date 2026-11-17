@@ -17,6 +17,19 @@ is preserved. Native recycling, source replacement and observable collection
 reset/removal release realized bitmap references. Publication still passes the
 shared loader's source-generation and realization checks.
 
+Adapters read `ThumbnailScale` when creating artwork workers and handle
+`ThumbnailScaleChanged` to replace artwork after a monitor-scale change. The
+gallery observes its current `XamlRoot` while mounted, ignores unchanged or invalid
+scales and remembers the last valid scale while unmounted. Reading the scale before
+`Loaded` does not consume the change notification.
+
+The adapter drains its previous worker before admitting a replacement at the
+latest scale. It retains the source, rows, selection, checks, scroll position and
+live preview. Decoders shared with the preview stay owned until source retirement;
+replacement thumbnail workers borrow that owner. Source replacement and shutdown
+invalidate and join pending refreshes before releasing the source. The gallery
+does not own or restart application decoders.
+
 Preview focus remains separate from export selection. This extraction does not
 complete the shared browser, checkbox filters, recursive export selection or job
 orchestration. Those components and application-specific source adapters remain

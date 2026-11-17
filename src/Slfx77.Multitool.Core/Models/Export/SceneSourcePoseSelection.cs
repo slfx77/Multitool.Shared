@@ -42,13 +42,13 @@ public sealed class SceneSourcePoseSelection : ISceneSourcePoseImages
 
     private SceneSourcePoseSelection(SceneSourcePoseSelection owner, float first, float last,
         Dictionary<int, SceneAffineMatrixEnvelope> worlds, Dictionary<int, SceneGranny2FrameBounds?> frames,
-        SceneAffineMatrixEnvelope[] palettes)
+        SceneAffineMatrixEnvelope[] palettes, Action<int>? chargeWork = null)
     {
         _evaluator = owner._evaluator;
         _original = owner._original;
         _slots = owner._slots;
         _tracks = owner._tracks;
-        _chargeWork = owner._chargeWork;
+        _chargeWork = chargeWork ?? owner._chargeWork;
         SkinIndex = owner.SkinIndex;
         NodeIndices = owner.NodeIndices;
         StartSeconds = first;
@@ -56,6 +56,20 @@ public sealed class SceneSourcePoseSelection : ISceneSourcePoseImages
         _worlds = worlds;
         _frames = frames;
         _palettes = palettes;
+    }
+
+    /// <summary>Shares completed immutable images with the current query's persistent work callback.</summary>
+    /// <param name="chargeWork">The same persistent ledger, wrapped for the current query's cancellation and failure handling.</param>
+    /// <param name="cancellationToken">Cancels before the new wrapper is published.</param>
+    /// <returns>A constant-size wrapper with unchanged source identities, times, ancestry and images.</returns>
+    /// <remarks>No graph is evaluated, work refunded or allowance created. The caller must retain the same
+    /// persistent ledger. Neither this wrapper nor later queries mutate another wrapper's callback.
+    /// Point/ancestor operations still charge their actual work through the supplied callback.</remarks>
+    public SceneSourcePoseSelection WithWorkOwner(Action<int> chargeWork, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(chargeWork);
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneSourcePoseSelection(this, StartSeconds, StopSeconds, _worlds, _frames, _palettes, chargeWork);
     }
 
     /// <summary>The unchanged original source document.</summary>

@@ -1080,3 +1080,67 @@ idle reached the existing persistent preparation work ceiling after 42.88 s and
 returned Unsupported, with zero bytes written and no memory stop. It used the
 normal writer defaults; no limit or tolerance was raised. Thus whole-clip export,
 saved-output validation and consumer adoption remain open.
+
+
+### Bounded reuse of same-clock pose evidence (source candidate, 2026-11-17)
+
+The preceding single-window result and failed whole-clip conversion remain the
+latest execution evidence. This subsequent efficiency change has not yet been
+built or replayed. It retains the 1,048,576 persistent work ceiling, 256 MiB
+live-buffer ceiling, source clocks, native keys, error tolerance and normal path.
+
+One phase owns one exact reuse entry with at most fourteen completed cells across
+the existing 2/4/8 covers. Its identity includes the exact window and binding,
+all four ordered source slots (including duplicates and inactive slots), and the
+ordered destination joints and their count. Cell endpoints retain exact Float32
+bits. Group weights and vertex positions are not graph inputs: they remain
+independent per-query inputs and are never cached. Every hit repeats original
+source point execution, weighted destination execution, point contractions and
+complete signed-error hulling. No normal calculation is reused or skipped.
+
+The entry retains completed source ancestry/pose images and destination channel
+factors only. Cached wrappers carry a throwing work sentinel. New immutable
+wrappers bind the current query's callback before use, so an old cancellation
+token or observer cannot survive through reuse; observer failures still escape
+the optional numerical fallback. Phase/window/revision checks precede use and
+publication, and reentrant clock or full-window queries are rejected. Preparing
+a new full window evicts old evidence before its allocations. Different support
+or binding also evicts the single entry; a native revision invalidates every
+previous window. Eviction releases live memory only, never spent work.
+Both required native-key refinement admission points also retire obsolete
+optional cells first. This releases their references and byte reservation before
+the existing 128 MiB native-sampling admission; it cannot retire an active query
+or reset the persistent ledger. Required key refinement must not be denied merely
+because the preceding accepted window retained optional evidence.
+
+Before retaining an entry, the existing phase memory calculation reserves the
+whole bounded set plus the next construction scratch. Its conservative bound
+uses the existing selected-query bound per cell and separately counts selection
+metadata and wrappers. When this optional reservation cannot fit, the existing
+one-cell-at-a-time computation runs without retaining cells. Failed publication
+releases an unused reservation; incomplete cells are never stored.
+
+Let H be selected ancestors, C clip declarations, K actual key/clock-partition
+visits, and P the existing point/ancestor contraction cost. An entry miss still
+costs O(H+C) for selection and up to fourteen O(H+K) graph preparations. Exact
+support hits avoid those executed operations and their charges, with O(1)
+bounded lookup/wrapper storage per query. Every vertex still incurs its original
+O(P) point work per visited cell and every normal check. Retention is O(14H)
+plus bounded channel factors, admitted under the unchanged live-memory ceiling.
+Work from misses, evicted entries, failed attempts and per-vertex calculations
+remains charged; no work is moved outside the ledger.
+
+Focused cases compare reused results with separately prepared owners for changed
+positions and weights; distinguish reordered source/destination slots and group
+counts; exercise inactive source slots, new windows/bindings, revision changes,
+current cancellation and observer failure after a cache hit, reentrant access,
+and genuine optional-reservation refusal with the original streaming proof.
+The refusal fixture uses four 251-node branches below one shared identity root
+(1,005 selected nodes, longest chain 252). Required scratch fits while fourteen
+retained cells plus scratch and phase storage exceed 256 MiB; setup stays below
+native sampling's separate 128 MiB cap. Two scheduler
+cases prove that retained optional cells would deny the actual native-key call,
+then check that both deferred and end-of-attempt refinement release them and
+retain all work charges while inserting the requested original keys.
+These are source-complete tests pending the next coordinated build, not evidence
+that the full Reporter export now succeeds.

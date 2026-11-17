@@ -113,6 +113,17 @@ internal sealed class BlendArmatureDestinationPalette
             _binding, _window, _pointBounds, chargeWork, null, true);
     }
 
+    /// <summary>Rebinds completed immutable channels and point factors to this query's work owner.</summary>
+    /// <remarks>The constant-size wrapper retains no earlier token/observer closure and does not mutate cached
+    /// evidence. Every later point and modifier contraction still charges the current persistent ledger.</remarks>
+    internal BlendArmatureDestinationPalette WithWorkOwner(Action<int> chargeWork, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(chargeWork);
+        token.ThrowIfCancellationRequested();
+        return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
+            _binding, _window, _pointBounds, chargeWork, _inputPointBounds, _modifierContraction);
+    }
+
     /// <summary>Charges before an optional input contraction; refusal and cancellation never become numerical fallback.</summary>
     /// <param name="position">The emitted stored mesh position.</param>
     /// <param name="groups">The groups of the enclosure that called this method.</param>
@@ -229,8 +240,16 @@ internal sealed class BlendArmatureDestinationPalette
         {
             throw new ArgumentException("Clock-cell refinement requires the exact original palette window.");
         }
-        return BlendNativeSkinClockCells.Refine(_binding, phase, _window, indices, bytes, groups,
-            originalPosition, writtenPosition, vertex, allowance, bound, differences, ref diagnostic, token);
+        var cache = phase.BeginClockCellQuery(_window, token);
+        try
+        {
+            return BlendNativeSkinClockCells.Refine(_binding, phase, _window, cache, indices, bytes, groups,
+                originalPosition, writtenPosition, vertex, allowance, bound, differences, ref diagnostic, token);
+        }
+        finally
+        {
+            phase.EndClockCellQuery();
+        }
     }
 
     /// <summary>Copies and validates already established runtime channel and object-space ranges.</summary>

@@ -154,6 +154,8 @@ public sealed class BlendNativeSkinClockCellsTests
         var differences = new B[3];
         var coarse = Compare(fixture, differences, out var diagnostic);
         var expected = differences.ToArray();
+        _ = fixture.Palette.RefineClockCells(fixture.Window.SourcePose, 0, Slots, Bytes, Groups,
+            Vector3.Zero, Vector3.Zero, 0, 0, coarse, new B[3], ref diagnostic, token);
         var curve = BlendAnimationCurves.Enumerate(fixture.Evaluator.Document.Animations[0]).First();
         fixture.Preparation.RefineGranny2(curve, [.6f], token);
         var before = fixture.Phase.WorkItems;
@@ -194,7 +196,8 @@ public sealed class BlendNativeSkinClockCellsTests
             fixture.Binding.MeshWorld, differences, out diagnostic, TestContext.Current.CancellationToken,
             fixture.Window.SourcePose, 0);
 
-    private static Fixture Create(Action<int>? charge = null)
+    internal static Fixture Create(Action<int>? charge = null, int jointCount = 1,
+        int ancestorCount = 0, bool separateAncestry = false)
     {
         var token = TestContext.Current.CancellationToken;
         var curve = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
@@ -202,25 +205,64 @@ public sealed class BlendNativeSkinClockCellsTests
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24);
         var influences = SceneSkinInfluences.FromGranny2FourWeightSse(Slots, Bytes);
-        var source = new ModelDocument("fixture", "closed clock cells", [new SceneDefinition("scene", [0])],
-            [new SceneNode("joint", frame)], [], skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity])],
-            animations: [new SceneAnimation("offset", [], matrixTracks: [new SceneMatrixTrack(0, curve)],
+        var chainCount = separateAncestry ? jointCount : 1;
+        var sharedRootCount = jointCount > 1 ? 1 : 0;
+        var jointNodes = Enumerable.Range(sharedRootCount + ancestorCount * chainCount, jointCount).ToArray();
+        var roots = ancestorCount == 0 ? jointNodes :
+            Enumerable.Range(0, chainCount).Select(chain => sharedRootCount + chain * ancestorCount).ToArray();
+        var nodes = new List<SceneNode>();
+        if (sharedRootCount != 0)
+        {
+            // Every palette has one skeleton; independent branches retain their distinct motion below it.
+            nodes.Add(new SceneNode("skeleton", Matrix4x4.Identity, roots));
+        }
+        for (var chain = 0; chain < chainCount; chain++)
+        {
+            for (var depth = 0; depth < ancestorCount; depth++)
+            {
+                var node = sharedRootCount + chain * ancestorCount + depth;
+                int[] children;
+                if (depth + 1 == ancestorCount)
+                {
+                    children = separateAncestry ? [jointNodes[chain]] : jointNodes;
+                }
+                else
+                {
+                    children = [node + 1];
+                }
+                nodes.Add(new SceneNode("ancestor", frame, children));
+            }
+        }
+        var tracks = new List<SceneMatrixTrack>();
+        for (var joint = 0; joint < jointCount; joint++)
+        {
+            nodes.Add(new SceneNode("joint", frame));
+            var motion = joint == 0 ? curve : new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+                new SceneGrannyCurve(1, 3, [0, 2], [10, 0, 0, 12, 4, 6]), null, null,
+                SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
+            tracks.Add(new SceneMatrixTrack(jointNodes[joint], motion));
+        }
+        var source = new ModelDocument("fixture", "closed clock cells",
+            [new SceneDefinition("scene", sharedRootCount == 0 ? roots : [0])], nodes, [],
+            skins: [new SceneSkin("skin", jointNodes, Enumerable.Repeat(Matrix4x4.Identity, jointCount))],
+            animations: [new SceneAnimation("offset", [], matrixTracks: tracks,
                 durationSeconds: 1, clock: new SceneAnimationClock(1, .125f, 0, 2, SceneAnimationCycle.Clamp))],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
         var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
-        var layout = BlendNativeHierarchyLayout.Create(source, [0], token);
+        var layout = BlendNativeHierarchyLayout.Create(source, Enumerable.Range(0, nodes.Count).ToArray(), token);
         var preparation = new BlendGrannySrtPreparation();
         var phase = BlendNativeHierarchyPhase.Prepare(evaluator, layout, 0, preparation, 1, charge, 0, token);
         var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
         var binding = BlendArmatureSceneBinding.Prepare(layout,
-            BlendArmatureStaticBounds.Create(source, 0, 1, [identity], [identity], token), token,
+            BlendArmatureStaticBounds.Create(source, 0, 1, Enumerable.Repeat(identity, jointCount).ToArray(),
+                Enumerable.Repeat(identity, jointCount).ToArray(), token), token,
             count => phase.ChargeSelectedWork(count, token));
         var window = phase.Enclose(.5f, .75f, token);
-        var weights = BlendNativeSkinWeights.Prepare(influences, influences, 1, 1, token);
+        var weights = BlendNativeSkinWeights.Prepare(influences, influences, 1, jointCount, token);
         return new Fixture(evaluator, preparation, phase, binding, window, binding.Enclose(window, token), weights);
     }
 
-    private sealed record Fixture(ScenePoseEvaluator Evaluator, BlendGrannySrtPreparation Preparation,
+    internal sealed record Fixture(ScenePoseEvaluator Evaluator, BlendGrannySrtPreparation Preparation,
         BlendNativeHierarchyPhase Phase, BlendArmatureSceneBinding Binding, BlendNativeHierarchyWindow Window,
         BlendArmatureDestinationPalette Palette, BlendNativeSkinWeights Weights);
 }

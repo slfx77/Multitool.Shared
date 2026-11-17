@@ -84,6 +84,7 @@ internal static class BlendNativeHierarchyRefinement
             {
                 owner.RequireNativeRevision(revision);
                 work.Enter(BlendNativeRefinementWorkContext.Stage.NativeRefinement);
+                phase.ReleaseOptionalClockCells();
                 owner.RefineNative(phase.AnimationIndex, requested, phase.RetainedBytes, token);
                 return null;
             }
@@ -156,6 +157,7 @@ internal static class BlendNativeHierarchyRefinement
         if (requested.Count != 0)
         {
             work.Enter(BlendNativeRefinementWorkContext.Stage.NativeRefinement);
+            phase.ReleaseOptionalClockCells();
             owner.RefineNative(phase.AnimationIndex, requested, phase.RetainedBytes, token);
             return null;
         }

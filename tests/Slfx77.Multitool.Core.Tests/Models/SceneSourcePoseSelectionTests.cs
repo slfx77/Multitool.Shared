@@ -154,6 +154,44 @@ public sealed class SceneSourcePoseSelectionTests
         Assert.Equal(expected, result);
     }
 
+    [Fact]
+    public void ImmutableWorkRebindingCannotMutateOrInvokeTheEarlierObserver()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var evaluator = Create(SceneGranny2Precision.Pc24);
+        var original = SceneSourcePoseBounds.Enclose(evaluator, 0, 0, 2,
+            static (_, _, _) => TranslationRange(0, 2), cancellationToken: token);
+        var retired = false;
+        var failure = new ArithmeticException("Earlier query has retired.");
+        var selection = Assert.IsType<SceneSourcePoseSelection>(SceneSourcePoseSelection.TryCreate(evaluator,
+            original, 0, Slots, [], _ =>
+            {
+                if (retired)
+                {
+                    throw failure;
+                }
+            }, token));
+        var cell = selection.Enclose(.25f, .75f, 1000, token);
+        var expected = new B[3];
+        cell.EnclosePosition(Vector3.One, Bytes, expected, token);
+        retired = true;
+        var charged = 0;
+        var rebound = cell.WithWorkOwner(count => charged += count, token);
+        Assert.NotSame(cell, rebound);
+        Assert.Same(cell.OriginalPose, rebound.OriginalPose);
+        Assert.Same(cell.GetWorld(2), rebound.GetWorld(2));
+        var actual = new B[3];
+        rebound.EnclosePosition(Vector3.One, Bytes, actual, token);
+        Assert.Equal(expected, actual);
+        Assert.True(charged > 0);
+        Assert.Same(failure, Record.Exception(() => cell.EnclosePosition(Vector3.One, Bytes, new B[3], token)));
+        var nested = rebound.Enclose(.3f, .7f, 1000, token);
+        Assert.Same(original, nested.OriginalPose);
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(token);
+        stop.Cancel();
+        Assert.Throws<OperationCanceledException>(() => cell.WithWorkOwner(static _ => { }, stop.Token));
+    }
+
     private static ScenePoseEvaluator Create(SceneGranny2Precision precision)
     {
         var token = TestContext.Current.CancellationToken;

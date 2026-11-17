@@ -38,6 +38,9 @@ internal sealed class BlendNativeHierarchyPhase
     private bool _motionReserved;
     private BlendGrannySrtPreparation? _preparation;
     private long _nativeRevision;
+    private readonly BlendNativeSkinClockCache _clockCells = new();
+    private long _clockCellRetainedBytes;
+    private int _clockCellQuery;
 
     /// <summary>Allocates bounded phase metadata only after exact ownership and source-domain admission.</summary>
     [SuppressMessage("Sonar", "S107", Justification = "Includes the exact phase context plus independently retained coordinator and cache memory before allocation.")]
@@ -57,7 +60,7 @@ internal sealed class BlendNativeHierarchyPhase
         _motionReservationBytes = checked(262_144L + count * 16_384L);
         // Includes one live query's world, palette and comparison arrays as well as retained phase metadata.
         // Includes an optional eight-interval source quaternion alternative array plus its owner fields/header.
-        RetainedBytes = CurveWorkingBytes + count * (7168L + 192L);
+        RetainedBytes = CurveWorkingBytes + count * (7168L + 192L) + BlendNativeSkinClockCache.BaseRetainedBytes;
         // A retained source enclosure owns locals, worlds, native frames and palettes, with fixed-size
         // evidence per node/joint. Reserve another complete per-node/per-joint query block before
         // allocating this phase, including while the preceding attempt's source enclosure is alive.
@@ -211,6 +214,7 @@ internal sealed class BlendNativeHierarchyPhase
             throw new ArgumentOutOfRangeException(nameof(first));
         if (!float.IsFinite(last) || last < first || last > PlaybackDurationSeconds)
             throw new ArgumentOutOfRangeException(nameof(last));
+        ReleaseOptionalClockCells();
         Spend(checked(Source.Nodes.Count + _ordinaryQueryCurveVisits), token);
         Action<int> chargeQueryWork = count => Spend(count, token);
         var source = EncloseSource(first, last, chargeQueryWork, token);
@@ -244,6 +248,17 @@ internal sealed class BlendNativeHierarchyPhase
         };
     }
 
+    /// <summary>Drops obsolete optional evidence and its byte reservation before required work; never refunds work.</summary>
+    /// <exception cref="InvalidOperationException">A query still owns the cached factors being used.</exception>
+    internal void ReleaseOptionalClockCells()
+    {
+        if (Volatile.Read(ref _clockCellQuery) != 0)
+        {
+            throw new InvalidOperationException("Optional clock cells cannot be retired during an active query.");
+        }
+        _clockCells.Clear(this);
+    }
+
     /// <summary>Rejects foreign windows and old destination generations before optional motion access.</summary>
     internal void RequireMotionWindow(BlendNativeHierarchyWindow window)
     {
@@ -269,8 +284,53 @@ internal sealed class BlendNativeHierarchyPhase
             additional[..groups.Length], charge, token);
     }
 
+    /// <summary>Guards one clock-cell query and its single phase-owned reuse entry against reentrancy.</summary>
+    internal BlendNativeSkinClockCache BeginClockCellQuery(BlendNativeHierarchyWindow window, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        RequireMotionWindow(window);
+        if (Interlocked.CompareExchange(ref _clockCellQuery, 1, 0) != 0)
+        {
+            throw new InvalidOperationException("Clock-cell refinement is not concurrent or reentrant.");
+        }
+        return _clockCells;
+    }
+
+    /// <summary>Ends the query without dropping completed evidence or refunding any work.</summary>
+    internal void EndClockCellQuery() => Volatile.Write(ref _clockCellQuery, 0);
+
+    /// <summary>Releases only unreachable cache storage; spent persistent work is never changed.</summary>
+    internal void ReleaseClockCellStorage()
+    {
+        RetainedBytes -= _clockCellRetainedBytes;
+        _clockCellRetainedBytes = 0;
+    }
+
+    /// <summary>Reserves one whole bounded entry plus its next construction scratch before retaining any cell.</summary>
+    /// <returns>False when optional reuse cannot fit; the original streaming calculation remains available.</returns>
+    internal bool TryReserveClockCellStorage(long bytes, long workingBytes, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_clockCellRetainedBytes != 0 || bytes < 0 || workingBytes < 0)
+        {
+            throw new InvalidOperationException("Clock-cell storage must replace the one released cache entry.");
+        }
+        var additional = checked(_preparation!.RetainedBytes + bytes + workingBytes);
+        if (!FitsMemory(additional))
+        {
+            return false;
+        }
+        RetainedBytes = checked(RetainedBytes + bytes);
+        _clockCellRetainedBytes = bytes;
+        return true;
+    }
+
     /// <summary>Charges optional selected queries through the same owner as full hierarchy admission.</summary>
     internal void ChargeSelectedWork(int count, CancellationToken token) => Spend(count, token);
+
+    /// <summary>Bounds one selected source/destination graph, its four channel witnesses and construction scratch.</summary>
+    internal static long SelectedQueryBytes(int nodeCount) => checked(nodeCount * 16_384L +
+        4 * (BlendArmatureChannelPointBounds.RetainedBytes + 8192L) + BlendArmatureChannelPointBounds.WorkingBytes);
 
     /// <summary>Encloses real selected source/destination ancestry on one closed cell, without a full-pose rebuild.</summary>
     internal (SceneSourcePoseSelection Source, IReadOnlyDictionary<int, SceneHierarchyNodeError> Hierarchy)
@@ -284,10 +344,9 @@ internal sealed class BlendNativeHierarchyPhase
             throw new ArgumentException("Selected hierarchy queries require this exact original window.", nameof(selection));
         }
         var count = selection.NodeIndices.Count;
-        // The original full window remains live. Reserve the additional selected source/hierarchy arrays
-        // and four channel witnesses separately; no returned cell is retained across the next query.
-        RequireMemory(checked(_preparation!.RetainedBytes + count * 16_384L +
-            4 * (BlendArmatureChannelPointBounds.RetainedBytes + 8192L) + BlendArmatureChannelPointBounds.WorkingBytes));
+        // The original full window and any completed cached cells remain live. RetainedBytes includes
+        // their reservation; this additional allowance covers the next selected query and its scratch.
+        RequireMemory(checked(_preparation!.RetainedBytes + SelectedQueryBytes(count)));
         charge(checked(1 + count * 3));
         var source = selection.Enclose(first, last, Math.Max(1, MaximumWork - WorkItems), token);
         var map = new Dictionary<int, int>();
@@ -607,9 +666,14 @@ internal sealed class BlendNativeHierarchyPhase
     /// <summary>Admits the next temporary allocation while accounting for retained phase and cache buffers.</summary>
     private void RequireMemory(long additional)
     {
-        if (additional < 0 || _retainedContextBytes > MaximumBytes ||
-            additional > MaximumBytes - _retainedContextBytes ||
-            RetainedBytes > MaximumBytes - _retainedContextBytes - additional)
+        if (!FitsMemory(additional))
+        {
             throw SceneBoundResourceFailure.Create("Mixed Blender hierarchy comparison exceeds its 256 MiB working-memory allowance.");
+        }
     }
+
+    /// <summary>Uses the unchanged complete live-buffer ceiling for required queries and optional retention.</summary>
+    private bool FitsMemory(long additional) => additional >= 0 && _retainedContextBytes <= MaximumBytes &&
+        additional <= MaximumBytes - _retainedContextBytes &&
+        RetainedBytes <= MaximumBytes - _retainedContextBytes - additional;
 }

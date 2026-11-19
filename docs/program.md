@@ -1,6 +1,6 @@
 # Modernization coverage
 
-**Current execution authority (October 23, 2026):** [WORKING-STATE.md](../WORKING-STATE.md) contains the single finite checklist, November 1 target and November 14 hard deadline. Historical status and sequencing below retain their recorded evidence; they are not the current backlog. Windows GUI/CLI and Linux CLI are in scope; macOS support and validation are excluded. Original requirement IDs and TB1-TB6 remain required.
+**Current milestone completion target is December 31, 2026.** The owner updated the target on November 18. The [December delivery plan](../WORKING-STATE.md#december-31-delivery-plan) orders the remaining workflows and links to the 24-row checklist. Historical dates below identify earlier checkpoints. Windows GUI/CLI, Linux CLI, all original requirement IDs and TB1–TB6 remain in scope.
 
 The [shared GUI and processing foundation](shared-foundation.md) is the current
 architecture and component-adoption ledger. During migration, every application
@@ -135,7 +135,7 @@ modernization work.
 | M5.2 | Skyrim FUZ and animation | Verified container/codec and animation adapters | Supported revisions, malformed data and end-to-end fixture validation | Pending |
 | M5.3 | Skyrim DialogueViews sidecars | Optional Data/DialogueViews/*.xml in folders/ZIPs | Preserve layout/text and stale links separately from plugin records | Parser/CLI and exact GUI node/route/scroll geometry verified; complete table-cell styling remains pending |
 | M6.1 | Dependency graphs | Evaluated project/package and Roslyn symbol/call graphs | JSON/text/DOT/SVG plus explicit dynamic-edge limits | Historical shared graph has 1,444 nodes/4,691 edges and four SVG projections; refresh required for extracted controls and source dependencies |
-| M6.2 | All-method complexity review | Source-hashed authored symbol ledger | Reviewed time/space/input/external costs; changed methods invalidate reviews | Historical checkpoint covers 373/373 callables; extracted and changed methods invalidate that current-coverage claim, and full application reviews remain pending |
+| M6.2 | All-method complexity review | Authored symbol ledger with change-aware review at the M6 checkpoint | Reviewed time/space/input/external costs; changed methods invalidate reviews | Historical checkpoint covers 373/373 callables; extracted and changed methods invalidate that current-coverage claim, and full application reviews remain pending |
 | M6.3 | Measured performance improvements | Scans, selection, archives, thumbnail queues, MIDI, conversion/rendering | Correctness and before/after benchmark evidence | Core path/selection fixes pass Windows/Linux; final overlap benchmark reduces allocation from 74.2 MB to 2.9 MB and median time from 138.1 to 104.2 ms; broader bottlenecks remain pending |
 | M6.4 | Type extraction and partial rule | One independent type per file; generator/GUI exceptions | Authored-code audit and builds | Pending full pass |
 | M6.5 | XML documentation and American English | Current behavior, parameters/results/errors; no revision storytelling | Authored method coverage and prose review | Applied to new shared code; existing code pending |

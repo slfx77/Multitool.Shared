@@ -10,7 +10,30 @@ The [current source foundation](shared-foundation.md) replaces mandatory package
 adoption with Git submodules and direct project references. Its extracted controls
 and current source changes require their own acceptance; the results below do not
 validate them. In particular, historical all-method reviews and analyzer reports
-must be regenerated after extraction.
+do not establish review or analyzer coverage for later changes.
+
+## Current source-change workflow
+
+Review the affected code, finish the feature, then run the relevant build and
+behavioral checks. Routine first-party C# edits do not require source-file hashes,
+refreshed callable-hash ledgers, a source/PDB receipt, or a new acceptance bundle.
+Use the actual build and test outcome and ordinary Git history to describe the
+change. Historical source-hash receipts below remain records of their original
+runs; they are not instructions to recreate those receipts for each edit.
+
+DevTools' optional exact-body ledger mode still detects when a retained review no
+longer describes its captured declaration. Use that check when maintaining or
+claiming that particular inventory, not as an extra build gate. Ordinary M6 review
+uses current symbols and Git changes to examine behavior and dependency costs;
+a matching fingerprint alone never establishes that review. The optional CPD
+helper records the paths and sizes of its copied inputs without hashing authored
+C# bodies. Its PMD release integrity check remains in place.
+
+Hashes still serve concrete contracts: third-party releases and imported source
+pins, package and source-archive transport, conflict-checked integration, and
+tests whose requirement is exact asset or output bytes. Keep those checks. The
+optional source/PDB verifier is available to diagnose a suspected stale binary;
+it is not a routine prerequisite for running a freshly completed build.
 
 ## Repository relocation and substrate repair (2026-09-12)
 

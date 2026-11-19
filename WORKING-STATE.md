@@ -1,7 +1,8 @@
 # Shared Foundation completion record
 
-Updated November 16, 2026 (America/Chicago). **Target November 1; hard deadline
-November 14. Whole milestones accepted: 1 of 6 (M1, October 24).** This is the one authoritative
+Updated November 19, 2026 (America/Chicago). **Current milestone completion target:
+December 31, 2026. Whole milestones accepted: 1 of 6 (M1, October 24).** The
+owner set the December target after the November 14 deadline passed. This is the one authoritative
 current checklist. The owner approved the deadline plan on October 23; earlier
 sequencing and status tables are historical references, not competing backlogs.
 
@@ -11,6 +12,34 @@ Platforms are **Windows GUI/CLI and Linux CLI**. macOS support and validation ar
 excluded by the owner's latest scope decision. The deliverable is complete,
 validated local source and release-ready outputs. Public pushes, hosting changes,
 packages and releases remain separately authorized.
+
+## December 31 delivery plan
+
+**November 19 forecast. Full completion by December 31 is unlikely with Foundation as the only active session.** M1 is accepted. Across M2–M6, 21 of the 24 checklist groups remain open. Some only need an application check. There are 20 weekdays including today through the December 16 feature cutoff, then 11 through delivery, before holidays or time off.
+
+| Priority | Remaining work | Next result that matters |
+| --- | --- | --- |
+| 1 · BMT viewers and actors (M4/M5) | The November 16 census identified 100 coding items and 77 game-data investigations. The November 17 matrix lists actors as unavailable in 11 of 42 builds and partial in 24. Work by shared engine behavior. Several individual cells already have newer implementations. | Select an original voiced FO3/FNV line and exercise the actor, face, audio and transport together. Master loading and compatible-speaker selection already passed 68 tests, including Boone. Skyrim SE now binds the original FaceGen mesh to authored speech shapes. Preparing a voiced actor, seeking and resetting passed with the original SE FUZ. Check audible playback and the live face together. Finish the Arena split-view check and compare the reported Morrowind/FO76 stutter on a matched camera path. |
+| 2 · Ordinary animated exports (M4) | AWE’s normal Reporter Blender and GLB writers still fail to save the complete clip. An editable Blender study already exists. NMT’s original THPS3 GLB and editable Blender export are both verified for the skater idle. | Save a Reporter action with the normal Blender exporter, edit one bone and reopen it. Validate a GLB exported independently from the source asset. Give each investigated failure a bounded attempt through its normal entry point. |
+| 3 · Conversion, media and shell (M2/M3) | AWE and Oregon Trail’s common workflows are accepted. BMT’s archive extraction and conversion now retain failed DDX originals and preserve unchecked files. The public extract/repack/reopen workflow passed on Windows and Ubuntu. Three large repacked BSAs still need historical comparisons. NMT has native playback with outstanding sync/listening checks. Browser, shell and localization work spans the apps. | Run a mixed checked conversion, cancel it, and verify completed files and per-item failures. The [recovered producer](../_repack-baseline-20261119/) at `cb80529df` reproduced the two frozen Misc outputs. On Sound, it and the current CLI produced identical contents across 98 files and 2,783,131,386 bytes. Reuse this build for the remaining archives, one at a time after cleanup. Group remaining affected shell, browser and media checks by application. |
+| Start this week · Quality and release (M2/M6) | M6 has the largest workload uncertainty. BMT’s Linux source build exhausted the 2 GiB WSL guest. NMT has ten excluded PS2 files with unresolved terms. Windows dependency distribution terms also need a decision. After the Arena change BMT pins Shared `e11f8a32`, AWE pins `9d0a5c4e`, and NMT and Oregon Trail pin `735aa991`. | A three-minute review of six NMT animation-package declarations found two ordinary-rig defects, lost Step interpolation and silent channel omission. Track these fixes with the Blender workflow. Resolve Linux build capacity and the NMT licensing decision while features advance. Converge the four apps on a tested Shared revision and qualify Windows GUI/CLI and Linux CLI. |
+
+[BMT census](../BethesdaMultitool/TestOutput/matrix-plan-20261116/census/CENSUS.md) · [Compatibility matrix](../BethesdaMultitool/docs/compatibility/matrix.json) · [Licensing decisions](docs/owned-source-licensing.md)
+
+The archived Shared inventory’s 29,661 callable entries comprise 12,670 in production, 14,769 in tests and 2,222 in tools. Current canonical review ledgers match 587 historical symbol IDs. Framework duplication, reviews recorded elsewhere and intervening code changes limit what those figures say about today’s work. A current production C# scan found 589 files over the soft 500-line guide in BMT, 185 in NMT and 136 in Shared, excluding recognizable generated and vendor files. Start cost reviews, XML documentation and actionable analyzer fixes in the affected BMT and Shared subsystems. Refresh dependency graphs at integration. [Quality requirements](docs/program.md)
+
+**Already implemented or parked.** Equipped portraits and interior mesh assembly work for Piper and Duchess. Check them once through the normal app. Arena loads 2D layers and 3D geometry for North Point and its wilderness from the install folder. Shared’s two-pane host and the BMT Arena integration built successfully. All 10 Shared session cases and 10 BMT Arena cases passed, including the two original locations. A visible layout check remains. The normal Reporter command using the current direct-action writer still produced no file in two minutes. One near-affine translation segment would require over 76 million native clock evaluations under the present algorithm. Repeating smaller timing sweeps does not resolve this. The ordinary exporter needs a tractable way to bound the curve or an editable representation that meets the same tolerances. One measured conservative bound at 0.5 seconds exceeds the 0.5 mm allowance by 0.0103 mm. Actual error there is unknown. NMT’s normal SKN + SKA export produced a 29-bone rig with 11 skinned meshes and 11 packed textures. A keyed arm rotation moved the mesh and reopened with identical positions on all 7,608 vertices in Blender 5.1.1. The PS2 source-motion comparison and material gaps remain open. The unrelated sampler experiment stays parked. [Editable skater idle](../NeversoftMultitool/TestOutput/thps3-original-blend-20261119/skater_m_Idle.blend) [Piper portrait](../BethesdaMultitool/TestOutput/fo4-piper-20261119-025908/npc_00002F1E-8f0ce09818430437.png) · [Duchess portrait](../BethesdaMultitool/TestOutput/fo76-duchess-materials-20261119/npc_00405EA1-86137abedd94abfc.png)
+
+**Working dates**
+
+- **November 19–25.** Verify the in-flight Arena change, exercise voiced-actor playback when desktop access is available, identify the first ordinary Reporter export failures and work the Linux/licensing dependencies. On November 25 reforecast each open milestone from completed workflows, a representative quality-review batch and actual staffing.
+- **November 26–December 9.** Concentrate on the missing actor/animation paths, ordinary exports and conversion/recovery. Run BMT’s current Linux build as soon as adequate capacity is available. Call out likely misses on December 9 if export, platform or licensing dependencies remain blocked.
+- **December 10–16.** Finish feature batches, converge consumer pins and address outstanding M6 findings. At the cutoff list every unfinished original requirement and its blocker.
+- **December 17–23.** Run integrated Windows and Linux checks. Reserve **December 24–31** for release-blocking fixes, affected retests and local delivery.
+
+**How we work.** Keep one main feature batch and one independent quality or platform task active. Finish the feature through its public entry point before building. In a November 13–15 sample, BMT builds consumed 3h16m of 4h22m of measured runs. Record the outcome and first blocker. Use Git history, scoped diffs and reviewed symbols for our code. Revisit reviews when behavior, cost or dependencies change. The handoff checksum, vendored patch verification and byte-exact asset tests protect distinct inputs or outputs. [Verification workflow](docs/verification.md#current-source-change-workflow)
+
+### Earlier implementation checkpoints
 
 November16 accepted addition **G-BMT-MATRIX**: complete BMT's compatibility matrix,
 following the owner's direction quoted by Bethesda00:10/00:41. The existing

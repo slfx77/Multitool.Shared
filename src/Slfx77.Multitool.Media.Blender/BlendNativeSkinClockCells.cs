@@ -16,6 +16,108 @@ namespace Slfx77.Multitool.Media.Blender;
 /// No endpoint sampling or monotonicity premise is used; neither keys, persistent work nor native revision are reset by reuse.</remarks>
 internal static class BlendNativeSkinClockCells
 {
+    /// <summary>Admits only a completed retained cover, before the ordinary full-window contraction pipeline.</summary>
+    [SuppressMessage("Sonar", "S107", Justification = "Keeps current point, weights and output transforms independent of the retained pose evidence.")]
+    internal static bool TryAdmit(BlendArmatureSceneBinding binding, BlendNativeHierarchyPhase phase,
+        BlendNativeHierarchyWindow window, BlendNativeSkinClockCache cache, ReadOnlySpan<int> slots,
+        ReadOnlySpan<byte> bytes, ReadOnlySpan<BlendNativeSkinGroup> groups, Vector3 originalPosition,
+        Vector3 writtenPosition, SceneAffineMatrixEnvelope sourceOutput, BlendMatrixEnvelope destinationOutput,
+        int vertex, double allowance, Span<B> differences, out double bound,
+        out BlendNativePositionDiagnostic diagnostic, CancellationToken token)
+    {
+        bound = 0;
+        diagnostic = default;
+        phase.RequireMotionWindow(window);
+        var first = BitConverter.SingleToInt32Bits(window.SourcePose.StartSeconds);
+        var last = BitConverter.SingleToInt32Bits(window.SourcePose.StopSeconds);
+        var chargeFailed = false;
+        void Charge(int count)
+        {
+            try
+            {
+                phase.ChargeSelectedWork(count, token);
+            }
+            catch
+            {
+                chargeFailed = true;
+                throw;
+            }
+        }
+        Span<BlendNativeSkinGroup> compactGroups = stackalloc BlendNativeSkinGroup[4];
+        for (var group = 0; group < groups.Length; group++)
+        {
+            compactGroups[group] = new BlendNativeSkinGroup(group, groups[group].Weight);
+        }
+        Span<B> sourcePoint = stackalloc B[3];
+        Span<B> cellError = stackalloc B[3];
+        Span<B> cellSource = stackalloc B[3];
+        Span<B> cellDestination = stackalloc B[3];
+        Span<B> unionError = stackalloc B[3];
+        Span<B> unionSource = stackalloc B[3];
+        Span<B> unionDestination = stackalloc B[3];
+        try
+        {
+            for (var cells = 2; cells <= 8 && cells <= last - first; cells *= 2)
+            {
+                if (!cache.ContainsCover(binding, window, slots, groups, cells, Charge, token))
+                {
+                    continue;
+                }
+                var candidate = 0d;
+                for (var cell = 0; cell < cells; cell++)
+                {
+                    var start = Boundary(first, last, cell, cells);
+                    var stop = Boundary(first, last, cell + 1, cells);
+                    if (!cache.TryGet(start, stop, Charge, token, out var source, out var palette))
+                    {
+                        throw new InvalidOperationException("A guarded complete clock cover lost retained evidence.");
+                    }
+                    source.EnclosePosition(originalPosition, bytes, sourcePoint, token);
+                    var cellBound = BlendNativeSkinPositionBounds.EncloseCell(writtenPosition,
+                        compactGroups[..groups.Length], sourcePoint, palette, sourceOutput, destinationOutput,
+                        cellError, cellSource, cellDestination, token);
+                    Charge(1);
+                    candidate = Math.Max(candidate, cellBound);
+                    for (var axis = 0; axis < 3; axis++)
+                    {
+                        unionError[axis] = Hull(unionError[axis], cellError[axis], cell == 0);
+                        unionSource[axis] = Hull(unionSource[axis], cellSource[axis], cell == 0);
+                        unionDestination[axis] = Hull(unionDestination[axis], cellDestination[axis], cell == 0);
+                    }
+                }
+                phase.RequireMotionWindow(window);
+                token.ThrowIfCancellationRequested();
+                if (candidate <= allowance)
+                {
+                    var axis = 0;
+                    for (var next = 1; next < 3; next++)
+                    {
+                        if (unionError[next].Magnitude() > unionError[axis].Magnitude())
+                        {
+                            axis = next;
+                        }
+                    }
+                    diagnostic = new BlendNativePositionDiagnostic(vertex, axis, unionSource[axis], unionDestination[axis],
+                        unionError[axis].Magnitude(), false);
+                    unionError.CopyTo(differences);
+                    bound = candidate;
+                    return true;
+                }
+            }
+        }
+        catch (NotSupportedException error) when (!chargeFailed && !SceneBoundResourceFailure.IsResourceFailure(error))
+        {
+            // Numerical refusal falls through to the ordinary proof, without publishing a partial cover.
+        }
+        catch (ArithmeticException) when (!chargeFailed)
+        {
+            // Work-owner failures are never optional numerical refusal.
+        }
+        phase.RequireMotionWindow(window);
+        token.ThrowIfCancellationRequested();
+        return false;
+    }
+
     [SuppressMessage("Sonar", "S107", Justification = "Retains both original arithmetic inputs, exact owners, and complete earlier proof outputs.")]
     internal static double Refine(BlendArmatureSceneBinding binding, BlendNativeHierarchyPhase phase,
         BlendNativeHierarchyWindow window, BlendNativeSkinClockCache cache, ReadOnlySpan<int> slots, ReadOnlySpan<byte> bytes,

@@ -23,6 +23,51 @@ internal sealed class BlendNativeSkinClockCache
     private SceneSourcePoseSelection? _selection;
     private int _count;
 
+    /// <summary>Finds an already complete cover without selecting, constructing or evicting evidence.</summary>
+    internal bool ContainsCover(BlendArmatureSceneBinding binding, BlendNativeHierarchyWindow window,
+        ReadOnlySpan<int> slots, ReadOnlySpan<BlendNativeSkinGroup> groups, int count,
+        Action<int> charge, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_selection is null)
+        {
+            return false;
+        }
+        charge(1);
+        var phase = window.MotionOwner!;
+        phase.RequireMotionWindow(window);
+        token.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(binding, _binding) || !ReferenceEquals(window, _window) ||
+            Support.Create(slots, groups) != _support)
+        {
+            return false;
+        }
+        var first = BitConverter.SingleToInt32Bits(window.SourcePose.StartSeconds);
+        var last = BitConverter.SingleToInt32Bits(window.SourcePose.StopSeconds);
+        for (var part = 0; part < count; part++)
+        {
+            charge(1);
+            phase.RequireMotionWindow(window);
+            token.ThrowIfCancellationRequested();
+            var start = BitConverter.SingleToInt32Bits(BlendNativeSkinClockCells.Boundary(first, last, part, count));
+            var stop = BitConverter.SingleToInt32Bits(BlendNativeSkinClockCells.Boundary(first, last, part + 1, count));
+            var found = false;
+            for (var index = 0; index < _count; index++)
+            {
+                if (_cells[index] is { } cell && cell.FirstBits == start && cell.LastBits == stop)
+                {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /// <summary>Reuses only exact ordered identities, or selects them under the unchanged persistent work owner.</summary>
     /// <remarks>Four source lanes include duplicates and inactive slots. Destination joints retain order and
     /// count; their weights are deliberately absent because channel preparation never consumes weights.

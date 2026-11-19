@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
 using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
@@ -21,6 +22,286 @@ public sealed class BlendNativeSkinClockCacheTests
     private static readonly BlendNativeSkinGroup[] FourGroups =
         [new(0, 64f / 255), new(1, 64f / 255), new(2, 64f / 255), new(3, 63f / 255)];
     private static readonly float[] RequestedKey = [.25f];
+    private static readonly byte[] AdmissionBytes = [192, 63, 0, 0];
+    private static readonly int[] OtherInactiveSlots = [0, 1, 1, 0];
+
+    [Fact]
+    public void ProductionAdmissionReusesACompleteCoverBeforeFullWindowPointWork()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = BlendNativeSkinClockCellsTests.Create(jointCount: 2);
+        fixture = WithWeights(fixture, Slots, AdmissionBytes, token);
+        var fullWindowWork = 0;
+        var first = Admit(fixture, Vector3.Zero, Vector3.Zero, .2, count =>
+        {
+            fullWindowWork += count;
+            fixture.Phase.ChargeSelectedWork(count, token);
+        }, token);
+        Assert.InRange(first.Bound, 0, .2);
+        Assert.True(fullWindowWork > 0);
+        var retained = fixture.Phase.RetainedBytes;
+        fixture = WithWeights(fixture, Slots, MixedBytes, token);
+        var original = new Vector3(2, -3, 5);
+        var written = new Vector3(2.001f, -3, 5);
+        var before = fixture.Phase.WorkItems;
+        var actual = Admit(fixture, original, written, .2,
+            static _ => throw new InvalidOperationException("A complete admitting cover must precede full-window contraction."), token);
+        var reusedWork = fixture.Phase.WorkItems - before;
+        var fresh = WithWeights(BlendNativeSkinClockCellsTests.Create(jointCount: 2), Slots, MixedBytes, token);
+        before = fresh.Phase.WorkItems;
+        var expected = Admit(fresh, original, written, .2, count => fresh.Phase.ChargeSelectedWork(count, token), token);
+        Assert.Equal(expected.Bound, actual.Bound);
+        Assert.Equal(expected.Errors, actual.Errors);
+        Assert.Equal(expected.Diagnostic, actual.Diagnostic);
+        Assert.InRange(reusedWork, 1, fresh.Phase.WorkItems - before - 1);
+        Assert.Equal(retained, fixture.Phase.RetainedBytes);
+        Assert.Equal(0, fixture.Preparation.NativeRevision);
+    }
+
+    [Fact]
+    public void ProductionCacheAdmissionUsesCellNormsRatherThanTheDiagnosticHullNorm()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = BlendNativeSkinClockCellsTests.Create(turnAxes: true);
+        var first = Admit(fixture, Vector3.Zero, Vector3.Zero, .04,
+            count => fixture.Phase.ChargeSelectedWork(count, token), token);
+        var actual = Admit(fixture, Vector3.Zero, Vector3.Zero, .04,
+            static _ => throw new InvalidOperationException("The completed eight-cell cover should admit."), token);
+        Assert.Equal(first.Bound, actual.Bound);
+        Assert.Equal(first.Errors, actual.Errors);
+        Assert.InRange(actual.Bound, .03, .04);
+        Assert.True(BlendNativeSkinPositionBounds.DisplacementNorm(actual.Errors) > .04);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ProductionCacheMissDoesNotEvictAnotherBindingOrOrderedSupport(bool differentBinding)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var original = WithWeights(BlendNativeSkinClockCellsTests.Create(jointCount: 2), Slots, MixedBytes, token);
+        _ = Admit(original, Vector3.Zero, Vector3.Zero, .2,
+            count => original.Phase.ChargeSelectedWork(count, token), token);
+        var requested = original;
+        if (differentBinding)
+        {
+            var binding = BlendArmatureSceneBinding.Prepare(original.Binding.Layout, original.Binding.StaticBounds, token,
+                count => original.Phase.ChargeSelectedWork(count, token));
+            requested = original with { Binding = binding, Palette = binding.Enclose(original.Window, token) };
+        }
+        else
+        {
+            requested = WithWeights(original, OtherInactiveSlots, MixedBytes, token);
+        }
+        var retained = original.Phase.RetainedBytes;
+        var fallback = new InvalidOperationException("Ordinary contraction remains authoritative on a lookup miss.");
+        Assert.Same(fallback, Record.Exception(() => Admit(requested, Vector3.Zero, Vector3.Zero, .2,
+            _ => throw fallback, token)));
+        Assert.Equal(retained, original.Phase.RetainedBytes);
+        var resumed = Admit(original, Vector3.Zero, Vector3.Zero, .2,
+            static _ => throw new InvalidOperationException("The earlier exact entry must remain retained."), token);
+        Assert.InRange(resumed.Bound, 0, .2);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ProductionLookupDoesNotConstructMissingCellsOrAdmitAnIncompleteCover(bool retainOneCell)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var pointCalls = 0;
+        var armed = false;
+        var fixture = BlendNativeSkinClockCellsTests.Create(count =>
+        {
+            if (armed && count == 9)
+            {
+                pointCalls++;
+            }
+        }, jointCount: 2);
+        fixture = WithWeights(fixture, Slots, MixedBytes, token);
+        if (retainOneCell)
+        {
+            var cache = fixture.Phase.BeginClockCellQuery(fixture.Window, token);
+            try
+            {
+                void Charge(int count) => fixture.Phase.ChargeSelectedWork(count, token);
+                var selection = cache.Select(fixture.Binding, fixture.Phase, fixture.Window, Slots, MixedGroups, Charge, token);
+                Assert.NotNull(selection);
+                var selected = fixture.Phase.EncloseSelected(fixture.Window, selection, .5f, .625f, Charge, token);
+                var palette = fixture.Binding.EncloseSelected(fixture.Window, selected.Hierarchy, MixedGroups, Charge, token);
+                cache.Retain(.5f, .625f, selected.Source, palette, Charge, token);
+            }
+            finally
+            {
+                fixture.Phase.EndClockCellQuery();
+            }
+        }
+        var retained = fixture.Phase.RetainedBytes;
+        var fallback = new InvalidOperationException("Missing cover must reach the ordinary pipeline.");
+        armed = true;
+        Assert.Same(fallback, Record.Exception(() => Admit(fixture, Vector3.Zero, Vector3.Zero, .2,
+            _ => throw fallback, token)));
+        Assert.Equal(0, pointCalls);
+        Assert.Equal(retained, fixture.Phase.RetainedBytes);
+    }
+
+    [Fact]
+    public void NonAdmittingCachedCoverRetainsTheOrdinaryRefusalResult()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var cached = BlendNativeSkinClockCellsTests.Create();
+        _ = Admit(cached, Vector3.Zero, Vector3.Zero, .2,
+            count => cached.Phase.ChargeSelectedWork(count, token), token);
+        var fallbackWork = 0;
+        var actual = Admit(cached, Vector3.One, Vector3.One, 0, count =>
+        {
+            fallbackWork += count;
+            cached.Phase.ChargeSelectedWork(count, token);
+        }, token);
+        var fresh = BlendNativeSkinClockCellsTests.Create();
+        var expected = Admit(fresh, Vector3.One, Vector3.One, 0,
+            count => fresh.Phase.ChargeSelectedWork(count, token), token);
+        Assert.True(actual.Bound > 0);
+        Assert.True(fallbackWork > 0);
+        Assert.Equal(expected.Bound, actual.Bound);
+        Assert.Equal(expected.Errors, actual.Errors);
+        Assert.Equal(expected.Diagnostic, actual.Diagnostic);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EarlyCoverUsesTheActualCallerOutputMatrices(bool sourceOutput)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = BlendNativeSkinClockCellsTests.Create();
+        _ = Admit(fixture, Vector3.Zero, Vector3.Zero, .2,
+            count => fixture.Phase.ChargeSelectedWork(count, token), token);
+        var shifted = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.CreateTranslation(100, 0, 0));
+        var fallback = new InvalidOperationException("Changed output space must not reuse a cached vertex result.");
+        B[] errors = [B.Exact(11), B.Exact(13), B.Exact(17), B.Exact(19)];
+        var expected = errors.ToArray();
+        Assert.Same(fallback, Record.Exception(() => BlendNativeSkinPositionBounds.EncloseForAdmission(fixture.Weights,
+            0, Vector3.Zero, Vector3.Zero, fixture.Window.SourcePose.SkinMatrices[0], fixture.Palette,
+            sourceOutput ? shifted : fixture.Window.Output.IdealSourceTransform,
+            sourceOutput ? fixture.Binding.MeshWorld : BlendMatrixEnvelope.FromAffine(shifted), errors, .2, out _, token,
+            fixture.Window.SourcePose, 0, _ => throw fallback)));
+        Assert.Equal(expected, errors);
+    }
+
+    [Theory]
+    [InlineData("cancel")]
+    [InlineData("observer")]
+    [InlineData("resource")]
+    public void ProductionCacheAdmissionPreservesCurrentFailureAndAtomicOutputs(string mode)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var previous = CancellationTokenSource.CreateLinkedTokenSource(token);
+        using var current = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var armed = false;
+        Exception failure = mode == "resource" ? SceneBoundResourceFailure.Create("Actual proof owner refused work.") :
+            new ArithmeticException("Actual proof observer failed.");
+        var fixture = BlendNativeSkinClockCellsTests.Create(count =>
+        {
+            if (armed && count == 9)
+            {
+                if (mode == "cancel")
+                {
+                    current.Cancel();
+                }
+                else
+                {
+                    throw failure;
+                }
+            }
+        });
+        _ = Admit(fixture, Vector3.Zero, Vector3.Zero, .2,
+            count => fixture.Phase.ChargeSelectedWork(count, previous.Token), previous.Token);
+        previous.Cancel();
+        _ = Admit(fixture, Vector3.One, Vector3.One, .2,
+            static _ => throw new InvalidOperationException("The current token must replace the earlier token."), current.Token);
+        B[] errors = [B.Exact(11), B.Exact(13), B.Exact(17), B.Exact(19)];
+        var expected = errors.ToArray();
+        var before = fixture.Phase.WorkItems;
+        armed = true;
+        var caught = Record.Exception(() => BlendNativeSkinPositionBounds.EncloseForAdmission(fixture.Weights,
+            0, Vector3.One, Vector3.One, fixture.Window.SourcePose.SkinMatrices[0], fixture.Palette,
+            fixture.Window.Output.IdealSourceTransform, fixture.Binding.MeshWorld, errors, .2, out _, current.Token,
+            fixture.Window.SourcePose, 0, static _ => throw new InvalidOperationException("Unexpected full-window fallback.")));
+        if (mode == "cancel")
+        {
+            Assert.IsAssignableFrom<OperationCanceledException>(caught);
+        }
+        else
+        {
+            Assert.Same(failure, caught);
+        }
+        Assert.Equal(expected, errors);
+        Assert.True(fixture.Phase.WorkItems > before);
+    }
+
+    [Fact]
+    public void ProductionCacheAdmissionCannotPublishAfterNativeRevisionChanges()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = BlendNativeSkinClockCellsTests.Create();
+        _ = Admit(fixture, Vector3.Zero, Vector3.Zero, .2,
+            count => fixture.Phase.ChargeSelectedWork(count, token), token);
+        var curve = BlendAnimationCurves.Enumerate(fixture.Evaluator.Document.Animations[0]).First();
+        fixture.Preparation.RefineGranny2(curve, [.6f], token);
+        B[] errors = [B.Exact(11), B.Exact(13), B.Exact(17)];
+        var expected = errors.ToArray();
+        Assert.Throws<InvalidOperationException>(() => BlendNativeSkinPositionBounds.EncloseForAdmission(fixture.Weights,
+            0, Vector3.Zero, Vector3.Zero, fixture.Window.SourcePose.SkinMatrices[0], fixture.Palette,
+            fixture.Window.Output.IdealSourceTransform, fixture.Binding.MeshWorld, errors, .2, out _, token,
+            fixture.Window.SourcePose, 0));
+        Assert.Equal(expected, errors);
+    }
+
+    [Fact]
+    public void ProductionCacheAdmissionCannotReleaseEvidenceFromItsObserver()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var armed = false;
+        BlendNativeHierarchyPhase? phase = null;
+        var fixture = BlendNativeSkinClockCellsTests.Create(count =>
+        {
+            if (armed && count == 9)
+            {
+                phase!.ReleaseOptionalClockCells();
+            }
+        });
+        phase = fixture.Phase;
+        _ = Admit(fixture, Vector3.Zero, Vector3.Zero, .2,
+            count => phase.ChargeSelectedWork(count, token), token);
+        var retained = phase.RetainedBytes;
+        armed = true;
+        Assert.Throws<InvalidOperationException>(() => Admit(fixture, Vector3.One, Vector3.One, .2,
+            static _ => throw new InvalidOperationException("Unexpected full-window fallback."), token));
+        Assert.Equal(retained, phase.RetainedBytes);
+        armed = false;
+        Assert.InRange(Admit(fixture, Vector3.One, Vector3.One, .2,
+            static _ => throw new InvalidOperationException("The query guard must be released after failure."), token).Bound, 0, .2);
+    }
+
+    [Fact]
+    public void ProductionCacheAdmissionCannotReplaceThePersistentRemainingAllowance()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var fixture = BlendNativeSkinClockCellsTests.Create();
+        _ = Admit(fixture, Vector3.Zero, Vector3.Zero, .2,
+            count => fixture.Phase.ChargeSelectedWork(count, token), token);
+        fixture.Phase.ChargeSelectedWork(SceneSourcePoseBounds.MaximumWorkItems - fixture.Phase.WorkItems - 16, token);
+        B[] errors = [B.Exact(11), B.Exact(13), B.Exact(17)];
+        var expected = errors.ToArray();
+        var failure = Assert.Throws<NotSupportedException>(() => BlendNativeSkinPositionBounds.EncloseForAdmission(
+            fixture.Weights, 0, Vector3.One, Vector3.One, fixture.Window.SourcePose.SkinMatrices[0], fixture.Palette,
+            fixture.Window.Output.IdealSourceTransform, fixture.Binding.MeshWorld, errors, .2, out _, token,
+            fixture.Window.SourcePose, 0));
+        Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
+        Assert.Equal(expected, errors);
+        Assert.InRange(fixture.Phase.WorkItems, SceneSourcePoseBounds.MaximumWorkItems - 16, SceneSourcePoseBounds.MaximumWorkItems);
+    }
 
     [Fact]
     public void ReuseRecomputesDifferentPositionsWeightsAndAllErrorLanes()
@@ -294,6 +575,23 @@ public sealed class BlendNativeSkinClockCacheTests
         Assert.Equal(2, result.NativeRevision); // Each of the two original tracks gains the requested key.
         Assert.Contains(.25f, fixture.Preparation.GetGranny2(curve, token).Samples.Times);
         result.RequireCurrentPreparation(fixture.Preparation);
+    }
+
+    private static Fixture WithWeights(Fixture fixture, int[] slots, byte[] bytes, CancellationToken token)
+    {
+        var influences = SceneSkinInfluences.FromGranny2FourWeightSse(slots, bytes);
+        return fixture with { Weights = BlendNativeSkinWeights.Prepare(influences, influences, 1, fixture.Weights.JointCount, token) };
+    }
+
+    private static (double Bound, B[] Errors, BlendNativePositionDiagnostic Diagnostic) Admit(Fixture fixture,
+        Vector3 original, Vector3 written, double allowance, Action<int> fullWindowWork, CancellationToken token)
+    {
+        var errors = new B[3];
+        var bound = BlendNativeSkinPositionBounds.EncloseForAdmission(fixture.Weights, 0, original, written,
+            fixture.Window.SourcePose.SkinMatrices[0], fixture.Palette, fixture.Window.Output.IdealSourceTransform,
+            fixture.Binding.MeshWorld, errors, allowance, out var diagnostic, token, fixture.Window.SourcePose, 0,
+            fullWindowWork);
+        return (bound, errors, diagnostic);
     }
 
     private static (double Bound, B[] Errors, BlendNativePositionDiagnostic Diagnostic) Query(Fixture fixture,

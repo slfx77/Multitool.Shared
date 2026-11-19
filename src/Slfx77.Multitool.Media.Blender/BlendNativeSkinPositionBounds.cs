@@ -69,8 +69,8 @@ internal static class BlendNativeSkinPositionBounds
 
     /// <summary>Skips optional contractions only when the complete unrefined displacement meets the finite allowance.</summary>
     /// <remarks>A complete stored-palette source image is tried before optional ancestor contraction. A failed
-    /// coarse comparison always executes the original fully tightened comparison. Its failures, work charges
-    /// and diagnostics propagate unchanged; a coarse result is never published on refusal.</remarks>
+    /// coarse comparison may use a complete retained clock cover before the original fully tightened comparison.
+    /// Only an admitting cover skips that comparison; refusal preserves its failures and diagnostics.</remarks>
     [SuppressMessage("Sonar", "S107", Justification = "Adds an explicit admission allowance to the independent original and emitted comparison inputs.")]
     internal static double EncloseForAdmission(BlendNativeSkinWeights weights, int vertex, Vector3 sourcePosition,
         Vector3 emittedPosition, IReadOnlyList<SceneAffineMatrixEnvelope> sourcePalette,
@@ -130,6 +130,15 @@ internal static class BlendNativeSkinPositionBounds
             SceneGranny2SkinBounds.TransformPositionDefined(sourcePosition, joints, bytes, sourcePalette, source, token);
             if (TryEncloseUnrefined(vertex, emittedPosition, groups[..count], source, destinationPalette,
                     idealSourceOutput, destinationMeshWorld, result, coarseLimit, out var early, out var earlyDiagnostic, token))
+            {
+                token.ThrowIfCancellationRequested();
+                result.CopyTo(differences);
+                diagnostic = earlyDiagnostic;
+                return early;
+            }
+            if (destinationPalette.TryAdmitClockCells(sourcePose, sourceSkinIndex, joints, bytes, groups[..count],
+                    sourcePosition, emittedPosition, idealSourceOutput, destinationMeshWorld, vertex, coarseLimit,
+                    result, out early, out earlyDiagnostic, token))
             {
                 token.ThrowIfCancellationRequested();
                 result.CopyTo(differences);

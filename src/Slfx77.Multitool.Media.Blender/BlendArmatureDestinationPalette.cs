@@ -224,6 +224,38 @@ internal sealed class BlendArmatureDestinationPalette
             originalPosition, writtenPosition, bound, token);
     }
 
+    /// <summary>Tries already complete clock covers without constructing or evicting the phase's evidence.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification = "Retains exact source authority and independent current point, weights and output-space inputs.")]
+    internal bool TryAdmitClockCells(SceneSourcePoseEnclosure source, int skin, ReadOnlySpan<int> indices,
+        ReadOnlySpan<byte> bytes, ReadOnlySpan<BlendNativeSkinGroup> groups, System.Numerics.Vector3 originalPosition,
+        System.Numerics.Vector3 writtenPosition, SceneAffineMatrixEnvelope sourceOutput, BlendMatrixEnvelope destinationOutput,
+        int vertex, double allowance, Span<SceneClockInterval> differences, out double bound,
+        out BlendNativePositionDiagnostic diagnostic, CancellationToken token)
+    {
+        bound = 0;
+        diagnostic = default;
+        token.ThrowIfCancellationRequested();
+        if (_binding is null || _window?.MotionOwner is not { } phase || source.StartSeconds >= source.StopSeconds || groups.IsEmpty)
+        {
+            return false;
+        }
+        if (!ReferenceEquals(source, _window.SourcePose) || skin != _binding.StaticBounds.SkinIndex)
+        {
+            throw new ArgumentException("Clock-cell admission requires the exact original palette window.");
+        }
+        var cache = phase.BeginClockCellQuery(_window, token);
+        try
+        {
+            return BlendNativeSkinClockCells.TryAdmit(_binding, phase, _window, cache, indices, bytes, groups,
+                originalPosition, writtenPosition, sourceOutput, destinationOutput, vertex, allowance, differences,
+                out bound, out diagnostic, token);
+        }
+        finally
+        {
+            phase.EndClockCellQuery();
+        }
+    }
+
     /// <summary>Attempts joint clock-cell error refinement using this exact palette's retained binding and phase.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification = "Preserves the actual vertex, four source slots and existing proof outputs for optional whole-window refinement.")]
     internal double RefineClockCells(SceneSourcePoseEnclosure source, int skin, ReadOnlySpan<int> indices,

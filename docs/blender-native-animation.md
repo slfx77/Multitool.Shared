@@ -1168,3 +1168,27 @@ fixture moves X and Y on separate half-windows and discriminates a passing
 cellwise norm from the failing cross-time XYZ-box norm; existing failure and
 work-retention cases remain. This source candidate has not been built or run,
 and does not establish that the complete original Reporter export succeeds.
+
+### Completed-cover admission lookup (source candidate, 2026-11-17)
+
+The subsequent original Reporter export still refused the persistent work
+allowance. Its counters-only diagnostic reached revision 84, attempt 3, with
+761,606 geometry-callback work items out of 1,035,112 phase work items;
+1,048,560 total work items left 16 available. No isolated query was replayed.
+
+After the cheap whole-window comparison fails, admission now looks for an
+already complete 2/4/8 cover with the exact existing window, binding and ordered
+support. This lookup cannot select ancestry, construct cells or evict an entry.
+It repeats both actual point/weight executions and the caller's output transforms
+on every cell, then admits only the maximum complete-cell displacement bound.
+Incomplete, mismatched or nonadmitting evidence falls through to the ordinary
+pipeline. Numerical refusal cannot publish a partial cover; cancellation,
+resource and observer failures retain their original failure semantics.
+
+Lookup and cell arithmetic use the same persistent ledger and current query
+wrappers. No budget, key, tolerance, cache capacity, normal proof or output
+identity changes. Production-entry tests cover saved full-window work, changed
+points/weights/outputs, exact identity misses without eviction, incomplete
+covers, refusal, cancellation, revision/reentrancy and the actual remaining-work
+limit. This source batch awaits qualification; whole-clip export and saved
+Blender-output validation remain open.

@@ -27,7 +27,8 @@ public sealed class WorldViewerSessionTests
         Assert.Equal(WorldCapabilities.Map2D, WorldViewerSession.ResolveView(map, WorldCapabilities.Scene3D));
         var scene = Entry("scene", WorldCapabilities.Scene3D);
         Assert.Equal(WorldCapabilities.Scene3D, WorldViewerSession.ResolveView(scene, null));
-        Assert.Equal(WorldCapabilities.None, WorldViewerSession.ResolveView(Entry("none", WorldCapabilities.None), null));
+        Assert.Equal(WorldCapabilities.None,
+            WorldViewerSession.ResolveView(Entry("none", WorldCapabilities.None), null));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             WorldViewerSession.ResolveView(both, WorldCapabilities.Map2D | WorldCapabilities.Scene3D));
         Assert.Throws<ArgumentOutOfRangeException>(() => WorldViewerSession.ResolveView(both, WorldCapabilities.None));
@@ -101,6 +102,87 @@ public sealed class WorldViewerSessionTests
         Assert.False(session.CanShow(WorldCapabilities.Scene3D));
         Assert.False(session.TrySwitch(WorldCapabilities.Scene3D, null));
         Assert.Equal(WorldCapabilities.Map2D, session.View);
+    }
+
+    /// <summary>Split is a layout, so active-pane navigation preserves the same entry request and selection.</summary>
+    [Fact]
+    public void SplitLayoutKeepsEntryLifetimeAndActivePaneSeparate()
+    {
+        var session = new WorldViewerSession();
+        var catalog = Catalog();
+        session.Reset(catalog);
+        var entry = Find(catalog, "both");
+        var request = session.BeginEntry(entry, WorldCapabilities.Map2D);
+        session.Select(42);
+        Assert.True(session.TrySetSplitView(true));
+        Assert.True(session.IsSplitView);
+        Assert.Equal(WorldCapabilities.Map2D, session.View);
+        Assert.True(session.TrySwitch(WorldCapabilities.Scene3D, null));
+        Assert.True(session.IsSplitView);
+        Assert.Equal(WorldCapabilities.Scene3D, session.View);
+        Assert.Equal(request, session.Request);
+        Assert.Same(entry, session.Entry);
+        Assert.Equal(42UL, session.SelectedElementId);
+        Assert.True(session.TrySetSplitView(false));
+        Assert.False(session.IsSplitView);
+        Assert.Equal(WorldCapabilities.Scene3D, session.View);
+        Assert.Equal(request, session.Request);
+    }
+
+    /// <summary>Changing the layout does not discard focus already waiting for the destination view.</summary>
+    [Fact]
+    public void SplitLayoutPreservesPendingFocus()
+    {
+        var session = new WorldViewerSession();
+        var catalog = Catalog();
+        session.Reset(catalog);
+        var entry = Find(catalog, "both");
+        session.BeginEntry(entry, null);
+        var focus = WorldFocusTransfer.FromMap(entry, Map(), new MapPoint(3, 4), null);
+        session.TrySwitch(WorldCapabilities.Scene3D, focus);
+        Assert.True(session.TrySetSplitView(true));
+        Assert.Same(focus, session.PendingFocus);
+        Assert.True(session.TrySetSplitView(false));
+        Assert.Same(focus, session.PendingFocus);
+    }
+
+    /// <summary>An empty host and single-view documents remain usable without a split layout.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("map")]
+    [InlineData("scene")]
+    public void SplitLayoutRefusesUnavailableView(string? entryId)
+    {
+        var session = new WorldViewerSession();
+        var catalog = Catalog();
+        session.Reset(catalog);
+        if (entryId is not null)
+        {
+            session.BeginEntry(Find(catalog, entryId), null);
+        }
+
+        var active = session.View;
+        Assert.False(session.TrySetSplitView(true));
+        Assert.False(session.IsSplitView);
+        Assert.Equal(active, session.View);
+        Assert.True(session.TrySetSplitView(false));
+    }
+
+    /// <summary>Another entry or source cannot inherit a split layout invalid for its own capabilities.</summary>
+    [Fact]
+    public void EntryAndSourceChangesResetSplitLayout()
+    {
+        var session = new WorldViewerSession();
+        var catalog = Catalog();
+        session.Reset(catalog);
+        session.BeginEntry(Find(catalog, "both"), null);
+        session.TrySetSplitView(true);
+        session.BeginEntry(Find(catalog, "map"), null);
+        Assert.False(session.IsSplitView);
+        session.BeginEntry(Find(catalog, "both"), null);
+        session.TrySetSplitView(true);
+        session.Reset(null);
+        Assert.False(session.IsSplitView);
     }
 
     /// <summary>Builds a catalog with entries offering both views, one view each, and none.</summary>

@@ -570,6 +570,8 @@
   "World.ViewMode": "View",
   "World.ViewMode.Map2D": "2D map",
   "World.ViewMode.Scene3D": "3D scene",
+  "World.ViewMode.Split": "2D + 3D",
+  "World.ViewSplitter": "Resize map and scene",
   "World.Viewer": "World view",
   "World.Progress": "Loading",
   "World.Empty": "Select a world in the list.",

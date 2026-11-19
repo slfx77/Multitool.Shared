@@ -25,6 +25,9 @@ public sealed class WorldViewerSession
     /// <summary>Gets the view shown: one flag, or <see cref="WorldCapabilities.None" /> without an entry.</summary>
     public WorldCapabilities View { get; private set; }
 
+    /// <summary>Gets whether both presentations are shown; <see cref="View" /> remains the active one.</summary>
+    public bool IsSplitView { get; private set; }
+
     /// <summary>Gets the current request, which every new catalog and every opened entry advances.</summary>
     public long Request { get; private set; }
 
@@ -64,6 +67,7 @@ public sealed class WorldViewerSession
         Catalog = catalog;
         Entry = null;
         View = WorldCapabilities.None;
+        IsSplitView = false;
         SelectedElementId = null;
         PendingFocus = null;
         return ++Request;
@@ -86,6 +90,7 @@ public sealed class WorldViewerSession
             throw new ArgumentException("The entry offers neither a map nor a scene.", nameof(entry));
         Entry = entry;
         View = view;
+        IsSplitView = false;
         SelectedElementId = null;
         PendingFocus = null;
         return ++Request;
@@ -113,6 +118,20 @@ public sealed class WorldViewerSession
     {
         RequireView(view, nameof(view));
         return Entry is { } entry && (entry.Capabilities & view) != 0;
+    }
+
+    /// <summary>Changes only the layout, preserving the active pane, request, selection and pending focus.</summary>
+    /// <param name="split">Whether both views should be visible.</param>
+    /// <returns>False when split is requested without an entry offering both views.</returns>
+    public bool TrySetSplitView(bool split)
+    {
+        if (split && Entry is not { HasMap2D: true, HasScene3D: true })
+        {
+            return false;
+        }
+
+        IsSplitView = split;
+        return true;
     }
 
     /// <summary>Switches the open entry to another view, keeping the selection and recording the focus to apply.</summary>

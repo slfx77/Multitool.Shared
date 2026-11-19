@@ -149,7 +149,7 @@ public sealed class BlendNativeSkinClockCellsTests
             ref completedDiagnostic, token); // A passing allowance stops after the first complete two-cell cover.
         var coverWork = completed.Phase.WorkItems - completedBefore;
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(token);
-        var countdown = int.MaxValue;
+        long countdown = int.MaxValue;
         var fixture = Create(count =>
         {
             countdown -= count;
@@ -166,7 +166,7 @@ public sealed class BlendNativeSkinClockCellsTests
         if (!cancel)
         {
             // Keep enough actual persistent allowance for one completed cover, then fail during the next one.
-            fixture.Phase.ChargeSelectedWork(SceneSourcePoseBounds.MaximumWorkItems - fixture.Phase.WorkItems - countdown, token);
+            fixture.Phase.ChargeSelectedWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - fixture.Phase.WorkItems - countdown)), token);
         }
         var before = fixture.Phase.WorkItems;
         var failure = Record.Exception(() => fixture.Palette.RefineClockCells(fixture.Window.SourcePose,

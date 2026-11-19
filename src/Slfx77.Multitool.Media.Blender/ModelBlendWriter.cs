@@ -15,10 +15,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <remarks>
 ///     Preflight never launches Blender and never saves a discovered path. A document plans without Blender
 ///     (<see cref="ModelWriterEnvironment.ExecutablePath" /> null) so information commands can report fidelity; a write
-///     then fails before any staging file or temporary directory exists. Every exception keeps its identity:
-///     <see cref="TimeoutException" />, <see cref="Media.Processes.ProcessMemoryLimitException" /> and
-///     <see cref="OperationCanceledException" /> are never wrapped. Only a no-overwrite collision at commit becomes a
-///     skip.
+///     then fails before any staging file or temporary directory exists. The configured deadline covers managed
+///     preparation, packaging and native work together. Caller cancellation retains the caller's token.
 /// </remarks>
 public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IModelWriterFormatMetadataProvider
 {
@@ -178,8 +176,40 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         ArgumentNullException.ThrowIfNull(request);
         if (request.Plan is not BlendWritePlan plan)
             throw new ArgumentException("The request's plan was not produced by the Blender writer.", nameof(request));
-        var environment = plan.BlendEnvironment;
         cancellationToken.ThrowIfCancellationRequested();
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        deadline.CancelAfter(plan.BlendEnvironment.JobTimeout);
+        try
+        {
+            return await WriteCoreAsync(request, plan, deadline.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException error) when (error.CancellationToken == deadline.Token &&
+                                                       deadline.IsCancellationRequested)
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                throw CarryFailureData(error, new OperationCanceledException(error.Message, error, cancellationToken));
+            }
+            throw CarryFailureData(error, new TimeoutException(
+                $"Blender export exceeded its {plan.BlendEnvironment.JobTimeout} deadline.", error));
+        }
+    }
+
+    /// <summary>Preserves access to pending process and file cleanup when reporting a deadline or caller cancellation.</summary>
+    private static T CarryFailureData<T>(Exception source, T destination) where T : Exception
+    {
+        foreach (System.Collections.DictionaryEntry entry in source.Data)
+        {
+            destination.Data[entry.Key] = entry.Value;
+        }
+        return destination;
+    }
+
+    /// <summary>Runs every export phase under the same write deadline and checks cancellation before publication.</summary>
+    private async Task<ModelWriteResult> WriteCoreAsync(ModelWriteRequest request, BlendWritePlan plan,
+        CancellationToken cancellationToken)
+    {
+        var environment = plan.BlendEnvironment;
         SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
         if (!plan.Options.Overwrite && File.Exists(request.OutputPath))
             return new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,

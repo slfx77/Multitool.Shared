@@ -54,9 +54,9 @@ public sealed class BlendNativeRefinementWorkContextTests
         Assert.Equal(0, accepted);
         Assert.All(errors, static error => Assert.Equal(0, error));
         Assert.Equal("GeometryCallback", Value<string>(actual, "Stage"));
-        Assert.Equal(14, Value<int>(actual, "Work.GeometryCallback"));
-        Assert.True(Value<int>(actual, "Work.IntervalEnclosure") > 0);
-        Assert.True(Value<int>(actual, "Work.PointEnclosure") > 0);
+        Assert.Equal(14, Value<long>(actual, "Work.GeometryCallback"));
+        Assert.True(Value<long>(actual, "Work.IntervalEnclosure") > 0);
+        Assert.True(Value<long>(actual, "Work.PointEnclosure") > 0);
         Assert.Equal(1, Value<int>(actual, "AttemptCount"));
         Assert.Equal(0, Value<int>(actual, "PhaseIndex"));
         Assert.Equal(0L, Value<long>(actual, "NativeRevision"));
@@ -84,7 +84,7 @@ public sealed class BlendNativeRefinementWorkContextTests
         var actual = Assert.Throws<NotSupportedException>(() => BlendNativeHierarchyRefinement.VisitPhase(owner, 0,
             (_, _, _, _) =>
             {
-                admittedCallback = SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems - 5;
+                admittedCallback = checked((int)(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems - 5));
                 owner.ChargeWork(admittedCallback);
                 try { owner.ChargeWork(10); }
                 catch (NotSupportedException failure) { thrown = failure; throw; }
@@ -94,8 +94,8 @@ public sealed class BlendNativeRefinementWorkContextTests
         Assert.Same(thrown, actual);
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(actual));
         Assert.Equal("GeometryCallback", Value<string>(actual, "Stage"));
-        Assert.Equal(admittedCallback, Value<int>(actual, "Work.GeometryCallback"));
-        Assert.Equal(5, Value<int>(actual, "WorkItemsRemaining"));
+        Assert.Equal(admittedCallback, Value<long>(actual, "Work.GeometryCallback"));
+        Assert.Equal(5, Value<long>(actual, "WorkItemsRemaining"));
         Assert.False(Value<bool>(actual, "HasPoint"));
         Assert.Equal(0, accepted);
         AssertLedger(actual, owner, initialWork);
@@ -116,15 +116,15 @@ public sealed class BlendNativeRefinementWorkContextTests
                 // The one [0, 1] native timeline costs one track, two binary-search visits and
                 // two neighbor visits before .5 is selected. Leave those five units plus the
                 // original single admitted source-query unit so this still targets point failure.
-                owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems - 6);
+                owner.ChargeWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems - 6)));
                 return false;
             }, static _ => { }, errors, ref accepted, token));
 
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
         Assert.Equal("PointEnclosure", Value<string>(failure, "Stage"));
-        Assert.Equal(1, Value<int>(failure, "Work.PointEnclosure"));
-        Assert.Equal(6, Value<int>(failure, "Work.AggregationOther"));
-        Assert.Equal(0, Value<int>(failure, "WorkItemsRemaining"));
+        Assert.Equal(1, Value<long>(failure, "Work.PointEnclosure"));
+        Assert.Equal(6, Value<long>(failure, "Work.AggregationOther"));
+        Assert.Equal(0, Value<long>(failure, "WorkItemsRemaining"));
         Assert.Equal(BitConverter.SingleToInt32Bits(.5f), Value<int>(failure, "PointBits"));
         Assert.Equal(0, accepted);
         AssertLedger(failure, owner, initialWork);
@@ -161,7 +161,7 @@ public sealed class BlendNativeRefinementWorkContextTests
         Assert.Equal(cancellation.Token, actual.CancellationToken);
         var stage = atBegin ? "PhasePreparation" : "GeometryCallback";
         Assert.Equal(stage, Value<string>(actual, "Stage"));
-        Assert.Equal(13, Value<int>(actual, "Work." + stage));
+        Assert.Equal(13, Value<long>(actual, "Work." + stage));
         Assert.Equal(!atBegin, Value<bool>(actual, "HasInterval"));
         Assert.Equal(0, accepted);
         AssertLedger(actual, owner, initialWork);
@@ -189,11 +189,11 @@ public sealed class BlendNativeRefinementWorkContextTests
         Assert.Equal(2, Value<int>(actual, "AttemptCount"));
         Assert.Equal(1L, Value<long>(actual, "NativeRevision"));
         Assert.Equal("PhasePreparation", Value<string>(actual, "Stage"));
-        Assert.True(Value<int>(actual, "Work.PhasePreparation") > 10);
-        Assert.True(Value<int>(actual, "Work.NativeRefinement") > 0);
-        Assert.True(Value<int>(actual, "Work.IntervalEnclosure") > 0);
-        Assert.True(Value<int>(actual, "Work.PointEnclosure") > 0);
-        Assert.Equal(6, Value<int>(actual, "Work.GeometryCallback"));
+        Assert.True(Value<long>(actual, "Work.PhasePreparation") > 10);
+        Assert.True(Value<long>(actual, "Work.NativeRefinement") > 0);
+        Assert.True(Value<long>(actual, "Work.IntervalEnclosure") > 0);
+        Assert.True(Value<long>(actual, "Work.PointEnclosure") > 0);
+        Assert.Equal(6, Value<long>(actual, "Work.GeometryCallback"));
         Assert.False(Value<bool>(actual, "HasInterval"));
         Assert.False(Value<bool>(actual, "HasPoint"));
         Assert.Equal(0, Value<int>(actual, "RequestedCount"));
@@ -312,20 +312,20 @@ public sealed class BlendNativeRefinementWorkContextTests
     /// <summary>Verifies disjoint stage totals cover exactly the admitted phase-local delta, including a failing stage.</summary>
     /// <param name="failure">The unchanged propagated failure.</param><param name="owner">Its persistent work owner.</param>
     /// <param name="initialWork">The exact owner's work before this VisitPhase call.</param>
-    private static void AssertLedger(Exception failure, BlendNativeHierarchyPreparation owner, int initialWork)
+    private static void AssertLedger(Exception failure, BlendNativeHierarchyPreparation owner, long initialWork)
     {
         Assert.Equal(1, Value<int>(failure, "SnapshotVersion"));
-        Assert.Equal(initialWork, Value<int>(failure, "WorkItemsAtPhaseStart"));
-        Assert.Equal(owner.WorkItems, Value<int>(failure, "WorkItemsAtFailure"));
-        Assert.Equal(owner.WorkItems - initialWork, Value<int>(failure, "WorkItemsInPhase"));
-        var sum = 0;
+        Assert.Equal(initialWork, Value<long>(failure, "WorkItemsAtPhaseStart"));
+        Assert.Equal(owner.WorkItems, Value<long>(failure, "WorkItemsAtFailure"));
+        Assert.Equal(owner.WorkItems - initialWork, Value<long>(failure, "WorkItemsInPhase"));
+        var sum = 0L;
         foreach (var stage in WorkStages)
         {
-            var charged = Value<int>(failure, "Work." + stage);
+            var charged = Value<long>(failure, "Work." + stage);
             Assert.True(charged >= 0);
             sum += charged;
         }
         Assert.Equal(owner.WorkItems - initialWork, sum);
-        Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems, Value<int>(failure, "WorkItemsRemaining"));
+        Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems, Value<long>(failure, "WorkItemsRemaining"));
     }
 }

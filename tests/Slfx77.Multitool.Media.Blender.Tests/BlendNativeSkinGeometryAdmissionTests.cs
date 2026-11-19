@@ -112,7 +112,7 @@ public sealed class BlendNativeSkinGeometryAdmissionTests
         var (owner, geometry, window, palette) = Prepare(true, true);
         // Vertex zero and its normal pass, then vertex one consumes the last vertex visit.
         // Its partial source weights require the original source contraction, whose first visit must refuse.
-        owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems - 3);
+        owner.ChargeWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems - 3)));
         BlendNativeSkinGeometryWindow? result = null;
         var failure = Assert.Throws<NotSupportedException>(() => result = geometry.EncloseWithinBounds(window, palette,
             BlendFidelityBounds.PositionMaximumMeters, BlendFidelityBounds.AngleMaximumDegrees, token));

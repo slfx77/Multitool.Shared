@@ -140,6 +140,30 @@ public sealed class ModelBlendWriterTests : IDisposable
         Assert.Equal("prior", await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken));
     }
 
+    /// <summary>The writer enforces its deadline even when the runner supplies no timeout of its own.</summary>
+    [Fact]
+    public async Task WriteDeadlineAppliesToWorkUsingTheWriterToken()
+    {
+        var writer = new ModelBlendWriter(_tree.Settings)
+        {
+            RunOverride = async (_, _, _, token) =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(5), token);
+                throw new InvalidOperationException("The writer deadline did not cancel the operation.");
+            }
+        };
+        var environment = new BlendWriterEnvironment(
+            BlendWriterOptions.Parse(Bag((BlendWriterOptions.TimeoutKey, "0.01"))),
+            new ExternalToolLocation(CreateStubExecutable("blender.exe"), ExternalToolSource.Explicit, null));
+        var plan = writer.Plan(Single(), environment, Options(overwrite: true), TestContext.Current.CancellationToken);
+        var output = Path.Combine(_directory, "existing.blend");
+        await File.WriteAllTextAsync(output, "prior", TestContext.Current.CancellationToken);
+
+        await Assert.ThrowsAsync<TimeoutException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken));
+        Assert.Equal("prior", await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Cancellation after Blender finishes preserves a prior output and retires its package and stage.</summary>
     [Fact]
     public async Task CancellationAfterRunnerCompletionDoesNotPublish()

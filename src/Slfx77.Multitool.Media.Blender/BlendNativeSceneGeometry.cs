@@ -314,7 +314,7 @@ internal sealed class BlendNativeSceneGeometry
     /// <summary>One rejected current-attempt covering window; no source, palette or exception object is retained.</summary>
     /// <remarks>The fixed values and at most 1024 message characters fit the existing 16 KiB query reservation.
     /// Position operands can precede optional relational tightening; Bound alone is the final admission result.</remarks>
-    private readonly record struct RejectedWindow(int Phase, int FirstBits, int LastBits, long NativeRevision, int WorkItems)
+    private readonly record struct RejectedWindow(int Phase, int FirstBits, int LastBits, long NativeRevision, long WorkItems)
     {
         internal bool? IsNormal { get; init; }
         internal double Bound { get; init; }

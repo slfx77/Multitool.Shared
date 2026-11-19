@@ -235,26 +235,41 @@ internal sealed class BlendArmatureSceneBinding
     }
 
     /// <summary>Extends only this query's completed range proof with the same actual Blender skin/space factors.</summary>
-    internal SceneGranny2SkinMotion? TryPrepareMotion(BlendNativeHierarchyWindow window, CancellationToken token)
+    /// <param name="window">The unchanged source, hierarchy, output and native revision.</param>
+    /// <param name="palette">Completed full-window channels produced by this binding for that exact query.</param>
+    /// <param name="token">Cancels ownership checks and charged optional preparation.</param>
+    /// <returns>Optional same-time motion; unavailable finite arithmetic retains the original range proof.</returns>
+    internal SceneGranny2SkinMotion? TryPrepareMotion(BlendNativeHierarchyWindow window,
+        BlendArmatureDestinationPalette palette, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(palette);
+        palette.RequireWindow(this, window);
         if (!ReferenceEquals(window.Layout, Layout) || !ReferenceEquals(window.SourcePose.Document, StaticBounds.Source))
             throw new ArgumentException("Blender motion requires this exact source and layout.", nameof(window));
+        StaticBounds.RequireSource(window.Layout.Source, StaticBounds.SkinIndex, window.OptionScale);
+        if (StaticBounds.EvaluatedRootEnvelope is { } measuredRoot)
+        {
+            BlendRootPrecision.RequireSame(measuredRoot, window.Output.ActualDestinationRoot);
+        }
         var motion = window.TryPrepareMotion(token);
         if (motion is null) return null;
-        _chargeWork?.Invoke(checked(1 + _helpers.Length * 2));
+        _chargeWork?.Invoke(checked(1 + _helpers.Length * 3));
         token.ThrowIfCancellationRequested();
         var helpers = new IReadOnlyList<SceneClockInterval>[_helpers.Length];
         var inverseRests = new IReadOnlyList<SceneClockInterval>[_helpers.Length];
+        var channels = new IReadOnlyList<SceneClockInterval>[_helpers.Length];
         for (var joint = 0; joint < helpers.Length; joint++)
         {
             token.ThrowIfCancellationRequested();
             helpers[joint] = _helpers[joint].Components;
             inverseRests[joint] = _inverseBoneRests[joint].Components;
+            channels[joint] = palette.Channels[joint].Components;
         }
-        return motion.TryPrepareBlenderSkin(StaticBounds.SkinIndex, StaticBounds.JointNodeIndices,
+        return motion.TryPrepareBlenderSkin(window.SourcePose, window.Output,
+            StaticBounds.SkinIndex, StaticBounds.JointNodeIndices,
             helpers, inverseRests, _armatureWorldInverse.Components, _targetToArmature.Components,
-            _armatureToTarget.Components, MeshWorld.Components, token);
+            _armatureToTarget.Components, MeshWorld.Components, channels, token);
     }
 
     /// <summary>Compares original raw Granny normal execution with the saved native graph over one complete window.</summary>

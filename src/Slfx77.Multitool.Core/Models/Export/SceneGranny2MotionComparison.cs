@@ -262,6 +262,52 @@ public sealed class SceneGranny2MotionComparison
         IReadOnlyList<SceneClockInterval> armatureWorldInverse, IReadOnlyList<SceneClockInterval> targetToArmature,
         IReadOnlyList<SceneClockInterval> armatureToTarget, IReadOnlyList<SceneClockInterval> meshWorld,
         CancellationToken token = default)
+        => TryPrepareBlenderSkinCore(sourceSkin, jointNodes, helpers, inverseRests, armatureWorldInverse,
+            targetToArmature, armatureToTarget, meshWorld, null, token);
+
+    /// <summary>Contracts only the trusted Blender owner's already completed channels for this exact source and output.</summary>
+    /// <param name="source">The exact completed source pose retained by this comparison.</param>
+    /// <param name="output">Its exact unchanged output-root owner.</param>
+    /// <param name="sourceSkin">Original skin identity within the source document.</param>
+    /// <param name="jointNodes">Complete original palette order.</param>
+    /// <param name="helpers">Actual stored helper inverses in that order.</param>
+    /// <param name="inverseRests">Independently admitted complete inverse-rest images.</param>
+    /// <param name="armatureWorldInverse">Actual static armature-world inverse.</param>
+    /// <param name="targetToArmature">Actual modifier input transform.</param>
+    /// <param name="armatureToTarget">Actual modifier output transform.</param>
+    /// <param name="meshWorld">Actual final mesh-object world transform.</param>
+    /// <param name="runtimeChannels">Completed full-window sixteen-lane channels from the matching Blender palette.</param>
+    /// <param name="token">Cancels validation, charged preparation and publication.</param>
+    /// <returns>A complete optional motion owner, or null when its finite arithmetic is unavailable.</returns>
+    /// <remarks>The Blender binding must first verify its palette's window, native revision, joint order, static
+    /// factors and scale. This internal boundary deliberately does not allow public callers to supply arbitrary
+    /// component images. Every channel covers the whole window, including both endpoint phases; no runtime
+    /// evaluation is repeated, and no reference, derivative, arithmetic profile or output transform is replaced.</remarks>
+    internal SceneGranny2SkinMotion? TryPrepareBlenderSkin(SceneSourcePoseEnclosure source,
+        SceneHierarchyOutputTransform? output, int sourceSkin, IReadOnlyList<int> jointNodes,
+        IReadOnlyList<IReadOnlyList<SceneClockInterval>> helpers,
+        IReadOnlyList<IReadOnlyList<SceneClockInterval>> inverseRests,
+        IReadOnlyList<SceneClockInterval> armatureWorldInverse, IReadOnlyList<SceneClockInterval> targetToArmature,
+        IReadOnlyList<SceneClockInterval> armatureToTarget, IReadOnlyList<SceneClockInterval> meshWorld,
+        IReadOnlyList<IReadOnlyList<SceneClockInterval>> runtimeChannels, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(runtimeChannels);
+        if (!ReferenceEquals(source, _source.Source) || !ReferenceEquals(output, _output))
+        {
+            throw new ArgumentException("Blender runtime channels require the exact motion source and output owners.");
+        }
+        return TryPrepareBlenderSkinCore(sourceSkin, jointNodes, helpers, inverseRests, armatureWorldInverse,
+            targetToArmature, armatureToTarget, meshWorld, runtimeChannels, token);
+    }
+
+    /// <summary>Prepares all three palette phases and reduces their execution errors with matching whole-window images.</summary>
+    private SceneGranny2SkinMotion? TryPrepareBlenderSkinCore(int sourceSkin, IReadOnlyList<int> jointNodes,
+        IReadOnlyList<IReadOnlyList<SceneClockInterval>> helpers,
+        IReadOnlyList<IReadOnlyList<SceneClockInterval>> inverseRests,
+        IReadOnlyList<SceneClockInterval> armatureWorldInverse, IReadOnlyList<SceneClockInterval> targetToArmature,
+        IReadOnlyList<SceneClockInterval> armatureToTarget, IReadOnlyList<SceneClockInterval> meshWorld,
+        IReadOnlyList<IReadOnlyList<SceneClockInterval>>? runtimeChannels, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(jointNodes);
         ArgumentNullException.ThrowIfNull(helpers);
@@ -273,17 +319,30 @@ public sealed class SceneGranny2MotionComparison
             throw new ArgumentOutOfRangeException(nameof(sourceSkin));
         var definition = _source.Source.Document.Skins[sourceSkin];
         if (jointNodes.Count != definition.JointNodeIndices.Count || helpers.Count != jointNodes.Count ||
-            inverseRests.Count != jointNodes.Count)
+            inverseRests.Count != jointNodes.Count ||
+            (runtimeChannels is not null && runtimeChannels.Count != jointNodes.Count))
             throw new ArgumentException("Blender motion must retain the complete original palette domain.");
         var bytes = checked(32_768L + jointNodes.Count * (6L * 16 * 56 + 512));
         if (_retainedBytes + _blenderRetainedBytes + bytes > SceneGranny2AnimationSampling.MaximumWorkingBytes)
             throw SceneBoundResourceFailure.Create("Blender motion palettes exceed the working allowance.");
-        var work = checked(1 + jointNodes.Count * 16);
+        // Three source-image contractions, plus three completed channel contractions when available.
+        var work = checked(1 + jointNodes.Count * (runtimeChannels is null ? 19 : 22));
         if (work > _remainingWork)
             throw SceneBoundResourceFailure.Create("Blender motion palettes exceed the remaining work allowance.");
         _remainingWork -= work;
         _chargeWork(work);
         token.ThrowIfCancellationRequested();
+        if (runtimeChannels is not null)
+        {
+            foreach (var channel in runtimeChannels)
+            {
+                token.ThrowIfCancellationRequested();
+                if (channel is null || channel.Count != 16)
+                {
+                    throw new ArgumentException("Blender runtime channels require all sixteen stored lanes.", nameof(runtimeChannels));
+                }
+            }
+        }
         try
         {
             var inverseWorld = SceneGranny2SkinMotion.BlenderConstant(armatureWorldInverse);
@@ -300,6 +359,8 @@ public sealed class SceneGranny2MotionComparison
                     if (jointNodes[joint] != definition.JointNodeIndices[joint] || !_indices.TryGetValue(jointNodes[joint], out var index))
                         throw new ArgumentException("Blender motion joints must retain their original source identities.");
                     _source.Skin(sourceSkin, joint, phase).CopyTo(original[phase].AsSpan(joint * 16, 16));
+                    SceneMotionRuntimeImages.ContractErrors(original[phase].AsSpan(joint * 16, 16),
+                        _source.Source.SkinMatrices[sourceSkin][joint], token);
                     var helper = SceneGranny2SkinMotion.BlenderConstant(helpers[joint]);
                     var rest = SceneGranny2SkinMotion.BlenderConstant(inverseRests[joint]);
                     // ChildWorld = Identity * (helperParentInverse * original destination world).
@@ -307,6 +368,11 @@ public sealed class SceneGranny2MotionComparison
                         SceneGranny2SkinMotion.BlenderProduct(helper, _worlds[phase][index], token), token);
                     var pose = SceneGranny2SkinMotion.BlenderProduct(child, inverseWorld, token);
                     SceneGranny2SkinMotion.BlenderProduct(rest, pose, token).CopyTo(written[phase], joint * 16);
+                    if (runtimeChannels is not null)
+                    {
+                        SceneMotionRuntimeImages.ContractErrors(written[phase].AsSpan(joint * 16, 16),
+                            runtimeChannels[joint], token);
+                    }
                 }
             }
             var result = new SceneGranny2SkinMotion(_source.Source, sourceSkin, original, written, _output,

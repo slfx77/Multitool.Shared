@@ -200,7 +200,7 @@ public sealed class BlendNativeSkinMotionTests
         Assert.Equal(canceled.Token, failure.CancellationToken);
         Assert.Equal(before, fixture.Owner.WorkItems);
 
-        fixture.Owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems - fixture.Owner.WorkItems - 1);
+        fixture.Owner.ChargeWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - fixture.Owner.WorkItems - 1)));
         before = fixture.Owner.WorkItems;
         var exhausted = Assert.Throws<NotSupportedException>(() => fixture.Window.TryPrepareMotion(TestContext.Current.CancellationToken));
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(exhausted));

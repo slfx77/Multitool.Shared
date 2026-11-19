@@ -143,7 +143,7 @@ public sealed class BlendNativeHierarchyRefinementTests
         var attempts = 0;
         var expensiveWindows = 0;
         var discardedWindows = 0;
-        var workBeforeRetry = 0;
+        long workBeforeRetry = 0;
         var covering = new Dictionary<int, List<BlendNativeHierarchyWindow>>();
 
         var result = owner.AnalyzeRefined((index, first, last, window) =>
@@ -223,8 +223,8 @@ public sealed class BlendNativeHierarchyRefinementTests
         var original = preparation.GetGranny2(curve, token);
         var attempts = 0;
         var requested = new List<float>();
-        var firstRequestedAtWork = 0;
-        var lastRequestedAtWork = 0;
+        long firstRequestedAtWork = 0;
+        long lastRequestedAtWork = 0;
         var result = owner.AnalyzeRefined((index, first, last, _) =>
         {
             if (index is null || attempts > 1) return true;
@@ -600,7 +600,10 @@ public sealed class BlendNativeHierarchyRefinementTests
         var failure = Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeRefined((index, first, last, _) =>
         {
             if (index is null) return true;
-            if (first == last) owner.ChargeWork(MaximumWork - owner.WorkItems);
+            if (first == last)
+            {
+                owner.ChargeWork(checked((int)(MaximumWork - owner.WorkItems)));
+            }
             return false;
         }, index => { if (index == 0) attempts++; }, token));
 

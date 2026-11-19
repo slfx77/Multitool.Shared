@@ -13,6 +13,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// coordinator's buffers. Source data is borrowed; any windows retained by the callback are the caller's storage.
 /// Work counts admitted node, channel, key, native-cell and window visits across all phases and all attempts on this
 /// owner. Existing callbackless converters keep their own adaptive limits and contribute actual prepared keys.
+/// Normal native writes retain one suspended stack across bounded work grants. Legacy synchronous owners instead
+/// retain their original lifetime work ceiling; neither mode resets charges or numerical evidence when scheduling.
 /// Analyze subdivides fixed candidates. AnalyzeRefined additionally resamples native candidates at failed
 /// stored-time points, restarting that original clip before publishing any of its provisional evidence.
 /// Repeated references to one original clip share candidates; refining a later occurrence restarts complete
@@ -28,6 +30,7 @@ internal sealed class BlendNativeHierarchyPreparation
     internal const string RefinementTimeBitsDataKey = "BlenderNativeRefinementTimeBits";
     private readonly ScenePoseEvaluator _evaluator;
     private readonly BlendGrannySrtPreparation _preparation;
+    private readonly BlendNativePreparationBatches? _batches;
     private long _retainedContextBytes;
     private ReadOnlyCollection<BlendArmatureSceneBinding>? _armatures;
     private SceneAffineMatrixEnvelope? _evaluatedRoot;
@@ -36,10 +39,12 @@ internal sealed class BlendNativeHierarchyPreparation
 
     /// <summary>Retains exact immutable owners without keeping any phase or previously completed comparison arrays.</summary>
     private BlendNativeHierarchyPreparation(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
-        BlendGrannySrtPreparation preparation, double optionScale, long retainedContextBytes, BlendInverseProfile inverseProfile)
+        BlendGrannySrtPreparation preparation, double optionScale, long retainedContextBytes,
+        BlendInverseProfile inverseProfile, BlendNativePreparationBatches? batches)
     {
         _evaluator = evaluator;
         _preparation = preparation;
+        _batches = batches;
         Layout = layout;
         OptionScale = optionScale;
         InverseProfile = inverseProfile;
@@ -59,7 +64,10 @@ internal sealed class BlendNativeHierarchyPreparation
     internal BlendInverseProfile InverseProfile { get; }
 
     /// <summary>Cumulative admitted work, including unsuccessful phases and windows from every call on this owner.</summary>
-    internal int WorkItems { get; private set; }
+    internal long WorkItems { get; private set; }
+
+    /// <summary>Current slice availability, or remaining lifetime work for legacy synchronous analysis.</summary>
+    internal long RemainingWork => _batches?.RemainingWork ?? MaximumWork - WorkItems;
 
     /// <summary>The current retained native-key generation, distinct from source or clip identity.</summary>
     internal long NativeRevision => _preparation.NativeRevision;
@@ -77,14 +85,15 @@ internal sealed class BlendNativeHierarchyPreparation
     /// <param name="token">Cancels ownership and extent admission.</param>
     /// <param name="retainedContextBytes">Additional live geometry or static-binding owners, including their query scratch.</param>
     /// <param name="inverseProfile">The pinned executable's inverse schedule; null uses the admitted profile.</param>
-    /// <returns>A nonconcurrent owner with one persistent work allowance.</returns>
+    /// <param name="batches">The write-local suspended-stack scheduler, or null for legacy bounded analysis.</param>
+    /// <returns>A nonconcurrent owner with persistent accounting and either bounded slices or the legacy lifetime cap.</returns>
     /// <exception cref="ArgumentNullException">A required owner is null.</exception>
     /// <exception cref="ArgumentException">The layout belongs to another document.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scale is not finite and positive.</exception>
     /// <exception cref="NotSupportedException">The complete original phase count exceeds the bounded work profile.</exception>
     internal static BlendNativeHierarchyPreparation Create(ScenePoseEvaluator evaluator, BlendNativeHierarchyLayout layout,
         BlendGrannySrtPreparation preparation, double optionScale, CancellationToken token, long retainedContextBytes = 0,
-        BlendInverseProfile? inverseProfile = null)
+        BlendInverseProfile? inverseProfile = null, BlendNativePreparationBatches? batches = null)
     {
         ArgumentNullException.ThrowIfNull(evaluator);
         ArgumentNullException.ThrowIfNull(layout);
@@ -100,21 +109,23 @@ internal sealed class BlendNativeHierarchyPreparation
             throw SceneBoundResourceFailure.Create("Complete Blender hierarchy preparation exceeds 1,048,576 original phases.");
         token.ThrowIfCancellationRequested();
         return new BlendNativeHierarchyPreparation(evaluator, layout, preparation, optionScale, retainedContextBytes,
-            inverseProfile ?? BlendInverseProfile.Admitted);
+            inverseProfile ?? BlendInverseProfile.Admitted, batches);
     }
 
     /// <summary>Charges shared geometry or hierarchy work without resetting prior attempts or partially accepting a block.</summary>
     /// <param name="count">Nonnegative admitted work units; the caller checks its cancellation before proportional work.</param>
     /// <exception cref="ArgumentOutOfRangeException">The requested charge is negative.</exception>
-    /// <exception cref="NotSupportedException">The complete owner's persistent allowance cannot admit the block.</exception>
+    /// <exception cref="NotSupportedException">The legacy allowance or a bounded indivisible grant cannot admit the block.</exception>
     internal void ChargeWork(int count)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(count);
-        if (count > MaximumWork - WorkItems)
+        if (_batches is null && count > MaximumWork - WorkItems)
         {
             throw SceneBoundResourceFailure.Create("Complete Blender hierarchy preparation exhausted its persistent work allowance.");
         }
-        WorkItems += count;
+        var total = checked(WorkItems + count);
+        _batches?.Charge(count);
+        WorkItems = total;
     }
 
     /// <summary>Retains native measured static factors under the same scene allowance before complete-window comparison.</summary>
@@ -378,7 +389,7 @@ internal sealed class BlendNativeHierarchyPreparation
         token.ThrowIfCancellationRequested();
         ChargeWork(1);
         return BlendNativeHierarchyPhase.Prepare(_evaluator, Layout, animationIndex, _preparation, OptionScale,
-            ChargeWork, _retainedContextBytes, _evaluatedRoot, token);
+            ChargeWork, _retainedContextBytes, _evaluatedRoot, token, _batches is not null);
     }
 
     /// <summary>Reserves a single whole-phase source enclosure before constructing fresh destination evidence.</summary>
@@ -388,7 +399,7 @@ internal sealed class BlendNativeHierarchyPreparation
         token.ThrowIfCancellationRequested();
         ChargeWork(1);
         return BlendNativeHierarchyPhase.Prepare(_evaluator, Layout, animationIndex, _preparation, OptionScale,
-            ChargeWork, _retainedContextBytes, _evaluatedRoot, wholePhaseSource, token);
+            ChargeWork, _retainedContextBytes, _evaluatedRoot, wholePhaseSource, token, _batches is not null);
     }
 
     /// <summary>Adds a bounded batch of failed stored output times to the original native tracks.</summary>

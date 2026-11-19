@@ -37,7 +37,7 @@ internal sealed class BlendWriterEnvironment : ModelWriterEnvironment
     /// <summary>The Blender job memory ceiling in bytes.</summary>
     public long JobMemoryLimitBytes => WriterOptions.JobMemoryLimitBytes;
 
-    /// <summary>The whole-run deadline for one Blender process.</summary>
+    /// <summary>The deadline for a complete Blender export, including managed preparation and native processes.</summary>
     public TimeSpan JobTimeout => WriterOptions.JobTimeout;
 
     /// <summary>Where the executable selection originated, or null when Blender was not located.</summary>

@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Slfx77.Multitool.Core.Tests" />
+    <InternalsVisibleTo Include="Slfx77.Multitool.Media.Blender" />
     <EmbeddedResource Include="Resources/en-US.json" />
   </ItemGroup>
   <ItemGroup>

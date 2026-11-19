@@ -291,7 +291,7 @@ public sealed class BlendNativeSkinClockCacheTests
         var fixture = BlendNativeSkinClockCellsTests.Create();
         _ = Admit(fixture, Vector3.Zero, Vector3.Zero, .2,
             count => fixture.Phase.ChargeSelectedWork(count, token), token);
-        fixture.Phase.ChargeSelectedWork(SceneSourcePoseBounds.MaximumWorkItems - fixture.Phase.WorkItems - 16, token);
+        fixture.Phase.ChargeSelectedWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - fixture.Phase.WorkItems - 16)), token);
         B[] errors = [B.Exact(11), B.Exact(13), B.Exact(17)];
         var expected = errors.ToArray();
         var failure = Assert.Throws<NotSupportedException>(() => BlendNativeSkinPositionBounds.EncloseForAdmission(
@@ -525,8 +525,8 @@ public sealed class BlendNativeSkinClockCacheTests
         var attempts = 0;
         BlendNativeHierarchyPhase? retainedPhase = null;
         long baselineBytes = 0;
-        var workBeforeRefinement = 0;
-        var phaseWorkBeforeRefinement = 0;
+        long workBeforeRefinement = 0;
+        long phaseWorkBeforeRefinement = 0;
         var result = owner.AnalyzeRefined((index, first, last, window) =>
         {
             if (index is null || attempts > 1)

@@ -73,7 +73,7 @@ internal static class BlendNativeHierarchyRefinement
         pending.Push((0, phase.PlaybackDurationSeconds));
         var accepted = 0;
         var requested = new List<float>();
-        var firstRequestedAtWork = 0;
+        var firstRequestedAtWork = 0L;
         work.SetQueueCounts(pending.Count, requested.Count);
         while (pending.TryPop(out var interval))
         {
@@ -166,7 +166,7 @@ internal static class BlendNativeHierarchyRefinement
 
     /// <summary>Collects sibling failures and starts their bounded wait for the next native resampling batch.</summary>
     private static void Request(BlendNativeHierarchyPreparation owner, List<float> requested, float seconds,
-        ref int firstRequestedAtWork, CancellationToken token)
+        ref long firstRequestedAtWork, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         owner.ChargeWork(1);

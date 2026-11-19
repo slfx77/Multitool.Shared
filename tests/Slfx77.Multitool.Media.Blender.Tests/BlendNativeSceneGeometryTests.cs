@@ -67,6 +67,43 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.True(owner.WorkItems > work);
     }
 
+    /// <summary>Single-visit grants suspend inside raw skin and rigid vertex checks without changing complete evidence.</summary>
+    [Fact]
+    public async Task BatchedGeometryMatchesEveryOrdinaryPhaseWithoutReplayingVertices()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Source();
+        var (ordinary, _, ordinaryFactors) = Prepare(source);
+        ordinary.PrepareArmatures([ordinaryFactors], token);
+        var expected = ordinary.AnalyzeGeometry(token);
+        var grants = 0;
+        var actual = await BlendNativePreparationBatches.RunAsync(batches =>
+        {
+            var (owner, preparation, factors) = Prepare(source, batches: batches);
+            owner.PrepareArmatures([factors], batches.Token);
+            var result = owner.AnalyzeGeometry(batches.Token);
+            result.RequireSource(source, result.Hierarchy, preparation);
+            Assert.Equal(ordinary.WorkItems, owner.WorkItems);
+            return result;
+        }, token, 1, (grant, _) =>
+        {
+            grants++;
+            Assert.InRange(grant, 1, SceneSourcePoseBounds.MaximumWorkItems);
+            return ValueTask.CompletedTask;
+        });
+
+        // A one-visit grant empties after every individual vertex charge; larger reservation blocks
+        // receive exactly their own size and are also empty before the following vertex operation.
+        Assert.True(grants > 27);
+        Assert.Equal(expected.Phases, actual.Phases);
+        Assert.Equal(expected.Hierarchy.PhaseCount, actual.Hierarchy.PhaseCount);
+        Assert.Equal(expected.Hierarchy.AcceptedWindowCount, actual.Hierarchy.AcceptedWindowCount);
+        Assert.Equal(expected.Hierarchy.MaximumAbsoluteComponentErrors,
+            actual.Hierarchy.MaximumAbsoluteComponentErrors);
+        Assert.Same(source.Meshes[0].Primitives[0].SkinInfluences, actual.SkinLanes.Primitive(0, 0)!.Source);
+        Assert.All(actual.Phases, static phase => Assert.Equal(9, phase.VertexCount));
+    }
+
     /// <summary>A later raw vertex exceeding the fixed position allowance refuses even when the first stored point is zero.</summary>
     /// <param name="scale">The exact output scale applied to both measured error and the unchanged position allowance.</param>
     [Theory]
@@ -213,7 +250,7 @@ public sealed class BlendNativeSceneGeometryTests
         // <summary>Measures the same cold interval and subsequent singleton with an unchanged node hierarchy.</summary>
         // <param name="includeRigidPlacements">Whether the later nodes retain their mesh attachments.</param>
         // <returns>The charged interval-refusal and complete singleton work, without publishing geometry.</returns>
-        (int RejectedWork, int DiagnosticWork) Measure(bool includeRigidPlacements)
+        (long RejectedWork, long DiagnosticWork) Measure(bool includeRigidPlacements)
         {
             var (owner, _, factors) = Prepare(Source(profile: 4, includeRigidPlacements: includeRigidPlacements));
             var binding = BlendArmatureSceneBinding.Prepare(owner.Layout, factors, token, owner.ChargeWork);
@@ -224,8 +261,8 @@ public sealed class BlendNativeSceneGeometryTests
             var singleton = phase.Enclose(.25f, .25f, token);
             var end = new InvalidOperationException("End of rejected-window probe.");
             BlendNativeSceneGeometryResult? published = null;
-            var rejectedWork = 0;
-            var diagnosticWork = 0;
+            long rejectedWork = 0;
+            long diagnosticWork = 0;
 
             var failure = Assert.Throws<InvalidOperationException>(() => published = geometry.Analyze((accept, begin) =>
             {
@@ -295,7 +332,7 @@ public sealed class BlendNativeSceneGeometryTests
         Assert.Null(published);
         var complete = owner.AnalyzeGeometry(token);
         Assert.Equal(3, complete.Phases.Count);
-        owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems);
+        owner.ChargeWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems)));
         var failure = Assert.Throws<NotSupportedException>(() => published = owner.AnalyzeGeometry(token));
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
         Assert.Null(published);
@@ -507,15 +544,18 @@ public sealed class BlendNativeSceneGeometryTests
     /// <summary>Creates the existing exact hierarchy and source-bound measured static recipe without preparing any geometry.</summary>
     /// <param name="source">The immutable original geometry and phase owner.</param>
     /// <param name="scale">The shared finite output scale.</param>
+    /// <param name="inverseProfile">The optional qualified inverse schedule.</param>
+    /// <param name="batches">Optional real suspended-stack scheduling for the identical fixture.</param>
     /// <returns>The persistent owner, cache and original skin recipe.</returns>
     private static (BlendNativeHierarchyPreparation Owner, BlendGrannySrtPreparation Preparation, BlendArmatureStaticBounds Factors)
-        Prepare(ModelDocument source, double scale = 1, BlendInverseProfile? inverseProfile = null)
+        Prepare(ModelDocument source, double scale = 1, BlendInverseProfile? inverseProfile = null,
+            BlendNativePreparationBatches? batches = null)
     {
-        var token = TestContext.Current.CancellationToken;
+        var token = batches?.Token ?? TestContext.Current.CancellationToken;
         var layout = BlendNativeHierarchyLayout.Create(source, RootNode, token);
         var preparation = new BlendGrannySrtPreparation();
         var owner = BlendNativeHierarchyPreparation.Create(ScenePoseEvaluator.CreateSourceSpace(source, token), layout, preparation, scale, token,
-            inverseProfile: inverseProfile);
+            inverseProfile: inverseProfile, batches: batches);
         return (owner, preparation, BlendArmatureStaticBounds.Create(source, 0, scale, Identity, Identity, token));
     }
 

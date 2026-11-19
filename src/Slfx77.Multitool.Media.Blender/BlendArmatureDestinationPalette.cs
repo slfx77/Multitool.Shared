@@ -205,7 +205,7 @@ internal sealed class BlendArmatureDestinationPalette
         _window.MotionOwner?.RequireMotionWindow(_window);
         if (!_motionAttempted)
         {
-            var result = _binding.TryPrepareMotion(_window, token);
+            var result = _binding.TryPrepareMotion(_window, this, token);
             token.ThrowIfCancellationRequested();
             _motion = result;
             _motionAttempted = true;

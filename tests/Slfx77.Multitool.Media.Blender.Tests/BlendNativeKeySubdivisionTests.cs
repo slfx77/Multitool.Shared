@@ -137,7 +137,7 @@ public sealed class BlendNativeKeySubdivisionTests
         var (owner, preparation, curve) = Prepare([.3f, .7f]);
         var phase = owner.PreparePhase(0, token);
         var candidate = preparation.GetGranny2(curve, token);
-        owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems);
+        owner.ChargeWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems)));
         var failure = Assert.Throws<NotSupportedException>(() => phase.FindNativeKeySplit(0, 1, token));
         Assert.True(SceneBoundResourceFailure.IsResourceFailure(failure));
         Assert.Equal(SceneSourcePoseBounds.MaximumWorkItems, owner.WorkItems);

@@ -28,15 +28,12 @@ internal static class BlendNativeWriterPreparation
         ArgumentNullException.ThrowIfNull(inverseProfile);
         token.ThrowIfCancellationRequested();
         if (plan.NativeLayout is not { } layout) return ExistingRecipe(plan, token);
-        var owner = CreateOwner(plan, layout, inverseProfile, token);
-        IReadOnlyList<BlendArmatureStaticBounds>? bindings = null;
-        if (plan.Document.Skins.Count != 0)
+        return await BlendNativePreparationBatches.RunAsync(batches =>
         {
-            bindings = await BlendArmatureNativePreparation.PrepareAsync(layout, plan.Options.Scale,
-                plan.BlendEnvironment, token, owner.ChargeWork).ConfigureAwait(false);
-            owner.PrepareArmatures(bindings, token);
-        }
-        return Complete(plan, owner, bindings, token);
+            var owner = CreateOwner(plan, layout, inverseProfile, batches.Token, batches);
+            var bindings = PrepareBindings(plan, layout, owner, batches.Token);
+            return Complete(plan, owner, bindings, batches.Token);
+        }, token).ConfigureAwait(false);
     }
 
     /// <summary>Completes package-only geometry without launching a process or manufacturing static bone receipts.</summary>
@@ -64,14 +61,31 @@ internal static class BlendNativeWriterPreparation
 
     /// <summary>Creates one complete-export owner over the original source and the plan's exact bounded key cache.</summary>
     private static BlendNativeHierarchyPreparation CreateOwner(BlendWritePlan plan,
-        BlendNativeHierarchyLayout layout, BlendInverseProfile inverseProfile, CancellationToken token)
+        BlendNativeHierarchyLayout layout, BlendInverseProfile inverseProfile, CancellationToken token,
+        BlendNativePreparationBatches? batches = null)
     {
         layout.RequireSource(plan.Document);
         if (plan.Recipe.BindProjections.Any(static binding => binding is not null))
             throw new NotSupportedException("Native geometry preparation cannot reuse a rest-only bind projection.");
         var source = ScenePoseEvaluator.CreateSourceSpace(plan.Document, token);
         return BlendNativeHierarchyPreparation.Create(source, layout, plan.Recipe.GrannySrtPreparation,
-            plan.Options.Scale, token, inverseProfile: inverseProfile);
+            plan.Options.Scale, token, inverseProfile: inverseProfile, batches: batches);
+    }
+
+    /// <summary>Keeps measured native preparation and its exact work owner on the one write-local worker.</summary>
+    private static IReadOnlyList<BlendArmatureStaticBounds>? PrepareBindings(BlendWritePlan plan,
+        BlendNativeHierarchyLayout layout, BlendNativeHierarchyPreparation owner, CancellationToken token)
+    {
+        if (plan.Document.Skins.Count == 0)
+        {
+            return null;
+        }
+        // This dedicated worker has no synchronization context. Await native retirement before its
+        // exact continuation and ledger proceed; no extra worker is started for a geometry vertex.
+        var bindings = BlendArmatureNativePreparation.PrepareAsync(layout, plan.Options.Scale,
+            plan.BlendEnvironment, token, owner.ChargeWork).GetAwaiter().GetResult();
+        owner.PrepareArmatures(bindings, token);
+        return bindings;
     }
 
     /// <summary>Publishes a recipe only after complete phase coverage and a final cancellation/freshness check.</summary>
@@ -130,25 +144,23 @@ internal static class BlendNativeWriterPreparation
         if (plan.NativeLayout is not { } layout)
             throw new ArgumentException("The unverified diagnostic applies only to a plan with an explicit native layout.",
                 nameof(plan));
-        var owner = CreateOwner(plan, layout, inverseProfile, token);
-        IReadOnlyList<BlendArmatureStaticBounds>? bindings = null;
-        if (plan.Document.Skins.Count != 0)
+        return await BlendNativePreparationBatches.RunAsync(batches =>
         {
-            bindings = await BlendArmatureNativePreparation.PrepareAsync(layout, plan.Options.Scale,
-                plan.BlendEnvironment, token, owner.ChargeWork).ConfigureAwait(false);
-            owner.PrepareArmatures(bindings, token);
-        }
-        BlendNativeSceneGeometryResult geometry;
-        try
-        {
-            geometry = owner.AnalyzeGeometry(token);
-        }
-        catch (NotSupportedException refusal)
-        {
-            token.ThrowIfCancellationRequested();
-            return new DiagnosticPreparation(null, layout, bindings, refusal);
-        }
-        return new DiagnosticPreparation(Publish(plan, owner, bindings, geometry, token), layout, bindings, null);
+            var owner = CreateOwner(plan, layout, inverseProfile, batches.Token, batches);
+            var bindings = PrepareBindings(plan, layout, owner, batches.Token);
+            BlendNativeSceneGeometryResult geometry;
+            try
+            {
+                geometry = owner.AnalyzeGeometry(batches.Token);
+            }
+            catch (NotSupportedException refusal)
+            {
+                batches.Token.ThrowIfCancellationRequested();
+                return new DiagnosticPreparation(null, layout, bindings, refusal);
+            }
+            return new DiagnosticPreparation(Publish(plan, owner, bindings, geometry, batches.Token), layout,
+                bindings, null);
+        }, token).ConfigureAwait(false);
     }
 
     /// <summary>

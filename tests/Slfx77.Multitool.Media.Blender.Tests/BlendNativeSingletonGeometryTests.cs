@@ -73,7 +73,7 @@ public sealed class BlendNativeSingletonGeometryTests
             Assert.False(accept(0, .25f, .25f, window));
             // A new phase attempt resets provisional acceptance, not the first already observed refusal.
             begin(0);
-            owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems);
+            owner.ChargeWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems)));
             try { owner.ChargeWork(1); }
             catch (NotSupportedException error)
             {
@@ -116,7 +116,7 @@ public sealed class BlendNativeSingletonGeometryTests
         var window = owner.PreparePhase(0, token).Enclose(.25f, .25f, token);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var primary = new OperationCanceledException(cancellation.Token);
-        var rejectedWork = 0;
+        long rejectedWork = 0;
         BlendNativeSceneGeometryResult? published = null;
         var failure = Assert.Throws<OperationCanceledException>(() => published = geometry.Analyze((accept, begin) =>
         {
@@ -147,7 +147,7 @@ public sealed class BlendNativeSingletonGeometryTests
         var first = phase.Enclose(.25f, .5f, token);
         var last = phase.Enclose(.5f, .75f, token);
         var point = phase.Enclose(.75f, .75f, token);
-        var rejectedWork = 0;
+        long rejectedWork = 0;
         NotSupportedException? primary = null;
         BlendNativeSceneGeometryResult? published = null;
         var failure = Assert.Throws<NotSupportedException>(() => published = geometry.Analyze((accept, begin) =>
@@ -157,7 +157,7 @@ public sealed class BlendNativeSingletonGeometryTests
             Assert.False(accept(0, .5f, .75f, last));
             rejectedWork = owner.WorkItems;
             Assert.False(accept(0, .75f, .75f, point));
-            owner.ChargeWork(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems);
+            owner.ChargeWork(checked((int)(SceneSourcePoseBounds.MaximumWorkItems - owner.WorkItems)));
             try { owner.ChargeWork(1); }
             catch (NotSupportedException error) { primary = error; throw; }
             throw new InvalidOperationException("The unchanged persistent allowance must refuse another item.");
@@ -195,7 +195,7 @@ public sealed class BlendNativeSingletonGeometryTests
         var (owner, geometry) = Prepare(Source(rejectGeometry: true));
         var window = owner.PreparePhase(0, token).Enclose(.25f, .5f, token);
         var primary = SceneBoundResourceFailure.Create("Fixture next-attempt refusal.");
-        var work = 0;
+        long work = 0;
         var failure = Assert.Throws<NotSupportedException>(() => geometry.Analyze((accept, begin) =>
         {
             begin(0);
@@ -218,7 +218,7 @@ public sealed class BlendNativeSingletonGeometryTests
         var window = owner.PreparePhase(0, token).Enclose(.25f, .5f, token);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var primary = new OperationCanceledException(cancellation.Token);
-        var work = 0;
+        long work = 0;
         var failure = Assert.Throws<OperationCanceledException>(() => geometry.Analyze((accept, begin) =>
         {
             begin(0);
@@ -242,7 +242,7 @@ public sealed class BlendNativeSingletonGeometryTests
         var (owner, geometry) = Prepare(Source(), onBindingWork: _ => { if (armed) throw expected; });
         var window = owner.PreparePhase(0, token).Enclose(.25f, .5f, token);
         var primary = SceneBoundResourceFailure.Create("Fixture later resource refusal.");
-        var rejectedWork = 0;
+        long rejectedWork = 0;
         var failure = Assert.Throws<NotSupportedException>(() => geometry.Analyze((accept, begin) =>
         {
             begin(0);

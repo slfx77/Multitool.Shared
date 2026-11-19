@@ -206,7 +206,7 @@ public sealed class BlendNativeHierarchyPreparationTests
     {
         var token = TestContext.Current.CancellationToken;
         var (owner, _, _) = Prepare(Document([LinearClip()]));
-        owner.ChargeWork(MaximumWork - owner.WorkItems - 1);
+        owner.ChargeWork(checked((int)(MaximumWork - owner.WorkItems - 1)));
         var nearLimit = owner.WorkItems;
         Assert.Equal(MaximumWork - 1, nearLimit);
         Assert.Throws<NotSupportedException>(() => owner.ChargeWork(2));
@@ -214,7 +214,7 @@ public sealed class BlendNativeHierarchyPreparationTests
         Assert.Equal(nearLimit, owner.WorkItems);
         Assert.Throws<NotSupportedException>(() => owner.Analyze(static (_, _, _, _) => true, token));
         Assert.InRange(owner.WorkItems, nearLimit, MaximumWork);
-        owner.ChargeWork(MaximumWork - owner.WorkItems);
+        owner.ChargeWork(checked((int)(MaximumWork - owner.WorkItems)));
         Assert.Equal(MaximumWork, owner.WorkItems);
         Assert.Throws<NotSupportedException>(() => owner.Analyze(static (_, _, _, _) => true, token));
         Assert.Throws<NotSupportedException>(() => owner.ChargeWork(int.MaxValue));
@@ -228,7 +228,7 @@ public sealed class BlendNativeHierarchyPreparationTests
         var token = TestContext.Current.CancellationToken;
         var (owner, _, _) = Prepare(Document([LinearClip()]));
         var clipCalls = 0;
-        var afterCallerCharge = -1;
+        var afterCallerCharge = -1L;
         BlendNativeHierarchyResult? published = null;
 
         var failure = Assert.Throws<NotSupportedException>(() => published = owner.Analyze((index, first, last, _) =>
@@ -237,7 +237,7 @@ public sealed class BlendNativeHierarchyPreparationTests
             clipCalls++;
             Assert.Equal(0, first);
             Assert.Equal(1, last);
-            owner.ChargeWork(MaximumWork - owner.WorkItems - 2);
+            owner.ChargeWork(checked((int)(MaximumWork - owner.WorkItems - 2)));
             afterCallerCharge = owner.WorkItems;
             return false;
         }, token));

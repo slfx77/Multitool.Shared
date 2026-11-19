@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: 0BSD
 
-using Slfx77.Multitool.Core.Models.Export;
-
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Retains fixed-size charged-work context for one original phase, including every native-key retry.</summary>
@@ -13,9 +11,9 @@ internal sealed class BlendNativeRefinementWorkContext
     internal const string Prefix = "BlenderNativeRefinement.";
     private readonly BlendNativeHierarchyPreparation _owner;
     private readonly int? _phase;
-    private readonly int _initialWork;
-    private readonly int[] _work = new int[6];
-    private int _lastWork;
+    private readonly long _initialWork;
+    private readonly long[] _work = new long[6];
+    private long _lastWork;
     private Stage _stage;
     private int _attempts;
     private bool _hasInterval;
@@ -148,7 +146,7 @@ internal sealed class BlendNativeRefinementWorkContext
         data[Prefix + "WorkItemsAtPhaseStart"] = _initialWork;
         data[Prefix + "WorkItemsAtFailure"] = _lastWork;
         data[Prefix + "WorkItemsInPhase"] = _lastWork - _initialWork;
-        data[Prefix + "WorkItemsRemaining"] = SceneSourcePoseBounds.MaximumWorkItems - _lastWork;
+        data[Prefix + "WorkItemsRemaining"] = _owner.RemainingWork;
         data[Prefix + "Work.AggregationOther"] = _work[(int)Stage.AggregationOther];
         data[Prefix + "Work.PhasePreparation"] = _work[(int)Stage.PhasePreparation];
         data[Prefix + "Work.IntervalEnclosure"] = _work[(int)Stage.IntervalEnclosure];
@@ -181,6 +179,6 @@ internal sealed class BlendNativeRefinementWorkContext
     }
 
     /// <summary>One current-attempt failure, with bounded text and no retained exception, pose, palette or source.</summary>
-    private readonly record struct EnclosureFailure(float First, float Last, long NativeRevision, int WorkItems,
+    private readonly record struct EnclosureFailure(float First, float Last, long NativeRevision, long WorkItems,
         string Type, string Message);
 }

@@ -1169,7 +1169,7 @@ cellwise norm from the failing cross-time XYZ-box norm; existing failure and
 work-retention cases remain. This source candidate has not been built or run,
 and does not establish that the complete original Reporter export succeeds.
 
-### Completed-cover admission lookup (source candidate, 2026-11-17)
+### Completed-cover admission lookup
 
 The subsequent original Reporter export still refused the persistent work
 allowance. Its counters-only diagnostic reached revision 84, attempt 3, with
@@ -1190,5 +1190,19 @@ wrappers. No budget, key, tolerance, cache capacity, normal proof or output
 identity changes. Production-entry tests cover saved full-window work, changed
 points/weights/outputs, exact identity misses without eviction, incomplete
 covers, refusal, cancellation, revision/reentrancy and the actual remaining-work
-limit. This source batch awaits qualification; whole-clip export and saved
-Blender-output validation remain open.
+limit. The original Reporter export with this lookup exhausted the cumulative
+work allowance after 38.313 seconds. It wrote zero bytes.
+
+### Bounded preparation for a native Blender action
+
+The writer prepares the action on one worker. It keeps its place in the clip,
+including the current joint, vertex and time interval, when it yields for the
+next batch. A normal batch admits 16,384 work items. A single indivisible
+operation can request up to 1,048,576. The configured writer timeout covers
+preparation as well as the Blender subprocess. The writer publishes the file
+only after the export finishes.
+
+Where the writer has already bounded every entry of the source and Blender
+skinning matrices across the same time interval, it can reuse those bounds to
+reduce uncertainty in the vertex comparison. The positional tolerance remains
+0.500 mm. Whole-clip export and readback on the original Reporter are pending.

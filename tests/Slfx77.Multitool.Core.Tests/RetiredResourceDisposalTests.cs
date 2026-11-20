@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Slfx77.Multitool.Core.Lifetime;
 using Xunit;
 
@@ -54,7 +55,7 @@ public sealed class RetiredResourceDisposalTests
     [Fact]
     public void InvalidDependencyStageNeverTakesOwnership()
     {
-        var releases = new RetiredResourceDisposal();
+        using var releases = new RetiredResourceDisposal();
         Assert.Throws<ArgumentOutOfRangeException>(() => releases.Add(() => { }, "invalid", -1));
         Assert.False(releases.HasPending);
     }
@@ -157,6 +158,8 @@ public sealed class RetiredResourceDisposalTests
 
     /// <summary>Checks that a throwing diagnostic sink preserves the actual failure and does not skip its independent sibling.</summary>
     [Fact]
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
+        Justification = "This owner deliberately retains a permanently failing fake release so the test can inspect the original failure.")]
     public void ThrowingReporterCannotDiscardFailuresOrSkipTheNextRelease()
     {
         var after = false;
@@ -171,6 +174,8 @@ public sealed class RetiredResourceDisposalTests
 
     /// <summary>Proves the IDisposable overload retains the same partially released instance for a successful second attempt.</summary>
     [Fact]
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
+        Justification = "The tested owner retains and retries the resource; a separate cleanup disposal would add an unowned attempt.")]
     public void OwnedInstanceRemainsReachableAfterItsFirstFailedDispose()
     {
         var resource = new RetryResource();
@@ -181,6 +186,80 @@ public sealed class RetiredResourceDisposalTests
         releases.Dispose();
         Assert.Equal(2, resource.Attempts);
         Assert.False(releases.HasPending);
+    }
+
+    /// <summary>Preserves sibling insertion order for mixed resource kinds in both ordered and unordered stage queues.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
+        Justification = "Fake resources transfer to the tested owner; assertions verify their release without a second cleanup disposal.")]
+    public void MixedResourcesRetireInStableStageOrder(bool reverseStages)
+    {
+        var calls = new List<string>();
+        var releases = new RetiredResourceDisposal();
+        var stages = reverseStages ? new[] { 2, 1, 0 } : [0, 1, 2];
+        foreach (var stage in stages)
+        {
+            releases.Add(new CallbackResource(() => calls.Add($"resource {stage}")), "resource", stage);
+            releases.Add(() => calls.Add($"action {stage}"), "action", stage);
+            releases.Add(new CallbackResource(() => calls.Add($"sibling {stage}")), "sibling", stage);
+        }
+
+        releases.Dispose();
+        Assert.Equal(["resource 0", "action 0", "sibling 0", "resource 1", "action 1", "sibling 1",
+            "resource 2", "action 2", "sibling 2"], calls);
+        Assert.False(releases.HasPending);
+    }
+
+    /// <summary>Direct disposable callbacks retain new dependents and do not execute reentrant disposal.</summary>
+    [Fact]
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
+        Justification = "Fake resources transfer to the tested owner; assertions verify their release without a second cleanup disposal.")]
+    public void DisposableCallbackDefersNewDependentAndItsPrerequisite()
+    {
+        var calls = new List<string>();
+        var releases = new RetiredResourceDisposal();
+        releases.Add(new CallbackResource(() =>
+        {
+            calls.Add("first");
+            Assert.True(releases.HasPending);
+            releases.Add(new CallbackResource(() => calls.Add("later")), "later");
+            releases.Dispose();
+        }), "first");
+        releases.Add(new CallbackResource(() => calls.Add("prerequisite")), "prerequisite", 1);
+
+        releases.Dispose();
+        Assert.Equal(["first"], calls);
+        Assert.True(releases.HasPending);
+        releases.Dispose();
+        Assert.Equal(["first", "later", "prerequisite"], calls);
+        Assert.False(releases.HasPending);
+    }
+
+    /// <summary>Preserves optional-resource validation order and leaves rejected resources with the caller.</summary>
+    [Fact]
+    public void DisposableTransferValidatesBeforeTakingOwnership()
+    {
+        var calls = 0;
+        var resource = new CallbackResource(() => calls++);
+        var releases = new RetiredResourceDisposal();
+        releases.Add((IDisposable?)null, null!);
+        Assert.Throws<ArgumentOutOfRangeException>("stage", () => releases.Add((IDisposable?)null, null!, -1));
+        Assert.Throws<ArgumentOutOfRangeException>("stage", () => releases.Add(resource, null!, -1));
+        Assert.Throws<ArgumentNullException>("label", () => releases.Add(resource, null!));
+        Assert.False(releases.HasPending);
+        releases.Dispose();
+        Assert.Equal(0, calls);
+        resource.Dispose();
+        Assert.Equal(1, calls);
+    }
+
+    /// <summary>Runs an observable callback when an owned disposable is released.</summary>
+    private sealed class CallbackResource(Action release) : IDisposable
+    {
+        /// <summary>Executes this resource's release callback.</summary>
+        public void Dispose() => release();
     }
 
     /// <summary>Fake owned resource which fails once and records each actual disposal attempt.</summary>

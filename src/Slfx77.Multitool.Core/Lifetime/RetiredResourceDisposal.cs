@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Slfx77.Multitool.Core.Lifetime;
 
 /// <summary>Releases already-retired resources independently and retains failed release actions for retry.</summary>
@@ -13,7 +15,8 @@ namespace Slfx77.Multitool.Core.Lifetime;
 /// </remarks>
 public sealed class RetiredResourceDisposal : IDisposable
 {
-    private readonly List<(Action Release, string Label, int Stage)> _pending = [];
+    // Entries hold either an IDisposable or an Action, avoiding a delegate allocation for each resource.
+    private readonly List<(object Release, string Label, int Stage)> _pending = [];
     private readonly Action<string, Exception>? _report;
     private int _currentStage;
     private int _earliestAddedStage = int.MaxValue;
@@ -41,6 +44,8 @@ public sealed class RetiredResourceDisposal : IDisposable
     ///     At least one attempted action failed; its ownership and blocked prerequisites
     ///     remain pending.
     /// </exception>
+    [SuppressMessage("Design", "RCS1075:Avoid empty catch clause that catches System.Exception",
+        Justification = "Reporter failures must not replace release failures or prevent independent resources from retiring.")]
     public void Dispose()
     {
         if (_releasing || _pending.Count == 0)
@@ -49,7 +54,7 @@ public sealed class RetiredResourceDisposal : IDisposable
         }
 
         // Snapshot allocation may fail; keep the original owner retryable until that succeeds.
-        var releases = _pending.OrderBy(static item => item.Stage).ToArray();
+        var releases = Snapshot();
         _releasing = true;
         _earliestAddedStage = int.MaxValue;
         _pending.Clear();
@@ -68,7 +73,14 @@ public sealed class RetiredResourceDisposal : IDisposable
                 _currentStage = item.Stage;
                 try
                 {
-                    item.Release();
+                    if (item.Release is IDisposable resource)
+                    {
+                        resource.Dispose();
+                    }
+                    else
+                    {
+                        ((Action)item.Release)();
+                    }
                 }
                 catch (Exception exception)
                 {
@@ -104,7 +116,7 @@ public sealed class RetiredResourceDisposal : IDisposable
     /// <param name="stage">Nonnegative dependency stage; all earlier stages must succeed first.</param>
     /// <remarks>
     ///     Null resources are ignored after validating the stage. A nonnull resource is retained by
-    ///     a release delegate until disposal succeeds; a failed disposal must be safe to retry.
+    ///     this collection until disposal succeeds; a failed disposal must be safe to retry.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="stage" /> is negative.</exception>
     /// <exception cref="ArgumentNullException">A nonnull resource has a null <paramref name="label" />.</exception>
@@ -114,7 +126,8 @@ public sealed class RetiredResourceDisposal : IDisposable
         ArgumentOutOfRangeException.ThrowIfNegative(stage);
         if (resource is not null)
         {
-            Add(() => resource.Dispose(), label, stage);
+            ArgumentNullException.ThrowIfNull(label);
+            AddCore(resource, label, stage);
         }
     }
 
@@ -135,6 +148,11 @@ public sealed class RetiredResourceDisposal : IDisposable
         ArgumentNullException.ThrowIfNull(release);
         ArgumentNullException.ThrowIfNull(label);
         ArgumentOutOfRangeException.ThrowIfNegative(stage);
+        AddCore(release, label, stage);
+    }
+
+    private void AddCore(object release, string label, int stage)
+    {
         if (_releasing && stage < _currentStage)
         {
             throw new InvalidOperationException(
@@ -146,5 +164,19 @@ public sealed class RetiredResourceDisposal : IDisposable
         {
             _earliestAddedStage = Math.Min(_earliestAddedStage, stage);
         }
+    }
+
+    private (object Release, string Label, int Stage)[] Snapshot()
+    {
+        // Frame pin batches normally share one stage. Preserve their order without sorting or sort scratch arrays.
+        for (var index = 1; index < _pending.Count; index++)
+        {
+            if (_pending[index - 1].Stage > _pending[index].Stage)
+            {
+                return _pending.OrderBy(static item => item.Stage).ToArray();
+            }
+        }
+
+        return _pending.ToArray();
     }
 }

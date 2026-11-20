@@ -2,6 +2,7 @@
 
 using Slfx77.Multitool.Media.Blender.Package;
 using System.Buffers.Binary;
+using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -63,16 +64,18 @@ public sealed class BlendPrimaryColorTests
                      index.ValueKind != JsonValueKind.Null);
     }
 
-    /// <summary>Ordinary jobs keep the projected color and UV1 while the source supplies UV0 and topology.</summary>
+    /// <summary>Ordinary jobs read all UVs, tangents and topology from the source and keep the projected color.</summary>
     [Fact]
-    public async Task WorkerReadsOriginalTopologyAndKeepsOnlyAdditionalUvAndProjectedColorStreams()
+    public async Task WorkerReadsOriginalGeometryAndKeepsTheProjectedColorStream()
     {
         var vertices = Triangle();
         var color = new SceneAttributeStream("tint", "color", SceneAttributeDomain.Point,
             SceneAttributeComponentType.UInt8, 3, 3, [10, 20, 30, 40, 50, 60, 70, 80, 90], true,
             SceneColorSpace.Srgb, SceneValueProvenance.Authored);
         var primitive = new ScenePrimitive("prim", vertices, [0, 1, 2],
-            additionalTextureCoordinates: [new SceneTextureCoordinates(vertices.Select(vertex => 2 * vertex.TexCoord))])
+            tangents: new SceneTangents([new Vector4(1, 0, 0, 1), new Vector4(1, 0, 0, -1), new Vector4(1, 0, 0, 1)]),
+            additionalTextureCoordinates: [new SceneTextureCoordinates(vertices.Select(vertex => 2 * vertex.TexCoord)),
+                new SceneTextureCoordinates(vertices.Select(vertex => -vertex.TexCoord))])
         {
             Faces = new SceneFaceList([3], [2, 0, 1]), PointIndices = new ScenePointIndices(3, [2, 0, 1]),
             Attributes = [color], PrimaryColorAttributeIndex = 0
@@ -90,7 +93,8 @@ public sealed class BlendPrimaryColorTests
         Assert.Equal(legacy.Read(source), worker.Read(source));
         Assert.False(legacy.Root.TryGetProperty("readDocumentGeometry", out _));
         var manifest = worker.Root.GetProperty("meshes")[0].GetProperty("primitives")[0];
-        foreach (var name in new[] { "position", "normal", "uv0", "indices", "faces.sizes", "faces.corners", "points" })
+        foreach (var name in new[] { "position", "normal", "uv0", "uv1", "uv2", "tangent", "indices",
+                     "faces.sizes", "faces.corners", "points" })
         {
             var member = BlendTestPackage.Stream(0, 0, name);
             Assert.True(legacy.Has(member), name);
@@ -98,10 +102,10 @@ public sealed class BlendPrimaryColorTests
         }
         Assert.False(manifest.TryGetProperty("faces", out _));
         Assert.False(manifest.TryGetProperty("points", out _));
-        Assert.Equal(BlendTestPackage.Stream(0, 0, "uv1"),
-            Assert.Single(manifest.GetProperty("uv").EnumerateArray()).GetProperty("path").GetString());
+        Assert.Empty(manifest.GetProperty("uv").EnumerateArray());
+        Assert.False(manifest.TryGetProperty("tangent", out _));
         Assert.Equal(BlendTestPackage.Stream(0, 0, "color"), manifest.GetProperty("color").GetProperty("path").GetString());
-        foreach (var name in new[] { "color", "uv1", "attr_0000" })
+        foreach (var name in new[] { "color", "attr_0000" })
         {
             var member = BlendTestPackage.Stream(0, 0, name);
             Assert.Equal(legacy.Read(member), worker.Read(member));

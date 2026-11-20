@@ -42,6 +42,11 @@ and publishes beside the requested destination. Native process ownership, timeou
 memory limits and cancellation belong to Processing. External process/job memory is
 returned separately from host observations through `ModelWriteResult.WriterMemory`.
 
+The ordinary Blender worker reads all UV sets and optional XYZW tangents directly
+from the serialized `ModelDocument`. It uses the source vertex order, maps UVs to
+mesh corners, and preserves the tangent's W handedness in `mt_source_tangent`.
+Historical and inspection packages can provide these values as explicit streams.
+
 The importer keeps a canonical `CHANNEL_PACKED` datablock for each source image.
 It creates a separate, cached `PREMUL` datablock only when the stored payload declares
 premultiplied alpha and a color sample feeds its own alpha into the portable Blend or

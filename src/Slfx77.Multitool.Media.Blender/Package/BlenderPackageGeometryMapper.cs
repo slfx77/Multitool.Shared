@@ -116,7 +116,8 @@ internal static class BlenderPackageGeometryMapper
         var color = readDocumentGeometry && primaryColor is null ? null :
             AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "color"), Float32Name, 4, vertexCount, writeColors);
 
-        var uv = new List<BlenderPackageStreamManifest>(1 + primitive.AdditionalTextureCoordinates.Count);
+        var uv = new List<BlenderPackageStreamManifest>(
+            readDocumentGeometry ? 0 : 1 + primitive.AdditionalTextureCoordinates.Count);
         if (!readDocumentGeometry)
         {
             uv.Add(AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "uv0"), Float32Name, 2, vertexCount,
@@ -127,9 +128,11 @@ internal static class BlenderPackageGeometryMapper
         {
             var values = primitive.AdditionalTextureCoordinates[set].Values;
             RequireParallel(values.Count, vertexCount, "texture-coordinate set " + Invariant(set + 1), label);
-            uv.Add(AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "uv" + Invariant(set + 1)), Float32Name, 2,
-                vertexCount,
-                (stream, token) => BlenderPackageStreams.WriteVector2Async(stream, values, token)));
+            if (!readDocumentGeometry)
+            {
+                uv.Add(AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "uv" + Invariant(set + 1)), Float32Name,
+                    2, vertexCount, (stream, token) => BlenderPackageStreams.WriteVector2Async(stream, values, token)));
+            }
         }
 
         BlenderPackageStreamManifest? tangent = null;
@@ -137,8 +140,11 @@ internal static class BlenderPackageGeometryMapper
         {
             var values = tangents.Values;
             RequireParallel(values.Count, vertexCount, "tangent basis", label);
-            tangent = AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "tangent"), Float32Name, 4, vertexCount,
-                (stream, token) => BlenderPackageStreams.WriteVector4Async(stream, values, token));
+            if (!readDocumentGeometry)
+            {
+                tangent = AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "tangent"), Float32Name, 4, vertexCount,
+                    (stream, token) => BlenderPackageStreams.WriteVector4Async(stream, values, token));
+            }
         }
 
         var indexStream = readDocumentGeometry ? null :

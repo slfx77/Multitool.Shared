@@ -193,6 +193,32 @@ def _optional_topology(reader, points):
     return result
 
 
+def _float_tuple(values, width):
+    if not isinstance(values, list) or len(values) != width or any(
+            type(v) not in (int, float) or not abs(v) < _FLOAT_OVERFLOW for v in values):
+        raise ValueError("Invalid source Float32 tuple.")
+    return values
+
+
+def _vectors(reader, width, count):
+    result = None
+    for key in reader.members():
+        if key != "values":
+            reader.skip()
+            continue
+        if result is not None:
+            raise ValueError("Duplicate source vector values.")
+        result = array("f")
+        for _ in reader.items():
+            if reader.peek() != 91 or count is not None and len(result) >= count * width:
+                raise ValueError("Invalid source vector array.")
+            values = _VERTEX.decode(reader.through(b']', 512).decode("ascii"))
+            result.extend(_float_tuple(values, width))
+    if not result or count is not None and len(result) != count * width:
+        raise ValueError("Source vector values do not cover the vertex domain.")
+    return result
+
+
 def _vertices(reader, lanes, color):
     columns = {name: array("f") for name in _WIDTHS if color or name != "color"}
     for _ in reader.items():
@@ -203,47 +229,61 @@ def _vertices(reader, lanes, color):
         if vertex.keys() != _WIDTHS.keys():
             raise ValueError("Invalid source vertex fields.")
         for name, width in _WIDTHS.items():
-            values = vertex[name]
-            if not isinstance(values, list) or len(values) != width or any(
-                    type(v) not in (int, float) or not abs(v) < _FLOAT_OVERFLOW for v in values):
-                raise ValueError("Invalid source Float32 tuple.")
+            values = _float_tuple(vertex[name], width)
             if name in columns:
                 columns[name].extend(values)
     lanes.update(columns)
     lanes["uv0"] = lanes.pop("texCoord")
 
 
-def _primitive(reader, color):
-    lanes = {"faces": None, "points": None, "primaryColorAttribute": None}
+def _primitive(reader, row):
+    lanes = {"faces": None, "points": None, "primaryColorAttribute": None, "additionalUv": [], "tangent": None}
     seen = set()
     for key in reader.members():
-        if key not in ("vertices", "indices", "faces", "pointIndices", "primaryColorAttributeIndex"):
+        if key not in ("vertices", "indices", "faces", "pointIndices", "primaryColorAttributeIndex",
+                       "additionalTextureCoordinates", "tangents"):
             reader.skip()
             continue
         if key in seen:
             raise ValueError("Duplicate source primitive geometry field.")
         seen.add(key)
         if key == "vertices":
-            _vertices(reader, lanes, color)
+            _vertices(reader, lanes, row.get("primaryColorAttribute") is None)
         elif key == "indices":
             lanes["indices"] = _indices(reader)
         elif key == "faces":
             lanes["faces"] = _optional_topology(reader, False)
         elif key == "pointIndices":
             lanes["points"] = _optional_topology(reader, True)
+        elif key == "additionalTextureCoordinates":
+            if row.get("uv"):  # Earlier worker jobs supplied UV1+ as explicit streams.
+                reader.skip()
+            else:
+                lanes["additionalUv"] = [_vectors(reader, 2, row.get("vertexCount")) for _ in reader.items()]
+        elif key == "tangents":
+            if row.get("tangent") is not None:
+                reader.skip()
+            elif reader.peek() != 110:
+                lanes["tangent"] = _vectors(reader, 4, row.get("vertexCount"))
+            elif reader.scalar() != b"null":
+                raise ValueError("Invalid source tangent basis.")
         elif reader.peek() != 110:
             lanes["primaryColorAttribute"] = reader.integer()
         elif reader.scalar() != b"null":
             raise ValueError("Invalid source primary color attribute.")
     if not {"vertices", "indices"} <= seen:
         raise ValueError("Missing source primitive geometry.")
+    count = len(lanes["position"]) // 3
+    if (any(len(values) != 2 * count for values in lanes["additionalUv"]) or
+            lanes["tangent"] is not None and len(lanes["tangent"]) != 4 * count):
+        raise ValueError("Source UVs or tangents do not cover the vertex domain.")
     return lanes
 
 
-def iter_document_geometry(source, *, include_color=None, mesh_end=None):
+def iter_document_geometry(source, *, primitive_row=None, mesh_end=None):
     """Yield (mesh ordinal, primitive ordinal, native-endian float32/int32 lanes) from binary UTF-8.
 
-    include_color(mesh, primitive) can omit original colors replaced by a native projection.
+    primitive_row(mesh, primitive) identifies colors, UVs or tangents supplied as explicit native streams.
     mesh_end(mesh, count) also reports empty meshes. Image payloads following meshes are never opened.
     """
     reader = _Reader(source)
@@ -264,7 +304,7 @@ def iter_document_geometry(source, *, include_color=None, mesh_end=None):
                     raise ValueError("Duplicate source mesh primitive list.")
                 count = 0
                 for _ in reader.items():
-                    yield mesh, count, _primitive(reader, include_color is None or include_color(mesh, count))
+                    yield mesh, count, _primitive(reader, {} if primitive_row is None else primitive_row(mesh, count))
                     count += 1
             if count is None:
                 raise ValueError("Missing source mesh primitive list.")

@@ -59,8 +59,8 @@ def document_rows(chunks, meshes, include_values, budget):
               "Python" / "blender_import" / "document_geometry.py")
     iter_geometry = runpy.run_path(str(module))["iter_document_geometry"]
 
-    def uses_vertex_color(mesh, primitive):
-        return meshes[mesh]["primitives"][primitive].get("primaryColorAttribute") is None
+    def primitive_row(mesh, primitive):
+        return meshes[mesh]["primitives"][primitive]
 
     completed_meshes = 0
 
@@ -71,12 +71,12 @@ def document_rows(chunks, meshes, include_values, budget):
         completed_meshes += 1
 
     with io.BufferedReader(_ChunkReader(chunks)) as source:
-        for mesh, primitive_index, lanes in iter_geometry(source, include_color=uses_vertex_color, mesh_end=finish_mesh):
+        for mesh, primitive_index, lanes in iter_geometry(source, primitive_row=primitive_row, mesh_end=finish_mesh):
             primitive = meshes[mesh]["primitives"][primitive_index]
             if any(key in primitive for key in ("position", "normal", "indices", "faces", "points")):
                 raise ValueError("duplicate geometry supplied alongside the original ModelDocument")
             if (lanes["primaryColorAttribute"] != primitive.get("primaryColorAttribute")
-                    or uses_vertex_color(mesh, primitive_index) == ("color" in primitive)):
+                    or (primitive.get("primaryColorAttribute") is None) == ("color" in primitive)):
                 raise ValueError("primary vertex color source disagrees with the ModelDocument")
             vertex_count = primitive["vertexCount"]
             if (len(lanes["position"]) != vertex_count * 3 or len(lanes["normal"]) != vertex_count * 3
@@ -92,6 +92,10 @@ def document_rows(chunks, meshes, include_values, budget):
             if "color" in lanes:
                 add("color", lanes["color"], 4, "Float32")
             add("uv/0", lanes["uv0"], 2, "Float32")
+            for index, values in enumerate(lanes["additionalUv"], start=1):
+                add("uv/%d" % index, values, 2, "Float32")
+            if lanes["tangent"] is not None:
+                add("tangent", lanes["tangent"], 4, "Float32")
             add("indices", lanes["indices"], 1, "Int32")
             if lanes["faces"] is not None:
                 add("faces/sizes", lanes["faces"]["sizes"], 1, "Int32")

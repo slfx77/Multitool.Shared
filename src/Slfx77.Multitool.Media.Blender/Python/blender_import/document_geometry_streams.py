@@ -47,7 +47,7 @@ class _GeometryMeshes:
 
 
 def _project_primitive(original, layout, mesh, primitive):
-    offset, vertices, indices, face_count, corners, points = layout
+    offset, vertices, indices, face_count, corners, points, extra_uvs, has_tangent = layout
     prefix = "document/mesh%d/primitive%d/" % (mesh, primitive)
     projected = dict(original)
 
@@ -61,7 +61,10 @@ def _project_primitive(original, layout, mesh, primitive):
     projected["normal"] = stream("normal", "Float32", 3, vertices)
     if original.get("primaryColorAttribute") is None:
         projected["color"] = stream("color", "Float32", 4, vertices)
-    projected["uv"] = [stream("uv0", "Float32", 2, vertices), *original["uv"]]
+    projected["uv"] = [stream("uv%d" % index, "Float32", 2, vertices) for index in range(extra_uvs + 1)]
+    projected["uv"].extend(original["uv"])
+    if has_tangent:
+        projected["tangent"] = stream("tangent", "Float32", 4, vertices)
     projected["indices"] = stream("indices", "Int32", 1, indices)
     if face_count is not None:
         projected["faces"] = {"faceCount": face_count, "cornerCount": corners,
@@ -83,7 +86,11 @@ def _store_primitive(output, row, lanes):
     if row.get("primaryColorAttribute") != lanes["primaryColorAttribute"]:
         raise ValueError("The projected color does not identify the original primary color attribute.")
     faces, points = lanes["faces"], lanes["points"]
-    arrays = [lanes[k] for k in ("position", "normal", "color", "uv0", "indices") if k in lanes]
+    arrays = [lanes[k] for k in ("position", "normal", "color", "uv0") if k in lanes]
+    arrays.extend(lanes["additionalUv"])
+    if lanes["tangent"] is not None:
+        arrays.append(lanes["tangent"])
+    arrays.append(lanes["indices"])
     face_count = corners = point_count = None
     if faces is not None:
         sizes, elements = faces["sizes"], faces["corners"]
@@ -103,7 +110,7 @@ def _store_primitive(output, row, lanes):
         if sys.byteorder != "little":
             values.byteswap()
         output.write(memoryview(values).cast("B"))
-    return offset, vertices, indices, face_count, corners, point_count
+    return offset, vertices, indices, face_count, corners, point_count, len(lanes["additionalUv"]), lanes["tangent"] is not None
 
 
 def read_document_geometry(package, manifest, directory):
@@ -119,7 +126,7 @@ def read_document_geometry(package, manifest, directory):
     if not isinstance(rows, list) and not getattr(rows, "_package_rows", False):
         raise PackageError("Missing source geometry mesh declarations.")
 
-    def include_color(mesh, primitive):
+    def primitive_row(mesh, primitive):
         row = rows[mesh]["primitives"][primitive]
         if not isinstance(row, dict):
             raise ValueError("Missing native primitive declaration.")
@@ -128,7 +135,7 @@ def read_document_geometry(package, manifest, directory):
                 not isinstance(row.get("uv"), list) or selected != ("color" in row) or
                 selected and (type(row["primaryColorAttribute"]) is not int or not isinstance(row["color"], dict))):
             raise ValueError("Ambiguous native geometry declaration.")
-        return not selected
+        return row
 
     def mesh_end(mesh, count):
         if len(rows[mesh]["primitives"]) != count:
@@ -139,7 +146,7 @@ def read_document_geometry(package, manifest, directory):
     scratch = os.path.join(directory, "document-geometry.bin")
     try:
         with package._zip.open(path) as source, open(scratch, "xb") as output:
-            for mesh, primitive, lanes in iter_document_geometry(source, include_color=include_color, mesh_end=mesh_end):
+            for mesh, primitive, lanes in iter_document_geometry(source, primitive_row=primitive_row, mesh_end=mesh_end):
                 if len(layouts) == mesh:
                     layouts.append([])
                 layouts[mesh].append(_store_primitive(output, rows[mesh]["primitives"][primitive], lanes))

@@ -33,9 +33,9 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 ///     Omitted for original colors when the worker reads the source vertices.
 /// </param>
 /// <param name="Uv">
-///     Texture-coordinate streams in set order. Starts with UV1 when the worker reads UV0 from the source vertices.
+///     Explicit texture-coordinate streams in set order. Empty for jobs reading all sets from the source document.
 /// </param>
-/// <param name="Tangent">The <c>Float32</c> ×4 authored tangent stream (xyz plus handedness), or null.</param>
+/// <param name="Tangent">An explicitly packed tangent stream (xyz plus handedness), when supplied.</param>
 /// <param name="Indices">Triangle indices, omitted when the worker reads the source topology.</param>
 /// <param name="Faces">Authored polygon topology when present and written as separate streams.</param>
 /// <param name="Points">Authored point identities when present and written as a separate stream.</param>

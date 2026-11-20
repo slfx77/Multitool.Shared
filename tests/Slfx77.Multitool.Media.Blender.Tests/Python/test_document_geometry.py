@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import runpy
 import struct
 import sys
 import tempfile
@@ -60,7 +61,7 @@ class DocumentGeometryTests(unittest.TestCase):
                 return super().read(min(size, 3))
         stream = Chunks(raw)
         counts = []
-        meshes = list(geometry.iter_document_geometry(stream, include_color=lambda m, p: m == 0,
+        meshes = list(geometry.iter_document_geometry(stream, primitive_row=lambda m, p: {} if m == 0 else {"primaryColorAttribute": 0},
                             mesh_end=lambda m, n: counts.append((m, n))))
         self.assertEqual([(0, 1), (1, 0), (2, 1)], counts)
         self.assertEqual([(0, 0), (2, 0)], [(m, p) for m, p, lanes in meshes])
@@ -113,3 +114,52 @@ class DocumentGeometryTests(unittest.TestCase):
 
     def test_legacy_package_without_marker_does_not_open_a_source(self):
         self.worker["read_document_geometry"](None, {"meshes": []}, None)
+
+    def test_additional_uvs_and_signed_tangents_reach_worker_and_saved_document_readback(self):
+        source = primitive()
+        uvs = [[[-0.0, .25], [2, -1], [.5, -.125]], [[4, 5], [6, 7], [8, 9]]]
+        tangents = [[1, -0.0, 0, -1], [0, 1, 0, 1], [0, 0, -1, -1]]
+        source.update(additionalTextureCoordinates=[{"values": layer} for layer in uvs], tangents={"values": tangents})
+        raw = document([[source, dict(source, additionalTextureCoordinates=[], tangents=None)]])
+        meshes = [{"primitives": [dict(projection(), uv=[]), dict(projection(), uv=[])]}]
+        readback_path = IMPORTER.parents[3] / "tools/blender/document_stream_readback.py"
+        rows = list(runpy.run_path(str(readback_path))["document_rows"]([raw], meshes, True, [512, 4096]))
+        self.assertEqual(uvs[1], rows[0][2]["uv/2"]["values"])
+        self.assertEqual(tangents, rows[0][2]["tangent"]["values"])
+        self.assertNotIn("tangent", rows[1][2])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "source.zip"
+            entry = "source/model-document.json"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr(entry, raw)
+            package = self.worker["Package"](path)
+            try:
+                manifest = dict(readDocumentGeometry=True, sourceSnapshotSchemaVersion=1, sourceSnapshotPath=entry,
+                                meshes=meshes)
+                self.worker["read_document_geometry"](package, manifest, directory)
+                first, second = manifest["meshes"][0]["primitives"]
+                self.assertEqual(3, len(first["uv"]))
+                self.assertEqual(1, len(second["uv"]))
+                self.assertNotIn("tangent", second)
+                for descriptor, values, width in [(first["uv"][1], uvs[0], 2), (first["uv"][2], uvs[1], 2),
+                                                  (first["tangent"], tangents, 4)]:
+                    expected = b"".join(struct.pack("<" + "f" * width, *value) for value in values)
+                    with package.open_stream(descriptor, "Float32", width, 3, "source") as stored:
+                        self.assertEqual(expected, stored.read())
+            finally:
+                package.close()
+
+    def test_explicit_legacy_descriptors_and_invalid_source_arrays(self):
+        source = primitive()
+        source.update(tangents={"values": [[0, 1, 1, -1]]}, additionalTextureCoordinates=[{"values": [[0, 0]]}])
+        row = dict(projection(), tangent={"path": "streams/tangent.bin"})
+        raw = document([[source]])
+        lanes = next(geometry.iter_document_geometry(io.BytesIO(raw), primitive_row=lambda m, p: row))[2]
+        output = io.BytesIO()
+        projected = self.worker["_project_primitive"](row, self.worker["_store_primitive"](output, row, lanes), 0, 0)
+        self.assertEqual(row["tangent"], projected["tangent"])
+        self.assertEqual(row["uv"], projected["uv"][1:])
+        for name, bad in (("tangents", {"values": [[1, 0, 0]] * 3}),
+                          ("additionalTextureCoordinates", [{"values": [[0, 1]]}])):
+            with self.subTest(field=name), self.assertRaises(ValueError):
+                list(geometry.iter_document_geometry(io.BytesIO(document([[dict(primitive(), **{name: bad})]]))))

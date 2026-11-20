@@ -46,17 +46,37 @@ public sealed class ModelReadLifetime
         ModelNativeDetail nativeDetail, IReadOnlyDictionary<string, string>? appOptions,
         ModelCompanionResolver? companionResolver, ModelReadPurpose purpose, CancellationToken cancellationToken)
     {
+        var context = await OpenAsync(item, reader, createCache, tryAcquireCache, nativeDetail, appOptions,
+            companionResolver, purpose, cancellationToken).ConfigureAwait(false);
+        return ReadPrepared(reader, context, cancellationToken);
+    }
+
+    internal async Task<ModelReadContext> OpenAsync(ModelSourceItem item, IModelSourceReader reader,
+        Func<IModelReadCacheScope> createCache, Func<IModelReadCacheScope, bool> tryAcquireCache,
+        ModelNativeDetail nativeDetail, IReadOnlyDictionary<string, string>? appOptions,
+        ModelCompanionResolver? companionResolver, ModelReadPurpose purpose, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(createCache);
         ArgumentNullException.ThrowIfNull(tryAcquireCache);
-        if (!Enum.IsDefined(purpose)) throw new ArgumentOutOfRangeException(nameof(purpose));
+        if (!Enum.IsDefined(purpose))
+        {
+            throw new ArgumentOutOfRangeException(nameof(purpose));
+        }
+
         if (Interlocked.CompareExchange(ref _started, 1, 0) != 0)
+        {
             throw new InvalidOperationException("This model read lifetime has already attempted a read.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (purpose == ModelReadPurpose.Inspection && !reader.SupportsInspectionWithoutPixelDecoding)
+        {
             throw new NotSupportedException(
                 "The model reader does not support inspection without image pixel decoding.");
+        }
+
         var cache = createCache() ?? throw new InvalidDataException("The adapter returned no per-item cache scope.");
         UnretiredCache = cache;
         if (!tryAcquireCache(cache))
@@ -68,13 +88,21 @@ public sealed class ModelReadLifetime
         cancellationToken.ThrowIfCancellationRequested();
         var input = await item.OpenReadAsync(cancellationToken).ConfigureAwait(false);
         UnretiredInput = input;
-        var context = new ModelReadContext(item, input, cache, nativeDetail,
+        return new ModelReadContext(item, input, cache, nativeDetail,
             appOptions, companionResolver, purpose);
-        var read = reader.Read(item, context, cancellationToken)
+    }
+
+    internal ModelReadResult ReadPrepared(IModelSourceReader reader, ModelReadContext context, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var read = reader.Read(context.Item, context, cancellationToken)
                    ?? throw new InvalidDataException("The model reader returned no document.");
         cancellationToken.ThrowIfCancellationRequested();
-        if (!read.Coverage.Source.Equals(item.Reference))
+        if (!read.Coverage.Source.Equals(context.Item.Reference))
+        {
             throw new InvalidDataException("The model reader substituted the source coverage occurrence.");
+        }
+
         Coverage = read.Coverage;
         SceneValidation.ValidateStructure(read.Document, cancellationToken);
         return read;

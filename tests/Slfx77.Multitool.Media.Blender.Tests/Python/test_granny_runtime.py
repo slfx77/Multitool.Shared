@@ -2,6 +2,7 @@
 """Exercise actual importer runtime admission before scene construction, without starting Blender."""
 
 import ast
+from importer_sources import parse_source
 from pathlib import Path
 import types
 import unittest
@@ -10,7 +11,7 @@ import unittest
 def _load(version=(5, 1, 1), build=b"b70da489d7f4"):
     """Load the real gate and import ordering, replacing only Blender's runtime identity and I/O boundaries."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
-    parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+    parsed = parse_source(path)
     names = {"_construction_version", "PackageError", "_require_granny_srt_runtime", "_import"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]
     if {node.name for node in selected} != names:
@@ -77,11 +78,14 @@ class GrannyRuntimeTests(unittest.TestCase):
 
         module.update(Package=Package, _check_manifest=lambda _: events.append("validated"),
                       _check_source_carrier_budget=lambda _: events.append("carrier-bounds"),
+                      _check_source_snapshot=lambda *_: events.append("source-snapshot"),
+                      _read_document_scenes=lambda *_: events.append("scene-header"),
+                      read_document_geometry=unexpected,
                       tempfile=types.SimpleNamespace(TemporaryDirectory=unexpected),
                       _BuildContext=unexpected, _build=unexpected, _save=unexpected, _summary=unexpected)
         with self.assertRaisesRegex(module["PackageError"], "No scene data has been created"):
             module["_import"]("input.zip", "output.blend")
-        self.assertEqual(["open", "carrier-bounds", "validated", "close"], events)
+        self.assertEqual(["open", "carrier-bounds", "validated", "source-snapshot", "scene-header", "close"], events)
 
 
 if __name__ == "__main__":

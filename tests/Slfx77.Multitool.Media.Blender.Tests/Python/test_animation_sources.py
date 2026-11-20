@@ -2,6 +2,7 @@
 """Exercise v12 source metadata retention through production importer functions without launching Blender."""
 
 import ast
+from importer_sources import parse_source
 import copy
 import json
 from pathlib import Path
@@ -16,7 +17,7 @@ def load_sources_module():
     """Extend the established fake Blender harness with actual JSON parsing and scene metadata persistence."""
     module, actions = load_module()
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
-    parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+    parsed = parse_source(path)
     names = {"RawJson", "AnimationMetadataJson", "_parse_manifest_text", "_json", "_json_write", "_set_prop", "_is_number_list",
              "_apply_document_metadata", "_native_owners"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]

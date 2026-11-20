@@ -461,14 +461,10 @@ public sealed class BlendQuaternionSignContinuityTests
     [Fact]
     public void DomainMirrorUsesTheImportersConstantsAndMessages()
     {
-        var script = File.Exists(BlendTestPaths.OutputImportScript)
-            ? BlendTestPaths.OutputImportScript
-            : BlendTestPaths.BlenderSourceDirectory() is { } directory
-                ? Path.Combine(directory, "Python", "import_model.py")
-                : null;
-        Assert.SkipWhen(script is null || !File.Exists(script),
+        var scripts = BlendTestPaths.ImporterSources();
+        Assert.SkipWhen(scripts.Count == 0,
             "import_model.py is neither in the build output nor in the sources.");
-        var text = File.ReadAllText(script!);
+        var text = string.Join(Environment.NewLine, scripts.Select(File.ReadAllText));
         Assert.Equal(BlendAnimationQuaternionDomain.MaximumProofNodes,
             PythonInteger(text, "ANIMATION_MAXIMUM_QUATERNION_PROOF_NODES"));
         Assert.Equal(BlendAnimationQuaternionDomain.MaximumProofDepth,

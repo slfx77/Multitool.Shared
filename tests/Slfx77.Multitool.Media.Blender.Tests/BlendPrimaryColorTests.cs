@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Media.Blender.Package;
 using System.Buffers.Binary;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -60,6 +61,51 @@ public sealed class BlendPrimaryColorTests
         Assert.Equal("Unknown", manifest.GetProperty("colorSpace").GetString());
         Assert.False(manifest.TryGetProperty("primaryColorAttribute", out var index) &&
                      index.ValueKind != JsonValueKind.Null);
+    }
+
+    /// <summary>Ordinary jobs keep the projected color and UV1 while the source supplies UV0 and topology.</summary>
+    [Fact]
+    public async Task WorkerReadsOriginalTopologyAndKeepsOnlyAdditionalUvAndProjectedColorStreams()
+    {
+        var vertices = Triangle();
+        var color = new SceneAttributeStream("tint", "color", SceneAttributeDomain.Point,
+            SceneAttributeComponentType.UInt8, 3, 3, [10, 20, 30, 40, 50, 60, 70, 80, 90], true,
+            SceneColorSpace.Srgb, SceneValueProvenance.Authored);
+        var primitive = new ScenePrimitive("prim", vertices, [0, 1, 2],
+            additionalTextureCoordinates: [new SceneTextureCoordinates(vertices.Select(vertex => 2 * vertex.TexCoord))])
+        {
+            Faces = new SceneFaceList([3], [2, 0, 1]), PointIndices = new ScenePointIndices(3, [2, 0, 1]),
+            Attributes = [color], PrimaryColorAttributeIndex = 0
+        };
+        using var tree = new BlendTestTree();
+        var token = TestContext.Current.CancellationToken;
+        var plan = Plan(Single(primitive));
+        using var legacy = await BlendTestPackage.WriteAsync(plan, Path.Combine(tree.OutputDirectory, "diagnostic.zip"));
+        var request = BlenderPackageRequest.FromPreparedPlan(plan, plan.Recipe, plan.Fidelity, true, token);
+        var path = Path.Combine(tree.OutputDirectory, "worker.zip");
+        await BlenderPackageWriter.WriteAsync(request, path, cancellationToken: token);
+        using var worker = new BlendTestPackage(path);
+
+        const string source = "source/model-document.json";
+        Assert.Equal(legacy.Read(source), worker.Read(source));
+        Assert.False(legacy.Root.TryGetProperty("readDocumentGeometry", out _));
+        var manifest = worker.Root.GetProperty("meshes")[0].GetProperty("primitives")[0];
+        foreach (var name in new[] { "position", "normal", "uv0", "indices", "faces.sizes", "faces.corners", "points" })
+        {
+            var member = BlendTestPackage.Stream(0, 0, name);
+            Assert.True(legacy.Has(member), name);
+            Assert.False(worker.Has(member), name);
+        }
+        Assert.False(manifest.TryGetProperty("faces", out _));
+        Assert.False(manifest.TryGetProperty("points", out _));
+        Assert.Equal(BlendTestPackage.Stream(0, 0, "uv1"),
+            Assert.Single(manifest.GetProperty("uv").EnumerateArray()).GetProperty("path").GetString());
+        Assert.Equal(BlendTestPackage.Stream(0, 0, "color"), manifest.GetProperty("color").GetProperty("path").GetString());
+        foreach (var name in new[] { "color", "uv1", "attr_0000" })
+        {
+            var member = BlendTestPackage.Stream(0, 0, name);
+            Assert.Equal(legacy.Read(member), worker.Read(member));
+        }
     }
 
     /// <summary>Signed and wide integers normalize by the glTF rules and are written as float storage.</summary>

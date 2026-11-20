@@ -249,7 +249,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         {
             temporaryDirectory = Directory.CreateTempSubdirectory(TemporaryDirectoryPrefix).FullName;
             var packagePath = Path.Combine(temporaryDirectory, PackageFileName);
-            var packageRequest = BlenderPackageRequest.FromPreparedPlan(plan, recipe, resolved, cancellationToken);
+            var packageRequest = BlenderPackageRequest.FromPreparedPlan(plan, recipe, resolved, useWorkerDocument: true, cancellationToken);
             var package = await BlenderPackageWriter.WriteAsync(packageRequest, packagePath,
                 cancellationToken: cancellationToken).ConfigureAwait(false);
             var packageLength = package.BytesWritten;

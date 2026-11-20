@@ -188,20 +188,21 @@ public sealed class MediaBlenderArchitectureTests
     [Fact]
     public void ImportScriptNeverDispatchesOnKind()
     {
-        var script = File.Exists(BlendTestPaths.OutputImportScript)
-            ? BlendTestPaths.OutputImportScript
-            : BlendTestPaths.BlenderSourceDirectory() is { } directory
-                ? Path.Combine(directory, "Python", "import_model.py")
-                : null;
-        Assert.SkipWhen(script is null || !File.Exists(script),
+        var scripts = BlendTestPaths.ImporterSources();
+        Assert.SkipWhen(scripts.Count == 0,
             "import_model.py is neither in the build output nor in the sources.");
-        var text = File.ReadAllText(script!);
-        Assert.StartsWith("# SPDX-License-Identifier: 0BSD", text, StringComparison.Ordinal);
-        Assert.False(ContainsPythonNativeKindDispatch(text), "The importer compares an opaque native kind.");
-        Assert.DoesNotContain("assert ", text, StringComparison.Ordinal);
+        var texts = scripts.Select(File.ReadAllText).ToList();
+        Assert.All(texts, source =>
+        {
+            Assert.StartsWith("# SPDX-License-Identifier: 0BSD", source, StringComparison.Ordinal);
+            Assert.False(ContainsPythonNativeKindDispatch(source),
+                "An importer module compares an opaque native kind.");
+            Assert.DoesNotContain("assert ", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("hasattr(", source, StringComparison.Ordinal);
+        });
+        var text = string.Join(Environment.NewLine, texts);
         Assert.Contains("(5, 0, 0)", text, StringComparison.Ordinal);
         Assert.Contains("packageVersion", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("hasattr(", text, StringComparison.Ordinal);
     }
 
     /// <summary>Only an explicit target getter compared with a defined element domain is exempted from the native-kind gate.</summary>

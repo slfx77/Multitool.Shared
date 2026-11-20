@@ -364,7 +364,12 @@ internal static class BlenderPackageTransport
             new(BlenderPackageWriter.ManifestEntryName, manifestWrite, false),
             new(PackedPath, async (stream, ct) =>
             {
-                var primitivesDone = 0;
+                var primitivesDone = layout.SnapshotPrimitiveCount;
+                if (primitivesDone > 0)
+                {
+                    progress?.Report(new ModelWriteProgress("package", "primitives", primitivesDone,
+                        layout.PrimitiveCount));
+                }
                 for (var index = 0; index < geometry.Count; index++)
                 {
                     var entry = geometry[index];

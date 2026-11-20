@@ -70,16 +70,21 @@ internal static class BlenderPackageManifestBuilder
         var layerSelection =
             new BlenderPackageLayerSelectionManifest(Name(request.Options.Layers.Mode), request.Options.Layers.Ids);
 
-        var scenes = new List<BlenderPackageSceneManifest>(document.Scenes.Count);
-        foreach (var scene in document.Scenes)
+        var scenes = new List<BlenderPackageSceneManifest>();
+        if (!request.UseWorkerDocument)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            scenes.Add(new BlenderPackageSceneManifest(scene.Name, scene.RootNodeIndices, scene.ExtrasJson));
+            scenes.EnsureCapacity(document.Scenes.Count);
+            foreach (var scene in document.Scenes)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                scenes.Add(new BlenderPackageSceneManifest(scene.Name, scene.RootNodeIndices, scene.ExtrasJson));
+            }
         }
 
         var nodes = MapNodes(document, explicitLayout, cancellationToken);
         var meshes = BlenderPackageGeometryMapper.Map(document, streams, out var primitiveCount, cancellationToken,
-            request.StaticArmatureBounds, request.NativeGeometryResult?.SkinLanes);
+            request.StaticArmatureBounds, request.NativeGeometryResult?.SkinLanes,
+            readDocumentGeometry: request.UseWorkerDocument);
         var materials = BlenderPackageMaterialMapper.Map(document, request.DisplayBlends, cancellationToken);
         var imageRows = BlenderPackageImageMapper.Map(document, request.ImagePacking, images, cancellationToken);
 
@@ -178,8 +183,8 @@ internal static class BlenderPackageManifestBuilder
         else version = evaluationVersion;
         var clearcoat = document.Materials.Any(BlendClearcoat.IsDeclared);
         var manifest = new BlenderPackageManifest(clearcoat ? BlenderPackageManifest.ClearcoatPackageVersion : version,
-            document.Name, document.SourceFormat,
-            document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex,
+            request.UseWorkerDocument ? null : document.Name, request.UseWorkerDocument ? null : document.SourceFormat,
+            request.UseWorkerDocument ? null : document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex,
             scenes.AsReadOnly(), nodes,
             meshes, materials, imageRows, samplers.AsReadOnly(), skins.AsReadOnly(), layerSets.AsReadOnly(),
             nativeStates.AsReadOnly(),
@@ -188,6 +193,8 @@ internal static class BlenderPackageManifestBuilder
         {
             ConstructionVersion = clearcoat ? version : null,
             SourceSnapshotSchemaVersion = 1,
+            ReadDocumentSceneHeader = request.UseWorkerDocument ? true : null,
+            ReadDocumentGeometry = request.UseWorkerDocument ? true : null,
             SourceSnapshotPath = BlenderPackageSourceSnapshot.EntryName,
             AnimationSources = animationSources.Count == 0 ? null : animationSources,
             Cameras = cameras.Count == 0 ? null : cameras,

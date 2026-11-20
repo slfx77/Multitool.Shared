@@ -20,6 +20,7 @@ finding 1).
 """
 
 import ast
+from importer_sources import parse_source
 import math
 from pathlib import Path
 import types
@@ -367,7 +368,7 @@ class Evaluator:
 
 def load_importer():
     """The importer's named definitions and constants, with ``bpy`` a stub exposing only the socket type."""
-    parsed = ast.parse(IMPORTER.read_text(encoding="utf-8-sig"), filename=str(IMPORTER))
+    parsed = parse_source(IMPORTER)
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in FUNCTIONS]
     missing = FUNCTIONS - {node.name for node in selected}
     if missing:

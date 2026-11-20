@@ -2,6 +2,7 @@
 """Check camera protocol and construction without claiming evaluated Blender projection fidelity."""
 
 import ast
+from importer_sources import parse_source
 import math
 from pathlib import Path
 import types
@@ -30,7 +31,7 @@ class CameraTests(unittest.TestCase):
         """Load only maintained production functions and use an in-memory Blender data surface."""
         self.module, _ = load_module()
         source = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
-        parsed = ast.parse(source.read_text(encoding="utf-8-sig"))
+        parsed = parse_source(source)
         functions = [node for node in parsed.body if isinstance(node, ast.FunctionDef)
                      and node.name in ("_camera_scalar", "_make_cameras")]
         exec(compile(ast.Module(body=functions, type_ignores=[]), str(source), "exec"), self.module)

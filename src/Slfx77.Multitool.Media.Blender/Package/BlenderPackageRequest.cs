@@ -265,6 +265,9 @@ public sealed class BlenderPackageRequest
             blendPlan?.Recipe.NativeGeometryResult);
     }
 
+    /// <summary>The paired worker consumes original document fields directly from the retained source snapshot.</summary>
+    internal bool UseWorkerDocument { get; private init; }
+
     /// <summary>Packages a completed write-local recipe without changing the plan or its pending report.</summary>
     /// <param name="plan">The exact original plan and immutable presentation decisions.</param>
     /// <param name="recipe">The completed recipe retaining that plan's source and candidate cache.</param>
@@ -275,6 +278,10 @@ public sealed class BlenderPackageRequest
     /// <exception cref="InvalidDataException">The report changes a planned identity or leaves a pending feature.</exception>
     internal static BlenderPackageRequest FromPreparedPlan(BlendWritePlan plan, BlendRecipe recipe,
         ModelFidelityReport fidelity, CancellationToken token)
+        => FromPreparedPlan(plan, recipe, fidelity, false, token);
+
+    internal static BlenderPackageRequest FromPreparedPlan(BlendWritePlan plan, BlendRecipe recipe,
+        ModelFidelityReport fidelity, bool useWorkerDocument, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(recipe);
@@ -296,7 +303,10 @@ public sealed class BlenderPackageRequest
         return new BlenderPackageRequest(plan.Document, plan.Options, fidelity, recipe.ImagePacking,
             recipe.BindProjections, recipe.Materials.Select(static material => material?.Display),
             recipe.GrannySrtPreparation, recipe.NativeHierarchyLayout, recipe.StaticArmatureBounds,
-            recipe.NativeHierarchyResult, recipe.NativeGeometryResult);
+            recipe.NativeHierarchyResult, recipe.NativeGeometryResult)
+        {
+            UseWorkerDocument = useWorkerDocument
+        };
     }
 
     /// <summary>Snapshots complete source-associated recipes before packaging can select the guarded importer protocol.</summary>

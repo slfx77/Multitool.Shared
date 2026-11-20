@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.IO.Compression;
+using System.Text.Json;
 using Slfx77.Multitool.Core.Concurrency;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Settings;
@@ -243,6 +245,33 @@ public sealed class ModelBlendWriterTests : IDisposable
             {
                 packagePath = package;
                 Assert.True(File.Exists(package));
+                using var archive = ZipFile.OpenRead(package);
+                using var manifestStream = archive.GetEntry("manifest.json")!.Open();
+                using var manifest = JsonDocument.Parse(manifestStream);
+                Assert.True(manifest.RootElement.GetProperty("readDocumentSceneHeader").GetBoolean());
+                Assert.True(manifest.RootElement.GetProperty("readDocumentGeometry").GetBoolean());
+                Assert.False(manifest.RootElement.TryGetProperty("name", out _));
+                Assert.False(manifest.RootElement.TryGetProperty("sourceFormat", out _));
+                Assert.Equal(0, manifest.RootElement.GetProperty("scenes").GetArrayLength());
+                var workerPrimitive = manifest.RootElement.GetProperty("meshes")[0].GetProperty("primitives")[0];
+                foreach (var field in new[] { "position", "normal", "color", "indices", "faces", "points" })
+                {
+                    Assert.False(workerPrimitive.TryGetProperty(field, out _), field);
+                }
+                Assert.Equal(0, workerPrimitive.GetProperty("uv").GetArrayLength());
+                Assert.DoesNotContain(archive.Entries, entry => entry.FullName.StartsWith("streams/", StringComparison.Ordinal));
+                using var sourceStream = archive.GetEntry("source/model-document.json")!.Open();
+                using var source = JsonDocument.Parse(sourceStream);
+                var document = source.RootElement.GetProperty("document");
+                Assert.Equal("document", document.GetProperty("name").GetString());
+                Assert.Equal("scene", document.GetProperty("scenes")[0].GetProperty("name").GetString());
+                var original = document.GetProperty("meshes")[0].GetProperty("primitives")[0];
+                Assert.Equal([0, 1, 2], original.GetProperty("indices").EnumerateArray().Select(index => index.GetInt32()));
+                var vertex = original.GetProperty("vertices")[1];
+                Assert.Equal(1f, vertex.GetProperty("position")[0].GetSingle());
+                Assert.Equal(1f, vertex.GetProperty("normal")[2].GetSingle());
+                Assert.Equal(1f, vertex.GetProperty("color")[3].GetSingle());
+                Assert.Equal(1f, vertex.GetProperty("texCoord")[0].GetSingle());
                 File.WriteAllBytes(staged, "BLENDER-v500"u8.ToArray());
                 return Task.FromResult(new BlenderRunResult("", "{}", new MediaProcessMemoryUsage(null, 2, 3, 4)
                 {

@@ -144,8 +144,14 @@ public static class BlenderPackageWriter
                 {
                     await WriteEntryAsync(archive, entry.Path, entry.Write, budget, cancellationToken)
                         .ConfigureAwait(false);
-                    if (!entry.EndsPrimitive) continue;
-                    primitivesDone++;
+                    var completed = entry.SourceDocument is not null ? layout.SnapshotPrimitiveCount :
+                        entry.EndsPrimitive ? 1 : 0;
+                    if (completed == 0)
+                    {
+                        continue;
+                    }
+
+                    primitivesDone += completed;
                     progress?.Report(new ModelWriteProgress("package", "primitives", primitivesDone,
                         layout.PrimitiveCount));
                 }

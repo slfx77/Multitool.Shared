@@ -11,4 +11,10 @@ internal sealed record BlenderPackageLayout(
     BlenderPackageManifest Manifest,
     IReadOnlyList<BlenderPackageEntry> Streams,
     IReadOnlyList<BlenderPackageEntry> Images,
-    int PrimitiveCount);
+    int PrimitiveCount)
+{
+    /// <summary>Primitives completed by writing the source snapshot alone, without a separate target stream.</summary>
+    internal int SnapshotPrimitiveCount { get; } = Manifest.ReadDocumentGeometry is true
+        ? PrimitiveCount - Streams.Count(static entry => entry.EndsPrimitive)
+        : 0;
+}

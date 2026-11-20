@@ -2,6 +2,7 @@
 """Exercise conditional stored-factor guards with matrix readback doubles, without executing Blender."""
 
 import ast
+from importer_sources import parse_source
 import copy
 import json
 import math
@@ -20,7 +21,7 @@ from test_numeric_animation import Package
 def load_functions():
     """Load the production schema and matrix guards without importing bpy or invoking the command-line importer."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
-    parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+    parsed = parse_source(path)
     required = {"_construction_version", "_clearcoat_declared", "_clearcoat_limitation", "_clearcoat_layer_projection", "PackageError", "_evaluation_version", "_armature_static_bounds", "_armature_static_manifest",
                 "_verify_armature_static_matrix", "_verify_armature_evaluated_root", "_verify_armature_rest_channels"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))

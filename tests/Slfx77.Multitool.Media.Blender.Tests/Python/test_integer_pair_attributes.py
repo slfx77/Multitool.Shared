@@ -6,6 +6,7 @@ from native INT32_2D storage; no mock claims to validate Blender's storage imple
 """
 
 import ast
+from importer_sources import parse_source
 import io
 from pathlib import Path
 import types
@@ -32,7 +33,7 @@ CASES = (
 
 def _load_functions():
     """Select the real package decoder, layout decision and writer without loading Blender application setup."""
-    parsed = ast.parse(IMPORTER.read_text(encoding="utf-8-sig"), filename=str(IMPORTER))
+    parsed = parse_source(IMPORTER)
     selected, found = [], set()
     for node in parsed.body:
         if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in FUNCTIONS:

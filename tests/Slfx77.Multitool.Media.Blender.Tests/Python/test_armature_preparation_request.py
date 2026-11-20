@@ -2,6 +2,7 @@
 """Check static readback request admission and palette topology without importing or executing Blender."""
 
 import ast
+from importer_sources import parse_source
 import copy
 import io
 import json
@@ -19,7 +20,7 @@ def load_functions():
     directory = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python"
     namespace = {"math": math, "np": np, "F32": np.dtype("<f4")}
     path = directory / "import_model.py"
-    parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+    parsed = parse_source(path)
     required = {"PackageError", "_animation_number", "_animation_matrix", "_armature_static_number",
                 "_armature_static_root", "_armature_static_channel"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))

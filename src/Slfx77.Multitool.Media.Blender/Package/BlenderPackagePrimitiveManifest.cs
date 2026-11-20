@@ -26,20 +26,19 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 ///     The index in <paramref name="Attributes" /> of the primary color attribute, or null
 ///     when the color stream holds the legacy vertex colors.
 /// </param>
-/// <param name="Position">The <c>Float32</c> ×3 position stream, in source units and basis.</param>
-/// <param name="Normal">The <c>Float32</c> ×3 authored normal stream.</param>
+/// <param name="Position">Source-space positions, omitted when the worker reads the source vertices.</param>
+/// <param name="Normal">Authored normals, omitted when the worker reads the source vertices.</param>
 /// <param name="Color">
-///     The <c>Float32</c> ×4 raw vertex-color stream, or the primary color attribute's normalized
-///     source-space samples in vertex order.
+///     Primary color attribute projected into vertex order, or the original vertex colors.
+///     Omitted for original colors when the worker reads the source vertices.
 /// </param>
 /// <param name="Uv">
-///     Texture-coordinate streams in set order: element 0 is the vertex set, element k the additional set k −
-///     1.
+///     Texture-coordinate streams in set order. Starts with UV1 when the worker reads UV0 from the source vertices.
 /// </param>
 /// <param name="Tangent">The <c>Float32</c> ×4 authored tangent stream (xyz plus handedness), or null.</param>
-/// <param name="Indices">The <c>Int32</c> triangle index stream.</param>
-/// <param name="Faces">Source polygon topology, or null when the reader supplied only triangles.</param>
-/// <param name="Points">Source point identities, or null.</param>
+/// <param name="Indices">Triangle indices, omitted when the worker reads the source topology.</param>
+/// <param name="Faces">Authored polygon topology when present and written as separate streams.</param>
+/// <param name="Points">Authored point identities when present and written as a separate stream.</param>
 /// <param name="Influences">Skin influences, or null for rigid geometry.</param>
 /// <param name="Morphs">Morph targets in the mesh-wide target order.</param>
 /// <param name="Attributes">Typed source attribute streams in original order.</param>
@@ -57,12 +56,12 @@ public sealed record BlenderPackagePrimitiveManifest(
     string ColorSpace,
     string ColorSpaceProvenance,
     int? PrimaryColorAttribute,
-    BlenderPackageStreamManifest Position,
-    BlenderPackageStreamManifest Normal,
-    BlenderPackageStreamManifest Color,
+    BlenderPackageStreamManifest? Position,
+    BlenderPackageStreamManifest? Normal,
+    BlenderPackageStreamManifest? Color,
     IReadOnlyList<BlenderPackageStreamManifest> Uv,
     BlenderPackageStreamManifest? Tangent,
-    BlenderPackageStreamManifest Indices,
+    BlenderPackageStreamManifest? Indices,
     BlenderPackageFacesManifest? Faces,
     BlenderPackagePointsManifest? Points,
     BlenderPackageInfluencesManifest? Influences,

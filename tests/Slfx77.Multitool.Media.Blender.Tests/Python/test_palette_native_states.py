@@ -2,6 +2,7 @@
 """Check the real importer's palette metadata and schema routing without launching Blender."""
 
 import ast
+from importer_sources import parse_source
 import copy
 import json
 from pathlib import Path
@@ -10,7 +11,7 @@ import unittest
 
 
 IMPORTER = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
-FUNCTIONS = {"_construction_version", "_clearcoat_declared", "_clearcoat_limitation", "_clearcoat_layer_projection", "PackageError", "RawJson", "_enum", "_optional_int", "_json", "_json_write", "_is_number_list",
+FUNCTIONS = {"_construction_version", "_clearcoat_declared", "_clearcoat_limitation", "_clearcoat_layer_projection", "PackageError", "RawJson", "_PagedRows", "_enum", "_optional_int", "_json", "_json_write", "_is_number_list",
              "_set_prop", "_native_owners", "_attach_native_states", "_check_manifest", "_evaluation_version",
              "_reflection_rule", "_animation_visibility_rest", "_source_transmission_declared", "_animation_sources_validate",
              "_static_native_hierarchy", "_animation_native_layout", "_animation_hierarchy_bounds", "_animation_normal_manifest"}
@@ -34,7 +35,7 @@ class PaletteNativeStateTests(unittest.TestCase):
         self.namespace = {"json": json, "PACKAGE_VERSION": 2, "BIND_PROJECTION_PACKAGE_VERSION": 3,
                           "bpy": types.SimpleNamespace(context=types.SimpleNamespace(scene=self.scene)),
                           "_progress": lambda _message: None}
-        parsed = ast.parse(IMPORTER.read_text(encoding="utf-8-sig"), filename=str(IMPORTER))
+        parsed = parse_source(IMPORTER)
         selected, found = [], set()
         for node in parsed.body:
             if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in FUNCTIONS:

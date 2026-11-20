@@ -13,6 +13,33 @@ internal static class BlendTestPaths
     /// <summary>The build-output copy of the importer, resolved at run time as blender/import_model.py (plan §1.2).</summary>
     internal static string OutputImportScript => Path.Combine(AppContext.BaseDirectory, "blender", "import_model.py");
 
+    /// <summary>Finds the deployed importer and every sibling implementation module, with source fallback.</summary>
+    /// <returns>A deterministic complete source inventory, or an empty list when the importer is unavailable.</returns>
+    internal static IReadOnlyList<string> ImporterSources()
+    {
+        var script = File.Exists(OutputImportScript)
+            ? OutputImportScript
+            : BlenderSourceDirectory() is { } source
+                ? Path.Combine(source, "Python", "import_model.py")
+                : null;
+        if (script is null || !File.Exists(script))
+        {
+            return [];
+        }
+
+        var directory = Path.GetDirectoryName(script)!;
+        var modules = Path.Combine(directory, "blender_import");
+        return new[] { script }
+            .Concat(Directory.EnumerateFiles(directory, "*.py", SearchOption.TopDirectoryOnly)
+                .Where(file => !string.Equals(file, script, StringComparison.OrdinalIgnoreCase)))
+            .Concat(Directory.Exists(modules)
+                ? Directory.EnumerateFiles(modules, "*.py", SearchOption.TopDirectoryOnly)
+                : [])
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(file => file, StringComparer.Ordinal)
+            .ToList();
+    }
+
     /// <summary>Finds the Shared repository root by walking up from the test output, then by environment variable.</summary>
     /// <returns>The root, or null when the sources are unavailable (tests then skip, never pass).</returns>
     internal static string? SharedRoot()

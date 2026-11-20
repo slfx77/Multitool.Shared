@@ -2,6 +2,7 @@
 """Exercise the actual importer duplicate/group projection; RNA storage is explicitly mocked."""
 
 import ast
+from importer_sources import parse_source
 from pathlib import Path
 import types
 import unittest
@@ -12,7 +13,7 @@ import numpy as np
 def _write_weights():
     """Load the production function without starting Blender or constructing fixture files."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
-    tree = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+    tree = parse_source(path)
     nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_write_weights"]
     if len(nodes) != 1:
         raise AssertionError("The importer must expose exactly one group writer.")

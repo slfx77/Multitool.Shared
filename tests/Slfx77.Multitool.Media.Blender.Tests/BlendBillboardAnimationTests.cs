@@ -479,19 +479,20 @@ public sealed class BlendBillboardAnimationTests
     [Fact]
     public void PresentationRefusalsMatchOrdinaryAndNativeHierarchyBoundaries()
     {
-        var script = File.Exists(BlendTestPaths.OutputImportScript)
-            ? BlendTestPaths.OutputImportScript
-            : BlendTestPaths.BlenderSourceDirectory() is { } directory
-                ? Path.Combine(directory, "Python", "import_model.py")
-                : null;
-        Assert.SkipWhen(script is null || !File.Exists(script),
+        var scripts = BlendTestPaths.ImporterSources();
+        Assert.SkipWhen(scripts.Count == 0,
             "import_model.py is neither in the build output nor in the sources.");
-        var literals = Regex.Matches(File.ReadAllText(script!), "PackageError\\(\"([^\"]*)\"\\)")
-            .Select(static match => match.Groups[1].Value).ToList();
+        var literals = scripts.SelectMany(script => Regex
+            .Matches(File.ReadAllText(script), "PackageError\\(\"([^\"]*)\"\\)")
+            .Select(static match => match.Groups[1].Value)).ToList();
         Assert.NotEmpty(literals);
-        Assert.Equal([BlendAnimationPresentationAdmission.MatrixBasisReason,
-                "A bounded native hierarchy cannot substitute camera-facing transforms."],
-            literals.Where(static text => text.Contains("camera-facing", StringComparison.Ordinal)));
+        Assert.Equal(new[]
+            {
+                BlendAnimationPresentationAdmission.MatrixBasisReason,
+                "A bounded native hierarchy cannot substitute camera-facing transforms."
+            }.Order(StringComparer.Ordinal),
+            literals.Where(static text => text.Contains("camera-facing", StringComparison.Ordinal))
+                .Order(StringComparer.Ordinal));
         Assert.DoesNotContain("Numeric animation does not admit camera-dependent node presentation.", literals);
         Assert.DoesNotContain("Animated transform ancestry cannot contain camera-dependent transforms.", literals);
     }

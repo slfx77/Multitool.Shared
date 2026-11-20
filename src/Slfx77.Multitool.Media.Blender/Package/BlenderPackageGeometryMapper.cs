@@ -28,12 +28,13 @@ internal static class BlenderPackageGeometryMapper
     /// <param name="cancellationToken">Cancellation checked per mesh and primitive.</param>
     /// <param name="staticArmatures">Complete measured factors, selecting native normal transport for bound vertex normals.</param>
     /// <param name="preparedSkinLanes">Exact completed geometry lanes, or null to use the historical deterministic lowering.</param>
+    /// <param name="readDocumentGeometry">The paired worker obtains the original vertex and topology fields from the source snapshot.</param>
     /// <returns>Mesh manifests in document order.</returns>
     internal static IReadOnlyList<BlenderPackageMeshManifest> Map(ModelDocument document,
         List<BlenderPackageEntry> entries,
         out int primitiveCount, CancellationToken cancellationToken,
         IReadOnlyList<BlendArmatureStaticBounds>? staticArmatures = null,
-        BlendSkinLaneLowering? preparedSkinLanes = null)
+        BlendSkinLaneLowering? preparedSkinLanes = null, bool readDocumentGeometry = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         preparedSkinLanes?.RequireSource(document);
@@ -53,7 +54,7 @@ internal static class BlenderPackageGeometryMapper
                 cancellationToken.ThrowIfCancellationRequested();
                 primitives.Add(MapPrimitive(mesh.Primitives[primitiveIndex], lanes.Emitted(meshIndex, primitiveIndex),
                     meshIndex,
-                    primitiveIndex, entries, normalPalettes?[meshIndex] ?? -1, cancellationToken));
+                    primitiveIndex, entries, normalPalettes?[meshIndex] ?? -1, readDocumentGeometry, cancellationToken));
                 primitiveCount++;
             }
 
@@ -74,6 +75,7 @@ internal static class BlenderPackageGeometryMapper
     /// <param name="primitiveIndex">The primitive index within the mesh.</param>
     /// <param name="entries">The ordered stream plan to append to.</param>
     /// <param name="normalPaletteSize">The smallest measured bound palette, or -1 without native normal transport.</param>
+    /// <param name="readDocumentGeometry">Whether original vertex and topology values are read directly by the worker.</param>
     /// <param name="token">Cancels original normal-stream validation.</param>
     /// <returns>The primitive manifest referencing every planned stream.</returns>
     /// <exception cref="InvalidDataException">
@@ -82,34 +84,45 @@ internal static class BlenderPackageGeometryMapper
     /// </exception>
     private static BlenderPackagePrimitiveManifest MapPrimitive(ScenePrimitive primitive,
         SceneSkinInfluences? influences,
-        int meshIndex, int primitiveIndex, List<BlenderPackageEntry> entries, int normalPaletteSize, CancellationToken token)
+        int meshIndex, int primitiveIndex, List<BlenderPackageEntry> entries, int normalPaletteSize,
+        bool readDocumentGeometry, CancellationToken token)
     {
         var label = "mesh " + Invariant(meshIndex) + " primitive " + Invariant(primitiveIndex);
         var vertices = primitive.Vertices;
         var vertexCount = vertices.Count;
-        if (vertexCount == 0) Fail("The " + label + " has no vertices.");
+        if (vertexCount == 0)
+        {
+            Fail("The " + label + " has no vertices.");
+        }
+
         var indices = primitive.Indices;
         if (indices.Count == 0 || indices.Count % 3 != 0)
+        {
             Fail("The " + label + " requires complete nonempty triangle index triples.");
+        }
 
-        var position = AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "position"), Float32Name, 3,
-            vertexCount,
-            (stream, token) => BlenderPackageStreams.WritePositionsAsync(stream, vertices, token));
-        var normal = AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "normal"), Float32Name, 3, vertexCount,
-            (stream, token) => BlenderPackageStreams.WriteNormalsAsync(stream, vertices, token));
+        var firstEntry = entries.Count;
+        var position = readDocumentGeometry ? null :
+            AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "position"), Float32Name, 3, vertexCount,
+                (stream, token) => BlenderPackageStreams.WritePositionsAsync(stream, vertices, token));
+        var normal = readDocumentGeometry ? null :
+            AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "normal"), Float32Name, 3, vertexCount,
+                (stream, token) => BlenderPackageStreams.WriteNormalsAsync(stream, vertices, token));
         var primaryColor = BlendPrimaryColor.Stream(primitive);
         Func<Stream, CancellationToken, ValueTask> writeColors = primaryColor is null
             ? (stream, token) => BlenderPackageStreams.WriteColorsAsync(stream, vertices, token)
             : (stream, token) => BlenderPackageStreams.WriteVector4Async(stream,
                 new BlenderPackagePrimaryColors(primitive, primaryColor), token);
-        var color = AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "color"), Float32Name, 4, vertexCount,
-            writeColors);
+        var color = readDocumentGeometry && primaryColor is null ? null :
+            AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "color"), Float32Name, 4, vertexCount, writeColors);
 
-        var uv = new List<BlenderPackageStreamManifest>(1 + primitive.AdditionalTextureCoordinates.Count)
+        var uv = new List<BlenderPackageStreamManifest>(1 + primitive.AdditionalTextureCoordinates.Count);
+        if (!readDocumentGeometry)
         {
-            AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "uv0"), Float32Name, 2, vertexCount,
-                (stream, token) => BlenderPackageStreams.WriteTextureCoordinatesAsync(stream, vertices, token))
-        };
+            uv.Add(AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "uv0"), Float32Name, 2, vertexCount,
+                (stream, token) => BlenderPackageStreams.WriteTextureCoordinatesAsync(stream, vertices, token)));
+        }
+
         for (var set = 0; set < primitive.AdditionalTextureCoordinates.Count; set++)
         {
             var values = primitive.AdditionalTextureCoordinates[set].Values;
@@ -128,12 +141,12 @@ internal static class BlenderPackageGeometryMapper
                 (stream, token) => BlenderPackageStreams.WriteVector4Async(stream, values, token));
         }
 
-        var indexStream = AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "indices"), Int32Name, 1,
-            indices.Count,
-            (stream, token) => BlenderPackageStreams.WriteInt32Async(stream, indices, token));
+        var indexStream = readDocumentGeometry ? null :
+            AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "indices"), Int32Name, 1, indices.Count,
+                (stream, token) => BlenderPackageStreams.WriteInt32Async(stream, indices, token));
 
         BlenderPackageFacesManifest? faces = null;
-        if (primitive.Faces is { } faceList)
+        if (!readDocumentGeometry && primitive.Faces is { } faceList)
         {
             var sizes = faceList.FaceSizes;
             var corners = faceList.CornerIndices;
@@ -151,10 +164,13 @@ internal static class BlenderPackageGeometryMapper
         {
             var values = pointIndices.Values;
             RequireParallel(values.Count, vertexCount, "point indices", label);
-            var pointStream = AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "points"), Int32Name, 1,
-                values.Count,
-                (stream, token) => BlenderPackageStreams.WriteInt32Async(stream, values, token));
-            points = new BlenderPackagePointsManifest(pointIndices.PointCount, pointStream);
+            if (!readDocumentGeometry)
+            {
+                var pointStream = AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "points"), Int32Name, 1,
+                    values.Count,
+                    (stream, token) => BlenderPackageStreams.WriteInt32Async(stream, values, token));
+                points = new BlenderPackagePointsManifest(pointIndices.PointCount, pointStream);
+            }
         }
 
         BlenderPackageInfluencesManifest? influenceManifest = null;
@@ -245,7 +261,10 @@ internal static class BlenderPackageGeometryMapper
                 Name(stream.ColorSpaceProvenance), stream.ColorSpaceEvidence, manifest));
         }
 
-        entries[^1] = entries[^1] with { EndsPrimitive = true };
+        if (entries.Count > firstEntry)
+        {
+            entries[^1] = entries[^1] with { EndsPrimitive = true };
+        }
         var provenance = primitive.NormalProvenance is { } normalProvenance
             ? new BlenderPackageNormalProvenanceManifest(Name(normalProvenance.Kind), normalProvenance.RuleId)
             : null;

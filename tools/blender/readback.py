@@ -41,6 +41,7 @@ import base64
 import hashlib
 import json
 import os
+import runpy
 import struct
 import sys
 import zipfile
@@ -936,7 +937,9 @@ def _source_transport(bpy, entries, wrapper):
         raise ValueError("unsupported saved transport envelope")
     manifest, sections = wrapper["manifest"], wrapper["sections"]
     if (not isinstance(manifest, dict) or type(manifest.get("packageVersion")) is not int
-            or not 2 <= manifest["packageVersion"] <= 18 or not isinstance(sections, dict)
+            or not (2 <= manifest["packageVersion"] <= 18 or
+                    (manifest["packageVersion"] == 20 and manifest.get("packageType") == "multitool.blender-direct-rig/1"))
+            or not isinstance(sections, dict)
             or not {"meshes", "fidelity"} <= set(sections) <= {
                 "meshes", "fidelity", "materials", "images", "nativeStates", "scenes", "layerSets", "samplers", "cameras"}
             or any(manifest.get(section) != [] for section in sections)):
@@ -1033,7 +1036,17 @@ def _source_geometry(bpy, entries, manifest, include_values):
     """Read original ordered faces/corners and every original attribute declaration independently of native meshes."""
     result = []
     value_budget = [SOURCE_CARRIER_MAXIMUM_VALUES, 16 * 1024 * 1024]
-    for mesh_index, mesh in enumerate(manifest.get("meshes") or []):
+    meshes = manifest.get("meshes") or []
+    rows = None
+    if "readDocumentGeometry" in manifest:
+        version = manifest.get("sourceSnapshotSchemaVersion")
+        if (manifest["readDocumentGeometry"] is not True or version not in (1, 2)
+                or manifest.get("sourceSnapshotPath") != "source/model-document.json"):
+            raise ValueError("invalid canonical geometry source")
+        path = "source/model-document.structure.bin" if version == 2 else manifest["sourceSnapshotPath"]
+        helpers = runpy.run_path(os.path.join(os.path.dirname(__file__), "document_stream_readback.py"))
+        rows = helpers["document_rows"](_source_carrier_chunks(bpy, entries[path]), meshes, include_values, value_budget)
+    for mesh_index, mesh in enumerate(meshes):
         for primitive_index, primitive in enumerate(mesh.get("primitives") or []):
             streams = {}
 
@@ -1048,11 +1061,23 @@ def _source_geometry(bpy, entries, manifest, include_values):
                     for index, child in enumerate(value):
                         visit(child, path + "/" + str(index))
 
-            visit(primitive, "")
-            faces = primitive.get("faces")
+            if rows is None:
+                visit(primitive, "")
+                point_count = (primitive.get("points") or {}).get("pointCount")
+            else:
+                row = next(rows, None)
+                if row is None or row[:2] != (mesh_index, primitive_index):
+                    raise ValueError("original ModelDocument has different mesh or primitive ordering")
+                streams, point_count = row[2:]
+                for key, value in primitive.items():
+                    if key == "uv":
+                        for index, uv in enumerate(value, start=1):
+                            visit(uv, "uv/" + str(index))
+                    else:
+                        visit(value, key)
             ordered_faces = None
-            corner_stream = streams["faces/corners" if faces is not None else "indices"]
             size_stream = streams.get("faces/sizes")
+            corner_stream = streams["faces/corners" if size_stream is not None else "indices"]
             if "values" in corner_stream and (size_stream is None or "values" in size_stream):
                 corners = [row[0] for row in corner_stream["values"]]
                 sizes = ([row[0] for row in size_stream["values"]] if size_stream is not None
@@ -1065,7 +1090,9 @@ def _source_geometry(bpy, entries, manifest, include_values):
                     offset += size
             result.append({"meshIndex": mesh_index, "primitiveIndex": primitive_index,
                            "meshName": mesh.get("name"), "primitive": primitive,
-                           "orderedFaces": ordered_faces, "streams": streams})
+                           "orderedFaces": ordered_faces, "pointCount": point_count, "streams": streams})
+    if rows is not None and next(rows, None) is not None:
+        raise ValueError("original ModelDocument contains additional geometry")
     return result
 
 
@@ -1331,6 +1358,51 @@ def _source_snapshot_v2(bpy, entries, path, include_values, expected_source_dump
     return result
 
 
+def _source_document_scenes(bpy, entries, manifest, failures):
+    """Recover the original scene declarations independently from saved Text chunks."""
+    if "readDocumentSceneHeader" not in manifest:
+        return
+    if manifest["readDocumentSceneHeader"] is not True or manifest.get("sourceSnapshotSchemaVersion") not in (1, 2):
+        raise ValueError("invalid source document scene declaration")
+    if manifest.get("scenes") or any(key in manifest for key in ("name", "sourceFormat", "sourceIdentity")):
+        failures.append("saved manifest duplicates source document scene values")
+    path = ("source/model-document.structure.bin" if manifest["sourceSnapshotSchemaVersion"] == 2
+            else manifest["sourceSnapshotPath"])
+    prefix = bytearray()
+    # The compact schema-1 dump orders scenes immediately before nodes. Quotes inside a source
+    # string (including scene extrasJson) are escaped and cannot make this member delimiter.
+    delimiter = b',"nodes":'
+    for chunk in _source_carrier_chunks(bpy, entries[path]):
+        start = max(0, len(prefix) - len(delimiter) + 1)
+        prefix.extend(chunk)
+        end = prefix.find(delimiter, start)
+        if end >= 0:
+            prefix[end:] = b"}}"
+            break
+    else:
+        raise ValueError("original document has no complete scene header")
+    root = json.loads(prefix)
+    if root.get("schemaVersion") != 1:
+        raise ValueError("invalid original document scene header version")
+    document = root["document"]
+
+    def display(value):
+        if isinstance(value, dict) and value.get("encoding") == "utf16le":
+            return base64.b64decode(value["codeUnits"], validate=True).decode("utf-16-le", errors="replace")
+        if value is None or isinstance(value, str):
+            return value
+        raise ValueError("invalid original scene text")
+
+    scenes = []
+    for scene in document["scenes"]:
+        row = {"name": display(scene["name"]), "rootNodes": scene["rootNodeIndices"]}
+        if scene["extrasJson"] is not None:
+            row["extras"] = json.loads(display(scene["extrasJson"]))
+        scenes.append(row)
+    manifest.update(name=display(document["name"]), sourceIdentity=display(document["sourceIdentity"]),
+                    sourceFormat=display(document["sourceFormat"]), scenes=scenes)
+
+
 def _source_snapshot(bpy, entries, manifest, include_values, expected_source_dump, failures):
     """Compare recovered original source bytes independently of native package projections and carrier hashes."""
     path = manifest.get("sourceSnapshotPath")
@@ -1432,6 +1504,7 @@ def read_source_carrier(bpy, include_values=False, expected_package=None, expect
                 count += 1
             digest.update(b"]")
             result["sourceFidelity"] = {"rowCount": count, "orderedSemanticSha256": digest.hexdigest()}
+        _source_document_scenes(bpy, entries, manifest, result["failures"])
         result.update({"sourceIdentity": manifest.get("sourceIdentity"), "sourceFormat": manifest.get("sourceFormat"),
                        "geometry": _source_geometry(bpy, entries, manifest, include_values),
                        "materials": manifest.get("materials") or [], "images": manifest.get("images") or [],

@@ -2,6 +2,7 @@
 """Check original normal-slot admission and corner correspondence without executing Blender."""
 
 import ast
+from importer_sources import parse_source
 import copy
 from contextlib import ExitStack
 import io
@@ -69,7 +70,7 @@ class NormalInfluenceTests(unittest.TestCase):
     def setUp(self):
         self.module = load_functions()
         path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
-        tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+        tree = parse_source(path)
         names = {"_stream_path", "_reversed_corner_order", "_faces_without_repeated_vertices"}
         selected = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
         exec(compile(ast.Module(body=selected, type_ignores=[]), str(path), "exec"), self.module)

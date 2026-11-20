@@ -1,6 +1,7 @@
 """Check the real coat graph and version envelope without running Blender or claiming rendered equivalence."""
 
 import ast
+from importer_sources import parse_source
 import copy
 from pathlib import Path
 import types
@@ -15,7 +16,7 @@ def coat_functions():
     """Extend the maintained material boundary with the actual independent coat implementation."""
     module = _load_functions()
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
-    parsed = ast.parse(path.read_text(encoding="utf-8-sig"))
+    parsed = parse_source(path)
     names = {"_clearcoat_surface", "_clearcoat_declared", "_clearcoat_limitation", "_clearcoat_layer_projection",
              "_first_chain_uv_set", "_binding_uv_set", "_optional_int"}
     nodes = [n for n in parsed.body if isinstance(n, ast.FunctionDef) and n.name in names]
@@ -45,7 +46,7 @@ class ClearcoatTests(unittest.TestCase):
 
     def test_saved_carrier_binding_inventory_includes_independent_coat_slots(self):
         path = Path(__file__).resolve().parents[3] / "tools/blender/readback.py"
-        parsed = ast.parse(path.read_text(encoding="utf-8-sig"))
+        parsed = parse_source(path)
         names = {"_source_material_bindings", "_source_required_bindings"}
         nodes = [n for n in parsed.body if isinstance(n, ast.FunctionDef) and n.name in names]
         self.assertEqual(names, {n.name for n in nodes})

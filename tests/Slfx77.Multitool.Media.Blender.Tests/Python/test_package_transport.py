@@ -2,6 +2,7 @@
 """Exercise actual transport helpers and independent saved-byte readback without Blender or the SDK."""
 
 import ast
+from importer_sources import parse_source
 import base64
 import copy
 import hashlib
@@ -22,7 +23,7 @@ READBACK = ROOT / "tools/blender/readback.py"
 
 
 def load(path, names, namespace):
-    parsed = ast.parse(path.read_text(encoding="utf-8-sig"))
+    parsed = parse_source(path)
     selected, found = [], set()
     for node in parsed.body:
         if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names:

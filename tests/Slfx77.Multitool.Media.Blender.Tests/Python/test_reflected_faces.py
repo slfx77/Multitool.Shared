@@ -7,6 +7,7 @@ real Blender integration checks.
 """
 
 import ast
+from importer_sources import parse_source
 import copy
 from pathlib import Path
 import types
@@ -20,7 +21,7 @@ CONSTANTS = {"CULL_MODES", "FACE_WINDINGS", "STENCIL_DRAW_MODES"}
 
 def _load_functions(boundaries):
     """Load the real policy and culling resolver with only Blender construction surfaces replaced."""
-    parsed = ast.parse(IMPORTER.read_text(encoding="utf-8-sig"), filename=str(IMPORTER))
+    parsed = parse_source(IMPORTER)
     selected, found = [], set()
     for node in parsed.body:
         if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in FUNCTIONS:

@@ -37,8 +37,8 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// </remarks>
 public sealed record BlenderPackageManifest(
     int PackageVersion,
-    string Name,
-    string SourceFormat,
+    string? Name,
+    string? SourceFormat,
     string? SourceIdentity,
     BlenderPackageUnitsManifest Units,
     BlenderPackageBasisManifest Basis,
@@ -62,6 +62,12 @@ public sealed record BlenderPackageManifest(
 {
     /// <summary>Version of Core's exact original ModelDocument snapshot, independent of native package evaluation.</summary>
     public int? SourceSnapshotSchemaVersion { get; init; }
+
+    /// <summary>Present only in a paired worker job whose scene definitions and identity come from the source snapshot.</summary>
+    public bool? ReadDocumentSceneHeader { get; init; }
+
+    /// <summary>When true, the worker uses the original primitive's vertices, triangle indices, polygon and point topology.</summary>
+    public bool? ReadDocumentGeometry { get; init; }
 
     /// <summary>The package member containing the original immutable writer-input values and retained source bytes.</summary>
     public string? SourceSnapshotPath { get; init; }

@@ -41,11 +41,11 @@ public sealed class BlendSourceCarrierIntegrationTests
         summary = {"sourceIdentity": baseline["sourceIdentity"], "faces": source["orderedFaces"],
                    "faceValues": source["streams"]["attributes/0/stream"]["values"],
                    "cornerValues": source["streams"]["attributes/1/stream"]["values"],
-                   "pointCount": source["primitive"]["points"]["pointCount"],
+                   "pointCount": source["pointCount"],
                    "nativeFaces": len(mesh.polygons), "materialCount": len(baseline["materials"]),
                    "imageCount": len(baseline["images"]), "failures": baseline["failures"],
                    "sourceDocument": baseline["sourceSnapshot"]["document"], "policyControls": policy_controls}
-        cases = ["same-count-corners", "face-attribute", "corner-attribute", "unused-surface-map",
+        cases = ["duplicate-corner-source", "face-attribute", "corner-attribute", "unused-surface-map",
                  "unused-image-bytes", "source-identity", "unused-material-owner", "unbound-image-owner",
                  "native-unused-image-map", "invented-mesh-binding", "aggregate-limit", "duplicate-chunk",
                  "original-image-bytes", "original-corners", "original-attribute", "palette-bytes",
@@ -73,12 +73,9 @@ public sealed class BlendSourceCarrierIntegrationTests
                 entry["sha256"] = hashlib.sha256(data).hexdigest()
             manifest = json.loads(get("manifest.json"))
             primitive = manifest["meshes"][0]["primitives"][0]
-            if case == "same-count-corners":
-                path = primitive["faces"]["corners"]["path"]
-                data = bytearray(get(path))
-                first, second = bytes(data[:4]), bytes(data[4:8])
-                data[:4], data[4:8] = second, first
-                put(path, data)
+            if case == "duplicate-corner-source":
+                primitive["faces"] = {"faceCount": 2, "cornerCount": 7}
+                put("manifest.json", json.dumps(manifest, separators=(",", ":")).encode("utf-8"))
             elif case in ("face-attribute", "corner-attribute"):
                 attribute = 0 if case == "face-attribute" else 1
                 path = primitive["attributes"][attribute]["stream"]["path"]
@@ -175,7 +172,15 @@ public sealed class BlendSourceCarrierIntegrationTests
         cancellation.CancelAfter(TimeSpan.FromMinutes(4));
         var token = cancellation.Token;
         using var tree = new BlendTestTree();
-        var writer = BlendTestWriter.Create(tree);
+        var packagePath = Path.Combine(tree.OutputDirectory, "original.zip");
+        var writer = new ModelBlendWriter(tree.Settings)
+        {
+            RunOverride = (settings, package, staged, runToken) =>
+            {
+                File.Copy(package, packagePath);
+                return BlenderRun.RunAsync(settings, package, staged, runToken);
+            }
+        };
         var options = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["blender"] = executable, ["blender-memory"] = "2", ["blender-timeout"] = "2"
@@ -188,8 +193,6 @@ public sealed class BlendSourceCarrierIntegrationTests
             ModelDocumentJsonWriter.Write(original, document, token);
         }
         var plan = writer.Plan(document, environment, BlendTestWriter.Options(bag: options), token);
-        var packagePath = Path.Combine(tree.OutputDirectory, "original.zip");
-        await ModelBlendWriter.WritePackageAsync(plan, packagePath, token);
         var blendPath = Path.Combine(tree.OutputDirectory, "source.blend");
         var result = await writer.WriteAsync(new ModelWriteRequest(plan, blendPath), token);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
@@ -242,7 +245,9 @@ public sealed class BlendSourceCarrierIntegrationTests
                     failure.GetString() == "original ModelDocument bytes differ" ||
                     failure.GetString()!.StartsWith("original package bytes differ:", StringComparison.Ordinal));
             });
-        Assert.All(mutations.Where(mutation => mutation.Name is "same-count-corners" or "face-attribute" or
+        Assert.Contains(mutations.Single(mutation => mutation.Name == "duplicate-corner-source").Value.EnumerateArray(),
+            failure => failure.GetString()!.Contains("duplicate geometry", StringComparison.Ordinal));
+        Assert.All(mutations.Where(mutation => mutation.Name is "face-attribute" or
                 "corner-attribute" or "unused-surface-map" or "unused-image-bytes" or "source-identity"),
             mutation => Assert.Contains(mutation.Value.EnumerateArray(), failure =>
                 failure.GetString()!.StartsWith("original package bytes differ:", StringComparison.Ordinal)));

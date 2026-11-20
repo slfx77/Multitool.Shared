@@ -9,6 +9,7 @@ classifier, loaders, sample binding and native-owner lookup come from the actual
 """
 
 import ast
+from importer_sources import parse_source
 import os
 from pathlib import Path
 import tempfile
@@ -27,7 +28,7 @@ CONSTANTS = frozenset({"ALPHA_MODES", "BLEND_INPUTS", "BLEND_OPERATIONS", "_BLEN
 
 def _load_functions(fake_bpy):
     """Compile selected real definitions, including enum parsing and the structural blend classifier."""
-    parsed = ast.parse(IMPORTER.read_text(encoding="utf-8-sig"), filename=str(IMPORTER))
+    parsed = parse_source(IMPORTER)
     selected, found = [], set()
     for node in parsed.body:
         if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in FUNCTIONS:

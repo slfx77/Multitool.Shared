@@ -31,6 +31,7 @@ public sealed class BlendCameraIntegrationTests
                                                            "translation": list(obj.matrix_world.translation),
                                                            "projection": [projection[0][0], projection[1][1]]})
                                           payload = {"background": bpy.app.background, "noInventedActiveCamera": bpy.context.scene.camera is None,
+                                                     "scenes": json.loads(bpy.context.scene["mt_scenes"]),
                                                      "sharedData": instances[0].data == instances[1].data, "instances": rows,
                                                      "data": [{"index": item["mt_camera_index"], "near": item.clip_start, "far": item.clip_end,
                                                                "aspect": item.get("mt_camera_aspect_ratio"), "fakeUser": item.use_fake_user,
@@ -77,7 +78,10 @@ public sealed class BlendCameraIntegrationTests
                      "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
                      blendPath, receiptPath
                  })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender camera readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -89,6 +93,9 @@ public sealed class BlendCameraIntegrationTests
         using var receipt = JsonDocument.Parse(await File.ReadAllBytesAsync(receiptPath, token));
         var root = receipt.RootElement;
         Assert.True(root.GetProperty("background").GetBoolean());
+        var scene = Assert.Single(root.GetProperty("scenes").EnumerateArray());
+        Assert.Equal("scene", scene.GetProperty("name").GetString());
+        Assert.Equal(new[] { 0, 2, 3 }, scene.GetProperty("rootNodes").EnumerateArray().Select(node => node.GetInt32()));
         Assert.True(root.GetProperty("noInventedActiveCamera").GetBoolean());
         Assert.True(root.GetProperty("sharedData").GetBoolean());
         Assert.Equal(3, root.GetProperty("data").GetArrayLength());

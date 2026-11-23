@@ -16,17 +16,6 @@ internal static class BlenderPackageTransport
     private const int PageTargetBytes = 1024 * 1024;
     private const int ChunkBytes = 65536;
 
-    /// <summary>One exact logical stream range; the original six-field descriptor remains authoritative.</summary>
-    private sealed record Range(string Path, long Offset, long ByteLength);
-
-    /// <summary>One ordered section page, written from the original immutable typed rows.</summary>
-    private sealed record Page(string Section, string Path, int First, int Count, long ByteLength,
-        Func<Stream, CancellationToken, ValueTask> Write);
-
-    /// <summary>The admitted physical write callbacks and their exact byte lengths.</summary>
-    internal sealed record Plan(BlenderPackageTransportMeasurement Measurement,
-        IReadOnlyList<BlenderPackageEntry> Entries, IReadOnlyList<long> EntryLengths);
-
     /// <summary>Counts one existing deferred writer under its unchanged independent byte allowance.</summary>
     private static async ValueTask<long> MeasureAsync(Func<Stream, CancellationToken, ValueTask> write,
         long maximum, CancellationToken token)
@@ -39,21 +28,33 @@ internal static class BlenderPackageTransport
 
     /// <summary>Uses the existing generated serializer, including exact raw JSON and numeric converters.</summary>
     private static ValueTask WriteJsonAsync<T>(Stream destination, T value, JsonTypeInfo<T> type,
-        CancellationToken token) => new(JsonSerializer.SerializeAsync(destination, value, type, token));
+        CancellationToken token)
+    {
+        return new(JsonSerializer.SerializeAsync(destination, value, type, token));
+    }
 
     /// <summary>Counts a remaining typed array exactly, without decoding or retaining its serialized rows.</summary>
     private static async Task<long> MeasureRowsAsync<T>(IReadOnlyList<T>? rows, JsonTypeInfo<T> type,
         CancellationToken token)
     {
-        if (rows is null) return 0; // Omitted optional member, distinct from an empty array.
+        if (rows is null)
+        {
+            return 0; // Omitted optional member, distinct from an empty array.
+        }
+
         long bytes = 2;
         for (var index = 0; index < rows.Count; index++)
         {
             var row = rows[index];
-            if (index > 0) bytes++;
+            if (index > 0)
+            {
+                bytes++;
+            }
+
             bytes += await MeasureAsync((stream, ct) => WriteJsonAsync(stream, row, type, ct),
                 BlenderPackageSourceSnapshot.MaximumBytes - bytes, token).ConfigureAwait(false);
         }
+
         return bytes;
     }
 
@@ -82,29 +83,44 @@ internal static class BlenderPackageTransport
                 count = 0;
                 length = overhead;
             }
+
             length += (count > 0 ? 1 : 0) + bytes;
             count++;
         }
-        if (count > 0) AddPage(first, count, length);
+
+        if (count > 0)
+        {
+            AddPage(first, count, length);
+        }
 
         void AddPage(int start, int rowCount, long byteLength)
         {
             if (byteLength > BlenderPackageSourceSnapshot.MaximumJsonBytes)
+            {
                 throw new NotSupportedException("A Blender semantic row exceeds the unchanged 4 MiB JSON page limit.");
-            var path = "metadata/" + section + "-" + (pageIndex++).ToString("D4", CultureInfo.InvariantCulture) + ".json";
+            }
+
+            var path = "metadata/" + section + "-" + (pageIndex++).ToString("D4", CultureInfo.InvariantCulture) +
+                       ".json";
             pages.Add(new Page(section, path, start, rowCount, byteLength, async (stream, ct) =>
             {
                 // Serialize each original row directly through its exact measured allowance;
                 // neither a row nor a whole page is first expanded into a JSON buffer.
-                await stream.WriteAsync(System.Text.Encoding.UTF8.GetBytes("{\"" + section + "\":["), ct).ConfigureAwait(false);
+                await stream.WriteAsync(System.Text.Encoding.UTF8.GetBytes("{\"" + section + "\":["), ct)
+                    .ConfigureAwait(false);
                 for (var ordinal = start; ordinal < start + rowCount; ordinal++)
                 {
                     ct.ThrowIfCancellationRequested();
-                    if (ordinal > start) stream.WriteByte((byte)',');
+                    if (ordinal > start)
+                    {
+                        stream.WriteByte((byte)',');
+                    }
+
                     using var measured = new BlenderPackageMeasuredWriteStream(stream, rowLengths[ordinal], ct);
                     await WriteJsonAsync(measured, rows[ordinal], type, ct).ConfigureAwait(false);
                     measured.VerifyComplete();
                 }
+
                 await stream.WriteAsync("]}"u8.ToArray(), ct).ConfigureAwait(false);
             }));
         }
@@ -114,18 +130,32 @@ internal static class BlenderPackageTransport
     private static async ValueTask WriteManifestAsync(Stream stream, BlenderPackageManifest header,
         IReadOnlyList<Page> pages, CancellationToken token)
     {
-        await stream.WriteAsync("{\"packageVersion\":19,\"transportVersion\":1,\"manifest\":"u8.ToArray(), token).ConfigureAwait(false);
-        await WriteJsonAsync(stream, header, BlenderPackageJsonContext.Default.BlenderPackageManifest, token).ConfigureAwait(false);
+        await stream.WriteAsync("{\"packageVersion\":19,\"transportVersion\":1,\"manifest\":"u8.ToArray(), token)
+            .ConfigureAwait(false);
+        await WriteJsonAsync(stream, header, BlenderPackageJsonContext.Default.BlenderPackageManifest, token)
+            .ConfigureAwait(false);
         await stream.WriteAsync(",\"sections\":"u8.ToArray(), token).ConfigureAwait(false);
         using var writer = new Utf8JsonWriter(stream);
         writer.WriteStartObject();
-        foreach (var section in new[] { "meshes", "fidelity", "materials", "images", "nativeStates", "scenes", "layerSets", "samplers", "cameras" })
+        foreach (var section in new[]
+                 {
+                     "meshes", "fidelity", "materials", "images", "nativeStates", "scenes", "layerSets", "samplers",
+                     "cameras"
+                 })
         {
-            if (section is not ("meshes" or "fidelity") && !pages.Any(page => page.Section == section)) continue;
+            if (section is not ("meshes" or "fidelity") && !pages.Any(page => page.Section == section))
+            {
+                continue;
+            }
+
             writer.WriteStartArray(section);
             foreach (var page in pages)
             {
-                if (page.Section != section) continue;
+                if (page.Section != section)
+                {
+                    continue;
+                }
+
                 token.ThrowIfCancellationRequested();
                 writer.WriteStartObject();
                 writer.WriteString("path", page.Path);
@@ -135,8 +165,10 @@ internal static class BlenderPackageTransport
                 writer.WriteEndObject();
                 await writer.FlushAsync(token).ConfigureAwait(false);
             }
+
             writer.WriteEndArray();
         }
+
         writer.WriteEndObject();
         await writer.FlushAsync(token).ConfigureAwait(false);
         await stream.WriteAsync(",\"streamRanges\":\"streams/ranges.json\"}"u8.ToArray(), token).ConfigureAwait(false);
@@ -162,6 +194,7 @@ internal static class BlenderPackageTransport
             writer.WriteEndArray();
             await writer.FlushAsync(token).ConfigureAwait(false);
         }
+
         writer.WriteEndArray();
         writer.WriteEndObject();
         await writer.FlushAsync(token).ConfigureAwait(false);
@@ -171,13 +204,14 @@ internal static class BlenderPackageTransport
     internal static async Task<Plan?> RequiredAsync(BlenderPackageLayout layout, CancellationToken token,
         IProgress<ModelWriteProgress>? progress)
     {
-        var paths = new[] { BlenderPackageWriter.ManifestEntryName }.Concat(layout.Streams.Select(static entry => entry.Path))
+        var paths = new[] { BlenderPackageWriter.ManifestEntryName }
+            .Concat(layout.Streams.Select(static entry => entry.Path))
             .Concat(layout.Images.Select(static entry => entry.Path)).ToArray();
         try
         {
             var budget = new BlenderPackageSourceSnapshot.Budget(paths, token);
             await MeasureAsync((stream, ct) => WriteJsonAsync(stream, layout.Manifest,
-                BlenderPackageJsonContext.Default.BlenderPackageManifest, ct),
+                    BlenderPackageJsonContext.Default.BlenderPackageManifest, ct),
                 BlenderPackageSourceSnapshot.MaximumJsonBytes, token).ConfigureAwait(false);
             // For an aggregate admitted by the existing 128 MiB cap, ceil-per-entry chunk counts
             // are at most total/64KiB plus member count. Only the narrow uncertain index case
@@ -187,13 +221,18 @@ internal static class BlenderPackageTransport
             if (maximumIndex > BlenderPackageSourceSnapshot.MaximumJsonBytes)
             {
                 using (var bounded = budget.Borrow(Stream.Null, token, BlenderPackageSourceSnapshot.MaximumJsonBytes))
-                    await WriteJsonAsync(bounded, layout.Manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest, token).ConfigureAwait(false);
+                {
+                    await WriteJsonAsync(bounded, layout.Manifest,
+                        BlenderPackageJsonContext.Default.BlenderPackageManifest, token).ConfigureAwait(false);
+                }
+
                 foreach (var entry in layout.Streams.Concat(layout.Images))
                 {
                     using var bounded = budget.Borrow(Stream.Null, token);
                     await entry.Write(bounded, token).ConfigureAwait(false);
                 }
             }
+
             return null;
         }
         catch (NotSupportedException)
@@ -211,16 +250,22 @@ internal static class BlenderPackageTransport
         token.ThrowIfCancellationRequested();
         var original = layout.Manifest;
         var semanticBytes = await MeasureAsync((stream, ct) => WriteJsonAsync(stream, original,
-            BlenderPackageJsonContext.Default.BlenderPackageManifest, ct),
+                BlenderPackageJsonContext.Default.BlenderPackageManifest, ct),
             BlenderPackageSourceSnapshot.MaximumBytes, token).ConfigureAwait(false);
         var pages = new List<Page>();
         await AddPagesAsync(pages, "meshes", original.Meshes,
             BlenderPackageJsonContext.Default.BlenderPackageMeshManifest, token).ConfigureAwait(false);
         await AddPagesAsync(pages, "fidelity", original.Fidelity,
             BlenderPackageJsonContext.Default.BlenderPackageFidelityManifest, token).ConfigureAwait(false);
-        var header = original with { Meshes = Array.Empty<BlenderPackageMeshManifest>(), Fidelity = Array.Empty<BlenderPackageFidelityManifest>() };
-        Func<Stream, CancellationToken, ValueTask> manifestWrite = (stream, ct) => WriteManifestAsync(stream, header, pages, ct);
-        var inlineHeaderBytes = await MeasureAsync(manifestWrite, BlenderPackageSourceSnapshot.MaximumBytes, token).ConfigureAwait(false);
+        var header = original with
+        {
+            Meshes = Array.Empty<BlenderPackageMeshManifest>(),
+            Fidelity = Array.Empty<BlenderPackageFidelityManifest>()
+        };
+        Func<Stream, CancellationToken, ValueTask> manifestWrite = (stream, ct) =>
+            WriteManifestAsync(stream, header, pages, ct);
+        var inlineHeaderBytes = await MeasureAsync(manifestWrite, BlenderPackageSourceSnapshot.MaximumBytes, token)
+            .ConfigureAwait(false);
         var manifestBytes = inlineHeaderBytes;
         if (manifestBytes > BlenderPackageSourceSnapshot.MaximumJsonBytes)
         {
@@ -230,9 +275,15 @@ internal static class BlenderPackageTransport
                 BlenderPackageJsonContext.Default.BlenderPackageMaterialManifest, token).ConfigureAwait(false);
             await AddPagesAsync(pages, "images", original.Images,
                 BlenderPackageJsonContext.Default.BlenderPackageImageManifest, token).ConfigureAwait(false);
-            header = header with { Materials = Array.Empty<BlenderPackageMaterialManifest>(), Images = Array.Empty<BlenderPackageImageManifest>() };
-            manifestBytes = await MeasureAsync(manifestWrite, BlenderPackageSourceSnapshot.MaximumBytes, token).ConfigureAwait(false);
+            header = header with
+            {
+                Materials = Array.Empty<BlenderPackageMaterialManifest>(),
+                Images = Array.Empty<BlenderPackageImageManifest>()
+            };
+            manifestBytes = await MeasureAsync(manifestWrite, BlenderPackageSourceSnapshot.MaximumBytes, token)
+                .ConfigureAwait(false);
         }
+
         if (manifestBytes > BlenderPackageSourceSnapshot.MaximumJsonBytes)
         {
             // Diagnose every remaining collection together. Native scene rows can be large even
@@ -240,61 +291,106 @@ internal static class BlenderPackageTransport
             var context = BlenderPackageJsonContext.Default;
             var sizes = new (string Name, long Bytes)[]
             {
-                ("nativeStates", await MeasureRowsAsync(original.NativeStates, context.BlenderPackageNativeStateManifest, token).ConfigureAwait(false)),
-                ("scenes", await MeasureRowsAsync(original.Scenes, context.BlenderPackageSceneManifest, token).ConfigureAwait(false)),
-                ("layerSets", await MeasureRowsAsync(original.LayerSets, context.BlenderPackageLayerSetManifest, token).ConfigureAwait(false)),
-                ("samplers", await MeasureRowsAsync(original.Samplers, context.BlenderPackageSamplerManifest, token).ConfigureAwait(false)),
-                ("cameras", await MeasureRowsAsync(original.Cameras, context.BlenderPackageCameraManifest, token).ConfigureAwait(false)),
-                ("nodes", await MeasureRowsAsync(original.Nodes, context.BlenderPackageNodeManifest, token).ConfigureAwait(false)),
-                ("skins", await MeasureRowsAsync(original.Skins, context.BlenderPackageSkinManifest, token).ConfigureAwait(false)),
-                ("animations", await MeasureRowsAsync(original.Animations, context.BlenderPackageAnimationManifest, token).ConfigureAwait(false)),
-                ("animationSources", await MeasureRowsAsync(original.AnimationSources, context.BlenderPackageAnimationSourceManifest, token).ConfigureAwait(false))
+                ("nativeStates",
+                    await MeasureRowsAsync(original.NativeStates, context.BlenderPackageNativeStateManifest, token)
+                        .ConfigureAwait(false)),
+                ("scenes",
+                    await MeasureRowsAsync(original.Scenes, context.BlenderPackageSceneManifest, token)
+                        .ConfigureAwait(false)),
+                ("layerSets",
+                    await MeasureRowsAsync(original.LayerSets, context.BlenderPackageLayerSetManifest, token)
+                        .ConfigureAwait(false)),
+                ("samplers",
+                    await MeasureRowsAsync(original.Samplers, context.BlenderPackageSamplerManifest, token)
+                        .ConfigureAwait(false)),
+                ("cameras",
+                    await MeasureRowsAsync(original.Cameras, context.BlenderPackageCameraManifest, token)
+                        .ConfigureAwait(false)),
+                ("nodes",
+                    await MeasureRowsAsync(original.Nodes, context.BlenderPackageNodeManifest, token)
+                        .ConfigureAwait(false)),
+                ("skins",
+                    await MeasureRowsAsync(original.Skins, context.BlenderPackageSkinManifest, token)
+                        .ConfigureAwait(false)),
+                ("animations",
+                    await MeasureRowsAsync(original.Animations, context.BlenderPackageAnimationManifest, token)
+                        .ConfigureAwait(false)),
+                ("animationSources",
+                    await MeasureRowsAsync(original.AnimationSources, context.BlenderPackageAnimationSourceManifest,
+                        token).ConfigureAwait(false))
             };
             foreach (var size in sizes)
+            {
                 progress?.Report(new ModelWriteProgress("package/header/" + size.Name, "bytes", size.Bytes));
+            }
+
             // Only these metadata arrays have existing iteration/index-only consumers. Select
             // their largest exact payloads first, and stop as soon as the original cap admits it.
-            foreach (var size in sizes.Take(5).Where(static size => size.Bytes > 2).OrderByDescending(static size => size.Bytes))
+            foreach (var size in sizes.Take(5).Where(static size => size.Bytes > 2)
+                         .OrderByDescending(static size => size.Bytes))
             {
                 switch (size.Name)
                 {
                     case "nativeStates":
-                        await AddPagesAsync(pages, size.Name, original.NativeStates, context.BlenderPackageNativeStateManifest, token).ConfigureAwait(false);
+                        await AddPagesAsync(pages, size.Name, original.NativeStates,
+                            context.BlenderPackageNativeStateManifest, token).ConfigureAwait(false);
                         header = header with { NativeStates = [] };
                         break;
                     case "scenes":
-                        await AddPagesAsync(pages, size.Name, original.Scenes, context.BlenderPackageSceneManifest, token).ConfigureAwait(false);
+                        await AddPagesAsync(pages, size.Name, original.Scenes, context.BlenderPackageSceneManifest,
+                            token).ConfigureAwait(false);
                         header = header with { Scenes = [] };
                         break;
                     case "layerSets":
-                        await AddPagesAsync(pages, size.Name, original.LayerSets, context.BlenderPackageLayerSetManifest, token).ConfigureAwait(false);
+                        await AddPagesAsync(pages, size.Name, original.LayerSets,
+                            context.BlenderPackageLayerSetManifest, token).ConfigureAwait(false);
                         header = header with { LayerSets = [] };
                         break;
                     case "samplers":
-                        await AddPagesAsync(pages, size.Name, original.Samplers, context.BlenderPackageSamplerManifest, token).ConfigureAwait(false);
+                        await AddPagesAsync(pages, size.Name, original.Samplers, context.BlenderPackageSamplerManifest,
+                            token).ConfigureAwait(false);
                         header = header with { Samplers = [] };
                         break;
                     case "cameras":
-                        await AddPagesAsync(pages, size.Name, original.Cameras!, context.BlenderPackageCameraManifest, token).ConfigureAwait(false);
+                        await AddPagesAsync(pages, size.Name, original.Cameras!, context.BlenderPackageCameraManifest,
+                            token).ConfigureAwait(false);
                         header = header with { Cameras = [] };
                         break;
                 }
-                manifestBytes = await MeasureAsync(manifestWrite, BlenderPackageSourceSnapshot.MaximumBytes, token).ConfigureAwait(false);
-                if (manifestBytes <= BlenderPackageSourceSnapshot.MaximumJsonBytes) break;
+
+                manifestBytes = await MeasureAsync(manifestWrite, BlenderPackageSourceSnapshot.MaximumBytes, token)
+                    .ConfigureAwait(false);
+                if (manifestBytes <= BlenderPackageSourceSnapshot.MaximumJsonBytes)
+                {
+                    break;
+                }
             }
+
             if (manifestBytes > BlenderPackageSourceSnapshot.MaximumJsonBytes)
-                throw new NotSupportedException($"Blender transport remaining header requires {manifestBytes} bytes; the unchanged limit is {BlenderPackageSourceSnapshot.MaximumJsonBytes} bytes. " +
-                    "Exact original collection bytes: " + string.Join(", ", sizes.Select(static size => size.Name + "=" + size.Bytes.ToString(CultureInfo.InvariantCulture))) +
+            {
+                throw new NotSupportedException(
+                    $"Blender transport remaining header requires {manifestBytes} bytes; the unchanged limit is {BlenderPackageSourceSnapshot.MaximumJsonBytes} bytes. " +
+                    "Exact original collection bytes: " + string.Join(", ",
+                        sizes.Select(static size =>
+                            size.Name + "=" + size.Bytes.ToString(CultureInfo.InvariantCulture))) +
                     ". Nodes, skins, animation arrays and scalar document declarations remain inline; no metadata was dropped.");
+            }
         }
 
         var ranges = new List<Range>();
         var geometry = new List<BlenderPackageEntry>();
         BlenderPackageEntry? snapshot = null;
         long snapshotBytes = 0, packedBytes = 0, logicalSnapshotBytes = 0;
-        var identities = new HashSet<string>(StringComparer.Ordinal) { BlenderPackageWriter.ManifestEntryName, PackedPath, RangePath };
+        var identities = new HashSet<string>(StringComparer.Ordinal)
+            { BlenderPackageWriter.ManifestEntryName, PackedPath, RangePath };
         foreach (var page in pages)
-            if (!identities.Add(page.Path)) throw new InvalidDataException("Duplicate Blender transport page identity.");
+        {
+            if (!identities.Add(page.Path))
+            {
+                throw new InvalidDataException("Duplicate Blender transport page identity.");
+            }
+        }
+
         // Metadata counts first, then each original entry: an over-budget source is refused while counting it.
         long total = manifestBytes + pages.Sum(static page => page.ByteLength);
         RequireTotal(total);
@@ -302,13 +398,18 @@ internal static class BlenderPackageTransport
         {
             token.ThrowIfCancellationRequested();
             if (entry.Path.Length > 1024 || !identities.Add(entry.Path))
+            {
                 throw new InvalidDataException("Duplicate or reserved Blender stream identity.");
+            }
+
             if (entry.Path == BlenderPackageSourceSnapshot.EntryName)
             {
                 snapshot = entry;
                 continue; // Count source last so its remaining physical allowance includes all other entries.
             }
-            var length = await MeasureAsync(entry.Write, BlenderPackageSourceSnapshot.MaximumBytes - total, token).ConfigureAwait(false);
+
+            var length = await MeasureAsync(entry.Write, BlenderPackageSourceSnapshot.MaximumBytes - total, token)
+                .ConfigureAwait(false);
             total += length;
             if (entry.Path.StartsWith("streams/", StringComparison.Ordinal))
             {
@@ -316,25 +417,43 @@ internal static class BlenderPackageTransport
                 packedBytes += length;
                 geometry.Add(entry);
             }
-            else throw new InvalidDataException("Unexpected Blender transport stream path.");
+            else
+            {
+                throw new InvalidDataException("Unexpected Blender transport stream path.");
+            }
         }
-        if (snapshot is null) throw new InvalidDataException("The original source snapshot is required by the bounded transport.");
-        Func<Stream, CancellationToken, ValueTask> rangesWrite = (stream, ct) => WriteRangesAsync(stream, ranges, packedBytes, ct);
-        var rangeBytes = await MeasureAsync(rangesWrite, BlenderPackageSourceSnapshot.MaximumJsonBytes, token).ConfigureAwait(false);
+
+        if (snapshot is null)
+        {
+            throw new InvalidDataException("The original source snapshot is required by the bounded transport.");
+        }
+
+        Func<Stream, CancellationToken, ValueTask> rangesWrite = (stream, ct) =>
+            WriteRangesAsync(stream, ranges, packedBytes, ct);
+        var rangeBytes = await MeasureAsync(rangesWrite, BlenderPackageSourceSnapshot.MaximumJsonBytes, token)
+            .ConfigureAwait(false);
         total += rangeBytes;
         RequireTotal(total);
         var imageLengths = new List<long>();
         foreach (var entry in layout.Images)
         {
             if (entry.Path.Length > 1024 || !identities.Add(entry.Path))
+            {
                 throw new InvalidDataException("Duplicate or reserved Blender image identity.");
-            var length = await MeasureAsync(entry.Write, BlenderPackageSourceSnapshot.MaximumBytes - total, token).ConfigureAwait(false);
+            }
+
+            var length = await MeasureAsync(entry.Write, BlenderPackageSourceSnapshot.MaximumBytes - total, token)
+                .ConfigureAwait(false);
             imageLengths.Add(length);
             total += length;
         }
 
         if (total >= BlenderPackageSourceSnapshot.MaximumBytes)
-            throw new NotSupportedException("Blender transport has no remaining allowance for its required source snapshot.");
+        {
+            throw new NotSupportedException(
+                "Blender transport has no remaining allowance for its required source snapshot.");
+        }
+
         BlenderPackageSourceSnapshotPlan? sourcePlan = null;
         try
         {
@@ -348,13 +467,20 @@ internal static class BlenderPackageTransport
                 BlenderPackageSourceSnapshot.MaximumBytes - total, token);
             header = header with { SourceSnapshotSchemaVersion = 2 };
             var previousManifestBytes = manifestBytes;
-            manifestBytes = await MeasureAsync(manifestWrite, BlenderPackageSourceSnapshot.MaximumJsonBytes, token).ConfigureAwait(false);
+            manifestBytes = await MeasureAsync(manifestWrite, BlenderPackageSourceSnapshot.MaximumJsonBytes, token)
+                .ConfigureAwait(false);
             total += manifestBytes - previousManifestBytes;
             snapshotBytes = sourcePlan.PhysicalBytes;
             logicalSnapshotBytes = sourcePlan.LogicalBytes;
             foreach (var part in sourcePlan.Entries.Skip(1))
-                if (!identities.Add(part.Path)) throw new InvalidDataException("Duplicate source snapshot part identity.");
+            {
+                if (!identities.Add(part.Path))
+                {
+                    throw new InvalidDataException("Duplicate source snapshot part identity.");
+                }
+            }
         }
+
         total += snapshotBytes;
         RequireTotal(total);
         progress?.Report(new ModelWriteProgress("package/source/logical", "bytes", logicalSnapshotBytes));
@@ -378,7 +504,10 @@ internal static class BlenderPackageTransport
                     await entry.Write(measured, ct).ConfigureAwait(false);
                     measured.VerifyComplete();
                     if (entry.EndsPrimitive)
-                        progress?.Report(new ModelWriteProgress("package", "primitives", ++primitivesDone, layout.PrimitiveCount));
+                    {
+                        progress?.Report(new ModelWriteProgress("package", "primitives", ++primitivesDone,
+                            layout.PrimitiveCount));
+                    }
                 }
             }, false),
             new(RangePath, rangesWrite, false)
@@ -394,6 +523,7 @@ internal static class BlenderPackageTransport
             entries.InsertRange(1, sourcePlan.Entries);
             lengths.InsertRange(1, sourcePlan.Lengths);
         }
+
         entries.AddRange(pages.Select(static page => new BlenderPackageEntry(page.Path, page.Write, false)));
         lengths.AddRange(pages.Select(static page => page.ByteLength));
         entries.AddRange(layout.Images);
@@ -403,11 +533,19 @@ internal static class BlenderPackageTransport
         var chunks = lengths.Sum(static length => (length + ChunkBytes - 1) / ChunkBytes);
         var indexBound = 128L + entries.Sum(static entry => entry.Path.Length * 6L + 182) + chunks * 48;
         if (chunks > 16384 || indexBound > BlenderPackageSourceSnapshot.MaximumJsonBytes)
-            throw new NotSupportedException("Blender transport preflight exceeds the unchanged carrier chunk/index allowance.");
+        {
+            throw new NotSupportedException(
+                "Blender transport preflight exceeds the unchanged carrier chunk/index allowance.");
+        }
+
         var measurement = new BlenderPackageTransportMeasurement(original.PackageVersion, semanticBytes, manifestBytes,
-            snapshotBytes, packedBytes, imageLengths.Sum(), rangeBytes, pages.Select(static page => page.ByteLength).ToArray(),
+            snapshotBytes, packedBytes, imageLengths.Sum(), rangeBytes,
+            pages.Select(static page => page.ByteLength).ToArray(),
             ranges.Count, entries.Count, chunks, indexBound, total)
-        { SourceSnapshotLogicalBytes = logicalSnapshotBytes, SourceSnapshotSchemaVersion = sourcePlan is null ? 1 : 2 };
+        {
+            SourceSnapshotLogicalBytes = logicalSnapshotBytes,
+            SourceSnapshotSchemaVersion = sourcePlan is null ? 1 : 2
+        };
         return new Plan(measurement, entries.AsReadOnly(), lengths.AsReadOnly());
     }
 
@@ -415,6 +553,26 @@ internal static class BlenderPackageTransport
     private static void RequireTotal(long bytes)
     {
         if (bytes > BlenderPackageSourceSnapshot.MaximumBytes)
+        {
             throw new NotSupportedException("Blender transport preflight exceeds 128 MiB of original package bytes.");
+        }
     }
+
+    /// <summary>One exact logical stream range; the original six-field descriptor remains authoritative.</summary>
+    private sealed record Range(string Path, long Offset, long ByteLength);
+
+    /// <summary>One ordered section page, written from the original immutable typed rows.</summary>
+    private sealed record Page(
+        string Section,
+        string Path,
+        int First,
+        int Count,
+        long ByteLength,
+        Func<Stream, CancellationToken, ValueTask> Write);
+
+    /// <summary>The admitted physical write callbacks and their exact byte lengths.</summary>
+    internal sealed record Plan(
+        BlenderPackageTransportMeasurement Measurement,
+        IReadOnlyList<BlenderPackageEntry> Entries,
+        IReadOnlyList<long> EntryLengths);
 }

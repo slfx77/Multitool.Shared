@@ -69,18 +69,12 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     /// </remarks>
     internal BlendUnverifiedDiagnostic? UnverifiedDiagnostic { get; init; }
 
-    /// <summary>Pins the located executable when a skinned native write could use its measured inverse schedule.</summary>
-    /// <param name="plan">The write plan; only native layouts with skins evaluate Blender matrix inverses.</param>
-    /// <param name="executable">The located executable both native processes will launch.</param>
-    /// <param name="token">Cancels hashing.</param>
-    /// <returns>The lease to hold until the write returns, or null for the admitted profile.</returns>
-    internal Task<BlendExecutableLease?> AcquireInverseLeaseAsync(BlendWritePlan plan, string executable, CancellationToken token)
-    {
-        ArgumentNullException.ThrowIfNull(plan);
-        return plan.NativeLayout is not null && plan.Document.Skins.Count != 0
-            ? BlendExecutableLease.AcquireAsync(executable, QualificationTable ?? BlendRuntimeQualification.Measured, token)
-            : Task.FromResult<BlendExecutableLease?>(null);
-    }
+    /// <inheritdoc />
+    /// <summary>Returns blend, the invariant Blender output format and extension.</summary>
+    public string Format => BlendWriterEnvironment.BlendFormat;
+
+    /// <summary>The static admission conditions; dependency availability and model fidelity require their separate checks.</summary>
+    public ModelWriterFormatMetadata FormatMetadata => ModelBlendFormatMetadata.Description;
 
     /// <summary>Resolves the registered Blender plan without staging a package or starting Blender.</summary>
     /// <param name="plan">The exact document, options and environment retained by Blender admission.</param>
@@ -95,16 +89,15 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     }
 
     /// <inheritdoc />
-    /// <summary>Returns blend, the invariant Blender output format and extension.</summary>
-    public string Format => BlendWriterEnvironment.BlendFormat;
-
-    /// <inheritdoc />
     /// <exception cref="ArgumentException">The option bag has an unknown key or an invalid value.</exception>
     /// <exception cref="InvalidDataException">
     ///     An explicit or saved selection is stale, unreadable, not executable, of unknown
     ///     version or too old.
     /// </exception>
-    /// <summary>Validates writer options and locates Blender through filesystem metadata without starting it or saving a discovered path.</summary>
+    /// <summary>
+    ///     Validates writer options and locates Blender through filesystem metadata without starting it or saving a
+    ///     discovered path.
+    /// </summary>
     /// <param name="options">The Blender option bag, including any explicit executable path.</param>
     /// <param name="cancellationToken">Checked before option processing and after synchronous executable discovery.</param>
     /// <returns>A retained Blender environment, with no executable when discovery found none; invalid selections fail instead.</returns>
@@ -133,7 +126,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     /// <exception cref="ArgumentException">The environment was not produced by this writer's preflight.</exception>
     /// <exception cref="InvalidDataException">The document is structurally invalid or needs more rows than the report accepts.</exception>
     /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
-    /// <summary>Validates source structure and creates the Blender admission recipe and fidelity report without starting tools or staging files.</summary>
+    /// <summary>
+    ///     Validates source structure and creates the Blender admission recipe and fidelity report without starting tools
+    ///     or staging files.
+    /// </summary>
     /// <param name="document">The source document retained unchanged by the resulting plan.</param>
     /// <param name="environment">The Blender preflight environment; a missing executable still permits planning.</param>
     /// <param name="options">The common conversion options retained by the plan.</param>
@@ -146,8 +142,11 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         ArgumentNullException.ThrowIfNull(environment);
         ArgumentNullException.ThrowIfNull(options);
         if (environment is not BlendWriterEnvironment blendEnvironment)
+        {
             throw new ArgumentException("The environment was not produced by the Blender writer's preflight.",
                 nameof(environment));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.ValidateStructure(document, cancellationToken);
         return BlendAdmission.Plan(document, blendEnvironment, options, cancellationToken);
@@ -166,16 +165,25 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     ///     no-overwrite destination skips before executable checks or output preparation. No progress observer is
     ///     invoked after publication, so its failure cannot change a committed output's outcome.
     /// </remarks>
-    /// <summary>Prepares the admitted Blender recipe, writes its package, runs the importer and commits the validated staged output.</summary>
+    /// <summary>
+    ///     Prepares the admitted Blender recipe, writes its package, runs the importer and commits the validated staged
+    ///     output.
+    /// </summary>
     /// <param name="request">The Blender plan, destination and optional progress observer; the caller retains source leases.</param>
-    /// <param name="cancellationToken">Cancels preparation, package writing and process work, and is checked before publication.</param>
+    /// <param name="cancellationToken">
+    ///     Cancels preparation, package writing and process work, and is checked before
+    ///     publication.
+    /// </param>
     /// <returns>The published or collision-skipped result with fidelity and available writer-memory observations.</returns>
     public async Task<ModelWriteResult> WriteAsync(ModelWriteRequest request,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         if (request.Plan is not BlendWritePlan plan)
+        {
             throw new ArgumentException("The request's plan was not produced by the Blender writer.", nameof(request));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(plan.BlendEnvironment.JobTimeout);
@@ -190,6 +198,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             {
                 throw CarryFailureData(error, new OperationCanceledException(error.Message, error, cancellationToken));
             }
+
             throw CarryFailureData(error, new TimeoutException(
                 $"Blender export exceeded its {plan.BlendEnvironment.JobTimeout} deadline.", error));
         }
@@ -202,6 +211,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         {
             destination.Data[entry.Key] = entry.Value;
         }
+
         return destination;
     }
 
@@ -212,9 +222,16 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         var environment = plan.BlendEnvironment;
         SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
         if (!plan.Options.Overwrite && File.Exists(request.OutputPath))
+        {
             return new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "The planned output already exists.");
-        if (environment.ExecutablePath is not { } executable) throw new InvalidOperationException(NotLocatedMessage);
+        }
+
+        if (environment.ExecutablePath is not { } executable)
+        {
+            throw new InvalidOperationException(NotLocatedMessage);
+        }
+
         BlendGrannyRuntimeAdmission.RequireCandidate(plan.Document, environment.ExecutableVersion,
             plan.NativeLayout ?? plan.Recipe.NativeHierarchyLayout, cancellationToken);
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
@@ -222,24 +239,49 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         // A measured inverse schedule applies only while its exact executable stays pinned for both native processes.
         using var lease = await AcquireInverseLeaseAsync(plan, executable, cancellationToken).ConfigureAwait(false);
         BlendRecipe recipe;
-        if (UnverifiedDiagnostic is { } diagnostic && plan.NativeLayout is not null)
+        var direct = UnverifiedDiagnostic is null
+            ? await BlendDirectRigPreparation.TryPrepareAsync(plan, lease, cancellationToken).ConfigureAwait(false)
+            : null;
+        if (direct is not null)
+        {
+            recipe = direct.Recipe(cancellationToken);
+        }
+        else if (UnverifiedDiagnostic is { } diagnostic && plan.NativeLayout is not null)
         {
             // Diagnostic seam only: the lease stays held because the diagnostic write returns inside its scope.
             var attempt = await BlendNativeWriterPreparation.PrepareForDiagnosticAsync(plan,
                 lease?.Profile ?? BlendInverseProfile.Admitted, cancellationToken).ConfigureAwait(false);
             if (attempt.Refusal is not null)
+            {
                 return await BlendUnverifiedDiagnosticWriter.WriteAsync(plan, request, attempt, diagnostic, RunOverride,
                     cancellationToken).ConfigureAwait(false);
+            }
+
             recipe = attempt.Recipe!;
         }
         else
-            recipe = await BlendNativeWriterPreparation.PrepareAsync(plan, lease?.Profile ?? BlendInverseProfile.Admitted,
+        {
+            recipe = await BlendNativeWriterPreparation.PrepareAsync(plan,
+                lease?.Profile ?? BlendInverseProfile.Admitted,
                 cancellationToken).ConfigureAwait(false);
-        var resolved = plan.NativeLayout is null
-            ? BlendAdmission.Resolve(plan, environment, cancellationToken)
-            : BlendAdmission.Resolve(plan, recipe, cancellationToken);
+        }
+
+        ModelFidelityReport resolved;
+        if (direct is not null)
+        {
+            resolved = direct.ResolveFidelity(cancellationToken);
+        }
+        else
+        {
+            resolved = plan.NativeLayout is null
+                ? BlendAdmission.Resolve(plan, environment, cancellationToken)
+                : BlendAdmission.Resolve(plan, recipe, cancellationToken);
+        }
         if (plan.NativeLayout is null)
+        {
             BlendWorldComposition.RequireSupported(plan.Document, plan.Options.Scale, cancellationToken);
+        }
+
         var outputDirectory = Path.GetDirectoryName(request.OutputPath)
                               ?? throw new ArgumentException("The output path has no directory.", nameof(request));
 
@@ -249,7 +291,8 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         {
             temporaryDirectory = Directory.CreateTempSubdirectory(TemporaryDirectoryPrefix).FullName;
             var packagePath = Path.Combine(temporaryDirectory, PackageFileName);
-            var packageRequest = BlenderPackageRequest.FromPreparedPlan(plan, recipe, resolved, useWorkerDocument: true, cancellationToken);
+            var packageRequest = BlenderPackageRequest.FromPreparedPlan(plan, recipe, resolved,
+                useWorkerDocument: true, cancellationToken);
             var package = await BlenderPackageWriter.WriteAsync(packageRequest, packagePath,
                 cancellationToken: cancellationToken).ConfigureAwait(false);
             var packageLength = package.BytesWritten;
@@ -284,6 +327,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
                         resolved, run.StandardError, memory, cancellationToken));
                 return committed!;
             }
+
             return BlendOutputCommit.Commit(stagedPath, request.OutputPath, plan.Options.Overwrite, resolved,
                 run.StandardError, memory, cancellationToken);
         }
@@ -300,13 +344,32 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         }
         finally
         {
-            if (stagedPath is not null) BlendOutputCommit.DeleteStaged(stagedPath);
-            if (temporaryDirectory is not null) DeleteTemporaryDirectory(temporaryDirectory);
+            if (stagedPath is not null)
+            {
+                BlendOutputCommit.DeleteStaged(stagedPath);
+            }
+
+            if (temporaryDirectory is not null)
+            {
+                DeleteTemporaryDirectory(temporaryDirectory);
+            }
         }
     }
 
-    /// <summary>The static admission conditions; dependency availability and model fidelity require their separate checks.</summary>
-    public ModelWriterFormatMetadata FormatMetadata => ModelBlendFormatMetadata.Description;
+    /// <summary>Pins the located executable when a skinned native write could use its measured inverse schedule.</summary>
+    /// <param name="plan">The write plan; only native layouts with skins evaluate Blender matrix inverses.</param>
+    /// <param name="executable">The located executable both native processes will launch.</param>
+    /// <param name="token">Cancels hashing.</param>
+    /// <returns>The lease to hold until the write returns, or null for the admitted profile.</returns>
+    internal Task<BlendExecutableLease?> AcquireInverseLeaseAsync(BlendWritePlan plan, string executable,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return plan.NativeLayout is not null && plan.Document.Skins.Count != 0
+            ? BlendExecutableLease.AcquireAsync(executable, QualificationTable ?? BlendRuntimeQualification.Measured,
+                token)
+            : Task.FromResult<BlendExecutableLease?>(null);
+    }
 
     /// <summary>Validates options for package inspection without consulting the host's Blender installation or settings.</summary>
     /// <param name="options">The borrowed writer option bag; all keys and values receive the normal syntactic validation.</param>
@@ -344,10 +407,16 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(environment);
         if (plan is not BlendWritePlan blendPlan)
+        {
             throw new ArgumentException("The plan was not produced by the Blender writer.", nameof(plan));
+        }
+
         if (environment is not BlendWriterEnvironment blendEnvironment)
+        {
             throw new ArgumentException("The environment was not produced by the Blender writer's preflight.",
                 nameof(environment));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         return BlendAdmission.Resolve(blendPlan, blendEnvironment, cancellationToken);
     }
@@ -364,7 +433,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (plan is not BlendWritePlan blendPlan)
+        {
             throw new ArgumentException("The plan was not produced by the Blender writer.", nameof(plan));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.RequirePreparedMaterials(blendPlan.Document, cancellationToken);
         var recipe = BlendNativeWriterPreparation.PrepareWithoutNativeProcess(blendPlan, cancellationToken);
@@ -391,9 +463,15 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentException.ThrowIfNullOrWhiteSpace(packagePath);
         if (plan is not BlendWritePlan blendPlan)
+        {
             throw new ArgumentException("The plan was not produced by the Blender writer.", nameof(plan));
+        }
+
         if (!Path.IsPathFullyQualified(packagePath))
+        {
             throw new ArgumentException("The package path must be fully qualified.", nameof(packagePath));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.RequirePreparedMaterials(blendPlan.Document, cancellationToken);
         var recipe = BlendNativeWriterPreparation.PrepareWithoutNativeProcess(blendPlan, cancellationToken);
@@ -411,9 +489,16 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     /// <remarks>The returned result separately retains all observed counters and explicit unknown values.</remarks>
     private static void ReportMemory(IProgress<ModelWriteProgress>? progress, BlenderRunResult run)
     {
-        if (progress is null || run.MemoryUsage is not { } memory) return;
+        if (progress is null || run.MemoryUsage is not { } memory)
+        {
+            return;
+        }
+
         var peak = memory.PeakJobMemoryBytes ?? memory.PeakPrivateMemoryBytes ?? memory.PeakWorkingSetBytes;
-        if (peak is { } bytes && bytes >= 0) progress.Report(new ModelWriteProgress(BlenderPhase, BytesUnit, bytes));
+        if (peak is { } bytes && bytes >= 0)
+        {
+            progress.Report(new ModelWriteProgress(BlenderPhase, BytesUnit, bytes));
+        }
     }
 
     /// <summary>Removes the package's temporary directory without masking the operation's own failure.</summary>
@@ -422,7 +507,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     {
         try
         {
-            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            if (Directory.Exists(directory))
+            {
+                Directory.Delete(directory, true);
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

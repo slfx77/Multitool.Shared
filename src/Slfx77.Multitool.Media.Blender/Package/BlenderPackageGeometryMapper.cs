@@ -28,19 +28,21 @@ internal static class BlenderPackageGeometryMapper
     /// <param name="cancellationToken">Cancellation checked per mesh and primitive.</param>
     /// <param name="staticArmatures">Complete measured factors, selecting native normal transport for bound vertex normals.</param>
     /// <param name="preparedSkinLanes">Exact completed geometry lanes, or null to use the historical deterministic lowering.</param>
+    /// <param name="directNormalTransport">Retains original normal slots for the separately prepared direct-action representation.</param>
     /// <param name="readDocumentGeometry">The paired worker obtains the original vertex and topology fields from the source snapshot.</param>
     /// <returns>Mesh manifests in document order.</returns>
     internal static IReadOnlyList<BlenderPackageMeshManifest> Map(ModelDocument document,
         List<BlenderPackageEntry> entries,
         out int primitiveCount, CancellationToken cancellationToken,
         IReadOnlyList<BlendArmatureStaticBounds>? staticArmatures = null,
-        BlendSkinLaneLowering? preparedSkinLanes = null, bool readDocumentGeometry = false)
+        BlendSkinLaneLowering? preparedSkinLanes = null, bool directNormalTransport = false,
+        bool readDocumentGeometry = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         preparedSkinLanes?.RequireSource(document);
         var meshes = new List<BlenderPackageMeshManifest>(document.Meshes.Count);
         var lanes = preparedSkinLanes ?? BlendSkinLaneLowering.Create(document, cancellationToken);
-        var normalPalettes = staticArmatures is null
+        var normalPalettes = staticArmatures is null && !directNormalTransport
             ? null
             : BlenderPackageNormalInfluencesMapper.PaletteSizes(document, cancellationToken);
         primitiveCount = 0;
@@ -182,7 +184,11 @@ internal static class BlenderPackageGeometryMapper
         BlenderPackageInfluencesManifest? influenceManifest = null;
         if (influences is { } skin)
         {
-            if (skin.InfluencesPerVertex <= 0) Fail("The " + label + " declares a nonpositive influence stride.");
+            if (skin.InfluencesPerVertex <= 0)
+            {
+                Fail("The " + label + " declares a nonpositive influence stride.");
+            }
+
             var expected = checked(vertexCount * skin.InfluencesPerVertex);
             var joints = skin.JointIndices;
             var weights = skin.Weights;
@@ -213,7 +219,10 @@ internal static class BlenderPackageGeometryMapper
             if (target.AbsolutePositions is { } absolutePositions)
             {
                 if (target.PositionDeltas.Count != 0)
+                {
                     Fail("The " + targetLabel + " combines absolute positions with position deltas.");
+                }
+
                 RequireParallel(absolutePositions.Count, vertexCount, "absolute morph positions", targetLabel);
                 absolute = AddPacked(entries, StreamPath(meshIndex, primitiveIndex, prefix + ".positions"), Float32Name,
                     3, vertexCount,
@@ -313,7 +322,9 @@ internal static class BlenderPackageGeometryMapper
     private static void RequireParallel(int actual, int expected, string what, string label)
     {
         if (actual != expected)
+        {
             Fail("The " + label + " " + what + " has " + Invariant(actual) + " entries; " + Invariant(expected) +
                  " are required.");
+        }
     }
 }

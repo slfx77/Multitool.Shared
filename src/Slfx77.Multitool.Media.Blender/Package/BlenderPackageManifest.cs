@@ -60,17 +60,20 @@ public sealed record BlenderPackageManifest(
     string? Extras,
     IReadOnlyList<BlenderPackageAnimationManifest>? Animations = null)
 {
-    /// <summary>Version of Core's exact original ModelDocument snapshot, independent of native package evaluation.</summary>
-    public int? SourceSnapshotSchemaVersion { get; init; }
+    /// <summary>The exact semantic marker for the separate native pose-bone action protocol; absent from older packages.</summary>
+    public string? PackageType { get; init; }
 
-    /// <summary>Present only in a paired worker job whose scene definitions and identity come from the source snapshot.</summary>
-    public bool? ReadDocumentSceneHeader { get; init; }
+    /// <summary>Prepared direct armatures in original skin order; absent from historical constraint-based packages.</summary>
+    public IReadOnlyList<BlenderPackageDirectRigManifest>? DirectRigs { get; init; }
 
-    /// <summary>When true, the worker uses the original primitive's vertices, triangle indices, polygon and point topology.</summary>
-    public bool? ReadDocumentGeometry { get; init; }
+    /// <summary>Optional inspectable source helper forest; these objects do not drive direct skin deformation.</summary>
+    public BlenderPackageDirectHierarchyManifest? DirectHierarchy { get; init; }
 
-    /// <summary>The package member containing the original immutable writer-input values and retained source bytes.</summary>
-    public string? SourceSnapshotPath { get; init; }
+    /// <summary>Requires prepared native pose channels and actual edit-bone rest correspondence.</summary>
+    public const int DirectRigPackageVersion = 20;
+
+    /// <summary>Distinct semantic type accepted only with version twenty and evaluation version four.</summary>
+    public const string DirectRigPackageType = "multitool.blender-direct-rig/1";
 
     /// <summary>The baseline package revision used when no evaluated bind projection is required.</summary>
     public const int CurrentPackageVersion = 2;
@@ -114,14 +117,21 @@ public sealed record BlenderPackageManifest(
     /// <summary>Requires explicitly indexed direct matrix node layouts and complete hierarchy evidence.</summary>
     public const int NativeHierarchyLayoutPackageVersion = 13;
 
-    /// <summary>Requires evaluation version four, explicit native node layouts and complete actual stored rest/helper bounds for every skin.</summary>
-    /// <remarks>At least one skin is required. All original animation metadata follows version thirteen, including
-    /// its zero-animation form. Earlier importers must reject this revision rather than ignore the static guards.</remarks>
+    /// <summary>
+    ///     Requires evaluation version four, explicit native node layouts and complete actual stored rest/helper bounds
+    ///     for every skin.
+    /// </summary>
+    /// <remarks>
+    ///     At least one skin is required. All original animation metadata follows version thirteen, including
+    ///     its zero-animation form. Earlier importers must reject this revision rather than ignore the static guards.
+    /// </remarks>
     public const int StaticArmatureBoundsPackageVersion = 14;
 
     /// <summary>Requires original normal-influence streams and saved native transport after measured armature construction.</summary>
-    /// <remarks>Inherits version fourteen's complete static guards and native layout. Older importers reject it;
-    /// position vertex groups remain independent of the ordered original normal slots.</remarks>
+    /// <remarks>
+    ///     Inherits version fourteen's complete static guards and native layout. Older importers reject it;
+    ///     position vertex groups remain independent of the ordered original normal slots.
+    /// </remarks>
     public const int NormalTransportPackageVersion = 15;
 
     /// <summary>Requires exact revalidation of the measured static output root consumed by native hierarchy bounds.</summary>
@@ -132,6 +142,18 @@ public sealed record BlenderPackageManifest(
 
     /// <summary>Requires independent clearcoat material construction without changing prior hierarchy protocols.</summary>
     public const int ClearcoatPackageVersion = 18;
+
+    /// <summary>Version of Core's exact original ModelDocument snapshot, independent of native package evaluation.</summary>
+    public int? SourceSnapshotSchemaVersion { get; init; }
+
+    /// <summary>Present only in a paired worker job whose scene definitions and identity come from the source snapshot.</summary>
+    public bool? ReadDocumentSceneHeader { get; init; }
+
+    /// <summary>When true, the worker uses the original primitive's vertices, triangle indices, polygon and point topology.</summary>
+    public bool? ReadDocumentGeometry { get; init; }
+
+    /// <summary>The package member containing the original immutable writer-input values and retained source bytes.</summary>
+    public string? SourceSnapshotPath { get; init; }
 
     /// <summary>
     ///     For version eighteen, the original construction protocol from two through seventeen. Its complete admission

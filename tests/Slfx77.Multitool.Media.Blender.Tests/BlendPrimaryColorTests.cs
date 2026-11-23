@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: 0BSD
 
-using Slfx77.Multitool.Media.Blender.Package;
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 using static Slfx77.Multitool.Media.Blender.Tests.BlendTestDocuments;
 
@@ -154,7 +154,11 @@ public sealed class BlendPrimaryColorTests
         Assert.Equal(storage, storageRow.Outcome);
         Assert.Equal(storageReason, storageRow.ReasonCode);
         Assert.StartsWith("Primary color attribute 0", storageRow.Description, StringComparison.Ordinal);
-        if (storage == ModelFidelityOutcome.Approximated) Assert.True(storageRow.Bounds!.IsWithinLimit);
+        if (storage == ModelFidelityOutcome.Approximated)
+        {
+            Assert.True(storageRow.Bounds!.IsWithinLimit);
+        }
+
         var shadingRow = Row(plan, SceneElementKind.Primitive, "color/shading");
         Assert.Equal(shading, shadingRow.Outcome);
         Assert.Equal(shadingReason, shadingRow.ReasonCode);

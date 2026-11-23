@@ -15,8 +15,8 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Drives preflight through an isolated settings store and the write path through a stubbed Blender run.</summary>
 public sealed class ModelBlendWriterTests : IDisposable
 {
-    private readonly BlendTestTree _tree = new();
     private readonly string _directory;
+    private readonly BlendTestTree _tree = new();
     private readonly ModelBlendWriter _writer;
 
     /// <summary>Creates an isolated store with discovery disabled, so no developer installation is found.</summary>
@@ -40,11 +40,18 @@ public sealed class ModelBlendWriterTests : IDisposable
     private static Dictionary<string, string> Bag(params (string Key, string Value)[] pairs)
     {
         var bag = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (key, value) in pairs) bag[key] = value;
+        foreach (var (key, value) in pairs)
+        {
+            bag[key] = value;
+        }
+
         return bag;
     }
 
-    /// <summary>Writes a text placeholder inside the fixture directory and returns its path; the file is not a runnable Blender executable.</summary>
+    /// <summary>
+    ///     Writes a text placeholder inside the fixture directory and returns its path; the file is not a runnable
+    ///     Blender executable.
+    /// </summary>
     /// <param name="name">Fixture file name beneath the isolated directory.</param>
     private string CreateStubExecutable(string name)
     {
@@ -218,7 +225,11 @@ public sealed class ModelBlendWriterTests : IDisposable
         var observed = new List<ModelWriteProgress>();
         var progress = new BlendTestProgress(update =>
         {
-            if (File.Exists(output)) throw new InvalidOperationException("Observer ran after publication.");
+            if (File.Exists(output))
+            {
+                throw new InvalidOperationException("Observer ran after publication.");
+            }
+
             observed.Add(update);
         });
 

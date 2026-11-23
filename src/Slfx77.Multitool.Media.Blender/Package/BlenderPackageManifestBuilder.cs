@@ -32,25 +32,44 @@ internal static class BlenderPackageManifestBuilder
         var document = request.Document;
         SceneValidation.ValidateStructure(document, cancellationToken);
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
+        BlenderPackageDirectRigMapper.Require(request, cancellationToken);
+        var direct = request.DirectRigs;
         var geometry = request.NativeGeometryResult;
         geometry?.RequireSource(document, request.NativeHierarchyResult, request.GrannySrtPreparation);
         if (geometry is not null)
+        {
             BlendNativeFidelity.RequireComplete(geometry, request.Fidelity, request.Options.Scale, cancellationToken);
+        }
+
         // Test seam only: the request's marker admits the explicit layout's native preparation without completed evidence.
         var unverifiedLayout = request.UnverifiedRefusal is not null ? request.NativeHierarchyLayout : null;
-        var nativeAnimation = unverifiedLayout is not null
-            ? BlendAnimationAdmission.ValidateForNativePreparation(document, unverifiedLayout, request.GrannySrtPreparation,
+        var nativeAnimation = direct is not null || (unverifiedLayout is not null
+            ? BlendAnimationAdmission.ValidateForNativePreparation(document, unverifiedLayout,
+                request.GrannySrtPreparation,
                 cancellationToken)
-            : BlendAnimationAdmission.Validate(document, cancellationToken, request.GrannySrtPreparation, geometry);
-        var nativeHierarchy = geometry is not null || unverifiedLayout is not null ||
-            BlendWorldComposition.RequireSupported(document, request.Options.Scale, cancellationToken) is not null;
+            : BlendAnimationAdmission.Validate(document, cancellationToken, request.GrannySrtPreparation, geometry));
+        var nativeHierarchy = direct is null && (geometry is not null || unverifiedLayout is not null ||
+                              BlendWorldComposition.RequireSupported(document, request.Options.Scale, cancellationToken)
+                                  is not null);
         var explicitLayout = request.NativeHierarchyLayout;
         explicitLayout?.RequireSource(document);
-        if (unverifiedLayout is null) explicitLayout?.RequireFidelity(request.Fidelity, cancellationToken);
+        if (unverifiedLayout is null)
+        {
+            explicitLayout?.RequireFidelity(request.Fidelity, cancellationToken);
+        }
+
         if (nativeAnimation && request.BindProjections.Any(static projection => projection is not null))
+        {
             throw new NotSupportedException("Animated Blender bindings cannot use a static rest-only bind projection.");
-        if ((nativeHierarchy || explicitLayout is not null) && request.BindProjections.Any(static projection => projection is not null))
-            throw new NotSupportedException("Native direct-matrix hierarchy layout cannot change a static rest-only bind projection; this combination requires a separate binding certificate.");
+        }
+
+        if ((nativeHierarchy || explicitLayout is not null) &&
+            request.BindProjections.Any(static projection => projection is not null))
+        {
+            throw new NotSupportedException(
+                "Native direct-matrix hierarchy layout cannot change a static rest-only bind projection; this combination requires a separate binding certificate.");
+        }
+
         ValidateLayerSelection(document, request.Options.Layers, cancellationToken);
 
         var streams = new List<BlenderPackageEntry> { BlenderPackageSourceSnapshot.CreateEntry(document) };
@@ -83,7 +102,7 @@ internal static class BlenderPackageManifestBuilder
 
         var nodes = MapNodes(document, explicitLayout, cancellationToken);
         var meshes = BlenderPackageGeometryMapper.Map(document, streams, out var primitiveCount, cancellationToken,
-            request.StaticArmatureBounds, request.NativeGeometryResult?.SkinLanes,
+            request.StaticArmatureBounds, request.NativeGeometryResult?.SkinLanes, directNormalTransport: direct is not null,
             readDocumentGeometry: request.UseWorkerDocument);
         var materials = BlenderPackageMaterialMapper.Map(document, request.DisplayBlends, cancellationToken);
         var imageRows = BlenderPackageImageMapper.Map(document, request.ImagePacking, images, cancellationToken);
@@ -108,7 +127,11 @@ internal static class BlenderPackageManifestBuilder
             cancellationToken.ThrowIfCancellationRequested();
             var skin = document.Skins[skinIndex];
             var binds = new List<IReadOnlyList<float>>(skin.InverseBindMatrices.Count);
-            foreach (var matrix in skin.InverseBindMatrices) binds.Add(ToArray(matrix));
+            foreach (var matrix in skin.InverseBindMatrices)
+            {
+                binds.Add(ToArray(matrix));
+            }
+
             skins.Add(new BlenderPackageSkinManifest(skin.Name, skin.JointNodeIndices, binds.AsReadOnly(),
                 Name(skin.BindMode),
                 skin.SkeletonRootNodeIndex, skin.ExtrasJson, request.BindProjections[skinIndex])
@@ -145,10 +168,19 @@ internal static class BlenderPackageManifestBuilder
                 row.Bounds?.MaximumError, row.Bounds?.ObservedError));
         }
 
-        var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken,
-            request.GrannySrtPreparation, geometry, unverifiedLayout);
-        var animationSources = BlenderPackageAnimationSourceMapper.Map(document.Animations, animations, cancellationToken);
-        var evaluationVersion = animations.Count != 0 || nativeHierarchy || explicitLayout is not null
+        IReadOnlyList<BlenderPackageAnimationManifest> animations = direct is null
+            ? BlenderPackageAnimationMapper.Map(document, streams, cancellationToken,
+                request.GrannySrtPreparation, geometry, unverifiedLayout)
+            : [];
+        var animationSources =
+            BlenderPackageAnimationSourceMapper.Map(document.Animations, animations, cancellationToken);
+        if (direct is not null)
+        {
+            animationSources = animationSources.Select(static source =>
+                source with { DirectActionIndex = source.SourceIndex }).ToArray();
+        }
+        var directRigs = direct is null ? null : BlenderPackageDirectRigMapper.Map(direct, streams, cancellationToken);
+        var evaluationVersion = direct is not null || animations.Count != 0 || nativeHierarchy || explicitLayout is not null
             ? BlenderPackageManifest.AnimationPackageVersion
             : request.BindProjections.Any(static projection => projection is not null)
                 ? BlenderPackageManifest.BindProjectionPackageVersion
@@ -165,24 +197,66 @@ internal static class BlenderPackageManifestBuilder
         var sourceTransmission = document.Materials.Any(BlendTransmission.HasSourceDeclaration);
         int version;
         if (request.StaticArmatureBounds?.Any(static bounds => bounds.RestChannels is not null) == true)
+        {
             version = BlenderPackageManifest.MeasuredRestChannelsPackageVersion;
+        }
         else if (request.StaticArmatureBounds?.Any(static bounds => bounds.EvaluatedRoot is not null) == true)
+        {
             version = BlenderPackageManifest.MeasuredRootPackageVersion;
-        else if (meshes.Any(static mesh => mesh.Primitives.Any(static primitive => primitive.NormalInfluences is not null)))
+        }
+        else if (meshes.Any(static mesh =>
+                     mesh.Primitives.Any(static primitive => primitive.NormalInfluences is not null)))
+        {
             version = BlenderPackageManifest.NormalTransportPackageVersion;
-        else if (request.StaticArmatureBounds is not null) version = BlenderPackageManifest.StaticArmatureBoundsPackageVersion;
-        else if (explicitLayout is not null) version = BlenderPackageManifest.NativeHierarchyLayoutPackageVersion;
-        else if (animationSources.Count != 0) version = BlenderPackageManifest.AnimationSourceMetadataPackageVersion;
-        else if (sourceTransmission) version = BlenderPackageManifest.SourceTransmissionPackageVersion;
-        else if (cameras.Count != 0) version = BlenderPackageManifest.CameraPackageVersion;
-        else if (hiddenRest) version = BlenderPackageManifest.NodeVisibilityPackageVersion;
-        else if (paletteNativeStates) version = BlenderPackageManifest.PaletteNativeStatePackageVersion;
-        else if (document.ReflectedFaces is not null) version = BlenderPackageManifest.ReflectedFacesPackageVersion;
-        else if (typedFacing) version = BlenderPackageManifest.TypedFacingPackageVersion;
-        else if (extendedFacing) version = BlenderPackageManifest.FacingDeclarationPackageVersion;
-        else version = evaluationVersion;
+        }
+        else if (request.StaticArmatureBounds is not null)
+        {
+            version = BlenderPackageManifest.StaticArmatureBoundsPackageVersion;
+        }
+        else if (explicitLayout is not null)
+        {
+            version = BlenderPackageManifest.NativeHierarchyLayoutPackageVersion;
+        }
+        else if (animationSources.Count != 0)
+        {
+            version = BlenderPackageManifest.AnimationSourceMetadataPackageVersion;
+        }
+        else if (sourceTransmission)
+        {
+            version = BlenderPackageManifest.SourceTransmissionPackageVersion;
+        }
+        else if (cameras.Count != 0)
+        {
+            version = BlenderPackageManifest.CameraPackageVersion;
+        }
+        else if (hiddenRest)
+        {
+            version = BlenderPackageManifest.NodeVisibilityPackageVersion;
+        }
+        else if (paletteNativeStates)
+        {
+            version = BlenderPackageManifest.PaletteNativeStatePackageVersion;
+        }
+        else if (document.ReflectedFaces is not null)
+        {
+            version = BlenderPackageManifest.ReflectedFacesPackageVersion;
+        }
+        else if (typedFacing)
+        {
+            version = BlenderPackageManifest.TypedFacingPackageVersion;
+        }
+        else if (extendedFacing)
+        {
+            version = BlenderPackageManifest.FacingDeclarationPackageVersion;
+        }
+        else
+        {
+            version = evaluationVersion;
+        }
+
         var clearcoat = document.Materials.Any(BlendClearcoat.IsDeclared);
-        var manifest = new BlenderPackageManifest(clearcoat ? BlenderPackageManifest.ClearcoatPackageVersion : version,
+        var manifest = new BlenderPackageManifest(direct is not null ? BlenderPackageManifest.DirectRigPackageVersion :
+            clearcoat ? BlenderPackageManifest.ClearcoatPackageVersion : version,
             request.UseWorkerDocument ? null : document.Name, request.UseWorkerDocument ? null : document.SourceFormat,
             request.UseWorkerDocument ? null : document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex,
             scenes.AsReadOnly(), nodes,
@@ -191,7 +265,10 @@ internal static class BlenderPackageManifestBuilder
             document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson,
             animations.Count == 0 ? null : animations)
         {
-            ConstructionVersion = clearcoat ? version : null,
+            PackageType = direct is not null ? BlenderPackageManifest.DirectRigPackageType : null,
+            DirectRigs = directRigs,
+            DirectHierarchy = direct is null ? null : BlenderPackageDirectHierarchyMapper.Map(document, cancellationToken),
+            ConstructionVersion = direct is null && clearcoat ? version : null,
             SourceSnapshotSchemaVersion = 1,
             ReadDocumentSceneHeader = request.UseWorkerDocument ? true : null,
             ReadDocumentGeometry = request.UseWorkerDocument ? true : null,
@@ -199,7 +276,8 @@ internal static class BlenderPackageManifestBuilder
             AnimationSources = animationSources.Count == 0 ? null : animationSources,
             Cameras = cameras.Count == 0 ? null : cameras,
             EvaluationVersion =
-                explicitLayout is not null || animationSources.Count != 0 || sourceTransmission || cameras.Count != 0 || hiddenRest || paletteNativeStates || typedFacing ||
+                direct is not null || explicitLayout is not null || animationSources.Count != 0 || sourceTransmission || cameras.Count != 0 ||
+                hiddenRest || paletteNativeStates || typedFacing ||
                 extendedFacing
                     ? evaluationVersion
                     : null,
@@ -209,7 +287,11 @@ internal static class BlenderPackageManifestBuilder
                 : null
         };
         var imageEntries = new List<BlenderPackageEntry>(images.Count);
-        foreach (var entry in images.Values) imageEntries.Add(entry);
+        foreach (var entry in images.Values)
+        {
+            imageEntries.Add(entry);
+        }
+
         request.RequireCurrentHierarchy(cancellationToken);
         return new BlenderPackageLayout(manifest, streams.AsReadOnly(), imageEntries.AsReadOnly(), primitiveCount);
     }
@@ -221,7 +303,8 @@ internal static class BlenderPackageManifestBuilder
     /// <returns>Node manifests in index order.</returns>
     /// <exception cref="InvalidDataException">A child index is out of range or a node is claimed by two parents.</exception>
     /// <remarks>
-    ///     A linear-slot node that a component, Euler or basis channel targets (<see cref="SceneLinearRestFidelity.Targets" />)
+    ///     A linear-slot node that a component, Euler or basis channel targets (<see cref="SceneLinearRestFidelity.Targets" />
+    ///     )
     ///     carries <see cref="SceneLinearRestFidelity.WrittenComponents" /> as its TRS, so the importer builds it on its
     ///     ordinary TRS path and keys its channels there; its local matrix stays the exact stored composite and no direct
     ///     matrix is declared. The shared linear-rest rows report the difference; the source snapshot keeps the exact slot.
@@ -238,9 +321,15 @@ internal static class BlenderPackageManifestBuilder
             foreach (var child in document.Nodes[index].Children)
             {
                 if ((uint)child >= (uint)parents.Length)
+                {
                     Fail("Node " + Invariant(index) + " references the absent child " + Invariant(child) + ".");
+                }
+
                 if (parents[child] is not null)
+                {
                     Fail("Node " + Invariant(child) + " has more than one parent.");
+                }
+
                 parents[child] = index;
             }
         }
@@ -252,7 +341,10 @@ internal static class BlenderPackageManifestBuilder
             var node = document.Nodes[index];
             var authored = node.LocalTrs;
             if (authored is null && targets.Contains(index) && node.LocalLinearTrs is { } linear)
+            {
                 authored = SceneLinearRestFidelity.WrittenComponents(linear);
+            }
+
             var trs = authored is { } components
                 ? new BlenderPackageTrsManifest(ToArray(components.Translation), ToArray(components.Rotation),
                     ToArray(components.Scale))
@@ -300,9 +392,12 @@ internal static class BlenderPackageManifestBuilder
             {
                 Visible = node.Visible ? null : false,
                 Camera = node.CameraIndex,
-                WorldComposition = node.WorldComposition == SceneWorldComposition.Standard ? null : Name(node.WorldComposition),
+                WorldComposition = node.WorldComposition == SceneWorldComposition.Standard
+                    ? null
+                    : Name(node.WorldComposition),
                 Granny2Transform = node.Granny2Transform is { } rawRest
-                    ? BlendGranny2RestMetadata.Create(rawRest, cancellationToken) : null,
+                    ? BlendGranny2RestMetadata.Create(rawRest, cancellationToken)
+                    : null,
                 RigidSkinBinding = node.RigidSkinBinding,
                 DirectMatrix = layout?.IsDirectMatrix(index) == true ? true : null
             });
@@ -359,15 +454,24 @@ internal static class BlenderPackageManifestBuilder
                 _ => throw new InvalidDataException("The element reference domain " + target.Kind + " is unknown.")
             };
             var index = target.Index ?? -1;
-            if ((uint)index >= (uint)count) Fail("An element reference is outside its " + target.Kind + " domain.");
+            if ((uint)index >= (uint)count)
+            {
+                Fail("An element reference is outside its " + target.Kind + " domain.");
+            }
+
             if (target.PrimitiveIndex is { } primitiveIndex)
             {
                 var mesh = document.Meshes[index];
                 if ((uint)primitiveIndex >= (uint)mesh.Primitives.Count)
+                {
                     Fail("An element reference names an absent primitive.");
+                }
+
                 if (target.MorphTargetIndex is { } morphIndex &&
                     (uint)morphIndex >= (uint)mesh.Primitives[primitiveIndex].MorphTargets.Count)
+                {
                     Fail("An element reference names an absent morph target.");
+                }
             }
         }
 
@@ -383,7 +487,11 @@ internal static class BlenderPackageManifestBuilder
     private static void ValidateLayerSelection(ModelDocument document, ModelLayerSelection selection,
         CancellationToken cancellationToken)
     {
-        if (selection.Mode != ModelLayerSelectionMode.Explicit) return;
+        if (selection.Mode != ModelLayerSelectionMode.Explicit)
+        {
+            return;
+        }
+
         var available = new HashSet<string>(StringComparer.Ordinal);
         foreach (var layer in document.LayerSets)
         {
@@ -394,7 +502,10 @@ internal static class BlenderPackageManifestBuilder
         foreach (var id in selection.Ids)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!available.Contains(id)) Fail("The selected layer '" + id + "' is not in this model.");
+            if (!available.Contains(id))
+            {
+                Fail("The selected layer '" + id + "' is not in this model.");
+            }
         }
     }
 }

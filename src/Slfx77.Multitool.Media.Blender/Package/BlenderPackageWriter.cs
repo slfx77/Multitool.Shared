@@ -68,8 +68,10 @@ public static class BlenderPackageWriter
     /// <param name="cancellationToken">Cancels planning and count-only callbacks.</param>
     /// <returns>Exact bounded transport byte and identity measurements.</returns>
     public static Task<BlenderPackageTransportMeasurement> MeasureAsync(ModelWritePlan plan,
-        IEnumerable<BlenderPackageImagePacking> imagePacking, CancellationToken cancellationToken = default) =>
-        MeasureAsync(BlenderPackageRequest.FromPlan(plan, imagePacking), cancellationToken);
+        IEnumerable<BlenderPackageImagePacking> imagePacking, CancellationToken cancellationToken = default)
+    {
+        return MeasureAsync(BlenderPackageRequest.FromPlan(plan, imagePacking), cancellationToken);
+    }
 
     /// <summary>Writes the package for an admitted plan.</summary>
     /// <param name="plan">The plan holding the document, options and report.</param>
@@ -108,11 +110,15 @@ public static class BlenderPackageWriter
         ArgumentNullException.ThrowIfNull(request);
         ArgumentException.ThrowIfNullOrWhiteSpace(zipPath);
         if (!Path.IsPathFullyQualified(zipPath))
+        {
             throw new ArgumentException("The package path must be fully qualified.", nameof(zipPath));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
 
         var layout = BlenderPackageManifestBuilder.Build(request, cancellationToken);
-        var transport = await BlenderPackageTransport.RequiredAsync(layout, cancellationToken, progress).ConfigureAwait(false);
+        var transport = await BlenderPackageTransport.RequiredAsync(layout, cancellationToken, progress)
+            .ConfigureAwait(false);
         var budget = new BlenderPackageSourceSnapshot.Budget(transport is null
             ? new[] { ManifestEntryName }.Concat(layout.Streams.Select(static entry => entry.Path))
                 .Concat(layout.Images.Select(static entry => entry.Path))
@@ -121,7 +127,10 @@ public static class BlenderPackageWriter
         var entryCount = transport?.Entries.Count ?? 1 + layout.Streams.Count + layout.Images.Count;
         var hierarchy = request.NativeHierarchyResult;
         if (hierarchy is not null && File.Exists(fullPath))
+        {
             throw new IOException("The package destination already exists.");
+        }
+
         var writePath = hierarchy is null ? fullPath : BlendOutputCommit.CreateStagedPath(fullPath);
 
         // CreateNew throws when the path already exists; that file is not ours, so it is never deleted. Only once this
@@ -174,10 +183,15 @@ public static class BlenderPackageWriter
                     var isJson = entry.Path == ManifestEntryName || entry.Path == BlenderPackageTransport.RangePath ||
                                  entry.Path.StartsWith("metadata/", StringComparison.Ordinal);
                     await WriteEntryAsync(archive, entry.Path, entry.Write, budget, cancellationToken,
-                        isJson ? BlenderPackageSourceSnapshot.MaximumJsonBytes : BlenderPackageSourceSnapshot.MaximumBytes,
+                        isJson
+                            ? BlenderPackageSourceSnapshot.MaximumJsonBytes
+                            : BlenderPackageSourceSnapshot.MaximumBytes,
                         transport.EntryLengths[index]).ConfigureAwait(false);
                     if (entry.Path.StartsWith("images/", StringComparison.Ordinal))
-                        progress?.Report(new ModelWriteProgress("package", "images", ++imagesDone, layout.Images.Count));
+                    {
+                        progress?.Report(new ModelWriteProgress("package", "images", ++imagesDone,
+                            layout.Images.Count));
+                    }
                 }
             }
 
@@ -185,8 +199,12 @@ public static class BlenderPackageWriter
             archive.Dispose();
             archive = null;
             var bytesWritten = file.Length;
-            var resultManifest = transport is null ? layout.Manifest : layout.Manifest with
-            { SourceSnapshotSchemaVersion = transport.Measurement.SourceSnapshotSchemaVersion };
+            var resultManifest = transport is null
+                ? layout.Manifest
+                : layout.Manifest with
+                {
+                    SourceSnapshotSchemaVersion = transport.Measurement.SourceSnapshotSchemaVersion
+                };
             var result = new BlenderPackageWriteResult(resultManifest, fullPath, bytesWritten, entryCount);
             progress?.Report(new ModelWriteProgress("package", "bytes", bytesWritten, bytesWritten));
             cancellationToken.ThrowIfCancellationRequested();
@@ -256,7 +274,9 @@ public static class BlenderPackageWriter
                 measured.VerifyComplete();
             }
             else
+            {
                 await write(bounded, cancellationToken).ConfigureAwait(false);
+            }
         }
         catch
         {
@@ -281,7 +301,10 @@ public static class BlenderPackageWriter
     {
         try
         {
-            if (File.Exists(path)) File.Delete(path);
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
         }
         catch (IOException)
         {

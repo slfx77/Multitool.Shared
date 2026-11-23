@@ -14,9 +14,57 @@ using Xunit;
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
 /// <summary>Exercises raw native preparation through public writer entry points with the real source coordinator.</summary>
-/// <remarks>The final Blender process alone is stubbed; these tests establish package and publication behavior, not renderer parity.</remarks>
+/// <remarks>
+///     The final Blender process alone is stubbed; these tests establish package and publication behavior, not
+///     renderer parity.
+/// </remarks>
 public sealed class BlendNativeWriterIntegrationTests
 {
+    private const string Readback = """
+                                    import bpy, json, math, sys
+                                    path, receipt, mesh_node = sys.argv[sys.argv.index("--") + 1:]
+                                    mesh_node = int(mesh_node)
+                                    bpy.ops.wm.open_mainfile(filepath=path)
+                                    scene = bpy.context.scene
+                                    direct = scene.get("mt_package_type") == "multitool.blender-direct-rig/1"
+                                    key = "mt_skin_index" if direct else "mt_node_index"
+                                    actions = [a for a in bpy.data.actions if a.get(key) == 0 and "mt_animation_index" in a]
+                                    owner = next(o for o in scene.objects if o.get(key) == 0
+                                                 and o.animation_data is not None and o.animation_data.action in actions)
+                                    geometry = next(o for o in scene.objects if o.type == "MESH" and o.get("mt_node_index") == mesh_node
+                                                    and o.get("mt_primitive_index") == 0)
+                                    raw_rest = (json.loads(scene["mt_direct_source_nodes"])[0]["granny2Transform"] if direct
+                                                else json.loads(owner["mt_granny2_transform"]))
+                                    result = {"background": bpy.app.background, "skinned": any(m.type == "ARMATURE" for m in geometry.modifiers),
+                                              "rawRest": raw_rest, "samples": []}
+                                    for clip in (-1, 0, 1, 0):
+                                        if clip < 0:
+                                            owner.animation_data.action = None
+                                        else:
+                                            action = next(a for a in actions if a["mt_animation_index"] == clip)
+                                            owner.animation_data.action = action
+                                            owner.animation_data.action_slot = action.slots[0]
+                                        for seconds in ((0,) if clip < 0 else (0, .3125, 1)):
+                                            frame = seconds * 32
+                                            scene.frame_set(math.floor(frame), subframe=frame - math.floor(frame))
+                                            graph = bpy.context.evaluated_depsgraph_get()
+                                            graph.update()
+                                            evaluated = geometry.evaluated_get(graph)
+                                            mesh = evaluated.to_mesh()
+                                            try:
+                                                normal_matrix = evaluated.matrix_world.to_3x3().inverted().transposed()
+                                                result["samples"].append({"clip": clip, "time": seconds,
+                                                    "positions": [list(evaluated.matrix_world @ v.co) for v in mesh.vertices],
+                                                    "corners": [loop.vertex_index for loop in mesh.loops],
+                                                    "normals": [list((normal_matrix @ n.vector).normalized()) for n in mesh.corner_normals]})
+                                            finally:
+                                                evaluated.to_mesh_clear()
+                                    payload = json.dumps(result, separators=(",", ":"), allow_nan=False)
+                                    assert len(payload.encode("utf-8")) <= 65536, "Native geometry readback exceeded its receipt allowance"
+                                    with open(receipt, "w", encoding="utf-8") as stream:
+                                        stream.write(payload)
+                                    """;
+
     private static readonly int[] Root = [0];
     private static readonly int[] SkinRoots = [0, 1];
     private static readonly int[] Triangle = [0, 1, 2];
@@ -27,53 +75,24 @@ public sealed class BlendNativeWriterIntegrationTests
     private static readonly Matrix4x4[] InverseBinds = [Matrix4x4.Identity];
     private static readonly float[] Times = [0, 1];
     private static readonly float[] Positions = [0, 0, 0, 1f / 8192f, 0, 0];
+
     private static readonly string[] GeometryFeatures =
-    ["geometry/native-position", "geometry/native-normal", "geometry/native-normal-amplitude", "geometry/native-zero-normals"];
+    [
+        "geometry/native-position", "geometry/native-normal", "geometry/native-normal-amplitude",
+        "geometry/native-zero-normals"
+    ];
+
     private static readonly byte[] BlendBytes = "BLENDER-v500"u8.ToArray();
     private static readonly byte[] PriorBytes = [8, 6, 7, 5, 3, 0, 9];
-    private const string Readback = """
-        import bpy, json, math, sys
-        path, receipt, mesh_node = sys.argv[sys.argv.index("--") + 1:]
-        mesh_node = int(mesh_node)
-        bpy.ops.wm.open_mainfile(filepath=path)
-        scene = bpy.context.scene
-        actions = [a for a in bpy.data.actions if a.get("mt_node_index") == 0 and "mt_animation_index" in a]
-        owner = next(o for o in scene.objects if o.get("mt_node_index") == 0
-                     and o.animation_data is not None and o.animation_data.action in actions)
-        geometry = next(o for o in scene.objects if o.type == "MESH" and o.get("mt_node_index") == mesh_node
-                        and o.get("mt_primitive_index") == 0)
-        result = {"background": bpy.app.background, "skinned": any(m.type == "ARMATURE" for m in geometry.modifiers),
-                  "rawRest": json.loads(owner["mt_granny2_transform"]), "samples": []}
-        for clip in (-1, 0, 1, 0):
-            if clip < 0:
-                owner.animation_data.action = None
-            else:
-                action = next(a for a in actions if a["mt_animation_index"] == clip)
-                owner.animation_data.action = action
-                owner.animation_data.action_slot = action.slots[0]
-            for seconds in ((0,) if clip < 0 else (0, .3125, 1)):
-                frame = seconds * 32
-                scene.frame_set(math.floor(frame), subframe=frame - math.floor(frame))
-                graph = bpy.context.evaluated_depsgraph_get()
-                graph.update()
-                evaluated = geometry.evaluated_get(graph)
-                mesh = evaluated.to_mesh()
-                try:
-                    normal_matrix = evaluated.matrix_world.to_3x3().inverted().transposed()
-                    result["samples"].append({"clip": clip, "time": seconds,
-                        "positions": [list(evaluated.matrix_world @ v.co) for v in mesh.vertices],
-                        "corners": [loop.vertex_index for loop in mesh.loops],
-                        "normals": [list((normal_matrix @ n.vector).normalized()) for n in mesh.corner_normals]})
-                finally:
-                    evaluated.to_mesh_clear()
-        payload = json.dumps(result, separators=(",", ":"), allow_nan=False)
-        assert len(payload.encode("utf-8")) <= 65536, "Native geometry readback exceeded its receipt allowance"
-        with open(receipt, "w", encoding="utf-8") as stream:
-            stream.write(payload)
-        """;
 
-    /// <summary>A real save/reopen preserves source vertices, custom normal directions and absent-track resets across original clips.</summary>
-    /// <param name="skinned">Whether actual static armature preparation and repeated positive four-byte source slots are exercised.</param>
+    /// <summary>
+    ///     A real save/reopen preserves source vertices, custom normal directions and absent-track resets across original
+    ///     clips.
+    /// </summary>
+    /// <param name="skinned">
+    ///     Whether actual static armature preparation and repeated positive four-byte source slots are
+    ///     exercised.
+    /// </param>
     [Theory(Explicit = true)]
     [InlineData(false)]
     [InlineData(true)]
@@ -113,8 +132,15 @@ public sealed class BlendNativeWriterIntegrationTests
         foreach (var sample in samples.EnumerateArray())
         {
             var clip = sample.GetProperty("clip").GetInt32();
-            if (clip < 0) evaluator.EvaluateRest(workspace, token);
-            else evaluator.EvaluateClip(workspace, clip, sample.GetProperty("time").GetSingle(), token);
+            if (clip < 0)
+            {
+                evaluator.EvaluateRest(workspace, token);
+            }
+            else
+            {
+                evaluator.EvaluateClip(workspace, clip, sample.GetProperty("time").GetSingle(), token);
+            }
+
             var world = workspace.WorldMatrices.Span[skinned ? 1 : 0];
             Assert.True(Matrix4x4.Invert(world, out var inverse));
             var positions = sample.GetProperty("positions");
@@ -134,11 +160,13 @@ public sealed class BlendNativeWriterIntegrationTests
                 var z = expected.Z - actual[2].GetDouble();
                 Assert.InRange(Math.Sqrt(x * x + y * y + z * z), 0, positionBound);
             }
+
             for (var corner = 0; corner < normals.GetArrayLength(); corner++)
             {
                 var normal = vertices[corners[corner].GetInt32()].Normal;
                 var expected = Vector3.Normalize(skinned
-                    ? SceneGranny2SkinMath.TransformDirection(normal, NormalSlots, NormalWeights, workspace.GetSkinMatrices(0).Span, token)
+                    ? SceneGranny2SkinMath.TransformDirection(normal, NormalSlots, NormalWeights,
+                        workspace.GetSkinMatrices(0).Span, token)
                     : Vector3.TransformNormal(normal, Matrix4x4.Transpose(inverse)));
                 var actual = normals[corner];
                 var x = actual[0].GetDouble();
@@ -148,12 +176,16 @@ public sealed class BlendNativeWriterIntegrationTests
                 Assert.InRange(Math.Acos(Math.Clamp(cosine, -1, 1)) * 180 / Math.PI, 0, normalBound);
             }
         }
+
         Assert.Equal(Positions[3], samples[3].GetProperty("positions")[0][0].GetSingle());
         Assert.Equal(0f, samples[6].GetProperty("positions")[0][0].GetSingle());
         Assert.Equal(Positions[3], samples[9].GetProperty("positions")[0][0].GetSingle());
     }
 
-    /// <summary>Pure planning stays pending; the public package path establishes complete original-phase evidence and writes retained native keys.</summary>
+    /// <summary>
+    ///     Pure planning stays pending; the public package path establishes complete original-phase evidence and writes
+    ///     retained native keys.
+    /// </summary>
     [Fact]
     public async Task PublicPackagePreparesRawRestAndEveryOriginalClipWithoutBlender()
     {
@@ -189,15 +221,18 @@ public sealed class BlendNativeWriterIntegrationTests
         using var tree = new BlendTestTree();
         var plan = Assert.IsType<BlendWritePlan>(BlendTestWriter.Create(tree).Plan(BlendTestDocuments.Single(),
             BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(), token));
-        Assert.Same(plan.Document, BlenderPackageRequest.FromPreparedPlan(plan, plan.Recipe, plan.Fidelity, token).Document);
+        Assert.Same(plan.Document,
+            BlenderPackageRequest.FromPreparedPlan(plan, plan.Recipe, plan.Fidelity, token).Document);
         var missing = new ModelFidelityReport(plan.Fidelity.Rows.Skip(1), token);
-        Assert.Throws<InvalidDataException>(() => BlenderPackageRequest.FromPreparedPlan(plan, plan.Recipe, missing, token));
+        Assert.Throws<InvalidDataException>(() =>
+            BlenderPackageRequest.FromPreparedPlan(plan, plan.Recipe, missing, token));
         var rows = plan.Fidelity.Rows.ToArray();
         var original = rows[0];
         rows[0] = new ModelFidelityRow(original.Target, "fixture/unrelated", original.Outcome, original.ReasonCode,
             original.Description, original.Bounds);
         var substituted = new ModelFidelityReport(rows, token);
-        Assert.Throws<InvalidDataException>(() => BlenderPackageRequest.FromPreparedPlan(plan, plan.Recipe, substituted, token));
+        Assert.Throws<InvalidDataException>(() =>
+            BlenderPackageRequest.FromPreparedPlan(plan, plan.Recipe, substituted, token));
     }
 
     /// <summary>Only a skinned native write pins the located executable, and only an exact measured entry qualifies it.</summary>
@@ -214,8 +249,10 @@ public sealed class BlendNativeWriterIntegrationTests
             Convert.ToHexStringLower(SHA256.HashData(bytes)), BlendInverseReciprocalSchedule.Division, "test fixture");
         var measured = new ModelBlendWriter(tree.Settings) { QualificationTable = [entry] };
         var unmeasured = new ModelBlendWriter(tree.Settings);
-        var skinned = Assert.IsType<BlendWritePlan>(measured.Plan(Source(skinned: true), environment, BlendTestWriter.Options(), token));
-        var unskinned = Assert.IsType<BlendWritePlan>(measured.Plan(Source(), environment, BlendTestWriter.Options(), token));
+        var skinned =
+            Assert.IsType<BlendWritePlan>(measured.Plan(Source(true), environment, BlendTestWriter.Options(), token));
+        var unskinned =
+            Assert.IsType<BlendWritePlan>(measured.Plan(Source(), environment, BlendTestWriter.Options(), token));
         Assert.NotNull(skinned.NativeLayout);
         Assert.NotNull(unskinned.NativeLayout);
 
@@ -232,7 +269,10 @@ public sealed class BlendNativeWriterIntegrationTests
         File.Move(executable, executable + ".moved");
     }
 
-    /// <summary>The public blend path packages actual completed evidence before its final process and commits the same resolved report.</summary>
+    /// <summary>
+    ///     The public blend path packages actual completed evidence before its final process and commits the same
+    ///     resolved report.
+    /// </summary>
     [Fact]
     public async Task PublicBlendWriteUsesCompletedPackageAndResolvedReport()
     {
@@ -255,7 +295,8 @@ public sealed class BlendNativeWriterIntegrationTests
                 return Task.FromResult(new BlenderRunResult("", "", null));
             }
         };
-        plan = Assert.IsType<BlendWritePlan>(writer.Plan(Source(), LocatedEnvironment(tree), BlendTestWriter.Options(), token));
+        plan = Assert.IsType<BlendWritePlan>(writer.Plan(Source(), LocatedEnvironment(tree), BlendTestWriter.Options(),
+            token));
         var path = Path.Combine(tree.OutputDirectory, "native.blend");
 
         var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
@@ -270,17 +311,24 @@ public sealed class BlendNativeWriterIntegrationTests
             rows.EnumerateArray().Select(static row => row.GetProperty("featureId").GetString()));
         foreach (var row in result.Fidelity.Rows)
         {
-            var packaged = Assert.Single(rows.EnumerateArray(), value => Matches(value, row.FeatureId, row.Target.Kind, row.Target.Index));
+            var packaged = Assert.Single(rows.EnumerateArray(),
+                value => Matches(value, row.FeatureId, row.Target.Kind, row.Target.Index));
             Assert.Equal(row.ReasonCode, packaged.GetProperty("reasonCode").GetString());
             Assert.Equal(row.Outcome!.Value.ToString(), packaged.GetProperty("outcome").GetString());
             if (row.Bounds is { ObservedError: { } observed })
+            {
                 Assert.Equal(BitConverter.DoubleToInt64Bits(observed),
                     BitConverter.DoubleToInt64Bits(packaged.GetProperty("observedError").GetDouble()));
+            }
         }
+
         AssertRetired(packagePath, stagedPath);
     }
 
-    /// <summary>Cancellation precedes native preparation, output staging and process invocation at both public write entry points.</summary>
+    /// <summary>
+    ///     Cancellation precedes native preparation, output staging and process invocation at both public write entry
+    ///     points.
+    /// </summary>
     /// <param name="packageOnly">Whether the public package entry point is selected instead of the blend writer.</param>
     [Theory]
     [InlineData(true)]
@@ -297,7 +345,8 @@ public sealed class BlendNativeWriterIntegrationTests
                 throw new InvalidOperationException("Canceled native preparation must not reach Blender.");
             }
         };
-        var plan = writer.Plan(Source(), LocatedEnvironment(tree), BlendTestWriter.Options(), TestContext.Current.CancellationToken);
+        var plan = writer.Plan(Source(), LocatedEnvironment(tree), BlendTestWriter.Options(),
+            TestContext.Current.CancellationToken);
         var directory = Path.Combine(tree.Root, "not-created");
         var path = Path.Combine(directory, packageOnly ? "native.zip" : "native.blend");
         var canceled = new CancellationToken(true);
@@ -311,7 +360,10 @@ public sealed class BlendNativeWriterIntegrationTests
         Assert.False(Directory.Exists(directory));
     }
 
-    /// <summary>A cancellation or candidate revision after the final process preserves an existing output and retires all staged files.</summary>
+    /// <summary>
+    ///     A cancellation or candidate revision after the final process preserves an existing output and retires all
+    ///     staged files.
+    /// </summary>
     /// <param name="cancel">Cancellation instead of a successful refinement of the exact source clip's retained candidate.</param>
     [Theory]
     [InlineData(true)]
@@ -331,7 +383,10 @@ public sealed class BlendNativeWriterIntegrationTests
                 packagePath = package;
                 stagedPath = staged;
                 File.WriteAllBytes(staged, BlendBytes);
-                if (cancel) cancellation.Cancel();
+                if (cancel)
+                {
+                    cancellation.Cancel();
+                }
                 else
                 {
                     var current = Assert.IsType<BlendWritePlan>(plan);
@@ -344,6 +399,7 @@ public sealed class BlendNativeWriterIntegrationTests
                     preparation.RefineGranny2(curve, [midpoint], token);
                     Assert.True(preparation.NativeRevision > revision);
                 }
+
                 return Task.FromResult(new BlenderRunResult("", "", null));
             }
         };
@@ -355,24 +411,32 @@ public sealed class BlendNativeWriterIntegrationTests
         var request = new ModelWriteRequest(plan, path);
         if (cancel)
         {
-            var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => writer.WriteAsync(request, cancellation.Token));
+            var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                writer.WriteAsync(request, cancellation.Token));
             Assert.Equal(cancellation.Token, error.CancellationToken);
         }
         else
+        {
             await Assert.ThrowsAsync<InvalidOperationException>(() => writer.WriteAsync(request, cancellation.Token));
+        }
 
         Assert.Equal(PriorBytes, await File.ReadAllBytesAsync(path, token));
         AssertRetired(packagePath, stagedPath);
         Assert.Single(Directory.EnumerateFiles(tree.OutputDirectory));
     }
 
-    /// <summary>Checks real serialized identities, native candidate buffers and fixed geometry allowances for every source phase.</summary>
+    /// <summary>
+    ///     Checks real serialized identities, native candidate buffers and fixed geometry allowances for every source
+    ///     phase.
+    /// </summary>
     private static void AssertCompletedPackage(BlendTestPackage package, BlendWritePlan plan, CancellationToken token)
     {
         var root = package.Root;
-        Assert.Equal(BlenderPackageManifest.NativeHierarchyLayoutPackageVersion, root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.NativeHierarchyLayoutPackageVersion,
+            root.GetProperty("packageVersion").GetInt32());
         Assert.True(root.GetProperty("nodes")[0].GetProperty("directMatrix").GetBoolean());
-        AssertRawRest(plan.Document.Nodes[0].Granny2Transform!.Value, root.GetProperty("nodes")[0].GetProperty("granny2Transform"));
+        AssertRawRest(plan.Document.Nodes[0].Granny2Transform!.Value,
+            root.GetProperty("nodes")[0].GetProperty("granny2Transform"));
         Assert.Equal(2, root.GetProperty("animationCount").GetInt32());
         var originals = root.GetProperty("animationSources");
         Assert.Equal(2, originals.GetArrayLength());
@@ -381,6 +445,7 @@ public sealed class BlendNativeWriterIntegrationTests
             Assert.Equal(index, originals[index].GetProperty("sourceIndex").GetInt32());
             Assert.Equal("same", originals[index].GetProperty("name").GetString());
         }
+
         Assert.Equal(2, root.GetProperty("animations").GetArrayLength());
         Assert.Empty(root.GetProperty("animations")[1].GetProperty("channels").EnumerateArray());
         var animation = Assert.Single(root.GetProperty("animations").EnumerateArray(),
@@ -391,8 +456,10 @@ public sealed class BlendNativeWriterIntegrationTests
         var candidate = plan.Recipe.GrannySrtPreparation.GetGranny2(curve, token);
         Assert.Same(plan.Document.Animations[0], candidate.Samples.Clip);
         Assert.Same(plan.Document.Animations[0].MatrixTracks[0], candidate.Samples.Track);
-        Assert.Equal(candidate.Destination.Times, package.Floats(channel.GetProperty("times").GetProperty("path").GetString()!));
-        Assert.Equal(candidate.Destination.Values, package.Floats(channel.GetProperty("values").GetProperty("path").GetString()!));
+        Assert.Equal(candidate.Destination.Times,
+            package.Floats(channel.GetProperty("times").GetProperty("path").GetString()!));
+        Assert.Equal(candidate.Destination.Values,
+            package.Floats(channel.GetProperty("values").GetProperty("path").GetString()!));
         var rows = root.GetProperty("fidelity");
         Assert.All(rows.EnumerateArray(), static row => Assert.False(row.GetProperty("pending").GetBoolean()));
         for (var phase = -1; phase < plan.Document.Animations.Count; phase++)
@@ -400,7 +467,10 @@ public sealed class BlendNativeWriterIntegrationTests
             var kind = phase < 0 ? SceneElementKind.Document : SceneElementKind.Animation;
             int? index = phase < 0 ? null : phase;
             foreach (var feature in GeometryFeatures)
+            {
                 Assert.Single(rows.EnumerateArray(), row => Matches(row, feature, kind, index));
+            }
+
             AssertBound("geometry/native-position", BlendFidelityBounds.PositionMaximumMeters * plan.Options.Scale);
             AssertBound("geometry/native-normal", BlendFidelityBounds.AngleMaximumDegrees);
 
@@ -410,7 +480,8 @@ public sealed class BlendNativeWriterIntegrationTests
             void AssertBound(string feature, double maximum)
             {
                 var row = Assert.Single(rows.EnumerateArray(), value => Matches(value, feature, kind, index));
-                Assert.Equal(BitConverter.DoubleToInt64Bits(maximum), BitConverter.DoubleToInt64Bits(row.GetProperty("maximumError").GetDouble()));
+                Assert.Equal(BitConverter.DoubleToInt64Bits(maximum),
+                    BitConverter.DoubleToInt64Bits(row.GetProperty("maximumError").GetDouble()));
                 Assert.InRange(row.GetProperty("observedError").GetDouble(), 0, maximum);
             }
         }
@@ -420,8 +491,11 @@ public sealed class BlendNativeWriterIntegrationTests
     private static bool Matches(JsonElement row, string feature, SceneElementKind kind, int? index)
     {
         var target = row.GetProperty("target");
-        var actual = target.TryGetProperty("index", out var value) && value.ValueKind != JsonValueKind.Null ? value.GetInt32() : (int?)null;
-        return row.GetProperty("featureId").GetString() == feature && target.GetProperty("kind").GetString() == kind.ToString() && actual == index;
+        var actual = target.TryGetProperty("index", out var value) && value.ValueKind != JsonValueKind.Null
+            ? value.GetInt32()
+            : (int?)null;
+        return row.GetProperty("featureId").GetString() == feature &&
+               target.GetProperty("kind").GetString() == kind.ToString() && actual == index;
     }
 
     /// <summary>Checks original raw frame metadata independently of the executable local matrix and quaternion interpretation.</summary>
@@ -438,7 +512,8 @@ public sealed class BlendNativeWriterIntegrationTests
         var p = transform.Translation;
         var q = transform.Rotation;
         var s = transform.ScaleShear;
-        float[] components = [p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W, s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33];
+        float[] components =
+            [p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W, s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33];
         Assert.Equal(components.Select(BitConverter.SingleToInt32Bits),
             metadata.GetProperty("frameBits").EnumerateArray().Select(static value => value.GetInt32()));
     }
@@ -448,12 +523,14 @@ public sealed class BlendNativeWriterIntegrationTests
     {
         var kind = clip < 0 ? SceneElementKind.Document : SceneElementKind.Animation;
         int? index = clip < 0 ? null : clip;
-        var row = Assert.Single(report.Rows, row => row.FeatureId == feature && row.Target.Kind == kind && row.Target.Index == index);
+        var row = Assert.Single(report.Rows,
+            row => row.FeatureId == feature && row.Target.Kind == kind && row.Target.Index == index);
         return Assert.IsType<double>(row.Bounds?.ObservedError);
     }
 
     /// <summary>Reopens the actual saved output in a separate bounded process and loads only its small geometry receipt.</summary>
-    private static async Task<JsonDocument> ReadSavedGeometryAsync(BlendTestTree tree, string executable, string path, bool skinned,
+    private static async Task<JsonDocument> ReadSavedGeometryAsync(BlendTestTree tree, string executable, string path,
+        bool skinned,
         CancellationToken token)
     {
         var script = Path.Combine(tree.Root, "read-native-geometry.py");
@@ -463,8 +540,15 @@ public sealed class BlendNativeWriterIntegrationTests
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
-        foreach (var argument in new[] { "--background", "--factory-startup", "--python-exit-code", "1", "--python", script, "--", path, receipt, skinned ? "1" : "0" })
+        foreach (var argument in new[]
+                 {
+                     "--background", "--factory-startup", "--python-exit-code", "1", "--python", script, "--", path,
+                     receipt, skinned ? "1" : "0"
+                 })
+        {
             start.ArgumentList.Add(argument);
+        }
+
         var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender raw native geometry readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
@@ -485,27 +569,48 @@ public sealed class BlendNativeWriterIntegrationTests
     }
 
     /// <summary>Supplies qualified metadata for the inert executable consumed only by the existing final-process seam.</summary>
-    private static BlendWriterEnvironment LocatedEnvironment(BlendTestTree tree) =>
-        new(BlendWriterOptions.Parse(new Dictionary<string, string>()),
+    private static BlendWriterEnvironment LocatedEnvironment(BlendTestTree tree)
+    {
+        return new BlendWriterEnvironment(BlendWriterOptions.Parse(new Dictionary<string, string>()),
             new ExternalToolLocation(tree.CreateExecutable("native-runtime"), ExternalToolSource.Explicit,
-                new ExternalToolVersionResult(new Version(5, 1, 1), ExternalToolVersionEvidence.FileVersionResource, "fixture")));
+                new ExternalToolVersionResult(new Version(5, 1, 1), ExternalToolVersionEvidence.FileVersionResource,
+                    "fixture")));
+    }
 
-    /// <summary>Retains raw rest, a tiny exactly representable native motion and a separate same-named absent-track original clip.</summary>
+    /// <summary>
+    ///     Retains raw rest, a tiny exactly representable native motion and a separate same-named absent-track original
+    ///     clip.
+    /// </summary>
     /// <param name="skinned">Whether the triangle uses repeated raw slots and a separately placed identity-bind mesh.</param>
     private static ModelDocument Source(bool skinned = false)
     {
-        var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, Times, Positions), null, null,
+        var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity, new SceneGrannyCurve(1, 3, Times, Positions), null,
+            null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
         var node = new SceneNode("root", new SceneGranny2Frame(SceneGrannySrt.Identity,
             SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc24), meshIndex: skinned ? null : 0);
         List<SceneNode> nodes = [node];
-        if (skinned) nodes.Add(new SceneNode("mesh", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0, skinIndex: 0));
+        if (skinned)
+        {
+            nodes.Add(new SceneNode("mesh", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
+                skinIndex: 0));
+        }
+
         var influences = skinned ? SceneSkinInfluences.FromGranny2FourWeightSse(SkinSlots, SkinWeights) : null;
-        return new ModelDocument("granny2", "raw native writer", [new SceneDefinition("scene", skinned ? SkinRoots : Root)], nodes,
-            [new SceneMesh("triangle", [new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), Triangle, skinInfluences: influences)])],
+        return new ModelDocument("granny2", "raw native writer",
+            [new SceneDefinition("scene", skinned ? SkinRoots : Root)], nodes,
+            [
+                new SceneMesh("triangle",
+                [
+                    new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), Triangle, skinInfluences: influences)
+                ])
+            ],
             skins: skinned ? [new SceneSkin("skin", Root, InverseBinds)] : null,
-            animations: [new SceneAnimation("same", [], matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1),
-                new SceneAnimation("same", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")])],
+            animations:
+            [
+                new SceneAnimation("same", [], matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1),
+                new SceneAnimation("same", [], durationSeconds: 1, events: [new SceneAnimationEvent(0, "marker")])
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
     }
 }

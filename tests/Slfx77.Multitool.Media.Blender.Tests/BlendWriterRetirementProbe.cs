@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using Xunit;
+
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
 /// <summary>Models a still-active writer whose first retirement attempt fails without touching its prerequisites.</summary>
@@ -22,8 +24,8 @@ internal sealed class BlendWriterRetirementProbe : IAsyncDisposable
     /// <exception cref="IOException">The first explicit retry simulates an active writer.</exception>
     public ValueTask DisposeAsync()
     {
-        Xunit.Assert.True(File.Exists(PackagePath));
-        Xunit.Assert.True(File.Exists(StagedPath) || Directory.Exists(StagedPath));
+        Assert.True(File.Exists(PackagePath));
+        Assert.True(File.Exists(StagedPath) || Directory.Exists(StagedPath));
         Attempts++;
         return Attempts == 1 ? ValueTask.FromException(Failure) : ValueTask.CompletedTask;
     }

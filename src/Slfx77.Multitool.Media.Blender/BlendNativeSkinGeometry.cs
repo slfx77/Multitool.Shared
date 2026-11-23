@@ -7,26 +7,30 @@ using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Reuses one original primitive's prepared package weights for synchronized position and normal comparisons.</summary>
-/// <remarks>Source vertices, original normal slots and emitted position groups retain their independent identities.
-/// Preparation visits the influence buffers once; accepted queries visit all original vertices with fixed stack scratch.
-/// The caller retains this owner under its complete-scene storage allowance and supplies the same persistent work
-/// counter used by the armature binding. This owner borrows immutable buffers and retains at most 512 additional
-/// bytes, including one rejected-vertex scheduling hint; it never stores palettes, windows or accepted evidence.
-/// Bounded queries try that original vertex first and recompute every visited result against their current owners.
-/// Whole-scene selection and covering all clips remain caller obligations.</remarks>
+/// <remarks>
+///     Source vertices, original normal slots and emitted position groups retain their independent identities.
+///     Preparation visits the influence buffers once; accepted queries visit all original vertices with fixed stack
+///     scratch.
+///     The caller retains this owner under its complete-scene storage allowance and supplies the same persistent work
+///     counter used by the armature binding. This owner borrows immutable buffers and retains at most 512 additional
+///     bytes, including one rejected-vertex scheduling hint; it never stores palettes, windows or accepted evidence.
+///     Bounded queries try that original vertex first and recompute every visited result against their current owners.
+///     Whole-scene selection and covering all clips remain caller obligations.
+/// </remarks>
 internal sealed class BlendNativeSkinGeometry
 {
-    private const string NonfiniteBoundsMessage = "Native primitive geometry has no finite complete displacement or normal bound.";
+    private const string NonfiniteBoundsMessage =
+        "Native primitive geometry has no finite complete displacement or normal bound.";
 
     /// <summary>Additional constant-size owner storage for complete-scene retained-memory accounting.</summary>
     internal const long RetainedBytes = 512;
 
     private readonly BlendArmatureSceneBinding _binding;
-    private readonly ScenePrimitive _primitive;
-    private readonly BlendNativeSkinWeights _weights;
-    private readonly int _node;
-    private readonly int _primitiveIndex;
     private readonly Action<int>? _chargeWork;
+    private readonly int _node;
+    private readonly ScenePrimitive _primitive;
+    private readonly int _primitiveIndex;
+    private readonly BlendNativeSkinWeights _weights;
     private int _rejectedVertex = -1;
 
     /// <summary>Retains validated original identities and immutable prepared group inputs without copying geometry.</summary>
@@ -58,18 +62,37 @@ internal sealed class BlendNativeSkinGeometry
         ArgumentNullException.ThrowIfNull(lanes);
         token.ThrowIfCancellationRequested();
         var source = binding.Layout.Source;
-        if ((uint)nodeIndex >= (uint)source.Nodes.Count) throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        if ((uint)nodeIndex >= (uint)source.Nodes.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        }
+
         var node = source.Nodes[nodeIndex];
         if (node.SkinIndex != binding.StaticBounds.SkinIndex || node.MeshIndex is not { } mesh)
+        {
             throw new ArgumentException("The original placement must use this prepared skin.", nameof(nodeIndex));
+        }
+
         var primitives = source.Meshes[mesh].Primitives;
-        if ((uint)primitiveIndex >= (uint)primitives.Count) throw new ArgumentOutOfRangeException(nameof(primitiveIndex));
+        if ((uint)primitiveIndex >= (uint)primitives.Count)
+        {
+            throw new ArgumentOutOfRangeException(nameof(primitiveIndex));
+        }
+
         var primitive = primitives[primitiveIndex];
         if (!ReferenceEquals(primitive.SkinInfluences, lanes.Source))
-            throw new ArgumentException("Geometry comparison requires the original primitive's exact source lanes.", nameof(lanes));
+        {
+            throw new ArgumentException("Geometry comparison requires the original primitive's exact source lanes.",
+                nameof(lanes));
+        }
+
         if (primitive.NormalMode != SceneNormalMode.Vertex || primitive.MorphTargets.Count != 0 ||
             primitive.PointIndices is not null)
-            throw new NotSupportedException("Native skin geometry comparison requires original Vertex normals and unchanged positions without morphs or point remapping.");
+        {
+            throw new NotSupportedException(
+                "Native skin geometry comparison requires original Vertex normals and unchanged positions without morphs or point remapping.");
+        }
+
         var weights = BlendNativeSkinWeights.Prepare(lanes.Source, lanes.Emitted, primitive.Vertices.Count,
             binding.StaticBounds.JointNodeIndices.Count, token, chargeWork);
         token.ThrowIfCancellationRequested();
@@ -85,19 +108,40 @@ internal sealed class BlendNativeSkinGeometry
     /// <exception cref="NotSupportedException">A stored execution or comparison has no finite supported bound.</exception>
     /// <exception cref="ArithmeticException">Original source execution cannot be enclosed as defined finite values.</exception>
     internal BlendNativeSkinGeometryWindow Enclose(BlendNativeHierarchyWindow window,
-        BlendArmatureDestinationPalette palette, CancellationToken token) =>
-        EncloseCore(window, palette, null, double.PositiveInfinity, double.PositiveInfinity, out _, token)!;
+        BlendArmatureDestinationPalette palette, CancellationToken token)
+    {
+        return EncloseCore(window, palette, null, double.PositiveInfinity, double.PositiveInfinity, out _, token)!;
+    }
 
     /// <summary>Measures every vertex and normal, tightening positions only when their coarse bound exceeds the allowance.</summary>
-    /// <remarks>All excessive positions retain the original full contraction and maximum context. Unlike a bounded
-    /// rejection query, this complete query also measures every later vertex when a position or normal fails.</remarks>
+    /// <remarks>
+    ///     All excessive positions retain the original full contraction and maximum context. Unlike a bounded
+    ///     rejection query, this complete query also measures every later vertex when a position or normal fails.
+    /// </remarks>
     internal BlendNativeSkinGeometryWindow EncloseForAdmission(BlendNativeHierarchyWindow window,
         BlendArmatureDestinationPalette palette, double positionLimit, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(positionLimit) || positionLimit < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(positionLimit));
-        return EncloseCore(window, palette, positionLimit, double.PositiveInfinity, double.PositiveInfinity, out _, token)!;
+        }
+
+        return EncloseCore(window, palette, positionLimit, double.PositiveInfinity, double.PositiveInfinity, out _,
+            token)!;
+    }
+
+    /// <summary>Visits the preferred vertex first, then every other vertex in source order.</summary>
+    /// <param name="visit">Zero-based visit in the primitive.</param>
+    /// <param name="preferredVertex">A valid original vertex index or -1 for source order.</param>
+    /// <returns>The original vertex index for this visit.</returns>
+    internal static int VertexAtVisit(int visit, int preferredVertex)
+    {
+        if (visit > preferredVertex)
+        {
+            return visit;
+        }
+        return visit == 0 ? preferredVertex : visit - 1;
     }
 
     /// <summary>Tries the last rejected original vertex first; accepted results still cover every original vertex.</summary>
@@ -110,13 +154,21 @@ internal sealed class BlendNativeSkinGeometry
     /// <exception cref="ArgumentOutOfRangeException">An allowance is outside its finite domain.</exception>
     internal BlendNativeSkinGeometryWindow? EncloseWithinBounds(BlendNativeHierarchyWindow window,
         BlendArmatureDestinationPalette palette, double positionLimit, double angleLimit, CancellationToken token)
-        => EncloseWithinBounds(window, palette, positionLimit, angleLimit, out _, token);
+    {
+        return EncloseWithinBounds(window, palette, positionLimit, angleLimit, out _, token);
+    }
 
-    /// <summary>Retains the measured refusal's operands and vertex index while preserving bounded traversal and null rejection.</summary>
-    /// <param name="window">The exact source/destination window.</param><param name="palette">Its prepared palette.</param>
-    /// <param name="positionLimit">The unchanged position allowance.</param><param name="angleLimit">The unchanged normal allowance.</param>
+    /// <summary>
+    ///     Retains the measured refusal's operands and vertex index while preserving bounded traversal and null
+    ///     rejection.
+    /// </summary>
+    /// <param name="window">The exact source/destination window.</param>
+    /// <param name="palette">Its prepared palette.</param>
+    /// <param name="positionLimit">The unchanged position allowance.</param>
+    /// <param name="angleLimit">The unchanged normal allowance.</param>
     /// <param name="rejection">Already measured finite refusal, or null on acceptance; never complete primitive evidence.</param>
-    /// <param name="token">Cancels the same query work before publication.</param><returns>Complete accepted maxima or null.</returns>
+    /// <param name="token">Cancels the same query work before publication.</param>
+    /// <returns>Complete accepted maxima or null.</returns>
     internal BlendNativeSkinGeometryWindow? EncloseWithinBounds(BlendNativeHierarchyWindow window,
         BlendArmatureDestinationPalette palette, double positionLimit, double angleLimit,
         out BlendNativeGeometryRejection? rejection, CancellationToken token)
@@ -124,9 +176,15 @@ internal sealed class BlendNativeSkinGeometry
         rejection = null;
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(positionLimit) || positionLimit < 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(positionLimit));
+        }
+
         if (!double.IsFinite(angleLimit) || angleLimit < 0 || angleLimit > 180)
+        {
             throw new ArgumentOutOfRangeException(nameof(angleLimit));
+        }
+
         return EncloseCore(window, palette, positionLimit, positionLimit, angleLimit, out rejection, token);
     }
 
@@ -153,23 +211,14 @@ internal sealed class BlendNativeSkinGeometry
         {
             preferredVertex = -1;
         }
+
         for (var visit = 0; visit < _primitive.Vertices.Count; visit++)
         {
             token.ThrowIfCancellationRequested();
             _chargeWork?.Invoke(1);
             token.ThrowIfCancellationRequested();
-            var vertex = visit;
-            if (preferredVertex >= 0)
-            {
-                if (visit == 0)
-                {
-                    vertex = preferredVertex;
-                }
-                else if (visit <= preferredVertex)
-                {
-                    vertex = visit - 1;
-                }
-            }
+            var vertex = VertexAtVisit(visit, preferredVertex);
+
             var point = _primitive.Vertices[vertex].Position;
             BlendNativePositionDiagnostic diagnostic;
             var vertexPosition = contractionLimit is { } limit
@@ -182,7 +231,10 @@ internal sealed class BlendNativeSkinGeometry
                     window.Output.IdealSourceTransform, _binding.MeshWorld, differences, out diagnostic, token,
                     window.SourcePose, _binding.StaticBounds.SkinIndex, _chargeWork);
             if (!double.IsFinite(vertexPosition))
+            {
                 throw new NotSupportedException(NonfiniteBoundsMessage);
+            }
+
             token.ThrowIfCancellationRequested();
             if (vertexPosition > positionLimit)
             {
@@ -190,16 +242,21 @@ internal sealed class BlendNativeSkinGeometry
                 rejection = new BlendNativeGeometryRejection(false, vertexPosition, positionLimit, diagnostic);
                 return null;
             }
+
             if (positionDiagnostic is not { } maximum || vertexPosition > position ||
                 (vertexPosition.Equals(position) && vertex < maximum.Vertex))
             {
                 positionDiagnostic = diagnostic;
             }
+
             position = Math.Max(position, vertexPosition);
             var normal = _binding.EncloseNormal(window, palette, _node, _primitiveIndex, vertex, token);
             var vertexLength = (normal.SourceDocumentLength - B.Exact(1)).Magnitude();
             if (!double.IsFinite(normal.MaximumErrorDegrees) || !double.IsFinite(vertexLength))
+            {
                 throw new NotSupportedException(NonfiniteBoundsMessage);
+            }
+
             token.ThrowIfCancellationRequested();
             if (normal.MaximumErrorDegrees > angleLimit)
             {
@@ -207,14 +264,24 @@ internal sealed class BlendNativeSkinGeometry
                 rejection = new BlendNativeGeometryRejection(true, normal.MaximumErrorDegrees, angleLimit, diagnostic);
                 return null;
             }
+
             angle = Math.Max(angle, normal.MaximumErrorDegrees);
             length = Math.Max(length, vertexLength);
-            if (normal.BothZero) zero++;
+            if (normal.BothZero)
+            {
+                zero++;
+            }
         }
+
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(position) || !double.IsFinite(angle) || !double.IsFinite(length))
+        {
             throw new NotSupportedException(NonfiniteBoundsMessage);
+        }
+
         return new BlendNativeSkinGeometryWindow(_primitive.Vertices.Count, position, angle, length, zero)
-        { PositionDiagnostic = positionDiagnostic };
+        {
+            PositionDiagnostic = positionDiagnostic
+        };
     }
 }

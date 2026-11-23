@@ -11,8 +11,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy
 import numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 import import_model as model
+import direct_rig_native
 
 MAXIMUM_BYTES = 64 * 1024 * 1024
 MAXIMUM_ITEMS = 65536
@@ -37,8 +38,8 @@ def _index(value, count, label):
 
 def _validate(request):
     """Bound complete input, validate parent topology and preserve exact original skin/slot identities."""
-    if not isinstance(request, dict) or type(request.get("version")) is not int or request["version"] not in (1, 2):
-        raise model.PackageError("Static preparation requires request version 1 or 2.")
+    if not isinstance(request, dict) or type(request.get("version")) is not int or request["version"] not in (1, 2, 3):
+        raise model.PackageError("Unknown armature preparation request version.")
     scale = model._animation_number(request.get("rootScale"), "static preparation root scale")
     if scale <= 0:
         raise model.PackageError("Static preparation requires a finite positive root scale.")
@@ -84,6 +85,8 @@ def _validate(request):
         mode, binds = skin.get("bindMode"), skin.get("inverseBinds")
         if mode not in ("InverseBind", "JointLocalIdentity") or not isinstance(binds, list):
             raise model.PackageError("Invalid static preparation bind mode.")
+        if request["version"] == 3 and mode != "InverseBind":
+            raise model.PackageError("Direct pose bones require an original inverse-bind palette.")
         if len(binds) != len(joints) and not (mode == "JointLocalIdentity" and len(binds) == 0):
             raise model.PackageError("Static preparation inverse binds are incomplete.")
         for bind in binds:
@@ -150,11 +153,87 @@ def prepare(request):
         bpy.context.view_layer.update()
         evaluated = root.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world
         evaluated_root = model._armature_static_root(_lanes(evaluated))
+        if request["version"] == 3:
+            return _prepare_direct(nodes, skins, scale, root, evaluated_root)
         if request["version"] == 2:
             return _prepare_channels(nodes, skins, scale, evaluated_root, root)
         return _prepare_skins(nodes, skins, scale, evaluated_root)
     finally:
         model._clear_scene()
+
+
+def _direct_edit_bones(binds, parents, default_length):
+    """Orient bone Y toward a child, preserving bind roll and using chain lengths in source units."""
+    rests = []
+    for bind in binds:
+        try:
+            pose = np.linalg.inv(bind)
+        except np.linalg.LinAlgError as error:
+            raise model.PackageError("A direct pose bone has a singular inverse bind.") from error
+        if not np.all(np.isfinite(pose)) or np.max(np.abs(pose)) >= np.finfo(np.float32).max / 16:
+            raise model.PackageError("A direct pose bone bind does not fit Blender storage.")
+        rests.append(model._to_matrix(model._rigid_part(pose)))
+    children = [[] for _ in rests]
+    spans = []
+    for joint, parent in enumerate(parents):
+        if parent is not None:
+            span = rests[joint].translation - rests[parent].translation
+            if span.length > 0:
+                spans.append(span.length)
+                children[parent].append(span)
+    typical = float(np.median(spans)) if spans else default_length
+    lengths = []
+    requested = []
+    for index, rest in enumerate(rests):
+        head = rest.translation
+        rotation = rest.to_quaternion()
+        axis = rotation @ Vector((0, 1, 0))
+        candidates = [span for span in children[index] if span.length > typical * 0.02]
+        if candidates:
+            direction = max(candidates, key=lambda span: axis.dot(span.normalized()))
+            length = direction.length
+        else:
+            parent = parents[index]
+            direction = head - rests[parent].translation if parent is not None else axis
+            length = min(typical * 0.65, max(typical * 0.15, direction.length * 0.45))
+        if direction.length > 0:
+            rotation = axis.rotation_difference(direction.normalized()) @ rotation
+        matrix = rotation.to_matrix().to_4x4()
+        matrix.translation = head
+        requested.append(model._from_matrix(matrix))
+        lengths.append(float(np.float32(length)))
+    return requested, lengths
+
+
+def _prepare_direct(nodes, skins, scale, root, evaluated_root):
+    """Measure the finalized FULL-inheritance native edit bones used by direct Action reconstruction."""
+    result = []
+    ctx = SimpleNamespace(manifest={"nodes": nodes})
+    for skin in skins:
+        joints = skin["joints"]
+        parents = _parents(nodes, joints)
+        binds = [model._animation_matrix(value, "direct bone inverse bind") for value in skin["inverseBinds"]]
+        default_length = model.BONE_DISPLAY_METERS / scale
+        requested, lengths = _direct_edit_bones(binds, parents, default_length)
+        names = model._bone_names(ctx, joints)
+        obj, names = model._create_armature_rest(skin["name"], names, parents, requested, default_length,
+                                                root, False, lengths)
+        data = obj.data
+        try:
+            bones = [data.bones[name] for name in names]
+            for joint, bone in enumerate(bones):
+                parent = parents[joint]
+                if bone.inherit_scale != "FULL" or bone.parent != (None if parent is None else bones[parent]):
+                    raise model.PackageError("Blender changed a direct pose bone's requested hierarchy.")
+            result.append({"skinIndex": skin["skinIndex"], "joints": joints, "parents": parents,
+                           "requested": [_lanes(value) for value in requested],
+                           "stored": [_lanes(bone.matrix_local) for bone in bones],
+                           "lengths": lengths, "evaluatedRoot": list(evaluated_root),
+                           "nativeParenting": direct_rig_native.capture(model, bones)})
+        finally:
+            bpy.data.objects.remove(obj, do_unlink=True)
+            bpy.data.armatures.remove(data)
+    return result
 
 
 def _prepare_channels(nodes, skins, scale, evaluated_root, root):

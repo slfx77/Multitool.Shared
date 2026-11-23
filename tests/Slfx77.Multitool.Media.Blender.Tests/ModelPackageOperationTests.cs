@@ -11,6 +11,7 @@ using Slfx77.Multitool.Core.Models.Inspection.Dump;
 using Slfx77.Multitool.Core.Models.Sources;
 using Slfx77.Multitool.Media.Blender.Operations;
 using Xunit;
+using Xunit.Sdk;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
@@ -198,7 +199,11 @@ public sealed class ModelPackageOperationTests
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var input = Input(tree, source);
         var output = Path.Combine(tree.OutputDirectory, "result.zip");
-        if (existing) await File.WriteAllTextAsync(output, "previous", TestContext.Current.CancellationToken);
+        if (existing)
+        {
+            await File.WriteAllTextAsync(output, "previous", TestContext.Current.CancellationToken);
+        }
+
         var progressCalls = 0;
         var progress = new BlendTestProgress(_ =>
         {
@@ -213,7 +218,10 @@ public sealed class ModelPackageOperationTests
         Assert.Equal(130, result.ExitCode);
         Assert.Equal(1, progressCalls);
         if (existing)
+        {
             Assert.Equal("previous", await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken));
+        }
+
         Assert.Equal(existing ? new[] { output } : [], Directory.GetFiles(tree.OutputDirectory));
         Assert.Null(result.UnretiredInput);
         Assert.Null(result.UnretiredCache);
@@ -459,7 +467,7 @@ public sealed class ModelPackageOperationTests
         };
         snapshot.OnFlush = () => source.Events.Add("source-flush");
         var request = new ModelPackageRequest(input, output, _ => new ModelPackageTestCache(source.Events), Estimate,
-            new ModelConvertOptions("blend", scale: 3), nativeDetail, options, resolver,
+            new ModelConvertOptions("blend", 3), nativeDetail, options, resolver,
             new BlendTestProgress(_ =>
             {
                 Assert.Equal(1, snapshot.FlushCalls);
@@ -474,8 +482,10 @@ public sealed class ModelPackageOperationTests
         Assert.Equal(0, result.ExitCode);
         Assert.Single(reader.Inner.Reads);
         Assert.Equal(ModelReadPurpose.Conversion, reader.Inner.Reads[0].Context.Purpose);
-        Assert.Equal(["stream:1", "cache", "source-literal", "source-write", "source-flush", "package",
-            "stream:2", "cache-dispose"], source.Events);
+        Assert.Equal([
+            "stream:1", "cache", "source-literal", "source-write", "source-flush", "package",
+            "stream:2", "cache-dispose"
+        ], source.Events);
         AssertOriginalSnapshot(snapshot.Bytes, input.Source.Reference, nativeDetail);
         Assert.True(snapshot.CanWrite);
         Assert.Equal(0, snapshot.DisposeCalls);
@@ -505,7 +515,8 @@ public sealed class ModelPackageOperationTests
     {
         var reference = new AssetReference("source-guid-original", "model.nif", "occurrence:7");
         using var original = new MemoryStream();
-        ModelDocumentJsonWriter.Write(original, SnapshotDocument(reference, ModelReadPurpose.Conversion, ModelNativeDetail.Full),
+        ModelDocumentJsonWriter.Write(original,
+            SnapshotDocument(reference, ModelReadPurpose.Conversion, ModelNativeDetail.Full),
             TestContext.Current.CancellationToken);
         AssertOriginalSnapshot(original.ToArray(), reference, ModelNativeDetail.Full);
         var root = JsonNode.Parse(original.ToArray())!.AsObject();
@@ -513,7 +524,8 @@ public sealed class ModelPackageOperationTests
         switch (mutation)
         {
             case "source-id": document["sourceIdentity"] = "source-guid-substituted"; break;
-            case "native-byte": document["nativeStates"]![0]!["rawContent"] = Convert.ToBase64String([0, 255, 7, 8]); break;
+            case "native-byte":
+                document["nativeStates"]![0]!["rawContent"] = Convert.ToBase64String([0, 255, 7, 8]); break;
             case "unused-material-swap":
                 var materials = document["materials"]!.AsArray();
                 var first = materials[0]!.DeepClone();
@@ -523,8 +535,9 @@ public sealed class ModelPackageOperationTests
             case "source-scalar": document["units"]!["metersPerUnit"] = 3; break;
             default: throw new ArgumentOutOfRangeException(nameof(mutation));
         }
+
         var changed = Encoding.UTF8.GetBytes(root.ToJsonString());
-        Assert.IsAssignableFrom<Xunit.Sdk.XunitException>(
+        Assert.IsAssignableFrom<XunitException>(
             Record.Exception(() => AssertOriginalSnapshot(changed, reference, ModelNativeDetail.Full)));
     }
 
@@ -537,7 +550,7 @@ public sealed class ModelPackageOperationTests
         var input = Input(tree, source);
         using var snapshot = new SnapshotStream();
         var reader = new SnapshotReader((item, context) =>
-            SnapshotDocument(item.Reference, context.Purpose, context.NativeDetail, requiresPreparation: true));
+            SnapshotDocument(item.Reference, context.Purpose, context.NativeDetail, true));
         var result = await Operation(reader).ExecuteAsync(SnapshotRequest(source, input,
             Path.Combine(tree.OutputDirectory, "result.zip"), snapshot), TestContext.Current.CancellationToken);
 
@@ -581,7 +594,11 @@ public sealed class ModelPackageOperationTests
 
         Assert.Equal(failure == "cancel" ? ModelItemOutcome.Canceled : ModelItemOutcome.Failed, result.Outcome);
         Assert.Equal(failure == "cancel" ? 130 : 1, result.ExitCode);
-        if (failure != "cancel") Assert.Contains("snapshot " + failure + " failed", result.Reason, StringComparison.Ordinal);
+        if (failure != "cancel")
+        {
+            Assert.Contains("snapshot " + failure + " failed", result.Reason, StringComparison.Ordinal);
+        }
+
         Assert.True(snapshot.Bytes.Length > 0);
         Assert.Null(result.PlannedFidelity);
         Assert.NotNull(result.Coverage);
@@ -629,12 +646,14 @@ public sealed class ModelPackageOperationTests
         var input = Input(tree, source);
         var output = Path.Combine(tree.OutputDirectory, "result.zip");
         var competing = Path.Combine(tree.Root, "competing.zip");
-        await File.WriteAllTextAsync(afterRead ? competing : output, "competing", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(afterRead ? competing : output, "competing",
+            TestContext.Current.CancellationToken);
         using var snapshot = new SnapshotStream();
         var request = SnapshotRequest(source, input, output, snapshot,
             afterRead ? new BlendTestProgress(_ => File.Move(competing, output)) : null);
 
-        var result = await Operation(new ModelPackageTestReader()).ExecuteAsync(request, TestContext.Current.CancellationToken);
+        var result = await Operation(new ModelPackageTestReader())
+            .ExecuteAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelItemOutcome.Skipped, result.Outcome);
         Assert.Equal(0, result.ExitCode);
@@ -662,7 +681,8 @@ public sealed class ModelPackageOperationTests
         if (preCanceled)
         {
             await cancellation.CancelAsync();
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Operation(reader).ExecuteAsync(request, cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                Operation(reader).ExecuteAsync(request, cancellation.Token));
             Assert.Empty(source.Opened);
         }
         else
@@ -672,6 +692,7 @@ public sealed class ModelPackageOperationTests
             Assert.Contains("read failed", result.Reason, StringComparison.Ordinal);
             Assert.All(source.Streams, stream => Assert.False(stream.CanRead));
         }
+
         Assert.Empty(snapshot.Bytes);
         Assert.Equal(0, snapshot.FlushCalls);
         Assert.True(snapshot.CanWrite);
@@ -717,7 +738,10 @@ public sealed class ModelPackageOperationTests
             cache!.DisposeFailure = null;
             await result.UnretiredCache!.DisposeAsync();
         }
-        else Assert.Null(result.CleanupFailure);
+        else
+        {
+            Assert.Null(result.CleanupFailure);
+        }
     }
 
     /// <summary>An invalid direct alias is never written; ordinary ownership still retires the opened input.</summary>
@@ -737,7 +761,8 @@ public sealed class ModelPackageOperationTests
         var request = new ModelPackageRequest(input, output, _ => new ModelPackageTestCache(source.Events), Estimate,
             null, ModelNativeDetail.Metadata, null, null, null, aliased);
 
-        var result = await Operation(new ModelPackageTestReader()).ExecuteAsync(request, TestContext.Current.CancellationToken);
+        var result = await Operation(new ModelPackageTestReader())
+            .ExecuteAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelItemOutcome.Failed, result.Outcome);
         Assert.Contains("aliases the opened input", result.Reason, StringComparison.Ordinal);
@@ -773,7 +798,10 @@ public sealed class ModelPackageOperationTests
                 // Only this synthetic sink cooperates from within its synchronous Write. Production cannot interrupt
                 // arbitrary caller code or close a borrowed stream to force cancellation.
                 if (!operationToken.WaitHandle.WaitOne(TimeSpan.FromSeconds(20)))
+                {
                     throw new TimeoutException("The ordinary memory watchdog did not cancel the cooperative sink.");
+                }
+
                 operationToken.ThrowIfCancellationRequested();
             }
         };
@@ -825,7 +853,10 @@ public sealed class ModelPackageOperationTests
             new ModelConvertOptions("blend", overwrite: overwrite), progress: progress);
     }
 
-    /// <summary>Creates a package request with a fresh scoped cache, metadata native detail and a borrowed snapshot destination.</summary>
+    /// <summary>
+    ///     Creates a package request with a fresh scoped cache, metadata native detail and a borrowed snapshot
+    ///     destination.
+    /// </summary>
     /// <param name="source">Source whose event log receives cache lifetime events.</param>
     /// <param name="input">Model input processed by the operation.</param>
     /// <param name="output">Package output path.</param>
@@ -838,7 +869,10 @@ public sealed class ModelPackageOperationTests
             null, ModelNativeDetail.Metadata, null, null, progress, snapshot);
     }
 
-    /// <summary>Builds a source-identity fixture with unused materials and native provenance, varying purpose, retained bytes and optional preparation refusal.</summary>
+    /// <summary>
+    ///     Builds a source-identity fixture with unused materials and native provenance, varying purpose, retained bytes
+    ///     and optional preparation refusal.
+    /// </summary>
     /// <param name="reference">Literal source identity stored in the fixture.</param>
     /// <param name="purpose">Selects conversion or inspection control names and units.</param>
     /// <param name="detail">Full detail retains four native bytes; other detail omits them.</param>
@@ -853,7 +887,8 @@ public sealed class ModelPackageOperationTests
         {
             Source = requiresPreparation
                 ? new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
-                    requiredPreparation: new SceneMaterialPreparationRequirement("snapshot-test-required", "Unresolved source operation."))
+                    requiredPreparation: new SceneMaterialPreparationRequirement("snapshot-test-required",
+                        "Unresolved source operation."))
                 : null
         };
         var companion = new AssetReference("companion-guid-original", "unused/native.bin", "entry:19");
@@ -861,7 +896,9 @@ public sealed class ModelPackageOperationTests
             minimal.Scenes, minimal.Nodes, minimal.Meshes,
             [first, new SceneMaterial("unused-second", new Vector4(0.25f, 0.5f, 0.75f, 1))],
             sourceIdentity: reference.ToString(),
-            extrasJson: padding == 0 ? "{ \"z\" : 7, \"a\" : null }" : "{\"padding\":\"" + new string('x', padding) + "\"}",
+            extrasJson: padding == 0
+                ? "{ \"z\" : 7, \"a\" : null }"
+                : "{\"padding\":\"" + new string('x', padding) + "\"}",
             units: new SceneUnits(conversion ? 2 : 5, SceneValueProvenance.Authored, "literal-source-units"),
             sourceBasis: BlendTestScenes.ZUp,
             nativeStates:
@@ -869,11 +906,16 @@ public sealed class ModelPackageOperationTests
                 new SceneNativeState(new SceneElementRef(SceneElementKind.Document), "fixture.original", 3,
                     "{ \"opaque\" : [9, 2], \"empty\" : \"\" }",
                     new SceneSourceLocation("companion-guid-original", "block:17", 12, 4, companion),
-                    detail == ModelNativeDetail.Full ? new ReadOnlyMemory<byte>([0, 255, 7, 9]) : (ReadOnlyMemory<byte>?)null)
+                    detail == ModelNativeDetail.Full
+                        ? new ReadOnlyMemory<byte>([0, 255, 7, 9])
+                        : (ReadOnlyMemory<byte>?)null)
             ]);
     }
 
-    /// <summary>Checks literal conversion-snapshot fields, unused material order, provenance and native-byte presence rather than trusting package self-consistency.</summary>
+    /// <summary>
+    ///     Checks literal conversion-snapshot fields, unused material order, provenance and native-byte presence rather
+    ///     than trusting package self-consistency.
+    /// </summary>
     /// <param name="bytes">Serialized document snapshot to inspect.</param>
     /// <param name="reference">Expected original source identity.</param>
     /// <param name="detail">Expected native-byte retention level.</param>
@@ -907,22 +949,38 @@ public sealed class ModelPackageOperationTests
         Assert.Equal(detail == ModelNativeDetail.Full, native.GetProperty("hasRawContent").GetBoolean());
         Assert.Equal(detail == ModelNativeDetail.Full ? 4 : 0, native.GetProperty("rawByteLength").GetInt32());
         if (detail == ModelNativeDetail.Full)
+        {
             Assert.Equal(new byte[] { 0, 255, 7, 9 }, native.GetProperty("rawContent").GetBytesFromBase64());
-        else Assert.Equal(JsonValueKind.Null, native.GetProperty("rawContent").ValueKind);
+        }
+        else
+        {
+            Assert.Equal(JsonValueKind.Null, native.GetProperty("rawContent").ValueKind);
+        }
     }
 
-    /// <summary>Wraps the ordinary fixture reader while replacing its decoded document with a caller-supplied snapshot fixture.</summary>
+    /// <summary>
+    ///     Wraps the ordinary fixture reader while replacing its decoded document with a caller-supplied snapshot
+    ///     fixture.
+    /// </summary>
     /// <param name="document">Factory called after the inner read succeeds; its result replaces only the document.</param>
-    private sealed class SnapshotReader(Func<ModelSourceItem, ModelReadContext, ModelDocument> document) : IModelSourceReader
+    private sealed class SnapshotReader(Func<ModelSourceItem, ModelReadContext, ModelDocument> document)
+        : IModelSourceReader
     {
         internal ModelPackageTestReader Inner { get; } = new();
+
         /// <summary>Exposes the inner fixture reader format identifier.</summary>
         public string FormatId => Inner.FormatId;
+
         /// <summary>Declares that inspection does not require pixel decoding.</summary>
         public bool SupportsInspectionWithoutPixelDecoding => true;
+
         /// <summary>Delegates format recognition to the inner fixture reader.</summary>
         /// <param name="candidate">Candidate passed unchanged to the inner probe.</param>
-        public ModelProbeResult Probe(ModelSourceCandidate candidate) => Inner.Probe(candidate);
+        public ModelProbeResult Probe(ModelSourceCandidate candidate)
+        {
+            return Inner.Probe(candidate);
+        }
+
         /// <summary>Performs the inner read, then substitutes the factory document while preserving the returned coverage.</summary>
         /// <param name="item">Source item passed to the inner reader and document factory.</param>
         /// <param name="context">Read purpose and detail supplied to both operations.</param>
@@ -938,47 +996,81 @@ public sealed class ModelPackageOperationTests
     private sealed class SnapshotStream : Stream
     {
         private readonly MemoryStream _bytes = new();
+
         /// <summary>Returns a copy of all snapshot bytes accumulated so far.</summary>
         internal byte[] Bytes => _bytes.ToArray();
+
         internal int DisposeCalls { get; private set; }
         internal int FlushCalls { get; private set; }
         internal Action? OnFirstWrite { get; set; }
         internal Action? OnFlush { get; set; }
         internal Exception? WriteFailure { get; init; }
         internal Exception? FlushFailure { get; init; }
+
         /// <summary>Reports that the snapshot sink does not support reading.</summary>
         public override bool CanRead => false;
+
         /// <summary>Reports that the snapshot sink does not support seeking.</summary>
         public override bool CanSeek => false;
+
         /// <summary>Reports writable until a managed disposal call has been observed.</summary>
         public override bool CanWrite => DisposeCalls == 0;
+
         /// <summary>Throws because querying the forward-only sink length is unsupported.</summary>
         public override long Length => throw new NotSupportedException();
+
         /// <summary>Rejects both reading and setting position so accidental seek-dependent snapshot writes are observable.</summary>
-        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
         /// <summary>Converts the requested array slice to a span and delegates to the recording write path.</summary>
         /// <param name="buffer">Buffer containing the bytes to append.</param>
         /// <param name="offset">Start of the buffer slice.</param>
         /// <param name="count">Number of bytes in the slice.</param>
-        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
-        /// <summary>Appends bytes, invokes the first-write callback while the prior buffer is empty, then throws any configured write failure.</summary>
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            Write(buffer.AsSpan(offset, count));
+        }
+
+        /// <summary>
+        ///     Appends bytes, invokes the first-write callback while the prior buffer is empty, then throws any configured
+        ///     write failure.
+        /// </summary>
         /// <param name="buffer">Bytes appended after checking that managed disposal has not occurred.</param>
         public override void Write(ReadOnlySpan<byte> buffer)
         {
             ObjectDisposedException.ThrowIf(DisposeCalls != 0, this);
             var first = _bytes.Length == 0;
             _bytes.Write(buffer);
-            if (first) OnFirstWrite?.Invoke();
-            if (WriteFailure is { } failure) throw failure;
+            if (first)
+            {
+                OnFirstWrite?.Invoke();
+            }
+
+            if (WriteFailure is { } failure)
+            {
+                throw failure;
+            }
         }
-        /// <summary>Counts a flush and invokes its callback before throwing any configured failure; rejects calls after managed disposal.</summary>
+
+        /// <summary>
+        ///     Counts a flush and invokes its callback before throwing any configured failure; rejects calls after managed
+        ///     disposal.
+        /// </summary>
         public override void Flush()
         {
             ObjectDisposedException.ThrowIf(DisposeCalls != 0, this);
             FlushCalls++;
             OnFlush?.Invoke();
-            if (FlushFailure is { } failure) throw failure;
+            if (FlushFailure is { } failure)
+            {
+                throw failure;
+            }
         }
+
         /// <summary>Counts managed disposal calls and disposes the backing buffer before invoking base stream disposal.</summary>
         /// <param name="disposing">Whether this is managed disposal; false leaves the backing buffer untouched.</param>
         protected override void Dispose(bool disposing)
@@ -988,38 +1080,62 @@ public sealed class ModelPackageOperationTests
                 DisposeCalls++;
                 _bytes.Dispose();
             }
+
             base.Dispose(disposing);
         }
+
         /// <summary>Always rejects reading from the forward-only snapshot sink.</summary>
         /// <param name="buffer">Unused destination buffer.</param>
         /// <param name="offset">Unused destination offset.</param>
         /// <param name="count">Unused requested byte count.</param>
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Always rejects seeking in the forward-only snapshot sink.</summary>
         /// <param name="offset">Unused requested offset.</param>
         /// <param name="origin">Unused seek origin.</param>
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Always rejects resizing the forward-only snapshot sink.</summary>
         /// <param name="value">Unused requested length.</param>
-        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void SetLength(long value)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     /// <summary>Recognition owns an ordinary stream; only the full read intentionally receives the invalid alias.</summary>
     private sealed class SnapshotAliasSource(ModelPackageTestSource inner, Stream aliased) : IAssetSource
     {
         internal int OpenCalls { get; private set; }
+
         /// <summary>Exposes the wrapped asset source identity.</summary>
         public string Id => inner.Id;
+
         /// <summary>Exposes the wrapped asset source display name.</summary>
         public string DisplayName => inner.DisplayName;
+
         /// <summary>Exposes the wrapped source path comparison rules.</summary>
         public StringComparer PathComparer => inner.PathComparer;
+
         /// <summary>Delegates metadata enumeration to the wrapped source with the supplied prefix and cancellation token.</summary>
         /// <param name="prefix">Optional path prefix passed unchanged.</param>
         /// <param name="cancellationToken">Cancellation token forwarded to the wrapped enumeration.</param>
-        public IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null, CancellationToken cancellationToken = default)
-            => inner.EnumerateAsync(prefix, cancellationToken);
-        /// <summary>Checks cancellation, delegates the first open, and returns the same borrowed aliased stream on every later open.</summary>
+        public IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null,
+            CancellationToken cancellationToken = default)
+        {
+            return inner.EnumerateAsync(prefix, cancellationToken);
+        }
+
+        /// <summary>
+        ///     Checks cancellation, delegates the first open, and returns the same borrowed aliased stream on every later
+        ///     open.
+        /// </summary>
         /// <param name="reference">Asset reference used only by the delegated first open.</param>
         /// <param name="cancellationToken">Checked before counting the open and forwarded on the first call.</param>
         public ValueTask<Stream> OpenReadAsync(AssetReference reference, CancellationToken cancellationToken = default)
@@ -1028,7 +1144,11 @@ public sealed class ModelPackageOperationTests
             OpenCalls++;
             return OpenCalls == 1 ? inner.OpenReadAsync(reference, cancellationToken) : ValueTask.FromResult(aliased);
         }
+
         /// <summary>Completes without disposing either the wrapped source or the borrowed aliased stream.</summary>
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+        public ValueTask DisposeAsync()
+        {
+            return ValueTask.CompletedTask;
+        }
     }
 }

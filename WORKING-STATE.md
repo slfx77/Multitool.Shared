@@ -1,6 +1,6 @@
 # Shared Foundation completion record
 
-Updated November 19, 2026 (America/Chicago). **Current milestone completion target:
+Updated November 21, 2026 (America/Chicago). **Current milestone completion target:
 December 31, 2026. Whole milestones accepted: 1 of 6 (M1, October 24).** The
 owner set the December target after the November 14 deadline passed. This is the one authoritative
 current checklist. The owner approved the deadline plan on October 23; earlier
@@ -15,31 +15,123 @@ packages and releases remain separately authorized.
 
 ## December 31 delivery plan
 
-**November 19 forecast. Full completion by December 31 is unlikely with Foundation as the only active session.** M1 is accepted. Across M2–M6, 21 of the 24 checklist groups remain open. Some only need an application check. There are 20 weekdays including today through the December 16 feature cutoff, then 11 through delivery, before holidays or time off.
+November 21. NMT's public `mesh info` and `mesh dump --native` ran on the same three originals on Windows and Ubuntu. THPS1 items.psx has 215 points, 209 polygons and six indexed textures. The untextured skburn_o.psx has 65 points and 64 polygons. The THPS2X globe has 347 points, 540 triangles and a 1024 × 512 BC1 texture. All six dumps retained the source bytes. For the two textured models, inspection completed and each writer reported the material preparation it still needs. The first Windows test run passed 149 of 157. The eight exit-code assertions have been updated to check those writer reports.
+
+The BMT working tree now honors a Maps selection made during Fallout 76 install-folder scanning and reuses the completed exterior grid when the device initializes. Redguard's placed actors open on their map's authored rest pose. Selecting a group in the viewer loads that group's original mesh frames and timing. The Windows x64 build passed. The CLI rendered the original AVIK (ISLAND) portrait in 2.5 seconds with 1,332 nontransparent pixels at 96 by 96. At the previous 16-cell draw distance, Balmora averaged 32.18 FPS over 30 seconds with 63 frames over 100 ms. Median GPU time was 7.39 ms. CPU transparent submission averaged 21.73 ms, including 0.78 ms computing keys, 2.93 ms sorting and 2.98 ms reserving constants. The 61-cell Fallout 76 run stopped at 3.90 GiB available host memory before scoring.
+
+Blender 5.1.1 reopened the editable fixture action. The original four-second Reporter idle still has no completed ordinary Blender export. On the direct-action candidate, checking vertex 0 over 0.5000–0.5001 s took 0.90 s. Its conservative position bound was 2.61 mm against the 0.5 mm requirement. Most uncertainty came from rounding in the source transforms. This measures the bound, not actual surface drift. GLB remains an independent writer.
+
+**November 19 forecast. Full completion by December 31 remains at risk.** Bethesda resumed its application work at 23:34 CST. Foundation owns viewer performance, actor animation and the shared writers. Mobile’s restart is unconfirmed. M1 is accepted. Across M2–M6, 21 of the 24 checklist groups remain open. Some only need an application check. There are 20 weekdays including today through the December 16 feature cutoff, then 11 through delivery, before holidays or time off.
 
 | Priority | Remaining work | Next result that matters |
 | --- | --- | --- |
-| 1 · BMT viewers and actors (M4/M5) | The November 16 census identified 100 coding items and 77 game-data investigations. The November 17 matrix lists actors as unavailable in 11 of 42 builds and partial in 24. Work by shared engine behavior. Several individual cells already have newer implementations. | Select an original voiced FO3/FNV line and exercise the actor, face, audio and transport together. Master loading and compatible-speaker selection already passed 68 tests, including Boone. Skyrim SE now binds the original FaceGen mesh to authored speech shapes. Preparing a voiced actor, seeking and resetting passed with the original SE FUZ. Check audible playback and the live face together. World opening now defers the 2D heightmap and opaque placements reuse material routing during a batch rebuild. Finish the Arena split-view check. The November 19 repeat reproduced the motion stalls on both paths. Fallout 76 averaged 10.38 FPS with 100 frames over 100 ms, and Morrowind averaged 17.91 FPS with 72. Isolate the increase in batch construction time and Morrowind transparent draw time against the same build before changing renderer policy. |
-| 2 · Ordinary animated exports (M4) | AWE’s normal Reporter Blender and GLB writers still fail to save the complete clip. An editable Blender study already exists. NMT’s original THPS3 GLB and editable Blender export are both verified for the skater idle. | Save a Reporter action with the normal Blender exporter, edit one bone and reopen it. Validate a GLB exported independently from the source asset. Give each investigated failure a bounded attempt through its normal entry point. |
-| 3 · Conversion, media and shell (M2/M3) | AWE and Oregon Trail’s common workflows are accepted. BMT’s archive extraction and conversion now retain failed DDX originals and preserve unchecked files. The public extract/repack/reopen workflow passed on Windows and Ubuntu. Three large repacked BSAs still need historical comparisons. NMT has native playback with outstanding sync/listening checks. Browser, shell and localization work spans the apps. | Run a mixed checked conversion, cancel it, and verify completed files and per-item failures. The [recovered producer](../_repack-baseline-20261119/) at `cb80529df` reproduced the two frozen Misc outputs. On Sound, it and the current CLI produced identical contents across 98 files and 2,783,131,386 bytes. Reuse this build for the remaining archives, one at a time after cleanup. Group remaining affected shell, browser and media checks by application. |
-| Start this week · Quality and release (M2/M6) | M6 has the largest workload uncertainty. BMT’s Linux source build exhausted the 2 GiB WSL guest. NMT has ten excluded PS2 files with unresolved terms. Windows dependency distribution terms also need a decision. After the Arena change BMT pins Shared `e11f8a32`, AWE pins `9d0a5c4e`, and NMT and Oregon Trail pin `735aa991`. | A three-minute review of six NMT animation-package declarations found two ordinary-rig defects, lost Step interpolation and silent channel omission. Track these fixes with the Blender workflow. Resolve Linux build capacity and the NMT licensing decision while features advance. Converge the four apps on a tested Shared revision and qualify Windows GUI/CLI and Linux CLI. |
+| 1 · BMT viewers and actors (M4/M5) | The November 16 census identified 100 coding items and 77 game-data investigations. The November 17 matrix lists actors as unavailable in 11 of 42 builds and partial in 24. Work by shared engine behavior. Several individual cells already have newer implementations. | The normal FNV Dialogue view played Boone’s original INFO 00096530, response 1. App audio was present, the mouth moved, pausing held the face and cursor, seeking held 40.5%, and Stop returned to zero. Perceived lip-sync and neutral-rest accuracy still need comparison. Skyrim SE now binds the original FaceGen mesh to authored speech shapes. Preparing a voiced actor, seeking and resetting passed with the original SE FUZ. Check audible playback and the live face together. Fallout 3 and New Vegas static actor previews now select armor and weapons from the inherited inventory when Use Inventory is set. All 33 focused inventory cases passed. Quest-stage script references in Oblivion, Fallout 3 and New Vegas now resolve through the originating plugin's masters. All 26 quest tests passed against the rebuilt Windows application. World opening now defers the 2D heightmap and opaque placements reuse material routing during a batch rebuild. Foundation owns weapon placement when a user selects an actor animation. Oblivion’s weapon-family KFs can share a sequence name like Idle. The Actors tab now uses the chosen KF and its timed Attach or Detach event to move the blade between storage and the animated hand. The separate scabbard follows its sheath node. The Actors tab now discovers NPC and creature KFs when Browse opens in original Oblivion, Fallout 3 and New Vegas. Fallout 3 creatures are eligible for both native thumbnail commands. The grouped Windows build, original Baurus, Radroach, Lucas Simms and Boone checks, and offscreen PNG checks are pending. The restored motion target is 60 FPS (16.7 ms per frame), with full scene content and the existing draw distances. On the [same Balmora street](../_morrowind-pre-foundation-20261119/morrowind-comparison/summary.json), the pre-Foundation build rendered 2.65 FPS and the current build 15.02 FPS with about 57,801 transparent draws per frame in each. The [controlled submission comparison](../BethesdaMultitool/TestOutput/viewer-motion-validation-20261119-160502/summary.json) measured 15.09 FPS direct and 16.38 FPS with ordered indirect draws. The [16:43 motion checks](../BethesdaMultitool/TestOutput/viewer-motion-validation-20261119-164314/summary.json) measured 41.72 FPS in Balmora and 29.77 FPS in Fallout 76. The [18:11 runs](../BethesdaMultitool/TestOutput/viewer-motion-validation-20261119-181103/summary.json) measured 33.53 and 16.15 FPS at the same draw distances and viewport. Balmora submitted about 57,800 blended draws per frame. The renderer reuses its per-frame frustum and grass-distance result when submitting transparent geometry. It now reserves one contiguous constant-buffer range per transparent pass while preserving nearest-first slots and draw order. All 12 focused reservation cases passed. The Windows application built with this change. A subsequent source change defers the nearest-placement search until a mesh needs decoding and prunes completed tasks when adding work or starting a frame. The edited cache (local commit `71411055f`) compiled against the Windows build, and all 18 priority, census and task-tracking tests passed. The subsequent Windows build also reuses a blend pipeline for adjacent draws with the same shader and material state. Water interleaving clears the entry. All 17 focused grass and D3D12 WARP cases passed. The frame-time gains still need measurement. Fallout 76 had 116 frames over 100 ms, up from 17. CPU reference-batch building rose from 7.18 to 22.95 ms per frame. Median GPU time was 14.63 ms and allocation fell from 324 to 162 MB/s. The [fixed-camera image and scene counts](../BethesdaMultitool/TestOutput/balmora-static-direct-indirect-20261119/default-index-summary.json) matched for the earlier draw-order change. Its ordinary [game-folder GUI](../BethesdaMultitool/TestOutput/viewer-motion-validation-20261119-160502/fallout76-install-open.json) showed terrain and a reference by 34.14 s at the default 16-cell radius. |
+| 2 · Ordinary animated exports (M4) | AWE’s normal Reporter Blender and GLB writers still fail to save the complete clip. The owner confirmed that `ModelDocument` is the only intermediate model. The ordinary Blender worker now reads the scene header, vertex data and polygon topology directly from the serialized document. Its latest source also reads additional UV sets and tangent direction and handedness there. On the Reporter prototype, Blender 5.1.1 reopened the same 1,395 vertices, 42 bones, 356 curves and 7,775 keys after 90,744 bytes of duplicate mesh streams were removed. Material and deformation projections still use Blender job records. Destination-specific bone basis conversion and editable action construction belong in the Blender writer. GLB is an independent final output. NMT’s original THPS3 GLB and editable Blender export are both verified for the skater idle. | AWE's portable CLI built with the new Foundation pin. Reporter now requires 5.258 GiB of Windows commit headroom, down from 8.251 GiB. Its original clip reached GLB conversion with the current Shared writer; the host memory guard stopped it after 203 s. Geometry consumed 65% of the first timed sample. Checking the last rejected vertex first passed 22 tests, but both 26 s runs covered one complete window. The separate editable Blender candidate still has a 9.00 mm position bound on one rigid vertex between 0.5000 and 0.5001 s, against a 0.5 mm tolerance. A range experiment retained all 7,775 scalar keys but still bounded the original interval at 8.999 mm. Its extra calculation was removed. At five instants in this interval, the original vertex and Blender's evaluated vertex differed by 0.015–0.024 mm under the same unit assumption. Conservative source and destination rounding allowances dominate the calculated bound. Detached Shared candidate `cc5f17f7` wires editable bone actions into the ordinary Blender writer and preserves contributions from the same stored parent matrix when bounding a rigid vertex. The changed writer and Core test projects built with full analyzers. Of 220 distinct focused tests, 219 passed, including all three native Blender tests. One symbolic-link test skipped on this Windows account. Blender reopened the public writer fixture and retained a skin driven by an editable action. In an isolated AWE deployment with the candidate assemblies, the complete original Reporter idle produced no file before the 180 s check limit (11.6 GiB free or more). The production surface check using the retained original rest pose still subdivides the 0.5000 to 0.5001 s interval at vertex 0. AWE commit `d44940c` pins Shared `29d62e5d`. The live portable CLI exported the retail Jimmy Neutron `laser02.ASE` independently to Blender and GLB. The native file reopened with eight vertices and eight triangles at the requested scale. With Blender off PATH, the GLB preserved all 28 source point distances and had zero Khronos errors or warnings. All 30 focused Blender writer tests passed. |
+| 3 · Conversion, media and shell (M2/M3) | AWE and Oregon Trail’s common workflows are accepted. BMT’s archive extraction and conversion now retain failed DDX originals and preserve unchecked files. The public extract/repack/reopen workflow passed on Windows and Ubuntu. Starfield external .mesh files now open as neutral geometry in Assets and have gallery thumbnails. The original SFBGS008 archive entry rendered through both the gallery worker and the Windows CLI at 96 px. Its warm thumbnail matched the fresh pixels and all 45 focused checks passed. The Windows and Ubuntu `classic actors export` commands reproduced the Fallout 1 and 2 CD portraits of the Vault Dweller and Hero Male pixel for pixel. Source now connects those readers and 42 Daggerfall creature sprite sets to `generate-actor-thumbnails`. The new public command cases await the grouped build on Windows and Ubuntu. Three large repacked BSAs still need historical comparisons. NMT has native playback with outstanding sync/listening checks. Browser, shell and localization work spans the apps. | The DDX tab’s public conversion method passed a mixed checked cancellation and resume. Two completed files and a preexisting DDS survived cancellation. All seven inputs stayed byte-identical, and resuming converted the pending selection. The GUI’s presentation of those statuses still needs a check. The [recovered producer](../_repack-baseline-20261119/) at `cb80529df` reproduced the two frozen Misc outputs. On Sound, it and the current CLI produced identical contents across 98 files and 2,783,131,386 bytes. Reuse this build for the remaining archives, one at a time after cleanup. Group remaining affected shell, browser and media checks by application. |
+| Start this week · Quality and release (M2/M6) | M6 has the largest workload uncertainty. BMT's Linux Release/Fast build including the Starfield selector passed with SDK 10.0.401 and locked restore in 2 min 29 s, with two warnings and zero errors. The portable CLI documents the selector and returns unsupported exit 2 for NIF and standalone mesh captures before creating output. Build-process peak RSS was 3.15 GiB and the host kept at least 5.51 GiB available. The Windows x64 Release/Fast application built in 12 min 50 s with the Starfield change. Its next incremental build with adjacent blend pipeline reuse took 6 min 46 s, with six warnings and zero errors. One build worker left at least 7.60 GiB available on the host. NMT has ten excluded PS2 files with unresolved terms. Windows dependency distribution terms also need a decision. BMT now pins Shared `2cd56c56`, the revision used by the Windows build and the Ubuntu portable build. The existing Ubuntu working-source mirror rebuilt the classic actor changes in 1 min 53 s with two warnings and zero errors. The build process peaked at 3.11 GiB and Windows retained at least 7.19 GiB available. AWE pins `29d62e5d`. Its live portable CLI built in 9 min 42 s with one worker, 49 warnings and zero errors. Windows retained at least 5.68 GiB available. NMT and Oregon Trail pin `735aa991`. | NMT fixed ordinary-rig interpolation, channel omission and playback timing. All 18 Blender channel tests passed, including fractional NLA origins and morph-only clips. Resolve the NMT licensing decision and qualify final Linux publications while features advance. Converge the four apps on a tested Shared revision and qualify Windows GUI/CLI and Linux CLI. |
 
 [BMT census](../BethesdaMultitool/TestOutput/matrix-plan-20261116/census/CENSUS.md) · [Compatibility matrix](../BethesdaMultitool/docs/compatibility/matrix.json) · [Licensing decisions](docs/owned-source-licensing.md)
 
 The archived Shared inventory’s 29,661 callable entries comprise 12,670 in production, 14,769 in tests and 2,222 in tools. Current canonical review ledgers match 587 historical symbol IDs. Framework duplication, reviews recorded elsewhere and intervening code changes limit what those figures say about today’s work. A current production C# scan found 589 files over the soft 500-line guide in BMT, 185 in NMT and 136 in Shared, excluding recognizable generated and vendor files. Start cost reviews, XML documentation and actionable analyzer fixes in the affected BMT and Shared subsystems. Refresh dependency graphs at integration. [Quality requirements](docs/program.md)
 
-**Already implemented or parked.** Equipped portraits and interior mesh assembly work for Piper and Duchess. Check them once through the normal app. Arena loads 2D layers and 3D geometry for North Point and its wilderness from the install folder. Shared’s two-pane host and the BMT Arena integration built successfully. All 10 Shared session cases and 10 BMT Arena cases passed, including the two original locations. A visible layout check remains. The normal Reporter command using the current direct-action writer still produced no file in two minutes. One near-affine translation segment would require over 76 million native clock evaluations under the present algorithm. Repeating smaller timing sweeps does not resolve this. The ordinary exporter needs a tractable way to bound the curve or an editable representation that meets the same tolerances. One measured conservative bound at 0.5 seconds exceeds the 0.5 mm allowance by 0.0103 mm. Actual error there is unknown. NMT’s normal SKN + SKA export produced a 29-bone rig with 11 skinned meshes and 11 packed textures. A keyed arm rotation moved the mesh and reopened with identical positions on all 7,608 vertices in Blender 5.1.1. The PS2 source-motion comparison and material gaps remain open. The unrelated sampler experiment stays parked. [Editable skater idle](../NeversoftMultitool/TestOutput/thps3-original-blend-20261119/skater_m_Idle.blend) [Piper portrait](../BethesdaMultitool/TestOutput/fo4-piper-20261119-025908/npc_00002F1E-8f0ce09818430437.png) · [Duchess portrait](../BethesdaMultitool/TestOutput/fo76-duchess-materials-20261119/npc_00405EA1-86137abedd94abfc.png)
+**Already implemented or parked.** Equipped portraits and interior mesh assembly work for Piper and Duchess. Morrowind thumbnail discovery now matches all 3,149 actor IDs and plugin winners from the original Morrowind and Tribunal masters. The three installed-game tests peaked at 297 MiB with filtered parsing, down from 1,027 MiB. The source-level CLI harness rendered Caius and the original mudcrab (`00001266`) at 384 px. The new standalone TES4-family reader also rendered Duchess from Fallout 76 in 20.2 s under a 640 MiB managed-heap cap. Its 512 px PNG matched the previous full-parse output byte for byte. Seven focused reader checks passed. The rebuilt Windows application's headless command rendered Caius Cosades from the Morrowind install folder as a fresh 384 px transparent PNG in 4.4 s. The same Windows command rendered Duchess from the Fallout 76 install folder as a fresh 512 px transparent PNG in 13.6 s. Both CLI checks used the native renderer without a desktop window. The GUI can defer the 2D reference index and avoid raw field copies for records read on demand. Both changes passed a 32-case focused run. Fallout 76 startup still needs timing on the rebuilt GUI. Arena loads 2D layers and 3D geometry for North Point and its wilderness from the install folder. Shared’s two-pane host and the BMT Arena integration built successfully. All 10 Shared session cases and 10 BMT Arena cases passed, including the two original locations. The complete v1.04 floppy Disk 1 and extracted ARENA.H1 now both open Records and Maps. START.MIF loaded with textured geometry from both originals in a 44-case run. The [2576×1408 install-folder capture](../BethesdaMultitool/TestOutput/arena-install-split-20261119.png) confirms North Point opens its map and textured 3D street side by side with both sidebars collapsed. The editable Reporter candidate retains 7,775 scalar keys. On all 1,395 vertices, its Blender position and normal bounds passed at six sampled times, including 0.03125 and 0.5 seconds. The continuous position bound still exceeds tolerance between tested times. Both ordinary exports remain open. NMT’s normal SKN + SKA export produced a 29-bone rig with 11 skinned meshes and 11 packed textures. A keyed arm rotation moved the mesh and reopened with identical positions on all 7,608 vertices in Blender 5.1.1. The corrected idle opens on frames 0–26. At 0.7999995 s its 29 evaluated bone matrices match the original PS2 palette across 348 components (RMSE 0.0003921, maximum 0.002224). Motion elsewhere in the clip and material parity remain open. The unrelated sampler experiment stays parked. [Editable skater idle](../NeversoftMultitool/TestOutput/thps3-idle-timeline-20261119/skater_m_Idle.blend) [Piper portrait](../BethesdaMultitool/TestOutput/fo4-piper-20261119-025908/npc_00002F1E-8f0ce09818430437.png) · [Duchess portrait](../BethesdaMultitool/TestOutput/fo76-duchess-materials-20261119/npc_00405EA1-86137abedd94abfc.png)
 
 **Working dates**
 
-- **November 19–25.** Verify the in-flight Arena change, exercise voiced-actor playback when desktop access is available, identify the first ordinary Reporter export failures and work the Linux/licensing dependencies. On November 25 reforecast each open milestone from completed workflows, a representative quality-review batch and actual staffing.
-- **November 26–December 9.** Concentrate on the missing actor/animation paths, ordinary exports and conversion/recovery. Run BMT’s current Linux build as soon as adequate capacity is available. Call out likely misses on December 9 if export, platform or licensing dependencies remain blocked.
+- **November 19–25.** Exercise voiced-actor playback through the GUI, isolate the viewer frame-time regressions, identify the first ordinary Reporter export failures and work the Linux/licensing dependencies. On November 25 reforecast each open milestone from completed workflows, a representative quality-review batch and actual staffing.
+- **November 26–December 9.** Concentrate on the missing actor/animation paths, ordinary exports and conversion/recovery. Qualify BMT’s final Linux publication after consumer pins converge. Call out likely misses on December 9 if export, platform or licensing dependencies remain blocked.
 - **December 10–16.** Finish feature batches, converge consumer pins and address outstanding M6 findings. At the cutoff list every unfinished original requirement and its blocker.
 - **December 17–23.** Run integrated Windows and Linux checks. Reserve **December 24–31** for release-blocking fixes, affected retests and local delivery.
 
 **How we work.** Keep one main feature batch and one independent quality or platform task active. Finish the feature through its public entry point before building. In a November 13–15 sample, BMT builds consumed 3h16m of 4h22m of measured runs. Record the outcome and first blocker. Use Git history, scoped diffs and reviewed symbols for our code. Revisit reviews when behavior, cost or dependencies change. The handoff checksum, vendored patch verification and byte-exact asset tests protect distinct inputs or outputs. [Verification workflow](docs/verification.md#current-source-change-workflow)
 
 ### Earlier implementation checkpoints
+
+November 18. NMT's Models panel keeps the current animation visible while a new
+choice prepares. Its Windows GUI and CLI built. The test-only correction
+cleared the eleven ownership warnings, and all 57 focused tests passed again
+with zero skips (NMT 7eabb86d). On the original Reporter, bounded Blender
+preparation passed the former 38.3-second work cutoff but reached the
+180-second test timeout without a saved file. GLB on Shared 735aa991 reached
+its 120-second test timeout. Both process samples showed the shared vertex
+normal calculation before writing. A separate 270 KB Reporter study now opens
+in Blender 5.1.1 with one editable armature action on 42 bones. Direct curves
+retain the original knots for 14 animated rotations and one translation. On
+1,395 vertices at 497 times, the maximum measured position difference was
+0.000158 model units. A two-frame wrist edit survived save/reopen. Retargeting
+to a 25-degree wrist rest-roll change preserved the sampled motion at 16 times.
+An optional experiment used Blender's own glTF add-on after editing the file.
+It has no bearing on either Multitool writer's acceptance. The GLB writer is
+tested directly from its original source document. The Blender writer is
+tested by opening and editing the resulting scene in Blender.
+The canonical C# direct-action candidate now exports the original Reporter with
+42 bones and a packed texture. In `TestOutput/quality-20261116/Reporter-Idle-direct.blend`,
+14 rotations and one translation animate. Fixed controls share one collapsed
+group. Across six reopened poses, the maximum differences on 1,395 vertices and
+5,946 corner normals were 0.0961 mm and 0.00256 degrees. Retiming the right
+hand changed the skin after saving and reopening. Windows passed 408 selected
+Blender tests and both native tests. Ubuntu ran 42 portable cases from the same
+build. The direct importer now rechecks the measured coordinate root before saving.
+On the original Reporter, the full rest surface of 1,395 vertices passes with
+upper bounds of 0.0743 mm and 0.000025 degrees. The initial idle pose now passes
+all 1,395 vertices with a position bound of 0.149 mm and a normal bound of
+0.000076 degrees. Keeping the possible quaternion normalization results together
+through parenting reduced the bound at vertex 101 from 0.5395 mm to 0.0586 mm.
+The largest measured displacement at that pose is 0.0961 mm. At 0.5 seconds,
+a bounded native Blender timing check reduced the first vertex's position bound
+from 63.37 m to 13.8 mm. The 0.5 mm allowance still applies. This vertex is
+fully weighted to joint 5. Normalization at joints 0 and 5 exceeds the eight-case
+limit, and the wider intervals grow through the parent chain. Only distinct
+Bézier timing curves are measured and only a maximum error per curve is retained.
+Large whole-clip requests still use the previous conservative fallback.
+The clock and surface changes passed 87 selected Windows tests and 83 portable
+tests on Ubuntu.
+The [editable Reporter file](TestOutput/quality-20261116/Reporter-Idle-source-hierarchy.blend)
+now includes the original helper hierarchy. Blender 5.1.1 reopened all three
+helpers with their original transforms and links to the mesh and 42-bone rig.
+Caching the immutable normal transforms cut caller-thread allocations for five
+rest-surface checks from 53.2 MB to 25.3 MB with identical bounds. The normal
+writer still reached the 90-second deadline without a file. Whole-clip surface
+and animated hierarchy validation remain open. Windows passed 30 Core and 148
+Blender managed cases, one native edit/reopen case and 14 Python importer cases.
+Ubuntu ran 47 portable cases from the same binaries.
+
+BMT has the 30 peer source packages, deferred asset
+browsing and the world-viewer close repair in its working tree. The combined
+build exposed a stale Raw-tab disposal guard. The corrected guard uses the
+pane's IsStopping state. The combined x64 Full build passed in 32m59s with zero
+errors. All 1,661 selected cases passed on the freshly built x64 binaries with
+zero skips. BMT now suspends the live 3D frame when navigation hides its retained
+Explore map and resets the frame clocks on return. The x64 Full rendering
+graph built in 21m13s and all 60 selected tests passed. The effect on real
+frame times remains unmeasured. A Shared resource-retirement change saved about
+120 allocated bytes per resource in a warmed pin-batch benchmark. BMT still
+uses its previous Shared revision. In the active BMT checkout, immutable published
+mesh batches can now share resource pins across frame recordings. A 4,096-mesh
+benchmark across 128 recordings used 12.8 MB of allocations, down from 203.3 MB.
+All 36 selected tests passed, including fence and abort handling. Live Fallout 76 frame pacing still needs measurement.
+Before applying the staged FO76-BATCH-REBUILD package, rebase its changes to
+`ReferenceRenderer12.cs` and `ReferenceBatchSet.cs` onto these resource ownership changes.
+Bethesda and Mobile are offline at usage limits.
+
+The November 18 cleanup retained the two recorded SharpGLTF source hashes for
+`AnimationSampler.cs` and `ModelRoot.cs` in patch 0006. The patch file also
+matches its recorded SHA-256. Nine extracted DDS and image-header files now
+have explicit entries in the layering policy. The focused check detects the
+invalid dependency if the DDS header entry is removed. The current full
+repository inventory still needs regeneration.
+The four production types spread across handwritten partial files now have
+ordinary collaborators. About 137 production C# files still exceed 500 lines.
+A fresh Core-only CLI built and ran the README example in 16.7 seconds with
+cached packages. The [desktop setup guide](docs/new-desktop-app.md) covers
+WinUI registration, source lifetime and focused builds. Its standalone x64
+consumer produced an executable in 70.4 seconds using SDK 10.0.401 and cached
+packages. Window startup and source loading remain untested in that example.
+The Windows renderer built with
+analyzers enabled. All 598 selected image tests, 43 table and tile tests, and
+61 scene-sampler tests passed. Ubuntu passed all 14 portable tile cache tests,
+including six failure-path cases. Analyzer warnings and interactive GUI
+validation remain open.
 
 November16 accepted addition **G-BMT-MATRIX**: complete BMT's compatibility matrix,
 following the owner's direction quoted by Bethesda00:10/00:41. The existing
@@ -52,6 +144,130 @@ Mobile, quest, preview and detection features developed in parallel. November 16
 owner permission allows GUI tests until 17:15, with a possible return around 08:00:
 UI Automation only on harness-owned processes; no synthetic keys/mouse or other
 windows. Review captures are at least 1920x1080 with the sidebar collapsed.
+
+November16 availability update: Mobile resumed at17:17 after its usage pause;
+Bethesda is also publishing changes again. Both sessions retain their declared
+work. After Foundation released canonical BMT, Mobile committed TRV-COLUMNS
+c0dcd9ce7 and TRV-ACTORS7235dbce5; Bethesda committed idle1c054b670 and inspector
+bindingd20295072. Mobile reports its Resources.resw staging also carried22idle
+entries now used by Bethesda; content is preserved and history is not rewritten.
+These later commits are outside the qualified2ca709e39 Linux delivery snapshot. Foundation owns the reported stale receipt-v2
+assertion correction. Foundation's saved goal is active; GUI permission expired
+at17:15 CST, so current work uses source and headless checks.
+
+Evening November16: Sharedc1853e94 and AWE79c935a commit the complete DPI artwork
+refresh feature. Shared25 and AWE20focused cases pass,0skips. AWE Full portable/
+Windows/tests build and source/PDB checks pass,0changed-line diagnostics after
+one grouped correction. All four app working Shared checkouts are on c1853e94;
+All four applications now record that qualified Shared pin. AWE/shared
+now also holds the separate FAT12 candidate described below.
+NMT acc00d54 now records the completed five-browser DPI refresh and Shared pin.
+Full portable/Windows/tests passed in44m01s; the Windows correction passed in
+19m28s, all15 focused cases pass0skips, and four source/PDB checks match. The
+three ownership annotations and conditional simplification clear all four owned
+warnings; zero changed-line diagnostics remain. Eleven inherited field warnings
+remain outside this change. OTV2b1563b commits its completed DPI refresh:
+Full build17m04s, all10 focused cases pass with0skips, four source/PDB checks pass,
+and0new diagnostics in the changed code. Captured-source checks and snapshot
+iteration handle reentrant reset/requeue callbacks. BMT's DPI/receipt batch is
+committed at7144e250 as recorded below; its source/HEAD hold is released.
+Actual monitor-scale application behavior remains unverified.
+DPI M6 review: existing docs/thumbnail-gallery.md in the AWE/shared candidate
+now covers the changed Shared, AWE, NMT, OTV and BMT callable groups and source
+identities, reusing older reviews. Models/OTV reset costs are not coalesced;
+failed retirement owners and input-dependent decoder costs are explicit. This
+source review does not establish runtime latency or native memory bounds. The
+document is pending canonical integration beside FAT12, without a separate build.
+M6 model memory review: docs/neutral-scenes.md in AWE/shared now covers all
+authored callables in the eight gate/evidence/capacity files at c1853e94, with
+observer/action/callback costs, per-run concurrency, cancellation joins and
+current Windows commit-only policy distinguished from the historical resident
+floor. No concrete defect found; nominal polling is not a hard time/count limit.
+Documentation only, existing evidence reused; no new build/tests or broad closure.
+M6 memory cursor review: docs/bounded-glb-preparation.md in AWE/shared now
+covers every authored callable in BorrowedMemoryReadStream and
+RetainedMemoryRangeStream, source ownership and seek/cancel bounds, plus the
+.NET10 inherited request-sized buffer/closed-stream reference caveats. No
+concrete contract defect; documentation only and no new build/tests.
+The ControlGallery scale probe correction Full passed in4m23.29s,0errors,
+with169source/12virtual PDB documents and four deployed DLL/PRI identity checks.
+The initial seven diagnostics are cleared. One factory-return CA1859 remains
+at App.xaml.cs:222 for the next meaningful harness source batch. The approved
+native probe passed all15checks and closed in1.648s: requests96/192/144/96,
+published96/144/96, stale192 rejected, provider disposed once, release complete.
+No keyboard/mouse input or Windows settings change; owned PID40408 is gone.
+This component result does not close application monitor/fidelity journeys.
+BMT7144e25010ce9f489047a0e7a377f6dba740ea6d now commits the completed
+DPI/receipt batch and Sharedc1853e94 pin. Full Windows correction37m44.50s and
+test rebuild9m55.51s pass with0errors; all72cases pass0skips, four source/PDB
+checks pass, and0new changed-line diagnostics remain. First Full batch retained
+the qualified portable app output. No locked-copy or analyzer-crash diagnostic.
+Twelve paths committed; three inherited paths preserved. Canonical BMT source/
+HEAD hold is released and peers were notified. Native DPI remains unverified.
+One compressed log per batch remains under TestOutput/quality-20261116.
+Two bounded csc49172 stack samples from the first harness build observed import
+analysis, then metadata/IL emission; no persistent analyzer stall was established.
+dotnet-stack10.0.750501 is locally installed under C:/dev/Tools/dotnet-diagnostics;
+no dump/trace files, quality-rule or Windows settings changes accompanied it.
+Bethesda began three owner-approved profiler runs at18:55. The existing NMT build
+continues; no additional Foundation build/native run starts until those windows
+close. The overlap is explicitly recorded for performance interpretation.
+Those windows closed at19:04. The new moving package failed its targets and is
+uncommitted; the exact morning Morrowind command was recovered from chat history
+and shared, including its automatic load order and brief formatter overlap.
+No further BMT Linux source retry is justified by the available failure logs;
+they do not locate the memory failure in PDB emission or another optional phase.
+
+Shared f3514155995bb12f490a4ce46c2f820a07efeaae is canonical and recorded by all
+four consumers: AWE e40974cd, NMT c3dcebce, OTV071d5aa2, BMT ecc12b9d0.
+It contains FAT12 reader b6f5ae1d and documentation-only callable/lifetime reviews.
+FAT12 correction Full passed3m06.89s,0errors/new FAT diagnostics; all52cases
+pass0skips and PDB445/459sources match. Eight original Arena images also pass43exact path/length/payload-hash/EOF
+comparisons totaling11501286bytes; the independent3363-byte README hash matches.
+The existing extracted reference was reused; no payload or report bundle copied.
+Bethesda can integrate its frozen OPEN-IMA adapter after OPEN-RESOLVER against
+f3514155. Parent commits change only the gitlink and preserve inherited/source-ready
+work. No new application GUI or adapter execution is implied by these pin commits.
+
+THPS3's owner-approved30-minute PCSX2 test ran November16,23:00:59-23:26:27 CST
+and exited normally with code0. Owned PID53976 is gone and both windows closed;
+no input permission remains. The selected skin palette updated at0x231230 before
+the selected render callback0x249DE8; a subsequent matrix read at0x2A20DC used
+frame+0x50, and getter0x257C28 returned+0x50. The consumer applies an affine
+row-vector frame*secondMatrix product; the second matrix's role remains unproven.
+Later0x2CAC84 stopped before the first local+0x10-to-render+0x50 copy store. Embedded-handler breakpoints
+0x23A050/0x2372D8 had0hits only during the sampled interval, not proof of general
+plugin inactivity. Details are recorded in the existing NMT
+dff-original-plugins-20261114/binding-setup/BINDING-NOTES.txt section11. Sections9-10
+retain the completed static investigation; no native-admission patch follows.
+The prerequisite grants remain scoped: current-account Read on the exact F: state,
+old inis/PCSX2.ini and BIOS directory/files, without broader ACL changes. The state is
+17680740bytes, SHA256633B8BB6C80E34E212F693DAD09D29A4ADD4568859A2C11056861B38B897CD05.
+A stored snapshot alone cannot establish the observed writer order.
+
+BMT2ca709e39
+Linux source qualification remains open: the first attempt exhausted its1.5GiB
+compiler heap; the2GiB retry made the guest unresponsive. A targeted compiler-stop
+command could not enter the guest, so only the test's Ubuntu-Local instance was
+terminated. Both runs ended before tests/publication, and the build slot released.
+Windows Full cross-publication passed, as did eight owned source/PDB chains,
+54notice/data comparisons and original Arena map info/three automap exports in WSL.
+Canonical BMT source/HEAD is released for Mobile. No further Linux source retry is
+planned under the current memory capacity. The guest restarted normally with its original
+1900MiB RAM/1024MiB swap. No Windows or WSL settings changed. The matching sole
+source archive/manifest now reside beside BethesdaMultitool-2ca709e39/linux-x64
+in _local-delivery-20261111; ten native bindings/21materials verify at inventory
+d10f19a142d7f142d446356610247eead4b76bd0ab4e8d5386673222aa196b13.
+Published executable SHA256 is
+cac17065c7a980b2eef55ec0a2d9c033b104f0b2a4bd9093bfcb495f34036663.
+The publication has0errors/0owned-line diagnostics; broader warnings remain.
+The failed generated guest source/build copy was removed after retained source
+archive/manifest hashes verified, freeing371838950bytes; compact logs remain.
+
+Coordination delivery uses codex queue, which can wait behind an active turn.
+Foundation must read the current canonical INTER-SESSION.md between source/build
+batches and before shared-contract changes even when no queued notice has reached
+the chat. Acknowledge the actual current SHA; do not rely on owner intervention.
 
 The owner clarified November 16 that Foundation is not a build coordinator.
 Independent output trees may use both wrapper-admitted slots when resources allow.
@@ -90,10 +306,169 @@ its old environment until reconnection. No installation or Windows settings chan
 
 ## November 15-16 current integration checkpoint
 
-The common tooling/probe pin b9bdb6c4 is adopted by AWEa1bbf018,
-BMTef4f8837b, NMTe4f14b47 and OTV2328674 with matching clean submodules and
-identical installed wrappers; all four explicit-session dry runs pass. Production
-viewer runtime remains5a6dda17. The separate MTP test-command correction now
+At05:30 CST November16, BMT9a045a445 commits the five-path hidden-selection
+deferral. Its production code passes the Full app/profiler/tests build at
+fd09d435e/8010d7ff (930.028s,15871 graph warnings,0errors) and all13 behavioral
+cases with0skips. App/profiler/tests bin/obj and copied app DLLs match; no
+MSB302x/AD000x. One new test-fixture CA1508 was corrected after compilation and
+awaits the next meaningful batch; zero-new-diagnostics is not yet claimed.
+The owned FO76 main-app check passes: mount2.315s, attachment8.1ms,
+worldready40.8s, first post-Present aggregate45.8s; inspector collapsed and normal
+shutdown,84.378s total. Matching-master16cell static profiler exits0 in75.577s,
+including26.694s settlement and5s scoring; first presentation43.93s does not
+reproduce a large main/profiler loading gap. R61 motion exits0 in106.057s with
+31.121s settlement at full61.035156cells. Retained515frames/28.971s yield17.776FPS
+versus prior0.415FPS (final partial interval omitted). CPU references fall from
+2372.9to34.9ms/frame, but87frames exceed100ms and5exceed500ms; worst1727ms.
+Batching16.54ms/frame and census9.39ms dominate CPU; GPU averages17.93ms. The
+unexplained inter-frame gap is not attributed to GC. Bethesda is asked to own a
+complete staged-snapshot rebuild fix for the measured synchronous cull-change
+fallback, preserving visibility/origin/eviction/routing. Motion remains open.
+Completed logs are losslessly compressed, about52MB to3.6MB. No source reservation.
+The failed prior Full log is losslessly compressed to356488bytes. The rejected
+test --progress invocation and SDK11 launcher ran no tests/compilation; actual
+qualification used pinned10.0.401 and --no-progress, without machine changes.
+
+AWE1905975 commits the complete source-default idle/bind-pose and outfit-label
+fix on8010d7ff. Full portable/Windows/tests build passed (276.06s compilation,
+zero errors/new changed-line diagnostics), as did all61 focused tests including
+four original-game cases. The maintained owned-process GUI journey passes
+source-default1clip/bind0/default1, the nonblank default label, thumbnail metadata,
+explicit outfit4, Data-to-Models retention, refresh/reset, collapsed inspector and
+normal shutdown (exit0,82.346s). Window-only visual inspection shows the actual
+actor and thumbnail at2576x1408. Playback, original-game pixel parity and persistent
+cache-hit proof remain open. The harness now uses normal maximization rather than
+UIA Resize (which lost the HWND) and recognizes the shell's retained parent Assets
+selection only with the Models workspace and exact actor/outfit present. No AWE
+process remains. All older results below retain their scope.
+
+AWE `2b3591e` commits concise model/thumbnail labels and the maintained native
+playback journey. All four apps now record qualified Shared `7728388c`: AWE
+`2b3591e`, BMT `ac2c3bd4b`, NMT `38d5289e`, OTV `5eb8209`. Each submodule is clean;
+inherited parent/Shared working changes are preserved. Shared immutable labels
+retain source clip identity, and its classic-world inspector starts collapsed.
+All 789 native world checks passed, including ten new inspector checks; 11 label
+cases passed. Initial AWE original/GUI checks caught opaque archive-reference
+text. Typed AssetReference.Path scoped to its composition owner fixes that display
+without changing source/export identity. Two analyzer loop-state false positives
+were removed by an equivalent first-match/suffix check, independently reviewed.
+The final Full portable/Windows/tests build passed in 682.169 seconds with zero
+errors/new changed-line diagnostics, matching bin/obj and copied dependencies.
+All 49 affected AWE cases pass with zero skips. The final original BFBB GUI journey
+passes exact SB_Idle1.GR2 captions, default/bind/default selection, two advancing
+playback samples, a stable pause below the endpoint, outfit retention and refresh.
+It closes normally in 26.588 seconds with navigation/details collapsed at2576x1408.
+The preceding2560x1392 window inspection shows the actor and thumbnail. Original
+pixel parity and persistent cache-hit proof remain open. Successful thumbnail help
+uses one source path; failure messages remain. Build logs are losslessly compressed.
+The earlier interrupted four-project solution mapping and failing caption run are
+not qualification. No new screenshot or acceptance manifest was written.
+Morrowind's settled motion check completes exit0/49.038s: retained1146frames over
+29.48981s average38.8609FPS, no stalls over100ms, worst69.90ms. Camera-triggered
+batch rebuilding still causes shorter CPU spikes and joins Bethesda's existing
+follow-up. Older Nov13 runs include loading and a smaller viewport; a3.95s formatter
+may have overlapped this score, so no controlled speedup ratio is claimed.
+BMT ac2c3bd4b / Shared7728388c Full app/profiler/tests build passes in1445.648s,
+37803 graph warnings/0errors, zero new changed-line diagnostics, no copy/analyzer
+failures. All13 selection cases pass with0skips; output/copy identities match.
+The original Arena outer-install GUI journey passes generated Old Gate,
+2D/3D roundtrips, default-collapsed inspector and retained entry/viewport through
+width restoration. It exits normally in72.368s. The2560x1392 window inspection
+shows the town with navigation and inspector collapsed. The first5.371s attempt
+failed only because the harness requested SelectionPattern on the tree; actual
+TreeItem SelectionItemPattern supplies the state. No rendering-fidelity claim.
+BMT build inputs are released; Full log is losslessly compressed. AWE Linux Full source build passed in5m33.94s; the default suite reported4742total/4443pass/278skip/21fail. Eleven failures are the fixed4GiB admission policy in the1900MiB guest. Ten test-side path/JSON/fixture/registration defects are corrected in six test files; production policy remains unchanged. Separate affected47caption+2originalBFBB cases pass on Linux with0skips. The failed phase stopped before publish; no full Linux qualification is claimed. Its15.5MB log is losslessly compressed. Source-only label
+`awe-labels-20261116` is prepared in Ubuntu-Local for user slfx77, using the
+committed AWE tree, exact clean Shared pin and an external corpus symlink. It
+contains 7,392 application/dependency files; no game corpus or build outputs.
+The maintained awt phase includes the 47 caption cases; afterward run only the
+two explicit DefaultsAndExplicitRestRetainCompleteAppearance cases additionally.
+
+NMT's THPS3 ordered palette/frame witness has its exact old state readable at
+`F:/Users/mmc99/Documents/PCSX2/sstates/SLUS-20013 (F77E2FB5).01.p2s` after the
+owner-approved single-file Read grant described above. The restored PCSX2 is
+`C:/Users/mmc99/Desktop/Games/Emulation/PS2/pcsx2-v1.7.5558-windows-x64-Qt/`
+(actual version2.9.94.0). Its other thaw_debug.p2s is THAW Collector's Edition,
+SLUS-21295/CRC21278F5B, captured byv2.7.309; it cannot use THPS3 addresses.
+The approved THPS3 session is complete; its scoped findings are recorded above.
+A proposed separate PSXv6 animated native route was not implemented: the known
+original control.PSX actor is dynamic-lit, and the existing native gate is
+source-unlit only. Its material semantics must be qualified before that admission.
+
+AWEf1df5210 commits the complete in-source animation browser and Shared0a7c7b7d;
+40f58805 commits eight portable/cancellation fixture corrections. Preparation and
+reader retirement finish before replacing the current preview or export; rejected
+choices preserve them. Full production build and50focused cases pass; final
+cancellation test-only Full and6cases pass. Gallery-only Full passes0errors and
+zero new changed-line diagnostics (2:24.22 compile,352.076s including fair queue).
+Actual final native world probe passes810checks,0failures,released=true, normal
+exit0/71.945s. The original BFBB browser UIA journey passes compatible SB_Idle1,
+rejected model-only SB_Model, playback/outfit/export retention and normal shutdown
+94.740s. Window-only2560x1392 inspection shows actor/thumbnail with panes collapsed.
+Earlier parent-getter/caption/probe failures were fixture defects, corrected with
+exact collection ownership plus connected-tree rejection and old-cover retention.
+No whole-graph rebuild solely for Git metadata; eventual publish uses committed
+source. Build logs are compressed losslessly; no additional image artifacts.
+All four apps now record the same clean qualified Shared0a7c7b7d: AWEf1df5210,
+BMTc2e917c98, NMTb87aa73e, OTVf701b59e. Inherited parent/Shared changes remain.
+BMT Full on that pin builds both application targets, profiler and EsmAnalyzer;
+the overall batch exits1/3320.041s because a new Arena test used the void
+reference-type Assert.NotNull overload as a value. That fixture and the stale
+braced-guard source contract were corrected together; test-only Full passes
+0errors/0new changed-line findings and output/dependency identities match.
+The initial79focused cases report78passed/1failed/0skipped: the remaining Ebon
+Wastes/Ebonheart assertion expected the old verbose label. Both labels and retained
+detailed names are now asserted; final test-only Full passes0errors (565.968s),
+and all3 affected retail cases pass0skips (13.225s). The other76 passed cases were
+not repeated unchanged. BMT e38c1988c commits Arena labels,67e3bc522 mobile PNG
+labels,28c7da68e current viewer journeys/source contract. Mobile f3efe96ab Faithful
+landed after the product build and is outside these Full/GUI results.
+Canonical product source/HEAD is released. Current Arena install-folder journey passes
+Old Gate and retained 2D/3D/inspector behavior, exit0/22.422s. Oblivion J2ME atlas
+UIA passes oh_empguard.cml, frame0/49,42x48 and collapsed navigation/tree,
+exit0/43.944s after fixing the harness to use Browser.Search. Window capture
+returned black, so atlas appearance remains open. Both owned windows closed.
+NMT exact archive-member mesh-render is complete/reviewed, including original
+WAD-handle lifetime. A final review caught the native route calling a loose-only
+scanner; ScanFile now passes the exact retained archive source and its display
+path through the existing GUI classification, without reopening or reselecting.
+The CLI row also borrows its real retained archive owner for the existing captured
+occurrence identity; foreign, renamed and retired inputs are rejected. Independent
+end-to-end source review passes after both scanner and identity corrections.
+Model tooltips now show the source path once rather than repeating visible fields.
+The first Full build was stopped after it exposed three omitted Shared projects
+in NMT's solution: Blender and the native renderer dependencies were silently
+built Debug. The maintained solution now contains the full10project closure;
+the corrected Full built both applications Release; its one test argument error
+was corrected in a successful test-only Full. All61focused cases pass0skips.
+NMT07d0f725 commits12ownedpaths. Original Apocalypse CD.WAD/items.psx native
+capture exits0/6.306s and the viewed512x76PNG contains all6textured pickups.
+No console-pixel-parity/new GUI claim; later ownership annotations change no
+executable body and are not a fresh compilation claim.
+AWE7aac57c6 commits the cache/outfit batch on Shared0a7c7b7d. Both Full app
+targets and the final tests-only correction pass with zero errors/new changed-line
+findings;76scoped cases pass across initial runs and affected retest,0skips.
+Two fresh original BFBB thumbnail CLI processes prove generated1 then cached1
+into different output directories, identical PNG bytes and a viewed textured actor.
+AWE100db780 fixes the native ComboBox container-generation crash by retaining
+its existing rows during selection. Windows-only Full passes0errors/no new
+changed-line diagnostics; bin/obj match. The owned BFBB UIA run passes original
+sharing-lock rejection, prior actor/outfit/clip/paused-position/camera/export
+retention, unlock/retry, animation browser rejection and refresh. Normal shutdown
+exit0/75.247s,2576x1408,collapsed sidebars; no pixel-parity claim. Resolved44MB
+dump and superseded97MBsource tar removed; completed build logs compressed.
+Linux7aac57c portable code is unchanged by the Windows-only100db780 correction.
+Its Full source build passes;84affected plus9portable/original cases pass0skips.
+Standalone publish and original GLB/47PNG/script/WAV smokes pass; Khronos0issues,
+and final source manifest/restored graphs verify. The historical11host-memory fixture failures are repaired by98ce5b6; all33affected Windows/Linux cases now pass; no WSL settings or admission policy changed.
+NMT07d0f725's61tests and original archive render remain qualified. BMT906fe97da commits receipt/replay v3 framing after Full production and corrected test-only builds. All117focused+10original structural cases pass,0skips. Two1920x1080 native controls replay exactly; no pixel-fidelity claim. Two post-build fixture brace fixes preserve behavior and are not a fresh zero-diagnostic build claim. Canonical source/HEAD remains released. OTV lifetime Full and9tests pass; original-resource UIA retention/refresh/normal-close passes in11.092s, navigation collapsed. Final Full correction passes0errors/0changed-line diagnostics,18copygroupsmatch; OTV7d15e55 commits the5ownedpaths. Compilation68.79s,1150.218s including queue; currentLinux pending. AWE98ce5b6 memory-fixture repair compiles Full and33cases pass,0skips; one test brace correction follows, and the current committed Linux Full build passes0errors/0changed-line diagnostics and all33affected cases pass0skips (179.210s total). Final7405sourcefiles/restoredgraphs verify; no settings/defaultcapacitypolicy changed. Superseded tar removed and completed log compressed. M1 only.
+BMT2ca709e3909c69163ebca38d22e86fc2f640b4dc commits transactional actor/HKX replacement and its owned-process harness. Accepted paths commit only after current-request native presentation; rejection/cancellation preserve the original native session, camera and playback. Full production app/profiler plus corrected test-only Full builds pass;144affected Windows cases and27portable WSL runtime cases pass,0skips. Original SSE Lydia000A2C8E GUI passes discovery,playback,missing-animation refusal,retained paths/paused position,resume,default automatic playback and normal close at least1920x1080 with panes collapsed. No new Linux source/publication or native fault-injection/pixel-parity claim. The scoped RCS1075 diagnostic-sink annotation was added after compilation without runtime changes; no fresh zero-diagnostic app build is claimed for it. Inherited changes remain preserved; canonical source/HEAD released and no Root build/GUI active. NMT07d0 Linux source111cases/0skips and Full crosspublication pass, with0changed-line diagnostics; six current-source PDB chains and45notice/license bindings verify. Published original THUG2 GLB validates0errors/0warnings; Linux native mesh refuses2/noPNG. The single matching source archive moved into _local-delivery-20261111/NeversoftMultitool-07d0f725/source beside the qualified executable; native inventory49cfa8fc binds9applications/21materials. OTV7d15 current Linux Full source and standalone publish pass0errors/0changed-line diagnostics;9cases/0skips,scan521/export421/MIDI2,015,998frames and finalsource/graph checks pass. Logs compressed, no duplicate archive/receipt.
+
+The common tooling/probe pin8010d7ff is adopted by AWE56d00f19,
+BMT1fae9c3f8, NMT13df96b1 and OTV5eef9195 with matching clean submodules and
+installed wrappers. BMT product commits have since advanced its parent to
+fd09d435e without changing that pin. Production viewer runtime remains5a6dda17.
+The MTP test-command correction now
 uses supported SDK selectors, retains extension arguments and failure exit codes,
 and bounds worker defaults with a restored process-local processor cap. All16
 affected SDK-free cases pass. One real explicit-project --no-build run against
@@ -319,32 +694,11 @@ contract decisions do not qualify performance or authorize another visible run.
 
 ## Schedule and closure rules
 
-| Milestone | Target closure | Latest planned closure | Current state |
-| --- | --- | --- | --- |
-| M1 Preservation and reconciliation | Oct 25 | Oct 26 | Accepted October 24: owned checkpoints, exact pins, requirement dispositions and preserved unrelated work |
-| M2 Builds and shell | Oct 26 | Oct 28 | Open; October28 gate unmet: consolidated shell/GUI acceptance and final platform qualification of later source changes |
-| M3 Browsing, media and operations | Oct 28 | Oct 31 | Open: application journeys and named remaining behavior |
-| M4 Native viewers and conversion | Oct 30 | Nov 7 | Open: production adapters, rendering parity and independent animated outputs |
-| M5 Domain features | Oct 30 | Nov 7 | Open: unified dialogue playback and remaining game/domain acceptance |
-| M6 Quality and rollout | Nov 1 | Nov 14 | Open: current whole-scope quality, terms and final Windows/Linux qualification |
-
-By October 24, spend at most four working hours reconciling the finite checklist
-below, crediting delivered work and naming actual failures. Do not restart the
-architecture survey. By October 25, report the risks to both deadlines. November 1
-is no longer a credible completion forecast; remaining obligations also threaten November14. If unfinished on November1, publish
-exact remaining requirements and recovery dates within November 14. All feature
-implementation must finish by November 7; otherwise issue an explicit deadline-risk
-report. November 8-12 is reserved for integrated qualification and required quality
-closure, November 13-14 for corrections and delivery. Never silently reduce scope,
-relax tolerances, extend dates or call missing evidence complete.
-
-A completed milestone keeps its dated acceptance. Later changes require affected
-regressions, not reopening every accepted requirement. Historical results apply to
-their recorded source; current builds alone do not establish GUI or fidelity parity.
+The [December 31 delivery plan](#december-31-delivery-plan) supersedes the October and November target dates. Completed work retains its recorded acceptance. Later changes need the affected regression checks.
 
 November13 historical export checkpoint is Shared715bdc576c40f90524617fbcca4f513972b9a001. It includes1ef99085 image-demand accounting (18focused passes),594982df exact prepared-normal reuse (45passes), and static inactive-emission metadata conversion (59unique passes after a test-only RGB fixture correction). The original Church GLB now saves within the unchanged512MiB image ceiling and passes Khronos2.0.0-dev.3.10 with0errors/0warnings/2infos/0hints. OutputSHA1b4a491f8b9c827ce186b3f7d96536671bbcc8c5578d6b32c39fcab8e7530d85. Independent saved-file comparison confirms the32646908-byte geometry/image buffer and all18images are byte-identical to the preceding save; material19 color/alpha is unchanged. Exactly42inactive strength extensions and their42ordinary-field rows change, preserving original scalars as metadata; all856other rows, including327loss rows, remain unchanged. No native visual, animated-output or whole-material fidelity acceptance is implied. BMT changed portable build117.46s/49warnings/0errors; BMT/profiler Windows323.18s/4warnings/0errors, AWE134.83s and NMT223.11s also pass. OTV Full Windows passes in 175.57s with 12332 emitted graph warnings and 0 errors. At that checkpoint, all four consumer parents recorded the same clean Shared 715bdc57 pin. BMT startup routing subsequently passes its Windows/profiler build in 277.22s with 3 existing WIN2D0001 warnings and 0 errors. Scoped reviews: docs/validation/image-workspace-demand-callable-review-20261113.json, prepared-normal-reuse-callable-review-20261113.json and inactive-emission-callable-review-20261113.json. Actual receipts: BethesdaMultitool/TestOutput/fo4-glb-final-715bdc57/glb/result.json and independent-saved-glb-comparison.json. Prior failure/save receipts remain historical references.
 
-November13 quality checkpoint: OTV f9e3bf116f0f1f0b544ffe5ee9e5060c1cdab905 commits four scan-tree null-contract source/test paths, their scoped review and Shared 715bdc57. Null snapshots still return false; null children explicitly fail before mutation. Full portable build: 117.32s, 10399 emitted graph warnings, 0 errors; 20 focused cases pass. Full Windows build: 175.57s, 12332 emitted graph warnings, 0 errors. Both targeted CA1062 findings are absent. Counts include the dependency/test graphs and do not clear broader diagnostic debt. Four inherited paths and all locks remain unchanged. Review: OTWINRe/docs/complexity/scan-tree-null-contracts-review-20261113.json. OTV f4ca4caea97730f70a3f653608e7b64c53d78081 subsequently commits the two held CA2213 field dispositions with the actual thumbnail-source retirement repair. Failed detached loaders are retained through Shared's existing retry owner; source admission recovers only after successful cleanup, and shutdown includes loader/gallery completion. One affected Full Windows build passes48.42s/536emitted warnings/0errors, with exact DLL/PDB copies and inherited source/locks preserved. Dependencies were reused; this is not a fresh whole-graph baseline. Both named Core CA2213 sites are absent; the transferred thumbnail-loader field warning and broader debt remain. GUI failure/retry/replacement acceptance stays open; no unchanged portable tests were repeated. Review: OTWINRe/docs/complexity/thumbnail-source-retirement-review-20261113.json.
+November13 quality checkpoint: OTV f9e3bf116f0f1f0b544ffe5ee9e5060c1cdab905 commits four scan-tree null-contract source/test paths, their scoped review and Shared 715bdc57. Null snapshots still return false; null children explicitly fail before mutation. Full portable build: 117.32s, 10399 emitted graph warnings, 0 errors; 20 focused cases pass. Full Windows build: 175.57s, 12332 emitted graph warnings, 0 errors. Both targeted CA1062 findings are absent. Counts include the dependency/test graphs and do not clear broader diagnostic debt. Four inherited paths and all locks remain unchanged. Review: OTWINRe/docs/complexity/scan-tree-null-contracts-review-20261113.json. OTV f4ca4caea97730f70a3f653608e7b64c53d78081 subsequently commits the two held CA2213 field dispositions with the actual thumbnail-source retirement repair. Failed detached loaders are retained through Shared's existing retry owner; source admission recovers only after successful cleanup, and shutdown includes loader/gallery completion. One affected Full Windows build passes48.42s/536emitted warnings/0errors, with exact DLL/PDB copies and inherited source/locks preserved. Dependencies were reused; this is not a fresh whole-graph baseline. Both named Core CA2213 sites are absent; the transferred thumbnail-loader field warning and broader debt remain. GUI failure/retry/replacement acceptance stays open; no unchanged portable tests were repeated. November16 source-complete four-path batch adds the two missing referenced projects to the maintained solution and moves the page's actual thumbnail ownership into ThumbnailSourceLifetime; nine focused tests cover failed disposal/retry, source replacement, appended generations and closed admission. Independent source review and exact-file formatting pass. Compilation/tests are pending after the current NMT/AWE batches. Actual GUI artwork and native gallery closure remain open; no file-lock surrogate is credited. Review: OTWINRe/docs/complexity/thumbnail-source-retirement-review-20261113.json.
 
 AWE d87a0097aa2de9309c4b157c23dc464af90e5327 closes the reviewed Files thumbnail cleanup retry defect: detached loaders remain callable after failure; failed construction retains the ordered producer/source owner; explicit shutdown retry includes thumbnails without touching the live loader. One affected locked Full Windows build passed November13 at08:43:58 in255.86s, with19448 emitted graph warnings and0errors. Exact reviewed source and object/binary DLL/PDB identities match; no project, lock or Shared715 change. The retained build.log contains wrapper control output only, so this is not a complete diagnostic-baseline receipt. Independent source review passed; actual GUI failure/retry/replacement acceptance and broader diagnostic debt remain open. No unrelated portable tests were repeated. Review: AweMultitool/docs/complexity/archive-thumbnail-retirement-review-20261113.json.
 
@@ -389,7 +743,7 @@ has not been reconstructed. A dash means no closure date yet.
 | 12. M4 Shadowkey/Oblivion PSP (M2.1, G-CLASSIC-MAPS) | F | Partial / Partial / Named | Complete required export/adoption coverage and rendering parity, including documented lighting/blend/sky approximations. PSP geometry/world/placement/texture reading already exists. | Oct 30 / Nov 7 | Inherited / - | Shadowkey source textures/lit floor plan integrated atc0357b458:314affected cases including21original zones,62independent verifier checks,portable/Windows builds and current native Azra sample pass. Per-triangle lighting is interim. Entity-composite d1500069b adds engine-derived placement/sky/sampling with294 distinct cases,111 original cases,portable/Windows Fast and an inspected same-camera Azra capture; Startup scripts/default-start integrated at2bf1ef0de:239cases including113 originals, portable/Windows Fast, and inspected authored-start Azra with281placements/33models. Complete scripting and sky/lighting parity remain open. PSP startup-stream texture binding is integrated at4368deefc:226focused pack/disc cases, portable/Windows builds, and matched original CharTestSix before/after pass; catalog map tiles implemented atc837ea76e/pin7cd2f98c with17identity cases, original disc checks and identical directory/disc96px native captures; interactive gallery/cache acceptance remains open. View-dependent light/fog/player-light,scrolling,camera/placement and independent export/GUI acceptance remain open. Palette/HAZE atc5ccfcdfc passes353Shared/200BMT cases, including18GPU/shader and8original native cases, affected builds and inspected authored-start Azra; original-game pixel parity remains open. Shadowkey portable CLI map export is qualified by the November13 f0a5af7ef batch in row14; this adds no independent mesh/GLB/Blender or original-game fidelity acceptance. |
 | 13. M4 Granny/animated conversion (M2.1) | F | Partial / Partial / Named | Preserve complete clips, geometry/skin/material semantics; qualify real GLB and Blender independently against unchanged bounds and work limits. Consolidate existing adapters without replacing them with placeholders. | Oct 30 / Nov 7 | Inherited / - | Whole-clip GLB and Blender acceptance remains open. Shared db0501ce and AWE0c2cd7a qualify the rounded-complement proof change with242 focused cases and the original v161 bound0.416310002mm below the unchanged0.500mm gate (previous0.661130689mm). The ordinary full Blender attempt still exhausts the persistent1,048,576 work allowance in14.0737s, before Blender, with zero saved files and144pending fidelity rows. The November12 diagnostic now retains all42contexts at the actual failing revision84: vertex155, bits853177359..854966928, bound0.630840990mm. Exact reduced replay now reproduces that bound bit-for-bit in4.485s/10055work. Two proposed contractions showed no benefit and were reverted; the original-Core uncapped motion bound is7.910518722mm. The direct point preflight refuses at node35 quaternion Z (30values versus4 remaining); independent ancestor/lane/representation limits also fail. Existing safe contractions are already applied. The bounded investigation is closed as an unresolved numerical refusal; a future candidate must demonstrate X/Y as well as Z tightening. November13 one downstream native-arithmetic query costs9additional work and bounds X/Y/Z by0.039173/0.053438/0.018411mm; these cannot be subtracted from the unchanged failing primary bound. No tolerance/work-limit relaxation or unchanged full rerun. November13 projected source-ancestor candidate passes158 focused cases but improves the original bound by only4.30e-15m (still0.630841mm), with10064work instead of10055. Rejected after one64.01s Fast build and one3.57s replay; all three exact inherited source bases restored. Synthetic narrowing is not export acceptance. Receipt: TestOutput/reporter-shared-sse-products-20261111/projected-source-cut-candidate/decision.json. NMT0cbd7fd85 retains complete original THPS3 frame-animation source data: Full portable passes, corrected19cases pass plus156 unchanged controls reused; native animation/admission/visual fidelity and current Windows qualification remain open. |
 | 14. M4 native scenes/maps/inspection (M2.1, G-NATIVE-FIDELITY) | F | Partial / Partial / Named | Close required game rendering, programmable shaders, streaming/visibility/collision, camera, picking/source reveal, focus continuity and capture/replacement parity. BMT rendering and AWE visual design remain references. November 11 owner feedback requires a Performance section for merged-model/distant-terrain/LOD controls, including disabling LOD for full detail; original-game rules require the recorded REA reads. Bethesda owns the source packages. November13 owner review decisions: accept the corrected Performance preset table and its two recommendations (temporary full-detail reduction to fit memory with a status notice, no saved change; omit Ground steps and Distant water); FO76 ground detail is a separate switch delivered with the five-grid renderer, preserving the game's flat outer plain; search code for far distance before any request to run past the title screen. Starfield plants draw both layers without wind, labeled accordingly. Single-script Mobile maps open with that layer visible and provide a layer toggle. These are required remaining implementation/acceptance, not a deadline extension. | Oct 30 / Nov 7 | Inherited / - | BMT default-plane production and original TranquilityLane CPU preview accepted October26 at6389af243; bounded native textured terrain capture accepted at6b17b40e9 after51focused cases and Windows build,100cells/400quadrants/26textures. Optional base imagespace accepted at255e90c0e with50cases and exact native before/after; authored WastelandBase remains colored. Placed geometry and supported actor composition are accepted at8cb516243 through bounded native CLI capture,67focused cases and Windows build; original wide/neighborhood images are on the review page. Terrain checkerboard rendering/picking/Skyrim grass and CLI topology are integrated at83f5ef45f:227pass/1opt-in skip, portable/Windows builds and five same-input native capture pairs; SA3/SA4, walk/2D and affected GUI gates remain. Arena exterior sky is integrated atf02aba4fe:90CPU/2native capture cases pass, portable/Windows builds and original Solitude images qualify the fixed first-day/noon/clear state. Animated weather, scene lighting, runtime monochrome, full world/material parity and consumer interaction remain. October27 original DOSBox roof inspection at BMT1636974bb proves the wall-texture cap is a substitute; invalid native cap-page selection and close roof fragments establish an undefined appearance. Owner-approved black caps are integrated atd13db12b8:90focused/retail cases pass, portable/Windows builds and same-view original Solitude native CLI capture pass; authored BOXCAP/ceilings preserved. This roof-presentation item is closed, not a full world-parity claim. BMT4a1bfc90e integrates paired Oblivion WNAM land culling and engine-derived exterior water after262combined cases, portable/Windows Fast builds and original Anvil water-on/off CPU previews plus empty-region refusal; Scoped native CELL-water acceptance is recorded below; broader water fidelity and GUI acceptance remain open. NMTafedc6d5 qualifies the rigid unlit PSXv3 native path with original pickup-bank capture, six-node integer inspection and actual CLI, preserving authored offsets/materials and compatibility refusal; original-console raster/GUI/remaining maps and animation stay open  BMT4df59954c integrates fixed-arrival Daggerfall wilderness and Battlespire background sky/water;619selected cases and six actual native CLI stills pass. World streaming, geometry haze/underwater relighting and broader lighting remain open. BMT69a7c34a2 adds PSP original tree/disc zone export and Daggerfall textured exterior/dungeon top views, with 273 distinct functional cases and actual CLI samples accepted. BMT815afdca7 adds PSP textured map/CLI and per-instance picking contracts, with196 focused cases and exact original-source map/native checks. Daggerfall G1 now passes Arkbridge; three locations remain above unchanged limits. BMTad9256013 adds BoS four-layer maps/CLI and per-instance scene bindings;267 combined focused cases, portable/Windows Fast and eight original maps/two native captures pass. BMTabaa79b1f reduces companion allocations while preserving exact Daggerfall map bytes; G1 remains1pass/3fail. GUI interaction and broader performance remain open. BMT91d5763e5 adds opt-in windowless native CELL water with44focused cases, affected builds and original Anvil terrain/water controls accepted; one original FNV placed-water capture now passes; all transparent partitions and perspective/night remain open. BMTd9be3b412 corrects cached four-game exploration camera height to the rendered triangle, with19focused literal/raycast cases and affected builds passed; actual walk/focus GUI acceptance remains open. BMT8415f3437 integrates original FO3/FNV moon blending and bounded fog rules plus original Oblivion grass placement:237synthetic/10original/1shader cases and affected builds pass, with10592actual C# placements matching pinned original rows. Grass appearance/perspective fade, moon stars mask and remaining fog techniques remain open; standalone Oblivion CLI route is committed atc117ef2aa with72synthetic cases (17fresh/55retained),1original, affected builds and an inspected1024px Tamriel(0,0) native capture (2847placements,0missing paths). Broader grass/perspective/GUI acceptance remains open. BMT96a527a4e integrates Morrowind fixed-function state and standalone UV motion; affected builds,22fresh cases and four original CLI captures pass. Original-game parity, matching tiles and coplanarity remain open.  November11 BMT88f7cefb9 qualifies bounded FO76 object-instance documents:165distinct focused/8original checks and portable/Windows builds pass. BMT64d224071/pin1733868e now qualifies independent original three-tree saved GLB and Blender output: GLB1405624bytes, Blender4748537bytes, reopened1920x1080 static renders; Khronos0errors/5warnings/1info, affected47tests and portable/Windows builds pass. Material/animation parity, native world LOD and texture-array binding remain open. November11 BMT4fe01788f integrates native FO76 terrain B and map-card refusal handling; 134 affected terrain/map cases and both builds pass. Original-game terrain/material/fade/water/performance acceptance remains open.  November12 BMT2feedf974 qualifies seven named Starfield layer captures and the FO76 terrain-origin correction. BMT7849eb4ff adds the original FO76 standalone native CLI capture:1920-square,161objects,zero unresolved paths after437focused cases and both Fast builds. At that checkpoint framing was still open. November12 BMT67538b2d6 closes the demonstrated loose CLI world framing:222combined cases, affected portable/Windows builds and original1920-square Appalachia native before/after accepted. Materials and full game/GUI parity remain open. November13 Arena outer-install routing is qualified at326aa978e with focused cases and real catalog; GUI2D/3D presentation remains open.  November13 NMTa0e360be is an incomplete strict DFF/SKA native candidate; Full portable/Windows builds pass but the original native palette test fails source admission. Embedded animation, custom material and triangle-selection semantics plus original parent chunk length remain unresolved. Existing GUI compatibility/CLI refusal remains intact; automatic idle-thumbnail linkage is unproven. November13 BMT69df4ce08 closes the demonstrated FO4 absent-merged-model fallback defect, preserving unknown/partial-source fallback; Full portable/Windows builds, the combined128-case synthetic batch,6 corrected retail cases and native21-faithful/23-quality controls pass. Actual Linux casing behavior now passes12/12 using validated portable Full binaries on a case-sensitive guest; the current Linux source build remains open after compiler OOM. This does not close broader world parity. BMT92dccb534 closes Mobile whole-layer draw order with39retail cases and two inspected CLI exports; dimensions/alpha and overlay/passability images are unchanged. Native GUI/full-game appearance remains open.  November13 BMT69fc14d0c qualifies Starfield absent-COLOR white paint and absent-UV2 transformed default(0,1):339unique affected synthetic cases plus shader/GPU/retail passes, Full portable/Windows builds and five1920-square original native CLI pairs pass. All three unchanged controls are pixel-identical. ActualUV2,plants,base-layer alpha/sampler,GLB/Blender and full-game/GUI fidelity remain open; no M4 closure. November13 BMTf0a5af7ef adds portable Shadowkey floor-plan/diagnostic and Stormhold/Dawnstar layout PNG export through classic map export --world-entry. The corrected affected Fast build passes110.16s/0warnings/0errors;135focused cases pass with0skips. Five original-source commands pass in22.558s, producing7directly inspected PNGs, including the3previously refused routes. Catalog framing/default overlays, exact IDs/density and failed-publication preservation are qualified for these named cases. Travels generated interiors, active-render cancellation, original-game fidelity, current GUI and Linux execution remain open. Scoped source/cost review and retained results: BethesdaMultitool/docs/complexity/mobile-map-cli-review-20261113.json. Runtime Shared remains b13c6335; three inherited files are preserved. November13 NMT1a89630c corrects reversed PCRTC MMOD selection and preserves PSMCT32 framebuffer alpha across cache/VRAM paths. One locked Fast portable build208.146s/9warnings/0errors and92focused passes with2missing-capture skips qualify the narrow correction. All28 changed cases pass;16-bit alpha, AMOD/rounding, hardware/GUI fidelity and licensing remain open.  November14 BMT664f7e2d2 qualifies the P3a value model and 30 targeted diagnostic corrections with Full portable/Windows builds, 241 affected cases and 31106 default passes. Current viewer adoption, R61 measurement and runtime memory fallback remain open; P3a does not fix stutter.  NMTc24d4df3 records the unchanged-source Full portable analyzer pass:347.116s/2710graphwarnings/0errors/0owneddiagnostics; original focused Fast results retain their binding. November 14 BMT d0a15971991a43dfedd6491b1d6ad9e7fa73d837 qualifies P3b S1 receipt/Orthographic work only. Full portable passes in 738.340s with 15120 graph warnings; Full Windows passes in 637.608s with 7562 graph warnings; both report zero errors and no new owned diagnostics. Focused cases: 337 passed, 4 skipped. Default suite: 31165 passed and one unchanged 200ms runtime timing failure; the isolated group passes 49 cases. This is not a clean default-suite result. S2-S5 and viewer adoption remain open; no R61 memory, stutter or whole-renderer closure. November14 BMT300edcd5b fixes scene-only SSE model-space normal routing: 482 focused plus nine original cases and Fast portable/Windows builds pass; original native head/body captures remove large neck/torso facets. Current Full analysis and complete shader/actor/export fidelity remain open. See sse-native-model-normal-20261114.json. NMT0cbd7fd85 retains complete original THPS3 frame-animation source data: Full portable passes, corrected19cases pass plus156 unchanged controls reused; native animation/admission/visual fidelity and current Windows qualification remain open. November14 BMTcc687c4e0 qualifies the P4 source implementation: separate requested/effective unsaved full-detail distance, complete active/shadow reference demand, distance-aware safe eviction, exact retirement and live terrain admission. Portable Full and Windows Fast builds pass; 188 focused cases qualify (164 unchanged plus24 corrected-class reruns, zero skips). Explicit profiler adaptation preserves exact-distance default. Actual R61 settlement, global physical/texture memory, Morrowind/FO76 motion and S2-S5 adoption remain open; source qualification does not close native/performance acceptance. November15 BMT9e0f9b439 integrates complete Stormhold/Dawnstar generated floor plans in browsing, inspection and CLI export. One Fast portable build and177selected tests pass with no failures/skips; both original map2 PNG exports pass. Full analysis/current GUI/Linux and subsequent entities/3D remain open.  November15 NMT857fb581 fixes the recorded PSMCT16/16S display-alpha approximation with independent stored bits and per-FBW retention;34new and84other runnable cases pass, two absent original-capture cases skip, Fullportable/Windows pass. AMOD/rounding/hardware/GUI fidelity remain open. November15 BMT dce1f39c8 qualifies streamed texture pressure admission: both physical DEFAULT/UPLOAD charges reserve before birth and survive transfer until actual release; stale jobs cannot publish into replacement entries. Twelve portable and two WARP cases pass within88focused cases. Exact capture bypasses the hold without bypassing accounting. R61, live motion, pinned/synthetic allocations and global arenas/system memory remain open. November15 BMT5d5fdff2c qualifies retirement of empty near/distant terrain backing after exact range and copy completion, including hidden/unloaded worlds and old-cache witnesses. Five new cases pass within71focused tests; physical growth admission and live motion remain open. November15 BMT80a99022c / Shared61eaa714 qualifies physical reference backing/ring/transient admission and truthful pending work with137focused passes and both Full builds. Terrain admission is the next bounded P4 slice; global memory, R61 and actual motion remain open. November15 BMTe8f296d4d qualifies near/distant terrain DEFAULT/ring/transient physical admission with68focused passes and both Full builds. Held CPU work stays pending, exact paths remain exact; globalmemory/R61/motion remain open. November15 actual BMT e8f296d4d exactR61 profiler exits1: finalcapture refuses continuingterrainuploads afterinitialsettlement; noimage orR61acceptance. Truthful pending terrain demand and independent light preparation are qualified at97ee2654f by portable/Windows Full builds and191focused passes. Sustained-Watch recovery is source-complete and checkpointed at1c07357a4 (17paths), awaiting one combined build after complete S2-S5 coding. It has no runtime acceptance yet. Motion/S2-S5 remainopen. November15 BMTd71b0ee46 delivers the complete D2 classic screen export for original Stormhold/Dawnstar JARs:176x156 floors/walls/gates plus report. One Fast portable build passes477.45s/44warnings/0errors;151focused cases pass0failures/0skips, including palette decoding and actual C# comparison with41captured game views. Both public CLI exports succeed and their PNGs were inspected (TestOutput/mobile-screen-20261115/screens). Objects/people/monsters/overlays, D3/D4, Fullanalysis and finalGUI/Linuxqualification remain open; no whole-viewer or milestone closure. |
-| 15. M4 portraits (TB4, M4.3) | F | Partial / Partial / Named | Resolve full-actor idle composition, including equipment, before a head-and-shoulders crop; finish cache identity and gallery acceptance. Actors face right, gaze toward viewer only where controls are verified; props isometric front bottom-left. A head-only render or facing check does not close this requirement. | Oct 30 / Nov 7 | Inherited / - | October26 FO3 Lucas full-body/gear/idle-timezero portrait and native gallery accepted at3dba3b242; cold cache store proven, warm reuse untested. Original Skyrim Lydia full actor/portrait authored fresh initial pose accepted October26 atdfec3717b; hairline transparency corrected and actual512px portrait qualified at19fbf2cba; remaining profiles, continuous-idle visual acceptance, gaze and current gallery/cache acceptance stay open. Original Skyrim sheathed axes/maces/greatswords/battleaxes now qualify at9b33bb900 with unused-skin-map repair844cb9ba5:79weapon and23skin cases, affected builds, four original full actors and one right-facing complete-composition portrait. Private bow/clothing support now qualifies at e924967ae with449synthetic+16original cases, affected builds and inspected Faendal body/portrait. BMT4a3a14b99 adds original selected-bow quiver composition and actor-cache revision15:160actor-focused synthetic cases plus1complete Faendal case pass within the combined179+1batch; affected builds and inspected equipped body/portrait pass. Original Faendal equipped GUI assembly, orbit, full/head/full, native portrait, checked gallery/list continuity and normal shutdown are accepted October29 at7cb7139cc. A subsequent original MT_Idle.HKX run accepts equipped continuous playback, pause, paused seek/hold, resume and looping; Automatic neutral-idle selection and Faendal/Lydia replacement are now GUI-accepted at96a527a4e; directed gaze, remaining profiles and further cache acceptance stay open. Current frozen-input clocks are already implemented; original sheathed staff identity/idle and hidden model validation at c5c423b5b pass202synthetic+1original cases and portable/Windows builds; BMTb8f8ecebf now resolves original armor templates and qualifies the complete default-selected Brelyna staff actor:100focused synthetic cases/1original case, portable/Windows Fast builds and inspected transparent512px body/portrait pass. Selected item identity and physical template provenance remain intact; cache revision17 invalidates the previous appearance. Drawn/casting variants, remaining profiles and GUI/cache acceptance remain open. AWE ece8aae closes the bounded BFBB initial-idle preparation for Models/Files with212focused passes and two1920px native CLI frames; its separate outfit, face crop and GUI/cache acceptance remain open. AWE54fa438 qualifies explicit BFBB outfit-plus-idle native preview with exact-source memory admission (about6.501GiB including unchanged reserves instead of12.5GiB).187unique affected cases pass across the initial/corrected runs; locked portable20warnings/0errors and Windows51warnings/0errors; actual1920x1080 native t0/t1 show original shirt/tie/pants following the body. Same Shared1776b376. AWE72bef91 implements automatic source-qualified outfit/idle selection for Models/Files previews and thumbnails plus native CLI; complete-rest fallback, explicit choices and source retirement pass365distinct affected cases, portable20/0 and Windows51/0. Default native1920x1080 captures at0/1seconds now exit0 with no explicit outfit/animation/source-root; both match the earlier explicit-output bytes and show the complete dressed actor. AWE068cf12 integrates the authored face/torso crop and measured preview admission at Sharedf3185129, with171passing cases and portable/Windows builds. AWEcba7489818bc0cb531382b5c7bb53e677309c04a/pin13683105 now qualifies the actual portrait CLI gate:151distinct image/gate cases (146retained,5current), portable/Windows builds and two inspected original1920x1080 native captures at0/1seconds. Both face toward the camera and preserve the complete outfit plus authored idle pose; head/torso framing is based on the original bones. GUI/cache, directed gaze, original-runtime deformation parity and animated exported-file acceptance remain open. November11 AWEe86924ff and BMT4fe01788f add the public installed-game actor-thumbnail CLI with 21/30 cases, both application builds, original SpongeBob/Boone PNGs and unchanged skip-existing repeats accepted. GUI/cache, gaze, deformation and animated-export gates remain open. November13 bounded reads of the retained original FNV PC Ghidra database independently establish eye limits and signed numeric morph slots at0064C410. The standalone runtime-image hash is stored import metadata, not newly verified file evidence; PC channel names are now independently established by the17-entry table0119B458 and indexed consumer005DD840; camera-target-to-head-frame conversion remains open. No gaze implementation or portrait acceptance is claimed. Exact receipts and next queries are in BethesdaMultitool/TestOutput/re-wave-20261029-newgen/FO4-DEFAULT-DIFFUSE/package/GAZE-CHECKPOINT.md. November13 BMT5c293fa3a closes the named native CLI persistent-cache gate: exact pre-parse Plugin/LoadOrder identity, existing GUI cache budget and profile/dependency verification, retryable retirement, and written cache hits reported separately from skipped-existing outputs. Full portable677.889s and Windows587.567s builds pass with0errors/0MSB3026;83focused cases pass0skips. Two fresh installed FNV Boone processes into fresh directories produce byte-identical512px PNGs; second reports persistent-cache with0native captures/0GPU devices and neither skips output. Current GUI/gallery, other actor profiles, gaze and animated-export acceptance remain open. Six test-I/O and one initializer-format warning are staged unapplied for the next coherent batch; M6 quality remains open. Receipt: BethesdaMultitool/docs/complexity/actor-thumbnail-persistence-review-20261113.json. November14 BMTf65ba47e0 accepts original Oblivion Mazoga00085969 native CLI persistent reuse at the current664f7e2d2 binary: two fresh processes/output directories, identical512px PNG/RGBA; second writes from persistent-cache with0native captures/0GPU devices and0skips. Source/binary hashes and3inherited paths unchanged; no code/build/GUI change. Historical TES4 portrait acceptance retained; generated inventory, gaze, moving idle, currentGUI and remainingprofiles still open. Receipt: BethesdaMultitool/docs/validation/oblivion-actor-thumbnail-cli-cache-20261114.json. November14 BMTe622d4cfb accepts original SSE Lydia complete body/outfit/weapon/shield/FaceGen assembly before portrait crop and authored male-HKX/female-NIF static pose. Actual512px transparent native CLI output and fresh-process persistent reuse pass; identical PNG,1cachehit,0failed/unsupported/skipped. Fullportable,WindowsFast and222cases pass. The new SSE owner card awaits Bethesda publication; no prior feedback reopened. Timed idle/gaze, arbitrary loadouts, currentGUI/gallery and original-game visual equivalence remain open. November15 current08a0b86d5 fresh direct-native512 Lydia/Addvar portraits pass with no persistent-cache read; the separate Lydia half-second ordered-update image also passes. Complete gallery/cache/source-replacement acceptance remains open. November 15 BMT446af3f7b revalidates direct-native Lydia/Addvar stills byte-identical to previous PNGs; the ten-second sampled pose renders successfully. Current gallery/cache journeys, motion and original-game visual equivalence remain open. November15 BMT12d66668c adds ordered native CLI frame sequences;321Lydiaframes and two unchanged stills pass. Broader actor/gallery/game-pixel acceptance stays open. |
+| 15. M4 portraits (TB4, M4.3) | F | Partial / Partial / Named | Resolve full-actor idle composition, including equipment, before a head-and-shoulders crop; finish cache identity and gallery acceptance. Actors face right, gaze toward viewer only where controls are verified; props isometric front bottom-left. A head-only render or facing check does not close this requirement. | Oct 30 / Nov 7 | Inherited / - | October26 FO3 Lucas full-body/gear/idle-timezero portrait and native gallery accepted at3dba3b242; cold cache store proven. November16 current Windows CLI qualifies LucasSimms00000A60 fresh-process persistent reuse: first rendered, second persistent-cache, each written1/failed0/skipped0, identical512px PNG and decodedRGBA. The portrait was viewed; the warm log contains no GPU-device/native-capture event. Evidence stays in BethesdaMultitool/TestOutput/fo3-lucas-cli-cache. Current96px/device-scale GUI gallery acceptance remains separate. Original Skyrim Lydia full actor/portrait authored fresh initial pose accepted October26 atdfec3717b; hairline transparency corrected and actual512px portrait qualified at19fbf2cba; remaining profiles, continuous-idle visual acceptance, gaze and current gallery/cache acceptance stay open. Original Skyrim sheathed axes/maces/greatswords/battleaxes now qualify at9b33bb900 with unused-skin-map repair844cb9ba5:79weapon and23skin cases, affected builds, four original full actors and one right-facing complete-composition portrait. Private bow/clothing support now qualifies at e924967ae with449synthetic+16original cases, affected builds and inspected Faendal body/portrait. BMT4a3a14b99 adds original selected-bow quiver composition and actor-cache revision15:160actor-focused synthetic cases plus1complete Faendal case pass within the combined179+1batch; affected builds and inspected equipped body/portrait pass. Original Faendal equipped GUI assembly, orbit, full/head/full, native portrait, checked gallery/list continuity and normal shutdown are accepted October29 at7cb7139cc. A subsequent original MT_Idle.HKX run accepts equipped continuous playback, pause, paused seek/hold, resume and looping; Automatic neutral-idle selection and Faendal/Lydia replacement are now GUI-accepted at96a527a4e; directed gaze, remaining profiles and further cache acceptance stay open. Current frozen-input clocks are already implemented; original sheathed staff identity/idle and hidden model validation at c5c423b5b pass202synthetic+1original cases and portable/Windows builds; BMTb8f8ecebf now resolves original armor templates and qualifies the complete default-selected Brelyna staff actor:100focused synthetic cases/1original case, portable/Windows Fast builds and inspected transparent512px body/portrait pass. Selected item identity and physical template provenance remain intact; cache revision17 invalidates the previous appearance. Drawn/casting variants, remaining profiles and GUI/cache acceptance remain open. AWE ece8aae closes the bounded BFBB initial-idle preparation for Models/Files with212focused passes and two1920px native CLI frames; its separate outfit, face crop and GUI/cache acceptance remain open. AWE54fa438 qualifies explicit BFBB outfit-plus-idle native preview with exact-source memory admission (about6.501GiB including unchanged reserves instead of12.5GiB).187unique affected cases pass across the initial/corrected runs; locked portable20warnings/0errors and Windows51warnings/0errors; actual1920x1080 native t0/t1 show original shirt/tie/pants following the body. Same Shared1776b376. AWE72bef91 implements automatic source-qualified outfit/idle selection for Models/Files previews and thumbnails plus native CLI; complete-rest fallback, explicit choices and source retirement pass365distinct affected cases, portable20/0 and Windows51/0. Default native1920x1080 captures at0/1seconds now exit0 with no explicit outfit/animation/source-root; both match the earlier explicit-output bytes and show the complete dressed actor. AWE068cf12 integrates the authored face/torso crop and measured preview admission at Sharedf3185129, with171passing cases and portable/Windows builds. AWEcba7489818bc0cb531382b5c7bb53e677309c04a/pin13683105 now qualifies the actual portrait CLI gate:151distinct image/gate cases (146retained,5current), portable/Windows builds and two inspected original1920x1080 native captures at0/1seconds. Both face toward the camera and preserve the complete outfit plus authored idle pose; head/torso framing is based on the original bones. GUI/cache, directed gaze, original-runtime deformation parity and animated exported-file acceptance remain open. November11 AWEe86924ff and BMT4fe01788f add the public installed-game actor-thumbnail CLI with 21/30 cases, both application builds, original SpongeBob/Boone PNGs and unchanged skip-existing repeats accepted. GUI/cache, gaze, deformation and animated-export gates remain open. November13 bounded reads of the retained original FNV PC Ghidra database independently establish eye limits and signed numeric morph slots at0064C410. The standalone runtime-image hash is stored import metadata, not newly verified file evidence; PC channel names are now independently established by the17-entry table0119B458 and indexed consumer005DD840; camera-target-to-head-frame conversion remains open. No gaze implementation or portrait acceptance is claimed. Exact receipts and next queries are in BethesdaMultitool/TestOutput/re-wave-20261029-newgen/FO4-DEFAULT-DIFFUSE/package/GAZE-CHECKPOINT.md. November13 BMT5c293fa3a closes the named native CLI persistent-cache gate: exact pre-parse Plugin/LoadOrder identity, existing GUI cache budget and profile/dependency verification, retryable retirement, and written cache hits reported separately from skipped-existing outputs. Full portable677.889s and Windows587.567s builds pass with0errors/0MSB3026;83focused cases pass0skips. Two fresh installed FNV Boone processes into fresh directories produce byte-identical512px PNGs; second reports persistent-cache with0native captures/0GPU devices and neither skips output. Current GUI/gallery, other actor profiles, gaze and animated-export acceptance remain open. Six test-I/O and one initializer-format warning are staged unapplied for the next coherent batch; M6 quality remains open. Receipt: BethesdaMultitool/docs/complexity/actor-thumbnail-persistence-review-20261113.json. November14 BMTf65ba47e0 accepts original Oblivion Mazoga00085969 native CLI persistent reuse at the current664f7e2d2 binary: two fresh processes/output directories, identical512px PNG/RGBA; second writes from persistent-cache with0native captures/0GPU devices and0skips. Source/binary hashes and3inherited paths unchanged; no code/build/GUI change. Historical TES4 portrait acceptance retained; generated inventory, gaze, moving idle, currentGUI and remainingprofiles still open. Receipt: BethesdaMultitool/docs/validation/oblivion-actor-thumbnail-cli-cache-20261114.json. November14 BMTe622d4cfb accepts original SSE Lydia complete body/outfit/weapon/shield/FaceGen assembly before portrait crop and authored male-HKX/female-NIF static pose. Actual512px transparent native CLI output and fresh-process persistent reuse pass; identical PNG,1cachehit,0failed/unsupported/skipped. Fullportable,WindowsFast and222cases pass. The new SSE owner card awaits Bethesda publication; no prior feedback reopened. Timed idle/gaze, arbitrary loadouts, currentGUI/gallery and original-game visual equivalence remain open. November15 current08a0b86d5 fresh direct-native512 Lydia/Addvar portraits pass with no persistent-cache read; the separate Lydia half-second ordered-update image also passes. Complete gallery/cache/source-replacement acceptance remains open. November 15 BMT446af3f7b revalidates direct-native Lydia/Addvar stills byte-identical to previous PNGs; the ten-second sampled pose renders successfully. Current gallery/cache journeys, motion and original-game visual equivalence remain open. November15 BMT12d66668c adds ordered native CLI frame sequences;321Lydiaframes and two unchanged stills pass. Broader actor/gallery/game-pixel acceptance stays open. |
 | 16. M5 records/actors/inventory (M4.3) | F | Partial / Integrated / Named | Accept authored/inherited/leveled provenance, winning source, repeatable seeded generation, consistent statistics/equipment/preview and reference navigation. Preserve honest unknown standalone provenance. | Oct 30 / Nov 7 | Inherited / - | October26 native original FNV Boone authored inventory/equipment, rifle reference navigation and state retention pass. Trooper000D8040 inherited/leveled preview repeats seed42/level20 with equal9 exposed rows and48-stack summary; November13 BMT9deccaf44 qualifies full-output repeatability for the exact current installed FNV file (245650747bytes,SHA25650991d36804b7d1e70df1afd7471b72f0e29d1b456ee2516a9717c002564e7c1): three existing portable CLI processes exit0 in29.161s total; seed42 repeats byte-identically across the whole report, all48concrete stacks/50items and69inventory trace rows, complete=true/noticesempty. Seed43 changes actual item choices (50stacks/50items). The generated items here have no optional ownership/condition fields. Historical GUI-fixture equivalence, retail/version identity, wider families, GUI continuity and native warm-cache reuse remain open; no rebuild or GUI was used. Text/link readability repaired and Dark/Light GUI-qualified at ac6bc0d27. Skyrim speech routing is committed at4f4abf067. BMTf85904c27 checkpoints nested localized record text and Fallout4/76-specific profiles, including MOD2/MOD4 armor world models;24paths reviewed, pin8afe6a75 unchanged. BMT007a3f02c corrects the two demonstrated validation failures: the required GameSettingRawEvidence trimming marker and the quest test's empty reference column. Locked Fast portable/test builds pass31warnings/0errors and Windows51/0; initial focused259/261 then corrected92/92 and original-game20/20 pass with no skips. The original261-case cohort is qualified across the initial/corrected runs; additional Skyrim evidence checks are included in the92. GUI and wider domain acceptance remain open. November14 BMT3b8321270 fixes seeded inventory capture being blocked by the authored display cap and admits complete original empty LVLI framing with neither LLCT nor LVLO. Existing work/depth/output bounds and malformed/cycle/namespace refusals remain;20new controls and original Addvar complete assembly pass within117affected tests. General application/domain acceptance is unchanged. |
 | 17. M5 voice bindings/export (M4.4-4.5) | F | Partial / Integrated / Named | Accept original named FO3/FNV/AWE bindings, missing/ambiguous matches, originals/export and source replacement. Complete required recorded bindings; no speculative game-layout expansion. | Oct 30 / Nov 7 | Inherited / - | Named binding and export acceptance |
 | 18. M5 FO3/FNV immersion (M5.1, G-DIALOGUE) | F | Partial / Partial / Named | Selected INFO/speaker/original LIP and full-actor native facial integration committed at 23e346319; 66 synthetic cases plus real FNV Boone preparation pass. Portable/Tests and Windows Fast builds pass. Accept actual face/body/audio playback, pause/seek/reset, player/source replacement and retirement; finish verified head/gesture semantics. | Oct 30 / Nov 7 | Oct 23 / - | October26 candidate now applies source-qualified selected BPTD/head-node, witnessed FNV PC1.4 default head scaling and nonaccumulating model-space P*S plus descendants.130 affected cases,1 original Boone case, Windows and two native captures pass; committed at228780b2c with explicit pause/seek and responsive/pseudo-localized layout accepted. Original single-source waveform mapping and centered paused seek are GUI-qualified atde6f2d000. Selected game-INI overrides are committed in4df59954c with explicit immutable input/provenance, CLI and GUI integration and28new portable cases; selected CPU tests and portable/Windows Fast builds pass in the combined619-case batch. Actual GUI selection/replacement/listening remain open. Original FO3 Lucas Simms (NPC00000A60, INFO00017659, response1) preparation and two1920px static native speech samples at0.05/0.50s were already accepted at9d4eef496 on October29; preserve that credit. These captures do not play audio. Once-per-frame sampling and actual native audio-position tracking were already implemented at23e346319 (BethesdaViewerRenderSession12, BethesdaViewerSpeechPose12 and DialogueAudioControl.Speech), with pause/backseek/permanent-retirement coverage in BethesdaViewerSpeechPose12Tests; credit that implementation. BMT4d91991b7 repairs explicit Stop to hold authored rest independently of paused time zero, with source-bound transport, stale event retirement and explicit seek intent from Sharedb13c6335. All55 combined speech/BTD cases and locked Full portable/Windows builds pass; actual native Stop/pause/same-zero seek/resume/recovery transitions remain open. Path B timing equivalence, gesture, original-game FO3 equivalence, live audio synchronization and the mouth/beard transition remain open |
@@ -5864,6 +6218,12 @@ Effective immediately:
   that complete implementation, rebuilding affected targets as necessary. Use the
   supported profiles; retain Full analysis at mandatory publish/pack/CI and final
   feature/platform qualification. No new build for documentation or a checkpoint ID.
+  Keep the Shared candidate HEAD stable through related application correction
+  rounds: commit the complete candidate before that qualification starts, or
+  integrate its tested bytes afterward. Its Git revision enters every generated
+  AssemblyInformationalVersion; moving it mid-round rebuilds unchanged dependency
+  assemblies. November16's AWE correction showed that avoidable churn. Do not
+  trigger another validation build merely to refresh the embedded checkpoint ID.
 - Check original fixture selection and expected behavior early. Schedule the
   representative application check as soon as prerequisites and permission allow,
   before expanding adjacent components. Batch related fixes for the same workflow.
@@ -5892,23 +6252,198 @@ Effective immediately:
   delivered workflows. Estimate the remaining dependency chain before proposing
   another whole-scope completion date; do not silently extend the missed deadline.
 
-Current sequence: the terrain lane's Windows build and both authorized profiler
-checks are finished. Motion remains severely impaired; Bethesda is identifying
-the source cause before a complete correction and another bounded measurement.
-Its separate CLI grid route is source-complete and integrated, pending the next
-coherent BMT build. Travels native capture and structural parity are finished;
-Shared's All-layer implementation has passed its focused checks and all four apps
-now pin it. The combined BMT Ground CLI/D5/Shared build is active, followed by scoped
-tests and original-data exports/captures. Allow one to two active hours for that
-remaining build/test/export chain, subject to actual failures. D5 includes cards
-in the same completed source batch. No completion estimate for the motion correction
-is established until its unexplained reference-path cost is identified.
-The quality/platform track retains the current-source Linux and licensing gaps;
-the selected AWE modified-Bink demonstration is already complete and is not repeated.
-These are work estimates for named checks, not a new completion deadline.
-Peer source preparation continues under the owner's explicit direction without
-waiting for an integrator slot; constrained execution remains coordinated.
+Current sequence, November16 late evening: all four applications now record
+canonical Shared f3514155. The approved ControlGallery scale probe and PCSX2
+session are complete and closed; no native session remains authorized.
+OTV scanner/catalog Full passed in 9m47.41s; all 23 cases pass with no skips.
+The seven-path batch and f3514155 pin match four source/PDB checks. Two new
+CA2000 ownership warnings form one grouped correction; existing formatting stays.
+The ordinary compressed log remains under Shared/TestOutput/quality-20261116.
+Bethesda released its BMT hold at November 17 00:35 after thirteen commits
+through ec56ade1d. OPEN-RESOLVER is committed; OPEN-IMA passed seven original
+image cases and awaits its analyzer correction. Mobile has the next integration
+turn; Foundation has no planned BMT edit or pinned-Shared move. Mobile's two listing/export commits and extra
+ClassicCaptureStructuralParityRetailTests.cs path are received with no Foundation
+source overlap; its D9 candidates remain pending review.
 
+NMT8c27cd2ef66abf11e94a5d29e3f87680590e46cc commits the three-path frame guard.
+Full36m04 and test-only correction5m42 pass;67/67pass0skips,four source/PDB
+checks,zero new changed-line diagnostics. Six inherited fixture-formatting
+warnings and207unrelated status entries remain. OTV6440908620ab75c5f4541dca61c989991322f3fd
+commits seven scanner/catalog paths: Full1m00.98,23/23pass0skips,four source/PDB
+checks,zero changed-line diagnostics. Three unrelated entries remain. No native
+or platform-wide gate closes.
+
+The Shared same-clock refinement is committed as 9ba1e300 and the lazy Gallery
+feature as 36fa3c9f. Core 70/70 and Blender 70/70 focused cases pass, zero skips
+and changed-line diagnostics; source/PDB and deployment checks match. Original
+revision84/vertex155 bounds 0.3480203409204009 mm below unchanged 0.500 mm,
+using 5196 of 6334 remaining work, 1138 left, 4.001 s. This is a conservative
+post-query replay, not whole-clip admission. AWE 5b5900c8 adopts 36fa3c9f after
+Full both-target integration (9m31.48s), Gallery 17 new +15 existing cases, and
+Windows null-guard correction (3m57.89s); source/PDB/copy checks match and changed
+line diagnostics are clear. Canonical Shared preserves all inherited edits;
+its index is empty after the reviewed 13-file reconciliation, recovery stash retained.
+One full original Reporter conversion returned Unsupported after 42.88 s:
+persistent preparation work exhausted, zero bytes written, no memory stop.
+Same defaults/limits; no automatic replay. The ordinary report and compressed log
+remain in the existing quality directory. Bounded phase-owned complete time-cell
+evidence reuse is now frozen and independently reviewed in AWE/shared: ten paths,
+First cache qualification: Core Full passed4m30.14 (12248 graph warnings),
+Blender Full1m43.74 (2860), zero errors. Core source/PDB995files/391virtual
+and tests711/0 pass; deployed Core DLL/PDB match. Shared's MTPv1 needs
+--no-progress; Root's first --progress invocation ran no tests (exit5), corrected
+in the combined Blender lease. Sessions85857/59719 are terminal. Results:
+Core final Full (88.26s) and51/51 pass without skips; WinUI Full56.75s passes.
+No new diagnostics remain in map-home paths; inherited Core/test/host sites stay
+separate. Core PDB995/391virtual, tests711/0 and WinUI262/61 match source.
+Map-home four-path commit05f24740ee0fd9fa4d8fcab843bbee6262348c3b is canonical,
+with every inherited edit preserved and index empty. No app pin has moved.
+Blender final Full passed164.06s;42/42 passed0skips10.965s after the fixture-only
+102MiB correction. Product limits and scheduler/no-refund assertions are unchanged.
+Core PDB995/391virtual, Blender252/112 and tests184/0 match current source;
+deployed Core/Blender DLL/PDB match. No new cohort diagnostics;47 inherited remain.
+Canonical nowf854f4b0ecf9ea0b4adc65bb5669f380dcc83884 contains cache10 plus
+map-home05f24740. Both candidate and canonical indexes empty; canonical inherited
+changes retained, including the reviewed Phase field/throw reconciliation.
+AWE Full solution integration23496 passed8m58.37s,25081graph warnings,0errors.
+Attempt1 stopped precompile0.20s for invalid solution Platform; corrected onlyrunner.
+Source/PDB/deployed copies match; AWE3b0a119721f90c3ed4f538c933467e4585d070ab
+commits only the f854 Shared pin, preserving three inherited Gallery edits.
+Original CLI export4614 ended Unsupported25.4553493s, persistent work exhausted,
+bytesWritten0/no.blend, canceled=false/memoryStopped=false; no timeout/cleanup error.
+Existing reporter-cache-report.json and compressed export log retain this failure.
+Diagnostic3 completed in26.009s: ordinary work refusal, revision84/attempt3, geometry761622 of1035128 phase units; total1048576 exhausted. The old successful replay used adjacent interval853177359..854966928, not current rejected844788751..853177359 or child844788751..849598219. No cache route omission found. Only scalar diagnostics retained; no output/bundle or limit change.
+NMT 28c35f6cac5d7b9b2bb96e1e7de72da4bf920e3f committed f854 plus12reviewed cleanup files. Full26m52.72s,0errors,437/437pass,0skip; five source/PDB checks/deployed copies match,0diagnostics in12changedfiles.207inherited status entries preserved,indexempty.
+BMT pin-only e93be2a11 committed f854. Bethesda28 released after b2ae0291c: Development build/default and three fixture classes pass; North Creek one-map passage look passes, movement remains open. Mobile035 now holds canonical BMT source/HEAD/pins; no Root writes there. OTVworkingf854, parent64409086 unchanged, finalqualificationpending.
+Reporter diagnostic4 terminalrefusal; live rev84vertex155 parent844788751..853177359=0.6308409902mm fails; child844788751..849598219=0.3669996389mm passes.6954querywork+6217setup each; no nativekeymutation/limitrelaxation/fullrunacceptance. Only gzipscalars retained.
+Canonical Shared5eabfdfb1b1b9ab16569972dff2c3b457800edc6 and AWEcandidate include complete-cell norm feature: Full1m11.96s,43/43pass/0skip,nochangedlinediagnostics,twoPDBchecks pass. Fourfiles committed,inheritedcanonicaledits preserved,indexempty. Consumers retain previousqualifiedpinsuntilintegration.
+Encoded-blend productionFullpassed40.56s; finalFulltestrecheck115/115pass/0skip,no new-file diagnostics,matchingPDB. Two method-local ownershipannotations independentlyreviewed. Windowlessproductioncapture probe Full17.67s/0warnings/0errors, source/PDB andsixdeployedpairs match; actualhardware55checks/eight64x64captures passed7.545s, preferred4x fractionalresolve, alternatingdrawrestore/refusals/ownership pass; workerretired,exit0. Noimages/window/input/settings changes. Root graphicsreservationreleased. Shareddecfa7f3909a24233db322831478542de95c3161 now commits all23 exactqualified candidatepaths, preservinginheritededits andemptyindex. AWE Fullintegration attempt3 is the soleRootworkload; finalOTVadoption thenoriginalReporterexport.
+AWEcb332d9 and OTV17c52e4 adopt Shareddecfa7f3: AWE Full10m06.25s/0errors,fivePDBchecks/32deployedcomparisons/0changedlinediagnostics; OTV Full3m47.88s/0errors,10/10pass/0skip,fourPDBchecks/21deployedcomparisons. OriginalReporterexport2 remainsUnsupported/workexhaustion20.489s,bytes0,no blend,no timeout/memorystop. Diagnostic5 counters-only: rev84/attempt3,GeometryCallback761606of1035112phase,16workleft; noqueryreplay. Two source-complete-before-build batches inprogress:6-path Shared earlycompletedclockcover lookup,5-path NMT animationpreparation/admissionretention until existingviewerhandoff. NoRoot workload/graphicsactive. NMTworkingShareddecfa,parent28c35unchanged; BMTMobile035hold honored. Whole-clip export/savedoutputchecks remainopen; nofidelity/budgetrelaxation.
+
+Mobile38de625dc and its released turn are received. Both1920x1080v4candidates
+and exact replay are reviewed, not promoted. Map2 sheets show near-texture scale,
+wall-boundary, far-cutoff and Dawnstar-color differences. Outline figures compare
+BMT exports, not original runtime captures, and do not quantify the camp capture.
+Main-window behavior/movement/floor/ceiling/objects remain open. Mobile's single
+D9 card owns the five owner choices; no duplicate Foundation questions.
+No Root BMT hold/pin move/GUI.
+
+Selected THPS3 skin material feature is source-complete: the original 39 paths
+plus BinMeshDffFixture.cs, now 40 paths. Final grouped-correction digest
+b6a89ba5a871fc7661c6bde7024133c3fc24ae87384c4720ccb507c66d7421f8
+uses sorted '<relative path> <lowercase SHA256>\n' UTF-8 lines. Source reviews
+and scoped diff checks passed; inherited work and the root README are preserved.
+First Full portable/Windows/test build passed in 27m19.54s against Shared
+36fa3c9f. Four source/PDB checks passed (2002/2154/1467/166 files) and deployed
+copies matched at that first build. First focused run: 428/433 passed, 5 failed,
+0 skipped, 5.779s after the shared-slot wait; session 51342 is terminal.
+
+Grouped corrections are complete and reviewed: valid BinMesh fixture extension
+merging; original PS2 HAnim bit 0x08 admitted only in the typed 0x310 specialized
+route; 17 new analyzer sites fixed, 87 inherited sites preserved. Four new flag
+cases raise the next run to 437. The ordinary-route negative has an otherwise
+admitted unchanged control. All exact palette checks and original tolerances
+remain. Static source-byte inspection found no invalid/duplicate positive slots,
+no nonfinite semantic IBM values, and weight-sum error at most 8.94e-8.
+CPU-only shader correction now passes all three entry points with zero diagnostics:
+VSMain 2184 bytes, PSColor 6048, PSInspection 6240. Session 71972 exited 0.
+The unchanged 40-path freeze passed the grouped Full correction build in
+19m16.53s: session 40512 exited 0, 3797 warnings and zero errors. All 17 new
+diagnostics are cleared; the 89 remaining cohort sites map to unchanged HEAD
+lines (the two additional formatting sites belong to the newly included helper).
+Portable/Windows/test source-PDB checks pass: 2002/2154/1467 files, and deployed
+Core/Blender plus portable/test copies match. Portable DLL fa0d9b2720bba5bf13f1b29c57a23a25ccbec5e30575de6f041bf0511a6e56d7;
+Windows DLL 36c03b50153e6280902372db90c8558790ee8d0d93af51f8a842f4a5da539e15;
+Test DLL f69e3d4f5dee75dba8fcccfD0873c7ad2a57e7b3b9438769fa8ad8f7a03b1e1b.
+All 437 focused cases pass with zero failures/skips in 5.581s; session 68867
+exited 0 after admission at November 17 04:52 CST. Existing log:
+nmt-ps2-skin-tests-2.log.gz. Commit 2cbce43fcc4b6b33274a33c0a7e33cdc700a19b0
+contains the 40 feature paths plus Shared 36fa3c9f; a concise documentation-only
+qualification paragraph was added after tests. Index clean; all 207 unrelated
+entries and root README preserved. No push or native visual acceptance.
+
+No device or window was created; native rendering acceptance remains open. Existing BINDING-NOTES
+section 14 holds the source-binding facts. No new payload/acceptance bundle.
+
+BMT pin-only commit 815fda9f3605e99169263c3ec38bc9af8a509a0a records qualified
+Shared 36fa3c9f. Bethesda released build 26's hold at 04:41 after OPEN-WORDS
+7873c3e87 and ASSET-LAZY-ADOPT 59183bf79; three docs commits through 3cd76b564
+are also in. Build 26 used AnalyzerProfile Development and both targets: zero
+errors; default suite 34153 passed, zero failed, 9919 skipped; fifteen real-data
+groups without failures. This is reported peer qualification, not Root Full.
+No Root graphics workload overlaps the peer's window checks.
+
+All three Foundation timing fixtures are now in canonical source, uncommitted.
+RuntimeMilestoneTests.cs remains SHA256 010826125bfe55743363eb3b43e387787e5e052f7c167e561b9830636fb888a4.
+The reviewed bmt-test-scheduling.patch (74ef253c174fe20091d6e175c67cf450e56afef41a721938ad34afcfa8624c53)
+was applied only after the release/docs commits, without changing HEAD or index.
+RuntimeSessionTests.cs is f376aa9e6435ddf49d81fc227fdaff82c1c5fe5823e7548174bf8ba00d7326f6;
+DedicatedWorkerThreadTests.cs is 49e3816d697cae9ccd4a2026a64ac0e0b5c8f98c2604253e169c567e430a9878.
+Scoped diff checks pass. Peer build 26 ran the same patch and milestone fixture:
+49/115/7 isolated cases each passed three runs, with no class failure in its
+default suite and no changed-line Development diagnostic. Full qualification
+and a three-file commit remain for the next necessary BMT Full batch. Positive
+events and worker drainage are deterministic; negative deadlines and assertions
+are unchanged. No Foundation source hold or commit/pin move is requested.
+
+Bethesda build 27 at 3cd76b564 owns a canonical BMT source/docs/HEAD hold
+since 04:47 CST until its release. Root preserves the three frozen fixtures.
+Bethesda owns SPRITE-ALPHA, BsaDiscovery disappearance handling and the named
+SingleFileTab dialogue/record overhaul; Mobile owns PSP packages and Travels
+entry framing. Their 04:52/04:53 notes establish untouched 2D-to-3D Dawnstar
+opens at the rock center. Foundation owns a separate Shared home/focus contract
+correction: source review confirms that first-event sampling records whole-
+document home before entry framing. Reviewed world-map-home.patch is applied in AWE/shared, not yet qualified
+(SHA256 87d5a32d52ca06219c3b3116800ff4688405847cbe29f9c0b0f800c7b3a27eda):
+WorldFocusTransfer, WorldViewerHost, existing WorldFocusTransferTests and
+docs/world-viewer.md; eight new behavioral cases plus seven existing. The
+smallest Full targets are Core.Tests net10.0 then WinUI windows10.0.19041.0,
+ordinary references enabled. WorldFocusTransferTests 15 plus WorldViewerSession
+4, WorldFocus 3, MapViewportState 9 and WorldSceneCameraPlan 13 total 44. Use
+Shared MTP --no-progress / repeated --filter-class invocation; portable
+WinUI.Tests alone does not compile the host. Home comes from entry frame
+else map bounds; center-only half-DIP tolerance, pan and selection are preserved.
+Unknown/absent ground remains valid for a deliberate free-camera focus. The first cache freeze released; qualify the combined Core tests and WinUI host
+with this source batch. No GUI or peer pin
+move. Shadowkey uses VERIFY.md section 4 with frame-time units open; the new
+owner update artifact remains Bethesda's publishing lane.
+
+NMT's remaining 89 cohort diagnostics now have a complete source correction
+applied across 12 files after commit 2cbce43f. The reviewed parser patch adds
+three null guards, removes one redundant assignment and documents both valid
+DDX ownership transfers; TXD retains its Fail result behavior. The independently
+reviewed style patch fixes 60 formatting sites and adds 23 brace pairs without
+changing token literals, scope, else binding or exception flow. Both applied
+together; scoped diff checks pass. Index remains empty and all 207 unrelated
+entries are unchanged. The correction is uncommitted/unbuilt and joins the
+next necessary NMT Shared-adoption build; do not claim diagnostic closure yet.
+The 2cbce43f Full/437 result remains tied to that committed source. Applied
+patches remain beside existing logs: nmt-parser-contracts.patch (7d73b151...)
+and nmt-inherited-style.patch (e4669478...). No standalone build or new bundle.
+
+The quality/platform track retains the current BMT Linux source memory limit
+and the named distribution/licensing decisions. Bounded OTV Full-log review
+found the examined resource-module, stale-reader, MIDI-snapshot and NE-buffer
+ownership/null warnings already handled by retained-owner cleanup or buffer
+replacement. The public-entry Program.Main(null) guard and XML contract are now compiled
+and committed with OTV6440908; its CA1062 is cleared. Normal process startup
+supplies a non-null array. No separate test or receipt bundle was created.
+This is a scoped review, not whole diagnostic clearance.
+OTV1cd3fb8 completes the bounded CLI entry callable review by reusing matching
+reviews and covering cleanup/recovery/serialization gaps. Two methods gained XML
+contracts and one local function gained ordinary comments; all non-comment code
+is unchanged. The existing handoff holds the review. No extra build/test was run;
+transitive scanners/codecs, whole XML coverage and runtime gates remain open. THPS3's bounded runtime frame/palette witness is now retained in BINDING-NOTES.txt
+section11; remaining material/geometry plugin obligations stay open.
+
+OTV scanner/catalog correction is committed as6440908 after Full/23/PDB
+checks above. Cursor WORD metadata and zero-height256 sentinel, invalid minimum
+DIB child continuation, catalog read/cancellation and exact failed-close ownership
+are covered. Eleven cases are new. The existing handoff records callable costs,
+whole-payload probes, repeated descendant/sibling traversal, borrowed cursors and
+cancellation limits. Inherited README/navigation documentation remains untouched;
+no new native-window or platform-wide claim.
 
 - Work in canonical main checkouts and exact submodule pins. Use explicit-path
   Git checkpoints; preserve unrelated work and genuine third-party obligations.
